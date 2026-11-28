@@ -135,6 +135,11 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
   }
 
   @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Map<String, dynamic> encodeDraft(_UsahaDraft draft) => {
     'name': draft.name,
     'description': draft.description,

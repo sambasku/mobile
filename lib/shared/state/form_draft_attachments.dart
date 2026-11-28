@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -9,17 +10,27 @@ import '../widgets/attachment_images_field.dart';
 /// Ambang string besar → file di folder draft (hindari SharedPreferences gemuk).
 const formDraftLargeTextThreshold = 4096;
 
+/// Override root Documents untuk unit test (hindari PathProviderPlatform fake).
+@visibleForTesting
+Directory? formDraftDocumentsRootOverride;
+
 String formDraftSafeKey(String draftKey) =>
     draftKey.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
 
+Future<Directory> _documentsRoot() async {
+  final override = formDraftDocumentsRootOverride;
+  if (override != null) return override;
+  return getApplicationDocumentsDirectory();
+}
+
 /// Folder salinan gambar + blob teks draft per form key.
 Future<Directory> formDraftImagesDir(String draftKey) async {
-  final root = await getApplicationDocumentsDirectory();
+  final root = await _documentsRoot();
   return Directory(p.join(root.path, 'form_drafts', formDraftSafeKey(draftKey)));
 }
 
 Future<Directory> formDraftsRootDir() async {
-  final root = await getApplicationDocumentsDirectory();
+  final root = await _documentsRoot();
   return Directory(p.join(root.path, 'form_drafts'));
 }
 

@@ -134,6 +134,11 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
   }
 
   @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Map<String, dynamic> encodeDraft(_EventDraft draft) => {
     'name': draft.name,
     'description': draft.description,

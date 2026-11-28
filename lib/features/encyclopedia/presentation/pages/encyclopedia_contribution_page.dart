@@ -119,6 +119,11 @@ class _EncyclopediaContributionPageState
   }
 
   @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Map<String, dynamic> encodeDraft(_EncyclopediaDraft draft) => {
     'articleId': draft.articleId,
     'title': draft.title,

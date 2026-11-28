@@ -97,6 +97,11 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
   }
 
   @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Map<String, dynamic> encodeDraft(_CulinaryDraft draft) => {
     'name': draft.name,
     'description': draft.description,

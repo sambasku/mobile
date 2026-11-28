@@ -224,6 +224,11 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _kreatorLoading = false;
   }
 
+  @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
   void _watchDynamicRows() {
     for (final row in _credits) {
       watchDraftControllers([row.name]);

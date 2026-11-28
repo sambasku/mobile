@@ -160,18 +160,18 @@ class LocalFormDraftStore {
 
 /// Snapshot form + persist disk. Flush saat dispose, pause, dan debounce ketik.
 ///
-/// Dipakai di [State]/[ConsumerState]. Jangan `on State` - generic widget
-/// ConsumerState tidak cocok dengan `State<StatefulWidget>`.
+/// Dipakai di [State]/[ConsumerState]. Jangan deklarasikan `mounted` di
+/// mixin - analyzer `use_build_context_synchronously` menganggap guard
+/// `mounted` milik mixin "unrelated" ke [State.context].
 mixin LocalDraftKeeper<T extends Object> {
-  /// Host State: dipakai untuk [setState] setelah restore draft.
-  bool get mounted;
-  void setState(VoidCallback fn);
-
   String get draftKey;
 
   T captureDraft();
 
   void restoreDraft(T draft);
+
+  /// Dipanggil setelah [restoreDraft] sukses. Override di State: `setState`.
+  void onLocalDraftRestored() {}
 
   bool get draftHasContent;
 
@@ -220,7 +220,7 @@ mixin LocalDraftKeeper<T extends Object> {
     }
     restoreDraft(draft);
     _draftRestored = true;
-    if (mounted) setState(() {});
+    onLocalDraftRestored();
     _attachDraftLifecycle();
   }
 

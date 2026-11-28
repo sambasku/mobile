@@ -2,31 +2,19 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:sambasku_mobile/shared/state/form_draft_attachments.dart';
 import 'package:sambasku_mobile/shared/widgets/attachment_images_field.dart';
-
-class _FakePathProvider extends Fake
-    with MockPlatformInterfaceMixin
-    implements PathProviderPlatform {
-  _FakePathProvider(this.root);
-
-  final Directory root;
-
-  @override
-  Future<String?> getApplicationDocumentsPath() async => root.path;
-}
 
 void main() {
   late Directory tempRoot;
 
   setUp(() async {
     tempRoot = await Directory.systemTemp.createTemp('form_draft_test_');
-    PathProviderPlatform.instance = _FakePathProvider(tempRoot);
+    formDraftDocumentsRootOverride = tempRoot;
   });
 
   tearDown(() async {
+    formDraftDocumentsRootOverride = null;
     if (await tempRoot.exists()) {
       await tempRoot.delete(recursive: true);
     }

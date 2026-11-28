@@ -132,6 +132,11 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
   }
 
   @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Map<String, dynamic> encodeDraft(_LayananDraft draft) => {
     'name': draft.name,
     'address': draft.address,

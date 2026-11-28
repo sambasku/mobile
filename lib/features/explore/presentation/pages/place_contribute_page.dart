@@ -161,6 +161,11 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
   }
 
   @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Map<String, dynamic> encodeDraft(_PlaceDraft draft) => {
     'step': draft.step,
     'placeId': draft.placeId,
