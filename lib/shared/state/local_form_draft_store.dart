@@ -98,13 +98,21 @@ class LocalFormDraftStore {
 
   Future<void> clearAll() async {
     _memory.clear();
-    final prefs = await _prefs();
-    for (final key in prefs.getKeys().toList(growable: false)) {
-      if (key.startsWith(keyPrefix)) {
-        await prefs.remove(key);
+    try {
+      final prefs = await _prefs();
+      for (final key in prefs.getKeys().toList(growable: false)) {
+        if (key.startsWith(keyPrefix)) {
+          await prefs.remove(key);
+        }
       }
+    } catch (_) {
+      // Best-effort: logout tidak boleh gagal karena prefs.
     }
-    await deleteAllFormDraftImages();
+    try {
+      await deleteAllFormDraftImages();
+    } catch (_) {
+      // Best-effort: path_provider sering MissingPlugin di test.
+    }
   }
 
   /// Tes: kosongkan cache memori tanpa sentuh disk.

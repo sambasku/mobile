@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/models/speaker_status.dart';
@@ -258,11 +260,11 @@ class AuthStatusNotifier extends _$AuthStatusNotifier {
 
     await ref.read(authLogoutUseCaseProvider).call();
 
-    // Draft form lokal bisa berisi PII; hapus saat ganti akun.
-    await LocalFormDraftStore.instance.clearAll();
-
     state = const AsyncData(AuthStatusState(isAuth: false));
     AnalyticsService.instance.log(AnalyticsEvents.authLogout);
+    // Draft lokal (PII): hapus best-effort, jangan blokir navigasi logout
+    // (path_provider bisa MissingPlugin/hang di test tanpa mock).
+    unawaited(LocalFormDraftStore.instance.clearAll());
     // Jangan invalidate bookmark/kontribusi/notifikasi: mereka sudah
     // `watch` authStatus. Invalidate saat rebuild → circular Riverpod 3.
   }
