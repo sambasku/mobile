@@ -50,3 +50,7 @@ android/app/sign.zip
 
 # graphify index (59MB, generated)
 graphify-out/
+
+# Debug / sample dumps (issue #76)
+error-cloudflare.json
+debug-info-*
