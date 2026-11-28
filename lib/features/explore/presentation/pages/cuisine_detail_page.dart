@@ -25,6 +25,7 @@ import '../../domain/entities/cuisine.dart';
 import '../../explore_router.dart';
 import '../providers/cuisine_providers.dart';
 import '../widgets/culinary_action_sheets.dart';
+import '../../../../shared/entity_comments/photo_comment_key.dart';
 
 const _heroAspect = 16 / 10;
 
@@ -450,6 +451,10 @@ class _HeroState extends State<_Hero> {
                   context,
                   urls: [for (final im in images) im.url],
                   credits: [for (final im in images) im.attribution],
+                  photoKeys: [
+                    for (final im in images)
+                      photoCommentKey('cuisine', im.photoRef),
+                  ],
                   initialIndex: i,
                 ),
                 child: CachedNetworkImageWithFallback(

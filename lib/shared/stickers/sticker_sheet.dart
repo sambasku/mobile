@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
@@ -139,7 +140,9 @@ class _StickerSheetBodyState extends ConsumerState<_StickerSheetBody> {
       },
     );
     if (remove != true || !mounted) return;
-    final res = await ref.read(stickerFavoritesProvider.notifier).toggle(sticker);
+    final res = await ref
+        .read(stickerFavoritesProvider.notifier)
+        .toggle(sticker);
     if (!mounted) return;
     if (res.ok) {
       showFToast(
@@ -194,8 +197,9 @@ class _StickerSheetBodyState extends ConsumerState<_StickerSheetBody> {
       },
     );
     if (confirmed != true || !mounted) return;
-    final errCode =
-        await ref.read(myStickersProvider.notifier).deleteMine(sticker.id);
+    final errCode = await ref
+        .read(myStickersProvider.notifier)
+        .deleteMine(sticker.id);
     if (!mounted) return;
     if (errCode == null) {
       showFToast(context: context, title: Text(l10n.stickerDeleteMineSuccess));
@@ -210,199 +214,228 @@ class _StickerSheetBodyState extends ConsumerState<_StickerSheetBody> {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    final maxH = MediaQuery.sizeOf(context).height * 0.55;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bottomInset = math.max(safeBottom, keyboardInset);
+    final maxSheetHeight = (screenHeight - topPadding - bottomInset).clamp(
+      0.0,
+      screenHeight,
+    );
+    final maxH = screenHeight * 0.55;
     final state = ref.watch(stickerPickerProvider);
     final favState = ref.watch(stickerFavoritesProvider);
     final mineState = ref.watch(myStickersProvider);
     final isAuth = ref.watch(authStatusProvider).value?.isAuth ?? false;
 
     final Widget gridContent = switch (state.tab) {
-      StickerDeckTab.favorites => !isAuth
-          ? _GuestTabPrompt(
-              message: l10n.stickerFavoritesLoginHint,
-              ctaLabel: l10n.stickerLoginAction,
-              onLogin: () => _exitWith(_kStickerSheetLoginSentinel),
-            )
-          : _buildStickerGrid(
-              theme: theme,
-              items: _filterLocal(favState.items, state.q),
-              loading: favState.loading && favState.items.isEmpty,
-              loadingMore: false,
-              emptyText: state.q.trim().isNotEmpty
-                  ? l10n.stickerSearchEmpty
-                  : l10n.stickerFavoritesEmpty,
-              onLongPressItem: _onLongPressFavorite,
-            ),
-      StickerDeckTab.mine => !isAuth
-          ? _GuestTabPrompt(
-              message: l10n.stickerMineLoginHint,
-              ctaLabel: l10n.stickerLoginAction,
-              onLogin: () => _exitWith(_kStickerSheetLoginSentinel),
-            )
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FButton(
-                      variant: FButtonVariant.outline,
-                      prefix: const Icon(FLucideIcons.plus, size: 16),
-                      onPress: () => showCreateCustomStickerSheet(context),
-                      child: Text(l10n.stickerCreateButton),
+      StickerDeckTab.favorites =>
+        !isAuth
+            ? _GuestTabPrompt(
+                message: l10n.stickerFavoritesLoginHint,
+                ctaLabel: l10n.stickerLoginAction,
+                onLogin: () => _exitWith(_kStickerSheetLoginSentinel),
+              )
+            : _buildStickerGrid(
+                theme: theme,
+                items: _filterLocal(favState.items, state.q),
+                loading: favState.loading && favState.items.isEmpty,
+                loadingMore: false,
+                emptyText: state.q.trim().isNotEmpty
+                    ? l10n.stickerSearchEmpty
+                    : l10n.stickerFavoritesEmpty,
+                onLongPressItem: _onLongPressFavorite,
+              ),
+      StickerDeckTab.mine =>
+        !isAuth
+            ? _GuestTabPrompt(
+                message: l10n.stickerMineLoginHint,
+                ctaLabel: l10n.stickerLoginAction,
+                onLogin: () => _exitWith(_kStickerSheetLoginSentinel),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FButton(
+                        variant: FButtonVariant.outline,
+                        prefix: const Icon(FLucideIcons.plus, size: 16),
+                        onPress: () => showCreateCustomStickerSheet(context),
+                        child: Text(l10n.stickerCreateButton),
+                      ),
                     ),
                   ),
-                ),
-                Flexible(
-                  child: _buildStickerGrid(
-                    theme: theme,
-                    items: _filterLocal(mineState.items, state.q),
-                    loading: mineState.loading && mineState.items.isEmpty,
-                    loadingMore: false,
-                    emptyText: state.q.trim().isNotEmpty
-                        ? l10n.stickerSearchEmpty
-                        : l10n.stickerMineEmpty,
-                    onLongPressItem: _onLongPressMine,
+                  Flexible(
+                    child: _buildStickerGrid(
+                      theme: theme,
+                      items: _filterLocal(mineState.items, state.q),
+                      loading: mineState.loading && mineState.items.isEmpty,
+                      loadingMore: false,
+                      emptyText: state.q.trim().isNotEmpty
+                          ? l10n.stickerSearchEmpty
+                          : l10n.stickerMineEmpty,
+                      onLongPressItem: _onLongPressMine,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
       StickerDeckTab.catalog => _buildStickerGrid(
-          theme: theme,
-          items: state.items,
-          loading: state.loading && state.items.isEmpty,
-          loadingMore: state.loadingMore,
-          emptyText: l10n.stickerSearchEmpty,
-        ),
+        theme: theme,
+        items: state.items,
+        loading: state.loading && state.items.isEmpty,
+        loadingMore: state.loadingMore,
+        emptyText: l10n.stickerSearchEmpty,
+      ),
     };
 
     return Padding(
-      padding: EdgeInsets.only(bottom: bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                widget.title,
-                style: theme.typography.body.lg.copyWith(
-                  fontWeight: FontWeight.w600,
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxSheetHeight),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  widget.title,
+                  style: theme.typography.body.lg.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: FTextField(
-              control: FTextFieldControl.managed(
-                controller: _searchCtrl,
-                onChange: (value) => _onSearchChanged(value.text),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: FTextField(
+                control: FTextFieldControl.managed(
+                  controller: _searchCtrl,
+                  onChange: (value) => _onSearchChanged(value.text),
+                ),
+                hint: l10n.stickerSearchHint,
               ),
-              hint: l10n.stickerSearchHint,
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    Semantics(
-                      button: true,
-                      label: l10n.stickerTabFavorites,
-                      child: GestureDetector(
-                        onTap: () {
-                          ref
-                              .read(stickerPickerProvider.notifier)
-                              .setTab(StickerDeckTab.favorites);
-                          if (isAuth) {
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: l10n.stickerTabFavorites,
+                        child: GestureDetector(
+                          onTap: () {
                             ref
-                                .read(stickerFavoritesProvider.notifier)
-                                .load(force: false);
-                          }
-                        },
-                        child: FBadge(
-                          variant: state.tab == StickerDeckTab.favorites
-                              ? FBadgeVariant.primary
-                              : FBadgeVariant.secondary,
-                          child: const Icon(FLucideIcons.star, size: 14),
-                        ),
-                      ),
-                    ),
-                    const Gap(6),
-                    Semantics(
-                      button: true,
-                      label: l10n.stickerTabMine,
-                      child: GestureDetector(
-                        onTap: () {
-                          ref
-                              .read(stickerPickerProvider.notifier)
-                              .setTab(StickerDeckTab.mine);
-                          if (isAuth) {
-                            ref
-                                .read(myStickersProvider.notifier)
-                                .load(force: false);
-                          }
-                        },
-                        child: FBadge(
-                          variant: state.tab == StickerDeckTab.mine
-                              ? FBadgeVariant.primary
-                              : FBadgeVariant.secondary,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(FLucideIcons.smilePlus, size: 14),
-                              const Gap(4),
-                              Text(l10n.stickerTabMine),
-                            ],
+                                .read(stickerPickerProvider.notifier)
+                                .setTab(StickerDeckTab.favorites);
+                            if (isAuth) {
+                              ref
+                                  .read(stickerFavoritesProvider.notifier)
+                                  .load(force: false);
+                            }
+                          },
+                          child: FBadge(
+                            variant: state.tab == StickerDeckTab.favorites
+                                ? FBadgeVariant.primary
+                                : FBadgeVariant.secondary,
+                            child: Icon(
+                              FLucideIcons.star,
+                              size: 14,
+                              color: state.tab == StickerDeckTab.favorites
+                                  ? theme.colors.primaryForeground
+                                  : theme.colors.secondaryForeground,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const Gap(6),
-                    GestureDetector(
-                      onTap: () => ref
-                          .read(stickerPickerProvider.notifier)
-                          .setCategory(null),
-                      child: FBadge(
-                        variant: state.tab == StickerDeckTab.catalog &&
-                                state.categorySlug == null
-                            ? FBadgeVariant.primary
-                            : FBadgeVariant.secondary,
-                        child: Text(l10n.stickerTabAll),
+                      const Gap(6),
+                      Semantics(
+                        button: true,
+                        label: l10n.stickerTabMine,
+                        child: GestureDetector(
+                          onTap: () {
+                            ref
+                                .read(stickerPickerProvider.notifier)
+                                .setTab(StickerDeckTab.mine);
+                            if (isAuth) {
+                              ref
+                                  .read(myStickersProvider.notifier)
+                                  .load(force: false);
+                            }
+                          },
+                          child: FBadge(
+                            variant: state.tab == StickerDeckTab.mine
+                                ? FBadgeVariant.primary
+                                : FBadgeVariant.secondary,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  FLucideIcons.smilePlus,
+                                  size: 14,
+                                  color: state.tab == StickerDeckTab.mine
+                                      ? theme.colors.primaryForeground
+                                      : theme.colors.secondaryForeground,
+                                ),
+                                const Gap(4),
+                                Text(l10n.stickerTabMine),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    for (final cat in state.categories) ...[
                       const Gap(6),
                       GestureDetector(
                         onTap: () => ref
                             .read(stickerPickerProvider.notifier)
-                            .setCategory(cat),
+                            .setCategory(null),
                         child: FBadge(
-                          variant: state.tab == StickerDeckTab.catalog &&
-                                  state.categorySlug == cat
+                          variant:
+                              state.tab == StickerDeckTab.catalog &&
+                                  state.categorySlug == null
                               ? FBadgeVariant.primary
                               : FBadgeVariant.secondary,
-                          child: Text(cat),
+                          child: Text(l10n.stickerTabAll),
                         ),
                       ),
+                      for (final cat in state.categories) ...[
+                        const Gap(6),
+                        GestureDetector(
+                          onTap: () => ref
+                              .read(stickerPickerProvider.notifier)
+                              .setCategory(cat),
+                          child: FBadge(
+                            variant:
+                                state.tab == StickerDeckTab.catalog &&
+                                    state.categorySlug == cat
+                                ? FBadgeVariant.primary
+                                : FBadgeVariant.secondary,
+                            child: Text(cat),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxH),
-            child: gridContent,
-          ),
-        ],
+            Flexible(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: maxH),
+                child: gridContent,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -446,16 +479,15 @@ class _StickerSheetBodyState extends ConsumerState<_StickerSheetBody> {
       itemCount: items.length + (loadingMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= items.length) {
-          return const Center(
-            child: FCircularProgress(size: .sm),
-          );
+          return const Center(child: FCircularProgress(size: .sm));
         }
         final sticker = items[index];
         return InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: () => _exitWith(sticker.id),
-          onLongPress:
-              onLongPressItem == null ? null : () => onLongPressItem(sticker),
+          onLongPress: onLongPressItem == null
+              ? null
+              : () => onLongPressItem(sticker),
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: theme.colors.secondary.withValues(alpha: 0.55),
@@ -466,10 +498,7 @@ class _StickerSheetBodyState extends ConsumerState<_StickerSheetBody> {
               child: Center(
                 child: Semantics(
                   label: sticker.label,
-                  child: CatalogStickerView(
-                    sticker: sticker,
-                    size: 64,
-                  ),
+                  child: CatalogStickerView(sticker: sticker, size: 64),
                 ),
               ),
             ),
@@ -507,10 +536,7 @@ class _GuestTabPrompt extends StatelessWidget {
             ),
           ),
           const Gap(12),
-          FButton(
-            onPress: onLogin,
-            child: Text(ctaLabel),
-          ),
+          FButton(onPress: onLogin, child: Text(ctaLabel)),
         ],
       ),
     );

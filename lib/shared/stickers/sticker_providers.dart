@@ -71,17 +71,14 @@ class StickerPickerState {
 
 final stickerPickerProvider =
     NotifierProvider<StickerPickerController, StickerPickerState>(
-  StickerPickerController.new,
-);
+      StickerPickerController.new,
+    );
 
 class StickerPickerController extends Notifier<StickerPickerState> {
   @override
   StickerPickerState build() => const StickerPickerState();
 
-  Future<void> reload({
-    String? categorySlug,
-    String? q,
-  }) async {
+  Future<void> reload({String? categorySlug, String? q}) async {
     final nextCat = categorySlug;
     final nextQ = q ?? state.q;
     state = state.copyWith(
@@ -93,10 +90,9 @@ class StickerPickerController extends Notifier<StickerPickerState> {
       items: const [],
       nextCursor: null,
     );
-    final page = await ref.read(stickerRepositoryProvider).fetchPage(
-          q: nextQ,
-          categorySlug: nextCat,
-        );
+    final page = await ref
+        .read(stickerRepositoryProvider)
+        .fetchPage(q: nextQ, categorySlug: nextCat);
     if (!ref.mounted) return;
     state = state.copyWith(
       loading: false,
@@ -128,7 +124,9 @@ class StickerPickerController extends Notifier<StickerPickerState> {
     if (state.loading || state.loadingMore || !state.hasMore) return;
     final cursor = state.nextCursor;
     state = state.copyWith(loadingMore: true);
-    final page = await ref.read(stickerRepositoryProvider).fetchPage(
+    final page = await ref
+        .read(stickerRepositoryProvider)
+        .fetchPage(
           q: state.q,
           categorySlug: state.categorySlug,
           cursor: cursor,
@@ -137,7 +135,9 @@ class StickerPickerController extends Notifier<StickerPickerState> {
     state = state.copyWith(
       loadingMore: false,
       items: [...state.items, ...page.items],
-      categories: page.categories.isNotEmpty ? page.categories : state.categories,
+      categories: page.categories.isNotEmpty
+          ? page.categories
+          : state.categories,
       nextCursor: page.nextCursor,
     );
   }
@@ -145,10 +145,7 @@ class StickerPickerController extends Notifier<StickerPickerState> {
 
 /// Hasil toggle favorit untuk feedback UI.
 class StickerFavoriteToggleResult {
-  const StickerFavoriteToggleResult({
-    required this.isFavorite,
-    this.errorCode,
-  });
+  const StickerFavoriteToggleResult({required this.isFavorite, this.errorCode});
 
   final bool isFavorite;
   final String? errorCode;
@@ -201,8 +198,8 @@ class StickerFavoritesState {
 
 final stickerFavoritesProvider =
     NotifierProvider<StickerFavoritesController, StickerFavoritesState>(
-  StickerFavoritesController.new,
-);
+      StickerFavoritesController.new,
+    );
 
 class StickerFavoritesController extends Notifier<StickerFavoritesState> {
   String? _activeUserId;
@@ -252,15 +249,17 @@ class StickerFavoritesController extends Notifier<StickerFavoritesState> {
       );
     }
     if (state.isBusy(sticker.id)) {
-      return StickerFavoriteToggleResult(isFavorite: state.contains(sticker.id));
+      return StickerFavoriteToggleResult(
+        isFavorite: state.contains(sticker.id),
+      );
     }
     final existing = _favoriteFor(state.items, sticker.id);
     final wasFav = existing != null;
     final prevItems = state.items;
     final nextItems = wasFav
         ? prevItems
-            .where((s) => !_matchesSticker(s, sticker.id))
-            .toList(growable: false)
+              .where((s) => !_matchesSticker(s, sticker.id))
+              .toList(growable: false)
         : [sticker, ...prevItems.where((s) => !_matchesSticker(s, sticker.id))];
 
     state = state.copyWith(
@@ -343,8 +342,8 @@ class MyStickersState {
 
 final myStickersProvider =
     NotifierProvider<MyStickersController, MyStickersState>(
-  MyStickersController.new,
-);
+      MyStickersController.new,
+    );
 
 class MyStickersController extends Notifier<MyStickersState> {
   String? _activeUserId;
@@ -386,7 +385,9 @@ class MyStickersController extends Notifier<MyStickersState> {
     final next = [sticker, ...state.items.where((s) => s.id != sticker.id)];
     state = state.copyWith(items: next, loaded: true);
     if (userId != null && userId.isNotEmpty) {
-      unawaited(ref.read(stickerRepositoryProvider).writeCachedMine(userId, next));
+      unawaited(
+        ref.read(stickerRepositoryProvider).writeCachedMine(userId, next),
+      );
     }
   }
 
@@ -397,8 +398,9 @@ class MyStickersController extends Notifier<MyStickersState> {
     try {
       await repo.deleteMine(stickerId);
       if (!ref.mounted || _activeUserId != userId) return null;
-      final next =
-          state.items.where((s) => s.id != stickerId).toList(growable: false);
+      final next = state.items
+          .where((s) => s.id != stickerId)
+          .toList(growable: false);
       state = state.copyWith(items: next);
       await repo.writeCachedMine(userId, next);
       // Hapus juga dari daftar favorit lokal jika sebelumnya difavoritkan.
@@ -413,7 +415,9 @@ class MyStickersController extends Notifier<MyStickersState> {
 }
 
 /// Resolve satu stiker by id (bubble chat / komentar).
-final stickerLookupProvider =
-    FutureProvider.family<CatalogSticker?, String>((ref, id) {
+final stickerLookupProvider = FutureProvider.family<CatalogSticker?, String>((
+  ref,
+  id,
+) {
   return ref.watch(stickerRepositoryProvider).fetchById(id);
 });

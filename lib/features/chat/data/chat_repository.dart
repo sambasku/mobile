@@ -153,6 +153,43 @@ class ChatRepository {
     }
   }
 
+  Future<Either<ChatFailure, ChatMessage>> editMessage({
+    required String id,
+    required String body,
+  }) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        '$_base/messages/$id',
+        data: {'body': body.trim()},
+      );
+      return Either.right(_parseMessage(res.data));
+    } on DioException catch (e) {
+      return Either.left(_mapDio(e, l10n.chatEditFailed));
+    } catch (e) {
+      return Either.left(ChatFailure(e.toString()));
+    }
+  }
+
+  Future<Either<ChatFailure, List<ChatMessageRevision>>> listRevisions(
+    String id,
+  ) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        '$_base/messages/$id/revisions',
+      );
+      final data = res.data?['data'];
+      if (data is! List) return Either.right(const []);
+      return Either.right([
+        for (final raw in data.whereType<Map>())
+          ChatMessageRevision.fromJson(Map<String, dynamic>.from(raw)),
+      ]);
+    } on DioException catch (e) {
+      return Either.left(_mapDio(e, l10n.chatEditHistoryFailed));
+    } catch (e) {
+      return Either.left(ChatFailure(e.toString()));
+    }
+  }
+
   Future<Either<ChatFailure, ChatMessage>> deleteMessage(String id) async {
     try {
       final res = await _dio.delete<Map<String, dynamic>>(

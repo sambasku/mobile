@@ -107,14 +107,16 @@ void main() {
       imageUrl: 'https://cdn.example/cheer.webp',
     );
 
-    final addRes =
-        await container.read(stickerFavoritesProvider.notifier).toggle(cheer);
+    final addRes = await container
+        .read(stickerFavoritesProvider.notifier)
+        .toggle(cheer);
     expect(addRes.ok, isTrue);
     expect(addRes.isFavorite, isTrue);
     expect(container.read(stickerFavoritesProvider).contains('cheer'), isTrue);
 
-    final remRes =
-        await container.read(stickerFavoritesProvider.notifier).toggle(cheer);
+    final remRes = await container
+        .read(stickerFavoritesProvider.notifier)
+        .toggle(cheer);
     expect(remRes.ok, isTrue);
     expect(remRes.isFavorite, isFalse);
     expect(container.read(stickerFavoritesProvider).contains('cheer'), isFalse);
@@ -122,8 +124,9 @@ void main() {
     repo.failAddWith = const StickerApiException(
       errorCode: 'STICKER_FAVORITE_LIMIT_REACHED',
     );
-    final limitRes =
-        await container.read(stickerFavoritesProvider.notifier).toggle(cheer);
+    final limitRes = await container
+        .read(stickerFavoritesProvider.notifier)
+        .toggle(cheer);
     expect(limitRes.ok, isFalse);
     expect(limitRes.errorCode, 'STICKER_FAVORITE_LIMIT_REACHED');
     expect(container.read(stickerFavoritesProvider).contains('cheer'), isFalse);
@@ -161,7 +164,10 @@ void main() {
     final remRes = await notifier.toggle(foreign);
     expect(remRes.isFavorite, isFalse);
     expect(repo.serverFavs, isEmpty);
-    expect(container.read(stickerFavoritesProvider).contains(foreign.id), isFalse);
+    expect(
+      container.read(stickerFavoritesProvider).contains(foreign.id),
+      isFalse,
+    );
   });
 
   test('CatalogSticker membaca source_sticker_id dari salinan fork', () {
@@ -194,8 +200,9 @@ void main() {
       id: 'cheer',
       imageUrl: 'https://cdn.example/cheer.webp',
     );
-    final res =
-        await container.read(stickerFavoritesProvider.notifier).toggle(cheer);
+    final res = await container
+        .read(stickerFavoritesProvider.notifier)
+        .toggle(cheer);
     expect(res.ok, isFalse);
     expect(res.errorCode, 'UNAUTHORIZED');
     expect(repo.addCalls, 0);

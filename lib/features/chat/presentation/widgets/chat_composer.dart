@@ -6,6 +6,7 @@ import 'package:gap/gap.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/chat_limits.dart';
 import '../../domain/chat_models.dart';
+import 'chat_edit_bar.dart';
 import 'chat_reply_bar.dart';
 import 'chat_typing_indicator.dart';
 
@@ -27,6 +28,8 @@ class ChatComposer extends HookWidget {
     required this.onOpenStickers,
     required this.onRecordVoice,
     required this.onLoginPrompt,
+    this.editTarget,
+    this.onClearEdit,
     this.suggestBuilder,
     this.horizontalPadding = 0,
   });
@@ -35,6 +38,10 @@ class ChatComposer extends HookWidget {
   final bool enabled;
   final bool sending;
   final ChatMessage? replyTarget;
+
+  /// Pesan yang sedang disunting (mode sunting: teks saja, tanpa stiker/VN).
+  final ChatMessage? editTarget;
+  final VoidCallback? onClearEdit;
   final VoidCallback onClearReply;
   final VoidCallback onJumpToReply;
   final VoidCallback onSendText;
@@ -90,7 +97,16 @@ class ChatComposer extends HookWidget {
                     : const Duration(milliseconds: 180),
                 curve: Curves.easeOutCubic,
                 alignment: Alignment.bottomCenter,
-                child: replyTarget != null
+                child: editTarget != null
+                    ? Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: ChatEditBar(
+                          key: ValueKey('edit-${editTarget!.id}'),
+                          target: editTarget!,
+                          onClear: onClearEdit ?? () {},
+                        ),
+                      )
+                    : replyTarget != null
                     ? Padding(
                         padding: const EdgeInsets.only(bottom: 6),
                         child: ChatReplyBar(
@@ -105,18 +121,20 @@ class ChatComposer extends HookWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  _ComposerIconButton(
-                    icon: FLucideIcons.smile,
-                    semanticsLabel: l10n.chatStickerSemantics,
-                    enabled: !sending,
-                    onTap: () => _guarded(onOpenStickers),
-                  ),
-                  _ComposerIconButton(
-                    icon: FLucideIcons.mic,
-                    semanticsLabel: l10n.chatMicSemantics,
-                    enabled: !sending,
-                    onTap: () => _guarded(onRecordVoice),
-                  ),
+                  if (editTarget == null) ...[
+                    _ComposerIconButton(
+                      icon: FLucideIcons.smile,
+                      semanticsLabel: l10n.chatStickerSemantics,
+                      enabled: !sending,
+                      onTap: () => _guarded(onOpenStickers),
+                    ),
+                    _ComposerIconButton(
+                      icon: FLucideIcons.mic,
+                      semanticsLabel: l10n.chatMicSemantics,
+                      enabled: !sending,
+                      onTap: () => _guarded(onRecordVoice),
+                    ),
+                  ],
                   const Gap(4),
                   const Expanded(child: ChatTypingIndicator()),
                 ],
@@ -172,7 +190,10 @@ class ChatComposer extends HookWidget {
                   const Gap(6),
                   _ChatSendButton(
                     sending: sending,
-                    semanticsLabel: l10n.chatSend,
+                    isEdit: editTarget != null,
+                    semanticsLabel: editTarget != null
+                        ? l10n.chatEditSave
+                        : l10n.chatSend,
                     color: theme.colors.primary,
                     foregroundColor: theme.colors.primaryForeground,
                     onTap: () => _guarded(onSendText),
@@ -190,6 +211,7 @@ class ChatComposer extends HookWidget {
 class _ChatSendButton extends StatefulWidget {
   const _ChatSendButton({
     required this.sending,
+    required this.isEdit,
     required this.semanticsLabel,
     required this.color,
     required this.foregroundColor,
@@ -197,6 +219,7 @@ class _ChatSendButton extends StatefulWidget {
   });
 
   final bool sending;
+  final bool isEdit;
   final String semanticsLabel;
   final Color color;
   final Color foregroundColor;
@@ -266,7 +289,7 @@ class _ChatSendButtonState extends State<_ChatSendButton> {
                           size: .xs,
                         )
                       : Icon(
-                          FLucideIcons.send,
+                          widget.isEdit ? FLucideIcons.check : FLucideIcons.send,
                           key: const ValueKey('send'),
                           size: 16,
                           color: widget.foregroundColor,

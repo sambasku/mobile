@@ -22,9 +22,7 @@ import '../../karya_router.dart';
 import '../karya_providers.dart';
 
 class _CreditDraft {
-  _CreditDraft()
-      : name = TextEditingController(),
-        role = 'vocal';
+  _CreditDraft() : name = TextEditingController(), role = 'vocal';
 
   final TextEditingController name;
   String role;
@@ -34,9 +32,7 @@ class _CreditDraft {
 }
 
 class _SambasDraft {
-  _SambasDraft()
-      : note = TextEditingController(),
-        type = 'theme';
+  _SambasDraft() : note = TextEditingController(), type = 'theme';
 
   final TextEditingController note;
   String type;
@@ -46,9 +42,9 @@ class _SambasDraft {
 
 class _AccessDraft {
   _AccessDraft()
-      : label = TextEditingController(),
-        url = TextEditingController(),
-        kind = 'official';
+    : label = TextEditingController(),
+      url = TextEditingController(),
+      kind = 'official';
 
   final TextEditingController label;
   final TextEditingController url;
@@ -87,6 +83,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   final _year = TextEditingController();
   final _description = TextEditingController();
   final _trailerUrl = TextEditingController();
+  final _primaryAccessUrl = TextEditingController();
   String? _kind;
   final _credits = <_CreditDraft>[_CreditDraft()];
   final _sambas = <_SambasDraft>[_SambasDraft()];
@@ -113,9 +110,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _year.text,
     _description.text,
     _trailerUrl.text,
+    _primaryAccessUrl.text,
     _kind,
-    for (final c in _credits)
-      '${c.name.text}|${c.role}|${c.kreatorId}',
+    for (final c in _credits) '${c.name.text}|${c.role}|${c.kreatorId}',
     for (final s in _sambas) '${s.note.text}|${s.type}',
     for (final a in _access) '${a.label.text}|${a.url.text}|${a.kind}',
     for (final image in _cover)
@@ -128,6 +125,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     year: _year.text,
     description: _description.text,
     trailerUrl: _trailerUrl.text,
+    primaryAccessUrl: _primaryAccessUrl.text,
     kind: _kind,
     credits: [
       for (final c in _credits)
@@ -179,6 +177,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _year.text = draft.year;
     _description.text = draft.description;
     _trailerUrl.text = draft.trailerUrl;
+    _primaryAccessUrl.text = draft.primaryAccessUrl;
     _kind = draft.kind;
     _disposeDynamicRows();
     _credits.addAll(
@@ -226,14 +225,14 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _year.clear();
     _description.clear();
     _trailerUrl.clear();
+    _primaryAccessUrl.clear();
     if (_credits.isNotEmpty) {
       _credits.first.name.removeListener(_onCreditNameChanged);
     }
     _disposeDynamicRows();
     final prefillKind = widget.prefillKind;
     _kind = prefillKind == 'film' ? 'film' : 'music';
-    final credit = _CreditDraft()
-      ..role = _kind == 'film' ? 'other' : 'vocal';
+    final credit = _CreditDraft()..role = _kind == 'film' ? 'other' : 'vocal';
     final prefillName = (widget.prefillCreditName ?? '').trim();
     if (prefillName.isNotEmpty) {
       credit.name.text = prefillName;
@@ -264,6 +263,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       _year.clear();
       _description.clear();
       _trailerUrl.clear();
+      _primaryAccessUrl.clear();
       _kind = null;
       _cover = const [];
       _prefilled = false;
@@ -317,6 +317,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     }
     _title.dispose();
     _trailerUrl.dispose();
+    _primaryAccessUrl.dispose();
     _year.dispose();
     _description.dispose();
     for (final row in _credits) {
@@ -412,7 +413,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         }),
       );
     if (_sambas.isEmpty) _sambas.add(_SambasDraft());
-    final trailer = entry.accessLinks.where((l) => l.kind == 'trailer').toList();
+    final trailer = entry.accessLinks
+        .where((l) => l.kind == 'trailer')
+        .toList();
     _trailerUrl.text = trailer.isNotEmpty ? trailer.first.url : '';
     _access
       ..clear()
@@ -509,7 +512,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     return null;
   }
 
-
   String? _readyCoverUrl() {
     if (_cover.isEmpty) return null;
     final slot = _cover.first;
@@ -540,11 +542,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     try {
       final url = await ref.read(karyaApiProvider).uploadCover(file);
       return Either.right(
-        AttachmentUploadedImage(
-          url: url,
-          providerFileId: url,
-          isPrimary: true,
-        ),
+        AttachmentUploadedImage(url: url, providerFileId: url, isPrimary: true),
       );
     } on KaryaException catch (e) {
       return Either.left(AttachmentUploadFailure(e.message));
@@ -578,7 +576,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       ),
     ];
   }
-
 
   Map<String, dynamic>? _trailerAccessRow() {
     final url = _trailerUrl.text.trim();
@@ -627,9 +624,22 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       }
       if (_coverBlocksSubmit(l10n)) return;
       final safeKind = kind!;
+      final accessLinks = quickKaryaAccessLinks(
+        kind: safeKind,
+        primaryUrl: _primaryAccessUrl.text,
+        listenLabel: l10n.karyaAccessKindListen,
+        watchLabel: l10n.karyaAccessKindWatch,
+        trailerUrl: _trailerUrl.text,
+      );
+      if (accessLinks == null) {
+        await showAppErrorSheet(
+          context,
+          message: l10n.karyaFormAccessUrlInvalid,
+        );
+        return;
+      }
       setState(() => _busy = true);
       try {
-        final trailer = safeKind == 'film' ? _trailerAccessRow() : null;
         final payload = karyaPayloadWire(
           title: title,
           kind: safeKind,
@@ -642,7 +652,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
             },
           ],
           coverUrl: _readyCoverUrl(),
-          accessLinks: trailer == null ? const [] : [trailer],
+          accessLinks: accessLinks,
         );
         await ref.read(karyaApiProvider).submit({
           'kind': 'new',
@@ -748,15 +758,24 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   List<OptionPickerItem<String>> _creditRoles(AppLocalizations l10n) {
     if (_kind == 'film') {
       return [
-        OptionPickerItem(value: 'director', label: l10n.karyaCreditRoleDirector),
+        OptionPickerItem(
+          value: 'director',
+          label: l10n.karyaCreditRoleDirector,
+        ),
         OptionPickerItem(value: 'cast', label: l10n.karyaCreditRoleCast),
         OptionPickerItem(value: 'writer', label: l10n.karyaCreditRoleWriter),
-        OptionPickerItem(value: 'producer', label: l10n.karyaCreditRoleProducer),
+        OptionPickerItem(
+          value: 'producer',
+          label: l10n.karyaCreditRoleProducer,
+        ),
         OptionPickerItem(
           value: 'cinematographer',
           label: l10n.karyaCreditRoleCinematographer,
         ),
-        OptionPickerItem(value: 'composer', label: l10n.karyaCreditRoleComposer),
+        OptionPickerItem(
+          value: 'composer',
+          label: l10n.karyaCreditRoleComposer,
+        ),
         OptionPickerItem(value: 'other', label: l10n.karyaCreditRoleOther),
       ];
     }
@@ -779,30 +798,27 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   }
 
   List<OptionPickerItem<String>> _sambasTypes(AppLocalizations l10n) => [
-        OptionPickerItem(
-          value: 'creator_origin',
-          label: l10n.karyaSambasTypeCreatorOrigin,
-        ),
-        OptionPickerItem(value: 'language', label: l10n.karyaSambasTypeLanguage),
-        OptionPickerItem(value: 'location', label: l10n.karyaSambasTypeLocation),
-        OptionPickerItem(value: 'theme', label: l10n.karyaSambasTypeTheme),
-        OptionPickerItem(value: 'other', label: l10n.karyaSambasTypeOther),
-      ];
+    OptionPickerItem(
+      value: 'creator_origin',
+      label: l10n.karyaSambasTypeCreatorOrigin,
+    ),
+    OptionPickerItem(value: 'language', label: l10n.karyaSambasTypeLanguage),
+    OptionPickerItem(value: 'location', label: l10n.karyaSambasTypeLocation),
+    OptionPickerItem(value: 'theme', label: l10n.karyaSambasTypeTheme),
+    OptionPickerItem(value: 'other', label: l10n.karyaSambasTypeOther),
+  ];
 
   List<OptionPickerItem<String>> _accessKinds(AppLocalizations l10n) => [
-        OptionPickerItem(value: 'listen', label: l10n.karyaAccessKindListen),
-        OptionPickerItem(value: 'watch', label: l10n.karyaAccessKindWatch),
-        if (_kind == 'film')
-          OptionPickerItem(
-            value: 'trailer',
-            label: l10n.karyaAccessKindTrailer,
-          ),
-        OptionPickerItem(value: 'buy', label: l10n.karyaAccessKindBuy),
-        OptionPickerItem(value: 'read', label: l10n.karyaAccessKindRead),
-        OptionPickerItem(value: 'stream', label: l10n.karyaAccessKindStream),
-        OptionPickerItem(value: 'official', label: l10n.karyaAccessKindOfficial),
-        OptionPickerItem(value: 'other', label: l10n.karyaAccessKindOther),
-      ];
+    OptionPickerItem(value: 'listen', label: l10n.karyaAccessKindListen),
+    OptionPickerItem(value: 'watch', label: l10n.karyaAccessKindWatch),
+    if (_kind == 'film')
+      OptionPickerItem(value: 'trailer', label: l10n.karyaAccessKindTrailer),
+    OptionPickerItem(value: 'buy', label: l10n.karyaAccessKindBuy),
+    OptionPickerItem(value: 'read', label: l10n.karyaAccessKindRead),
+    OptionPickerItem(value: 'stream', label: l10n.karyaAccessKindStream),
+    OptionPickerItem(value: 'official', label: l10n.karyaAccessKindOfficial),
+    OptionPickerItem(value: 'other', label: l10n.karyaAccessKindOther),
+  ];
 
   String _roleLabel(AppLocalizations l10n, String role) {
     for (final item in _creditRoles(l10n)) {
@@ -844,7 +860,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
 
     final headerTitle = _isEdit
         ? l10n.karyaProposeEdit
-        : (_kind == 'film' ? l10n.karyaContributeFilm : l10n.karyaContributeMusic);
+        : (_kind == 'film'
+              ? l10n.karyaContributeFilm
+              : l10n.karyaContributeMusic);
 
     return FScaffold(
       childPad: true,
@@ -919,6 +937,18 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           description: Text(l10n.karyaFormTrailerUrlHint),
         ),
       ],
+      const Gap(12),
+      PasteableUrlField(
+        controller: _primaryAccessUrl,
+        label: Text(
+          _kind == 'film' ? l10n.karyaFormWatchUrl : l10n.karyaFormListenUrl,
+        ),
+        description: Text(
+          _kind == 'film'
+              ? l10n.karyaFormWatchUrlHint
+              : l10n.karyaFormListenUrlHint,
+        ),
+      ),
       const Gap(12),
       FTextField(
         control: FTextFieldControl.managed(controller: credit.name),
@@ -1186,6 +1216,7 @@ class _KaryaDraft {
     required this.year,
     required this.description,
     required this.trailerUrl,
+    required this.primaryAccessUrl,
     required this.kind,
     required this.credits,
     required this.sambas,
@@ -1197,6 +1228,7 @@ class _KaryaDraft {
   final String year;
   final String description;
   final String trailerUrl;
+  final String primaryAccessUrl;
   final String? kind;
   final List<_KaryaCreditRowDraft> credits;
   final List<_KaryaSambasRowDraft> sambas;
@@ -1208,6 +1240,7 @@ class _KaryaDraft {
         year.trim().isNotEmpty ||
         description.trim().isNotEmpty ||
         trailerUrl.trim().isNotEmpty ||
+        primaryAccessUrl.trim().isNotEmpty ||
         cover.isNotEmpty) {
       return true;
     }

@@ -29,14 +29,30 @@ import 'place_pin_picker_page.dart';
 
 enum PlaceContributeMode { create, edit, photo }
 
-const _types = ['sejarah', 'alam', 'religi', 'tirta', 'agro', 'bahari', 'budaya'];
+const _types = [
+  'sejarah',
+  'alam',
+  'religi',
+  'tirta',
+  'agro',
+  'bahari',
+  'budaya',
+];
 
 /// Usulan tempat baru, suntingan, atau foto langsung ke tempat yang sudah terbit.
 class PlaceContributePage extends ConsumerStatefulWidget {
-  const PlaceContributePage({super.key, required this.mode, this.slug});
+  const PlaceContributePage({
+    super.key,
+    required this.mode,
+    this.slug,
+    this.initialStep,
+  });
 
   final PlaceContributeMode mode;
   final String? slug;
+
+  /// Langkah awal mode edit (0-3). Draft tersimpan menimpa nilai ini.
+  final int? initialStep;
 
   @override
   ConsumerState<PlaceContributePage> createState() =>
@@ -146,6 +162,13 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
   @override
   void initState() {
     super.initState();
+    final step = widget.initialStep;
+    if (widget.mode == PlaceContributeMode.edit &&
+        step != null &&
+        step >= 0 &&
+        step <= 3) {
+      _step = step;
+    }
     loadLocalDraft();
     unawaited(
       AnalyticsService.instance.logWisataContributeOpen(mode: widget.mode.name),
@@ -301,10 +324,8 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
         .push<PlacePinPick>(
           MaterialPageRoute(
             fullscreenDialog: true,
-            builder: (_) => PlacePinPickerPage(
-              initial: _point,
-              requireSambasBounds: true,
-            ),
+            builder: (_) =>
+                PlacePinPickerPage(initial: _point, requireSambasBounds: true),
           ),
         );
     if (result == null || !mounted) return;
@@ -439,7 +460,6 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
       if (mounted) setState(() => _busy = false);
     }
   }
-
 
   void _clearFormEmpty() {
     _name.clear();
@@ -964,15 +984,15 @@ String slugifyPlace(String name) {
 }
 
 String _typeLabel(AppLocalizations l10n, String id) => switch (id) {
-      'sejarah' => l10n.placeTypeSejarah,
-      'alam' => l10n.placeTypeAlam,
-      'religi' => l10n.placeTypeReligi,
-      'tirta' => l10n.placeTypeTirta,
-      'agro' => l10n.placeTypeAgro,
-      'bahari' => l10n.placeTypeBahari,
-      'budaya' => l10n.placeTypeBudaya,
-      _ => id,
-    };
+  'sejarah' => l10n.placeTypeSejarah,
+  'alam' => l10n.placeTypeAlam,
+  'religi' => l10n.placeTypeReligi,
+  'tirta' => l10n.placeTypeTirta,
+  'agro' => l10n.placeTypeAgro,
+  'bahari' => l10n.placeTypeBahari,
+  'budaya' => l10n.placeTypeBudaya,
+  _ => id,
+};
 
 String _contactText(Place place) {
   final contact = place.contact;

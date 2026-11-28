@@ -12,6 +12,8 @@ class ChangeHistoryField {
     required this.displayOld,
     required this.displayNew,
     this.label,
+    this.context,
+    this.changeKind,
   });
 
   final String entity;
@@ -19,6 +21,12 @@ class ChangeHistoryField {
 
   /// Label dari server (eksplorasi). Null untuk riwayat kata.
   final String? label;
+
+  /// Konteks item yang diubah (mis. "Arti: makan").
+  final String? context;
+
+  /// Jenis perubahan dari server: added | removed | updated | media_updated.
+  final String? changeKind;
   final String displayOld;
   final String displayNew;
 
@@ -26,7 +34,9 @@ class ChangeHistoryField {
     return ChangeHistoryField(
       entity: json['entity']?.toString() ?? '',
       field: json['field']?.toString() ?? '',
-      label: json['label']?.toString(),
+      label: _clean(json['label']),
+      context: _clean(json['context']),
+      changeKind: _clean(json['change_kind']),
       displayOld: json['display_old']?.toString() ?? '',
       displayNew: json['display_new']?.toString() ?? '',
     );

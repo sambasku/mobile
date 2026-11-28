@@ -425,51 +425,59 @@ class _FeedTile extends ConsumerWidget {
               GestureDetector(
                 onTap: () {},
                 behavior: HitTestBehavior.opaque,
-                child: Row(
-                  children: [
-                    const Gap(52), // sejajar teks di kanan avatar (40 + 12)
-                    VoteButtons(
-                      upvotes: item.upvotes,
-                      downvotes: 0,
-                      myVote: item.myVote,
-                      onVote: (value) => _toggleVote(context, ref, value),
-                      compact: true,
-                      upvoteOnly: true,
-                    ),
-                    const Gap(12),
-                    Semantics(
-                      label: AppLocalizations.of(
-                        context,
-                      ).discussionRepliesCount(item.replyCount),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 52),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      VoteButtons(
+                        upvotes: item.upvotes,
+                        downvotes: 0,
+                        myVote: item.myVote,
+                        onVote: (value) => _toggleVote(context, ref, value),
+                        compact: true,
+                        upvoteOnly: true,
+                        target: item.voteTarget,
+                      ),
+                      const Gap(6),
+                      Row(
                         children: [
-                          Icon(
-                            FLucideIcons.messageSquare,
-                            size: 16,
-                            color: theme.colors.mutedForeground,
+                          Semantics(
+                            label: AppLocalizations.of(
+                              context,
+                            ).discussionRepliesCount(item.replyCount),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  FLucideIcons.messageSquare,
+                                  size: 16,
+                                  color: theme.colors.mutedForeground,
+                                ),
+                                const Gap(4),
+                                Text(
+                                  formatRibuan(item.replyCount),
+                                  style: theme.typography.body.sm.copyWith(
+                                    color: theme.colors.mutedForeground,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          const Gap(4),
-                          Text(
-                            formatRibuan(item.replyCount),
-                            style: theme.typography.body.sm.copyWith(
-                              color: theme.colors.mutedForeground,
+                          const Gap(10),
+                          Expanded(
+                            child: Text(
+                              AppLocalizations.of(context).discussionAlsoCurious,
+                              style: theme.typography.body.xs.copyWith(
+                                color: theme.colors.mutedForeground,
+                                height: 1.25,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const Gap(10),
-                    Expanded(
-                      child: Text(
-                        AppLocalizations.of(context).discussionAlsoCurious,
-                        style: theme.typography.body.xs.copyWith(
-                          color: theme.colors.mutedForeground,
-                          height: 1.25,
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

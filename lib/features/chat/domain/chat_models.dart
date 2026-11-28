@@ -161,6 +161,27 @@ class ChatMessagePage {
   final bool hasMore;
 }
 
+/// Satu versi lama pesan teks (riwayat suntingan, GET .../revisions).
+class ChatMessageRevision {
+  const ChatMessageRevision({
+    required this.id,
+    required this.body,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String body;
+  final String? createdAt;
+
+  factory ChatMessageRevision.fromJson(Map<String, dynamic> json) {
+    return ChatMessageRevision(
+      id: json['id']?.toString() ?? '',
+      body: json['body']?.toString() ?? '',
+      createdAt: json['created_at']?.toString(),
+    );
+  }
+}
+
 class ChatCapabilities {
   const ChatCapabilities({required this.voiceRoomEnabled});
 

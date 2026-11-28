@@ -22,6 +22,7 @@ import '../../event_router.dart';
 import '../providers/event_providers.dart';
 import '../../domain/event_schedule_format.dart';
 import '../widgets/event_ui.dart';
+import '../../../../shared/entity_comments/photo_comment_key.dart';
 
 /// Rasio poster hero detail acara (sama dengan hero wisata).
 const _heroAspect = 16 / 10;
@@ -540,6 +541,9 @@ class _PhotoGrid extends ConsumerWidget {
                     urls: [for (final im in images) im.url],
                     credits: [
                       for (final im in images) im.attribution,
+                    ],
+                    photoKeys: [
+                      for (final im in images) photoCommentKey('event', im.id),
                     ],
                     initialIndex: i,
                   ),

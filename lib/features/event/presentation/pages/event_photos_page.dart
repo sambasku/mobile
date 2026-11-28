@@ -14,6 +14,7 @@ import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/event_image.dart';
 import '../../event_router.dart';
 import '../providers/event_providers.dart';
+import '../../../../shared/entity_comments/photo_comment_key.dart';
 
 /// Grid foto acara, 3 kolom (pola PlacePhotosPage). Halaman pertama dari
 /// provider galeri; halaman lanjut via `next_offset` saat scroll.
@@ -192,6 +193,9 @@ class _EventPhotosPageState extends ConsumerState<EventPhotosPage> {
             context,
             urls: [for (final im in _images) im.url],
             credits: [for (final im in _images) im.attribution],
+            photoKeys: [
+              for (final im in _images) photoCommentKey('event', im.id),
+            ],
             initialIndex: i,
           ),
           child: CachedNetworkImageWithFallback(

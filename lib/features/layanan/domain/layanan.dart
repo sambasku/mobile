@@ -53,9 +53,31 @@ this.author,
   /// Pengusul live dari API detail (null bila anonim / admin).
   final PublicAuthorRef? author;
 
-  bool get isAmbulance => category == 'ambulance';
-
   LayananPhone? get primaryPhone => phones.isEmpty ? null : phones.first;
+}
+
+/// Kategori dari master `layanan_categories` (API `/api/v1/layanan-categories`).
+/// `isArchived` = layanan lama masih tampil, tapi tidak dipilih untuk input baru.
+class LayananCategoryOption {
+  const LayananCategoryOption({
+    required this.id,
+    required this.name,
+    required this.shortLabel,
+    required this.icon,
+    required this.isArchived,
+  });
+
+  final String id;
+
+  /// Nama lengkap: detail, form, judul.
+  final String name;
+
+  /// Label chip filter.
+  final String shortLabel;
+
+  /// Kunci ikon: `ambulance` | `flame` | `cross` | `siren`.
+  final String icon;
+  final bool isArchived;
 }
 
 class LayananProposal {

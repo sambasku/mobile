@@ -142,6 +142,11 @@ class ActivityKindAvatar extends StatelessWidget {
           icon: FLucideIcons.sparkles,
           foreground: primary,
         );
+      case FeedActivityKind.avatarUpdate:
+        return _KindAvatarStyle(
+          icon: FLucideIcons.userRound,
+          foreground: primary,
+        );
       case FeedActivityKind.cardShare:
         return _KindAvatarStyle(
           icon: FLucideIcons.share2,

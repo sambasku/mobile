@@ -28,6 +28,7 @@ import '../../usaha_router.dart';
 import '../providers/usaha_providers.dart';
 import '../usaha_labels.dart';
 import '../widgets/usaha_ui.dart';
+import '../../../../shared/entity_comments/photo_comment_key.dart';
 
 /// Detail usaha by slug (katalog + kontak + klaim/lapor).
 class UsahaDetailPage extends ConsumerWidget {
@@ -425,12 +426,22 @@ class _BodyState extends ConsumerState<_Body> {
               onPress: _visitBusy ? null : _toggleVisit,
             ),
             FTile(
-              prefix: const Icon(FLucideIcons.map, size: 18),
-              title: Text(l10n.usahaActionViewOnMap),
+              prefix: Icon(
+                usaha.hasCoordinates ? FLucideIcons.map : FLucideIcons.mapPin,
+                size: 18,
+              ),
+              title: Text(
+                usaha.hasCoordinates
+                    ? l10n.usahaActionViewOnMap
+                    : l10n.usahaActionMarkOnMap,
+              ),
+              subtitle: usaha.hasCoordinates
+                  ? null
+                  : Text(l10n.usahaActionMarkOnMapBody),
               suffix: const Icon(FLucideIcons.chevronRight, size: 16),
               onPress: () {
                 if (!usaha.hasCoordinates) {
-                  showUsahaNoCoordinates(context);
+                  context.push(UsahaRouter.editPath(usaha.slug));
                   return;
                 }
                 context.push(UsahaRouter.mapPath(usaha.slug));
@@ -679,6 +690,9 @@ class _UsahaPhotoGrid extends StatelessWidget {
               onTap: () => showImagePreview(
                 context,
                 urls: [for (final im in images) im.url],
+                photoKeys: [
+                  for (final im in images) photoCommentKey('usaha', im.id),
+                ],
                 initialIndex: i,
               ),
               child: ClipRRect(

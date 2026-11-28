@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../domain/entities/vote_target.dart';
 import '../providers/meaning_vote_providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'vote_buttons.dart';
@@ -39,15 +40,13 @@ class MeaningVoteRow extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: VoteButtons(
-            upvotes: upvotes,
-            downvotes: downvotes,
-            myVote: state.myVoteOf(meaningId),
-            compact: true,
-            onVote: (value) => _vote(context, ref, value),
-          ),
+        VoteButtons(
+          upvotes: upvotes,
+          downvotes: downvotes,
+          myVote: state.myVoteOf(meaningId),
+          compact: true,
+          target: VoteTarget(type: 'meaning', id: meaningId),
+          onVote: (value) => _vote(context, ref, value),
         ),
         if (!isVerified) ...[
           const Gap(6),

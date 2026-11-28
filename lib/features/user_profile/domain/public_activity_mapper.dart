@@ -15,6 +15,7 @@ FeedActivityItem mapPublicActivityToFeed(
     // #99: kategori verification profil = event word_verified - check, bukan panah vote
     'verification' => FeedActivityKind.verification,
     'jinye' => FeedActivityKind.jinye,
+    'avatar_update' => FeedActivityKind.avatarUpdate,
     // 'correction' (filter Perbaikan profil, #193) & 'contribution':
     // tile feed menilai kind granular dari summary - cukup fallback word.
     _ => FeedActivityKind.word,

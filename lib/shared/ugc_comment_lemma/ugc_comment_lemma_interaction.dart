@@ -25,6 +25,8 @@ UgcCommentLemmaAnchor? anchorForEntityCommentTarget(
       return UgcCommentLemmaAnchor.eventComment;
     case EntityCommentTarget.karya:
       return UgcCommentLemmaAnchor.karyaComment;
+    case EntityCommentTarget.photo:
+      return UgcCommentLemmaAnchor.photoComment;
   }
 }
 

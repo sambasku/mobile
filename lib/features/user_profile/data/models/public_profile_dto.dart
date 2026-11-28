@@ -70,6 +70,7 @@ abstract class PublicActivityItemDto with _$PublicActivityItemDto {
     @JsonKey(name: 'word_id') String? wordId,
     String? lemma,
     required String summary,
+    @Default('public') String visibility,
   }) = _PublicActivityItemDto;
 
   factory PublicActivityItemDto.fromJson(Map<String, dynamic> json) =>

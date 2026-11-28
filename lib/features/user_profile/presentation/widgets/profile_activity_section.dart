@@ -5,13 +5,18 @@ import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/cache/cache_providers.dart';
+import '../../../../core/network/network_providers.dart';
 import '../../../activity/domain/entities/feed_activity_item.dart';
+import '../../../activity/presentation/providers/activity_feed_providers.dart';
 import '../../../activity/presentation/widgets/activity_feed_tile.dart';
+import '../../../profile/data/avatar_upload_service.dart';
 import '../../domain/entities/public_profile.dart';
 import '../../domain/failures/user_profile_failure.dart';
 import '../../domain/public_activity_mapper.dart';
 import '../providers/user_profile_providers.dart';
 import '../../../../l10n/app_localizations.dart';
+import 'avatar_visibility_sheet.dart';
 
 /// Kategori chips aktivitas profil publik, selaras feed beranda (#193):
 /// Semua | Perbaikan | Komentar | Jinye. "Penilaian" tidak ada di feed utama.
@@ -335,6 +340,7 @@ class ProfileActivityList extends ConsumerWidget {
     required this.activityAsync,
     required this.onRetry,
     required this.showCta,
+    this.isOwnProfile = false,
   });
 
   final String username;
@@ -343,6 +349,45 @@ class ProfileActivityList extends ConsumerWidget {
   final AsyncValue<List<PublicActivityItem>> activityAsync;
   final VoidCallback onRetry;
   final bool showCta;
+  final bool isOwnProfile;
+
+  Future<void> _toggleAvatarVisibility(
+    BuildContext context,
+    WidgetRef ref,
+    PublicActivityItem item,
+  ) async {
+    final next = await showAvatarItemVisibilitySheet(
+      context,
+      isOwnerOnly: item.isOwnerOnly,
+    );
+    if (next == null || !context.mounted) return;
+    final res = await AvatarUploadService(
+      ref.read(dioProvider),
+    ).updateActivityVisibility(item.id, next);
+    if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context);
+    await res.match(
+      (err) async {
+        showFToast(context: context, title: Text(err));
+      },
+      (updated) async {
+        ref.invalidate(publicActivityProvider(username));
+        await ref
+            .read(responseCacheStoreProvider)
+            .deleteByPrefix('GET|/api/v1/activity');
+        ref.invalidate(activityFeedProvider);
+        if (!context.mounted) return;
+        showFToast(
+          context: context,
+          title: Text(
+            updated == 'owner_only'
+                ? l10n.profileAvatarVisibilityUpdatedPrivate
+                : l10n.profileAvatarVisibilityUpdatedPublic,
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -360,6 +405,9 @@ class ProfileActivityList extends ConsumerWidget {
           items: items,
           profile: profile,
           showCta: showCta,
+          isOwnProfile: isOwnProfile,
+          onToggleAvatarVisibility: (item) =>
+              _toggleAvatarVisibility(context, ref, item),
           emptyLabel: l10n.profileActivityEmpty,
         ),
       );
@@ -381,6 +429,9 @@ class ProfileActivityList extends ConsumerWidget {
             items: state.items,
             profile: profile,
             showCta: showCta,
+            isOwnProfile: isOwnProfile,
+            onToggleAvatarVisibility: (item) =>
+                _toggleAvatarVisibility(context, ref, item),
             emptyLabel: l10n.profileActivityEmptyFiltered(
               profileActivityFilterLabel(l10n, filter).toLowerCase(),
             ),
@@ -395,16 +446,21 @@ class _ActivityList extends StatelessWidget {
     required this.profile,
     required this.showCta,
     required this.emptyLabel,
+    this.isOwnProfile = false,
+    this.onToggleAvatarVisibility,
   });
 
   final List<PublicActivityItem> items;
   final PublicProfile profile;
   final bool showCta;
   final String emptyLabel;
+  final bool isOwnProfile;
+  final ValueChanged<PublicActivityItem>? onToggleAvatarVisibility;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final l10n = AppLocalizations.of(context);
     if (items.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -418,11 +474,55 @@ class _ActivityList extends StatelessWidget {
     }
     return Column(
       children: [
-        for (final item in items)
+        for (final item in items) ...[
           ActivityFeedTile(
             item: mapPublicActivityToFeed(item, profile),
             showCta: showCta,
           ),
+          if (isOwnProfile && item.kind == 'avatar_update')
+            Padding(
+              padding: const EdgeInsets.fromLTRB(44, 0, 4, 8),
+              child: Row(
+                children: [
+                  if (item.isOwnerOnly) ...[
+                    FBadge(
+                      variant: FBadgeVariant.secondary,
+                      child: Text(l10n.profileAvatarVisibilityOwnerOnlyBadge),
+                    ),
+                    const Gap(8),
+                  ],
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onToggleAvatarVisibility?.call(item),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            item.isOwnerOnly
+                                ? FLucideIcons.eye
+                                : FLucideIcons.eyeOff,
+                            size: 14,
+                            color: theme.colors.mutedForeground,
+                          ),
+                          const Gap(4),
+                          Text(
+                            item.isOwnerOnly
+                                ? l10n.profileAvatarVisibilityShowAction
+                                : l10n.profileAvatarVisibilityHideAction,
+                            style: theme.typography.body.xs.copyWith(
+                              color: theme.colors.mutedForeground,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ],
     );
   }

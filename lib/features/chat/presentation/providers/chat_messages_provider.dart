@@ -370,6 +370,27 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
     );
   }
 
+  Future<ChatFailure?> editMessage({
+    required String id,
+    required String body,
+  }) async {
+    if (!ref.mounted) return null;
+    final result = await ref
+        .read(chatRepositoryProvider)
+        .editMessage(id: id, body: body);
+    if (!ref.mounted) return null;
+
+    return result.match((failure) => failure, (message) {
+      final current = state.value;
+      if (current == null) return null;
+      final next = current.items
+          .map((m) => m.id == message.id ? message : m)
+          .toList();
+      state = AsyncData(current.copyWith(items: next));
+      return null;
+    });
+  }
+
   Future<ChatFailure?> deleteMessage(String id) async {
     if (!ref.mounted) return null;
     final result = await ref.read(chatRepositoryProvider).deleteMessage(id);

@@ -14,8 +14,8 @@ import '../../l10n/app_localizations.dart';
 import '../utils/error_bottom_sheet.dart';
 import '../utils/image_sheet_drawer.dart';
 import '../widgets/image_crop_page.dart';
-import 'meme_text_editor_sheet.dart';
-import 'meme_text_renderer.dart';
+import 'text_editor_sheet.dart';
+import 'text_renderer.dart';
 import 'sticker_models.dart';
 import 'sticker_providers.dart';
 
@@ -46,12 +46,10 @@ class _CreateCustomStickerSheetBodyState
   final _nameCtrl = TextEditingController();
   final _picker = ImagePicker();
   File? _pickedFile;
-  // Hasil crop 1:1 sebelum teks meme. Null untuk GIF (tanpa crop/teks).
+  // Hasil crop 1:1 sebelum teks. Null untuk GIF (tanpa crop/teks).
   File? _baseFile;
-  var _memeTop = '';
-  var _memeBottom = '';
-  var _memeTextColor = MemeColor.white;
-  var _memeBorderColor = MemeColor.black;
+  var _textTop = const TextLine();
+  var _textBottom = const TextLine();
   var _isGif = false;
   var _picking = false;
   var _submitting = false;
@@ -87,8 +85,8 @@ class _CreateCustomStickerSheetBodyState
           _pickedFile = file;
           _baseFile = null;
           _isGif = true;
-          _memeTop = '';
-          _memeBottom = '';
+          _textTop = _textTop.copyWith(text: '');
+          _textBottom = _textBottom.copyWith(text: '');
         });
         return;
       }
@@ -103,8 +101,8 @@ class _CreateCustomStickerSheetBodyState
         _pickedFile = cropped;
         _baseFile = cropped;
         _isGif = false;
-        _memeTop = '';
-        _memeBottom = '';
+        _textTop = _textTop.copyWith(text: '');
+        _textBottom = _textBottom.copyWith(text: '');
       });
     } catch (e, st) {
       debugPrint('[CustomSticker] pick image failed: $e\n$st');
@@ -118,53 +116,42 @@ class _CreateCustomStickerSheetBodyState
     }
   }
 
-  Future<void> _openMemeEditor() async {
+  Future<void> _openTextEditor() async {
     final base = _baseFile;
     if (base == null || _submitting) return;
-    final result = await showMemeTextEditorSheet(
+    final result = await showTextEditorSheet(
       context,
       baseFile: base,
-      initial: (
-        top: _memeTop,
-        bottom: _memeBottom,
-        textColor: _memeTextColor,
-        borderColor: _memeBorderColor,
-      ),
+      initial: (top: _textTop, bottom: _textBottom),
     );
     if (result == null || !mounted) return;
-    if (result.top.isEmpty && result.bottom.isEmpty) {
+    if (result.top.text.isEmpty && result.bottom.text.isEmpty) {
       setState(() {
         _pickedFile = base;
-        _memeTop = '';
-        _memeBottom = '';
-        _memeTextColor = result.textColor;
-        _memeBorderColor = result.borderColor;
+        _textTop = result.top;
+        _textBottom = result.bottom;
       });
       return;
     }
     try {
       final dir = await getTemporaryDirectory();
       final outFile = File(
-        '${dir.path}/meme_sticker_${DateTime.now().millisecondsSinceEpoch}.png',
+        '${dir.path}/text_sticker_${DateTime.now().millisecondsSinceEpoch}.png',
       );
-      final rendered = await renderMemeImage(
+      final rendered = await renderTextImage(
         baseFile: base,
-        topText: result.top,
-        bottomText: result.bottom,
+        top: result.top,
+        bottom: result.bottom,
         outFile: outFile,
-        textColor: result.textColor,
-        borderColor: result.borderColor,
       );
       if (!mounted) return;
       setState(() {
         _pickedFile = rendered;
-        _memeTop = result.top;
-        _memeBottom = result.bottom;
-        _memeTextColor = result.textColor;
-        _memeBorderColor = result.borderColor;
+        _textTop = result.top;
+        _textBottom = result.bottom;
       });
     } catch (e, st) {
-      debugPrint('[CustomSticker] render meme failed: $e\n$st');
+      debugPrint('[CustomSticker] render failed: $e\n$st');
       if (!mounted) return;
       showFToast(
         context: context,
@@ -201,7 +188,10 @@ class _CreateCustomStickerSheetBodyState
     final l10n = AppLocalizations.of(context);
     final picked = _pickedFile;
     if (picked == null) {
-      showFToast(context: context, title: Text(l10n.stickerCreateImageRequired));
+      showFToast(
+        context: context,
+        title: Text(l10n.stickerCreateImageRequired),
+      );
       return;
     }
     setState(() => _submitting = true);
@@ -292,10 +282,7 @@ class _CreateCustomStickerSheetBodyState
                       width: 132,
                       height: 132,
                       child: _pickedFile != null
-                          ? Image.file(
-                              _pickedFile!,
-                              fit: BoxFit.contain,
-                            )
+                          ? Image.file(_pickedFile!, fit: BoxFit.contain)
                           : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -339,8 +326,8 @@ class _CreateCustomStickerSheetBodyState
               Center(
                 child: FButton(
                   variant: FButtonVariant.ghost,
-                  onPress: _submitting ? null : _openMemeEditor,
-                  child: Text(l10n.stickerMemeTextButton),
+                  onPress: _submitting ? null : _openTextEditor,
+                  child: Text(l10n.stickerTextButton),
                 ),
               ),
             ],

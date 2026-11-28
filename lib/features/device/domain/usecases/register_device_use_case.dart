@@ -8,6 +8,10 @@ class RegisterDeviceUseCase {
   Future<void> call({
     required String udid,
     required String fcmToken,
-  }) =>
-      _repository.registerDevice(udid: udid, fcmToken: fcmToken);
+    String platform = 'android',
+  }) => _repository.registerDevice(
+    udid: udid,
+    fcmToken: fcmToken,
+    platform: platform,
+  );
 }

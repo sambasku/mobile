@@ -14,6 +14,7 @@ import '../../../shared/widgets/option_picker_sheet.dart';
 import '../../explore/domain/entities/region.dart';
 import '../../explore/presentation/providers/regions_providers.dart';
 import '../data/layanan_api.dart';
+import '../domain/layanan.dart';
 import '../layanan_router.dart';
 import 'layanan_providers.dart';
 
@@ -125,7 +126,8 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
 
   void _applyRouteDefaults() {
     final incoming = widget.category;
-    _category = incoming == 'fire' || incoming == 'ambulance' ? incoming : null;
+    // Slug dari deep link; slug yang tidak ada di master ditolak API saat kirim.
+    _category = (incoming != null && incoming.isNotEmpty) ? incoming : null;
     _regionId = widget.regionId;
   }
 
@@ -290,27 +292,29 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
           FTileGroup(
             children: [
               FTile(
-                title: Text(switch (_category) {
-                  'fire' => l10n.layananFire,
-                  'ambulance' => l10n.layananAmbulance,
-                  _ => l10n.layananPickCategory,
-                }),
+                title: Text(
+                  layananCategoryById(
+                        ref.watch(layananCategoriesProvider).value,
+                        _category ?? '',
+                      )?.name ??
+                      l10n.layananPickCategory,
+                ),
                 subtitle: Text(l10n.layananCategory),
                 onPress: () async {
+                  // Kategori arsip hanya tampil bila sedang dipakai (mode edit).
+                  final options = (ref.read(layananCategoriesProvider).value ??
+                          const <LayananCategoryOption>[])
+                      .where((c) => !c.isArchived || c.id == _category);
                   final picked = await showOptionPickerSheet<String>(
                     context,
                     title: l10n.layananCategory,
                     items: [
-                      OptionPickerItem(
-                        value: 'ambulance',
-                        label: l10n.layananAmbulance,
-                        selected: _category == 'ambulance',
-                      ),
-                      OptionPickerItem(
-                        value: 'fire',
-                        label: l10n.layananFire,
-                        selected: _category == 'fire',
-                      ),
+                      for (final c in options)
+                        OptionPickerItem(
+                          value: c.id,
+                          label: c.name,
+                          selected: _category == c.id,
+                        ),
                     ],
                   );
                   if (picked != null) setState(() => _category = picked);

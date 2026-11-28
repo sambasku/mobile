@@ -14,7 +14,7 @@ class LayananBrowseQuery {
 
   final String? regionId;
 
-  /// `ambulance` | `fire` | null = semua.
+  /// Slug kategori dari master | null = semua.
   final String? category;
 
   final String? q;
@@ -38,6 +38,24 @@ final layananBrowseProvider = FutureProvider.autoDispose
             q: query.q,
           );
     });
+
+/// Master kategori. Tidak autoDispose: chip & label dipakai lintas halaman.
+final layananCategoriesProvider =
+    FutureProvider<List<LayananCategoryOption>>((ref) {
+  return ref.watch(layananApiProvider).categories();
+});
+
+/// Kategori by id; null bila master belum termuat atau slug tidak dikenal.
+LayananCategoryOption? layananCategoryById(
+  List<LayananCategoryOption>? categories,
+  String slug,
+) {
+  if (categories == null) return null;
+  for (final c in categories) {
+    if (c.id == slug) return c;
+  }
+  return null;
+}
 
 final layananBySlugProvider = FutureProvider.autoDispose
     .family<LayananEntry?, String>((ref, slug) {

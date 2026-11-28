@@ -197,12 +197,14 @@ void main() {
     expect(find.text(_dateLabel(when)), findsNWidgets(2));
     expect(find.text('Oleh Budi'), findsNWidgets(2));
     expect(find.text('Nama'), findsOneWidget);
-    expect(find.text('Sebelum: Pantai Lama'), findsOneWidget);
-    expect(find.text('Sesudah: Pantai Baru'), findsOneWidget);
+    expect(find.text('Sebelum'), findsOneWidget);
+    expect(find.text('Pantai Lama'), findsOneWidget);
+    expect(find.text('Sesudah'), findsOneWidget);
+    expect(find.text('Pantai Baru'), findsOneWidget);
     expect(find.text('Muat lebih banyak'), findsNothing);
   });
 
-  testWidgets('data baru (old "-") tampil nilai saja, usulan tampil lencana', (
+  testWidgets('data baru (old "-") tampil nilai saja + lencana Ditambahkan', (
     tester,
   ) async {
     final adapter = _PagedAdapter(
@@ -228,8 +230,74 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('08.00-17.00'), findsOneWidget);
-    expect(find.textContaining('Sebelum'), findsNothing);
+    expect(find.text('Ditambahkan'), findsOneWidget);
+    expect(find.text('Sebelum'), findsNothing);
     expect(find.text('Dari usulan'), findsOneWidget);
+  });
+
+  testWidgets('data dihapus (new "-") tampil lencana Dihapus tanpa Sesudah', (
+    tester,
+  ) async {
+    final adapter = _PagedAdapter(
+      _page([
+        _entry(
+          'e1',
+          changes: [
+            {
+              'field': 'hours',
+              'label': 'Jam buka',
+              'change_kind': 'removed',
+              'display_old': '08.00-17.00',
+              'display_new': '-',
+            },
+          ],
+        ),
+      ]),
+      null,
+    );
+    final container = _container(adapter);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(_app(container));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dihapus'), findsOneWidget);
+    expect(find.text('08.00-17.00'), findsOneWidget);
+    expect(find.text('Sesudah'), findsNothing);
+  });
+
+  testWidgets('konteks konten dan media_updated tampil jelas tanpa Sebelum/Sesudah', (
+    tester,
+  ) async {
+    final adapter = _PagedAdapter(
+      _page([
+        _entry(
+          'e1',
+          changes: [
+            {
+              'field': 'word_class',
+              'context': 'Arti: makan bersama',
+              'display_old': 'Nomina',
+              'display_new': 'Verba',
+            },
+            {
+              'field': 'logo',
+              'label': 'Logo',
+              'change_kind': 'media_updated',
+              'display_old': '-',
+              'display_new': 'Logo diperbarui',
+            },
+          ],
+        ),
+      ]),
+      null,
+    );
+    final container = _container(adapter);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(_app(container));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Arti: makan bersama'), findsOneWidget);
+    expect(find.text('Logo diperbarui'), findsOneWidget);
   });
 
   testWidgets('alasan kategori disembunyikan kalau diff kelas kata ada', (
@@ -257,8 +325,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Kelas kata'), findsOneWidget);
-    expect(find.text('Sebelum: Nomina'), findsOneWidget);
-    expect(find.text('Sesudah: Verba'), findsOneWidget);
+    expect(find.text('Nomina'), findsOneWidget);
+    expect(find.text('Verba'), findsOneWidget);
     expect(find.textContaining('Alasan'), findsNothing);
   });
 

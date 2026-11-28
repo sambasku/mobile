@@ -40,6 +40,21 @@ String? friendlyChangeValue(String value, AppLocalizations l10n) {
   // Coba parse JSON
   try {
     final decoded = jsonDecode(v);
+    if (decoded is num) {
+      // Angka valid (mis. tahun karya "2024") tetap ditampilkan.
+      return v;
+    }
+    if (decoded is List) {
+      final strings = decoded
+          .whereType<String>()
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      if (strings.isNotEmpty && strings.length == decoded.length) {
+        return strings.join(', ');
+      }
+      return null;
+    }
     if (decoded is Map) {
       // relations/variants/images audit format: {added: [...], removed: [...], set_primary: [...]}
       final added = (decoded['added'] is List)
@@ -61,7 +76,7 @@ String? friendlyChangeValue(String value, AppLocalizations l10n) {
       // JSON object lain (contoh: {status: "published", reason_code: "spam"}) → sembunyikan
       return null;
     }
-    // JSON array atau primitive lain (boolean, number) → sembunyikan
+    // JSON boolean / null → sembunyikan (nilai mentah teknis; server format ke teks lokal)
     return null;
   } catch (_) {
     // Bukan JSON valid → biarkan apa adanya (string biasa)
@@ -99,6 +114,10 @@ const changeHistoryFieldLabelKeys = <String, String>{
   'status': 'status',
   'duplicate_vote': 'support',
   'translation_text': 'translation',
+  'usage_labels': 'usageLabels',
+  'usagelabels': 'usageLabels',
+  'groups': 'groups',
+  'created_words': 'createdWords',
   // Teknis: label hanya untuk fallback, tetap disembunyikan lewat isTechnicalChangeField
   'comment': 'notes',
   'reason_code': 'reason',
@@ -132,6 +151,9 @@ String _fieldLabel(String key, AppLocalizations l10n) => switch (key) {
   'verificationStatus' => l10n.historyFieldVerificationStatus,
   'status' => l10n.historyFieldStatus,
   'support' => l10n.historyFieldSupport,
+  'usageLabels' => l10n.historyFieldUsageLabels,
+  'groups' => l10n.historyFieldGroups,
+  'createdWords' => l10n.historyFieldCreatedWords,
   'reason' => l10n.historyFieldReason,
   'corrected' => l10n.historyFieldCorrected,
   'commaSeparated' => l10n.historyFieldCommaSeparated,

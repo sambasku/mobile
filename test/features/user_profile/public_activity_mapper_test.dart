@@ -51,6 +51,28 @@ void main() {
       mapPublicActivityToFeed(item('jinye'), profile).kind,
       FeedActivityKind.jinye,
     );
+    expect(
+      mapPublicActivityToFeed(item('avatar_update'), profile).kind,
+      FeedActivityKind.avatarUpdate,
+    );
+  });
+
+  test('PublicActivityItem.isOwnerOnly mendeteksi visibilitas owner_only', () {
+    const pub = PublicActivityItem(
+      id: '01ACTAV00000000000000001',
+      kind: 'avatar_update',
+      occurredAt: '2026-09-30T10:00:00.000Z',
+      summary: 'Mengubah foto profil',
+    );
+    const priv = PublicActivityItem(
+      id: '01ACTAV00000000000000002',
+      kind: 'avatar_update',
+      occurredAt: '2026-09-30T10:00:00.000Z',
+      summary: 'Mengubah foto profil',
+      visibility: 'owner_only',
+    );
+    expect(pub.isOwnerOnly, isFalse);
+    expect(priv.isOwnerOnly, isTrue);
   });
 
   test('vote downvote: arah dibaca dari akhiran body feed tile', () {

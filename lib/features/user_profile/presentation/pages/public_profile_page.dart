@@ -33,6 +33,7 @@ import '../../../achievement/presentation/widgets/profile_achievement_tabs.dart'
 import '../../../activity/presentation/providers/activity_feed_providers.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../profile/data/avatar_upload_service.dart';
+import '../widgets/avatar_visibility_sheet.dart';
 import '../../../profile/presentation/crop_profile_photo.dart';
 import '../../domain/entities/public_profile.dart';
 import '../../domain/failures/user_profile_failure.dart';
@@ -378,6 +379,7 @@ class _ProfileBody extends HookConsumerWidget {
                   activityAsync: activityAsync,
                   onRetry: onRetryActivity,
                   showCta: !isOwnProfile,
+                  isOwnProfile: isOwnProfile,
                 ),
               ),
             ),
@@ -463,10 +465,13 @@ class _ProfileBody extends HookConsumerWidget {
           return;
         }
         if (cropped == null || !context.mounted) return;
+        final visibility = await showAvatarUploadVisibilitySheet(context);
+        if (visibility == null || !context.mounted) return;
         uploadingAvatar.value = true;
         try {
-          final result = await AvatarUploadService(ref.read(dioProvider))
-              .upload(cropped);
+          final result = await AvatarUploadService(
+            ref.read(dioProvider),
+          ).upload(cropped, visibility: visibility);
           if (!context.mounted) return;
           await result.match(
             (err) async {
@@ -475,6 +480,7 @@ class _ProfileBody extends HookConsumerWidget {
             (url) async {
               await ref.read(authStatusProvider.notifier).setAvatarUrl(url);
               ref.invalidate(publicProfileProvider(profile.username));
+              ref.invalidate(publicActivityProvider(profile.username));
               await ref
                   .read(responseCacheStoreProvider)
                   .deleteByPrefix('GET|/api/v1/activity');

@@ -64,6 +64,7 @@ import '../../../contribution/presentation/utils/invalidate_word_detail.dart';
 import '../../../suggest_edit/domain/suggest_category.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/entity_comments/photo_comment_key.dart';
 
 bool _lemmaUsesLocalCorpus(WidgetRef ref) {
   final offline = ref.watch(isOfflineProvider);
@@ -653,6 +654,9 @@ class _DetailBody extends HookConsumerWidget {
         urls: previewImages.map((i) => i.url).toList(growable: false),
         credits: previewImages
             .map((i) => i.attribution)
+            .toList(growable: false),
+        photoKeys: previewImages
+            .map((i) => photoCommentKey('word', i.id))
             .toList(growable: false),
         initialIndex: idx < 0 ? 0 : idx,
       );

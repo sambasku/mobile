@@ -22,8 +22,13 @@ class EntityCommentApi {
       EntityCommentTarget.cuisine => '/api/v1/culinary/cuisines/$id/comments',
       EntityCommentTarget.event => '/api/v1/events/$id/comments',
       EntityCommentTarget.karya => '/api/v1/karya/$id/comments',
+      EntityCommentTarget.photo => '/api/v1/photos/${_photoPath(entityId)}/comments',
     };
   }
+
+  /// `entityId` foto = `<kind>/<ref>` (mis. `place/01J...`); tiap segmen di-encode.
+  String _photoPath(String entityId) =>
+      entityId.split('/').map(Uri.encodeComponent).join('/');
 
   String _audioPath(EntityCommentTarget target, String entityId) =>
       '${_listPath(target, entityId)}/audio';
@@ -44,6 +49,7 @@ class EntityCommentApi {
       EntityCommentTarget.cuisine => '/api/v1/culinary/comments/$cid',
       EntityCommentTarget.event => '/api/v1/events/comments/$cid',
       EntityCommentTarget.karya => '/api/v1/karya/comments/$cid',
+      EntityCommentTarget.photo => '/api/v1/photos/comments/$cid',
     };
   }
 
@@ -63,6 +69,7 @@ class EntityCommentApi {
         EntityCommentTarget.cuisine => 'cuisine_id',
         EntityCommentTarget.event => 'event_id',
         EntityCommentTarget.karya => 'karya_id',
+        EntityCommentTarget.photo => 'photo_ref',
       };
 
   Future<EntityCommentPage> list(

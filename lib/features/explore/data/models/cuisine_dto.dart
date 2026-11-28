@@ -97,6 +97,7 @@ class CuisineDtoItem {
             url: img.url,
             isMain: isMain && !hasMain || (!hasMain && images.isEmpty),
             attribution: img.attribution,
+            photoRef: img.photoRef,
           ),
         );
       }

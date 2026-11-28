@@ -26,6 +26,9 @@ class ChatBubble extends StatelessWidget {
     this.showName = true,
     this.showTime = true,
     this.clustered = false,
+    this.editing = false,
+    this.onEdit,
+    this.onViewHistory,
   });
 
   final ChatMessage message;
@@ -49,6 +52,15 @@ class ChatBubble extends StatelessWidget {
   /// Pesan tengah grup: padding vertikal lebih rapat.
   final bool clustered;
 
+  /// Pesan ini sedang disunting di composer (bingkai sama dengan balas).
+  final bool editing;
+
+  /// Aksi "Sunting" (hanya pesan teks milik sendiri).
+  final VoidCallback? onEdit;
+
+  /// Aksi "Riwayat suntingan" (hanya pesan yang pernah disunting).
+  final VoidCallback? onViewHistory;
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -67,7 +79,7 @@ class ChatBubble extends StatelessWidget {
     final showEdited = message.isEdited && !message.isDeleted;
     final showMeta =
         message.pending || (showTime && timeLabel.isNotEmpty) || showEdited;
-    final frameBubble = highlighted || replyingTo;
+    final frameBubble = highlighted || replyingTo || editing;
     // Player & stiker tanpa reply tampil bare tanpa kotak bubble luar.
     final bareVoice =
         !message.isDeleted &&
@@ -237,6 +249,7 @@ class ChatBubble extends StatelessWidget {
   }
 
   Future<void> _showActions(BuildContext context) async {
+    if (message.pending || message.isDeleted) return;
     final l10n = AppLocalizations.of(context);
     final copyText = _textToCopy(l10n);
     final action = await showModalBottomSheet<String>(
@@ -244,42 +257,55 @@ class ChatBubble extends StatelessWidget {
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (sheetContext) {
-        return Padding(
-          padding: MediaQuery.of(sheetContext).viewInsets,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FTileGroup(
-                children: [
-                  FTile(
-                    title: Text(l10n.chatLongPressReply),
-                    onPress: () => Navigator.pop(sheetContext, 'reply'),
-                  ),
-                  if (copyText != null)
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: MediaQuery.of(sheetContext).viewInsets,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FTileGroup(
+                  children: [
                     FTile(
-                      title: Text(l10n.chatLongPressCopy),
-                      onPress: () => Navigator.pop(sheetContext, 'copy'),
+                      title: Text(l10n.chatLongPressReply),
+                      onPress: () => Navigator.pop(sheetContext, 'reply'),
                     ),
-                  if (onDelete != null &&
-                      !message.pending &&
-                      !message.isDeleted)
+                    if (copyText != null)
+                      FTile(
+                        title: Text(l10n.chatLongPressCopy),
+                        onPress: () => Navigator.pop(sheetContext, 'copy'),
+                      ),
+                    if (onEdit != null)
+                      FTile(
+                        title: Text(l10n.chatLongPressEdit),
+                        onPress: () => Navigator.pop(sheetContext, 'edit'),
+                      ),
+                    if (onViewHistory != null)
+                      FTile(
+                        title: Text(l10n.chatLongPressEditHistory),
+                        onPress: () => Navigator.pop(sheetContext, 'history'),
+                      ),
+                    if (onDelete != null)
+                      FTile(
+                        title: Text(l10n.chatLongPressDelete),
+                        onPress: () => Navigator.pop(sheetContext, 'delete'),
+                      ),
                     FTile(
-                      title: Text(l10n.chatLongPressDelete),
-                      onPress: () => Navigator.pop(sheetContext, 'delete'),
+                      title: Text(l10n.commonCancel),
+                      onPress: () => Navigator.pop(sheetContext),
                     ),
-                  FTile(
-                    title: Text(l10n.commonCancel),
-                    onPress: () => Navigator.pop(sheetContext),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },
     );
     if (!context.mounted) return;
     if (action == 'reply') onReply();
+    if (action == 'edit') onEdit?.call();
+    if (action == 'history') onViewHistory?.call();
     if (action == 'copy' && copyText != null) {
       await Clipboard.setData(ClipboardData(text: copyText));
       if (!context.mounted) return;

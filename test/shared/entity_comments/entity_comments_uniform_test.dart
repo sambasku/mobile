@@ -7,8 +7,8 @@ import 'package:sambasku_mobile/shared/ugc_comment_lemma/ugc_comment_lemma_inter
 
 void main() {
   group('Uniform EntityCommentTarget & EntityComment (#375)', () {
-    test('all 8 targets expose valid voteTargetType and lemma anchor mapping', () {
-      expect(EntityCommentTarget.values.length, 8);
+    test('all 9 targets expose valid voteTargetType and lemma anchor mapping', () {
+      expect(EntityCommentTarget.values.length, 9);
       expect(EntityCommentTarget.word.voteTargetType, 'comment');
       expect(EntityCommentTarget.article.voteTargetType, 'article_comment');
       expect(EntityCommentTarget.jinye.voteTargetType, 'jinye_comment');
@@ -17,8 +17,9 @@ void main() {
       expect(EntityCommentTarget.cuisine.voteTargetType, 'cuisine_comment');
       expect(EntityCommentTarget.event.voteTargetType, 'event_comment');
       expect(EntityCommentTarget.karya.voteTargetType, 'karya_comment');
+      expect(EntityCommentTarget.photo.voteTargetType, 'photo_comment');
 
-      // Jinye has no ugc-comment-lemma anchor; all other 7 do.
+      // Jinye has no ugc-comment-lemma anchor; all other 8 do.
       expect(anchorForEntityCommentTarget(EntityCommentTarget.jinye), isNull);
       for (final t in EntityCommentTarget.values) {
         if (t == EntityCommentTarget.jinye) continue;

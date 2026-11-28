@@ -1532,6 +1532,34 @@
   "voteDeckAgree": "Sudah pas",
   "voteSemanticsUpvote": "Upvote",
   "voteSemanticsDownvote": "Downvote",
+  "voteSeeVoters": "Lihat",
+  "@voteSeeVoters": {
+    "description": "Kontrol di baris vote yang membuka daftar pemilih"
+  },
+  "voteSeeVotersSemantics": "Lihat yang menilai",
+  "@voteSeeVotersSemantics": {
+    "description": "Semantics kontrol daftar pemilih"
+  },
+  "voteVotersTitle": "Yang menilai",
+  "@voteVotersTitle": {
+    "description": "Judul sheet daftar pemilih"
+  },
+  "voteVotersEmpty": "Belum ada yang menilai.",
+  "@voteVotersEmpty": {
+    "description": "Sheet pemilih saat daftar kosong"
+  },
+  "voteVotersLoadFailed": "Gagal memuat yang menilai. Coba lagi.",
+  "@voteVotersLoadFailed": {
+    "description": "Sheet pemilih saat muat gagal"
+  },
+  "voteVotersRetry": "Coba lagi",
+  "@voteVotersRetry": {
+    "description": "Tombol ulang muat daftar pemilih"
+  },
+  "voteVotersLoadMore": "Muat lagi",
+  "@voteVotersLoadMore": {
+    "description": "Tombol halaman berikutnya daftar pemilih"
+  },
   "voteMeaningOrder": "Makna ke-{order} dari {count}",
   "@voteMeaningOrder": {
     "placeholders": {
@@ -5739,6 +5767,14 @@
   "@usahaNoCoordinatesBody": {
     "description": "Isi toast bila usaha tanpa koordinat"
   },
+  "usahaActionMarkOnMap": "Tandai lokasi di peta",
+  "@usahaActionMarkOnMap": {
+    "description": "Judul tile detail usaha bila belum ada koordinat"
+  },
+  "usahaActionMarkOnMapBody": "Usaha ini belum punya titik. Bantu tandai koordinatnya.",
+  "@usahaActionMarkOnMapBody": {
+    "description": "Subtitle tile detail usaha yang mengajak mengisi koordinat"
+  },
   "usahaContributorProposedBy": "Diusulkan oleh",
   "@usahaContributorProposedBy": {
     "description": "Label container apresiasi pengusul di detail usaha/wisata/kuliner/acara"
@@ -5933,8 +5969,6 @@
   "layananCategoryEmpty": "Belum ada nomor",
   "layananPropose": "Usulkan",
   "layananProposeEdit": "Usulkan perbaikan",
-  "layananAmbulance": "Ambulan",
-  "layananFire": "Pemadam kebakaran",
   "layananCall": "Telepon",
   "layananCheckedOn": "Dicek {date}",
   "@layananCheckedOn": {
@@ -5994,6 +6028,10 @@
   "layananMap": "Buka peta",
   "layananName": "Nama instansi",
   "layananCategory": "Kategori",
+  "layananCategoriesFailed": "Kategori belum bisa dimuat. Coba buka lagi nanti.",
+  "@layananCategoriesFailed": {
+    "description": "Pesan saat master kategori layanan gagal dimuat (chip filter)"
+  },
   "layananFormInvalid": "Kategori, nama, minimal satu nomor, dan kecamatan wajib diisi",
   "layananSending": "Mengirim...",
   "layananSubmit": "Kirim usulan",
@@ -6061,9 +6099,9 @@
   "@karyaContributePickSubtitle": {
     "description": "Subjudul sheet pilih jenis usulan karya"
   },
-  "karyaFormQuickHint": "Cukup judul dan nama kreator. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.",
+  "karyaFormQuickHint": "Cukup judul dan nama kreator. Tautan dengar atau tonton boleh diisi sekarang. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.",
   "@karyaFormQuickHint": {
-    "description": "Petunjuk form usul karya cepat (2 field)"
+    "description": "Petunjuk form usul karya cepat"
   },
   "karyaFormTitleHintMusic": "Judul lagu",
   "karyaFormTitleHintFilm": "Judul film",
@@ -6274,6 +6312,26 @@
   "karyaFormTrailerUrlHint": "Opsional - tautan https trailer (YouTube, dll)",
   "@karyaFormTrailerUrlHint": {
     "description": "Hint field URL trailer film"
+  },
+  "karyaFormListenUrl": "Tautan dengar",
+  "@karyaFormListenUrl": {
+    "description": "Label field tautan dengar di form usul lagu"
+  },
+  "karyaFormListenUrlHint": "Opsional - tautan https tempat mendengar (Spotify, YouTube, dll)",
+  "@karyaFormListenUrlHint": {
+    "description": "Hint field tautan dengar form cepat musik"
+  },
+  "karyaFormWatchUrl": "Tautan tonton",
+  "@karyaFormWatchUrl": {
+    "description": "Label field tautan tonton di form usul film"
+  },
+  "karyaFormWatchUrlHint": "Opsional - tautan https tempat menonton, bukan trailer",
+  "@karyaFormWatchUrlHint": {
+    "description": "Hint field tautan tonton form cepat film"
+  },
+  "karyaFormAccessUrlInvalid": "Tautan tidak valid. Pakai https yang lengkap ya.",
+  "@karyaFormAccessUrlInvalid": {
+    "description": "Error saat URL dengar, tonton, atau trailer di form cepat bukan https"
   },
   "karyaFormWaitUpload": "Tunggu upload cover selesai",
   "@karyaFormWaitUpload": {
@@ -6900,6 +6958,14 @@
   "placeCreditAuthor": "Penulis",
   "placeSectionActions": "Aksi",
   "placeActionViewOnMap": "Lihat di peta",
+  "placeActionMarkOnMap": "Tandai lokasi di peta",
+  "@placeActionMarkOnMap": {
+    "description": "Judul tile detail wisata bila belum ada koordinat"
+  },
+  "placeActionMarkOnMapBody": "Tempat ini belum punya titik. Bantu tandai koordinatnya.",
+  "@placeActionMarkOnMapBody": {
+    "description": "Subtitle tile detail wisata yang mengajak mengisi koordinat"
+  },
   "placeActionSuggestEdit": "Usulkan perubahan",
   "placeActionAddPhoto": "Tambah foto",
   "placeAddPhotoLoginGate": "Masuk dulu untuk ikut mengisi",
@@ -7611,10 +7677,6 @@
   "@discussionGenericError": {},
   "discussionCreateTitle": "Mulai diskusi",
   "@discussionCreateTitle": {},
-  "discussionCreateAlertTitle": "Thread kamu dicek dulu sebelum tayang",
-  "@discussionCreateAlertTitle": {},
-  "discussionCreateAlertBody": "Ceritakan apa yang mau kamu tanyakan atau bahas. Foto dan suara opsional. Setelah disetujui, warga lain bisa langsung membalas.",
-  "@discussionCreateAlertBody": {},
   "discussionCreateLoginCta": "Masuk",
   "@discussionCreateLoginCta": {},
   "discussionCreateBodyLabel": "Deskripsi",
@@ -10282,6 +10344,31 @@
   "@karyaCommentsEmpty": {},
   "karyaCommentHint": "Tulis komentar",
   "@karyaCommentHint": {},
+  "photoCommentsTitle": "Komentar foto",
+  "@photoCommentsTitle": {
+    "description": "Judul sheet komentar foto (#387)"
+  },
+  "photoCommentsEmpty": "Belum ada komentar di foto ini. Jadi yang pertama ya.",
+  "@photoCommentsEmpty": {},
+  "photoCommentHint": "Tulis komentar tentang foto ini",
+  "@photoCommentHint": {},
+  "photoCommentsOpen": "Buka komentar foto",
+  "@photoCommentsOpen": {
+    "description": "Label aksesibilitas tombol komentar di pratinjau foto"
+  },
+  "photoCommentsAction": "Komentari",
+  "@photoCommentsAction": {
+    "description": "Teks tombol komentar di pratinjau foto saat belum ada komentar"
+  },
+  "photoCommentsCount": "{count} komentar",
+  "@photoCommentsCount": {
+    "description": "Teks tombol komentar di pratinjau foto saat sudah ada komentar",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "eventMorePhotos": "Lihat lainnya ({count} foto)",
   "@eventMorePhotos": {
     "placeholders": {
@@ -10411,6 +10498,15 @@
   "chatDeleteConfirmBody": "Pesan akan diganti jadi \"Pesan dihapus\".",
   "chatDeleteAction": "Hapus",
   "chatDeleteFailed": "Gagal menghapus pesan",
+  "chatLongPressEdit": "Sunting",
+  "chatLongPressEditHistory": "Riwayat suntingan",
+  "chatEditBarTitle": "Menyunting pesan",
+  "chatEditCancelSemantics": "Batalkan sunting",
+  "chatEditSave": "Simpan perubahan",
+  "chatEditSaved": "Pesan disunting",
+  "chatEditFailed": "Gagal menyunting pesan",
+  "chatEditHistoryTitle": "Riwayat suntingan",
+  "chatEditHistoryFailed": "Gagal memuat riwayat suntingan",
   "chatSendFailed": "Gagal mengirim pesan",
   "chatVoiceSendFailed": "Gagal mengirim voice note",
   "chatRecordSheetTitle": "Rekam voice note",
@@ -11230,6 +11326,10 @@
   "@lemmaMergeSubmit": {
     "description": "CTA kirim usulan gabung"
   },
+  "lemmaMergeSubmitting": "Mengirim...",
+  "@lemmaMergeSubmitting": {
+    "description": "Label tombol kirim usulan gabung saat request sedang berjalan"
+  },
   "lemmaMergeNeedLogin": "Login dulu untuk gabung kata.",
   "@lemmaMergeNeedLogin": {
     "description": "Gabung kata butuh login"
@@ -11343,57 +11443,97 @@
   "@stickerCreateGifTooLarge": {
     "description": "Validasi saat ukuran file GIF melebihi 2 MB"
   },
-  "stickerMemeTextButton": "Teks meme",
-  "@stickerMemeTextButton": {
-    "description": "Tombol untuk membuka editor teks meme di form buat stiker"
+  "stickerTextButton": "Tambahkan teks",
+  "@stickerTextButton": {
+    "description": "Tombol untuk membuka editor teks di form buat stiker"
   },
-  "stickerMemeEditorTitle": "Teks meme",
-  "@stickerMemeEditorTitle": {
-    "description": "Judul sheet editor teks meme"
+  "stickerTextEditorTitle": "Tambahkan teks",
+  "@stickerTextEditorTitle": {
+    "description": "Judul sheet editor teks"
   },
-  "stickerMemeTopLabel": "Teks atas",
-  "@stickerMemeTopLabel": {
-    "description": "Label field teks di bagian atas gambar"
+  "stickerTextTopLabel": "Teks atas",
+  "@stickerTextTopLabel": {
+    "description": "Label kolom teks baris atas di editor teks stiker"
   },
-  "stickerMemeBottomLabel": "Teks bawah",
-  "@stickerMemeBottomLabel": {
-    "description": "Label field teks di bagian bawah gambar"
+  "stickerTextBottomLabel": "Teks bawah",
+  "@stickerTextBottomLabel": {
+    "description": "Label kolom teks baris bawah di editor teks stiker"
   },
-  "stickerMemeInputHint": "Kosongkan kalau tidak perlu",
-  "@stickerMemeInputHint": {
-    "description": "Hint untuk field teks meme yang boleh dikosongkan"
+  "stickerTextTabTop": "Atas",
+  "@stickerTextTabTop": {
+    "description": "Tab untuk mengedit teks atas"
   },
-  "stickerMemeApply": "Pakai teks",
-  "@stickerMemeApply": {
-    "description": "Tombol simpan teks meme ke gambar stiker"
+  "stickerTextTabBottom": "Bawah",
+  "@stickerTextTabBottom": {
+    "description": "Tab untuk mengedit teks bawah"
   },
-  "stickerMemeTextColorLabel": "Warna teks",
-  "@stickerMemeTextColorLabel": {
-    "description": "Label baris pilihan warna teks meme"
+  "stickerTextAlignLeft": "Rata kiri",
+  "@stickerTextAlignLeft": {
+    "description": "Label semantik tombol rata kiri teks"
   },
-  "stickerMemeBorderColorLabel": "Warna border",
-  "@stickerMemeBorderColorLabel": {
-    "description": "Label baris pilihan warna border (outline) teks meme"
+  "stickerTextAlignCenter": "Rata tengah",
+  "@stickerTextAlignCenter": {
+    "description": "Label semantik tombol rata tengah teks"
   },
-  "stickerMemeColorWhite": "Putih",
-  "@stickerMemeColorWhite": {
-    "description": "Nama warna putih untuk pilihan teks meme"
+  "stickerTextAlignRight": "Rata kanan",
+  "@stickerTextAlignRight": {
+    "description": "Label semantik tombol rata kanan teks"
   },
-  "stickerMemeColorBlack": "Hitam",
-  "@stickerMemeColorBlack": {
-    "description": "Nama warna hitam untuk pilihan teks meme"
+  "stickerTextInputHint": "Kosongkan kalau tidak perlu",
+  "@stickerTextInputHint": {
+    "description": "Hint untuk field teks yang boleh dikosongkan"
   },
-  "stickerMemeColorYellow": "Kuning",
-  "@stickerMemeColorYellow": {
-    "description": "Nama warna kuning untuk pilihan teks meme"
+  "stickerTextApply": "Pakai teks",
+  "@stickerTextApply": {
+    "description": "Tombol simpan teks ke gambar stiker"
   },
-  "stickerMemeColorRed": "Merah",
-  "@stickerMemeColorRed": {
-    "description": "Nama warna merah untuk pilihan teks meme"
+  "stickerTextColorLabel": "Warna teks",
+  "@stickerTextColorLabel": {
+    "description": "Label baris pilihan warna teks"
   },
-  "stickerMemeColorBlue": "Biru",
-  "@stickerMemeColorBlue": {
-    "description": "Nama warna biru untuk pilihan teks meme"
+  "stickerTextBorderColorLabel": "Warna border",
+  "@stickerTextBorderColorLabel": {
+    "description": "Label baris pilihan warna border (outline) teks"
+  },
+  "stickerTextColorWhite": "Putih",
+  "@stickerTextColorWhite": {
+    "description": "Nama warna putih untuk pilihan teks"
+  },
+  "stickerTextColorBlack": "Hitam",
+  "@stickerTextColorBlack": {
+    "description": "Nama warna hitam untuk pilihan teks"
+  },
+  "stickerTextColorYellow": "Kuning",
+  "@stickerTextColorYellow": {
+    "description": "Nama warna kuning untuk pilihan teks"
+  },
+  "stickerTextColorRed": "Merah",
+  "@stickerTextColorRed": {
+    "description": "Nama warna merah untuk pilihan teks"
+  },
+  "stickerTextColorBlue": "Biru",
+  "@stickerTextColorBlue": {
+    "description": "Nama warna biru untuk pilihan teks"
+  },
+  "stickerTextColorCustom": "Warna lain",
+  "@stickerTextColorCustom": {
+    "description": "Label semantik tombol warna bebas (color picker) di editor teks stiker"
+  },
+  "stickerTextColorPickerArea": "Saturasi dan kecerahan",
+  "@stickerTextColorPickerArea": {
+    "description": "Label semantik area pilih saturasi dan kecerahan warna"
+  },
+  "stickerTextColorPickerHue": "Corak warna",
+  "@stickerTextColorPickerHue": {
+    "description": "Label semantik strip pilih corak warna (hue)"
+  },
+  "stickerTextFontSizeLabel": "Ukuran huruf",
+  "@stickerTextFontSizeLabel": {
+    "description": "Label slider ukuran huruf di editor teks stiker"
+  },
+  "stickerTextVerticalPositionLabel": "Posisi vertikal",
+  "@stickerTextVerticalPositionLabel": {
+    "description": "Label slider posisi vertikal teks di editor stiker"
   },
   "stickerCreateLimitReached": "Custom stiker kamu sudah penuh (maksimal 20). Hapus stiker lama dulu ya.",
   "@stickerCreateLimitReached": {
@@ -11484,6 +11624,33 @@
   },
   "historyEntityNotFound": "Data tidak ditemukan",
   "historyEmptyHintEntity": "Perubahan yang terjadi mulai sekarang akan muncul di sini.",
+  "historyLabelBefore": "Sebelum",
+  "@historyLabelBefore": {
+    "description": "Label blok nilai sebelum perubahan di kartu diff riwayat"
+  },
+  "historyLabelAfter": "Sesudah",
+  "@historyLabelAfter": {
+    "description": "Label blok nilai sesudah perubahan di kartu diff riwayat"
+  },
+  "historyBadgeAdded": "Ditambahkan",
+  "@historyBadgeAdded": {
+    "description": "Label status penambahan konten di kartu diff riwayat"
+  },
+  "historyBadgeRemoved": "Dihapus",
+  "@historyBadgeRemoved": {
+    "description": "Label status penghapusan konten di kartu diff riwayat"
+  },
+  "historyFieldUsageLabels": "Label penggunaan",
+  "historyFieldGroups": "Kelompok makna",
+  "historyFieldCreatedWords": "Kata baru",
+  "historyExpandText": "Selengkapnya",
+  "@historyExpandText": {
+    "description": "Tombol perluas teks panjang di kartu diff riwayat"
+  },
+  "historyCollapseText": "Ringkas",
+  "@historyCollapseText": {
+    "description": "Tombol ringkas teks panjang di kartu diff riwayat"
+  },
   "placeHistoryBody": "Lihat apa saja yang berubah di data wisata ini.",
   "cuisineHistoryBody": "Lihat apa saja yang berubah di data kuliner ini.",
   "usahaHistoryBody": "Lihat apa saja yang berubah di data usaha ini.",
@@ -11685,5 +11852,53 @@
   "feedbackThanks": "Terima kasih, masukan kamu sudah kami terima",
   "@feedbackThanks": {
     "description": "Toast sukses setelah kirim kritik dan saran"
+  },
+  "feedKindAvatarUpdate": "Foto profil",
+  "@feedKindAvatarUpdate": {
+    "description": "Label jenis aktivitas ubah foto profil di feed"
+  },
+  "profileAvatarVisibilitySheetTitle": "Tampilkan di feed publik?",
+  "@profileAvatarVisibilitySheetTitle": {
+    "description": "Judul bottom sheet pilihan visibilitas saat mengunggah foto profil"
+  },
+  "profileAvatarVisibilitySheetSubtitle": "Jika dimatikan, riwayat ubah foto profil ini hanya terlihat olehmu.",
+  "@profileAvatarVisibilitySheetSubtitle": {
+    "description": "Penjelasan singkat pilihan visibilitas foto profil di feed"
+  },
+  "profileAvatarVisibilityPublicSwitch": "Tampilkan di feed publik",
+  "@profileAvatarVisibilityPublicSwitch": {
+    "description": "Label switch untuk menampilkan riwayat ubah foto profil ke publik"
+  },
+  "profileAvatarVisibilitySaveCta": "Simpan foto",
+  "@profileAvatarVisibilitySaveCta": {
+    "description": "Tombol konfirmasi simpan foto profil pada bottom sheet visibilitas"
+  },
+  "profileAvatarVisibilityOwnerOnlyBadge": "Hanya saya",
+  "@profileAvatarVisibilityOwnerOnlyBadge": {
+    "description": "Badge penanda item aktivitas hanya terlihat oleh pemilik akun"
+  },
+  "profileAvatarVisibilityActionTitle": "Visibilitas riwayat foto profil",
+  "@profileAvatarVisibilityActionTitle": {
+    "description": "Judul bottom sheet ubah visibilitas per item di timeline profil"
+  },
+  "profileAvatarVisibilityHideAction": "Sembunyikan dari publik",
+  "@profileAvatarVisibilityHideAction": {
+    "description": "Aksi menyembunyikan riwayat ubah foto profil dari publik"
+  },
+  "profileAvatarVisibilityShowAction": "Tampilkan ke publik",
+  "@profileAvatarVisibilityShowAction": {
+    "description": "Aksi menampilkan kembali riwayat ubah foto profil ke publik"
+  },
+  "profileAvatarVisibilityUpdatedPublic": "Riwayat foto profil ditampilkan ke publik",
+  "@profileAvatarVisibilityUpdatedPublic": {
+    "description": "Toast sukses mengubah visibilitas riwayat foto profil menjadi publik"
+  },
+  "profileAvatarVisibilityUpdatedPrivate": "Riwayat foto profil disembunyikan dari publik",
+  "@profileAvatarVisibilityUpdatedPrivate": {
+    "description": "Toast sukses menyembunyikan riwayat foto profil dari publik"
+  },
+  "profileAvatarVisibilityUpdateFailed": "Gagal mengubah visibilitas. Coba lagi ya.",
+  "@profileAvatarVisibilityUpdateFailed": {
+    "description": "Toast gagal mengubah visibilitas riwayat foto profil"
   }
 }

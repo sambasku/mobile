@@ -1,5 +1,11 @@
+import 'package:forui/forui.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../shared/entity_comments/entity_comment.dart';
+import '../../shared/entity_comments/entity_comment_providers.dart';
+import '../../shared/entity_comments/entity_comments_section.dart';
 import '../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../shared/widgets/image_credit.dart';
 import '../models/image_attribution.dart';
@@ -10,11 +16,14 @@ import '../utils/display_image_url.dart';
 ///
 /// [urls] boleh satu atau banyak; [initialIndex] memilih halaman awal.
 /// [credits] sejajar dengan [urls] (null = tanpa kredit).
+/// [photoKeys] sejajar dengan [urls]: `<kind>/<ref>` foto untuk komentar (#387);
+/// null = foto tanpa komentar (poster, foto stock, dll).
 /// Dipakai lintas fitur (detail kata, kontribusi, dll.).
 Future<void> showImagePreview(
   BuildContext context, {
   required List<String> urls,
   List<ImageAttribution?> credits = const [],
+  List<String?> photoKeys = const [],
   int initialIndex = 0,
 }) {
   final keep = [
@@ -39,6 +48,9 @@ Future<void> showImagePreview(
           credits: [
             for (final i in keep) i < credits.length ? credits[i] : null,
           ],
+          photoKeys: [
+            for (final i in keep) i < photoKeys.length ? photoKeys[i] : null,
+          ],
           initialIndex: index,
         ),
       ),
@@ -53,11 +65,13 @@ class ImagePreview extends StatefulWidget {
     super.key,
     required this.urls,
     this.credits = const [],
+    this.photoKeys = const [],
     this.initialIndex = 0,
   });
 
   final List<String> urls;
   final List<ImageAttribution?> credits;
+  final List<String?> photoKeys;
   final int initialIndex;
 
   @override
@@ -89,6 +103,9 @@ class _ImagePreviewState extends State<ImagePreview> {
     final credit = _index < widget.credits.length
         ? widget.credits[_index]
         : null;
+    final photoKey = _index < widget.photoKeys.length
+        ? widget.photoKeys[_index]
+        : null;
 
     return Material(
       type: MaterialType.transparency,
@@ -111,6 +128,12 @@ class _ImagePreviewState extends State<ImagePreview> {
                 icon: const Icon(Icons.close, color: Colors.white),
               ),
             ),
+            if (photoKey != null)
+              Positioned(
+                left: 12,
+                bottom: multi ? 36 : 8,
+                child: _PhotoCommentButton(photoKey: photoKey),
+              ),
             if (credit != null)
               Positioned(
                 left: 16,
@@ -176,6 +199,65 @@ class _ZoomableNetworkImage extends StatelessWidget {
             Icons.broken_image_outlined,
             color: Colors.white54,
             size: 48,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tombol komentar foto + jumlah (#387). Buka sheet komentar seragam.
+class _PhotoCommentButton extends ConsumerWidget {
+  const _PhotoCommentButton({required this.photoKey});
+
+  final String photoKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final key = EntityCommentListKey(EntityCommentTarget.photo, photoKey);
+    final count = ref
+            .watch(entityCommentListControllerProvider(key))
+            .value
+            ?.totalLoadedCount ??
+        0;
+    return Semantics(
+      button: true,
+      label: l10n.photoCommentsOpen,
+      child: GestureDetector(
+        onTap: () => showEntityCommentsSheet(
+          context,
+          target: EntityCommentTarget.photo,
+          entityId: photoKey,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  FLucideIcons.messageSquare,
+                  size: 16,
+                  color: Colors.white,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  count > 0
+                      ? l10n.photoCommentsCount(formatRibuan(count))
+                      : l10n.photoCommentsAction,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

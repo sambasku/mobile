@@ -8,6 +8,7 @@ abstract class RegisterDeviceRequestDto with _$RegisterDeviceRequestDto {
   const factory RegisterDeviceRequestDto({
     required String udid,
     @JsonKey(name: 'fcm_token') required String fcmToken,
+    @Default('android') String platform,
   }) = _RegisterDeviceRequestDto;
 
   factory RegisterDeviceRequestDto.fromJson(Map<String, dynamic> json) =>

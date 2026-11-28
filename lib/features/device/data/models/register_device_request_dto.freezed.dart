@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$RegisterDeviceRequestDto {
 
- String get udid;@JsonKey(name: 'fcm_token') String get fcmToken;
+ String get udid;@JsonKey(name: 'fcm_token') String get fcmToken; String get platform;
 /// Create a copy of RegisterDeviceRequestDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $RegisterDeviceRequestDtoCopyWith<RegisterDeviceRequestDto> get copyWith => _$Re
 @override
 bool operator ==(Object other) {
   final _this = this as RegisterDeviceRequestDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegisterDeviceRequestDto&&(identical(other.udid, _this.udid) || other.udid == _this.udid)&&(identical(other.fcmToken, _this.fcmToken) || other.fcmToken == _this.fcmToken));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegisterDeviceRequestDto&&(identical(other.udid, _this.udid) || other.udid == _this.udid)&&(identical(other.fcmToken, _this.fcmToken) || other.fcmToken == _this.fcmToken)&&(identical(other.platform, _this.platform) || other.platform == _this.platform));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RegisterDeviceRequestDto;
-  return Object.hash(runtimeType,_this.udid,_this.fcmToken);
+  return Object.hash(runtimeType,_this.udid,_this.fcmToken,_this.platform);
 }
 
 @override
 String toString() {
   final _this = this as RegisterDeviceRequestDto;
-  return 'RegisterDeviceRequestDto(udid: ${_this.udid}, fcmToken: ${_this.fcmToken})';
+  return 'RegisterDeviceRequestDto(udid: ${_this.udid}, fcmToken: ${_this.fcmToken}, platform: ${_this.platform})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $RegisterDeviceRequestDtoCopyWith<$Res>  {
   factory $RegisterDeviceRequestDtoCopyWith(RegisterDeviceRequestDto value, $Res Function(RegisterDeviceRequestDto) _then) = _$RegisterDeviceRequestDtoCopyWithImpl;
 @useResult
 $Res call({
- String udid,@JsonKey(name: 'fcm_token') String fcmToken
+ String udid,@JsonKey(name: 'fcm_token') String fcmToken, String platform
 });
 
 
@@ -71,10 +71,11 @@ class _$RegisterDeviceRequestDtoCopyWithImpl<$Res>
 
 /// Create a copy of RegisterDeviceRequestDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? udid = null,Object? fcmToken = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? udid = null,Object? fcmToken = null,Object? platform = null,}) {
   return _then(RegisterDeviceRequestDto(
 udid: null == udid ? _self.udid : udid // ignore: cast_nullable_to_non_nullable
 as String,fcmToken: null == fcmToken ? _self.fcmToken : fcmToken // ignore: cast_nullable_to_non_nullable
+as String,platform: null == platform ? _self.platform : platform // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -160,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String udid, @JsonKey(name: 'fcm_token')  String fcmToken)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String udid, @JsonKey(name: 'fcm_token')  String fcmToken,  String platform)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RegisterDeviceRequestDto() when $default != null:
-return $default(_that.udid,_that.fcmToken);case _:
+return $default(_that.udid,_that.fcmToken,_that.platform);case _:
   return orElse();
 
 }
@@ -181,10 +182,10 @@ return $default(_that.udid,_that.fcmToken);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String udid, @JsonKey(name: 'fcm_token')  String fcmToken)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String udid, @JsonKey(name: 'fcm_token')  String fcmToken,  String platform)  $default,) {final _that = this;
 switch (_that) {
 case _RegisterDeviceRequestDto():
-return $default(_that.udid,_that.fcmToken);case _:
+return $default(_that.udid,_that.fcmToken,_that.platform);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +202,10 @@ return $default(_that.udid,_that.fcmToken);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String udid, @JsonKey(name: 'fcm_token')  String fcmToken)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String udid, @JsonKey(name: 'fcm_token')  String fcmToken,  String platform)?  $default,) {final _that = this;
 switch (_that) {
 case _RegisterDeviceRequestDto() when $default != null:
-return $default(_that.udid,_that.fcmToken);case _:
+return $default(_that.udid,_that.fcmToken,_that.platform);case _:
   return null;
 
 }
@@ -216,11 +217,12 @@ return $default(_that.udid,_that.fcmToken);case _:
 @JsonSerializable()
 
 class _RegisterDeviceRequestDto implements RegisterDeviceRequestDto {
-  const _RegisterDeviceRequestDto({required this.udid, @JsonKey(name: 'fcm_token') required this.fcmToken});
+  const _RegisterDeviceRequestDto({required this.udid, @JsonKey(name: 'fcm_token') required this.fcmToken, this.platform = 'android'});
   factory _RegisterDeviceRequestDto.fromJson(Map<String, dynamic> json) => _$RegisterDeviceRequestDtoFromJson(json);
 
 @override final  String udid;
 @override@JsonKey(name: 'fcm_token') final  String fcmToken;
+@override@JsonKey() final  String platform;
 
 /// Create a copy of RegisterDeviceRequestDto
 /// with the given fields replaced by the non-null parameter values.
@@ -235,18 +237,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegisterDeviceRequestDto&&(identical(other.udid, udid) || other.udid == udid)&&(identical(other.fcmToken, fcmToken) || other.fcmToken == fcmToken));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegisterDeviceRequestDto&&(identical(other.udid, udid) || other.udid == udid)&&(identical(other.fcmToken, fcmToken) || other.fcmToken == fcmToken)&&(identical(other.platform, platform) || other.platform == platform));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,udid,fcmToken);
+    return Object.hash(runtimeType,udid,fcmToken,platform);
 }
 
 @override
 String toString() {
-    return 'RegisterDeviceRequestDto(udid: $udid, fcmToken: $fcmToken)';
+    return 'RegisterDeviceRequestDto(udid: $udid, fcmToken: $fcmToken, platform: $platform)';
 }
 
 
@@ -257,7 +259,7 @@ abstract mixin class _$RegisterDeviceRequestDtoCopyWith<$Res> implements $Regist
   factory _$RegisterDeviceRequestDtoCopyWith(_RegisterDeviceRequestDto value, $Res Function(_RegisterDeviceRequestDto) _then) = __$RegisterDeviceRequestDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String udid,@JsonKey(name: 'fcm_token') String fcmToken
+ String udid,@JsonKey(name: 'fcm_token') String fcmToken, String platform
 });
 
 
@@ -274,10 +276,11 @@ class __$RegisterDeviceRequestDtoCopyWithImpl<$Res>
 
 /// Create a copy of RegisterDeviceRequestDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? udid = null,Object? fcmToken = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? udid = null,Object? fcmToken = null,Object? platform = null,}) {
   return _then(_RegisterDeviceRequestDto(
 udid: null == udid ? _self.udid : udid // ignore: cast_nullable_to_non_nullable
 as String,fcmToken: null == fcmToken ? _self.fcmToken : fcmToken // ignore: cast_nullable_to_non_nullable
+as String,platform: null == platform ? _self.platform : platform // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

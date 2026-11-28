@@ -46,6 +46,21 @@ Future<List<LayananEntry>> list({
     return items.whereType<Map>().map((raw) => _entry(raw)).toList();
   }
 
+  Future<List<LayananCategoryOption>> categories() async {
+    final res = await _dio.get<dynamic>('/api/v1/layanan-categories');
+    final items = _map(res.data)['items'];
+    if (items is! List) return const [];
+    return items.whereType<Map>().map((raw) {
+      return LayananCategoryOption(
+        id: '${raw['id']}',
+        name: '${raw['name']}',
+        shortLabel: '${raw['short_label']}',
+        icon: '${raw['icon']}',
+        isArchived: raw['status'] == 'archived',
+      );
+    }).toList();
+  }
+
   Future<LayananEntry?> bySlug(String slug) async {
     try {
       final res = await _dio.get<dynamic>(

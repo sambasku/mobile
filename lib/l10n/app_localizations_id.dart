@@ -1745,6 +1745,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get voteSemanticsDownvote => 'Downvote';
 
   @override
+  String get voteSeeVoters => 'Lihat';
+
+  @override
+  String get voteSeeVotersSemantics => 'Lihat yang menilai';
+
+  @override
+  String get voteVotersTitle => 'Yang menilai';
+
+  @override
+  String get voteVotersEmpty => 'Belum ada yang menilai.';
+
+  @override
+  String get voteVotersLoadFailed => 'Gagal memuat yang menilai. Coba lagi.';
+
+  @override
+  String get voteVotersRetry => 'Coba lagi';
+
+  @override
+  String get voteVotersLoadMore => 'Muat lagi';
+
+  @override
   String voteMeaningOrder(int order, int count) {
     final intl.NumberFormat orderNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -7276,6 +7297,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Kami belum punya koordinatnya, jadi belum bisa dibuka di peta.';
 
   @override
+  String get usahaActionMarkOnMap => 'Tandai lokasi di peta';
+
+  @override
+  String get usahaActionMarkOnMapBody =>
+      'Usaha ini belum punya titik. Bantu tandai koordinatnya.';
+
+  @override
   String get usahaContributorProposedBy => 'Diusulkan oleh';
 
   @override
@@ -7647,12 +7675,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get layananProposeEdit => 'Usulkan perbaikan';
 
   @override
-  String get layananAmbulance => 'Ambulan';
-
-  @override
-  String get layananFire => 'Pemadam kebakaran';
-
-  @override
   String get layananCall => 'Telepon';
 
   @override
@@ -7727,6 +7749,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get layananCategory => 'Kategori';
+
+  @override
+  String get layananCategoriesFailed =>
+      'Kategori belum bisa dimuat. Coba buka lagi nanti.';
 
   @override
   String get layananFormInvalid =>
@@ -7852,7 +7878,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFormQuickHint =>
-      'Cukup judul dan nama kreator. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.';
+      'Cukup judul dan nama kreator. Tautan dengar atau tonton boleh diisi sekarang. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.';
 
   @override
   String get karyaFormTitleHintMusic => 'Judul lagu';
@@ -8291,6 +8317,24 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get karyaFormTrailerUrlHint =>
       'Opsional - tautan https trailer (YouTube, dll)';
+
+  @override
+  String get karyaFormListenUrl => 'Tautan dengar';
+
+  @override
+  String get karyaFormListenUrlHint =>
+      'Opsional - tautan https tempat mendengar (Spotify, YouTube, dll)';
+
+  @override
+  String get karyaFormWatchUrl => 'Tautan tonton';
+
+  @override
+  String get karyaFormWatchUrlHint =>
+      'Opsional - tautan https tempat menonton, bukan trailer';
+
+  @override
+  String get karyaFormAccessUrlInvalid =>
+      'Tautan tidak valid. Pakai https yang lengkap ya.';
 
   @override
   String get karyaFormWaitUpload => 'Tunggu upload cover selesai';
@@ -9162,6 +9206,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get placeActionViewOnMap => 'Lihat di peta';
+
+  @override
+  String get placeActionMarkOnMap => 'Tandai lokasi di peta';
+
+  @override
+  String get placeActionMarkOnMapBody =>
+      'Tempat ini belum punya titik. Bantu tandai koordinatnya.';
 
   @override
   String get placeActionSuggestEdit => 'Usulkan perubahan';
@@ -10476,14 +10527,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get discussionCreateTitle => 'Mulai diskusi';
-
-  @override
-  String get discussionCreateAlertTitle =>
-      'Thread kamu dicek dulu sebelum tayang';
-
-  @override
-  String get discussionCreateAlertBody =>
-      'Ceritakan apa yang mau kamu tanyakan atau bahas. Foto dan suara opsional. Setelah disetujui, warga lain bisa langsung membalas.';
 
   @override
   String get discussionCreateLoginCta => 'Masuk';
@@ -13329,6 +13372,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaCommentHint => 'Tulis komentar';
 
   @override
+  String get photoCommentsTitle => 'Komentar foto';
+
+  @override
+  String get photoCommentsEmpty =>
+      'Belum ada komentar di foto ini. Jadi yang pertama ya.';
+
+  @override
+  String get photoCommentHint => 'Tulis komentar tentang foto ini';
+
+  @override
+  String get photoCommentsOpen => 'Buka komentar foto';
+
+  @override
+  String get photoCommentsAction => 'Komentari';
+
+  @override
+  String photoCommentsCount(String count) {
+    return '$count komentar';
+  }
+
+  @override
   String eventMorePhotos(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -13471,6 +13535,33 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get chatDeleteFailed => 'Gagal menghapus pesan';
+
+  @override
+  String get chatLongPressEdit => 'Sunting';
+
+  @override
+  String get chatLongPressEditHistory => 'Riwayat suntingan';
+
+  @override
+  String get chatEditBarTitle => 'Menyunting pesan';
+
+  @override
+  String get chatEditCancelSemantics => 'Batalkan sunting';
+
+  @override
+  String get chatEditSave => 'Simpan perubahan';
+
+  @override
+  String get chatEditSaved => 'Pesan disunting';
+
+  @override
+  String get chatEditFailed => 'Gagal menyunting pesan';
+
+  @override
+  String get chatEditHistoryTitle => 'Riwayat suntingan';
+
+  @override
+  String get chatEditHistoryFailed => 'Gagal memuat riwayat suntingan';
 
   @override
   String get chatSendFailed => 'Gagal mengirim pesan';
@@ -14131,6 +14222,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get lemmaMergeSubmit => 'Kirim';
 
   @override
+  String get lemmaMergeSubmitting => 'Mengirim...';
+
+  @override
   String get lemmaMergeNeedLogin => 'Login dulu untuk gabung kata.';
 
   @override
@@ -14221,43 +14315,73 @@ class AppLocalizationsId extends AppLocalizations {
   String get stickerCreateGifTooLarge => 'Ukuran GIF maksimal 2 MB';
 
   @override
-  String get stickerMemeTextButton => 'Teks meme';
+  String get stickerTextButton => 'Tambahkan teks';
 
   @override
-  String get stickerMemeEditorTitle => 'Teks meme';
+  String get stickerTextEditorTitle => 'Tambahkan teks';
 
   @override
-  String get stickerMemeTopLabel => 'Teks atas';
+  String get stickerTextTopLabel => 'Teks atas';
 
   @override
-  String get stickerMemeBottomLabel => 'Teks bawah';
+  String get stickerTextBottomLabel => 'Teks bawah';
 
   @override
-  String get stickerMemeInputHint => 'Kosongkan kalau tidak perlu';
+  String get stickerTextTabTop => 'Atas';
 
   @override
-  String get stickerMemeApply => 'Pakai teks';
+  String get stickerTextTabBottom => 'Bawah';
 
   @override
-  String get stickerMemeTextColorLabel => 'Warna teks';
+  String get stickerTextAlignLeft => 'Rata kiri';
 
   @override
-  String get stickerMemeBorderColorLabel => 'Warna border';
+  String get stickerTextAlignCenter => 'Rata tengah';
 
   @override
-  String get stickerMemeColorWhite => 'Putih';
+  String get stickerTextAlignRight => 'Rata kanan';
 
   @override
-  String get stickerMemeColorBlack => 'Hitam';
+  String get stickerTextInputHint => 'Kosongkan kalau tidak perlu';
 
   @override
-  String get stickerMemeColorYellow => 'Kuning';
+  String get stickerTextApply => 'Pakai teks';
 
   @override
-  String get stickerMemeColorRed => 'Merah';
+  String get stickerTextColorLabel => 'Warna teks';
 
   @override
-  String get stickerMemeColorBlue => 'Biru';
+  String get stickerTextBorderColorLabel => 'Warna border';
+
+  @override
+  String get stickerTextColorWhite => 'Putih';
+
+  @override
+  String get stickerTextColorBlack => 'Hitam';
+
+  @override
+  String get stickerTextColorYellow => 'Kuning';
+
+  @override
+  String get stickerTextColorRed => 'Merah';
+
+  @override
+  String get stickerTextColorBlue => 'Biru';
+
+  @override
+  String get stickerTextColorCustom => 'Warna lain';
+
+  @override
+  String get stickerTextColorPickerArea => 'Saturasi dan kecerahan';
+
+  @override
+  String get stickerTextColorPickerHue => 'Corak warna';
+
+  @override
+  String get stickerTextFontSizeLabel => 'Ukuran huruf';
+
+  @override
+  String get stickerTextVerticalPositionLabel => 'Posisi vertikal';
 
   @override
   String get stickerCreateLimitReached =>
@@ -14331,6 +14455,33 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get historyEmptyHintEntity =>
       'Perubahan yang terjadi mulai sekarang akan muncul di sini.';
+
+  @override
+  String get historyLabelBefore => 'Sebelum';
+
+  @override
+  String get historyLabelAfter => 'Sesudah';
+
+  @override
+  String get historyBadgeAdded => 'Ditambahkan';
+
+  @override
+  String get historyBadgeRemoved => 'Dihapus';
+
+  @override
+  String get historyFieldUsageLabels => 'Label penggunaan';
+
+  @override
+  String get historyFieldGroups => 'Kelompok makna';
+
+  @override
+  String get historyFieldCreatedWords => 'Kata baru';
+
+  @override
+  String get historyExpandText => 'Selengkapnya';
+
+  @override
+  String get historyCollapseText => 'Ringkas';
 
   @override
   String get placeHistoryBody =>
@@ -14516,6 +14667,47 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get feedbackThanks => 'Terima kasih, masukan kamu sudah kami terima';
+
+  @override
+  String get feedKindAvatarUpdate => 'Foto profil';
+
+  @override
+  String get profileAvatarVisibilitySheetTitle => 'Tampilkan di feed publik?';
+
+  @override
+  String get profileAvatarVisibilitySheetSubtitle =>
+      'Jika dimatikan, riwayat ubah foto profil ini hanya terlihat olehmu.';
+
+  @override
+  String get profileAvatarVisibilityPublicSwitch => 'Tampilkan di feed publik';
+
+  @override
+  String get profileAvatarVisibilitySaveCta => 'Simpan foto';
+
+  @override
+  String get profileAvatarVisibilityOwnerOnlyBadge => 'Hanya saya';
+
+  @override
+  String get profileAvatarVisibilityActionTitle =>
+      'Visibilitas riwayat foto profil';
+
+  @override
+  String get profileAvatarVisibilityHideAction => 'Sembunyikan dari publik';
+
+  @override
+  String get profileAvatarVisibilityShowAction => 'Tampilkan ke publik';
+
+  @override
+  String get profileAvatarVisibilityUpdatedPublic =>
+      'Riwayat foto profil ditampilkan ke publik';
+
+  @override
+  String get profileAvatarVisibilityUpdatedPrivate =>
+      'Riwayat foto profil disembunyikan dari publik';
+
+  @override
+  String get profileAvatarVisibilityUpdateFailed =>
+      'Gagal mengubah visibilitas. Coba lagi ya.';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -16256,6 +16448,27 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get voteSemanticsDownvote => 'Downvote';
+
+  @override
+  String get voteSeeVoters => 'Lihat';
+
+  @override
+  String get voteSeeVotersSemantics => 'Lihat yang menilai';
+
+  @override
+  String get voteVotersTitle => 'Yang menilai';
+
+  @override
+  String get voteVotersEmpty => 'Belum ada yang menilai.';
+
+  @override
+  String get voteVotersLoadFailed => 'Gagal memuat yang menilai. Coba lagi.';
+
+  @override
+  String get voteVotersRetry => 'Coba lagi';
+
+  @override
+  String get voteVotersLoadMore => 'Muat lagi';
 
   @override
   String voteMeaningOrder(int order, int count) {
@@ -21705,6 +21918,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Kami belum punya koordinatnya, jadi belum bisa dibuka di peta.';
 
   @override
+  String get usahaActionMarkOnMap => 'Tandai lokasi di peta';
+
+  @override
+  String get usahaActionMarkOnMapBody =>
+      'Usaha ini belum punya titik. Bantu tandai koordinatnya.';
+
+  @override
   String get usahaContributorProposedBy => 'Diusulkan oleh';
 
   @override
@@ -22076,12 +22296,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get layananProposeEdit => 'Usulkan perbaikan';
 
   @override
-  String get layananAmbulance => 'Ambulan';
-
-  @override
-  String get layananFire => 'Pemadam kebakaran';
-
-  @override
   String get layananCall => 'Telepon';
 
   @override
@@ -22156,6 +22370,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get layananCategory => 'Kategori';
+
+  @override
+  String get layananCategoriesFailed =>
+      'Kategori belum bisa dimuat. Coba buka lagi nanti.';
 
   @override
   String get layananFormInvalid =>
@@ -22281,7 +22499,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFormQuickHint =>
-      'Cukup judul dan nama kreator. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.';
+      'Cukup judul dan nama kreator. Tautan dengar atau tonton boleh diisi sekarang. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.';
 
   @override
   String get karyaFormTitleHintMusic => 'Judul lagu';
@@ -22720,6 +22938,24 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get karyaFormTrailerUrlHint =>
       'Opsional - tautan https trailer (YouTube, dll)';
+
+  @override
+  String get karyaFormListenUrl => 'Tautan dengar';
+
+  @override
+  String get karyaFormListenUrlHint =>
+      'Opsional - tautan https tempat mendengar (Spotify, YouTube, dll)';
+
+  @override
+  String get karyaFormWatchUrl => 'Tautan tonton';
+
+  @override
+  String get karyaFormWatchUrlHint =>
+      'Opsional - tautan https tempat menonton, bukan trailer';
+
+  @override
+  String get karyaFormAccessUrlInvalid =>
+      'Tautan tidak valid. Pakai https yang lengkap ya.';
 
   @override
   String get karyaFormWaitUpload => 'Tunggu upload cover selesai';
@@ -23591,6 +23827,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get placeActionViewOnMap => 'Lihat di peta';
+
+  @override
+  String get placeActionMarkOnMap => 'Tandai lokasi di peta';
+
+  @override
+  String get placeActionMarkOnMapBody =>
+      'Tempat ini belum punya titik. Bantu tandai koordinatnya.';
 
   @override
   String get placeActionSuggestEdit => 'Usulkan perubahan';
@@ -24905,14 +25148,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get discussionCreateTitle => 'Mulai diskusi';
-
-  @override
-  String get discussionCreateAlertTitle =>
-      'Thread kamu dicek dulu sebelum tayang';
-
-  @override
-  String get discussionCreateAlertBody =>
-      'Ceritakan apa yang mau kamu tanyakan atau bahas. Foto dan suara opsional. Setelah disetujui, warga lain bisa langsung membalas.';
 
   @override
   String get discussionCreateLoginCta => 'Masuk';
@@ -27758,6 +27993,27 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaCommentHint => 'Tulis komentar';
 
   @override
+  String get photoCommentsTitle => 'Komentar foto';
+
+  @override
+  String get photoCommentsEmpty =>
+      'Belum ada komentar di foto ini. Jadi yang pertama ya.';
+
+  @override
+  String get photoCommentHint => 'Tulis komentar tentang foto ini';
+
+  @override
+  String get photoCommentsOpen => 'Buka komentar foto';
+
+  @override
+  String get photoCommentsAction => 'Komentari';
+
+  @override
+  String photoCommentsCount(String count) {
+    return '$count komentar';
+  }
+
+  @override
   String eventMorePhotos(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -27900,6 +28156,33 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get chatDeleteFailed => 'Gagal menghapus pesan';
+
+  @override
+  String get chatLongPressEdit => 'Sunting';
+
+  @override
+  String get chatLongPressEditHistory => 'Riwayat suntingan';
+
+  @override
+  String get chatEditBarTitle => 'Menyunting pesan';
+
+  @override
+  String get chatEditCancelSemantics => 'Batalkan sunting';
+
+  @override
+  String get chatEditSave => 'Simpan perubahan';
+
+  @override
+  String get chatEditSaved => 'Pesan disunting';
+
+  @override
+  String get chatEditFailed => 'Gagal menyunting pesan';
+
+  @override
+  String get chatEditHistoryTitle => 'Riwayat suntingan';
+
+  @override
+  String get chatEditHistoryFailed => 'Gagal memuat riwayat suntingan';
 
   @override
   String get chatSendFailed => 'Gagal mengirim pesan';
@@ -28560,6 +28843,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get lemmaMergeSubmit => 'Kirim';
 
   @override
+  String get lemmaMergeSubmitting => 'Mengirim...';
+
+  @override
   String get lemmaMergeNeedLogin => 'Login dulu untuk gabung kata.';
 
   @override
@@ -28650,43 +28936,73 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get stickerCreateGifTooLarge => 'Ukuran GIF maksimal 2 MB';
 
   @override
-  String get stickerMemeTextButton => 'Teks meme';
+  String get stickerTextButton => 'Tambahkan teks';
 
   @override
-  String get stickerMemeEditorTitle => 'Teks meme';
+  String get stickerTextEditorTitle => 'Tambahkan teks';
 
   @override
-  String get stickerMemeTopLabel => 'Teks atas';
+  String get stickerTextTopLabel => 'Teks atas';
 
   @override
-  String get stickerMemeBottomLabel => 'Teks bawah';
+  String get stickerTextBottomLabel => 'Teks bawah';
 
   @override
-  String get stickerMemeInputHint => 'Kosongkan kalau tidak perlu';
+  String get stickerTextTabTop => 'Atas';
 
   @override
-  String get stickerMemeApply => 'Pakai teks';
+  String get stickerTextTabBottom => 'Bawah';
 
   @override
-  String get stickerMemeTextColorLabel => 'Warna teks';
+  String get stickerTextAlignLeft => 'Rata kiri';
 
   @override
-  String get stickerMemeBorderColorLabel => 'Warna border';
+  String get stickerTextAlignCenter => 'Rata tengah';
 
   @override
-  String get stickerMemeColorWhite => 'Putih';
+  String get stickerTextAlignRight => 'Rata kanan';
 
   @override
-  String get stickerMemeColorBlack => 'Hitam';
+  String get stickerTextInputHint => 'Kosongkan kalau tidak perlu';
 
   @override
-  String get stickerMemeColorYellow => 'Kuning';
+  String get stickerTextApply => 'Pakai teks';
 
   @override
-  String get stickerMemeColorRed => 'Merah';
+  String get stickerTextColorLabel => 'Warna teks';
 
   @override
-  String get stickerMemeColorBlue => 'Biru';
+  String get stickerTextBorderColorLabel => 'Warna border';
+
+  @override
+  String get stickerTextColorWhite => 'Putih';
+
+  @override
+  String get stickerTextColorBlack => 'Hitam';
+
+  @override
+  String get stickerTextColorYellow => 'Kuning';
+
+  @override
+  String get stickerTextColorRed => 'Merah';
+
+  @override
+  String get stickerTextColorBlue => 'Biru';
+
+  @override
+  String get stickerTextColorCustom => 'Warna lain';
+
+  @override
+  String get stickerTextColorPickerArea => 'Saturasi dan kecerahan';
+
+  @override
+  String get stickerTextColorPickerHue => 'Corak warna';
+
+  @override
+  String get stickerTextFontSizeLabel => 'Ukuran huruf';
+
+  @override
+  String get stickerTextVerticalPositionLabel => 'Posisi vertikal';
 
   @override
   String get stickerCreateLimitReached =>
@@ -28760,6 +29076,33 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get historyEmptyHintEntity =>
       'Perubahan yang terjadi mulai sekarang akan muncul di sini.';
+
+  @override
+  String get historyLabelBefore => 'Sebelum';
+
+  @override
+  String get historyLabelAfter => 'Sesudah';
+
+  @override
+  String get historyBadgeAdded => 'Ditambahkan';
+
+  @override
+  String get historyBadgeRemoved => 'Dihapus';
+
+  @override
+  String get historyFieldUsageLabels => 'Label penggunaan';
+
+  @override
+  String get historyFieldGroups => 'Kelompok makna';
+
+  @override
+  String get historyFieldCreatedWords => 'Kata baru';
+
+  @override
+  String get historyExpandText => 'Selengkapnya';
+
+  @override
+  String get historyCollapseText => 'Ringkas';
 
   @override
   String get placeHistoryBody =>
@@ -28945,4 +29288,45 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get feedbackThanks => 'Terima kasih, masukan kamu sudah kami terima';
+
+  @override
+  String get feedKindAvatarUpdate => 'Foto profil';
+
+  @override
+  String get profileAvatarVisibilitySheetTitle => 'Tampilkan di feed publik?';
+
+  @override
+  String get profileAvatarVisibilitySheetSubtitle =>
+      'Jika dimatikan, riwayat ubah foto profil ini hanya terlihat olehmu.';
+
+  @override
+  String get profileAvatarVisibilityPublicSwitch => 'Tampilkan di feed publik';
+
+  @override
+  String get profileAvatarVisibilitySaveCta => 'Simpan foto';
+
+  @override
+  String get profileAvatarVisibilityOwnerOnlyBadge => 'Hanya saya';
+
+  @override
+  String get profileAvatarVisibilityActionTitle =>
+      'Visibilitas riwayat foto profil';
+
+  @override
+  String get profileAvatarVisibilityHideAction => 'Sembunyikan dari publik';
+
+  @override
+  String get profileAvatarVisibilityShowAction => 'Tampilkan ke publik';
+
+  @override
+  String get profileAvatarVisibilityUpdatedPublic =>
+      'Riwayat foto profil ditampilkan ke publik';
+
+  @override
+  String get profileAvatarVisibilityUpdatedPrivate =>
+      'Riwayat foto profil disembunyikan dari publik';
+
+  @override
+  String get profileAvatarVisibilityUpdateFailed =>
+      'Gagal mengubah visibilitas. Coba lagi ya.';
 }

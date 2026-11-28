@@ -312,6 +312,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.article => l10n.feedKindArticle,
       FeedActivityKind.karya => l10n.feedKindKarya,
       FeedActivityKind.leaderboardRank => l10n.feedKindLeaderboard,
+      FeedActivityKind.avatarUpdate => l10n.feedKindAvatarUpdate,
     };
   }
 
@@ -339,7 +340,8 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.pronunciation => l10n.feedCtaSeePronunciation,
       FeedActivityKind.example => l10n.feedCtaSeeExample,
       FeedActivityKind.searchMiss => l10n.feedCtaHelpFill,
-      FeedActivityKind.welcome => l10n.feedCtaSeeProfile,
+      FeedActivityKind.welcome ||
+      FeedActivityKind.avatarUpdate => l10n.feedCtaSeeProfile,
       FeedActivityKind.cardShare => l10n.feedCtaSeeCard,
       FeedActivityKind.suggestion => l10n.feedCtaSeeSuggestion,
       FeedActivityKind.contribution ||

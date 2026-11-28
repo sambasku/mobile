@@ -227,8 +227,11 @@ class _TimelineRowState extends State<_TimelineRow> {
     final out = <_ResolvedField>[];
     for (final f in entry.fields) {
       if (isTechnicalChangeField(f.field)) continue;
-      final oldValue = friendlyChangeValue(f.displayOld, l10n);
-      final newValue = friendlyChangeValue(f.displayNew, l10n);
+      final rawOld = friendlyChangeValue(f.displayOld, l10n);
+      final rawNew = friendlyChangeValue(f.displayNew, l10n);
+      // "-" = tidak ada nilai (data baru atau nilai dikosongkan).
+      final oldValue = (rawOld == null || rawOld == '-') ? null : rawOld;
+      final newValue = (rawNew == null || rawNew == '-') ? null : rawNew;
       if (oldValue == null && newValue == null) continue;
       out.add(
         _ResolvedField(
@@ -238,8 +241,9 @@ class _TimelineRowState extends State<_TimelineRow> {
             serverLabel: f.label,
             l10n: l10n,
           ),
-          // "-" = tidak ada nilai sebelumnya (data baru): tampil nilai akhir saja.
-          oldValue: (oldValue == null || oldValue == '-') ? null : oldValue,
+          context: f.context,
+          changeKind: f.changeKind,
+          oldValue: oldValue,
           newValue: newValue,
         ),
       );
@@ -322,65 +326,371 @@ class _ResolvedField {
     required this.label,
     required this.oldValue,
     required this.newValue,
+    this.context,
+    this.changeKind,
   });
 
   final String label;
+  final String? context;
+  final String? changeKind;
   final String? oldValue;
   final String? newValue;
 }
 
-class _FieldDiff extends StatelessWidget {
+enum _DiffMode { updated, added, removed, single }
+
+class _FieldDiff extends StatefulWidget {
   const _FieldDiff({required this.field, required this.entry});
 
   final _ResolvedField field;
   final ChangeHistoryEntry entry;
 
   @override
+  State<_FieldDiff> createState() => _FieldDiffState();
+}
+
+class _FieldDiffState extends State<_FieldDiff> {
+  bool _textExpanded = false;
+
+  _DiffMode _resolveMode() {
+    final field = widget.field;
+    if (widget.entry.isDuplicateVote || field.changeKind == 'media_updated') {
+      return _DiffMode.single;
+    }
+    if (field.changeKind == 'removed' ||
+        (field.oldValue != null && field.newValue == null)) {
+      return _DiffMode.removed;
+    }
+    if (field.changeKind == 'added' ||
+        (field.oldValue == null && field.newValue != null)) {
+      return _DiffMode.added;
+    }
+    return _DiffMode.updated;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
+    final field = widget.field;
+    final mode = _resolveMode();
     final oldValue = field.oldValue;
     final newValue = field.newValue;
+
+    final totalLen = (oldValue?.length ?? 0) + (newValue?.length ?? 0);
+    final isLong = totalLen > 200;
+    final maxLines = _textExpanded ? null : 5;
+    final overflow = _textExpanded
+        ? TextOverflow.visible
+        : TextOverflow.ellipsis;
+
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            field.label,
-            style: theme.typography.body.xs.copyWith(
-              fontWeight: FontWeight.w600,
-              color: theme.colors.mutedForeground,
-            ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colors.secondary.withValues(alpha: 0.45),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: theme.colors.border.withValues(alpha: 0.8),
           ),
-          if (oldValue != null) ...[
-            const Gap(4),
-            Text(
-              l10n.historyBefore(oldValue),
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-                decoration: TextDecoration.lineThrough,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Text(
+                      field.label,
+                      style: theme.typography.body.xs.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colors.foreground,
+                      ),
+                    ),
+                  ),
+                  if (mode == _DiffMode.added)
+                    _DiffTag(
+                      label: l10n.historyBadgeAdded,
+                      color: theme.colors.primary,
+                    )
+                  else if (mode == _DiffMode.removed)
+                    _DiffTag(
+                      label: l10n.historyBadgeRemoved,
+                      color: theme.colors.destructive,
+                    ),
+                ],
               ),
-            ),
-          ],
-          if (newValue != null) ...[
-            const Gap(4),
-            Text(
-              // Data baru / dukungan duplikat: nilai apa adanya, tanpa "Sesudah".
-              oldValue == null || entry.isDuplicateVote
-                  ? newValue
-                  : l10n.historyAfter(newValue),
-              maxLines: 6,
-              overflow: TextOverflow.ellipsis,
-              style: theme.typography.body.sm,
-            ),
-          ],
-        ],
+              if (field.context != null) ...[
+                const Gap(2),
+                Text(
+                  field.context!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.xs.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
+                ),
+              ],
+              const Gap(6),
+              if (mode == _DiffMode.single && newValue != null)
+                Text(
+                  newValue,
+                  maxLines: maxLines,
+                  overflow: overflow,
+                  style: theme.typography.body.sm,
+                )
+              else if (mode == _DiffMode.added && newValue != null)
+                Text(
+                  newValue,
+                  maxLines: maxLines,
+                  overflow: overflow,
+                  style: theme.typography.body.sm,
+                )
+              else if (mode == _DiffMode.removed && oldValue != null)
+                Text(
+                  oldValue,
+                  maxLines: maxLines,
+                  overflow: overflow,
+                  style: theme.typography.body.sm.copyWith(
+                    color: theme.colors.mutedForeground,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                )
+              else if (oldValue != null && newValue != null) ...[
+                _DiffSideBlock(
+                  label: l10n.historyLabelBefore,
+                  accentColor: theme.colors.destructive,
+                  child: _buildDiffText(
+                    context: context,
+                    text: oldValue,
+                    other: newValue,
+                    isBefore: true,
+                    maxLines: maxLines,
+                    overflow: overflow,
+                  ),
+                ),
+                const Gap(6),
+                _DiffSideBlock(
+                  label: l10n.historyLabelAfter,
+                  accentColor: theme.colors.primary,
+                  child: _buildDiffText(
+                    context: context,
+                    text: newValue,
+                    other: oldValue,
+                    isBefore: false,
+                    maxLines: maxLines,
+                    overflow: overflow,
+                  ),
+                ),
+              ],
+              if (isLong) ...[
+                const Gap(4),
+                GestureDetector(
+                  onTap: () => setState(() => _textExpanded = !_textExpanded),
+                  child: Text(
+                    _textExpanded
+                        ? l10n.historyCollapseText
+                        : l10n.historyExpandText,
+                    style: theme.typography.body.xs.copyWith(
+                      color: theme.colors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
+
+  Widget _buildDiffText({
+    required BuildContext context,
+    required String text,
+    required String other,
+    required bool isBefore,
+    required int? maxLines,
+    required TextOverflow overflow,
+  }) {
+    final theme = context.theme;
+    final useWordDiff = text.length > 60 || other.length > 60;
+    if (!useWordDiff) {
+      return Text(
+        text,
+        maxLines: maxLines,
+        overflow: overflow,
+        style: isBefore
+            ? theme.typography.body.sm.copyWith(
+                color: theme.colors.mutedForeground,
+                decoration: TextDecoration.lineThrough,
+              )
+            : theme.typography.body.sm,
+      );
+    }
+
+    final spans = _buildWordDiffSpans(
+      oldText: isBefore ? text : other,
+      newText: isBefore ? other : text,
+      isBefore: isBefore,
+      baseStyle: isBefore
+          ? theme.typography.body.sm.copyWith(
+              color: theme.colors.mutedForeground,
+            )
+          : theme.typography.body.sm,
+      highlightStyle: isBefore
+          ? theme.typography.body.sm.copyWith(
+              color: theme.colors.destructive,
+              backgroundColor: theme.colors.destructive.withValues(alpha: 0.12),
+              decoration: TextDecoration.lineThrough,
+            )
+          : theme.typography.body.sm.copyWith(
+              fontWeight: FontWeight.w600,
+              backgroundColor: theme.colors.primary.withValues(alpha: 0.14),
+            ),
+    );
+
+    return Text.rich(
+      TextSpan(children: spans),
+      maxLines: maxLines,
+      overflow: overflow,
+    );
+  }
+}
+
+class _DiffTag extends StatelessWidget {
+  const _DiffTag({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text(
+          label,
+          style: theme.typography.body.xs.copyWith(
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DiffSideBlock extends StatelessWidget {
+  const _DiffSideBlock({
+    required this.label,
+    required this.accentColor,
+    required this.child,
+  });
+
+  final String label;
+  final Color accentColor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(
+            color: accentColor.withValues(alpha: 0.55),
+            width: 2.5,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: theme.typography.body.xs.copyWith(
+                color: theme.colors.mutedForeground,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const Gap(2),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Highlight perbedaan kata pada teks panjang memakai LCS ringan.
+List<InlineSpan> _buildWordDiffSpans({
+  required String oldText,
+  required String newText,
+  required bool isBefore,
+  required TextStyle baseStyle,
+  required TextStyle highlightStyle,
+}) {
+  final oldTokens = oldText.split(RegExp(r'\s+'));
+  final newTokens = newText.split(RegExp(r'\s+'));
+  // Batasi ukuran tabel LCS agar tetap instan di frame UI.
+  if (oldTokens.length > 100 || newTokens.length > 100) {
+    return [TextSpan(text: isBefore ? oldText : newText, style: baseStyle)];
+  }
+
+  final m = oldTokens.length;
+  final n = newTokens.length;
+  final dp = List.generate(m + 1, (_) => List<int>.filled(n + 1, 0));
+  for (var i = m - 1; i >= 0; i--) {
+    for (var j = n - 1; j >= 0; j--) {
+      if (oldTokens[i] == newTokens[j]) {
+        dp[i][j] = dp[i + 1][j + 1] + 1;
+      } else {
+        dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+      }
+    }
+  }
+
+  final matchedOld = List<bool>.filled(m, false);
+  final matchedNew = List<bool>.filled(n, false);
+  var i = 0;
+  var j = 0;
+  while (i < m && j < n) {
+    if (oldTokens[i] == newTokens[j]) {
+      matchedOld[i] = true;
+      matchedNew[j] = true;
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+
+  final tokens = isBefore ? oldTokens : newTokens;
+  final matched = isBefore ? matchedOld : matchedNew;
+  final spans = <InlineSpan>[];
+  for (var idx = 0; idx < tokens.length; idx++) {
+    final suffix = idx == tokens.length - 1 ? '' : ' ';
+    spans.add(
+      TextSpan(
+        text: '${tokens[idx]}$suffix',
+        style: matched[idx] ? baseStyle : highlightStyle,
+      ),
+    );
+  }
+  return spans;
 }
 
 class _StateMessage extends StatelessWidget {

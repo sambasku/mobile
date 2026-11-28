@@ -29,6 +29,7 @@ enum FeedActivityKind {
   karya,
   chat,
   leaderboardRank,
+  avatarUpdate,
 }
 
 FeedActivityKind? parseFeedActivityKind(String raw) {
@@ -94,6 +95,8 @@ FeedActivityKind? parseFeedActivityKind(String raw) {
       return FeedActivityKind.chat;
     case 'leaderboard_rank':
       return FeedActivityKind.leaderboardRank;
+    case 'avatar_update':
+      return FeedActivityKind.avatarUpdate;
     default:
       return null;
   }

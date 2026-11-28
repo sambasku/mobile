@@ -102,15 +102,16 @@ void main() {
       expect(friendlyChangeValue('some text', l10n), 'some text');
     });
 
-    test('returns null for JSON array', () {
+    test('returns null for numeric JSON array, joins string JSON array', () {
       expect(friendlyChangeValue('[1,2,3]', l10n), isNull);
+      expect(friendlyChangeValue('["kasar","kiasan"]', l10n), 'kasar, kiasan');
     });
 
-    test('returns null for JSON boolean/number primitives', () {
+    test('returns null for JSON boolean, keeps numeric values', () {
       expect(friendlyChangeValue('true', l10n), isNull);
       expect(friendlyChangeValue('false', l10n), isNull);
-      expect(friendlyChangeValue('123', l10n), isNull);
-      expect(friendlyChangeValue('0', l10n), isNull);
+      expect(friendlyChangeValue('2024', l10n), '2024');
+      expect(friendlyChangeValue('0', l10n), '0');
     });
 
     test('handles invalid JSON gracefully', () {

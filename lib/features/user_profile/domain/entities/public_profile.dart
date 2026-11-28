@@ -75,6 +75,7 @@ class PublicActivityItem {
     required this.summary,
     this.wordId,
     this.lemma,
+    this.visibility = 'public',
   });
   final String id;
   final String kind;
@@ -82,6 +83,9 @@ class PublicActivityItem {
   final String summary;
   final String? wordId;
   final String? lemma;
+  final String visibility;
+
+  bool get isOwnerOnly => visibility == 'owner_only';
 }
 
 /// Kandidat mention untuk autocomplete @username (38-api-mention.md).

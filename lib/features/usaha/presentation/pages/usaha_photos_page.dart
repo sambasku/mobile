@@ -17,6 +17,7 @@ import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/usaha.dart';
 import '../../usaha_router.dart';
 import '../providers/usaha_providers.dart';
+import '../../../../shared/entity_comments/photo_comment_key.dart';
 
 /// Galeri foto singgah usaha (3 kolom) + unggah.
 class UsahaPhotosPage extends ConsumerStatefulWidget {
@@ -193,6 +194,9 @@ class _UsahaPhotosPageState extends ConsumerState<UsahaPhotosPage> {
                 onTap: () => showImagePreview(
                   context,
                   urls: [for (final im in images) im.url],
+                  photoKeys: [
+                    for (final im in images) photoCommentKey('usaha', im.id),
+                  ],
                   initialIndex: i,
                 ),
                 child: CachedNetworkImageWithFallback(

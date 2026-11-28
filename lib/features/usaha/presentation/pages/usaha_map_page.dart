@@ -47,9 +47,22 @@ class UsahaMapPage extends ConsumerWidget {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.usahaNoCoordinatesBody,
-                  textAlign: TextAlign.center,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.usahaNoCoordinatesBody,
+                      textAlign: TextAlign.center,
+                    ),
+                    if (usaha != null) ...[
+                      const Gap(16),
+                      FButton(
+                        onPress: () =>
+                            context.push(UsahaRouter.editPath(usaha.slug)),
+                        child: Text(l10n.usahaActionMarkOnMap),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             );
@@ -181,12 +194,12 @@ class _MapBodyState extends State<_MapBody> {
                               height: 1.3,
                             ),
                           ),
-                          if (usaha.region != null || usaha.village != null) ...[
+                          if (usaha.region != null ||
+                              usaha.village != null) ...[
                             const Gap(4),
                             Text(
                               [
-                                if (usaha.village != null)
-                                  usaha.village!.name,
+                                if (usaha.village != null) usaha.village!.name,
                                 if (usaha.region != null) usaha.region!.name,
                               ].join(' · '),
                               maxLines: 1,

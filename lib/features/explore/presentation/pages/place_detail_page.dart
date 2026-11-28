@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../../../core/models/external_link.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -32,6 +33,7 @@ import '../place_ui.dart';
 import '../providers/places_providers.dart';
 import '../providers/regions_providers.dart';
 import '../utils/explore_back.dart';
+import '../../../../shared/entity_comments/photo_comment_key.dart';
 
 const _heroAspect = 16 / 10;
 
@@ -244,9 +246,7 @@ class _BodyState extends ConsumerState<_Body> {
     return FScaffold(
       childPad: false,
       // EntryBar sudah punya top border - jangan dobel dengan footerDecoration.
-      scaffoldStyle: .delta(
-        footerDecoration: .value(const BoxDecoration()),
-      ),
+      scaffoldStyle: .delta(footerDecoration: .value(const BoxDecoration())),
       footer: EntityCommentEntryBar(
         target: EntityCommentTarget.place,
         entityId: place.id,
@@ -338,15 +338,29 @@ class _BodyState extends ConsumerState<_Body> {
                             onPress: _visitBusy ? null : _toggleVisit,
                           ),
                           FTile(
-                            prefix: const Icon(FLucideIcons.map, size: 18),
-                            title: Text(l10n.placeActionViewOnMap),
+                            prefix: Icon(
+                              place.hasCoordinates
+                                  ? FLucideIcons.map
+                                  : FLucideIcons.mapPin,
+                              size: 18,
+                            ),
+                            title: Text(
+                              place.hasCoordinates
+                                  ? l10n.placeActionViewOnMap
+                                  : l10n.placeActionMarkOnMap,
+                            ),
+                            subtitle: place.hasCoordinates
+                                ? null
+                                : Text(l10n.placeActionMarkOnMapBody),
                             suffix: const Icon(
                               FLucideIcons.chevronRight,
                               size: 16,
                             ),
                             onPress: () {
                               if (!place.hasCoordinates) {
-                                showPlaceNoCoordinates(context);
+                                context.push(
+                                  '${ExploreRouter.placeEdit.path.replaceFirst(':slug', place.slug)}?step=1',
+                                );
                                 return;
                               }
                               context.push(
@@ -505,6 +519,10 @@ class _CarouselState extends State<_Carousel> {
                   context,
                   urls: [for (final im in widget.images) im.url],
                   credits: [for (final im in widget.images) im.attribution],
+                  photoKeys: [
+                    for (final im in widget.images)
+                      photoCommentKey('place', im.photoRef),
+                  ],
                   initialIndex: i,
                 ),
                 child: CachedNetworkImageWithFallback(
@@ -581,9 +599,8 @@ void _open(String? url) {
   final uri = url == null ? null : Uri.tryParse(url);
   if (uri == null || !uri.isScheme('https')) return;
   // Timeout: handler external di sebagian ROM bisa menggantung.
-  launchExternalUrl(
-    withUnsplashUtm(uri),
-  ).timeout(const Duration(seconds: 8), onTimeout: () => false);
+  launchExternalUrl(withUnsplashUtm(uri))
+      .timeout(const Duration(seconds: 8), onTimeout: () => false);
 }
 
 /// Kredit satu baris: "Label: nama[suffix] · lisensi". Nama boleh terpotong,
@@ -810,6 +827,10 @@ class _PhotoGrid extends StatelessWidget {
                 context,
                 urls: [for (final im in images) im.url],
                 credits: [for (final im in images) im.attribution],
+                photoKeys: [
+                  for (final im in images)
+                    photoCommentKey('place', im.photoRef),
+                ],
                 initialIndex: i,
               ),
               child: ClipRRect(
