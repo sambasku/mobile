@@ -489,7 +489,7 @@ class _TeamMemberTile extends StatelessWidget {
     final noteLines = member.teamNoteLines;
     return _PersonAvatarTile(
       username: member.username,
-      displayName: member.displayName,
+      displayName: member.primaryName,
       avatarUrl: member.avatarUrl,
       roleLine: (role != null && role.isNotEmpty) ? role : null,
       noteLines: noteLines,

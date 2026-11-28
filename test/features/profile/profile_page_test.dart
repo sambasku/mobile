@@ -21,6 +21,7 @@ import 'package:sambasku_mobile/features/notification/data/providers/notificatio
 import 'package:sambasku_mobile/features/notification/domain/entities/inbox_notification_page.dart';
 import 'package:sambasku_mobile/features/notification/domain/failures/notification_failure.dart';
 import 'package:sambasku_mobile/features/notification/domain/repositories/notification_repository.dart';
+import 'package:sambasku_mobile/features/jinye/jinye_router.dart';
 import 'package:sambasku_mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:sambasku_mobile/features/user_profile/domain/entities/public_profile.dart';
@@ -190,6 +191,10 @@ void main() {
           path: '/u/:username',
           builder: (context, state) =>
               Text('profil publik ${state.pathParameters['username']}'),
+        ),
+        GoRoute(
+          path: JinyeRouter.create.path,
+          builder: (context, state) => const Text('halaman buat jinye'),
         ),
       ],
     );
@@ -523,4 +528,36 @@ void main() {
     expect(find.text('Pilih Server'), findsOneWidget);
     expect(find.text('Ping'), findsOneWidget);
   });
+
+  testWidgets('tamu - shortcut buat Jinye tidak tampil', (tester) async {
+    await pumpProfile(tester);
+
+    expect(find.text('Agek mikerkan ape insanak'), findsNothing);
+  });
+
+  testWidgets(
+    'sudah login - shortcut buat Jinye tampil dan membuka halaman buat Jinye',
+    (tester) async {
+      await pumpProfile(
+        tester,
+        prefs: {
+          'isAuth': true,
+          'sessionUsername': 'budi',
+          'sessionRole': 'reviewer',
+        },
+        secure: {'accessToken': 'test-access', 'refreshToken': 'test-refresh'},
+        extraOverrides: [
+          publicProfileProvider('budi').overrideWith((ref) async => _profile),
+        ],
+      );
+
+      final cta = find.text('Agek mikerkan ape insanak');
+      expect(cta, findsOneWidget);
+
+      await tester.tap(cta);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('halaman buat jinye'), findsOneWidget);
+    },
+  );
 }

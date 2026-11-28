@@ -5,6 +5,7 @@ class AboutTeamMember {
   const AboutTeamMember({
     required this.username,
     required this.displayName,
+    this.teamFullName,
     this.avatarUrl,
     this.teamAs,
     this.teamNote,
@@ -12,17 +13,30 @@ class AboutTeamMember {
 
   final String username;
   final String displayName;
+  final String? teamFullName;
   final String? avatarUrl;
   final String? teamAs;
   final String? teamNote;
+
+  /// Nama utama di halaman Tim Kami: team_full_name jika terisi, fallback displayName.
+  String get primaryName {
+    final full = teamFullName?.trim();
+    if (full != null && full.isNotEmpty) return full;
+    return displayName;
+  }
 
   static AboutTeamMember? fromJson(Map<String, dynamic> json) {
     final username = json['username'];
     final displayName = json['display_name'];
     if (username is! String || displayName is! String) return null;
+    final rawFullName = json['team_full_name'];
+    final fullName = rawFullName is String && rawFullName.trim().isNotEmpty
+        ? rawFullName.trim()
+        : null;
     return AboutTeamMember(
       username: username,
       displayName: displayName,
+      teamFullName: fullName,
       avatarUrl: json['avatar_url'] is String
           ? json['avatar_url'] as String
           : null,

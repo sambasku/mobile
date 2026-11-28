@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import '../entities/vote_deck_item.dart';
 import '../entities/vote_target.dart';
 import '../entities/vote_view.dart';
+import '../entities/vote_voter.dart';
 import '../failures/vote_failure.dart';
 
 /// Interface repository vote (08-api-upvote-downvote.md + 34 deck).
@@ -46,4 +47,11 @@ abstract interface class VoteRepository {
 
   /// Batalkan skip. Idempoten.
   Future<Either<VoteFailure, Unit>> unskipMeaning(String meaningId);
+
+  /// Pemilih satu target, terbaru dulu. Publik.
+  Future<Either<VoteFailure, VoteVotersPage>> listVoters(
+    VoteTarget target, {
+    int limit = 20,
+    String? cursor,
+  });
 }

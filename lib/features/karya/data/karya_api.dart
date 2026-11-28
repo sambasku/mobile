@@ -93,9 +93,7 @@ class KaryaApi {
       return url;
     } on DioException catch (e) {
       final msg = karyaErrorMessage(e);
-      throw KaryaException(
-        msg.isNotEmpty ? msg : 'Gagal mengunggah cover',
-      );
+      throw KaryaException(msg.isNotEmpty ? msg : 'Gagal mengunggah cover');
     }
   }
 
@@ -156,14 +154,18 @@ class KaryaApi {
     if (raw is! List) return const [];
     return raw
         .whereType<Map>()
-        .map((row) => KaryaRelatedItem(
-              kind: '${row['kind'] ?? ''}',
-              slug: row['slug'] as String?,
-              id: '${row['id'] ?? ''}',
-              title: '${row['title'] ?? ''}',
-              hrefKind: row['href_kind'] as String?,
-            ))
-        .where((r) => r.kind.isNotEmpty && r.id.isNotEmpty && r.title.isNotEmpty)
+        .map(
+          (row) => KaryaRelatedItem(
+            kind: '${row['kind'] ?? ''}',
+            slug: row['slug'] as String?,
+            id: '${row['id'] ?? ''}',
+            title: '${row['title'] ?? ''}',
+            hrefKind: row['href_kind'] as String?,
+          ),
+        )
+        .where(
+          (r) => r.kind.isNotEmpty && r.id.isNotEmpty && r.title.isNotEmpty,
+        )
         .toList();
   }
 
@@ -171,10 +173,12 @@ class KaryaApi {
     if (raw is! List) return const [];
     return raw
         .whereType<Map>()
-        .map((row) => KaryaSambasConnection(
-              type: '${row['type'] ?? ''}',
-              note: '${row['note'] ?? ''}',
-            ))
+        .map(
+          (row) => KaryaSambasConnection(
+            type: '${row['type'] ?? ''}',
+            note: '${row['note'] ?? ''}',
+          ),
+        )
         .where((c) => c.type.isNotEmpty && c.note.isNotEmpty)
         .toList();
   }
@@ -183,12 +187,14 @@ class KaryaApi {
     if (raw is! List) return const [];
     return raw
         .whereType<Map>()
-        .map((row) => KaryaAccessLink(
-              kind: '${row['kind'] ?? ''}',
-              label: '${row['label'] ?? ''}',
-              url: '${row['url'] ?? ''}',
-              isPrimary: row['is_primary'] == true,
-            ))
+        .map(
+          (row) => KaryaAccessLink(
+            kind: '${row['kind'] ?? ''}',
+            label: '${row['label'] ?? ''}',
+            url: '${row['url'] ?? ''}',
+            isPrimary: row['is_primary'] == true,
+          ),
+        )
         .where((l) => l.url.isNotEmpty && l.label.isNotEmpty)
         .toList();
   }
@@ -197,14 +203,16 @@ class KaryaApi {
     if (raw is! List) return const [];
     return raw
         .whereType<Map>()
-        .map((row) => KaryaCredit(
-              id: row['id'] as String?,
-              role: '${row['role'] ?? ''}',
-              nameText: '${row['name_text'] ?? ''}',
-              kreatorId: row['kreator_id'] as String?,
-              kreatorSlug: row['kreator_slug'] as String?,
-              sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
-            ))
+        .map(
+          (row) => KaryaCredit(
+            id: row['id'] as String?,
+            role: '${row['role'] ?? ''}',
+            nameText: '${row['name_text'] ?? ''}',
+            kreatorId: row['kreator_id'] as String?,
+            kreatorSlug: row['kreator_slug'] as String?,
+            sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+          ),
+        )
         .where((c) => c.role.isNotEmpty && c.nameText.isNotEmpty)
         .toList();
   }
@@ -220,32 +228,32 @@ class KaryaApi {
       final karyasRaw = data['karyas'];
       final karyas = karyasRaw is List
           ? karyasRaw
-              .whereType<Map>()
-              .map(
-                (row) => KreatorKaryaSummary(
-                  id: '${row['id']}',
-                  slug: '${row['slug']}',
-                  title: '${row['title']}',
-                  kind: '${row['kind']}',
-                  year: (row['year'] as num?)?.toInt(),
-                  role: '${row['role'] ?? ''}',
-                ),
-              )
-              .where((k) => k.slug.isNotEmpty && k.title.isNotEmpty)
-              .toList()
+                .whereType<Map>()
+                .map(
+                  (row) => KreatorKaryaSummary(
+                    id: '${row['id']}',
+                    slug: '${row['slug']}',
+                    title: '${row['title']}',
+                    kind: '${row['kind']}',
+                    year: (row['year'] as num?)?.toInt(),
+                    role: '${row['role'] ?? ''}',
+                  ),
+                )
+                .where((k) => k.slug.isNotEmpty && k.title.isNotEmpty)
+                .toList()
           : const <KreatorKaryaSummary>[];
       final linksRaw = kreator['links'];
       final links = linksRaw is List
           ? linksRaw
-              .whereType<Map>()
-              .map(
-                (row) => KreatorLink(
-                  label: '${row['label'] ?? ''}',
-                  url: '${row['url'] ?? ''}',
-                ),
-              )
-              .where((l) => l.url.isNotEmpty)
-              .toList()
+                .whereType<Map>()
+                .map(
+                  (row) => KreatorLink(
+                    label: '${row['label'] ?? ''}',
+                    url: '${row['url'] ?? ''}',
+                  ),
+                )
+                .where((l) => l.url.isNotEmpty)
+                .toList()
           : const <KreatorLink>[];
       return KreatorProfile(
         id: '${kreator['id']}',
@@ -305,11 +313,7 @@ class KaryaApi {
   }) async {
     await _dio.post<dynamic>(
       '/api/v1/karya-excerpts/${Uri.encodeComponent(excerptId)}/lemma-links',
-      data: {
-        'start': start,
-        'end': end,
-        'word_id': wordId,
-      },
+      data: {'start': start, 'end': end, 'word_id': wordId},
     );
   }
 
@@ -346,17 +350,19 @@ class KaryaApi {
     if (raw is! List) return const [];
     return raw
         .whereType<Map>()
-        .map((row) => KaryaExcerpt(
-              id: '${row['id']}',
-              kind: '${row['kind'] ?? ''}',
-              text: '${row['text'] ?? ''}',
-              language: row['language'] as String?,
-              startLabel: row['start_label'] as String?,
-              endLabel: row['end_label'] as String?,
-              rightsStatus: '${row['rights_status'] ?? ''}',
-              sourceUrl: row['source_url'] as String?,
-              lemmaLinks: _lemmaLinks(row['lemma_links']),
-            ))
+        .map(
+          (row) => KaryaExcerpt(
+            id: '${row['id']}',
+            kind: '${row['kind'] ?? ''}',
+            text: '${row['text'] ?? ''}',
+            language: row['language'] as String?,
+            startLabel: row['start_label'] as String?,
+            endLabel: row['end_label'] as String?,
+            rightsStatus: '${row['rights_status'] ?? ''}',
+            sourceUrl: row['source_url'] as String?,
+            lemmaLinks: _lemmaLinks(row['lemma_links']),
+          ),
+        )
         .where((e) => e.text.isNotEmpty)
         .toList();
   }
@@ -405,24 +411,62 @@ Map<String, dynamic> karyaPayloadWire({
     'kind': kind,
     'year': ?year,
     'sambas_connections': sambasConnections,
-    'credits': credits
-        .map(
-          (c) {
-            final kreatorId = c['kreator_id'];
-            return {
-              'role': c['role'],
-              'name_text': c['name_text'],
-              'kreator_id': ?(kreatorId != null && kreatorId.isNotEmpty
-                  ? kreatorId
-                  : null),
-            };
-          },
-        )
-        .toList(),
-    'description':
-        ?(description != null && description.isNotEmpty ? description : null),
+    'credits': credits.map((c) {
+      final kreatorId = c['kreator_id'];
+      return {
+        'role': c['role'],
+        'name_text': c['name_text'],
+        'kreator_id': ?(kreatorId != null && kreatorId.isNotEmpty
+            ? kreatorId
+            : null),
+      };
+    }).toList(),
+    'description': ?(description != null && description.isNotEmpty
+        ? description
+        : null),
     'access_links': ?(accessLinks.isNotEmpty ? accessLinks : null),
-    'cover_url':
-        ?(coverUrl != null && coverUrl.isNotEmpty ? coverUrl : null),
+    'cover_url': ?(coverUrl != null && coverUrl.isNotEmpty ? coverUrl : null),
   };
+}
+
+/// `true` hanya untuk URL https yang punya host.
+bool isKaryaHttpsUrl(String raw) {
+  final uri = Uri.tryParse(raw.trim());
+  return uri != null && uri.isScheme('https') && uri.host.isNotEmpty;
+}
+
+/// Tautan form cepat `kind=new`.
+/// `null` = ada URL terisi yang bukan https. List kosong = tidak ada tautan.
+List<Map<String, dynamic>>? quickKaryaAccessLinks({
+  required String kind,
+  required String primaryUrl,
+  required String listenLabel,
+  required String watchLabel,
+  String trailerUrl = '',
+}) {
+  final links = <Map<String, dynamic>>[];
+  final primary = primaryUrl.trim();
+  if (primary.isNotEmpty) {
+    if (!isKaryaHttpsUrl(primary)) return null;
+    final film = kind == 'film';
+    links.add({
+      'kind': film ? 'watch' : 'listen',
+      'label': film ? watchLabel : listenLabel,
+      'url': primary,
+      'is_primary': true,
+    });
+  }
+  if (kind == 'film') {
+    final trailer = trailerUrl.trim();
+    if (trailer.isNotEmpty) {
+      if (!isKaryaHttpsUrl(trailer)) return null;
+      links.add({
+        'kind': 'trailer',
+        'label': 'Trailer',
+        'url': trailer,
+        'is_primary': false,
+      });
+    }
+  }
+  return links;
 }

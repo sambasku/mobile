@@ -2181,6 +2181,12 @@ abstract class AppLocalizations {
   /// **'Otomatis'**
   String get serverAuto;
 
+  /// Label untuk server API utama (api.sambasku.com)
+  ///
+  /// In id, this message translates to:
+  /// **'Server Utama'**
+  String get serverPrimary;
+
   /// No description provided for @serverPickTitle.
   ///
   /// In id, this message translates to:
@@ -3158,6 +3164,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Downvote'**
   String get voteSemanticsDownvote;
+
+  /// Kontrol di baris vote yang membuka daftar pemilih
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat'**
+  String get voteSeeVoters;
+
+  /// Semantics kontrol daftar pemilih
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat yang menilai'**
+  String get voteSeeVotersSemantics;
+
+  /// Judul sheet daftar pemilih
+  ///
+  /// In id, this message translates to:
+  /// **'Yang menilai'**
+  String get voteVotersTitle;
+
+  /// Sheet pemilih saat daftar kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada yang menilai.'**
+  String get voteVotersEmpty;
+
+  /// Sheet pemilih saat muat gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat yang menilai. Coba lagi.'**
+  String get voteVotersLoadFailed;
+
+  /// Tombol ulang muat daftar pemilih
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get voteVotersRetry;
+
+  /// Tombol halaman berikutnya daftar pemilih
+  ///
+  /// In id, this message translates to:
+  /// **'Muat lagi'**
+  String get voteVotersLoadMore;
 
   /// No description provided for @voteMeaningOrder.
   ///
@@ -10978,7 +11026,7 @@ abstract class AppLocalizations {
   /// Aturan penulisan username
   ///
   /// In id, this message translates to:
-  /// **'a-z, 0-9, titik, underscore (6-30; tanpa beruntun)'**
+  /// **'a-z, A-Z, 0-9, titik, underscore (6-30; tanpa beruntun)'**
   String get profileUsernameHint;
 
   /// Label saat cek username sedang jalan
@@ -11008,7 +11056,7 @@ abstract class AppLocalizations {
   /// Label username format salah
   ///
   /// In id, this message translates to:
-  /// **'Username belum memenuhi aturan (6-30, a-z/0-9/titik/underscore, tanpa beruntun)'**
+  /// **'Username belum memenuhi aturan (6-30, a-z/A-Z/0-9/titik/underscore, tanpa beruntun)'**
   String get profileUsernameInvalid;
 
   /// Error saat GET username-availability gagal
@@ -12919,6 +12967,18 @@ abstract class AppLocalizations {
   /// **'Kami belum punya koordinatnya, jadi belum bisa dibuka di peta.'**
   String get usahaNoCoordinatesBody;
 
+  /// Judul tile detail usaha bila belum ada koordinat
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai lokasi di peta'**
+  String get usahaActionMarkOnMap;
+
+  /// Subtitle tile detail usaha yang mengajak mengisi koordinat
+  ///
+  /// In id, this message translates to:
+  /// **'Usaha ini belum punya titik. Bantu tandai koordinatnya.'**
+  String get usahaActionMarkOnMapBody;
+
   /// Label container apresiasi pengusul di detail usaha/wisata/kuliner/acara
   ///
   /// In id, this message translates to:
@@ -13603,18 +13663,6 @@ abstract class AppLocalizations {
   /// **'Usulkan perbaikan'**
   String get layananProposeEdit;
 
-  /// No description provided for @layananAmbulance.
-  ///
-  /// In id, this message translates to:
-  /// **'Ambulan'**
-  String get layananAmbulance;
-
-  /// No description provided for @layananFire.
-  ///
-  /// In id, this message translates to:
-  /// **'Pemadam kebakaran'**
-  String get layananFire;
-
   /// No description provided for @layananCall.
   ///
   /// In id, this message translates to:
@@ -13758,6 +13806,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kategori'**
   String get layananCategory;
+
+  /// Pesan saat master kategori layanan gagal dimuat (chip filter)
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori belum bisa dimuat. Coba buka lagi nanti.'**
+  String get layananCategoriesFailed;
 
   /// No description provided for @layananFormInvalid.
   ///
@@ -13993,10 +14047,10 @@ abstract class AppLocalizations {
   /// **'Pilih musik atau film. Tahun dan kaitan Sambas dilengkapi saat tinjauan.'**
   String get karyaContributePickSubtitle;
 
-  /// Petunjuk form usul karya cepat (2 field)
+  /// Petunjuk form usul karya cepat
   ///
   /// In id, this message translates to:
-  /// **'Cukup judul dan nama kreator. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.'**
+  /// **'Cukup judul dan nama kreator. Tautan dengar atau tonton boleh diisi sekarang. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.'**
   String get karyaFormQuickHint;
 
   /// No description provided for @karyaFormTitleHintMusic.
@@ -14826,6 +14880,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Opsional - tautan https trailer (YouTube, dll)'**
   String get karyaFormTrailerUrlHint;
+
+  /// Label field tautan dengar di form usul lagu
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan dengar'**
+  String get karyaFormListenUrl;
+
+  /// Hint field tautan dengar form cepat musik
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional - tautan https tempat mendengar (Spotify, YouTube, dll)'**
+  String get karyaFormListenUrlHint;
+
+  /// Label field tautan tonton di form usul film
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan tonton'**
+  String get karyaFormWatchUrl;
+
+  /// Hint field tautan tonton form cepat film
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional - tautan https tempat menonton, bukan trailer'**
+  String get karyaFormWatchUrlHint;
+
+  /// Error saat URL dengar, tonton, atau trailer di form cepat bukan https
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan tidak valid. Pakai https yang lengkap ya.'**
+  String get karyaFormAccessUrlInvalid;
 
   /// Toast saat cover masih diunggah
   ///
@@ -16434,6 +16518,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lihat di peta'**
   String get placeActionViewOnMap;
+
+  /// Judul tile detail wisata bila belum ada koordinat
+  ///
+  /// In id, this message translates to:
+  /// **'Tandai lokasi di peta'**
+  String get placeActionMarkOnMap;
+
+  /// Subtitle tile detail wisata yang mengajak mengisi koordinat
+  ///
+  /// In id, this message translates to:
+  /// **'Tempat ini belum punya titik. Bantu tandai koordinatnya.'**
+  String get placeActionMarkOnMapBody;
 
   /// No description provided for @placeActionSuggestEdit.
   ///
@@ -18534,18 +18630,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mulai diskusi'**
   String get discussionCreateTitle;
-
-  /// No description provided for @discussionCreateAlertTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Thread kamu dicek dulu sebelum tayang'**
-  String get discussionCreateAlertTitle;
-
-  /// No description provided for @discussionCreateAlertBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Ceritakan apa yang mau kamu tanyakan atau bahas. Foto dan suara opsional. Setelah disetujui, warga lain bisa langsung membalas.'**
-  String get discussionCreateAlertBody;
 
   /// No description provided for @discussionCreateLoginCta.
   ///
@@ -23384,7 +23468,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeCommentsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Komentar wisata'**
+  /// **'Komentar'**
   String get placeCommentsTitle;
 
   /// No description provided for @placeCommentsEmpty.
@@ -23402,7 +23486,7 @@ abstract class AppLocalizations {
   /// No description provided for @usahaCommentsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Komentar usaha'**
+  /// **'Komentar'**
   String get usahaCommentsTitle;
 
   /// No description provided for @usahaCommentsEmpty.
@@ -23420,7 +23504,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuisineCommentsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Komentar kuliner'**
+  /// **'Komentar'**
   String get cuisineCommentsTitle;
 
   /// No description provided for @cuisineCommentsEmpty.
@@ -23438,7 +23522,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventCommentsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Komentar acara'**
+  /// **'Komentar'**
   String get eventCommentsTitle;
 
   /// No description provided for @eventCommentsEmpty.
@@ -23470,6 +23554,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tulis komentar'**
   String get karyaCommentHint;
+
+  /// Judul sheet komentar foto (#387)
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar foto'**
+  String get photoCommentsTitle;
+
+  /// No description provided for @photoCommentsEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada komentar di foto ini. Jadi yang pertama ya.'**
+  String get photoCommentsEmpty;
+
+  /// No description provided for @photoCommentHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis komentar tentang foto ini'**
+  String get photoCommentHint;
+
+  /// Label aksesibilitas tombol komentar di pratinjau foto
+  ///
+  /// In id, this message translates to:
+  /// **'Buka komentar foto'**
+  String get photoCommentsOpen;
+
+  /// Teks tombol komentar di pratinjau foto saat belum ada komentar
+  ///
+  /// In id, this message translates to:
+  /// **'Komentari'**
+  String get photoCommentsAction;
+
+  /// Teks tombol komentar di pratinjau foto saat sudah ada komentar
+  ///
+  /// In id, this message translates to:
+  /// **'{count} komentar'**
+  String photoCommentsCount(String count);
 
   /// No description provided for @eventMorePhotos.
   ///
@@ -23710,6 +23830,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal menghapus pesan'**
   String get chatDeleteFailed;
+
+  /// No description provided for @chatLongPressEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Sunting'**
+  String get chatLongPressEdit;
+
+  /// No description provided for @chatLongPressEditHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat suntingan'**
+  String get chatLongPressEditHistory;
+
+  /// No description provided for @chatEditBarTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyunting pesan'**
+  String get chatEditBarTitle;
+
+  /// No description provided for @chatEditCancelSemantics.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan sunting'**
+  String get chatEditCancelSemantics;
+
+  /// No description provided for @chatEditSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan perubahan'**
+  String get chatEditSave;
+
+  /// No description provided for @chatEditSaved.
+  ///
+  /// In id, this message translates to:
+  /// **'Pesan disunting'**
+  String get chatEditSaved;
+
+  /// No description provided for @chatEditFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyunting pesan'**
+  String get chatEditFailed;
+
+  /// No description provided for @chatEditHistoryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat suntingan'**
+  String get chatEditHistoryTitle;
+
+  /// No description provided for @chatEditHistoryFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat riwayat suntingan'**
+  String get chatEditHistoryFailed;
 
   /// No description provided for @chatSendFailed.
   ///
@@ -24831,6 +25005,12 @@ abstract class AppLocalizations {
   /// **'Kirim'**
   String get lemmaMergeSubmit;
 
+  /// Label tombol kirim usulan gabung saat request sedang berjalan
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim...'**
+  String get lemmaMergeSubmitting;
+
   /// Gabung kata butuh login
   ///
   /// In id, this message translates to:
@@ -24993,6 +25173,144 @@ abstract class AppLocalizations {
   /// **'Ukuran GIF maksimal 2 MB'**
   String get stickerCreateGifTooLarge;
 
+  /// Tombol untuk membuka editor teks di form buat stiker
+  ///
+  /// In id, this message translates to:
+  /// **'Tambahkan teks'**
+  String get stickerTextButton;
+
+  /// Judul sheet editor teks
+  ///
+  /// In id, this message translates to:
+  /// **'Tambahkan teks'**
+  String get stickerTextEditorTitle;
+
+  /// Label kolom teks baris atas di editor teks stiker
+  ///
+  /// In id, this message translates to:
+  /// **'Teks atas'**
+  String get stickerTextTopLabel;
+
+  /// Label kolom teks baris bawah di editor teks stiker
+  ///
+  /// In id, this message translates to:
+  /// **'Teks bawah'**
+  String get stickerTextBottomLabel;
+
+  /// Tab untuk mengedit teks atas
+  ///
+  /// In id, this message translates to:
+  /// **'Atas'**
+  String get stickerTextTabTop;
+
+  /// Tab untuk mengedit teks bawah
+  ///
+  /// In id, this message translates to:
+  /// **'Bawah'**
+  String get stickerTextTabBottom;
+
+  /// Label semantik tombol rata kiri teks
+  ///
+  /// In id, this message translates to:
+  /// **'Rata kiri'**
+  String get stickerTextAlignLeft;
+
+  /// Label semantik tombol rata tengah teks
+  ///
+  /// In id, this message translates to:
+  /// **'Rata tengah'**
+  String get stickerTextAlignCenter;
+
+  /// Label semantik tombol rata kanan teks
+  ///
+  /// In id, this message translates to:
+  /// **'Rata kanan'**
+  String get stickerTextAlignRight;
+
+  /// Hint untuk field teks yang boleh dikosongkan
+  ///
+  /// In id, this message translates to:
+  /// **'Kosongkan kalau tidak perlu'**
+  String get stickerTextInputHint;
+
+  /// Tombol simpan teks ke gambar stiker
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai teks'**
+  String get stickerTextApply;
+
+  /// Label baris pilihan warna teks
+  ///
+  /// In id, this message translates to:
+  /// **'Warna teks'**
+  String get stickerTextColorLabel;
+
+  /// Label baris pilihan warna border (outline) teks
+  ///
+  /// In id, this message translates to:
+  /// **'Warna border'**
+  String get stickerTextBorderColorLabel;
+
+  /// Nama warna putih untuk pilihan teks
+  ///
+  /// In id, this message translates to:
+  /// **'Putih'**
+  String get stickerTextColorWhite;
+
+  /// Nama warna hitam untuk pilihan teks
+  ///
+  /// In id, this message translates to:
+  /// **'Hitam'**
+  String get stickerTextColorBlack;
+
+  /// Nama warna kuning untuk pilihan teks
+  ///
+  /// In id, this message translates to:
+  /// **'Kuning'**
+  String get stickerTextColorYellow;
+
+  /// Nama warna merah untuk pilihan teks
+  ///
+  /// In id, this message translates to:
+  /// **'Merah'**
+  String get stickerTextColorRed;
+
+  /// Nama warna biru untuk pilihan teks
+  ///
+  /// In id, this message translates to:
+  /// **'Biru'**
+  String get stickerTextColorBlue;
+
+  /// Label semantik tombol warna bebas (color picker) di editor teks stiker
+  ///
+  /// In id, this message translates to:
+  /// **'Warna lain'**
+  String get stickerTextColorCustom;
+
+  /// Label semantik area pilih saturasi dan kecerahan warna
+  ///
+  /// In id, this message translates to:
+  /// **'Saturasi dan kecerahan'**
+  String get stickerTextColorPickerArea;
+
+  /// Label semantik strip pilih corak warna (hue)
+  ///
+  /// In id, this message translates to:
+  /// **'Corak warna'**
+  String get stickerTextColorPickerHue;
+
+  /// Label slider ukuran huruf di editor teks stiker
+  ///
+  /// In id, this message translates to:
+  /// **'Ukuran huruf'**
+  String get stickerTextFontSizeLabel;
+
+  /// Label slider posisi vertikal teks di editor stiker
+  ///
+  /// In id, this message translates to:
+  /// **'Posisi vertikal'**
+  String get stickerTextVerticalPositionLabel;
+
   /// Pesan saat kuota custom stiker penuh
   ///
   /// In id, this message translates to:
@@ -25112,6 +25430,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Perubahan yang terjadi mulai sekarang akan muncul di sini.'**
   String get historyEmptyHintEntity;
+
+  /// Label blok nilai sebelum perubahan di kartu diff riwayat
+  ///
+  /// In id, this message translates to:
+  /// **'Sebelum'**
+  String get historyLabelBefore;
+
+  /// Label blok nilai sesudah perubahan di kartu diff riwayat
+  ///
+  /// In id, this message translates to:
+  /// **'Sesudah'**
+  String get historyLabelAfter;
+
+  /// Label status penambahan konten di kartu diff riwayat
+  ///
+  /// In id, this message translates to:
+  /// **'Ditambahkan'**
+  String get historyBadgeAdded;
+
+  /// Label status penghapusan konten di kartu diff riwayat
+  ///
+  /// In id, this message translates to:
+  /// **'Dihapus'**
+  String get historyBadgeRemoved;
+
+  /// No description provided for @historyFieldUsageLabels.
+  ///
+  /// In id, this message translates to:
+  /// **'Label penggunaan'**
+  String get historyFieldUsageLabels;
+
+  /// No description provided for @historyFieldGroups.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelompok makna'**
+  String get historyFieldGroups;
+
+  /// No description provided for @historyFieldCreatedWords.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata baru'**
+  String get historyFieldCreatedWords;
+
+  /// Tombol perluas teks panjang di kartu diff riwayat
+  ///
+  /// In id, this message translates to:
+  /// **'Selengkapnya'**
+  String get historyExpandText;
+
+  /// Tombol ringkas teks panjang di kartu diff riwayat
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkas'**
+  String get historyCollapseText;
 
   /// No description provided for @placeHistoryBody.
   ///
@@ -25430,6 +25802,78 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terima kasih, masukan kamu sudah kami terima'**
   String get feedbackThanks;
+
+  /// Label jenis aktivitas ubah foto profil di feed
+  ///
+  /// In id, this message translates to:
+  /// **'Foto profil'**
+  String get feedKindAvatarUpdate;
+
+  /// Judul bottom sheet pilihan visibilitas saat mengunggah foto profil
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan di feed publik?'**
+  String get profileAvatarVisibilitySheetTitle;
+
+  /// Penjelasan singkat pilihan visibilitas foto profil di feed
+  ///
+  /// In id, this message translates to:
+  /// **'Jika dimatikan, riwayat ubah foto profil ini hanya terlihat olehmu.'**
+  String get profileAvatarVisibilitySheetSubtitle;
+
+  /// Label switch untuk menampilkan riwayat ubah foto profil ke publik
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan di feed publik'**
+  String get profileAvatarVisibilityPublicSwitch;
+
+  /// Tombol konfirmasi simpan foto profil pada bottom sheet visibilitas
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan foto'**
+  String get profileAvatarVisibilitySaveCta;
+
+  /// Badge penanda item aktivitas hanya terlihat oleh pemilik akun
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya saya'**
+  String get profileAvatarVisibilityOwnerOnlyBadge;
+
+  /// Judul bottom sheet ubah visibilitas per item di timeline profil
+  ///
+  /// In id, this message translates to:
+  /// **'Visibilitas riwayat foto profil'**
+  String get profileAvatarVisibilityActionTitle;
+
+  /// Aksi menyembunyikan riwayat ubah foto profil dari publik
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan dari publik'**
+  String get profileAvatarVisibilityHideAction;
+
+  /// Aksi menampilkan kembali riwayat ubah foto profil ke publik
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan ke publik'**
+  String get profileAvatarVisibilityShowAction;
+
+  /// Toast sukses mengubah visibilitas riwayat foto profil menjadi publik
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat foto profil ditampilkan ke publik'**
+  String get profileAvatarVisibilityUpdatedPublic;
+
+  /// Toast sukses menyembunyikan riwayat foto profil dari publik
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat foto profil disembunyikan dari publik'**
+  String get profileAvatarVisibilityUpdatedPrivate;
+
+  /// Toast gagal mengubah visibilitas riwayat foto profil
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengubah visibilitas. Coba lagi ya.'**
+  String get profileAvatarVisibilityUpdateFailed;
 }
 
 class _AppLocalizationsDelegate

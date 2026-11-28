@@ -302,7 +302,8 @@ class JinyeDetailPage extends ConsumerWidget {
                   ),
                 ],
                 const Gap(12),
-                Row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     voteAsync.when(
                       loading: () => const VoteButtonsSkeleton(compact: true),
@@ -313,6 +314,7 @@ class JinyeDetailPage extends ConsumerWidget {
                         myVote: view.myVote,
                         upvoteOnly: true,
                         compact: true,
+                        target: voteTarget,
                         onVote: (value) async {
                           if (!isAuth) {
                             showFToast(
@@ -335,8 +337,10 @@ class JinyeDetailPage extends ConsumerWidget {
                         },
                       ),
                     ),
-                    const Spacer(),
-                    FButton(
+                    const Gap(8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FButton(
                       size: .xs,
                       variant: FButtonVariant.ghost,
                       // Sama pantun/lemma: flag = aksi laporkan.
@@ -348,6 +352,7 @@ class JinyeDetailPage extends ConsumerWidget {
                         targetId: item.id,
                       ),
                       child: Text(l10n.reportJinyeAction),
+                    ),
                     ),
                   ],
                 ),

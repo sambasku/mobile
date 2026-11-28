@@ -8,6 +8,8 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../core/utils/format_number.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/vote_target.dart';
+import 'vote_voters_sheet.dart';
 
 /// Pasangan tombol upvote/downvote + count (state-icon murni, tanpa fetch).
 ///
@@ -25,6 +27,7 @@ class VoteButtons extends StatefulWidget {
     this.busy = false,
     this.compact = false,
     this.upvoteOnly = false,
+    this.target,
   });
 
   final int upvotes;
@@ -42,6 +45,9 @@ class VoteButtons extends StatefulWidget {
 
   /// Hanya tombol upvote (mis. pertanyaan ruang diskusi).
   final bool upvoteOnly;
+
+  /// Bila diisi dan ada vote, baris menampilkan kontrol daftar pemilih.
+  final VoteTarget? target;
 
   @override
   State<VoteButtons> createState() => _VoteButtonsState();
@@ -70,45 +76,49 @@ class _VoteButtonsState extends State<VoteButtons> {
     // Hijau = upvote, merah = downvote; idle abu. Dipakai di semua permukaan
     // vote (pantun, makna, komentar, diskusi, jinye) supaya arah beda jelas.
     final idle = theme.colors.mutedForeground;
+    final showVoters =
+        widget.target != null && widget.upvotes + widget.downvotes > 0;
 
-    // ponytail: FittedBox scaleDown = kebal overflow apa pun penyebabnya
-    // (data gila/constraint gila): muat → ukuran asli, kebesaran → menyusut.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        // Reddit-style: panah tebal atas/bawah (bukan thumbs).
-        // Urutan wajib (mobile-base-stack 5f): turun kiri, naik kanan.
-        children: [
-          if (!widget.upvoteOnly) ...[
-            _SideButton(
-              icon: FLucideIcons.arrowBigDown,
-              direction: -1,
-              count: widget.downvotes,
-              active: widget.myVote == -1,
-              activeColor: theme.colors.destructive,
-              idleColor: idle,
-              compact: widget.compact,
-              disabled: _disabled,
-              label: l10n.voteSemanticsDownvote,
-              onTap: () => _vote(-1),
-            ),
-            Gap(widget.compact ? 8 : 12),
-          ],
+    // Satu baris selebar parent: panah bawah, panah atas, spacer, lihat.
+    // Urutan panah wajib (mobile-base-stack 5f): turun kiri, naik kanan.
+    return Row(
+      children: [
+        if (!widget.upvoteOnly) ...[
           _SideButton(
-            icon: FLucideIcons.arrowBigUp,
-            direction: 1,
-            count: widget.upvotes,
-            active: widget.myVote == 1,
-            activeColor: theme.colors.success,
+            icon: FLucideIcons.arrowBigDown,
+            direction: -1,
+            count: widget.downvotes,
+            active: widget.myVote == -1,
+            activeColor: theme.colors.destructive,
             idleColor: idle,
             compact: widget.compact,
             disabled: _disabled,
-            label: l10n.voteSemanticsUpvote,
-            onTap: () => _vote(1),
+            label: l10n.voteSemanticsDownvote,
+            onTap: () => _vote(-1),
+          ),
+          Gap(widget.compact ? 8 : 12),
+        ],
+        _SideButton(
+          icon: FLucideIcons.arrowBigUp,
+          direction: 1,
+          count: widget.upvotes,
+          active: widget.myVote == 1,
+          activeColor: theme.colors.success,
+          idleColor: idle,
+          compact: widget.compact,
+          disabled: _disabled,
+          label: l10n.voteSemanticsUpvote,
+          onTap: () => _vote(1),
+        ),
+        if (showVoters) ...[
+          const Spacer(),
+          _SeeVotersButton(
+            label: l10n.voteSeeVoters,
+            semanticsLabel: l10n.voteSeeVotersSemantics,
+            onTap: () => showVoteVotersSheet(context, widget.target!),
           ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -133,6 +143,52 @@ class VoteButtonsSkeleton extends StatelessWidget {
         Gap(gap),
         Bone(width: w, height: h, borderRadius: radius),
       ],
+    );
+  }
+}
+
+class _SeeVotersButton extends StatelessWidget {
+  const _SeeVotersButton({
+    required this.label,
+    required this.semanticsLabel,
+    required this.onTap,
+  });
+
+  final String label;
+  final String semanticsLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final color = theme.colors.primary;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: theme.typography.body.sm.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Gap(2),
+                Icon(FLucideIcons.chevronRight, size: 16, color: color),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

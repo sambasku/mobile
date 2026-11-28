@@ -13,6 +13,9 @@ import '../../features/contribution/data/models/upload_credentials_dto.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/error_bottom_sheet.dart';
 import '../utils/image_sheet_drawer.dart';
+import '../widgets/image_crop_page.dart';
+import 'text_editor_sheet.dart';
+import 'text_renderer.dart';
 import 'sticker_models.dart';
 import 'sticker_providers.dart';
 
@@ -43,6 +46,10 @@ class _CreateCustomStickerSheetBodyState
   final _nameCtrl = TextEditingController();
   final _picker = ImagePicker();
   File? _pickedFile;
+  // Hasil crop 1:1 sebelum teks. Null untuk GIF (tanpa crop/teks).
+  File? _baseFile;
+  var _textTop = const TextLine();
+  var _textBottom = const TextLine();
   var _isGif = false;
   var _picking = false;
   var _submitting = false;
@@ -73,9 +80,29 @@ class _CreateCustomStickerSheetBodyState
           return;
         }
       }
+      if (isGif) {
+        setState(() {
+          _pickedFile = file;
+          _baseFile = null;
+          _isGif = true;
+          _textTop = _textTop.copyWith(text: '');
+          _textBottom = _textBottom.copyWith(text: '');
+        });
+        return;
+      }
+      // Stiker berbentuk persegi: crop dikunci 1:1. Batal crop = pilihan lama tetap.
+      final cropped = await cropImage(
+        context,
+        file.path,
+        lockedAspectRatio: kCropAspectRatioSquare,
+      );
+      if (cropped == null || !mounted) return;
       setState(() {
-        _pickedFile = file;
-        _isGif = isGif;
+        _pickedFile = cropped;
+        _baseFile = cropped;
+        _isGif = false;
+        _textTop = _textTop.copyWith(text: '');
+        _textBottom = _textBottom.copyWith(text: '');
       });
     } catch (e, st) {
       debugPrint('[CustomSticker] pick image failed: $e\n$st');
@@ -86,6 +113,50 @@ class _CreateCustomStickerSheetBodyState
       );
     } finally {
       _picking = false;
+    }
+  }
+
+  Future<void> _openTextEditor() async {
+    final base = _baseFile;
+    if (base == null || _submitting) return;
+    final result = await showTextEditorSheet(
+      context,
+      baseFile: base,
+      initial: (top: _textTop, bottom: _textBottom),
+    );
+    if (result == null || !mounted) return;
+    if (result.top.text.isEmpty && result.bottom.text.isEmpty) {
+      setState(() {
+        _pickedFile = base;
+        _textTop = result.top;
+        _textBottom = result.bottom;
+      });
+      return;
+    }
+    try {
+      final dir = await getTemporaryDirectory();
+      final outFile = File(
+        '${dir.path}/text_sticker_${DateTime.now().millisecondsSinceEpoch}.png',
+      );
+      final rendered = await renderTextImage(
+        baseFile: base,
+        top: result.top,
+        bottom: result.bottom,
+        outFile: outFile,
+      );
+      if (!mounted) return;
+      setState(() {
+        _pickedFile = rendered;
+        _textTop = result.top;
+        _textBottom = result.bottom;
+      });
+    } catch (e, st) {
+      debugPrint('[CustomSticker] render failed: $e\n$st');
+      if (!mounted) return;
+      showFToast(
+        context: context,
+        title: Text(AppLocalizations.of(context).stickerCreateFailed),
+      );
     }
   }
 
@@ -117,7 +188,10 @@ class _CreateCustomStickerSheetBodyState
     final l10n = AppLocalizations.of(context);
     final picked = _pickedFile;
     if (picked == null) {
-      showFToast(context: context, title: Text(l10n.stickerCreateImageRequired));
+      showFToast(
+        context: context,
+        title: Text(l10n.stickerCreateImageRequired),
+      );
       return;
     }
     setState(() => _submitting = true);
@@ -208,10 +282,7 @@ class _CreateCustomStickerSheetBodyState
                       width: 132,
                       height: 132,
                       child: _pickedFile != null
-                          ? Image.file(
-                              _pickedFile!,
-                              fit: BoxFit.contain,
-                            )
+                          ? Image.file(_pickedFile!, fit: BoxFit.contain)
                           : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -247,6 +318,16 @@ class _CreateCustomStickerSheetBodyState
                   variant: FButtonVariant.ghost,
                   onPress: _submitting ? null : _pickImage,
                   child: Text(l10n.stickerCreateChangeImage),
+                ),
+              ),
+            ],
+            if (_baseFile != null) ...[
+              const Gap(4),
+              Center(
+                child: FButton(
+                  variant: FButtonVariant.ghost,
+                  onPress: _submitting ? null : _openTextEditor,
+                  child: Text(l10n.stickerTextButton),
                 ),
               ),
             ],

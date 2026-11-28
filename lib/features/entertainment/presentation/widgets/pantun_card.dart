@@ -164,29 +164,14 @@ class PantunCard extends StatelessWidget {
                   durationMs: pantun.audioDurationMs,
                 ),
               ],
-              // Vote/Tindakan satu baris, gaya ThreadMessageRow:
-              // vote rata kiri, aksi (hapus/lapor) rata kanan.
+              // Vote satu baris penuh. Aksi (hapus/lapor) di baris bawah.
               if (onVoteToggle != null || footer != null) const Gap(6),
-              if (onVoteToggle != null && footer != null)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: PantunVoteBar(
-                          pantun: pantun,
-                          onToggle: onVoteToggle!,
-                        ),
-                      ),
-                    ),
-                    footer!,
-                  ],
-                )
-              else if (onVoteToggle != null)
-                PantunVoteBar(pantun: pantun, onToggle: onVoteToggle!)
-              else
-                ?footer,
+              if (onVoteToggle != null)
+                PantunVoteBar(pantun: pantun, onToggle: onVoteToggle!),
+              if (footer != null) ...[
+                const Gap(6),
+                Align(alignment: Alignment.centerRight, child: footer!),
+              ],
             ],
           ),
         ),

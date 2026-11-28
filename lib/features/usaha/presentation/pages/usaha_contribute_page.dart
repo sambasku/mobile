@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
@@ -134,9 +135,70 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
   }
 
   @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Map<String, dynamic> encodeDraft(_UsahaDraft draft) => {
+    'name': draft.name,
+    'description': draft.description,
+    'address': draft.address,
+    'phone': draft.phone,
+    'website': draft.website,
+    'social': draft.social,
+    'categoryId': draft.categoryId,
+    'categoryName': draft.categoryName,
+    'kind': draft.kind.name,
+    'kecamatan': _regionToDraftJson(draft.kecamatan),
+    'desa': _regionToDraftJson(draft.desa),
+    'lat': draft.lat,
+    'lng': draft.lng,
+    'cover': encodeAttachmentSlotsForDraft(draft.cover),
+    'wantsClaim': draft.wantsClaim,
+  };
+
+  @override
+  _UsahaDraft? decodeDraft(Map<String, dynamic> map) {
+    final kindName = map['kind']?.toString();
+    var kind = UsahaKind.product;
+    for (final value in UsahaKind.values) {
+      if (value.name == kindName) {
+        kind = value;
+        break;
+      }
+    }
+    return _UsahaDraft(
+      name: map['name']?.toString() ?? '',
+      description: map['description']?.toString() ?? '',
+      address: map['address']?.toString() ?? '',
+      phone: map['phone']?.toString() ?? '',
+      website: map['website']?.toString() ?? '',
+      social: map['social']?.toString() ?? '',
+      categoryId: map['categoryId']?.toString(),
+      categoryName: map['categoryName']?.toString(),
+      kind: kind,
+      kecamatan: _regionFromDraftJson(map['kecamatan']),
+      desa: _regionFromDraftJson(map['desa']),
+      lat: (map['lat'] as num?)?.toDouble(),
+      lng: (map['lng'] as num?)?.toDouble(),
+      cover: decodeAttachmentSlotsFromDraft(map['cover']),
+      wantsClaim: map['wantsClaim'] == true,
+    );
+  }
+
+  @override
   void initState() {
     super.initState();
-    loadLocalDraft();
+    watchDraftControllers([
+      _name,
+      _description,
+      _address,
+      _phone,
+      _website,
+      _social,
+    ]);
+    unawaited(loadLocalDraft());
     unawaited(AnalyticsService.instance.logUsahaContributeOpen());
   }
 
@@ -217,7 +279,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
 
   @override
   void dispose() {
-    flushLocalDraft();
+    disposeLocalDraftBindings();
     _name.dispose();
     _description.dispose();
     _address.dispose();
@@ -445,7 +507,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
       }
     }
 
-    abandonLocalDraft();
+    await abandonLocalDraft();
     if (mounted) setState(() {});
   }
 
@@ -556,7 +618,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
           ),
         );
       }
-      commitLocalDraft();
+      await commitLocalDraft();
       unawaited(AnalyticsService.instance.logUsahaContributeSubmit());
       if (!mounted) return;
       final goProposals = await showModalBottomSheet<bool>(
@@ -806,6 +868,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
             images: _cover,
             onChanged: (next) => setState(() {
               _cover = next;
+              noteDraftChanged();
             }),
             upload: (file, {required bool isPrimary}) async {
               try {
@@ -828,6 +891,56 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
       ),
     );
   }
+}
+
+Map<String, dynamic>? _regionToDraftJson(Region? region) {
+  if (region == null) return null;
+  return {
+    'id': region.id,
+    'slug': region.slug,
+    'name': region.name,
+    'type': region.type.name,
+    'parentId': region.parentId,
+    'lat': region.lat,
+    'lng': region.lng,
+    'code': region.code,
+  };
+}
+
+Region? _regionFromDraftJson(Object? raw) {
+  if (raw is! Map) return null;
+  final map = Map<String, dynamic>.from(raw);
+  final id = map['id']?.toString();
+  final slug = map['slug']?.toString();
+  final name = map['name']?.toString();
+  final typeName = map['type']?.toString();
+  if (id == null ||
+      id.isEmpty ||
+      slug == null ||
+      slug.isEmpty ||
+      name == null ||
+      name.isEmpty ||
+      typeName == null) {
+    return null;
+  }
+  RegionType? type;
+  for (final value in RegionType.values) {
+    if (value.name == typeName) {
+      type = value;
+      break;
+    }
+  }
+  if (type == null) return null;
+  return Region(
+    id: id,
+    slug: slug,
+    name: name,
+    type: type,
+    parentId: map['parentId']?.toString(),
+    lat: (map['lat'] as num?)?.toDouble(),
+    lng: (map['lng'] as num?)?.toDouble(),
+    code: map['code']?.toString(),
+  );
 }
 
 class _UsahaDraft {

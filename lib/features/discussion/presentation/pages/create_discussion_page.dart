@@ -290,14 +290,6 @@ class CreateDiscussionPage extends HookConsumerWidget {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          FAlert(
-            icon: Icon(FLucideIcons.info),
-            title: Text(l10n.discussionCreateAlertTitle),
-            subtitle: Text(
-              l10n.discussionCreateAlertBody,
-            ),
-          ),
-          const Gap(16),
           if (!isAuth) ...[
             FAlert(title: Text(l10n.discussionLoginFirst)),
             const Gap(8),

@@ -115,6 +115,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
         summary: dto.summary,
         wordId: dto.wordId,
         lemma: dto.lemma,
+        visibility: dto.visibility,
       );
 
   @override

@@ -8,6 +8,7 @@ import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:sambasku_mobile/features/vote/data/providers/vote_data_providers.dart';
 import 'package:sambasku_mobile/features/vote/domain/entities/vote_deck_item.dart';
 import 'package:sambasku_mobile/features/vote/domain/entities/vote_view.dart';
+import 'package:sambasku_mobile/features/vote/domain/entities/vote_voter.dart';
 import 'package:sambasku_mobile/features/vote/domain/entities/vote_target.dart';
 import 'package:sambasku_mobile/features/vote/domain/failures/vote_failure.dart';
 import 'package:sambasku_mobile/features/vote/domain/providers/vote_domain_providers.dart';
@@ -71,6 +72,14 @@ class _FailDeckRepo implements VoteRepository {
   @override
   Future<Either<VoteFailure, Unit>> unskipMeaning(String meaningId) async =>
       Either.right(unit);
+
+  @override
+  Future<Either<VoteFailure, VoteVotersPage>> listVoters(
+    VoteTarget target, {
+    int limit = 20,
+    String? cursor,
+  }) async =>
+      Either.right(const VoteVotersPage(items: [], hasMore: false));
 }
 
 void main() {

@@ -16,6 +16,7 @@ import '../../explore_router.dart';
 import '../../domain/entities/place.dart';
 import '../providers/places_browse_providers.dart';
 import '../providers/places_providers.dart';
+import '../../../../shared/entity_comments/photo_comment_key.dart';
 
 void _back(BuildContext context) =>
     context.canPop() ? context.pop() : context.go('/explore');
@@ -219,6 +220,9 @@ class _PlacePhotosPageState extends ConsumerState<PlacePhotosPage> {
             context,
             urls: [for (final im in images) im.url],
             credits: [for (final im in images) im.attribution],
+            photoKeys: [
+              for (final im in images) photoCommentKey('place', im.photoRef),
+            ],
             initialIndex: i,
           ),
           child: CachedNetworkImageWithFallback(

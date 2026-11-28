@@ -1044,6 +1044,7 @@
   "appearanceScaleHuge": "Sangat Besar",
   "serverTileTitle": "Server",
   "serverAuto": "Otomatis",
+  "serverPrimary": "Server Utama",
   "serverPickTitle": "Pilih Server",
   "serverPing": "Ping",
   "serverPinging": "Ping...",
@@ -1236,6 +1237,34 @@
   "voteDeckAgree": "Sudah pas",
   "voteSemanticsUpvote": "Upvote",
   "voteSemanticsDownvote": "Downvote",
+  "voteSeeVoters": "Lihat",
+  "@voteSeeVoters": {
+    "description": "Kontrol di baris vote yang membuka daftar pemilih"
+  },
+  "voteSeeVotersSemantics": "Lihat yang menilai",
+  "@voteSeeVotersSemantics": {
+    "description": "Semantics kontrol daftar pemilih"
+  },
+  "voteVotersTitle": "Yang menilai",
+  "@voteVotersTitle": {
+    "description": "Judul sheet daftar pemilih"
+  },
+  "voteVotersEmpty": "Belum ada yang menilai.",
+  "@voteVotersEmpty": {
+    "description": "Sheet pemilih saat daftar kosong"
+  },
+  "voteVotersLoadFailed": "Gagal memuat yang menilai. Coba lagi.",
+  "@voteVotersLoadFailed": {
+    "description": "Sheet pemilih saat muat gagal"
+  },
+  "voteVotersRetry": "Coba lagi",
+  "@voteVotersRetry": {
+    "description": "Tombol ulang muat daftar pemilih"
+  },
+  "voteVotersLoadMore": "Muat lagi",
+  "@voteVotersLoadMore": {
+    "description": "Tombol halaman berikutnya daftar pemilih"
+  },
   "voteMeaningOrder": "Makna ke-{order} dari {count}",
   "voteEntryType": "Jenis entri",
   "voteDeckWordClass": "Kelas kata",
@@ -2742,12 +2771,12 @@
   "profileOpenSettings": "Pengaturan",
   "profileEditTitle": "Edit profil",
   "profileUsernameLabel": "Username",
-  "profileUsernameHint": "a-z, 0-9, titik, underscore (6-30; tanpa beruntun)",
+  "profileUsernameHint": "a-z, A-Z, 0-9, titik, underscore (6-30; tanpa beruntun)",
   "profileUsernameChecking": "Memeriksa ketersediaan…",
   "profileUsernameAvailable": "Username tersedia",
   "profileUsernameTaken": "Username sudah dipakai",
   "profileUsernameReserved": "Username tidak bisa dipakai",
-  "profileUsernameInvalid": "Username belum memenuhi aturan (6-30, a-z/0-9/titik/underscore, tanpa beruntun)",
+  "profileUsernameInvalid": "Username belum memenuhi aturan (6-30, a-z/A-Z/0-9/titik/underscore, tanpa beruntun)",
   "profileUsernameCheckFailed": "Gagal memeriksa username",
   "profileDisplayNameLabel": "Nama tampilan",
   "profileDisplayNameHint": "Nama yang tampil di profil publik",
@@ -3056,6 +3085,14 @@
   "usahaActionSection": "Aksi",
   "usahaNoCoordinatesTitle": "Lokasi usaha ini belum tersedia",
   "usahaNoCoordinatesBody": "Kami belum punya koordinatnya, jadi belum bisa dibuka di peta.",
+  "usahaActionMarkOnMap": "Tandai lokasi di peta",
+  "@usahaActionMarkOnMap": {
+    "description": "Judul tile detail usaha bila belum ada koordinat"
+  },
+  "usahaActionMarkOnMapBody": "Usaha ini belum punya titik. Bantu tandai koordinatnya.",
+  "@usahaActionMarkOnMapBody": {
+    "description": "Subtitle tile detail usaha yang mengajak mengisi koordinat"
+  },
   "usahaContributorProposedBy": "Diusulkan oleh",
   "usahaPhotosTitle": "Foto usaha",
   "usahaPhotosEmpty": "Belum ada foto dari pengunjung. Jadi yang pertama yuk.",
@@ -3173,8 +3210,6 @@
   "layananCategoryEmpty": "Belum ada nomor",
   "layananPropose": "Usulkan",
   "layananProposeEdit": "Usulkan perbaikan",
-  "layananAmbulance": "Ambulan",
-  "layananFire": "Pemadam kebakaran",
   "layananCall": "Telepon",
   "layananCheckedOn": "Dicek {date}",
   "@layananCheckedOn": {
@@ -3234,6 +3269,10 @@
   "layananMap": "Buka peta",
   "layananName": "Nama instansi",
   "layananCategory": "Kategori",
+  "layananCategoriesFailed": "Kategori belum bisa dimuat. Coba buka lagi nanti.",
+  "@layananCategoriesFailed": {
+    "description": "Pesan saat master kategori layanan gagal dimuat (chip filter)"
+  },
   "layananFormInvalid": "Kategori, nama, minimal satu nomor, dan kecamatan wajib diisi",
   "layananSending": "Mengirim...",
   "layananSubmit": "Kirim usulan",
@@ -3288,9 +3327,9 @@
   "@karyaContributePickSubtitle": {
     "description": "Subjudul sheet pilih jenis usulan karya"
   },
-  "karyaFormQuickHint": "Cukup judul dan nama kreator. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.",
+  "karyaFormQuickHint": "Cukup judul dan nama kreator. Tautan dengar atau tonton boleh diisi sekarang. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.",
   "@karyaFormQuickHint": {
-    "description": "Petunjuk form usul karya cepat (2 field)"
+    "description": "Petunjuk form usul karya cepat"
   },
   "karyaFormTitleHintMusic": "Judul lagu",
   "karyaFormTitleHintFilm": "Judul film",
@@ -3465,6 +3504,26 @@
   "karyaFormTrailerUrlHint": "Opsional - tautan https trailer (YouTube, dll)",
   "@karyaFormTrailerUrlHint": {
     "description": "Hint field URL trailer film"
+  },
+  "karyaFormListenUrl": "Tautan dengar",
+  "@karyaFormListenUrl": {
+    "description": "Label field tautan dengar di form usul lagu"
+  },
+  "karyaFormListenUrlHint": "Opsional - tautan https tempat mendengar (Spotify, YouTube, dll)",
+  "@karyaFormListenUrlHint": {
+    "description": "Hint field tautan dengar form cepat musik"
+  },
+  "karyaFormWatchUrl": "Tautan tonton",
+  "@karyaFormWatchUrl": {
+    "description": "Label field tautan tonton di form usul film"
+  },
+  "karyaFormWatchUrlHint": "Opsional - tautan https tempat menonton, bukan trailer",
+  "@karyaFormWatchUrlHint": {
+    "description": "Hint field tautan tonton form cepat film"
+  },
+  "karyaFormAccessUrlInvalid": "Tautan tidak valid. Pakai https yang lengkap ya.",
+  "@karyaFormAccessUrlInvalid": {
+    "description": "Error saat URL dengar, tonton, atau trailer di form cepat bukan https"
   },
   "karyaFormWaitUpload": "Tunggu upload cover selesai",
   "@karyaFormWaitUpload": {
@@ -3851,6 +3910,14 @@
   "placeCreditAuthor": "Penulis",
   "placeSectionActions": "Aksi",
   "placeActionViewOnMap": "Lihat di peta",
+  "placeActionMarkOnMap": "Tandai lokasi di peta",
+  "@placeActionMarkOnMap": {
+    "description": "Judul tile detail wisata bila belum ada koordinat"
+  },
+  "placeActionMarkOnMapBody": "Tempat ini belum punya titik. Bantu tandai koordinatnya.",
+  "@placeActionMarkOnMapBody": {
+    "description": "Subtitle tile detail wisata yang mengajak mengisi koordinat"
+  },
   "placeActionSuggestEdit": "Usulkan perubahan",
   "placeActionAddPhoto": "Tambah foto",
   "placeAddPhotoLoginGate": "Masuk dulu untuk ikut mengisi",
@@ -4454,10 +4521,6 @@
   "@discussionGenericError": {},
   "discussionCreateTitle": "Mulai diskusi",
   "@discussionCreateTitle": {},
-  "discussionCreateAlertTitle": "Thread kamu dicek dulu sebelum tayang",
-  "@discussionCreateAlertTitle": {},
-  "discussionCreateAlertBody": "Ceritakan apa yang mau kamu tanyakan atau bahas. Foto dan suara opsional. Setelah disetujui, warga lain bisa langsung membalas.",
-  "@discussionCreateAlertBody": {},
   "discussionCreateLoginCta": "Masuk",
   "@discussionCreateLoginCta": {},
   "discussionCreateBodyLabel": "Deskripsi",
@@ -6552,25 +6615,25 @@
       }
     }
   },
-  "placeCommentsTitle": "Komentar wisata",
+  "placeCommentsTitle": "Komentar",
   "@placeCommentsTitle": {},
   "placeCommentsEmpty": "Belum ada komentar. Jadi yang pertama ya.",
   "@placeCommentsEmpty": {},
   "placeCommentHint": "Tulis komentar tentang tempat ini",
   "@placeCommentHint": {},
-  "usahaCommentsTitle": "Komentar usaha",
+  "usahaCommentsTitle": "Komentar",
   "@usahaCommentsTitle": {},
   "usahaCommentsEmpty": "Belum ada komentar. Jadi yang pertama ya.",
   "@usahaCommentsEmpty": {},
   "usahaCommentHint": "Tulis komentar tentang usaha ini",
   "@usahaCommentHint": {},
-  "cuisineCommentsTitle": "Komentar kuliner",
+  "cuisineCommentsTitle": "Komentar",
   "@cuisineCommentsTitle": {},
   "cuisineCommentsEmpty": "Belum ada komentar. Jadi yang pertama ya.",
   "@cuisineCommentsEmpty": {},
   "cuisineCommentHint": "Tulis komentar tentang kuliner ini",
   "@cuisineCommentHint": {},
-  "eventCommentsTitle": "Komentar acara",
+  "eventCommentsTitle": "Komentar",
   "@eventCommentsTitle": {},
   "eventCommentsEmpty": "Belum ada komentar. Jadi yang pertama ya.",
   "@eventCommentsEmpty": {},
@@ -6582,6 +6645,31 @@
   "@karyaCommentsEmpty": {},
   "karyaCommentHint": "Tulis komentar",
   "@karyaCommentHint": {},
+  "photoCommentsTitle": "Komentar foto",
+  "@photoCommentsTitle": {
+    "description": "Judul sheet komentar foto (#387)"
+  },
+  "photoCommentsEmpty": "Belum ada komentar di foto ini. Jadi yang pertama ya.",
+  "@photoCommentsEmpty": {},
+  "photoCommentHint": "Tulis komentar tentang foto ini",
+  "@photoCommentHint": {},
+  "photoCommentsOpen": "Buka komentar foto",
+  "@photoCommentsOpen": {
+    "description": "Label aksesibilitas tombol komentar di pratinjau foto"
+  },
+  "photoCommentsAction": "Komentari",
+  "@photoCommentsAction": {
+    "description": "Teks tombol komentar di pratinjau foto saat belum ada komentar"
+  },
+  "photoCommentsCount": "{count} komentar",
+  "@photoCommentsCount": {
+    "description": "Teks tombol komentar di pratinjau foto saat sudah ada komentar",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "eventMorePhotos": "Lihat lainnya ({count} foto)",
   "@eventMorePhotos": {
     "placeholders": {
@@ -6711,6 +6799,15 @@
   "chatDeleteConfirmBody": "Pesan akan diganti jadi \"Pesan dihapus\".",
   "chatDeleteAction": "Hapus",
   "chatDeleteFailed": "Gagal menghapus pesan",
+  "chatLongPressEdit": "Sunting",
+  "chatLongPressEditHistory": "Riwayat suntingan",
+  "chatEditBarTitle": "Menyunting pesan",
+  "chatEditCancelSemantics": "Batalkan sunting",
+  "chatEditSave": "Simpan perubahan",
+  "chatEditSaved": "Pesan disunting",
+  "chatEditFailed": "Gagal menyunting pesan",
+  "chatEditHistoryTitle": "Riwayat suntingan",
+  "chatEditHistoryFailed": "Gagal memuat riwayat suntingan",
   "chatSendFailed": "Gagal mengirim pesan",
   "chatVoiceSendFailed": "Gagal mengirim voice note",
   "chatRecordSheetTitle": "Rekam voice note",
@@ -7411,6 +7508,10 @@
   "@lemmaMergeSubmit": {
     "description": "CTA kirim usulan gabung"
   },
+  "lemmaMergeSubmitting": "Mengirim...",
+  "@lemmaMergeSubmitting": {
+    "description": "Label tombol kirim usulan gabung saat request sedang berjalan"
+  },
   "lemmaMergeNeedLogin": "Login dulu untuk gabung kata.",
   "@lemmaMergeNeedLogin": {
     "description": "Gabung kata butuh login"
@@ -7449,6 +7550,29 @@
   "stickerCreateSuccess": "Stiker kamu berhasil dibuat",
   "stickerCreateImageRequired": "Pilih gambar atau GIF dulu ya",
   "stickerCreateGifTooLarge": "Ukuran GIF maksimal 2 MB",
+  "stickerTextButton": "Tambahkan teks",
+  "stickerTextEditorTitle": "Tambahkan teks",
+  "stickerTextTopLabel": "Teks atas",
+  "stickerTextBottomLabel": "Teks bawah",
+  "stickerTextTabTop": "Atas",
+  "stickerTextTabBottom": "Bawah",
+  "stickerTextAlignLeft": "Rata kiri",
+  "stickerTextAlignCenter": "Rata tengah",
+  "stickerTextAlignRight": "Rata kanan",
+  "stickerTextInputHint": "Kosongkan kalau tidak perlu",
+  "stickerTextApply": "Pakai teks",
+  "stickerTextColorLabel": "Warna teks",
+  "stickerTextBorderColorLabel": "Warna border",
+  "stickerTextColorWhite": "Putih",
+  "stickerTextColorBlack": "Hitam",
+  "stickerTextColorYellow": "Kuning",
+  "stickerTextColorRed": "Merah",
+  "stickerTextColorBlue": "Biru",
+  "stickerTextColorCustom": "Warna lain",
+  "stickerTextColorPickerArea": "Saturasi dan kecerahan",
+  "stickerTextColorPickerHue": "Corak warna",
+  "stickerTextFontSizeLabel": "Ukuran huruf",
+  "stickerTextVerticalPositionLabel": "Posisi vertikal",
   "stickerCreateLimitReached": "Custom stiker kamu sudah penuh (maksimal 20). Hapus stiker lama dulu ya.",
   "stickerCreateFailed": "Gagal membuat stiker. Coba lagi ya.",
   "stickerDeleteMineTitle": "Hapus stiker ini?",
@@ -7497,6 +7621,15 @@
   },
   "historyEntityNotFound": "Data tidak ditemukan",
   "historyEmptyHintEntity": "Perubahan yang terjadi mulai sekarang akan muncul di sini.",
+  "historyLabelBefore": "Sebelum",
+  "historyLabelAfter": "Sesudah",
+  "historyBadgeAdded": "Ditambahkan",
+  "historyBadgeRemoved": "Dihapus",
+  "historyFieldUsageLabels": "Label penggunaan",
+  "historyFieldGroups": "Kelompok makna",
+  "historyFieldCreatedWords": "Kata baru",
+  "historyExpandText": "Selengkapnya",
+  "historyCollapseText": "Ringkas",
   "placeHistoryBody": "Lihat apa saja yang berubah di data wisata ini.",
   "cuisineHistoryBody": "Lihat apa saja yang berubah di data kuliner ini.",
   "usahaHistoryBody": "Lihat apa saja yang berubah di data usaha ini.",
@@ -7549,5 +7682,17 @@
   "feedbackDescriptionHint": "Tulis ide, saran perbaikan, atau hal yang kamu harapkan di SambasKu",
   "feedbackSubmit": "Kirim Masukan",
   "feedbackSubmitting": "Mengirim...",
-  "feedbackThanks": "Terima kasih, masukan kamu sudah kami terima"
+  "feedbackThanks": "Terima kasih, masukan kamu sudah kami terima",
+  "feedKindAvatarUpdate": "Foto profil",
+  "profileAvatarVisibilitySheetTitle": "Tampilkan di feed publik?",
+  "profileAvatarVisibilitySheetSubtitle": "Jika dimatikan, riwayat ubah foto profil ini hanya terlihat olehmu.",
+  "profileAvatarVisibilityPublicSwitch": "Tampilkan di feed publik",
+  "profileAvatarVisibilitySaveCta": "Simpan foto",
+  "profileAvatarVisibilityOwnerOnlyBadge": "Hanya saya",
+  "profileAvatarVisibilityActionTitle": "Visibilitas riwayat foto profil",
+  "profileAvatarVisibilityHideAction": "Sembunyikan dari publik",
+  "profileAvatarVisibilityShowAction": "Tampilkan ke publik",
+  "profileAvatarVisibilityUpdatedPublic": "Riwayat foto profil ditampilkan ke publik",
+  "profileAvatarVisibilityUpdatedPrivate": "Riwayat foto profil disembunyikan dari publik",
+  "profileAvatarVisibilityUpdateFailed": "Gagal mengubah visibilitas. Coba lagi ya."
 }

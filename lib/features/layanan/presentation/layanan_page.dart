@@ -96,6 +96,7 @@ class _LayananPageState extends ConsumerState<LayananPage> {
     final theme = context.theme;
     final kecamatan = ref.watch(regionsKecamatanProvider).value ?? const [];
     final listAsync = ref.watch(layananBrowseProvider(_query));
+    final categoriesAsync = ref.watch(layananCategoriesProvider);
     final regionName = _regionName(kecamatan);
 
     return FScaffold(
@@ -176,6 +177,7 @@ class _LayananPageState extends ConsumerState<LayananPage> {
             const Gap(8),
           ],
           _CategoryBar(
+            categories: categoriesAsync,
             selected: _category,
             onSelect: (value) => setState(() => _category = value),
           ),
@@ -185,11 +187,10 @@ class _LayananPageState extends ConsumerState<LayananPage> {
               loading: () => const Center(child: FCircularProgress()),
               error: (_, _) => Center(child: Text(l10n.layananLoadFailed)),
               data: (items) {
-                final visible = switch (_category) {
-                  'ambulance' => items.where((e) => e.isAmbulance).toList(),
-                  'fire' => items.where((e) => !e.isAmbulance).toList(),
-                  _ => items,
-                };
+                final visible = _category == null
+                    ? items
+                    : items.where((e) => e.category == _category).toList();
+                final categories = categoriesAsync.value;
                 if (visible.isEmpty) {
                   return _EmptyBody(
                     hasFilter:
@@ -213,6 +214,7 @@ class _LayananPageState extends ConsumerState<LayananPage> {
                     itemBuilder: (context, i) => _LayananListTile(
                       item: visible[i],
                       showCategory: _category == null,
+                      categories: categories,
                     ),
                   ),
                 );
@@ -227,10 +229,15 @@ class _LayananPageState extends ConsumerState<LayananPage> {
 
 /// Baris list pola karya: thumb 40 + judul/subtitle + chevron.
 class _LayananListTile extends StatelessWidget {
-  const _LayananListTile({required this.item, required this.showCategory});
+  const _LayananListTile({
+    required this.item,
+    required this.showCategory,
+    required this.categories,
+  });
 
   final LayananEntry item;
   final bool showCategory;
+  final List<LayananCategoryOption>? categories;
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +254,8 @@ class _LayananListTile extends StatelessWidget {
           children: [
             LayananLogo(
               logoUrl: item.logoUrl,
-              isAmbulance: item.isAmbulance,
+              iconKey: layananCategoryById(categories, item.category)?.icon ??
+                  'siren',
               size: _kCoverSize,
             ),
             const Gap(12),
@@ -297,45 +305,58 @@ class _LayananListTile extends StatelessWidget {
         ? region
         : (address.isNotEmpty ? address : null);
     if (!showCategory) return place;
-    final category = item.isAmbulance
-        ? l10n.layananAmbulance
-        : l10n.layananFire;
+    final category =
+        layananCategoryById(categories, item.category)?.name ?? item.category;
     if (place == null) return category;
     return '$place · $category';
   }
 }
 
 class _CategoryBar extends StatelessWidget {
-  const _CategoryBar({required this.selected, required this.onSelect});
+  const _CategoryBar({
+    required this.categories,
+    required this.selected,
+    required this.onSelect,
+  });
 
+  final AsyncValue<List<LayananCategoryOption>> categories;
   final String? selected;
   final ValueChanged<String?> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          _chip(
-            label: l10n.usahaFilterAll,
-            active: selected == null,
-            onTap: () => onSelect(null),
-          ),
-          const Gap(6),
-          _chip(
-            label: l10n.layananAmbulance,
-            active: selected == 'ambulance',
-            onTap: () => onSelect('ambulance'),
-          ),
-          const Gap(6),
-          _chip(
-            label: l10n.layananFire,
-            active: selected == 'fire',
-            onTap: () => onSelect('fire'),
-          ),
-        ],
+    return categories.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 6),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: FCircularProgress(size: .sm),
+        ),
+      ),
+      error: (_, _) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Text(l10n.layananCategoriesFailed),
+      ),
+      data: (options) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _chip(
+              label: l10n.usahaFilterAll,
+              active: selected == null,
+              onTap: () => onSelect(null),
+            ),
+            for (final c in options) ...[
+              const Gap(6),
+              _chip(
+                label: c.shortLabel,
+                active: selected == c.id,
+                onTap: () => onSelect(c.id),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

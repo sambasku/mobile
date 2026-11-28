@@ -14,10 +14,15 @@ class DeviceRepositoryImpl implements DeviceRepository {
   Future<void> registerDevice({
     required String udid,
     required String fcmToken,
+    String platform = 'android',
   }) async {
     try {
       await _remote.registerDevice(
-        RegisterDeviceRequestDto(udid: udid, fcmToken: fcmToken),
+        RegisterDeviceRequestDto(
+          udid: udid,
+          fcmToken: fcmToken,
+          platform: platform,
+        ),
       );
     } on DioException {
       rethrow;

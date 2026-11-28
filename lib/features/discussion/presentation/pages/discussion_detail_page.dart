@@ -949,7 +949,8 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
                                 )
                             : null,
                         footer: item.isPublished
-                            ? Row(
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   VoteButtons(
                                     upvotes: item.upvotes,
@@ -958,15 +959,14 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
                                     onVote: _toggleHelpVote,
                                     compact: true,
                                     upvoteOnly: true,
+                                    target: item.voteTarget,
                                   ),
-                                  const Gap(10),
-                                  Expanded(
-                                    child: Text(
-                                      l10n.discussionAlsoCurious,
-                                      style: theme.typography.body.sm.copyWith(
-                                        color: theme.colors.mutedForeground,
-                                        fontSize: 11,
-                                      ),
+                                  const Gap(6),
+                                  Text(
+                                    l10n.discussionAlsoCurious,
+                                    style: theme.typography.body.sm.copyWith(
+                                      color: theme.colors.mutedForeground,
+                                      fontSize: 11,
                                     ),
                                   ),
                                 ],
@@ -1087,7 +1087,9 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
                                     )
                                 : null,
                             footer: reply.isPublished
-                                ? Row(
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
                                       VoteButtons(
                                         upvotes: reply.upvotes,
@@ -1096,19 +1098,19 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
                                         onVote: (value) =>
                                             _toggleVote(reply, value),
                                         compact: true,
+                                        target: reply.voteTarget,
                                       ),
-                                      const Gap(10),
-                                      Expanded(
-                                        child: Text(
-                                          AppLocalizations.of(context).discussionHelpfulQuestion,
-                                          style: theme.typography.body.sm
-                                              .copyWith(
-                                                color: theme
-                                                    .colors
-                                                    .mutedForeground,
-                                                fontSize: 11,
-                                              ),
-                                        ),
+                                      const Gap(6),
+                                      Text(
+                                        AppLocalizations.of(context)
+                                            .discussionHelpfulQuestion,
+                                        style: theme.typography.body.sm
+                                            .copyWith(
+                                              color: theme
+                                                  .colors
+                                                  .mutedForeground,
+                                              fontSize: 11,
+                                            ),
                                       ),
                                     ],
                                   )

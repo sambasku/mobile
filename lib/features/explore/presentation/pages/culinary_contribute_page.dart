@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
@@ -96,9 +97,47 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
   }
 
   @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Map<String, dynamic> encodeDraft(_CulinaryDraft draft) => {
+    'name': draft.name,
+    'description': draft.description,
+    'ingredients': draft.ingredients,
+    'address': draft.address,
+    'locationHint': draft.locationHint,
+    'cuisineSlug': draft.cuisineSlug,
+    'placeSlug': draft.placeSlug,
+    'images': encodeAttachmentSlotsForDraft(draft.images),
+  };
+
+  @override
+  _CulinaryDraft? decodeDraft(Map<String, dynamic> map) {
+    return _CulinaryDraft(
+      name: map['name']?.toString() ?? '',
+      description: map['description']?.toString() ?? '',
+      ingredients: map['ingredients']?.toString() ?? '',
+      address: map['address']?.toString() ?? '',
+      locationHint: map['locationHint']?.toString() ?? '',
+      cuisineSlug: map['cuisineSlug']?.toString(),
+      placeSlug: map['placeSlug']?.toString(),
+      images: decodeAttachmentSlotsFromDraft(map['images']),
+    );
+  }
+
+  @override
   void initState() {
     super.initState();
-    loadLocalDraft();
+    watchDraftControllers([
+      _name,
+      _description,
+      _ingredients,
+      _address,
+      _locationHint,
+    ]);
+    unawaited(loadLocalDraft());
     unawaited(
       AnalyticsService.instance.logKulinerContributeOpen(
         mode: widget.mode.name,
@@ -108,7 +147,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
 
   @override
   void dispose() {
-    flushLocalDraft();
+    disposeLocalDraftBindings();
     for (final c in [
       _name,
       _description,
@@ -147,7 +186,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
       setState(() => _submitting = true);
       try {
         await api.submitLink(cuisineSlug: cuisine, placeSlug: place);
-        commitLocalDraft();
+        await commitLocalDraft();
         unawaited(
           AnalyticsService.instance.logKulinerContributeSubmit(mode: 'link'),
         );
@@ -234,7 +273,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
           locationHint: _locationHint.text,
         );
       }
-      commitLocalDraft();
+      await commitLocalDraft();
       unawaited(
         AnalyticsService.instance.logKulinerContributeSubmit(
           mode: widget.mode.name,
@@ -282,7 +321,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
     final ok = await confirmFormDraftReset(context, l10n);
     if (!ok || !mounted) return;
     _clearFormEmpty();
-    abandonLocalDraft();
+    await abandonLocalDraft();
     if (mounted) setState(() {});
   }
 
@@ -428,6 +467,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
                 images: _images,
                 onChanged: (next) => setState(() {
                   _images = next;
+                  noteDraftChanged();
                 }),
                 upload: (file, {required bool isPrimary}) async {
                   try {

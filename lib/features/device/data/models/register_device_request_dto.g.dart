@@ -11,8 +11,13 @@ _RegisterDeviceRequestDto _$RegisterDeviceRequestDtoFromJson(
 ) => _RegisterDeviceRequestDto(
   udid: json['udid'] as String,
   fcmToken: json['fcm_token'] as String,
+  platform: json['platform'] as String? ?? 'android',
 );
 
 Map<String, dynamic> _$RegisterDeviceRequestDtoToJson(
   _RegisterDeviceRequestDto instance,
-) => <String, dynamic>{'udid': instance.udid, 'fcm_token': instance.fcmToken};
+) => <String, dynamic>{
+  'udid': instance.udid,
+  'fcm_token': instance.fcmToken,
+  'platform': instance.platform,
+};

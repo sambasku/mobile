@@ -4,18 +4,27 @@ import 'package:forui/forui.dart';
 import '../../../core/utils/display_image_url.dart';
 import '../../../shared/widgets/cached_network_image_with_fallback.dart';
 
+/// Ikon kategori dari kunci master. Kunci tak dikenal memakai `siren`.
+IconData layananCategoryIcon(String key) => switch (key) {
+      'ambulance' => FLucideIcons.ambulance,
+      'flame' => FLucideIcons.flame,
+      'cross' => FLucideIcons.cross,
+      _ => FLucideIcons.siren,
+    };
+
 /// Thumb logo layanan di daftar. Sudut 8, sama dengan thumb karya.
 class LayananLogo extends StatelessWidget {
   const LayananLogo({
     super.key,
     required this.logoUrl,
-    required this.isAmbulance,
+    required this.iconKey,
     this.onTap,
     this.size = 40,
   });
 
   final String? logoUrl;
-  final bool isAmbulance;
+  /// Kunci ikon dari master kategori. Tidak dikenal -> `siren`.
+  final String iconKey;
   final VoidCallback? onTap;
   final double size;
 
@@ -27,7 +36,7 @@ class LayananLogo extends StatelessWidget {
       color: theme.colors.secondary,
       child: Center(
         child: Icon(
-          isAmbulance ? FLucideIcons.ambulance : FLucideIcons.flame,
+          layananCategoryIcon(iconKey),
           size: size * 0.45,
           color: theme.colors.primary,
         ),

@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:sambasku_mobile/features/vote/domain/entities/vote_deck_item.dart';
 import 'package:sambasku_mobile/features/vote/domain/entities/vote_target.dart';
 import 'package:sambasku_mobile/features/vote/domain/entities/vote_view.dart';
+import 'package:sambasku_mobile/features/vote/domain/entities/vote_voter.dart';
 import 'package:sambasku_mobile/features/vote/domain/failures/vote_failure.dart';
 import 'package:sambasku_mobile/features/vote/domain/repositories/vote_repository.dart';
 import 'package:sambasku_mobile/features/vote/domain/usecases/get_vote_counts_use_case.dart';
@@ -81,6 +82,14 @@ class _FakeVoteRepository implements VoteRepository {
   @override
   Future<Either<VoteFailure, Unit>> unskipMeaning(String meaningId) async =>
       Either.right(unit);
+
+  @override
+  Future<Either<VoteFailure, VoteVotersPage>> listVoters(
+    VoteTarget target, {
+    int limit = 20,
+    String? cursor,
+  }) async =>
+      Either.right(const VoteVotersPage(items: [], hasMore: false));
 }
 
 void main() {

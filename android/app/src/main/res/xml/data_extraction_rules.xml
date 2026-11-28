@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31): cloud backup + device transfer.
+     Domain "file" = Context.getFilesDir() = path_provider
+     getApplicationSupportDirectory. Exclude picked_files
+     (foto/file pilihan user di file_persist_helper.dart). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="picked_files" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="picked_files" />
+    </device-transfer>
+</data-extraction-rules>

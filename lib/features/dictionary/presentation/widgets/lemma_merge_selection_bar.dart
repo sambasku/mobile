@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -63,38 +62,28 @@ class LemmaMergeSelectionBar extends ConsumerWidget {
                           return;
                         }
                         final items = sel.selected.values.toList();
-                        final sheet = await showLemmaMergeSubmitSheet(
+                        final result = await showLemmaMergeSubmitSheet(
                           context,
                           items: items,
                           requireReason: !_isVerifier(auth.role),
+                          onSubmit: (selection) {
+                            final mergeIds = items
+                                .map((w) => w.id)
+                                .where((id) => id != selection.keepWordId)
+                                .toList();
+                            return LemmaMergeRemote(ref.read(dioProvider)).create(
+                              keepWordId: selection.keepWordId,
+                              mergeWordIds: mergeIds,
+                              reasonText: selection.reasonText,
+                            );
+                          },
                         );
-                        if (sheet == null || !context.mounted) return;
-                        final mergeIds = items
-                            .map((w) => w.id)
-                            .where((id) => id != sheet.keepWordId)
-                            .toList();
-                        try {
-                          final remote = LemmaMergeRemote(ref.read(dioProvider));
-                          final result = await remote.create(
-                            keepWordId: sheet.keepWordId,
-                            mergeWordIds: mergeIds,
-                            reasonText: sheet.reasonText,
-                          );
-                          if (!context.mounted) return;
-                          ref.read(lemmaMergeSelectionProvider.notifier).cancel();
-                          showFToast(
-                            context: context,
-                            title: Text(result.message),
-                          );
-                        } on DioException catch (e) {
-                          if (!context.mounted) return;
-                          final data = e.response?.data;
-                          final msg = data is Map ? data['message'] as String? : null;
-                          await showAppErrorSheet(
-                            context,
-                            message: msg ?? l10n.lemmaDatasetUpdateFailed,
-                          );
-                        }
+                        if (result == null || !context.mounted) return;
+                        ref.read(lemmaMergeSelectionProvider.notifier).cancel();
+                        showFToast(
+                          context: context,
+                          title: Text(result.message),
+                        );
                       },
                 child: Text(l10n.lemmaMergeContinue),
               ),

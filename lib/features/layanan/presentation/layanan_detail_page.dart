@@ -105,8 +105,11 @@ class _LayananDetailBodyState extends ConsumerState<_LayananDetailBody> {
         (item.lat != null && item.lng != null
             ? 'https://maps.google.com/?q=${item.lat},${item.lng}'
             : null);
-    final categoryLabel =
-        item.isAmbulance ? l10n.layananAmbulance : l10n.layananFire;
+    final categoryLabel = layananCategoryById(
+          ref.watch(layananCategoriesProvider).value,
+          item.category,
+        )?.name ??
+        item.category;
     final region = (item.regionName ?? '').trim();
     // Bio: alamat; kalau kosong pakai kecamatan supaya blok identitas tidak
     // kosong di bawah nama (sama ritme bio profil publik).

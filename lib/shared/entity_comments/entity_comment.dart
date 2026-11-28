@@ -11,7 +11,8 @@ enum EntityCommentTarget {
   usaha,
   cuisine,
   event,
-  karya;
+  karya,
+  photo;
 
   /// Nilai `target_type` untuk API vote polimorfik (`/api/v1/votes`).
   String get voteTargetType => switch (this) {
@@ -23,6 +24,8 @@ enum EntityCommentTarget {
         EntityCommentTarget.cuisine => 'cuisine_comment',
         EntityCommentTarget.event => 'event_comment',
         EntityCommentTarget.karya => 'karya_comment',
+        // Foto tidak punya vote komentar (UI tidak memanggil API vote).
+        EntityCommentTarget.photo => 'photo_comment',
       };
 }
 

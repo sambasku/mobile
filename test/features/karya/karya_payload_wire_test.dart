@@ -11,10 +11,7 @@ void main() {
       ],
       coverUrl: 'https://cdn.example.com/assets/karyas/abc.jpg',
     );
-    expect(
-      wire['cover_url'],
-      'https://cdn.example.com/assets/karyas/abc.jpg',
-    );
+    expect(wire['cover_url'], 'https://cdn.example.com/assets/karyas/abc.jpg');
   });
 
   test('karyaPayloadWire menghilangkan cover_url kosong', () {
@@ -48,5 +45,87 @@ void main() {
     final links = wire['access_links'] as List<dynamic>;
     expect(links, hasLength(1));
     expect(links.first['kind'], 'trailer');
+  });
+
+  test('quickKaryaAccessLinks musik listen primary', () {
+    final links = quickKaryaAccessLinks(
+      kind: 'music',
+      primaryUrl: 'https://open.spotify.com/track/abc',
+      listenLabel: 'Dengarkan',
+      watchLabel: 'Tonton',
+    );
+    expect(links, hasLength(1));
+    expect(links!.first['kind'], 'listen');
+    expect(links.first['is_primary'], isTrue);
+    expect(links.first['label'], 'Dengarkan');
+  });
+
+  test('quickKaryaAccessLinks kosong bila URL kosong', () {
+    final links = quickKaryaAccessLinks(
+      kind: 'music',
+      primaryUrl: '   ',
+      listenLabel: 'Dengarkan',
+      watchLabel: 'Tonton',
+      trailerUrl: 'https://youtube.com/watch?v=nope',
+    );
+    expect(links, isEmpty);
+    final wire = karyaPayloadWire(
+      title: 'Lagu Tes',
+      kind: 'music',
+      credits: const [
+        {'role': 'vocal', 'name_text': 'Penyanyi'},
+      ],
+      accessLinks: links!,
+    );
+    expect(wire.containsKey('access_links'), isFalse);
+  });
+
+  test('quickKaryaAccessLinks film tonton dan trailer', () {
+    final links = quickKaryaAccessLinks(
+      kind: 'film',
+      primaryUrl: 'https://www.netflix.com/title/1',
+      listenLabel: 'Dengarkan',
+      watchLabel: 'Tonton',
+      trailerUrl: 'https://youtube.com/watch?v=abc',
+    );
+    expect(links, hasLength(2));
+    expect(links!.first['kind'], 'watch');
+    expect(links.first['is_primary'], isTrue);
+    expect(links.last['kind'], 'trailer');
+    expect(links.last['is_primary'], isFalse);
+  });
+
+  test('quickKaryaAccessLinks film hanya trailer', () {
+    final links = quickKaryaAccessLinks(
+      kind: 'film',
+      primaryUrl: '',
+      listenLabel: 'Dengarkan',
+      watchLabel: 'Tonton',
+      trailerUrl: 'https://youtube.com/watch?v=abc',
+    );
+    expect(links, hasLength(1));
+    expect(links!.single['kind'], 'trailer');
+  });
+
+  test('quickKaryaAccessLinks null bila URL bukan https', () {
+    expect(
+      quickKaryaAccessLinks(
+        kind: 'music',
+        primaryUrl: 'bukan-url',
+        listenLabel: 'Dengarkan',
+        watchLabel: 'Tonton',
+      ),
+      isNull,
+    );
+    expect(
+      quickKaryaAccessLinks(
+        kind: 'film',
+        primaryUrl: '',
+        listenLabel: 'Dengarkan',
+        watchLabel: 'Tonton',
+        trailerUrl: 'http://example.com/trailer',
+      ),
+      isNull,
+    );
   });
 }

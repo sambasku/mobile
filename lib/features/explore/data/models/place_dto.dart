@@ -116,6 +116,7 @@ class PlaceDto {
             url: img.url,
             isMain: img.isMain && !hasMain || (!hasMain && images.isEmpty),
             attribution: img.attribution,
+            photoRef: img.photoRef,
           ),
         );
       }
@@ -171,10 +172,14 @@ class PlaceDto {
   static PlaceImage? imageFromJson(Map<String, dynamic> json) {
     final url = json['url'];
     if (url is! String || !url.startsWith('https://')) return null;
+    // Wisata: `id` foto. Kuliner: `photo_ref` (`<cuisineId>.<hash>`).
+    final rawRef = json['photo_ref'] ?? json['id'];
+    final photoRef = rawRef is String && rawRef.trim().isNotEmpty ? rawRef : null;
     return PlaceImage(
       url: url,
       isMain: json['isMain'] == true,
       attribution: ImageAttribution.fromJson(json['attribution']),
+      photoRef: photoRef,
     );
   }
 

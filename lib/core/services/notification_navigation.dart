@@ -92,6 +92,13 @@ _go(router, UsahaRouter.detailPath(actionValue));
 return;
 }
 
+  // Komentar foto (#387): action_value = `<kind>:<hostKey>:<photoRef>` -> buka halaman host.
+  if (actionKind == 'photo' && actionValue != null && actionValue.isNotEmpty) {
+    final path = _photoHostPath(actionValue);
+    _go(router, path ?? NotificationRouter.list.path);
+    return;
+  }
+
   if (actionKind == 'pantun' && actionValue != null && actionValue.isNotEmpty) {
     _go(router, EntertainmentRouter.pantunDetailPath(actionValue));
     return;
@@ -378,4 +385,19 @@ void _go(GoRouter router, String location) {
   } catch (e, st) {
     debugPrint('Notification navigation failed ($location): $e\n$st');
   }
+}
+
+/// `<kind>:<hostKey>:<photoRef>` -> rute host foto. Null bila format/kind tak dikenal.
+String? _photoHostPath(String actionValue) {
+  final parts = actionValue.split(':');
+  if (parts.length < 2 || parts[1].isEmpty) return null;
+  final host = parts[1];
+  return switch (parts[0]) {
+    'word' => '/words/$host?focus=activity',
+    'place' => ExploreRouter.place.path.replaceFirst(':slug', host),
+    'cuisine' => ExploreRouter.cuisineDetailPath(host),
+    'usaha' => UsahaRouter.detailPath(host),
+    'event' => EventRouter.detailPath(host),
+    _ => null,
+  };
 }

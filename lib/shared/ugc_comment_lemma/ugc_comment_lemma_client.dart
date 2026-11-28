@@ -11,7 +11,8 @@ enum UgcCommentLemmaAnchor {
   cuisineComment('cuisine_comment', '/api/v1/culinary'),
   eventComment('event_comment', '/api/v1/events'),
   karyaComment('karya_comment', '/api/v1/karya'),
-  articleComment('article_comment', '/api/v1/encyclopedia');
+  articleComment('article_comment', '/api/v1/encyclopedia'),
+  photoComment('photo_comment', '/api/v1/photos');
 
   const UgcCommentLemmaAnchor(this.wireKind, this.apiPrefix);
   final String wireKind;

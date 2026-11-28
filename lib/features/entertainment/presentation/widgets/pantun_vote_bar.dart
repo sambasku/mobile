@@ -31,6 +31,7 @@ class PantunVoteBar extends ConsumerWidget {
       downvotes: pantun.downvotes,
       myVote: pantun.myVote,
       compact: true,
+      target: pantun.voteTarget,
       onVote: (value) => _vote(context, ref, value),
     );
   }

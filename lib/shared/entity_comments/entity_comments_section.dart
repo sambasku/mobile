@@ -90,6 +90,11 @@ EntityCommentCopy entityCommentCopy(
         empty: l10n.karyaCommentsEmpty,
         hint: l10n.karyaCommentHint,
       ),
+    EntityCommentTarget.photo => (
+        title: (c) => l10n.photoCommentsTitle,
+        empty: l10n.photoCommentsEmpty,
+        hint: l10n.photoCommentHint,
+      ),
   };
 }
 
@@ -728,7 +733,9 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
       type: widget.target.voteTargetType,
       id: comment.id,
     );
-    final voteAsync = ref.watch(voteControllerProvider(voteTarget));
+    final hasVotes = widget.target != EntityCommentTarget.photo;
+    final voteAsync =
+        hasVotes ? ref.watch(voteControllerProvider(voteTarget)) : null;
 
     return ThreadMessageRow(
       username: comment.username,
@@ -801,7 +808,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
       onMentionTap: (mentionedUsername) =>
           UserProfileRouter.open(context, mentionedUsername),
       media: _commentMedia(comment),
-      footer: !published
+      footer: !published || voteAsync == null
           ? null
           : voteAsync.when(
               loading: () => const VoteButtonsSkeleton(compact: true),
@@ -811,6 +818,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                 downvotes: view.downvotes,
                 myVote: view.myVote,
                 compact: true,
+                target: voteTarget,
                 onVote: (value) async {
                   if (!isAuth) {
                     showFToast(
@@ -1023,9 +1031,15 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                         isSubmitting: (listState?.isSubmitting ?? false) ||
                             _uploadingImage,
                         onSubmit: _submit,
-                        onRecordAudio: _recordAudioComment,
-                        onPickImage: _pickCommentPhoto,
-                        onPickSticker: _pickCommentSticker,
+                        onRecordAudio: widget.target == EntityCommentTarget.photo
+                            ? null
+                            : _recordAudioComment,
+                        onPickImage: widget.target == EntityCommentTarget.photo
+                            ? null
+                            : _pickCommentPhoto,
+                        onPickSticker: widget.target == EntityCommentTarget.photo
+                            ? null
+                            : _pickCommentSticker,
                         attachmentPreview: _buildAttachmentPreview(context),
                         hint: copy.hint,
                       ),

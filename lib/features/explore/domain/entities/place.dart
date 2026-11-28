@@ -12,9 +12,17 @@ enum PlaceType { sejarah, alam, religi, tirta, agro, bahari, budaya }
 enum PlaceRelatedKind { word, place }
 
 class PlaceImage {
-  const PlaceImage({required this.url, required this.isMain, this.attribution});
+  const PlaceImage({
+    required this.url,
+    required this.isMain,
+    this.attribution,
+    this.photoRef,
+  });
 
   final String url;
+
+  /// Kunci komentar foto (#387): id foto wisata / `photo_ref` kuliner. Null = tanpa komentar.
+  final String? photoRef;
 
   /// Cover list/peta. Kosong/absen = elemen pertama dianggap main.
   final bool isMain;
@@ -140,7 +148,9 @@ class Place {
   PlaceImage? get mainImage {
     final img = cover;
     if (img == null) return null;
-    return img.isMain ? img : PlaceImage(url: img.url, isMain: true);
+    return img.isMain
+        ? img
+        : PlaceImage(url: img.url, isMain: true, photoRef: img.photoRef);
   }
 
   List<PlaceRelated> relatedOf(PlaceRelatedKind kind) =>

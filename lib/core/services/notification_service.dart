@@ -67,6 +67,17 @@ class NotificationService {
       ),
     ], debug: kDebugMode);
 
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      // Foreground banner di-render konsisten via AwesomeNotifications (onMessage),
+      // jadi matikan alert/sound bawaan APNs saat app di foreground agar tidak ganda.
+      await FirebaseMessaging.instance
+          .setForegroundNotificationPresentationOptions(
+            alert: false,
+            badge: true,
+            sound: false,
+          );
+    }
+
     FirebaseMessaging.onMessage.listen(_showForegroundNotification);
     FirebaseMessaging.onMessageOpenedApp.listen(_onRemoteMessageOpened);
 
@@ -110,7 +121,11 @@ class NotificationService {
 
   /// Dipanggil dari onboarding slide 3 dan shortcut profil.
   static Future<void> requestPermissions() async {
-    await FirebaseMessaging.instance.requestPermission();
+    await FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
     final allowed = await AwesomeNotifications().isNotificationAllowed();
     if (!allowed) {
       await AwesomeNotifications().requestPermissionToSendNotifications();

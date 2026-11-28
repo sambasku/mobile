@@ -13,7 +13,11 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/public_account_name.dart';
 import '../../../../shared/widgets/record_thread_audio_sheet.dart';
 import '../../../../shared/widgets/slide_fade_in.dart';
+import '../../../../shared/widgets/thread_edit_sheets.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../comment/presentation/providers/mention_suggest_providers.dart';
+import '../../../comment/presentation/widgets/mention_suggest_overlay.dart';
+import '../../data/chat_providers.dart';
 import '../../domain/chat_models.dart';
 import '../providers/chat_messages_provider.dart';
 import '../providers/chat_presence_provider.dart';
@@ -62,6 +66,7 @@ class ChatPage extends HookConsumerWidget {
     final scroll = useScrollController();
     final textController = useTextEditingController();
     final replyTarget = useState<ChatMessage?>(null);
+    final editTarget = useState<ChatMessage?>(null);
     final sending = useState(false);
     final nearBottom = useState(true);
     final newCount = useState(0);
@@ -97,6 +102,10 @@ class ChatPage extends HookConsumerWidget {
 
     void startReply(ChatMessage message) {
       if (message.kind == ChatMessageKind.system) return;
+      if (editTarget.value != null) {
+        editTarget.value = null;
+        textController.clear();
+      }
       stripReplyMention();
       replyTarget.value = message;
       final me = auth?.username;
@@ -121,6 +130,75 @@ class ChatPage extends HookConsumerWidget {
     void clearReply() {
       stripReplyMention();
       replyTarget.value = null;
+    }
+
+    void startEdit(ChatMessage message) {
+      if (message.kind != ChatMessageKind.text ||
+          message.isDeleted ||
+          message.pending) {
+        return;
+      }
+      stripReplyMention();
+      replyTarget.value = null;
+      editTarget.value = message;
+      final body = message.body ?? '';
+      textController.value = TextEditingValue(
+        text: body,
+        selection: TextSelection.collapsed(offset: body.length),
+      );
+    }
+
+    void clearEdit() {
+      if (editTarget.value == null) return;
+      editTarget.value = null;
+      textController.clear();
+    }
+
+    Future<void> submitEdit(ChatMessage target) async {
+      final body = textController.text.trim();
+      if (body.isEmpty || sending.value) return;
+      if (body == (target.body ?? '').trim()) {
+        clearEdit();
+        return;
+      }
+      sending.value = true;
+      final failure = await ref
+          .read(chatMessagesProvider.notifier)
+          .editMessage(id: target.id, body: body);
+      sending.value = false;
+      if (!context.mounted) return;
+      if (failure != null) {
+        if (failure.errorCode == 'RATE_LIMITED') {
+          showFToast(context: context, title: Text(failure.message));
+        } else {
+          await showAppErrorSheet(context, message: failure.message);
+        }
+        return;
+      }
+      clearEdit();
+      showFToast(context: context, title: Text(l10n.chatEditSaved));
+    }
+
+    Future<void> showEditHistory(ChatMessage message) async {
+      final result = await ref
+          .read(chatRepositoryProvider)
+          .listRevisions(message.id);
+      if (!context.mounted) return;
+      await result.match(
+        (failure) => showAppErrorSheet(context, message: failure.message),
+        (revisions) => showThreadTextEditHistorySheet(
+          context,
+          title: l10n.chatEditHistoryTitle,
+          history: ThreadTextEditHistory(
+            currentBody: message.body,
+            currentUpdatedAt: message.editedAt,
+            revisions: [
+              for (final r in revisions)
+                ThreadTextEditRevision(body: r.body, createdAt: r.createdAt),
+            ],
+          ),
+        ),
+      );
     }
 
     GlobalKey keyFor(String id) =>
@@ -289,6 +367,12 @@ class ChatPage extends HookConsumerWidget {
     useEffect(() {
       void onText() {
         if (!isAuth || myUserId == null) return;
+        ref
+            .read(mentionSuggestControllerProvider.notifier)
+            .onTextChanged(
+              textController.text,
+              textController.selection.baseOffset,
+            );
         final auth = ref.read(authStatusProvider).value;
         final name = (auth?.displayName?.trim().isNotEmpty == true)
             ? auth!.displayName!.trim()
@@ -305,7 +389,10 @@ class ChatPage extends HookConsumerWidget {
       }
 
       textController.addListener(onText);
-      return () => textController.removeListener(onText);
+      return () {
+        textController.removeListener(onText);
+        ref.read(mentionSuggestControllerProvider.notifier).dismiss();
+      };
     }, [isAuth, myUserId, textController]);
 
     useEffect(() {
@@ -390,45 +477,54 @@ class ChatPage extends HookConsumerWidget {
         isScrollControlled: true,
         builder: (sheetContext) {
           final sheetL10n = AppLocalizations.of(sheetContext);
-          return Padding(
-            padding: MediaQuery.of(sheetContext).viewInsets,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FTileGroup(
-                  children: [
-                    FTile(
-                      title: Text(sheetL10n.chatDeleteConfirmTitle),
-                      subtitle: Text(sheetL10n.chatDeleteConfirmBody),
-                    ),
-                    FTile(
-                      title: const SizedBox.shrink(),
-                      suffix: FButton(
-                        variant: FButtonVariant.destructive,
-                        onPress: () => Navigator.pop(sheetContext, true),
-                        child: Text(sheetL10n.chatDeleteAction),
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: MediaQuery.of(sheetContext).viewInsets,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FTileGroup(
+                    children: [
+                      FTile(
+                        title: Text(sheetL10n.chatDeleteConfirmTitle),
+                        subtitle: Text(sheetL10n.chatDeleteConfirmBody),
                       ),
-                    ),
-                    FTile(
-                      title: const SizedBox.shrink(),
-                      suffix: FButton(
-                        onPress: () => Navigator.pop(sheetContext, false),
-                        child: Text(sheetL10n.commonCancel),
+                      FTile(
+                        title: const SizedBox.shrink(),
+                        suffix: FButton(
+                          variant: FButtonVariant.destructive,
+                          onPress: () => Navigator.pop(sheetContext, true),
+                          child: Text(sheetL10n.chatDeleteAction),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      FTile(
+                        title: const SizedBox.shrink(),
+                        suffix: FButton(
+                          onPress: () => Navigator.pop(sheetContext, false),
+                          child: Text(sheetL10n.commonCancel),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           );
         },
       );
       if (ok != true || !context.mounted) return;
+      if (editTarget.value?.id == message.id) clearEdit();
+      if (replyTarget.value?.id == message.id) clearReply();
       final failure = await ref
           .read(chatMessagesProvider.notifier)
           .deleteMessage(message.id);
       if (failure != null && context.mounted) {
-        await showAppErrorSheet(context, message: failure.message);
+        if (failure.errorCode == 'RATE_LIMITED') {
+          showFToast(context: context, title: Text(failure.message));
+        } else {
+          await showAppErrorSheet(context, message: failure.message);
+        }
       }
     }
 
@@ -437,12 +533,18 @@ class ChatPage extends HookConsumerWidget {
         promptLogin();
         return;
       }
+      final editing = editTarget.value;
+      if (editing != null) {
+        await submitEdit(editing);
+        return;
+      }
       final body = textController.text;
       if (body.trim().isEmpty || sending.value) return;
       sending.value = true;
       pinnedBottom.value = true;
       final reply = replyTarget.value;
       textController.clear();
+      ref.read(mentionSuggestControllerProvider.notifier).dismiss();
       replyMentionPrefix.value = null;
       replyTarget.value = null;
       if (myUserId != null) {
@@ -819,7 +921,25 @@ class ChatPage extends HookConsumerWidget {
                                 onJumpToReply: message.replyToId == null
                                     ? null
                                     : () => jumpToMessage(message.replyToId!),
-                                onDelete: mine && !message.isDeleted
+                                editing: editTarget.value?.id == message.id,
+                                onEdit:
+                                    mine &&
+                                        !message.isDeleted &&
+                                        !message.pending &&
+                                        message.kind == ChatMessageKind.text
+                                    ? () => startEdit(message)
+                                    : null,
+                                onViewHistory:
+                                    isAuth &&
+                                        message.isEdited &&
+                                        !message.isDeleted
+                                    ? () => showEditHistory(message)
+                                    : null,
+                                onDelete:
+                                    mine &&
+                                        !message.isDeleted &&
+                                        !message.pending &&
+                                        message.kind != ChatMessageKind.system
                                     ? () => confirmDelete(message)
                                     : null,
                               ),
@@ -855,6 +975,8 @@ class ChatPage extends HookConsumerWidget {
               sending: sending.value,
               replyTarget: replyTarget.value,
               onClearReply: clearReply,
+              editTarget: editTarget.value,
+              onClearEdit: clearEdit,
               onJumpToReply: () {
                 final id = replyTarget.value?.id;
                 if (id != null) jumpToMessage(id);
@@ -863,6 +985,13 @@ class ChatPage extends HookConsumerWidget {
               onOpenStickers: sendSticker,
               onRecordVoice: recordVoice,
               onLoginPrompt: promptLogin,
+              horizontalPadding: embeddedInSheet ? 16 : 0,
+              suggestBuilder: isAuth
+                  ? (_) => MentionSuggestOverlay(
+                        onSelect: (username) =>
+                            insertIntoComposer(textController, username),
+                      )
+                  : null,
             ),
           ],
         ),

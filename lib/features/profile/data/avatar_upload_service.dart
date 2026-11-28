@@ -10,13 +10,17 @@ class AvatarUploadService {
 
   final Dio _dio;
 
-  Future<Either<String, String>> upload(File file) async {
+  Future<Either<String, String>> upload(
+    File file, {
+    String visibility = 'public',
+  }) async {
     try {
       final fileName = file.uri.pathSegments.isNotEmpty
           ? file.uri.pathSegments.last
           : 'avatar.webp';
       final form = FormData.fromMap({
         'file': await MultipartFile.fromFile(file.path, filename: fileName),
+        'visibility': visibility,
       });
       final res = await _dio.post<Map<String, dynamic>>(
         '/api/v1/users/me/avatar',
@@ -36,6 +40,28 @@ class AvatarUploadService {
       return Either.left(l10n.profilePhotoUploadFailed);
     } catch (_) {
       return Either.left(l10n.profilePhotoUploadFailed);
+    }
+  }
+
+  /// Ubah visibilitas event riwayat foto profil milik sendiri (mobile#402).
+  Future<Either<String, String>> updateActivityVisibility(
+    String eventId,
+    String visibility,
+  ) async {
+    try {
+      await _dio.patch<Map<String, dynamic>>(
+        '/api/v1/activity/$eventId/visibility',
+        data: {'visibility': visibility},
+      );
+      return Either.right(visibility);
+    } on DioException catch (e) {
+      final msg = e.response?.data;
+      if (msg is Map && msg['message'] is String) {
+        return Either.left(msg['message'] as String);
+      }
+      return Either.left(l10n.profileAvatarVisibilityUpdateFailed);
+    } catch (_) {
+      return Either.left(l10n.profileAvatarVisibilityUpdateFailed);
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:fpdart/fpdart.dart';
 import '../../domain/entities/vote_deck_item.dart';
 import '../../domain/entities/vote_target.dart';
 import '../../domain/entities/vote_view.dart';
+import '../../domain/entities/vote_voter.dart';
 import '../../domain/failures/vote_failure.dart';
 import '../../domain/repositories/vote_repository.dart';
 import '../datasources/vote_remote_datasource.dart';
@@ -291,6 +292,69 @@ class VoteRepositoryImpl implements VoteRepository {
     } catch (error) {
       // #109: jangan pakai toString() mentah - hasilnya 'Instance of X'
       // yang tak berguna utk user.
+      return Either.left(const VoteFailure('Terjadi kesalahan'));
+    }
+  }
+
+  @override
+  Future<Either<VoteFailure, VoteVotersPage>> listVoters(
+    VoteTarget target, {
+    int limit = 20,
+    String? cursor,
+  }) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        '/api/v1/votes/voters',
+        queryParameters: {
+          'target_type': target.type,
+          'target_id': target.id,
+          'limit': limit,
+          if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+        },
+      );
+      final body = res.data ?? const <String, dynamic>{};
+      if (body['success'] == false) {
+        final message = body['message'];
+        return Either.left(
+          VoteFailure(
+            message is String && message.isNotEmpty
+                ? message
+                : l10n.voteVotersLoadFailed,
+            errorCode: body['error_code'] as String?,
+          ),
+        );
+      }
+      final data = body['data'];
+      final meta = body['meta'];
+      final items = <VoteVoter>[];
+      if (data is List) {
+        for (final raw in data.whereType<Map>()) {
+          final map = Map<String, dynamic>.from(raw);
+          final value = map['value'];
+          items.add(
+            VoteVoter(
+              id: map['id']?.toString() ?? '',
+              username: _parseOptionalText(map['username']),
+              displayName: _parseOptionalText(map['display_name']),
+              avatarUrl: _parseOptionalText(map['avatar_url']),
+              value: value == -1 ? -1 : 1,
+            ),
+          );
+        }
+      }
+      final next = meta is Map ? meta['next_cursor']?.toString() : null;
+      return Either.right(
+        VoteVotersPage(
+          items: items,
+          nextCursor: (next == null || next.isEmpty || next == 'null')
+              ? null
+              : next,
+          hasMore: meta is Map && meta['has_more'] == true,
+        ),
+      );
+    } on DioException catch (error) {
+      return Either.left(_mapDio(error));
+    } catch (error) {
       return Either.left(const VoteFailure('Terjadi kesalahan'));
     }
   }

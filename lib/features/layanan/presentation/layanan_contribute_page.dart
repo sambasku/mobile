@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/state/form_draft_attachments.dart';
 import '../../../shared/state/local_form_draft_store.dart';
 import '../../../shared/utils/error_bottom_sheet.dart';
 import '../../../shared/utils/form_draft_reset_sheet.dart';
@@ -14,6 +17,7 @@ import '../../../shared/widgets/option_picker_sheet.dart';
 import '../../explore/domain/entities/region.dart';
 import '../../explore/presentation/providers/regions_providers.dart';
 import '../data/layanan_api.dart';
+import '../domain/layanan.dart';
 import '../layanan_router.dart';
 import 'layanan_providers.dart';
 
@@ -106,6 +110,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     _regionId = draft.regionId;
     _logo = draft.logo;
     for (final row in _phones) {
+      unwatchDraftControllers([row.phone, row.note]);
       row.dispose();
     }
     _phones
@@ -121,11 +126,60 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     if (_phones.isEmpty) {
       _phones.add(_PhoneDraft());
     }
+    for (final row in _phones) {
+      watchDraftControllers([row.phone, row.note]);
+    }
+  }
+
+  @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Map<String, dynamic> encodeDraft(_LayananDraft draft) => {
+    'name': draft.name,
+    'address': draft.address,
+    'note': draft.note,
+    'category': draft.category,
+    'regionId': draft.regionId,
+    'phones': [
+      for (final phone in draft.phones)
+        {'phone': phone.phone, 'note': phone.note},
+    ],
+    'logo': encodeAttachmentSlotsForDraft(draft.logo),
+  };
+
+  @override
+  _LayananDraft? decodeDraft(Map<String, dynamic> map) {
+    final phonesRaw = map['phones'];
+    final phones = <_LayananPhoneDraft>[];
+    if (phonesRaw is List) {
+      for (final item in phonesRaw) {
+        if (item is! Map) continue;
+        phones.add(
+          _LayananPhoneDraft(
+            phone: item['phone']?.toString() ?? '',
+            note: item['note']?.toString() ?? '',
+          ),
+        );
+      }
+    }
+    return _LayananDraft(
+      name: map['name']?.toString() ?? '',
+      address: map['address']?.toString() ?? '',
+      note: map['note']?.toString() ?? '',
+      category: map['category']?.toString(),
+      regionId: map['regionId']?.toString(),
+      phones: phones,
+      logo: decodeAttachmentSlotsFromDraft(map['logo']),
+    );
   }
 
   void _applyRouteDefaults() {
     final incoming = widget.category;
-    _category = incoming == 'fire' || incoming == 'ambulance' ? incoming : null;
+    // Slug dari deep link; slug yang tidak ada di master ditolak API saat kirim.
+    _category = (incoming != null && incoming.isNotEmpty) ? incoming : null;
     _regionId = widget.regionId;
   }
 
@@ -135,11 +189,15 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     _note.clear();
     _logo = const [];
     for (final row in _phones) {
+      unwatchDraftControllers([row.phone, row.note]);
       row.dispose();
     }
     _phones
       ..clear()
       ..add(_PhoneDraft());
+    for (final row in _phones) {
+      watchDraftControllers([row.phone, row.note]);
+    }
     _applyRouteDefaults();
   }
 
@@ -149,7 +207,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     final ok = await confirmFormDraftReset(context, l10n);
     if (!ok || !mounted) return;
     _clearFormEmpty();
-    abandonLocalDraft();
+    await abandonLocalDraft();
     if (mounted) setState(() {});
   }
 
@@ -157,12 +215,16 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
   void initState() {
     super.initState();
     _applyRouteDefaults();
-    loadLocalDraft();
+    watchDraftControllers([_name, _address, _note]);
+    for (final row in _phones) {
+      watchDraftControllers([row.phone, row.note]);
+    }
+    unawaited(loadLocalDraft());
   }
 
   @override
   void dispose() {
-    flushLocalDraft();
+    disposeLocalDraftBindings();
     _name.dispose();
     _address.dispose();
     _note.dispose();
@@ -174,14 +236,20 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
 
   void _addPhone() {
     if (_phones.length >= _maxPhones) return;
-    setState(() => _phones.add(_PhoneDraft()));
+    final row = _PhoneDraft();
+    watchDraftControllers([row.phone, row.note]);
+    setState(() => _phones.add(row));
+    noteDraftChanged();
   }
 
   void _removePhone(int index) {
     if (_phones.length <= 1) return;
+    final row = _phones[index];
+    unwatchDraftControllers([row.phone, row.note]);
     setState(() {
       _phones.removeAt(index).dispose();
     });
+    noteDraftChanged();
   }
 
   Future<void> _submit() async {
@@ -232,7 +300,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
         if (_address.text.trim().isNotEmpty) 'address_text': _address.text.trim(),
         if (_note.text.trim().isNotEmpty) 'note': _note.text.trim(),
       });
-      commitLocalDraft();
+      await commitLocalDraft();
       if (!mounted) return;
       context.pushReplacement(LayananRouter.proposals.path);
     } catch (error) {
@@ -290,27 +358,29 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
           FTileGroup(
             children: [
               FTile(
-                title: Text(switch (_category) {
-                  'fire' => l10n.layananFire,
-                  'ambulance' => l10n.layananAmbulance,
-                  _ => l10n.layananPickCategory,
-                }),
+                title: Text(
+                  layananCategoryById(
+                        ref.watch(layananCategoriesProvider).value,
+                        _category ?? '',
+                      )?.name ??
+                      l10n.layananPickCategory,
+                ),
                 subtitle: Text(l10n.layananCategory),
                 onPress: () async {
+                  // Kategori arsip hanya tampil bila sedang dipakai (mode edit).
+                  final options = (ref.read(layananCategoriesProvider).value ??
+                          const <LayananCategoryOption>[])
+                      .where((c) => !c.isArchived || c.id == _category);
                   final picked = await showOptionPickerSheet<String>(
                     context,
                     title: l10n.layananCategory,
                     items: [
-                      OptionPickerItem(
-                        value: 'ambulance',
-                        label: l10n.layananAmbulance,
-                        selected: _category == 'ambulance',
-                      ),
-                      OptionPickerItem(
-                        value: 'fire',
-                        label: l10n.layananFire,
-                        selected: _category == 'fire',
-                      ),
+                      for (final c in options)
+                        OptionPickerItem(
+                          value: c.id,
+                          label: c.name,
+                          selected: _category == c.id,
+                        ),
                     ],
                   );
                   if (picked != null) setState(() => _category = picked);
@@ -356,7 +426,10 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
             maxSizeMb: 5,
             lockedAspectRatio: kCropAspectRatioSquare,
             images: _logo,
-            onChanged: (next) => setState(() => _logo = next),
+            onChanged: (next) => setState(() {
+              _logo = next;
+              noteDraftChanged();
+            }),
             upload: (file, {required bool isPrimary}) async {
               try {
                 final url =
