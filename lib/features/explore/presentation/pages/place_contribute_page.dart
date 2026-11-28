@@ -11,6 +11,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
@@ -160,6 +161,50 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
   }
 
   @override
+  Map<String, dynamic> encodeDraft(_PlaceDraft draft) => {
+    'step': draft.step,
+    'placeId': draft.placeId,
+    'name': draft.name,
+    'slug': draft.slug,
+    'slugTouched': draft.slugTouched,
+    'desc': draft.desc,
+    'hours': draft.hours,
+    'contact': draft.contact,
+    'category': draft.category,
+    'type': draft.type,
+    'regionId': draft.regionId,
+    'regionName': draft.regionName,
+    'villageId': draft.villageId,
+    'villageName': draft.villageName,
+    'lat': draft.lat,
+    'lng': draft.lng,
+    'images': encodeAttachmentSlotsForDraft(draft.images),
+  };
+
+  @override
+  _PlaceDraft? decodeDraft(Map<String, dynamic> map) {
+    return _PlaceDraft(
+      step: (map['step'] as num?)?.toInt() ?? 0,
+      placeId: map['placeId']?.toString(),
+      name: map['name']?.toString() ?? '',
+      slug: map['slug']?.toString() ?? '',
+      slugTouched: map['slugTouched'] == true,
+      desc: map['desc']?.toString() ?? '',
+      hours: map['hours']?.toString() ?? '',
+      contact: map['contact']?.toString() ?? '',
+      category: map['category']?.toString() ?? 'wisata',
+      type: map['type']?.toString(),
+      regionId: map['regionId']?.toString(),
+      regionName: map['regionName']?.toString(),
+      villageId: map['villageId']?.toString(),
+      villageName: map['villageName']?.toString(),
+      lat: (map['lat'] as num?)?.toDouble(),
+      lng: (map['lng'] as num?)?.toDouble(),
+      images: decodeAttachmentSlotsFromDraft(map['images']),
+    );
+  }
+
+  @override
   void initState() {
     super.initState();
     final step = widget.initialStep;
@@ -169,7 +214,8 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
         step <= 3) {
       _step = step;
     }
-    loadLocalDraft();
+    watchDraftControllers([_name, _slugCtrl, _desc, _hours, _contact]);
+    unawaited(loadLocalDraft());
     unawaited(
       AnalyticsService.instance.logWisataContributeOpen(mode: widget.mode.name),
     );
@@ -179,7 +225,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
 
   @override
   void dispose() {
-    flushLocalDraft();
+    disposeLocalDraftBindings();
     _name.dispose();
     _slugCtrl.dispose();
     _desc.dispose();
@@ -390,7 +436,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
           );
         }
         await _api.appendImages(slug, urls);
-        commitLocalDraft();
+        await commitLocalDraft();
         unawaited(
           AnalyticsService.instance.logWisataContributeSubmit(mode: 'photo'),
         );
@@ -441,7 +487,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
             for (final url in urls) {'url': url},
           ],
       });
-      commitLocalDraft();
+      await commitLocalDraft();
       unawaited(
         AnalyticsService.instance.logWisataContributeSubmit(
           mode: widget.mode.name,
@@ -499,7 +545,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
       }
     }
 
-    abandonLocalDraft();
+    await abandonLocalDraft();
     if (mounted) setState(() {});
   }
 
@@ -794,6 +840,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
       images: _images,
       onChanged: (next) => setState(() {
         _images = next;
+        noteDraftChanged();
       }),
       upload: (file, {required bool isPrimary}) async {
         try {

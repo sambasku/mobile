@@ -10,6 +10,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
+import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
@@ -133,15 +134,78 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
   }
 
   @override
+  Map<String, dynamic> encodeDraft(_EventDraft draft) => {
+    'name': draft.name,
+    'description': draft.description,
+    'location': draft.location,
+    'organizer': draft.organizer,
+    'sourceUrl': draft.sourceUrl,
+    'sourceAttribution': draft.sourceAttribution,
+    'categoryId': draft.categoryId,
+    'sourceType': draft.sourceType?.name,
+    'lat': draft.lat,
+    'lng': draft.lng,
+    'startDate': draft.startDate?.toUtc().toIso8601String(),
+    'startTime': _ftimeToDraftJson(draft.startTime),
+    'endDate': draft.endDate?.toUtc().toIso8601String(),
+    'endTime': _ftimeToDraftJson(draft.endTime),
+    'posters': encodeAttachmentSlotsForDraft(draft.posters),
+  };
+
+  @override
+  _EventDraft? decodeDraft(Map<String, dynamic> map) {
+    EventSourceType? sourceType;
+    final sourceName = map['sourceType']?.toString();
+    if (sourceName != null) {
+      for (final value in EventSourceType.values) {
+        if (value.name == sourceName) {
+          sourceType = value;
+          break;
+        }
+      }
+    }
+    DateTime? parseDate(Object? raw) {
+      if (raw is! String || raw.isEmpty) return null;
+      return DateTime.tryParse(raw)?.toUtc();
+    }
+
+    return _EventDraft(
+      name: map['name']?.toString() ?? '',
+      description: map['description']?.toString() ?? '',
+      location: map['location']?.toString() ?? '',
+      organizer: map['organizer']?.toString() ?? '',
+      sourceUrl: map['sourceUrl']?.toString() ?? '',
+      sourceAttribution: map['sourceAttribution']?.toString() ?? '',
+      categoryId: map['categoryId']?.toString(),
+      sourceType: sourceType,
+      lat: (map['lat'] as num?)?.toDouble(),
+      lng: (map['lng'] as num?)?.toDouble(),
+      startDate: parseDate(map['startDate']),
+      startTime: _ftimeFromDraftJson(map['startTime']),
+      endDate: parseDate(map['endDate']),
+      endTime: _ftimeFromDraftJson(map['endTime']),
+      posters: decodeAttachmentSlotsFromDraft(map['posters']),
+    );
+  }
+
+  @override
   void initState() {
     super.initState();
-    loadLocalDraft();
+    watchDraftControllers([
+      _name,
+      _description,
+      _location,
+      _organizer,
+      _sourceUrl,
+      _sourceAttribution,
+    ]);
+    unawaited(loadLocalDraft());
     unawaited(AnalyticsService.instance.logAcaraContributeOpen());
   }
 
   @override
   void dispose() {
-    flushLocalDraft();
+    disposeLocalDraftBindings();
     _name.dispose();
     _description.dispose();
     _location.dispose();
@@ -376,7 +440,7 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
             ),
           );
       unawaited(AnalyticsService.instance.logAcaraContributeSubmit());
-      commitLocalDraft();
+      await commitLocalDraft();
       if (!mounted) return;
       setState(() {
         _busy = false;
@@ -413,7 +477,7 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
     final ok = await confirmFormDraftReset(context, l10n);
     if (!ok || !mounted) return;
     _clearFormEmpty();
-    abandonLocalDraft();
+    await abandonLocalDraft();
     if (mounted) setState(() {});
   }
 
@@ -661,6 +725,7 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
             images: _posters,
             onChanged: (next) => setState(() {
               _posters = next;
+              noteDraftChanged();
             }),
             upload: (file, {required bool isPrimary}) async {
               try {
@@ -932,6 +997,20 @@ class _SourceTypeField extends StatelessWidget {
     );
     onPick(picked);
   }
+}
+
+Map<String, dynamic>? _ftimeToDraftJson(FTime? time) {
+  if (time == null) return null;
+  return {'hour': time.hour, 'minute': time.minute};
+}
+
+FTime? _ftimeFromDraftJson(Object? raw) {
+  if (raw is! Map) return null;
+  final hour = (raw['hour'] as num?)?.toInt();
+  final minute = (raw['minute'] as num?)?.toInt();
+  if (hour == null || minute == null) return null;
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  return FTime(hour, minute);
 }
 
 class _EventDraft {

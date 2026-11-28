@@ -9,6 +9,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
@@ -179,6 +180,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _trailerUrl.text = draft.trailerUrl;
     _primaryAccessUrl.text = draft.primaryAccessUrl;
     _kind = draft.kind;
+    _unwatchDynamicRows();
     _disposeDynamicRows();
     _credits.addAll(
       draft.credits.map((c) {
@@ -212,12 +214,117 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       }),
     );
     _cover = draft.cover;
+    _watchDynamicRows();
     _attachCreateCreditListener();
-    if (_isEdit && draft.hasContent) {
+    // Draft ada = jangan biarkan prefill server/route menimpa.
+    if (draft.hasContent) {
       _prefilled = true;
     }
     _kreatorHints = const [];
     _kreatorLoading = false;
+  }
+
+  void _watchDynamicRows() {
+    for (final row in _credits) {
+      watchDraftControllers([row.name]);
+    }
+    for (final row in _sambas) {
+      watchDraftControllers([row.note]);
+    }
+    for (final row in _access) {
+      watchDraftControllers([row.label, row.url]);
+    }
+  }
+
+  void _unwatchDynamicRows() {
+    for (final row in _credits) {
+      unwatchDraftControllers([row.name]);
+    }
+    for (final row in _sambas) {
+      unwatchDraftControllers([row.note]);
+    }
+    for (final row in _access) {
+      unwatchDraftControllers([row.label, row.url]);
+    }
+  }
+
+  @override
+  Map<String, dynamic> encodeDraft(_KaryaDraft draft) => {
+    'title': draft.title,
+    'year': draft.year,
+    'description': draft.description,
+    'trailerUrl': draft.trailerUrl,
+    'primaryAccessUrl': draft.primaryAccessUrl,
+    'kind': draft.kind,
+    'credits': [
+      for (final c in draft.credits)
+        {'name': c.name, 'role': c.role, 'kreatorId': c.kreatorId},
+    ],
+    'sambas': [
+      for (final s in draft.sambas) {'note': s.note, 'type': s.type},
+    ],
+    'access': [
+      for (final a in draft.access)
+        {'label': a.label, 'url': a.url, 'kind': a.kind},
+    ],
+    'cover': encodeAttachmentSlotsForDraft(draft.cover),
+  };
+
+  @override
+  _KaryaDraft? decodeDraft(Map<String, dynamic> map) {
+    final credits = <_KaryaCreditRowDraft>[];
+    final creditsRaw = map['credits'];
+    if (creditsRaw is List) {
+      for (final item in creditsRaw) {
+        if (item is! Map) continue;
+        credits.add(
+          _KaryaCreditRowDraft(
+            name: item['name']?.toString() ?? '',
+            role: item['role']?.toString() ?? 'vocal',
+            kreatorId: item['kreatorId']?.toString(),
+          ),
+        );
+      }
+    }
+    final sambas = <_KaryaSambasRowDraft>[];
+    final sambasRaw = map['sambas'];
+    if (sambasRaw is List) {
+      for (final item in sambasRaw) {
+        if (item is! Map) continue;
+        sambas.add(
+          _KaryaSambasRowDraft(
+            note: item['note']?.toString() ?? '',
+            type: item['type']?.toString() ?? '',
+          ),
+        );
+      }
+    }
+    final access = <_KaryaAccessRowDraft>[];
+    final accessRaw = map['access'];
+    if (accessRaw is List) {
+      for (final item in accessRaw) {
+        if (item is! Map) continue;
+        access.add(
+          _KaryaAccessRowDraft(
+            label: item['label']?.toString() ?? '',
+            url: item['url']?.toString() ?? '',
+            kind: item['kind']?.toString() ?? '',
+          ),
+        );
+      }
+    }
+    return _KaryaDraft(
+      title: map['title']?.toString() ?? '',
+      year: map['year']?.toString() ?? '',
+      description: map['description']?.toString() ?? '',
+      trailerUrl: map['trailerUrl']?.toString() ?? '',
+      primaryAccessUrl: map['primaryAccessUrl']?.toString() ?? '',
+      kind: map['kind']?.toString(),
+      credits: credits,
+      sambas: sambas,
+      access: access,
+      cover: decodeAttachmentSlotsFromDraft(map['cover']),
+    );
   }
 
   void _resetToCreateDefaults() {
@@ -229,6 +336,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     if (_credits.isNotEmpty) {
       _credits.first.name.removeListener(_onCreditNameChanged);
     }
+    _unwatchDynamicRows();
     _disposeDynamicRows();
     final prefillKind = widget.prefillKind;
     _kind = prefillKind == 'film' ? 'film' : 'music';
@@ -243,6 +351,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _prefilled = false;
     _kreatorHints = const [];
     _kreatorLoading = false;
+    _watchDynamicRows();
     _attachCreateCreditListener();
   }
 
@@ -256,6 +365,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       if (_credits.isNotEmpty) {
         _credits.first.name.removeListener(_onCreditNameChanged);
       }
+      _unwatchDynamicRows();
       _disposeDynamicRows();
       _credits.add(_CreditDraft());
       _sambas.add(_SambasDraft());
@@ -267,6 +377,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       _kind = null;
       _cover = const [];
       _prefilled = false;
+      _watchDynamicRows();
       final slug = widget.slug;
       if (slug != null && slug.isNotEmpty) {
         final entry = ref.read(karyaBySlugProvider(slug)).value;
@@ -278,7 +389,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       _resetToCreateDefaults();
     }
 
-    abandonLocalDraft();
+    await abandonLocalDraft();
     if (mounted) setState(() {});
   }
 
@@ -295,7 +406,15 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       credit.name.text = prefillName;
     }
     credit.name.addListener(_onCreditNameChanged);
-    loadLocalDraft();
+    watchDraftControllers([
+      _title,
+      _year,
+      _description,
+      _trailerUrl,
+      _primaryAccessUrl,
+    ]);
+    _watchDynamicRows();
+    unawaited(loadLocalDraft());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       final authed = ref.read(authStatusProvider).value?.isAuth ?? false;
@@ -310,7 +429,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
 
   @override
   void dispose() {
-    flushLocalDraft();
+    disposeLocalDraftBindings();
     _kreatorDebounce?.cancel();
     if (_credits.isNotEmpty) {
       _credits.first.name.removeListener(_onCreditNameChanged);
@@ -382,6 +501,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     if ((entry.description ?? '').isNotEmpty) {
       _description.text = entry.description!;
     }
+    _unwatchDynamicRows();
     for (final row in _credits) {
       row.dispose();
     }
@@ -442,38 +562,60 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
               ),
             ),
           ];
+    _watchDynamicRows();
     sealDraftBaseline();
   }
 
   void _addCredit() {
     final draft = _CreditDraft();
     draft.role = _kind == 'film' ? 'director' : 'vocal';
+    watchDraftControllers([draft.name]);
     setState(() => _credits.add(draft));
+    noteDraftChanged();
   }
 
-  void _addSambas() => setState(() => _sambas.add(_SambasDraft()));
+  void _addSambas() {
+    final row = _SambasDraft();
+    watchDraftControllers([row.note]);
+    setState(() => _sambas.add(row));
+    noteDraftChanged();
+  }
 
   void _removeSambas(int index) {
     if (index < 0 || index >= _sambas.length || _sambas.length <= 1) return;
+    final row = _sambas[index];
+    unwatchDraftControllers([row.note]);
     setState(() {
       _sambas.removeAt(index).dispose();
     });
+    noteDraftChanged();
   }
 
   void _removeCredit(int index) {
     if (index < 0 || index >= _credits.length || _credits.length <= 1) return;
+    final row = _credits[index];
+    unwatchDraftControllers([row.name]);
     setState(() {
       _credits.removeAt(index).dispose();
     });
+    noteDraftChanged();
   }
 
-  void _addAccess() => setState(() => _access.add(_AccessDraft()));
+  void _addAccess() {
+    final row = _AccessDraft();
+    watchDraftControllers([row.label, row.url]);
+    setState(() => _access.add(row));
+    noteDraftChanged();
+  }
 
   void _removeAccess(int index) {
     if (index < 0 || index >= _access.length) return;
+    final row = _access[index];
+    unwatchDraftControllers([row.label, row.url]);
     setState(() {
       _access.removeAt(index).dispose();
     });
+    noteDraftChanged();
   }
 
   String? _clientValidateNew({
@@ -571,7 +713,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         maxImages: 1,
         maxSizeMb: 5,
         images: _cover,
-        onChanged: (next) => setState(() => _cover = next),
+        onChanged: (next) => setState(() {
+          _cover = next;
+          noteDraftChanged();
+        }),
         upload: _uploadCover,
       ),
     ];
@@ -658,7 +803,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           'kind': 'new',
           'payload': payload,
         });
-        commitLocalDraft();
+        await commitLocalDraft();
         if (!mounted) return;
         context.pushReplacement(KaryaRouter.proposals.path);
       } catch (error) {
@@ -739,7 +884,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         'karya_id': widget.karyaId,
         'payload': payload,
       });
-      commitLocalDraft();
+      await commitLocalDraft();
       if (!mounted) return;
       context.pop();
       showFToast(context: context, title: Text(l10n.karyaProposeSuccess));

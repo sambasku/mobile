@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -7,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/content_related_link.dart';
+import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/content_related_nav.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -115,6 +118,41 @@ class _EncyclopediaContributionPageState
     }
   }
 
+  @override
+  Map<String, dynamic> encodeDraft(_EncyclopediaDraft draft) => {
+    'articleId': draft.articleId,
+    'title': draft.title,
+    'tags': draft.tags,
+    'sourceUrl': draft.sourceUrl,
+    'bodyMd': draft.bodyMd,
+    'categoryId': draft.categoryId,
+    'cover': encodeAttachmentSlotsForDraft(draft.cover),
+    'related': [
+      for (final r in draft.related)
+        {
+          'kind': r.kind,
+          'id': r.id,
+          'title': r.title,
+          if (r.slug != null) 'slug': r.slug,
+          if (r.coverUrl != null) 'cover_url': r.coverUrl,
+        },
+    ],
+  };
+
+  @override
+  _EncyclopediaDraft? decodeDraft(Map<String, dynamic> map) {
+    return _EncyclopediaDraft(
+      articleId: map['articleId']?.toString(),
+      title: map['title']?.toString() ?? '',
+      tags: map['tags']?.toString() ?? '',
+      sourceUrl: map['sourceUrl']?.toString() ?? '',
+      bodyMd: map['bodyMd']?.toString() ?? '',
+      categoryId: map['categoryId']?.toString(),
+      cover: decodeAttachmentSlotsFromDraft(map['cover']),
+      related: ContentRelatedLink.listFromJson(map['related']),
+    );
+  }
+
   void _setCoverFromUrl(String? url) {
     final trimmed = url?.trim();
     if (trimmed == null || trimmed.isEmpty) {
@@ -142,7 +180,12 @@ class _EncyclopediaContributionPageState
   @override
   void initState() {
     super.initState();
-    loadLocalDraft();
+    watchDraftControllers([
+      _titleController,
+      _tagsController,
+      _sourceUrlController,
+    ]);
+    unawaited(loadLocalDraft());
     WidgetsBinding.instance.addPostFrameCallback((_) => _ensureAuth());
   }
 
@@ -162,7 +205,7 @@ class _EncyclopediaContributionPageState
 
   @override
   void dispose() {
-    flushLocalDraft();
+    disposeLocalDraftBindings();
     _titleController.dispose();
     _tagsController.dispose();
     _sourceUrlController.dispose();
@@ -204,7 +247,10 @@ class _EncyclopediaContributionPageState
       extra: _bodyMd,
     );
     if (!mounted || result == null) return;
-    setState(() => _bodyMd = result);
+    setState(() {
+      _bodyMd = result;
+      noteDraftChanged();
+    });
   }
 
   void _applyArticle(EncyclopediaArticle article) {
@@ -308,7 +354,7 @@ class _EncyclopediaContributionPageState
         await ref
             .read(encyclopediaRepositoryProvider)
             .updateContribution(id, _payloadBody());
-        commitLocalDraft();
+        await commitLocalDraft();
         if (!mounted) return;
         ref.invalidate(myEncyclopediaContributionsProvider);
         context.pushReplacement(EncyclopediaRouter.myContributions.path);
@@ -353,7 +399,7 @@ class _EncyclopediaContributionPageState
       await ref
           .read(encyclopediaRepositoryProvider)
           .submitContribution(payload);
-      commitLocalDraft();
+      await commitLocalDraft();
       if (!mounted) return;
       ref.invalidate(myEncyclopediaContributionsProvider);
       context.pushReplacement(EncyclopediaRouter.myContributions.path);
@@ -410,7 +456,7 @@ class _EncyclopediaContributionPageState
       }
     }
 
-    abandonLocalDraft();
+    await abandonLocalDraft();
     if (mounted) setState(() {});
   }
 
@@ -588,7 +634,10 @@ class _EncyclopediaContributionPageState
               maxSizeMb: 5,
               lockedAspectRatio: _kCoverAspect,
               images: _cover,
-              onChanged: (next) => setState(() => _cover = next),
+              onChanged: (next) => setState(() {
+                _cover = next;
+                noteDraftChanged();
+              }),
               upload: (file, {required bool isPrimary}) async {
                 try {
                   final url = await ref
