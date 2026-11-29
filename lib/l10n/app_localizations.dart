@@ -12802,14 +12802,32 @@ abstract class AppLocalizations {
   /// No description provided for @usahaFormWebsite.
   ///
   /// In id, this message translates to:
-  /// **'Website (https)'**
+  /// **'Website'**
   String get usahaFormWebsite;
 
   /// No description provided for @usahaFormSocial.
   ///
   /// In id, this message translates to:
-  /// **'Media sosial (https)'**
+  /// **'Media sosial'**
   String get usahaFormSocial;
+
+  /// Hint field website di form usulan usaha
+  ///
+  /// In id, this message translates to:
+  /// **'kompas.com atau https://...'**
+  String get usahaFormWebsiteHint;
+
+  /// Hint field media sosial di form usulan usaha
+  ///
+  /// In id, this message translates to:
+  /// **'instagram.com/... atau https://...'**
+  String get usahaFormSocialHint;
+
+  /// Error validasi website atau social_url di form usulan usaha
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat website/sosial tidak valid. Coba domain seperti kompas.com'**
+  String get usahaFormUrlInvalid;
 
   /// No description provided for @usahaFormClaim.
   ///
@@ -14953,10 +14971,10 @@ abstract class AppLocalizations {
   /// **'Opsional - tautan https tempat menonton, bukan trailer'**
   String get karyaFormWatchUrlHint;
 
-  /// Error saat URL dengar, tonton, atau trailer di form cepat bukan https
+  /// Error saat URL dengar, tonton, atau trailer di form karya tidak valid
   ///
   /// In id, this message translates to:
-  /// **'Tautan tidak valid. Pakai https yang lengkap ya.'**
+  /// **'Tautan tidak valid. Coba domain seperti youtube.com'**
   String get karyaFormAccessUrlInvalid;
 
   /// Toast saat cover masih diunggah
@@ -15454,7 +15472,7 @@ abstract class AppLocalizations {
   /// Hint field link sumber usulan artikel
   ///
   /// In id, this message translates to:
-  /// **'https:// (opsional)'**
+  /// **'kompas.com atau https://... (opsional)'**
   String get encyclopediaFieldSourceUrlHint;
 
   /// Tombol tempel clipboard di samping field link sumber usulan
@@ -15472,7 +15490,7 @@ abstract class AppLocalizations {
   /// Validasi link sumber usulan artikel harus https
   ///
   /// In id, this message translates to:
-  /// **'Link sumber harus diawali https://'**
+  /// **'Link sumber tidak valid. Coba domain seperti kompas.com'**
   String get encyclopediaFieldSourceUrlHttpsRequired;
 
   /// Badge status usulan ensiklopedia needs_revision
@@ -15685,10 +15703,10 @@ abstract class AppLocalizations {
   /// **'Hapus sampul yang gagal diunggah dulu'**
   String get encyclopediaCoverRemoveFailed;
 
-  /// Label chip pengganti URL panjang di body markdown
+  /// Label chip fallback saat tautan markdown tanpa teks
   ///
   /// In id, this message translates to:
-  /// **'<link>'**
+  /// **'Tautan'**
   String get markdownLinkChip;
 
   /// Semantics label chip tautan markdown
@@ -15886,7 +15904,7 @@ abstract class AppLocalizations {
   /// No description provided for @mdEditorLinkUrlHint.
   ///
   /// In id, this message translates to:
-  /// **'https://'**
+  /// **'kompas.com atau https://...'**
   String get mdEditorLinkUrlHint;
 
   /// No description provided for @mdEditorLinkInsert.
@@ -15922,7 +15940,7 @@ abstract class AppLocalizations {
   /// No description provided for @mdEditorLinkInvalid.
   ///
   /// In id, this message translates to:
-  /// **'Alamat harus diawali https://'**
+  /// **'Alamat web tidak valid. Coba domain seperti kompas.com'**
   String get mdEditorLinkInvalid;
 
   /// Semantics tombol daftar di toolbar Markdown
@@ -18766,7 +18784,7 @@ abstract class AppLocalizations {
   /// No description provided for @discussionLinkHttpsRequired.
   ///
   /// In id, this message translates to:
-  /// **'Tautan harus memakai https://'**
+  /// **'Tautan tidak valid. Coba domain seperti kompas.com'**
   String get discussionLinkHttpsRequired;
 
   /// No description provided for @discussionAllImagesFailed.
@@ -19474,7 +19492,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormLinkHttpsRequired.
   ///
   /// In id, this message translates to:
-  /// **'Link sumber harus diawali https://'**
+  /// **'Link sumber tidak valid. Coba domain seperti kompas.com'**
   String get eventFormLinkHttpsRequired;
 
   /// No description provided for @eventFormWaitUpload.
@@ -19648,7 +19666,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormSourceLinkHint.
   ///
   /// In id, this message translates to:
-  /// **'https:// (opsional)'**
+  /// **'kompas.com atau https://... (opsional)'**
   String get eventFormSourceLinkHint;
 
   /// No description provided for @eventFormCreditLabel.

@@ -9,6 +9,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
+import '../../../../core/utils/https_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
@@ -537,17 +538,37 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
       );
       return;
     }
+    final description = _description.text.trim();
+    final phone = _phone.text.trim();
+    final websiteRaw = _website.text.trim();
+    final socialRaw = _social.text.trim();
+    String website = '';
+    String social = '';
+    if (websiteRaw.isNotEmpty) {
+      final normalized = normalizeHttpsUrl(websiteRaw);
+      if (normalized == null) {
+        _warn(l10n.usahaFormUrlInvalid);
+        return;
+      }
+      website = normalized;
+      _website.text = normalized;
+    }
+    if (socialRaw.isNotEmpty) {
+      final normalized = normalizeHttpsUrl(socialRaw);
+      if (normalized == null) {
+        _warn(l10n.usahaFormUrlInvalid);
+        return;
+      }
+      social = normalized;
+      _social.text = normalized;
+    }
+    final address = _address.text.trim();
     setState(() => _submitting = true);
     final api = ref.read(usahaContributionApiProvider);
     // Submit hanya memakai URL hasil upload (upload-then-submit).
     final coverUrl = _cover.isNotEmpty && _cover.first.isReady
         ? _cover.first.uploaded?.url
         : null;
-    final description = _description.text.trim();
-    final phone = _phone.text.trim();
-    final website = _website.text.trim();
-    final social = _social.text.trim();
-    final address = _address.text.trim();
     try {
       if (_isEdit) {
         final slug = widget.slug;
@@ -830,13 +851,13 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
           PasteableUrlField(
             controller: _website,
             label: Text(l10n.usahaFormWebsite),
-            hint: 'https://...',
+            hint: l10n.usahaFormWebsiteHint,
           ),
           const Gap(10),
           PasteableUrlField(
             controller: _social,
             label: Text(l10n.usahaFormSocial),
-            hint: 'https://instagram.com/...',
+            hint: l10n.usahaFormSocialHint,
           ),
           if (!_isEdit) ...[
             const Gap(16),

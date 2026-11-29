@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../../core/utils/https_url.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Field URL dengan tombol Tempel di dalam container field (suffix).
@@ -52,9 +53,10 @@ class PasteableUrlField extends StatelessWidget {
       );
       return;
     }
+    final normalized = normalizeHttpsUrl(text) ?? text;
     controller
-      ..text = text
-      ..selection = TextSelection.collapsed(offset: text.length);
+      ..text = normalized
+      ..selection = TextSelection.collapsed(offset: normalized.length);
     onChanged?.call(controller.value);
   }
 

@@ -5736,8 +5736,20 @@
   "usahaFormMapPinHint": "Bantu pengunjung menemukan lokasi",
   "usahaFormContactSection": "Kontak (opsional)",
   "usahaFormPhone": "No. HP",
-  "usahaFormWebsite": "Website (https)",
-  "usahaFormSocial": "Media sosial (https)",
+  "usahaFormWebsite": "Website",
+  "usahaFormSocial": "Media sosial",
+  "usahaFormWebsiteHint": "kompas.com atau https://...",
+  "@usahaFormWebsiteHint": {
+    "description": "Hint field website di form usulan usaha"
+  },
+  "usahaFormSocialHint": "instagram.com/... atau https://...",
+  "@usahaFormSocialHint": {
+    "description": "Hint field media sosial di form usulan usaha"
+  },
+  "usahaFormUrlInvalid": "Alamat website/sosial tidak valid. Coba domain seperti kompas.com",
+  "@usahaFormUrlInvalid": {
+    "description": "Error validasi website atau social_url di form usulan usaha"
+  },
   "usahaFormClaim": "Ini usaha saya",
   "usahaFormClaimBody": "Setelah usaha terbit, kamu bisa klaim pengelolaan lewat detail usaha dengan bukti gambar.",
   "usahaLoginFirstTitle": "Masuk dulu ya",
@@ -6361,9 +6373,9 @@
   "@karyaFormWatchUrlHint": {
     "description": "Hint field tautan tonton form cepat film"
   },
-  "karyaFormAccessUrlInvalid": "Tautan tidak valid. Pakai https yang lengkap ya.",
+  "karyaFormAccessUrlInvalid": "Tautan tidak valid. Coba domain seperti youtube.com",
   "@karyaFormAccessUrlInvalid": {
-    "description": "Error saat URL dengar, tonton, atau trailer di form cepat bukan https"
+    "description": "Error saat URL dengar, tonton, atau trailer di form karya tidak valid"
   },
   "karyaFormWaitUpload": "Tunggu upload cover selesai",
   "@karyaFormWaitUpload": {
@@ -6550,7 +6562,7 @@
   "@encyclopediaFieldSourceUrl": {
     "description": "Label field opsional link sumber usulan artikel"
   },
-  "encyclopediaFieldSourceUrlHint": "https:// (opsional)",
+  "encyclopediaFieldSourceUrlHint": "kompas.com atau https://... (opsional)",
   "@encyclopediaFieldSourceUrlHint": {
     "description": "Hint field link sumber usulan artikel"
   },
@@ -6562,7 +6574,7 @@
   "@encyclopediaSourceUrlClipboardEmpty": {
     "description": "Toast bila tempel link sumber ditekan tapi clipboard kosong"
   },
-  "encyclopediaFieldSourceUrlHttpsRequired": "Link sumber harus diawali https://",
+  "encyclopediaFieldSourceUrlHttpsRequired": "Link sumber tidak valid. Coba domain seperti kompas.com",
   "@encyclopediaFieldSourceUrlHttpsRequired": {
     "description": "Validasi link sumber usulan artikel harus https"
   },
@@ -6662,9 +6674,9 @@
   "@encyclopediaCoverRemoveFailed": {
     "description": "Toast saat submit usulan dengan sampul gagal upload"
   },
-  "markdownLinkChip": "<link>",
+  "markdownLinkChip": "Tautan",
   "@markdownLinkChip": {
-    "description": "Label chip pengganti URL panjang di body markdown"
+    "description": "Label chip fallback saat tautan markdown tanpa teks"
   },
   "markdownLinkChipSemantics": "Buka tautan",
   "@markdownLinkChipSemantics": {
@@ -6785,7 +6797,7 @@
   "mdEditorLinkLabel": "Teks tautan",
   "mdEditorLinkLabelHint": "Kata yang diketuk pembaca",
   "mdEditorLinkUrl": "Alamat",
-  "mdEditorLinkUrlHint": "https://",
+  "mdEditorLinkUrlHint": "kompas.com atau https://...",
   "mdEditorLinkInsert": "Sisipkan",
   "mdEditorLinkEditTitle": "Edit tautan",
   "@mdEditorLinkEditTitle": {
@@ -6803,7 +6815,7 @@
   "@mdEditorLinkEdit": {
     "description": "Semantics tombol edit tautan di strip inline"
   },
-  "mdEditorLinkInvalid": "Alamat harus diawali https://",
+  "mdEditorLinkInvalid": "Alamat web tidak valid. Coba domain seperti kompas.com",
   "mdEditorList": "Daftar",
   "@mdEditorList": {
     "description": "Semantics tombol daftar di toolbar Markdown"
@@ -7790,7 +7802,7 @@
   "@discussionWaitUpload": {},
   "discussionBodyRequired": "Tulis dulu pertanyaan atau cerita kamu ya",
   "@discussionBodyRequired": {},
-  "discussionLinkHttpsRequired": "Tautan harus memakai https://",
+  "discussionLinkHttpsRequired": "Tautan tidak valid. Coba domain seperti kompas.com",
   "@discussionLinkHttpsRequired": {},
   "discussionAllImagesFailed": "Semua gambar gagal",
   "@discussionAllImagesFailed": {},
@@ -8077,7 +8089,7 @@
   "@eventFormEndBeforeStart": {},
   "eventFormLocationRequired": "Tuliskan lokasi acaranya.",
   "@eventFormLocationRequired": {},
-  "eventFormLinkHttpsRequired": "Link sumber harus diawali https://",
+  "eventFormLinkHttpsRequired": "Link sumber tidak valid. Coba domain seperti kompas.com",
   "@eventFormLinkHttpsRequired": {},
   "eventFormWaitUpload": "Tunggu upload poster selesai.",
   "@eventFormWaitUpload": {},
@@ -8163,7 +8175,7 @@
   "@eventFormSourceHint": {},
   "eventFormSourceLinkLabel": "Link sumber",
   "@eventFormSourceLinkLabel": {},
-  "eventFormSourceLinkHint": "https:// (opsional)",
+  "eventFormSourceLinkHint": "kompas.com atau https://... (opsional)",
   "@eventFormSourceLinkHint": {},
   "eventFormCreditLabel": "Kredit penerbit",
   "@eventFormCreditLabel": {},

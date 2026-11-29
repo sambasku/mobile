@@ -7208,10 +7208,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get usahaFormPhone => 'No. HP';
 
   @override
-  String get usahaFormWebsite => 'Website (https)';
+  String get usahaFormWebsite => 'Website';
 
   @override
-  String get usahaFormSocial => 'Media sosial (https)';
+  String get usahaFormSocial => 'Media sosial';
+
+  @override
+  String get usahaFormWebsiteHint => 'kompas.com atau https://...';
+
+  @override
+  String get usahaFormSocialHint => 'instagram.com/... atau https://...';
+
+  @override
+  String get usahaFormUrlInvalid =>
+      'Alamat website/sosial tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get usahaFormClaim => 'Ini usaha saya';
@@ -8360,7 +8370,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFormAccessUrlInvalid =>
-      'Tautan tidak valid. Pakai https yang lengkap ya.';
+      'Tautan tidak valid. Coba domain seperti youtube.com';
 
   @override
   String get karyaFormWaitUpload => 'Tunggu upload cover selesai';
@@ -8626,7 +8636,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get encyclopediaFieldSourceUrl => 'Link sumber';
 
   @override
-  String get encyclopediaFieldSourceUrlHint => 'https:// (opsional)';
+  String get encyclopediaFieldSourceUrlHint =>
+      'kompas.com atau https://... (opsional)';
 
   @override
   String get encyclopediaSourceUrlPaste => 'Tempel';
@@ -8636,7 +8647,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get encyclopediaFieldSourceUrlHttpsRequired =>
-      'Link sumber harus diawali https://';
+      'Link sumber tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get encyclopediaStatusNeedsRevision => 'Perlu revisi';
@@ -8757,7 +8768,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Hapus sampul yang gagal diunggah dulu';
 
   @override
-  String get markdownLinkChip => '<link>';
+  String get markdownLinkChip => 'Tautan';
 
   @override
   String get markdownLinkChipSemantics => 'Buka tautan';
@@ -8862,7 +8873,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get mdEditorLinkUrl => 'Alamat';
 
   @override
-  String get mdEditorLinkUrlHint => 'https://';
+  String get mdEditorLinkUrlHint => 'kompas.com atau https://...';
 
   @override
   String get mdEditorLinkInsert => 'Sisipkan';
@@ -8880,7 +8891,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get mdEditorLinkEdit => 'Edit tautan';
 
   @override
-  String get mdEditorLinkInvalid => 'Alamat harus diawali https://';
+  String get mdEditorLinkInvalid =>
+      'Alamat web tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get mdEditorList => 'Daftar';
@@ -10596,7 +10608,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Tulis dulu pertanyaan atau cerita kamu ya';
 
   @override
-  String get discussionLinkHttpsRequired => 'Tautan harus memakai https://';
+  String get discussionLinkHttpsRequired =>
+      'Tautan tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get discussionAllImagesFailed => 'Semua gambar gagal';
@@ -10999,7 +11012,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get eventFormLocationRequired => 'Tuliskan lokasi acaranya.';
 
   @override
-  String get eventFormLinkHttpsRequired => 'Link sumber harus diawali https://';
+  String get eventFormLinkHttpsRequired =>
+      'Link sumber tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get eventFormWaitUpload => 'Tunggu upload poster selesai.';
@@ -11098,7 +11112,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get eventFormSourceLinkLabel => 'Link sumber';
 
   @override
-  String get eventFormSourceLinkHint => 'https:// (opsional)';
+  String get eventFormSourceLinkHint =>
+      'kompas.com atau https://... (opsional)';
 
   @override
   String get eventFormCreditLabel => 'Kredit penerbit';
@@ -21958,10 +21973,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get usahaFormPhone => 'No. HP';
 
   @override
-  String get usahaFormWebsite => 'Website (https)';
+  String get usahaFormWebsite => 'Website';
 
   @override
-  String get usahaFormSocial => 'Media sosial (https)';
+  String get usahaFormSocial => 'Media sosial';
+
+  @override
+  String get usahaFormWebsiteHint => 'kompas.com atau https://...';
+
+  @override
+  String get usahaFormSocialHint => 'instagram.com/... atau https://...';
+
+  @override
+  String get usahaFormUrlInvalid =>
+      'Alamat website/sosial tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get usahaFormClaim => 'Ini usaha saya';
@@ -23110,7 +23135,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFormAccessUrlInvalid =>
-      'Tautan tidak valid. Pakai https yang lengkap ya.';
+      'Tautan tidak valid. Coba domain seperti youtube.com';
 
   @override
   String get karyaFormWaitUpload => 'Tunggu upload cover selesai';
@@ -23376,7 +23401,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get encyclopediaFieldSourceUrl => 'Link sumber';
 
   @override
-  String get encyclopediaFieldSourceUrlHint => 'https:// (opsional)';
+  String get encyclopediaFieldSourceUrlHint =>
+      'kompas.com atau https://... (opsional)';
 
   @override
   String get encyclopediaSourceUrlPaste => 'Tempel';
@@ -23386,7 +23412,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get encyclopediaFieldSourceUrlHttpsRequired =>
-      'Link sumber harus diawali https://';
+      'Link sumber tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get encyclopediaStatusNeedsRevision => 'Perlu revisi';
@@ -23507,7 +23533,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Hapus sampul yang gagal diunggah dulu';
 
   @override
-  String get markdownLinkChip => '<link>';
+  String get markdownLinkChip => 'Tautan';
 
   @override
   String get markdownLinkChipSemantics => 'Buka tautan';
@@ -23612,7 +23638,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get mdEditorLinkUrl => 'Alamat';
 
   @override
-  String get mdEditorLinkUrlHint => 'https://';
+  String get mdEditorLinkUrlHint => 'kompas.com atau https://...';
 
   @override
   String get mdEditorLinkInsert => 'Sisipkan';
@@ -23630,7 +23656,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get mdEditorLinkEdit => 'Edit tautan';
 
   @override
-  String get mdEditorLinkInvalid => 'Alamat harus diawali https://';
+  String get mdEditorLinkInvalid =>
+      'Alamat web tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get mdEditorList => 'Daftar';
@@ -25346,7 +25373,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tulis dulu pertanyaan atau cerita kamu ya';
 
   @override
-  String get discussionLinkHttpsRequired => 'Tautan harus memakai https://';
+  String get discussionLinkHttpsRequired =>
+      'Tautan tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get discussionAllImagesFailed => 'Semua gambar gagal';
@@ -25749,7 +25777,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get eventFormLocationRequired => 'Tuliskan lokasi acaranya.';
 
   @override
-  String get eventFormLinkHttpsRequired => 'Link sumber harus diawali https://';
+  String get eventFormLinkHttpsRequired =>
+      'Link sumber tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get eventFormWaitUpload => 'Tunggu upload poster selesai.';
@@ -25848,7 +25877,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get eventFormSourceLinkLabel => 'Link sumber';
 
   @override
-  String get eventFormSourceLinkHint => 'https:// (opsional)';
+  String get eventFormSourceLinkHint =>
+      'kompas.com atau https://... (opsional)';
 
   @override
   String get eventFormCreditLabel => 'Kredit penerbit';

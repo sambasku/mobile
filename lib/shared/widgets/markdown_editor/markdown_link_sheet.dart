@@ -3,9 +3,9 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart'
     show TextInputAction, showModalBottomSheet;
 
+import '../../../core/utils/https_url.dart';
 import '../../../l10n/app_localizations.dart';
 import '../pasteable_url_field.dart';
-import 'markdown_syntax.dart';
 
 /// Hasil sheet tautan: simpan atribut, atau hapus span.
 sealed class MarkdownLinkSheetResult {
@@ -74,11 +74,11 @@ class _MarkdownLinkSheetState extends State<_MarkdownLinkSheet> {
   }
 
   void _submit() {
-    final url = _url.text.trim();
-    if (!MarkdownSyntax.isHttpsUrl(url)) return;
+    final normalized = normalizeHttpsUrl(_url.text);
+    if (normalized == null) return;
     Navigator.pop(
       context,
-      MarkdownLinkSheetSave(label: _label.text, url: url),
+      MarkdownLinkSheetSave(label: _label.text, url: normalized),
     );
   }
 
@@ -88,7 +88,8 @@ class _MarkdownLinkSheetState extends State<_MarkdownLinkSheet> {
     final theme = context.theme;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final url = _url.text.trim();
-    final showInvalid = url.isNotEmpty && !MarkdownSyntax.isHttpsUrl(url);
+    final canSave = normalizeHttpsUrl(url) != null;
+    final showInvalid = url.isNotEmpty && !canSave;
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottom),
@@ -129,7 +130,7 @@ class _MarkdownLinkSheetState extends State<_MarkdownLinkSheet> {
               ),
               const SizedBox(height: 16),
               FButton(
-                onPress: MarkdownSyntax.isHttpsUrl(url) ? _submit : null,
+                onPress: canSave ? _submit : null,
                 child: Text(
                   widget.editing
                       ? l10n.mdEditorLinkSave

@@ -14,7 +14,7 @@ import 'markdown_link_sheet.dart';
 /// identik di seluruh app.
 ///
 /// - gambar: lebar penuh, rasio asli, tap -> preview fullscreen pinch-zoom
-/// - link: label mengikuti teks markdown -> bottomsheet in-app browser (https saja)
+/// - link: chip redup + icon link, label dari teks markdown -> sheet https
 /// - tabel: lebar kolom mengikuti isi, scroll horizontal bila melebihi layar
 /// - GFM: tabel, strikethrough, fenced code (ExtensionSet.gitHubFlavored)
 class SambaskuMarkdown extends StatelessWidget {
@@ -195,8 +195,7 @@ Widget buildSambaskuMarkdownImage(Uri uri, String? title, String? alt) {
   );
 }
 
-/// Tautan markdown: label mengikuti teks source, tap membuka bottomsheet
-/// in-app browser.
+/// Tautan markdown: chip redup + icon link; tap membuka bottomsheet in-app.
 class SambaskuMarkdownLinkBuilder extends MarkdownElementBuilder {
   @override
   Widget? visitElementAfterWithContext(
@@ -212,18 +211,51 @@ class SambaskuMarkdownLinkBuilder extends MarkdownElementBuilder {
       return null;
     }
     final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
     final raw = element.textContent.trim();
     final label = raw.isNotEmpty ? raw : l10n.markdownLinkChip;
-    final style = (preferredStyle ?? parentStyle)?.copyWith(
-      decoration: TextDecoration.underline,
-      decorationColor: preferredStyle?.color,
-    );
+    final fg = theme.colors.mutedForeground;
     return GestureDetector(
       onTap: () => openSambaskuMarkdownHref(context, href),
       child: Semantics(
         button: true,
         label: l10n.markdownLinkChipSemantics,
-        child: Text(label, style: style),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.72,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.colors.secondary.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: theme.colors.border.withValues(alpha: 0.5),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(FLucideIcons.link, size: 12, color: fg),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: theme.typography.body.xs.copyWith(
+                        color: fg,
+                        fontWeight: FontWeight.w500,
+                        height: 1.2,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -145,7 +145,7 @@ paragraf akhir
     expect(find.textContaining('paragraf akhir'), findsWidgets);
   });
 
-  testWidgets('link https ditampilkan sebagai chip <link>, bukan URL panjang', (
+  testWidgets('link https: chip teks tautan + icon, bukan URL panjang', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -158,11 +158,27 @@ paragraf akhir
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(find.text('<link>'), findsOneWidget);
+    expect(find.text('sumber panjang'), findsOneWidget);
+    expect(find.byIcon(FLucideIcons.link), findsOneWidget);
     expect(
       find.textContaining('https://contoh.example'),
       findsNothing,
-      reason: 'URL panjang diganti chip',
+      reason: 'URL panjang diganti chip label',
     );
+  });
+
+  testWidgets('link https tanpa teks: chip fallback Tautan', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const SambaskuMarkdown(
+          selectable: false,
+          data: 'Kunjungi [](https://contoh.example/path).',
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Tautan'), findsOneWidget);
+    expect(find.byIcon(FLucideIcons.link), findsOneWidget);
+    expect(find.textContaining('https://contoh.example'), findsNothing);
   });
 }

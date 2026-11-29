@@ -10,6 +10,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
+import '../../../../core/utils/https_url.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -399,10 +400,18 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
       _validationError(AppLocalizations.of(context).eventFormEndBeforeStart);
       return;
     }
-    final sourceUrl = _sourceUrl.text.trim();
-    if (sourceUrl.isNotEmpty && !sourceUrl.startsWith('https://')) {
-      _validationError(AppLocalizations.of(context).eventFormLinkHttpsRequired);
-      return;
+    final sourceRaw = _sourceUrl.text.trim();
+    String sourceUrl = '';
+    if (sourceRaw.isNotEmpty) {
+      final normalized = normalizeHttpsUrl(sourceRaw);
+      if (normalized == null) {
+        _validationError(
+          AppLocalizations.of(context).eventFormLinkHttpsRequired,
+        );
+        return;
+      }
+      sourceUrl = normalized;
+      _sourceUrl.text = normalized;
     }
 
     // Poster diunggah segera oleh AttachmentImagesField; submit hanya memakai

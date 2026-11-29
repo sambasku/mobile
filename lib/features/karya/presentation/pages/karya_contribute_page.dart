@@ -8,6 +8,7 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/https_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
@@ -728,8 +729,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   }
 
   Map<String, dynamic>? _trailerAccessRow() {
-    final url = _trailerUrl.text.trim();
-    if (url.isEmpty) return null;
+    final raw = _trailerUrl.text.trim();
+    if (raw.isEmpty) return null;
+    final url = normalizeHttpsUrl(raw);
+    if (url == null) return null;
     return {
       'kind': 'trailer',
       'label': 'Trailer',
@@ -845,8 +848,16 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     final accessRows = <Map<String, dynamic>>[];
     for (final row in _access) {
       final label = row.label.text.trim();
-      final url = row.url.text.trim();
-      if (label.isEmpty || url.isEmpty) continue;
+      final urlRaw = row.url.text.trim();
+      if (label.isEmpty || urlRaw.isEmpty) continue;
+      final url = normalizeHttpsUrl(urlRaw);
+      if (url == null) {
+        await showAppErrorSheet(
+          context,
+          message: l10n.karyaFormAccessUrlInvalid,
+        );
+        return;
+      }
       accessRows.add({
         'kind': row.kind,
         'label': label,
@@ -866,6 +877,16 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       return;
     }
     if (_coverBlocksSubmit(l10n)) return;
+    final trailerRaw = _trailerUrl.text.trim();
+    if (kind == 'film' &&
+        trailerRaw.isNotEmpty &&
+        normalizeHttpsUrl(trailerRaw) == null) {
+      await showAppErrorSheet(
+        context,
+        message: l10n.karyaFormAccessUrlInvalid,
+      );
+      return;
+    }
     final safeKind = kind!;
     setState(() => _busy = true);
     try {

@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../core/utils/https_url.dart' as https_url;
+
 /// Helper sisip/bungkus sintaks Markdown pada [TextEditingController.selection].
 class MarkdownSyntax {
   MarkdownSyntax._();
@@ -11,7 +13,9 @@ class MarkdownSyntax {
   static final RegExp _unicodeBulletLine = RegExp(
     r'^([ \t]*)([•●◦▪‣∙])(?:[\u200B-\u200D\u2060\uFEFF\s]+)(.+)$',
   );
-  static final RegExp _tightMdBulletLine = RegExp(r'^([ \t]*)([-*+])([^\s].*)$');
+  static final RegExp _tightMdBulletLine = RegExp(
+    r'^([ \t]*)([-*+])([^\s].*)$',
+  );
   static final RegExp _parenOrderedLine = RegExp(
     r'^([ \t]*)(\d+|[A-Za-z])[)\-]\s+(.+)$',
   );
@@ -392,7 +396,8 @@ class MarkdownSyntax {
   }) {
     final md = serializeTable(rows);
     final text = controller.text;
-    final offset = aroundOffset ??
+    final offset =
+        aroundOffset ??
         (controller.selection.isValid
             ? controller.selection.baseOffset
             : text.length);
@@ -411,9 +416,7 @@ class MarkdownSyntax {
       final next = text.replaceRange(found.start, found.end, md);
       controller.value = TextEditingValue(
         text: next,
-        selection: TextSelection.collapsed(
-          offset: found.start + md.length,
-        ),
+        selection: TextSelection.collapsed(offset: found.start + md.length),
       );
       return;
     }
@@ -425,11 +428,12 @@ class MarkdownSyntax {
     insert(controller, '\n---\n');
   }
 
-  /// `true` hanya untuk URL https yang punya host.
-  static bool isHttpsUrl(String raw) {
-    final uri = Uri.tryParse(raw.trim());
-    return uri != null && uri.isScheme('https') && uri.host.isNotEmpty;
-  }
+  /// Delegasi ke [https_url.normalizeHttpsUrl].
+  static String? normalizeHttpsUrl(String raw) =>
+      https_url.normalizeHttpsUrl(raw);
+
+  /// Delegasi ke [https_url.isHttpsUrl].
+  static bool isHttpsUrl(String raw) => https_url.isHttpsUrl(raw);
 
   static final RegExp _imageOpenRe = RegExp(r'!\[([^\]]*)\]\(');
   static final RegExp _linkOpenRe = RegExp(r'\[([^\]]+)\]\(');
@@ -440,7 +444,7 @@ class MarkdownSyntax {
     required String label,
     required String url,
   }) {
-    final href = url.trim();
+    final href = normalizeHttpsUrl(url) ?? url.trim();
     final cleaned = label.trim().replaceAll(RegExp(r'[\[\]]'), '');
     final text = cleaned.isEmpty ? href : cleaned;
     insert(controller, '[$text]($href)');

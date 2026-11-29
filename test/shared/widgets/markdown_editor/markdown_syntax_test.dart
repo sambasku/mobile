@@ -136,11 +136,42 @@ void main() {
       expect(c.text, '[lihat ini](https://sambasku.com/a)');
     });
 
-    test('isHttpsUrl rejects other schemes', () {
+    test('normalizeHttpsUrl prepend bare host and upgrades http', () {
+      expect(
+        MarkdownSyntax.normalizeHttpsUrl('kompas.com'),
+        'https://kompas.com',
+      );
+      expect(
+        MarkdownSyntax.normalizeHttpsUrl('www.example.com/path'),
+        'https://www.example.com/path',
+      );
+      expect(
+        MarkdownSyntax.normalizeHttpsUrl('http://sambasku.com/a'),
+        'https://sambasku.com/a',
+      );
+      expect(
+        MarkdownSyntax.normalizeHttpsUrl('https://sambasku.com/a'),
+        'https://sambasku.com/a',
+      );
+      expect(MarkdownSyntax.normalizeHttpsUrl('javascript:alert(1)'), isNull);
+      expect(MarkdownSyntax.normalizeHttpsUrl('mailto:a@b.com'), isNull);
+      expect(MarkdownSyntax.normalizeHttpsUrl('/profil'), isNull);
+      expect(MarkdownSyntax.normalizeHttpsUrl('kata-sambas'), isNull);
+      expect(MarkdownSyntax.normalizeHttpsUrl('https://'), isNull);
+    });
+
+    test('isHttpsUrl accepts bare host after normalize', () {
       expect(MarkdownSyntax.isHttpsUrl('https://sambasku.com/a'), isTrue);
-      expect(MarkdownSyntax.isHttpsUrl('http://sambasku.com'), isFalse);
+      expect(MarkdownSyntax.isHttpsUrl('kompas.com'), isTrue);
+      expect(MarkdownSyntax.isHttpsUrl('http://sambasku.com'), isTrue);
       expect(MarkdownSyntax.isHttpsUrl('javascript:alert(1)'), isFalse);
       expect(MarkdownSyntax.isHttpsUrl('https://'), isFalse);
+    });
+
+    test('insertLink normalizes bare host url', () {
+      final c = TextEditingController();
+      MarkdownSyntax.insertLink(c, label: 'Kompas', url: 'kompas.com');
+      expect(c.text, '[Kompas](https://kompas.com)');
     });
 
     test('insertImage appends markdown image', () {

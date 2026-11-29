@@ -7,6 +7,7 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/https_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/content_related_link.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
@@ -342,13 +343,19 @@ class _EncyclopediaContributionPageState
       showFToast(context: context, title: Text(l10n.encyclopediaFieldRequired));
       return;
     }
-    final source = _sourceUrlController.text.trim();
-    if (source.isNotEmpty && !source.startsWith('https://')) {
-      showFToast(
-        context: context,
-        title: Text(l10n.encyclopediaFieldSourceUrlHttpsRequired),
-      );
-      return;
+    final sourceRaw = _sourceUrlController.text.trim();
+    var source = '';
+    if (sourceRaw.isNotEmpty) {
+      final normalized = normalizeHttpsUrl(sourceRaw);
+      if (normalized == null) {
+        showFToast(
+          context: context,
+          title: Text(l10n.encyclopediaFieldSourceUrlHttpsRequired),
+        );
+        return;
+      }
+      source = normalized;
+      _sourceUrlController.text = normalized;
     }
     if (_cover.any((s) => s.uploading)) {
       showFToast(context: context, title: Text(l10n.encyclopediaCoverWaitUpload));
