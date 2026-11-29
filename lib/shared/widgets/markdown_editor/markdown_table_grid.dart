@@ -16,30 +16,28 @@ import '../../../l10n/app_localizations.dart';
 class MarkdownTableGrid extends StatelessWidget {
   const MarkdownTableGrid.editable({
     super.key,
-    required List<List<TextEditingController>> controllers,
+    required this.controllers,
     this.cellWidth = 72,
     this.maxHeight,
     this.headerHints = true,
     this.minColumnWidth = 48,
     this.maxColumnWidth = 220,
-  })  : _controllers = controllers,
-        _rows = null,
+  })  : rows = null,
         readOnly = false;
 
   const MarkdownTableGrid.preview({
     super.key,
-    required List<List<String>> rows,
+    required this.rows,
     this.cellWidth = 56,
     this.maxHeight = 56,
     this.headerHints = false,
     this.minColumnWidth = 48,
     this.maxColumnWidth = 220,
-  })  : _rows = rows,
-        _controllers = null,
+  })  : controllers = null,
         readOnly = true;
 
-  final List<List<TextEditingController>>? _controllers;
-  final List<List<String>>? _rows;
+  final List<List<TextEditingController>>? controllers;
+  final List<List<String>>? rows;
   final double cellWidth;
   final double? maxHeight;
   final bool headerHints;
@@ -48,15 +46,17 @@ class MarkdownTableGrid extends StatelessWidget {
   final double maxColumnWidth;
 
   int get _rowCount =>
-      readOnly ? (_rows?.length ?? 0) : (_controllers?.length ?? 0);
+      readOnly ? (rows?.length ?? 0) : (controllers?.length ?? 0);
 
   int get _colCount {
     if (readOnly) {
-      if (_rows == null || _rows!.isEmpty) return 0;
-      return _rows!.first.length;
+      final tableRows = rows;
+      if (tableRows == null || tableRows.isEmpty) return 0;
+      return tableRows.first.length;
     }
-    if (_controllers == null || _controllers!.isEmpty) return 0;
-    return _controllers!.first.length;
+    final tableControllers = controllers;
+    if (tableControllers == null || tableControllers.isEmpty) return 0;
+    return tableControllers.first.length;
   }
 
   @override
@@ -65,10 +65,10 @@ class MarkdownTableGrid extends StatelessWidget {
       return const SizedBox.shrink();
     }
     if (readOnly) {
-      return _PreviewGrid(rows: _rows!, cellWidth: cellWidth);
+      return _PreviewGrid(rows: rows!, cellWidth: cellWidth);
     }
     return _EditableResizableGrid(
-      controllers: _controllers!,
+      controllers: controllers!,
       defaultWidth: cellWidth,
       minColumnWidth: minColumnWidth,
       maxColumnWidth: maxColumnWidth,

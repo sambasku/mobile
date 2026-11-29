@@ -1443,6 +1443,29 @@ class AppLocalizationsId extends AppLocalizations {
   String get aboutOpenWebsiteTooltip => 'Buka website';
 
   @override
+  String get aboutOpenEmailFailed => 'Tidak bisa membuka aplikasi email';
+
+  @override
+  String get aboutTeamCtaTitle => 'Mau gabung tim?';
+
+  @override
+  String get aboutTeamCtaBody =>
+      'Ceritakan minat dan keahlianmu lewat email. Tim akan membalas kalau ada peluang.';
+
+  @override
+  String get aboutTeamCtaAction => 'Kirim email';
+
+  @override
+  String get aboutVerifierCtaTitle => 'Mau jadi verifikator?';
+
+  @override
+  String get aboutVerifierCtaBody =>
+      'Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.';
+
+  @override
+  String get aboutVerifierCtaAction => 'Ajukan diri';
+
+  @override
   String updateAvailableTitle(String version) {
     return 'Versi $version sudah tersedia';
   }
@@ -6709,6 +6732,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notificationTypeClap => 'Clap';
+
+  @override
+  String get notificationTypePhotoLove => 'Suka foto';
 
   @override
   String get notificationTypeExample => 'Contoh';
@@ -13474,6 +13500,28 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get photoLoveLoginTitle => 'Masuk dulu ya';
+
+  @override
+  String get photoLoveLoginBody => 'Masuk dulu untuk menyukai foto ini.';
+
+  @override
+  String get photoLoveToggleFailed => 'Gagal memperbarui suka. Coba lagi ya.';
+
+  @override
+  String get photoLoveAction => 'Suka';
+
+  @override
+  String photoLoveCount(String count) {
+    return '$count suka';
+  }
+
+  @override
+  String photoLoveSemantics(String count, String loved) {
+    return 'Suka foto: $count, kamu menyukai: $loved';
+  }
+
+  @override
   String eventMorePhotos(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -16227,6 +16275,29 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get aboutOpenWebsiteTooltip => 'Buka website';
+
+  @override
+  String get aboutOpenEmailFailed => 'Tidak bisa membuka aplikasi email';
+
+  @override
+  String get aboutTeamCtaTitle => 'Mau gabung tim?';
+
+  @override
+  String get aboutTeamCtaBody =>
+      'Ceritakan minat dan keahlianmu lewat email. Tim akan membalas kalau ada peluang.';
+
+  @override
+  String get aboutTeamCtaAction => 'Kirim email';
+
+  @override
+  String get aboutVerifierCtaTitle => 'Mau jadi verifikator?';
+
+  @override
+  String get aboutVerifierCtaBody =>
+      'Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.';
+
+  @override
+  String get aboutVerifierCtaAction => 'Ajukan diri';
 
   @override
   String updateAvailableTitle(String version) {
@@ -21411,6 +21482,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get notificationTypeClap => 'Clap';
+
+  @override
+  String get notificationTypePhotoLove => 'Suka foto';
 
   @override
   String get notificationTypeExample => 'Contoh';
@@ -28173,6 +28247,28 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String photoCommentsCount(String count) {
     return '$count komentar';
+  }
+
+  @override
+  String get photoLoveLoginTitle => 'Masuk dulu ya';
+
+  @override
+  String get photoLoveLoginBody => 'Masuk dulu untuk menyukai foto ini.';
+
+  @override
+  String get photoLoveToggleFailed => 'Gagal memperbarui suka. Coba lagi ya.';
+
+  @override
+  String get photoLoveAction => 'Suka';
+
+  @override
+  String photoLoveCount(String count) {
+    return '$count suka';
+  }
+
+  @override
+  String photoLoveSemantics(String count, String loved) {
+    return 'Suka foto: $count, kamu menyukai: $loved';
   }
 
   @override

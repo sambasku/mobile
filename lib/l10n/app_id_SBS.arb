@@ -1136,6 +1136,13 @@
   "aboutContributorsLoadMore": "Muat lebih banyak",
   "aboutOpenWebsiteFailed": "Tidak bisa membuka website",
   "aboutOpenWebsiteTooltip": "Buka website",
+  "aboutOpenEmailFailed": "Tidak bisa membuka aplikasi email",
+  "aboutTeamCtaTitle": "Mau gabung tim?",
+  "aboutTeamCtaBody": "Ceritakan minat dan keahlianmu lewat email. Tim akan membalas kalau ada peluang.",
+  "aboutTeamCtaAction": "Kirim email",
+  "aboutVerifierCtaTitle": "Mau jadi verifikator?",
+  "aboutVerifierCtaBody": "Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.",
+  "aboutVerifierCtaAction": "Ajukan diri",
   "updateAvailableTitle": "Versi {version} sudah tersedia",
   "updateAvailableBody": "Update biar dapat fitur terbaru dan perbaikan bug ya.",
   "updateNow": "Update sekarang",
@@ -2897,6 +2904,7 @@
   "notificationTypeComment": "Komentar",
   "notificationTypeVote": "Vote",
   "notificationTypeClap": "Clap",
+  "notificationTypePhotoLove": "Suka foto",
   "notificationTypeExample": "Contoh",
   "notificationTypeAudio": "Pelafalan",
   "notificationTypePlaceApproved": "Wisata disetujui",
@@ -6698,6 +6706,29 @@
     "description": "Teks tombol komentar di pratinjau foto saat sudah ada komentar",
     "placeholders": {
       "count": {
+        "type": "String"
+      }
+    }
+  },
+  "photoLoveLoginTitle": "Masuk dulu ya",
+  "photoLoveLoginBody": "Masuk dulu untuk menyukai foto ini.",
+  "photoLoveToggleFailed": "Gagal memperbarui suka. Coba lagi ya.",
+  "photoLoveAction": "Suka",
+  "photoLoveCount": "{count} suka",
+  "@photoLoveCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "photoLoveSemantics": "Suka foto: {count}, kamu menyukai: {loved}",
+  "@photoLoveSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "loved": {
         "type": "String"
       }
     }

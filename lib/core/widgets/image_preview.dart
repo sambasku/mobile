@@ -131,7 +131,7 @@ class _ImagePreviewState extends ConsumerState<ImagePreview> {
               top: 4,
               right: 4,
               child: IconButton(
-                tooltip: 'Tutup',
+                tooltip: AppLocalizations.of(context).commonClose,
                 onPressed: _close,
                 icon: const Icon(Icons.close, color: Colors.white),
               ),

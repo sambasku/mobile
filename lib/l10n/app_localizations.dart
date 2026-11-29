@@ -2613,6 +2613,48 @@ abstract class AppLocalizations {
   /// **'Buka website'**
   String get aboutOpenWebsiteTooltip;
 
+  /// Toast gagal membuka mailto dari CTA gabung tim
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa membuka aplikasi email'**
+  String get aboutOpenEmailFailed;
+
+  /// Judul CTA gabung inti Tim di halaman Tim Kami
+  ///
+  /// In id, this message translates to:
+  /// **'Mau gabung tim?'**
+  String get aboutTeamCtaTitle;
+
+  /// Isi CTA gabung inti Tim di halaman Tim Kami
+  ///
+  /// In id, this message translates to:
+  /// **'Ceritakan minat dan keahlianmu lewat email. Tim akan membalas kalau ada peluang.'**
+  String get aboutTeamCtaBody;
+
+  /// Label tombol buka mailto gabung Tim
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim email'**
+  String get aboutTeamCtaAction;
+
+  /// Judul CTA ajukan jadi verifikator di halaman Tim Kami
+  ///
+  /// In id, this message translates to:
+  /// **'Mau jadi verifikator?'**
+  String get aboutVerifierCtaTitle;
+
+  /// Isi CTA ajukan jadi verifikator di halaman Tim Kami
+  ///
+  /// In id, this message translates to:
+  /// **'Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.'**
+  String get aboutVerifierCtaBody;
+
+  /// Label tombol buka formulir pengajuan verifikator
+  ///
+  /// In id, this message translates to:
+  /// **'Ajukan diri'**
+  String get aboutVerifierCtaAction;
+
   /// Banner update
   ///
   /// In id, this message translates to:
@@ -11838,6 +11880,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Clap'**
   String get notificationTypeClap;
+
+  /// Label jenis notifikasi love/suka pada foto UGC
+  ///
+  /// In id, this message translates to:
+  /// **'Suka foto'**
+  String get notificationTypePhotoLove;
 
   /// Label UI M3 (notification/komentar/usulan/vote)
   ///
@@ -23746,6 +23794,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} komentar'**
   String photoCommentsCount(String count);
+
+  /// Judul sheet login sebelum menyukai foto
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu ya'**
+  String get photoLoveLoginTitle;
+
+  /// Isi sheet login sebelum menyukai foto
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk menyukai foto ini.'**
+  String get photoLoveLoginBody;
+
+  /// Toast gagal toggle suka foto
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memperbarui suka. Coba lagi ya.'**
+  String get photoLoveToggleFailed;
+
+  /// Teks tombol suka di pratinjau foto saat belum ada suka
+  ///
+  /// In id, this message translates to:
+  /// **'Suka'**
+  String get photoLoveAction;
+
+  /// Teks tombol suka di pratinjau foto saat sudah ada suka
+  ///
+  /// In id, this message translates to:
+  /// **'{count} suka'**
+  String photoLoveCount(String count);
+
+  /// Semantics tombol suka di pratinjau foto
+  ///
+  /// In id, this message translates to:
+  /// **'Suka foto: {count}, kamu menyukai: {loved}'**
+  String photoLoveSemantics(String count, String loved);
 
   /// No description provided for @eventMorePhotos.
   ///

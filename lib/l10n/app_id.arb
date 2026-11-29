@@ -1363,6 +1363,34 @@
   },
   "aboutOpenWebsiteFailed": "Tidak bisa membuka website",
   "aboutOpenWebsiteTooltip": "Buka website",
+  "aboutOpenEmailFailed": "Tidak bisa membuka aplikasi email",
+  "@aboutOpenEmailFailed": {
+    "description": "Toast gagal membuka mailto dari CTA gabung tim"
+  },
+  "aboutTeamCtaTitle": "Mau gabung tim?",
+  "@aboutTeamCtaTitle": {
+    "description": "Judul CTA gabung inti Tim di halaman Tim Kami"
+  },
+  "aboutTeamCtaBody": "Ceritakan minat dan keahlianmu lewat email. Tim akan membalas kalau ada peluang.",
+  "@aboutTeamCtaBody": {
+    "description": "Isi CTA gabung inti Tim di halaman Tim Kami"
+  },
+  "aboutTeamCtaAction": "Kirim email",
+  "@aboutTeamCtaAction": {
+    "description": "Label tombol buka mailto gabung Tim"
+  },
+  "aboutVerifierCtaTitle": "Mau jadi verifikator?",
+  "@aboutVerifierCtaTitle": {
+    "description": "Judul CTA ajukan jadi verifikator di halaman Tim Kami"
+  },
+  "aboutVerifierCtaBody": "Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.",
+  "@aboutVerifierCtaBody": {
+    "description": "Isi CTA ajukan jadi verifikator di halaman Tim Kami"
+  },
+  "aboutVerifierCtaAction": "Ajukan diri",
+  "@aboutVerifierCtaAction": {
+    "description": "Label tombol buka formulir pengajuan verifikator"
+  },
   "updateAvailableTitle": "Versi {version} sudah tersedia",
   "@updateAvailableTitle": {
     "description": "Banner update",
@@ -5337,6 +5365,10 @@
   "notificationTypeClap": "Clap",
   "@notificationTypeClap": {
     "description": "Label jenis notifikasi clap artikel ensiklopedia"
+  },
+  "notificationTypePhotoLove": "Suka foto",
+  "@notificationTypePhotoLove": {
+    "description": "Label jenis notifikasi love/suka pada foto UGC"
   },
   "notificationTypeExample": "Contoh",
   "@notificationTypeExample": {
@@ -10476,6 +10508,43 @@
     "description": "Teks tombol komentar di pratinjau foto saat sudah ada komentar",
     "placeholders": {
       "count": {
+        "type": "String"
+      }
+    }
+  },
+  "photoLoveLoginTitle": "Masuk dulu ya",
+  "@photoLoveLoginTitle": {
+    "description": "Judul sheet login sebelum menyukai foto"
+  },
+  "photoLoveLoginBody": "Masuk dulu untuk menyukai foto ini.",
+  "@photoLoveLoginBody": {
+    "description": "Isi sheet login sebelum menyukai foto"
+  },
+  "photoLoveToggleFailed": "Gagal memperbarui suka. Coba lagi ya.",
+  "@photoLoveToggleFailed": {
+    "description": "Toast gagal toggle suka foto"
+  },
+  "photoLoveAction": "Suka",
+  "@photoLoveAction": {
+    "description": "Teks tombol suka di pratinjau foto saat belum ada suka"
+  },
+  "photoLoveCount": "{count} suka",
+  "@photoLoveCount": {
+    "description": "Teks tombol suka di pratinjau foto saat sudah ada suka",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "photoLoveSemantics": "Suka foto: {count}, kamu menyukai: {loved}",
+  "@photoLoveSemantics": {
+    "description": "Semantics tombol suka di pratinjau foto",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "loved": {
         "type": "String"
       }
     }
