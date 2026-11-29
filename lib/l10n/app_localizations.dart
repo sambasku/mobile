@@ -15325,6 +15325,144 @@ abstract class AppLocalizations {
   /// **'Tebak kata Melayu Sambas hari ini'**
   String get petakateListSubtitle;
 
+  /// Tagline layar Petakate
+  ///
+  /// In id, this message translates to:
+  /// **'Isi petak, tebak kata hari ini.'**
+  String get petakateTagline;
+
+  /// Judul header mode latihan Petakate
+  ///
+  /// In id, this message translates to:
+  /// **'Latihan'**
+  String get petakatePracticeTitle;
+
+  /// Label kartu petunjuk arti
+  ///
+  /// In id, this message translates to:
+  /// **'Petunjuk'**
+  String get petakateClueLabel;
+
+  /// Placeholder input tebakan
+  ///
+  /// In id, this message translates to:
+  /// **'Tebak kata kamus'**
+  String get petakateGuessHint;
+
+  /// Tombol kirim tebakan di footer
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim tebakan'**
+  String get petakateSubmitCta;
+
+  /// Label footer saat submit tebakan
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim...'**
+  String get petakateSubmitting;
+
+  /// Teks sisa nyawa
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa nyawa: {count}'**
+  String petakateLivesRemaining(int count);
+
+  /// Label streak lokal harian
+  ///
+  /// In id, this message translates to:
+  /// **'Streak: {count} hari'**
+  String petakateStreakLabel(int count);
+
+  /// Toast tebakan bukan lemma
+  ///
+  /// In id, this message translates to:
+  /// **'Kata belum ada di kamus'**
+  String get petakateToastNotInDict;
+
+  /// Toast panjang tebakan salah
+  ///
+  /// In id, this message translates to:
+  /// **'Panjang huruf tidak cocok'**
+  String get petakateToastWrongLength;
+
+  /// Toast duplikat tebakan
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah pernah menebak kata itu'**
+  String get petakateToastAlreadyGuessed;
+
+  /// Toast tebakan variant
+  ///
+  /// In id, this message translates to:
+  /// **'Ini bentuk lain dari kata {lemma}'**
+  String petakateToastVariantOf(String lemma);
+
+  /// Empty state when daily puzzle pool kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Puzzle hari ini belum tersedia. Coba lagi nanti ya.'**
+  String get petakateEmptyToday;
+
+  /// Pesan error muat puzzle
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat Petakate'**
+  String get petakateLoadFailed;
+
+  /// Judul hasil menang
+  ///
+  /// In id, this message translates to:
+  /// **'Pas. Kata hari ini kebuka.'**
+  String get petakateWinTitle;
+
+  /// Subjudul hasil menang
+  ///
+  /// In id, this message translates to:
+  /// **'Terbuka dalam {tries} tebakan'**
+  String petakateWinSubtitle(int tries);
+
+  /// Judul hasil kalah
+  ///
+  /// In id, this message translates to:
+  /// **'Nyawa habis'**
+  String get petakateLoseTitle;
+
+  /// Subjudul hasil kalah
+  ///
+  /// In id, this message translates to:
+  /// **'Besok ada puzzle baru. Kamu masih bisa latihan.'**
+  String get petakateLoseSubtitle;
+
+  /// Label lemma di kartu hasil
+  ///
+  /// In id, this message translates to:
+  /// **'Jawaban'**
+  String get petakateSolutionLabel;
+
+  /// CTA ke detail kata
+  ///
+  /// In id, this message translates to:
+  /// **'Pelajari kata'**
+  String get petakateLearnWord;
+
+  /// Tombol share emoji grid
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan'**
+  String get petakateShare;
+
+  /// Tombol masuk mode latihan dari hasil harian
+  ///
+  /// In id, this message translates to:
+  /// **'Latihan'**
+  String get petakatePractice;
+
+  /// Tombol puzzle latihan baru
+  ///
+  /// In id, this message translates to:
+  /// **'Main lagi'**
+  String get petakatePlayAgain;
+
   /// Judul empty state hub Permainan
   ///
   /// In id, this message translates to:

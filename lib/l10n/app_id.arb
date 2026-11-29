@@ -6560,6 +6560,118 @@
   "@petakateListSubtitle": {
     "description": "Subtitle baris Petakate di daftar permainan"
   },
+  "petakateTagline": "Isi petak, tebak kata hari ini.",
+  "@petakateTagline": {
+    "description": "Tagline layar Petakate"
+  },
+  "petakatePracticeTitle": "Latihan",
+  "@petakatePracticeTitle": {
+    "description": "Judul header mode latihan Petakate"
+  },
+  "petakateClueLabel": "Petunjuk",
+  "@petakateClueLabel": {
+    "description": "Label kartu petunjuk arti"
+  },
+  "petakateGuessHint": "Tebak kata kamus",
+  "@petakateGuessHint": {
+    "description": "Placeholder input tebakan"
+  },
+  "petakateSubmitCta": "Kirim tebakan",
+  "@petakateSubmitCta": {
+    "description": "Tombol kirim tebakan di footer"
+  },
+  "petakateSubmitting": "Mengirim...",
+  "@petakateSubmitting": {
+    "description": "Label footer saat submit tebakan"
+  },
+  "petakateLivesRemaining": "Sisa nyawa: {count}",
+  "@petakateLivesRemaining": {
+    "description": "Teks sisa nyawa",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "petakateStreakLabel": "Streak: {count} hari",
+  "@petakateStreakLabel": {
+    "description": "Label streak lokal harian",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "petakateToastNotInDict": "Kata belum ada di kamus",
+  "@petakateToastNotInDict": {
+    "description": "Toast tebakan bukan lemma"
+  },
+  "petakateToastWrongLength": "Panjang huruf tidak cocok",
+  "@petakateToastWrongLength": {
+    "description": "Toast panjang tebakan salah"
+  },
+  "petakateToastAlreadyGuessed": "Kamu sudah pernah menebak kata itu",
+  "@petakateToastAlreadyGuessed": {
+    "description": "Toast duplikat tebakan"
+  },
+  "petakateToastVariantOf": "Ini bentuk lain dari kata {lemma}",
+  "@petakateToastVariantOf": {
+    "description": "Toast tebakan variant",
+    "placeholders": {
+      "lemma": {
+        "type": "String"
+      }
+    }
+  },
+  "petakateEmptyToday": "Puzzle hari ini belum tersedia. Coba lagi nanti ya.",
+  "@petakateEmptyToday": {
+    "description": "Empty state when daily puzzle pool kosong"
+  },
+  "petakateLoadFailed": "Gagal memuat Petakate",
+  "@petakateLoadFailed": {
+    "description": "Pesan error muat puzzle"
+  },
+  "petakateWinTitle": "Pas. Kata hari ini kebuka.",
+  "@petakateWinTitle": {
+    "description": "Judul hasil menang"
+  },
+  "petakateWinSubtitle": "Terbuka dalam {tries} tebakan",
+  "@petakateWinSubtitle": {
+    "description": "Subjudul hasil menang",
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "petakateLoseTitle": "Nyawa habis",
+  "@petakateLoseTitle": {
+    "description": "Judul hasil kalah"
+  },
+  "petakateLoseSubtitle": "Besok ada puzzle baru. Kamu masih bisa latihan.",
+  "@petakateLoseSubtitle": {
+    "description": "Subjudul hasil kalah"
+  },
+  "petakateSolutionLabel": "Jawaban",
+  "@petakateSolutionLabel": {
+    "description": "Label lemma di kartu hasil"
+  },
+  "petakateLearnWord": "Pelajari kata",
+  "@petakateLearnWord": {
+    "description": "CTA ke detail kata"
+  },
+  "petakateShare": "Bagikan",
+  "@petakateShare": {
+    "description": "Tombol share emoji grid"
+  },
+  "petakatePractice": "Latihan",
+  "@petakatePractice": {
+    "description": "Tombol masuk mode latihan dari hasil harian"
+  },
+  "petakatePlayAgain": "Main lagi",
+  "@petakatePlayAgain": {
+    "description": "Tombol puzzle latihan baru"
+  },
   "permainanEmptyTitle": "Belum ada permainan",
   "@permainanEmptyTitle": {
     "description": "Judul empty state hub Permainan"

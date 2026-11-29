@@ -97,6 +97,12 @@ static const localeChosen = 'locale_chosen';
   static const usahaReportSubmit = 'usaha_report_submit';
   static const placePhotosOpen = 'place_photos_open';
   static const pantunReportSubmit = 'pantun_report_submit';
+  static const petakateStart = 'petakate_start';
+  static const petakateGuess = 'petakate_guess';
+  static const petakateWin = 'petakate_win';
+  static const petakateLose = 'petakate_lose';
+  static const petakateShare = 'petakate_share';
+
   static const pantunDelete = 'pantun_delete';
 
   /// Voice room (LiveKit) - analitik produk, bukan feed.

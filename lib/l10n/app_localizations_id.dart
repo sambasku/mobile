@@ -8563,6 +8563,86 @@ class AppLocalizationsId extends AppLocalizations {
   String get petakateListSubtitle => 'Tebak kata Melayu Sambas hari ini';
 
   @override
+  String get petakateTagline => 'Isi petak, tebak kata hari ini.';
+
+  @override
+  String get petakatePracticeTitle => 'Latihan';
+
+  @override
+  String get petakateClueLabel => 'Petunjuk';
+
+  @override
+  String get petakateGuessHint => 'Tebak kata kamus';
+
+  @override
+  String get petakateSubmitCta => 'Kirim tebakan';
+
+  @override
+  String get petakateSubmitting => 'Mengirim...';
+
+  @override
+  String petakateLivesRemaining(int count) {
+    return 'Sisa nyawa: $count';
+  }
+
+  @override
+  String petakateStreakLabel(int count) {
+    return 'Streak: $count hari';
+  }
+
+  @override
+  String get petakateToastNotInDict => 'Kata belum ada di kamus';
+
+  @override
+  String get petakateToastWrongLength => 'Panjang huruf tidak cocok';
+
+  @override
+  String get petakateToastAlreadyGuessed =>
+      'Kamu sudah pernah menebak kata itu';
+
+  @override
+  String petakateToastVariantOf(String lemma) {
+    return 'Ini bentuk lain dari kata $lemma';
+  }
+
+  @override
+  String get petakateEmptyToday =>
+      'Puzzle hari ini belum tersedia. Coba lagi nanti ya.';
+
+  @override
+  String get petakateLoadFailed => 'Gagal memuat Petakate';
+
+  @override
+  String get petakateWinTitle => 'Pas. Kata hari ini kebuka.';
+
+  @override
+  String petakateWinSubtitle(int tries) {
+    return 'Terbuka dalam $tries tebakan';
+  }
+
+  @override
+  String get petakateLoseTitle => 'Nyawa habis';
+
+  @override
+  String get petakateLoseSubtitle =>
+      'Besok ada puzzle baru. Kamu masih bisa latihan.';
+
+  @override
+  String get petakateSolutionLabel => 'Jawaban';
+
+  @override
+  String get petakateLearnWord => 'Pelajari kata';
+
+  @override
+  String get petakateShare => 'Bagikan';
+
+  @override
+  String get petakatePractice => 'Latihan';
+
+  @override
+  String get petakatePlayAgain => 'Main lagi';
+
+  @override
   String get permainanEmptyTitle => 'Belum ada permainan';
 
   @override
@@ -23424,6 +23504,86 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get petakateListSubtitle => 'Tebak kata Melayu Sambas hari ini';
+
+  @override
+  String get petakateTagline => 'Isi petak, tebak kata hari ini.';
+
+  @override
+  String get petakatePracticeTitle => 'Latihan';
+
+  @override
+  String get petakateClueLabel => 'Petunjuk';
+
+  @override
+  String get petakateGuessHint => 'Tebak kata kamus';
+
+  @override
+  String get petakateSubmitCta => 'Kirim tebakan';
+
+  @override
+  String get petakateSubmitting => 'Mengirim...';
+
+  @override
+  String petakateLivesRemaining(int count) {
+    return 'Sisa nyawa: $count';
+  }
+
+  @override
+  String petakateStreakLabel(int count) {
+    return 'Streak: $count hari';
+  }
+
+  @override
+  String get petakateToastNotInDict => 'Kata belum ada di kamus';
+
+  @override
+  String get petakateToastWrongLength => 'Panjang huruf tidak cocok';
+
+  @override
+  String get petakateToastAlreadyGuessed =>
+      'Kamu sudah pernah menebak kata itu';
+
+  @override
+  String petakateToastVariantOf(String lemma) {
+    return 'Ini bentuk lain dari kata $lemma';
+  }
+
+  @override
+  String get petakateEmptyToday =>
+      'Puzzle hari ini belum tersedia. Coba lagi nanti ya.';
+
+  @override
+  String get petakateLoadFailed => 'Gagal memuat Petakate';
+
+  @override
+  String get petakateWinTitle => 'Pas. Kata hari ini kebuka.';
+
+  @override
+  String petakateWinSubtitle(int tries) {
+    return 'Terbuka dalam $tries tebakan';
+  }
+
+  @override
+  String get petakateLoseTitle => 'Nyawa habis';
+
+  @override
+  String get petakateLoseSubtitle =>
+      'Besok ada puzzle baru. Kamu masih bisa latihan.';
+
+  @override
+  String get petakateSolutionLabel => 'Jawaban';
+
+  @override
+  String get petakateLearnWord => 'Pelajari kata';
+
+  @override
+  String get petakateShare => 'Bagikan';
+
+  @override
+  String get petakatePractice => 'Latihan';
+
+  @override
+  String get petakatePlayAgain => 'Main lagi';
 
   @override
   String get permainanEmptyTitle => 'Belum ada permainan';
