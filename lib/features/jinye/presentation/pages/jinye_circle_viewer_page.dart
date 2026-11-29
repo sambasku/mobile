@@ -5,12 +5,34 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show showModalBottomSheet;
+import 'package:material_ui/material_ui.dart'
+    show Brightness, Color, Theme, showModalBottomSheet;
+import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/theme/f_colors_x.dart';
+import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/entity_comments/entity_comment.dart';
+import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../../../../shared/widgets/user_avatar.dart';
+import '../../../user_profile/user_profile_router.dart';
 import '../../data/jinye_providers.dart';
+import '../../domain/jinye_models.dart';
 import '../../jinye_router.dart';
+
+List<String> _jinyeDisplayImageUrls(JinyeItem? detail) {
+  if (detail == null) return const [];
+  return [
+    for (final img in detail.images)
+      if (img.displaySource case final src? when src.isNotEmpty) src,
+  ];
+}
+
+/// Satu frame bila tanpa foto (teks/suara); else jumlah foto published.
+int _jinyeFrameCount(JinyeItem? detail) {
+  final n = _jinyeDisplayImageUrls(detail).length;
+  return n == 0 ? 1 : n;
+}
 
 class JinyeCircleViewerEntry {
   const JinyeCircleViewerEntry({
@@ -18,12 +40,14 @@ class JinyeCircleViewerEntry {
     required this.displayName,
     required this.avatarUrl,
     required this.jinyeId,
+    this.username,
   });
 
   final String userId;
   final String? displayName;
   final String? avatarUrl;
   final String jinyeId;
+  final String? username;
 }
 
 class JinyeCircleViewerArgs {
@@ -52,55 +76,150 @@ class JinyeCircleViewerPage extends ConsumerStatefulWidget {
 }
 
 class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
-  late int _index = widget.args.initialIndex.clamp(0, widget.args.entries.length - 1);
-  Timer? _advanceTimer;
+  late final PageController _pageController;
+  late int _index;
+  /// Index foto dalam Jinye aktif (pola IG Stories).
+  int _imageIndex = 0;
   Timer? _seenTimer;
   String? _lastSeenId;
+
+  /// Offset tarik ke bawah untuk dismiss.
+  double _pullDy = 0;
+
+  List<JinyeCircleViewerEntry> get _entries => widget.args.entries;
+
+  void _onPullUpdate(DragUpdateDetails details) {
+    final dy = details.delta.dy;
+    if (dy == 0) return;
+    setState(() {
+      _pullDy = (_pullDy + dy).clamp(0.0, 420.0);
+    });
+  }
+
+  void _onPullEnd(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    final shouldClose = _pullDy > 72 || velocity > 700;
+    if (shouldClose) {
+      unawaited(_closeViewer());
+      return;
+    }
+    setState(() => _pullDy = 0);
+  }
 
   @override
   void initState() {
     super.initState();
+    final max = (_entries.isEmpty ? 1 : _entries.length) - 1;
+    _index = widget.args.initialIndex.clamp(0, max < 0 ? 0 : max);
+    _pageController = PageController(initialPage: _index);
     _scheduleForCurrent();
   }
 
   @override
   void dispose() {
-    _advanceTimer?.cancel();
     _seenTimer?.cancel();
+    _pageController.dispose();
     super.dispose();
   }
 
+  Future<void> _closeViewer() async {
+    await _flushSeenForIndex(_index);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   void _scheduleForCurrent() {
-    _advanceTimer?.cancel();
     _seenTimer?.cancel();
-    if (widget.args.entries.isEmpty) return;
-    final entry = widget.args.entries[_index];
+    if (_entries.isEmpty) return;
+    final entry = _entries[_index];
     final isOwn = widget.args.authUserId != null &&
         widget.args.authUserId == entry.userId;
-    _advanceTimer = Timer(const Duration(seconds: 5), _next);
-    if (!isOwn && _lastSeenId != entry.jinyeId) {
-      _seenTimer = Timer(const Duration(seconds: 1), () async {
-        _lastSeenId = entry.jinyeId;
-        try {
-          await ref.read(jinyeRepositoryProvider).recordView(entry.jinyeId);
-          if (mounted) ref.invalidate(jinyeCirclesProvider);
-        } catch (_) {}
-      });
+    // Tidak ada auto-next: pindah Jinye hanya lewat swipe/tap manual.
+    if (isOwn || _lastSeenId == entry.jinyeId) return;
+    // Optimistic: ring strip langsung non-hijau; server menyusul.
+    _markLocalSeen(entry.jinyeId);
+    _seenTimer = Timer(const Duration(milliseconds: 350), () {
+      unawaited(_persistSeen(entry.jinyeId));
+    });
+  }
+
+  void _markLocalSeen(String jinyeId) {
+    ref.read(jinyeCircleLocalSeenIdsProvider.notifier).add(jinyeId);
+  }
+
+  Future<void> _persistSeen(String jinyeId) async {
+    if (_lastSeenId == jinyeId) return;
+    try {
+      await ref.read(jinyeRepositoryProvider).recordView(jinyeId);
+      _lastSeenId = jinyeId;
+      if (mounted) ref.invalidate(jinyeCirclesProvider);
+    } catch (_) {
+      // Jangan set _lastSeenId: boleh retry saat buka lagi.
     }
+  }
+
+  Future<void> _flushSeenForIndex(int index) async {
+    if (index < 0 || index >= _entries.length) return;
+    final entry = _entries[index];
+    final isOwn = widget.args.authUserId != null &&
+        widget.args.authUserId == entry.userId;
+    if (isOwn) return;
+    _seenTimer?.cancel();
+    _markLocalSeen(entry.jinyeId);
+    await _persistSeen(entry.jinyeId);
+  }
+
+  void _goTo(int next) {
+    if (_entries.isEmpty) return;
+    if (next < 0) return;
+    if (next >= _entries.length) {
+      unawaited(_flushSeenForIndex(_index).whenComplete(() {
+        if (mounted) Navigator.of(context).pop();
+      }));
+      return;
+    }
+    if (next == _index) return;
+    _pageController.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  JinyeItem? _detailFor(int index) {
+    if (index < 0 || index >= _entries.length) return null;
+    return ref.read(jinyeDetailProvider(_entries[index].jinyeId)).asData?.value;
   }
 
   void _next() {
-    if (_index >= widget.args.entries.length - 1) {
-      if (mounted) Navigator.of(context).pop();
+    if (_entries.isEmpty) return;
+    final frames = _jinyeFrameCount(_detailFor(_index));
+    if (_imageIndex < frames - 1) {
+      setState(() => _imageIndex++);
       return;
     }
-    setState(() => _index += 1);
-    _scheduleForCurrent();
+    _goTo(_index + 1);
   }
 
   void _prev() {
-    if (_index <= 0) return;
-    setState(() => _index -= 1);
+    if (_imageIndex > 0) {
+      setState(() => _imageIndex--);
+      return;
+    }
+    _goTo(_index - 1);
+  }
+
+  void _onPageChanged(int page) {
+    if (page == _index) return;
+    final leaving = _index;
+    final goingBack = page < _index;
+    final arriveDetail = _detailFor(page);
+    final frames = _jinyeFrameCount(arriveDetail);
+    setState(() {
+      _index = page;
+      // Mundur ke Jinye sebelumnya: landas di frame terakhir (pola IG).
+      _imageIndex = goingBack ? frames - 1 : 0;
+    });
+    unawaited(_flushSeenForIndex(leaving));
     _scheduleForCurrent();
   }
 
@@ -109,186 +228,426 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      builder: (sheetContext) {
-        final async = ref.watch(jinyeViewersProvider(jinyeId));
-        final l10n = AppLocalizations.of(sheetContext);
-        return SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-            child: async.when(
-              data: (page) => Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FTileGroup(
-                    children: [
-                      FTile(title: Text(l10n.jinyeDetailTitle)),
-                      for (final item in page.items)
-                        FTile(
-                          prefix: UserAvatar(
-                            name: item.displayName,
-                            imageUrl: item.avatarUrl,
-                            size: 28,
-                          ),
-                          title: Text(
-                            item.displayName ?? item.username ?? l10n.jinyeDetailTitle,
-                          ),
-                          subtitle: Text(item.seenAt.toIso8601String()),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: FCircularProgress(),
-              ),
-              error: (_, _) => Text(l10n.jinyeDetailLoadFailed),
-            ),
-          ),
-        );
-      },
+      // ConsumerWidget sendiri: ref.watch di builder parent tidak rebuild
+      // route sheet setelah FutureProvider selesai (tetap skeleton).
+      builder: (_) => _JinyeViewersSheet(jinyeId: jinyeId),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final entry = widget.args.entries[_index];
-    final detailAsync = ref.watch(jinyeDetailProvider(entry.jinyeId));
+    if (_entries.isEmpty) {
+      return FScaffold(
+        child: Center(child: Text(l10n.jinyeDetailLoadFailed)),
+      );
+    }
+    final entry = _entries[_index];
     final isOwn = widget.args.authUserId != null &&
         widget.args.authUserId == entry.userId;
-    final progress = widget.args.entries.isEmpty
-        ? 0.0
-        : (_index + 1) / widget.args.entries.length;
+    // Watch detail supaya segmen progress ikut rebuild saat foto selesai load.
+    final currentDetail =
+        ref.watch(jinyeDetailProvider(entry.jinyeId)).asData?.value;
+    final frameCount = _jinyeFrameCount(currentDetail);
+    final imageIndex = _imageIndex.clamp(0, frameCount - 1);
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final topPad = MediaQuery.paddingOf(context).top + 52;
+    // Footer chip ~40px + gap ke konten.
+    final bottomPad = bottomInset + 48;
 
+    // GestureDetector induk mengklaim vertical drag (onVerticalDragStart
+    // wajib ada) supaya menang arena vs PageView horizontal. Seluruh UI
+    // ikut Transform supaya swipe turun terasa dari area mana pun.
     return FScaffold(
-      child: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: (event) {
-                  final width = MediaQuery.sizeOf(context).width;
-                  if (event.localPosition.dx < width * 0.4) {
-                    _prev();
-                  } else {
-                    _next();
-                  }
-                },
-                child: detailAsync.when(
-                  data: (detail) {
-                    String? image;
-                    for (final item in detail.images) {
-                      final src = item.displaySource;
-                      if (src != null && src.isNotEmpty) {
-                        image = src;
-                        break;
-                      }
-                    }
-                    return Container(
-                      color: context.theme.colors.background,
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragStart: (_) {},
+        onVerticalDragUpdate: _onPullUpdate,
+        onVerticalDragEnd: _onPullEnd,
+        onVerticalDragCancel: () => setState(() => _pullDy = 0),
+        onTapUp: (event) {
+          if (_pullDy > 16) return;
+          final width = MediaQuery.sizeOf(context).width;
+          if (event.localPosition.dx < width * 0.35) {
+            _prev();
+          } else {
+            _next();
+          }
+        },
+        child: Transform.translate(
+          offset: Offset(0, _pullDy),
+          child: Opacity(
+            opacity: (1 - (_pullDy / 360)).clamp(0.4, 1.0),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: _entries.length,
+                    onPageChanged: _onPageChanged,
+                    physics: _pullDy > 0
+                        ? const NeverScrollableScrollPhysics()
+                        : const BouncingScrollPhysics(
+                            parent: PageScrollPhysics(),
+                          ),
+                    itemBuilder: (context, pageIndex) {
+                      final pageEntry = _entries[pageIndex];
+                      return _JinyeCirclePageBody(
+                        jinyeId: pageEntry.jinyeId,
+                        topPad: topPad,
+                        bottomPad: bottomPad,
+                        imageIndex:
+                            pageIndex == _index ? imageIndex : 0,
+                      );
+                    },
+                  ),
+                ),
+                Positioned(
+                  top: MediaQuery.paddingOf(context).top + 4,
+                  left: 10,
+                  right: 10,
+                  child: Column(
+                    children: [
+                      _SegmentProgress(
+                        count: frameCount,
+                        activeIndex: imageIndex,
+                      ),
+                      const Gap(6),
+                      Row(
                         children: [
-                          if (image != null)
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.network(
-                                  image,
-                                  width: double.infinity,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                            )
-                          else
-                            Expanded(
-                              child: Center(
-                                child: Text(
-                                  detail.body.trim().isEmpty
-                                      ? l10n.jinyeDetailTitle
-                                      : detail.body,
-                                ),
-                              ),
+                          Expanded(
+                            child: _ProfileChrome(
+                              displayName:
+                                  entry.displayName ?? l10n.jinyeDetailTitle,
+                              avatarUrl: entry.avatarUrl,
+                              username: entry.username,
+                              semanticsLabel: l10n.profileViewPublic,
                             ),
-                          const Gap(10),
-                          if (detail.body.trim().isNotEmpty)
-                            Text(
-                              detail.body,
-                              maxLines: 4,
-                              overflow: TextOverflow.ellipsis,
+                          ),
+                          if (isOwn)
+                            _ChromeIcon(
+                              icon: FLucideIcons.eye,
+                              semanticsLabel: l10n.jinyeCircleViewersTitle,
+                              onTap: () => _openViewers(entry.jinyeId),
                             ),
+                          _ChromeIcon(
+                            icon: FLucideIcons.x,
+                            semanticsLabel: l10n.commonClose,
+                            onTap: () => unawaited(_closeViewer()),
+                          ),
                         ],
                       ),
-                    );
-                  },
-                  loading: () => const Center(child: FCircularProgress()),
-                  error: (_, _) => Center(child: Text(l10n.jinyeDetailLoadFailed)),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-            Positioned(
-              top: 8,
-              left: 12,
-              right: 12,
-              child: Column(
-                children: [
-                  _TopProgress(value: progress),
-                  const Gap(8),
-                  Row(
+                Positioned(
+                  left: 10,
+                  right: 10,
+                  bottom: bottomInset + 8,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      UserAvatar(
-                        name: entry.displayName,
-                        imageUrl: entry.avatarUrl,
-                        size: 30,
+                      _FooterChip(
+                        icon: FLucideIcons.maximize2,
+                        semanticsLabel: l10n.jinyeCircleViewJinye,
+                        onTap: () => context
+                            .push(JinyeRouter.detailPath(entry.jinyeId)),
                       ),
-                      const Gap(8),
-                      Expanded(
-                        child: Text(
-                          entry.displayName ?? l10n.jinyeDetailTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      const Gap(12),
+                      _FooterChip(
+                        icon: FLucideIcons.messageSquare,
+                        semanticsLabel: l10n.jinyeCircleComment,
+                        onTap: () => unawaited(
+                          showEntityCommentsSheet(
+                            context,
+                            target: EntityCommentTarget.jinye,
+                            entityId: entry.jinyeId,
+                          ),
                         ),
                       ),
-                      FButton(
-                        onPress: () => Navigator.of(context).pop(),
-                        child: const Icon(FLucideIcons.x),
-                      ),
                       if (isOwn) ...[
-                        const Gap(6),
-                        FButton(
-                          onPress: () => _openViewers(entry.jinyeId),
-                          child: const Icon(FLucideIcons.eye),
+                        const Gap(12),
+                        _FooterChip(
+                          icon: FLucideIcons.plus,
+                          semanticsLabel: l10n.jinyeCircleCreateNew,
+                          onTap: () =>
+                              context.push(JinyeRouter.create.path),
                         ),
                       ],
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 12,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: FButton(
-                      onPress: () => context.push(JinyeRouter.detailPath(entry.jinyeId)),
-                      child: Text(l10n.jinyeSheetViewDiscussion),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _JinyeCirclePageBody extends ConsumerWidget {
+  const _JinyeCirclePageBody({
+    required this.jinyeId,
+    required this.topPad,
+    required this.bottomPad,
+    required this.imageIndex,
+  });
+
+  final String jinyeId;
+  final double topPad;
+  final double bottomPad;
+  final int imageIndex;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    final detailAsync = ref.watch(jinyeDetailProvider(jinyeId));
+
+    return detailAsync.when(
+      data: (detail) {
+        final urls = _jinyeDisplayImageUrls(detail);
+        final image = urls.isEmpty
+            ? null
+            : urls[imageIndex.clamp(0, urls.length - 1)];
+        final body = detail.body.trim();
+        return ColoredBox(
+          color: theme.colors.background,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(12, topPad, 12, bottomPad),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: image != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.network(
+                            image,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : Center(
+                          child: Text(
+                            body.isEmpty ? l10n.jinyeDetailTitle : body,
+                            textAlign: TextAlign.center,
+                            style: theme.typography.body.lg.copyWith(
+                              height: 1.35,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                ),
+                if (image != null && body.isNotEmpty) ...[
+                  const Gap(8),
+                  Text(
+                    body,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.typography.body.sm.copyWith(height: 1.3),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+      loading: () => _JinyeCirclePageSkeleton(topPad: topPad, bottomPad: bottomPad),
+      error: (_, _) => Center(child: Text(l10n.jinyeDetailLoadFailed)),
+    );
+  }
+}
+
+ShimmerEffect _jinyeCircleShimmer(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final muted = context.theme.colors.muted;
+  return ShimmerEffect(
+    baseColor: isDark ? muted.withValues(alpha: 0.35) : const Color(0xFFE7E7EA),
+    highlightColor:
+        isDark ? muted.withValues(alpha: 0.55) : const Color(0xFFF4F4F5),
+    duration: const Duration(milliseconds: 1500),
+  );
+}
+
+class _JinyeCirclePageSkeleton extends StatelessWidget {
+  const _JinyeCirclePageSkeleton({
+    required this.topPad,
+    required this.bottomPad,
+  });
+
+  final double topPad;
+  final double bottomPad;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: context.theme.colors.background,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(12, topPad, 12, bottomPad),
+        child: Skeletonizer(
+          enabled: true,
+          effect: _jinyeCircleShimmer(context),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: Bone(width: double.infinity)),
+              Gap(8),
+              Bone(width: 220, height: 12),
+              Gap(4),
+              Bone(width: 160, height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Isi sheet "dilihat oleh" - wajib [ConsumerWidget] supaya rebuild saat
+/// [jinyeViewersProvider] keluar dari loading.
+class _JinyeViewersSheet extends ConsumerWidget {
+  const _JinyeViewersSheet({required this.jinyeId});
+
+  final String jinyeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(jinyeViewersProvider(jinyeId));
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          12,
+          8,
+          12,
+          12 + MediaQuery.paddingOf(context).bottom,
+        ),
+        child: async.when(
+          data: (page) {
+            if (page.items.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Text(
+                    l10n.jinyeCircleViewersEmpty,
+                    style: theme.typography.body.sm.copyWith(
+                      color: theme.colors.mutedForeground,
                     ),
                   ),
-                  if (isOwn) ...[
-                    const Gap(8),
-                    FButton(
-                      onPress: () => context.push(JinyeRouter.create.path),
-                      child: Text(l10n.jinyeSheetCreateNew),
+                ),
+              );
+            }
+            return FTileGroup(
+              label: Text(l10n.jinyeCircleViewersTitle),
+              children: [
+                for (final item in page.items)
+                  FTile(
+                    prefix: UserAvatar(
+                      name: item.displayName ?? item.username,
+                      imageUrl: item.avatarUrl,
+                      size: 32,
                     ),
-                  ],
-                ],
+                    title: Text(
+                      item.displayName ??
+                          item.username ??
+                          l10n.jinyeDetailTitle,
+                    ),
+                    subtitle: Text(formatRelativeCompact(item.seenAt)),
+                  ),
+              ],
+            );
+          },
+          loading: () => const _JinyeCircleViewerSheetSkeleton(),
+          error: (_, _) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: Text(l10n.jinyeDetailLoadFailed),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _JinyeCircleViewerSheetSkeleton extends StatelessWidget {
+  const _JinyeCircleViewerSheetSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return IgnorePointer(
+      child: Skeletonizer(
+        enabled: true,
+        effect: _jinyeCircleShimmer(context),
+        child: FTileGroup(
+          label: Text(l10n.jinyeCircleViewersTitle),
+          children: [
+            for (var i = 0; i < 4; i++)
+              FTile(
+                prefix: const Bone.circle(size: 32),
+                title: Text(l10n.jinyeCircleViewersTitle),
+                subtitle: Text(l10n.jinyeCircleViewersEmpty),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileChrome extends StatelessWidget {
+  const _ProfileChrome({
+    required this.displayName,
+    required this.avatarUrl,
+    required this.username,
+    required this.semanticsLabel,
+  });
+
+  final String displayName;
+  final String? avatarUrl;
+  final String? username;
+  final String semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final handle = username?.trim();
+    final canOpen = handle != null && handle.isNotEmpty;
+    return Semantics(
+      button: canOpen,
+      label: semanticsLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: canOpen
+            ? () => UserProfileRouter.open(
+                  context,
+                  handle,
+                  displayName: displayName,
+                )
+            : null,
+        child: Row(
+          children: [
+            UserAvatar(
+              name: displayName,
+              imageUrl: avatarUrl,
+              size: 26,
+            ),
+            const Gap(6),
+            Expanded(
+              child: Text(
+                displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.typography.body.sm.copyWith(
+                  fontWeight: FontWeight.w600,
+                  height: 1.1,
+                  color: canOpen
+                      ? theme.colors.primary
+                      : theme.colors.foreground,
+                ),
               ),
             ),
           ],
@@ -298,28 +657,106 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
   }
 }
 
-class _TopProgress extends StatelessWidget {
-  const _TopProgress({required this.value});
+class _ChromeIcon extends StatelessWidget {
+  const _ChromeIcon({
+    required this.icon,
+    required this.onTap,
+    required this.semanticsLabel,
+  });
 
-  final double value;
+  final IconData icon;
+  final VoidCallback onTap;
+  final String semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
-    final clamped = value.clamp(0.0, 1.0);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(99),
-      child: SizedBox(
-        height: 4,
-        child: Stack(
-          children: [
-            Container(color: context.theme.colors.muted),
-            FractionallySizedBox(
-              widthFactor: clamped,
-              child: Container(color: context.theme.colors.primary),
-            ),
-          ],
+    final theme = context.theme;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Icon(icon, size: 20, color: theme.colors.foreground),
         ),
       ),
+    );
+  }
+}
+
+/// Chip aksi footer circle: ikon saja, label lewat semantics.
+class _FooterChip extends StatelessWidget {
+  const _FooterChip({
+    required this.icon,
+    required this.onTap,
+    required this.semanticsLabel,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final String semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.background.withValues(alpha: 0.92),
+            shape: BoxShape.circle,
+            border: Border.all(color: theme.colors.border),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Icon(icon, size: 18, color: theme.colors.foreground),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Segmen progress ala IG Stories: satu batang per frame/foto.
+class _SegmentProgress extends StatelessWidget {
+  const _SegmentProgress({
+    required this.count,
+    required this.activeIndex,
+  });
+
+  final int count;
+  final int activeIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final n = count < 1 ? 1 : count;
+    final active = activeIndex.clamp(0, n - 1);
+    return Row(
+      children: [
+        for (var i = 0; i < n; i++) ...[
+          if (i > 0) const Gap(3),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: SizedBox(
+                height: 2.5,
+                child: ColoredBox(
+                  color: i <= active
+                      ? theme.colors.success
+                      : theme.colors.muted,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

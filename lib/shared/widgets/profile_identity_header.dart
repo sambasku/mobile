@@ -276,40 +276,7 @@ class ProfileIdentityHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: verticalAlign,
             children: [
-              if (nameTrailing == null)
-                _wrapNameTap(
-                  PublicAccountName(
-                    label: displayName,
-                    isVerifier: isVerifier,
-                    badgeSize: 16,
-                    style: theme.typography.body.lg.copyWith(
-                      fontWeight: FontWeight.w700,
-                      height: 1.2,
-                    ),
-                  ),
-                )
-              else
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: _wrapNameTap(
-                        PublicAccountName(
-                          label: displayName,
-                          isVerifier: isVerifier,
-                          badgeSize: 16,
-                          style: theme.typography.body.lg.copyWith(
-                            fontWeight: FontWeight.w700,
-                            height: 1.2,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const Gap(4),
-                    nameTrailing!,
-                  ],
-                ),
+              _buildDisplayName(theme),
               if (handle != null && handle.isNotEmpty) ...[
                 const Gap(1),
                 Text(
@@ -361,6 +328,50 @@ class ProfileIdentityHeader extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildDisplayName(FThemeData theme) {
+    final name = PublicAccountName(
+      label: displayName,
+      isVerifier: isVerifier,
+      badgeSize: 16,
+      style: theme.typography.body.lg.copyWith(
+        fontWeight: FontWeight.w700,
+        height: 1.2,
+      ),
+    );
+
+    // Trailing custom (mis. pensil edit) punya aksi sendiri.
+    if (nameTrailing != null) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Flexible(child: _wrapNameTap(name)),
+          const Gap(4),
+          nameTrailing!,
+        ],
+      );
+    }
+
+    if (onNameTap == null) return name;
+
+    // Chevron = affordance tap nama (tab Profil → profil publik).
+    return _wrapNameTap(
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Flexible(child: name),
+          const Gap(4),
+          Icon(
+            FLucideIcons.chevronRight,
+            size: 16,
+            color: theme.colors.mutedForeground,
+          ),
+        ],
+      ),
     );
   }
 

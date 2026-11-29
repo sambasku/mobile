@@ -91,14 +91,27 @@ void showImageSheetDrawer(
     });
   }
 
+  // Issue mobile#385: pop sheet dulu (pola Media Explorer), lalu buka picker
+  // dengan parent [context]. FunTouch/Vivo sering dispose sheetContext saat
+  // system picker terbuka; kalau pick masih diikat ke sheet, hasil hilang.
+  Future<void> runAfterSheetClosed(
+    BuildContext sheetCtx,
+    Future<void> Function() action,
+  ) async {
+    Navigator.of(sheetCtx).pop();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!context.mounted) return;
+    await action();
+  }
+
   showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
-    builder: (sheetContext) {
+    builder: (sc) {
       // ponytail: Forui root sering tanpa Material; InkWell/IconButton butuhnya.
       return Material(
-        color: Theme.of(sheetContext).colorScheme.surface,
+        color: Theme.of(sc).colorScheme.surface,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -117,7 +130,7 @@ void showImageSheetDrawer(
                       ),
                     ),
                     IconButton(
-                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      onPressed: () => Navigator.of(sc).pop(),
                       icon: const Icon(Icons.close, size: 20),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
@@ -132,7 +145,7 @@ void showImageSheetDrawer(
                 // GridView di bottom sheet memicu assert semantics
                 // ("Invisible SemanticsNodes…"); pakai Wrap 4 kolom.
                 LayoutBuilder(
-                  builder: (context, constraints) {
+                  builder: (layoutContext, constraints) {
                     const gap = 8.0;
                     const columns = 4;
                     final cellWidth =
@@ -141,75 +154,95 @@ void showImageSheetDrawer(
                       if (cameraPicker)
                         _SourceButton(
                           icon: Icons.camera_alt_outlined,
-                          label: AppLocalizations.of(context).imageSheetCamera,
+                          label: AppLocalizations.of(
+                            layoutContext,
+                          ).imageSheetCamera,
                           onTap: () => runSingleFlight(
-                            () => openCamera(
-                              sheetContext,
-                              imagePicker,
-                              (xfile) => deliver(File(xfile.path), (file) {
-                                onCameraCaptured?.call(XFile(file.path));
-                                onPickedWithSource?.call(
-                                  file,
-                                  PhotoPickSource.camera,
-                                );
-                                onPicked?.call(file);
-                              }),
-                              maxWidth: maxWidth,
-                              maxHeight: maxHeight,
-                              imageQuality: imageQuality,
+                            () => runAfterSheetClosed(
+                              sc,
+                              () => openCamera(
+                                context,
+                                imagePicker,
+                                (xfile) => deliver(File(xfile.path), (file) {
+                                  onCameraCaptured?.call(XFile(file.path));
+                                  onPickedWithSource?.call(
+                                    file,
+                                    PhotoPickSource.camera,
+                                  );
+                                  onPicked?.call(file);
+                                }),
+                                maxWidth: maxWidth,
+                                maxHeight: maxHeight,
+                                imageQuality: imageQuality,
+                                closeHostOnSuccess: false,
+                              ),
                             ),
                           ),
                         ),
                       if (galleryPicker)
                         _SourceButton(
                           icon: Icons.photo_outlined,
-                          label: AppLocalizations.of(context).imageSheetGallery,
+                          label: AppLocalizations.of(
+                            layoutContext,
+                          ).imageSheetGallery,
                           onTap: () => runSingleFlight(
-                            () => pickImageFromGallery(
-                              sheetContext,
-                              imagePicker,
-                              (xfile) => deliver(File(xfile.path), (file) {
-                                onImagePicked?.call(XFile(file.path));
-                                onPickedWithSource?.call(
-                                  file,
-                                  PhotoPickSource.gallery,
-                                );
-                                onPicked?.call(file);
-                              }),
-                              maxWidth: maxWidth,
-                              maxHeight: maxHeight,
-                              imageQuality: imageQuality,
+                            () => runAfterSheetClosed(
+                              sc,
+                              () => pickImageFromGallery(
+                                context,
+                                imagePicker,
+                                (xfile) => deliver(File(xfile.path), (file) {
+                                  onImagePicked?.call(XFile(file.path));
+                                  onPickedWithSource?.call(
+                                    file,
+                                    PhotoPickSource.gallery,
+                                  );
+                                  onPicked?.call(file);
+                                }),
+                                maxWidth: maxWidth,
+                                maxHeight: maxHeight,
+                                imageQuality: imageQuality,
+                                closeHostOnSuccess: false,
+                              ),
                             ),
                           ),
                         ),
                       if (filePicker)
                         _SourceButton(
                           icon: Icons.insert_drive_file_outlined,
-                          label: AppLocalizations.of(context).imageSheetFile,
+                          label: AppLocalizations.of(
+                            layoutContext,
+                          ).imageSheetFile,
                           onTap: () => runSingleFlight(
-                            () => pickImageFromFile(
-                              sheetContext,
-                              (picked) => deliver(picked, (file) {
-                                onFilePicked?.call(file);
-                                onPickedWithSource?.call(
-                                  file,
-                                  PhotoPickSource.file,
-                                );
-                                onPicked?.call(file);
-                              }),
+                            () => runAfterSheetClosed(
+                              sc,
+                              () => pickImageFromFile(
+                                context,
+                                (picked) => deliver(picked, (file) {
+                                  onFilePicked?.call(file);
+                                  onPickedWithSource?.call(
+                                    file,
+                                    PhotoPickSource.file,
+                                  );
+                                  onPicked?.call(file);
+                                }),
+                                closeHostOnSuccess: false,
+                              ),
                             ),
                           ),
                         ),
                       if (mediaExplorerPicker && onMediaExplorer != null)
                         _SourceButton(
                           icon: Icons.travel_explore_outlined,
-                          label: AppLocalizations.of(context).imageSheetExplorer,
+                          label: AppLocalizations.of(
+                            layoutContext,
+                          ).imageSheetExplorer,
                           onTap: () {
                             // Pop dulu, baru buka Media Explorer setelah animasi
                             // sheet sumber selesai. Kalau showModal langsung di
                             // frame yang sama, sheet baru sering langsung hilang
                             // / hasil pilih jadi null.
-                            Navigator.of(sheetContext).pop();
+                            Navigator.of(sc).pop();
                             Future<void>.delayed(
                               const Duration(milliseconds: 300),
                               onMediaExplorer,
@@ -218,7 +251,9 @@ void showImageSheetDrawer(
                         ),
                       _SourceButton(
                         icon: Icons.restart_alt,
-                        label: AppLocalizations.of(context).imageSheetReset,
+                        label: AppLocalizations.of(
+                          layoutContext,
+                        ).imageSheetReset,
                         onTap: () => onRemoved?.call(),
                       ),
                     ];
@@ -253,6 +288,7 @@ Future<void> openCamera(
   double maxWidth = kPhotoPickMaxWidth,
   double maxHeight = kPhotoPickMaxHeight,
   int imageQuality = kPhotoPickQuality,
+  bool closeHostOnSuccess = true,
 }) async {
   try {
     final status = await Permission.camera.request();
@@ -279,7 +315,9 @@ Future<void> openCamera(
       quality: imageQuality,
     );
     onSuccess(XFile(compressed.path));
-    if (context.mounted) Navigator.of(context).pop();
+    if (closeHostOnSuccess && context.mounted) {
+      Navigator.of(context).pop();
+    }
   } catch (e, st) {
     debugPrint('[Camera] $e\n$st');
     if (context.mounted) {
@@ -328,6 +366,7 @@ Future<void> pickImageFromGallery(
   int imageQuality = kPhotoPickQuality,
   Future<File?> Function()? fallbackFilePicker,
   Future<File> Function(File file)? processFile,
+  bool closeHostOnSuccess = true,
 }) async {
   try {
     final file = await pickImageFromGalleryRaw(
@@ -337,16 +376,21 @@ Future<void> pickImageFromGallery(
       imageQuality: 100,
       fallbackFilePicker: fallbackFilePicker,
     );
-    if (file == null || !context.mounted) return;
+    // Issue mobile#385: jangan buang hasil hanya karena host (sheet) unmount.
+    // Persist + onSuccess tetap jalan; toast/pop hanya jika context hidup.
+    if (file == null) return;
 
+    final navigatorToClose = (closeHostOnSuccess && context.mounted)
+        ? Navigator.of(context)
+        : null;
     await _finalizeGalleryFile(
-      context,
       file,
       onSuccess,
       maxWidth: maxWidth,
       maxHeight: maxHeight,
       imageQuality: imageQuality,
       processFile: processFile,
+      navigatorToClose: navigatorToClose,
     );
   } catch (e, st) {
     debugPrint('[Gallery] $e\n$st');
@@ -360,13 +404,13 @@ Future<void> pickImageFromGallery(
 }
 
 Future<void> _finalizeGalleryFile(
-  BuildContext context,
   File file,
   Function(XFile) onSuccess, {
   required double maxWidth,
   required double maxHeight,
   required int imageQuality,
   Future<File> Function(File file)? processFile,
+  NavigatorState? navigatorToClose,
 }) async {
   final processed = processFile != null
       ? await processFile(file)
@@ -377,7 +421,9 @@ Future<void> _finalizeGalleryFile(
           quality: imageQuality,
         );
   onSuccess(XFile(processed.path));
-  if (context.mounted) Navigator.of(context).pop();
+  if (navigatorToClose != null && navigatorToClose.mounted) {
+    navigatorToClose.pop();
+  }
 }
 
 Future<File?> _pickGalleryFallbackFile() async {
@@ -403,8 +449,9 @@ Future<File?> _resolvePlatformFile(PlatformFile platformFile) async {
 
 Future<void> pickImageFromFile(
   BuildContext context,
-  Function(File) onSuccess,
-) async {
+  Function(File) onSuccess, {
+  bool closeHostOnSuccess = true,
+}) async {
   try {
     final platformFile = await FilePicker.pickFile(
       type: FileType.custom,
@@ -421,7 +468,9 @@ Future<void> pickImageFromFile(
     // image_picker). Upgrade: hitung target sisi panjang sebelum compress.
     final compressed = await compressImageForUpload(persisted);
     onSuccess(compressed);
-    if (context.mounted) Navigator.of(context).pop();
+    if (closeHostOnSuccess && context.mounted) {
+      Navigator.of(context).pop();
+    }
   } catch (e, st) {
     debugPrint('[ImageSheet] file pick $e\n$st');
     if (context.mounted) {

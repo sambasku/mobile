@@ -215,12 +215,13 @@ class HomeSearchPage extends HookConsumerWidget {
           controller: scroll,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            const SliverToBoxAdapter(child: JinyeCircleStrip()),
             const SliverToBoxAdapter(
               child: Padding(padding: _hPad, child: WordOfDayCard()),
             ),
             const SliverToBoxAdapter(child: PinnedHomeBanner()),
             const SliverToBoxAdapter(child: HotTopicsCard()),
+            // Circle tepat di atas heading Aktivitas terbaru (#399).
+            const SliverToBoxAdapter(child: JinyeCircleStrip()),
             const SliverToBoxAdapter(
               child: Padding(padding: _hPad, child: _FeedHeading()),
             ),

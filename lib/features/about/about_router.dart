@@ -4,6 +4,7 @@ import '../../core/router/route_definer.dart';
 import 'domain/oss_license.dart';
 import 'presentation/pages/about_page.dart';
 import 'presentation/pages/oss_licenses_page.dart';
+import 'presentation/pages/team_contribute_page.dart';
 
 class AboutRouter {
   AboutRouter._();
@@ -13,6 +14,11 @@ class AboutRouter {
   static const sponsorshipTeam = RouteDefiner(
     path: '/about/sponsorship',
     name: 'AboutRouter.sponsorshipTeam',
+  );
+
+  static const teamContribute = RouteDefiner(
+    path: TeamContributePage.path,
+    name: 'AboutRouter.teamContribute',
   );
 
   static const ossLicenses = RouteDefiner(
@@ -53,6 +59,11 @@ class AboutRouter {
         final tab = state.uri.queryParameters['tab'];
         return SponsorshipTeamPage(showTeam: tab == 'team');
       },
+    ),
+    GoRoute(
+      path: teamContribute.path,
+      name: teamContribute.name,
+      builder: (context, state) => const TeamContributePage(),
     ),
   ];
 }

@@ -242,6 +242,12 @@ class _EncyclopediaArticleDetailPageState
         coverHeight: coverHeight,
         actions: [
           ProfileHeroAction(
+            icon: FLucideIcons.history,
+            tooltip: l10n.historyTitle,
+            onPress: () =>
+                context.push(EncyclopediaRouter.historyPath(article.slug)),
+          ),
+          ProfileHeroAction(
             icon: bookmarkIcon,
             tooltip: l10n.encyclopediaBookmarkToggleSemantics,
             onPress: _busyBookmark

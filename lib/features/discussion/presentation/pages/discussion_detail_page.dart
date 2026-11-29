@@ -643,6 +643,12 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
     required bool isAuth,
     required String? replyId,
   }) async {
+    final mention = jinyeMentionUsernameFromToken(span.text);
+    if (mention != null) {
+      UserProfileRouter.open(context, mention);
+      return;
+    }
+    if (jinyeTokenLooksLikeMention(span.text)) return;
     final discussionId = widget.id;
     final result = await showJinyeWordMeaningSheet(
       context,

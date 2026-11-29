@@ -1446,14 +1446,90 @@ class AppLocalizationsId extends AppLocalizations {
   String get aboutOpenEmailFailed => 'Tidak bisa membuka aplikasi email';
 
   @override
-  String get aboutTeamCtaTitle => 'Mau gabung tim?';
+  String get aboutContributeWhoTitle => 'Siapa yang bisa terlibat';
+
+  @override
+  String get aboutContributeWhoIntro =>
+      'Kami terbuka untuk banyak keahlian. Kalau minatmu ada di daftar ini - atau dekat dengannya - ceritakan lewat email di bawah.';
+
+  @override
+  String get aboutContributeSectorCultureTitle => 'Penggiat budaya';
+
+  @override
+  String get aboutContributeSectorCultureBody =>
+      'Adat, seni, sejarah lokal, dan praktik budaya Sambas.';
+
+  @override
+  String get aboutContributeSectorLanguageTitle => 'Bahasa';
+
+  @override
+  String get aboutContributeSectorLanguageBody =>
+      'Penutur, peneliti, atau pengajar bahasa Sambas dan padanan.';
+
+  @override
+  String get aboutContributeSectorProgrammerTitle => 'Programmer';
+
+  @override
+  String get aboutContributeSectorProgrammerBody =>
+      'Mobile, web, API, infrastruktur, dan tooling open source.';
+
+  @override
+  String get aboutContributeSectorDataTitle => 'Data analis';
+
+  @override
+  String get aboutContributeSectorDataBody =>
+      'Kualitas data kamus, struktur entri, dan insight dari aktivitas warga.';
+
+  @override
+  String get aboutContributeSectorDesignTitle => 'Designer';
+
+  @override
+  String get aboutContributeSectorDesignBody =>
+      'UI/UX, ilustrasi, identitas visual, dan aset share.';
+
+  @override
+  String get aboutContributeSectorWritingTitle => 'Penulis & editorial';
+
+  @override
+  String get aboutContributeSectorWritingBody =>
+      'Salinan UI, ensiklopedia, panduan kontribusi, dan review teks.';
+
+  @override
+  String get aboutContributeSectorMediaTitle => 'Foto, audio & dokumentasi';
+
+  @override
+  String get aboutContributeSectorMediaBody =>
+      'Foto lapangan, rekaman ucapan, video singkat, dan arsip visual.';
+
+  @override
+  String get aboutContributeSectorCommunityTitle => 'Komunitas & relawan';
+
+  @override
+  String get aboutContributeSectorCommunityBody =>
+      'Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.';
+
+  @override
+  String get aboutContributeSectorMapTitle => 'Pemetaan & tempat';
+
+  @override
+  String get aboutContributeSectorMapBody =>
+      'Peta wisata, usaha, kuliner, dan data wilayah Sambas.';
+
+  @override
+  String get aboutContributeWhoEntryAction => 'Lihat peluang';
+
+  @override
+  String get aboutTeamCtaTitle => 'Tertarik untuk ikut berkontribusi?';
 
   @override
   String get aboutTeamCtaBody =>
-      'Ceritakan minat dan keahlianmu lewat email. Tim akan membalas kalau ada peluang.';
+      'Ceritakan sedikit tentang dirimu dan hal yang ingin kamu bagikan bersama kami.';
 
   @override
   String get aboutTeamCtaAction => 'Kirim email';
+
+  @override
+  String get aboutTeamCtaEmail => 'mail@sambasku.com';
 
   @override
   String get aboutVerifierCtaTitle => 'Mau jadi verifikator?';
@@ -8603,6 +8679,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get encyclopediaProposeEdit => 'Usulkan perbaikan';
 
   @override
+  String get encyclopediaHistoryBody =>
+      'Lihat apa saja yang berubah di artikel ini.';
+
+  @override
   String get encyclopediaContributeIntro =>
       'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.';
 
@@ -12872,6 +12952,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyeDetailTitle => 'Jinye';
 
   @override
+  String get jinyeCircleHeading => 'Jinye biak';
+
+  @override
+  String get jinyeCircleViewJinye => 'Lihat Jinye';
+
+  @override
+  String get jinyeCircleCreateNew => 'Baru';
+
+  @override
+  String get jinyeCircleComment => 'Komentar';
+
+  @override
+  String get jinyeCircleViewersTitle => 'Yang melihat';
+
+  @override
+  String get jinyeCircleViewersEmpty => 'Belum ada yang melihat';
+
+  @override
   String get jinyeDetailLoadFailed => 'Gagal memuat Jinye';
 
   @override
@@ -16295,14 +16393,90 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get aboutOpenEmailFailed => 'Tidak bisa membuka aplikasi email';
 
   @override
-  String get aboutTeamCtaTitle => 'Mau gabung tim?';
+  String get aboutContributeWhoTitle => 'Siapa yang bisa terlibat';
+
+  @override
+  String get aboutContributeWhoIntro =>
+      'Kami terbuka untuk banyak keahlian. Kalau minatmu ada di daftar ini - atau dekat dengannya - ceritakan lewat email di bawah.';
+
+  @override
+  String get aboutContributeSectorCultureTitle => 'Penggiat budaya';
+
+  @override
+  String get aboutContributeSectorCultureBody =>
+      'Adat, seni, sejarah lokal, dan praktik budaya Sambas.';
+
+  @override
+  String get aboutContributeSectorLanguageTitle => 'Bahasa';
+
+  @override
+  String get aboutContributeSectorLanguageBody =>
+      'Penutur, peneliti, atau pengajar bahasa Sambas dan padanan.';
+
+  @override
+  String get aboutContributeSectorProgrammerTitle => 'Programmer';
+
+  @override
+  String get aboutContributeSectorProgrammerBody =>
+      'Mobile, web, API, infrastruktur, dan tooling open source.';
+
+  @override
+  String get aboutContributeSectorDataTitle => 'Data analis';
+
+  @override
+  String get aboutContributeSectorDataBody =>
+      'Kualitas data kamus, struktur entri, dan insight dari aktivitas warga.';
+
+  @override
+  String get aboutContributeSectorDesignTitle => 'Designer';
+
+  @override
+  String get aboutContributeSectorDesignBody =>
+      'UI/UX, ilustrasi, identitas visual, dan aset share.';
+
+  @override
+  String get aboutContributeSectorWritingTitle => 'Penulis & editorial';
+
+  @override
+  String get aboutContributeSectorWritingBody =>
+      'Salinan UI, ensiklopedia, panduan kontribusi, dan review teks.';
+
+  @override
+  String get aboutContributeSectorMediaTitle => 'Foto, audio & dokumentasi';
+
+  @override
+  String get aboutContributeSectorMediaBody =>
+      'Foto lapangan, rekaman ucapan, video singkat, dan arsip visual.';
+
+  @override
+  String get aboutContributeSectorCommunityTitle => 'Komunitas & relawan';
+
+  @override
+  String get aboutContributeSectorCommunityBody =>
+      'Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.';
+
+  @override
+  String get aboutContributeSectorMapTitle => 'Pemetaan & tempat';
+
+  @override
+  String get aboutContributeSectorMapBody =>
+      'Peta wisata, usaha, kuliner, dan data wilayah Sambas.';
+
+  @override
+  String get aboutContributeWhoEntryAction => 'Lihat peluang';
+
+  @override
+  String get aboutTeamCtaTitle => 'Tertarik untuk ikut berkontribusi?';
 
   @override
   String get aboutTeamCtaBody =>
-      'Ceritakan minat dan keahlianmu lewat email. Tim akan membalas kalau ada peluang.';
+      'Ceritakan sedikit tentang dirimu dan hal yang ingin kamu bagikan bersama kami.';
 
   @override
   String get aboutTeamCtaAction => 'Kirim email';
+
+  @override
+  String get aboutTeamCtaEmail => 'mail@sambasku.com';
 
   @override
   String get aboutVerifierCtaTitle => 'Mau jadi verifikator?';
@@ -23368,6 +23542,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get encyclopediaProposeEdit => 'Usulkan perbaikan';
 
   @override
+  String get encyclopediaHistoryBody =>
+      'Lihat apa saja yang berubah di artikel ini.';
+
+  @override
   String get encyclopediaContributeIntro =>
       'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.';
 
@@ -27635,6 +27813,24 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeDetailTitle => 'Jinye';
+
+  @override
+  String get jinyeCircleHeading => 'Jinye biak';
+
+  @override
+  String get jinyeCircleViewJinye => 'Lihat Jinye';
+
+  @override
+  String get jinyeCircleCreateNew => 'Baru';
+
+  @override
+  String get jinyeCircleComment => 'Komentar';
+
+  @override
+  String get jinyeCircleViewersTitle => 'Yang melihat';
+
+  @override
+  String get jinyeCircleViewersEmpty => 'Belum ada yang melihat';
 
   @override
   String get jinyeDetailLoadFailed => 'Gagal memuat Jinye';

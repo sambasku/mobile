@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -24,6 +25,23 @@ class _ThrowingImagePicker extends ImagePicker {
     bool requestFullMetadata = true,
   }) async {
     throw error;
+  }
+}
+
+/// Meniru OEM (Vivo/FunTouch): sheet dispose dulu, baru pick resolve.
+class _ControllableImagePicker extends ImagePicker {
+  final completer = Completer<XFile?>();
+
+  @override
+  Future<XFile?> pickImage({
+    required ImageSource source,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    bool requestFullMetadata = true,
+  }) {
+    return completer.future;
   }
 }
 
@@ -164,4 +182,47 @@ void main() {
     expect(fallbackCalled, isFalse);
     expect(find.text('Gagal memilih dari galeri'), findsNothing);
   });
+
+  // Issue mobile#385: FunTouch/Vivo sering dispose host context saat system
+  // picker terbuka. Hasil pick tetap harus di-deliver (jangan gate mounted).
+  testWidgets(
+    'pickImageFromGallery tetap deliver saat sheetContext unmount (#385)',
+    (tester) async {
+      XFile? picked;
+      final picker = _ControllableImagePicker();
+      late BuildContext hostContext;
+
+      await tester.pumpWidget(
+        wrapApp(
+          Builder(
+            builder: (context) {
+              hostContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      // Jangan await di sini: lanjut unmount dulu (pola OEM).
+      unawaited(
+        pickImageFromGallery(
+          hostContext,
+          picker,
+          (file) => picked = file,
+          processFile: (file) async => file,
+        ),
+      );
+      await tester.pump();
+
+      // Unmount host (seperti modal sheet dispose di OEM).
+      await tester.pumpWidget(wrapApp(const Text('gone')));
+      await tester.pump();
+
+      picker.completer.complete(XFile('/tmp/fake_385.jpg'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+
+      expect(picked?.path, '/tmp/fake_385.jpg');
+    },
+  );
 }

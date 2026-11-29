@@ -1367,17 +1367,105 @@
   "@aboutOpenEmailFailed": {
     "description": "Toast gagal membuka mailto dari CTA gabung tim"
   },
-  "aboutTeamCtaTitle": "Mau gabung tim?",
-  "@aboutTeamCtaTitle": {
-    "description": "Judul CTA gabung inti Tim di halaman Tim Kami"
+  "aboutContributeWhoTitle": "Siapa yang bisa terlibat",
+  "@aboutContributeWhoTitle": {
+    "description": "Judul halaman sektor yang bisa ikut Tim SambasKu"
   },
-  "aboutTeamCtaBody": "Ceritakan minat dan keahlianmu lewat email. Tim akan membalas kalau ada peluang.",
+  "aboutContributeWhoIntro": "Kami terbuka untuk banyak keahlian. Kalau minatmu ada di daftar ini - atau dekat dengannya - ceritakan lewat email di bawah.",
+  "@aboutContributeWhoIntro": {
+    "description": "Intro halaman sektor yang bisa terlibat"
+  },
+  "aboutContributeSectorCultureTitle": "Penggiat budaya",
+  "@aboutContributeSectorCultureTitle": {
+    "description": "Sektor: penggiat budaya"
+  },
+  "aboutContributeSectorCultureBody": "Adat, seni, sejarah lokal, dan praktik budaya Sambas.",
+  "@aboutContributeSectorCultureBody": {
+    "description": "Deskripsi sektor penggiat budaya"
+  },
+  "aboutContributeSectorLanguageTitle": "Bahasa",
+  "@aboutContributeSectorLanguageTitle": {
+    "description": "Sektor: bahasa"
+  },
+  "aboutContributeSectorLanguageBody": "Penutur, peneliti, atau pengajar bahasa Sambas dan padanan.",
+  "@aboutContributeSectorLanguageBody": {
+    "description": "Deskripsi sektor bahasa"
+  },
+  "aboutContributeSectorProgrammerTitle": "Programmer",
+  "@aboutContributeSectorProgrammerTitle": {
+    "description": "Sektor: programmer"
+  },
+  "aboutContributeSectorProgrammerBody": "Mobile, web, API, infrastruktur, dan tooling open source.",
+  "@aboutContributeSectorProgrammerBody": {
+    "description": "Deskripsi sektor programmer"
+  },
+  "aboutContributeSectorDataTitle": "Data analis",
+  "@aboutContributeSectorDataTitle": {
+    "description": "Sektor: data analis"
+  },
+  "aboutContributeSectorDataBody": "Kualitas data kamus, struktur entri, dan insight dari aktivitas warga.",
+  "@aboutContributeSectorDataBody": {
+    "description": "Deskripsi sektor data analis"
+  },
+  "aboutContributeSectorDesignTitle": "Designer",
+  "@aboutContributeSectorDesignTitle": {
+    "description": "Sektor: designer"
+  },
+  "aboutContributeSectorDesignBody": "UI/UX, ilustrasi, identitas visual, dan aset share.",
+  "@aboutContributeSectorDesignBody": {
+    "description": "Deskripsi sektor designer"
+  },
+  "aboutContributeSectorWritingTitle": "Penulis & editorial",
+  "@aboutContributeSectorWritingTitle": {
+    "description": "Sektor: penulis editorial"
+  },
+  "aboutContributeSectorWritingBody": "Salinan UI, ensiklopedia, panduan kontribusi, dan review teks.",
+  "@aboutContributeSectorWritingBody": {
+    "description": "Deskripsi sektor penulis"
+  },
+  "aboutContributeSectorMediaTitle": "Foto, audio & dokumentasi",
+  "@aboutContributeSectorMediaTitle": {
+    "description": "Sektor: media dokumentasi"
+  },
+  "aboutContributeSectorMediaBody": "Foto lapangan, rekaman ucapan, video singkat, dan arsip visual.",
+  "@aboutContributeSectorMediaBody": {
+    "description": "Deskripsi sektor media"
+  },
+  "aboutContributeSectorCommunityTitle": "Komunitas & relawan",
+  "@aboutContributeSectorCommunityTitle": {
+    "description": "Sektor: komunitas relawan"
+  },
+  "aboutContributeSectorCommunityBody": "Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.",
+  "@aboutContributeSectorCommunityBody": {
+    "description": "Deskripsi sektor komunitas"
+  },
+  "aboutContributeSectorMapTitle": "Pemetaan & tempat",
+  "@aboutContributeSectorMapTitle": {
+    "description": "Sektor: pemetaan"
+  },
+  "aboutContributeSectorMapBody": "Peta wisata, usaha, kuliner, dan data wilayah Sambas.",
+  "@aboutContributeSectorMapBody": {
+    "description": "Deskripsi sektor pemetaan"
+  },
+  "aboutContributeWhoEntryAction": "Lihat peluang",
+  "@aboutContributeWhoEntryAction": {
+    "description": "Label aksi entry Tim ke halaman sektor kontribusi"
+  },
+  "aboutTeamCtaTitle": "Tertarik untuk ikut berkontribusi?",
+  "@aboutTeamCtaTitle": {
+    "description": "Judul CTA mailto di halaman siapa yang bisa berkontribusi"
+  },
+  "aboutTeamCtaBody": "Ceritakan sedikit tentang dirimu dan hal yang ingin kamu bagikan bersama kami.",
   "@aboutTeamCtaBody": {
-    "description": "Isi CTA gabung inti Tim di halaman Tim Kami"
+    "description": "Isi CTA mailto di halaman siapa yang bisa berkontribusi"
   },
   "aboutTeamCtaAction": "Kirim email",
   "@aboutTeamCtaAction": {
-    "description": "Label tombol buka mailto gabung Tim"
+    "description": "Label aksi di area tappable mailto gabung Tim"
+  },
+  "aboutTeamCtaEmail": "mail@sambasku.com",
+  "@aboutTeamCtaEmail": {
+    "description": "Alamat email kontak Tim yang ditampilkan di CTA"
   },
   "aboutVerifierCtaTitle": "Mau jadi verifikator?",
   "@aboutVerifierCtaTitle": {
@@ -6549,6 +6637,10 @@
   "@encyclopediaProposeEdit": {
     "description": "Tile di detail artikel untuk membuka form usulan perbaikan (mode edit)"
   },
+  "encyclopediaHistoryBody": "Lihat apa saja yang berubah di artikel ini.",
+  "@encyclopediaHistoryBody": {
+    "description": "Subtitle tile riwayat perubahan di detail artikel ensiklopedia"
+  },
   "encyclopediaContributeIntro": "Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.",
   "encyclopediaFieldTitle": "Judul Artikel",
   "encyclopediaFieldTitlePlaceholder": "Contoh: Sejarah Istana Alwatzikoebillah",
@@ -9727,6 +9819,30 @@
   "jinyeDetailTitle": "Jinye",
   "@jinyeDetailTitle": {
     "description": "Judul halaman detail Jinye"
+  },
+  "jinyeCircleHeading": "Jinye biak",
+  "@jinyeCircleHeading": {
+    "description": "Judul strip circle Jinye di beranda, di atas Aktivitas terbaru"
+  },
+  "jinyeCircleViewJinye": "Lihat Jinye",
+  "@jinyeCircleViewJinye": {
+    "description": "CTA di viewer circle: buka detail Jinye (bukan label diskusi)"
+  },
+  "jinyeCircleCreateNew": "Baru",
+  "@jinyeCircleCreateNew": {
+    "description": "CTA ringkas di viewer circle: buat Jinye baru (milik sendiri)"
+  },
+  "jinyeCircleComment": "Komentar",
+  "@jinyeCircleComment": {
+    "description": "Shortcut di viewer circle: buka sheet komentar/diskusi Jinye"
+  },
+  "jinyeCircleViewersTitle": "Yang melihat",
+  "@jinyeCircleViewersTitle": {
+    "description": "Judul bottom sheet daftar viewers Jinye circle (author)"
+  },
+  "jinyeCircleViewersEmpty": "Belum ada yang melihat",
+  "@jinyeCircleViewersEmpty": {
+    "description": "Empty state sheet viewers Jinye circle"
   },
   "jinyeDetailLoadFailed": "Gagal memuat Jinye",
   "@jinyeDetailLoadFailed": {

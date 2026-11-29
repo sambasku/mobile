@@ -2619,23 +2619,155 @@ abstract class AppLocalizations {
   /// **'Tidak bisa membuka aplikasi email'**
   String get aboutOpenEmailFailed;
 
-  /// Judul CTA gabung inti Tim di halaman Tim Kami
+  /// Judul halaman sektor yang bisa ikut Tim SambasKu
   ///
   /// In id, this message translates to:
-  /// **'Mau gabung tim?'**
+  /// **'Siapa yang bisa terlibat'**
+  String get aboutContributeWhoTitle;
+
+  /// Intro halaman sektor yang bisa terlibat
+  ///
+  /// In id, this message translates to:
+  /// **'Kami terbuka untuk banyak keahlian. Kalau minatmu ada di daftar ini - atau dekat dengannya - ceritakan lewat email di bawah.'**
+  String get aboutContributeWhoIntro;
+
+  /// Sektor: penggiat budaya
+  ///
+  /// In id, this message translates to:
+  /// **'Penggiat budaya'**
+  String get aboutContributeSectorCultureTitle;
+
+  /// Deskripsi sektor penggiat budaya
+  ///
+  /// In id, this message translates to:
+  /// **'Adat, seni, sejarah lokal, dan praktik budaya Sambas.'**
+  String get aboutContributeSectorCultureBody;
+
+  /// Sektor: bahasa
+  ///
+  /// In id, this message translates to:
+  /// **'Bahasa'**
+  String get aboutContributeSectorLanguageTitle;
+
+  /// Deskripsi sektor bahasa
+  ///
+  /// In id, this message translates to:
+  /// **'Penutur, peneliti, atau pengajar bahasa Sambas dan padanan.'**
+  String get aboutContributeSectorLanguageBody;
+
+  /// Sektor: programmer
+  ///
+  /// In id, this message translates to:
+  /// **'Programmer'**
+  String get aboutContributeSectorProgrammerTitle;
+
+  /// Deskripsi sektor programmer
+  ///
+  /// In id, this message translates to:
+  /// **'Mobile, web, API, infrastruktur, dan tooling open source.'**
+  String get aboutContributeSectorProgrammerBody;
+
+  /// Sektor: data analis
+  ///
+  /// In id, this message translates to:
+  /// **'Data analis'**
+  String get aboutContributeSectorDataTitle;
+
+  /// Deskripsi sektor data analis
+  ///
+  /// In id, this message translates to:
+  /// **'Kualitas data kamus, struktur entri, dan insight dari aktivitas warga.'**
+  String get aboutContributeSectorDataBody;
+
+  /// Sektor: designer
+  ///
+  /// In id, this message translates to:
+  /// **'Designer'**
+  String get aboutContributeSectorDesignTitle;
+
+  /// Deskripsi sektor designer
+  ///
+  /// In id, this message translates to:
+  /// **'UI/UX, ilustrasi, identitas visual, dan aset share.'**
+  String get aboutContributeSectorDesignBody;
+
+  /// Sektor: penulis editorial
+  ///
+  /// In id, this message translates to:
+  /// **'Penulis & editorial'**
+  String get aboutContributeSectorWritingTitle;
+
+  /// Deskripsi sektor penulis
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan UI, ensiklopedia, panduan kontribusi, dan review teks.'**
+  String get aboutContributeSectorWritingBody;
+
+  /// Sektor: media dokumentasi
+  ///
+  /// In id, this message translates to:
+  /// **'Foto, audio & dokumentasi'**
+  String get aboutContributeSectorMediaTitle;
+
+  /// Deskripsi sektor media
+  ///
+  /// In id, this message translates to:
+  /// **'Foto lapangan, rekaman ucapan, video singkat, dan arsip visual.'**
+  String get aboutContributeSectorMediaBody;
+
+  /// Sektor: komunitas relawan
+  ///
+  /// In id, this message translates to:
+  /// **'Komunitas & relawan'**
+  String get aboutContributeSectorCommunityTitle;
+
+  /// Deskripsi sektor komunitas
+  ///
+  /// In id, this message translates to:
+  /// **'Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.'**
+  String get aboutContributeSectorCommunityBody;
+
+  /// Sektor: pemetaan
+  ///
+  /// In id, this message translates to:
+  /// **'Pemetaan & tempat'**
+  String get aboutContributeSectorMapTitle;
+
+  /// Deskripsi sektor pemetaan
+  ///
+  /// In id, this message translates to:
+  /// **'Peta wisata, usaha, kuliner, dan data wilayah Sambas.'**
+  String get aboutContributeSectorMapBody;
+
+  /// Label aksi entry Tim ke halaman sektor kontribusi
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat peluang'**
+  String get aboutContributeWhoEntryAction;
+
+  /// Judul CTA mailto di halaman siapa yang bisa berkontribusi
+  ///
+  /// In id, this message translates to:
+  /// **'Tertarik untuk ikut berkontribusi?'**
   String get aboutTeamCtaTitle;
 
-  /// Isi CTA gabung inti Tim di halaman Tim Kami
+  /// Isi CTA mailto di halaman siapa yang bisa berkontribusi
   ///
   /// In id, this message translates to:
-  /// **'Ceritakan minat dan keahlianmu lewat email. Tim akan membalas kalau ada peluang.'**
+  /// **'Ceritakan sedikit tentang dirimu dan hal yang ingin kamu bagikan bersama kami.'**
   String get aboutTeamCtaBody;
 
-  /// Label tombol buka mailto gabung Tim
+  /// Label aksi di area tappable mailto gabung Tim
   ///
   /// In id, this message translates to:
   /// **'Kirim email'**
   String get aboutTeamCtaAction;
+
+  /// Alamat email kontak Tim yang ditampilkan di CTA
+  ///
+  /// In id, this message translates to:
+  /// **'mail@sambasku.com'**
+  String get aboutTeamCtaEmail;
 
   /// Judul CTA ajukan jadi verifikator di halaman Tim Kami
   ///
@@ -15409,6 +15541,12 @@ abstract class AppLocalizations {
   /// **'Usulkan perbaikan'**
   String get encyclopediaProposeEdit;
 
+  /// Subtitle tile riwayat perubahan di detail artikel ensiklopedia
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat apa saja yang berubah di artikel ini.'**
+  String get encyclopediaHistoryBody;
+
   /// No description provided for @encyclopediaContributeIntro.
   ///
   /// In id, this message translates to:
@@ -22636,6 +22774,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jinye'**
   String get jinyeDetailTitle;
+
+  /// Judul strip circle Jinye di beranda, di atas Aktivitas terbaru
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye biak'**
+  String get jinyeCircleHeading;
+
+  /// CTA di viewer circle: buka detail Jinye (bukan label diskusi)
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Jinye'**
+  String get jinyeCircleViewJinye;
+
+  /// CTA ringkas di viewer circle: buat Jinye baru (milik sendiri)
+  ///
+  /// In id, this message translates to:
+  /// **'Baru'**
+  String get jinyeCircleCreateNew;
+
+  /// Shortcut di viewer circle: buka sheet komentar/diskusi Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar'**
+  String get jinyeCircleComment;
+
+  /// Judul bottom sheet daftar viewers Jinye circle (author)
+  ///
+  /// In id, this message translates to:
+  /// **'Yang melihat'**
+  String get jinyeCircleViewersTitle;
+
+  /// Empty state sheet viewers Jinye circle
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada yang melihat'**
+  String get jinyeCircleViewersEmpty;
 
   /// Error load detail Jinye
   ///

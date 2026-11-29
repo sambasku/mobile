@@ -751,6 +751,12 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
               onMentionTap: (mentionedUsername) =>
                   UserProfileRouter.open(context, mentionedUsername),
               onWordTap: (span, link) async {
+                final mention = jinyeMentionUsernameFromToken(span.text);
+                if (mention != null) {
+                  UserProfileRouter.open(context, mention);
+                  return;
+                }
+                if (jinyeTokenLooksLikeMention(span.text)) return;
                 if (anchor != null) {
                   await handleUgcCommentLemmaWordTap(
                     context,
