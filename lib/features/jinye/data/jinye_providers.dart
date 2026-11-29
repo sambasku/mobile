@@ -89,3 +89,13 @@ final jinyeByWordProvider =
       );
   return page.items;
 });
+
+final jinyeCirclesProvider =
+    FutureProvider.autoDispose<JinyeCirclePage>((ref) async {
+  return ref.watch(jinyeRepositoryProvider).listCircles(limit: 50);
+});
+
+final jinyeViewersProvider =
+    FutureProvider.autoDispose.family<JinyeViewerPage, String>((ref, id) async {
+  return ref.watch(jinyeRepositoryProvider).listViewers(id);
+});

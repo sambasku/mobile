@@ -8,6 +8,13 @@ class MarkdownSyntax {
   static final RegExp _bulletPrefix = RegExp(r'^[-*+]\s+');
   static final RegExp _orderedPrefix = RegExp(r'^\d+\.\s+');
   static final RegExp _quotePrefix = RegExp(r'^>\s?');
+  static final RegExp _unicodeBulletLine = RegExp(
+    r'^([ \t]*)([•●◦▪‣∙])(?:[\u200B-\u200D\u2060\uFEFF\s]+)(.+)$',
+  );
+  static final RegExp _tightMdBulletLine = RegExp(r'^([ \t]*)([-*+])([^\s].*)$');
+  static final RegExp _parenOrderedLine = RegExp(
+    r'^([ \t]*)(\d+|[A-Za-z])[)\-]\s+(.+)$',
+  );
 
   /// Bungkus seleksi dengan [left] dan [right]. Bila tidak ada seleksi,
   /// sisip pasangan dan letakkan kursor di tengah.
@@ -146,10 +153,14 @@ class MarkdownSyntax {
     TextEditingController controller, {
     required bool ordered,
   }) {
-    _mapAffectedLines(controller, (index, line) {
+    var orderedIndex = 1;
+    _mapAffectedLines(controller, (_, line) {
+      if (line.trim().isEmpty) return '';
       final body = _stripLinePrefixes(line);
       if (ordered) {
-        return '${index + 1}. $body';
+        final out = '$orderedIndex. $body';
+        orderedIndex += 1;
+        return out;
       }
       return '- $body';
     });
@@ -420,8 +431,8 @@ class MarkdownSyntax {
     return uri != null && uri.isScheme('https') && uri.host.isNotEmpty;
   }
 
-  static final RegExp _imageRe = RegExp(r'!\[([^\]]*)\]\(([^)\s]+)\)');
-  static final RegExp _linkRe = RegExp(r'\[([^\]]+)\]\(([^)\s]+)\)');
+  static final RegExp _imageOpenRe = RegExp(r'!\[([^\]]*)\]\(');
+  static final RegExp _linkOpenRe = RegExp(r'\[([^\]]+)\]\(');
 
   /// Sisip tautan `[label](url)`. Seleksi yang ada diganti.
   static void insertLink(
@@ -451,13 +462,16 @@ class MarkdownSyntax {
     int offset,
   ) {
     final o = offset.clamp(0, text.length);
-    for (final m in _imageRe.allMatches(text)) {
-      if (o >= m.start && o <= m.end) {
+    for (final m in _imageOpenRe.allMatches(text)) {
+      final close = _findClosingParen(text, m.end - 1);
+      if (close == null) continue;
+      final end = close + 1;
+      if (o >= m.start && o <= end) {
         return (
           start: m.start,
-          end: m.end,
+          end: end,
           alt: m.group(1) ?? '',
-          url: m.group(2) ?? '',
+          url: text.substring(m.end, close).trim(),
         );
       }
     }
@@ -470,16 +484,47 @@ class MarkdownSyntax {
     int offset,
   ) {
     final o = offset.clamp(0, text.length);
-    for (final m in _linkRe.allMatches(text)) {
+    for (final m in _linkOpenRe.allMatches(text)) {
       // Lewati `![...](...)` - itu gambar.
       if (m.start > 0 && text[m.start - 1] == '!') continue;
-      if (o >= m.start && o <= m.end) {
+      final close = _findClosingParen(text, m.end - 1);
+      if (close == null) continue;
+      final end = close + 1;
+      if (o >= m.start && o <= end) {
         return (
           start: m.start,
-          end: m.end,
+          end: end,
           label: m.group(1) ?? '',
-          url: m.group(2) ?? '',
+          url: text.substring(m.end, close).trim(),
         );
+      }
+    }
+    return null;
+  }
+
+  /// Cari penutup `)` dari token Markdown `(url)` dengan dukungan nested `()`.
+  static int? _findClosingParen(String text, int openParenIndex) {
+    if (openParenIndex < 0 || openParenIndex >= text.length) return null;
+    if (text[openParenIndex] != '(') return null;
+    var depth = 1;
+    var escaped = false;
+    for (var i = openParenIndex + 1; i < text.length; i++) {
+      final ch = text[i];
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch == '\\') {
+        escaped = true;
+        continue;
+      }
+      if (ch == '(') {
+        depth += 1;
+        continue;
+      }
+      if (ch == ')') {
+        depth -= 1;
+        if (depth == 0) return i;
       }
     }
     return null;
@@ -521,5 +566,49 @@ class MarkdownSyntax {
   static String formatImage({required String alt, required String url}) {
     final safeAlt = alt.trim().isEmpty ? 'img' : alt.trim();
     return '![$safeAlt]($url)';
+  }
+
+  /// Normalisasi bullet hasil copy-paste (Word/WA/Docs) menjadi markdown `- `.
+  static String normalizePastedBulletList(String input) {
+    final lines = input.split('\n');
+    final out = <String>[];
+    for (final line in lines) {
+      final match = _unicodeBulletLine.firstMatch(line);
+      if (match != null) {
+        final indent = match.group(1) ?? '';
+        final content = (match.group(3) ?? '').trim();
+        if (content.isNotEmpty) {
+          out.add('$indent- $content');
+          continue;
+        }
+      }
+
+      final tightBullet = _tightMdBulletLine.firstMatch(line);
+      if (tightBullet != null) {
+        final indent = tightBullet.group(1) ?? '';
+        final marker = tightBullet.group(2) ?? '-';
+        final content = (tightBullet.group(3) ?? '').trim();
+        if (content.isNotEmpty) {
+          out.add('$indent$marker $content');
+          continue;
+        }
+      }
+
+      final parenOrdered = _parenOrderedLine.firstMatch(line);
+      if (parenOrdered != null) {
+        final indent = parenOrdered.group(1) ?? '';
+        final rawIndex = parenOrdered.group(2) ?? '1';
+        final content = (parenOrdered.group(3) ?? '').trim();
+        if (content.isNotEmpty) {
+          final numeric = int.tryParse(rawIndex);
+          final index = numeric ?? 1;
+          out.add('$indent$index. $content');
+          continue;
+        }
+      }
+
+      out.add(line);
+    }
+    return out.join('\n');
   }
 }

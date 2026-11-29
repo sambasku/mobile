@@ -8962,6 +8962,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get mdEditorRedo => 'Ulangi';
 
   @override
+  String get mdEditorExitConfirmTitle => 'Simpan perubahan dulu?';
+
+  @override
+  String get mdEditorExitConfirmBody =>
+      'Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.';
+
+  @override
+  String get mdEditorExitSave => 'Simpan dan keluar';
+
+  @override
+  String get mdEditorExitDiscard => 'Keluar tanpa simpan';
+
+  @override
   String get exploreCategoryKomunitas => 'Komunitas';
 
   @override
@@ -23649,6 +23662,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get mdEditorRedo => 'Ulangi';
+
+  @override
+  String get mdEditorExitConfirmTitle => 'Simpan perubahan dulu?';
+
+  @override
+  String get mdEditorExitConfirmBody =>
+      'Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.';
+
+  @override
+  String get mdEditorExitSave => 'Simpan dan keluar';
+
+  @override
+  String get mdEditorExitDiscard => 'Keluar tanpa simpan';
 
   @override
   String get exploreCategoryKomunitas => 'Komunitas';

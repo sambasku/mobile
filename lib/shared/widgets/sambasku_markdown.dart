@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/image_preview.dart';
 import '../../l10n/app_localizations.dart';
+import 'markdown_editor/markdown_syntax.dart';
 import 'cached_network_image_with_fallback.dart';
 import 'markdown_link_sheet.dart';
 
@@ -13,7 +14,7 @@ import 'markdown_link_sheet.dart';
 /// identik di seluruh app.
 ///
 /// - gambar: lebar penuh, rasio asli, tap -> preview fullscreen pinch-zoom
-/// - link: chip ringkas `<link>` -> bottomsheet in-app browser (https saja)
+/// - link: label mengikuti teks markdown -> bottomsheet in-app browser (https saja)
 /// - tabel: lebar kolom mengikuti isi, scroll horizontal bila melebihi layar
 /// - GFM: tabel, strikethrough, fenced code (ExtensionSet.gitHubFlavored)
 class SambaskuMarkdown extends StatelessWidget {
@@ -30,13 +31,18 @@ class SambaskuMarkdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final normalizedData = MarkdownSyntax.normalizePastedBulletList(data);
     // Jaring pengaman: caller sudah menyaring kosong, tapi renderer tidak
     // boleh menggambar apa pun untuk input kosong.
-    if (data.trim().isEmpty) return const SizedBox.shrink();
+    if (normalizedData.trim().isEmpty) return const SizedBox.shrink();
     return MarkdownBody(
-      data: data,
+      data: normalizedData,
       selectable: selectable,
       extensionSet: md.ExtensionSet.gitHubFlavored,
+      // Builder default kadang tidak rapi saat selectable + item multiline.
+      // Pakai builder kustom agar marker list konsisten dengan source markdown.
+      bulletBuilder: sambaskuMarkdownBulletBuilder(context),
+      listItemCrossAxisAlignment: MarkdownListItemCrossAxisAlignment.start,
       imageBuilder: buildSambaskuMarkdownImage,
       builders: {'a': SambaskuMarkdownLinkBuilder()},
       // Builder `a` menangani tap sendiri; onTapLink cadangan untuk kasus
@@ -46,6 +52,30 @@ class SambaskuMarkdown extends StatelessWidget {
       styleSheet: sambaskuMarkdownStyleSheet(context),
     );
   }
+}
+
+MarkdownBulletBuilder sambaskuMarkdownBulletBuilder(
+  BuildContext context,
+) {
+  final theme = context.theme;
+  final typo = theme.typography.body;
+  return (MarkdownBulletParameters parameters) {
+    final bullet = switch (parameters.style) {
+      BulletStyle.orderedList => '${parameters.index + 1}.',
+      BulletStyle.unorderedList => switch (parameters.nestLevel % 3) {
+          0 => '•',
+          1 => '◦',
+          _ => '▪',
+        },
+    };
+    return Text(
+      bullet,
+      textAlign: parameters.style == BulletStyle.orderedList
+          ? TextAlign.right
+          : TextAlign.center,
+      style: typo.sm,
+    );
+  };
 }
 
 /// Style sheet artikel (issue #160). Dipisah supaya ukuran bisa diuji.
@@ -165,8 +195,8 @@ Widget buildSambaskuMarkdownImage(Uri uri, String? title, String? alt) {
   );
 }
 
-/// Chip tautan markdown: teks panjang diganti label ringkas, tap membuka
-/// bottomsheet in-app browser.
+/// Tautan markdown: label mengikuti teks source, tap membuka bottomsheet
+/// in-app browser.
 class SambaskuMarkdownLinkBuilder extends MarkdownElementBuilder {
   @override
   Widget? visitElementAfterWithContext(
@@ -182,6 +212,8 @@ class SambaskuMarkdownLinkBuilder extends MarkdownElementBuilder {
       return null;
     }
     final l10n = AppLocalizations.of(context);
+    final raw = element.textContent.trim();
+    final label = raw.isNotEmpty ? raw : l10n.markdownLinkChip;
     final style = (preferredStyle ?? parentStyle)?.copyWith(
       decoration: TextDecoration.underline,
       decorationColor: preferredStyle?.color,
@@ -191,7 +223,7 @@ class SambaskuMarkdownLinkBuilder extends MarkdownElementBuilder {
       child: Semantics(
         button: true,
         label: l10n.markdownLinkChipSemantics,
-        child: Text(l10n.markdownLinkChip, style: style),
+        child: Text(label, style: style),
       ),
     );
   }

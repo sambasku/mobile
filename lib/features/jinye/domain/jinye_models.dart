@@ -376,6 +376,140 @@ class JinyePage {
   final String? nextCursor;
 }
 
+class JinyeCircleItem {
+  const JinyeCircleItem({
+    required this.userId,
+    required this.username,
+    required this.displayName,
+    required this.avatarUrl,
+    required this.jinyeId,
+    required this.createdAt,
+    required this.thumbUrl,
+    required this.seen,
+  });
+
+  final String userId;
+  final String? username;
+  final String? displayName;
+  final String? avatarUrl;
+  final String jinyeId;
+  final DateTime createdAt;
+  final String? thumbUrl;
+  final bool seen;
+
+  factory JinyeCircleItem.fromJson(Map<String, dynamic> json) {
+    return JinyeCircleItem(
+      userId: json['user_id'] as String,
+      username: json['username'] as String?,
+      displayName: json['display_name'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      jinyeId: json['jinye_id'] as String,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      thumbUrl: json['thumb_url'] as String?,
+      seen: json['seen'] == true,
+    );
+  }
+}
+
+class JinyeCircleMe {
+  const JinyeCircleMe({
+    required this.userId,
+    required this.username,
+    required this.displayName,
+    required this.avatarUrl,
+    required this.jinyeId,
+    required this.createdAt,
+    required this.thumbUrl,
+    required this.seen,
+  });
+
+  final String userId;
+  final String? username;
+  final String? displayName;
+  final String? avatarUrl;
+  final String? jinyeId;
+  final DateTime? createdAt;
+  final String? thumbUrl;
+  final bool seen;
+
+  factory JinyeCircleMe.fromJson(Map<String, dynamic> json) {
+    return JinyeCircleMe(
+      userId: json['user_id'] as String,
+      username: json['username'] as String?,
+      displayName: json['display_name'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      jinyeId: json['jinye_id'] as String?,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
+          : null,
+      thumbUrl: json['thumb_url'] as String?,
+      seen: json['seen'] == true,
+    );
+  }
+}
+
+class JinyeCirclePage {
+  const JinyeCirclePage({
+    required this.me,
+    required this.items,
+  });
+
+  final JinyeCircleMe? me;
+  final List<JinyeCircleItem> items;
+
+  factory JinyeCirclePage.fromJson(Map<String, dynamic> json) {
+    final rawMe = json['me'];
+    final rawItems = json['items'];
+    return JinyeCirclePage(
+      me: rawMe is Map<String, dynamic> ? JinyeCircleMe.fromJson(rawMe) : null,
+      items: rawItems is List
+          ? rawItems
+              .whereType<Map<String, dynamic>>()
+              .map(JinyeCircleItem.fromJson)
+              .toList()
+          : const [],
+    );
+  }
+}
+
+class JinyeViewer {
+  const JinyeViewer({
+    required this.userId,
+    required this.username,
+    required this.displayName,
+    required this.avatarUrl,
+    required this.seenAt,
+  });
+
+  final String userId;
+  final String? username;
+  final String? displayName;
+  final String? avatarUrl;
+  final DateTime seenAt;
+
+  factory JinyeViewer.fromJson(Map<String, dynamic> json) {
+    return JinyeViewer(
+      userId: json['user_id'] as String,
+      username: json['username'] as String?,
+      displayName: json['display_name'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      seenAt: DateTime.parse(json['seen_at'] as String),
+    );
+  }
+}
+
+class JinyeViewerPage {
+  const JinyeViewerPage({
+    required this.items,
+    required this.nextCursor,
+    required this.hasMore,
+  });
+
+  final List<JinyeViewer> items;
+  final String? nextCursor;
+  final bool hasMore;
+}
+
 class JinyeComment {
   const JinyeComment({
     required this.id,

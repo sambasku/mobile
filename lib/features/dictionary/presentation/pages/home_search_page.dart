@@ -27,6 +27,8 @@ import '../../../hot_topics/presentation/providers/hot_topics_providers.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../hot_topics/presentation/widgets/hot_topics_card.dart';
 import '../../../chat/presentation/providers/chat_unread_provider.dart';
+import '../../../jinye/data/jinye_providers.dart';
+import '../../../jinye/presentation/widgets/jinye_circle_strip.dart';
 import '../providers/word_of_day_providers.dart';
 import '../widgets/action_chips_row.dart';
 import '../widgets/word_of_day_card.dart';
@@ -213,6 +215,7 @@ class HomeSearchPage extends HookConsumerWidget {
           controller: scroll,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            const SliverToBoxAdapter(child: JinyeCircleStrip()),
             const SliverToBoxAdapter(
               child: Padding(padding: _hPad, child: WordOfDayCard()),
             ),
@@ -298,6 +301,7 @@ class HomeSearchPage extends HookConsumerWidget {
     ref.invalidate(profileCoversProvider);
     ref.invalidate(pinnedAnnouncementsProvider);
     ref.invalidate(hotTopicsProvider);
+    ref.invalidate(jinyeCirclesProvider);
     await Future.wait([
       ref
           .read(activityFeedProvider(category).notifier)

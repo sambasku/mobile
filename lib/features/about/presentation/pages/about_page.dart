@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/models/external_link.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import '../../../../shared/widgets/image_placeholder_256.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
 import '../../data/datasources/about_api_datasource.dart';
 import '../../../user_profile/user_profile_router.dart';
+import '../../../verifier_application/verifier_application_router.dart';
 import '../providers/about_api_providers.dart';
 import 'oss_licenses_page.dart';
 
@@ -160,6 +162,15 @@ class _TeamTab extends ConsumerStatefulWidget {
 
 class _TeamTabState extends ConsumerState<_TeamTab> {
   var _chip = _TeamChip.tim;
+  static final Uri _teamEmailUri = Uri(
+    scheme: 'mailto',
+    path: 'mail@sambasku.com',
+    queryParameters: {
+      'subject': 'Minat gabung tim SambasKu',
+      'body':
+          'Halo Tim SambasKu,\n\nSaya ingin gabung tim.\n\nMinat:\n- \n\nKeahlian:\n- \n\nRencana kontribusi di SambasKu:\n- \n',
+    },
+  );
 
   Future<void> _refresh() async {
     switch (_chip) {
@@ -207,6 +218,10 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
               children: [
                 _AboutBlock(title: title, body: body),
                 const Gap(12),
+                _TeamCtaSection(
+                  chip: _chip,
+                  onOpenTeamEmail: _openTeamEmail,
+                ),
                 switch (_chip) {
                   _TeamChip.tim => const _TeamCoreSection(),
                   _TeamChip.verifikator => const _VerifiersSection(),
@@ -218,6 +233,55 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
         ),
       ],
     );
+  }
+
+  Future<void> _openTeamEmail() async {
+    final ok = await launchUrl(_teamEmailUri);
+    if (!ok && mounted) {
+      showFToast(
+        context: context,
+        title: Text(AppLocalizations.of(context).aboutOpenEmailFailed),
+      );
+    }
+  }
+}
+
+class _TeamCtaSection extends StatelessWidget {
+  const _TeamCtaSection({
+    required this.chip,
+    required this.onOpenTeamEmail,
+  });
+
+  final _TeamChip chip;
+  final Future<void> Function() onOpenTeamEmail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return switch (chip) {
+      _TeamChip.tim => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _AboutLinkBlock(
+            title: l10n.aboutTeamCtaTitle,
+            body: l10n.aboutTeamCtaBody,
+            actionLabel: l10n.aboutTeamCtaAction,
+            icon: FLucideIcons.mail,
+            onPress: () => onOpenTeamEmail(),
+          ),
+        ),
+      _TeamChip.verifikator => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _AboutLinkBlock(
+            title: l10n.aboutVerifierCtaTitle,
+            body: l10n.aboutVerifierCtaBody,
+            actionLabel: l10n.aboutVerifierCtaAction,
+            icon: FLucideIcons.shieldCheck,
+            onPress: () =>
+                context.push(VerifierApplicationRouter.apply.path),
+          ),
+        ),
+      _TeamChip.kontributor => const SizedBox.shrink(),
+    };
   }
 }
 

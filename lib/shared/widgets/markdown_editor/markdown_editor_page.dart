@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart'
         InputDecoration,
         Material,
         MaterialType,
+        showModalBottomSheet,
         TextAlignVertical,
         TextField,
         TextInputType;
@@ -62,6 +63,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
 
   bool _previewing = false;
   bool _uploading = false;
+  bool _allowPop = false;
 
   /// Target inline di caret: gambar > tautan > tabel.
   _InlineCaretTarget? _inlineTarget;
@@ -124,8 +126,130 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     super.dispose();
   }
 
+  bool get _hasUnsavedChanges => _controller.text != widget.initialMarkdown;
+
   void _done() {
+    _allowPop = true;
     Navigator.of(context).pop(_controller.text);
+  }
+
+  void _discardAndExit() {
+    _allowPop = true;
+    Navigator.of(context).pop();
+  }
+
+  Future<_EditorExitAction?> _confirmExitSheet() {
+    final l10n = AppLocalizations.of(context);
+    return showModalBottomSheet<_EditorExitAction>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
+        padding: MediaQuery.of(sheetContext).viewInsets,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FTileGroup(
+              children: [
+                FTile(
+                  title: Text(l10n.mdEditorExitConfirmTitle),
+                  subtitle: Text(l10n.mdEditorExitConfirmBody),
+                ),
+                FTile(
+                  title: const SizedBox.shrink(),
+                  suffix: FButton(
+                    onPress: () =>
+                        Navigator.of(sheetContext).pop(_EditorExitAction.save),
+                    child: Text(l10n.mdEditorExitSave),
+                  ),
+                ),
+                FTile(
+                  title: const SizedBox.shrink(),
+                  suffix: FButton(
+                    variant: FButtonVariant.destructive,
+                    onPress: () => Navigator.of(
+                      sheetContext,
+                    ).pop(_EditorExitAction.discard),
+                    child: Text(l10n.mdEditorExitDiscard),
+                  ),
+                ),
+                FTile(
+                  title: const SizedBox.shrink(),
+                  suffix: FButton(
+                    onPress: () =>
+                        Navigator.of(sheetContext).pop(_EditorExitAction.stay),
+                    child: Text(l10n.commonCancel),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onBack() async {
+    if (_uploading) return;
+    if (!_hasUnsavedChanges) {
+      _discardAndExit();
+      return;
+    }
+    final action = await _confirmExitSheet();
+    if (!mounted) return;
+    if (action == _EditorExitAction.save) {
+      _done();
+      return;
+    }
+    if (action == _EditorExitAction.discard) {
+      _discardAndExit();
+    }
+  }
+
+  Future<void> _openQuickPreview(Widget Function(BuildContext, String) builder) {
+    final l10n = AppLocalizations.of(context);
+    final md = _controller.text;
+    return showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final height = MediaQuery.sizeOf(sheetContext).height * 0.72;
+        return SafeArea(
+          top: false,
+          child: SizedBox(
+            height: height,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.mdEditorPreview,
+                    style: context.theme.typography.body.md.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: md.trim().isEmpty
+                          ? Text(
+                              l10n.mdEditorEmptyPreview,
+                              style: context.theme.typography.body.sm.copyWith(
+                                color: context.theme.colors.mutedForeground,
+                              ),
+                            )
+                          : builder(sheetContext, md),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   void _preserveSelection() {
@@ -418,11 +542,16 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
               ),
             );
           }
-        } catch (_) {
+        } catch (error) {
           if (!mounted) return;
+          final raw = error.toString().trim();
+          final message = raw.isNotEmpty
+              ? raw.replaceFirst(RegExp(r'^[A-Za-z]+Exception:\s*'), '')
+              : l10n.mdEditorUploadFailed;
           showFToast(
             context: context,
-            title: Text(l10n.mdEditorUploadFailed),
+            title: Text(message.isNotEmpty ? message : l10n.mdEditorUploadFailed),
+            variant: FToastVariant.destructive,
           );
         } finally {
           if (mounted) setState(() => _uploading = false);
@@ -441,11 +570,17 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
         (BuildContext ctx, String data) => SambaskuMarkdown(data: data);
     final undoValue = _undoController.value;
 
-    return FScaffold(
-      header: FHeader.nested(
+    return PopScope(
+      canPop: _allowPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _onBack();
+      },
+      child: FScaffold(
+        header: FHeader.nested(
         title: Text(widget.title ?? l10n.mdEditorTitle),
         prefixes: [
-          FHeaderAction.back(onPress: _done),
+          FHeaderAction.back(onPress: _onBack),
         ],
         suffixes: [
           FHeaderAction(
@@ -458,7 +593,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
           ),
         ],
       ),
-      footer: SafeArea(
+        footer: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -469,7 +604,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
           ),
         ),
       ),
-      child: Column(
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
@@ -536,14 +671,22 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
             onHr: _onHr,
             onLink: _onLink,
             onImage: _onImage,
-            onTogglePreview: () =>
-                setState(() => _previewing = !_previewing),
+            onTogglePreview: () {
+              if (_previewing) {
+                setState(() => _previewing = false);
+                return;
+              }
+              _openQuickPreview(previewBuilder);
+            },
           ),
         ],
+      ),
       ),
     );
   }
 }
+
+enum _EditorExitAction { save, discard, stay }
 
 enum _InlineKind { table, link, image }
 

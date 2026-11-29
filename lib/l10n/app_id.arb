@@ -6912,6 +6912,22 @@
   "@mdEditorRedo": {
     "description": "Semantics tombol redo di toolbar Markdown"
   },
+  "mdEditorExitConfirmTitle": "Simpan perubahan dulu?",
+  "@mdEditorExitConfirmTitle": {
+    "description": "Judul sheet saat user keluar editor Markdown dengan draf belum disimpan"
+  },
+  "mdEditorExitConfirmBody": "Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.",
+  "@mdEditorExitConfirmBody": {
+    "description": "Isi sheet konfirmasi keluar editor Markdown"
+  },
+  "mdEditorExitSave": "Simpan dan keluar",
+  "@mdEditorExitSave": {
+    "description": "Aksi simpan draf lalu keluar dari editor Markdown"
+  },
+  "mdEditorExitDiscard": "Keluar tanpa simpan",
+  "@mdEditorExitDiscard": {
+    "description": "Aksi keluar editor Markdown dan buang perubahan baru"
+  },
   "exploreCategoryKomunitas": "Komunitas",
   "exploreCategoryKomunitasSubtitle": "Grup warga dan kegiatan bersama",
   "exploreMapHeroTitle": "Jelajahi Sambas",

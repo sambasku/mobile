@@ -47,6 +47,13 @@ void main() {
       expect(c.text, '1. a\n2. b\n3. c');
     });
 
+    test('setListLines skips empty lines and keeps order compact', () {
+      final c = TextEditingController(text: 'a\n\nb\n');
+      c.selection = TextSelection(baseOffset: 0, extentOffset: c.text.length);
+      MarkdownSyntax.setListLines(c, ordered: true);
+      expect(c.text, '1. a\n\n2. b\n');
+    });
+
     test('setListLines converts bullet to ordered', () {
       final c = TextEditingController(text: '- a\n- b');
       c.selection = const TextSelection(baseOffset: 0, extentOffset: 7);
@@ -216,11 +223,55 @@ void main() {
       expect(c.text, 'x  y');
     });
 
+    test('findLinkAround keeps url with parenthesis', () {
+      const src = 'lihat [docs](https://example.com/a_(b)) ya';
+      final hit = MarkdownSyntax.findLinkAround(src, 10);
+      expect(hit, isNotNull);
+      expect(hit!.url, 'https://example.com/a_(b)');
+    });
+
+    test('findImageAround keeps url with parenthesis', () {
+      const src = 'x ![foto](https://cdn.example/a_(b).webp) y';
+      final hit = MarkdownSyntax.findImageAround(src, 8);
+      expect(hit, isNotNull);
+      expect(hit!.url, 'https://cdn.example/a_(b).webp');
+    });
+
     test('setBlockquoteLines toggles quote prefix off', () {
       final c = TextEditingController(text: '> kutip');
       c.selection = const TextSelection.collapsed(offset: 3);
       MarkdownSyntax.setBlockquoteLines(c);
       expect(c.text, 'kutip');
+    });
+
+    test('normalizePastedBulletList converts unicode bullets to markdown list', () {
+      const src = '•\u2060  \u2060Dukun\n•\u2060  \u2060Tabib';
+      final out = MarkdownSyntax.normalizePastedBulletList(src);
+      expect(out, '- Dukun\n- Tabib');
+    });
+
+    test('normalizePastedBulletList keeps non-list lines unchanged', () {
+      const src = 'Judul\nParagraf biasa';
+      final out = MarkdownSyntax.normalizePastedBulletList(src);
+      expect(out, src);
+    });
+
+    test('normalizePastedBulletList inserts missing space after markdown bullet', () {
+      const src = '-Dukun\n*Tabib';
+      final out = MarkdownSyntax.normalizePastedBulletList(src);
+      expect(out, '- Dukun\n* Tabib');
+    });
+
+    test('normalizePastedBulletList converts paren or dash numbering', () {
+      const src = '1) Dukun\n2- Tabib';
+      final out = MarkdownSyntax.normalizePastedBulletList(src);
+      expect(out, '1. Dukun\n2. Tabib');
+    });
+
+    test('normalizePastedBulletList converts alpha numbering to ordered list', () {
+      const src = 'a) Dukun\nB- Tabib';
+      final out = MarkdownSyntax.normalizePastedBulletList(src);
+      expect(out, '1. Dukun\n1. Tabib');
     });
   });
 }
