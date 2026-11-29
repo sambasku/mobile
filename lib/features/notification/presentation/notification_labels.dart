@@ -26,6 +26,7 @@ String notificationTypeLabel(AppLocalizations l10n, String type) =>
       'word_comment' => l10n.notificationTypeComment,
       'photo_comment' => l10n.notificationTypeComment,
       'photo_comment_reply' => l10n.notificationTypeComment,
+      'photo_love' => l10n.notificationTypePhotoLove,
       'word_vote' => l10n.notificationTypeVote,
       'article_clap' => l10n.notificationTypeClap,
       'meaning_auto_verified' => l10n.notificationTypeMeaningAutoVerified,

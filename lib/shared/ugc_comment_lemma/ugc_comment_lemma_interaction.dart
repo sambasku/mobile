@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../features/user_profile/user_profile_router.dart';
 import '../entity_comments/entity_comment.dart';
 import '../span_lemma/span_lemma_exports.dart';
 import 'ugc_comment_lemma_client.dart';
@@ -43,6 +44,12 @@ Future<void> handleUgcCommentLemmaWordTap(
   required bool isAuth,
   VoidCallback? onLinked,
 }) async {
+  final mention = jinyeMentionUsernameFromToken(span.text);
+  if (mention != null) {
+    UserProfileRouter.open(context, mention);
+    return;
+  }
+  if (jinyeTokenLooksLikeMention(span.text)) return;
   final result = await showJinyeWordMeaningSheet(
     context,
     jinyeId: sheetContextId,

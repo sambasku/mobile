@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/route_definer.dart';
+import '../../shared/change_history/change_history_controller.dart';
+import '../../shared/change_history/entity_change_history_page.dart';
 import 'presentation/pages/encyclopedia_article_list_page.dart';
 import 'presentation/pages/encyclopedia_article_detail_page.dart';
 import 'presentation/pages/encyclopedia_contribution_page.dart';
@@ -22,6 +24,12 @@ class EncyclopediaRouter {
     name: 'EncyclopediaRouter.detail',
   );
 
+  /// Riwayat perubahan artikel (publik).
+  static const history = RouteDefiner(
+    path: '/encyclopedia/:slug/riwayat',
+    name: 'EncyclopediaRouter.history',
+  );
+
   /// Form usulan artikel baru / perbaikan (login).
   static const contribute = RouteDefiner(
     path: '/encyclopedia/usulan',
@@ -40,7 +48,11 @@ class EncyclopediaRouter {
     name: 'EncyclopediaRouter.myContributions',
   );
 
-  static String detailPath(String slug) => detail.path.replaceFirst(':slug', slug);
+  static String detailPath(String slug) =>
+      detail.path.replaceFirst(':slug', Uri.encodeComponent(slug));
+
+  static String historyPath(String slug) =>
+      history.path.replaceFirst(':slug', Uri.encodeComponent(slug));
 
   /// Form usul perbaikan artikel published (`article_slug` query).
   static String contributeEditPath(String slug) =>
@@ -78,6 +90,17 @@ class EncyclopediaRouter {
         return EncyclopediaContributionPage(
           articleSlug: articleSlug,
           contributionId: contributionId,
+        );
+      },
+    ),
+    GoRoute(
+      path: history.path,
+      name: history.name,
+      builder: (context, state) {
+        final slug = state.pathParameters['slug'] ?? '';
+        return EntityChangeHistoryPage(
+          path: articleChangeHistoryPath(slug),
+          fallbackLocation: detailPath(slug),
         );
       },
     ),

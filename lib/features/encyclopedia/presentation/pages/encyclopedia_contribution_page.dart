@@ -7,6 +7,7 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/utils/https_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/content_related_link.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
@@ -158,12 +159,13 @@ class _EncyclopediaContributionPageState
     );
   }
 
-  void _setCoverFromUrl(String? url) {
+  void _setCoverFromUrl(String? url, {String? originalUrl}) {
     final trimmed = url?.trim();
     if (trimmed == null || trimmed.isEmpty) {
       _cover = const [];
       return;
     }
+    final ori = originalUrl?.trim();
     _cover = [
       AttachmentImageSlot(
         id: 'cover-existing',
@@ -171,6 +173,7 @@ class _EncyclopediaContributionPageState
         uploaded: AttachmentUploadedImage(
           url: trimmed,
           providerFileId: trimmed,
+          originalUrl: (ori != null && ori.isNotEmpty) ? ori : null,
           isPrimary: true,
         ),
       ),
@@ -180,6 +183,13 @@ class _EncyclopediaContributionPageState
   String? get _readyCoverUrl {
     if (_cover.isEmpty || !_cover.first.isReady) return null;
     return _cover.first.uploaded?.url;
+  }
+
+  String? get _readyCoverOri {
+    if (_cover.isEmpty || !_cover.first.isReady) return null;
+    final ori = _cover.first.uploaded?.originalUrl?.trim();
+    if (ori != null && ori.isNotEmpty) return ori;
+    return null;
   }
 
   @override
@@ -266,7 +276,7 @@ class _EncyclopediaContributionPageState
     _categoryId = article.category.id;
     _tagsController.text = article.tags.join(', ');
     _sourceUrlController.text = article.sourceUrl ?? '';
-    _setCoverFromUrl(article.coverUrl);
+    _setCoverFromUrl(article.coverUrl, originalUrl: article.coverOri);
     _related = List<ContentRelatedLink>.from(article.related);
     sealDraftBaseline();
   }
@@ -281,7 +291,7 @@ class _EncyclopediaContributionPageState
       _categoryId = p.categoryId;
       _tagsController.text = p.tags.join(', ');
       _sourceUrlController.text = p.sourceUrl ?? '';
-      _setCoverFromUrl(p.coverUrl);
+      _setCoverFromUrl(p.coverUrl, originalUrl: p.coverOri);
       _related = List<ContentRelatedLink>.from(p.related);
     }
     sealDraftBaseline();
@@ -290,6 +300,7 @@ class _EncyclopediaContributionPageState
   Map<String, dynamic> _payloadBody() {
     final source = _sourceUrlController.text.trim();
     final coverUrl = _readyCoverUrl;
+    final coverOri = _readyCoverOri;
     return {
       'title': _titleController.text.trim(),
       'excerpt': '',
@@ -302,6 +313,7 @@ class _EncyclopediaContributionPageState
           .toList(),
       // PATCH mengganti seluruh payload - null = hapus sampul.
       'cover_url': coverUrl,
+      'cover_ori': coverOri,
       if (source.isNotEmpty) 'source_url': source,
       'related': _related.map((e) => e.toRefJson()).toList(),
     };
@@ -331,13 +343,19 @@ class _EncyclopediaContributionPageState
       showFToast(context: context, title: Text(l10n.encyclopediaFieldRequired));
       return;
     }
-    final source = _sourceUrlController.text.trim();
-    if (source.isNotEmpty && !source.startsWith('https://')) {
-      showFToast(
-        context: context,
-        title: Text(l10n.encyclopediaFieldSourceUrlHttpsRequired),
-      );
-      return;
+    final sourceRaw = _sourceUrlController.text.trim();
+    var source = '';
+    if (sourceRaw.isNotEmpty) {
+      final normalized = normalizeHttpsUrl(sourceRaw);
+      if (normalized == null) {
+        showFToast(
+          context: context,
+          title: Text(l10n.encyclopediaFieldSourceUrlHttpsRequired),
+        );
+        return;
+      }
+      source = normalized;
+      _sourceUrlController.text = normalized;
     }
     if (_cover.any((s) => s.uploading)) {
       showFToast(context: context, title: Text(l10n.encyclopediaCoverWaitUpload));
@@ -396,6 +414,7 @@ class _EncyclopediaContributionPageState
           .toList(),
       articleId: isEditArticle ? _articleId : null,
       coverUrl: _readyCoverUrl,
+      coverOri: _readyCoverOri,
       sourceUrl: source.isEmpty ? null : source,
       related: _related,
     );

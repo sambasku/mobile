@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
@@ -184,7 +185,7 @@ class _LayananPageState extends ConsumerState<LayananPage> {
           const Gap(8),
           Expanded(
             child: listAsync.when(
-              loading: () => const Center(child: FCircularProgress()),
+              loading: () => const _LayananListSkeleton(),
               error: (_, _) => Center(child: Text(l10n.layananLoadFailed)),
               data: (items) {
                 final visible = _category == null
@@ -326,12 +327,29 @@ class _CategoryBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
     return categories.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 6),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: FCircularProgress(size: .sm),
+      loading: () => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Skeletonizer(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final words in [1, 1, 2, 1])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: FBadge(
+                      variant: FBadgeVariant.secondary,
+                      child: Bone.text(
+                        words: words,
+                        style: theme.typography.body.sm,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
       error: (_, _) => Padding(
@@ -429,6 +447,60 @@ class _EmptyBody extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LayananListSkeleton extends StatelessWidget {
+  const _LayananListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Skeletonizer(
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: 6,
+        separatorBuilder: (context, _) => const PublicBrowseListDivider(),
+        itemBuilder: (context, i) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Bone.square(
+                size: _kCoverSize,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              const Gap(12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Bone.text(
+                      words: i.isEven ? 2 : 3,
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const Gap(4),
+                    Bone.text(
+                      words: 2,
+                      style: theme.typography.body.xs.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Gap(8),
+              Icon(
+                FLucideIcons.chevronRight,
+                size: 16,
+                color: theme.colors.mutedForeground,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

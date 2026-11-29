@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../l10n/app_localizations.dart';
 import 'layanan_providers.dart';
@@ -19,7 +20,7 @@ class LayananProposalsPage extends ConsumerWidget {
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
       ),
       child: async.when(
-        loading: () => const Center(child: FCircularProgress()),
+        loading: () => const _LayananProposalsSkeleton(),
         error: (_, _) => Center(child: Text(l10n.layananLoadFailed)),
         data: (items) {
           if (items.isEmpty) {
@@ -54,4 +55,28 @@ class LayananProposalsPage extends ConsumerWidget {
     'rejected' => l10n.layananStatusRejected,
     _ => status,
   };
+}
+
+class _LayananProposalsSkeleton extends StatelessWidget {
+  const _LayananProposalsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeletonizer(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
+        children: [
+          FTileGroup(
+            children: [
+              for (var i = 0; i < 4; i++)
+                FTile(
+                  title: Bone.text(words: i.isEven ? 3 : 2),
+                  subtitle: Bone.multiText(lines: 2),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

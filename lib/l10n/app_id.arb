@@ -1363,6 +1363,122 @@
   },
   "aboutOpenWebsiteFailed": "Tidak bisa membuka website",
   "aboutOpenWebsiteTooltip": "Buka website",
+  "aboutOpenEmailFailed": "Tidak bisa membuka aplikasi email",
+  "@aboutOpenEmailFailed": {
+    "description": "Toast gagal membuka mailto dari CTA gabung tim"
+  },
+  "aboutContributeWhoTitle": "Siapa yang bisa terlibat",
+  "@aboutContributeWhoTitle": {
+    "description": "Judul halaman sektor yang bisa ikut Tim SambasKu"
+  },
+  "aboutContributeWhoIntro": "Kami terbuka untuk banyak keahlian. Kalau minatmu ada di daftar ini - atau dekat dengannya - ceritakan lewat email di bawah.",
+  "@aboutContributeWhoIntro": {
+    "description": "Intro halaman sektor yang bisa terlibat"
+  },
+  "aboutContributeSectorCultureTitle": "Penggiat budaya",
+  "@aboutContributeSectorCultureTitle": {
+    "description": "Sektor: penggiat budaya"
+  },
+  "aboutContributeSectorCultureBody": "Adat, seni, sejarah lokal, dan praktik budaya Sambas.",
+  "@aboutContributeSectorCultureBody": {
+    "description": "Deskripsi sektor penggiat budaya"
+  },
+  "aboutContributeSectorLanguageTitle": "Bahasa",
+  "@aboutContributeSectorLanguageTitle": {
+    "description": "Sektor: bahasa"
+  },
+  "aboutContributeSectorLanguageBody": "Penutur, peneliti, atau pengajar bahasa Sambas dan padanan.",
+  "@aboutContributeSectorLanguageBody": {
+    "description": "Deskripsi sektor bahasa"
+  },
+  "aboutContributeSectorProgrammerTitle": "Programmer",
+  "@aboutContributeSectorProgrammerTitle": {
+    "description": "Sektor: programmer"
+  },
+  "aboutContributeSectorProgrammerBody": "Mobile, web, API, infrastruktur, dan tooling open source.",
+  "@aboutContributeSectorProgrammerBody": {
+    "description": "Deskripsi sektor programmer"
+  },
+  "aboutContributeSectorDataTitle": "Data analis",
+  "@aboutContributeSectorDataTitle": {
+    "description": "Sektor: data analis"
+  },
+  "aboutContributeSectorDataBody": "Kualitas data kamus, struktur entri, dan insight dari aktivitas warga.",
+  "@aboutContributeSectorDataBody": {
+    "description": "Deskripsi sektor data analis"
+  },
+  "aboutContributeSectorDesignTitle": "Designer",
+  "@aboutContributeSectorDesignTitle": {
+    "description": "Sektor: designer"
+  },
+  "aboutContributeSectorDesignBody": "UI/UX, ilustrasi, identitas visual, dan aset share.",
+  "@aboutContributeSectorDesignBody": {
+    "description": "Deskripsi sektor designer"
+  },
+  "aboutContributeSectorWritingTitle": "Penulis & editorial",
+  "@aboutContributeSectorWritingTitle": {
+    "description": "Sektor: penulis editorial"
+  },
+  "aboutContributeSectorWritingBody": "Salinan UI, ensiklopedia, panduan kontribusi, dan review teks.",
+  "@aboutContributeSectorWritingBody": {
+    "description": "Deskripsi sektor penulis"
+  },
+  "aboutContributeSectorMediaTitle": "Foto, audio & dokumentasi",
+  "@aboutContributeSectorMediaTitle": {
+    "description": "Sektor: media dokumentasi"
+  },
+  "aboutContributeSectorMediaBody": "Foto lapangan, rekaman ucapan, video singkat, dan arsip visual.",
+  "@aboutContributeSectorMediaBody": {
+    "description": "Deskripsi sektor media"
+  },
+  "aboutContributeSectorCommunityTitle": "Komunitas & relawan",
+  "@aboutContributeSectorCommunityTitle": {
+    "description": "Sektor: komunitas relawan"
+  },
+  "aboutContributeSectorCommunityBody": "Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.",
+  "@aboutContributeSectorCommunityBody": {
+    "description": "Deskripsi sektor komunitas"
+  },
+  "aboutContributeSectorMapTitle": "Pemetaan & tempat",
+  "@aboutContributeSectorMapTitle": {
+    "description": "Sektor: pemetaan"
+  },
+  "aboutContributeSectorMapBody": "Peta wisata, usaha, kuliner, dan data wilayah Sambas.",
+  "@aboutContributeSectorMapBody": {
+    "description": "Deskripsi sektor pemetaan"
+  },
+  "aboutContributeWhoEntryAction": "Lihat peluang",
+  "@aboutContributeWhoEntryAction": {
+    "description": "Label aksi entry Tim ke halaman sektor kontribusi"
+  },
+  "aboutTeamCtaTitle": "Tertarik untuk ikut berkontribusi?",
+  "@aboutTeamCtaTitle": {
+    "description": "Judul CTA mailto di halaman siapa yang bisa berkontribusi"
+  },
+  "aboutTeamCtaBody": "Ceritakan sedikit tentang dirimu dan hal yang ingin kamu bagikan bersama kami.",
+  "@aboutTeamCtaBody": {
+    "description": "Isi CTA mailto di halaman siapa yang bisa berkontribusi"
+  },
+  "aboutTeamCtaAction": "Kirim email",
+  "@aboutTeamCtaAction": {
+    "description": "Label aksi di area tappable mailto gabung Tim"
+  },
+  "aboutTeamCtaEmail": "mail@sambasku.com",
+  "@aboutTeamCtaEmail": {
+    "description": "Alamat email kontak Tim yang ditampilkan di CTA"
+  },
+  "aboutVerifierCtaTitle": "Mau jadi verifikator?",
+  "@aboutVerifierCtaTitle": {
+    "description": "Judul CTA ajukan jadi verifikator di halaman Tim Kami"
+  },
+  "aboutVerifierCtaBody": "Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.",
+  "@aboutVerifierCtaBody": {
+    "description": "Isi CTA ajukan jadi verifikator di halaman Tim Kami"
+  },
+  "aboutVerifierCtaAction": "Ajukan diri",
+  "@aboutVerifierCtaAction": {
+    "description": "Label tombol buka formulir pengajuan verifikator"
+  },
   "updateAvailableTitle": "Versi {version} sudah tersedia",
   "@updateAvailableTitle": {
     "description": "Banner update",
@@ -5338,6 +5454,10 @@
   "@notificationTypeClap": {
     "description": "Label jenis notifikasi clap artikel ensiklopedia"
   },
+  "notificationTypePhotoLove": "Suka foto",
+  "@notificationTypePhotoLove": {
+    "description": "Label jenis notifikasi love/suka pada foto UGC"
+  },
   "notificationTypeExample": "Contoh",
   "@notificationTypeExample": {
     "description": "Label UI M3 (notification/komentar/usulan/vote)"
@@ -5704,8 +5824,20 @@
   "usahaFormMapPinHint": "Bantu pengunjung menemukan lokasi",
   "usahaFormContactSection": "Kontak (opsional)",
   "usahaFormPhone": "No. HP",
-  "usahaFormWebsite": "Website (https)",
-  "usahaFormSocial": "Media sosial (https)",
+  "usahaFormWebsite": "Website",
+  "usahaFormSocial": "Media sosial",
+  "usahaFormWebsiteHint": "kompas.com atau https://...",
+  "@usahaFormWebsiteHint": {
+    "description": "Hint field website di form usulan usaha"
+  },
+  "usahaFormSocialHint": "instagram.com/... atau https://...",
+  "@usahaFormSocialHint": {
+    "description": "Hint field media sosial di form usulan usaha"
+  },
+  "usahaFormUrlInvalid": "Alamat website/sosial tidak valid. Coba domain seperti kompas.com",
+  "@usahaFormUrlInvalid": {
+    "description": "Error validasi website atau social_url di form usulan usaha"
+  },
   "usahaFormClaim": "Ini usaha saya",
   "usahaFormClaimBody": "Setelah usaha terbit, kamu bisa klaim pengelolaan lewat detail usaha dengan bukti gambar.",
   "usahaLoginFirstTitle": "Masuk dulu ya",
@@ -6329,9 +6461,9 @@
   "@karyaFormWatchUrlHint": {
     "description": "Hint field tautan tonton form cepat film"
   },
-  "karyaFormAccessUrlInvalid": "Tautan tidak valid. Pakai https yang lengkap ya.",
+  "karyaFormAccessUrlInvalid": "Tautan tidak valid. Coba domain seperti youtube.com",
   "@karyaFormAccessUrlInvalid": {
-    "description": "Error saat URL dengar, tonton, atau trailer di form cepat bukan https"
+    "description": "Error saat URL dengar, tonton, atau trailer di form karya tidak valid"
   },
   "karyaFormWaitUpload": "Tunggu upload cover selesai",
   "@karyaFormWaitUpload": {
@@ -6486,7 +6618,10 @@
       }
     }
   },
-  "contentRelatedSearchHint": "Ketik minimal 2 huruf…",
+  "contentRelatedSearchHint": "Cari atau gulir daftar…",
+  "@contentRelatedSearchHint": {
+    "description": "Hint field cari tautan terkait; daftar default muncul tanpa ketik"
+  },
   "contentRelatedSearchEmpty": "Tidak ada hasil. Coba kata lain.",
   "contentRelatedKindCuisine": "Kuliner",
   "contentRelatedKindLayanan": "Layanan",
@@ -6502,6 +6637,10 @@
   "@encyclopediaProposeEdit": {
     "description": "Tile di detail artikel untuk membuka form usulan perbaikan (mode edit)"
   },
+  "encyclopediaHistoryBody": "Lihat apa saja yang berubah di artikel ini.",
+  "@encyclopediaHistoryBody": {
+    "description": "Subtitle tile riwayat perubahan di detail artikel ensiklopedia"
+  },
   "encyclopediaContributeIntro": "Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.",
   "encyclopediaFieldTitle": "Judul Artikel",
   "encyclopediaFieldTitlePlaceholder": "Contoh: Sejarah Istana Alwatzikoebillah",
@@ -6515,7 +6654,7 @@
   "@encyclopediaFieldSourceUrl": {
     "description": "Label field opsional link sumber usulan artikel"
   },
-  "encyclopediaFieldSourceUrlHint": "https:// (opsional)",
+  "encyclopediaFieldSourceUrlHint": "kompas.com atau https://... (opsional)",
   "@encyclopediaFieldSourceUrlHint": {
     "description": "Hint field link sumber usulan artikel"
   },
@@ -6527,7 +6666,7 @@
   "@encyclopediaSourceUrlClipboardEmpty": {
     "description": "Toast bila tempel link sumber ditekan tapi clipboard kosong"
   },
-  "encyclopediaFieldSourceUrlHttpsRequired": "Link sumber harus diawali https://",
+  "encyclopediaFieldSourceUrlHttpsRequired": "Link sumber tidak valid. Coba domain seperti kompas.com",
   "@encyclopediaFieldSourceUrlHttpsRequired": {
     "description": "Validasi link sumber usulan artikel harus https"
   },
@@ -6627,9 +6766,9 @@
   "@encyclopediaCoverRemoveFailed": {
     "description": "Toast saat submit usulan dengan sampul gagal upload"
   },
-  "markdownLinkChip": "<link>",
+  "markdownLinkChip": "Tautan",
   "@markdownLinkChip": {
-    "description": "Label chip pengganti URL panjang di body markdown"
+    "description": "Label chip fallback saat tautan markdown tanpa teks"
   },
   "markdownLinkChipSemantics": "Buka tautan",
   "@markdownLinkChipSemantics": {
@@ -6750,9 +6889,25 @@
   "mdEditorLinkLabel": "Teks tautan",
   "mdEditorLinkLabelHint": "Kata yang diketuk pembaca",
   "mdEditorLinkUrl": "Alamat",
-  "mdEditorLinkUrlHint": "https://",
+  "mdEditorLinkUrlHint": "kompas.com atau https://...",
   "mdEditorLinkInsert": "Sisipkan",
-  "mdEditorLinkInvalid": "Alamat harus diawali https://",
+  "mdEditorLinkEditTitle": "Edit tautan",
+  "@mdEditorLinkEditTitle": {
+    "description": "Judul sheet edit tautan Markdown"
+  },
+  "mdEditorLinkSave": "Simpan tautan",
+  "@mdEditorLinkSave": {
+    "description": "Tombol simpan atribut tautan Markdown"
+  },
+  "mdEditorLinkRemove": "Hapus tautan",
+  "@mdEditorLinkRemove": {
+    "description": "Tombol hapus span tautan dari markdown"
+  },
+  "mdEditorLinkEdit": "Edit tautan",
+  "@mdEditorLinkEdit": {
+    "description": "Semantics tombol edit tautan di strip inline"
+  },
+  "mdEditorLinkInvalid": "Alamat web tidak valid. Coba domain seperti kompas.com",
   "mdEditorList": "Daftar",
   "@mdEditorList": {
     "description": "Semantics tombol daftar di toolbar Markdown"
@@ -6780,6 +6935,50 @@
   "mdEditorTableCol2": "Kolom 2",
   "@mdEditorTableCol2": {
     "description": "Header default kolom 2 skeleton tabel Markdown"
+  },
+  "mdEditorTableAddRow": "Tambah baris",
+  "@mdEditorTableAddRow": {
+    "description": "Tombol tambah baris di editor tabel Markdown"
+  },
+  "mdEditorTableAddCol": "Tambah kolom",
+  "@mdEditorTableAddCol": {
+    "description": "Tombol tambah kolom di editor tabel Markdown"
+  },
+  "mdEditorTableRemoveRow": "Hapus baris akhir",
+  "@mdEditorTableRemoveRow": {
+    "description": "Tombol hapus baris terakhir di editor tabel Markdown"
+  },
+  "mdEditorTableRemoveCol": "Hapus kolom akhir",
+  "@mdEditorTableRemoveCol": {
+    "description": "Tombol hapus kolom terakhir di editor tabel Markdown"
+  },
+  "mdEditorTableApply": "Simpan tabel",
+  "@mdEditorTableApply": {
+    "description": "Tombol simpan grid tabel ke markdown"
+  },
+  "mdEditorTableEdit": "Edit tabel",
+  "@mdEditorTableEdit": {
+    "description": "Tombol buka editor visual saat caret di dalam blok tabel Markdown"
+  },
+  "mdEditorTableRemove": "Hapus tabel",
+  "@mdEditorTableRemove": {
+    "description": "Semantics tombol hapus blok tabel dari markdown"
+  },
+  "mdEditorTableRows": "Baris",
+  "@mdEditorTableRows": {
+    "description": "Label stepper jumlah baris di editor tabel Markdown"
+  },
+  "mdEditorTableColumns": "Kolom",
+  "@mdEditorTableColumns": {
+    "description": "Label stepper jumlah kolom di editor tabel Markdown"
+  },
+  "mdEditorTableSize": "{rows} × {cols}",
+  "@mdEditorTableSize": {
+    "description": "Badge ukuran tabel (baris × kolom) di overlay/sheet",
+    "placeholders": {
+      "rows": {"type": "int"},
+      "cols": {"type": "int"}
+    }
   },
   "mdEditorQuote": "Kutipan",
   "@mdEditorQuote": {
@@ -6809,6 +7008,30 @@
   "@mdEditorImageAlt": {
     "description": "Alt text default saat menyisipkan ![alt](url) di Markdown"
   },
+  "mdEditorImageEditTitle": "Edit gambar",
+  "@mdEditorImageEditTitle": {
+    "description": "Judul sheet edit gambar Markdown"
+  },
+  "mdEditorImageAltLabel": "Teks alt",
+  "@mdEditorImageAltLabel": {
+    "description": "Label field alt gambar Markdown"
+  },
+  "mdEditorImageSaveAlt": "Simpan alt",
+  "@mdEditorImageSaveAlt": {
+    "description": "Tombol simpan teks alt gambar Markdown"
+  },
+  "mdEditorImageReplace": "Ganti gambar",
+  "@mdEditorImageReplace": {
+    "description": "Tombol ganti file gambar Markdown"
+  },
+  "mdEditorImageRemove": "Hapus gambar",
+  "@mdEditorImageRemove": {
+    "description": "Tombol hapus span gambar dari markdown"
+  },
+  "mdEditorImageEdit": "Edit gambar",
+  "@mdEditorImageEdit": {
+    "description": "Semantics tombol edit gambar di strip inline"
+  },
   "mdEditorEmptyPreview": "Belum ada isi untuk dipratinjau",
   "@mdEditorEmptyPreview": {
     "description": "Empty state mode preview Markdown bila body kosong"
@@ -6824,6 +7047,22 @@
   "mdEditorRedo": "Ulangi",
   "@mdEditorRedo": {
     "description": "Semantics tombol redo di toolbar Markdown"
+  },
+  "mdEditorExitConfirmTitle": "Simpan perubahan dulu?",
+  "@mdEditorExitConfirmTitle": {
+    "description": "Judul sheet saat user keluar editor Markdown dengan draf belum disimpan"
+  },
+  "mdEditorExitConfirmBody": "Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.",
+  "@mdEditorExitConfirmBody": {
+    "description": "Isi sheet konfirmasi keluar editor Markdown"
+  },
+  "mdEditorExitSave": "Simpan dan keluar",
+  "@mdEditorExitSave": {
+    "description": "Aksi simpan draf lalu keluar dari editor Markdown"
+  },
+  "mdEditorExitDiscard": "Keluar tanpa simpan",
+  "@mdEditorExitDiscard": {
+    "description": "Aksi keluar editor Markdown dan buang perubahan baru"
   },
   "exploreCategoryKomunitas": "Komunitas",
   "exploreCategoryKomunitasSubtitle": "Grup warga dan kegiatan bersama",
@@ -7655,7 +7894,7 @@
   "@discussionWaitUpload": {},
   "discussionBodyRequired": "Tulis dulu pertanyaan atau cerita kamu ya",
   "@discussionBodyRequired": {},
-  "discussionLinkHttpsRequired": "Tautan harus memakai https://",
+  "discussionLinkHttpsRequired": "Tautan tidak valid. Coba domain seperti kompas.com",
   "@discussionLinkHttpsRequired": {},
   "discussionAllImagesFailed": "Semua gambar gagal",
   "@discussionAllImagesFailed": {},
@@ -7942,7 +8181,7 @@
   "@eventFormEndBeforeStart": {},
   "eventFormLocationRequired": "Tuliskan lokasi acaranya.",
   "@eventFormLocationRequired": {},
-  "eventFormLinkHttpsRequired": "Link sumber harus diawali https://",
+  "eventFormLinkHttpsRequired": "Link sumber tidak valid. Coba domain seperti kompas.com",
   "@eventFormLinkHttpsRequired": {},
   "eventFormWaitUpload": "Tunggu upload poster selesai.",
   "@eventFormWaitUpload": {},
@@ -8028,7 +8267,7 @@
   "@eventFormSourceHint": {},
   "eventFormSourceLinkLabel": "Link sumber",
   "@eventFormSourceLinkLabel": {},
-  "eventFormSourceLinkHint": "https:// (opsional)",
+  "eventFormSourceLinkHint": "kompas.com atau https://... (opsional)",
   "@eventFormSourceLinkHint": {},
   "eventFormCreditLabel": "Kredit penerbit",
   "@eventFormCreditLabel": {},
@@ -9249,6 +9488,14 @@
   "@pendingCheckAudioBody": {},
   "cropPhotoTitle": "Potong foto",
   "@cropPhotoTitle": {},
+  "cropPhotoPanHint": "Geser foto untuk mengatur posisi di bingkai.",
+  "@cropPhotoPanHint": {
+    "description": "Petunjuk pan foto di halaman crop rasio tetap"
+  },
+  "cropPhotoFreeHint": "Geser atau ubah ukuran kotak potongan.",
+  "@cropPhotoFreeHint": {
+    "description": "Petunjuk drag/resize kotak di halaman crop mode Bebas"
+  },
   "commonSaving": "Menyimpan...",
   "@commonSaving": {},
   "imageSheetExplorer": "Explorer",
@@ -9572,6 +9819,30 @@
   "jinyeDetailTitle": "Jinye",
   "@jinyeDetailTitle": {
     "description": "Judul halaman detail Jinye"
+  },
+  "jinyeCircleHeading": "Jinye biak",
+  "@jinyeCircleHeading": {
+    "description": "Judul strip circle Jinye di beranda, di atas Aktivitas terbaru"
+  },
+  "jinyeCircleViewJinye": "Lihat Jinye",
+  "@jinyeCircleViewJinye": {
+    "description": "CTA di viewer circle: buka detail Jinye (bukan label diskusi)"
+  },
+  "jinyeCircleCreateNew": "Baru",
+  "@jinyeCircleCreateNew": {
+    "description": "CTA ringkas di viewer circle: buat Jinye baru (milik sendiri)"
+  },
+  "jinyeCircleComment": "Komentar",
+  "@jinyeCircleComment": {
+    "description": "Shortcut di viewer circle: buka sheet komentar/diskusi Jinye"
+  },
+  "jinyeCircleViewersTitle": "Yang melihat",
+  "@jinyeCircleViewersTitle": {
+    "description": "Judul bottom sheet daftar viewers Jinye circle (author)"
+  },
+  "jinyeCircleViewersEmpty": "Belum ada yang melihat",
+  "@jinyeCircleViewersEmpty": {
+    "description": "Empty state sheet viewers Jinye circle"
   },
   "jinyeDetailLoadFailed": "Gagal memuat Jinye",
   "@jinyeDetailLoadFailed": {
@@ -10365,6 +10636,43 @@
     "description": "Teks tombol komentar di pratinjau foto saat sudah ada komentar",
     "placeholders": {
       "count": {
+        "type": "String"
+      }
+    }
+  },
+  "photoLoveLoginTitle": "Masuk dulu ya",
+  "@photoLoveLoginTitle": {
+    "description": "Judul sheet login sebelum menyukai foto"
+  },
+  "photoLoveLoginBody": "Masuk dulu untuk menyukai foto ini.",
+  "@photoLoveLoginBody": {
+    "description": "Isi sheet login sebelum menyukai foto"
+  },
+  "photoLoveToggleFailed": "Gagal memperbarui suka. Coba lagi ya.",
+  "@photoLoveToggleFailed": {
+    "description": "Toast gagal toggle suka foto"
+  },
+  "photoLoveAction": "Suka",
+  "@photoLoveAction": {
+    "description": "Teks tombol suka di pratinjau foto saat belum ada suka"
+  },
+  "photoLoveCount": "{count} suka",
+  "@photoLoveCount": {
+    "description": "Teks tombol suka di pratinjau foto saat sudah ada suka",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "photoLoveSemantics": "Suka foto: {count}, kamu menyukai: {loved}",
+  "@photoLoveSemantics": {
+    "description": "Semantics tombol suka di pratinjau foto",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "loved": {
         "type": "String"
       }
     }

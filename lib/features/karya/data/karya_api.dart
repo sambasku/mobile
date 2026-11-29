@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import '../../../core/utils/https_url.dart';
 import '../domain/karya.dart';
 
 class KaryaException implements Exception {
@@ -429,14 +430,11 @@ Map<String, dynamic> karyaPayloadWire({
   };
 }
 
-/// `true` hanya untuk URL https yang punya host.
-bool isKaryaHttpsUrl(String raw) {
-  final uri = Uri.tryParse(raw.trim());
-  return uri != null && uri.isScheme('https') && uri.host.isNotEmpty;
-}
+/// `true` bila URL bisa dinormalisasi ke https (termasuk bare host).
+bool isKaryaHttpsUrl(String raw) => isHttpsUrl(raw);
 
 /// Tautan form cepat `kind=new`.
-/// `null` = ada URL terisi yang bukan https. List kosong = tidak ada tautan.
+/// `null` = ada URL terisi yang tidak valid. List kosong = tidak ada tautan.
 List<Map<String, dynamic>>? quickKaryaAccessLinks({
   required String kind,
   required String primaryUrl,
@@ -447,23 +445,25 @@ List<Map<String, dynamic>>? quickKaryaAccessLinks({
   final links = <Map<String, dynamic>>[];
   final primary = primaryUrl.trim();
   if (primary.isNotEmpty) {
-    if (!isKaryaHttpsUrl(primary)) return null;
+    final normalized = normalizeHttpsUrl(primary);
+    if (normalized == null) return null;
     final film = kind == 'film';
     links.add({
       'kind': film ? 'watch' : 'listen',
       'label': film ? watchLabel : listenLabel,
-      'url': primary,
+      'url': normalized,
       'is_primary': true,
     });
   }
   if (kind == 'film') {
     final trailer = trailerUrl.trim();
     if (trailer.isNotEmpty) {
-      if (!isKaryaHttpsUrl(trailer)) return null;
+      final normalized = normalizeHttpsUrl(trailer);
+      if (normalized == null) return null;
       links.add({
         'kind': 'trailer',
         'label': 'Trailer',
-        'url': trailer,
+        'url': normalized,
         'is_primary': false,
       });
     }

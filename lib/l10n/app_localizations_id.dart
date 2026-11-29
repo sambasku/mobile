@@ -1443,6 +1443,105 @@ class AppLocalizationsId extends AppLocalizations {
   String get aboutOpenWebsiteTooltip => 'Buka website';
 
   @override
+  String get aboutOpenEmailFailed => 'Tidak bisa membuka aplikasi email';
+
+  @override
+  String get aboutContributeWhoTitle => 'Siapa yang bisa terlibat';
+
+  @override
+  String get aboutContributeWhoIntro =>
+      'Kami terbuka untuk banyak keahlian. Kalau minatmu ada di daftar ini - atau dekat dengannya - ceritakan lewat email di bawah.';
+
+  @override
+  String get aboutContributeSectorCultureTitle => 'Penggiat budaya';
+
+  @override
+  String get aboutContributeSectorCultureBody =>
+      'Adat, seni, sejarah lokal, dan praktik budaya Sambas.';
+
+  @override
+  String get aboutContributeSectorLanguageTitle => 'Bahasa';
+
+  @override
+  String get aboutContributeSectorLanguageBody =>
+      'Penutur, peneliti, atau pengajar bahasa Sambas dan padanan.';
+
+  @override
+  String get aboutContributeSectorProgrammerTitle => 'Programmer';
+
+  @override
+  String get aboutContributeSectorProgrammerBody =>
+      'Mobile, web, API, infrastruktur, dan tooling open source.';
+
+  @override
+  String get aboutContributeSectorDataTitle => 'Data analis';
+
+  @override
+  String get aboutContributeSectorDataBody =>
+      'Kualitas data kamus, struktur entri, dan insight dari aktivitas warga.';
+
+  @override
+  String get aboutContributeSectorDesignTitle => 'Designer';
+
+  @override
+  String get aboutContributeSectorDesignBody =>
+      'UI/UX, ilustrasi, identitas visual, dan aset share.';
+
+  @override
+  String get aboutContributeSectorWritingTitle => 'Penulis & editorial';
+
+  @override
+  String get aboutContributeSectorWritingBody =>
+      'Salinan UI, ensiklopedia, panduan kontribusi, dan review teks.';
+
+  @override
+  String get aboutContributeSectorMediaTitle => 'Foto, audio & dokumentasi';
+
+  @override
+  String get aboutContributeSectorMediaBody =>
+      'Foto lapangan, rekaman ucapan, video singkat, dan arsip visual.';
+
+  @override
+  String get aboutContributeSectorCommunityTitle => 'Komunitas & relawan';
+
+  @override
+  String get aboutContributeSectorCommunityBody =>
+      'Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.';
+
+  @override
+  String get aboutContributeSectorMapTitle => 'Pemetaan & tempat';
+
+  @override
+  String get aboutContributeSectorMapBody =>
+      'Peta wisata, usaha, kuliner, dan data wilayah Sambas.';
+
+  @override
+  String get aboutContributeWhoEntryAction => 'Lihat peluang';
+
+  @override
+  String get aboutTeamCtaTitle => 'Tertarik untuk ikut berkontribusi?';
+
+  @override
+  String get aboutTeamCtaBody =>
+      'Ceritakan sedikit tentang dirimu dan hal yang ingin kamu bagikan bersama kami.';
+
+  @override
+  String get aboutTeamCtaAction => 'Kirim email';
+
+  @override
+  String get aboutTeamCtaEmail => 'mail@sambasku.com';
+
+  @override
+  String get aboutVerifierCtaTitle => 'Mau jadi verifikator?';
+
+  @override
+  String get aboutVerifierCtaBody =>
+      'Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.';
+
+  @override
+  String get aboutVerifierCtaAction => 'Ajukan diri';
+
+  @override
   String updateAvailableTitle(String version) {
     return 'Versi $version sudah tersedia';
   }
@@ -6711,6 +6810,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get notificationTypeClap => 'Clap';
 
   @override
+  String get notificationTypePhotoLove => 'Suka foto';
+
+  @override
   String get notificationTypeExample => 'Contoh';
 
   @override
@@ -7182,10 +7284,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get usahaFormPhone => 'No. HP';
 
   @override
-  String get usahaFormWebsite => 'Website (https)';
+  String get usahaFormWebsite => 'Website';
 
   @override
-  String get usahaFormSocial => 'Media sosial (https)';
+  String get usahaFormSocial => 'Media sosial';
+
+  @override
+  String get usahaFormWebsiteHint => 'kompas.com atau https://...';
+
+  @override
+  String get usahaFormSocialHint => 'instagram.com/... atau https://...';
+
+  @override
+  String get usahaFormUrlInvalid =>
+      'Alamat website/sosial tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get usahaFormClaim => 'Ini usaha saya';
@@ -8334,7 +8446,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFormAccessUrlInvalid =>
-      'Tautan tidak valid. Pakai https yang lengkap ya.';
+      'Tautan tidak valid. Coba domain seperti youtube.com';
 
   @override
   String get karyaFormWaitUpload => 'Tunggu upload cover selesai';
@@ -8527,7 +8639,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get contentRelatedSearchHint => 'Ketik minimal 2 huruf…';
+  String get contentRelatedSearchHint => 'Cari atau gulir daftar…';
 
   @override
   String get contentRelatedSearchEmpty => 'Tidak ada hasil. Coba kata lain.';
@@ -8567,6 +8679,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get encyclopediaProposeEdit => 'Usulkan perbaikan';
 
   @override
+  String get encyclopediaHistoryBody =>
+      'Lihat apa saja yang berubah di artikel ini.';
+
+  @override
   String get encyclopediaContributeIntro =>
       'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.';
 
@@ -8600,7 +8716,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get encyclopediaFieldSourceUrl => 'Link sumber';
 
   @override
-  String get encyclopediaFieldSourceUrlHint => 'https:// (opsional)';
+  String get encyclopediaFieldSourceUrlHint =>
+      'kompas.com atau https://... (opsional)';
 
   @override
   String get encyclopediaSourceUrlPaste => 'Tempel';
@@ -8610,7 +8727,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get encyclopediaFieldSourceUrlHttpsRequired =>
-      'Link sumber harus diawali https://';
+      'Link sumber tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get encyclopediaStatusNeedsRevision => 'Perlu revisi';
@@ -8731,7 +8848,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Hapus sampul yang gagal diunggah dulu';
 
   @override
-  String get markdownLinkChip => '<link>';
+  String get markdownLinkChip => 'Tautan';
 
   @override
   String get markdownLinkChipSemantics => 'Buka tautan';
@@ -8836,13 +8953,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get mdEditorLinkUrl => 'Alamat';
 
   @override
-  String get mdEditorLinkUrlHint => 'https://';
+  String get mdEditorLinkUrlHint => 'kompas.com atau https://...';
 
   @override
   String get mdEditorLinkInsert => 'Sisipkan';
 
   @override
-  String get mdEditorLinkInvalid => 'Alamat harus diawali https://';
+  String get mdEditorLinkEditTitle => 'Edit tautan';
+
+  @override
+  String get mdEditorLinkSave => 'Simpan tautan';
+
+  @override
+  String get mdEditorLinkRemove => 'Hapus tautan';
+
+  @override
+  String get mdEditorLinkEdit => 'Edit tautan';
+
+  @override
+  String get mdEditorLinkInvalid =>
+      'Alamat web tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get mdEditorList => 'Daftar';
@@ -8866,6 +8996,38 @@ class AppLocalizationsId extends AppLocalizations {
   String get mdEditorTableCol2 => 'Kolom 2';
 
   @override
+  String get mdEditorTableAddRow => 'Tambah baris';
+
+  @override
+  String get mdEditorTableAddCol => 'Tambah kolom';
+
+  @override
+  String get mdEditorTableRemoveRow => 'Hapus baris akhir';
+
+  @override
+  String get mdEditorTableRemoveCol => 'Hapus kolom akhir';
+
+  @override
+  String get mdEditorTableApply => 'Simpan tabel';
+
+  @override
+  String get mdEditorTableEdit => 'Edit tabel';
+
+  @override
+  String get mdEditorTableRemove => 'Hapus tabel';
+
+  @override
+  String get mdEditorTableRows => 'Baris';
+
+  @override
+  String get mdEditorTableColumns => 'Kolom';
+
+  @override
+  String mdEditorTableSize(int rows, int cols) {
+    return '$rows × $cols';
+  }
+
+  @override
   String get mdEditorQuote => 'Kutipan';
 
   @override
@@ -8887,6 +9049,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get mdEditorImageAlt => 'gambar';
 
   @override
+  String get mdEditorImageEditTitle => 'Edit gambar';
+
+  @override
+  String get mdEditorImageAltLabel => 'Teks alt';
+
+  @override
+  String get mdEditorImageSaveAlt => 'Simpan alt';
+
+  @override
+  String get mdEditorImageReplace => 'Ganti gambar';
+
+  @override
+  String get mdEditorImageRemove => 'Hapus gambar';
+
+  @override
+  String get mdEditorImageEdit => 'Edit gambar';
+
+  @override
   String get mdEditorEmptyPreview => 'Belum ada isi untuk dipratinjau';
 
   @override
@@ -8898,6 +9078,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mdEditorRedo => 'Ulangi';
+
+  @override
+  String get mdEditorExitConfirmTitle => 'Simpan perubahan dulu?';
+
+  @override
+  String get mdEditorExitConfirmBody =>
+      'Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.';
+
+  @override
+  String get mdEditorExitSave => 'Simpan dan keluar';
+
+  @override
+  String get mdEditorExitDiscard => 'Keluar tanpa simpan';
 
   @override
   String get exploreCategoryKomunitas => 'Komunitas';
@@ -10495,7 +10688,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Tulis dulu pertanyaan atau cerita kamu ya';
 
   @override
-  String get discussionLinkHttpsRequired => 'Tautan harus memakai https://';
+  String get discussionLinkHttpsRequired =>
+      'Tautan tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get discussionAllImagesFailed => 'Semua gambar gagal';
@@ -10898,7 +11092,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get eventFormLocationRequired => 'Tuliskan lokasi acaranya.';
 
   @override
-  String get eventFormLinkHttpsRequired => 'Link sumber harus diawali https://';
+  String get eventFormLinkHttpsRequired =>
+      'Link sumber tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get eventFormWaitUpload => 'Tunggu upload poster selesai.';
@@ -10997,7 +11192,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get eventFormSourceLinkLabel => 'Link sumber';
 
   @override
-  String get eventFormSourceLinkHint => 'https:// (opsional)';
+  String get eventFormSourceLinkHint =>
+      'kompas.com atau https://... (opsional)';
 
   @override
   String get eventFormCreditLabel => 'Kredit penerbit';
@@ -12470,6 +12666,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get cropPhotoTitle => 'Potong foto';
 
   @override
+  String get cropPhotoPanHint => 'Geser foto untuk mengatur posisi di bingkai.';
+
+  @override
+  String get cropPhotoFreeHint => 'Geser atau ubah ukuran kotak potongan.';
+
+  @override
   String get commonSaving => 'Menyimpan...';
 
   @override
@@ -12748,6 +12950,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeDetailTitle => 'Jinye';
+
+  @override
+  String get jinyeCircleHeading => 'Jinye biak';
+
+  @override
+  String get jinyeCircleViewJinye => 'Lihat Jinye';
+
+  @override
+  String get jinyeCircleCreateNew => 'Baru';
+
+  @override
+  String get jinyeCircleComment => 'Komentar';
+
+  @override
+  String get jinyeCircleViewersTitle => 'Yang melihat';
+
+  @override
+  String get jinyeCircleViewersEmpty => 'Belum ada yang melihat';
 
   @override
   String get jinyeDetailLoadFailed => 'Gagal memuat Jinye';
@@ -13390,6 +13610,28 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String photoCommentsCount(String count) {
     return '$count komentar';
+  }
+
+  @override
+  String get photoLoveLoginTitle => 'Masuk dulu ya';
+
+  @override
+  String get photoLoveLoginBody => 'Masuk dulu untuk menyukai foto ini.';
+
+  @override
+  String get photoLoveToggleFailed => 'Gagal memperbarui suka. Coba lagi ya.';
+
+  @override
+  String get photoLoveAction => 'Suka';
+
+  @override
+  String photoLoveCount(String count) {
+    return '$count suka';
+  }
+
+  @override
+  String photoLoveSemantics(String count, String loved) {
+    return 'Suka foto: $count, kamu menyukai: $loved';
   }
 
   @override
@@ -16146,6 +16388,105 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get aboutOpenWebsiteTooltip => 'Buka website';
+
+  @override
+  String get aboutOpenEmailFailed => 'Tidak bisa membuka aplikasi email';
+
+  @override
+  String get aboutContributeWhoTitle => 'Siapa yang bisa terlibat';
+
+  @override
+  String get aboutContributeWhoIntro =>
+      'Kami terbuka untuk banyak keahlian. Kalau minatmu ada di daftar ini - atau dekat dengannya - ceritakan lewat email di bawah.';
+
+  @override
+  String get aboutContributeSectorCultureTitle => 'Penggiat budaya';
+
+  @override
+  String get aboutContributeSectorCultureBody =>
+      'Adat, seni, sejarah lokal, dan praktik budaya Sambas.';
+
+  @override
+  String get aboutContributeSectorLanguageTitle => 'Bahasa';
+
+  @override
+  String get aboutContributeSectorLanguageBody =>
+      'Penutur, peneliti, atau pengajar bahasa Sambas dan padanan.';
+
+  @override
+  String get aboutContributeSectorProgrammerTitle => 'Programmer';
+
+  @override
+  String get aboutContributeSectorProgrammerBody =>
+      'Mobile, web, API, infrastruktur, dan tooling open source.';
+
+  @override
+  String get aboutContributeSectorDataTitle => 'Data analis';
+
+  @override
+  String get aboutContributeSectorDataBody =>
+      'Kualitas data kamus, struktur entri, dan insight dari aktivitas warga.';
+
+  @override
+  String get aboutContributeSectorDesignTitle => 'Designer';
+
+  @override
+  String get aboutContributeSectorDesignBody =>
+      'UI/UX, ilustrasi, identitas visual, dan aset share.';
+
+  @override
+  String get aboutContributeSectorWritingTitle => 'Penulis & editorial';
+
+  @override
+  String get aboutContributeSectorWritingBody =>
+      'Salinan UI, ensiklopedia, panduan kontribusi, dan review teks.';
+
+  @override
+  String get aboutContributeSectorMediaTitle => 'Foto, audio & dokumentasi';
+
+  @override
+  String get aboutContributeSectorMediaBody =>
+      'Foto lapangan, rekaman ucapan, video singkat, dan arsip visual.';
+
+  @override
+  String get aboutContributeSectorCommunityTitle => 'Komunitas & relawan';
+
+  @override
+  String get aboutContributeSectorCommunityBody =>
+      'Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.';
+
+  @override
+  String get aboutContributeSectorMapTitle => 'Pemetaan & tempat';
+
+  @override
+  String get aboutContributeSectorMapBody =>
+      'Peta wisata, usaha, kuliner, dan data wilayah Sambas.';
+
+  @override
+  String get aboutContributeWhoEntryAction => 'Lihat peluang';
+
+  @override
+  String get aboutTeamCtaTitle => 'Tertarik untuk ikut berkontribusi?';
+
+  @override
+  String get aboutTeamCtaBody =>
+      'Ceritakan sedikit tentang dirimu dan hal yang ingin kamu bagikan bersama kami.';
+
+  @override
+  String get aboutTeamCtaAction => 'Kirim email';
+
+  @override
+  String get aboutTeamCtaEmail => 'mail@sambasku.com';
+
+  @override
+  String get aboutVerifierCtaTitle => 'Mau jadi verifikator?';
+
+  @override
+  String get aboutVerifierCtaBody =>
+      'Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.';
+
+  @override
+  String get aboutVerifierCtaAction => 'Ajukan diri';
 
   @override
   String updateAvailableTitle(String version) {
@@ -21332,6 +21673,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get notificationTypeClap => 'Clap';
 
   @override
+  String get notificationTypePhotoLove => 'Suka foto';
+
+  @override
   String get notificationTypeExample => 'Contoh';
 
   @override
@@ -21803,10 +22147,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get usahaFormPhone => 'No. HP';
 
   @override
-  String get usahaFormWebsite => 'Website (https)';
+  String get usahaFormWebsite => 'Website';
 
   @override
-  String get usahaFormSocial => 'Media sosial (https)';
+  String get usahaFormSocial => 'Media sosial';
+
+  @override
+  String get usahaFormWebsiteHint => 'kompas.com atau https://...';
+
+  @override
+  String get usahaFormSocialHint => 'instagram.com/... atau https://...';
+
+  @override
+  String get usahaFormUrlInvalid =>
+      'Alamat website/sosial tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get usahaFormClaim => 'Ini usaha saya';
@@ -22955,7 +23309,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFormAccessUrlInvalid =>
-      'Tautan tidak valid. Pakai https yang lengkap ya.';
+      'Tautan tidak valid. Coba domain seperti youtube.com';
 
   @override
   String get karyaFormWaitUpload => 'Tunggu upload cover selesai';
@@ -23148,7 +23502,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get contentRelatedSearchHint => 'Ketik minimal 2 huruf…';
+  String get contentRelatedSearchHint => 'Cari atau gulir daftar…';
 
   @override
   String get contentRelatedSearchEmpty => 'Tidak ada hasil. Coba kata lain.';
@@ -23188,6 +23542,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get encyclopediaProposeEdit => 'Usulkan perbaikan';
 
   @override
+  String get encyclopediaHistoryBody =>
+      'Lihat apa saja yang berubah di artikel ini.';
+
+  @override
   String get encyclopediaContributeIntro =>
       'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.';
 
@@ -23221,7 +23579,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get encyclopediaFieldSourceUrl => 'Link sumber';
 
   @override
-  String get encyclopediaFieldSourceUrlHint => 'https:// (opsional)';
+  String get encyclopediaFieldSourceUrlHint =>
+      'kompas.com atau https://... (opsional)';
 
   @override
   String get encyclopediaSourceUrlPaste => 'Tempel';
@@ -23231,7 +23590,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get encyclopediaFieldSourceUrlHttpsRequired =>
-      'Link sumber harus diawali https://';
+      'Link sumber tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get encyclopediaStatusNeedsRevision => 'Perlu revisi';
@@ -23352,7 +23711,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Hapus sampul yang gagal diunggah dulu';
 
   @override
-  String get markdownLinkChip => '<link>';
+  String get markdownLinkChip => 'Tautan';
 
   @override
   String get markdownLinkChipSemantics => 'Buka tautan';
@@ -23457,13 +23816,26 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get mdEditorLinkUrl => 'Alamat';
 
   @override
-  String get mdEditorLinkUrlHint => 'https://';
+  String get mdEditorLinkUrlHint => 'kompas.com atau https://...';
 
   @override
   String get mdEditorLinkInsert => 'Sisipkan';
 
   @override
-  String get mdEditorLinkInvalid => 'Alamat harus diawali https://';
+  String get mdEditorLinkEditTitle => 'Edit tautan';
+
+  @override
+  String get mdEditorLinkSave => 'Simpan tautan';
+
+  @override
+  String get mdEditorLinkRemove => 'Hapus tautan';
+
+  @override
+  String get mdEditorLinkEdit => 'Edit tautan';
+
+  @override
+  String get mdEditorLinkInvalid =>
+      'Alamat web tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get mdEditorList => 'Daftar';
@@ -23487,6 +23859,38 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get mdEditorTableCol2 => 'Kolom 2';
 
   @override
+  String get mdEditorTableAddRow => 'Tambah baris';
+
+  @override
+  String get mdEditorTableAddCol => 'Tambah kolom';
+
+  @override
+  String get mdEditorTableRemoveRow => 'Hapus baris akhir';
+
+  @override
+  String get mdEditorTableRemoveCol => 'Hapus kolom akhir';
+
+  @override
+  String get mdEditorTableApply => 'Simpan tabel';
+
+  @override
+  String get mdEditorTableEdit => 'Edit tabel';
+
+  @override
+  String get mdEditorTableRemove => 'Hapus tabel';
+
+  @override
+  String get mdEditorTableRows => 'Baris';
+
+  @override
+  String get mdEditorTableColumns => 'Kolom';
+
+  @override
+  String mdEditorTableSize(int rows, int cols) {
+    return '$rows × $cols';
+  }
+
+  @override
   String get mdEditorQuote => 'Kutipan';
 
   @override
@@ -23508,6 +23912,24 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get mdEditorImageAlt => 'gambar';
 
   @override
+  String get mdEditorImageEditTitle => 'Edit gambar';
+
+  @override
+  String get mdEditorImageAltLabel => 'Teks alt';
+
+  @override
+  String get mdEditorImageSaveAlt => 'Simpan alt';
+
+  @override
+  String get mdEditorImageReplace => 'Ganti gambar';
+
+  @override
+  String get mdEditorImageRemove => 'Hapus gambar';
+
+  @override
+  String get mdEditorImageEdit => 'Edit gambar';
+
+  @override
   String get mdEditorEmptyPreview => 'Belum ada isi untuk dipratinjau';
 
   @override
@@ -23519,6 +23941,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get mdEditorRedo => 'Ulangi';
+
+  @override
+  String get mdEditorExitConfirmTitle => 'Simpan perubahan dulu?';
+
+  @override
+  String get mdEditorExitConfirmBody =>
+      'Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.';
+
+  @override
+  String get mdEditorExitSave => 'Simpan dan keluar';
+
+  @override
+  String get mdEditorExitDiscard => 'Keluar tanpa simpan';
 
   @override
   String get exploreCategoryKomunitas => 'Komunitas';
@@ -25116,7 +25551,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tulis dulu pertanyaan atau cerita kamu ya';
 
   @override
-  String get discussionLinkHttpsRequired => 'Tautan harus memakai https://';
+  String get discussionLinkHttpsRequired =>
+      'Tautan tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get discussionAllImagesFailed => 'Semua gambar gagal';
@@ -25519,7 +25955,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get eventFormLocationRequired => 'Tuliskan lokasi acaranya.';
 
   @override
-  String get eventFormLinkHttpsRequired => 'Link sumber harus diawali https://';
+  String get eventFormLinkHttpsRequired =>
+      'Link sumber tidak valid. Coba domain seperti kompas.com';
 
   @override
   String get eventFormWaitUpload => 'Tunggu upload poster selesai.';
@@ -25618,7 +26055,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get eventFormSourceLinkLabel => 'Link sumber';
 
   @override
-  String get eventFormSourceLinkHint => 'https:// (opsional)';
+  String get eventFormSourceLinkHint =>
+      'kompas.com atau https://... (opsional)';
 
   @override
   String get eventFormCreditLabel => 'Kredit penerbit';
@@ -27091,6 +27529,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get cropPhotoTitle => 'Potong foto';
 
   @override
+  String get cropPhotoPanHint => 'Geser foto untuk mengatur posisi di bingkai.';
+
+  @override
+  String get cropPhotoFreeHint => 'Geser atau ubah ukuran kotak potongan.';
+
+  @override
   String get commonSaving => 'Menyimpan...';
 
   @override
@@ -27369,6 +27813,24 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeDetailTitle => 'Jinye';
+
+  @override
+  String get jinyeCircleHeading => 'Jinye biak';
+
+  @override
+  String get jinyeCircleViewJinye => 'Lihat Jinye';
+
+  @override
+  String get jinyeCircleCreateNew => 'Baru';
+
+  @override
+  String get jinyeCircleComment => 'Komentar';
+
+  @override
+  String get jinyeCircleViewersTitle => 'Yang melihat';
+
+  @override
+  String get jinyeCircleViewersEmpty => 'Belum ada yang melihat';
 
   @override
   String get jinyeDetailLoadFailed => 'Gagal memuat Jinye';
@@ -28011,6 +28473,28 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String photoCommentsCount(String count) {
     return '$count komentar';
+  }
+
+  @override
+  String get photoLoveLoginTitle => 'Masuk dulu ya';
+
+  @override
+  String get photoLoveLoginBody => 'Masuk dulu untuk menyukai foto ini.';
+
+  @override
+  String get photoLoveToggleFailed => 'Gagal memperbarui suka. Coba lagi ya.';
+
+  @override
+  String get photoLoveAction => 'Suka';
+
+  @override
+  String photoLoveCount(String count) {
+    return '$count suka';
+  }
+
+  @override
+  String photoLoveSemantics(String count, String loved) {
+    return 'Suka foto: $count, kamu menyukai: $loved';
   }
 
   @override

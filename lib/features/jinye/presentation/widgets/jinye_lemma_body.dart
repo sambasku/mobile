@@ -10,8 +10,21 @@ import '../../../../shared/widgets/thread_message.dart';
 import '../../domain/jinye_models.dart';
 import 'jinye_link_lemma_sheet.dart';
 
+/// Username dari token yang diawali `@…` (bukan `anonim`), atau null.
+String? jinyeMentionUsernameFromToken(String text) {
+  final match = threadMentionUsernamePattern.firstMatch(text);
+  if (match == null || match.start != 0) return null;
+  final username = match.group(1)!;
+  if (username.toLowerCase() == 'anonim') return null;
+  return username;
+}
+
+/// Token diawali `@` = mention / bukan lemma (jangan buka sheet makna).
+bool jinyeTokenLooksLikeMention(String text) => text.startsWith('@');
+
 /// Body Jinye dengan highlight span lemma + tap per kata.
 ///
+/// - Token diawali `@` → [onMentionTap] (profil), bukan lemma
 /// - Tap kata (ter-link / belum) → [onWordTap] bila ada
 /// - Tanpa [onWordTap]: tap span ter-link → detail kata (fallback)
 /// - Long-press span → [onLinkLongPress]
@@ -23,6 +36,7 @@ class JinyeLemmaBody extends StatefulWidget {
     this.style,
     this.onLinkLongPress,
     this.onWordTap,
+    this.onMentionTap,
   });
 
   final String body;
@@ -33,6 +47,9 @@ class JinyeLemmaBody extends StatefulWidget {
   /// Tap satu kata (token whitespace). [link] non-null bila span sudah tertaut.
   final void Function(JinyeSpanSelection span, JinyeLemmaLink? link)?
   onWordTap;
+
+  /// Tap `@username` → navigasi profil (tanpa bottomsheet lemma).
+  final ValueChanged<String>? onMentionTap;
 
   @override
   State<JinyeLemmaBody> createState() => _JinyeLemmaBodyState();
@@ -181,9 +198,36 @@ class _JinyeLemmaBodyState extends State<JinyeLemmaBody> {
 
     // Recognizer dibuat ulang tiap build supaya closure pakai callback terbaru.
     _clearRecognizers();
+    final mentionStyle = base.copyWith(
+      color: theme.colors.primary,
+      fontWeight: FontWeight.w600,
+    );
     final spans = <InlineSpan>[];
     for (final piece in _pieces) {
       final text = widget.body.substring(piece.start, piece.end);
+      // `@…` tidak boleh jatuh ke onWordTap / lemma sheet.
+      if (jinyeTokenLooksLikeMention(text)) {
+        final mentionUser = jinyeMentionUsernameFromToken(text);
+        if (mentionUser != null && widget.onMentionTap != null) {
+          final recognizer = TapGestureRecognizer()
+            ..onTap = () {
+              if (!mounted) return;
+              widget.onMentionTap!(mentionUser);
+            };
+          _recognizers.add(recognizer);
+          spans.add(
+            TextSpan(text: text, style: mentionStyle, recognizer: recognizer),
+          );
+        } else {
+          spans.add(
+            TextSpan(
+              text: text,
+              style: mentionUser != null ? mentionStyle : null,
+            ),
+          );
+        }
+        continue;
+      }
       switch (piece.kind) {
         case _PieceKind.link:
           final link = piece.link!;
@@ -364,6 +408,7 @@ class ThreadLemmaBody extends StatelessWidget {
         style: style,
         onLinkLongPress: onLinkLongPress,
         onWordTap: onWordTap,
+        onMentionTap: onMentionTap,
       );
     }
 
@@ -403,6 +448,7 @@ class ThreadLemmaBody extends StatelessWidget {
                       ),
                       link != null ? _offsetLemmaLink(link, offset) : null,
                     ),
+            onMentionTap: onMentionTap,
           ),
         ],
       ],

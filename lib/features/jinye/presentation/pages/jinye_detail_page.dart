@@ -238,6 +238,8 @@ class JinyeDetailPage extends ConsumerWidget {
                         .where((l) => l.commentId == null)
                         .toList(),
                     style: theme.typography.body.md,
+                    onMentionTap: (mentionedUsername) =>
+                        UserProfileRouter.open(context, mentionedUsername),
                     onLinkLongPress: (link) => _showLemmaLinkActions(
                       context,
                       ref,
@@ -377,6 +379,12 @@ Future<void> _showWordMeaningFromUi(
   JinyeLemmaLink? link,
   required bool isAuth,
 }) async {
+  final mention = jinyeMentionUsernameFromToken(span.text);
+  if (mention != null) {
+    UserProfileRouter.open(context, mention);
+    return;
+  }
+  if (jinyeTokenLooksLikeMention(span.text)) return;
   final result = await showJinyeWordMeaningSheet(
     context,
     jinyeId: item.id,

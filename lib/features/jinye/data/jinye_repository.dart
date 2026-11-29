@@ -147,6 +147,55 @@ class JinyeRepository {
     return JinyePage(items: items, nextCursor: next);
   }
 
+  Future<JinyeCirclePage> listCircles({int limit = 50}) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '$_base/circles',
+      queryParameters: {'limit': limit},
+    );
+    final data = res.data?['data'];
+    if (data is! Map<String, dynamic>) {
+      throw DioException(
+        requestOptions: res.requestOptions,
+        message: l10n.jinyeResponseIncomplete,
+      );
+    }
+    return JinyeCirclePage.fromJson(data);
+  }
+
+  Future<void> recordView(String id) async {
+    await _dio.post<void>('$_base/$id/views');
+  }
+
+  Future<JinyeViewerPage> listViewers(
+    String id, {
+    int limit = 20,
+    String? cursor,
+  }) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '$_base/$id/viewers',
+      queryParameters: {
+        'limit': limit,
+        if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+      },
+    );
+    final raw = res.data?['data'];
+    final meta = res.data?['meta'];
+    if (raw is! List || meta is! Map) {
+      throw DioException(
+        requestOptions: res.requestOptions,
+        message: l10n.jinyeResponseIncomplete,
+      );
+    }
+    return JinyeViewerPage(
+      items: raw
+          .whereType<Map<String, dynamic>>()
+          .map(JinyeViewer.fromJson)
+          .toList(),
+      nextCursor: meta['next_cursor'] as String?,
+      hasMore: meta['has_more'] == true,
+    );
+  }
+
   Future<JinyeItem> getDetail(String id) async {
     final res = await _dio.get<Map<String, dynamic>>('$_base/$id');
     final data = res.data?['data'];

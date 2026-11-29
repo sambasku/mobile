@@ -107,7 +107,7 @@ void main() {
     expect(links!.single['kind'], 'trailer');
   });
 
-  test('quickKaryaAccessLinks null bila URL bukan https', () {
+  test('quickKaryaAccessLinks null bila URL tidak valid', () {
     expect(
       quickKaryaAccessLinks(
         kind: 'music',
@@ -117,15 +117,26 @@ void main() {
       ),
       isNull,
     );
-    expect(
-      quickKaryaAccessLinks(
-        kind: 'film',
-        primaryUrl: '',
-        listenLabel: 'Dengarkan',
-        watchLabel: 'Tonton',
-        trailerUrl: 'http://example.com/trailer',
-      ),
-      isNull,
+  });
+
+  test('quickKaryaAccessLinks normalisasi bare host dan http', () {
+    final bare = quickKaryaAccessLinks(
+      kind: 'music',
+      primaryUrl: 'spotify.com/track/1',
+      listenLabel: 'Dengarkan',
+      watchLabel: 'Tonton',
     );
+    expect(bare, hasLength(1));
+    expect(bare!.single['url'], 'https://spotify.com/track/1');
+
+    final httpUpgraded = quickKaryaAccessLinks(
+      kind: 'film',
+      primaryUrl: '',
+      listenLabel: 'Dengarkan',
+      watchLabel: 'Tonton',
+      trailerUrl: 'http://example.com/trailer',
+    );
+    expect(httpUpgraded, hasLength(1));
+    expect(httpUpgraded!.single['url'], 'https://example.com/trailer');
   });
 }

@@ -10,6 +10,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/utils/https_url.dart';
 import '../../../../l10n/app_localizations.dart';
 
 import '../../../../shared/widgets/attachment_images_field.dart';
@@ -146,11 +147,10 @@ class CreateDiscussionPage extends HookConsumerWidget {
           return;
         }
 
+        String? linkUrl;
         if (linkTrimmed.isNotEmpty) {
-          final uri = Uri.tryParse(linkTrimmed);
-          if (uri == null ||
-              !uri.hasScheme ||
-              uri.scheme.toLowerCase() != 'https') {
+          final normalized = normalizeHttpsUrl(linkTrimmed);
+          if (normalized == null) {
             submitting.value = false;
             if (context.mounted) {
               await showAppErrorSheet(
@@ -160,6 +160,11 @@ class CreateDiscussionPage extends HookConsumerWidget {
             }
             return;
           }
+          linkUrl = normalized;
+          link.value = TextEditingValue(
+            text: normalized,
+            selection: TextSelection.collapsed(offset: normalized.length),
+          );
         }
 
         if (!skipImages &&
@@ -214,7 +219,7 @@ class CreateDiscussionPage extends HookConsumerWidget {
 
         final result = await repo.create(
           body: trimmed,
-          linkUrl: linkTrimmed.isEmpty ? null : linkTrimmed,
+          linkUrl: linkUrl,
           images: [
             for (final u in ready)
               DiscussionImageRef(url: u.url, providerFileId: u.providerFileId),

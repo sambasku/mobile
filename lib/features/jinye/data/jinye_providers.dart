@@ -6,6 +6,7 @@ import '../../../core/cache/cache_providers.dart';
 import '../../../core/network/network_providers.dart';
 import '../../activity/data/activity_feed_repository.dart';
 import '../../activity/presentation/providers/activity_feed_providers.dart';
+import '../../auth/presentation/providers/auth_status_providers.dart';
 import '../../user_profile/presentation/providers/user_profile_providers.dart';
 import '../domain/jinye_models.dart';
 import 'jinye_image_upload_service.dart';
@@ -32,6 +33,7 @@ final latestJinyeByUsernameProvider =
 
 /// Setelah create/edit/quote/repost/arsip: bubble + timeline profil + feed beranda.
 void invalidateJinyeProfileSurfaces(WidgetRef ref, String? username) {
+  ref.invalidate(jinyeCirclesProvider);
   final u = username?.trim().toLowerCase();
   if (u != null && u.isNotEmpty) {
     ref.invalidate(latestJinyeByUsernameProvider(u));
@@ -88,4 +90,33 @@ final jinyeByWordProvider =
         wordId: wordId,
       );
   return page.items;
+});
+
+/// Jinye id yang sudah dilihat di sesi ini (optimistic) - digabung dengan
+/// `seen` dari API supaya ring tidak tetap hijau walau swipe cepat / refetch lambat.
+final jinyeCircleLocalSeenIdsProvider =
+    NotifierProvider<JinyeCircleLocalSeenIds, Set<String>>(
+  JinyeCircleLocalSeenIds.new,
+);
+
+class JinyeCircleLocalSeenIds extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => <String>{};
+
+  void add(String jinyeId) {
+    if (state.contains(jinyeId)) return;
+    state = {...state, jinyeId};
+  }
+}
+
+final jinyeCirclesProvider =
+    FutureProvider.autoDispose<JinyeCirclePage>((ref) async {
+  // Soft-auth circles: refetch saat login/logout supaya `seen` + `me` akurat.
+  ref.watch(authStatusProvider);
+  return ref.watch(jinyeRepositoryProvider).listCircles(limit: 50);
+});
+
+final jinyeViewersProvider =
+    FutureProvider.autoDispose.family<JinyeViewerPage, String>((ref, id) async {
+  return ref.watch(jinyeRepositoryProvider).listViewers(id);
 });

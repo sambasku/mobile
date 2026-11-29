@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../../shared/widgets/back_to_top_button.dart'
     show ScrollWithBackToTop;
 import '../../../../shared/widgets/profile_hero_shell.dart';
@@ -15,13 +16,12 @@ import '../../../explore/explore_router.dart';
 import '../../domain/community_org.dart';
 import '../providers/community_providers.dart';
 
-String _detailCoverFor(CommunityOrg org) => switch (org.featuredKind) {
+/// Fallback avatar lokal bila `logoUrl` kosong (cover pakai stack profil publik).
+String _detailAvatarFor(CommunityOrg org) => switch (org.featuredKind) {
   'tim' => 'assets/images/community/tim.webp',
   'sponsor' => 'assets/images/community/sponsor.webp',
   _ => 'assets/images/placeholder_512.png',
 };
-
-String _detailAvatarFor(CommunityOrg org) => _detailCoverFor(org);
 
 class CommunityDetailPage extends ConsumerStatefulWidget {
   const CommunityDetailPage({super.key, required this.orgId});
@@ -100,7 +100,7 @@ class _CommunityDetailPageState extends ConsumerState<CommunityDetailPage> {
       );
 }
 
-class _OrgDetailBody extends StatelessWidget {
+class _OrgDetailBody extends ConsumerWidget {
   const _OrgDetailBody({
     required this.org,
     required this.scroll,
@@ -120,7 +120,7 @@ class _OrgDetailBody extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final barOffset =
         MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
@@ -160,8 +160,13 @@ class _OrgDetailBody extends StatelessWidget {
                           displayName: org.name,
                           avatarUrl: org.logoUrl,
                           avatarAsset: _detailAvatarFor(org),
-                          coverUrl: org.coverUrl,
-                          coverAsset: _detailCoverFor(org),
+                          // Sama stack profil publik: global publicUrl →
+                          // defaultCoverAsset compact (bukan org.coverUrl /
+                          // asset featuredKind).
+                          coverUrl: ref
+                              .watch(profileCoversProvider)
+                              .value
+                              ?.publicUrl,
                           bio: org.description,
                           footer: org.featuredKind == null
                               ? null

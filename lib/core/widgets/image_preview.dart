@@ -1,11 +1,15 @@
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/auth/presentation/providers/auth_status_providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/entity_comments/entity_comment.dart';
 import '../../shared/entity_comments/entity_comment_providers.dart';
 import '../../shared/entity_comments/entity_comments_section.dart';
+import '../../shared/entity_comments/photo_love_api.dart';
+import '../../shared/entity_comments/photo_love_providers.dart';
 import '../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../shared/widgets/image_credit.dart';
 import '../models/image_attribution.dart';
@@ -16,8 +20,8 @@ import '../utils/display_image_url.dart';
 ///
 /// [urls] boleh satu atau banyak; [initialIndex] memilih halaman awal.
 /// [credits] sejajar dengan [urls] (null = tanpa kredit).
-/// [photoKeys] sejajar dengan [urls]: `<kind>/<ref>` foto untuk komentar (#387);
-/// null = foto tanpa komentar (poster, foto stock, dll).
+/// [photoKeys] sejajar dengan [urls]: `<kind>/<ref>` foto untuk komentar/love;
+/// null = foto tanpa interaksi (poster, dll).
 /// Dipakai lintas fitur (detail kata, kontribusi, dll.).
 Future<void> showImagePreview(
   BuildContext context, {
@@ -60,7 +64,7 @@ Future<void> showImagePreview(
 
 /// Preview gambar fullscreen + pinch/pan zoom (`InteractiveViewer`).
 /// Multi-URL → swipe horizontal antar gambar.
-class ImagePreview extends StatefulWidget {
+class ImagePreview extends ConsumerStatefulWidget {
   const ImagePreview({
     super.key,
     required this.urls,
@@ -75,10 +79,10 @@ class ImagePreview extends StatefulWidget {
   final int initialIndex;
 
   @override
-  State<ImagePreview> createState() => _ImagePreviewState();
+  ConsumerState<ImagePreview> createState() => _ImagePreviewState();
 }
 
-class _ImagePreviewState extends State<ImagePreview> {
+class _ImagePreviewState extends ConsumerState<ImagePreview> {
   late final PageController _pageController;
   late int _index;
 
@@ -87,6 +91,10 @@ class _ImagePreviewState extends State<ImagePreview> {
     super.initState();
     _index = widget.initialIndex.clamp(0, widget.urls.length - 1);
     _pageController = PageController(initialPage: _index);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(photoLoveCacheProvider.notifier).prefetch(widget.photoKeys);
+    });
   }
 
   @override
@@ -123,7 +131,7 @@ class _ImagePreviewState extends State<ImagePreview> {
               top: 4,
               right: 4,
               child: IconButton(
-                tooltip: 'Tutup',
+                tooltip: AppLocalizations.of(context).commonClose,
                 onPressed: _close,
                 icon: const Icon(Icons.close, color: Colors.white),
               ),
@@ -132,7 +140,14 @@ class _ImagePreviewState extends State<ImagePreview> {
               Positioned(
                 left: 12,
                 bottom: multi ? 36 : 8,
-                child: _PhotoCommentButton(photoKey: photoKey),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _PhotoLoveButton(photoKey: photoKey),
+                    const SizedBox(width: 8),
+                    _PhotoCommentButton(photoKey: photoKey),
+                  ],
+                ),
               ),
             if (credit != null)
               Positioned(
@@ -199,6 +214,140 @@ class _ZoomableNetworkImage extends StatelessWidget {
             Icons.broken_image_outlined,
             color: Colors.white54,
             size: 48,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tombol love foto + jumlah. Optimistic toggle.
+class _PhotoLoveButton extends ConsumerStatefulWidget {
+  const _PhotoLoveButton({required this.photoKey});
+
+  final String photoKey;
+
+  @override
+  ConsumerState<_PhotoLoveButton> createState() => _PhotoLoveButtonState();
+}
+
+class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(photoLoveCacheProvider.notifier).ensureLoaded(widget.photoKey);
+    });
+  }
+
+  Future<void> _promptLogin() async {
+    final l10n = AppLocalizations.of(context);
+    final goLogin = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: FTileGroup(
+          children: [
+            FTile(
+              title: Text(l10n.photoLoveLoginTitle),
+              subtitle: Text(l10n.photoLoveLoginBody),
+            ),
+            FTile(
+              title: Text(l10n.authLoginAction),
+              onPress: () => Navigator.pop(ctx, true),
+            ),
+            FTile(
+              title: Text(l10n.authLater),
+              onPress: () => Navigator.pop(ctx, false),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (goLogin == true && mounted) context.push('/login');
+  }
+
+  Future<void> _onTap() async {
+    if (_busy) return;
+    final authed = ref.read(authStatusProvider).value?.isAuth == true;
+    if (!authed) {
+      await _promptLogin();
+      return;
+    }
+    final current = ref.read(photoLoveCacheProvider)[widget.photoKey] ??
+        const PhotoLoveState(count: 0, lovedByMe: false);
+    final optimistic = PhotoLoveState(
+      count: current.lovedByMe
+          ? (current.count > 0 ? current.count - 1 : 0)
+          : current.count + 1,
+      lovedByMe: !current.lovedByMe,
+    );
+    final cache = ref.read(photoLoveCacheProvider.notifier);
+    cache.setLocal(widget.photoKey, optimistic);
+    setState(() => _busy = true);
+    try {
+      await cache.toggle(
+        widget.photoKey,
+        currentlyLoved: current.lovedByMe,
+      );
+    } catch (_) {
+      cache.setLocal(widget.photoKey, current);
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        showFToast(context: context, title: Text(l10n.photoLoveToggleFailed));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(photoLoveCacheProvider)[widget.photoKey] ??
+        const PhotoLoveState(count: 0, lovedByMe: false);
+    final loved = state.lovedByMe;
+    return Semantics(
+      button: true,
+      label: l10n.photoLoveSemantics(
+        formatRibuan(state.count),
+        loved ? '1' : '0',
+      ),
+      child: GestureDetector(
+        onTap: _busy ? null : _onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  FLucideIcons.heart,
+                  size: 16,
+                  color: loved ? const Color(0xFFFF6B8A) : Colors.white,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  state.count > 0
+                      ? l10n.photoLoveCount(formatRibuan(state.count))
+                      : l10n.photoLoveAction,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

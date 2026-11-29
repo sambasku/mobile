@@ -111,6 +111,7 @@ class EncyclopediaArticle {
     required this.author,
     required this.status,
     this.coverUrl,
+    this.coverOri,
     this.sourceUrl,
     this.referencesMd,
     this.publishedAt,
@@ -135,6 +136,9 @@ class EncyclopediaArticle {
   final String status;
   @JsonKey(name: 'cover_url')
   final String? coverUrl;
+  /// Foto asli sebelum crop; tap hero memakai ini (fallback coverUrl).
+  @JsonKey(name: 'cover_ori')
+  final String? coverOri;
   @JsonKey(name: 'source_url')
   final String? sourceUrl;
   @JsonKey(name: 'references_md')
@@ -320,6 +324,7 @@ class SubmitEncyclopediaContributionPayload {
     this.tags = const [],
     this.articleId,
     this.coverUrl,
+    this.coverOri,
     this.sourceUrl,
     this.referencesMd,
     this.related,
@@ -342,6 +347,8 @@ class SubmitEncyclopediaContributionPayload {
   final String? articleId;
   @JsonKey(name: 'cover_url')
   final String? coverUrl;
+  @JsonKey(name: 'cover_ori')
+  final String? coverOri;
   @JsonKey(name: 'source_url')
   final String? sourceUrl;
   @JsonKey(name: 'references_md')
@@ -364,6 +371,7 @@ class EncyclopediaContributionPayload {
     required this.categoryId,
     this.tags = const [],
     this.coverUrl,
+    this.coverOri,
     this.sourceUrl,
     this.referencesMd,
     this.related = const [],
@@ -382,6 +390,8 @@ class EncyclopediaContributionPayload {
   final List<String> tags;
   @JsonKey(name: 'cover_url')
   final String? coverUrl;
+  @JsonKey(name: 'cover_ori')
+  final String? coverOri;
   @JsonKey(name: 'source_url')
   final String? sourceUrl;
   @JsonKey(name: 'references_md')

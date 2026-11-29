@@ -5,7 +5,6 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-
 import '../../../../core/models/external_link.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -13,8 +12,10 @@ import '../../../../core/widgets/brand_logo.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/image_placeholder_256.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
+import '../../about_router.dart';
 import '../../data/datasources/about_api_datasource.dart';
 import '../../../user_profile/user_profile_router.dart';
+import '../../../verifier_application/verifier_application_router.dart';
 import '../providers/about_api_providers.dart';
 import 'oss_licenses_page.dart';
 
@@ -53,7 +54,7 @@ class AboutPage extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
             children: [
-              const BrandMark(size: 112),
+              const BrandMark(size: kBrandMarkHeroSize),
               const Gap(8),
               Text(
                 AppLocalizations.of(context).aboutTagline,
@@ -207,6 +208,7 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
               children: [
                 _AboutBlock(title: title, body: body),
                 const Gap(12),
+                _TeamCtaSection(chip: _chip),
                 switch (_chip) {
                   _TeamChip.tim => const _TeamCoreSection(),
                   _TeamChip.verifikator => const _VerifiersSection(),
@@ -217,6 +219,124 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _TeamCtaSection extends StatelessWidget {
+  const _TeamCtaSection({required this.chip});
+
+  final _TeamChip chip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return switch (chip) {
+      _TeamChip.tim => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _CompactTappableCta(
+            title: l10n.aboutTeamCtaTitle,
+            body: l10n.aboutTeamCtaBody,
+            actionLabel: l10n.aboutContributeWhoEntryAction,
+            actionIcon: FLucideIcons.users,
+            onPress: () => context.push(AboutRouter.teamContribute.path),
+          ),
+        ),
+      _TeamChip.verifikator => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _CompactTappableCta(
+            title: l10n.aboutVerifierCtaTitle,
+            body: l10n.aboutVerifierCtaBody,
+            actionLabel: l10n.aboutVerifierCtaAction,
+            actionIcon: FLucideIcons.shieldCheck,
+            onPress: () =>
+                context.push(VerifierApplicationRouter.apply.path),
+          ),
+        ),
+      _TeamChip.kontributor => const SizedBox.shrink(),
+    };
+  }
+}
+
+/// Satu area tappable: judul + body + label aksi (compact).
+class _CompactTappableCta extends StatelessWidget {
+  const _CompactTappableCta({
+    required this.title,
+    required this.body,
+    required this.actionLabel,
+    required this.actionIcon,
+    required this.onPress,
+  });
+
+  final String title;
+  final String body;
+  final String actionLabel;
+  final IconData actionIcon;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onPress,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colors.foreground,
+                      ),
+                    ),
+                    const Gap(2),
+                    Text(
+                      body,
+                      style: theme.typography.body.xs.copyWith(
+                        color: theme.colors.mutedForeground,
+                        height: 1.35,
+                      ),
+                    ),
+                    const Gap(4),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          actionIcon,
+                          size: 12,
+                          color: theme.colors.primary,
+                        ),
+                        const Gap(4),
+                        Text(
+                          actionLabel,
+                          style: theme.typography.body.xs.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: theme.colors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                FLucideIcons.chevronRight,
+                size: 16,
+                color: theme.colors.mutedForeground,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -798,47 +918,58 @@ class _SectionSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final muted = context.theme.colors.muted;
-    return Skeletonizer(
-      enabled: true,
-      effect: ShimmerEffect(
-        baseColor: isDark
-            ? muted.withValues(alpha: 0.35)
-            : const Color(0xFFE7E7EA),
-        highlightColor: isDark
-            ? muted.withValues(alpha: 0.55)
-            : const Color(0xFFF4F4F5),
-        duration: const Duration(milliseconds: 1500),
+    // Pakai luminance Forui, bukan Theme.of / platformBrightness OS.
+    // Skeletonizer 3 default ikut OS; OS dark + app light = bone hitam.
+    final theme = context.theme;
+    final isDark = theme.colors.background.computeLuminance() < 0.5;
+    final muted = theme.colors.muted;
+    final brightness = isDark ? Brightness.dark : Brightness.light;
+    PaintingEffect shimmerResolver(Brightness _) => ShimmerEffect(
+      baseColor: isDark
+          ? muted.withValues(alpha: 0.35)
+          : const Color(0xFFE7E7EA),
+      highlightColor: isDark
+          ? muted.withValues(alpha: 0.55)
+          : const Color(0xFFF4F4F5),
+      duration: const Duration(milliseconds: 1500),
+    );
+
+    return SkeletonizerConfig(
+      data: SkeletonizerConfigData(
+        brightness: brightness,
+        effectResolver: shimmerResolver,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Bone(width: 96, height: 16),
-          const Gap(4),
-          for (var i = 0; i < tileCount; i++) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Bone.circle(size: 40),
-                  const Gap(10),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Bone(width: 140, height: 14),
-                        Gap(4),
-                        Bone(width: 220, height: 12),
-                      ],
+      child: Skeletonizer(
+        enabled: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Bone(width: 96, height: 16),
+            const Gap(4),
+            for (var i = 0; i < tileCount; i++) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Bone.circle(size: 40),
+                    const Gap(10),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Bone(width: 140, height: 14),
+                          Gap(4),
+                          Bone(width: 220, height: 12),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

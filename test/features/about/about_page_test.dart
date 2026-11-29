@@ -50,12 +50,10 @@ void main() {
     expect(find.text('Pustaka sumber terbuka'), findsOneWidget);
     expect(find.text('Lihat daftar pustaka'), findsOneWidget);
 
-    // Blok fitur lama dan blok Organisasi terpisah sudah dilebur.
     expect(find.text('Cari kosakata'), findsNothing);
     expect(find.text('Bagikan kartu'), findsNothing);
     expect(find.text('Organisasi di GitHub'), findsNothing);
 
-    // Data sponsor/tim tidak di halaman Tentang (pindah ke Sponsorship & Tim).
     expect(find.text('Sponsor & Mitra'), findsNothing);
     expect(find.text('Pengusul'), findsNothing);
 
@@ -67,7 +65,7 @@ void main() {
     );
   });
 
-  testWidgets('halaman Tim Kami punya chip Tim/Verifikator/Warga', (
+  testWidgets('halaman Tim Kami: entry kontribusi + CTA verifikator', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(800, 1200);
@@ -85,10 +83,26 @@ void main() {
     expect(find.text('Tim'), findsOneWidget);
     expect(find.text('Verifikator'), findsOneWidget);
     expect(find.text('Warga'), findsOneWidget);
+
     expect(
       find.textContaining('Anggota yang merawat SambasKu'),
       findsOneWidget,
     );
+    expect(find.text('Tertarik untuk ikut berkontribusi?'), findsOneWidget);
+    expect(
+      find.textContaining('Ceritakan sedikit tentang dirimu'),
+      findsOneWidget,
+    );
+    expect(find.text('Lihat peluang'), findsOneWidget);
+    expect(find.text('Kirim email'), findsNothing);
+
+    await tester.tap(find.text('Verifikator'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Memeriksa usulan warga'), findsOneWidget);
+    expect(find.text('Mau jadi verifikator?'), findsOneWidget);
+    expect(find.textContaining('Bantu periksa usulan warga'), findsOneWidget);
+    expect(find.text('Ajukan diri'), findsOneWidget);
+    expect(find.text('Kirim email'), findsNothing);
 
     await tester.tap(find.text('Warga'));
     await tester.pumpAndSettle();
@@ -96,5 +110,7 @@ void main() {
       find.textContaining('Mengusulkan kata, perbaikan, dan rekaman'),
       findsOneWidget,
     );
+    expect(find.text('Ajukan diri'), findsNothing);
+    expect(find.text('Tertarik untuk ikut berkontribusi?'), findsNothing);
   });
 }

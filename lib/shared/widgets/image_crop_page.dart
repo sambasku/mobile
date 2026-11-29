@@ -492,6 +492,15 @@ class _ImageCropPageState extends State<ImageCropPage> {
       ),
       child: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              _isFree ? l10n.cropPhotoFreeHint : l10n.cropPhotoPanHint,
+              style: context.theme.typography.body.xs.copyWith(
+                color: context.theme.colors.mutedForeground,
+              ),
+            ),
+          ),
           Expanded(
             child: image == null
                 ? const Center(child: FCircularProgress())

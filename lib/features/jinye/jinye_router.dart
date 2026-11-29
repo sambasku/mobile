@@ -4,6 +4,7 @@ import '../../core/router/app_router.dart';
 import '../../core/router/route_definer.dart';
 import 'presentation/pages/create_jinye_page.dart';
 import 'presentation/pages/jinye_archived_page.dart';
+import 'presentation/pages/jinye_circle_viewer_page.dart';
 import 'presentation/pages/jinye_detail_page.dart';
 import 'presentation/pages/jinye_translation_review_page.dart';
 
@@ -30,6 +31,11 @@ class JinyeRouter {
     name: 'JinyeRouter.detail',
   );
 
+  static const circlesViewer = RouteDefiner(
+    path: '/jinye/circles/viewer',
+    name: 'JinyeRouter.circlesViewer',
+  );
+
   static String detailPath(String id) => '/jinye/$id';
 
   static final List<GoRoute> routes = [
@@ -38,6 +44,16 @@ class JinyeRouter {
       name: create.name,
       parentNavigatorKey: AppRouter.rootNavigatorKey,
       builder: (context, state) => const CreateJinyePage(),
+    ),
+    GoRoute(
+      path: circlesViewer.path,
+      name: circlesViewer.name,
+      parentNavigatorKey: AppRouter.rootNavigatorKey,
+      builder: (context, state) => JinyeCircleViewerPage(
+        args: state.extra is JinyeCircleViewerArgs
+            ? state.extra! as JinyeCircleViewerArgs
+            : const JinyeCircleViewerArgs(entries: [], initialIndex: 0),
+      ),
     ),
     GoRoute(
       path: archived.path,

@@ -1,0 +1,384 @@
+import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+
+import '../../../../core/theme/f_colors_x.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/user_avatar.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../data/jinye_providers.dart';
+import '../../domain/jinye_models.dart';
+import '../../jinye_router.dart';
+import '../pages/jinye_circle_viewer_page.dart';
+
+/// Lebar satu slot (avatar + gutter) - dipakai hitung dummy pengisi.
+const double _kSlotWidth = 52;
+const double _kAvatarSize = 40;
+const int _kMinVisibleSlots = 6;
+
+class JinyeCircleStrip extends ConsumerWidget {
+  const JinyeCircleStrip({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final auth = ref.watch(authStatusProvider).value;
+    final circles = ref.watch(jinyeCirclesProvider);
+    final localSeen = ref.watch(jinyeCircleLocalSeenIdsProvider);
+    final theme = context.theme;
+
+    return circles.when(
+      loading: () => const _JinyeCircleStripSkeleton(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (page) {
+        final own = page.me;
+        final others = page.items;
+        // Login: `me` selalu ada (jinyeId boleh null = CTA buat). Hanya
+        // sembunyikan saat guest + tidak ada ring orang lain.
+        if (own == null && others.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                child: Text(
+                  l10n.jinyeCircleHeading,
+                  style: theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colors.foreground,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final realCount =
+                      (own != null ? 1 : 0) + others.length;
+                  // +1 supaya baris terisi sampai tepi layar (sering sisa
+                  // celah ~1 slot setelah floor).
+                  final fitCount = ((constraints.maxWidth / _kSlotWidth)
+                          .floor() +
+                      1)
+                      .clamp(_kMinVisibleSlots, 12);
+                  final dummyCount = (fitCount - realCount).clamp(0, 12);
+
+                  return SizedBox(
+                    height: 70,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      children: [
+                        if (own != null)
+                          _CircleTile(
+                            name: own.displayName ??
+                                own.username ??
+                                l10n.jinyeDetailTitle,
+                            avatarUrl: own.avatarUrl,
+                            seen: own.seen,
+                            isOwn: true,
+                            hasJinye: own.jinyeId != null,
+                            onTap: () {
+                              if (own.jinyeId == null) {
+                                context.push(JinyeRouter.create.path);
+                                return;
+                              }
+                              // Playlist penuh (own + orang lain) supaya swipe
+                              // antar ring jalan; mulai dari ring sendiri.
+                              final playlist = _playlist(
+                                own: own,
+                                others: others,
+                                l10n: l10n,
+                              );
+                              _openViewer(
+                                context,
+                                auth?.userId,
+                                playlist,
+                              );
+                            },
+                          ),
+                        for (final item in others)
+                          _CircleTile(
+                            name: item.displayName ??
+                                item.username ??
+                                l10n.jinyeDetailTitle,
+                            avatarUrl: item.avatarUrl,
+                            seen: item.seen || localSeen.contains(item.jinyeId),
+                            onTap: () {
+                              if (auth?.isAuth != true) {
+                                context.push('/login');
+                                return;
+                              }
+                              final playlist = _playlist(
+                                own: own,
+                                others: others,
+                                l10n: l10n,
+                              );
+                              final startId = item.jinyeId;
+                              final initial = playlist.indexWhere(
+                                (e) => e.jinyeId == startId,
+                              );
+                              _openViewer(
+                                context,
+                                auth?.userId,
+                                playlist,
+                                initialIndex: initial < 0 ? 0 : initial,
+                              );
+                            },
+                          ),
+                        for (var i = 0; i < dummyCount; i++)
+                          const _DummyCircleTile(),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  List<JinyeCircleViewerEntry> _playlist({
+    required JinyeCircleMe? own,
+    required List<JinyeCircleItem> others,
+    required AppLocalizations l10n,
+  }) {
+    return [
+      if (own?.jinyeId != null)
+        JinyeCircleViewerEntry(
+          userId: own!.userId,
+          displayName: own.displayName ?? own.username ?? l10n.jinyeDetailTitle,
+          avatarUrl: own.avatarUrl,
+          jinyeId: own.jinyeId!,
+          username: own.username,
+        ),
+      for (final item in others)
+        JinyeCircleViewerEntry(
+          userId: item.userId,
+          displayName: item.displayName ?? item.username,
+          avatarUrl: item.avatarUrl,
+          jinyeId: item.jinyeId,
+          username: item.username,
+        ),
+    ];
+  }
+
+  void _openViewer(
+    BuildContext context,
+    String? authUserId,
+    List<JinyeCircleViewerEntry> entries, {
+    int initialIndex = 0,
+  }) {
+    if (entries.isEmpty) return;
+    context.push(
+      JinyeRouter.circlesViewer.path,
+      extra: JinyeCircleViewerArgs(
+        entries: entries,
+        initialIndex: initialIndex,
+        authUserId: authUserId,
+      ),
+    );
+  }
+}
+
+class _CircleTile extends StatelessWidget {
+  const _CircleTile({
+    required this.name,
+    required this.avatarUrl,
+    required this.seen,
+    required this.onTap,
+    this.isOwn = false,
+    this.hasJinye = true,
+  });
+
+  final String name;
+  final String? avatarUrl;
+  final bool seen;
+  final bool isOwn;
+  final bool hasJinye;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    // Unseen = hijau success supaya aksen terbaca di semua palet.
+    // Own tanpa Jinye = success (CTA buat); own/seen = muted.
+    final Color ringColor;
+    if (isOwn && !hasJinye) {
+      ringColor = theme.colors.success;
+    } else if (seen) {
+      ringColor = theme.colors.mutedForeground.withValues(alpha: 0.45);
+    } else {
+      ringColor = theme.colors.success;
+    }
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: _kSlotWidth - 8,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: ringColor, width: 2.5),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(1.5),
+                  child: UserAvatar(
+                    name: name,
+                    imageUrl: avatarUrl,
+                    size: _kAvatarSize,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.typography.body.xs.copyWith(
+                  color: theme.colors.mutedForeground,
+                  height: 1.05,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Slot kosong non-interaktif - mengisi sisi strip yang sepi.
+class _DummyCircleTile extends StatelessWidget {
+  const _DummyCircleTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final border = theme.colors.mutedForeground.withValues(alpha: 0.22);
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: SizedBox(
+        width: _kSlotWidth - 8,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: border, width: 1.5),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(1.5),
+                child: SizedBox(
+                  width: _kAvatarSize,
+                  height: _kAvatarSize,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: theme.colors.muted.withValues(alpha: 0.55),
+                    ),
+                    child: Icon(
+                      FLucideIcons.userRound,
+                      size: _kAvatarSize * 0.38,
+                      color: theme.colors.mutedForeground.withValues(
+                        alpha: 0.35,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 3),
+            // Spacer tinggi teks supaya sejajar ring asli.
+            SizedBox(
+              height: 12,
+              child: Center(
+                child: Container(
+                  width: 22,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: theme.colors.muted.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _JinyeCircleStripSkeleton extends StatelessWidget {
+  const _JinyeCircleStripSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final muted = context.theme.colors.muted;
+    return Padding(
+      padding: const EdgeInsets.only(top: 2, bottom: 4),
+      child: Skeletonizer(
+        enabled: true,
+        effect: ShimmerEffect(
+          baseColor: isDark
+              ? muted.withValues(alpha: 0.35)
+              : const Color(0xFFE7E7EA),
+          highlightColor: isDark
+              ? muted.withValues(alpha: 0.55)
+              : const Color(0xFFF4F4F5),
+          duration: const Duration(milliseconds: 1500),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 0, 12, 4),
+              child: Bone(width: 88, height: 14),
+            ),
+            SizedBox(
+              height: 70,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                itemCount: _kMinVisibleSlots,
+                itemBuilder: (_, _) => const Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: SizedBox(
+                    width: _kSlotWidth - 8,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Bone.circle(size: _kAvatarSize),
+                        SizedBox(height: 3),
+                        Bone(width: 28, height: 10),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

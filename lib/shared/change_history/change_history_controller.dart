@@ -27,6 +27,9 @@ String layananChangeHistoryPath(String slug) =>
 String communityChangeHistoryPath(String slug) =>
     '/api/v1/community/orgs/${Uri.encodeComponent(slug)}/change-history';
 
+String articleChangeHistoryPath(String slug) =>
+    '/api/v1/encyclopedia/articles/${Uri.encodeComponent(slug)}/change-history';
+
 class ChangeHistoryListState {
   const ChangeHistoryListState({
     required this.items,

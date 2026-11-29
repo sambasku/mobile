@@ -4,6 +4,7 @@ import '../../core/router/route_definer.dart';
 import 'domain/oss_license.dart';
 import 'presentation/pages/about_page.dart';
 import 'presentation/pages/oss_licenses_page.dart';
+import 'presentation/pages/team_contribute_page.dart';
 
 class AboutRouter {
   AboutRouter._();
@@ -13,6 +14,11 @@ class AboutRouter {
   static const sponsorshipTeam = RouteDefiner(
     path: '/about/sponsorship',
     name: 'AboutRouter.sponsorshipTeam',
+  );
+
+  static const teamContribute = RouteDefiner(
+    path: TeamContributePage.path,
+    name: 'AboutRouter.teamContribute',
   );
 
   static const ossLicenses = RouteDefiner(
@@ -31,20 +37,26 @@ class AboutRouter {
       name: about.name,
       builder: (context, state) => const AboutPage(),
     ),
-    GoRoute(
-      path: ossLicenses.path,
-      name: ossLicenses.name,
-      builder: (context, state) => const OssLicensesPage(),
-    ),
+    // detail WAJIB sebelum `/about/licenses` supaya path tidak tertelan induk.
     GoRoute(
       path: ossLicenseDetail.path,
       name: ossLicenseDetail.name,
       builder: (context, state) {
         final extra = state.extra;
+        final fromExtra = extra is OssLicense ? extra : null;
+        final name = state.uri.queryParameters['name']?.trim();
         return OssLicenseDetailPage(
-          license: extra is OssLicense ? extra : null,
+          license: fromExtra ??
+              (name != null && name.isNotEmpty
+                  ? OssLicense(name: name, text: '')
+                  : null),
         );
       },
+    ),
+    GoRoute(
+      path: ossLicenses.path,
+      name: ossLicenses.name,
+      builder: (context, state) => const OssLicensesPage(),
     ),
     GoRoute(
       path: sponsorshipTeam.path,
@@ -53,6 +65,11 @@ class AboutRouter {
         final tab = state.uri.queryParameters['tab'];
         return SponsorshipTeamPage(showTeam: tab == 'team');
       },
+    ),
+    GoRoute(
+      path: teamContribute.path,
+      name: teamContribute.name,
+      builder: (context, state) => const TeamContributePage(),
     ),
   ];
 }

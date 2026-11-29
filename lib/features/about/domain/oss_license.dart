@@ -82,7 +82,28 @@ Future<Map<String, OssLicense>> loadOssLicenseMap({
     return _cachedMap!;
   }
   _cachedKeys = Set<String>.from(packageNames);
-  return _cachedMap = _buildOssLicenseMap(packageNames);
+  final built = _buildOssLicenseMap(packageNames);
+  // Jangan cache peta kosong selamanya (scan prematur / registry belum siap).
+  _cachedMap = built.then((map) {
+    if (map.isEmpty && packageNames.isNotEmpty) {
+      _cachedMap = null;
+      _cachedKeys = null;
+    }
+    return map;
+  });
+  return _cachedMap!;
+}
+
+/// Cocokkan nama registry ke allowlist (exact, lalu case-insensitive).
+String? _allowlistName(String registryName, Set<String> packageNames) {
+  final name = registryName.trim();
+  if (name.isEmpty) return null;
+  if (packageNames.contains(name)) return name;
+  final lower = name.toLowerCase();
+  for (final allowed in packageNames) {
+    if (allowed.toLowerCase() == lower) return allowed;
+  }
+  return null;
 }
 
 Future<Map<String, OssLicense>> _buildOssLicenseMap(
@@ -99,8 +120,8 @@ Future<Map<String, OssLicense>> _buildOssLicenseMap(
     final body = _entryText(entry);
     if (body.isEmpty) continue;
     for (final package in entry.packages) {
-      final name = package.trim();
-      if (name.isEmpty || !packageNames.contains(name)) continue;
+      final name = _allowlistName(package, packageNames);
+      if (name == null) continue;
       final existing = grouped[name];
       if (existing == null) {
         grouped[name] = StringBuffer(body);
@@ -128,7 +149,13 @@ Future<OssLicense?> loadOssLicense(
   Set<String> packageNames = kDirectOssPackages,
 }) async {
   final map = await loadOssLicenseMap(packageNames: packageNames);
-  return map[name];
+  final direct = map[name];
+  if (direct != null) return direct;
+  final lower = name.toLowerCase();
+  for (final e in map.entries) {
+    if (e.key.toLowerCase() == lower) return e.value;
+  }
+  return null;
 }
 
 /// Kumpulkan lisensi paket langsung (untuk test / pemakaian lama).

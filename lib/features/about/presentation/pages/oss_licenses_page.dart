@@ -69,6 +69,16 @@ class _OssPackageTile extends StatelessWidget with FTileMixin {
 
   final String name;
 
+  Future<void> _open(BuildContext context) async {
+    final loaded = await loadOssLicense(name);
+    if (!context.mounted) return;
+    final license = loaded ?? OssLicense(name: name, text: '');
+    await context.push(
+      '${OssLicenseDetailPage.path}?name=${Uri.encodeQueryComponent(name)}',
+      extra: license,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -77,10 +87,7 @@ class _OssPackageTile extends StatelessWidget with FTileMixin {
       title: Text(name),
       subtitle: Text(l10n.aboutOssUnknown),
       suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: () => context.push(
-        OssLicenseDetailPage.path,
-        extra: OssLicense(name: name, text: ''),
-      ),
+      onPress: () => _open(context),
     );
   }
 }

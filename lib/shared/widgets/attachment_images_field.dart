@@ -21,6 +21,7 @@ class AttachmentUploadedImage {
   const AttachmentUploadedImage({
     required this.url,
     required this.providerFileId,
+    this.originalUrl,
     this.provider,
     this.sha,
     this.altText,
@@ -30,6 +31,9 @@ class AttachmentUploadedImage {
   });
 
   final String url;
+
+  /// URL foto asli sebelum crop (sampul ensiklopedia). Null = tidak diunggah.
+  final String? originalUrl;
   final String providerFileId;
 
   /// Stock: pexels|pixabay|… ; upload GitHub: null (diisi API).
@@ -221,7 +225,13 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
           : () {
               _handleStockPick();
             },
-      onPicked: _handlePicked,
+      // Sampul dengan rasio terkunci: unggah cropped + asli (cover_url / cover_ori).
+      onPicked: widget.lockedAspectRatio == null ? _handlePicked : null,
+      onPickedWithOriginal: widget.lockedAspectRatio == null
+          ? null
+          : (cropped, original) {
+              _handlePicked(cropped, originalFile: original);
+            },
       onRemoved: () {
         widget.onChanged(const []);
         Navigator.of(context).pop();
@@ -266,7 +276,7 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
     widget.onChanged([...widget.images, slot]);
   }
 
-  Future<void> _handlePicked(File file) async {
+  Future<void> _handlePicked(File file, {File? originalFile}) async {
     if (!mounted) return;
     if (widget.images.length >= widget.maxImages) {
       _toast(
@@ -297,7 +307,13 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
       );
       final afterAdd = [...widget.images, slot];
       widget.onChanged(afterAdd);
-      await _upload(id, file, isPrimary: isPrimary, afterAdd: afterAdd);
+      await _upload(
+        id,
+        file,
+        isPrimary: isPrimary,
+        afterAdd: afterAdd,
+        originalFile: originalFile,
+      );
     } catch (e) {
       debugPrint('[AttachmentImages] handle $e');
       if (mounted) _toast(AppLocalizations.of(context).attachmentProcessFailed);
@@ -309,7 +325,32 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
     File file, {
     required bool isPrimary,
     required List<AttachmentImageSlot> afterAdd,
+    File? originalFile,
   }) async {
+    String? originalUrl;
+    if (originalFile != null) {
+      final oriResult = await widget.upload(originalFile, isPrimary: isPrimary);
+      if (!mounted) return;
+      final oriFailed = oriResult.fold<AttachmentUploadFailure?>((f) => f, (_) => null);
+      if (oriFailed != null) {
+        if (oriFailed.errorCode == 'IMAGE_UPLOAD_UNAVAILABLE') {
+          setState(() => _unavailable = true);
+          widget.onUnavailable?.call();
+        }
+        final failed = afterAdd
+            .map(
+              (s) => s.id == id
+                  ? s.copyWith(uploading: false, error: true, clearUploaded: true)
+                  : s,
+            )
+            .toList(growable: false);
+        widget.onChanged(failed);
+        _toast(oriFailed.message);
+        return;
+      }
+      originalUrl = oriResult.fold((_) => null, (ok) => ok.url);
+    }
+
     final result = await widget.upload(file, isPrimary: isPrimary);
     if (!mounted) return;
 
@@ -327,9 +368,23 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
         _toast(failure.message);
       },
       (uploaded) {
+        final withOri = originalUrl == null
+            ? uploaded
+            : AttachmentUploadedImage(
+                url: uploaded.url,
+                providerFileId: uploaded.providerFileId,
+                originalUrl: originalUrl,
+                provider: uploaded.provider,
+                sha: uploaded.sha,
+                altText: uploaded.altText,
+                isPrimary: uploaded.isPrimary,
+                contentWarnings: uploaded.contentWarnings,
+                attribution: uploaded.attribution,
+              );
         _patch(
           id,
-          (s) => s.copyWith(uploading: false, error: false, uploaded: uploaded),
+          (s) =>
+              s.copyWith(uploading: false, error: false, uploaded: withOri),
           afterAdd: afterAdd,
         );
       },

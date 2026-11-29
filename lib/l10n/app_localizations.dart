@@ -2613,6 +2613,180 @@ abstract class AppLocalizations {
   /// **'Buka website'**
   String get aboutOpenWebsiteTooltip;
 
+  /// Toast gagal membuka mailto dari CTA gabung tim
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa membuka aplikasi email'**
+  String get aboutOpenEmailFailed;
+
+  /// Judul halaman sektor yang bisa ikut Tim SambasKu
+  ///
+  /// In id, this message translates to:
+  /// **'Siapa yang bisa terlibat'**
+  String get aboutContributeWhoTitle;
+
+  /// Intro halaman sektor yang bisa terlibat
+  ///
+  /// In id, this message translates to:
+  /// **'Kami terbuka untuk banyak keahlian. Kalau minatmu ada di daftar ini - atau dekat dengannya - ceritakan lewat email di bawah.'**
+  String get aboutContributeWhoIntro;
+
+  /// Sektor: penggiat budaya
+  ///
+  /// In id, this message translates to:
+  /// **'Penggiat budaya'**
+  String get aboutContributeSectorCultureTitle;
+
+  /// Deskripsi sektor penggiat budaya
+  ///
+  /// In id, this message translates to:
+  /// **'Adat, seni, sejarah lokal, dan praktik budaya Sambas.'**
+  String get aboutContributeSectorCultureBody;
+
+  /// Sektor: bahasa
+  ///
+  /// In id, this message translates to:
+  /// **'Bahasa'**
+  String get aboutContributeSectorLanguageTitle;
+
+  /// Deskripsi sektor bahasa
+  ///
+  /// In id, this message translates to:
+  /// **'Penutur, peneliti, atau pengajar bahasa Sambas dan padanan.'**
+  String get aboutContributeSectorLanguageBody;
+
+  /// Sektor: programmer
+  ///
+  /// In id, this message translates to:
+  /// **'Programmer'**
+  String get aboutContributeSectorProgrammerTitle;
+
+  /// Deskripsi sektor programmer
+  ///
+  /// In id, this message translates to:
+  /// **'Mobile, web, API, infrastruktur, dan tooling open source.'**
+  String get aboutContributeSectorProgrammerBody;
+
+  /// Sektor: data analis
+  ///
+  /// In id, this message translates to:
+  /// **'Data analis'**
+  String get aboutContributeSectorDataTitle;
+
+  /// Deskripsi sektor data analis
+  ///
+  /// In id, this message translates to:
+  /// **'Kualitas data kamus, struktur entri, dan insight dari aktivitas warga.'**
+  String get aboutContributeSectorDataBody;
+
+  /// Sektor: designer
+  ///
+  /// In id, this message translates to:
+  /// **'Designer'**
+  String get aboutContributeSectorDesignTitle;
+
+  /// Deskripsi sektor designer
+  ///
+  /// In id, this message translates to:
+  /// **'UI/UX, ilustrasi, identitas visual, dan aset share.'**
+  String get aboutContributeSectorDesignBody;
+
+  /// Sektor: penulis editorial
+  ///
+  /// In id, this message translates to:
+  /// **'Penulis & editorial'**
+  String get aboutContributeSectorWritingTitle;
+
+  /// Deskripsi sektor penulis
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan UI, ensiklopedia, panduan kontribusi, dan review teks.'**
+  String get aboutContributeSectorWritingBody;
+
+  /// Sektor: media dokumentasi
+  ///
+  /// In id, this message translates to:
+  /// **'Foto, audio & dokumentasi'**
+  String get aboutContributeSectorMediaTitle;
+
+  /// Deskripsi sektor media
+  ///
+  /// In id, this message translates to:
+  /// **'Foto lapangan, rekaman ucapan, video singkat, dan arsip visual.'**
+  String get aboutContributeSectorMediaBody;
+
+  /// Sektor: komunitas relawan
+  ///
+  /// In id, this message translates to:
+  /// **'Komunitas & relawan'**
+  String get aboutContributeSectorCommunityTitle;
+
+  /// Deskripsi sektor komunitas
+  ///
+  /// In id, this message translates to:
+  /// **'Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.'**
+  String get aboutContributeSectorCommunityBody;
+
+  /// Sektor: pemetaan
+  ///
+  /// In id, this message translates to:
+  /// **'Pemetaan & tempat'**
+  String get aboutContributeSectorMapTitle;
+
+  /// Deskripsi sektor pemetaan
+  ///
+  /// In id, this message translates to:
+  /// **'Peta wisata, usaha, kuliner, dan data wilayah Sambas.'**
+  String get aboutContributeSectorMapBody;
+
+  /// Label aksi entry Tim ke halaman sektor kontribusi
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat peluang'**
+  String get aboutContributeWhoEntryAction;
+
+  /// Judul CTA mailto di halaman siapa yang bisa berkontribusi
+  ///
+  /// In id, this message translates to:
+  /// **'Tertarik untuk ikut berkontribusi?'**
+  String get aboutTeamCtaTitle;
+
+  /// Isi CTA mailto di halaman siapa yang bisa berkontribusi
+  ///
+  /// In id, this message translates to:
+  /// **'Ceritakan sedikit tentang dirimu dan hal yang ingin kamu bagikan bersama kami.'**
+  String get aboutTeamCtaBody;
+
+  /// Label aksi di area tappable mailto gabung Tim
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim email'**
+  String get aboutTeamCtaAction;
+
+  /// Alamat email kontak Tim yang ditampilkan di CTA
+  ///
+  /// In id, this message translates to:
+  /// **'mail@sambasku.com'**
+  String get aboutTeamCtaEmail;
+
+  /// Judul CTA ajukan jadi verifikator di halaman Tim Kami
+  ///
+  /// In id, this message translates to:
+  /// **'Mau jadi verifikator?'**
+  String get aboutVerifierCtaTitle;
+
+  /// Isi CTA ajukan jadi verifikator di halaman Tim Kami
+  ///
+  /// In id, this message translates to:
+  /// **'Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.'**
+  String get aboutVerifierCtaBody;
+
+  /// Label tombol buka formulir pengajuan verifikator
+  ///
+  /// In id, this message translates to:
+  /// **'Ajukan diri'**
+  String get aboutVerifierCtaAction;
+
   /// Banner update
   ///
   /// In id, this message translates to:
@@ -11839,6 +12013,12 @@ abstract class AppLocalizations {
   /// **'Clap'**
   String get notificationTypeClap;
 
+  /// Label jenis notifikasi love/suka pada foto UGC
+  ///
+  /// In id, this message translates to:
+  /// **'Suka foto'**
+  String get notificationTypePhotoLove;
+
   /// Label UI M3 (notification/komentar/usulan/vote)
   ///
   /// In id, this message translates to:
@@ -12754,14 +12934,32 @@ abstract class AppLocalizations {
   /// No description provided for @usahaFormWebsite.
   ///
   /// In id, this message translates to:
-  /// **'Website (https)'**
+  /// **'Website'**
   String get usahaFormWebsite;
 
   /// No description provided for @usahaFormSocial.
   ///
   /// In id, this message translates to:
-  /// **'Media sosial (https)'**
+  /// **'Media sosial'**
   String get usahaFormSocial;
+
+  /// Hint field website di form usulan usaha
+  ///
+  /// In id, this message translates to:
+  /// **'kompas.com atau https://...'**
+  String get usahaFormWebsiteHint;
+
+  /// Hint field media sosial di form usulan usaha
+  ///
+  /// In id, this message translates to:
+  /// **'instagram.com/... atau https://...'**
+  String get usahaFormSocialHint;
+
+  /// Error validasi website atau social_url di form usulan usaha
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat website/sosial tidak valid. Coba domain seperti kompas.com'**
+  String get usahaFormUrlInvalid;
 
   /// No description provided for @usahaFormClaim.
   ///
@@ -14905,10 +15103,10 @@ abstract class AppLocalizations {
   /// **'Opsional - tautan https tempat menonton, bukan trailer'**
   String get karyaFormWatchUrlHint;
 
-  /// Error saat URL dengar, tonton, atau trailer di form cepat bukan https
+  /// Error saat URL dengar, tonton, atau trailer di form karya tidak valid
   ///
   /// In id, this message translates to:
-  /// **'Tautan tidak valid. Pakai https yang lengkap ya.'**
+  /// **'Tautan tidak valid. Coba domain seperti youtube.com'**
   String get karyaFormAccessUrlInvalid;
 
   /// Toast saat cover masih diunggah
@@ -15265,10 +15463,10 @@ abstract class AppLocalizations {
   /// **'Cari {kind}'**
   String contentRelatedSearchTitle(String kind);
 
-  /// No description provided for @contentRelatedSearchHint.
+  /// Hint field cari tautan terkait; daftar default muncul tanpa ketik
   ///
   /// In id, this message translates to:
-  /// **'Ketik minimal 2 huruf…'**
+  /// **'Cari atau gulir daftar…'**
   String get contentRelatedSearchHint;
 
   /// No description provided for @contentRelatedSearchEmpty.
@@ -15343,6 +15541,12 @@ abstract class AppLocalizations {
   /// **'Usulkan perbaikan'**
   String get encyclopediaProposeEdit;
 
+  /// Subtitle tile riwayat perubahan di detail artikel ensiklopedia
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat apa saja yang berubah di artikel ini.'**
+  String get encyclopediaHistoryBody;
+
   /// No description provided for @encyclopediaContributeIntro.
   ///
   /// In id, this message translates to:
@@ -15406,7 +15610,7 @@ abstract class AppLocalizations {
   /// Hint field link sumber usulan artikel
   ///
   /// In id, this message translates to:
-  /// **'https:// (opsional)'**
+  /// **'kompas.com atau https://... (opsional)'**
   String get encyclopediaFieldSourceUrlHint;
 
   /// Tombol tempel clipboard di samping field link sumber usulan
@@ -15424,7 +15628,7 @@ abstract class AppLocalizations {
   /// Validasi link sumber usulan artikel harus https
   ///
   /// In id, this message translates to:
-  /// **'Link sumber harus diawali https://'**
+  /// **'Link sumber tidak valid. Coba domain seperti kompas.com'**
   String get encyclopediaFieldSourceUrlHttpsRequired;
 
   /// Badge status usulan ensiklopedia needs_revision
@@ -15637,10 +15841,10 @@ abstract class AppLocalizations {
   /// **'Hapus sampul yang gagal diunggah dulu'**
   String get encyclopediaCoverRemoveFailed;
 
-  /// Label chip pengganti URL panjang di body markdown
+  /// Label chip fallback saat tautan markdown tanpa teks
   ///
   /// In id, this message translates to:
-  /// **'<link>'**
+  /// **'Tautan'**
   String get markdownLinkChip;
 
   /// Semantics label chip tautan markdown
@@ -15838,7 +16042,7 @@ abstract class AppLocalizations {
   /// No description provided for @mdEditorLinkUrlHint.
   ///
   /// In id, this message translates to:
-  /// **'https://'**
+  /// **'kompas.com atau https://...'**
   String get mdEditorLinkUrlHint;
 
   /// No description provided for @mdEditorLinkInsert.
@@ -15847,10 +16051,34 @@ abstract class AppLocalizations {
   /// **'Sisipkan'**
   String get mdEditorLinkInsert;
 
+  /// Judul sheet edit tautan Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Edit tautan'**
+  String get mdEditorLinkEditTitle;
+
+  /// Tombol simpan atribut tautan Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan tautan'**
+  String get mdEditorLinkSave;
+
+  /// Tombol hapus span tautan dari markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus tautan'**
+  String get mdEditorLinkRemove;
+
+  /// Semantics tombol edit tautan di strip inline
+  ///
+  /// In id, this message translates to:
+  /// **'Edit tautan'**
+  String get mdEditorLinkEdit;
+
   /// No description provided for @mdEditorLinkInvalid.
   ///
   /// In id, this message translates to:
-  /// **'Alamat harus diawali https://'**
+  /// **'Alamat web tidak valid. Coba domain seperti kompas.com'**
   String get mdEditorLinkInvalid;
 
   /// Semantics tombol daftar di toolbar Markdown
@@ -15895,6 +16123,66 @@ abstract class AppLocalizations {
   /// **'Kolom 2'**
   String get mdEditorTableCol2;
 
+  /// Tombol tambah baris di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah baris'**
+  String get mdEditorTableAddRow;
+
+  /// Tombol tambah kolom di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah kolom'**
+  String get mdEditorTableAddCol;
+
+  /// Tombol hapus baris terakhir di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus baris akhir'**
+  String get mdEditorTableRemoveRow;
+
+  /// Tombol hapus kolom terakhir di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus kolom akhir'**
+  String get mdEditorTableRemoveCol;
+
+  /// Tombol simpan grid tabel ke markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan tabel'**
+  String get mdEditorTableApply;
+
+  /// Tombol buka editor visual saat caret di dalam blok tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Edit tabel'**
+  String get mdEditorTableEdit;
+
+  /// Semantics tombol hapus blok tabel dari markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus tabel'**
+  String get mdEditorTableRemove;
+
+  /// Label stepper jumlah baris di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Baris'**
+  String get mdEditorTableRows;
+
+  /// Label stepper jumlah kolom di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Kolom'**
+  String get mdEditorTableColumns;
+
+  /// Badge ukuran tabel (baris × kolom) di overlay/sheet
+  ///
+  /// In id, this message translates to:
+  /// **'{rows} × {cols}'**
+  String mdEditorTableSize(int rows, int cols);
+
   /// Semantics tombol blockquote di toolbar Markdown
   ///
   /// In id, this message translates to:
@@ -15937,6 +16225,42 @@ abstract class AppLocalizations {
   /// **'gambar'**
   String get mdEditorImageAlt;
 
+  /// Judul sheet edit gambar Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Edit gambar'**
+  String get mdEditorImageEditTitle;
+
+  /// Label field alt gambar Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Teks alt'**
+  String get mdEditorImageAltLabel;
+
+  /// Tombol simpan teks alt gambar Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan alt'**
+  String get mdEditorImageSaveAlt;
+
+  /// Tombol ganti file gambar Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti gambar'**
+  String get mdEditorImageReplace;
+
+  /// Tombol hapus span gambar dari markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus gambar'**
+  String get mdEditorImageRemove;
+
+  /// Semantics tombol edit gambar di strip inline
+  ///
+  /// In id, this message translates to:
+  /// **'Edit gambar'**
+  String get mdEditorImageEdit;
+
   /// Empty state mode preview Markdown bila body kosong
   ///
   /// In id, this message translates to:
@@ -15960,6 +16284,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ulangi'**
   String get mdEditorRedo;
+
+  /// Judul sheet saat user keluar editor Markdown dengan draf belum disimpan
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan perubahan dulu?'**
+  String get mdEditorExitConfirmTitle;
+
+  /// Isi sheet konfirmasi keluar editor Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.'**
+  String get mdEditorExitConfirmBody;
+
+  /// Aksi simpan draf lalu keluar dari editor Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan dan keluar'**
+  String get mdEditorExitSave;
+
+  /// Aksi keluar editor Markdown dan buang perubahan baru
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar tanpa simpan'**
+  String get mdEditorExitDiscard;
 
   /// No description provided for @exploreCategoryKomunitas.
   ///
@@ -18574,7 +18922,7 @@ abstract class AppLocalizations {
   /// No description provided for @discussionLinkHttpsRequired.
   ///
   /// In id, this message translates to:
-  /// **'Tautan harus memakai https://'**
+  /// **'Tautan tidak valid. Coba domain seperti kompas.com'**
   String get discussionLinkHttpsRequired;
 
   /// No description provided for @discussionAllImagesFailed.
@@ -19282,7 +19630,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormLinkHttpsRequired.
   ///
   /// In id, this message translates to:
-  /// **'Link sumber harus diawali https://'**
+  /// **'Link sumber tidak valid. Coba domain seperti kompas.com'**
   String get eventFormLinkHttpsRequired;
 
   /// No description provided for @eventFormWaitUpload.
@@ -19456,7 +19804,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormSourceLinkHint.
   ///
   /// In id, this message translates to:
-  /// **'https:// (opsional)'**
+  /// **'kompas.com atau https://... (opsional)'**
   String get eventFormSourceLinkHint;
 
   /// No description provided for @eventFormCreditLabel.
@@ -21977,6 +22325,18 @@ abstract class AppLocalizations {
   /// **'Potong foto'**
   String get cropPhotoTitle;
 
+  /// Petunjuk pan foto di halaman crop rasio tetap
+  ///
+  /// In id, this message translates to:
+  /// **'Geser foto untuk mengatur posisi di bingkai.'**
+  String get cropPhotoPanHint;
+
+  /// Petunjuk drag/resize kotak di halaman crop mode Bebas
+  ///
+  /// In id, this message translates to:
+  /// **'Geser atau ubah ukuran kotak potongan.'**
+  String get cropPhotoFreeHint;
+
   /// No description provided for @commonSaving.
   ///
   /// In id, this message translates to:
@@ -22414,6 +22774,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jinye'**
   String get jinyeDetailTitle;
+
+  /// Judul strip circle Jinye di beranda, di atas Aktivitas terbaru
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye biak'**
+  String get jinyeCircleHeading;
+
+  /// CTA di viewer circle: buka detail Jinye (bukan label diskusi)
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Jinye'**
+  String get jinyeCircleViewJinye;
+
+  /// CTA ringkas di viewer circle: buat Jinye baru (milik sendiri)
+  ///
+  /// In id, this message translates to:
+  /// **'Baru'**
+  String get jinyeCircleCreateNew;
+
+  /// Shortcut di viewer circle: buka sheet komentar/diskusi Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar'**
+  String get jinyeCircleComment;
+
+  /// Judul bottom sheet daftar viewers Jinye circle (author)
+  ///
+  /// In id, this message translates to:
+  /// **'Yang melihat'**
+  String get jinyeCircleViewersTitle;
+
+  /// Empty state sheet viewers Jinye circle
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada yang melihat'**
+  String get jinyeCircleViewersEmpty;
 
   /// Error load detail Jinye
   ///
@@ -23590,6 +23986,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} komentar'**
   String photoCommentsCount(String count);
+
+  /// Judul sheet login sebelum menyukai foto
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu ya'**
+  String get photoLoveLoginTitle;
+
+  /// Isi sheet login sebelum menyukai foto
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk menyukai foto ini.'**
+  String get photoLoveLoginBody;
+
+  /// Toast gagal toggle suka foto
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memperbarui suka. Coba lagi ya.'**
+  String get photoLoveToggleFailed;
+
+  /// Teks tombol suka di pratinjau foto saat belum ada suka
+  ///
+  /// In id, this message translates to:
+  /// **'Suka'**
+  String get photoLoveAction;
+
+  /// Teks tombol suka di pratinjau foto saat sudah ada suka
+  ///
+  /// In id, this message translates to:
+  /// **'{count} suka'**
+  String photoLoveCount(String count);
+
+  /// Semantics tombol suka di pratinjau foto
+  ///
+  /// In id, this message translates to:
+  /// **'Suka foto: {count}, kamu menyukai: {loved}'**
+  String photoLoveSemantics(String count, String loved);
 
   /// No description provided for @eventMorePhotos.
   ///
