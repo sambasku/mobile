@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/models/external_link.dart';
 import '../../../core/widgets/image_preview.dart';
@@ -37,7 +38,7 @@ class LayananDetailPage extends ConsumerWidget {
           title: Text(l10n.layananTitle),
           prefixes: [FHeaderAction.back(onPress: () => context.pop())],
         ),
-        child: const Center(child: FCircularProgress()),
+        child: const _LayananDetailSkeleton(),
       ),
       error: (_, _) => FScaffold(
         header: FHeader.nested(
@@ -58,6 +59,65 @@ class LayananDetailPage extends ConsumerWidget {
         }
         return _LayananDetailBody(item: item);
       },
+    );
+  }
+}
+
+class _LayananDetailSkeleton extends StatelessWidget {
+  const _LayananDetailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Skeletonizer(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(0, 12, 0, 24),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Bone.circle(size: 56),
+                const Gap(12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Bone.text(
+                        words: 3,
+                        style: theme.typography.body.md.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Gap(6),
+                      Bone.text(
+                        words: 4,
+                        style: theme.typography.body.sm,
+                      ),
+                      const Gap(10),
+                      Bone.multiText(lines: 2),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Gap(16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: FTileGroup(
+              children: [
+                for (var i = 0; i < 3; i++)
+                  FTile(
+                    prefix: Bone.circle(size: 16),
+                    title: const Bone.text(words: 2),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

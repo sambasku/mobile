@@ -118,11 +118,18 @@ MarkdownStyleSheet sambaskuMarkdownStyleSheet(BuildContext context) {
     tableCellsPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
     tableBorder: TableBorder.all(color: colors.border),
     // Default blockquote/hr memakai Colors.blue dan garis 5px yang tidak
-    // adaptif dark mode; pakai warna tema.
-    blockquote: typo.sm.copyWith(color: colors.mutedForeground),
-    blockquotePadding: const EdgeInsets.only(left: 10, top: 2, bottom: 2),
+    // adaptif dark mode; pakai warna tema + latar lembut supaya `>` terlihat.
+    blockquote: typo.sm.copyWith(
+      color: colors.foreground,
+      height: 1.45,
+    ),
+    blockquotePadding: const EdgeInsets.fromLTRB(12, 6, 10, 6),
     blockquoteDecoration: BoxDecoration(
-      border: Border(left: BorderSide(color: colors.border, width: 3)),
+      color: colors.secondary,
+      borderRadius: const BorderRadius.horizontal(right: Radius.circular(6)),
+      border: Border(
+        left: BorderSide(color: colors.primary, width: 3),
+      ),
     ),
     horizontalRuleDecoration: BoxDecoration(
       border: Border(top: BorderSide(color: colors.border)),

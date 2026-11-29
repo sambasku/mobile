@@ -447,49 +447,68 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
             },
           ),
           const SizedBox(height: 12),
-          for (var i = 0; i < _phones.length; i++) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${l10n.layananPhone} ${i + 1}',
-                    style: context.theme.typography.body.sm.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.layananPhone,
+                  style: context.theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                if (_phones.length > 1)
-                  GestureDetector(
-                    onTap: () => _removePhone(i),
+              ),
+              Text(
+                '${_phones.length}/$_maxPhones',
+                style: context.theme.typography.body.xs.copyWith(
+                  color: context.theme.colors.mutedForeground,
+                ),
+              ),
+              if (_phones.length < _maxPhones)
+                FButton.icon(
+                  variant: .ghost,
+                  onPress: _addPhone,
+                  child: Icon(
+                    FLucideIcons.plus,
+                    size: 16,
+                    semanticLabel: l10n.layananAddPhone,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          for (var i = 0; i < _phones.length; i++) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: FTextField(
+                    control:
+                        FTextFieldControl.managed(controller: _phones[i].phone),
+                    label: Text('${l10n.layananPhone} ${i + 1}'),
+                  ),
+                ),
+                if (_phones.length > 1) ...[
+                  const SizedBox(width: 4),
+                  FButton.icon(
+                    variant: .ghost,
+                    onPress: () => _removePhone(i),
                     child: Icon(
                       FLucideIcons.trash,
-                      size: 18,
-                      color: context.theme.colors.destructive,
+                      size: 16,
                       semanticLabel: l10n.layananRemovePhone,
                     ),
                   ),
+                ],
               ],
             ),
-            const SizedBox(height: 8),
-            FTextField(
-              control: FTextFieldControl.managed(controller: _phones[i].phone),
-              label: Text(l10n.layananPhone),
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             FTextField(
               control: FTextFieldControl.managed(controller: _phones[i].note),
               label: Text(l10n.layananPhoneNote),
-              description: Text(l10n.layananPhoneNoteHint),
+              hint: l10n.layananPhoneNoteHint,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
           ],
-          if (_phones.length < _maxPhones)
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: _addPhone,
-              prefix: const Icon(FLucideIcons.plus, size: 16),
-              child: Text(l10n.layananAddPhone),
-            ),
           const SizedBox(height: 12),
           FTextField(
             control: FTextFieldControl.managed(controller: _address),

@@ -279,6 +279,12 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
     if (requested == SuggestCategory.addPhoto && widget.autoPickPhoto) {
       _autoPickPhoto = true;
     }
+    // _category diisi saat callback data() dalam build.
+    // Jadwalkan rebuild setelah frame ini supaya footer ikut sinkron.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {});
+    });
   }
 
   void _prefillPronunciation(WordDetail detail) {

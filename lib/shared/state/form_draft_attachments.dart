@@ -109,6 +109,7 @@ Map<String, dynamic>? _uploadedToDraftJson(AttachmentUploadedImage? uploaded) {
   return {
     'url': uploaded.url,
     'providerFileId': uploaded.providerFileId,
+    if (uploaded.originalUrl != null) 'originalUrl': uploaded.originalUrl,
     if (uploaded.provider != null) 'provider': uploaded.provider,
     if (uploaded.sha != null) 'sha': uploaded.sha,
     if (uploaded.altText != null) 'altText': uploaded.altText,
@@ -137,9 +138,13 @@ AttachmentUploadedImage? _uploadedFromDraftJson(Object? raw) {
       if (w is String && w.isNotEmpty) warnings.add(w);
     }
   }
+  final originalUrl = map['originalUrl']?.toString();
   return AttachmentUploadedImage(
     url: url,
     providerFileId: providerFileId,
+    originalUrl: (originalUrl != null && originalUrl.isNotEmpty)
+        ? originalUrl
+        : null,
     provider: map['provider']?.toString(),
     sha: map['sha']?.toString(),
     altText: map['altText']?.toString(),

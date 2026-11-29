@@ -8527,7 +8527,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get contentRelatedSearchHint => 'Ketik minimal 2 huruf…';
+  String get contentRelatedSearchHint => 'Cari atau gulir daftar…';
 
   @override
   String get contentRelatedSearchEmpty => 'Tidak ada hasil. Coba kata lain.';
@@ -8842,6 +8842,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get mdEditorLinkInsert => 'Sisipkan';
 
   @override
+  String get mdEditorLinkEditTitle => 'Edit tautan';
+
+  @override
+  String get mdEditorLinkSave => 'Simpan tautan';
+
+  @override
+  String get mdEditorLinkRemove => 'Hapus tautan';
+
+  @override
+  String get mdEditorLinkEdit => 'Edit tautan';
+
+  @override
   String get mdEditorLinkInvalid => 'Alamat harus diawali https://';
 
   @override
@@ -8866,6 +8878,38 @@ class AppLocalizationsId extends AppLocalizations {
   String get mdEditorTableCol2 => 'Kolom 2';
 
   @override
+  String get mdEditorTableAddRow => 'Tambah baris';
+
+  @override
+  String get mdEditorTableAddCol => 'Tambah kolom';
+
+  @override
+  String get mdEditorTableRemoveRow => 'Hapus baris akhir';
+
+  @override
+  String get mdEditorTableRemoveCol => 'Hapus kolom akhir';
+
+  @override
+  String get mdEditorTableApply => 'Simpan tabel';
+
+  @override
+  String get mdEditorTableEdit => 'Edit tabel';
+
+  @override
+  String get mdEditorTableRemove => 'Hapus tabel';
+
+  @override
+  String get mdEditorTableRows => 'Baris';
+
+  @override
+  String get mdEditorTableColumns => 'Kolom';
+
+  @override
+  String mdEditorTableSize(int rows, int cols) {
+    return '$rows × $cols';
+  }
+
+  @override
   String get mdEditorQuote => 'Kutipan';
 
   @override
@@ -8885,6 +8929,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mdEditorImageAlt => 'gambar';
+
+  @override
+  String get mdEditorImageEditTitle => 'Edit gambar';
+
+  @override
+  String get mdEditorImageAltLabel => 'Teks alt';
+
+  @override
+  String get mdEditorImageSaveAlt => 'Simpan alt';
+
+  @override
+  String get mdEditorImageReplace => 'Ganti gambar';
+
+  @override
+  String get mdEditorImageRemove => 'Hapus gambar';
+
+  @override
+  String get mdEditorImageEdit => 'Edit gambar';
 
   @override
   String get mdEditorEmptyPreview => 'Belum ada isi untuk dipratinjau';
@@ -12468,6 +12530,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get cropPhotoTitle => 'Potong foto';
+
+  @override
+  String get cropPhotoPanHint => 'Geser foto untuk mengatur posisi di bingkai.';
+
+  @override
+  String get cropPhotoFreeHint => 'Geser atau ubah ukuran kotak potongan.';
 
   @override
   String get commonSaving => 'Menyimpan...';
@@ -23148,7 +23216,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get contentRelatedSearchHint => 'Ketik minimal 2 huruf…';
+  String get contentRelatedSearchHint => 'Cari atau gulir daftar…';
 
   @override
   String get contentRelatedSearchEmpty => 'Tidak ada hasil. Coba kata lain.';
@@ -23463,6 +23531,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get mdEditorLinkInsert => 'Sisipkan';
 
   @override
+  String get mdEditorLinkEditTitle => 'Edit tautan';
+
+  @override
+  String get mdEditorLinkSave => 'Simpan tautan';
+
+  @override
+  String get mdEditorLinkRemove => 'Hapus tautan';
+
+  @override
+  String get mdEditorLinkEdit => 'Edit tautan';
+
+  @override
   String get mdEditorLinkInvalid => 'Alamat harus diawali https://';
 
   @override
@@ -23487,6 +23567,38 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get mdEditorTableCol2 => 'Kolom 2';
 
   @override
+  String get mdEditorTableAddRow => 'Tambah baris';
+
+  @override
+  String get mdEditorTableAddCol => 'Tambah kolom';
+
+  @override
+  String get mdEditorTableRemoveRow => 'Hapus baris akhir';
+
+  @override
+  String get mdEditorTableRemoveCol => 'Hapus kolom akhir';
+
+  @override
+  String get mdEditorTableApply => 'Simpan tabel';
+
+  @override
+  String get mdEditorTableEdit => 'Edit tabel';
+
+  @override
+  String get mdEditorTableRemove => 'Hapus tabel';
+
+  @override
+  String get mdEditorTableRows => 'Baris';
+
+  @override
+  String get mdEditorTableColumns => 'Kolom';
+
+  @override
+  String mdEditorTableSize(int rows, int cols) {
+    return '$rows × $cols';
+  }
+
+  @override
   String get mdEditorQuote => 'Kutipan';
 
   @override
@@ -23506,6 +23618,24 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get mdEditorImageAlt => 'gambar';
+
+  @override
+  String get mdEditorImageEditTitle => 'Edit gambar';
+
+  @override
+  String get mdEditorImageAltLabel => 'Teks alt';
+
+  @override
+  String get mdEditorImageSaveAlt => 'Simpan alt';
+
+  @override
+  String get mdEditorImageReplace => 'Ganti gambar';
+
+  @override
+  String get mdEditorImageRemove => 'Hapus gambar';
+
+  @override
+  String get mdEditorImageEdit => 'Edit gambar';
 
   @override
   String get mdEditorEmptyPreview => 'Belum ada isi untuk dipratinjau';
@@ -27089,6 +27219,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get cropPhotoTitle => 'Potong foto';
+
+  @override
+  String get cropPhotoPanHint => 'Geser foto untuk mengatur posisi di bingkai.';
+
+  @override
+  String get cropPhotoFreeHint => 'Geser atau ubah ukuran kotak potongan.';
 
   @override
   String get commonSaving => 'Menyimpan...';

@@ -155,9 +155,27 @@ class MarkdownSyntax {
     });
   }
 
-  /// Sisip `> ` di awal tiap baris seleksi (tidak dobel bila sudah quote).
+  /// Toggle `> ` di awal tiap baris seleksi (sudah quote → cabut).
   static void setBlockquoteLines(TextEditingController controller) {
+    final value = controller.value;
+    final text = value.text;
+    final selection = value.selection;
+    final start = selection.isValid
+        ? selection.start.clamp(0, text.length)
+        : text.length;
+    final end = selection.isValid
+        ? selection.end.clamp(0, text.length)
+        : text.length;
+    final lineStart = _lineStart(text, start);
+    final lineEnd = _lineEnd(text, end > start ? end : start);
+    final block = text.substring(lineStart, lineEnd);
+    final lines = block.split('\n');
+    final allQuoted =
+        lines.isNotEmpty && lines.every((l) => _quotePrefix.hasMatch(l));
     _mapAffectedLines(controller, (_, line) {
+      if (allQuoted) {
+        return line.replaceFirst(_quotePrefix, '');
+      }
       if (_quotePrefix.hasMatch(line)) return line;
       return '> $line';
     });
@@ -206,6 +224,191 @@ class MarkdownSyntax {
     insert(controller, snippet);
   }
 
+  /// Serialize grid (baris 0 = header) ke GFM table.
+  static String serializeTable(List<List<String>> rows) {
+    assert(rows.isNotEmpty && rows.first.isNotEmpty);
+    final cols = rows.first.length;
+    String cell(String raw) =>
+        raw.replaceAll('|', '\\|').replaceAll('\n', ' ').trim();
+    String line(List<String> cells) {
+      final padded = [
+        for (var i = 0; i < cols; i++) cell(i < cells.length ? cells[i] : ''),
+      ];
+      return '| ${padded.join(' | ')} |';
+    }
+
+    final header = line(rows.first);
+    final sep = '| ${List.filled(cols, '---').join(' | ')} |';
+    final body = rows.length <= 1
+        ? line(List.filled(cols, ''))
+        : rows.skip(1).map(line).join('\n');
+    return '$header\n$sep\n$body';
+  }
+
+  static bool _isTableLine(String line) {
+    final t = line.trim();
+    return t.startsWith('|') && t.contains('|', 1);
+  }
+
+  static bool _isTableSep(String line) {
+    final t = line.trim();
+    if (!t.startsWith('|')) return false;
+    final inner = t.substring(1, t.endsWith('|') ? t.length - 1 : t.length);
+    final parts = inner.split('|').map((e) => e.trim()).toList();
+    if (parts.isEmpty) return false;
+    return parts.every((p) => RegExp(r'^:?-+:?$').hasMatch(p));
+  }
+
+  static List<String> _tableCells(String line) {
+    var t = line.trim();
+    if (t.startsWith('|')) t = t.substring(1);
+    if (t.endsWith('|')) t = t.substring(0, t.length - 1);
+    return t.split('|').map((e) => e.trim()).toList();
+  }
+
+  static ({int start, int end, List<List<String>> rows})? _tableAtLines(
+    List<String> lines,
+    int startLine,
+    int endLine,
+  ) {
+    if (startLine < 0 || endLine >= lines.length || startLine > endLine) {
+      return null;
+    }
+    if (!_isTableLine(lines[startLine])) return null;
+    final block = lines.sublist(startLine, endLine + 1);
+    if (block.length < 2 || !_isTableSep(block[1])) return null;
+    final header = _tableCells(block[0]);
+    if (header.isEmpty) return null;
+    final body = <List<String>>[
+      for (var i = 2; i < block.length; i++)
+        if (_isTableLine(block[i]) && !_isTableSep(block[i]))
+          _tableCells(block[i]),
+    ];
+    final rows = [
+      header,
+      ...body.map((r) {
+        if (r.length == header.length) return r;
+        return [
+          for (var c = 0; c < header.length; c++) c < r.length ? r[c] : '',
+        ];
+      }),
+    ];
+    var start = 0;
+    for (var i = 0; i < startLine; i++) {
+      start += lines[i].length + 1;
+    }
+    var end = start;
+    for (var i = startLine; i <= endLine; i++) {
+      end += lines[i].length;
+      if (i < endLine) end += 1;
+    }
+    return (start: start, end: end, rows: rows);
+  }
+
+  /// Parse GFM table di sekitar caret/seleksi; null bila tidak ketemu.
+  static ({int start, int end, List<List<String>> rows})? findTableAround(
+    String text,
+    int offset,
+  ) {
+    final lines = text.split('\n');
+    if (lines.isEmpty) return null;
+    var pos = 0;
+    var lineIndex = 0;
+    for (var i = 0; i < lines.length; i++) {
+      final end = pos + lines[i].length;
+      if (offset <= end || i == lines.length - 1) {
+        lineIndex = i;
+        break;
+      }
+      pos = end + 1;
+    }
+
+    var startLine = lineIndex;
+    while (startLine > 0 && _isTableLine(lines[startLine - 1])) {
+      startLine--;
+    }
+    var endLine = lineIndex;
+    while (endLine + 1 < lines.length && _isTableLine(lines[endLine + 1])) {
+      endLine++;
+    }
+    return _tableAtLines(lines, startLine, endLine);
+  }
+
+  /// Tabel di caret, atau tabel terdekat di dokumen.
+  static ({int start, int end, List<List<String>> rows})? findNearestTable(
+    String text,
+    int offset,
+  ) {
+    final around = findTableAround(text, offset);
+    if (around != null) return around;
+
+    final lines = text.split('\n');
+    if (lines.isEmpty) return null;
+    ({int start, int end, List<List<String>> rows})? best;
+    var bestDist = 1 << 30;
+    var i = 0;
+    while (i < lines.length) {
+      if (!_isTableLine(lines[i])) {
+        i++;
+        continue;
+      }
+      var end = i;
+      while (end + 1 < lines.length && _isTableLine(lines[end + 1])) {
+        end++;
+      }
+      final block = _tableAtLines(lines, i, end);
+      if (block != null) {
+        final dist = offset < block.start
+            ? block.start - offset
+            : (offset > block.end ? offset - block.end : 0);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = block;
+        }
+      }
+      i = end + 1;
+    }
+    return best;
+  }
+
+  /// Ganti / sisip tabel di [controller] dari grid visual.
+  static void applyTable(
+    TextEditingController controller, {
+    required List<List<String>> rows,
+    int? aroundOffset,
+    int? replaceStart,
+    int? replaceEnd,
+  }) {
+    final md = serializeTable(rows);
+    final text = controller.text;
+    final offset = aroundOffset ??
+        (controller.selection.isValid
+            ? controller.selection.baseOffset
+            : text.length);
+    final start = replaceStart;
+    final end = replaceEnd;
+    if (start != null && end != null) {
+      final next = text.replaceRange(start, end, md);
+      controller.value = TextEditingValue(
+        text: next,
+        selection: TextSelection.collapsed(offset: start + md.length),
+      );
+      return;
+    }
+    final found = findNearestTable(text, offset.clamp(0, text.length));
+    if (found != null) {
+      final next = text.replaceRange(found.start, found.end, md);
+      controller.value = TextEditingValue(
+        text: next,
+        selection: TextSelection.collapsed(
+          offset: found.start + md.length,
+        ),
+      );
+      return;
+    }
+    insert(controller, '\n$md\n');
+  }
+
   /// Sisip garis horizontal Markdown.
   static void insertHorizontalRule(TextEditingController controller) {
     insert(controller, '\n---\n');
@@ -216,6 +419,9 @@ class MarkdownSyntax {
     final uri = Uri.tryParse(raw.trim());
     return uri != null && uri.isScheme('https') && uri.host.isNotEmpty;
   }
+
+  static final RegExp _imageRe = RegExp(r'!\[([^\]]*)\]\(([^)\s]+)\)');
+  static final RegExp _linkRe = RegExp(r'\[([^\]]+)\]\(([^)\s]+)\)');
 
   /// Sisip tautan `[label](url)`. Seleksi yang ada diganti.
   static void insertLink(
@@ -237,5 +443,83 @@ class MarkdownSyntax {
   }) {
     final safeAlt = alt.trim().isEmpty ? 'img' : alt.trim();
     insert(controller, '\n![$safeAlt]($url)\n');
+  }
+
+  /// Gambar `![alt](url)` yang mengandung [offset]; null bila tidak ada.
+  static ({int start, int end, String alt, String url})? findImageAround(
+    String text,
+    int offset,
+  ) {
+    final o = offset.clamp(0, text.length);
+    for (final m in _imageRe.allMatches(text)) {
+      if (o >= m.start && o <= m.end) {
+        return (
+          start: m.start,
+          end: m.end,
+          alt: m.group(1) ?? '',
+          url: m.group(2) ?? '',
+        );
+      }
+    }
+    return null;
+  }
+
+  /// Tautan `[label](url)` (bukan gambar) yang mengandung [offset].
+  static ({int start, int end, String label, String url})? findLinkAround(
+    String text,
+    int offset,
+  ) {
+    final o = offset.clamp(0, text.length);
+    for (final m in _linkRe.allMatches(text)) {
+      // Lewati `![...](...)` - itu gambar.
+      if (m.start > 0 && text[m.start - 1] == '!') continue;
+      if (o >= m.start && o <= m.end) {
+        return (
+          start: m.start,
+          end: m.end,
+          label: m.group(1) ?? '',
+          url: m.group(2) ?? '',
+        );
+      }
+    }
+    return null;
+  }
+
+  /// Ganti rentang teks; caret di akhir pengganti.
+  static void replaceSpan(
+    TextEditingController controller, {
+    required int start,
+    required int end,
+    required String replacement,
+  }) {
+    final text = controller.text;
+    final s = start.clamp(0, text.length);
+    final e = end.clamp(0, text.length);
+    final next = text.replaceRange(s, e, replacement);
+    controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: s + replacement.length),
+    );
+  }
+
+  /// Hapus rentang teks; caret di [start].
+  static void removeSpan(
+    TextEditingController controller, {
+    required int start,
+    required int end,
+  }) {
+    replaceSpan(controller, start: start, end: end, replacement: '');
+  }
+
+  static String formatLink({required String label, required String url}) {
+    final href = url.trim();
+    final cleaned = label.trim().replaceAll(RegExp(r'[\[\]]'), '');
+    final text = cleaned.isEmpty ? href : cleaned;
+    return '[$text]($href)';
+  }
+
+  static String formatImage({required String alt, required String url}) {
+    final safeAlt = alt.trim().isEmpty ? 'img' : alt.trim();
+    return '![$safeAlt]($url)';
   }
 }

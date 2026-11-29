@@ -25,6 +25,11 @@ void showImageSheetDrawer(
   Function(File image)? onFilePicked,
   Function(File image)? onPicked,
   Function(File image, PhotoPickSource source)? onPickedWithSource,
+
+  /// Setelah crop: (cropped, original). Kalau non-null, dipakai menggantikan
+  /// [onPicked]/[onPickedWithSource] untuk hasil crop (supaya dual cover bisa
+  /// unggah keduanya). Lewati crop / cropEnabled=false tetap lewat onPicked.
+  void Function(File cropped, File original)? onPickedWithOriginal,
   Function()? onRemoved,
 
   /// Dipanggil setelah sheet ditutup - buka Media Explorer (stock).
@@ -76,6 +81,12 @@ void showImageSheetDrawer(
       // yang bisa tertimpa (#283 preview pra-crop).
       if (cropped == null) return;
       final persisted = await copyToUniqueTempPath(cropped);
+      final pair = onPickedWithOriginal;
+      if (pair != null) {
+        final originalPersisted = await copyToUniqueTempPath(file);
+        pair(persisted, originalPersisted);
+        return;
+      }
       emit(persisted);
     });
   }

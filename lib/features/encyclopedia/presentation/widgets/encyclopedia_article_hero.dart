@@ -14,10 +14,15 @@ class EncyclopediaArticleHero extends StatelessWidget {
     super.key,
     required this.coverUrl,
     required this.title,
+    this.coverOri,
     this.excerpt,
   });
 
+  /// Sampul crop 16:10 untuk tampilan hero.
   final String coverUrl;
+
+  /// Foto asli; tap preview. Null = fallback [coverUrl] (data lama).
+  final String? coverOri;
   final String title;
   final String? excerpt;
 
@@ -26,9 +31,14 @@ class EncyclopediaArticleHero extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final trimmedExcerpt = excerpt?.trim();
+    final previewUrl = () {
+      final ori = coverOri?.trim();
+      if (ori != null && ori.isNotEmpty) return ori;
+      return coverUrl;
+    }();
 
     return GestureDetector(
-      onTap: () => showImagePreview(context, urls: [coverUrl]),
+      onTap: () => showImagePreview(context, urls: [previewUrl]),
       child: Semantics(
         button: true,
         label: l10n.encyclopediaCoverSemantics,

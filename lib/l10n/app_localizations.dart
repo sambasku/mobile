@@ -15265,10 +15265,10 @@ abstract class AppLocalizations {
   /// **'Cari {kind}'**
   String contentRelatedSearchTitle(String kind);
 
-  /// No description provided for @contentRelatedSearchHint.
+  /// Hint field cari tautan terkait; daftar default muncul tanpa ketik
   ///
   /// In id, this message translates to:
-  /// **'Ketik minimal 2 huruf…'**
+  /// **'Cari atau gulir daftar…'**
   String get contentRelatedSearchHint;
 
   /// No description provided for @contentRelatedSearchEmpty.
@@ -15847,6 +15847,30 @@ abstract class AppLocalizations {
   /// **'Sisipkan'**
   String get mdEditorLinkInsert;
 
+  /// Judul sheet edit tautan Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Edit tautan'**
+  String get mdEditorLinkEditTitle;
+
+  /// Tombol simpan atribut tautan Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan tautan'**
+  String get mdEditorLinkSave;
+
+  /// Tombol hapus span tautan dari markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus tautan'**
+  String get mdEditorLinkRemove;
+
+  /// Semantics tombol edit tautan di strip inline
+  ///
+  /// In id, this message translates to:
+  /// **'Edit tautan'**
+  String get mdEditorLinkEdit;
+
   /// No description provided for @mdEditorLinkInvalid.
   ///
   /// In id, this message translates to:
@@ -15895,6 +15919,66 @@ abstract class AppLocalizations {
   /// **'Kolom 2'**
   String get mdEditorTableCol2;
 
+  /// Tombol tambah baris di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah baris'**
+  String get mdEditorTableAddRow;
+
+  /// Tombol tambah kolom di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah kolom'**
+  String get mdEditorTableAddCol;
+
+  /// Tombol hapus baris terakhir di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus baris akhir'**
+  String get mdEditorTableRemoveRow;
+
+  /// Tombol hapus kolom terakhir di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus kolom akhir'**
+  String get mdEditorTableRemoveCol;
+
+  /// Tombol simpan grid tabel ke markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan tabel'**
+  String get mdEditorTableApply;
+
+  /// Tombol buka editor visual saat caret di dalam blok tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Edit tabel'**
+  String get mdEditorTableEdit;
+
+  /// Semantics tombol hapus blok tabel dari markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus tabel'**
+  String get mdEditorTableRemove;
+
+  /// Label stepper jumlah baris di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Baris'**
+  String get mdEditorTableRows;
+
+  /// Label stepper jumlah kolom di editor tabel Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Kolom'**
+  String get mdEditorTableColumns;
+
+  /// Badge ukuran tabel (baris × kolom) di overlay/sheet
+  ///
+  /// In id, this message translates to:
+  /// **'{rows} × {cols}'**
+  String mdEditorTableSize(int rows, int cols);
+
   /// Semantics tombol blockquote di toolbar Markdown
   ///
   /// In id, this message translates to:
@@ -15936,6 +16020,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'gambar'**
   String get mdEditorImageAlt;
+
+  /// Judul sheet edit gambar Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Edit gambar'**
+  String get mdEditorImageEditTitle;
+
+  /// Label field alt gambar Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Teks alt'**
+  String get mdEditorImageAltLabel;
+
+  /// Tombol simpan teks alt gambar Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan alt'**
+  String get mdEditorImageSaveAlt;
+
+  /// Tombol ganti file gambar Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti gambar'**
+  String get mdEditorImageReplace;
+
+  /// Tombol hapus span gambar dari markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus gambar'**
+  String get mdEditorImageRemove;
+
+  /// Semantics tombol edit gambar di strip inline
+  ///
+  /// In id, this message translates to:
+  /// **'Edit gambar'**
+  String get mdEditorImageEdit;
 
   /// Empty state mode preview Markdown bila body kosong
   ///
@@ -21976,6 +22096,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Potong foto'**
   String get cropPhotoTitle;
+
+  /// Petunjuk pan foto di halaman crop rasio tetap
+  ///
+  /// In id, this message translates to:
+  /// **'Geser foto untuk mengatur posisi di bingkai.'**
+  String get cropPhotoPanHint;
+
+  /// Petunjuk drag/resize kotak di halaman crop mode Bebas
+  ///
+  /// In id, this message translates to:
+  /// **'Geser atau ubah ukuran kotak potongan.'**
+  String get cropPhotoFreeHint;
 
   /// No description provided for @commonSaving.
   ///

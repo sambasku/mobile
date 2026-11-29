@@ -12,6 +12,7 @@ import '../utils/content_related_nav.dart';
 import 'option_picker_sheet.dart';
 
 const _kContentRelatedMax = 12;
+const _kPageLimit = 12;
 
 /// Pilih satu tautan terkait (kind lalu cari). Null = batal / penuh.
 Future<ContentRelatedLink?> showContentRelatedPickerSheet(
@@ -89,131 +90,209 @@ class _ContentRelatedSearchBody extends ConsumerStatefulWidget {
 class _ContentRelatedSearchBodyState
     extends ConsumerState<_ContentRelatedSearchBody> {
   final _queryCtrl = TextEditingController();
+  final _scroll = ScrollController();
   Timer? _debounce;
   var _seq = 0;
   var _loading = false;
+  var _loadingMore = false;
   var _searched = false;
+  String? _nextCursor;
   List<ContentRelatedLink> _hits = const [];
 
   @override
   void initState() {
     super.initState();
     _queryCtrl.addListener(_onQueryChanged);
+    _scroll.addListener(_onScroll);
+    // Daftar default tanpa ketik; pagination wajib.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _search(reset: true));
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
     _queryCtrl.removeListener(_onQueryChanged);
+    _scroll.removeListener(_onScroll);
     _queryCtrl.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
   void _onQueryChanged() {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 320), _search);
+    _debounce = Timer(const Duration(milliseconds: 320), () {
+      _search(reset: true);
+    });
   }
 
-  Future<void> _search() async {
-    final q = _queryCtrl.text.trim();
-    if (q.length < 2) {
-      setState(() {
-        _hits = const [];
-        _searched = false;
-        _loading = false;
-      });
-      return;
+  void _onScroll() {
+    if (!_scroll.hasClients || _loadingMore || _loading) return;
+    if (_nextCursor == null || _nextCursor!.isEmpty) return;
+    final pos = _scroll.position;
+    if (pos.pixels >= pos.maxScrollExtent - 120) {
+      _search(reset: false);
     }
+  }
+
+  Future<void> _search({required bool reset}) async {
+    if (!reset && (_loadingMore || _nextCursor == null)) return;
+    final q = _queryCtrl.text.trim();
     final seq = ++_seq;
     setState(() {
-      _loading = true;
-      _searched = true;
+      if (reset) {
+        _loading = true;
+        _searched = true;
+        _hits = const [];
+        _nextCursor = null;
+      } else {
+        _loadingMore = true;
+      }
     });
     try {
-      final hits = await _fetchHits(q);
+      final page = await _fetchPage(
+        q: q,
+        cursor: reset ? null : _nextCursor,
+      );
       if (!mounted || seq != _seq) return;
       setState(() {
-        _hits = hits;
+        _hits = reset ? page.items : [..._hits, ...page.items];
+        _nextCursor = page.nextCursor;
         _loading = false;
+        _loadingMore = false;
       });
     } on Object {
       if (mounted && seq == _seq) {
         setState(() {
-          _hits = const [];
+          if (reset) _hits = const [];
           _loading = false;
+          _loadingMore = false;
         });
       }
     }
   }
 
-  Future<List<ContentRelatedLink>> _fetchHits(String q) async {
+  Future<({List<ContentRelatedLink> items, String? nextCursor})> _fetchPage({
+    required String q,
+    String? cursor,
+  }) async {
     final dio = ref.read(dioProvider);
     final exclude = widget.excludeIds;
     switch (widget.kind) {
       case 'word':
         final res = await dio.get<Map<String, dynamic>>(
-          '/api/v1/words/search',
-          queryParameters: {'q': q, 'limit': 12},
+          '/api/v1/words',
+          queryParameters: {
+            if (q.isNotEmpty) 'q': q,
+            'limit': _kPageLimit,
+            if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+          },
         );
-        final data = res.data?['data'];
-        final out = <ContentRelatedLink>[];
-        for (final item in data is List ? data : const []) {
-          if (item is! Map) continue;
-          final id = item['id']?.toString() ?? '';
-          final lemma = item['lemma']?.toString().trim() ?? '';
-          if (id.isEmpty || lemma.isEmpty || exclude.contains(id)) continue;
-          out.add(ContentRelatedLink(kind: 'word', id: id, title: lemma));
-        }
-        return out;
+        return _mapResponse(
+          res.data,
+          kind: 'word',
+          exclude: exclude,
+          titleKeys: const ['lemma', 'title', 'name'],
+        );
       case 'article':
         final res = await dio.get<Map<String, dynamic>>(
-          '/api/v1/encyclopedia/articles/search',
-          queryParameters: {'q': q, 'limit': 12},
+          '/api/v1/encyclopedia/articles',
+          queryParameters: {
+            if (q.isNotEmpty) 'q': q,
+            'limit': _kPageLimit,
+            if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+          },
         );
-        return _mapListHits(res.data?['data'], kind: 'article', exclude: exclude);
+        return _mapResponse(res.data, kind: 'article', exclude: exclude);
       case 'place':
         final res = await dio.get<Map<String, dynamic>>(
           '/api/v1/places',
-          queryParameters: {'q': q, 'limit': 12},
+          queryParameters: {
+            if (q.isNotEmpty) 'q': q,
+            'limit': _kPageLimit,
+            if (cursor != null && cursor.isNotEmpty) 'before': cursor,
+          },
         );
-        return _mapListHits(res.data?['data'], kind: 'place', exclude: exclude);
+        return _mapResponse(res.data, kind: 'place', exclude: exclude);
       case 'event':
         final res = await dio.get<Map<String, dynamic>>(
           '/api/v1/events',
-          queryParameters: {'q': q, 'limit': 12},
+          queryParameters: {
+            if (q.isNotEmpty) 'q': q,
+            'limit': _kPageLimit,
+            if (cursor != null && cursor.isNotEmpty) 'before': cursor,
+          },
         );
-        return _mapListHits(res.data?['data'], kind: 'event', exclude: exclude);
+        return _mapResponse(res.data, kind: 'event', exclude: exclude);
       case 'usaha':
         final res = await dio.get<Map<String, dynamic>>(
           '/api/v1/usahas',
-          queryParameters: {'q': q, 'limit': 12},
+          queryParameters: {
+            if (q.isNotEmpty) 'q': q,
+            'limit': _kPageLimit,
+            if (cursor != null && cursor.isNotEmpty) 'before': cursor,
+          },
         );
-        return _mapListHits(res.data?['data'], kind: 'usaha', exclude: exclude);
+        return _mapResponse(res.data, kind: 'usaha', exclude: exclude);
       case 'karya':
+        // API list karya belum kirim next_cursor; paginasi client dari batch.
         final res = await dio.get<Map<String, dynamic>>(
           '/api/v1/karyas',
-          queryParameters: {'q': q, 'limit': 12},
+          queryParameters: {
+            if (q.isNotEmpty) 'q': q,
+            'limit': 200,
+          },
         );
-        return _mapListHits(res.data?['data'], kind: 'karya', exclude: exclude);
+        final all = _mapResponse(
+          res.data,
+          kind: 'karya',
+          exclude: exclude,
+        ).items;
+        final offset = int.tryParse(cursor ?? '0') ?? 0;
+        final page = all.skip(offset).take(_kPageLimit).toList();
+        final nextOffset = offset + page.length;
+        return (
+          items: page,
+          nextCursor: nextOffset < all.length ? '$nextOffset' : null,
+        );
       default:
-        return const [];
+        return (items: const <ContentRelatedLink>[], nextCursor: null);
     }
   }
 
-  List<ContentRelatedLink> _mapListHits(
-    Object? data, {
+  /// Wire: `data: []` + `meta.next_cursor` (words) ATAU
+  /// `data: { items, next_cursor }` (artikel/tempat/acara/usaha/karya).
+  ({List<ContentRelatedLink> items, String? nextCursor}) _mapResponse(
+    Map<String, dynamic>? body, {
     required String kind,
     required Set<String> exclude,
+    List<String> titleKeys = const ['title', 'name', 'lemma'],
   }) {
-    final list = data is Map ? data['items'] : data;
+    final data = body?['data'];
+    final meta = body?['meta'];
+    late final List list;
+    String? next;
+    if (data is List) {
+      list = data;
+      next = meta is Map ? meta['next_cursor']?.toString() : null;
+    } else if (data is Map) {
+      list = data['items'] is List ? data['items'] as List : const [];
+      next = data['next_cursor']?.toString() ??
+          (meta is Map ? meta['next_cursor']?.toString() : null);
+    } else {
+      list = const [];
+    }
     final out = <ContentRelatedLink>[];
-    for (final item in list is List ? list : const []) {
+    for (final item in list) {
       if (item is! Map) continue;
       final id = item['id']?.toString() ?? '';
-      final title = (item['title'] ?? item['name'] ?? item['lemma'])
-              ?.toString()
-              .trim() ??
-          '';
+      String title = '';
+      for (final key in titleKeys) {
+        final v = item[key]?.toString().trim() ?? '';
+        if (v.isNotEmpty) {
+          title = v;
+          break;
+        }
+      }
       final slug = item['slug']?.toString().trim();
       if (id.isEmpty || title.isEmpty || exclude.contains(id)) continue;
       out.add(
@@ -226,7 +305,10 @@ class _ContentRelatedSearchBodyState
         ),
       );
     }
-    return out;
+    return (
+      items: out,
+      nextCursor: (next == null || next.isEmpty) ? null : next,
+    );
   }
 
   double _sheetHeight(BuildContext context) {
@@ -281,37 +363,100 @@ class _ContentRelatedSearchBodyState
                 control: FTextFieldControl.managed(controller: _queryCtrl),
                 hint: l10n.contentRelatedSearchHint,
                 textInputAction: TextInputAction.search,
+                prefixBuilder: (context, style, variants) =>
+                    FTextField.prefixIconBuilder(
+                      context,
+                      style,
+                      variants,
+                      const Icon(FLucideIcons.search),
+                    ),
                 onSubmit: (_) {
                   _debounce?.cancel();
-                  _search();
+                  _search(reset: true);
                 },
               ),
             ),
+            const Divider(height: 1),
             if (_loading)
-              const Padding(
-                padding: EdgeInsets.all(24),
+              const Expanded(
                 child: Center(child: FCircularProgress(size: .sm)),
               )
             else if (_searched && _hits.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.contentRelatedSearchEmpty,
-                  style: theme.typography.body.sm.copyWith(
-                    color: theme.colors.mutedForeground,
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      l10n.contentRelatedSearchEmpty,
+                      style: theme.typography.body.sm.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
                   ),
                 ),
               )
             else
               Expanded(
                 child: ListView.builder(
-                  itemCount: _hits.length,
+                  controller: _scroll,
+                  itemCount: _hits.length + (_loadingMore ? 1 : 0),
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 24),
                   itemBuilder: (context, i) {
+                    if (i >= _hits.length) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Center(child: FCircularProgress(size: .sm)),
+                      );
+                    }
                     final hit = _hits[i];
-                    return FTile(
-                      title: Text(hit.title),
-                      subtitle: hit.slug == null ? null : Text(hit.slug!),
-                      onPress: () => Navigator.of(context).pop(hit),
+                    final detail = hit.slug?.trim();
+                    return Semantics(
+                      button: true,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => Navigator.of(context).pop(hit),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        hit.title,
+                                        style: theme.typography.body.sm
+                                            .copyWith(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      if (detail != null &&
+                                          detail.isNotEmpty) ...[
+                                        const Gap(2),
+                                        Text(
+                                          detail,
+                                          style: theme.typography.body.sm
+                                              .copyWith(
+                                            color: theme.colors.mutedForeground,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     );
                   },
                 ),

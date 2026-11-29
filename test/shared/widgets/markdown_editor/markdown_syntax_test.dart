@@ -54,13 +54,17 @@ void main() {
       expect(c.text, '1. a\n2. b');
     });
 
-    test('setBlockquoteLines prefixes lines once', () {
+    test('setBlockquoteLines prefixes then toggles off', () {
       final c = TextEditingController(text: 'kutip\nsudah');
       c.selection = const TextSelection(baseOffset: 0, extentOffset: 11);
       MarkdownSyntax.setBlockquoteLines(c);
       expect(c.text, '> kutip\n> sudah');
+      c.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: c.text.length,
+      );
       MarkdownSyntax.setBlockquoteLines(c);
-      expect(c.text, '> kutip\n> sudah');
+      expect(c.text, 'kutip\nsudah');
     });
 
     test('wrapOrFenceCode wraps inline selection', () {
@@ -141,6 +145,82 @@ void main() {
         alt: 'foto',
       );
       expect(c.text, 'teks\n![foto](https://cdn.example/a.webp)\n');
+    });
+
+    test('serializeTable builds GFM header separator body', () {
+      final md = MarkdownSyntax.serializeTable([
+        ['A', 'B'],
+        ['1', '2'],
+      ]);
+      expect(
+        md,
+        '| A | B |\n| --- | --- |\n| 1 | 2 |',
+      );
+    });
+
+    test('findTableAround + applyTable replaces existing block', () {
+      const src = 'intro\n| H1 | H2 |\n| --- | --- |\n| a | b |\noutro';
+      final c = TextEditingController(text: src);
+      c.selection = const TextSelection.collapsed(offset: 20);
+      final found = MarkdownSyntax.findTableAround(c.text, 20);
+      expect(found, isNotNull);
+      expect(found!.rows.first, ['H1', 'H2']);
+      MarkdownSyntax.applyTable(
+        c,
+        rows: [
+          ['X', 'Y', 'Z'],
+          ['1', '2', '3'],
+        ],
+        aroundOffset: 20,
+      );
+      expect(c.text.contains('| X | Y | Z |'), isTrue);
+      expect(c.text.contains('| 1 | 2 | 3 |'), isTrue);
+      expect(c.text.startsWith('intro\n'), isTrue);
+      expect(c.text.endsWith('\noutro'), isTrue);
+    });
+
+    test('findNearestTable picks table when caret outside block', () {
+      const src = 'intro\n| H1 | H2 |\n| --- | --- |\n| a | b |\noutro far';
+      final found = MarkdownSyntax.findNearestTable(src, src.length);
+      expect(found, isNotNull);
+      expect(found!.rows.first, ['H1', 'H2']);
+      expect(found.rows[1], ['a', 'b']);
+    });
+
+    test('findLinkAround + replaceSpan updates label and url', () {
+      const src = 'lihat [docs](https://a.example) ya';
+      final c = TextEditingController(text: src);
+      final hit = MarkdownSyntax.findLinkAround(src, 8);
+      expect(hit, isNotNull);
+      expect(hit!.label, 'docs');
+      MarkdownSyntax.replaceSpan(
+        c,
+        start: hit.start,
+        end: hit.end,
+        replacement: MarkdownSyntax.formatLink(
+          label: 'API',
+          url: 'https://b.example',
+        ),
+      );
+      expect(c.text, 'lihat [API](https://b.example) ya');
+    });
+
+    test('findImageAround ignores plain links and removeSpan clears image', () {
+      const src = 'x ![foto](https://cdn.example/a.webp) y';
+      final hit = MarkdownSyntax.findImageAround(src, 4);
+      expect(hit, isNotNull);
+      expect(hit!.alt, 'foto');
+      expect(MarkdownSyntax.findLinkAround(src, 4), isNull);
+      final c = TextEditingController(text: src);
+      MarkdownSyntax.removeSpan(c, start: hit.start, end: hit.end);
+      expect(c.text, 'x  y');
+    });
+
+    test('setBlockquoteLines toggles quote prefix off', () {
+      final c = TextEditingController(text: '> kutip');
+      c.selection = const TextSelection.collapsed(offset: 3);
+      MarkdownSyntax.setBlockquoteLines(c);
+      expect(c.text, 'kutip');
     });
   });
 }

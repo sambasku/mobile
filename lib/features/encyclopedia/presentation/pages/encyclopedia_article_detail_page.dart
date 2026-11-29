@@ -260,6 +260,7 @@ class _EncyclopediaArticleDetailPageState
                 SliverToBoxAdapter(
                   child: EncyclopediaArticleHero(
                     coverUrl: coverUrl,
+                    coverOri: article.coverOri,
                     title: article.title,
                     excerpt: article.excerpt,
                   ),

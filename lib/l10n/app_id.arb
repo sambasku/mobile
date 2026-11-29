@@ -6486,7 +6486,10 @@
       }
     }
   },
-  "contentRelatedSearchHint": "Ketik minimal 2 huruf…",
+  "contentRelatedSearchHint": "Cari atau gulir daftar…",
+  "@contentRelatedSearchHint": {
+    "description": "Hint field cari tautan terkait; daftar default muncul tanpa ketik"
+  },
   "contentRelatedSearchEmpty": "Tidak ada hasil. Coba kata lain.",
   "contentRelatedKindCuisine": "Kuliner",
   "contentRelatedKindLayanan": "Layanan",
@@ -6752,6 +6755,22 @@
   "mdEditorLinkUrl": "Alamat",
   "mdEditorLinkUrlHint": "https://",
   "mdEditorLinkInsert": "Sisipkan",
+  "mdEditorLinkEditTitle": "Edit tautan",
+  "@mdEditorLinkEditTitle": {
+    "description": "Judul sheet edit tautan Markdown"
+  },
+  "mdEditorLinkSave": "Simpan tautan",
+  "@mdEditorLinkSave": {
+    "description": "Tombol simpan atribut tautan Markdown"
+  },
+  "mdEditorLinkRemove": "Hapus tautan",
+  "@mdEditorLinkRemove": {
+    "description": "Tombol hapus span tautan dari markdown"
+  },
+  "mdEditorLinkEdit": "Edit tautan",
+  "@mdEditorLinkEdit": {
+    "description": "Semantics tombol edit tautan di strip inline"
+  },
   "mdEditorLinkInvalid": "Alamat harus diawali https://",
   "mdEditorList": "Daftar",
   "@mdEditorList": {
@@ -6781,6 +6800,50 @@
   "@mdEditorTableCol2": {
     "description": "Header default kolom 2 skeleton tabel Markdown"
   },
+  "mdEditorTableAddRow": "Tambah baris",
+  "@mdEditorTableAddRow": {
+    "description": "Tombol tambah baris di editor tabel Markdown"
+  },
+  "mdEditorTableAddCol": "Tambah kolom",
+  "@mdEditorTableAddCol": {
+    "description": "Tombol tambah kolom di editor tabel Markdown"
+  },
+  "mdEditorTableRemoveRow": "Hapus baris akhir",
+  "@mdEditorTableRemoveRow": {
+    "description": "Tombol hapus baris terakhir di editor tabel Markdown"
+  },
+  "mdEditorTableRemoveCol": "Hapus kolom akhir",
+  "@mdEditorTableRemoveCol": {
+    "description": "Tombol hapus kolom terakhir di editor tabel Markdown"
+  },
+  "mdEditorTableApply": "Simpan tabel",
+  "@mdEditorTableApply": {
+    "description": "Tombol simpan grid tabel ke markdown"
+  },
+  "mdEditorTableEdit": "Edit tabel",
+  "@mdEditorTableEdit": {
+    "description": "Tombol buka editor visual saat caret di dalam blok tabel Markdown"
+  },
+  "mdEditorTableRemove": "Hapus tabel",
+  "@mdEditorTableRemove": {
+    "description": "Semantics tombol hapus blok tabel dari markdown"
+  },
+  "mdEditorTableRows": "Baris",
+  "@mdEditorTableRows": {
+    "description": "Label stepper jumlah baris di editor tabel Markdown"
+  },
+  "mdEditorTableColumns": "Kolom",
+  "@mdEditorTableColumns": {
+    "description": "Label stepper jumlah kolom di editor tabel Markdown"
+  },
+  "mdEditorTableSize": "{rows} × {cols}",
+  "@mdEditorTableSize": {
+    "description": "Badge ukuran tabel (baris × kolom) di overlay/sheet",
+    "placeholders": {
+      "rows": {"type": "int"},
+      "cols": {"type": "int"}
+    }
+  },
   "mdEditorQuote": "Kutipan",
   "@mdEditorQuote": {
     "description": "Semantics tombol blockquote di toolbar Markdown"
@@ -6808,6 +6871,30 @@
   "mdEditorImageAlt": "gambar",
   "@mdEditorImageAlt": {
     "description": "Alt text default saat menyisipkan ![alt](url) di Markdown"
+  },
+  "mdEditorImageEditTitle": "Edit gambar",
+  "@mdEditorImageEditTitle": {
+    "description": "Judul sheet edit gambar Markdown"
+  },
+  "mdEditorImageAltLabel": "Teks alt",
+  "@mdEditorImageAltLabel": {
+    "description": "Label field alt gambar Markdown"
+  },
+  "mdEditorImageSaveAlt": "Simpan alt",
+  "@mdEditorImageSaveAlt": {
+    "description": "Tombol simpan teks alt gambar Markdown"
+  },
+  "mdEditorImageReplace": "Ganti gambar",
+  "@mdEditorImageReplace": {
+    "description": "Tombol ganti file gambar Markdown"
+  },
+  "mdEditorImageRemove": "Hapus gambar",
+  "@mdEditorImageRemove": {
+    "description": "Tombol hapus span gambar dari markdown"
+  },
+  "mdEditorImageEdit": "Edit gambar",
+  "@mdEditorImageEdit": {
+    "description": "Semantics tombol edit gambar di strip inline"
   },
   "mdEditorEmptyPreview": "Belum ada isi untuk dipratinjau",
   "@mdEditorEmptyPreview": {
@@ -9249,6 +9336,14 @@
   "@pendingCheckAudioBody": {},
   "cropPhotoTitle": "Potong foto",
   "@cropPhotoTitle": {},
+  "cropPhotoPanHint": "Geser foto untuk mengatur posisi di bingkai.",
+  "@cropPhotoPanHint": {
+    "description": "Petunjuk pan foto di halaman crop rasio tetap"
+  },
+  "cropPhotoFreeHint": "Geser atau ubah ukuran kotak potongan.",
+  "@cropPhotoFreeHint": {
+    "description": "Petunjuk drag/resize kotak di halaman crop mode Bebas"
+  },
   "commonSaving": "Menyimpan...",
   "@commonSaving": {},
   "imageSheetExplorer": "Explorer",
