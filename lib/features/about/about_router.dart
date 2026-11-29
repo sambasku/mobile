@@ -37,20 +37,26 @@ class AboutRouter {
       name: about.name,
       builder: (context, state) => const AboutPage(),
     ),
-    GoRoute(
-      path: ossLicenses.path,
-      name: ossLicenses.name,
-      builder: (context, state) => const OssLicensesPage(),
-    ),
+    // detail WAJIB sebelum `/about/licenses` supaya path tidak tertelan induk.
     GoRoute(
       path: ossLicenseDetail.path,
       name: ossLicenseDetail.name,
       builder: (context, state) {
         final extra = state.extra;
+        final fromExtra = extra is OssLicense ? extra : null;
+        final name = state.uri.queryParameters['name']?.trim();
         return OssLicenseDetailPage(
-          license: extra is OssLicense ? extra : null,
+          license: fromExtra ??
+              (name != null && name.isNotEmpty
+                  ? OssLicense(name: name, text: '')
+                  : null),
         );
       },
+    ),
+    GoRoute(
+      path: ossLicenses.path,
+      name: ossLicenses.name,
+      builder: (context, state) => const OssLicensesPage(),
     ),
     GoRoute(
       path: sponsorshipTeam.path,

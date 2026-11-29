@@ -54,7 +54,7 @@ class AboutPage extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
             children: [
-              const BrandMark(size: 112),
+              const BrandMark(size: kBrandMarkHeroSize),
               const Gap(8),
               Text(
                 AppLocalizations.of(context).aboutTagline,
