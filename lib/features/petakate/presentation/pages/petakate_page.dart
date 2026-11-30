@@ -26,25 +26,24 @@ class PetakatePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final state = ref.watch(petakateSessionProvider);
-    final notifier = ref.read(petakateSessionProvider.notifier);
+    final session = petakateSessionProvider(mode);
+    final state = ref.watch(session);
+    final notifier = ref.read(session.notifier);
     final guessController = useTextEditingController();
     final shakeToken = useState(0);
 
     useEffect(() {
-      notifier.bind(mode);
-      return null;
-    }, [mode]);
-
-    useEffect(() {
       if (!state.shakeInput) return null;
       shakeToken.value++;
-      notifier.clearShake();
+      // clearShake setelah frame - jangan mutate provider di lifecycle sinkron.
+      Future(() {
+        if (context.mounted) notifier.clearShake();
+      });
       return null;
     }, [state.shakeInput]);
 
     ref.listen(
-      petakateSessionProvider.select((s) => (s.errorMessage, s.errorCode)),
+      session.select((s) => (s.errorMessage, s.errorCode)),
       (_, next) {
         final (msg, code) = next;
         if (!context.mounted) return;

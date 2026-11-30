@@ -159,11 +159,9 @@ class PetakateGuessResult {
       reason: json['reason'] as String?,
       message: json['message'] as String?,
       hint: json['hint'] as String?,
-      tiles: rawTiles == null
-          ? null
-          : rawTiles
-              .map((e) => _tileFromWire('$e'))
-              .toList(growable: false),
+      tiles: rawTiles
+          ?.map((e) => _tileFromWire('$e'))
+          .toList(growable: false),
       remaining: (json['remaining'] as num?)?.toInt() ?? 6,
       playStatus: _playStatusFromWire('${json['play_status'] ?? 'in_progress'}'),
       solution: json['solution'] as String?,

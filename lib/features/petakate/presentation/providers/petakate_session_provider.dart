@@ -54,29 +54,31 @@ class PetakateSessionState {
   }
 }
 
-final petakateSessionProvider =
-    NotifierProvider.autoDispose<PetakateSessionNotifier, PetakateSessionState>(
+final petakateSessionProvider = NotifierProvider.autoDispose
+    .family<PetakateSessionNotifier, PetakateSessionState, PetakateMode>(
   PetakateSessionNotifier.new,
 );
 
 class PetakateSessionNotifier extends Notifier<PetakateSessionState> {
+  PetakateSessionNotifier(this.mode);
+
+  final PetakateMode mode;
   late final PetakateApi _api = ref.read(petakateApiProvider);
 
   @override
-  PetakateSessionState build() =>
-      const PetakateSessionState(mode: PetakateMode.daily);
-
-  void bind(PetakateMode mode) {
-    if (state.mode == mode && state.loading) return;
-    if (state.mode == mode && state.puzzle != null) return;
-    state = PetakateSessionState(mode: mode, loading: true);
-    unawaited(_load());
+  PetakateSessionState build() {
+    // Load setelah build - jangan mutate provider dari widget lifecycle.
+    Future.microtask(() {
+      if (!ref.mounted) return;
+      unawaited(_load());
+    });
+    return PetakateSessionState(mode: mode, loading: true);
   }
 
   Future<void> reload() => _load();
 
   Future<void> _load() async {
-    final mode = state.mode;
+    if (!ref.mounted) return;
     state = state.copyWith(loading: true, clearError: true, shakeInput: false);
     try {
       var streak = state.streak;
@@ -129,7 +131,6 @@ class PetakateSessionNotifier extends Notifier<PetakateSessionState> {
   }
 
   Future<PetakateGuessResult?> submitGuess(String rawGuess) async {
-    final mode = state.mode;
     final puzzle = state.puzzle;
     if (puzzle == null || puzzle.play.finished) return null;
     final guess = rawGuess.trim();
