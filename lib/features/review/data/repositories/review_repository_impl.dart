@@ -89,6 +89,7 @@ class ReviewRepositoryImpl implements ReviewRepository {
     String? wordId,
     bool mine = false,
     bool hideSkipped = false,
+    bool prioritySort = true,
     int limit = 20,
     String? cursor,
   }) async {
@@ -104,6 +105,7 @@ class ReviewRepositoryImpl implements ReviewRepository {
           // Antrean global diacak server per user supaya lemma tidak seragam.
           // Riwayat (mine) tetap kronologis.
           if (!mine) 'randomize': true,
+          if (!prioritySort) 'priority_sort': false,
           if (wordId != null && wordId.isNotEmpty) 'word_id': wordId,
           if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
         },

@@ -8006,17 +8006,50 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFormCreditNameHintMusic =>
-      'Ketik nama, atau pilih dari saran kreator';
+      'Pilih dari daftar, atau buat nama baru di sheet';
 
   @override
   String get karyaFormCreditNameHintFilm =>
-      'Channel, rumah produksi, pembuat, atau nama orang - ketik atau pilih saran';
+      'Channel, rumah produksi, pembuat, atau nama orang - pilih dari daftar atau buat baru';
 
   @override
   String get karyaFormCreditNameRequired => 'Nama kreator minimal 2 karakter';
 
   @override
   String get karyaFormKreatorSuggestPick => 'Pilih kreator ini';
+
+  @override
+  String get karyaKreatorSheetTitle => 'Pilih kreator';
+
+  @override
+  String get karyaKreatorSheetIntro =>
+      'Pilih dari daftar, atau ketik nama baru.';
+
+  @override
+  String get karyaKreatorSheetHint => 'Cari kreator…';
+
+  @override
+  String get karyaKreatorSheetEmpty => 'Tidak ada kreator yang cocok.';
+
+  @override
+  String get karyaKreatorSheetError =>
+      'Gagal memuat daftar kreator. Coba lagi.';
+
+  @override
+  String karyaKreatorSheetCount(int count) {
+    return '$count kreator';
+  }
+
+  @override
+  String karyaKreatorSheetUseNew(String name) {
+    return 'Pakai \"$name\" sebagai kreator baru';
+  }
+
+  @override
+  String get karyaKreatorFieldPick => 'Pilih nama';
+
+  @override
+  String get karyaKreatorFieldChange => 'Ganti';
 
   @override
   String get karyaContributeSubmit => 'Kirim usulan';
@@ -8417,11 +8450,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFormCoverHintMusic =>
-      'Opsional - tampil di daftar dan detail lagu';
+      'Opsional - kotak 1:1, tampil di daftar dan detail lagu';
 
   @override
   String get karyaFormCoverHintFilm =>
-      'Opsional - tampil di daftar dan detail film';
+      'Opsional - poster 2:3, tampil di daftar dan detail film';
 
   @override
   String get karyaFormTrailerUrl => 'URL trailer';
@@ -8632,6 +8665,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get petakateLearnWord => 'Pelajari kata';
+
+  @override
+  String get petakateLearnShort => 'Pelajari';
 
   @override
   String get petakateShare => 'Bagikan';
@@ -13033,6 +13069,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeCircleHeading => 'Jinye biak';
+
+  @override
+  String get jinyeCircleAddBadgeSemantics => 'Buat Jinye';
 
   @override
   String get jinyeCircleViewJinye => 'Lihat Jinye';
@@ -22949,17 +22988,50 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFormCreditNameHintMusic =>
-      'Ketik nama, atau pilih dari saran kreator';
+      'Pilih dari daftar, atau buat nama baru di sheet';
 
   @override
   String get karyaFormCreditNameHintFilm =>
-      'Channel, rumah produksi, pembuat, atau nama orang - ketik atau pilih saran';
+      'Channel, rumah produksi, pembuat, atau nama orang - pilih dari daftar atau buat baru';
 
   @override
   String get karyaFormCreditNameRequired => 'Nama kreator minimal 2 karakter';
 
   @override
   String get karyaFormKreatorSuggestPick => 'Pilih kreator ini';
+
+  @override
+  String get karyaKreatorSheetTitle => 'Pilih kreator';
+
+  @override
+  String get karyaKreatorSheetIntro =>
+      'Pilih dari daftar, atau ketik nama baru.';
+
+  @override
+  String get karyaKreatorSheetHint => 'Cari kreator…';
+
+  @override
+  String get karyaKreatorSheetEmpty => 'Tidak ada kreator yang cocok.';
+
+  @override
+  String get karyaKreatorSheetError =>
+      'Gagal memuat daftar kreator. Coba lagi.';
+
+  @override
+  String karyaKreatorSheetCount(int count) {
+    return '$count kreator';
+  }
+
+  @override
+  String karyaKreatorSheetUseNew(String name) {
+    return 'Pakai \"$name\" sebagai kreator baru';
+  }
+
+  @override
+  String get karyaKreatorFieldPick => 'Pilih nama';
+
+  @override
+  String get karyaKreatorFieldChange => 'Ganti';
 
   @override
   String get karyaContributeSubmit => 'Kirim usulan';
@@ -23360,11 +23432,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFormCoverHintMusic =>
-      'Opsional - tampil di daftar dan detail lagu';
+      'Opsional - kotak 1:1, tampil di daftar dan detail lagu';
 
   @override
   String get karyaFormCoverHintFilm =>
-      'Opsional - tampil di daftar dan detail film';
+      'Opsional - poster 2:3, tampil di daftar dan detail film';
 
   @override
   String get karyaFormTrailerUrl => 'URL trailer';
@@ -23575,6 +23647,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get petakateLearnWord => 'Pelajari kata';
+
+  @override
+  String get petakateLearnShort => 'Pelajari';
 
   @override
   String get petakateShare => 'Bagikan';
@@ -27976,6 +28051,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeCircleHeading => 'Jinye biak';
+
+  @override
+  String get jinyeCircleAddBadgeSemantics => 'Buat Jinye';
 
   @override
   String get jinyeCircleViewJinye => 'Lihat Jinye';

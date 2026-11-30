@@ -456,6 +456,9 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
       unawaited(AnalyticsService.instance.logAcaraContributeSubmit());
       await commitLocalDraft();
       if (!mounted) return;
+      // keepAlive: invalidate sebelum layar sukses supaya daftar usulan
+      // langsung memuat item baru saat user buka /acara/usulan.
+      ref.invalidate(eventProposalsControllerProvider);
       setState(() {
         _busy = false;
         _done = true;

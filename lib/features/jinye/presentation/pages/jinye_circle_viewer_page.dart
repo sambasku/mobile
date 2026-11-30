@@ -10,10 +10,12 @@ import 'package:material_ui/material_ui.dart'
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/theme/f_colors_x.dart';
+import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
+import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../data/jinye_providers.dart';
@@ -112,7 +114,12 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
     final max = (_entries.isEmpty ? 1 : _entries.length) - 1;
     _index = widget.args.initialIndex.clamp(0, max < 0 ? 0 : max);
     _pageController = PageController(initialPage: _index);
-    _scheduleForCurrent();
+    // Jangan mutate Riverpod di initState: strip Home watch
+    // jinyeCircleLocalSeenIdsProvider → crash saat mount.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _scheduleForCurrent();
+    });
   }
 
   @override
@@ -134,9 +141,11 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
     final isOwn = widget.args.authUserId != null &&
         widget.args.authUserId == entry.userId;
     // Tidak ada auto-next: pindah Jinye hanya lewat swipe/tap manual.
-    if (isOwn || _lastSeenId == entry.jinyeId) return;
-    // Optimistic: ring strip langsung non-hijau; server menyusul.
+    if (_lastSeenId == entry.jinyeId) return;
+    // Optimistic: ring strip langsung non-hijau (termasuk ring sendiri).
     _markLocalSeen(entry.jinyeId);
+    // Own: cukup localSeen; jangan POST /views ke Jinye sendiri.
+    if (isOwn) return;
     _seenTimer = Timer(const Duration(milliseconds: 350), () {
       unawaited(_persistSeen(entry.jinyeId));
     });
@@ -162,9 +171,9 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
     final entry = _entries[index];
     final isOwn = widget.args.authUserId != null &&
         widget.args.authUserId == entry.userId;
-    if (isOwn) return;
     _seenTimer?.cancel();
     _markLocalSeen(entry.jinyeId);
+    if (isOwn) return;
     await _persistSeen(entry.jinyeId);
   }
 
@@ -423,10 +432,12 @@ class _JinyeCirclePageBody extends ConsumerWidget {
                   child: image != null
                       ? ClipRRect(
                           borderRadius: BorderRadius.circular(10),
-                          child: Image.network(
-                            image,
-                            width: double.infinity,
+                          child: CachedNetworkImageWithFallback(
+                            imageUrl:
+                                displayImageUrl(image, width: 1200) ?? image,
+                            fallbackUrl: image,
                             fit: BoxFit.cover,
+                            showLoadingSpinner: true,
                           ),
                         )
                       : Center(

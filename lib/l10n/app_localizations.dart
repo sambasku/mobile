@@ -14278,13 +14278,13 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormCreditNameHintMusic.
   ///
   /// In id, this message translates to:
-  /// **'Ketik nama, atau pilih dari saran kreator'**
+  /// **'Pilih dari daftar, atau buat nama baru di sheet'**
   String get karyaFormCreditNameHintMusic;
 
   /// Hint field kreator form cepat film
   ///
   /// In id, this message translates to:
-  /// **'Channel, rumah produksi, pembuat, atau nama orang - ketik atau pilih saran'**
+  /// **'Channel, rumah produksi, pembuat, atau nama orang - pilih dari daftar atau buat baru'**
   String get karyaFormCreditNameHintFilm;
 
   /// No description provided for @karyaFormCreditNameRequired.
@@ -14298,6 +14298,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pilih kreator ini'**
   String get karyaFormKreatorSuggestPick;
+
+  /// Judul bottom sheet pilih kreator usul karya (#418)
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kreator'**
+  String get karyaKreatorSheetTitle;
+
+  /// Intro short sheet pilih kreator
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih dari daftar, atau ketik nama baru.'**
+  String get karyaKreatorSheetIntro;
+
+  /// Hint field cari di sheet kreator
+  ///
+  /// In id, this message translates to:
+  /// **'Cari kreator…'**
+  String get karyaKreatorSheetHint;
+
+  /// Empty state hasil filter kreator
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada kreator yang cocok.'**
+  String get karyaKreatorSheetEmpty;
+
+  /// Error load daftar kreator di sheet
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat daftar kreator. Coba lagi.'**
+  String get karyaKreatorSheetError;
+
+  /// Jumlah hasil list kreator di sheet
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kreator'**
+  String karyaKreatorSheetCount(int count);
+
+  /// CTA pakai nama ketikan sebagai kreator baru
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai \"{name}\" sebagai kreator baru'**
+  String karyaKreatorSheetUseNew(String name);
+
+  /// Tombol buka sheet bila belum pilih kreator
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih nama'**
+  String get karyaKreatorFieldPick;
+
+  /// Tombol buka sheet ulang untuk ganti kreator
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti'**
+  String get karyaKreatorFieldChange;
 
   /// No description provided for @karyaContributeSubmit.
   ///
@@ -15058,13 +15112,13 @@ abstract class AppLocalizations {
   /// Hint upload cover lagu
   ///
   /// In id, this message translates to:
-  /// **'Opsional - tampil di daftar dan detail lagu'**
+  /// **'Opsional - kotak 1:1, tampil di daftar dan detail lagu'**
   String get karyaFormCoverHintMusic;
 
   /// Hint upload poster film
   ///
   /// In id, this message translates to:
-  /// **'Opsional - tampil di daftar dan detail film'**
+  /// **'Opsional - poster 2:3, tampil di daftar dan detail film'**
   String get karyaFormCoverHintFilm;
 
   /// Label field URL trailer di form usul film
@@ -15444,6 +15498,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pelajari kata'**
   String get petakateLearnWord;
+
+  /// Label pendek footer hasil Petakate
+  ///
+  /// In id, this message translates to:
+  /// **'Pelajari'**
+  String get petakateLearnShort;
 
   /// Tombol share emoji grid
   ///
@@ -22918,6 +22978,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jinye biak'**
   String get jinyeCircleHeading;
+
+  /// Semantics badge + di ring sendiri saat belum punya Jinye aktif
+  ///
+  /// In id, this message translates to:
+  /// **'Buat Jinye'**
+  String get jinyeCircleAddBadgeSemantics;
 
   /// CTA di viewer circle: buka detail Jinye (bukan label diskusi)
   ///

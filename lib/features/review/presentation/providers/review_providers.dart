@@ -21,6 +21,8 @@ final reviewQueueHasPendingProvider = FutureProvider<bool>((ref) async {
     status: 'pending',
     limit: 1,
     hideSkipped: true,
+    // Badge tidak butuh urut tier #371 - path ringan.
+    prioritySort: false,
   );
   return page.match((_) => false, (value) => value.items.isNotEmpty);
 });

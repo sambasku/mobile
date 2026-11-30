@@ -10,7 +10,7 @@ const kTextFontFamily = 'Anton';
 /// Sisi stiker keluaran (persegi), selaras dengan kompresi WebP 512 di sheet.
 const kTextCanvasSize = 512.0;
 
-const _kPadding = 12.0;
+const _kPadding = 24.0;
 const _kMaxFontSize = 120.0;
 const _kMinFontSize = 18.0;
 const _kFontStep = 4.0;

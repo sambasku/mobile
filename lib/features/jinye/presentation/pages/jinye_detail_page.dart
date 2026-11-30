@@ -1514,6 +1514,7 @@ class _JinyeImageRow extends StatelessWidget {
                     child: CachedNetworkImageWithFallback(
                       imageUrl: displayImageUrl(src, width: 400) ?? src,
                       fit: BoxFit.cover,
+                      showLoadingSpinner: true,
                     ),
                   ),
                 ),

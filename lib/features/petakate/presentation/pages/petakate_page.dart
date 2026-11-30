@@ -16,6 +16,7 @@ import '../../domain/petakate_models.dart';
 import '../../domain/petakate_share.dart';
 import '../../petakate_router.dart';
 import '../providers/petakate_session_provider.dart';
+import '../widgets/petakate_board.dart';
 import '../widgets/petakate_tile_row.dart';
 
 class PetakatePage extends HookConsumerWidget {
@@ -30,6 +31,7 @@ class PetakatePage extends HookConsumerWidget {
     final state = ref.watch(session);
     final notifier = ref.read(session.notifier);
     final guessController = useTextEditingController();
+    final guessFocus = useFocusNode();
     final shakeToken = useState(0);
 
     useEffect(() {
@@ -71,6 +73,12 @@ class PetakatePage extends HookConsumerWidget {
         }
         return;
       }
+      if (result.notInDict) {
+        showFToast(
+          context: context,
+          title: Text(l10n.petakateToastNotInDict),
+        );
+      }
       guessController.clear();
       HapticFeedback.mediumImpact();
       if (result.playStatus == PetakatePlayStatus.won) {
@@ -97,33 +105,49 @@ class PetakatePage extends HookConsumerWidget {
           ),
         ],
       ),
-      footer: finished || state.loading || puzzle == null
+      footer: state.loading || puzzle == null
           ? null
-          : SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                child: FButton(
-                  onPress: state.submitting ? null : submit,
-                  prefix: state.submitting
-                      ? const FCircularProgress(size: .sm)
+          : finished
+              ? _ResultFooter(
+                  l10n: l10n,
+                  onLearn: () {
+                    final lemma = puzzle.play.solution;
+                    if (lemma == null || lemma.isEmpty) return;
+                    context.push('/words/${Uri.encodeComponent(lemma)}');
+                  },
+                  onShare: () => _share(context, puzzle),
+                  onPractice: mode == PetakateMode.daily
+                      ? () => context.push(PetakateRouter.practice.path)
                       : null,
-                  child: Text(
-                    state.submitting
-                        ? l10n.petakateSubmitting
-                        : l10n.petakateSubmitCta,
+                  onPlayAgain: mode == PetakateMode.practice
+                      ? notifier.reload
+                      : null,
+                )
+              : SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                    child: FButton(
+                      onPress: state.submitting ? null : submit,
+                      prefix: state.submitting
+                          ? const FCircularProgress(size: .sm)
+                          : null,
+                      child: Text(
+                        state.submitting
+                            ? l10n.petakateSubmitting
+                            : l10n.petakateSubmitCta,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
       child: state.loading
           ? const Center(child: FCircularProgress())
           : puzzle == null
               ? _EmptyToday(l10n: l10n, onRetry: notifier.reload)
               : ListView(
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.paddingOf(context).bottom + 8,
-                  ),
+                  // Footer (Kirim / aksi hasil) sudah SafeArea - jangan dobel inset.
+                  // Blind wajib: jangan render puzzle.clue / clueKind di UI main.
+                  padding: const EdgeInsets.only(bottom: 8),
                   children: [
                     Text(
                       l10n.petakateTagline,
@@ -141,15 +165,6 @@ class PetakatePage extends HookConsumerWidget {
                       ),
                     ],
                     const Gap(12),
-                    FTileGroup(
-                      children: [
-                        FTile(
-                          title: Text(l10n.petakateClueLabel),
-                          subtitle: Text(puzzle.clue),
-                        ),
-                      ],
-                    ),
-                    const Gap(12),
                     PetakateLivesRow(
                       remaining: puzzle.play.remaining,
                       total: 6,
@@ -161,65 +176,25 @@ class PetakatePage extends HookConsumerWidget {
                       style: context.theme.typography.body.sm,
                     ),
                     const Gap(16),
-                    PetakateTileRow(
-                      empty: true,
-                      guess: null,
-                      tiles: const [],
+                    PetakateBoard(
                       letterCount: puzzle.letterCount,
+                      guesses: puzzle.play.guesses,
+                      controller: guessController,
+                      focusNode: guessFocus,
+                      semanticsLabel: l10n.petakateGuessHint,
+                      finished: finished,
+                      shake: state.shakeInput,
+                      enabled: !state.submitting && !finished,
+                      onSubmit: submit,
                     ),
-                    const Gap(12),
-                    for (final g in puzzle.play.guesses) ...[
-                      PetakateTileRow(
-                        guess: g.guess,
-                        tiles: g.tiles,
-                        letterCount: puzzle.letterCount,
+                    if (state.shakeInput)
+                      KeyedSubtree(
+                        key: ValueKey(shakeToken.value),
+                        child: const SizedBox.shrink(),
                       ),
-                      const Gap(6),
-                    ],
-                    if (!finished) ...[
-                      const Gap(12),
-                      FTextField(
-                        control: FTextFieldControl.managed(
-                          controller: guessController,
-                        ),
-                        hint: l10n.petakateGuessHint,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        textCapitalization: TextCapitalization.characters,
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(puzzle.letterCount),
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[A-Za-z\u00C0-\u024F\u02BC\u0027\s-]'),
-                          ),
-                        ],
-                        onSubmit: (_) => submit(),
-                      ),
-                      if (state.shakeInput)
-                        KeyedSubtree(
-                          key: ValueKey(shakeToken.value),
-                          child: const SizedBox.shrink(),
-                        ),
-                    ],
                     if (finished) ...[
                       const Gap(16),
-                      _ResultCard(
-                        puzzle: puzzle,
-                        l10n: l10n,
-                        onShare: () => _share(context, puzzle),
-                        onLearn: () {
-                          final lemma = puzzle.play.solution;
-                          if (lemma == null || lemma.isEmpty) return;
-                          context.push(
-                            '/words/${Uri.encodeComponent(lemma)}',
-                          );
-                        },
-                        onPractice: mode == PetakateMode.daily
-                            ? () => context.push(PetakateRouter.practice.path)
-                            : null,
-                        onPlayAgain: mode == PetakateMode.practice
-                            ? notifier.reload
-                            : null,
-                      ),
+                      _ResultSummary(puzzle: puzzle, l10n: l10n),
                     ],
                   ],
                 ),
@@ -231,7 +206,6 @@ class PetakatePage extends HookConsumerWidget {
       return result.message;
     }
     return switch (result.reason) {
-      'NOT_IN_DICT' => l10n.petakateToastNotInDict,
       'WRONG_LENGTH' => l10n.petakateToastWrongLength,
       'ALREADY_GUESSED' => l10n.petakateToastAlreadyGuessed,
       'VARIANT_OF' when result.hint != null =>
@@ -289,22 +263,11 @@ class _EmptyToday extends StatelessWidget {
   }
 }
 
-class _ResultCard extends StatelessWidget {
-  const _ResultCard({
-    required this.puzzle,
-    required this.l10n,
-    required this.onShare,
-    required this.onLearn,
-    this.onPractice,
-    this.onPlayAgain,
-  });
+class _ResultSummary extends StatelessWidget {
+  const _ResultSummary({required this.puzzle, required this.l10n});
 
   final PetakatePuzzle puzzle;
   final AppLocalizations l10n;
-  final VoidCallback onShare;
-  final VoidCallback onLearn;
-  final VoidCallback? onPractice;
-  final Future<void> Function()? onPlayAgain;
 
   @override
   Widget build(BuildContext context) {
@@ -326,40 +289,106 @@ class _ResultCard extends StatelessWidget {
             title: Text(l10n.petakateSolutionLabel),
             subtitle: Text(lemma),
           ),
-        FTile(
-          title: Text(l10n.petakateLearnWord),
-          suffix: FButton(
-            onPress: onLearn,
-            child: Text(l10n.petakateLearnWord),
-          ),
-        ),
-        FTile(
-          title: Text(l10n.petakateShare),
-          suffix: FButton(
-            variant: FButtonVariant.outline,
-            onPress: onShare,
-            child: Text(l10n.petakateShare),
-          ),
-        ),
-        if (onPractice != null)
-          FTile(
-            title: Text(l10n.petakatePractice),
-            suffix: FButton(
-              variant: FButtonVariant.outline,
-              onPress: onPractice,
-              child: Text(l10n.petakatePractice),
-            ),
-          ),
-        if (onPlayAgain != null)
-          FTile(
-            title: Text(l10n.petakatePlayAgain),
-            suffix: FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => onPlayAgain!(),
-              child: Text(l10n.petakatePlayAgain),
-            ),
-          ),
       ],
+    );
+  }
+}
+
+class _ResultFooter extends StatelessWidget {
+  const _ResultFooter({
+    required this.l10n,
+    required this.onLearn,
+    required this.onShare,
+    this.onPractice,
+    this.onPlayAgain,
+  });
+
+  final AppLocalizations l10n;
+  final VoidCallback onLearn;
+  final VoidCallback onShare;
+  final VoidCallback? onPractice;
+  final Future<void> Function()? onPlayAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: _FooterNavItem(
+                icon: FLucideIcons.bookOpen,
+                label: l10n.petakateLearnShort,
+                onPress: onLearn,
+              ),
+            ),
+            Expanded(
+              child: _FooterNavItem(
+                icon: FLucideIcons.share2,
+                label: l10n.petakateShare,
+                onPress: onShare,
+              ),
+            ),
+            if (onPractice != null)
+              Expanded(
+                child: _FooterNavItem(
+                  icon: FLucideIcons.dumbbell,
+                  label: l10n.petakatePractice,
+                  onPress: onPractice!,
+                ),
+              ),
+            if (onPlayAgain != null)
+              Expanded(
+                child: _FooterNavItem(
+                  icon: FLucideIcons.rotateCcw,
+                  label: l10n.petakatePlayAgain,
+                  onPress: () => onPlayAgain!(),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FooterNavItem extends StatelessWidget {
+  const _FooterNavItem({
+    required this.icon,
+    required this.label,
+    required this.onPress,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return FTappable(
+      onPress: onPress,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 20, color: theme.colors.primary),
+            const Gap(4),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.typography.body.xs.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

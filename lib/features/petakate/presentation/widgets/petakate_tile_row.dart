@@ -4,6 +4,11 @@ import 'package:gap/gap.dart';
 
 import '../../domain/petakate_models.dart';
 
+/// Maksimum tebakan / baris grid (Wordle-style).
+const kPetakateMaxGuesses = 6;
+
+enum PetakateRowKind { empty, draft, evaluated }
+
 Color _tileColor(FThemeData theme, PetakateTileState state) => switch (state) {
       PetakateTileState.correct => const Color(0xFF6AAA64),
       PetakateTileState.present => const Color(0xFFC9B458),
@@ -13,57 +18,46 @@ Color _tileColor(FThemeData theme, PetakateTileState state) => switch (state) {
 class PetakateTileRow extends StatelessWidget {
   const PetakateTileRow({
     super.key,
-    required this.guess,
-    required this.tiles,
+    required this.kind,
     required this.letterCount,
-    this.empty = false,
+    this.letters = '',
+    this.tiles = const [],
     this.shake = false,
+    this.tileSize = 40,
+    this.spacing = 6,
   });
 
-  final String? guess;
-  final List<PetakateTileState> tiles;
+  final PetakateRowKind kind;
   final int letterCount;
-  final bool empty;
+  final String letters;
+  final List<PetakateTileState> tiles;
   final bool shake;
+  final double tileSize;
+  final double spacing;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final letters = (guess ?? '').padRight(letterCount).split('');
+    final chars = letters.toUpperCase().padRight(letterCount);
     final content = Row(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(letterCount, (i) {
-        final filled = !empty && i < (guess?.length ?? 0);
-        final tile = empty || i >= tiles.length ? null : tiles[i];
-        return Padding(
-          padding: const EdgeInsets.all(3),
-          child: Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: empty
-                  ? theme.colors.muted.withValues(alpha: 0.35)
-                  : _tileColor(theme, tile ?? PetakateTileState.absent),
-              borderRadius: BorderRadius.circular(6),
-              border: empty
-                  ? Border.all(color: theme.colors.border)
-                  : null,
-            ),
-            child: filled
-                ? Text(
-                    letters[i].trim().isEmpty ? '' : letters[i].toUpperCase(),
-                    style: theme.typography.body.md.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: empty
-                          ? theme.colors.mutedForeground
-                          : Colors.white,
-                    ),
-                  )
-                : null,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < letterCount; i++) ...[
+          if (i > 0) Gap(spacing),
+          _Tile(
+            size: tileSize,
+            kind: kind,
+            letter: () {
+              final ch = i < letters.length ? chars[i] : '';
+              return ch.trim().isEmpty ? null : ch;
+            }(),
+            state: i < tiles.length ? tiles[i] : null,
+            theme: theme,
+            activeSlot: kind == PetakateRowKind.draft && i == letters.length,
           ),
-        );
-      }),
+        ],
+      ],
     );
     if (!shake) return content;
     return TweenAnimationBuilder<double>(
@@ -80,6 +74,74 @@ class PetakateTileRow extends StatelessWidget {
         return Transform.translate(offset: Offset(dx, 0), child: child);
       },
       child: content,
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.size,
+    required this.kind,
+    required this.theme,
+    this.letter,
+    this.state,
+    this.activeSlot = false,
+  });
+
+  final double size;
+  final PetakateRowKind kind;
+  final FThemeData theme;
+  final String? letter;
+  final PetakateTileState? state;
+  final bool activeSlot;
+
+  @override
+  Widget build(BuildContext context) {
+    final evaluated = kind == PetakateRowKind.evaluated && state != null;
+    final Color bg;
+    final Color borderColor;
+    final double borderWidth;
+    final Color? letterColor;
+
+    if (evaluated) {
+      bg = _tileColor(theme, state!);
+      borderColor = bg;
+      borderWidth = 0;
+      letterColor = Colors.white;
+    } else if (kind == PetakateRowKind.draft) {
+      bg = theme.colors.background;
+      borderColor = activeSlot || letter != null
+          ? theme.colors.foreground
+          : theme.colors.border;
+      borderWidth = activeSlot ? 2.5 : 2;
+      letterColor = theme.colors.foreground;
+    } else {
+      bg = theme.colors.background;
+      borderColor = theme.colors.border;
+      borderWidth = 2;
+      letterColor = null;
+    }
+
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: borderColor, width: borderWidth),
+      ),
+      child: letter == null
+          ? null
+          : Text(
+              letter!,
+              style: theme.typography.body.md.copyWith(
+                fontWeight: FontWeight.w700,
+                fontSize: size * 0.45,
+                color: letterColor,
+                height: 1,
+              ),
+            ),
     );
   }
 }

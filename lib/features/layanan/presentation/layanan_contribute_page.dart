@@ -302,6 +302,8 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       });
       await commitLocalDraft();
       if (!mounted) return;
+      // Invalidate sebelum navigate supaya daftar usulan memuat item baru.
+      ref.invalidate(layananMineProvider);
       context.pushReplacement(LayananRouter.proposals.path);
     } catch (error) {
       if (!mounted) return;

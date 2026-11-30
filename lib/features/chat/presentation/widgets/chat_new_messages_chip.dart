@@ -16,12 +16,30 @@ class ChatNewMessagesChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (count <= 0) return const SizedBox.shrink();
+    final theme = context.theme;
     final l10n = AppLocalizations.of(context);
-    return Material(
-      color: Colors.transparent,
-      child: FButton(
-        onPress: onPress,
-        child: Text(l10n.chatNewMessages(count)),
+    final label = l10n.chatNewMessages(count);
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: theme.colors.secondary,
+        elevation: 1,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onPress,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Text(
+              label,
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.foreground,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

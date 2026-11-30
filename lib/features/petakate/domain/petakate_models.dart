@@ -139,6 +139,7 @@ class PetakateGuessResult {
     required this.remaining,
     required this.playStatus,
     this.solution,
+    this.notInDict = false,
   });
 
   final String status;
@@ -149,6 +150,7 @@ class PetakateGuessResult {
   final int remaining;
   final PetakatePlayStatus playStatus;
   final String? solution;
+  final bool notInDict;
 
   bool get isOk => status == 'ok';
 
@@ -165,6 +167,7 @@ class PetakateGuessResult {
       remaining: (json['remaining'] as num?)?.toInt() ?? 6,
       playStatus: _playStatusFromWire('${json['play_status'] ?? 'in_progress'}'),
       solution: json['solution'] as String?,
+      notInDict: json['not_in_dict'] == true,
     );
   }
 }

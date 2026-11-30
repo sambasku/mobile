@@ -13,7 +13,7 @@ import 'sticker_view.dart';
 
 enum _DetailSheetExit { none, login, send }
 
-/// Bottom sheet detail stiker: preview besar + toggle favorit + opsional kirim.
+/// Bottom sheet detail stiker: preview besar + add-favorit compact + opsional kirim.
 /// Menggunakan pola pop-result lalu push untuk navigasi login (anti-freeze shell).
 Future<void> showStickerDetailSheet(
   BuildContext context,
@@ -63,7 +63,7 @@ class _StickerDetailSheetBodyState
     Navigator.of(context).pop(result);
   }
 
-  Future<void> _onToggleFavorite() async {
+  Future<void> _onAddFavorite() async {
     final auth = ref.read(authStatusProvider).value;
     if (auth?.isAuth != true) {
       _popWith(_DetailSheetExit.login);
@@ -100,9 +100,17 @@ class _StickerDetailSheetBodyState
   Widget build(BuildContext context) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
+    final auth = ref.watch(authStatusProvider).value;
+    final isAuth = auth?.isAuth == true;
     final favState = ref.watch(stickerFavoritesProvider);
+    final mineState = ref.watch(myStickersProvider);
     final isFav = favState.contains(widget.sticker.id);
+    final isMine = mineState.items.any((s) => s.id == widget.sticker.id);
     final busy = favState.isBusy(widget.sticker.id);
+    // Tunggu load selesai supaya tombol tidak flash lalu hilang.
+    final ready = !isAuth || (favState.loaded && mineState.loaded);
+    final showAddFavorite =
+        isAuth && ready && !isMine && !isFav;
 
     return SafeArea(
       top: false,
@@ -140,25 +148,22 @@ class _StickerDetailSheetBodyState
                 ],
               ],
             ),
-            const Gap(16),
-            SizedBox(
-              width: double.infinity,
-              child: FButton(
-                variant: isFav ? FButtonVariant.secondary : FButtonVariant.primary,
-                onPress: busy ? null : _onToggleFavorite,
-                prefix: busy
-                    ? const FCircularProgress()
-                    : Icon(
-                        FLucideIcons.star,
-                        size: 18,
-                      ),
-                child: Text(
-                  isFav
-                      ? l10n.stickerRemoveFromFavorites
-                      : l10n.stickerAddToFavorites,
+            if (showAddFavorite) ...[
+              const Gap(12),
+              Center(
+                child: Semantics(
+                  button: true,
+                  label: l10n.stickerAddToFavorites,
+                  child: FButton.icon(
+                    variant: FButtonVariant.outline,
+                    onPress: busy ? null : _onAddFavorite,
+                    child: busy
+                        ? const FCircularProgress(size: .sm)
+                        : const Icon(FLucideIcons.star, size: 18),
+                  ),
                 ),
               ),
-            ),
+            ],
             if (widget.canSend) ...[
               const Gap(8),
               SizedBox(

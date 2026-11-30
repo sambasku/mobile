@@ -6242,8 +6242,8 @@
   "@karyaFormCreditNameFilm": {
     "description": "Label field kreator form cepat film (channel, rumah produksi, pembuat, dll.)"
   },
-  "karyaFormCreditNameHintMusic": "Ketik nama, atau pilih dari saran kreator",
-  "karyaFormCreditNameHintFilm": "Channel, rumah produksi, pembuat, atau nama orang - ketik atau pilih saran",
+  "karyaFormCreditNameHintMusic": "Pilih dari daftar, atau buat nama baru di sheet",
+  "karyaFormCreditNameHintFilm": "Channel, rumah produksi, pembuat, atau nama orang - pilih dari daftar atau buat baru",
   "@karyaFormCreditNameHintFilm": {
     "description": "Hint field kreator form cepat film"
   },
@@ -6251,6 +6251,52 @@
   "karyaFormKreatorSuggestPick": "Pilih kreator ini",
   "@karyaFormKreatorSuggestPick": {
     "description": "Subtitle tile saran kreator di form usul"
+  },
+  "karyaKreatorSheetTitle": "Pilih kreator",
+  "@karyaKreatorSheetTitle": {
+    "description": "Judul bottom sheet pilih kreator usul karya (#418)"
+  },
+  "karyaKreatorSheetIntro": "Pilih dari daftar, atau ketik nama baru.",
+  "@karyaKreatorSheetIntro": {
+    "description": "Intro short sheet pilih kreator"
+  },
+  "karyaKreatorSheetHint": "Cari kreator…",
+  "@karyaKreatorSheetHint": {
+    "description": "Hint field cari di sheet kreator"
+  },
+  "karyaKreatorSheetEmpty": "Tidak ada kreator yang cocok.",
+  "@karyaKreatorSheetEmpty": {
+    "description": "Empty state hasil filter kreator"
+  },
+  "karyaKreatorSheetError": "Gagal memuat daftar kreator. Coba lagi.",
+  "@karyaKreatorSheetError": {
+    "description": "Error load daftar kreator di sheet"
+  },
+  "karyaKreatorSheetCount": "{count} kreator",
+  "@karyaKreatorSheetCount": {
+    "description": "Jumlah hasil list kreator di sheet",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "karyaKreatorSheetUseNew": "Pakai \"{name}\" sebagai kreator baru",
+  "@karyaKreatorSheetUseNew": {
+    "description": "CTA pakai nama ketikan sebagai kreator baru",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "karyaKreatorFieldPick": "Pilih nama",
+  "@karyaKreatorFieldPick": {
+    "description": "Tombol buka sheet bila belum pilih kreator"
+  },
+  "karyaKreatorFieldChange": "Ganti",
+  "@karyaKreatorFieldChange": {
+    "description": "Tombol buka sheet ulang untuk ganti kreator"
   },
   "karyaContributeSubmit": "Kirim usulan",
   "karyaContributeBusy": "Mengirim...",
@@ -6429,11 +6475,11 @@
   "@karyaFormCoverFilm": {
     "description": "Label field upload poster film di form usulan karya"
   },
-  "karyaFormCoverHintMusic": "Opsional - tampil di daftar dan detail lagu",
+  "karyaFormCoverHintMusic": "Opsional - kotak 1:1, tampil di daftar dan detail lagu",
   "@karyaFormCoverHintMusic": {
     "description": "Hint upload cover lagu"
   },
-  "karyaFormCoverHintFilm": "Opsional - tampil di daftar dan detail film",
+  "karyaFormCoverHintFilm": "Opsional - poster 2:3, tampil di daftar dan detail film",
   "@karyaFormCoverHintFilm": {
     "description": "Hint upload poster film"
   },
@@ -6659,6 +6705,10 @@
   "petakateLearnWord": "Pelajari kata",
   "@petakateLearnWord": {
     "description": "CTA ke detail kata"
+  },
+  "petakateLearnShort": "Pelajari",
+  "@petakateLearnShort": {
+    "description": "Label pendek footer hasil Petakate"
   },
   "petakateShare": "Bagikan",
   "@petakateShare": {
@@ -9935,6 +9985,10 @@
   "jinyeCircleHeading": "Jinye biak",
   "@jinyeCircleHeading": {
     "description": "Judul strip circle Jinye di beranda, di atas Aktivitas terbaru"
+  },
+  "jinyeCircleAddBadgeSemantics": "Buat Jinye",
+  "@jinyeCircleAddBadgeSemantics": {
+    "description": "Semantics badge + di ring sendiri saat belum punya Jinye aktif"
   },
   "jinyeCircleViewJinye": "Lihat Jinye",
   "@jinyeCircleViewJinye": {

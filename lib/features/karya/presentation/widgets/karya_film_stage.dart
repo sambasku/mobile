@@ -35,8 +35,8 @@ class KaryaFilmStage extends StatelessWidget {
   /// Buka tautan trailer. Null = tombol trailer disembunyikan.
   final VoidCallback? onTrailer;
 
-  static const double _posterWidth = 110;
-  static const double _posterHeight = 165;
+  static const double _posterWidth = 140;
+  static const double _posterHeight = 210;
 
   @override
   Widget build(BuildContext context) {
