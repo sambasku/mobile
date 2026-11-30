@@ -248,6 +248,7 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
       username: auth?.username,
       displayName: auth?.displayName,
       avatarUrl: auth?.avatarUrl,
+      isVerifier: _authIsVerifier(auth?.role),
       kind: ChatMessageKind.text,
       body: trimmed,
       replyToId: replyToId,
@@ -291,6 +292,7 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
       username: auth?.username,
       displayName: auth?.displayName,
       avatarUrl: auth?.avatarUrl,
+      isVerifier: _authIsVerifier(auth?.role),
       kind: ChatMessageKind.sticker,
       stickerId: stickerId,
       replyToId: replyToId,
@@ -335,6 +337,7 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
       username: auth?.username,
       displayName: auth?.displayName,
       avatarUrl: auth?.avatarUrl,
+      isVerifier: _authIsVerifier(auth?.role),
       kind: ChatMessageKind.voiceNote,
       durationMs: durationMs,
       replyToId: replyToId,
@@ -417,6 +420,10 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
     _localSeq += 1;
     return 'local-$_localSeq-${DateTime.now().microsecondsSinceEpoch}';
   }
+
+  /// Optimistic: badge dari role sesi bila ada; sponsor menunggu ACK wire.
+  bool _authIsVerifier(String? role) =>
+      role == 'admin' || role == 'root' || role == 'reviewer' || role == 'editor';
 
   void _appendOptimistic(ChatMessage message) {
     final current = state.value ?? const ChatMessagesState();

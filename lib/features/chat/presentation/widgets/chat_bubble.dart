@@ -6,6 +6,7 @@ import 'package:gap/gap.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/public_account_name.dart';
+import '../../../../shared/widgets/public_account_name.dart';
 import '../../../../shared/widgets/thread_audio_player.dart';
 import '../../../../shared/widgets/thread_message.dart';
 import '../../../../shared/widgets/user_avatar.dart';
@@ -178,12 +179,20 @@ class ChatBubble extends StatelessWidget {
         if (!mine && showName && name.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(left: 2, bottom: 1),
-            child: Text(
-              name,
+            child: PublicAccountName(
+              label: name,
+              isVerifier: message.isVerifier,
+              isSponsor: message.isSponsor,
+              sponsorTier: message.sponsorTier,
+              displayedRoleBadge: message.displayedRoleBadge,
+              badgeSize: 11,
               style: theme.typography.body.xs3.copyWith(
                 fontWeight: FontWeight.w600,
                 color: theme.colors.mutedForeground,
               ),
+              onTap: isLinkablePublicUsername(message.username)
+                  ? () => UserProfileRouter.open(context, message.username!)
+                  : null,
             ),
           ),
         ClipRRect(
