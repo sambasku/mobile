@@ -9,6 +9,8 @@ import 'package:sambasku_mobile/features/dictionary/domain/entities/word_detail.
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_of_day.dart';
 import 'package:sambasku_mobile/features/dictionary/presentation/pages/home_search_page.dart';
 import 'package:sambasku_mobile/features/dictionary/presentation/providers/word_of_day_providers.dart';
+import 'package:sambasku_mobile/features/jinye/data/jinye_providers.dart';
+import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 
 void main() {
@@ -137,6 +139,11 @@ Future<void> pumpHome(WidgetTester tester) async {
           (category) => _FakeFeedNotifier(category, feedItems),
         ),
         wordOfDayProvider.overrideWith((ref) async => wotd),
+        // Tanpa override: strip loading → Skeletonizer shimmer tak pernah
+        // settle → pumpAndSettle timeout.
+        jinyeCirclesProvider.overrideWith(
+          (ref) async => const JinyeCirclePage(me: null, items: []),
+        ),
       ],
       child: FTheme(
         data: foruiPalettes['zinc']!.light.touch,
