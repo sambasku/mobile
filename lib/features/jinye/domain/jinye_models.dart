@@ -221,6 +221,9 @@ class JinyeItem {
     this.displayName,
     this.avatarUrl,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.commentCount = 0,
     this.repostCount = 0,
     this.images = const [],
@@ -241,6 +244,9 @@ class JinyeItem {
   final String? displayName;
   final String? avatarUrl;
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
   final int commentCount;
   final int repostCount;
   final List<JinyeImage> images;
@@ -292,6 +298,9 @@ class JinyeItem {
       displayName: json['display_name'] as String?,
       avatarUrl: json['avatar_url'] as String?,
       isVerifier: json['is_verifier'] as bool? ?? false,
+      isSponsor: json['is_sponsor'] == true,
+      sponsorTier: json['sponsor_tier'] as String?,
+      displayedRoleBadge: json['displayed_role_badge'] as String?,
       commentCount: (json['comment_count'] as num?)?.toInt() ?? 0,
       repostCount: (json['repost_count'] as num?)?.toInt() ?? 0,
       images: images,
@@ -522,6 +531,9 @@ class JinyeComment {
     this.displayName,
     this.avatarUrl,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.status = 'published',
     this.isEdited = false,
     this.stickerId,
@@ -541,6 +553,9 @@ class JinyeComment {
   final String? displayName;
   final String? avatarUrl;
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
   final String status;
   final bool isEdited;
   final String? stickerId;
@@ -571,6 +586,9 @@ class JinyeComment {
       displayName: json['display_name'] as String?,
       avatarUrl: json['avatar_url'] as String?,
       isVerifier: json['is_verifier'] == true,
+      isSponsor: json['is_sponsor'] == true,
+      sponsorTier: json['sponsor_tier'] as String?,
+      displayedRoleBadge: json['displayed_role_badge'] as String?,
       status: json['status'] as String? ?? 'published',
       isEdited: json['is_edited'] == true,
       stickerId: json['sticker_id'] as String?,

@@ -165,6 +165,9 @@ class JinyeDetailPage extends ConsumerWidget {
                                 child: PublicAccountName(
                                   label: actorLabel,
                                   isVerifier: item.isVerifier,
+                                  isSponsor: item.isSponsor,
+                                  sponsorTier: item.sponsorTier,
+                                  displayedRoleBadge: item.displayedRoleBadge,
                                   onTap: canOpenProfile
                                       ? () => UserProfileRouter.open(
                                           context,
@@ -1205,10 +1208,12 @@ class _JinyeOriginalSnippet extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                actor,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              PublicAccountName(
+                label: actor,
+                isVerifier: item.isVerifier,
+                isSponsor: item.isSponsor,
+                sponsorTier: item.sponsorTier,
+                displayedRoleBadge: item.displayedRoleBadge,
                 style: theme.typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
