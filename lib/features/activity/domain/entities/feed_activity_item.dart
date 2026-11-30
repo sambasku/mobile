@@ -124,12 +124,18 @@ class FeedActivityActor {
     this.displayName,
     this.avatarUrl,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
   });
 
   final String? username;
   final String? displayName;
   final String? avatarUrl;
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
 }
 
 /// #144: arah pencarian search-miss (lemma = kata Sambas, translation = kata

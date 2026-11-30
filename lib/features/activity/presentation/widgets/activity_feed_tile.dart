@@ -113,6 +113,9 @@ class ActivityFeedTile extends ConsumerWidget {
                     child: PublicAccountName(
                       label: actorLabel,
                       isVerifier: item.actor?.isVerifier ?? false,
+                      isSponsor: item.actor?.isSponsor ?? false,
+                      sponsorTier: item.actor?.sponsorTier,
+                      displayedRoleBadge: item.actor?.displayedRoleBadge,
                       onTap: canOpenProfile
                           ? () => UserProfileRouter.open(
                               context,

@@ -38,6 +38,9 @@ class PublicProfile {
     required this.commentsPublished,
     this.bio,
     this.speakerStatus,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.avatarUrl,
     this.activeBorderUrl,
     this.activeBorderAssetKind = 'image',
@@ -49,6 +52,9 @@ class PublicProfile {
   final SpeakerStatus? speakerStatus;
   final String role;
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
   final String joinedAt;
   final int contributionsApproved;
   final int wordsApproved;

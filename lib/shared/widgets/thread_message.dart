@@ -31,6 +31,9 @@ class ThreadMessageRow extends StatelessWidget {
     this.displayName,
     this.avatarUrl,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.dateLabel,
     this.metaParts = const [],
     this.isRedacted = false,
@@ -59,6 +62,9 @@ class ThreadMessageRow extends StatelessWidget {
 
   /// true → centang hijau di samping nama.
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
 
   final String body;
 
@@ -136,6 +142,9 @@ class ThreadMessageRow extends StatelessWidget {
                     child: PublicAccountName(
                       label: label,
                       isVerifier: isVerifier,
+                      isSponsor: isSponsor,
+                      sponsorTier: sponsorTier,
+                      displayedRoleBadge: displayedRoleBadge,
                       onTap: onUsernameTap == null || isRedacted
                           ? null
                           : onUsernameTap,

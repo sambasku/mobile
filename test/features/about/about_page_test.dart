@@ -68,7 +68,7 @@ void main() {
   testWidgets('halaman Tim Kami: entry kontribusi + CTA verifikator', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -76,14 +76,22 @@ void main() {
     await tester.pumpWidget(
       _wrap(const SponsorshipTeamPage(showTeam: true)),
     );
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Tim Kami'), findsWidgets);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await tester.pumpAndSettle();
+
     expect(find.text('Tim'), findsOneWidget);
     expect(find.text('Verifikator'), findsOneWidget);
     expect(find.text('Warga'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.textContaining('Anggota yang merawat SambasKu'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(
       find.textContaining('Anggota yang merawat SambasKu'),
       findsOneWidget,
@@ -98,6 +106,12 @@ void main() {
 
     await tester.tap(find.text('Verifikator'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('Memeriksa usulan warga'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.textContaining('Memeriksa usulan warga'), findsOneWidget);
     expect(find.text('Mau jadi verifikator?'), findsOneWidget);
     expect(find.textContaining('Bantu periksa usulan warga'), findsOneWidget);
@@ -105,6 +119,12 @@ void main() {
     expect(find.text('Kirim email'), findsNothing);
 
     await tester.tap(find.text('Warga'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('Mengusulkan kata, perbaikan, dan rekaman'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(
       find.textContaining('Mengusulkan kata, perbaikan, dan rekaman'),

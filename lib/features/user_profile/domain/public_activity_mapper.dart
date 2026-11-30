@@ -32,6 +32,9 @@ FeedActivityItem mapPublicActivityToFeed(
       displayName: profile.displayName,
       avatarUrl: profile.avatarUrl,
       isVerifier: profile.isVerifier,
+      isSponsor: profile.isSponsor,
+      sponsorTier: profile.sponsorTier,
+      displayedRoleBadge: profile.displayedRoleBadge,
     ),
     target: item.wordId == null
         ? null

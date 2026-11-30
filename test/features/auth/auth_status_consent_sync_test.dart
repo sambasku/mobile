@@ -119,5 +119,6 @@ class _FakeEditProfileRepository implements EditProfileRepository {
     bool? hasReadContributionGuide,
     bool? notifyStreakReminder,
     bool? notifyLevelUp,
+    String? displayedRoleBadge,
   }) async => Either.right(profile);
 }

@@ -4,6 +4,7 @@ import '../../core/router/route_definer.dart';
 import 'domain/oss_license.dart';
 import 'presentation/pages/about_page.dart';
 import 'presentation/pages/oss_licenses_page.dart';
+import 'presentation/pages/sponsorship_form_page.dart';
 import 'presentation/pages/team_contribute_page.dart';
 
 class AboutRouter {
@@ -14,6 +15,11 @@ class AboutRouter {
   static const sponsorshipTeam = RouteDefiner(
     path: '/about/sponsorship',
     name: 'AboutRouter.sponsorshipTeam',
+  );
+
+  static const sponsorshipForm = RouteDefiner(
+    path: SponsorshipFormPage.path,
+    name: 'AboutRouter.sponsorshipForm',
   );
 
   static const teamContribute = RouteDefiner(
@@ -57,6 +63,12 @@ class AboutRouter {
       path: ossLicenses.path,
       name: ossLicenses.name,
       builder: (context, state) => const OssLicensesPage(),
+    ),
+    // Form sebelum sponsorship induk supaya path tidak tertelan.
+    GoRoute(
+      path: sponsorshipForm.path,
+      name: sponsorshipForm.name,
+      builder: (context, state) => const SponsorshipFormPage(),
     ),
     GoRoute(
       path: sponsorshipTeam.path,

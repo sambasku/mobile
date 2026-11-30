@@ -23,6 +23,13 @@ FeedActivityItem? mapFeedActivityItem(Map<String, dynamic> map) {
       displayName: m['display_name']?.toString(),
       avatarUrl: _nonEmptyUrl(m['avatar_url']),
       isVerifier: m['is_verifier'] == true,
+      isSponsor: m['is_sponsor'] == true,
+      sponsorTier: m['sponsor_tier'] is String
+          ? m['sponsor_tier'] as String
+          : null,
+      displayedRoleBadge: m['displayed_role_badge'] is String
+          ? m['displayed_role_badge'] as String
+          : null,
     );
   }
 

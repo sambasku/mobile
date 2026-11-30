@@ -416,6 +416,9 @@ class _IdentitySection extends ConsumerWidget {
           borderAssetKind: borderAssetKind,
           isVerifier:
               profile?.isVerifier ?? (isAuth && isVerifierRole(status.role)),
+          isSponsor: profile?.isSponsor ?? false,
+          sponsorTier: profile?.sponsorTier,
+          displayedRoleBadge: profile?.displayedRoleBadge,
           leveling: profile?.leveling == null
               ? null
               : ProfileLevelingChip(

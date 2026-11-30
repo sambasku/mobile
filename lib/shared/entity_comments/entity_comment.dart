@@ -104,6 +104,9 @@ class EntityComment {
     this.displayName,
     this.avatarUrl,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.updatedAt,
     this.stickerId,
     this.audioUrl,
@@ -125,6 +128,9 @@ class EntityComment {
   final String? displayName;
   final String? avatarUrl;
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
   final String body;
   final String status;
   final bool isEdited;
@@ -174,6 +180,9 @@ class EntityComment {
       displayName: displayName,
       avatarUrl: avatarUrl,
       isVerifier: isVerifier,
+      isSponsor: isSponsor,
+      sponsorTier: sponsorTier,
+      displayedRoleBadge: displayedRoleBadge,
       body: body ?? this.body,
       status: status,
       isEdited: isEdited ?? this.isEdited,
@@ -227,6 +236,13 @@ class EntityComment {
         (userMap['avatar_url'] ?? json['avatar_url']) as String?;
     final isVerifier =
         userMap['is_verifier'] == true || json['is_verifier'] == true;
+    final isSponsor =
+        userMap['is_sponsor'] == true || json['is_sponsor'] == true;
+    final sponsorTier = (userMap['sponsor_tier'] ?? json['sponsor_tier'])
+            as String?;
+    final displayedRoleBadge =
+        (userMap['displayed_role_badge'] ?? json['displayed_role_badge'])
+            as String?;
 
     CommentImage? image = _parseSingleImage(json['image']);
     final images = <CommentImage>[];
@@ -273,6 +289,9 @@ class EntityComment {
       displayName: displayName,
       avatarUrl: avatarUrl,
       isVerifier: isVerifier,
+      isSponsor: isSponsor,
+      sponsorTier: sponsorTier,
+      displayedRoleBadge: displayedRoleBadge,
       body: json['body'] as String? ?? '',
       status: json['status'] as String? ?? 'published',
       isEdited: json['is_edited'] == true,

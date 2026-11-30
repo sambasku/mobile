@@ -12,6 +12,9 @@ abstract class PublicProfileDto with _$PublicProfileDto {
     @JsonKey(name: 'speaker_status') String? speakerStatus,
     required String role,
     @JsonKey(name: 'is_verifier') @Default(false) bool isVerifier,
+    @JsonKey(name: 'is_sponsor') @Default(false) bool isSponsor,
+    @JsonKey(name: 'sponsor_tier') String? sponsorTier,
+    @JsonKey(name: 'displayed_role_badge') String? displayedRoleBadge,
     @JsonKey(name: 'joined_at') required String joinedAt,
     @JsonKey(name: 'avatar_url') String? avatarUrl,
 

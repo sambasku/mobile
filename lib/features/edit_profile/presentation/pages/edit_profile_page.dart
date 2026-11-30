@@ -13,6 +13,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../explore/domain/entities/region.dart';
 import '../../../explore/presentation/providers/regions_providers.dart';
 import '../../domain/entities/username_availability.dart';
+import '../models/edit_profile_state.dart';
 import '../providers/edit_profile_providers.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -229,6 +230,23 @@ class EditProfilePage extends HookConsumerWidget {
                     ),
                   ],
                 ),
+                if (state.canPickRoleBadge) ...[
+                  const Gap(12),
+                  FTileGroup(
+                    children: [
+                      FTile(
+                        title: Text(l10n.profileRoleBadgeTitle),
+                        subtitle: Text(
+                          _roleBadgeSubtitle(l10n, state.displayedRoleBadge),
+                        ),
+                        enabled: !state.isSubmitting,
+                        onPress: state.isSubmitting
+                            ? null
+                            : () => _pickRoleBadge(context, ref, state),
+                      ),
+                    ],
+                  ),
+                ],
                 const Gap(12),
                 FTileGroup(
                   children: [
@@ -434,6 +452,65 @@ Future<void> _showUsernameHistorySheet({
 
 int _byName(Region a, Region b) =>
     a.name.toLowerCase().compareTo(b.name.toLowerCase());
+
+String _roleBadgeSubtitle(AppLocalizations l10n, String? badge) {
+  return switch (badge) {
+    'verifier' => l10n.profileRoleBadgeOptionVerifier,
+    'sponsor' => l10n.profileRoleBadgeOptionSponsor,
+    _ => l10n.profileRoleBadgeOptionSponsor,
+  };
+}
+
+Future<void> _pickRoleBadge(
+  BuildContext context,
+  WidgetRef ref,
+  EditProfileState state,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final current = state.displayedRoleBadge == 'verifier'
+      ? 'verifier'
+      : 'sponsor';
+  final picked = await showModalBottomSheet<String>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    builder: (sheetContext) {
+      return Padding(
+        padding: MediaQuery.of(sheetContext).viewInsets,
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                label: Text(l10n.profileRoleBadgeTitle),
+                children: [
+                  FTile(
+                    title: Text(l10n.profileRoleBadgeOptionSponsor),
+                    subtitle: Text(l10n.profileRoleBadgeOptionSponsorHint),
+                    suffix: current == 'sponsor'
+                        ? const Icon(FLucideIcons.check, size: 16)
+                        : null,
+                    onPress: () => Navigator.pop(sheetContext, 'sponsor'),
+                  ),
+                  FTile(
+                    title: Text(l10n.profileRoleBadgeOptionVerifier),
+                    subtitle: Text(l10n.profileRoleBadgeOptionVerifierHint),
+                    suffix: current == 'verifier'
+                        ? const Icon(FLucideIcons.check, size: 16)
+                        : null,
+                    onPress: () => Navigator.pop(sheetContext, 'verifier'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+  if (picked == null || !context.mounted || picked == current) return;
+  await ref.read(editProfileProvider.notifier).updateDisplayedRoleBadge(picked);
+}
 
 FTileMixin _regionSelect({
   required Key key,

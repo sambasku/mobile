@@ -10,6 +10,10 @@ class EditProfileState {
     this.usernameChangeAllowedAt,
     this.usernameHistory = const [],
     this.isHistoryLoading = false,
+    this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.errorMessage,
     this.successMessage,
   });
@@ -21,6 +25,10 @@ class EditProfileState {
   final DateTime? usernameChangeAllowedAt;
   final List<UsernameHistoryItem> usernameHistory;
   final bool isHistoryLoading;
+  final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
   final String? errorMessage;
   final String? successMessage;
 
@@ -35,6 +43,9 @@ class EditProfileState {
       usernameStatus == UsernameAvailabilityStatus.available ||
       usernameStatus == UsernameAvailabilityStatus.reclaimable;
 
+  /// Tile pilih lencana hanya bila dual peran.
+  bool get canPickRoleBadge => isSponsor && isVerifier;
+
   EditProfileState copyWith({
     bool? isLoading,
     bool? isSubmitting,
@@ -43,11 +54,17 @@ class EditProfileState {
     DateTime? usernameChangeAllowedAt,
     List<UsernameHistoryItem>? usernameHistory,
     bool? isHistoryLoading,
+    bool? isVerifier,
+    bool? isSponsor,
+    String? sponsorTier,
+    String? displayedRoleBadge,
     String? errorMessage,
     String? successMessage,
     bool clearErrorMessage = false,
     bool clearSuccessMessage = false,
     bool clearUsernameChangeAllowedAt = false,
+    bool clearSponsorTier = false,
+    bool clearDisplayedRoleBadge = false,
   }) {
     return EditProfileState(
       isLoading: isLoading ?? this.isLoading,
@@ -59,6 +76,12 @@ class EditProfileState {
           : (usernameChangeAllowedAt ?? this.usernameChangeAllowedAt),
       usernameHistory: usernameHistory ?? this.usernameHistory,
       isHistoryLoading: isHistoryLoading ?? this.isHistoryLoading,
+      isVerifier: isVerifier ?? this.isVerifier,
+      isSponsor: isSponsor ?? this.isSponsor,
+      sponsorTier: clearSponsorTier ? null : (sponsorTier ?? this.sponsorTier),
+      displayedRoleBadge: clearDisplayedRoleBadge
+          ? null
+          : (displayedRoleBadge ?? this.displayedRoleBadge),
       errorMessage:
           clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
       successMessage:

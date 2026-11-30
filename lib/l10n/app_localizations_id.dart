@@ -1431,6 +1431,26 @@ class AppLocalizationsId extends AppLocalizations {
       'Sponsor: pemberi dana atau barang untuk biaya operasional (domain, server, honorarium). Mitra: rekan kerja sama yang berkontribusi dana, tenaga, materi, atau data. Nama semua pendukung kami cantumkan sebagai apresiasi atas dukungannya.';
 
   @override
+  String get aboutSponsorsHeroSubtitle =>
+      'Yang mendukung operasional SambasKu.';
+
+  @override
+  String get aboutSponsorsEmptyTitle => 'Belum ada sponsor untuk saat ini';
+
+  @override
+  String get aboutSponsorsCtaAction => 'Lihat penawaran sponsorship';
+
+  @override
+  String get aboutSponsorshipFormTitle => 'Sponsorship';
+
+  @override
+  String get aboutSponsorshipFormComingSoon =>
+      'Konten akan segera hadir. Nanti di sini ada penawaran dan manfaat yang kamu dapat.';
+
+  @override
+  String get aboutTeamHeroSubtitle => 'Orang-orang yang merawat SambasKu.';
+
+  @override
   String get aboutTeamCoreTitle => 'Inti Tim';
 
   @override
@@ -12821,6 +12841,61 @@ class AppLocalizationsId extends AppLocalizations {
   String get verifiedBadgeTitle => 'Verifikator';
 
   @override
+  String get sponsorBadgeSemantics => 'Sponsor, ketuk untuk info';
+
+  @override
+  String get sponsorBadgeTitle => 'Sponsor';
+
+  @override
+  String get sponsorBadgeBody =>
+      'Lencana handshake menandai akun sponsor yang mendukung SambasKu.';
+
+  @override
+  String get sponsorBadgeTitlePerak => 'Sponsor Perak';
+
+  @override
+  String get sponsorBadgeBodyPerak =>
+      'Lencana Perak menandai sponsor tingkat Perak yang mendukung SambasKu.';
+
+  @override
+  String get sponsorBadgeTitleEmas => 'Sponsor Emas';
+
+  @override
+  String get sponsorBadgeBodyEmas =>
+      'Lencana Emas menandai sponsor tingkat Emas yang mendukung SambasKu.';
+
+  @override
+  String get sponsorBadgeTitleIntan => 'Sponsor Intan';
+
+  @override
+  String get sponsorBadgeBodyIntan =>
+      'Lencana Intan menandai sponsor tingkat Intan yang mendukung SambasKu.';
+
+  @override
+  String get sponsorBadgeTitleMustika => 'Sponsor Mustika';
+
+  @override
+  String get sponsorBadgeBodyMustika =>
+      'Lencana Mustika menandai sponsor tingkat Mustika yang mendukung SambasKu.';
+
+  @override
+  String get profileRoleBadgeTitle => 'Lencana di nama';
+
+  @override
+  String get profileRoleBadgeOptionSponsor => 'Sponsor';
+
+  @override
+  String get profileRoleBadgeOptionSponsorHint =>
+      'Ikon handshake berwarna tier sponsor';
+
+  @override
+  String get profileRoleBadgeOptionVerifier => 'Verifikator';
+
+  @override
+  String get profileRoleBadgeOptionVerifierHint =>
+      'Ikon centang biru verifikator';
+
+  @override
   String get recordStart => 'Mulai rekam';
 
   @override
@@ -16503,6 +16578,26 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get aboutSponsorsTooltip =>
       'Sponsor: pemberi dana atau barang untuk biaya operasional (domain, server, honorarium). Mitra: rekan kerja sama yang berkontribusi dana, tenaga, materi, atau data. Nama semua pendukung kami cantumkan sebagai apresiasi atas dukungannya.';
+
+  @override
+  String get aboutSponsorsHeroSubtitle =>
+      'Yang mendukung operasional SambasKu.';
+
+  @override
+  String get aboutSponsorsEmptyTitle => 'Belum ada sponsor untuk saat ini';
+
+  @override
+  String get aboutSponsorsCtaAction => 'Lihat penawaran sponsorship';
+
+  @override
+  String get aboutSponsorshipFormTitle => 'Sponsorship';
+
+  @override
+  String get aboutSponsorshipFormComingSoon =>
+      'Konten akan segera hadir. Nanti di sini ada penawaran dan manfaat yang kamu dapat.';
+
+  @override
+  String get aboutTeamHeroSubtitle => 'Orang-orang yang merawat SambasKu.';
 
   @override
   String get aboutTeamCoreTitle => 'Inti Tim';
@@ -27809,6 +27904,61 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get verifiedBadgeTitle => 'Verifikator';
+
+  @override
+  String get sponsorBadgeSemantics => 'Sponsor, ketuk untuk info';
+
+  @override
+  String get sponsorBadgeTitle => 'Sponsor';
+
+  @override
+  String get sponsorBadgeBody =>
+      'Lencana handshake menandai akun sponsor yang mendukung SambasKu.';
+
+  @override
+  String get sponsorBadgeTitlePerak => 'Sponsor Perak';
+
+  @override
+  String get sponsorBadgeBodyPerak =>
+      'Lencana Perak menandai sponsor tingkat Perak yang mendukung SambasKu.';
+
+  @override
+  String get sponsorBadgeTitleEmas => 'Sponsor Emas';
+
+  @override
+  String get sponsorBadgeBodyEmas =>
+      'Lencana Emas menandai sponsor tingkat Emas yang mendukung SambasKu.';
+
+  @override
+  String get sponsorBadgeTitleIntan => 'Sponsor Intan';
+
+  @override
+  String get sponsorBadgeBodyIntan =>
+      'Lencana Intan menandai sponsor tingkat Intan yang mendukung SambasKu.';
+
+  @override
+  String get sponsorBadgeTitleMustika => 'Sponsor Mustika';
+
+  @override
+  String get sponsorBadgeBodyMustika =>
+      'Lencana Mustika menandai sponsor tingkat Mustika yang mendukung SambasKu.';
+
+  @override
+  String get profileRoleBadgeTitle => 'Lencana di nama';
+
+  @override
+  String get profileRoleBadgeOptionSponsor => 'Sponsor';
+
+  @override
+  String get profileRoleBadgeOptionSponsorHint =>
+      'Ikon handshake berwarna tier sponsor';
+
+  @override
+  String get profileRoleBadgeOptionVerifier => 'Verifikator';
+
+  @override
+  String get profileRoleBadgeOptionVerifierHint =>
+      'Ikon centang biru verifikator';
 
   @override
   String get recordStart => 'Mulai rekam';

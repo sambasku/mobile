@@ -760,6 +760,9 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
       displayName: comment.displayName,
       avatarUrl: comment.avatarUrl,
       isVerifier: comment.isVerifier,
+      isSponsor: comment.isSponsor,
+      sponsorTier: comment.sponsorTier,
+      displayedRoleBadge: comment.displayedRoleBadge,
       body: bodyText,
       bodyWidget: !published || bodyText.trim().isEmpty
           ? null

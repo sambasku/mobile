@@ -144,7 +144,15 @@ void main() {
     );
     await pumpFrames(tester);
 
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await pumpFrames(tester);
     await tester.tap(find.text('Warga'));
+    await pumpFrames(tester);
+    await tester.scrollUntilVisible(
+      find.text('Ali'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await pumpFrames(tester);
 
     expect(find.text('Ali'), findsOneWidget);
@@ -166,7 +174,15 @@ void main() {
     );
     await pumpFrames(tester);
 
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await pumpFrames(tester);
     await tester.tap(find.text('Verifikator'));
+    await pumpFrames(tester);
+    await tester.scrollUntilVisible(
+      find.text('Fatimah'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await pumpFrames(tester);
 
     expect(find.text('Fatimah'), findsOneWidget);
@@ -211,6 +227,12 @@ void main() {
         tester,
         router: sponsorRouter(),
         sponsorships: const [_sponsorWithUrl],
+      );
+      await pumpFrames(tester);
+      await tester.scrollUntilVisible(
+        find.byIcon(FLucideIcons.globe),
+        300,
+        scrollable: find.byType(Scrollable).first,
       );
       await pumpFrames(tester);
 

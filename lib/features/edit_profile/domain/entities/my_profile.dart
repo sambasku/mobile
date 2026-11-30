@@ -13,6 +13,10 @@ class MyProfile {
     this.requiresConsent = false,
     this.notifyStreakReminder = true,
     this.notifyLevelUp = true,
+    this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.usernameChangedAt,
     this.usernameChangeAllowedAt,
     this.usernameChangeCooldownDays = 7,
@@ -39,6 +43,11 @@ class MyProfile {
 
   /// Opt-in notifikasi naik level.
   final bool notifyLevelUp;
+
+  final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
 
   /// Terakhir ganti ke username baru (bukan reclaim).
   final DateTime? usernameChangedAt;

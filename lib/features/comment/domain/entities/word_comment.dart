@@ -13,6 +13,9 @@ class WordComment {
     this.displayName,
     this.avatarUrl,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.body,
     this.audioUrl,
     this.audioMimeType,
@@ -44,6 +47,9 @@ class WordComment {
 
   /// true jika role verifikator (admin|editor|root|reviewer).
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
 
   /// Null jika taken_down / deleted_by_author (redact server).
   final String? body;
@@ -122,6 +128,9 @@ class WordComment {
       displayName: displayName,
       avatarUrl: avatarUrl,
       isVerifier: isVerifier,
+      isSponsor: isSponsor,
+      sponsorTier: sponsorTier,
+      displayedRoleBadge: displayedRoleBadge,
       body: identical(body, _unset) ? this.body : body as String?,
       audioUrl: audioUrl,
       audioMimeType: audioMimeType,

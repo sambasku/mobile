@@ -84,7 +84,14 @@ void main() {
   });
 
   testWidgets('tab tim: skeleton saat loading, bukan kosong', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(harness(_AboutMode.hang, showTeam: true));
+    await tester.pump();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
     await tester.pump();
 
     expect(_bones, findsWidgets);
@@ -99,7 +106,15 @@ void main() {
 
     await tester.pumpWidget(harness(_AboutMode.ready, showTeam: true));
     await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Warga'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Budi'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
 
     expect(_bones, findsNothing);
@@ -114,7 +129,8 @@ void main() {
 
     expect(_bones, findsNothing);
     expect(find.text('Mitra A'), findsNothing);
-    expect(find.text('Ingin ikut mendukung?'), findsOneWidget);
+    expect(find.text('Belum ada sponsor untuk saat ini'), findsOneWidget);
+    expect(find.text('Lihat penawaran sponsorship'), findsOneWidget);
   });
 }
 

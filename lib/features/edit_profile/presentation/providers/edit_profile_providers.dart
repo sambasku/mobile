@@ -56,6 +56,12 @@ class EditProfileNotifier extends _$EditProfileNotifier {
           usernameStatus: UsernameAvailabilityStatus.current,
           usernameChangeAllowedAt: profile.usernameChangeAllowedAt,
           clearUsernameChangeAllowedAt: profile.usernameChangeAllowedAt == null,
+          isVerifier: profile.isVerifier,
+          isSponsor: profile.isSponsor,
+          sponsorTier: profile.sponsorTier,
+          clearSponsorTier: profile.sponsorTier == null,
+          displayedRoleBadge: profile.displayedRoleBadge,
+          clearDisplayedRoleBadge: profile.displayedRoleBadge == null,
           clearErrorMessage: true,
         );
         // Sync handle ke sesi lokal (bisa stale setelah migrate slug).
@@ -232,6 +238,44 @@ class EditProfileNotifier extends _$EditProfileNotifier {
       clearErrorMessage: true,
     );
     unawaited(loadUsernameHistory());
+  }
+
+  /// PATCH hanya `displayed_role_badge` (tile dual peran).
+  Future<void> updateDisplayedRoleBadge(String badge) async {
+    state = state.copyWith(
+      isSubmitting: true,
+      clearErrorMessage: true,
+      clearSuccessMessage: true,
+    );
+    final result = await ref.read(updateMyProfileUseCaseProvider).call(
+          displayedRoleBadge: badge,
+        );
+    if (!ref.mounted) return;
+    result.match(
+      (failure) {
+        state = state.copyWith(
+          isSubmitting: false,
+          errorMessage: failure.message,
+        );
+      },
+      (profile) {
+        final username = profile.username;
+        if (username.isNotEmpty) {
+          ref.invalidate(publicProfileProvider(username));
+        }
+        state = state.copyWith(
+          isSubmitting: false,
+          displayedRoleBadge: profile.displayedRoleBadge,
+          clearDisplayedRoleBadge: profile.displayedRoleBadge == null,
+          isVerifier: profile.isVerifier,
+          isSponsor: profile.isSponsor,
+          sponsorTier: profile.sponsorTier,
+          clearSponsorTier: profile.sponsorTier == null,
+          successMessage: l10n.editProfileSaveSuccess,
+          clearErrorMessage: true,
+        );
+      },
+    );
   }
 
   void clearError() {

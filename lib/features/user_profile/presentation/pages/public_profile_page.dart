@@ -303,6 +303,9 @@ class _ProfileBody extends HookConsumerWidget {
                       bio: profile.bio,
                       speakerStatus: profile.speakerStatus,
                       isVerifier: profile.isVerifier,
+                      isSponsor: profile.isSponsor,
+                      sponsorTier: profile.sponsorTier,
+                      displayedRoleBadge: profile.displayedRoleBadge,
                       leveling: profile.leveling == null
                           ? null
                           : ProfileLevelingChip(

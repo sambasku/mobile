@@ -1,19 +1,22 @@
 import 'package:flutter/widgets.dart';
 import 'package:gap/gap.dart';
 
+import '../../core/widgets/role_badge.dart';
+import '../../core/widgets/sponsor_badge_icon.dart';
 import '../../core/widgets/verified_badge_icon.dart';
-import '../../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations.dart';
 
-/// Nama akun publik + centang verifikator.
+/// Nama akun publik + satu lencana peran (verifikator atau sponsor).
 ///
-/// Sama dengan baris komentar ruang diskusi: nama, lalu ikon centang hijau
-/// hanya jika [isVerifier]. Letakkan di parent yang lebarnya terbatas
-/// (Column, Expanded, Flexible) supaya nama panjang terpotong elipsis.
+/// Dual peran: default sponsor; [displayedRoleBadge] override dari owner.
 class PublicAccountName extends StatelessWidget {
   const PublicAccountName({
     super.key,
     required this.label,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.style,
     this.onTap,
     this.badgeSize = 13,
@@ -22,6 +25,9 @@ class PublicAccountName extends StatelessWidget {
 
   final String label;
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
   final TextStyle? style;
   final VoidCallback? onTap;
   final double badgeSize;
@@ -47,17 +53,29 @@ class PublicAccountName extends StatelessWidget {
             ),
           );
 
+    final badge = effectiveRoleBadge(
+      isVerifier: isVerifier,
+      isSponsor: isSponsor,
+      displayedRoleBadge: displayedRoleBadge,
+    );
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(child: name),
-        if (isVerifier) ...[
+        if (badge == RoleBadgeKind.verifier) ...[
           const Gap(3),
-          // Centang hijau = penanda verifikator, bukan tombol profil: tap
-          // membuka penjelasan peran (label teks "Verifikator" dihapus).
           VerifiedBadgeIcon(
             size: badgeSize,
             onTap: () => showVerifierBadgeInfo(context),
+          ),
+        ],
+        if (badge == RoleBadgeKind.sponsor) ...[
+          const Gap(3),
+          SponsorBadgeIcon(
+            tier: sponsorTier,
+            size: badgeSize,
+            onTap: () => showSponsorBadgeInfo(context, tier: sponsorTier),
           ),
         ],
       ],

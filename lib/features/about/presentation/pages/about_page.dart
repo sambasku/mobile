@@ -11,7 +11,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/image_placeholder_256.dart';
+import '../../../../shared/widgets/profile_hero_shell.dart';
+import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show OverlapAboveBox, ProfileBarClearanceHeader;
 import '../../about_router.dart';
 import '../../data/datasources/about_api_datasource.dart';
 import '../../../user_profile/user_profile_router.dart';
@@ -108,24 +112,37 @@ class SponsorshipTeamPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final title =
+        showTeam ? l10n.aboutTabTeam : l10n.aboutSponsorsSectionTitle;
+    final coverHeight = ProfileIdentityHeader.coverHeightOf(
+      ProfileHeaderVariant.compact,
+      MediaQuery.sizeOf(context).width,
+    );
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
+
     return FScaffold(
-      childPad: true,
-      header: FHeader.nested(
-        title: Text(showTeam ? l10n.aboutTabTeam : l10n.aboutSponsorshipTitle),
-        prefixes: [
-          FHeaderAction.back(
-            onPress: () =>
-                context.canPop() ? context.pop() : context.go('/about'),
-          ),
-        ],
+      childPad: false,
+      child: ProfileHeroShell(
+        showBack: true,
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go('/explore/komunitas'),
+        backLabel: l10n.commonBack,
+        coverHeight: coverHeight,
+        title: title,
+        compactActions: true,
+        scrollView: showTeam
+            ? _TeamTab(topClearance: barOffset)
+            : _SponsorsTab(topClearance: barOffset),
       ),
-      child: showTeam ? const _TeamTab() : const _SponsorsTab(),
     );
   }
 }
 
 class _SponsorsTab extends ConsumerWidget {
-  const _SponsorsTab();
+  const _SponsorsTab({required this.topClearance});
+
+  final double topClearance;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -135,13 +152,37 @@ class _SponsorsTab extends ConsumerWidget {
         ref.invalidate(aboutSponsorshipsProvider);
         await ref.read(aboutSponsorshipsProvider.future);
       },
-      child: ListView(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
-        children: [
-          _AboutBlock(title: l10n.aboutSupportTitle, body: l10n.aboutSupportBody),
-          const Gap(16),
-          const _SponsorsSection(),
+        slivers: [
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: ProfileBarClearanceHeader(height: topClearance),
+          ),
+          SliverToBoxAdapter(
+            child: OverlapAboveBox(
+              overlap: topClearance,
+              child: _AboutHeroBanner(
+                asset: 'assets/images/community/sponsor.webp',
+                title: l10n.aboutSponsorsSectionTitle,
+                subtitle: l10n.aboutSponsorsHeroSubtitle,
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            sliver: SliverList.list(
+              children: [
+                FButton(
+                  onPress: () =>
+                      context.push(AboutRouter.sponsorshipForm.path),
+                  child: Text(l10n.aboutSponsorsCtaAction),
+                ),
+                const Gap(16),
+                const _SponsorsSection(),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -153,7 +194,9 @@ enum _TeamChip { tim, verifikator, kontributor }
 /// Tab Tim: chip filter Tim | Verifikator | Kontributor (pola chip aktivitas).
 /// Data Tim = users.is_team lewat GET /about/team.
 class _TeamTab extends ConsumerStatefulWidget {
-  const _TeamTab();
+  const _TeamTab({required this.topClearance});
+
+  final double topClearance;
 
   @override
   ConsumerState<_TeamTab> createState() => _TeamTabState();
@@ -190,22 +233,34 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
         l10n.aboutContributorsSectionBody,
       ),
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Gap(8),
-        _TeamFilterChips(
-          selected: _chip,
-          onSelect: (c) => setState(() => _chip = c),
-        ),
-        const Gap(8),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(0, 0, 0, 32),
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: ProfileBarClearanceHeader(height: widget.topClearance),
+          ),
+          SliverToBoxAdapter(
+            child: OverlapAboveBox(
+              overlap: widget.topClearance,
+              child: _AboutHeroBanner(
+                asset: 'assets/images/community/tim.webp',
+                title: l10n.aboutTabTeam,
+                subtitle: l10n.aboutTeamHeroSubtitle,
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            sliver: SliverList.list(
               children: [
+                _TeamFilterChips(
+                  selected: _chip,
+                  onSelect: (c) => setState(() => _chip = c),
+                ),
+                const Gap(12),
                 _AboutBlock(title: title, body: body),
                 const Gap(12),
                 _TeamCtaSection(chip: _chip),
@@ -217,8 +272,8 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
               ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -730,7 +785,28 @@ class _SponsorsSection extends ConsumerWidget {
     if (async.isLoading && sponsors == null) {
       return const _SectionSkeleton(tileCount: 3);
     }
-    if (sponsors == null || sponsors.isEmpty) return const SizedBox.shrink();
+    if (sponsors == null || sponsors.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Column(
+          children: [
+            Icon(
+              FLucideIcons.handshake,
+              size: 40,
+              color: context.theme.colors.mutedForeground,
+            ),
+            const Gap(12),
+            Text(
+              l10n.aboutSponsorsEmptyTitle,
+              textAlign: TextAlign.center,
+              style: context.theme.typography.body.sm.copyWith(
+                color: context.theme.colors.mutedForeground,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     final theme = context.theme;
     return Column(
@@ -778,25 +854,33 @@ class _SponsorTile extends StatelessWidget {
     final theme = context.theme;
     final note = sponsor.note.trim();
 
+    final imageUrl = sponsor.resolvedImageUrl;
+    final imageSource = sponsor.resolvedImageSource;
+    final image = SizedBox(
+      width: 40,
+      height: 40,
+      child: imageUrl == null
+          ? const ImagePlaceholder256()
+          : CachedNetworkImageWithFallback(
+              imageUrl: imageUrl,
+              fallback: const ImagePlaceholder256(),
+              fit: BoxFit.cover,
+            ),
+    );
+    final avatar = Padding(
+      padding: const EdgeInsets.only(right: 10),
+      child: imageSource == SponsorImageSource.avatar
+          ? ClipOval(child: image)
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: image,
+            ),
+    );
+
     final tile = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (sponsor.logoUrl case final logo?)
-          Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: CachedNetworkImageWithFallback(
-                  imageUrl: logo,
-                  fallback: const ImagePlaceholder256(),
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-          ),
+        avatar,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -970,6 +1054,87 @@ class _SectionSkeleton extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Hero cover full-bleed (tinggi = cover ProfileHeroShell).
+class _AboutHeroBanner extends StatelessWidget {
+  const _AboutHeroBanner({
+    required this.asset,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String asset;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final coverHeight = ProfileIdentityHeader.coverHeightOf(
+      ProfileHeaderVariant.compact,
+      MediaQuery.sizeOf(context).width,
+    );
+
+    return SizedBox(
+      height: coverHeight,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(asset, fit: BoxFit.cover),
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.0, 0.4, 1.0],
+                  colors: [
+                    Color(0x40000000),
+                    Color(0x14000000),
+                    Color(0x33000000),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 26, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: theme.typography.body.lg.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      height: 1.2,
+                    ),
+                  ),
+                  const Gap(4),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.typography.body.xs.copyWith(
+                      color: Colors.white.withValues(alpha: 0.95),
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

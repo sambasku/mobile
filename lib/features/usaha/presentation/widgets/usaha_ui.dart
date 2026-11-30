@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/f_colors_x.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
@@ -66,14 +67,24 @@ String? _sponsorTierLabel(AppLocalizations l10n, String tier) {
   };
 }
 
-/// Listing: lencana "Sponsor" bila ada sponsor_tier.
-FBadge? usahaSponsorListBadge(AppLocalizations l10n, String? tier) {
+/// Listing: lencana "Sponsor" dengan warna tier.
+FBadge? usahaSponsorListBadge(
+  BuildContext context,
+  AppLocalizations l10n,
+  String? tier,
+) {
   if (tier == null || tier.isEmpty) return null;
+  final color = context.theme.colors.sponsorTierColor(tier);
   return FBadge(
     variant: FBadgeVariant.primary,
-    style: const FBadgeStyleDelta.delta(
-      labelTextStyle: TextStyleDelta.delta(fontSize: 8, height: 1.1),
-      padding: EdgeInsetsGeometryDelta.value(
+    style: FBadgeStyleDelta.delta(
+      decoration: DecorationDelta.shapeDelta(color: color),
+      labelTextStyle: TextStyleDelta.delta(
+        color: const Color(0xFFFFFFFF),
+        fontSize: 8,
+        height: 1.1,
+      ),
+      padding: const EdgeInsetsGeometryDelta.value(
         EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       ),
     ),
@@ -81,12 +92,21 @@ FBadge? usahaSponsorListBadge(AppLocalizations l10n, String? tier) {
   );
 }
 
-/// Detail: "Sponsor Mustika" (+ warna primary).
-FBadge? usahaSponsorDetailBadge(AppLocalizations l10n, String? tier) {
+/// Detail: "Sponsor Mustika" (+ warna tier).
+FBadge? usahaSponsorDetailBadge(
+  BuildContext context,
+  AppLocalizations l10n,
+  String? tier,
+) {
   if (tier == null || tier.isEmpty) return null;
   final label = _sponsorTierLabel(l10n, tier);
+  final color = context.theme.colors.sponsorTierColor(tier);
   return FBadge(
     variant: FBadgeVariant.primary,
+    style: FBadgeStyleDelta.delta(
+      decoration: DecorationDelta.shapeDelta(color: color),
+      labelTextStyle: TextStyleDelta.delta(color: const Color(0xFFFFFFFF)),
+    ),
     child: Text(
       label == null
           ? l10n.usahaSponsorBadge
@@ -164,6 +184,7 @@ class UsahaCard extends StatelessWidget {
                           ),
                   ),
                   if (usahaSponsorListBadge(
+                        context,
                         AppLocalizations.of(context),
                         usaha.sponsorTier,
                       )

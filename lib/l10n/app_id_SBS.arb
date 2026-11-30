@@ -1132,6 +1132,30 @@
   "aboutVerifiersBody": "Memeriksa usulan sebelum tayang.",
   "aboutSponsorsSectionTitle": "Sponsor & Mitra",
   "aboutSponsorsTooltip": "Sponsor: pemberi dana atau barang untuk biaya operasional (domain, server, honorarium). Mitra: rekan kerja sama yang berkontribusi dana, tenaga, materi, atau data. Nama semua pendukung kami cantumkan sebagai apresiasi atas dukungannya.",
+  "aboutSponsorsHeroSubtitle": "Yang mendukung operasional SambasKu.",
+  "@aboutSponsorsHeroSubtitle": {
+    "description": "Subtitle band kaca hero halaman Sponsor"
+  },
+  "aboutSponsorsEmptyTitle": "Belum ada sponsor untuk saat ini",
+  "@aboutSponsorsEmptyTitle": {
+    "description": "Empty state daftar sponsor kosong"
+  },
+  "aboutSponsorsCtaAction": "Lihat penawaran sponsorship",
+  "@aboutSponsorsCtaAction": {
+    "description": "CTA ke halaman form sponsorship"
+  },
+  "aboutSponsorshipFormTitle": "Sponsorship",
+  "@aboutSponsorshipFormTitle": {
+    "description": "Judul halaman form/penawaran sponsorship"
+  },
+  "aboutSponsorshipFormComingSoon": "Konten akan segera hadir. Nanti di sini ada penawaran dan manfaat yang kamu dapat.",
+  "@aboutSponsorshipFormComingSoon": {
+    "description": "Placeholder body halaman sponsorship form"
+  },
+  "aboutTeamHeroSubtitle": "Orang-orang yang merawat SambasKu.",
+  "@aboutTeamHeroSubtitle": {
+    "description": "Subtitle band kaca hero halaman Tim Kami"
+  },
   "aboutTeamCoreTitle": "Inti Tim",
   "aboutContributorsLoadMore": "Muat lebih banyak",
   "aboutOpenWebsiteFailed": "Tidak bisa membuka website",
@@ -6321,6 +6345,46 @@
   "@verifiedBadgeSemantics": {},
   "verifiedBadgeTitle": "Verifikator",
   "@verifiedBadgeTitle": {},
+  "sponsorBadgeSemantics": "Sponsor, ketuk untuk info",
+  "@sponsorBadgeSemantics": {
+    "description": "Semantics label ikon handshake lencana sponsor"
+  },
+  "sponsorBadgeTitle": "Sponsor",
+  "@sponsorBadgeTitle": {
+    "description": "Judul sheet info lencana sponsor tanpa tier"
+  },
+  "sponsorBadgeBody": "Lencana handshake menandai akun sponsor yang mendukung SambasKu.",
+  "@sponsorBadgeBody": {
+    "description": "Isi sheet info lencana sponsor default"
+  },
+  "sponsorBadgeTitlePerak": "Sponsor Perak",
+  "@sponsorBadgeTitlePerak": {},
+  "sponsorBadgeBodyPerak": "Lencana Perak menandai sponsor tingkat Perak yang mendukung SambasKu.",
+  "@sponsorBadgeBodyPerak": {},
+  "sponsorBadgeTitleEmas": "Sponsor Emas",
+  "@sponsorBadgeTitleEmas": {},
+  "sponsorBadgeBodyEmas": "Lencana Emas menandai sponsor tingkat Emas yang mendukung SambasKu.",
+  "@sponsorBadgeBodyEmas": {},
+  "sponsorBadgeTitleIntan": "Sponsor Intan",
+  "@sponsorBadgeTitleIntan": {},
+  "sponsorBadgeBodyIntan": "Lencana Intan menandai sponsor tingkat Intan yang mendukung SambasKu.",
+  "@sponsorBadgeBodyIntan": {},
+  "sponsorBadgeTitleMustika": "Sponsor Mustika",
+  "@sponsorBadgeTitleMustika": {},
+  "sponsorBadgeBodyMustika": "Lencana Mustika menandai sponsor tingkat Mustika yang mendukung SambasKu.",
+  "@sponsorBadgeBodyMustika": {},
+  "profileRoleBadgeTitle": "Lencana di nama",
+  "@profileRoleBadgeTitle": {
+    "description": "Judul tile pilih lencana peran di Edit profil"
+  },
+  "profileRoleBadgeOptionSponsor": "Sponsor",
+  "@profileRoleBadgeOptionSponsor": {},
+  "profileRoleBadgeOptionSponsorHint": "Ikon handshake berwarna tier sponsor",
+  "@profileRoleBadgeOptionSponsorHint": {},
+  "profileRoleBadgeOptionVerifier": "Verifikator",
+  "@profileRoleBadgeOptionVerifier": {},
+  "profileRoleBadgeOptionVerifierHint": "Ikon centang biru verifikator",
+  "@profileRoleBadgeOptionVerifierHint": {},
   "recordStart": "Mulai rekam",
   "@recordStart": {},
   "attachmentMaxImages": "Maksimal {count} gambar",

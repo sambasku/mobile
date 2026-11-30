@@ -2589,6 +2589,42 @@ abstract class AppLocalizations {
   /// **'Sponsor: pemberi dana atau barang untuk biaya operasional (domain, server, honorarium). Mitra: rekan kerja sama yang berkontribusi dana, tenaga, materi, atau data. Nama semua pendukung kami cantumkan sebagai apresiasi atas dukungannya.'**
   String get aboutSponsorsTooltip;
 
+  /// Subtitle band kaca hero halaman Sponsor
+  ///
+  /// In id, this message translates to:
+  /// **'Yang mendukung operasional SambasKu.'**
+  String get aboutSponsorsHeroSubtitle;
+
+  /// Empty state daftar sponsor kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada sponsor untuk saat ini'**
+  String get aboutSponsorsEmptyTitle;
+
+  /// CTA ke halaman form sponsorship
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat penawaran sponsorship'**
+  String get aboutSponsorsCtaAction;
+
+  /// Judul halaman form/penawaran sponsorship
+  ///
+  /// In id, this message translates to:
+  /// **'Sponsorship'**
+  String get aboutSponsorshipFormTitle;
+
+  /// Placeholder body halaman sponsorship form
+  ///
+  /// In id, this message translates to:
+  /// **'Konten akan segera hadir. Nanti di sini ada penawaran dan manfaat yang kamu dapat.'**
+  String get aboutSponsorshipFormComingSoon;
+
+  /// Subtitle band kaca hero halaman Tim Kami
+  ///
+  /// In id, this message translates to:
+  /// **'Orang-orang yang merawat SambasKu.'**
+  String get aboutTeamHeroSubtitle;
+
   /// Judul daftar users.is_team di tab Tim Kami
   ///
   /// In id, this message translates to:
@@ -22600,6 +22636,102 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Verifikator'**
   String get verifiedBadgeTitle;
+
+  /// Semantics label ikon handshake lencana sponsor
+  ///
+  /// In id, this message translates to:
+  /// **'Sponsor, ketuk untuk info'**
+  String get sponsorBadgeSemantics;
+
+  /// Judul sheet info lencana sponsor tanpa tier
+  ///
+  /// In id, this message translates to:
+  /// **'Sponsor'**
+  String get sponsorBadgeTitle;
+
+  /// Isi sheet info lencana sponsor default
+  ///
+  /// In id, this message translates to:
+  /// **'Lencana handshake menandai akun sponsor yang mendukung SambasKu.'**
+  String get sponsorBadgeBody;
+
+  /// No description provided for @sponsorBadgeTitlePerak.
+  ///
+  /// In id, this message translates to:
+  /// **'Sponsor Perak'**
+  String get sponsorBadgeTitlePerak;
+
+  /// No description provided for @sponsorBadgeBodyPerak.
+  ///
+  /// In id, this message translates to:
+  /// **'Lencana Perak menandai sponsor tingkat Perak yang mendukung SambasKu.'**
+  String get sponsorBadgeBodyPerak;
+
+  /// No description provided for @sponsorBadgeTitleEmas.
+  ///
+  /// In id, this message translates to:
+  /// **'Sponsor Emas'**
+  String get sponsorBadgeTitleEmas;
+
+  /// No description provided for @sponsorBadgeBodyEmas.
+  ///
+  /// In id, this message translates to:
+  /// **'Lencana Emas menandai sponsor tingkat Emas yang mendukung SambasKu.'**
+  String get sponsorBadgeBodyEmas;
+
+  /// No description provided for @sponsorBadgeTitleIntan.
+  ///
+  /// In id, this message translates to:
+  /// **'Sponsor Intan'**
+  String get sponsorBadgeTitleIntan;
+
+  /// No description provided for @sponsorBadgeBodyIntan.
+  ///
+  /// In id, this message translates to:
+  /// **'Lencana Intan menandai sponsor tingkat Intan yang mendukung SambasKu.'**
+  String get sponsorBadgeBodyIntan;
+
+  /// No description provided for @sponsorBadgeTitleMustika.
+  ///
+  /// In id, this message translates to:
+  /// **'Sponsor Mustika'**
+  String get sponsorBadgeTitleMustika;
+
+  /// No description provided for @sponsorBadgeBodyMustika.
+  ///
+  /// In id, this message translates to:
+  /// **'Lencana Mustika menandai sponsor tingkat Mustika yang mendukung SambasKu.'**
+  String get sponsorBadgeBodyMustika;
+
+  /// Judul tile pilih lencana peran di Edit profil
+  ///
+  /// In id, this message translates to:
+  /// **'Lencana di nama'**
+  String get profileRoleBadgeTitle;
+
+  /// No description provided for @profileRoleBadgeOptionSponsor.
+  ///
+  /// In id, this message translates to:
+  /// **'Sponsor'**
+  String get profileRoleBadgeOptionSponsor;
+
+  /// No description provided for @profileRoleBadgeOptionSponsorHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikon handshake berwarna tier sponsor'**
+  String get profileRoleBadgeOptionSponsorHint;
+
+  /// No description provided for @profileRoleBadgeOptionVerifier.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikator'**
+  String get profileRoleBadgeOptionVerifier;
+
+  /// No description provided for @profileRoleBadgeOptionVerifierHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikon centang biru verifikator'**
+  String get profileRoleBadgeOptionVerifierHint;
 
   /// No description provided for @recordStart.
   ///

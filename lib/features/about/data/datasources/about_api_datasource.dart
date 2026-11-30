@@ -128,6 +128,36 @@ class AboutVerifier {
   }
 }
 
+/// Prioritas gambar tile: logo root → avatar user → cover usaha.
+String? resolveSponsorImageUrl({
+  String? logoUrl,
+  String? avatarUrl,
+  String? usahaImageUrl,
+}) {
+  for (final u in [logoUrl, avatarUrl, usahaImageUrl]) {
+    final t = u?.trim();
+    if (t != null && t.isNotEmpty) return t;
+  }
+  return null;
+}
+
+/// Sumber gambar setelah resolve - untuk bentuk circular vs rounded.
+enum SponsorImageSource { logo, avatar, usaha }
+
+SponsorImageSource? resolveSponsorImageSource({
+  String? logoUrl,
+  String? avatarUrl,
+  String? usahaImageUrl,
+}) {
+  final logo = logoUrl?.trim();
+  if (logo != null && logo.isNotEmpty) return SponsorImageSource.logo;
+  final avatar = avatarUrl?.trim();
+  if (avatar != null && avatar.isNotEmpty) return SponsorImageSource.avatar;
+  final usaha = usahaImageUrl?.trim();
+  if (usaha != null && usaha.isNotEmpty) return SponsorImageSource.usaha;
+  return null;
+}
+
 /// Sponsor dari API (mirror CDN fields).
 class AboutSponsorship {
   const AboutSponsorship({
@@ -141,6 +171,8 @@ class AboutSponsorship {
     this.url,
     this.tier,
     this.usahaId,
+    this.avatarUrl,
+    this.usahaImageUrl,
   });
 
   final String id;
@@ -154,6 +186,20 @@ class AboutSponsorship {
   /// perak | emas | intan | mustika
   final String? tier;
   final String? usahaId;
+  final String? avatarUrl;
+  final String? usahaImageUrl;
+
+  String? get resolvedImageUrl => resolveSponsorImageUrl(
+        logoUrl: logoUrl,
+        avatarUrl: avatarUrl,
+        usahaImageUrl: usahaImageUrl,
+      );
+
+  SponsorImageSource? get resolvedImageSource => resolveSponsorImageSource(
+        logoUrl: logoUrl,
+        avatarUrl: avatarUrl,
+        usahaImageUrl: usahaImageUrl,
+      );
 
   static AboutSponsorship? fromJson(Map<String, dynamic> json) {
     final id = json['id'];
@@ -175,6 +221,11 @@ class AboutSponsorship {
       url: _cleanUrl(json['url']),
       tier: json['tier'] is String ? json['tier'] as String : null,
       usahaId: json['usaha_id'] is String ? json['usaha_id'] as String : null,
+      avatarUrl:
+          json['avatar_url'] is String ? json['avatar_url'] as String : null,
+      usahaImageUrl: json['usaha_image_url'] is String
+          ? json['usaha_image_url'] as String
+          : null,
     );
   }
 }
