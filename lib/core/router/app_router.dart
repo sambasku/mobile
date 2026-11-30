@@ -303,6 +303,15 @@ class AppRouter {
       }
     }
 
+    // Buat Jinye: wajib login (strip bisa sisa CTA stale setelah logout).
+    if (loc == JinyeRouter.create.path || path == JinyeRouter.create.path) {
+      final isAuth = await _tokenStorage.getIsAuthForGate();
+      if (!isAuth) {
+        tfLog('redirect $loc -> ${AuthRouter.login.path} auth=false');
+        return AuthRouter.login.path;
+      }
+    }
+
     return null;
   }
 

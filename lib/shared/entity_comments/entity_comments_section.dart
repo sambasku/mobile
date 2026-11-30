@@ -102,6 +102,7 @@ Future<void> showEntityCommentsSheet(
   BuildContext context, {
   required EntityCommentTarget target,
   required String entityId,
+  bool autofocusComposer = false,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -115,7 +116,11 @@ Future<void> showEntityCommentsSheet(
         padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
         child: SizedBox(
           height: height,
-          child: EntityCommentsSection(target: target, entityId: entityId),
+          child: EntityCommentsSection(
+            target: target,
+            entityId: entityId,
+            autofocusComposer: autofocusComposer,
+          ),
         ),
       );
     },
@@ -194,10 +199,14 @@ class EntityCommentsSection extends ConsumerStatefulWidget {
     super.key,
     required this.target,
     required this.entityId,
+    this.autofocusComposer = false,
   });
 
   final EntityCommentTarget target;
   final String entityId;
+
+  /// Buka keyboard + fokus field ketik (mis. dari chip komentar circle Jinye).
+  final bool autofocusComposer;
 
   @override
   ConsumerState<EntityCommentsSection> createState() =>
@@ -248,6 +257,15 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
   void initState() {
     super.initState();
     _bodyCtrl.addListener(_onBodyChanged);
+    if (widget.autofocusComposer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Tunggu animasi sheet (~300ms) supaya fokus tidak hilang.
+        Future<void>.delayed(const Duration(milliseconds: 320), () {
+          if (!mounted) return;
+          if (_isAuth()) _composerFocus.requestFocus();
+        });
+      });
+    }
   }
 
   @override
@@ -748,6 +766,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
           : ThreadLemmaBody(
               body: comment.body,
               links: links,
+              style: context.theme.typography.body.xs.copyWith(height: 1.35),
               onMentionTap: (mentionedUsername) =>
                   UserProfileRouter.open(context, mentionedUsername),
               onWordTap: (span, link) async {
@@ -921,7 +940,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
               Expanded(
                 child: Text(
                   '${copy.title(totalCount)} ($totalCount)',
-                  style: theme.typography.body.md.copyWith(
+                  style: theme.typography.body.sm.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),

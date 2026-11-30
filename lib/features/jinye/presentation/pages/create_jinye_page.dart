@@ -25,13 +25,23 @@ class CreateJinyePage extends HookConsumerWidget {
 
   static const _maxBody = 500;
 
+  /// Highlight counter saat sisa sedikit (pola chat publik).
+  static const _bodyCountWarnAt = 450;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
     final auth = ref.watch(authStatusProvider).value;
     final isAuth = auth?.isAuth ?? false;
     final body = useTextEditingController();
     useListenable(body);
+    final bodyLength = body.text.characters.length;
+    final countStyle = theme.typography.body.xs3.copyWith(
+      color: bodyLength >= _bodyCountWarnAt
+          ? theme.colors.destructive
+          : theme.colors.mutedForeground,
+    );
     final images = useState<List<AttachmentImageSlot>>(const []);
     final attachmentsEnabled = useState(true);
     final pendingAudio = useState<RecordedThreadAudio?>(null);
@@ -250,8 +260,16 @@ class CreateJinyePage extends HookConsumerWidget {
             audioFailed ? l10n.jinyeSentAudioFailed : l10n.jinyeCreateSuccess,
           ),
         );
-        // pushReplacement: stack tetap punya layar sebelumnya (bukan go kosong).
-        context.pushReplacement(JinyeRouter.detailPath(result.id));
+        // Jangan pushReplacement: bentrok page key dengan shell/root
+        // (GlobalKey / !keyReservation.contains). Pop create, lalu push detail.
+        final detailPath = JinyeRouter.detailPath(result.id);
+        if (context.canPop()) {
+          context.pop();
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
+          context.push(detailPath);
+        });
       } on DioException catch (e) {
         if (!context.mounted) return;
         await showAppErrorSheet(context, message: _mapDio(e, l10n));
@@ -326,6 +344,33 @@ class CreateJinyePage extends HookConsumerWidget {
             keyboardType: TextInputType.multiline,
             textInputAction: TextInputAction.newline,
             minLines: 3,
+            style: FTextFieldStyleDelta.delta(
+              contentPadding: EdgeInsetsGeometryDelta.value(
+                const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 22),
+              ),
+            ),
+            builder: (context, style, _, field) => Stack(
+              clipBehavior: Clip.none,
+              children: [
+                field,
+                PositionedDirectional(
+                  end: 8,
+                  bottom: 4,
+                  child: IgnorePointer(
+                    child: Semantics(
+                      label: l10n.jinyeCreateBodyCharCount(
+                        bodyLength,
+                        _maxBody,
+                      ),
+                      child: Text(
+                        l10n.jinyeCreateBodyCharCount(bodyLength, _maxBody),
+                        style: countStyle,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const Gap(12),
           Wrap(

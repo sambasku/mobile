@@ -2,10 +2,13 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'smooth_audio_progress_bar.dart';
+import 'audio_waveform.dart';
+import 'seeded_audio_peaks.dart';
 
 /// Shell visual seragam untuk semua player audio (detail lemma, pantun,
-/// komentar, chat, diskusi, jinye) mengikuti gaya [AudioPlayerTile].
+/// komentar, chat, diskusi, jinye).
+///
+/// Layout: waveform bebas di atas (di luar kotak), kontrol play bersih di bawah.
 class AudioPlayerSurface extends StatelessWidget {
   const AudioPlayerSurface({
     super.key,
@@ -23,6 +26,9 @@ class AudioPlayerSurface extends StatelessWidget {
     this.trailing,
     this.progressSemanticsLabel,
     this.onSeek,
+    this.peaks,
+    this.waveformSeed,
+    this.animateBars = true,
   });
 
   final String semanticsLabel;
@@ -40,6 +46,15 @@ class AudioPlayerSurface extends StatelessWidget {
   final String? progressSemanticsLabel;
   final ValueChanged<double>? onSeek;
 
+  /// Peak eksplisit. Null = generate dari [waveformSeed] / [semanticsLabel].
+  final List<double>? peaks;
+
+  /// Seed untuk [seededAudioPeaks] bila [peaks] null.
+  final String? waveformSeed;
+
+  /// Goyangan batang saat play. Matikan bila peak = RMS file asli.
+  final bool animateBars;
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -51,22 +66,43 @@ class AudioPlayerSurface extends StatelessWidget {
         ? FLucideIcons.pause
         : FLucideIcons.play;
 
-    return Semantics(
-      button: true,
-      label: semanticsLabel,
-      child: Material(
-        color: theme.colors.secondary.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(8),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
+    final resolvedPeaks =
+        peaks ?? seededAudioPeaks(waveformSeed ?? semanticsLabel);
+    final totalMs = duration.inMilliseconds;
+    // Idle: progress null → siluet batang.
+    // Playing/paused dengan posisi: warnai kiri sebagai scrubber.
+    final double? progress =
+        totalMs > 0 && (isPlaying || position > Duration.zero)
+        ? (position.inMilliseconds / totalMs).clamp(0.0, 1.0)
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showBar) ...[
+          _WaveformSeekBar(
+            peaks: resolvedPeaks,
+            progress: progress,
+            isPlaying: isPlaying && animateBars,
+            enabled: canSeek && onSeek != null,
+            semanticsLabel: progressSemanticsLabel,
+            onSeek: onSeek,
+          ),
+          const Gap(8),
+        ],
+        Semantics(
+          button: true,
+          label: semanticsLabel,
+          child: Material(
+            color: theme.colors.secondary.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(8),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Row(
                   children: [
                     SizedBox(
                       width: 28,
@@ -127,32 +163,62 @@ class AudioPlayerSurface extends StatelessWidget {
                     ],
                   ],
                 ),
-                AnimatedSize(
-                  duration: disableAnim
-                      ? Duration.zero
-                      : const Duration(milliseconds: 160),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: showBar
-                      ? Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: SmoothAudioProgressBar(
-                            position: position,
-                            duration: duration,
-                            isPlaying: isPlaying,
-                            color: theme.colors.primary,
-                            trackColor: theme.colors.border,
-                            enabled: canSeek,
-                            semanticsLabel: progressSemanticsLabel,
-                            onSeek: canSeek ? onSeek : null,
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
+              ),
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _WaveformSeekBar extends StatelessWidget {
+  const _WaveformSeekBar({
+    required this.peaks,
+    required this.progress,
+    required this.isPlaying,
+    required this.enabled,
+    required this.onSeek,
+    this.semanticsLabel,
+  });
+
+  final List<double> peaks;
+  final double? progress;
+  final bool isPlaying;
+  final bool enabled;
+  final ValueChanged<double>? onSeek;
+  final String? semanticsLabel;
+
+  void _seekAt(Offset local, double width) {
+    if (!enabled || onSeek == null || width <= 0) return;
+    onSeek!(local.dx.clamp(0.0, width) / width);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semanticsLabel,
+      slider: enabled,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: enabled
+                ? (details) => _seekAt(details.localPosition, width)
+                : null,
+            onHorizontalDragUpdate: enabled
+                ? (details) => _seekAt(details.localPosition, width)
+                : null,
+            child: AudioWaveform(
+              peaks: peaks,
+              progress: progress,
+              isPlaying: isPlaying,
+              showTrack: false,
+              height: 40,
+            ),
+          );
+        },
       ),
     );
   }

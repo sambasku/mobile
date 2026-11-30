@@ -317,14 +317,19 @@ class ChatPage extends HookConsumerWidget {
           ? auth!.username!.trim()
           : l10n.chatPresenceGuestName;
       // Capture notifier: jangan pakai WidgetRef di cleanup (unmounted).
+      // useEffect sync di build - jangan mutate provider di sini.
       final presence = ref.read(chatPresenceCountProvider.notifier);
-      presence.enter(
-        presenceKey: presenceKey,
-        name: name,
-        userId: auth?.userId,
-      );
+      var active = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!active) return;
+        presence.enter(
+          presenceKey: presenceKey,
+          name: name,
+          userId: auth?.userId,
+        );
+      });
       return () {
-        // Jangan ubah provider di tengah dispose/build shell.
+        active = false;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           unawaited(presence.leave());
         });
@@ -333,8 +338,13 @@ class ChatPage extends HookConsumerWidget {
 
     useEffect(() {
       final typing = ref.read(chatTypingProvider.notifier);
-      typing.startListening(selfUserId: myUserId);
+      var active = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!active) return;
+        typing.startListening(selfUserId: myUserId);
+      });
       return () {
+        active = false;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           unawaited(typing.stopListening());
         });
@@ -360,19 +370,22 @@ class ChatPage extends HookConsumerWidget {
       ),
       (_, latest) {
         if (latest == null) return;
-        ref.read(chatUnreadProvider.notifier).noteSeen(latest);
+        final unread = ref.read(chatUnreadProvider.notifier);
+        // noteSeen tulis state - jangan di sync listen saat tree rebuild.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          unread.noteSeen(latest);
+        });
       },
     );
 
     useEffect(() {
+      final mention = ref.read(mentionSuggestControllerProvider.notifier);
       void onText() {
         if (!isAuth || myUserId == null) return;
-        ref
-            .read(mentionSuggestControllerProvider.notifier)
-            .onTextChanged(
-              textController.text,
-              textController.selection.baseOffset,
-            );
+        mention.onTextChanged(
+          textController.text,
+          textController.selection.baseOffset,
+        );
         final auth = ref.read(authStatusProvider).value;
         final name = (auth?.displayName?.trim().isNotEmpty == true)
             ? auth!.displayName!.trim()
@@ -391,7 +404,10 @@ class ChatPage extends HookConsumerWidget {
       textController.addListener(onText);
       return () {
         textController.removeListener(onText);
-        ref.read(mentionSuggestControllerProvider.notifier).dismiss();
+        // dismiss() set state - defer (useEffect cleanup sync di rebuild).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          mention.dismiss();
+        });
       };
     }, [isAuth, myUserId, textController]);
 

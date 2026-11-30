@@ -6213,6 +6213,10 @@
   "@recordDone": {},
   "recordRetry": "Ulangi",
   "@recordRetry": {},
+  "recordSheetUseRecording": "Pakai rekaman",
+  "@recordSheetUseRecording": {
+    "description": "CTA sheet rekam thread saat mode lampiran lokal (belum upload)"
+  },
   "threadRecordVoice": "Rekam suara",
   "threadAddPhoto": "Lampirkan foto ke komentar",
   "@threadRecordVoice": {},
@@ -6579,6 +6583,7 @@
   "jinyeCreateTitle": "Buat Jinye",
   "jinyeCreateBodyLabel": "Status kamu",
   "jinyeCreateBodyHint": "Tulis sampai 500 karakter, atau rekam suara / tambah foto.",
+  "jinyeCreateBodyCharCount": "{current}/{max}",
   "jinyeCreateSubmit": "Kirim",
   "jinyeCreateSubmitting": "Mengirim…",
   "jinyeCreateSuccess": "Jinye kamu sudah tayang",

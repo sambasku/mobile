@@ -149,12 +149,20 @@ Future<WavTrimResult> trimWavFile(
   return WavTrimResult(file: file, durationMs: durationMs);
 }
 
-/// Peak waveform (0..1) untuk visual trim - RMS per batang.
+/// Peak waveform (0..1) untuk visual trim / playback - RMS per batang.
 Future<List<double>> computeWavPeaks(
   File file, {
   int barCount = 80,
 }) async {
-  final info = _parseWav(await file.readAsBytes());
+  return computeWavPeaksFromBytes(await file.readAsBytes(), barCount: barCount);
+}
+
+/// Sama [computeWavPeaks] dari bytes WAV (download URL / cache).
+Future<List<double>> computeWavPeaksFromBytes(
+  Uint8List bytes, {
+  int barCount = 80,
+}) async {
+  final info = _parseWav(bytes);
   final data = info.bytes.buffer.asByteData();
   final samples = info.dataSize ~/ 2;
   if (samples <= 0 || barCount <= 0) return const [];

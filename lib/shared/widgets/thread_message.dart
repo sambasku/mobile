@@ -108,14 +108,14 @@ class ThreadMessageRow extends StatelessWidget {
     // handle untuk mention (issue: susah mention karena username tak terlihat).
     final showHandle =
         !isRedacted && isLinkablePublicUsername(username) && username != label;
-    final nameStyle = theme.typography.body.sm.copyWith(
+    final nameStyle = theme.typography.body.xs.copyWith(
       fontWeight: FontWeight.w700,
       height: 1.2,
       color: onUsernameTap == null || isRedacted
           ? theme.colors.foreground
           : theme.colors.primary,
     );
-    final metaStyle = theme.typography.body.sm.copyWith(
+    final metaStyle = theme.typography.body.xs.copyWith(
       color: theme.colors.mutedForeground,
       fontSize: 11,
       height: 1.2,
@@ -185,7 +185,7 @@ class ThreadMessageRow extends StatelessWidget {
                       body: body,
                       isRedacted: isRedacted,
                       onMentionTap: onMentionTap,
-                      style: theme.typography.body.sm.copyWith(
+                      style: theme.typography.body.xs.copyWith(
                         height: 1.35,
                         fontStyle:
                             isRedacted ? FontStyle.italic : FontStyle.normal,

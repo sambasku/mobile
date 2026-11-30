@@ -1,6 +1,6 @@
 import 'public_account_name.dart';
 
-/// Hasil draft balas (GitHub-style quote + mention) untuk composer thread.
+/// Hasil draft balas (mention di composer + cuplikan untuk chip) untuk thread.
 class ThreadReplyDraft {
   const ThreadReplyDraft({
     required this.text,
@@ -10,7 +10,7 @@ class ThreadReplyDraft {
     this.mentionUsername,
   });
 
-  /// Teks penuh yang diisi ke composer.
+  /// Teks penuh yang diisi ke composer (`@username ` atau kosong).
   final String text;
 
   /// Posisi kursor (biasanya akhir [text]).
@@ -19,16 +19,17 @@ class ThreadReplyDraft {
   /// Prefiks otomatis (untuk [stripLeadingReplyDraft] saat dismiss/kirim).
   final String prefix;
 
-  /// Cuplikan satu baris untuk chip "Membalas".
+  /// Cuplikan satu baris untuk chip "Membalas" (tidak masuk [text]).
   final String? quotePreview;
 
   /// Username yang di-@ (null jika di-skip).
   final String? mentionUsername;
 }
 
-/// Bangun draft balas: blok `>` opsional + `@username ` opsional.
+/// Bangun draft balas: `@username ` opsional; cuplikan hanya di [quotePreview].
 ///
-/// - Quote max [maxQuoteChars] / [maxQuoteLines]; body kosong/null → tanpa quote.
+/// Tidak menyisipkan blockquote `>` ke composer (konteks lewat chip + nest).
+/// - Quote preview max [maxQuoteChars] / [maxQuoteLines]; body kosong → null.
 /// - Mention di-skip bila username tidak linkable atau sama [currentUsername].
 ThreadReplyDraft buildThreadReplyDraft({
   String? username,
@@ -42,26 +43,11 @@ ThreadReplyDraft buildThreadReplyDraft({
     maxQuoteChars: maxQuoteChars,
     maxQuoteLines: maxQuoteLines,
   );
-  final quoteBlock = quoteSnippet == null
-      ? ''
-      : quoteSnippet
-          .split('\n')
-          .where((line) => line.trim().isNotEmpty)
-          .map((line) => '> $line')
-          .join('\n');
 
   final canMention = isLinkablePublicUsername(username) &&
       (currentUsername == null ||
           username!.toLowerCase() != currentUsername.toLowerCase());
-  final mention = canMention ? '@$username ' : '';
-
-  final buf = StringBuffer();
-  if (quoteBlock.isNotEmpty) {
-    buf.writeln(quoteBlock);
-    buf.writeln();
-  }
-  buf.write(mention);
-  final text = buf.toString();
+  final text = canMention ? '@$username ' : '';
 
   return ThreadReplyDraft(
     text: text,

@@ -227,7 +227,7 @@ class JinyeDetailPage extends ConsumerWidget {
                   if (item.repostOfId != null)
                     _JinyeQuotedOriginalCard(originalId: item.repostOfId!),
                 ] else if (item.isQuote) ...[
-                  Text(item.quoteBody!, style: theme.typography.body.md),
+                  Text(item.quoteBody!, style: theme.typography.body.sm),
                   const Gap(8),
                   if (item.repostOfId != null)
                     _JinyeQuotedOriginalCard(originalId: item.repostOfId!),
@@ -237,7 +237,7 @@ class JinyeDetailPage extends ConsumerWidget {
                     links: item.lemmaLinks
                         .where((l) => l.commentId == null)
                         .toList(),
-                    style: theme.typography.body.md,
+                    style: theme.typography.body.sm,
                     onMentionTap: (mentionedUsername) =>
                         UserProfileRouter.open(context, mentionedUsername),
                     onLinkLongPress: (link) => _showLemmaLinkActions(

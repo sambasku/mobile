@@ -9,16 +9,24 @@ import 'package:sambasku_mobile/features/chat/presentation/widgets/chat_bubble.d
 import 'package:sambasku_mobile/features/chat/presentation/widgets/chat_composer.dart';
 import 'package:sambasku_mobile/features/chat/presentation/widgets/chat_edit_bar.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
+import 'package:sambasku_mobile/shared/widgets/user_avatar.dart';
 
 ChatMessage _textMessage({
   String body = 'halo sambas',
   String? editedAt,
   String? deletedAt,
   bool pending = false,
+  String userId = 'me',
+  String? username,
+  String? displayName,
+  String? avatarUrl,
 }) => ChatMessage(
   id: 'msg-1',
   channel: 'public',
-  userId: 'me',
+  userId: userId,
+  username: username,
+  displayName: displayName,
+  avatarUrl: avatarUrl,
   kind: ChatMessageKind.text,
   body: deletedAt != null ? null : body,
   createdAt: '2026-11-17T14:02:00.000Z',
@@ -243,6 +251,72 @@ void main() {
 
     expect(find.text(l10n.chatLongPressReply), findsNothing);
     expect(find.text(l10n.chatLongPressEdit), findsNothing);
+  });
+
+  testWidgets('ChatBubble lawan + showName: tampil UserAvatar', (tester) async {
+    await tester.pumpWidget(
+      _testApp(
+        child: Center(
+          child: ChatBubble(
+            message: _textMessage(
+              userId: 'them',
+              username: 'bujang',
+              displayName: 'Bujang',
+            ),
+            mine: false,
+            showName: true,
+            onReply: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(UserAvatar), findsOneWidget);
+    expect(find.text('Bujang'), findsOneWidget);
+  });
+
+  testWidgets('ChatBubble milik sendiri: tanpa UserAvatar', (tester) async {
+    await tester.pumpWidget(
+      _testApp(
+        child: Center(
+          child: ChatBubble(
+            message: _textMessage(username: 'aku'),
+            mine: true,
+            onReply: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(UserAvatar), findsNothing);
+  });
+
+  testWidgets('ChatBubble cluster lawan: spacer tanpa UserAvatar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _testApp(
+        child: Center(
+          child: ChatBubble(
+            message: _textMessage(
+              userId: 'them',
+              username: 'bujang',
+              displayName: 'Bujang',
+            ),
+            mine: false,
+            showName: false,
+            clustered: true,
+            onReply: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(UserAvatar), findsNothing);
+    expect(find.text('Bujang'), findsNothing);
   });
 }
 

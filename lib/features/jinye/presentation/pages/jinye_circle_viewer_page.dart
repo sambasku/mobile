@@ -15,8 +15,11 @@ import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
+import '../../../../shared/providers/thread_audio_player_provider.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/thread_audio_player.dart';
 import '../../../../shared/widgets/user_avatar.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../data/jinye_providers.dart';
 import '../../domain/jinye_models.dart';
@@ -93,6 +96,8 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
   void _onPullUpdate(DragUpdateDetails details) {
     final dy = details.delta.dy;
     if (dy == 0) return;
+    // Swipe turun mulai terdengar = stop audio dulu.
+    if (_pullDy == 0 && dy > 0) _stopAudio();
     setState(() {
       _pullDy = (_pullDy + dy).clamp(0.0, 420.0);
     });
@@ -129,7 +134,12 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
     super.dispose();
   }
 
+  void _stopAudio() {
+    unawaited(ref.read(threadAudioPlayerProvider.notifier).stop());
+  }
+
   Future<void> _closeViewer() async {
+    _stopAudio();
     await _flushSeenForIndex(_index);
     if (mounted) Navigator.of(context).pop();
   }
@@ -181,12 +191,15 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
     if (_entries.isEmpty) return;
     if (next < 0) return;
     if (next >= _entries.length) {
+      _stopAudio();
       unawaited(_flushSeenForIndex(_index).whenComplete(() {
         if (mounted) Navigator.of(context).pop();
       }));
       return;
     }
     if (next == _index) return;
+    // Stop segera saat mulai pindah (jangan tunggu onPageChanged).
+    _stopAudio();
     _pageController.animateToPage(
       next,
       duration: const Duration(milliseconds: 220),
@@ -223,6 +236,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
     final goingBack = page < _index;
     final arriveDetail = _detailFor(page);
     final frames = _jinyeFrameCount(arriveDetail);
+    _stopAudio();
     setState(() {
       _index = page;
       // Mundur ke Jinye sebelumnya: landas di frame terakhir (pola IG).
@@ -252,7 +266,10 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
       );
     }
     final entry = _entries[_index];
-    final isOwn = widget.args.authUserId != null &&
+    final auth = ref.watch(authStatusProvider).value;
+    final isAuth = auth?.isAuth == true;
+    final isOwn = isAuth &&
+        widget.args.authUserId != null &&
         widget.args.authUserId == entry.userId;
     // Watch detail supaya segmen progress ikut rebuild saat foto selesai load.
     final currentDetail =
@@ -267,7 +284,8 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
     // GestureDetector induk mengklaim vertical drag (onVerticalDragStart
     // wajib ada) supaya menang arena vs PageView horizontal. Seluruh UI
     // ikut Transform supaya swipe turun terasa dari area mana pun.
-    return FScaffold(
+    return StopThreadAudioOnLeave(
+      child: FScaffold(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onVerticalDragStart: (_) {},
@@ -337,7 +355,10 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
                             _ChromeIcon(
                               icon: FLucideIcons.eye,
                               semanticsLabel: l10n.jinyeCircleViewersTitle,
-                              onTap: () => _openViewers(entry.jinyeId),
+                              onTap: () {
+                                _stopAudio();
+                                _openViewers(entry.jinyeId);
+                              },
                             ),
                           _ChromeIcon(
                             icon: FLucideIcons.x,
@@ -359,28 +380,40 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
                       _FooterChip(
                         icon: FLucideIcons.maximize2,
                         semanticsLabel: l10n.jinyeCircleViewJinye,
-                        onTap: () => context
-                            .push(JinyeRouter.detailPath(entry.jinyeId)),
+                        onTap: () {
+                          _stopAudio();
+                          context.push(JinyeRouter.detailPath(entry.jinyeId));
+                        },
                       ),
                       const Gap(12),
                       _FooterChip(
                         icon: FLucideIcons.messageSquare,
                         semanticsLabel: l10n.jinyeCircleComment,
-                        onTap: () => unawaited(
-                          showEntityCommentsSheet(
-                            context,
-                            target: EntityCommentTarget.jinye,
-                            entityId: entry.jinyeId,
-                          ),
-                        ),
+                        onTap: () {
+                          _stopAudio();
+                          unawaited(
+                            showEntityCommentsSheet(
+                              context,
+                              target: EntityCommentTarget.jinye,
+                              entityId: entry.jinyeId,
+                              autofocusComposer: true,
+                            ),
+                          );
+                        },
                       ),
                       if (isOwn) ...[
                         const Gap(12),
                         _FooterChip(
                           icon: FLucideIcons.plus,
                           semanticsLabel: l10n.jinyeCircleCreateNew,
-                          onTap: () =>
-                              context.push(JinyeRouter.create.path),
+                          onTap: () {
+                            if (!isAuth) {
+                              context.push('/login');
+                              return;
+                            }
+                            _stopAudio();
+                            context.push(JinyeRouter.create.path);
+                          },
                         ),
                       ],
                     ],
@@ -391,6 +424,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -417,10 +451,10 @@ class _JinyeCirclePageBody extends ConsumerWidget {
     return detailAsync.when(
       data: (detail) {
         final urls = _jinyeDisplayImageUrls(detail);
-        final image = urls.isEmpty
-            ? null
-            : urls[imageIndex.clamp(0, urls.length - 1)];
         final body = detail.body.trim();
+        final audio = detail.audio;
+        // Ganti frame (tap kiri/kanan) HANYA ganti foto.
+        // Caption + VN di luar slot foto - props tetap, tidak ikut imageIndex.
         return ColoredBox(
           color: theme.colors.background,
           child: Padding(
@@ -429,37 +463,21 @@ class _JinyeCirclePageBody extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: image != null
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: CachedNetworkImageWithFallback(
-                            imageUrl:
-                                displayImageUrl(image, width: 1200) ?? image,
-                            fallbackUrl: image,
-                            fit: BoxFit.cover,
-                            showLoadingSpinner: true,
-                          ),
-                        )
-                      : Center(
-                          child: Text(
-                            body.isEmpty ? l10n.jinyeDetailTitle : body,
-                            textAlign: TextAlign.center,
-                            style: theme.typography.body.lg.copyWith(
-                              height: 1.35,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                ),
-                if (image != null && body.isNotEmpty) ...[
-                  const Gap(8),
-                  Text(
-                    body,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.sm.copyWith(height: 1.3),
+                  child: _JinyeCirclePhotoStage(
+                    urls: urls,
+                    imageIndex: imageIndex,
+                    bodyFallback: body,
+                    emptyLabel: l10n.jinyePreviewEmpty,
                   ),
-                ],
+                ),
+                _JinyeCircleCaptionAudio(
+                  key: ValueKey('chrome-${detail.id}'),
+                  showCaption: urls.isNotEmpty && body.isNotEmpty,
+                  body: body,
+                  audioUrl: detail.hasAudio ? audio?.url : null,
+                  audioId: 'jinye:${detail.id}',
+                  durationMs: audio?.durationMs,
+                ),
               ],
             ),
           ),
@@ -467,6 +485,118 @@ class _JinyeCirclePageBody extends ConsumerWidget {
       },
       loading: () => _JinyeCirclePageSkeleton(topPad: topPad, bottomPad: bottomPad),
       error: (_, _) => Center(child: Text(l10n.jinyeDetailLoadFailed)),
+    );
+  }
+}
+
+/// Hanya area foto. [imageIndex] ganti di sini; caption/VN tidak ikut.
+class _JinyeCirclePhotoStage extends StatelessWidget {
+  const _JinyeCirclePhotoStage({
+    required this.urls,
+    required this.imageIndex,
+    required this.bodyFallback,
+    required this.emptyLabel,
+  });
+
+  final List<String> urls;
+  final int imageIndex;
+  final String bodyFallback;
+  final String emptyLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    if (urls.isEmpty) {
+      final text = bodyFallback.isNotEmpty ? bodyFallback : emptyLabel;
+      return Center(
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: theme.typography.body.sm.copyWith(
+            height: 1.35,
+            fontWeight: FontWeight.w600,
+            color: bodyFallback.isEmpty ? theme.colors.mutedForeground : null,
+          ),
+        ),
+      );
+    }
+
+    final safeIndex = imageIndex.clamp(0, urls.length - 1);
+    // IndexedStack: semua foto tetap di pohon - ganti index tanpa reload
+    // caption/audio di bawah, dan tanpa flash loading tiap tap.
+    // Slot tetap 3:4 (layout stabil); contain = penuh tanpa crop, letterbox
+    // diisi warna muted.
+    return Center(
+      child: AspectRatio(
+        aspectRatio: 3 / 4,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: ColoredBox(
+            color: theme.colors.secondary,
+            child: IndexedStack(
+              index: safeIndex,
+              sizing: StackFit.expand,
+              children: [
+                for (final url in urls)
+                  CachedNetworkImageWithFallback(
+                    key: ValueKey(url),
+                    imageUrl: displayImageUrl(url, width: 1200) ?? url,
+                    fallbackUrl: url,
+                    fit: BoxFit.contain,
+                    showLoadingSpinner: true,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Caption + VN tetap untuk satu Jinye. Tidak menerima [imageIndex].
+class _JinyeCircleCaptionAudio extends StatelessWidget {
+  const _JinyeCircleCaptionAudio({
+    super.key,
+    required this.showCaption,
+    required this.body,
+    required this.audioUrl,
+    required this.audioId,
+    required this.durationMs,
+  });
+
+  final bool showCaption;
+  final String body;
+  final String? audioUrl;
+  final String audioId;
+  final int? durationMs;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showCaption) ...[
+          const Gap(8),
+          Text(
+            body,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: theme.typography.body.xs.copyWith(height: 1.3),
+          ),
+        ],
+        if (audioUrl != null && audioUrl!.isNotEmpty) ...[
+          const Gap(10),
+          ThreadAudioPlayer(
+            key: ValueKey(audioId),
+            url: audioUrl!,
+            audioId: audioId,
+            durationMs: durationMs,
+          ),
+        ],
+      ],
     );
   }
 }

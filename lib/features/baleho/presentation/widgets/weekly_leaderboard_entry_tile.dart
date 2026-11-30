@@ -233,9 +233,11 @@ FTile leaderboardEntryTile({
   required AppLocalizations l10n,
 }) {
   final theme = context.theme;
-  final rankStyle = theme.typography.body.sm.copyWith(
-    fontWeight: FontWeight.w700,
+  final rankStyle = theme.typography.body.xs.copyWith(
+    fontWeight: FontWeight.w600,
     color: theme.colors.mutedForeground,
+    height: 1.1,
+    letterSpacing: -0.2,
   );
   final nameStyle = theme.typography.body.md.copyWith(
     fontWeight: FontWeight.w600,
@@ -262,7 +264,7 @@ FTile leaderboardEntryTile({
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          width: 36,
+          width: 28,
           child: Text(
             l10n.balehoLeaderboardRank(entry.rank),
             style: rankStyle,

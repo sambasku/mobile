@@ -9565,6 +9565,10 @@
   "@recordDone": {},
   "recordRetry": "Ulangi",
   "@recordRetry": {},
+  "recordSheetUseRecording": "Pakai rekaman",
+  "@recordSheetUseRecording": {
+    "description": "CTA sheet rekam thread saat mode lampiran lokal (belum upload)"
+  },
   "threadRecordVoice": "Rekam suara",
   "@threadRecordVoice": {},
   "threadAddPhoto": "Lampirkan foto ke komentar",
@@ -9939,6 +9943,14 @@
   "jinyeCreateBodyHint": "Tulis sampai 500 karakter, atau rekam suara / tambah foto.",
   "@jinyeCreateBodyHint": {
     "description": "Hint field teks Jinye"
+  },
+  "jinyeCreateBodyCharCount": "{current}/{max}",
+  "@jinyeCreateBodyCharCount": {
+    "description": "Counter karakter field teks Jinye (pola chat publik)",
+    "placeholders": {
+      "current": {"type": "int"},
+      "max": {"type": "int"}
+    }
   },
   "jinyeCreateSubmit": "Kirim",
   "@jinyeCreateSubmit": {

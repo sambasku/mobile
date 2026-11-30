@@ -22349,6 +22349,12 @@ abstract class AppLocalizations {
   /// **'Ulangi'**
   String get recordRetry;
 
+  /// CTA sheet rekam thread saat mode lampiran lokal (belum upload)
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai rekaman'**
+  String get recordSheetUseRecording;
+
   /// No description provided for @threadRecordVoice.
   ///
   /// In id, this message translates to:
@@ -22918,6 +22924,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tulis sampai 500 karakter, atau rekam suara / tambah foto.'**
   String get jinyeCreateBodyHint;
+
+  /// Counter karakter field teks Jinye (pola chat publik)
+  ///
+  /// In id, this message translates to:
+  /// **'{current}/{max}'**
+  String jinyeCreateBodyCharCount(int current, int max);
 
   /// CTA kirim Jinye
   ///

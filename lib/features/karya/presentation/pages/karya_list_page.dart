@@ -13,8 +13,8 @@ import '../../../explore/explore_router.dart';
 import '../../karya_router.dart';
 import '../../domain/karya.dart';
 import '../karya_providers.dart';
+import '../widgets/karya_cover_thumb.dart';
 import '../widgets/karya_film_poster_tile.dart';
-import '../widgets/karya_media_frame.dart';
 import '../widgets/karya_music_track_tile.dart';
 
 class KaryaListPage extends ConsumerStatefulWidget {
@@ -238,19 +238,15 @@ class _KaryaListTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            KaryaMediaFrame(
+            KaryaCoverThumb(
+              coverUrl: item.coverUrl,
               width: 40,
               height: 40,
               borderRadius: 8,
-              child: Center(
-                child: Icon(
-                  item.isMusic
-                      ? FLucideIcons.disc3
-                      : FLucideIcons.clapperboard,
-                  size: 18,
-                  color: theme.colors.primary,
-                ),
-              ),
+              icon: item.isMusic
+                  ? FLucideIcons.disc3
+                  : FLucideIcons.clapperboard,
+              iconSize: 18,
             ),
             const Gap(12),
             Expanded(

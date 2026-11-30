@@ -12684,6 +12684,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get recordRetry => 'Ulangi';
 
   @override
+  String get recordSheetUseRecording => 'Pakai rekaman';
+
+  @override
   String get threadRecordVoice => 'Rekam suara';
 
   @override
@@ -13036,6 +13039,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get jinyeCreateBodyHint =>
       'Tulis sampai 500 karakter, atau rekam suara / tambah foto.';
+
+  @override
+  String jinyeCreateBodyCharCount(int current, int max) {
+    return '$current/$max';
+  }
 
   @override
   String get jinyeCreateSubmit => 'Kirim';
@@ -27666,6 +27674,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get recordRetry => 'Ulangi';
 
   @override
+  String get recordSheetUseRecording => 'Pakai rekaman';
+
+  @override
   String get threadRecordVoice => 'Rekam suara';
 
   @override
@@ -28018,6 +28029,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get jinyeCreateBodyHint =>
       'Tulis sampai 500 karakter, atau rekam suara / tambah foto.';
+
+  @override
+  String jinyeCreateBodyCharCount(int current, int max) {
+    return '$current/$max';
+  }
 
   @override
   String get jinyeCreateSubmit => 'Kirim';

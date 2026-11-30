@@ -31,11 +31,18 @@ class JinyeCircleStrip extends ConsumerWidget {
     final localSeen = ref.watch(jinyeCircleLocalSeenIdsProvider);
     final theme = context.theme;
 
+    // skipLoadingOnReload: refetch (auth key / invalidate) jangan flash skeleton
+    // di atas data lama - itu yang terasa "load 2x" di beranda.
     return circles.when(
+      skipLoadingOnReload: true,
+      skipLoadingOnRefresh: true,
       loading: () => const _JinyeCircleStripSkeleton(),
       error: (_, _) => const SizedBox.shrink(),
       data: (page) {
-        final own = page.me;
+        final isAuth = auth?.isAuth == true;
+        // skipLoadingOnReload bisa menyisakan `me` lama setelah logout -
+        // jangan tampilkan ring sendiri / CTA buat bila sudah guest.
+        final own = isAuth ? page.me : null;
         final others = page.items;
         // Login: `me` selalu ada (jinyeId boleh null = CTA buat). Hanya
         // sembunyikan saat guest + tidak ada ring orang lain.
@@ -91,6 +98,10 @@ class JinyeCircleStrip extends ConsumerWidget {
                             hasJinye: own.jinyeId != null,
                             addBadgeSemantics: l10n.jinyeCircleAddBadgeSemantics,
                             onTap: () {
+                              if (!isAuth) {
+                                context.push('/login');
+                                return;
+                              }
                               if (own.jinyeId == null) {
                                 context.push(JinyeRouter.create.path);
                                 return;
@@ -117,7 +128,7 @@ class JinyeCircleStrip extends ConsumerWidget {
                             avatarUrl: item.avatarUrl,
                             seen: item.seen || localSeen.contains(item.jinyeId),
                             onTap: () {
-                              if (auth?.isAuth != true) {
+                              if (!isAuth) {
                                 context.push('/login');
                                 return;
                               }

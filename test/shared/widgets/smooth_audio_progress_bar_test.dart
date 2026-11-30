@@ -4,7 +4,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
+import 'package:sambasku_mobile/shared/providers/audio_peaks_provider.dart';
 import 'package:sambasku_mobile/shared/widgets/audio_player_surface.dart';
+import 'package:sambasku_mobile/shared/widgets/audio_waveform.dart';
 import 'package:sambasku_mobile/shared/widgets/smooth_audio_progress_bar.dart';
 import 'package:sambasku_mobile/shared/widgets/thread_audio_player.dart';
 
@@ -110,17 +112,41 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
-        const ThreadAudioPlayer(
-          url: 'https://example.com/a.mp3',
-          durationMs: 12000,
-          compact: false,
+      ProviderScope(
+        overrides: [
+          audioPeaksProvider.overrideWith(
+            (ref, url) async => const [0.2, 0.5, 0.8, 0.4, 0.6],
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...FLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: const [Locale('id')],
+          locale: const Locale('id'),
+          home: FTheme(
+            data: foruiPalettes['zinc']!.light.touch,
+            child: const Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 240,
+                  child: ThreadAudioPlayer(
+                    url: 'https://example.com/a.mp3',
+                    durationMs: 12000,
+                    compact: false,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
     await tester.pump();
 
     expect(find.byType(AudioPlayerSurface), findsOneWidget);
+    expect(find.byType(AudioWaveform), findsOneWidget);
     expect(find.byIcon(FLucideIcons.play), findsOneWidget);
   });
 }
