@@ -35,7 +35,16 @@ class CreateJinyePage extends HookConsumerWidget {
     final auth = ref.watch(authStatusProvider).value;
     final isAuth = auth?.isAuth ?? false;
     final body = useTextEditingController();
+    final bodyFocus = useFocusNode();
     useListenable(body);
+
+    useEffect(() {
+      if (!isAuth) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (bodyFocus.canRequestFocus) bodyFocus.requestFocus();
+      });
+      return null;
+    }, [isAuth]);
     final bodyLength = body.text.characters.length;
     final countStyle = theme.typography.body.xs3.copyWith(
       color: bodyLength >= _bodyCountWarnAt
@@ -336,6 +345,7 @@ class CreateJinyePage extends HookConsumerWidget {
           ],
           FTextField(
             control: FTextFieldControl.managed(controller: body),
+            focusNode: bodyFocus,
             maxLines: 6,
             maxLength: _maxBody,
             label: Text(l10n.jinyeCreateBodyLabel),
