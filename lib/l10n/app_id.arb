@@ -11330,6 +11330,10 @@
   "voiceRoomDisabled": "Voice room sedang dimatikan.",
   "voiceUnavailable": "Voice room belum siap. Coba lagi nanti ya.",
   "voiceMicDenied": "Izin mikrofon dibutuhkan untuk voice room.",
+  "voiceMuteToggleFailed": "Mic tidak bisa diubah. Coba lagi sebentar ya.",
+  "@voiceMuteToggleFailed": {
+    "description": "Sheet error saat mute/unmute LiveKit gagal"
+  },
   "voiceMiniBarOpenChat": "Ketuk untuk buka Chat",
   "@voiceMiniBarOpenChat": {
     "description": "Subtitle mini bar voice room di atas bottom nav"

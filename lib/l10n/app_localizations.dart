@@ -25223,6 +25223,12 @@ abstract class AppLocalizations {
   /// **'Izin mikrofon dibutuhkan untuk voice room.'**
   String get voiceMicDenied;
 
+  /// Sheet error saat mute/unmute LiveKit gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Mic tidak bisa diubah. Coba lagi sebentar ya.'**
+  String get voiceMuteToggleFailed;
+
   /// Subtitle mini bar voice room di atas bottom nav
   ///
   /// In id, this message translates to:

@@ -221,6 +221,7 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
 
     state = state.copyWith(
       phase: VoiceRoomPhase.connecting,
+      muted: false,
       clearError: true,
     );
 
@@ -299,6 +300,7 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
         ..on<RoomResumingEvent>((_) => _markReconnecting())
         ..on<RoomReconnectedEvent>((_) {
           if (!ref.mounted || _intentionalLeave) return;
+          unawaited(_ensureMicPublishing());
           _syncParticipants(forceConnected: true);
         })
         ..on<RoomDisconnectedEvent>((_) {
@@ -345,6 +347,9 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
       }
 
       _applySessionToken(jwt);
+      // FastConnect kadang belum publish track; paksa mic hidup (bukan mute default).
+      await _ensureMicPublishing();
+      if (!ref.mounted) return;
       _syncParticipants(forceConnected: true, seedPresence: true);
       _scheduleTokenRefresh(jwt);
       _trackVoiceEvent(VoiceRoomEventKind.joined);
@@ -527,12 +532,19 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
     final lp = room?.localParticipant;
     if (lp == null || !state.isInSession) return;
     final nextMuted = !state.muted;
+    state = state.copyWith(muted: nextMuted);
     try {
       await lp.setMicrophoneEnabled(!nextMuted).timeout(
         const Duration(seconds: 5),
       );
     } catch (e, st) {
       debugPrint('VoiceRoom toggleMute failed: $e\n$st');
+      if (!ref.mounted) return;
+      final msg = _l10n?.voiceMuteToggleFailed;
+      state = state.copyWith(
+        muted: !nextMuted,
+        errorMessage: msg,
+      );
       return;
     }
     if (!ref.mounted) return;
@@ -540,9 +552,13 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
   }
 
   void clearError() {
-    // Tutup sheet error = user tidak minta auto-rejoin sampai Gabung lagi.
-    _sessionDesired = false;
-    state = state.copyWith(clearError: true, phase: VoiceRoomPhase.idle);
+    if (state.phase == VoiceRoomPhase.error) {
+      // Tutup sheet error join = user tidak minta auto-rejoin sampai Gabung lagi.
+      _sessionDesired = false;
+      state = state.copyWith(clearError: true, phase: VoiceRoomPhase.idle);
+      return;
+    }
+    state = state.copyWith(clearError: true);
   }
 
   void _syncParticipants({

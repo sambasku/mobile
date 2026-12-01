@@ -21,17 +21,23 @@ Future<void> showVoiceChatSheet(BuildContext context) {
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: false,
+    enableDrag: false,
     backgroundColor: theme.colors.background,
     builder: (sheetContext) {
+      final sheetTheme = FTheme.of(sheetContext);
       final size = MediaQuery.sizeOf(sheetContext);
       final viewInsets = MediaQuery.viewInsetsOf(sheetContext);
-      return SizedBox(
-        width: size.width,
-        height: size.height,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: viewInsets.bottom),
-          child: const SafeArea(
-            child: ChatPage(embeddedInSheet: true),
+      // Material wajib supaya Forui/chat di route modal tidak kosong (abu-abu).
+      return Material(
+        color: sheetTheme.colors.background,
+        child: SizedBox(
+          width: size.width,
+          height: size.height,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: viewInsets.bottom),
+            child: const SafeArea(
+              child: ChatPage(embeddedInSheet: true),
+            ),
           ),
         ),
       );

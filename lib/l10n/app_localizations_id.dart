@@ -14312,6 +14312,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get voiceMicDenied => 'Izin mikrofon dibutuhkan untuk voice room.';
 
   @override
+  String get voiceMuteToggleFailed =>
+      'Mic tidak bisa diubah. Coba lagi sebentar ya.';
+
+  @override
   String get voiceMiniBarOpenChat => 'Ketuk untuk buka Chat';
 
   @override
@@ -29539,6 +29543,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get voiceMicDenied => 'Izin mikrofon dibutuhkan untuk voice room.';
+
+  @override
+  String get voiceMuteToggleFailed =>
+      'Mic tidak bisa diubah. Coba lagi sebentar ya.';
 
   @override
   String get voiceMiniBarOpenChat => 'Ketuk untuk buka Chat';

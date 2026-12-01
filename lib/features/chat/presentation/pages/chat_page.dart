@@ -23,6 +23,7 @@ import '../providers/chat_messages_provider.dart';
 import '../providers/chat_presence_provider.dart';
 import '../providers/chat_unread_provider.dart';
 import '../providers/chat_typing_provider.dart';
+import '../chat_message_sfx.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_new_messages_chip.dart';
@@ -375,6 +376,24 @@ class ChatPage extends HookConsumerWidget {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           unread.noteSeen(latest);
         });
+      },
+    );
+
+    // SFX ringan: pesan baru dari orang lain saat layar Chat aktif (bukan load awal).
+    ref.listen(
+      chatMessagesProvider.select(
+        (s) => s.value?.items.where((m) => !m.pending).lastOrNull,
+      ),
+      (prev, next) {
+        if (prev == null || next == null || !didInitialScroll.value) return;
+        if (prev.id == next.id) return;
+        if (next.kind == ChatMessageKind.system) return;
+        if (myUserId != null &&
+            myUserId.isNotEmpty &&
+            next.userId == myUserId) {
+          return;
+        }
+        unawaited(ChatMessageSfx.playIncoming());
       },
     );
 
