@@ -21,6 +21,7 @@ import '../providers/auth_login_providers.dart';
 import '../providers/auth_register_providers.dart';
 import '../providers/auth_status_providers.dart';
 import '../models/auth_pending_action.dart';
+import '../widgets/apple_auth_button.dart';
 import '../widgets/facebook_auth_button.dart';
 import '../widgets/github_auth_button.dart';
 import '../widgets/google_auth_button.dart';
@@ -54,6 +55,7 @@ class RegisterPage extends HookConsumerWidget {
     final googleLoading = state.pendingAction == AuthPendingAction.google;
     final facebookLoading = state.pendingAction == AuthPendingAction.facebook;
     final githubLoading = state.pendingAction == AuthPendingAction.github;
+    final appleLoading = state.pendingAction == AuthPendingAction.apple;
 
     // Dibaca di luar hook: `Localizations.of` di dalam callback useEffect
     // mengenai init-hook assert flutter_hooks.
@@ -381,7 +383,9 @@ class RegisterPage extends HookConsumerWidget {
                   (ref.watch(githubAuthEnabledProvider) &&
                       !state.githubUnavailable) ||
                   (ref.watch(facebookAuthEnabledProvider) &&
-                      !state.facebookUnavailable)) ...[
+                      !state.facebookUnavailable) ||
+                  (ref.watch(appleAuthEnabledProvider) &&
+                      !state.appleUnavailable)) ...[
                 const Gap(16),
                 const GoogleAuthDivider(),
                 const Gap(16),
@@ -430,6 +434,18 @@ class RegisterPage extends HookConsumerWidget {
                         ? () => ref
                               .read(authRegisterProvider.notifier)
                               .submitFacebook(consents: socialConsents())
+                        : null,
+                  ),
+                ],
+                if (ref.watch(appleAuthEnabledProvider) &&
+                    !state.appleUnavailable) ...[
+                  const Gap(16),
+                  AppleAuthButton(
+                    isLoading: appleLoading,
+                    onPress: socialReady
+                        ? () => ref
+                              .read(authRegisterProvider.notifier)
+                              .submitApple(consents: socialConsents())
                         : null,
                   ),
                 ],

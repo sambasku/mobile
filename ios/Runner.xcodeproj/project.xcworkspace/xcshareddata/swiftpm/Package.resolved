@@ -28,15 +28,6 @@
       }
     },
     {
-      "identity" : "dotlottie-ios",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/LottieFiles/dotlottie-ios.git",
-      "state" : {
-        "revision" : "7f2f4ad577202a417cd84f5e956b9ce3f0a8f182",
-        "version" : "0.18.0"
-      }
-    },
-    {
       "identity" : "facebook-ios-sdk",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/facebook/facebook-ios-sdk",

@@ -10381,6 +10381,30 @@ abstract class AppLocalizations {
   /// **'Tidak bisa masuk dengan GitHub. Coba lagi.'**
   String get authGithubFailed;
 
+  /// Label aksesibilitas tombol Apple
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dengan Apple'**
+  String get authSignInWithApple;
+
+  /// Label tombol daftar lewat Apple
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar dengan Apple'**
+  String get authRegisterWithApple;
+
+  /// Sign in with Apple tidak tersedia
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dengan Apple belum siap di perangkat ini.'**
+  String get authAppleUnavailable;
+
+  /// Kegagalan umum Apple Sign-In
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa masuk dengan Apple. Coba lagi.'**
+  String get authAppleFailed;
+
   /// Judul dokumen syarat dan ketentuan
   ///
   /// In id, this message translates to:
@@ -11940,6 +11964,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Google'**
   String get providerGoogle;
+
+  /// Nama provider masuk Apple
+  ///
+  /// In id, this message translates to:
+  /// **'Apple'**
+  String get providerApple;
 
   /// Nama provider masuk Facebook
   ///

@@ -4318,6 +4318,22 @@
   "@authGithubFailed": {
     "description": "Kegagalan umum GitHub Sign-In"
   },
+  "authSignInWithApple": "Masuk dengan Apple",
+  "@authSignInWithApple": {
+    "description": "Label aksesibilitas tombol Apple"
+  },
+  "authRegisterWithApple": "Daftar dengan Apple",
+  "@authRegisterWithApple": {
+    "description": "Label tombol daftar lewat Apple"
+  },
+  "authAppleUnavailable": "Masuk dengan Apple belum siap di perangkat ini.",
+  "@authAppleUnavailable": {
+    "description": "Sign in with Apple tidak tersedia"
+  },
+  "authAppleFailed": "Tidak bisa masuk dengan Apple. Coba lagi.",
+  "@authAppleFailed": {
+    "description": "Kegagalan umum Apple Sign-In"
+  },
   "authTermsTitle": "Syarat dan Ketentuan",
   "@authTermsTitle": {
     "description": "Judul dokumen syarat dan ketentuan"
@@ -5405,6 +5421,10 @@
   "providerGoogle": "Google",
   "@providerGoogle": {
     "description": "Nama provider masuk Google"
+  },
+  "providerApple": "Apple",
+  "@providerApple": {
+    "description": "Nama provider masuk Apple"
   },
   "providerFacebook": "Facebook",
   "@providerFacebook": {

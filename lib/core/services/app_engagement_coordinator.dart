@@ -10,8 +10,7 @@ import 'app_engagement_session_queue.dart';
 
 /// Mencatat sesi foreground (30 menit gap) dan POST ke API first-party.
 class AppEngagementCoordinator with WidgetsBindingObserver {
-  AppEngagementCoordinator({required AppEngagementRemoteDatasource datasource})
-      : _datasource = datasource;
+  AppEngagementCoordinator({required this._datasource});
 
   final AppEngagementRemoteDatasource _datasource;
 

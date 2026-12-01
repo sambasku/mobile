@@ -8,6 +8,7 @@ import '../../domain/entities/auth_session.dart';
 import '../../domain/failures/auth_failure.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
+import '../models/apple_login_request_dto.dart';
 import '../models/facebook_login_request_dto.dart';
 import '../models/github_login_request_dto.dart';
 import '../models/google_login_request_dto.dart';
@@ -232,6 +233,48 @@ class AuthRepositoryImpl implements AuthRepository {
         return Either.left(
           AuthFailure(
             response.message ?? l10n.authGithubFailed,
+            errorCode: response.errorCode,
+          ),
+        );
+      }
+      return await _persistSession(payload);
+    } on DioException catch (error) {
+      return Either.left(
+        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+      );
+    } catch (error) {
+      return Either.left(AuthFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<AuthFailure, AuthSession>> loginWithApple({
+    required String identityToken,
+    String? givenName,
+    String? familyName,
+    List<({String documentType, String documentVersion})>? consents,
+  }) async {
+    try {
+      final hasProfile =
+          (givenName?.trim().isNotEmpty ?? false) ||
+          (familyName?.trim().isNotEmpty ?? false);
+      final response = await _remoteDatasource.loginWithApple(
+        AppleLoginRequestDto(
+          identityToken: identityToken,
+          profile: hasProfile
+              ? AppleProfileDto(
+                  givenName: givenName?.trim(),
+                  familyName: familyName?.trim(),
+                )
+              : null,
+          consents: _toConsentDtos(consents),
+        ),
+      );
+      final payload = response.data;
+      if (payload == null) {
+        return Either.left(
+          AuthFailure(
+            response.message ?? l10n.authAppleFailed,
             errorCode: response.errorCode,
           ),
         );

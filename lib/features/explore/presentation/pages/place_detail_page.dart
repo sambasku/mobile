@@ -196,6 +196,7 @@ class _BodyState extends ConsumerState<_Body> {
       final repo = ref.read(placesRepositoryProvider);
       await (mark ? repo.markVisit(place.id) : repo.unmarkVisit(place.id));
       ref.invalidate(placeBySlugProvider(place.slug));
+      await ref.read(placeBySlugProvider(place.slug).future);
     } catch (_) {
       // Biarkan state server yang menang.
     } finally {

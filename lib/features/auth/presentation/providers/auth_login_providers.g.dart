@@ -141,6 +141,47 @@ final class GithubAuthEnabledProvider
 
 String _$githubAuthEnabledHash() => r'0ace23c3a745a5d672815455d1a69efc0f51c34b';
 
+@ProviderFor(appleAuthEnabled)
+final appleAuthEnabledProvider = AppleAuthEnabledProvider._();
+
+final class AppleAuthEnabledProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  AppleAuthEnabledProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appleAuthEnabledProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appleAuthEnabledHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return appleAuthEnabled(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$appleAuthEnabledHash() => r'acdfb1bbeebc5814196b9e36dc39e9a116da4a2b';
+
 @ProviderFor(AuthLoginNotifier)
 final authLoginProvider = AuthLoginNotifierProvider._();
 
@@ -173,7 +214,7 @@ final class AuthLoginNotifierProvider
   }
 }
 
-String _$authLoginNotifierHash() => r'5c6df528333853ca10d372d1fba601a3830952de';
+String _$authLoginNotifierHash() => r'91d1452209e1b9049e99ed186c55473d28790a5d';
 
 abstract class _$AuthLoginNotifier extends $Notifier<AuthLoginState> {
   AuthLoginState build();

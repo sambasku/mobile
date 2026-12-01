@@ -1,8 +1,8 @@
 name: sambasku_mobile
-description: "Kamus Digital Sambas-Indonesia (Mobile)"
+description: "SambasKu : Bahasa & Budaya"
 publish_to: 'none'
 
-version: 0.1.0+1
+version: 1.0.0+84
 
 environment:
   sdk: ^3.14.0
@@ -60,6 +60,7 @@ dependencies:
   gal: ^2.3.2
   video_player: ^2.10.0
   google_sign_in: ^7.2.0
+  sign_in_with_apple: ^7.0.1
   flutter_facebook_auth: ^7.2.0
   record: ^7.1.2
   just_audio: ^0.10.6
@@ -85,7 +86,6 @@ dependencies:
   livekit_client: ^2.13.2
   livekit_noise_filter: 0.3.0
   lottie: ^3.8.2
-  dotlottie_flutter: ^0.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

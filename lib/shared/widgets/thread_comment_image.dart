@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
 import '../../core/utils/display_image_url.dart';
+import '../../core/widgets/image_preview.dart';
 import '../../features/comment/domain/entities/comment_image.dart';
 import '../../l10n/app_localizations.dart';
 import 'cached_network_image_with_fallback.dart';
@@ -12,9 +13,18 @@ import 'word_image_view.dart';
 
 /// Foto komentar di thread: pending chip, published URL, blur kekerasan.
 class ThreadCommentImage extends StatefulWidget {
-  const ThreadCommentImage({super.key, required this.image});
+  const ThreadCommentImage({
+    super.key,
+    required this.image,
+    this.previewUrls = const [],
+    this.previewIndex = 0,
+  });
 
   final CommentImage image;
+
+  /// URL layar penuh (satu komentar multi-foto). Kosong = pakai [image] saja.
+  final List<String> previewUrls;
+  final int previewIndex;
 
   @override
   State<ThreadCommentImage> createState() => _ThreadCommentImageState();
@@ -22,6 +32,31 @@ class ThreadCommentImage extends StatefulWidget {
 
 class _ThreadCommentImageState extends State<ThreadCommentImage> {
   var _revealed = false;
+
+  void _openPreview() {
+    final raw = widget.image.publicUrl;
+    if (raw == null || raw.trim().isEmpty) return;
+    final single = displayImageUrl(raw, width: 1200) ?? raw;
+    final urls = widget.previewUrls.isNotEmpty
+        ? widget.previewUrls
+        : <String>[single];
+    final index = widget.previewUrls.isNotEmpty
+        ? widget.previewIndex.clamp(0, urls.length - 1)
+        : 0;
+    showImagePreview(context, urls: urls, initialIndex: index);
+  }
+
+  Widget _tappableImage({required Widget child, required String semanticsLabel}) {
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _openPreview,
+        child: child,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,10 +125,13 @@ class _ThreadCommentImageState extends State<ThreadCommentImage> {
       borderRadius: BorderRadius.circular(8),
       child: AspectRatio(
         aspectRatio: 16 / 10,
-        child: CachedNetworkImageWithFallback(
-          imageUrl: displayImageUrl(url, width: 800) ?? url,
-          fallbackUrl: url,
-          fit: BoxFit.cover,
+        child: _tappableImage(
+          semanticsLabel: l10n.dictImagePreview,
+          child: CachedNetworkImageWithFallback(
+            imageUrl: displayImageUrl(url, width: 800) ?? url,
+            fallbackUrl: url,
+            fit: BoxFit.cover,
+          ),
         ),
       ),
     );

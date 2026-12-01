@@ -1113,17 +1113,13 @@ class _SectionSkeleton extends StatelessWidget {
 
 /// Band gradasi semi-transparan di dasar hero (sama pola komunitas).
 class _GlassBand extends StatelessWidget {
-  const _GlassBand({
-    required this.child,
-    this.bottomRadius = 0,
-    this.padding = const EdgeInsets.fromLTRB(16, 26, 16, 14),
-    this.alphas = const [0.0, 0.78, 0.92, 0.96],
-  });
+  const _GlassBand({required this.child});
 
   final Widget child;
-  final double bottomRadius;
-  final EdgeInsets padding;
-  final List<double> alphas;
+
+  static const double _bottomRadius = 0;
+  static const EdgeInsets _padding = EdgeInsets.fromLTRB(16, 26, 16, 14);
+  static const List<double> _alphas = [0.0, 0.78, 0.92, 0.96];
 
   static Color foregroundOf(BuildContext context) =>
       context.theme.colors.foreground;
@@ -1133,20 +1129,20 @@ class _GlassBand extends StatelessWidget {
     final base = Theme.of(context).brightness == Brightness.light
         ? Colors.white
         : Colors.black;
-    assert(alphas.length == 4, '_GlassBand butuh 4 alpha');
+    assert(_alphas.length == 4, '_GlassBand butuh 4 alpha');
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           stops: const [0.0, 0.4, 0.7, 1.0],
-          colors: [for (final a in alphas) base.withValues(alpha: a)],
+          colors: [for (final a in _alphas) base.withValues(alpha: a)],
         ),
         borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(bottomRadius),
+          bottom: Radius.circular(_bottomRadius),
         ),
       ),
-      child: Padding(padding: padding, child: child),
+      child: Padding(padding: _padding, child: child),
     );
   }
 }

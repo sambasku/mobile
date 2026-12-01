@@ -6,6 +6,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../core/utils/display_image_url.dart';
 import '../../core/utils/format_datetime.dart';
 import '../../features/auth/auth_router.dart';
 import '../../features/auth/presentation/providers/auth_status_providers.dart';
@@ -519,8 +520,22 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
         ),
       );
     }
+    final previewUrls = <String>[
+      for (final img in comment.allImages)
+        if (img.isPublished && img.hasDisplayableUrl)
+          displayImageUrl(img.publicUrl!, width: 1200) ?? img.publicUrl!,
+    ];
+    var publishedIndex = 0;
     for (final img in comment.allImages) {
-      parts.add(ThreadCommentImage(image: img));
+      final idx =
+          img.isPublished && img.hasDisplayableUrl ? publishedIndex++ : 0;
+      parts.add(
+        ThreadCommentImage(
+          image: img,
+          previewUrls: previewUrls,
+          previewIndex: idx,
+        ),
+      );
     }
     if (comment.hasSticker) {
       final sticker = ref

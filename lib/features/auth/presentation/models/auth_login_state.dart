@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../../../core/constants/env.dart';
 import '../../domain/entities/auth_session.dart';
 import 'auth_pending_action.dart';
@@ -16,6 +18,7 @@ class AuthLoginState {
     this.googleUnavailable = false,
     this.facebookUnavailable = false,
     this.githubUnavailable = false,
+    this.appleUnavailable = false,
   });
 
   /// Null = idle. Non-null = request jalan; spinner hanya di aksi ini.
@@ -36,6 +39,9 @@ class AuthLoginState {
   /// 503 GITHUB_AUTH_UNAVAILABLE - sembunyikan tombol GitHub.
   final bool githubUnavailable;
 
+  /// 503 APPLE_AUTH_UNAVAILABLE - sembunyikan tombol Apple.
+  final bool appleUnavailable;
+
   bool get isSubmitting => pendingAction != null;
 
   AuthLoginState copyWith({
@@ -51,6 +57,7 @@ class AuthLoginState {
     bool? googleUnavailable,
     bool? facebookUnavailable,
     bool? githubUnavailable,
+    bool? appleUnavailable,
   }) {
     return AuthLoginState(
       pendingAction: clearPendingAction
@@ -65,6 +72,7 @@ class AuthLoginState {
       googleUnavailable: googleUnavailable ?? this.googleUnavailable,
       facebookUnavailable: facebookUnavailable ?? this.facebookUnavailable,
       githubUnavailable: githubUnavailable ?? this.githubUnavailable,
+      appleUnavailable: appleUnavailable ?? this.appleUnavailable,
     );
   }
 }
@@ -82,4 +90,8 @@ bool isFacebookAuthConfigured() {
 bool isGithubAuthConfigured() {
   final id = Env.githubClientId;
   return id != null && id.trim().isNotEmpty;
+}
+
+bool isAppleAuthConfigured() {
+  return !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 }

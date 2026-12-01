@@ -49,7 +49,7 @@ final class AuthStatusNotifierProvider
 }
 
 String _$authStatusNotifierHash() =>
-    r'c3778e3952c63aa6c17e954bba880bd1a5e913f7';
+    r'c58c2ca7a86946403621e534295b6bcc7c547a5f';
 
 /// Status auth global (reaktif) dari AuthTokenStorage. Logout lewat sini
 /// supaya Profile + router otomatis tahu user sudah jadi tamu.

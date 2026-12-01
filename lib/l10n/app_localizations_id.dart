@@ -5947,6 +5947,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get authGithubFailed => 'Tidak bisa masuk dengan GitHub. Coba lagi.';
 
   @override
+  String get authSignInWithApple => 'Masuk dengan Apple';
+
+  @override
+  String get authRegisterWithApple => 'Daftar dengan Apple';
+
+  @override
+  String get authAppleUnavailable =>
+      'Masuk dengan Apple belum siap di perangkat ini.';
+
+  @override
+  String get authAppleFailed => 'Tidak bisa masuk dengan Apple. Coba lagi.';
+
+  @override
   String get authTermsTitle => 'Syarat dan Ketentuan';
 
   @override
@@ -6775,6 +6788,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get providerGoogle => 'Google';
+
+  @override
+  String get providerApple => 'Apple';
 
   @override
   String get providerFacebook => 'Facebook';
@@ -21061,6 +21077,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get authGithubFailed => 'Tidak bisa masuk dengan GitHub. Coba lagi.';
 
   @override
+  String get authSignInWithApple => 'Masuk dengan Apple';
+
+  @override
+  String get authRegisterWithApple => 'Daftar dengan Apple';
+
+  @override
+  String get authAppleUnavailable =>
+      'Masuk dengan Apple belum siap di perangkat ini.';
+
+  @override
+  String get authAppleFailed => 'Tidak bisa masuk dengan Apple. Coba lagi.';
+
+  @override
   String get authTermsTitle => 'Syarat dan Ketentuan';
 
   @override
@@ -21889,6 +21918,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get providerGoogle => 'Google';
+
+  @override
+  String get providerApple => 'Apple';
 
   @override
   String get providerFacebook => 'Facebook';

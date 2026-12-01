@@ -144,6 +144,48 @@ final class GoogleSignInPortProvider
 
 String _$googleSignInPortHash() => r'7b5425b027be288b5752dae18083430321dc370b';
 
+@ProviderFor(appleSignInPort)
+final appleSignInPortProvider = AppleSignInPortProvider._();
+
+final class AppleSignInPortProvider
+    extends
+        $FunctionalProvider<AppleSignInPort, AppleSignInPort, AppleSignInPort>
+    with $Provider<AppleSignInPort> {
+  AppleSignInPortProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appleSignInPortProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appleSignInPortHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppleSignInPort> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppleSignInPort create(Ref ref) {
+    return appleSignInPort(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppleSignInPort value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppleSignInPort>(value),
+    );
+  }
+}
+
+String _$appleSignInPortHash() => r'f22151740488a1b0441b60b7d4aefc201331ec0f';
+
 @ProviderFor(facebookSignInPort)
 final facebookSignInPortProvider = FacebookSignInPortProvider._();
 

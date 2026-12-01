@@ -17,6 +17,7 @@ import '../../domain/failures/auth_failure.dart';
 import '../providers/auth_login_providers.dart';
 import '../providers/auth_status_providers.dart';
 import '../models/auth_pending_action.dart';
+import '../widgets/apple_auth_button.dart';
 import '../widgets/facebook_auth_button.dart';
 import '../widgets/github_auth_button.dart';
 import '../widgets/google_auth_button.dart';
@@ -50,6 +51,7 @@ class LoginPage extends HookConsumerWidget {
     final googleLoading = state.pendingAction == AuthPendingAction.google;
     final facebookLoading = state.pendingAction == AuthPendingAction.facebook;
     final githubLoading = state.pendingAction == AuthPendingAction.github;
+    final appleLoading = state.pendingAction == AuthPendingAction.apple;
 
     // Sudah login → jangan tampilkan form; redirect (router juga jaga)
     ref.listen(authStatusProvider, (_, next) {
@@ -79,7 +81,8 @@ class LoginPage extends HookConsumerWidget {
       }
       if (code == AuthFailure.googleSignInCanceled ||
           code == AuthFailure.facebookSignInCanceled ||
-          code == AuthFailure.githubSignInCanceled) {
+          code == AuthFailure.githubSignInCanceled ||
+          code == AuthFailure.appleSignInCanceled) {
         showFToast(
           context: context,
           title: Text(AppLocalizations.of(context).authSignInCanceled),
@@ -106,7 +109,8 @@ class LoginPage extends HookConsumerWidget {
           code == 'CONSENT_REQUIRED' ||
           code == AuthFailure.googleSignInCanceled ||
           code == AuthFailure.facebookSignInCanceled ||
-          code == AuthFailure.githubSignInCanceled) {
+          code == AuthFailure.githubSignInCanceled ||
+          code == AuthFailure.appleSignInCanceled) {
         return;
       }
       showAppErrorSheet(context, message: next).whenComplete(() {
@@ -231,7 +235,9 @@ class LoginPage extends HookConsumerWidget {
                   (ref.watch(githubAuthEnabledProvider) &&
                       !state.githubUnavailable) ||
                   (ref.watch(facebookAuthEnabledProvider) &&
-                      !state.facebookUnavailable)) ...[
+                      !state.facebookUnavailable) ||
+                  (ref.watch(appleAuthEnabledProvider) &&
+                      !state.appleUnavailable)) ...[
                 const Gap(12),
                 const GoogleAuthDivider(),
                 const Gap(12),
@@ -276,6 +282,17 @@ class LoginPage extends HookConsumerWidget {
                         : () => ref
                               .read(authLoginProvider.notifier)
                               .submitFacebook(),
+                  ),
+                ],
+                if (ref.watch(appleAuthEnabledProvider) &&
+                    !state.appleUnavailable) ...[
+                  const Gap(12),
+                  AppleAuthButton(
+                    isLoading: appleLoading,
+                    onPress: busy
+                        ? null
+                        : () =>
+                            ref.read(authLoginProvider.notifier).submitApple(),
                   ),
                 ],
               ],
