@@ -10215,6 +10215,42 @@
       }
     }
   },
+  "jinyeCreateQuotaTitle": "Jeda buat Jinye baru",
+  "@jinyeCreateQuotaTitle": {
+    "description": "Judul gate kuota di halaman create Jinye"
+  },
+  "jinyeCreateQuotaCountdown": "{minutes}:{seconds}",
+  "@jinyeCreateQuotaCountdown": {
+    "description": "Timer MM:SS gate kuota create Jinye",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "4"
+      },
+      "seconds": {
+        "type": "String",
+        "example": "32"
+      }
+    }
+  },
+  "jinyeCreateQuotaHint": "Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.",
+  "@jinyeCreateQuotaHint": {
+    "description": "Penjelasan mekanisme kuota create di gate halaman compose"
+  },
+  "jinyeCreateQuotaReady": "Sudah bisa buat Jinye lagi",
+  "@jinyeCreateQuotaReady": {
+    "description": "Kuota habis, form compose aktif"
+  },
+  "jinyeCreateQuotaSemantics": "Bisa buat Jinye lagi dalam {clock}",
+  "@jinyeCreateQuotaSemantics": {
+    "description": "Semantics label timer kuota create Jinye",
+    "placeholders": {
+      "clock": {
+        "type": "String",
+        "example": "4:32"
+      }
+    }
+  },
   "jinyeLoginFirst": "Masuk dulu untuk membuat Jinye",
   "@jinyeLoginFirst": {
     "description": "Toast wajib login sebelum compose"

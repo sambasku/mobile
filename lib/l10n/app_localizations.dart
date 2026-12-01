@@ -23393,6 +23393,36 @@ abstract class AppLocalizations {
   /// **'Kamu sudah membuat Jinye dalam 5 menit terakhir. Bisa lagi pukul {time}.'**
   String jinyeCreateRateLimitedUntil(String time);
 
+  /// Judul gate kuota di halaman create Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jeda buat Jinye baru'**
+  String get jinyeCreateQuotaTitle;
+
+  /// Timer MM:SS gate kuota create Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'{minutes}:{seconds}'**
+  String jinyeCreateQuotaCountdown(String minutes, String seconds);
+
+  /// Penjelasan mekanisme kuota create di gate halaman compose
+  ///
+  /// In id, this message translates to:
+  /// **'Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.'**
+  String get jinyeCreateQuotaHint;
+
+  /// Kuota habis, form compose aktif
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah bisa buat Jinye lagi'**
+  String get jinyeCreateQuotaReady;
+
+  /// Semantics label timer kuota create Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa buat Jinye lagi dalam {clock}'**
+  String jinyeCreateQuotaSemantics(String clock);
+
   /// Toast wajib login sebelum compose
   ///
   /// In id, this message translates to:

@@ -610,6 +610,43 @@ class JinyeComment {
   }
 }
 
+/// Status kuota create Jinye (`GET /jinye/create-quota`).
+class JinyeCreateQuotaStatus {
+  const JinyeCreateQuotaStatus({
+    required this.cooldownSeconds,
+    this.availableAt,
+    this.lastCreatedAt,
+  });
+
+  final String? availableAt;
+  final int cooldownSeconds;
+  final String? lastCreatedAt;
+
+  factory JinyeCreateQuotaStatus.fromJson(Map<String, dynamic> json) {
+    return JinyeCreateQuotaStatus(
+      availableAt: json['available_at']?.toString(),
+      cooldownSeconds: (json['cooldown_seconds'] as num?)?.toInt() ?? 300,
+      lastCreatedAt: json['last_created_at']?.toString(),
+    );
+  }
+
+  DateTime? get availableAtDate =>
+      availableAt == null ? null : DateTime.tryParse(availableAt!);
+
+  bool get isReady {
+    final at = availableAtDate;
+    if (at == null) return true;
+    return !at.toUtc().isAfter(DateTime.now().toUtc());
+  }
+
+  Duration get remaining {
+    final at = availableAtDate;
+    if (at == null) return Duration.zero;
+    final diff = at.toUtc().difference(DateTime.now().toUtc());
+    return diff.isNegative ? Duration.zero : diff;
+  }
+}
+
 /// Preview profil: max 32 karakter + elipsis (D21).
 String jinyeProfilePreviewText(String body) {
   final t = body.trim();

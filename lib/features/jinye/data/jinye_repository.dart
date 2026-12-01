@@ -48,6 +48,18 @@ class JinyeRepository {
     }
   }
 
+  Future<JinyeCreateQuotaStatus> getCreateQuotaStatus() async {
+    final res = await _dio.get<Map<String, dynamic>>('$_base/create-quota');
+    final data = res.data?['data'];
+    if (data is! Map<String, dynamic>) {
+      throw DioException(
+        requestOptions: res.requestOptions,
+        message: l10n.jinyeResponseIncomplete,
+      );
+    }
+    return JinyeCreateQuotaStatus.fromJson(data);
+  }
+
   Future<JinyeItem> create({
     String body = '',
     List<JinyeImageRef> images = const [],

@@ -13306,6 +13306,26 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get jinyeCreateQuotaTitle => 'Jeda buat Jinye baru';
+
+  @override
+  String jinyeCreateQuotaCountdown(String minutes, String seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
+  String get jinyeCreateQuotaHint =>
+      'Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.';
+
+  @override
+  String get jinyeCreateQuotaReady => 'Sudah bisa buat Jinye lagi';
+
+  @override
+  String jinyeCreateQuotaSemantics(String clock) {
+    return 'Bisa buat Jinye lagi dalam $clock';
+  }
+
+  @override
   String get jinyeLoginFirst => 'Masuk dulu untuk membuat Jinye';
 
   @override
@@ -28536,6 +28556,26 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String jinyeCreateRateLimitedUntil(String time) {
     return 'Kamu sudah membuat Jinye dalam 5 menit terakhir. Bisa lagi pukul $time.';
+  }
+
+  @override
+  String get jinyeCreateQuotaTitle => 'Jeda buat Jinye baru';
+
+  @override
+  String jinyeCreateQuotaCountdown(String minutes, String seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
+  String get jinyeCreateQuotaHint =>
+      'Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.';
+
+  @override
+  String get jinyeCreateQuotaReady => 'Sudah bisa buat Jinye lagi';
+
+  @override
+  String jinyeCreateQuotaSemantics(String clock) {
+    return 'Bisa buat Jinye lagi dalam $clock';
   }
 
   @override
