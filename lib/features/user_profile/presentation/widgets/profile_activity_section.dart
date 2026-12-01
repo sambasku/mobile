@@ -99,9 +99,8 @@ class ProfileActivityChips extends StatelessWidget {
 /// di dalam [ProfileActivityChipsHeader] (itu bikin gap besar antara chip
 /// dan item pertama, atau antara lencana dan judul).
 ///
-/// Anak transparan: cover / bar melayang ProfileHeroShell tetap terlihat.
-/// Konten di bawahnya wajib dibungkus [OverlapAboveBox] supaya cover
-/// full-bleed ke status bar tanpa gap di bawah lencana.
+/// Spacer pin di bawah bar melayang. Transparan saat cover masih penuh;
+/// [colors.background] saat [overlapsContent] supaya seragam dengan strip chip.
 class ProfileBarClearanceHeader extends SliverPersistentHeaderDelegate {
   ProfileBarClearanceHeader({required this.height});
 
@@ -118,7 +117,15 @@ class ProfileBarClearanceHeader extends SliverPersistentHeaderDelegate {
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) => SizedBox(height: height);
+  ) {
+    if (!overlapsContent) {
+      return SizedBox(height: height);
+    }
+    return ColoredBox(
+      color: context.theme.colors.background,
+      child: SizedBox(height: height),
+    );
+  }
 
   @override
   bool shouldRebuild(ProfileBarClearanceHeader oldDelegate) =>
@@ -195,8 +202,8 @@ class RenderOverlapAboveBox extends RenderProxyBox {
 
 /// Delegate pinned: chip kategori (+ judul yang collapse).
 ///
-/// Pin di bawah [ProfileBarClearanceHeader], bukan cadangan topOffset sendiri.
-/// Latar opaque wajib - tanpa itu item feed tembus di belakang chip.
+/// Pin di bawah [ProfileBarClearanceHeader]. Latar opaque wajib - tanpa itu
+/// item feed tembus di belakang chip.
 class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
   ProfileActivityChipsHeader({
     required this.child,
@@ -245,23 +252,13 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
         ? 0.0
         : (titleVisibleHeight / _titleBlock).clamp(0.0, 1.0);
 
+    // Tanpa boxShadow: blur 8 + alpha foreground di atas background bikin strip
+    // abu tipis (terasa tidak sama feed). Pemisah cukup border bawah chip.
     return SizedBox(
       height: currentExtent,
       child: ColoredBox(
         color: theme.colors.background,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            boxShadow: overlapsContent
-                ? [
-                    BoxShadow(
-                      color: theme.colors.foreground.withValues(alpha: 0.06),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Column(
+        child: Column(
             children: [
               if (title != null && titleVisibleHeight > 0)
                 SizedBox(
@@ -313,7 +310,6 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
               ),
               const SizedBox(height: _bottomGap),
             ],
-          ),
         ),
       ),
     );

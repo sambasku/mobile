@@ -106,6 +106,15 @@ FeedActivityKind? parseFeedActivityKind(String raw) {
 /// (`"kumis" sudah pas`) sebagai penanda parsing; kutipnya dibuang di sini
 /// supaya tampilannya cukup bold tanpa tanda kutip (kosakata Sambas sering
 /// memakai `'`). Kutip tak berpasangan bukan lemma.
+/// Prefiks `Jinye :` di body wire lama; footer tile sudah label jenis.
+String stripJinyeFeedPrefix(String body) {
+  final t = body.trim();
+  if (t == 'Jinye') return '';
+  const prefix = 'Jinye : ';
+  if (t.startsWith(prefix)) return t.substring(prefix.length);
+  return t;
+}
+
 List<(String, bool)> splitQuotedLemma(String body) {
   final out = <(String, bool)>[];
   var i = 0;

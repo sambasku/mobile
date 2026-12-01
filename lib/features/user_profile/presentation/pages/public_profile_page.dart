@@ -257,7 +257,6 @@ class _ProfileBody extends HookConsumerWidget {
           controller: scroll,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            // Clearance pinned: chip aktivitas berhenti di bawah bar melayang.
             SliverPersistentHeader(
               pinned: true,
               delegate: ProfileBarClearanceHeader(height: barOffset),
@@ -349,7 +348,6 @@ class _ProfileBody extends HookConsumerWidget {
                 ),
               ),
             ),
-            // Chip pin di bawah clearance (tanpa cadangan topOffset → gap).
             SliverPersistentHeader(
               pinned: true,
               delegate: ProfileActivityChipsHeader(
@@ -359,6 +357,7 @@ class _ProfileBody extends HookConsumerWidget {
                   AppLocalizations.of(context).profileActivityRecent,
                   style: theme.typography.body.sm.copyWith(
                     fontWeight: FontWeight.w700,
+                    color: theme.colors.foreground,
                   ),
                 ),
                 child: ProfileActivityChips(
@@ -542,6 +541,7 @@ class _PublicProfileLoadingBody extends StatelessWidget {
                 l10n.profileActivityRecent,
                 style: theme.typography.body.sm.copyWith(
                   fontWeight: FontWeight.w700,
+                  color: theme.colors.foreground,
                 ),
               ),
               child: ProfileActivityChips(

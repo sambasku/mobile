@@ -4117,6 +4117,10 @@
   "@authRegisterWithFacebook": {
     "description": "Label tombol daftar lewat Facebook"
   },
+  "authRegisterWithGithub": "Daftar dengan GitHub",
+  "@authRegisterWithGithub": {
+    "description": "Label tombol daftar lewat GitHub"
+  },
   "authHaveAccount": "Sudah punya akun? Masuk",
   "@authHaveAccount": {
     "description": "Tombol menuju halaman masuk"

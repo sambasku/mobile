@@ -19,10 +19,16 @@ void main() {
     expect(message, endsWith('/id/words/capal'));
   });
 
-  test('nativeWordPathFromPublicLink hanya untuk /id/words/<lemma>', () {
+  test('nativeWordPathFromPublicLink untuk locale web /{locale}/words/<lemma>', () {
     expect(
       nativeWordPathFromPublicLink(
         Uri.parse('https://sambasku.com/id/words/capal'),
+      ),
+      '/words/capal',
+    );
+    expect(
+      nativeWordPathFromPublicLink(
+        Uri.parse('https://sambasku.com/id-SBS/words/capal'),
       ),
       '/words/capal',
     );
@@ -36,7 +42,7 @@ void main() {
       nativeWordPathFromPublicLink(
         Uri.parse('https://sambasku.com/words/capal'),
       ),
-      isNull,
+      '/words/capal',
     );
     expect(
       nativeWordPathFromPublicLink(Uri.parse('https://sambasku.com/id/words')),

@@ -86,6 +86,9 @@ class ActivityFeedTile extends ConsumerWidget {
         } &&
         showCta &&
         (path != null || opensPendingReview);
+    final bodyText = item.kind == FeedActivityKind.jinye
+        ? stripJinyeFeedPrefix(item.body)
+        : item.body;
 
     final content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,34 +162,36 @@ class ActivityFeedTile extends ConsumerWidget {
                     ),
                   ),
                 ),
-              const Gap(4),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    // Komentar/diskusi = teks bebas user; kutipannya bukan lemma.
-                    for (final (text, lemma) in switch (item.kind) {
-                      FeedActivityKind.comment ||
-                      FeedActivityKind.discussion ||
-                      FeedActivityKind.pantun ||
-                      FeedActivityKind.jinye ||
-                      FeedActivityKind.karya => [(item.body, false)],
-                      _ => splitQuotedLemma(item.body),
-                    })
-                      TextSpan(
-                        text: text,
-                        style: lemma
-                            ? const TextStyle(fontWeight: FontWeight.w700)
-                            : null,
-                      ),
-                  ],
+              if (bodyText.isNotEmpty) ...[
+                const Gap(4),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      // Komentar/diskusi = teks bebas user; kutipannya bukan lemma.
+                      for (final (text, lemma) in switch (item.kind) {
+                        FeedActivityKind.comment ||
+                        FeedActivityKind.discussion ||
+                        FeedActivityKind.pantun ||
+                        FeedActivityKind.jinye ||
+                        FeedActivityKind.karya => [(bodyText, false)],
+                        _ => splitQuotedLemma(bodyText),
+                      })
+                        TextSpan(
+                          text: text,
+                          style: lemma
+                              ? const TextStyle(fontWeight: FontWeight.w700)
+                              : null,
+                        ),
+                    ],
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.sm.copyWith(
+                    height: 1.35,
+                    color: theme.colors.foreground,
+                  ),
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.typography.body.sm.copyWith(
-                  height: 1.35,
-                  color: theme.colors.foreground,
-                ),
-              ),
+              ],
               if (contextMeta.isNotEmpty || path != null) ...[
                 const Gap(4),
                 Row(

@@ -29,6 +29,8 @@ import 'package:sambasku_mobile/core/i18n/locale_prefs.dart';
 import 'package:sambasku_mobile/flavors.dart';
 
 import '../../helpers/past_splash.dart';
+import '../../helpers/test_api_host_resolver.dart';
+import '../../helpers/test_home_tab_overrides.dart';
 
 /// Stress anti-freeze: hammering tab shell asli (App + AppRouter.router)
 /// - rotasi tab 30x termasuk gerbang Profil tamu -> /login -> system back
@@ -121,6 +123,7 @@ class _EmptyLatestRepository implements DictionaryRepository {
 
 void main() {
   setUpAll(() {
+    ensureTestApiHostResolver();
     F.appFlavor = Flavor.staging;
     OnboardingPrefs.done = true;
     LocalePrefs.chosen = true;
@@ -147,6 +150,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...testHomeTabProviderOverrides,
+          testStubDioProviderOverride,
+          noopAppEngagementCoordinatorOverride,
           listSearchMissesUseCaseProvider
               .overrideWithValue(const _FakeListSearchMissesUseCase()),
           wordOfDayProvider.overrideWith((ref) async => null),

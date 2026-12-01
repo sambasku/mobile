@@ -30,6 +30,8 @@ import 'package:sambasku_mobile/flavors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/past_splash.dart';
+import '../../helpers/test_api_host_resolver.dart';
+import '../../helpers/test_home_tab_overrides.dart';
 
 /// Integrasi guide Kontribusi + deck: setelah tap "Mengerti", konten deck
 /// HARUS kembali. Race tertutup: notifikasi routerDelegate nyasar saat
@@ -135,6 +137,9 @@ Future<void> pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...testHomeTabProviderOverrides,
+        testStubDioProviderOverride,
+        noopAppEngagementCoordinatorOverride,
         listSearchMissesUseCaseProvider.overrideWithValue(
           const _FakeListSearchMissesUseCase(),
         ),
@@ -175,6 +180,7 @@ void expectGuestLoginGate(WidgetTester tester) {
 
 void main() {
   setUpAll(() {
+    ensureTestApiHostResolver();
     F.appFlavor = Flavor.staging;
     OnboardingPrefs.done = true;
     LocalePrefs.chosen = true;

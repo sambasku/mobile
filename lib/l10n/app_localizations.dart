@@ -10117,6 +10117,12 @@ abstract class AppLocalizations {
   /// **'Daftar dengan Facebook'**
   String get authRegisterWithFacebook;
 
+  /// Label tombol daftar lewat GitHub
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar dengan GitHub'**
+  String get authRegisterWithGithub;
+
   /// Tombol menuju halaman masuk
   ///
   /// In id, this message translates to:

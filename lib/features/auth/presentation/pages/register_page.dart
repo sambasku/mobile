@@ -389,42 +389,36 @@ class RegisterPage extends HookConsumerWidget {
                 const Gap(16),
                 const GoogleAuthDivider(),
                 const Gap(16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (ref.watch(googleAuthEnabledProvider) &&
-                        !state.googleUnavailable)
-                      GoogleAuthButton(
-                        label: AppLocalizations.of(
-                          context,
-                        ).authRegisterWithGoogle,
-                        isLoading: googleLoading,
-                        onPress: socialReady
-                            ? () => ref
-                                  .read(authRegisterProvider.notifier)
-                                  .submitGoogle(consents: socialConsents())
-                            : null,
-                      ),
-                    if (ref.watch(googleAuthEnabledProvider) &&
-                        !state.googleUnavailable &&
-                        ref.watch(githubAuthEnabledProvider) &&
-                        !state.githubUnavailable)
-                      const Gap(12),
-                    if (ref.watch(githubAuthEnabledProvider) &&
-                        !state.githubUnavailable)
-                      GithubAuthButton(
-                        isLoading: githubLoading,
-                        onPress: socialReady
-                            ? () => ref
-                                  .read(authRegisterProvider.notifier)
-                                  .submitGithub(consents: socialConsents())
-                            : null,
-                      ),
-                  ],
-                ),
+                if (ref.watch(googleAuthEnabledProvider) &&
+                    !state.googleUnavailable)
+                  GoogleAuthButton(
+                    label: AppLocalizations.of(context).authRegisterWithGoogle,
+                    isLoading: googleLoading,
+                    onPress: socialReady
+                        ? () => ref
+                              .read(authRegisterProvider.notifier)
+                              .submitGoogle(consents: socialConsents())
+                        : null,
+                  ),
+                if (ref.watch(googleAuthEnabledProvider) &&
+                    !state.googleUnavailable &&
+                    ref.watch(githubAuthEnabledProvider) &&
+                    !state.githubUnavailable)
+                  const Gap(12),
+                if (ref.watch(githubAuthEnabledProvider) &&
+                    !state.githubUnavailable)
+                  GithubAuthButton(
+                    label: AppLocalizations.of(context).authRegisterWithGithub,
+                    isLoading: githubLoading,
+                    onPress: socialReady
+                        ? () => ref
+                              .read(authRegisterProvider.notifier)
+                              .submitGithub(consents: socialConsents())
+                        : null,
+                  ),
                 if (ref.watch(facebookAuthEnabledProvider) &&
                     !state.facebookUnavailable) ...[
-                  const Gap(16),
+                  const Gap(12),
                   FacebookAuthButton(
                     label: AppLocalizations.of(
                       context,

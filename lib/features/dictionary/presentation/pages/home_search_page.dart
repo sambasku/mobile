@@ -29,6 +29,8 @@ import '../../../hot_topics/presentation/widgets/hot_topics_card.dart';
 import '../../../chat/presentation/providers/chat_unread_provider.dart';
 import '../../../jinye/data/jinye_providers.dart';
 import '../../../jinye/presentation/widgets/jinye_circle_strip.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show ProfileActivityChipsHeader;
 import '../providers/word_of_day_providers.dart';
 import '../widgets/action_chips_row.dart';
 import '../widgets/word_of_day_card.dart';
@@ -222,14 +224,17 @@ class HomeSearchPage extends HookConsumerWidget {
             const SliverToBoxAdapter(child: HotTopicsCard()),
             // Circle tepat di atas heading Aktivitas terbaru (#399).
             const SliverToBoxAdapter(child: JinyeCircleStrip()),
-            const SliverToBoxAdapter(
-              child: Padding(padding: _hPad, child: _FeedHeading()),
-            ),
-            // Chip kategori menempel di bawah app bar saat feed di-scroll
-            // (pinned) - filter tetap terjangkau tanpa scroll balik ke atas.
+            // Judul + chip satu blok latar (sama profil publik #193).
             SliverPersistentHeader(
               pinned: true,
-              delegate: _FeedCategoryChipsHeader(
+              delegate: ProfileActivityChipsHeader(
+                title: Text(
+                  AppLocalizations.of(context).dictRecentActivity,
+                  style: context.theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: context.theme.colors.foreground,
+                  ),
+                ),
                 child: _FeedCategoryChips(
                   selected: category,
                   onChanged: onCategoryChanged,
@@ -357,91 +362,6 @@ class _FeedCategoryChips extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-/// Delegate pinned untuk baris chip kategori: baris ini menempel di bawah
-/// app bar saat feed di-scroll, jadi filter selalu terjangkau.
-///
-/// Latar opaque (warna tema) wajib: tanpa itu, item feed yang lewat di
-/// belakang baris chip akan tembus terlihat dan chip jadi susah dibaca.
-class _FeedCategoryChipsHeader extends SliverPersistentHeaderDelegate {
-  _FeedCategoryChipsHeader({required this.child});
-
-  final Widget child;
-
-  /// Jarak napas antara baris chip dan konten feed di bawahnya; ikut tinggi
-  /// delegate supaya saat pinned konten tidak menempel ke chip.
-  static const double _bottomGap = 8;
-
-  @override
-  double get minExtent => _FeedCategoryChips.height + _bottomGap;
-
-  @override
-  double get maxExtent => _FeedCategoryChips.height + _bottomGap;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    final theme = context.theme;
-    // Latar menutup chip + gap (opaque) supaya item feed tidak tembus saat
-    // lewat di belakang; garis pemisah tepat di bawah chip.
-    return ColoredBox(
-      color: theme.colors.background,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          boxShadow: overlapsContent
-              ? [
-                  BoxShadow(
-                    color: theme.colors.foreground.withValues(alpha: 0.06),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: theme.colors.border, width: 0.5),
-                ),
-              ),
-              child: child,
-            ),
-            const SizedBox(height: _bottomGap),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  bool shouldRebuild(_FeedCategoryChipsHeader oldDelegate) =>
-      oldDelegate.child != child;
-}
-
-class _FeedHeading extends StatelessWidget {
-  const _FeedHeading();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 2, bottom: 2),
-      child: Text(
-        AppLocalizations.of(context).dictRecentActivity,
-        style: theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-          color: theme.colors.foreground,
-        ),
       ),
     );
   }

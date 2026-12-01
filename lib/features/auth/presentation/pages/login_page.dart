@@ -241,36 +241,31 @@ class LoginPage extends HookConsumerWidget {
                 const Gap(12),
                 const GoogleAuthDivider(),
                 const Gap(12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (ref.watch(googleAuthEnabledProvider) &&
-                        !state.googleUnavailable)
-                      GoogleAuthButton(
-                        isLoading: googleLoading,
-                        onPress: busy
-                            ? null
-                            : () => ref
-                                  .read(authLoginProvider.notifier)
-                                  .submitGoogle(),
-                      ),
-                    if (ref.watch(googleAuthEnabledProvider) &&
-                        !state.googleUnavailable &&
-                        ref.watch(githubAuthEnabledProvider) &&
-                        !state.githubUnavailable)
-                      const Gap(12),
-                    if (ref.watch(githubAuthEnabledProvider) &&
-                        !state.githubUnavailable)
-                      GithubAuthButton(
-                        isLoading: githubLoading,
-                        onPress: busy
-                            ? null
-                            : () => ref
-                                  .read(authLoginProvider.notifier)
-                                  .submitGithub(),
-                      ),
-                  ],
-                ),
+                if (ref.watch(googleAuthEnabledProvider) &&
+                    !state.googleUnavailable)
+                  GoogleAuthButton(
+                    label: AppLocalizations.of(context).authSignInWithGoogle,
+                    isLoading: googleLoading,
+                    onPress: busy
+                        ? null
+                        : () =>
+                            ref.read(authLoginProvider.notifier).submitGoogle(),
+                  ),
+                if (ref.watch(googleAuthEnabledProvider) &&
+                    !state.googleUnavailable &&
+                    ref.watch(githubAuthEnabledProvider) &&
+                    !state.githubUnavailable)
+                  const Gap(12),
+                if (ref.watch(githubAuthEnabledProvider) &&
+                    !state.githubUnavailable)
+                  GithubAuthButton(
+                    label: AppLocalizations.of(context).authSignInWithGithub,
+                    isLoading: githubLoading,
+                    onPress: busy
+                        ? null
+                        : () =>
+                            ref.read(authLoginProvider.notifier).submitGithub(),
+                  ),
                 if (ref.watch(facebookAuthEnabledProvider) &&
                     !state.facebookUnavailable) ...[
                   const Gap(12),

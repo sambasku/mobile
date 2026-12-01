@@ -26,7 +26,7 @@ import '../../features/linked_accounts/linked_accounts_router.dart';
 import '../../features/contribution/contribution_router.dart';
 import '../../features/encyclopedia/encyclopedia_router.dart';
 import '../../features/dictionary/dictionary_router.dart';
-import '../../features/share/domain/word_public_url.dart';
+import '../../features/share/domain/public_web_link.dart';
 import '../../features/my_contributions/my_contributions_router.dart';
 import '../../features/notification/notification_router.dart';
 import '../../features/explore/explore_router.dart';
@@ -238,15 +238,9 @@ class AppRouter {
       return '/delete-account';
     }
 
-    // Link share tempat: /wisata/<slug> → detail Place (entry analytics: link).
-    if (path.startsWith('/wisata/')) {
-      final slug = path.substring('/wisata/'.length);
-      if (slug.isNotEmpty) return '/explore/place/$slug?entry=link';
-    }
-
-    // Link share kata: /id/words/<lemma> → detail native (route /words/:id).
-    final wordLink = nativeWordPathFromPublicLink(state.uri);
-    if (wordLink != null) return wordLink;
+    // HTTPS share web (kata, wisata, kuliner, usaha, acara, profil).
+    final publicWebLink = nativeAppPathFromPublicWebUri(state.uri);
+    if (publicWebLink != null) return publicWebLink;
 
     final onboardingDone = OnboardingPrefs.done;
     final localeChosen = LocalePrefs.chosen;
@@ -327,13 +321,12 @@ class AppRouter {
         path == '/hapus-akun') {
       return true;
     }
-    if (path.startsWith('/words/')) return true;
-    if (path.startsWith('/id/words/')) return true;
+    if (nativeAppPathFromPublicWebUri(Uri(path: path)) != null) return true;
     if (path.startsWith('/huruf/')) return true;
-    if (path.startsWith('/users/')) return true;
-    if (path.startsWith('/wisata/')) return true;
     if (path.startsWith('/explore/place/')) return true;
+    if (path.startsWith('/explore/cuisine/')) return true;
     if (path.startsWith('/acara')) return true;
+    if (path.startsWith('/usaha/')) return true;
     if (path.startsWith('/discussions')) return true;
     if (path.startsWith('/jinye')) return true;
     if (path.startsWith('/entertainment')) return true;

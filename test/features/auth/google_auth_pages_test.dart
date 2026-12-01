@@ -17,7 +17,6 @@ import 'package:sambasku_mobile/features/auth/domain/repositories/auth_repositor
 import 'package:sambasku_mobile/features/auth/domain/usecases/login_with_google_use_case.dart';
 import 'package:sambasku_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:sambasku_mobile/features/auth/presentation/pages/register_page.dart';
-import 'package:sambasku_mobile/features/auth/presentation/widgets/social_icon_button.dart';
 import 'package:sambasku_mobile/features/auth/presentation/providers/auth_login_providers.dart';
 import 'package:sambasku_mobile/flavors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -315,12 +314,9 @@ void main() {
     await _acceptRegisterLegal(tester);
     final google = find.bySemanticsLabel('Daftar dengan Google');
     await tester.ensureVisible(google);
-    final googleButton = tester
-        .widgetList<SocialIconButton>(find.byType(SocialIconButton))
-        .firstWhere((b) => b.semanticLabel == 'Daftar dengan Google');
-    expect(googleButton.onPress, isNotNull);
     await tester.tap(google);
     await _pumpUntilText(tester, find.textContaining('Email sudah terdaftar'));
     expect(find.textContaining('Email sudah terdaftar'), findsOneWidget);
+    await _dismissErrorSheet(tester);
   });
 }

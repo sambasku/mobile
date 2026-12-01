@@ -2633,6 +2633,7 @@
   "authReadFullDoc": "Baca dokumen lengkap di SambasKu",
   "authRegisterWithGoogle": "Daftar dengan Google",
   "authRegisterWithFacebook": "Daftar dengan Facebook",
+  "authRegisterWithGithub": "Daftar dengan GitHub",
   "authHaveAccount": "Sudah punya akun? Masuk",
   "authRegisterCanceled": "Daftar dibatalkan",
   "authLegalLoadFailed": "Gagal memuat dokumen legal",

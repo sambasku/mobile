@@ -5794,6 +5794,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get authRegisterWithFacebook => 'Daftar dengan Facebook';
 
   @override
+  String get authRegisterWithGithub => 'Daftar dengan GitHub';
+
+  @override
   String get authHaveAccount => 'Sudah punya akun? Masuk';
 
   @override
@@ -20922,6 +20925,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get authRegisterWithFacebook => 'Daftar dengan Facebook';
+
+  @override
+  String get authRegisterWithGithub => 'Daftar dengan GitHub';
 
   @override
   String get authHaveAccount => 'Sudah punya akun? Masuk';

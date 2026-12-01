@@ -1,78 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forui/forui.dart';
 
-/// Tombol sosial icon-only (Google / GitHub).
-class SocialIconButton extends StatelessWidget {
-  const SocialIconButton({
-    super.key,
-    required this.assetPath,
-    required this.onPress,
-    this.isLoading = false,
-    this.semanticLabel,
-    this.invertInDark = false,
-  });
-
-  final String assetPath;
-  final VoidCallback? onPress;
-  final bool isLoading;
-  final String? semanticLabel;
-
-  /// GitHub mark hitam → putih di dark mode.
-  final bool invertInDark;
+/// Konstanta aset SVG provider sosial (login + linked accounts).
+class SocialIconButton {
+  SocialIconButton._();
 
   static const googleAsset = 'assets/svg/google-icon.svg';
   static const githubAsset = 'assets/svg/github-icon.svg';
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final dark = theme.colors.brightness == Brightness.dark;
-    final border = theme.colors.border;
-    // Loading = spinner di tombol target (tetap opaque).
-    // Disabled tanpa loading = pudar (aksi lain sedang jalan).
-    final enabled = onPress != null && !isLoading;
-    final faded = !enabled && !isLoading;
-
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: semanticLabel,
-      child: Opacity(
-        opacity: faded ? 0.45 : 1,
-        child: Material(
-          color: theme.colors.background,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: border),
-          ),
-          child: InkWell(
-            onTap: enabled ? onPress : null,
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              width: 52,
-              height: 52,
-              child: Center(
-                child: isLoading
-                    ? const FCircularProgress(size: .xl)
-                    : SvgPicture.asset(
-                        assetPath,
-                        width: 24,
-                        height: 24,
-                        colorFilter: invertInDark && dark
-                            ? const ColorFilter.mode(
-                                Colors.white,
-                                BlendMode.srcIn,
-                              )
-                            : null,
-                      ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class GoogleAuthDivider extends StatelessWidget {
