@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'app_icon_badge.dart';
 import 'device_registration_holder.dart';
 import 'notification_navigation.dart';
+
+const _fcmDataBadgeSync = 'badge_sync';
 
 /// Apa yang harus dilakukan shortcut "Izinkan notifikasi" di profil.
 enum NotificationAllowAction {
@@ -133,7 +138,17 @@ class NotificationService {
     await DeviceRegistrationHolder.instance?.refreshFcmTokenAndRegister();
   }
 
+  static bool _handleBadgeSyncMessage(RemoteMessage message) {
+    if (message.data['type'] != _fcmDataBadgeSync) return false;
+    final count = int.tryParse(message.data['unread_count']?.toString() ?? '') ?? 0;
+    unawaited(syncAppIconBadge(count));
+    _notifyCachesStale();
+    return true;
+  }
+
   static Future<void> _showForegroundNotification(RemoteMessage message) async {
+    if (_handleBadgeSyncMessage(message)) return;
+
     final notification = message.notification;
     final title = notification?.title ?? message.data['title'] as String?;
     final body = notification?.body ?? message.data['body'] as String?;
@@ -178,6 +193,7 @@ class NotificationService {
 
   static void _onRemoteMessageOpened(RemoteMessage message) {
     debugPrint('Notification opened (FCM): ${message.data}');
+    if (_handleBadgeSyncMessage(message)) return;
     _notifyCachesStale();
     final payload = message.data.map((k, v) => MapEntry(k, v.toString()));
     final handler = onNotificationOpened;

@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import 'features/app_engagement/presentation/providers/app_engagement_providers.dart';
 import 'features/chat/presentation/providers/chat_ping_provider.dart';
+import 'features/notification/presentation/providers/app_icon_badge_sync_provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import 'core/i18n/app_locale.dart';
@@ -57,6 +58,7 @@ class App extends ConsumerWidget {
     ref.watch(chatPingBellProvider);
     // Ingest sesi foreground ke API first-party (app_sessions).
     ref.watch(appEngagementCoordinatorProvider);
+    ref.watch(appIconBadgeSyncProvider);
     final themeMode = ref.watch(themeModeControllerProvider);
     // Palet warna pilihan user (SharedPreferences) - default zinc
     final palette =

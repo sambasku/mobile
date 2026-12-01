@@ -327,13 +327,31 @@ class _NotificationTile extends ConsumerWidget with FTileMixin {
         // Optimistic: UI + navigasi dulu; mark-read API di belakang
         // supaya tap tidak terasa lag menunggu jaringan.
         if (item.isUnread) {
+          final previousUnread =
+              ref.read(unreadNotificationCountControllerProvider).value ?? 0;
+          final notificationId = item.id;
           ref
               .read(notificationInboxListControllerProvider.notifier)
-              .markLocalRead(item.id);
+              .markLocalRead(notificationId);
           ref
               .read(unreadNotificationCountControllerProvider.notifier)
               .decrement();
-          unawaited(ref.read(markNotificationReadUseCaseProvider)(item.id));
+          unawaited(() async {
+            final result = await ref.read(markNotificationReadUseCaseProvider)(
+              notificationId,
+            );
+            result.match(
+              (_) {
+                ref
+                    .read(notificationInboxListControllerProvider.notifier)
+                    .revertLocalUnread(notificationId);
+                ref
+                    .read(unreadNotificationCountControllerProvider.notifier)
+                    .setCount(previousUnread);
+              },
+              (_) {},
+            );
+          }());
         }
         if (!context.mounted) return;
         if (isCampaign) {

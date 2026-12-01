@@ -20,6 +20,7 @@ import 'core/network/network_providers.dart';
 import 'core/services/device_id_service.dart';
 import 'core/services/device_registration_holder.dart';
 import 'core/services/device_registration_service.dart';
+import 'core/services/app_icon_badge.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/notification_navigation.dart';
 import 'core/services/analytics_service.dart';
@@ -44,6 +45,12 @@ import 'shared/dev_tool/exception_log/exception_log.dart';
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
+  if (message.data['type'] == 'badge_sync') {
+    final count =
+        int.tryParse(message.data['unread_count']?.toString() ?? '') ?? 0;
+    await syncAppIconBadge(count);
+    return;
+  }
   debugPrint('Background message: ${message.messageId}');
 }
 

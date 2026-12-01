@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/models/speaker_status.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
+import '../../../../core/services/app_icon_badge.dart';
 import '../../../../core/services/device_registration_holder.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../edit_profile/domain/providers/edit_profile_domain_providers.dart';
@@ -264,6 +265,7 @@ class AuthStatusNotifier extends _$AuthStatusNotifier {
     await ref.read(authLogoutUseCaseProvider).call();
 
     state = const AsyncData(AuthStatusState(isAuth: false));
+    unawaited(syncAppIconBadge(0));
     AnalyticsService.instance.log(AnalyticsEvents.authLogout);
     unawaited(AnalyticsService.instance.setAnalyticsUserId(null));
     // Draft lokal (PII): hapus best-effort, jangan blokir navigasi logout
