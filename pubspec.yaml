@@ -86,6 +86,8 @@ dependencies:
   livekit_client: ^2.13.2
   livekit_noise_filter: 0.3.0
   lottie: ^3.8.2
+  graphview: ^1.5.1
+  ulid: ^2.2.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -109,6 +111,9 @@ dependency_overrides:
   # flutter_secure_storage 11: dipaksa lewat override karena pin transitif
   # facebook_auth_desktop ^10.3.1 (detail di dependencies di atas).
   flutter_secure_storage: ^11.2.0
+  # sqflite_common_ffi (dev) narik sqlite3; 3.5.x gagal di Linux CI (hash
+  # prebuilt libsqlite3.x64.linux.so tidak cocok). Pin ke rilis terbaru.
+  sqlite3: 3.9.2
 
 flutter_launcher_icons:
   android: true
