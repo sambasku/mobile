@@ -22,6 +22,7 @@ import 'markdown_inline_edit_bar.dart';
 import 'markdown_link_sheet.dart';
 import 'markdown_syntax.dart';
 import 'markdown_table_sheet.dart';
+import '../keyboard_dismiss_exclusion.dart';
 import 'markdown_toolbar.dart';
 
 /// Callback unggah gambar; kembalikan URL HTTPS publik.
@@ -570,13 +571,14 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
         (BuildContext ctx, String data) => SambaskuMarkdown(data: data);
     final undoValue = _undoController.value;
 
-    return PopScope(
-      canPop: _allowPop,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        _onBack();
-      },
-      child: FScaffold(
+    return KeyboardDismissExclusion(
+      child: PopScope(
+        canPop: _allowPop,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          _onBack();
+        },
+        child: FScaffold(
         header: FHeader.nested(
         title: Text(widget.title ?? l10n.mdEditorTitle),
         prefixes: [
@@ -680,7 +682,8 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
             },
           ),
         ],
-      ),
+        ),
+        ),
       ),
     );
   }

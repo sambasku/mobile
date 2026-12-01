@@ -101,7 +101,18 @@ class LetterWordsPage extends HookConsumerWidget {
             ),
           ),
           const Gap(10),
-          AlphabetLetterStrip(activeLetter: letter, replaceOnSelect: true),
+          AlphabetLetterStrip(
+            activeLetter: letter,
+            onLetterSelected: (l) {
+              if (l == letter) return;
+              context.pushReplacement(
+                Uri(
+                  path: DictionaryRouter.list.path,
+                  queryParameters: {'letter': l},
+                ).toString(),
+              );
+            },
+          ),
           const Gap(8),
           Expanded(child: _buildBody(context, ref, theme, state, scroll)),
         ],

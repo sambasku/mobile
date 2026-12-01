@@ -65,6 +65,14 @@ class KaryaApi {
     );
   }
 
+  Future<void> recordAccessClick(String slug, String accessKind) async {
+    await _dio.post<dynamic>(
+      '/api/v1/karya/${Uri.encodeComponent(slug)}/access-click',
+      data: {'access_kind': accessKind},
+      options: Options(sendTimeout: const Duration(seconds: 5)),
+    );
+  }
+
   Future<void> submit(Map<String, dynamic> body) async {
     await _dio.post<dynamic>('/api/v1/karya-contributions', data: body);
   }

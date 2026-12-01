@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/features/activity/domain/entities/feed_activity_item.dart';
 import 'package:sambasku_mobile/features/activity/presentation/widgets/activity_feed_tile.dart';
+import 'package:sambasku_mobile/features/activity/presentation/widgets/feed_audio_chip.dart';
 import 'package:sambasku_mobile/features/auth/presentation/models/auth_status_state.dart';
 import 'package:sambasku_mobile/features/auth/presentation/providers/auth_status_providers.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
@@ -89,5 +90,41 @@ void main() {
     await _pump(tester, item);
 
     expect(find.byType(CachedNetworkImageWithFallback), findsNothing);
+  });
+
+  testWidgets('Jinye audio-only tampil chip play, bukan teks Suara', (
+    tester,
+  ) async {
+    const item = FeedActivityItem(
+      id: 'jinye:01',
+      kind: FeedActivityKind.jinye,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: 'Suara',
+      actor: FeedActivityActor(username: 'budi', displayName: 'Budi'),
+      target: FeedActivityTarget(type: 'jinye', id: 'j1'),
+      previewAudioUrl: 'https://cdn.example/v.wav',
+      previewAudioDurationMs: 5000,
+    );
+
+    await _pump(tester, item);
+
+    expect(find.byType(FeedAudioChip), findsOneWidget);
+    expect(find.text('Suara'), findsNothing);
+    expect(find.textContaining('Rekaman suara'), findsWidgets);
+  });
+
+  testWidgets('word_audio tampil slot play di kanan', (tester) async {
+    const item = FeedActivityItem(
+      id: 'word_audio:01',
+      kind: FeedActivityKind.wordAudio,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: 'Merekam suara · "lawang"',
+      actor: FeedActivityActor(username: 'budi', displayName: 'Budi'),
+      target: FeedActivityTarget(type: 'word', id: 'w1'),
+    );
+
+    await _pump(tester, item);
+
+    expect(find.byType(FeedAudioThumb), findsOneWidget);
   });
 }

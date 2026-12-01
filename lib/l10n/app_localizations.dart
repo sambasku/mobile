@@ -9175,6 +9175,42 @@ abstract class AppLocalizations {
   /// **'Indonesia'**
   String get dictLangIndonesia;
 
+  /// Label toggle arah pencarian saat mode lemma Sambas; ketuk ganti ke Indonesia
+  ///
+  /// In id, this message translates to:
+  /// **'Sambas → Indonesia'**
+  String get dictSearchDirectionToIndonesia;
+
+  /// Label toggle arah pencarian saat mode terjemahan; ketuk ganti ke Sambas
+  ///
+  /// In id, this message translates to:
+  /// **'Indonesia → Sambas'**
+  String get dictSearchDirectionToSambas;
+
+  /// Label ringkas toggle arah di app bar (mode lemma)
+  ///
+  /// In id, this message translates to:
+  /// **'SBS → IDN'**
+  String get dictSearchDirectionToIndonesiaShort;
+
+  /// Label ringkas toggle arah di app bar (mode terjemahan)
+  ///
+  /// In id, this message translates to:
+  /// **'IDN → SBS'**
+  String get dictSearchDirectionToSambasShort;
+
+  /// Semantics tombol toggle arah pencarian (mode lemma)
+  ///
+  /// In id, this message translates to:
+  /// **'Arah pencarian Sambas. Ketuk untuk cari makna bahasa Indonesia.'**
+  String get dictSearchDirectionToggleSemanticsToIndonesia;
+
+  /// Semantics tombol toggle arah pencarian (mode terjemahan)
+  ///
+  /// In id, this message translates to:
+  /// **'Arah pencarian Indonesia. Ketuk untuk cari lemma bahasa Sambas.'**
+  String get dictSearchDirectionToggleSemanticsToSambas;
+
   /// No description provided for @dictSearchIndonesianHint.
   ///
   /// In id, this message translates to:
@@ -9184,7 +9220,7 @@ abstract class AppLocalizations {
   /// No description provided for @dictSearchSambasHint.
   ///
   /// In id, this message translates to:
-  /// **'Cari atau saring kata Sambas...'**
+  /// **'Cari kata Sambas...'**
   String get dictSearchSambasHint;
 
   /// Hint commit search miss di daftar kata (bukan tiap ketikan)
@@ -9198,6 +9234,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kategori'**
   String get dictCategory;
+
+  /// Judul app bar halaman daftar/cari kata (bukan A-Z)
+  ///
+  /// In id, this message translates to:
+  /// **'Cari kata'**
+  String get dictWordListHeaderTitle;
+
+  /// Judul drawer filter kategori di halaman cari kata
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get dictCategoryDrawerTitle;
+
+  /// Opsi hapus filter kategori di drawer
+  ///
+  /// In id, this message translates to:
+  /// **'Semua kategori'**
+  String get dictCategoryDrawerAll;
+
+  /// Semantics tombol buka drawer kategori di app bar
+  ///
+  /// In id, this message translates to:
+  /// **'Filter kategori'**
+  String get dictCategoryFilterOpen;
+
+  /// Tombol terapkan filter kategori di drawer kanan
+  ///
+  /// In id, this message translates to:
+  /// **'Terapkan'**
+  String get dictCategoryDrawerApply;
 
   /// No description provided for @dictSearchIndonesianEmpty.
   ///
@@ -9378,6 +9444,102 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sebagian dari 7 hari terakhir.'**
   String get hotTopicsBackfillHint;
+
+  /// Judul ringkas kartu Sorotan + halaman penuh
+  ///
+  /// In id, this message translates to:
+  /// **'Sorotan'**
+  String get hotTopicsTitleShort;
+
+  /// No description provided for @hotTopicsTitleWindow24h.
+  ///
+  /// In id, this message translates to:
+  /// **'Sorotan 24 jam terakhir'**
+  String get hotTopicsTitleWindow24h;
+
+  /// No description provided for @hotTopicsTitleWindow7d.
+  ///
+  /// In id, this message translates to:
+  /// **'Sorotan 7 hari terakhir'**
+  String get hotTopicsTitleWindow7d;
+
+  /// No description provided for @hotTopicsTitleWindow30d.
+  ///
+  /// In id, this message translates to:
+  /// **'Sorotan 30 hari terakhir'**
+  String get hotTopicsTitleWindow30d;
+
+  /// Semantics tombol chevron ke halaman Sorotan
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat semua sorotan'**
+  String get hotTopicsOpenFullList;
+
+  /// No description provided for @hotTopicsSettingsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur tampilan'**
+  String get hotTopicsSettingsTitle;
+
+  /// No description provided for @hotTopicsSettingsWindow.
+  ///
+  /// In id, this message translates to:
+  /// **'Jendela waktu'**
+  String get hotTopicsSettingsWindow;
+
+  /// No description provided for @hotTopicsSettingsWindow24h.
+  ///
+  /// In id, this message translates to:
+  /// **'24 jam terakhir'**
+  String get hotTopicsSettingsWindow24h;
+
+  /// No description provided for @hotTopicsSettingsWindow7d.
+  ///
+  /// In id, this message translates to:
+  /// **'7 hari terakhir'**
+  String get hotTopicsSettingsWindow7d;
+
+  /// No description provided for @hotTopicsSettingsWindow30d.
+  ///
+  /// In id, this message translates to:
+  /// **'30 hari terakhir'**
+  String get hotTopicsSettingsWindow30d;
+
+  /// No description provided for @hotTopicsSettingsLimit.
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah baris'**
+  String get hotTopicsSettingsLimit;
+
+  /// No description provided for @hotTopicsSettingsLimitCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} baris'**
+  String hotTopicsSettingsLimitCount(int count);
+
+  /// No description provided for @hotTopicsBackfillHintDays.
+  ///
+  /// In id, this message translates to:
+  /// **'Sebagian dari {days} hari terakhir.'**
+  String hotTopicsBackfillHintDays(int days);
+
+  /// No description provided for @hotTopicsMetaSummary.
+  ///
+  /// In id, this message translates to:
+  /// **'{inWindow} dalam jendela · {shown} ditampilkan'**
+  String hotTopicsMetaSummary(int inWindow, int shown);
+
+  /// No description provided for @hotTopicsOutsideWindow.
+  ///
+  /// In id, this message translates to:
+  /// **'Luar jendela'**
+  String get hotTopicsOutsideWindow;
+
+  /// No description provided for @hotTopicsViewedDayFootnote.
+  ///
+  /// In id, this message translates to:
+  /// **'Hit Terpopuler pakai hari kalender WIB, bukan jam.'**
+  String get hotTopicsViewedDayFootnote;
 
   /// No description provided for @hotTopicsProposedSubtitle.
   ///
@@ -10534,8 +10696,20 @@ abstract class AppLocalizations {
   /// Label jenis aktivitas: rekaman suara
   ///
   /// In id, this message translates to:
-  /// **'Suara'**
+  /// **'Rekaman suara'**
   String get feedKindAudio;
+
+  /// Label chip feed saat konten hanya audio (Jinye/komentar)
+  ///
+  /// In id, this message translates to:
+  /// **'Rekaman suara'**
+  String get feedBodyAudioOnly;
+
+  /// Semantik slot kanan tile feed berisi ikon putar audio
+  ///
+  /// In id, this message translates to:
+  /// **'Pratinjau rekaman suara'**
+  String get feedAudioPreviewSemantics;
 
   /// Label jenis aktivitas: cara baca
   ///
@@ -14353,10 +14527,10 @@ abstract class AppLocalizations {
   /// **'Nama penyanyi'**
   String get karyaFormCreditNameMusic;
 
-  /// Label field kreator form cepat film (channel, rumah produksi, pembuat, dll.)
+  /// Label field rumah produksi / channel form cepat film
   ///
   /// In id, this message translates to:
-  /// **'Nama kreator'**
+  /// **'Rumah produksi / channel'**
   String get karyaFormCreditNameFilm;
 
   /// No description provided for @karyaFormCreditNameHintMusic.
@@ -14938,7 +15112,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormCreditVocalRequired.
   ///
   /// In id, this message translates to:
-  /// **'Untuk musik, minimal satu kredit dengan peran Vokal'**
+  /// **'Untuk musik, minimal satu kredit dengan peran Penyanyi'**
   String get karyaFormCreditVocalRequired;
 
   /// No description provided for @karyaFormCreditFilmRequired.
@@ -14950,7 +15124,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormCreditHintMusic.
   ///
   /// In id, this message translates to:
-  /// **'Musik wajib punya minimal satu peran Vokal'**
+  /// **'Musik wajib punya minimal satu peran Penyanyi'**
   String get karyaFormCreditHintMusic;
 
   /// No description provided for @karyaFormCreditHintFilm.
@@ -15268,7 +15442,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaCreditRoleVocal.
   ///
   /// In id, this message translates to:
-  /// **'Vokal'**
+  /// **'Penyanyi'**
   String get karyaCreditRoleVocal;
 
   /// No description provided for @karyaCreditRoleFeat.
@@ -19648,7 +19822,7 @@ abstract class AppLocalizations {
   /// No description provided for @discussionFeedAudio.
   ///
   /// In id, this message translates to:
-  /// **'Suara'**
+  /// **'Rekaman suara'**
   String get discussionFeedAudio;
 
   /// No description provided for @discussionFeedSortNewest.
@@ -23210,13 +23384,13 @@ abstract class AppLocalizations {
   /// Error kuota 1 Jinye / 1 jam (tanpa jam reset)
   ///
   /// In id, this message translates to:
-  /// **'Kamu sudah membuat Jinye dalam 1 jam terakhir. Coba lagi nanti ya.'**
+  /// **'Kamu sudah membuat Jinye dalam 5 menit terakhir. Coba lagi nanti ya.'**
   String get jinyeCreateRateLimited;
 
   /// Error kuota Jinye + jam reset lokal (HH:mm)
   ///
   /// In id, this message translates to:
-  /// **'Kamu sudah membuat Jinye dalam 1 jam terakhir. Bisa lagi pukul {time}.'**
+  /// **'Kamu sudah membuat Jinye dalam 5 menit terakhir. Bisa lagi pukul {time}.'**
   String jinyeCreateRateLimitedUntil(String time);
 
   /// Toast wajib login sebelum compose

@@ -30,6 +30,7 @@ import '../../../usaha/usaha_router.dart';
 import '../../activity_router.dart';
 import '../../domain/entities/feed_activity_item.dart';
 import 'activity_kind_avatar.dart';
+import 'feed_audio_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Satu baris feed "Aktivitas terbaru" (home + profil publik).
@@ -58,12 +59,14 @@ class ActivityFeedTile extends ConsumerWidget {
     final kindLabel = _friendlyKindLabel(item.kind, l10n);
     final subtitle = item.subtitle?.trim();
     final previewUrl = item.previewImageUrl?.trim();
-    final hasPreview = previewUrl != null && previewUrl.isNotEmpty;
+    final hasImagePreview = previewUrl != null && previewUrl.isNotEmpty;
+    final showInlineAudioChip = feedShowsInlineAudioChip(item);
+    final showAudioThumb = feedShowsAudioThumb(item);
     const thumbSize = 72.0;
     final contextMeta = [
       ?kindLabel,
       if (subtitle != null && subtitle.isNotEmpty) subtitle,
-      if (hasPreview && (item.previewImageCount ?? 0) > 1)
+      if (hasImagePreview && (item.previewImageCount ?? 0) > 1)
         l10n.discussionFeedPhotos(item.previewImageCount!),
     ].join(' · ');
 
@@ -86,9 +89,12 @@ class ActivityFeedTile extends ConsumerWidget {
         } &&
         showCta &&
         (path != null || opensPendingReview);
-    final bodyText = item.kind == FeedActivityKind.jinye
+    final rawBodyText = item.kind == FeedActivityKind.jinye
         ? stripJinyeFeedPrefix(item.body)
         : item.body;
+    final bodyText = isFeedAudioOnlyBodyText(rawBodyText)
+        ? l10n.feedBodyAudioOnly
+        : rawBodyText;
 
     final content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,7 +168,13 @@ class ActivityFeedTile extends ConsumerWidget {
                     ),
                   ),
                 ),
-              if (bodyText.isNotEmpty) ...[
+              if (showInlineAudioChip) ...[
+                const Gap(4),
+                FeedAudioChip(
+                  label: l10n.feedBodyAudioOnly,
+                  durationMs: item.previewAudioDurationMs,
+                ),
+              ] else if (bodyText.isNotEmpty) ...[
                 const Gap(4),
                 Text.rich(
                   TextSpan(
@@ -235,7 +247,7 @@ class ActivityFeedTile extends ConsumerWidget {
             ],
           ),
         ),
-        if (hasPreview) ...[
+        if (hasImagePreview) ...[
           const Gap(12),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -249,6 +261,9 @@ class ActivityFeedTile extends ConsumerWidget {
               ),
             ),
           ),
+        ] else if (showAudioThumb) ...[
+          const Gap(12),
+          FeedAudioThumb(semanticsLabel: l10n.feedAudioPreviewSemantics),
         ],
       ],
     );

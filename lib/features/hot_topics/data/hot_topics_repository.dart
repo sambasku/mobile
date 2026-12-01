@@ -9,10 +9,16 @@ class HotTopicsRepository {
 
   static const path = '/api/v1/hot-topics';
 
-  Future<HotTopicsBundle> fetch({int limit = 10}) async {
+  Future<HotTopicsBundle> fetch({
+    int limit = 10,
+    int windowDays = 1,
+  }) async {
     final res = await _dio.get<dynamic>(
       path,
-      queryParameters: {'limit': limit},
+      queryParameters: {
+        'limit': limit,
+        'window_days': windowDays,
+      },
     );
     final body = res.data;
     if (body is! Map) {
@@ -38,6 +44,7 @@ class HotTopicsRepository {
       inWindow: (m['in_window'] as num?)?.toInt() ?? 0,
       backfilled: (m['backfilled'] as num?)?.toInt() ?? 0,
       backfillUsed: m['backfill_used'] == true,
+      windowDays: (m['window_days'] as num?)?.toInt() ?? 1,
     );
   }
 

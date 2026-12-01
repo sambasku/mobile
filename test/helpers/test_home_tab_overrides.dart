@@ -15,7 +15,12 @@ class _StubChatUnreadController extends ChatUnreadController {
 
 const _emptyHotTopicTab = HotTopicTab(
   items: [],
-  meta: HotTopicTabMeta(inWindow: 0, backfilled: 0, backfillUsed: false),
+  meta: HotTopicTabMeta(
+    inWindow: 0,
+    backfilled: 0,
+    backfillUsed: false,
+    windowDays: 1,
+  ),
 );
 
 /// Beranda kosong tanpa keepAlive 90 dtk dari [hotTopicsProvider].

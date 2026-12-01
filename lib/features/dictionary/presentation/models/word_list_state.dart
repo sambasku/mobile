@@ -7,6 +7,7 @@ class WordListState {
   const WordListState({
     this.q = '',
     this.category,
+    this.letter,
     this.searchIn = 'lemma',
     this.viaSearch = false,
     this.items = const [],
@@ -22,6 +23,9 @@ class WordListState {
 
   /// Filter kategori/glosarium (#50). Null = semua.
   final String? category;
+
+  /// Huruf awal lemma (a-z) saat browse A-Z. Null = semua huruf.
+  final String? letter;
 
   /// `lemma` = Sambas, `translation` = Indonesia.
   final String searchIn;
@@ -42,6 +46,8 @@ class WordListState {
   WordListState copyWith({
     String? q,
     String? category,
+    String? letter,
+    bool clearLetter = false,
     String? searchIn,
     bool? viaSearch,
     List<WordSummary>? items,
@@ -58,6 +64,7 @@ class WordListState {
     return WordListState(
       q: q ?? this.q,
       category: category ?? this.category,
+      letter: clearLetter ? null : letter ?? this.letter,
       searchIn: searchIn ?? this.searchIn,
       viaSearch: viaSearch ?? this.viaSearch,
       items: items ?? this.items,

@@ -107,6 +107,29 @@ FeedActivityKind? parseFeedActivityKind(String raw) {
 /// supaya tampilannya cukup bold tanpa tanda kutip (kosakata Sambas sering
 /// memakai `'`). Kutip tak berpasangan bukan lemma.
 /// Prefiks `Jinye :` di body wire lama; footer tile sudah label jenis.
+/// Placeholder body wire API saat hanya audio (legacy + baru).
+const feedAudioOnlyBodyPlaceholders = {'Suara', 'Rekaman suara'};
+
+bool isFeedAudioOnlyBodyText(String body) =>
+    feedAudioOnlyBodyPlaceholders.contains(body.trim());
+
+bool feedShowsInlineAudioChip(FeedActivityItem item) {
+  final raw = item.kind == FeedActivityKind.jinye
+      ? stripJinyeFeedPrefix(item.body)
+      : item.body;
+  return isFeedAudioOnlyBodyText(raw);
+}
+
+bool feedShowsAudioThumb(FeedActivityItem item) {
+  final hasImage =
+      item.previewImageUrl != null && item.previewImageUrl!.trim().isNotEmpty;
+  if (hasImage) return false;
+  if (feedShowsInlineAudioChip(item)) return false;
+  if (item.kind == FeedActivityKind.wordAudio) return true;
+  final audioUrl = item.previewAudioUrl?.trim();
+  return audioUrl != null && audioUrl.isNotEmpty;
+}
+
 String stripJinyeFeedPrefix(String body) {
   final t = body.trim();
   if (t == 'Jinye') return '';
@@ -217,6 +240,8 @@ class FeedActivityItem {
     this.announcement,
     this.previewImageUrl,
     this.previewImageCount,
+    this.previewAudioUrl,
+    this.previewAudioDurationMs,
   });
 
   final String id;
@@ -229,4 +254,6 @@ class FeedActivityItem {
   final FeedAnnouncement? announcement;
   final String? previewImageUrl;
   final int? previewImageCount;
+  final String? previewAudioUrl;
+  final int? previewAudioDurationMs;
 }

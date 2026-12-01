@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../../../../core/services/analytics_service.dart';
+import '../../../../shared/widgets/dismiss_keyboard_on_tap.dart';
 import '../../domain/sambas_map_config.dart';
 import 'explore_map_poster.dart';
 
@@ -166,8 +167,14 @@ class _SambasMapViewState extends State<SambasMapView> {
       onStyleLoadedCallback: _onStyleLoaded,
       // Style loaded terpicu sebelum tiles tampil; idle = viewport tergambar.
       onMapIdle: _markReady,
-      onMapClick: widget.onMapClick,
-      onCameraMove: widget.onCameraMove,
+      onMapClick: (point, latLng) {
+        dismissKeyboardIfFocused();
+        widget.onMapClick?.call(point, latLng);
+      },
+      onCameraMove: (position) {
+        dismissKeyboardIfFocused();
+        widget.onCameraMove?.call(position);
+      },
       compassEnabled: widget.interactive,
       rotateGesturesEnabled: widget.interactive,
       scrollGesturesEnabled: widget.interactive,

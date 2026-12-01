@@ -5232,10 +5232,30 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictLangIndonesia => 'Indonesia';
 
   @override
+  String get dictSearchDirectionToIndonesia => 'Sambas → Indonesia';
+
+  @override
+  String get dictSearchDirectionToSambas => 'Indonesia → Sambas';
+
+  @override
+  String get dictSearchDirectionToIndonesiaShort => 'SBS → IDN';
+
+  @override
+  String get dictSearchDirectionToSambasShort => 'IDN → SBS';
+
+  @override
+  String get dictSearchDirectionToggleSemanticsToIndonesia =>
+      'Arah pencarian Sambas. Ketuk untuk cari makna bahasa Indonesia.';
+
+  @override
+  String get dictSearchDirectionToggleSemanticsToSambas =>
+      'Arah pencarian Indonesia. Ketuk untuk cari lemma bahasa Sambas.';
+
+  @override
   String get dictSearchIndonesianHint => 'Cari kata Indonesia...';
 
   @override
-  String get dictSearchSambasHint => 'Cari atau saring kata Sambas...';
+  String get dictSearchSambasHint => 'Cari kata Sambas...';
 
   @override
   String get dictSearchCommitHint =>
@@ -5243,6 +5263,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dictCategory => 'Kategori';
+
+  @override
+  String get dictWordListHeaderTitle => 'Cari kata';
+
+  @override
+  String get dictCategoryDrawerTitle => 'Kategori';
+
+  @override
+  String get dictCategoryDrawerAll => 'Semua kategori';
+
+  @override
+  String get dictCategoryFilterOpen => 'Filter kategori';
+
+  @override
+  String get dictCategoryDrawerApply => 'Terapkan';
 
   @override
   String get dictSearchIndonesianEmpty =>
@@ -5349,6 +5384,61 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hotTopicsBackfillHint => 'Sebagian dari 7 hari terakhir.';
+
+  @override
+  String get hotTopicsTitleShort => 'Sorotan';
+
+  @override
+  String get hotTopicsTitleWindow24h => 'Sorotan 24 jam terakhir';
+
+  @override
+  String get hotTopicsTitleWindow7d => 'Sorotan 7 hari terakhir';
+
+  @override
+  String get hotTopicsTitleWindow30d => 'Sorotan 30 hari terakhir';
+
+  @override
+  String get hotTopicsOpenFullList => 'Lihat semua sorotan';
+
+  @override
+  String get hotTopicsSettingsTitle => 'Atur tampilan';
+
+  @override
+  String get hotTopicsSettingsWindow => 'Jendela waktu';
+
+  @override
+  String get hotTopicsSettingsWindow24h => '24 jam terakhir';
+
+  @override
+  String get hotTopicsSettingsWindow7d => '7 hari terakhir';
+
+  @override
+  String get hotTopicsSettingsWindow30d => '30 hari terakhir';
+
+  @override
+  String get hotTopicsSettingsLimit => 'Jumlah baris';
+
+  @override
+  String hotTopicsSettingsLimitCount(int count) {
+    return '$count baris';
+  }
+
+  @override
+  String hotTopicsBackfillHintDays(int days) {
+    return 'Sebagian dari $days hari terakhir.';
+  }
+
+  @override
+  String hotTopicsMetaSummary(int inWindow, int shown) {
+    return '$inWindow dalam jendela · $shown ditampilkan';
+  }
+
+  @override
+  String get hotTopicsOutsideWindow => 'Luar jendela';
+
+  @override
+  String get hotTopicsViewedDayFootnote =>
+      'Hit Terpopuler pakai hari kalender WIB, bukan jam.';
 
   @override
   String get hotTopicsProposedSubtitle => 'Usulan baru';
@@ -6025,7 +6115,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedKindImage => 'Foto';
 
   @override
-  String get feedKindAudio => 'Suara';
+  String get feedKindAudio => 'Rekaman suara';
+
+  @override
+  String get feedBodyAudioOnly => 'Rekaman suara';
+
+  @override
+  String get feedAudioPreviewSemantics => 'Pratinjau rekaman suara';
 
   @override
   String get feedKindPronunciation => 'Cara baca';
@@ -8048,7 +8144,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormCreditNameMusic => 'Nama penyanyi';
 
   @override
-  String get karyaFormCreditNameFilm => 'Nama kreator';
+  String get karyaFormCreditNameFilm => 'Rumah produksi / channel';
 
   @override
   String get karyaFormCreditNameHintMusic =>
@@ -8359,7 +8455,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFormCreditVocalRequired =>
-      'Untuk musik, minimal satu kredit dengan peran Vokal';
+      'Untuk musik, minimal satu kredit dengan peran Penyanyi';
 
   @override
   String get karyaFormCreditFilmRequired =>
@@ -8367,7 +8463,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFormCreditHintMusic =>
-      'Musik wajib punya minimal satu peran Vokal';
+      'Musik wajib punya minimal satu peran Penyanyi';
 
   @override
   String get karyaFormCreditHintFilm =>
@@ -8538,7 +8634,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormAddAccess => 'Tambah tautan akses';
 
   @override
-  String get karyaCreditRoleVocal => 'Vokal';
+  String get karyaCreditRoleVocal => 'Penyanyi';
 
   @override
   String get karyaCreditRoleFeat => 'Feat';
@@ -11117,7 +11213,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get discussionFeedAudio => 'Suara';
+  String get discussionFeedAudio => 'Rekaman suara';
 
   @override
   String get discussionFeedSortNewest => 'Terbaru';
@@ -13202,11 +13298,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeCreateRateLimited =>
-      'Kamu sudah membuat Jinye dalam 1 jam terakhir. Coba lagi nanti ya.';
+      'Kamu sudah membuat Jinye dalam 5 menit terakhir. Coba lagi nanti ya.';
 
   @override
   String jinyeCreateRateLimitedUntil(String time) {
-    return 'Kamu sudah membuat Jinye dalam 1 jam terakhir. Bisa lagi pukul $time.';
+    return 'Kamu sudah membuat Jinye dalam 5 menit terakhir. Bisa lagi pukul $time.';
   }
 
   @override
@@ -20449,10 +20545,30 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get dictLangIndonesia => 'Indonesia';
 
   @override
+  String get dictSearchDirectionToIndonesia => 'Sambas → Indonesia';
+
+  @override
+  String get dictSearchDirectionToSambas => 'Indonesia → Sambas';
+
+  @override
+  String get dictSearchDirectionToIndonesiaShort => 'SBS → IDN';
+
+  @override
+  String get dictSearchDirectionToSambasShort => 'IDN → SBS';
+
+  @override
+  String get dictSearchDirectionToggleSemanticsToIndonesia =>
+      'Arah pencarian Sambas. Ketuk untuk cari makna bahasa Indonesia.';
+
+  @override
+  String get dictSearchDirectionToggleSemanticsToSambas =>
+      'Arah pencarian Indonesia. Ketuk untuk cari lemma bahasa Sambas.';
+
+  @override
   String get dictSearchIndonesianHint => 'Cari kata Indonesia...';
 
   @override
-  String get dictSearchSambasHint => 'Cari atau saring kata Sambas...';
+  String get dictSearchSambasHint => 'Cari kata Sambas...';
 
   @override
   String get dictSearchCommitHint =>
@@ -20460,6 +20576,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get dictCategory => 'Kategori';
+
+  @override
+  String get dictWordListHeaderTitle => 'Cari kata';
+
+  @override
+  String get dictCategoryDrawerTitle => 'Kategori';
+
+  @override
+  String get dictCategoryDrawerAll => 'Semua kategori';
+
+  @override
+  String get dictCategoryFilterOpen => 'Filter kategori';
+
+  @override
+  String get dictCategoryDrawerApply => 'Terapkan';
 
   @override
   String get dictSearchIndonesianEmpty =>
@@ -20566,6 +20697,61 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get hotTopicsBackfillHint => 'Sebagian dari 7 hari terakhir.';
+
+  @override
+  String get hotTopicsTitleShort => 'Sorotan';
+
+  @override
+  String get hotTopicsTitleWindow24h => 'Sorotan 24 jam terakhir';
+
+  @override
+  String get hotTopicsTitleWindow7d => 'Sorotan 7 hari terakhir';
+
+  @override
+  String get hotTopicsTitleWindow30d => 'Sorotan 30 hari terakhir';
+
+  @override
+  String get hotTopicsOpenFullList => 'Lihat semua sorotan';
+
+  @override
+  String get hotTopicsSettingsTitle => 'Atur tampilan';
+
+  @override
+  String get hotTopicsSettingsWindow => 'Jendela waktu';
+
+  @override
+  String get hotTopicsSettingsWindow24h => '24 jam terakhir';
+
+  @override
+  String get hotTopicsSettingsWindow7d => '7 hari terakhir';
+
+  @override
+  String get hotTopicsSettingsWindow30d => '30 hari terakhir';
+
+  @override
+  String get hotTopicsSettingsLimit => 'Jumlah baris';
+
+  @override
+  String hotTopicsSettingsLimitCount(int count) {
+    return '$count baris';
+  }
+
+  @override
+  String hotTopicsBackfillHintDays(int days) {
+    return 'Sebagian dari $days hari terakhir.';
+  }
+
+  @override
+  String hotTopicsMetaSummary(int inWindow, int shown) {
+    return '$inWindow dalam jendela · $shown ditampilkan';
+  }
+
+  @override
+  String get hotTopicsOutsideWindow => 'Luar jendela';
+
+  @override
+  String get hotTopicsViewedDayFootnote =>
+      'Hit Terpopuler pakai hari kalender WIB, bukan jam.';
 
   @override
   String get hotTopicsProposedSubtitle => 'Usulan baru';
@@ -21158,7 +21344,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedKindImage => 'Foto';
 
   @override
-  String get feedKindAudio => 'Suara';
+  String get feedKindAudio => 'Rekaman suara';
+
+  @override
+  String get feedBodyAudioOnly => 'Rekaman suara';
+
+  @override
+  String get feedAudioPreviewSemantics => 'Pratinjau rekaman suara';
 
   @override
   String get feedKindPronunciation => 'Cara baca';
@@ -23181,7 +23373,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormCreditNameMusic => 'Nama penyanyi';
 
   @override
-  String get karyaFormCreditNameFilm => 'Nama kreator';
+  String get karyaFormCreditNameFilm => 'Rumah produksi / channel';
 
   @override
   String get karyaFormCreditNameHintMusic =>
@@ -23492,7 +23684,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFormCreditVocalRequired =>
-      'Untuk musik, minimal satu kredit dengan peran Vokal';
+      'Untuk musik, minimal satu kredit dengan peran Penyanyi';
 
   @override
   String get karyaFormCreditFilmRequired =>
@@ -23500,7 +23692,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFormCreditHintMusic =>
-      'Musik wajib punya minimal satu peran Vokal';
+      'Musik wajib punya minimal satu peran Penyanyi';
 
   @override
   String get karyaFormCreditHintFilm =>
@@ -23671,7 +23863,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormAddAccess => 'Tambah tautan akses';
 
   @override
-  String get karyaCreditRoleVocal => 'Vokal';
+  String get karyaCreditRoleVocal => 'Penyanyi';
 
   @override
   String get karyaCreditRoleFeat => 'Feat';
@@ -26250,7 +26442,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get discussionFeedAudio => 'Suara';
+  String get discussionFeedAudio => 'Rekaman suara';
 
   @override
   String get discussionFeedSortNewest => 'Terbaru';
@@ -28335,11 +28527,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeCreateRateLimited =>
-      'Kamu sudah membuat Jinye dalam 1 jam terakhir. Coba lagi nanti ya.';
+      'Kamu sudah membuat Jinye dalam 5 menit terakhir. Coba lagi nanti ya.';
 
   @override
   String jinyeCreateRateLimitedUntil(String time) {
-    return 'Kamu sudah membuat Jinye dalam 1 jam terakhir. Bisa lagi pukul $time.';
+    return 'Kamu sudah membuat Jinye dalam 5 menit terakhir. Bisa lagi pukul $time.';
   }
 
   @override

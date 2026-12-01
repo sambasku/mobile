@@ -26,6 +26,7 @@ import '../../features/linked_accounts/linked_accounts_router.dart';
 import '../../features/contribution/contribution_router.dart';
 import '../../features/encyclopedia/encyclopedia_router.dart';
 import '../../features/dictionary/dictionary_router.dart';
+import '../../features/hot_topics/hot_topics_router.dart';
 import '../../features/share/domain/public_web_link.dart';
 import '../../features/my_contributions/my_contributions_router.dart';
 import '../../features/notification/notification_router.dart';
@@ -91,6 +92,7 @@ class AppRouter {
       ...LinkedAccountsRouter.routes,
       ...AboutRouter.routes,
       ...DictionaryRouter.routes,
+      ...HotTopicsRouter.routes,
         ...EncyclopediaRouter.routes,
       ...ContributionRouter.routes,
       ...MyContributionsRouter.routes,

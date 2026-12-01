@@ -10,11 +10,15 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../domain/entities/word_detail.dart';
 import '../models/word_list_state.dart';
 import '../providers/search_history_provider.dart';
 import '../providers/categories_provider.dart';
 import '../providers/word_list_providers.dart';
 import '../providers/lemma_merge_selection_provider.dart';
+import '../widgets/alphabet_letter_strip.dart';
+import '../widgets/dict_category_drawer.dart';
+import '../widgets/dict_search_direction_toggle.dart';
 import '../widgets/lemma_merge_selection_bar.dart';
 import '../widgets/lemma_merge_word_tile.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
@@ -23,10 +27,17 @@ import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 /// Setelah jeda ketikan (~700 ms) fetch + boleh rekam miss; Enter/blur
 /// tetap commit segera tanpa menunggu jeda.
 class WordListPage extends HookConsumerWidget {
-  const WordListPage({super.key, this.autofocus = false});
+  const WordListPage({
+    super.key,
+    this.autofocus = false,
+    this.initialLetter,
+  });
 
   /// true saat dibuka dari kolom cari beranda (`?focus=1`).
   final bool autofocus;
+
+  /// Huruf dari query `?letter=` atau redirect `/huruf/:letter`.
+  final String? initialLetter;
 
   static const _blurIdleMs = 600;
 
@@ -52,6 +63,18 @@ class WordListPage extends HookConsumerWidget {
       });
       return null;
     }, [autofocus]);
+
+    final initialLetterApplied = useRef(false);
+    useEffect(() {
+      final letter = initialLetter;
+      if (letter == null || initialLetterApplied.value) return null;
+      initialLetterApplied.value = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        notifier.onLetterChanged(letter);
+      });
+      return null;
+    }, [initialLetter, notifier]);
 
     // Blur idle: setelah field kehilangan fokus, commit miss.
     useEffect(() {
@@ -116,6 +139,14 @@ class WordListPage extends HookConsumerWidget {
     final theme = context.theme;
 
     final mergeSel = ref.watch(lemmaMergeSelectionProvider);
+    final showLetterShortcuts =
+        state.searchIn == 'lemma' && state.q.trim().isEmpty;
+    final categoryItems = categories.maybeWhen(
+      data: (items) => items,
+      orElse: () => const <WordCategory>[],
+    );
+    final showCategoryFilter =
+        state.searchIn == 'lemma' && categoryItems.isNotEmpty;
 
     return ExcludeSemanticsOnExit(
       child: PopScope(
@@ -129,80 +160,87 @@ class WordListPage extends HookConsumerWidget {
         footer: const LemmaMergeSelectionBar(),
         childPad: true,
         header: FHeader.nested(
-          title: Text(AppLocalizations.of(context).dictListTitle),
+          title: Text(AppLocalizations.of(context).dictWordListHeaderTitle),
           prefixes: [FHeaderAction.back(onPress: () => context.pop())],
+          suffixes: [
+            if (showCategoryFilter)
+              FHeaderAction(
+                icon: Icon(
+                  FLucideIcons.listFilter,
+                  color: state.category != null
+                      ? theme.colors.primary
+                      : theme.colors.foreground,
+                ),
+                onPress: () {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  showDictCategoryDrawer(
+                    context,
+                    categories: categoryItems,
+                    selectedCategoryId: state.category,
+                    onApply: notifier.onCategoryChanged,
+                  );
+                },
+                semanticsLabel:
+                    AppLocalizations.of(context).dictCategoryFilterOpen,
+              ),
+          ],
         ),
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 4, 0, 6),
-              child: Row(
+            AnimatedSize(
+              duration: kDictSearchToggleAnim,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: FButton(
-                      size: .sm,
-                      variant: state.searchIn == 'lemma'
-                          ? FButtonVariant.primary
-                          : FButtonVariant.outline,
-                      onPress: () => notifier.onSearchInChanged('lemma'),
-                      child: Text(AppLocalizations.of(context).dictLangSambas),
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: controller,
+                      onChange: (value) => notifier.onQueryChanged(value.text),
                     ),
+                    focusNode: focusNode,
+                    textInputAction: TextInputAction.search,
+                    onSubmit: (_) => notifier.commitSearch(),
+                    hint: state.searchIn == 'translation'
+                        ? AppLocalizations.of(context).dictSearchIndonesianHint
+                        : AppLocalizations.of(context).dictSearchSambasHint,
+                    clearable: (value) => value.text.isNotEmpty,
+                    prefixBuilder: (context, style, variants) {
+                      void toggleSearchIn() {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        notifier.onSearchInChanged(
+                          state.searchIn == 'lemma' ? 'translation' : 'lemma',
+                        );
+                      }
+
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DictSearchDirectionFieldPrefix(
+                            searchIn: state.searchIn,
+                            onToggle: toggleSearchIn,
+                          ),
+                          Container(
+                            width: 1,
+                            height: 20,
+                            margin: const EdgeInsets.symmetric(vertical: 2),
+                            color: theme.colors.border,
+                          ),
+                        ],
+                      );
+                    },
                   ),
-                  const Gap(8),
-                  Expanded(
-                    child: FButton(
-                      size: .sm,
-                      variant: state.searchIn == 'translation'
-                          ? FButtonVariant.primary
-                          : FButtonVariant.outline,
-                      onPress: () => notifier.onSearchInChanged('translation'),
-                      child: Text(
-                        AppLocalizations.of(context).dictLangIndonesia,
-                      ),
+                  if (showLetterShortcuts) ...[
+                    const Gap(10),
+                    AlphabetLetterStrip(
+                      activeLetter: state.letter,
+                      onLetterSelected: notifier.onLetterChanged,
                     ),
-                  ),
+                  ],
                 ],
               ),
-            ),
-            FTextField(
-              control: FTextFieldControl.managed(
-                controller: controller,
-                onChange: (value) => notifier.onQueryChanged(value.text),
-              ),
-              focusNode: focusNode,
-              textInputAction: TextInputAction.search,
-              onSubmit: (_) => notifier.commitSearch(),
-              hint: state.searchIn == 'translation'
-                  ? AppLocalizations.of(context).dictSearchIndonesianHint
-                  : AppLocalizations.of(context).dictSearchSambasHint,
-              clearable: (value) => value.text.isNotEmpty,
-              prefixBuilder: (context, style, variants) =>
-                  FTextField.prefixIconBuilder(
-                    context,
-                    style,
-                    variants,
-                    const Icon(FLucideIcons.search),
-                  ),
-            ),
-            const Gap(10),
-            categories.maybeWhen(
-              data: (items) {
-                if (items.isEmpty) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 4, 0, 6),
-                  child: FSelect<String>(
-                    items: {for (final c in items) c.name: c.id},
-                    control: FSelectControl.managed(
-                      initial: state.category,
-                      onChange: (value) => notifier.onCategoryChanged(value),
-                    ),
-                    label: Text(AppLocalizations.of(context).dictCategory),
-                    clearable: true,
-                    size: .sm,
-                  ),
-                );
-              },
-              orElse: () => const SizedBox.shrink(),
             ),
             const Gap(10),
             if (state.errorMessage != null)
@@ -228,7 +266,25 @@ class WordListPage extends HookConsumerWidget {
                     ref.read(searchHistoryControllerProvider.notifier).clear(),
               )
             else
-              Expanded(child: _buildBody(context, ref, theme, state, scroll)),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: kDictSearchToggleAnim,
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.topCenter,
+                    children: [
+                      ...previous,
+                      ?current,
+                    ],
+                  ),
+                  transitionBuilder: dictSearchPanelTransition,
+                  child: KeyedSubtree(
+                    key: ValueKey<String>(state.searchIn),
+                    child: _buildBody(context, ref, theme, state, scroll),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

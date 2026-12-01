@@ -670,16 +670,18 @@ class _JinyeViewersSheet extends ConsumerWidget {
         child: async.when(
           data: (page) {
             if (page.items.isEmpty) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Text(
-                    l10n.jinyeCircleViewersEmpty,
-                    style: theme.typography.body.sm.copyWith(
-                      color: theme.colors.mutedForeground,
+              return FTileGroup(
+                label: Text(l10n.jinyeCircleViewersTitle),
+                children: [
+                  FTile(
+                    title: Text(
+                      l10n.jinyeCircleViewersEmpty,
+                      style: theme.typography.body.sm.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
                     ),
                   ),
-                ),
+                ],
               );
             }
             return FTileGroup(

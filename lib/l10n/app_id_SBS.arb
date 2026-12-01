@@ -2408,13 +2408,57 @@
   "dictListTitle": "Daftar Kata A-Z",
   "dictLangSambas": "Sambas",
   "dictLangIndonesia": "Indonesia",
+  "dictSearchDirectionToIndonesia": "Sambas → Indonesia",
+  "@dictSearchDirectionToIndonesia": {
+    "description": "Label toggle arah pencarian saat mode lemma Sambas; ketuk ganti ke Indonesia"
+  },
+  "dictSearchDirectionToSambas": "Indonesia → Sambas",
+  "@dictSearchDirectionToSambas": {
+    "description": "Label toggle arah pencarian saat mode terjemahan; ketuk ganti ke Sambas"
+  },
+  "dictSearchDirectionToIndonesiaShort": "SBS → IDN",
+  "@dictSearchDirectionToIndonesiaShort": {
+    "description": "Label ringkas toggle arah di app bar (mode lemma)"
+  },
+  "dictSearchDirectionToSambasShort": "IDN → SBS",
+  "@dictSearchDirectionToSambasShort": {
+    "description": "Label ringkas toggle arah di app bar (mode terjemahan)"
+  },
+  "dictSearchDirectionToggleSemanticsToIndonesia": "Arah pencarian Sambas. Ketuk untuk cari makna bahasa Indonesia.",
+  "@dictSearchDirectionToggleSemanticsToIndonesia": {
+    "description": "Semantics tombol toggle arah pencarian (mode lemma)"
+  },
+  "dictSearchDirectionToggleSemanticsToSambas": "Arah pencarian Indonesia. Ketuk untuk cari lemma bahasa Sambas.",
+  "@dictSearchDirectionToggleSemanticsToSambas": {
+    "description": "Semantics tombol toggle arah pencarian (mode terjemahan)"
+  },
   "dictSearchIndonesianHint": "Cari kata Indonesia...",
-  "dictSearchSambasHint": "Cari atau saring kata Sambas...",
+  "dictSearchSambasHint": "Cari kata Sambas...",
   "dictSearchCommitHint": "Tekan Enter atau Cari untuk mencatat kata yang belum ada.",
   "@dictSearchCommitHint": {
     "description": "Hint commit search miss di daftar kata (bukan tiap ketikan)"
   },
   "dictCategory": "Kategori",
+  "dictWordListHeaderTitle": "Cari kata",
+  "@dictWordListHeaderTitle": {
+    "description": "Judul app bar halaman daftar/cari kata (bukan A-Z)"
+  },
+  "dictCategoryDrawerTitle": "Kategori",
+  "@dictCategoryDrawerTitle": {
+    "description": "Judul drawer filter kategori di halaman cari kata"
+  },
+  "dictCategoryDrawerAll": "Semua kategori",
+  "@dictCategoryDrawerAll": {
+    "description": "Opsi hapus filter kategori di drawer"
+  },
+  "dictCategoryFilterOpen": "Filter kategori",
+  "@dictCategoryFilterOpen": {
+    "description": "Semantics tombol buka drawer kategori di app bar"
+  },
+  "dictCategoryDrawerApply": "Terapkan",
+  "@dictCategoryDrawerApply": {
+    "description": "Tombol terapkan filter kategori di drawer kanan"
+  },
   "dictSearchIndonesianEmpty": "Ketik kata Indonesia untuk mencari terjemahannya di Sambas.",
   "dictNoPublishedWord": "Belum ada kata terbit.",
   "dictNoMatchFor": "Tidak ada kata untuk \"{query}\"",
@@ -2500,6 +2544,22 @@
     "description": "Subtitle empty tab Cek"
   },
   "hotTopicsBackfillHint": "Sebagian dari 7 hari terakhir.",
+  "hotTopicsTitleShort": "Sorotan",
+  "hotTopicsTitleWindow24h": "Sorotan 24 jam terakhir",
+  "hotTopicsTitleWindow7d": "Sorotan 7 hari terakhir",
+  "hotTopicsTitleWindow30d": "Sorotan 30 hari terakhir",
+  "hotTopicsOpenFullList": "Lihat semua sorotan",
+  "hotTopicsSettingsTitle": "Atur tampilan",
+  "hotTopicsSettingsWindow": "Jendela waktu",
+  "hotTopicsSettingsWindow24h": "24 jam terakhir",
+  "hotTopicsSettingsWindow7d": "7 hari terakhir",
+  "hotTopicsSettingsWindow30d": "30 hari terakhir",
+  "hotTopicsSettingsLimit": "Jumlah baris",
+  "hotTopicsSettingsLimitCount": "{count} baris",
+  "hotTopicsBackfillHintDays": "Sebagian dari {days} hari terakhir.",
+  "hotTopicsMetaSummary": "{inWindow} dalam jendela · {shown} ditampilkan",
+  "hotTopicsOutsideWindow": "Luar jendela",
+  "hotTopicsViewedDayFootnote": "Hit Terpopuler pakai hari kalender WIB, bukan jam.",
   "hotTopicsProposedSubtitle": "Usulan baru",
   "hotTopicsEmptySlot": "-",
   "hotTopicsViewCount": "{count}× dibuka",
@@ -2702,7 +2762,9 @@
   "feedKindVote": "Penilaian",
   "feedKindDiscussion": "Diskusi",
   "feedKindImage": "Foto",
-  "feedKindAudio": "Suara",
+  "feedKindAudio": "Rekaman suara",
+  "feedBodyAudioOnly": "Rekaman suara",
+  "feedAudioPreviewSemantics": "Pratinjau rekaman suara",
   "feedKindPronunciation": "Cara baca",
   "feedKindExample": "Contoh",
   "feedKindSearchMiss": "Kata tidak ditemukan",
@@ -3405,9 +3467,9 @@
   "karyaFormTitleHintMusic": "Judul lagu",
   "karyaFormTitleHintFilm": "Judul film",
   "karyaFormCreditNameMusic": "Nama penyanyi",
-  "karyaFormCreditNameFilm": "Nama kreator",
+  "karyaFormCreditNameFilm": "Rumah produksi / channel",
   "@karyaFormCreditNameFilm": {
-    "description": "Label field kreator form cepat film (channel, rumah produksi, pembuat, dll.)"
+    "description": "Label field rumah produksi / channel form cepat film"
   },
   "karyaFormCreditNameHintMusic": "Pilih dari daftar, atau buat nama baru di sheet",
   "karyaFormCreditNameHintFilm": "Channel, rumah produksi, pembuat, atau nama orang - pilih dari daftar atau buat baru",
@@ -3548,9 +3610,9 @@
   "karyaFormYearInvalid": "Isi tahun rilis yang valid (1800-2100)",
   "karyaFormSambasRequired": "Minimal satu kaitan dengan Sambas wajib diisi",
   "karyaFormCreditRequired": "Minimal satu kredit (nama + peran) wajib diisi",
-  "karyaFormCreditVocalRequired": "Untuk musik, minimal satu kredit dengan peran Vokal",
+  "karyaFormCreditVocalRequired": "Untuk musik, minimal satu kredit dengan peran Penyanyi",
   "karyaFormCreditFilmRequired": "Untuk film, minimal satu kredit wajib diisi",
-  "karyaFormCreditHintMusic": "Musik wajib punya minimal satu peran Vokal",
+  "karyaFormCreditHintMusic": "Musik wajib punya minimal satu peran Penyanyi",
   "karyaFormCreditHintFilm": "Film wajib punya minimal satu kredit (channel, rumah produksi, sutradara, atau peran lain)",
   "kreatorTitle": "Kreator",
   "kreatorLoadFailed": "Gagal memuat profil kreator",
@@ -3651,7 +3713,7 @@
     "description": "Toast saat cover gagal upload masih ada di form"
   },
   "karyaFormAddAccess": "Tambah tautan akses",
-  "karyaCreditRoleVocal": "Vokal",
+  "karyaCreditRoleVocal": "Penyanyi",
   "karyaCreditRoleFeat": "Feat",
   "karyaCreditRoleSongwriter": "Penulis lagu",
   "karyaCreditRoleComposer": "Komposer",
@@ -4949,7 +5011,7 @@
       }
     }
   },
-  "discussionFeedAudio": "Suara",
+  "discussionFeedAudio": "Rekaman suara",
   "@discussionFeedAudio": {},
   "discussionFeedSortNewest": "Terbaru",
   "@discussionFeedSortNewest": {},
@@ -6694,8 +6756,8 @@
   "jinyeCreateSubmitting": "Mengirim…",
   "jinyeCreateSuccess": "Jinye kamu sudah tayang",
   "jinyeCreateFailed": "Gagal mengirim Jinye",
-  "jinyeCreateRateLimited": "Kamu sudah membuat Jinye dalam 1 jam terakhir. Coba lagi nanti ya.",
-  "jinyeCreateRateLimitedUntil": "Kamu sudah membuat Jinye dalam 1 jam terakhir. Bisa lagi pukul {time}.",
+  "jinyeCreateRateLimited": "Kamu sudah membuat Jinye dalam 5 menit terakhir. Coba lagi nanti ya.",
+  "jinyeCreateRateLimitedUntil": "Kamu sudah membuat Jinye dalam 5 menit terakhir. Bisa lagi pukul {time}.",
   "jinyeLoginFirst": "Masuk dulu untuk membuat Jinye",
   "jinyeResponseIncomplete": "Data Jinye tidak lengkap",
   "jinyeDetailTitle": "Jinye",

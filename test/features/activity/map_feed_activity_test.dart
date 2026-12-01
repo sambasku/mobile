@@ -274,6 +274,20 @@ void main() {
       expect(item!.announcement, isNull);
     });
 
+    test('preview_audio dari wire', () {
+      final item = mapFeedActivityItem({
+        'id': 'word_audio:01',
+        'kind': 'word_audio',
+        'created_at': '2026-10-07T11:00:00.000Z',
+        'body': 'Merekam suara · "lawang"',
+        'preview_audio_url': 'https://cdn.example/a.wav',
+        'preview_audio_duration_ms': 4200,
+      });
+      expect(item, isNotNull);
+      expect(item!.previewAudioUrl, 'https://cdn.example/a.wav');
+      expect(item.previewAudioDurationMs, 4200);
+    });
+
     test('announcement tanpa payload tetap tayang tanpa crash', () {
       final item = mapFeedActivityItem({
         'id': 'announcement:01ANNC0000000000000000004',

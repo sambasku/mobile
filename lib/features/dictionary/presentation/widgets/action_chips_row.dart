@@ -17,7 +17,7 @@ import '../../dictionary_router.dart';
 import '../providers/word_list_providers.dart';
 
 /// Satu baris tile aksi, dipakai Home DAN tab Kontribusi (tombol identik):
-/// Cari / A-Z / Tambah Kata / Ruang Diskusi / Kata Belum Ada / Periksa Kata.
+/// Cari Kata / Tambah Kata / Ruang Diskusi / Kata Belum Ada / Periksa Kata.
 /// Scroll horizontal; kotak ikon 1:1; label di bawahnya.
 class ActionChipsRow extends ConsumerWidget {
   const ActionChipsRow({
@@ -57,13 +57,6 @@ class ActionChipsRow extends ConsumerWidget {
           ref.read(wordListProvider.notifier).clearSearchSession();
           context.push('${DictionaryRouter.list.path}?focus=1');
         },
-      ),
-      _ActionChip(
-        icon: FLucideIcons.aLargeSmall,
-        label: l10n.dictAZ,
-        onPress: () => context.push(
-          DictionaryRouter.letter.path.replaceFirst(':letter', 'a'),
-        ),
       ),
       _ActionChip(
         icon: FLucideIcons.plus,

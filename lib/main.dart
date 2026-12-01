@@ -33,6 +33,7 @@ import 'features/device/data/datasources/device_remote_datasource.dart';
 import 'features/device/data/repositories/device_repository_impl.dart';
 import 'features/dictionary/presentation/providers/search_history_provider.dart';
 import 'features/notification/presentation/providers/notification_providers.dart';
+import 'features/hot_topics/data/hot_topics_prefs.dart';
 import 'features/onboarding/data/onboarding_prefs.dart';
 import 'features/onboarding/data/speaker_status_prefs.dart';
 import 'features/verifier_application/presentation/providers/verifier_application_providers.dart';
@@ -98,6 +99,7 @@ Future<void> main() async {
   // #296: hapus sisa key disk lama; riwayat pencarian hanya in-memory.
   await SearchHistoryController.preload(prefs);
   await OnboardingPrefs.preload(prefs);
+  await HotTopicsPrefs.preload(prefs);
   await SpeakerStatusPrefs.preload(prefs);
 
   // L1 response cache (hive_ce) sebelum frame pertama - cold start
