@@ -45,6 +45,7 @@ class AuthStatusNotifier extends _$AuthStatusNotifier {
       final current = this.state.value;
       if (current == null || !current.isAuth) return;
       this.state = AsyncData(current.copyWith(isAuth: false));
+      unawaited(AnalyticsService.instance.setAnalyticsUserId(null));
     });
     ref.onDispose(sub.cancel);
 
@@ -52,6 +53,7 @@ class AuthStatusNotifier extends _$AuthStatusNotifier {
     // Sync dari GET /users/me supaya navigasi profil tidak 404.
     if (isAuth) {
       state = await _syncIdentityFromServer(state) ?? state;
+      unawaited(AnalyticsService.instance.setAnalyticsUserId(state.userId));
     }
     return state;
   }
@@ -71,6 +73,7 @@ class AuthStatusNotifier extends _$AuthStatusNotifier {
         requiresLegalConsent: session.requiresConsent,
       ),
     );
+    unawaited(AnalyticsService.instance.setAnalyticsUserId(session.userId));
     // Sama seperti logout: list keepAlive watch authStatus, cukup rebuild.
   }
 
@@ -262,6 +265,7 @@ class AuthStatusNotifier extends _$AuthStatusNotifier {
 
     state = const AsyncData(AuthStatusState(isAuth: false));
     AnalyticsService.instance.log(AnalyticsEvents.authLogout);
+    unawaited(AnalyticsService.instance.setAnalyticsUserId(null));
     // Draft lokal (PII): hapus best-effort, jangan blokir navigasi logout
     // (path_provider bisa MissingPlugin/hang di test tanpa mock).
     unawaited(LocalFormDraftStore.instance.clearAll());

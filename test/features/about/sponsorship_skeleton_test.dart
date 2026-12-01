@@ -130,7 +130,7 @@ void main() {
     expect(_bones, findsNothing);
     expect(find.text('Mitra A'), findsNothing);
     expect(find.text('Belum ada sponsor untuk saat ini'), findsOneWidget);
-    expect(find.text('Lihat penawaran sponsorship'), findsOneWidget);
+    expect(find.text('Lihat peluang kerja sama'), findsOneWidget);
   });
 }
 

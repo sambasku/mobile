@@ -261,6 +261,17 @@ class AnalyticsService {
     required String method,
   }) => log(event, params: {'method': method});
 
+  /// ID internal akun (bukan email). Kosongkan saat logout.
+  Future<void> setAnalyticsUserId(String? userId) async {
+    if (!_ready) return;
+    try {
+      final id = userId?.trim();
+      await _analytics.setUserId(id: id != null && id.isNotEmpty ? id : null);
+    } catch (e, st) {
+      debugPrint('AnalyticsService.setAnalyticsUserId failed: $e\n$st');
+    }
+  }
+
   /// Pin peta / kartu detail Place dibuka. `entry`: list | map | pin.
   Future<void> logPoiOpen({
     required String slug,

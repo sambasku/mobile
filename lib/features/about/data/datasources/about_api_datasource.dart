@@ -173,6 +173,8 @@ class AboutSponsorship {
     this.usahaId,
     this.avatarUrl,
     this.usahaImageUrl,
+    this.userDisplayName,
+    this.usahaSlug,
   });
 
   final String id;
@@ -188,6 +190,8 @@ class AboutSponsorship {
   final String? usahaId;
   final String? avatarUrl;
   final String? usahaImageUrl;
+  final String? userDisplayName;
+  final String? usahaSlug;
 
   String? get resolvedImageUrl => resolveSponsorImageUrl(
         logoUrl: logoUrl,
@@ -226,6 +230,11 @@ class AboutSponsorship {
       usahaImageUrl: json['usaha_image_url'] is String
           ? json['usaha_image_url'] as String
           : null,
+      userDisplayName: json['user_display_name'] is String
+          ? json['user_display_name'] as String
+          : null,
+      usahaSlug:
+          json['usaha_slug'] is String ? json['usaha_slug'] as String : null,
     );
   }
 }

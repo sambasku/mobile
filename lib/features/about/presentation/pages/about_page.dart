@@ -18,6 +18,7 @@ import '../../../user_profile/presentation/widgets/profile_activity_section.dart
     show OverlapAboveBox, ProfileBarClearanceHeader;
 import '../../about_router.dart';
 import '../../data/datasources/about_api_datasource.dart';
+import '../../../usaha/usaha_router.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../../verifier_application/verifier_application_router.dart';
 import '../providers/about_api_providers.dart';
@@ -173,10 +174,13 @@ class _SponsorsTab extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             sliver: SliverList.list(
               children: [
-                FButton(
+                _CompactTappableCta(
+                  title: l10n.aboutSponsorsCtaTitle,
+                  body: l10n.aboutSponsorsCtaBody,
+                  actionLabel: l10n.aboutSponsorsCtaAction,
+                  actionIcon: FLucideIcons.handshake,
                   onPress: () =>
                       context.push(AboutRouter.sponsorshipForm.path),
-                  child: Text(l10n.aboutSponsorsCtaAction),
                 ),
                 const Gap(16),
                 const _SponsorsSection(),
@@ -844,6 +848,12 @@ class _SponsorsSection extends ConsumerWidget {
   }
 }
 
+bool _sponsorNameMatchesDisplay(String sponsorName, String? userDisplayName) {
+  final display = userDisplayName?.trim();
+  if (display == null || display.isEmpty) return true;
+  return sponsorName.trim().toLowerCase() == display.toLowerCase();
+}
+
 class _SponsorTile extends StatelessWidget {
   const _SponsorTile({required this.sponsor});
 
@@ -877,69 +887,111 @@ class _SponsorTile extends StatelessWidget {
             ),
     );
 
+    final username = sponsor.username;
+    final usahaSlug = sponsor.usahaSlug?.trim();
+    final hasUsahaSlug = usahaSlug != null && usahaSlug.isNotEmpty;
+    final canNav = username != null || hasUsahaSlug;
+
+    void onNav() {
+      if (username != null) {
+        UserProfileRouter.open(
+          context,
+          username,
+          displayName: sponsor.userDisplayName ?? sponsor.name,
+        );
+        return;
+      }
+      if (hasUsahaSlug) {
+        context.push(UsahaRouter.detailPath(usahaSlug));
+      }
+    }
+
+    final displayName = sponsor.userDisplayName?.trim();
+    final showMiddleDisplay = username != null &&
+        displayName != null &&
+        displayName.isNotEmpty &&
+        !_sponsorNameMatchesDisplay(sponsor.name, displayName);
+
+    final nameBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          sponsor.name,
+          style: theme.typography.body.sm.copyWith(
+            fontWeight: FontWeight.w600,
+            color: theme.colors.foreground,
+          ),
+        ),
+        if (showMiddleDisplay) ...[
+          const Gap(2),
+          Text(
+            displayName,
+            style: theme.typography.body.sm.copyWith(
+              color: theme.colors.mutedForeground,
+            ),
+          ),
+        ],
+        if (username case final u?) ...[
+          const Gap(2),
+          Text(
+            '@$u',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.typography.body.xs.copyWith(
+              color: theme.colors.mutedForeground,
+            ),
+          ),
+        ],
+        if (sponsor.description case final desc?) ...[
+          const Gap(2),
+          Text(
+            desc,
+            style: theme.typography.body.sm.copyWith(
+              color: theme.colors.mutedForeground,
+              height: 1.4,
+            ),
+          ),
+        ],
+        if (note.isNotEmpty) ...[
+          const Gap(4),
+          Text(
+            note,
+            style: theme.typography.body.xs.copyWith(
+              color: theme.colors.mutedForeground,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ],
+    );
+
     final tile = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         avatar,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                sponsor.name,
-                style: theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: theme.colors.foreground,
-                ),
-              ),
-              if (sponsor.description case final desc?) ...[
-                const Gap(2),
-                Text(
-                  desc,
-                  style: theme.typography.body.sm.copyWith(
-                    color: theme.colors.mutedForeground,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-              if (note.isNotEmpty) ...[
-                const Gap(4),
-                Text(
-                  note,
-                  style: theme.typography.body.xs.copyWith(
-                    color: theme.colors.mutedForeground,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+        Expanded(child: nameBlock),
       ],
     );
 
-    // #100: sama dengan _ContributorTile - profil SambasKu bila ada.
-    // #147: url website -> ikon globe buka browser eksternal.
-    final username = sponsor.username;
-    if (username == null && sponsor.url == null) return tile;
+    // #100: profil bila username; else usaha_slug. #147: globe terpisah.
+    if (!canNav && sponsor.url == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: tile,
+      );
+    }
     return Material(
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
-        onTap: username == null
-            ? null
-            : () => UserProfileRouter.open(
-                context,
-                username,
-                displayName: sponsor.name,
-              ),
+        onTap: canNav ? onNav : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(
             children: [
               Expanded(child: tile),
               if (sponsor.url case final url?) _WebsiteAction(url: url),
-              if (username != null)
+              if (canNav)
                 Icon(
                   FLucideIcons.chevronRight,
                   size: 16,
@@ -1059,6 +1111,46 @@ class _SectionSkeleton extends StatelessWidget {
   }
 }
 
+/// Band gradasi semi-transparan di dasar hero (sama pola komunitas).
+class _GlassBand extends StatelessWidget {
+  const _GlassBand({
+    required this.child,
+    this.bottomRadius = 0,
+    this.padding = const EdgeInsets.fromLTRB(16, 26, 16, 14),
+    this.alphas = const [0.0, 0.78, 0.92, 0.96],
+  });
+
+  final Widget child;
+  final double bottomRadius;
+  final EdgeInsets padding;
+  final List<double> alphas;
+
+  static Color foregroundOf(BuildContext context) =>
+      context.theme.colors.foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context).brightness == Brightness.light
+        ? Colors.white
+        : Colors.black;
+    assert(alphas.length == 4, '_GlassBand butuh 4 alpha');
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0.0, 0.4, 0.7, 1.0],
+          colors: [for (final a in alphas) base.withValues(alpha: a)],
+        ),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(bottomRadius),
+        ),
+      ),
+      child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
 /// Hero cover full-bleed (tinggi = cover ProfileHeroShell).
 class _AboutHeroBanner extends StatelessWidget {
   const _AboutHeroBanner({
@@ -1106,8 +1198,7 @@ class _AboutHeroBanner extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 26, 16, 14),
+            child: _GlassBand(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -1116,7 +1207,7 @@ class _AboutHeroBanner extends StatelessWidget {
                     title,
                     style: theme.typography.body.lg.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: _GlassBand.foregroundOf(context),
                       height: 1.2,
                     ),
                   ),
@@ -1126,7 +1217,8 @@ class _AboutHeroBanner extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.typography.body.xs.copyWith(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: _GlassBand.foregroundOf(context)
+                          .withValues(alpha: 0.95),
                       height: 1.35,
                     ),
                   ),

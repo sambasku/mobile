@@ -9,6 +9,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/dashboard_stats.dart';
 import '../providers/admin_analytics_providers.dart';
+import '../widgets/app_engagement_section.dart';
 import '../widgets/activity_daily_chart.dart';
 import '../widgets/analytics_activity_feed_section.dart';
 import '../widgets/kpi_cards.dart';
@@ -82,6 +83,7 @@ class _AnalyticsStatsBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const AppEngagementSection(),
         AnalyticsKpiCards(stats: stats),
         const Gap(8),
         AnalyticsOverviewStrip(stats: stats),

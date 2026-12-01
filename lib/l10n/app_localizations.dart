@@ -2601,10 +2601,22 @@ abstract class AppLocalizations {
   /// **'Belum ada sponsor untuk saat ini'**
   String get aboutSponsorsEmptyTitle;
 
+  /// Judul CTA soft di tab Sponsor
+  ///
+  /// In id, this message translates to:
+  /// **'Ingin mendukung SambasKu?'**
+  String get aboutSponsorsCtaTitle;
+
+  /// Body CTA soft di tab Sponsor
+  ///
+  /// In id, this message translates to:
+  /// **'Kenali peluang kerja sama dan berbagai bentuk dukungan yang bisa kamu berikan.'**
+  String get aboutSponsorsCtaBody;
+
   /// CTA ke halaman form sponsorship
   ///
   /// In id, this message translates to:
-  /// **'Lihat penawaran sponsorship'**
+  /// **'Lihat peluang kerja sama'**
   String get aboutSponsorsCtaAction;
 
   /// Judul halaman form/penawaran sponsorship
@@ -20640,6 +20652,78 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Verifikator'**
   String get analyticsAttentionVerifier;
+
+  /// Judul blok GA4 pemakaian app di halaman Analitik
+  ///
+  /// In id, this message translates to:
+  /// **'Pemakaian aplikasi'**
+  String get analyticsEngagementTitle;
+
+  /// No description provided for @analyticsEngagementNotConfigured.
+  ///
+  /// In id, this message translates to:
+  /// **'GA4 mobile belum terhubung di server.'**
+  String get analyticsEngagementNotConfigured;
+
+  /// No description provided for @analyticsEngagementEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data pemakaian di rentang ini.'**
+  String get analyticsEngagementEmpty;
+
+  /// No description provided for @analyticsEngagementLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Statistik pemakaian app gagal dimuat.'**
+  String get analyticsEngagementLoadFailed;
+
+  /// No description provided for @analyticsEngagementSourceGa4.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber: Google Analytics (zona property).'**
+  String get analyticsEngagementSourceGa4;
+
+  /// Judul daftar top user internal 28 hari
+  ///
+  /// In id, this message translates to:
+  /// **'Paling sering buka app (login)'**
+  String get analyticsEngagementTopUsersTitle;
+
+  /// No description provided for @analyticsEngagementTopUsersSource.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber: data sesi internal (WIB), bukan GA4.'**
+  String get analyticsEngagementTopUsersSource;
+
+  /// No description provided for @analyticsEngagementMau.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna aktif (28 hari)'**
+  String get analyticsEngagementMau;
+
+  /// No description provided for @analyticsEngagementAvgDau.
+  ///
+  /// In id, this message translates to:
+  /// **'Rata-rata DAU/hari'**
+  String get analyticsEngagementAvgDau;
+
+  /// No description provided for @analyticsEngagementSessions.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi'**
+  String get analyticsEngagementSessions;
+
+  /// No description provided for @analyticsEngagementAvgDuration.
+  ///
+  /// In id, this message translates to:
+  /// **'Durasi rata-rata/sesi'**
+  String get analyticsEngagementAvgDuration;
+
+  /// No description provided for @analyticsEngagementStickiness.
+  ///
+  /// In id, this message translates to:
+  /// **'Stickiness'**
+  String get analyticsEngagementStickiness;
 
   /// Judul chart aktivitas; {days} = jendela hari yang ditampilkan
   ///

@@ -1438,7 +1438,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get aboutSponsorsEmptyTitle => 'Belum ada sponsor untuk saat ini';
 
   @override
-  String get aboutSponsorsCtaAction => 'Lihat penawaran sponsorship';
+  String get aboutSponsorsCtaTitle => 'Ingin mendukung SambasKu?';
+
+  @override
+  String get aboutSponsorsCtaBody =>
+      'Kenali peluang kerja sama dan berbagai bentuk dukungan yang bisa kamu berikan.';
+
+  @override
+  String get aboutSponsorsCtaAction => 'Lihat peluang kerja sama';
 
   @override
   String get aboutSponsorshipFormTitle => 'Sponsorship';
@@ -11667,6 +11674,48 @@ class AppLocalizationsId extends AppLocalizations {
   String get analyticsAttentionVerifier => 'Verifikator';
 
   @override
+  String get analyticsEngagementTitle => 'Pemakaian aplikasi';
+
+  @override
+  String get analyticsEngagementNotConfigured =>
+      'GA4 mobile belum terhubung di server.';
+
+  @override
+  String get analyticsEngagementEmpty =>
+      'Belum ada data pemakaian di rentang ini.';
+
+  @override
+  String get analyticsEngagementLoadFailed =>
+      'Statistik pemakaian app gagal dimuat.';
+
+  @override
+  String get analyticsEngagementSourceGa4 =>
+      'Sumber: Google Analytics (zona property).';
+
+  @override
+  String get analyticsEngagementTopUsersTitle =>
+      'Paling sering buka app (login)';
+
+  @override
+  String get analyticsEngagementTopUsersSource =>
+      'Sumber: data sesi internal (WIB), bukan GA4.';
+
+  @override
+  String get analyticsEngagementMau => 'Pengguna aktif (28 hari)';
+
+  @override
+  String get analyticsEngagementAvgDau => 'Rata-rata DAU/hari';
+
+  @override
+  String get analyticsEngagementSessions => 'Sesi';
+
+  @override
+  String get analyticsEngagementAvgDuration => 'Durasi rata-rata/sesi';
+
+  @override
+  String get analyticsEngagementStickiness => 'Stickiness';
+
+  @override
   String analyticsChartTitle(int days) {
     final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,
@@ -16587,7 +16636,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get aboutSponsorsEmptyTitle => 'Belum ada sponsor untuk saat ini';
 
   @override
-  String get aboutSponsorsCtaAction => 'Lihat penawaran sponsorship';
+  String get aboutSponsorsCtaTitle => 'Ingin mendukung SambasKu?';
+
+  @override
+  String get aboutSponsorsCtaBody =>
+      'Kenali peluang kerja sama dan berbagai bentuk dukungan yang bisa kamu berikan.';
+
+  @override
+  String get aboutSponsorsCtaAction => 'Lihat peluang kerja sama';
 
   @override
   String get aboutSponsorshipFormTitle => 'Sponsorship';
@@ -26730,6 +26786,48 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get analyticsAttentionVerifier => 'Verifikator';
+
+  @override
+  String get analyticsEngagementTitle => 'Pemakaian aplikasi';
+
+  @override
+  String get analyticsEngagementNotConfigured =>
+      'GA4 mobile belum terhubung di server.';
+
+  @override
+  String get analyticsEngagementEmpty =>
+      'Belum ada data pemakaian di rentang ini.';
+
+  @override
+  String get analyticsEngagementLoadFailed =>
+      'Statistik pemakaian app gagal dimuat.';
+
+  @override
+  String get analyticsEngagementSourceGa4 =>
+      'Sumber: Google Analytics (zona property).';
+
+  @override
+  String get analyticsEngagementTopUsersTitle =>
+      'Paling sering buka app (login)';
+
+  @override
+  String get analyticsEngagementTopUsersSource =>
+      'Sumber: data sesi internal (WIB), bukan GA4.';
+
+  @override
+  String get analyticsEngagementMau => 'Pengguna aktif (28 hari)';
+
+  @override
+  String get analyticsEngagementAvgDau => 'Rata-rata DAU/hari';
+
+  @override
+  String get analyticsEngagementSessions => 'Sesi';
+
+  @override
+  String get analyticsEngagementAvgDuration => 'Durasi rata-rata/sesi';
+
+  @override
+  String get analyticsEngagementStickiness => 'Stickiness';
 
   @override
   String analyticsChartTitle(int days) {

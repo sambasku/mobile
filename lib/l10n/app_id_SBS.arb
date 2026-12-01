@@ -1140,7 +1140,15 @@
   "@aboutSponsorsEmptyTitle": {
     "description": "Empty state daftar sponsor kosong"
   },
-  "aboutSponsorsCtaAction": "Lihat penawaran sponsorship",
+  "aboutSponsorsCtaTitle": "Ingin mendukung SambasKu?",
+  "@aboutSponsorsCtaTitle": {
+    "description": "Judul CTA soft di tab Sponsor"
+  },
+  "aboutSponsorsCtaBody": "Kenali peluang kerja sama dan berbagai bentuk dukungan yang bisa kamu berikan.",
+  "@aboutSponsorsCtaBody": {
+    "description": "Body CTA soft di tab Sponsor"
+  },
+  "aboutSponsorsCtaAction": "Lihat peluang kerja sama",
   "@aboutSponsorsCtaAction": {
     "description": "CTA ke halaman form sponsorship"
   },
@@ -5412,6 +5420,34 @@
   "@analyticsAttentionReports": {},
   "analyticsAttentionVerifier": "Verifikator",
   "@analyticsAttentionVerifier": {},
+  "analyticsEngagementTitle": "Pemakaian aplikasi",
+  "@analyticsEngagementTitle": {
+    "description": "Judul blok GA4 pemakaian app di halaman Analitik"
+  },
+  "analyticsEngagementNotConfigured": "GA4 mobile belum terhubung di server.",
+  "@analyticsEngagementNotConfigured": {},
+  "analyticsEngagementEmpty": "Belum ada data pemakaian di rentang ini.",
+  "@analyticsEngagementEmpty": {},
+  "analyticsEngagementLoadFailed": "Statistik pemakaian app gagal dimuat.",
+  "@analyticsEngagementLoadFailed": {},
+  "analyticsEngagementSourceGa4": "Sumber: Google Analytics (zona property).",
+  "@analyticsEngagementSourceGa4": {},
+  "analyticsEngagementTopUsersTitle": "Paling sering buka app (login)",
+  "@analyticsEngagementTopUsersTitle": {
+    "description": "Judul daftar top user internal 28 hari"
+  },
+  "analyticsEngagementTopUsersSource": "Sumber: data sesi internal (WIB), bukan GA4.",
+  "@analyticsEngagementTopUsersSource": {},
+  "analyticsEngagementMau": "Pengguna aktif (28 hari)",
+  "@analyticsEngagementMau": {},
+  "analyticsEngagementAvgDau": "Rata-rata DAU/hari",
+  "@analyticsEngagementAvgDau": {},
+  "analyticsEngagementSessions": "Sesi",
+  "@analyticsEngagementSessions": {},
+  "analyticsEngagementAvgDuration": "Durasi rata-rata/sesi",
+  "@analyticsEngagementAvgDuration": {},
+  "analyticsEngagementStickiness": "Stickiness",
+  "@analyticsEngagementStickiness": {},
   "analyticsChartTitle": "Aktivitas {days} hari",
   "@analyticsChartTitle": {
     "description": "Judul chart aktivitas; {days} = jendela hari yang ditampilkan",

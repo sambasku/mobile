@@ -5,8 +5,10 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_mobile/features/about/data/datasources/about_api_datasource.dart';
+import 'package:sambasku_mobile/features/about/about_router.dart';
 import 'package:sambasku_mobile/features/about/presentation/pages/about_page.dart';
 import 'package:sambasku_mobile/features/about/presentation/providers/about_api_providers.dart';
+import 'package:sambasku_mobile/features/usaha/usaha_router.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
@@ -33,6 +35,32 @@ const _sponsorWithUrl = AboutSponsorship(
   since: '2026-10-12',
   note: 'Domain',
   url: 'https://example.org',
+);
+
+const _sponsorProfile = AboutSponsorship(
+  id: '2',
+  name: 'JNN Media',
+  since: '2026-10-12',
+  note: '',
+  username: 'jnnmedia',
+  userDisplayName: 'JNN Media',
+);
+
+const _sponsorUsahaOnly = AboutSponsorship(
+  id: '3',
+  name: 'Kedai Contoh',
+  since: '2026-10-12',
+  note: '',
+  usahaSlug: 'kedai-contoh',
+);
+
+const _sponsorDiffName = AboutSponsorship(
+  id: '4',
+  name: 'Org Sponsor',
+  since: '2026-10-12',
+  note: '',
+  username: 'orgsponsor',
+  userDisplayName: 'Nama Tampilan',
 );
 
 void main() {
@@ -94,6 +122,16 @@ void main() {
       GoRoute(
         path: '/about/sponsorship',
         builder: (_, _) => const SponsorshipTeamPage(),
+      ),
+      GoRoute(
+        path: AboutRouter.sponsorshipForm.path,
+        builder: (_, _) => const Text('SPONSOR_FORM'),
+      ),
+      GoRoute(
+        path: UsahaRouter.detail.path,
+        name: UsahaRouter.detail.name,
+        builder: (context, state) =>
+            Text('USAHA:${state.pathParameters['slug']}'),
       ),
       GoRoute(
         path: '/users/:username',
@@ -189,6 +227,139 @@ void main() {
     await tester.tap(find.text('Fatimah'));
     await tester.pumpAndSettle();
     expect(find.text('PROFILE:fatimah'), findsOneWidget);
+  });
+
+  testWidgets('sponsor CTA -> form sponsorship', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSponsorshipPage(tester, router: sponsorRouter());
+    await pumpFrames(tester);
+
+    expect(find.text('Ingin mendukung SambasKu?'), findsOneWidget);
+    await tester.tap(find.text('Lihat peluang kerja sama'));
+    await tester.pumpAndSettle();
+    expect(find.text('SPONSOR_FORM'), findsOneWidget);
+  });
+
+  testWidgets('tap sponsor + username -> profil + chevron', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSponsorshipPage(
+      tester,
+      router: sponsorRouter(),
+      sponsorships: const [_sponsorProfile],
+    );
+    await pumpFrames(tester);
+    await tester.scrollUntilVisible(
+      find.text('@jnnmedia'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('JNN Media'),
+          matching: find.byType(InkWell),
+        ),
+        matching: find.byIcon(FLucideIcons.chevronRight),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('JNN Media'));
+    await tester.pumpAndSettle();
+    expect(find.text('PROFILE:jnnmedia'), findsOneWidget);
+  });
+
+  testWidgets('tap sponsor usaha saja -> detail usaha + chevron', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSponsorshipPage(
+      tester,
+      router: sponsorRouter(),
+      sponsorships: const [_sponsorUsahaOnly],
+    );
+    await pumpFrames(tester);
+
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Kedai Contoh'),
+          matching: find.byType(InkWell),
+        ),
+        matching: find.byIcon(FLucideIcons.chevronRight),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Kedai Contoh'));
+    await tester.pumpAndSettle();
+    expect(find.text('USAHA:kedai-contoh'), findsOneWidget);
+  });
+
+  testWidgets('sponsor tanpa target nav tanpa chevron', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSponsorshipPage(
+      tester,
+      router: sponsorRouter(),
+      sponsorships: const [
+        AboutSponsorship(
+          id: '5',
+          name: 'Anonim Dukung',
+          since: '2026-10-12',
+          note: 'Terima kasih',
+        ),
+      ],
+    );
+    await pumpFrames(tester);
+
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Anonim Dukung'),
+          matching: find.byType(InkWell),
+        ),
+        matching: find.byIcon(FLucideIcons.chevronRight),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('nama sponsor beda tampilkan display name', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSponsorshipPage(
+      tester,
+      router: sponsorRouter(),
+      sponsorships: const [_sponsorDiffName],
+    );
+    await pumpFrames(tester);
+    await tester.scrollUntilVisible(
+      find.text('Nama Tampilan'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('Org Sponsor'), findsOneWidget);
+    expect(find.text('Nama Tampilan'), findsOneWidget);
+    expect(find.text('@orgsponsor'), findsOneWidget);
   });
 
   group('sponsor website', () {

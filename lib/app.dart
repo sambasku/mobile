@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import 'features/app_engagement/presentation/providers/app_engagement_providers.dart';
 import 'features/chat/presentation/providers/chat_ping_provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -52,6 +53,8 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Bel ping in-app (listener realtime keep-alive).
     ref.watch(chatPingBellProvider);
+    // Ingest sesi foreground ke API first-party (app_sessions).
+    ref.watch(appEngagementCoordinatorProvider);
     final themeMode = ref.watch(themeModeControllerProvider);
     // Palet warna pilihan user (SharedPreferences) - default zinc
     final palette =
