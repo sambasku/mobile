@@ -24,11 +24,11 @@ void main() {
       final fullHeight = tester.getSize(collapsible).height;
       expect(fullHeight, greaterThan(80));
       // Penanda menu yang ikut menyusut = chip di baris chips header
-      // (Usul, sebaris horizontal di kanan A-Z).
-      final aZ = tester.getTopLeft(find.text('Indeks\nA-Z'));
+      // (Tambah Kata sebaris horizontal di kanan Cari Kata).
+      final cari = tester.getTopLeft(find.text('Cari\nKata'));
       final usul = tester.getTopLeft(find.text('Tambah\nKata'));
-      expect(usul.dy, aZ.dy);
-      expect(usul.dx, greaterThan(aZ.dx));
+      expect(usul.dy, cari.dy);
+      expect(usul.dx, greaterThan(cari.dx));
 
       // Scroll > 39px (0.5 × jarak 78) → snap tertutup saat jari lepas.
       // Drag bertahap: satu moveBy besar sering tidak mengisi offset scroll.
@@ -88,8 +88,7 @@ void main() {
 
       expect(find.text('Tambah\nKata'), findsOneWidget);
       // Home dan tab Kontribusi memakai baris aksi yang sama (ActionChipsRow):
-      // Cari Kata / Indeks A-Z / Tambah Kata / Ruang Diskusi / Dicari warga /
-      // Periksa Kata.
+      // Cari Kata / Tambah Kata / Ruang Diskusi / Dicari warga / Periksa Kata.
       expect(find.text('Dicari warga'), findsOneWidget);
       expect(find.text('Ruang\nDiskusi'), findsOneWidget);
       expect(find.text('Pantun'), findsNothing);
