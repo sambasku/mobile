@@ -33,7 +33,7 @@ SELECT t.id, t.title, t.created_at, t.updated_at, t.sync_opt_in,
        t.owner_user_id,
        COUNT(p.id) AS person_count
 FROM trees t
-LEFT JOIN persons p ON p.tree_id = t.id
+LEFT JOIN persons p ON p.tree_id = t.id AND p.deleted_at IS NULL
 WHERE ${ownerUserId == null ? 't.owner_user_id IS NULL' : 't.owner_user_id = ?'}
 GROUP BY t.id
 ORDER BY t.updated_at DESC
@@ -138,7 +138,7 @@ ORDER BY t.updated_at DESC
     final famRows = await _raw.query(
       'families',
       columns: ['id'],
-      where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?))',
+      where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?)) AND deleted_at IS NULL',
       whereArgs: [treeId, personA, personB, personB, personA],
       limit: 1,
     );
@@ -153,7 +153,7 @@ ORDER BY t.updated_at DESC
     final existing = await _raw.query(
       'events',
       columns: ['id'],
-      where: 'family_id = ? AND type = ?',
+      where: 'family_id = ? AND type = ? AND deleted_at IS NULL',
       whereArgs: [familyId, BejelujorEventType.marriage.wire],
       limit: 1,
     );
@@ -256,7 +256,7 @@ ORDER BY t.updated_at DESC
     final rows = await _raw.query(
       'media',
       columns: ['local_path'],
-      where: 'person_id = ? AND is_primary = 1',
+      where: 'person_id = ? AND is_primary = 1 AND deleted_at IS NULL',
       whereArgs: [personId],
       limit: 1,
     );
@@ -311,13 +311,13 @@ ORDER BY t.updated_at DESC
         final primaryRows = await txn.query(
           'media',
           columns: ['id'],
-          where: 'person_id = ? AND is_primary = 1',
+          where: 'person_id = ? AND is_primary = 1 AND deleted_at IS NULL',
           whereArgs: [personId],
           limit: 1,
         );
         final makePrimary = setPrimary || primaryRows.isEmpty;
         final maxRows = await txn.rawQuery(
-          'SELECT COALESCE(MAX(sort_order), -1) AS m FROM media WHERE person_id = ?',
+          'SELECT COALESCE(MAX(sort_order), -1) AS m FROM media WHERE person_id = ? AND deleted_at IS NULL',
           [personId],
         );
         final nextOrder = ((maxRows.first['m'] as num?)?.toInt() ?? -1) + 1;
@@ -358,7 +358,7 @@ ORDER BY t.updated_at DESC
   }) async {
     final rows = await _raw.query(
       'media',
-      where: 'tree_id = ? AND person_id = ?',
+      where: 'tree_id = ? AND person_id = ? AND deleted_at IS NULL',
       whereArgs: [treeId, personId],
       orderBy: 'sort_order ASC, created_at ASC',
     );
@@ -380,7 +380,8 @@ ORDER BY t.updated_at DESC
       final rows = await txn.query(
         'media',
         columns: ['id'],
-        where: 'id = ? AND person_id = ? AND tree_id = ?',
+        where:
+            'id = ? AND person_id = ? AND tree_id = ? AND deleted_at IS NULL',
         whereArgs: [mediaId, personId, treeId],
         limit: 1,
       );
@@ -410,7 +411,7 @@ ORDER BY t.updated_at DESC
   }) async {
     final rows = await _raw.query(
       'media',
-      where: 'id = ? AND person_id = ? AND tree_id = ?',
+      where: 'id = ? AND person_id = ? AND tree_id = ? AND deleted_at IS NULL',
       whereArgs: [mediaId, personId, treeId],
       limit: 1,
     );
@@ -423,7 +424,7 @@ ORDER BY t.updated_at DESC
       final next = await txn.query(
         'media',
         columns: ['id'],
-        where: 'person_id = ?',
+        where: 'person_id = ? AND deleted_at IS NULL',
         whereArgs: [personId],
         orderBy: 'sort_order DESC, created_at DESC',
         limit: 1,
@@ -488,7 +489,7 @@ ORDER BY t.updated_at DESC
       );
       final families = await txn.query(
         'families',
-        where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?)',
+        where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?) AND deleted_at IS NULL',
         whereArgs: [treeId, personId, personId],
       );
       for (final fam in families) {
@@ -577,7 +578,8 @@ ORDER BY t.updated_at DESC
 
     final existing = await _raw.query(
       'events',
-      where: 'tree_id = ? AND person_id = ? AND type = ?',
+      where:
+          'tree_id = ? AND person_id = ? AND type = ? AND deleted_at IS NULL',
       whereArgs: [treeId, personId, type.wire],
       limit: 1,
     );
@@ -696,7 +698,7 @@ ORDER BY t.updated_at DESC
       } else {
         final rows = await txn.query(
           'persons',
-          where: 'id = ? AND tree_id = ?',
+          where: 'id = ? AND tree_id = ? AND deleted_at IS NULL',
           whereArgs: [existingPersonId, treeId],
           limit: 1,
         );
@@ -785,7 +787,7 @@ ORDER BY t.updated_at DESC
 
     final rows = await txn.query(
       'families',
-      where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?))',
+      where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?)) AND deleted_at IS NULL',
       whereArgs: [treeId, a, b, b, a],
       limit: 1,
     );
@@ -793,14 +795,14 @@ ORDER BY t.updated_at DESC
 
     var famRows = await txn.query(
       'families',
-      where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?) AND (partner2_id IS NULL OR partner1_id IS NULL)',
+      where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?) AND (partner2_id IS NULL OR partner1_id IS NULL) AND deleted_at IS NULL',
       whereArgs: [treeId, a, a],
       limit: 1,
     );
     if (famRows.isEmpty) {
       famRows = await txn.query(
         'families',
-        where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?)',
+        where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?) AND deleted_at IS NULL',
         whereArgs: [treeId, a, a],
         limit: 1,
       );
@@ -882,7 +884,7 @@ ORDER BY t.updated_at DESC
         SELECT f.partner1_id AS p1, f.partner2_id AS p2
         FROM family_children fc
         INNER JOIN families f ON f.id = fc.family_id
-        WHERE fc.person_id = ? AND f.tree_id = ?
+        WHERE fc.person_id = ? AND f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
         ''',
         [childId, treeId],
       );
@@ -942,7 +944,7 @@ ORDER BY t.updated_at DESC
     await _raw.transaction((txn) async {
       final famRows = await txn.query(
         'families',
-        where: 'tree_id = ?',
+        where: 'tree_id = ? AND deleted_at IS NULL',
         whereArgs: [treeId],
       );
       final families = famRows.map(_familyFromRow).toList();
@@ -951,7 +953,7 @@ ORDER BY t.updated_at DESC
         SELECT fc.family_id, fc.person_id, fc.pedigree, fc.sort_order
         FROM family_children fc
         INNER JOIN families f ON f.id = fc.family_id
-        WHERE f.tree_id = ?
+        WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
         ''',
         [treeId],
       );
@@ -986,7 +988,7 @@ ORDER BY t.updated_at DESC
     if (coParentId != null) {
       final couple = await txn.query(
         'families',
-        where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?))',
+        where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?)) AND deleted_at IS NULL',
         whereArgs: [treeId, parentId, coParentId, coParentId, parentId],
         limit: 1,
       );
@@ -996,14 +998,14 @@ ORDER BY t.updated_at DESC
 
     final childLinks = await txn.query(
       'family_children',
-      where: 'person_id = ?',
+      where: 'person_id = ? AND deleted_at IS NULL',
       whereArgs: [childId],
     );
     for (final link in childLinks) {
       final famId = link['family_id']!.toString();
       final famRows = await txn.query(
         'families',
-        where: 'id = ? AND tree_id = ?',
+        where: 'id = ? AND tree_id = ? AND deleted_at IS NULL',
         whereArgs: [famId, treeId],
         limit: 1,
       );
@@ -1018,7 +1020,7 @@ ORDER BY t.updated_at DESC
     final couples = await txn.rawQuery(
       '''
       SELECT id FROM families
-      WHERE tree_id = ?
+      WHERE tree_id = ? AND deleted_at IS NULL
         AND partner1_id IS NOT NULL
         AND partner2_id IS NOT NULL
         AND (partner1_id = ? OR partner2_id = ?)
@@ -1028,7 +1030,7 @@ ORDER BY t.updated_at DESC
     if (couples.length > 1) {
       final solo = await txn.query(
         'families',
-        where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id IS NULL) OR (partner2_id = ? AND partner1_id IS NULL))',
+        where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id IS NULL) OR (partner2_id = ? AND partner1_id IS NULL)) AND deleted_at IS NULL',
         whereArgs: [treeId, parentId, parentId],
         limit: 1,
       );
@@ -1041,7 +1043,7 @@ ORDER BY t.updated_at DESC
       SELECT DISTINCT f.id AS id
       FROM families f
       INNER JOIN family_children fc ON fc.family_id = f.id
-      WHERE f.tree_id = ?
+      WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
         AND (f.partner1_id = ? OR f.partner2_id = ?)
       ORDER BY
         (CASE WHEN f.partner2_id IS NOT NULL THEN 0 ELSE 1 END),
@@ -1056,7 +1058,7 @@ ORDER BY t.updated_at DESC
 
     final partnerFamilies = await txn.query(
       'families',
-      where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?)',
+      where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?) AND deleted_at IS NULL',
       whereArgs: [treeId, parentId, parentId],
       orderBy: 'partner2_id IS NOT NULL DESC, updated_at DESC',
       limit: 1,
@@ -1099,7 +1101,7 @@ ORDER BY t.updated_at DESC
   Future<List<BejelujorPerson>> _listPersons(String treeId) async {
     final rows = await _raw.query(
       'persons',
-      where: 'tree_id = ?',
+      where: 'tree_id = ? AND deleted_at IS NULL',
       whereArgs: [treeId],
       orderBy: 'name COLLATE NOCASE ASC',
     );
@@ -1109,7 +1111,7 @@ ORDER BY t.updated_at DESC
   Future<List<BejelujorFamily>> _listFamilies(String treeId) async {
     final rows = await _raw.query(
       'families',
-      where: 'tree_id = ?',
+      where: 'tree_id = ? AND deleted_at IS NULL',
       whereArgs: [treeId],
     );
     return rows.map(_familyFromRow).toList();
@@ -1121,7 +1123,7 @@ ORDER BY t.updated_at DESC
 SELECT fc.family_id, fc.person_id, fc.pedigree, fc.sort_order
 FROM family_children fc
 JOIN families f ON f.id = fc.family_id
-WHERE f.tree_id = ?
+WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
 ''',
       [treeId],
     );
@@ -1132,7 +1134,7 @@ WHERE f.tree_id = ?
     final rows = await _raw.query(
       'media',
       columns: ['person_id', 'local_path'],
-      where: 'tree_id = ? AND is_primary = 1',
+      where: 'tree_id = ? AND is_primary = 1 AND deleted_at IS NULL',
       whereArgs: [treeId],
     );
     final map = <String, String>{};
@@ -1185,7 +1187,7 @@ WHERE f.tree_id = ?
   Future<List<BejelujorEvent>> _listEvents(String treeId) async {
     final rows = await _raw.query(
       'events',
-      where: 'tree_id = ?',
+      where: 'tree_id = ? AND deleted_at IS NULL',
       whereArgs: [treeId],
     );
     return rows.map(_eventFromRow).toList();
@@ -1194,7 +1196,7 @@ WHERE f.tree_id = ?
   Future<BejelujorPerson?> _getPerson(String id) async {
     final rows = await _raw.query(
       'persons',
-      where: 'id = ?',
+      where: 'id = ? AND deleted_at IS NULL',
       whereArgs: [id],
       limit: 1,
     );
