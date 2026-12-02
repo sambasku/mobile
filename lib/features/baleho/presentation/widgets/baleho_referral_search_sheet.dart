@@ -234,6 +234,7 @@ class _BalehoReferralSearchBodyState
                                     size: 36,
                                     name: hasName ? name : user.username,
                                     imageUrl: user.avatarUrl,
+                                    username: user.username,
                                   ),
                                   const Gap(10),
                                   Expanded(

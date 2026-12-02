@@ -108,6 +108,7 @@ class ActivityFeedTile extends ConsumerWidget {
             kind: item.kind,
             imageUrl: item.actor?.avatarUrl,
             name: actorLabel,
+            username: item.actor?.username,
             size: 40,
           ),
         ),
@@ -304,7 +305,10 @@ class ActivityFeedTile extends ConsumerWidget {
   }
 
   /// Label singkat non-teknis di meta (bukan entity_type mentah).
-  static String? _friendlyKindLabel(FeedActivityKind kind, AppLocalizations l10n) {
+  static String? _friendlyKindLabel(
+    FeedActivityKind kind,
+    AppLocalizations l10n,
+  ) {
     return switch (kind) {
       FeedActivityKind.word => l10n.feedKindWord,
       FeedActivityKind.comment => l10n.feedKindComment,

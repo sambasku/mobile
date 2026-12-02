@@ -37,6 +37,12 @@ const double kPedigreeNodeContentHeight =
 
 const double kPedigreeNodeHeight = kPedigreeNodeContentHeight;
 
+/// Ketebalan garis relasi (tegak/horizontal) di kanvas.
+const double kPedigreeEdgeStrokeWidth = 1;
+
+/// Garis jalur keturunan aktif (lebih tebal dari garis biasa).
+const double kPedigreeActiveEdgeStrokeWidth = 1.25;
+
 /// Tinggi satu tombol toolbar (tambah, edit, hapus).
 const double kPedigreeNodeActionSize = 28;
 

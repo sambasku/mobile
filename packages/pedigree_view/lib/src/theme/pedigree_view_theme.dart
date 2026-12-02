@@ -1,6 +1,4 @@
-import 'dart:ui';
-
-import 'package:flutter/material.dart' show ThemeData, TextStyle;
+import 'package:material_ui/material_ui.dart' show Color, TextStyle, ThemeData;
 
 /// Warna dan tipografi minimal untuk kanvas pedigree (tanpa design system app).
 class PedigreeViewTheme {

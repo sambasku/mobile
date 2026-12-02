@@ -243,6 +243,7 @@ class ProfileIdentityHeader extends StatelessWidget {
                                         name: displayName,
                                         imageUrl: avatarUrl,
                                         size: _avatarSize,
+                                        username: username,
                                       ),
                                     ),
                                   ),

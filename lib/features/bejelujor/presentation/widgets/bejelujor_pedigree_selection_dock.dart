@@ -35,7 +35,6 @@ class BejelujorPedigreeSelectionDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final label = person.displayLabel(l10n.bejelujorPersonUnknown);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -51,21 +50,10 @@ class BejelujorPedigreeSelectionDock extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 3, 3, 3),
+        padding: const EdgeInsets.all(3),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.typography.body.xs.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const Gap(6),
             _DockButton(
               icon: FLucideIcons.plus,
               semanticsLabel: l10n.bejelujorAddRelation,

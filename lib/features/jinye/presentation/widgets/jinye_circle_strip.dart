@@ -68,14 +68,14 @@ class JinyeCircleStrip extends ConsumerWidget {
               ),
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final realCount =
-                      (own != null ? 1 : 0) + others.length;
+                  final realCount = (own != null ? 1 : 0) + others.length;
                   // +1 supaya baris terisi sampai tepi layar (sering sisa
                   // celah ~1 slot setelah floor).
-                  final fitCount = ((constraints.maxWidth / _kSlotWidth)
-                          .floor() +
-                      1)
-                      .clamp(_kMinVisibleSlots, 12);
+                  final fitCount =
+                      ((constraints.maxWidth / _kSlotWidth).floor() + 1).clamp(
+                        _kMinVisibleSlots,
+                        12,
+                      );
                   final dummyCount = (fitCount - realCount).clamp(0, 12);
 
                   return SizedBox(
@@ -86,17 +86,22 @@ class JinyeCircleStrip extends ConsumerWidget {
                       children: [
                         if (own != null)
                           _CircleTile(
-                            name: own.displayName ??
+                            name:
+                                own.displayName ??
                                 own.username ??
                                 l10n.jinyeDetailTitle,
                             avatarUrl: own.avatarUrl,
+                            userId: own.userId,
+                            username: own.username,
                             // API hardcode me.seen=true; pakai localSeen supaya
                             // ring hijau sampai dibuka, lalu muted seperti orang lain.
-                            seen: own.jinyeId != null &&
+                            seen:
+                                own.jinyeId != null &&
                                 localSeen.contains(own.jinyeId!),
                             isOwn: true,
                             hasJinye: own.jinyeId != null,
-                            addBadgeSemantics: l10n.jinyeCircleAddBadgeSemantics,
+                            addBadgeSemantics:
+                                l10n.jinyeCircleAddBadgeSemantics,
                             onTap: () {
                               if (!isAuth) {
                                 context.push('/login');
@@ -113,19 +118,18 @@ class JinyeCircleStrip extends ConsumerWidget {
                                 others: others,
                                 l10n: l10n,
                               );
-                              _openViewer(
-                                context,
-                                auth?.userId,
-                                playlist,
-                              );
+                              _openViewer(context, auth?.userId, playlist);
                             },
                           ),
                         for (final item in others)
                           _CircleTile(
-                            name: item.displayName ??
+                            name:
+                                item.displayName ??
                                 item.username ??
                                 l10n.jinyeDetailTitle,
                             avatarUrl: item.avatarUrl,
+                            userId: item.userId,
+                            username: item.username,
                             seen: item.seen || localSeen.contains(item.jinyeId),
                             onTap: () {
                               if (!isAuth) {
@@ -212,6 +216,8 @@ class _CircleTile extends StatelessWidget {
     required this.avatarUrl,
     required this.seen,
     required this.onTap,
+    this.userId,
+    this.username,
     this.isOwn = false,
     this.hasJinye = true,
     this.addBadgeSemantics,
@@ -219,6 +225,8 @@ class _CircleTile extends StatelessWidget {
 
   final String name;
   final String? avatarUrl;
+  final String? userId;
+  final String? username;
   final bool seen;
   final bool isOwn;
   final bool hasJinye;
@@ -263,6 +271,8 @@ class _CircleTile extends StatelessWidget {
                         name: name,
                         imageUrl: avatarUrl,
                         size: _kAvatarSize,
+                        userId: userId,
+                        username: username,
                       ),
                     ),
                   ),

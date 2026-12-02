@@ -39,7 +39,7 @@ class PedigreeInteractiveCanvas extends StatefulWidget {
     this.preparingWidget,
     this.minScale = 0.08,
     this.maxScale = 5,
-    this.edgeStrokeWidth = 1.5,
+    this.edgeStrokeWidth = kPedigreeEdgeStrokeWidth,
     this.lodOverviewScale = kPedigreeLodOverviewScale,
   });
 
@@ -648,7 +648,7 @@ class _PedigreeCanvasChrome extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           CustomPaint(painter: edgePainter, child: const SizedBox.expand()),
-          if (flow != null) flow!,
+          ?flow,
         ],
       ),
     );

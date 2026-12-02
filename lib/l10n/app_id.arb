@@ -7581,7 +7581,7 @@
   "bejelujorTransferFormatGedcom551": "GEDCOM 5.5.1 (.ged)",
   "bejelujorTransferFormatGedcom551Desc": "Standar umum aplikasi silsilah",
   "bejelujorTransferFormatGedcom7": "GEDCOM 7.0 (.ged)",
-  "bejelujorTransferFormatGedjson": "GEDJSON (.json)",
+  "bejelujorTransferFormatGedjson": "GEDCOM X (.json)",
   "bejelujorTransferFormatSoon": "Segera hadir",
   "bejelujorAddRelation": "Tambah relasi",
   "bejelujorChildPickPartner": "Anak ini dari pasangan yang mana?",
@@ -10149,6 +10149,10 @@
   },
   "imageCreditBy": "Foto oleh ",
   "@imageCreditBy": {},
+  "presenceOnline": "Sedang online",
+  "@presenceOnline": {
+    "description": "Label aksesibilitas titik hijau di avatar user yang sedang membuka aplikasi"
+  },
   "profilePhotoSemantics": "Foto profil {name}",
   "@profilePhotoSemantics": {
     "placeholders": {

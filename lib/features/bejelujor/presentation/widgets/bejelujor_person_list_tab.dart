@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/tile_group_list.dart';
 import '../../domain/bejelujor_models.dart';
+import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_search.dart';
 import 'bejelujor_person_tile.dart';
 
@@ -46,14 +47,14 @@ class BejelujorPersonListTab extends HookWidget {
           focusNode: searchFocusNode,
           hint: l10n.bejelujorSearchPersonHint,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: BejelujorPersonListCompact.listGap),
         Expanded(
           child: items.isEmpty
               ? Center(
                   child: Text(
                     l10n.bejelujorSearchPersonEmpty,
                     textAlign: TextAlign.center,
-                    style: theme.typography.body.sm.copyWith(
+                    style: theme.typography.body.xs.copyWith(
                       color: theme.colors.mutedForeground,
                     ),
                   ),

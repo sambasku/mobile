@@ -893,18 +893,6 @@ class PedigreeLayoutEngine {
       return tl.dx + kPedigreeNodeWidth / 2;
     }
 
-    Offset avatarTopCenter(String id) {
-      final tl = nodeTopLeft[id];
-      if (tl == null) return Offset.zero;
-      return Offset(avatarCenterX(id), tl.dy);
-    }
-
-    Offset avatarBottomCenter(String id) {
-      final tl = nodeTopLeft[id];
-      if (tl == null) return Offset.zero;
-      return Offset(avatarCenterX(id), tl.dy + kPedigreeAvatarBandHeight);
-    }
-
     Offset nodeTopCenter(String id) {
       final tl = nodeTopLeft[id];
       if (tl == null) return Offset.zero;

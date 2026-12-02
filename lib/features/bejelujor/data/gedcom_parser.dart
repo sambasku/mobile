@@ -101,7 +101,7 @@ class GedcomParser {
       }
       final node = _Node(
         level: level,
-        xref: xrefRaw == null ? null : xrefRaw.substring(1, xrefRaw.length - 1),
+        xref: xrefRaw?.substring(1, xrefRaw.length - 1),
         tag: tag,
         value: value,
       );

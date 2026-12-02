@@ -9582,7 +9582,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorTransferFormatGedcom7 => 'GEDCOM 7.0 (.ged)';
 
   @override
-  String get bejelujorTransferFormatGedjson => 'GEDJSON (.json)';
+  String get bejelujorTransferFormatGedjson => 'GEDCOM X (.json)';
 
   @override
   String get bejelujorTransferFormatSoon => 'Segera hadir';
@@ -13378,6 +13378,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get imageCreditBy => 'Foto oleh ';
+
+  @override
+  String get presenceOnline => 'Sedang online';
 
   @override
   String profilePhotoSemantics(String name) {
@@ -25295,7 +25298,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorTransferFormatGedcom7 => 'GEDCOM 7.0 (.ged)';
 
   @override
-  String get bejelujorTransferFormatGedjson => 'GEDJSON (.json)';
+  String get bejelujorTransferFormatGedjson => 'GEDCOM X (.json)';
 
   @override
   String get bejelujorTransferFormatSoon => 'Segera hadir';
@@ -29091,6 +29094,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get imageCreditBy => 'Foto oleh ';
+
+  @override
+  String get presenceOnline => 'Sedang online';
 
   @override
   String profilePhotoSemantics(String name) {

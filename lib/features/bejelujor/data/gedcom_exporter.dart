@@ -87,7 +87,7 @@ class GedcomExporter {
       if (f.divorced) buf.writeln('1 DIV');
     }
 
-    buf..writeln('0 TRLR');
+    buf.writeln('0 TRLR');
     return buf.toString();
   }
 

@@ -6,6 +6,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
 import '../../../../shared/widgets/tile_group_list.dart';
 import '../../domain/bejelujor_models.dart';
+import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_tile.dart';
 
 List<BejelujorPerson> bejelujorFilterPersonsByQuery(
@@ -37,6 +38,7 @@ class BejelujorPersonSearchField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     return FTextField(
+      style: BejelujorPersonListCompact.searchFieldStyleDelta(),
       control: FTextFieldControl.managed(
         controller: controller,
         onChange: (_) {},
@@ -47,10 +49,10 @@ class BejelujorPersonSearchField extends HookWidget {
       clearable: (value) => value.text.isNotEmpty,
       prefixBuilder: (context, style, variants) {
         return Padding(
-          padding: const EdgeInsets.only(left: 4),
+          padding: const EdgeInsets.only(left: 2),
           child: Icon(
             FLucideIcons.search,
-            size: 18,
+            size: 16,
             color: context.theme.colors.mutedForeground,
           ),
         );
@@ -126,25 +128,25 @@ class _BejelujorPersonSearchSheet extends HookWidget {
           children: [
             Text(
               l10n.bejelujorSearchPersonTitle,
-              style: theme.typography.body.lg.copyWith(
+              style: theme.typography.body.md.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: BejelujorPersonListCompact.listGap),
             BejelujorPersonSearchField(
               controller: queryController,
               hint: l10n.bejelujorSearchPersonHint,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: BejelujorPersonListCompact.listGap),
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: listMaxHeight),
               child: filtered.isEmpty
                   ? Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(16),
                       child: Text(
                         l10n.bejelujorSearchPersonEmpty,
                         textAlign: TextAlign.center,
-                        style: theme.typography.body.sm.copyWith(
+                        style: theme.typography.body.xs.copyWith(
                           color: theme.colors.mutedForeground,
                         ),
                       ),

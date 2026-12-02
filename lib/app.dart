@@ -8,7 +8,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import 'features/app_engagement/presentation/providers/app_engagement_providers.dart';
 import 'features/chat/presentation/providers/chat_ping_provider.dart';
+import 'features/presence/presentation/online_presence_provider.dart';
 import 'features/notification/presentation/providers/app_icon_badge_sync_provider.dart';
+
 import 'package:skeletonizer/skeletonizer.dart';
 
 import 'core/i18n/app_locale.dart';
@@ -58,6 +60,7 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Bel ping in-app (listener realtime keep-alive).
     ref.watch(chatPingBellProvider);
+    ref.watch(onlinePresenceProvider);
     // Ingest sesi foreground ke API first-party (app_sessions).
     ref.watch(appEngagementCoordinatorProvider);
     ref.watch(appIconBadgeSyncProvider);
@@ -128,9 +131,8 @@ class App extends ConsumerWidget {
               child: ScrollConfiguration(
                 behavior: const SambaskuScrollBehavior(),
                 child: MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: TextScaler.linear(fontScale)),
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(fontScale)),
                   child: FToaster(
                     child: Column(
                       children: [
@@ -152,9 +154,8 @@ class App extends ConsumerWidget {
                                 ResponseCacheInspector(),
                                 DevToolGroup(
                                   name: 'UI',
-                                  description: AppLocalizations.of(
-                                    context,
-                                  ).devToolOtherUi,
+                                  description: AppLocalizations.of(context)
+                                      .devToolOtherUi,
                                   icon: FLucideIcons.layoutDashboard,
                                   color: const Color(0xFF7C3AED),
                                   children: [

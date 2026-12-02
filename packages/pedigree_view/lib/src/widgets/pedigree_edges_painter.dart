@@ -21,7 +21,7 @@ class PedigreeEdgesPainter extends CustomPainter {
     required this.lineColor,
     required this.dissolvedColor,
     required this.spouseColor,
-    this.strokeWidth = 1.5,
+    this.strokeWidth = kPedigreeEdgeStrokeWidth,
   });
 
   final List<PedigreeSegment> segments;
@@ -194,7 +194,7 @@ class _PedigreeFlowPainter extends CustomPainter {
       if (!run.bounds.overlaps(clip)) continue;
       final stroke = Paint()
         ..color = _tone(run).withValues(alpha: kPedigreeActiveLineAlpha)
-        ..strokeWidth = kPedigreeAvatarSelectionRing
+        ..strokeWidth = kPedigreeActiveEdgeStrokeWidth
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round;

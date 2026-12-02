@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import '../layout/pedigree_layout_metrics.dart';
 import '../theme/pedigree_view_theme.dart';

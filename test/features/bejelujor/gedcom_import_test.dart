@@ -149,7 +149,7 @@ void main() {
         dateText: '3 MAR 2005',
         place: 'Singkawang',
       );
-      final child = await repo.addRelation(
+      await repo.addRelation(
         treeId: source.id,
         fromPersonId: husband.id,
         role: BejelujorRelationRole.son,

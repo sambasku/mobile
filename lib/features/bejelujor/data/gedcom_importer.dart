@@ -466,10 +466,7 @@ class GedcomImporter {
     required List<BejelujorFamily> families,
     required List<BejelujorFamilyChild> links,
   }) {
-    final incoming = <String>{
-      if (partner1 != null) partner1,
-      if (partner2 != null) partner2,
-    };
+    final incoming = <String>{?partner1, ?partner2};
     if (incoming.length < 2) return false;
     for (final link in links) {
       if (link.personId != childId) continue;

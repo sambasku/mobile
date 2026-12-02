@@ -114,9 +114,7 @@ class ChatBubble extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           widthFactor: 1,
-          child: _BubbleBody(
-            message: message,
-          ),
+          child: _BubbleBody(message: message),
         ),
         if (showMeta) ...[
           const Gap(2),
@@ -168,7 +166,8 @@ class ChatBubble extends StatelessWidget {
       ],
     );
 
-    final swipeReply = !message.pending &&
+    final swipeReply =
+        !message.pending &&
         !message.isDeleted &&
         message.kind != ChatMessageKind.system;
 
@@ -203,18 +202,13 @@ class ChatBubble extends StatelessWidget {
                     color: replyingTo
                         ? theme.colors.primary.withValues(alpha: 0.08)
                         : null,
-                    border: Border.all(
-                      color: theme.colors.primary,
-                      width: 1.5,
-                    ),
+                    border: Border.all(color: theme.colors.primary, width: 1.5),
                   )
                 : const BoxDecoration(),
             child: bareContainer
                 ? bubbleBody
                 : DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: bubbleColor,
-                    ),
+                    decoration: BoxDecoration(color: bubbleColor),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(7, 3, 7, 3),
                       child: bubbleBody,
@@ -246,6 +240,7 @@ class ChatBubble extends StatelessWidget {
                       avatarUrl: message.avatarUrl,
                       username: message.username,
                       displayName: message.displayName,
+                      userId: message.userId,
                     ),
                   )
                 else
@@ -281,9 +276,9 @@ class ChatBubble extends StatelessWidget {
     if (message.pending || message.isDeleted) return null;
     return switch (message.kind) {
       ChatMessageKind.text || ChatMessageKind.system => () {
-          final t = (message.body ?? '').trim();
-          return t.isEmpty ? null : t;
-        }(),
+        final t = (message.body ?? '').trim();
+        return t.isEmpty ? null : t;
+      }(),
       ChatMessageKind.sticker => l10n.chatReplySnippetSticker,
       ChatMessageKind.voiceNote => l10n.chatReplySnippetVoice,
     };
@@ -350,10 +345,7 @@ class ChatBubble extends StatelessWidget {
     if (action == 'copy' && copyText != null) {
       await Clipboard.setData(ClipboardData(text: copyText));
       if (!context.mounted) return;
-      showFToast(
-        context: context,
-        title: Text(l10n.chatMessageCopied),
-      );
+      showFToast(context: context, title: Text(l10n.chatMessageCopied));
     }
     if (action == 'delete') onDelete?.call();
   }
@@ -391,32 +383,32 @@ class _ReplyQuote extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-            // softWrap false: ikut lebar teks, jangan tarik bubble ke max.
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '@$handle',
-                  softWrap: false,
-                  style: theme.typography.body.xs2.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colors.primary,
+              // softWrap false: ikut lebar teks, jangan tarik bubble ke max.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '@$handle',
+                    softWrap: false,
+                    style: theme.typography.body.xs2.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: theme.colors.primary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  text,
-                  softWrap: false,
-                  style: theme.typography.body.xs2.copyWith(
-                    color: theme.colors.foreground,
+                  Text(
+                    text,
+                    softWrap: false,
+                    style: theme.typography.body.xs2.copyWith(
+                      color: theme.colors.foreground,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+                ],
+              ),
             ),
           ),
         ),
@@ -485,8 +477,7 @@ class _BubbleBody extends StatelessWidget {
             color: theme.colors.foreground,
             height: 1.25,
           ),
-          onMentionTap: (username) =>
-              UserProfileRouter.open(context, username),
+          onMentionTap: (username) => UserProfileRouter.open(context, username),
         );
     }
   }
@@ -498,12 +489,14 @@ class _ChatBubbleAvatar extends StatelessWidget {
     this.avatarUrl,
     this.username,
     this.displayName,
+    this.userId,
   });
 
   final String name;
   final String? avatarUrl;
   final String? username;
   final String? displayName;
+  final String? userId;
 
   @override
   Widget build(BuildContext context) {
@@ -511,15 +504,14 @@ class _ChatBubbleAvatar extends StatelessWidget {
       name: name.isEmpty ? null : name,
       imageUrl: avatarUrl,
       size: _kChatBubbleAvatarSize,
+      userId: userId,
+      username: username,
     );
     if (!isLinkablePublicUsername(username)) return avatar;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => UserProfileRouter.open(
-        context,
-        username!,
-        displayName: displayName,
-      ),
+      onTap: () =>
+          UserProfileRouter.open(context, username!, displayName: displayName),
       child: avatar,
     );
   }

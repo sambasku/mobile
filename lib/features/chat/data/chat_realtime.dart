@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
@@ -19,12 +20,11 @@ class ChatRealtimeEvent {
 ///
 /// Kosong URL/key → null (chat tetap REST). Gagal subscribe → diam; REST
 /// tetap jalur utama histori + mutasi.
-typedef ChatTypingBroadcastHandler =
-    void Function({
-      required String userId,
-      required String name,
-      required bool typing,
-    });
+typedef ChatTypingBroadcastHandler = void Function({
+  required String userId,
+  required String name,
+  required bool typing,
+});
 
 class ChatRealtime {
   ChatRealtime._(this._client);
@@ -35,6 +35,11 @@ class ChatRealtime {
   RealtimeChannel? _channel;
   RealtimeChannel? _presenceChannel;
   RealtimeChannel? _typingChannel;
+  RealtimeChannel? _appPresenceChannel;
+  String? _appPresenceKey;
+  int _appPresenceGen = 0;
+  Future<void> _appPresenceChain = Future<void>.value();
+  void Function(List<Map<String, dynamic>> payloads)? _onAppPresence;
   final _messageListeners = <void Function(ChatRealtimeEvent event)>{};
 
   static ChatRealtime? tryCreate() {
@@ -145,11 +150,7 @@ class ChatRealtime {
     try {
       await ch.sendBroadcastMessage(
         event: 'typing',
-        payload: {
-          'user_id': userId,
-          'name': name,
-          'typing': typing,
-        },
+        payload: {'user_id': userId, 'name': name, 'typing': typing},
       );
     } catch (e, st) {
       debugPrint('ChatRealtime sendTyping failed: $e\n$st');
@@ -209,6 +210,7 @@ class ChatRealtime {
         debugPrint('ChatRealtime map failed: $e\n$st');
       }
     }
+
     _channel = _client
         .channel('chat-public')
         .onPostgresChanges(
@@ -261,7 +263,105 @@ class ChatRealtime {
           },
         )
         .subscribe();
+  }
 
+  /// Presence app-wide. Bukan [startPresence] (itu hanya layar Chat).
+  ///
+  /// Channel yang sama dan key yang sama tidak dibuat ulang, supaya
+  /// `track` saat resume tidak mengosongkan daftar orang lain.
+  /// [meta] null = hanya dengar (tamu). Tidak memanggil `track`.
+  void startAppPresence({
+    required String presenceKey,
+    Map<String, dynamic>? meta,
+    required void Function(List<Map<String, dynamic>> payloads) onChange,
+  }) {
+    _onAppPresence = onChange;
+    final gen = ++_appPresenceGen;
+    _appPresenceChain = _appPresenceChain.catchError((Object _) {}).then((
+      _,
+    ) async {
+      if (gen != _appPresenceGen) return;
+      if (_appPresenceChannel != null && _appPresenceKey == presenceKey) {
+        await _applyAppTrack(meta);
+        return;
+      }
+      await stopAppPresence();
+      if (gen != _appPresenceGen) return;
+      final ch = _client.channel(
+        'app-online',
+        opts: RealtimeChannelConfig(key: presenceKey),
+      );
+      _appPresenceChannel = ch;
+      _appPresenceKey = presenceKey;
+      ch
+          .onPresenceSync((_) => _emitAppPresence())
+          .onPresenceJoin((_) => _emitAppPresence())
+          .onPresenceLeave((_) => _emitAppPresence())
+          .subscribe((status, [_]) async {
+            if (status != RealtimeSubscribeStatus.subscribed) return;
+            if (gen != _appPresenceGen || _appPresenceChannel != ch) return;
+            await _applyAppTrack(meta);
+            _emitAppPresence();
+          });
+    });
+  }
+
+  Future<void> _applyAppTrack(Map<String, dynamic>? meta) async {
+    final ch = _appPresenceChannel;
+    if (ch == null) return;
+    try {
+      if (meta == null) {
+        await ch.untrack();
+      } else {
+        await ch.track(meta);
+      }
+    } catch (e, st) {
+      debugPrint('ChatRealtime app presence track failed: $e\n$st');
+    }
+  }
+
+  void _emitAppPresence() {
+    final ch = _appPresenceChannel;
+    final listener = _onAppPresence;
+    if (ch == null || listener == null) return;
+    final payloads = <Map<String, dynamic>>[];
+    try {
+      for (final entry in ch.presenceState()) {
+        for (final presence in entry.presences) {
+          payloads.add(presence.payload);
+        }
+      }
+    } catch (e, st) {
+      debugPrint('ChatRealtime app presence read failed: $e\n$st');
+      return;
+    }
+    listener(payloads);
+  }
+
+  /// Lepas jejak sendiri. Channel tetap hidup supaya orang lain masih terlihat.
+  Future<void> untrackAppPresence() async {
+    final ch = _appPresenceChannel;
+    if (ch == null) return;
+    try {
+      await ch.untrack();
+    } catch (e, st) {
+      debugPrint('ChatRealtime app presence untrack failed: $e\n$st');
+    }
+  }
+
+  Future<void> stopAppPresence() async {
+    final ch = _appPresenceChannel;
+    _appPresenceChannel = null;
+    _appPresenceKey = null;
+    if (ch == null) return;
+    try {
+      await ch.untrack();
+    } catch (_) {}
+    try {
+      await _client.removeChannel(ch);
+    } catch (e, st) {
+      debugPrint('ChatRealtime stopAppPresence failed: $e\n$st');
+    }
   }
 
   /// Hanya channel postgres messages - presence/typing channel terpisah.
@@ -272,8 +372,10 @@ class ChatRealtime {
   }
 
   Future<void> dispose() async {
+    _appPresenceGen++;
     await stopTyping();
     await stopPresence();
+    await stopAppPresence();
     await stop();
     await _client.dispose();
   }

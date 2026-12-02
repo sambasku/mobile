@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_person_lifespan.dart';
+import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_photo.dart';
 
 /// Satu baris orang di daftar / hasil pencarian Bejelujor (selalu dalam [FTileGroup]).
@@ -30,23 +31,37 @@ class BejelujorPersonTile extends StatelessWidget with FTileMixin {
       graph.personEvent(person.id, BejelujorEventType.birth),
       graph.personEvent(person.id, BejelujorEventType.death),
     );
+    final metaStyle = theme.typography.body.xs.copyWith(
+      color: theme.colors.mutedForeground,
+      height: 1.15,
+    );
 
     return FTile(
+      style: BejelujorPersonListCompact.tileStyleDelta(),
       title: Text(
         name,
-        style: theme.typography.body.sm.copyWith(
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.typography.body.xs.copyWith(
           fontWeight: FontWeight.w600,
           color: theme.colors.foreground,
+          height: 1.15,
         ),
       ),
-      subtitle: lifespan == null ? null : Text(lifespan),
+      subtitle: lifespan == null
+          ? null
+          : Text(
+              lifespan,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: metaStyle,
+            ),
       prefix: BejelujorPersonPhoto(
-        size: 40,
+        size: BejelujorPersonListCompact.avatarSize,
         localPath: graph.primaryPhotoByPersonId[person.id],
         semanticsLabel: l10n.bejelujorPrimaryPhoto,
         sex: person.sex,
       ),
-      suffix: const Icon(FLucideIcons.chevronRight),
       onPress: onPress,
     );
   }

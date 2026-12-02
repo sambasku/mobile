@@ -64,6 +64,28 @@ class BejelujorHubPage extends ConsumerWidget {
 
     return FScaffold(
       childPad: false,
+      footer: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FButton(
+                variant: FButtonVariant.outline,
+                onPress: () => _importGedcom(context, ref),
+                child: Text(l10n.bejelujorImportGedcom),
+              ),
+              const Gap(8),
+              FButton(
+                onPress: () => _openCreateTreeSheet(context, ref),
+                child: Text(l10n.bejelujorNewTree),
+              ),
+            ],
+          ),
+        ),
+      ),
       child: ProfileHeroShell(
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
@@ -107,28 +129,6 @@ class BejelujorHubPage extends ConsumerWidget {
                       ),
                     ),
                   ),
-          ),
-        ),
-      ),
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FButton(
-                variant: FButtonVariant.outline,
-                onPress: () => _importGedcom(context, ref),
-                child: Text(l10n.bejelujorImportGedcom),
-              ),
-              const Gap(8),
-              FButton(
-                onPress: () => _openCreateTreeSheet(context, ref),
-                child: Text(l10n.bejelujorNewTree),
-              ),
-            ],
           ),
         ),
       ),
@@ -280,10 +280,15 @@ class _BejelujorTreeSkeletonTile extends StatelessWidget with FTileMixin {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.theme;
     return FTile(
       title: Text(l10n.bejelujorTreeSkeletonTitle),
       subtitle: Text(l10n.bejelujorTreeSkeletonMeta),
-      suffix: const Icon(FLucideIcons.chevronRight),
+      suffix: Icon(
+        FLucideIcons.network,
+        size: 20,
+        color: theme.colors.mutedForeground,
+      ),
     );
   }
 }
@@ -296,6 +301,7 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.theme;
     final updated = formatDateTimeIso(item.tree.updatedAt);
     return FTile(
       title: Text(item.tree.title),
@@ -305,7 +311,11 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
           item.personCount,
         ),
       ),
-      suffix: const Icon(FLucideIcons.chevronRight),
+      suffix: Icon(
+        FLucideIcons.network,
+        size: 20,
+        color: theme.colors.mutedForeground,
+      ),
       onPress: () => context.push(BejelujorRouter.treePath(item.tree.id)),
     );
   }

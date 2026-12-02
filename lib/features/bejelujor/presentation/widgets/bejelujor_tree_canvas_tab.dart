@@ -18,6 +18,7 @@ class BejelujorTreeCanvasTab extends ConsumerStatefulWidget {
     super.key,
     required this.treeId,
     required this.graph,
+    this.onCanvasSelectionChanged,
     this.focusPersonRequest,
     required this.onPersonAddRelation,
     required this.onPersonEdit,
@@ -27,6 +28,9 @@ class BejelujorTreeCanvasTab extends ConsumerStatefulWidget {
 
   final String treeId;
   final BejelujorGraphSnapshot graph;
+
+  /// Setiap seleksi kartu berubah (untuk judul overlay).
+  final ValueChanged<String?>? onCanvasSelectionChanged;
   final ValueListenable<String?>? focusPersonRequest;
   final void Function(BejelujorPerson person) onPersonAddRelation;
   final void Function(BejelujorPerson person) onPersonEdit;
@@ -86,9 +90,14 @@ class _BejelujorTreeCanvasTabState
     super.initState();
     _transform = TransformationController();
     _selectedPersonId = ValueNotifier(null);
+    _selectedPersonId.addListener(_publishCanvasSelection);
     _transform.addListener(_onMatrixChanged);
     widget.focusPersonRequest?.addListener(_onFocusPersonRequest);
     _restoreViewportIfNeeded();
+  }
+
+  void _publishCanvasSelection() {
+    widget.onCanvasSelectionChanged?.call(_selectedPersonId.value);
   }
 
   @override
@@ -134,6 +143,8 @@ class _BejelujorTreeCanvasTabState
   @override
   void dispose() {
     widget.focusPersonRequest?.removeListener(_onFocusPersonRequest);
+    _selectedPersonId.removeListener(_publishCanvasSelection);
+    widget.onCanvasSelectionChanged?.call(null);
     _selectedPersonId.dispose();
     _persistTimer?.cancel();
     _transform.dispose();

@@ -17134,7 +17134,7 @@ abstract class AppLocalizations {
   /// No description provided for @bejelujorTransferFormatGedjson.
   ///
   /// In id, this message translates to:
-  /// **'GEDJSON (.json)'**
+  /// **'GEDCOM X (.json)'**
   String get bejelujorTransferFormatGedjson;
 
   /// No description provided for @bejelujorTransferFormatSoon.
@@ -23548,6 +23548,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Foto oleh '**
   String get imageCreditBy;
+
+  /// Label aksesibilitas titik hijau di avatar user yang sedang membuka aplikasi
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang online'**
+  String get presenceOnline;
 
   /// No description provided for @profilePhotoSemantics.
   ///

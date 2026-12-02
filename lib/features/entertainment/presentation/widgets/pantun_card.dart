@@ -65,7 +65,12 @@ class PantunCard extends StatelessWidget {
     final content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        UserAvatar(name: label, imageUrl: pantun.avatarUrl, size: 28),
+        UserAvatar(
+          name: label,
+          imageUrl: pantun.avatarUrl,
+          size: 28,
+          username: pantun.username,
+        ),
         const Gap(8),
         Expanded(
           child: Column(

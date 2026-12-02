@@ -39,6 +39,7 @@ class BejelujorTreePage extends HookConsumerWidget {
     final searchController = useTextEditingController();
     final listSearchFocus = useFocusNode();
     final focusPersonRequest = useMemoized(() => ValueNotifier<String?>(null));
+    final canvasSelectedPersonId = useState<String?>(null);
     final graphAsync = ref.watch(bejelujorGraphProvider(treeId));
 
     useEffect(() => focusPersonRequest.dispose, [focusPersonRequest]);
@@ -97,6 +98,8 @@ class BejelujorTreePage extends HookConsumerWidget {
                       child: BejelujorTreeCanvasTab(
                         treeId: treeId,
                         graph: graph,
+                        onCanvasSelectionChanged: (id) =>
+                            canvasSelectedPersonId.value = id,
                         focusPersonRequest: focusPersonRequest,
                         onPersonAddRelation: (p) => _addRelationFromCanvas(
                           context,
@@ -120,7 +123,7 @@ class BejelujorTreePage extends HookConsumerWidget {
                     IgnorePointer(
                       ignoring: tab.value != 1,
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(12, listTop + 8, 12, 72),
+                        padding: EdgeInsets.fromLTRB(12, listTop + 6, 12, 72),
                         child: BejelujorPersonListTab(
                           graph: graph,
                           searchController: searchController,
@@ -145,7 +148,11 @@ class BejelujorTreePage extends HookConsumerWidget {
                   title: graph.tree.title,
                   showTitle: !canvasSelected,
                   focalPersonLabel: canvasSelected
-                      ? _focalPersonLabel(graph, l10n)
+                      ? _canvasOverlayPersonLabel(
+                          graph,
+                          l10n,
+                          canvasSelectedPersonId.value,
+                        )
                       : null,
                   onPressFocal: canvasSelected
                       ? () => _openFocalPicker(
@@ -262,6 +269,20 @@ class BejelujorTreePage extends HookConsumerWidget {
         focusPersonRequest: focusPersonRequest,
       ),
     );
+  }
+
+  String? _canvasOverlayPersonLabel(
+    BejelujorGraphSnapshot graph,
+    AppLocalizations l10n,
+    String? selectedPersonId,
+  ) {
+    if (selectedPersonId != null) {
+      final selected = graph.personById(selectedPersonId);
+      if (selected != null) {
+        return selected.displayLabel(l10n.bejelujorPersonUnknown);
+      }
+    }
+    return _focalPersonLabel(graph, l10n);
   }
 
   String? _focalPersonLabel(

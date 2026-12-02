@@ -130,7 +130,12 @@ class ThreadMessageRow extends StatelessWidget {
     final content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        UserAvatar(name: label, imageUrl: avatarUrl, size: 28),
+        UserAvatar(
+          name: label,
+          imageUrl: avatarUrl,
+          size: 28,
+          username: username,
+        ),
         const Gap(8),
         Expanded(
           child: Column(
@@ -196,8 +201,9 @@ class ThreadMessageRow extends StatelessWidget {
                       onMentionTap: onMentionTap,
                       style: theme.typography.body.xs.copyWith(
                         height: 1.35,
-                        fontStyle:
-                            isRedacted ? FontStyle.italic : FontStyle.normal,
+                        fontStyle: isRedacted
+                            ? FontStyle.italic
+                            : FontStyle.normal,
                         color: isRedacted
                             ? theme.colors.mutedForeground
                             : theme.colors.foreground,
@@ -207,7 +213,10 @@ class ThreadMessageRow extends StatelessWidget {
                 if (body.trim().isNotEmpty) const Gap(6),
                 media!,
               ],
-              if (footer != null || _showReplyAction || onEdit != null || onDelete != null) ...[
+              if (footer != null ||
+                  _showReplyAction ||
+                  onEdit != null ||
+                  onDelete != null) ...[
                 const Gap(4),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -349,10 +358,7 @@ class _ThreadMetaRow extends StatelessWidget {
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: children,
-      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 }
@@ -515,16 +521,16 @@ class ThreadComposer extends StatelessWidget {
               if (onPickSticker != null)
                 _ThreadComposerIconButton(
                   icon: FLucideIcons.smile,
-                  semanticsLabel:
-                      AppLocalizations.of(context).chatStickerSemantics,
+                  semanticsLabel: AppLocalizations.of(context)
+                      .chatStickerSemantics,
                   enabled: !isSubmitting,
                   onTap: onPickSticker!,
                 ),
               if (onRecordAudio != null)
                 _ThreadComposerIconButton(
                   icon: FLucideIcons.mic,
-                  semanticsLabel:
-                      AppLocalizations.of(context).threadRecordVoice,
+                  semanticsLabel: AppLocalizations.of(context)
+                      .threadRecordVoice,
                   enabled: !isSubmitting,
                   onTap: onRecordAudio!,
                 ),
@@ -587,9 +593,7 @@ class _ThreadSendButtonState extends State<_ThreadSendButton> {
   @override
   Widget build(BuildContext context) {
     final disableAnim = MediaQuery.disableAnimationsOf(context);
-    final dur = disableAnim
-        ? Duration.zero
-        : const Duration(milliseconds: 160);
+    final dur = disableAnim ? Duration.zero : const Duration(milliseconds: 160);
 
     return Semantics(
       button: true,
@@ -602,9 +606,7 @@ class _ThreadSendButtonState extends State<_ThreadSendButton> {
         curve: Curves.easeOutCubic,
         child: Material(
           color: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           child: InkWell(
             customBorder: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
@@ -721,9 +723,7 @@ class ThreadReplyBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colors.secondary,
         borderRadius: BorderRadius.circular(8),
-        border: Border(
-          left: BorderSide(color: theme.colors.primary, width: 3),
-        ),
+        border: Border(left: BorderSide(color: theme.colors.primary, width: 3)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
@@ -884,9 +884,7 @@ class ThreadReplyQuoteBlock extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(color: theme.colors.border, width: 3),
-        ),
+        border: Border(left: BorderSide(color: theme.colors.border, width: 3)),
       ),
       child: Padding(
         padding: const EdgeInsets.only(left: 10),

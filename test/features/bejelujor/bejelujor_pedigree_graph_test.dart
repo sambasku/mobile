@@ -32,7 +32,7 @@ void main() {
         createdAt: '',
         updatedAt: '',
       ),
-      persons: const [],
+      persons: [],
       families: [
         BejelujorFamily(
           id: 'f_solo',
@@ -63,8 +63,8 @@ void main() {
           sortOrder: 0,
         ),
       ],
-      events: const [],
-      primaryPhotoByPersonId: const {},
+      events: [],
+      primaryPhotoByPersonId: {},
     );
 
     final links = bejelujorCanonicalPedigreeChildLinks(snapshot);

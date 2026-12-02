@@ -221,6 +221,7 @@ class _AvatarRing extends StatelessWidget {
         name: entry.username,
         imageUrl: entry.avatarUrl,
         size: size,
+        username: entry.username,
       ),
     );
   }
@@ -276,6 +277,7 @@ FTile leaderboardEntryTile({
           name: entry.username,
           imageUrl: entry.avatarUrl,
           size: 40,
+          username: entry.username,
         ),
       ],
     ),
