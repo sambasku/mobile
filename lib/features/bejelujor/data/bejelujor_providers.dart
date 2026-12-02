@@ -1,10 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/network_providers.dart';
 import '../../auth/presentation/models/auth_status_state.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
 import '../domain/bejelujor_models.dart';
 import 'bejelujor_database.dart';
 import 'bejelujor_repository.dart';
+import 'bejelujor_sync_api.dart';
+import 'bejelujor_sync_engine.dart';
+
+final bejelujorSyncApiProvider = Provider<BejelujorSyncApi>(
+  (ref) => BejelujorSyncApi(ref.watch(dioProvider)),
+);
+
+final bejelujorSyncEngineProvider = FutureProvider<BejelujorSyncEngine>((
+  ref,
+) async {
+  final db = await ref.watch(bejelujorDatabaseProvider.future);
+  final engine = BejelujorSyncEngine(
+    db: db,
+    api: ref.watch(bejelujorSyncApiProvider),
+  );
+  ref.onDispose(engine.dispose);
+  return engine;
+});
 
 /// Null saat tamu. Silsilah tamu tidak terlihat oleh akun yang login.
 String? bejelujorOwnerUserId(AuthStatusState auth) {
