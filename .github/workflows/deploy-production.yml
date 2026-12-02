@@ -5,6 +5,8 @@ name: Deploy (Production)
 # Rollout / submit review tetap manual di masing-masing Console.
 # Build APK dan GitHub Release ditunda (langkahnya dikomentari).
 # Trigger: push tag `vMAJOR.MINOR.PATCH` (contoh `v1.1.1`).
+# flutter analyze dan flutter test tidak diulang di sini. Suite itu sudah
+# jalan di workflow Test pada branch staging.
 #
 # versionName = tag tanpa awalan `v`.
 # versionCode / build number = org variable APP_BUILD_NUMBER (reserve di awal
@@ -42,45 +44,7 @@ env:
   PLAY_PACKAGE_NAME: com.iamutaki.sambasku
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Reject tag that is not vMAJOR.MINOR.PATCH
-        run: |
-          if ! printf '%s' "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "tag must be vMAJOR.MINOR.PATCH" >&2
-            exit 1
-          fi
-
-      - name: Test org build-number script
-        run: node --test scripts/org-build-number.test.mjs
-
-      - name: Test Play version-code resolver (legacy audit)
-        run: node --test scripts/next-play-version-code.test.mjs
-
-      - name: Test Huawei AppGallery uploader
-        run: node --test scripts/upload-huawei-appgallery.test.mjs
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-
-      - name: Resolve dependencies
-        run: flutter pub get
-
-      - name: Analyze
-        run: flutter analyze
-
-      - name: Test
-        run: flutter test
-
   build-and-release:
-    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
@@ -90,6 +54,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Test org build-number script
+        run: node --test scripts/org-build-number.test.mjs
+
+      - name: Test Play version-code resolver (legacy audit)
+        run: node --test scripts/next-play-version-code.test.mjs
+
+      - name: Test Huawei AppGallery uploader
+        run: node --test scripts/upload-huawei-appgallery.test.mjs
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -248,7 +221,7 @@ jobs:
       #     make_latest: "true"
 
   notify:
-    needs: [test, build-and-release]
+    needs: [build-and-release]
     if: always()
     runs-on: ubuntu-latest
     steps:
