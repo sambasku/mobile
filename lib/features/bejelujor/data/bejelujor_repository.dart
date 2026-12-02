@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:sqflite/sqflite.dart';
@@ -23,6 +24,34 @@ class BejelujorRepository {
   String _nowIso() => DateTime.now().toUtc().toIso8601String();
 
   String _newId() => Ulid().toString();
+
+  /// Catat op untuk sinkronisasi. Hanya silsilah online yang menulis outbox.
+  /// `entityKey` = id entity; untuk family_child = `familyId|personId`.
+  Future<void> _enqueue(
+    DatabaseExecutor txn, {
+    required String treeId,
+    required String entity,
+    required String entityKey,
+    required String action,
+    Map<String, Object?>? fields,
+  }) async {
+    final rows = await txn.query(
+      'trees',
+      columns: ['storage_mode'],
+      where: 'id = ?',
+      whereArgs: [treeId],
+    );
+    if (rows.isEmpty || rows.first['storage_mode'] != 'online') return;
+    await txn.insert('sync_outbox', {
+      'op_id': _newId(),
+      'tree_id': treeId,
+      'entity': entity,
+      'entity_key': entityKey,
+      'action': action,
+      'fields_json': fields == null ? null : jsonEncode(fields),
+      'created_at': _nowIso(),
+    });
+  }
 
   Future<List<BejelujorTreeSummary>> listTrees({
     required String? ownerUserId,
@@ -118,15 +147,34 @@ ORDER BY t.updated_at DESC
     required String personB,
     required bool divorced,
   }) async {
-    await _raw.update(
-      'families',
-      {
-        'relation_status': divorced ? 'divorced' : null,
-        'updated_at': _nowIso(),
-      },
-      where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?))',
-      whereArgs: [treeId, personA, personB, personB, personA],
-    );
+    const where =
+        'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?))';
+    final whereArgs = [treeId, personA, personB, personB, personA];
+    final status = divorced ? 'divorced' : null;
+    await _raw.transaction((txn) async {
+      final fams = await txn.query(
+        'families',
+        columns: ['id'],
+        where: where,
+        whereArgs: whereArgs,
+      );
+      await txn.update(
+        'families',
+        {'relation_status': status, 'updated_at': _nowIso()},
+        where: where,
+        whereArgs: whereArgs,
+      );
+      for (final fam in fams) {
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'family',
+          entityKey: fam['id']!.toString(),
+          action: 'upsert',
+          fields: {'relation_status': status},
+        );
+      }
+    });
   }
 
   /// Tanggal dan tempat nikah satu pasangan (event `marr` di family mereka).
@@ -161,32 +209,61 @@ ORDER BY t.updated_at DESC
       limit: 1,
     );
     final now = _nowIso();
-    if (!hasData) {
-      if (existing.isNotEmpty) {
-        await _raw.delete(
+    await _raw.transaction((txn) async {
+      if (!hasData) {
+        if (existing.isNotEmpty) {
+          final id = existing.first['id']!.toString();
+          await txn.delete('events', where: 'id = ?', whereArgs: [id]);
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'event',
+            entityKey: id,
+            action: 'delete',
+          );
+        }
+      } else if (existing.isNotEmpty) {
+        final id = existing.first['id']!.toString();
+        await txn.update(
           'events',
+          {'date_text': date, 'place': plac, 'updated_at': now},
           where: 'id = ?',
-          whereArgs: [existing.first['id']],
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'event',
+          entityKey: id,
+          action: 'upsert',
+          fields: {'date_text': date, 'place': plac},
+        );
+      } else {
+        final id = _newId();
+        await txn.insert('events', {
+          'id': id,
+          'tree_id': treeId,
+          'family_id': familyId,
+          'type': BejelujorEventType.marriage.wire,
+          'date_text': date,
+          'place': plac,
+          'updated_at': now,
+        });
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'event',
+          entityKey: id,
+          action: 'upsert',
+          fields: {
+            'family_id': familyId,
+            'type': BejelujorEventType.marriage.wire,
+            'date_text': date,
+            'place': plac,
+          },
         );
       }
-    } else if (existing.isNotEmpty) {
-      await _raw.update(
-        'events',
-        {'date_text': date, 'place': plac, 'updated_at': now},
-        where: 'id = ?',
-        whereArgs: [existing.first['id']],
-      );
-    } else {
-      await _raw.insert('events', {
-        'id': _newId(),
-        'tree_id': treeId,
-        'family_id': familyId,
-        'type': BejelujorEventType.marriage.wire,
-        'date_text': date,
-        'place': plac,
-        'updated_at': now,
-      });
-    }
+    });
     await _touchTree(treeId);
   }
 
@@ -458,19 +535,34 @@ ORDER BY t.updated_at DESC
     };
     // Jangan INSERT OR REPLACE: itu menghapus baris lama, lalu ON DELETE
     // CASCADE ikut menghapus foto, event, dan link anak.
-    final updated = await _raw.update(
-      'persons',
-      values,
-      where: 'id = ?',
-      whereArgs: [person.id],
-    );
-    if (updated == 0) {
-      await _raw.insert('persons', {
-        'id': person.id,
-        'tree_id': person.treeId,
-        ...values,
-      });
-    }
+    await _raw.transaction((txn) async {
+      final updated = await txn.update(
+        'persons',
+        values,
+        where: 'id = ?',
+        whereArgs: [person.id],
+      );
+      if (updated == 0) {
+        await txn.insert('persons', {
+          'id': person.id,
+          'tree_id': person.treeId,
+          ...values,
+        });
+      }
+      await _enqueue(
+        txn,
+        treeId: person.treeId,
+        entity: 'person',
+        entityKey: person.id,
+        action: 'upsert',
+        fields: {
+          'name': person.name,
+          'sex': person.sex.wire,
+          'is_living': values['is_living'],
+          'notes': person.notes,
+        },
+      );
+    });
     await _touchTree(person.treeId);
     return person.copyWithUpdated(now);
   }
@@ -478,6 +570,37 @@ ORDER BY t.updated_at DESC
   Future<void> deletePerson(String treeId, String personId) async {
     final mediaPaths = await _mediaPathsForPerson(personId);
     await _raw.transaction((txn) async {
+      // Server tidak cascade: setiap baris yang ikut hilang dikirim sebagai op.
+      final events = await txn.query(
+        'events',
+        columns: ['id'],
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [personId],
+      );
+      for (final ev in events) {
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'event',
+          entityKey: ev['id']!.toString(),
+          action: 'delete',
+        );
+      }
+      final links = await txn.query(
+        'family_children',
+        columns: ['family_id'],
+        where: 'person_id = ?',
+        whereArgs: [personId],
+      );
+      for (final link in links) {
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'family_child',
+          entityKey: '${link['family_id']}|$personId',
+          action: 'delete',
+        );
+      }
       await txn.delete('events', where: 'person_id = ?', whereArgs: [personId]);
       await txn.delete(
         'person_contacts',
@@ -506,6 +629,14 @@ ORDER BY t.updated_at DESC
             where: 'id = ?',
             whereArgs: [famId],
           );
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'family',
+            entityKey: famId,
+            action: 'upsert',
+            fields: {'partner1_id': null},
+          );
         }
         if (p2 == personId) {
           await txn.update(
@@ -514,9 +645,24 @@ ORDER BY t.updated_at DESC
             where: 'id = ?',
             whereArgs: [famId],
           );
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'family',
+            entityKey: famId,
+            action: 'upsert',
+            fields: {'partner2_id': null},
+          );
         }
       }
       await txn.delete('persons', where: 'id = ?', whereArgs: [personId]);
+      await _enqueue(
+        txn,
+        treeId: treeId,
+        entity: 'person',
+        entityKey: personId,
+        action: 'delete',
+      );
     });
     for (final path in mediaPaths) {
       await BejelujorMediaStorage.deleteFileIfExists(path);
@@ -590,32 +736,65 @@ ORDER BY t.updated_at DESC
     final now = _nowIso();
     if (!hasData) {
       if (existing.isNotEmpty) {
-        await _raw.delete(
-          'events',
-          where: 'id = ?',
-          whereArgs: [existing.first['id']],
-        );
+        final id = existing.first['id']!.toString();
+        await _raw.transaction((txn) async {
+          await txn.delete('events', where: 'id = ?', whereArgs: [id]);
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'event',
+            entityKey: id,
+            action: 'delete',
+          );
+        });
       }
       await _touchTree(treeId);
       return;
     }
 
     if (existing.isNotEmpty) {
-      await _raw.update(
-        'events',
-        {'date_text': date, 'place': plac, 'updated_at': now},
-        where: 'id = ?',
-        whereArgs: [existing.first['id']],
-      );
+      final id = existing.first['id']!.toString();
+      await _raw.transaction((txn) async {
+        await txn.update(
+          'events',
+          {'date_text': date, 'place': plac, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'event',
+          entityKey: id,
+          action: 'upsert',
+          fields: {'date_text': date, 'place': plac},
+        );
+      });
     } else {
-      await _raw.insert('events', {
-        'id': _newId(),
-        'tree_id': treeId,
-        'person_id': personId,
-        'type': type.wire,
-        'date_text': date,
-        'place': plac,
-        'updated_at': now,
+      final id = _newId();
+      await _raw.transaction((txn) async {
+        await txn.insert('events', {
+          'id': id,
+          'tree_id': treeId,
+          'person_id': personId,
+          'type': type.wire,
+          'date_text': date,
+          'place': plac,
+          'updated_at': now,
+        });
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'event',
+          entityKey: id,
+          action: 'upsert',
+          fields: {
+            'person_id': personId,
+            'type': type.wire,
+            'date_text': date,
+            'place': plac,
+          },
+        );
       });
     }
     await _touchTree(treeId);
@@ -698,6 +877,14 @@ ORDER BY t.updated_at DESC
           'sex': sexForNew().wire,
           'updated_at': now,
         });
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'person',
+          entityKey: targetId,
+          action: 'upsert',
+          fields: {'name': newPersonName?.trim(), 'sex': sexForNew().wire},
+        );
       } else {
         final rows = await txn.query(
           'persons',
@@ -817,47 +1004,100 @@ ORDER BY t.updated_at DESC
       final p2 = famRows.first['partner2_id']?.toString();
       if (_familyPartnerIsGeneParentOf(a, p1, p2, graph) ||
           _familyPartnerIsGeneParentOf(b, p1, p2, graph)) {
-        await txn.insert('families', {
-          'id': _newId(),
-          'tree_id': treeId,
-          'partner1_id': a,
-          'partner2_id': b,
-          'updated_at': now,
-        });
+        await _insertFamily(
+          txn,
+          treeId: treeId,
+          partner1: a,
+          partner2: b,
+          now: now,
+        );
         return;
       }
       if (p1 == null) {
-        await txn.update(
-          'families',
-          {'partner1_id': a, 'partner2_id': b, 'updated_at': now},
-          where: 'id = ?',
-          whereArgs: [famId],
+        await _updateFamilyLinks(
+          txn,
+          treeId: treeId,
+          familyId: famId,
+          fields: {'partner1_id': a, 'partner2_id': b},
+          now: now,
         );
       } else if (p2 == null) {
-        await txn.update(
-          'families',
-          {'partner2_id': b, 'updated_at': now},
-          where: 'id = ?',
-          whereArgs: [famId],
+        await _updateFamilyLinks(
+          txn,
+          treeId: treeId,
+          familyId: famId,
+          fields: {'partner2_id': b},
+          now: now,
         );
       } else {
-        await txn.insert('families', {
-          'id': _newId(),
-          'tree_id': treeId,
-          'partner1_id': a,
-          'partner2_id': b,
-          'updated_at': now,
-        });
+        await _insertFamily(
+          txn,
+          treeId: treeId,
+          partner1: a,
+          partner2: b,
+          now: now,
+        );
       }
     } else {
-      await txn.insert('families', {
-        'id': _newId(),
-        'tree_id': treeId,
-        'partner1_id': a,
-        'partner2_id': b,
-        'updated_at': now,
-      });
+      await _insertFamily(
+        txn,
+        treeId: treeId,
+        partner1: a,
+        partner2: b,
+        now: now,
+      );
     }
+  }
+
+  /// Insert family baru dan catat op-nya. Mengembalikan id family.
+  Future<String> _insertFamily(
+    Transaction txn, {
+    required String treeId,
+    required String partner1,
+    String? partner2,
+    required String now,
+  }) async {
+    final id = _newId();
+    await txn.insert('families', {
+      'id': id,
+      'tree_id': treeId,
+      'partner1_id': partner1,
+      'partner2_id': partner2,
+      'updated_at': now,
+    });
+    await _enqueue(
+      txn,
+      treeId: treeId,
+      entity: 'family',
+      entityKey: id,
+      action: 'upsert',
+      fields: {'partner1_id': partner1, 'partner2_id': partner2},
+    );
+    return id;
+  }
+
+  /// Update kolom link family dan catat op-nya.
+  Future<void> _updateFamilyLinks(
+    Transaction txn, {
+    required String treeId,
+    required String familyId,
+    required Map<String, Object?> fields,
+    required String now,
+  }) async {
+    await txn.update(
+      'families',
+      {...fields, 'updated_at': now},
+      where: 'id = ?',
+      whereArgs: [familyId],
+    );
+    await _enqueue(
+      txn,
+      treeId: treeId,
+      entity: 'family',
+      entityKey: familyId,
+      action: 'upsert',
+      fields: fields,
+    );
   }
 
   Future<void> _linkChild({
@@ -913,25 +1153,21 @@ ORDER BY t.updated_at DESC
     );
 
     if (familyId == null && coParentId != null) {
-      familyId = _newId();
-      await txn.insert('families', {
-        'id': familyId,
-        'tree_id': treeId,
-        'partner1_id': parentId,
-        'partner2_id': coParentId,
-        'updated_at': now,
-      });
+      familyId = await _insertFamily(
+        txn,
+        treeId: treeId,
+        partner1: parentId,
+        partner2: coParentId,
+        now: now,
+      );
     }
 
-    if (familyId == null) {
-      familyId = _newId();
-      await txn.insert('families', {
-        'id': familyId,
-        'tree_id': treeId,
-        'partner1_id': parentId,
-        'updated_at': now,
-      });
-    }
+    familyId ??= await _insertFamily(
+      txn,
+      treeId: treeId,
+      partner1: parentId,
+      now: now,
+    );
 
     await txn.insert('family_children', {
       'family_id': familyId,
@@ -939,6 +1175,14 @@ ORDER BY t.updated_at DESC
       'pedigree': pedigree.wire,
       'sort_order': 0,
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    await _enqueue(
+      txn,
+      treeId: treeId,
+      entity: 'family_child',
+      entityKey: '$familyId|$childId',
+      action: 'upsert',
+      fields: {'pedigree': pedigree.wire, 'sort_order': 0},
+    );
   }
 
   /// Konsolidasi saudara ke satu family pasangan ayah (lihat
@@ -969,6 +1213,13 @@ ORDER BY t.updated_at DESC
           where: 'family_id = ? AND person_id = ?',
           whereArgs: [d.familyId, d.personId],
         );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'family_child',
+          entityKey: '${d.familyId}|${d.personId}',
+          action: 'delete',
+        );
       }
       for (final a in plan.add) {
         await txn.insert('family_children', {
@@ -977,6 +1228,14 @@ ORDER BY t.updated_at DESC
           'pedigree': a.pedigree.wire,
           'sort_order': a.sortOrder,
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'family_child',
+          entityKey: '${a.familyId}|${a.personId}',
+          action: 'upsert',
+          fields: {'pedigree': a.pedigree.wire, 'sort_order': a.sortOrder},
+        );
       }
     });
   }
@@ -1091,7 +1350,19 @@ ORDER BY t.updated_at DESC
     String? title,
     void Function(int done, int total)? onPersonProgress,
   }) async {
-    if (intoTreeId != null) await _requireOwner(intoTreeId, ownerUserId);
+    if (intoTreeId != null) {
+      await _requireOwner(intoTreeId, ownerUserId);
+      // Impor belum menulis outbox; tanpa ini data lokal dan server berbeda.
+      final rows = await _raw.query(
+        'trees',
+        columns: ['storage_mode'],
+        where: 'id = ?',
+        whereArgs: [intoTreeId],
+      );
+      if (rows.isNotEmpty && rows.first['storage_mode'] == 'online') {
+        throw StateError('impor GEDCOM tidak tersedia untuk silsilah online');
+      }
+    }
     return GedcomImporter(_raw).import(
       gedcom: gedcom,
       ownerUserId: ownerUserId,
