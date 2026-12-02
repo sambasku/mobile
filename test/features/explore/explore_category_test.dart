@@ -18,10 +18,20 @@ void main() {
   test('posisi kartu aktif tetap konsisten', () {
     final active = ExploreCategory.all.where((c) => !c.comingSoon).toList();
     expect(active, isNotEmpty);
-    // Anchor urutan = karya sebelum komunitas (komunitas kartu terakhir).
+    // Anchor urutan = komunitas sebelum bejelujor (bejelujor kartu terakhir).
     expect(
-      ExploreCategory.byId('komunitas'),
+      ExploreCategory.byId('bejelujor'),
       active.last,
+    );
+    expect(
+      ExploreCategory.all.indexWhere((c) => c.id == 'karya') <
+          ExploreCategory.all.indexWhere((c) => c.id == 'komunitas'),
+      isTrue,
+    );
+    expect(
+      ExploreCategory.all.indexWhere((c) => c.id == 'komunitas') <
+          ExploreCategory.all.indexWhere((c) => c.id == 'bejelujor'),
+      isTrue,
     );
     expect(
       ExploreCategory.all.indexWhere((c) => c.id == 'acara') <
@@ -60,7 +70,13 @@ void main() {
     );
     // Pengganti: ensiklopedia + hiburan; karya = musik/film; komunitas = direktori.
     expect(
-      ids.containsAll(['ensiklopedia', 'hiburan', 'karya', 'komunitas']),
+      ids.containsAll([
+        'ensiklopedia',
+        'hiburan',
+        'karya',
+        'komunitas',
+        'bejelujor',
+      ]),
       isTrue,
     );
   });

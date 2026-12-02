@@ -366,7 +366,7 @@ void main() {
     });
 
     test('file Harry Potter.ged masuk utuh', () async {
-      final file = File('../tmp/Harry Potter.ged');
+      final file = File('test/features/bejelujor/fixtures/harry_potter.ged');
       final ged = file.readAsStringSync();
       final result = await repo.importGedcom(
         gedcom: ged,
