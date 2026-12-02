@@ -37,7 +37,9 @@ class _HotTopicsPageState extends ConsumerState<HotTopicsPage> {
     final prefs = ref.watch(hotTopicsPrefsProvider);
 
     return FScaffold(
-      childPad: true,
+      // childPad false: baris chip full-bleed seperti Home. Gutter 12
+      // dipasang manual di teks dan daftar, bukan di seluruh scroll view.
+      childPad: false,
       header: FHeader.nested(
         title: Text(hotTopicsTitleForWindow(l10n, prefs.windowDays)),
         prefixes: [
@@ -54,11 +56,14 @@ class _HotTopicsPageState extends ConsumerState<HotTopicsPage> {
       ),
       child: async.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (_, _) => Center(
-          child: Text(
-            l10n.hotTopicsTabEmpty,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
+        error: (_, _) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Center(
+            child: Text(
+              l10n.hotTopicsTabEmpty,
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.mutedForeground,
+              ),
             ),
           ),
         ),
@@ -84,6 +89,7 @@ class _HotTopicsPageState extends ConsumerState<HotTopicsPage> {
                         height: 28,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
                           itemCount: tabs.length,
                           separatorBuilder: (_, _) => const Gap(4),
                           itemBuilder: (context, i) {
@@ -105,89 +111,101 @@ class _HotTopicsPageState extends ConsumerState<HotTopicsPage> {
                           },
                         ),
                       ),
-                      const Gap(8),
-                      Text(
-                        active.blurb,
-                        style: theme.typography.body.xs.copyWith(
-                          color: theme.colors.mutedForeground,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              active.blurb,
+                              style: theme.typography.body.xs.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            ),
+                            if (active.tab.meta.backfillUsed) ...[
+                              const Gap(4),
+                              Text(
+                                hotTopicsBackfillHintForDays(
+                                  l10n,
+                                  active.tab.meta.windowDays >= 7
+                                      ? 7
+                                      : active.tab.meta.windowDays,
+                                ),
+                                style: theme.typography.body.xs.copyWith(
+                                  color: theme.colors.mutedForeground,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                            const Gap(4),
+                            Text(
+                              l10n.hotTopicsMetaSummary(
+                                active.tab.meta.inWindow,
+                                items.length,
+                              ),
+                              style: theme.typography.body.xs.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            ),
+                            if (safeTab == 0) ...[
+                              const Gap(4),
+                              Text(
+                                l10n.hotTopicsViewedDayFootnote,
+                                style: theme.typography.body.xs.copyWith(
+                                  color: theme.colors.mutedForeground,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                      if (active.tab.meta.backfillUsed) ...[
-                        const Gap(4),
-                        Text(
-                          hotTopicsBackfillHintForDays(
-                            l10n,
-                            active.tab.meta.windowDays >= 7
-                                ? 7
-                                : active.tab.meta.windowDays,
-                          ),
-                          style: theme.typography.body.xs.copyWith(
-                            color: theme.colors.mutedForeground,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
-                      const Gap(4),
-                      Text(
-                        l10n.hotTopicsMetaSummary(
-                          active.tab.meta.inWindow,
-                          items.length,
-                        ),
-                        style: theme.typography.body.xs.copyWith(
-                          color: theme.colors.mutedForeground,
-                        ),
-                      ),
-                      if (safeTab == 0) ...[
-                        const Gap(4),
-                        Text(
-                          l10n.hotTopicsViewedDayFootnote,
-                          style: theme.typography.body.xs.copyWith(
-                            color: theme.colors.mutedForeground,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
-                      const Gap(12),
                     ],
                   ),
                 ),
                 if (items.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            FLucideIcons.chartNoAxesColumn,
-                            color: theme.colors.mutedForeground,
-                          ),
-                          const Gap(8),
-                          Text(
-                            l10n.hotTopicsTabEmpty,
-                            style: theme.typography.body.sm.copyWith(
-                              fontWeight: FontWeight.w600,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              FLucideIcons.chartNoAxesColumn,
+                              color: theme.colors.mutedForeground,
                             ),
-                          ),
-                          const Gap(4),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            child: Text(
-                              active.emptyBody,
-                              textAlign: TextAlign.center,
+                            const Gap(8),
+                            Text(
+                              l10n.hotTopicsTabEmpty,
                               style: theme.typography.body.sm.copyWith(
-                                color: theme.colors.mutedForeground,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ),
-                        ],
+                            const Gap(4),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                              ),
+                              child: Text(
+                                active.emptyBody,
+                                textAlign: TextAlign.center,
+                                style: theme.typography.body.sm.copyWith(
+                                  color: theme.colors.mutedForeground,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   )
                 else
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate((context, index) {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: HotTopicListTile(
@@ -197,8 +215,7 @@ class _HotTopicsPageState extends ConsumerState<HotTopicsPage> {
                             showOutsideWindowBadge: true,
                           ),
                         );
-                      },
-                      childCount: items.length,
+                      }, childCount: items.length),
                     ),
                   ),
               ],
@@ -209,13 +226,8 @@ class _HotTopicsPageState extends ConsumerState<HotTopicsPage> {
     );
   }
 
-  List<
-      ({
-        String label,
-        String blurb,
-        HotTopicTab tab,
-        String emptyBody,
-      })> _tabDescriptors(AppLocalizations l10n, HotTopicsBundle data) {
+  List<({String label, String blurb, HotTopicTab tab, String emptyBody})>
+  _tabDescriptors(AppLocalizations l10n, HotTopicsBundle data) {
     return [
       (
         label: l10n.hotTopicsTabHits,

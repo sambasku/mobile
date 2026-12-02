@@ -55,16 +55,55 @@ class WordSuggestionListPage {
   final bool hasMore;
 }
 
+/// Jenis field yang berubah; label tampilan dipetakan di UI (ARB).
+enum WordSuggestionDiffKind {
+  wordClass,
+  definition,
+  translation,
+  example,
+  exampleTranslation,
+  pronunciation,
+  other,
+}
+
 class WordSuggestionFieldDiff {
   const WordSuggestionFieldDiff({
     this.current,
     this.proposed,
     required this.changed,
+    this.kind = WordSuggestionDiffKind.other,
   });
 
   final String? current;
   final String? proposed;
   final bool changed;
+  final WordSuggestionDiffKind kind;
+}
+
+/// Perubahan satu item (makna, contoh, pelafalan). `isNew` = makna baru.
+class WordSuggestionItemDiff {
+  const WordSuggestionItemDiff({
+    this.itemId,
+    this.isNew = false,
+    this.changes = const [],
+  });
+
+  final String? itemId;
+  final bool isNew;
+  final List<WordSuggestionFieldDiff> changes;
+}
+
+/// Daftar nilai yang ditambah / dihapus (relasi, variasi, label, kelompok).
+class WordSuggestionListDiff {
+  const WordSuggestionListDiff({
+    this.added = const [],
+    this.removed = const [],
+  });
+
+  final List<String> added;
+  final List<String> removed;
+
+  bool get isEmpty => added.isEmpty && removed.isEmpty;
 }
 
 class WordSuggestionDetail {
@@ -82,15 +121,15 @@ class WordSuggestionDetail {
     required this.lemmaDiff,
     required this.notesDiff,
     required this.wordTypeDiff,
-    this.meaningsChanged = 0,
-    this.examplesChanged = 0,
-    this.classDiffs = const [],
+    this.meanings = const [],
+    this.examples = const [],
+    this.pronunciations = const [],
     this.categoriesAdded = 0,
     this.categoriesRemoved = 0,
-    this.relationsAdded = 0,
-    this.relationsRemoved = 0,
-    this.variantsAdded = 0,
-    this.variantsRemoved = 0,
+    this.relations = const WordSuggestionListDiff(),
+    this.variants = const WordSuggestionListDiff(),
+    this.usageLabels = const WordSuggestionListDiff(),
+    this.groups = const WordSuggestionListDiff(),
     this.imagesAdded = 0,
     this.imagesRemoved = 0,
     this.proposedChanges = const {},
@@ -111,15 +150,15 @@ class WordSuggestionDetail {
   final WordSuggestionFieldDiff lemmaDiff;
   final WordSuggestionFieldDiff notesDiff;
   final WordSuggestionFieldDiff wordTypeDiff;
-  final int meaningsChanged;
-  final int examplesChanged;
-  final List<WordSuggestionFieldDiff> classDiffs;
+  final List<WordSuggestionItemDiff> meanings;
+  final List<WordSuggestionItemDiff> examples;
+  final List<WordSuggestionItemDiff> pronunciations;
   final int categoriesAdded;
   final int categoriesRemoved;
-  final int relationsAdded;
-  final int relationsRemoved;
-  final int variantsAdded;
-  final int variantsRemoved;
+  final WordSuggestionListDiff relations;
+  final WordSuggestionListDiff variants;
+  final WordSuggestionListDiff usageLabels;
+  final WordSuggestionListDiff groups;
   final int imagesAdded;
   final int imagesRemoved;
 
@@ -131,4 +170,20 @@ class WordSuggestionDetail {
                 : null);
 
   bool get isPending => status == 'pending';
+
+  bool get hasAnyDiff =>
+      lemmaDiff.changed ||
+      notesDiff.changed ||
+      wordTypeDiff.changed ||
+      meanings.isNotEmpty ||
+      examples.isNotEmpty ||
+      pronunciations.isNotEmpty ||
+      categoriesAdded > 0 ||
+      categoriesRemoved > 0 ||
+      !relations.isEmpty ||
+      !variants.isEmpty ||
+      !usageLabels.isEmpty ||
+      !groups.isEmpty ||
+      imagesAdded > 0 ||
+      imagesRemoved > 0;
 }

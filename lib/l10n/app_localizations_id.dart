@@ -3375,6 +3375,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get reviewSuggestionEntryType => 'Jenis entri';
 
   @override
+  String reviewSuggestionMeaningIndex(String index) {
+    return 'Makna $index';
+  }
+
+  @override
+  String get reviewSuggestionMeaningNew => 'Makna baru';
+
+  @override
+  String get reviewSuggestionExampleTranslation => 'Arti contoh';
+
+  @override
+  String reviewSuggestionAdded(String value) {
+    return '+ $value';
+  }
+
+  @override
+  String reviewSuggestionRemoved(String value) {
+    return '- $value';
+  }
+
+  @override
   String reviewSuggestionDiffCount(String label, String count) {
     return '$label: $count perubahan';
   }
@@ -19173,6 +19194,27 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get reviewSuggestionEntryType => 'Jenis entri';
+
+  @override
+  String reviewSuggestionMeaningIndex(String index) {
+    return 'Makna $index';
+  }
+
+  @override
+  String get reviewSuggestionMeaningNew => 'Makna baru';
+
+  @override
+  String get reviewSuggestionExampleTranslation => 'Arti contoh';
+
+  @override
+  String reviewSuggestionAdded(String value) {
+    return '+ $value';
+  }
+
+  @override
+  String reviewSuggestionRemoved(String value) {
+    return '- $value';
+  }
 
   @override
   String reviewSuggestionDiffCount(String label, String count) {

@@ -6093,6 +6093,36 @@ abstract class AppLocalizations {
   /// **'Jenis entri'**
   String get reviewSuggestionEntryType;
 
+  /// Judul grup diff untuk makna ke-N pada detail usulan edit
+  ///
+  /// In id, this message translates to:
+  /// **'Makna {index}'**
+  String reviewSuggestionMeaningIndex(String index);
+
+  /// No description provided for @reviewSuggestionMeaningNew.
+  ///
+  /// In id, this message translates to:
+  /// **'Makna baru'**
+  String get reviewSuggestionMeaningNew;
+
+  /// No description provided for @reviewSuggestionExampleTranslation.
+  ///
+  /// In id, this message translates to:
+  /// **'Arti contoh'**
+  String get reviewSuggestionExampleTranslation;
+
+  /// Baris nilai yang ditambahkan pada detail usulan edit
+  ///
+  /// In id, this message translates to:
+  /// **'+ {value}'**
+  String reviewSuggestionAdded(String value);
+
+  /// Baris nilai yang dihapus pada detail usulan edit
+  ///
+  /// In id, this message translates to:
+  /// **'- {value}'**
+  String reviewSuggestionRemoved(String value);
+
   /// No description provided for @reviewSuggestionDiffCount.
   ///
   /// In id, this message translates to:

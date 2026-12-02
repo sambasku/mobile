@@ -53,27 +53,36 @@ class _HotTopicsSettingsSheetState extends ConsumerState<_HotTopicsSettingsSheet
             style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
           ),
           const Gap(8),
-          FTileGroup(
-            children: [
-              FTile(
-                title: Text(l10n.hotTopicsSettingsWindow),
-                subtitle: Text(_windowLabel(l10n, _windowDays)),
-              ),
-              for (final days in HotTopicsPrefs.allowedWindowDays)
-                FTile(
-                  title: Text(_windowLabel(l10n, days)),
-                  suffix: _windowDays == days
-                      ? Icon(
-                          FLucideIcons.check,
-                          size: 18,
-                          color: theme.colors.primary,
-                        )
-                      : null,
-                  onPress: () => setState(() => _windowDays = days),
-                ),
-            ],
+          Text(
+            l10n.hotTopicsSettingsWindow,
+            style: theme.typography.body.sm.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const Gap(8),
+          SizedBox(
+            height: 32,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: HotTopicsPrefs.allowedWindowDays.length,
+              separatorBuilder: (_, _) => const Gap(6),
+              itemBuilder: (context, i) {
+                final days = HotTopicsPrefs.allowedWindowDays[i];
+                final selected = _windowDays == days;
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _windowDays = days),
+                  child: FBadge(
+                    variant: selected
+                        ? FBadgeVariant.primary
+                        : FBadgeVariant.secondary,
+                    child: Text(_windowLabel(l10n, days)),
+                  ),
+                );
+              },
+            ),
+          ),
+          const Gap(12),
           FTileGroup(
             children: [
               FTile(title: Text(l10n.hotTopicsSettingsLimit)),

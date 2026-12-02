@@ -2531,6 +2531,35 @@
     }
   },
   "reviewSuggestionEntryType": "Jenis entri",
+  "reviewSuggestionMeaningIndex": "Makna {index}",
+  "@reviewSuggestionMeaningIndex": {
+    "description": "Judul grup diff untuk makna ke-N pada detail usulan edit",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSuggestionMeaningNew": "Makna baru",
+  "reviewSuggestionExampleTranslation": "Arti contoh",
+  "reviewSuggestionAdded": "+ {value}",
+  "@reviewSuggestionAdded": {
+    "description": "Baris nilai yang ditambahkan pada detail usulan edit",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSuggestionRemoved": "- {value}",
+  "@reviewSuggestionRemoved": {
+    "description": "Baris nilai yang dihapus pada detail usulan edit",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "reviewSuggestionDiffCount": "{label}: {count} perubahan",
   "@reviewSuggestionDiffCount": {
     "placeholders": {

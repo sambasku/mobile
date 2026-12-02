@@ -221,41 +221,49 @@ class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  hotTopicsTitleForWindow(l10n, prefs.windowDays),
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              if (active.tab.meta.backfillUsed)
-                Flexible(
-                  child: Text(
-                    hotTopicsBackfillHintForDays(
-                      l10n,
-                      prefs.windowDays >= 7 ? prefs.windowDays : 7,
-                    ),
-                    textAlign: TextAlign.end,
-                    style: theme.typography.body.xs.copyWith(
-                      color: theme.colors.mutedForeground,
-                      fontSize: 10,
+        Semantics(
+          button: true,
+          label: l10n.hotTopicsOpenFullList,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => context.push(
+              '${HotTopicsRouter.path}?tab=$safeTab',
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.hotTopicsTitleShort,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-              Semantics(
-                button: true,
-                label: l10n.hotTopicsOpenFullList,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => context.push(
-                    '${HotTopicsRouter.path}?tab=$safeTab',
-                  ),
-                  child: Padding(
+                  if (active.tab.meta.backfillUsed)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 160),
+                        child: Text(
+                          hotTopicsBackfillHintForDays(
+                            l10n,
+                            prefs.windowDays >= 7 ? prefs.windowDays : 7,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: theme.typography.body.xs.copyWith(
+                            color: theme.colors.mutedForeground,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ),
+                  Padding(
                     padding: const EdgeInsets.only(left: 4),
                     child: Icon(
                       FLucideIcons.chevronRight,
@@ -263,9 +271,9 @@ class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
                       color: theme.colors.mutedForeground,
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
         const Gap(4),
