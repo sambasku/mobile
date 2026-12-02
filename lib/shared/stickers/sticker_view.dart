@@ -160,6 +160,7 @@ class _ViewportAwareGifState extends State<_ViewportAwareGif> {
       widget.url,
       width: widget.size,
       height: widget.size,
+      fit: BoxFit.contain,
       filterQuality: FilterQuality.medium,
       gaplessPlayback: true,
       errorBuilder: (_, _, _) => SizedBox(

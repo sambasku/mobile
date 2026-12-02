@@ -221,6 +221,9 @@ class JinyeItem {
     this.displayName,
     this.avatarUrl,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.commentCount = 0,
     this.repostCount = 0,
     this.images = const [],
@@ -241,6 +244,9 @@ class JinyeItem {
   final String? displayName;
   final String? avatarUrl;
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
   final int commentCount;
   final int repostCount;
   final List<JinyeImage> images;
@@ -292,6 +298,9 @@ class JinyeItem {
       displayName: json['display_name'] as String?,
       avatarUrl: json['avatar_url'] as String?,
       isVerifier: json['is_verifier'] as bool? ?? false,
+      isSponsor: json['is_sponsor'] == true,
+      sponsorTier: json['sponsor_tier'] as String?,
+      displayedRoleBadge: json['displayed_role_badge'] as String?,
       commentCount: (json['comment_count'] as num?)?.toInt() ?? 0,
       repostCount: (json['repost_count'] as num?)?.toInt() ?? 0,
       images: images,
@@ -522,6 +531,9 @@ class JinyeComment {
     this.displayName,
     this.avatarUrl,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.status = 'published',
     this.isEdited = false,
     this.stickerId,
@@ -541,6 +553,9 @@ class JinyeComment {
   final String? displayName;
   final String? avatarUrl;
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
   final String status;
   final bool isEdited;
   final String? stickerId;
@@ -571,6 +586,9 @@ class JinyeComment {
       displayName: json['display_name'] as String?,
       avatarUrl: json['avatar_url'] as String?,
       isVerifier: json['is_verifier'] == true,
+      isSponsor: json['is_sponsor'] == true,
+      sponsorTier: json['sponsor_tier'] as String?,
+      displayedRoleBadge: json['displayed_role_badge'] as String?,
       status: json['status'] as String? ?? 'published',
       isEdited: json['is_edited'] == true,
       stickerId: json['sticker_id'] as String?,
@@ -589,6 +607,43 @@ class JinyeComment {
       upvotes: (json['upvotes'] as num?)?.toInt() ?? 0,
       downvotes: (json['downvotes'] as num?)?.toInt() ?? 0,
     );
+  }
+}
+
+/// Status kuota create Jinye (`GET /jinye/create-quota`).
+class JinyeCreateQuotaStatus {
+  const JinyeCreateQuotaStatus({
+    required this.cooldownSeconds,
+    this.availableAt,
+    this.lastCreatedAt,
+  });
+
+  final String? availableAt;
+  final int cooldownSeconds;
+  final String? lastCreatedAt;
+
+  factory JinyeCreateQuotaStatus.fromJson(Map<String, dynamic> json) {
+    return JinyeCreateQuotaStatus(
+      availableAt: json['available_at']?.toString(),
+      cooldownSeconds: (json['cooldown_seconds'] as num?)?.toInt() ?? 300,
+      lastCreatedAt: json['last_created_at']?.toString(),
+    );
+  }
+
+  DateTime? get availableAtDate =>
+      availableAt == null ? null : DateTime.tryParse(availableAt!);
+
+  bool get isReady {
+    final at = availableAtDate;
+    if (at == null) return true;
+    return !at.toUtc().isAfter(DateTime.now().toUtc());
+  }
+
+  Duration get remaining {
+    final at = availableAtDate;
+    if (at == null) return Duration.zero;
+    final diff = at.toUtc().difference(DateTime.now().toUtc());
+    return diff.isNegative ? Duration.zero : diff;
   }
 }
 

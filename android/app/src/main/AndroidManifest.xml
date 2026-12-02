@@ -68,6 +68,10 @@
                 <data android:scheme="sambasku" android:host="app" android:pathPrefix="/words" />
                 <data android:scheme="sambasku" android:host="app" android:pathPrefix="/users" />
                 <data android:scheme="sambasku" android:host="app" android:pathPrefix="/wisata" />
+                <data android:scheme="sambasku" android:host="app" android:pathPrefix="/usaha" />
+                <data android:scheme="sambasku" android:host="app" android:pathPrefix="/acara" />
+                <data android:scheme="sambasku" android:host="app" android:pathPrefix="/explore/place" />
+                <data android:scheme="sambasku" android:host="app" android:pathPrefix="/explore/cuisine" />
                 <data android:scheme="sambasku" android:host="app" android:pathPrefix="/hapus-akun" />
                 <data android:scheme="sambasku" android:host="app" android:pathPrefix="/delete-account" />
             </intent-filter>
@@ -89,10 +93,24 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/words" />
                 <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id/words/.*" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id-SBS/words/.*" />
                 <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/reset-password" />
                 <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/hapus-akun" />
                 <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/users" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id/users/.*" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id-SBS/users/.*" />
                 <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/wisata" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id/wisata/.*" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id-SBS/wisata/.*" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/kuliner" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id/kuliner/.*" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id-SBS/kuliner/.*" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/usaha" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id/usaha/.*" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id-SBS/usaha/.*" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/acara" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id/acara/.*" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id-SBS/acara/.*" />
             </intent-filter>
         </activity>
         <!-- GitHub OAuth tidak memakai RedirectUriReceiverActivity AppAuth.

@@ -10,6 +10,7 @@ import '../../domain/providers/dictionary_domain_providers.dart';
 import '../../domain/usecases/list_words_use_case.dart';
 import '../../domain/usecases/search_words_use_case.dart';
 import '../models/word_list_state.dart';
+import '../providers/letter_words_providers.dart';
 import '../providers/search_history_provider.dart';
 
 part 'word_list_providers.g.dart';
@@ -112,7 +113,11 @@ class WordListNotifier extends _$WordListNotifier {
       return;
     }
 
-    state = state.copyWith(q: q, clearErrorMessage: true);
+    state = state.copyWith(
+      q: q,
+      clearErrorMessage: true,
+      clearLetter: !nextEmpty,
+    );
     _missCommittedQ = null;
     if (nextEmpty) {
       _debounce?.cancel();
@@ -168,6 +173,32 @@ class WordListNotifier extends _$WordListNotifier {
     scheduleMicrotask(() => load(recordMiss: true));
   }
 
+  /// Huruf awal lemma (browse A-Z). Hanya mode Sambas, q kosong.
+  void onLetterChanged(String? rawLetter) {
+    final normalized =
+        rawLetter == null ? null : normalizeLetterParam(rawLetter);
+    if (normalized == state.letter &&
+        !state.isLoading &&
+        state.items.isNotEmpty) {
+      return;
+    }
+    if (state.searchIn != 'lemma' || state.q.trim().isNotEmpty) return;
+    _debounce?.cancel();
+    _dropInFlight();
+    state = state.copyWith(
+      letter: normalized,
+      clearLetter: normalized == null,
+      items: const [],
+      clearNextCursor: true,
+      hasMore: false,
+      isLoading: true,
+      isLoadingMore: false,
+      viaSearch: false,
+      clearErrorMessage: true,
+    );
+    scheduleMicrotask(load);
+  }
+
   /// Filter kategori berubah (#50). Reset + fetch halaman pertama.
   void onCategoryChanged(String? category) {
     if (category == state.category) return;
@@ -203,6 +234,7 @@ class WordListNotifier extends _$WordListNotifier {
     final idleTranslation = searchIn == 'translation' && state.q.trim().isEmpty;
     state = state.copyWith(
       searchIn: searchIn,
+      clearLetter: true,
       items: const [],
       clearNextCursor: true,
       hasMore: false,
@@ -245,6 +277,7 @@ class WordListNotifier extends _$WordListNotifier {
           : await ref.read(listWordsUseCaseProvider)(
               ListWordsParams(
                 q: state.q,
+                letter: state.letter,
                 cursor: state.nextCursor,
                 category: state.category,
               ),
@@ -369,6 +402,7 @@ class WordListNotifier extends _$WordListNotifier {
       final listed = await ref.read(listWordsUseCaseProvider)(
         ListWordsParams(
           q: q,
+          letter: q.trim().isEmpty ? state.letter : null,
           category: state.category,
           cancelToken: token,
         ),

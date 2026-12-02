@@ -28,4 +28,15 @@ extension FColorsX on FColors {
   Color get verifierBlue => brightness == Brightness.dark
       ? const Color(0xFF5B8CFF)
       : const Color(0xFF2A66FF);
+
+  /// Warna lencana sponsor per tier (light/dark). Tier null/`_` → emas.
+  Color sponsorTierColor(String? tier) {
+    final dark = brightness == Brightness.dark;
+    return switch (tier) {
+      'perak' => Color(dark ? 0xFF94A3B8 : 0xFF64748B),
+      'intan' => Color(dark ? 0xFF22D3EE : 0xFF0E7490),
+      'mustika' => Color(dark ? 0xFFA78BFA : 0xFF7C3AED),
+      _ => Color(dark ? 0xFFFBBF24 : 0xFFD97706),
+    };
+  }
 }

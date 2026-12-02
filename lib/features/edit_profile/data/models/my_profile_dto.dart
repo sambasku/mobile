@@ -21,12 +21,16 @@ abstract class MyProfileDto with _$MyProfileDto {
     @Default(true)
     bool notifyStreakReminder,
     @JsonKey(name: 'notify_level_up') @Default(true) bool notifyLevelUp,
+    @JsonKey(name: 'is_verifier') @Default(false) bool isVerifier,
+    @JsonKey(name: 'is_sponsor') @Default(false) bool isSponsor,
+    @JsonKey(name: 'sponsor_tier') String? sponsorTier,
+    @JsonKey(name: 'displayed_role_badge') String? displayedRoleBadge,
     @JsonKey(name: 'username_changed_at') String? usernameChangedAt,
     @JsonKey(name: 'username_change_allowed_at') String? usernameChangeAllowedAt,
     @JsonKey(name: 'username_change_cooldown_days')
     @Default(7)
     int usernameChangeCooldownDays,
-  String? phone,
+    String? phone,
   }) = _MyProfileDto;
 
   factory MyProfileDto.fromJson(Map<String, dynamic> json) =>
@@ -53,6 +57,8 @@ abstract class UpdateMyProfileRequestDto with _$UpdateMyProfileRequestDto {
     bool? notifyStreakReminder,
     @JsonKey(name: 'notify_level_up', includeIfNull: false)
     bool? notifyLevelUp,
+    @JsonKey(name: 'displayed_role_badge', includeIfNull: false)
+    String? displayedRoleBadge,
   }) = _UpdateMyProfileRequestDto;
 
   factory UpdateMyProfileRequestDto.fromJson(Map<String, dynamic> json) =>

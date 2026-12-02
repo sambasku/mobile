@@ -294,6 +294,8 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
   }
 
   Future<void> _done() async {
+    // Invalidate daftar usulan sebelum sheet/pop supaya item baru tayang.
+    ref.invalidate(culinaryProposalsProvider);
     await showAppErrorSheet(
       context,
       title: AppLocalizations.of(context).exploreEditSent,

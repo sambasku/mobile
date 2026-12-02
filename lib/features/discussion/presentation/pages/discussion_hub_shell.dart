@@ -22,7 +22,8 @@ class DiscussionHubShell extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final index = navigationShell.currentIndex;
     final isChat = index == 0;
-    final canPopHub = !isChat && discussionHubCanPop(context);
+    // Tab Chat dulu pakai canPop:false selalu → swipe-back mati; sekarang ikut stack.
+    final canPopHub = isChat ? discussionHubCanPop(context) : (!isChat && discussionHubCanPop(context));
 
     return PopScope(
       canPop: canPopHub,

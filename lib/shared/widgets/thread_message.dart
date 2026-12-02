@@ -31,6 +31,9 @@ class ThreadMessageRow extends StatelessWidget {
     this.displayName,
     this.avatarUrl,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.dateLabel,
     this.metaParts = const [],
     this.isRedacted = false,
@@ -59,6 +62,9 @@ class ThreadMessageRow extends StatelessWidget {
 
   /// true → centang hijau di samping nama.
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
 
   final String body;
 
@@ -108,14 +114,14 @@ class ThreadMessageRow extends StatelessWidget {
     // handle untuk mention (issue: susah mention karena username tak terlihat).
     final showHandle =
         !isRedacted && isLinkablePublicUsername(username) && username != label;
-    final nameStyle = theme.typography.body.sm.copyWith(
+    final nameStyle = theme.typography.body.xs.copyWith(
       fontWeight: FontWeight.w700,
       height: 1.2,
       color: onUsernameTap == null || isRedacted
           ? theme.colors.foreground
           : theme.colors.primary,
     );
-    final metaStyle = theme.typography.body.sm.copyWith(
+    final metaStyle = theme.typography.body.xs.copyWith(
       color: theme.colors.mutedForeground,
       fontSize: 11,
       height: 1.2,
@@ -124,7 +130,12 @@ class ThreadMessageRow extends StatelessWidget {
     final content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        UserAvatar(name: label, imageUrl: avatarUrl, size: 28),
+        UserAvatar(
+          name: label,
+          imageUrl: avatarUrl,
+          size: 28,
+          username: username,
+        ),
         const Gap(8),
         Expanded(
           child: Column(
@@ -136,6 +147,9 @@ class ThreadMessageRow extends StatelessWidget {
                     child: PublicAccountName(
                       label: label,
                       isVerifier: isVerifier,
+                      isSponsor: isSponsor,
+                      sponsorTier: sponsorTier,
+                      displayedRoleBadge: displayedRoleBadge,
                       onTap: onUsernameTap == null || isRedacted
                           ? null
                           : onUsernameTap,
@@ -185,10 +199,11 @@ class ThreadMessageRow extends StatelessWidget {
                       body: body,
                       isRedacted: isRedacted,
                       onMentionTap: onMentionTap,
-                      style: theme.typography.body.sm.copyWith(
+                      style: theme.typography.body.xs.copyWith(
                         height: 1.35,
-                        fontStyle:
-                            isRedacted ? FontStyle.italic : FontStyle.normal,
+                        fontStyle: isRedacted
+                            ? FontStyle.italic
+                            : FontStyle.normal,
                         color: isRedacted
                             ? theme.colors.mutedForeground
                             : theme.colors.foreground,
@@ -198,7 +213,10 @@ class ThreadMessageRow extends StatelessWidget {
                 if (body.trim().isNotEmpty) const Gap(6),
                 media!,
               ],
-              if (footer != null || _showReplyAction || onEdit != null || onDelete != null) ...[
+              if (footer != null ||
+                  _showReplyAction ||
+                  onEdit != null ||
+                  onDelete != null) ...[
                 const Gap(4),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -340,10 +358,7 @@ class _ThreadMetaRow extends StatelessWidget {
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: children,
-      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 }
@@ -506,16 +521,16 @@ class ThreadComposer extends StatelessWidget {
               if (onPickSticker != null)
                 _ThreadComposerIconButton(
                   icon: FLucideIcons.smile,
-                  semanticsLabel:
-                      AppLocalizations.of(context).chatStickerSemantics,
+                  semanticsLabel: AppLocalizations.of(context)
+                      .chatStickerSemantics,
                   enabled: !isSubmitting,
                   onTap: onPickSticker!,
                 ),
               if (onRecordAudio != null)
                 _ThreadComposerIconButton(
                   icon: FLucideIcons.mic,
-                  semanticsLabel:
-                      AppLocalizations.of(context).threadRecordVoice,
+                  semanticsLabel: AppLocalizations.of(context)
+                      .threadRecordVoice,
                   enabled: !isSubmitting,
                   onTap: onRecordAudio!,
                 ),
@@ -578,9 +593,7 @@ class _ThreadSendButtonState extends State<_ThreadSendButton> {
   @override
   Widget build(BuildContext context) {
     final disableAnim = MediaQuery.disableAnimationsOf(context);
-    final dur = disableAnim
-        ? Duration.zero
-        : const Duration(milliseconds: 160);
+    final dur = disableAnim ? Duration.zero : const Duration(milliseconds: 160);
 
     return Semantics(
       button: true,
@@ -593,9 +606,11 @@ class _ThreadSendButtonState extends State<_ThreadSendButton> {
         curve: Curves.easeOutCubic,
         child: Material(
           color: Colors.transparent,
-          shape: const CircleBorder(),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           child: InkWell(
-            customBorder: const CircleBorder(),
+            customBorder: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             onTapDown: widget.isSubmitting
                 ? null
                 : (_) => setState(() => _pressed = true),
@@ -615,7 +630,7 @@ class _ThreadSendButtonState extends State<_ThreadSendButton> {
                 color: widget.isSubmitting
                     ? widget.color.withValues(alpha: 0.5)
                     : widget.color,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Center(
                 child: AnimatedSwitcher(
@@ -708,9 +723,7 @@ class ThreadReplyBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colors.secondary,
         borderRadius: BorderRadius.circular(8),
-        border: Border(
-          left: BorderSide(color: theme.colors.primary, width: 3),
-        ),
+        border: Border(left: BorderSide(color: theme.colors.primary, width: 3)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
@@ -871,9 +884,7 @@ class ThreadReplyQuoteBlock extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(color: theme.colors.border, width: 3),
-        ),
+        border: Border(left: BorderSide(color: theme.colors.border, width: 3)),
       ),
       child: Padding(
         padding: const EdgeInsets.only(left: 10),

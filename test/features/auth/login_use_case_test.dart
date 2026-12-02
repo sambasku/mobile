@@ -49,6 +49,16 @@ class _FakeRepo implements AuthRepository {
   }
 
   @override
+  Future<Either<AuthFailure, AuthSession>> loginWithApple({
+    required String identityToken,
+    String? givenName,
+    String? familyName,
+    List<({String documentType, String documentVersion})>? consents,
+  }) async {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<Either<AuthFailure, void>> register({
     required String name,
     required String email,

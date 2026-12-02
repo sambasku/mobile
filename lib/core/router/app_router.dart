@@ -26,7 +26,8 @@ import '../../features/linked_accounts/linked_accounts_router.dart';
 import '../../features/contribution/contribution_router.dart';
 import '../../features/encyclopedia/encyclopedia_router.dart';
 import '../../features/dictionary/dictionary_router.dart';
-import '../../features/share/domain/word_public_url.dart';
+import '../../features/hot_topics/hot_topics_router.dart';
+import '../../features/share/domain/public_web_link.dart';
 import '../../features/my_contributions/my_contributions_router.dart';
 import '../../features/notification/notification_router.dart';
 import '../../features/explore/explore_router.dart';
@@ -53,6 +54,8 @@ import '../../features/activity/activity_router.dart';
 import '../../features/discussion/discussion_router.dart';
 import '../../features/jinye/jinye_router.dart';
 import '../../features/entertainment/entertainment_router.dart';
+import '../../features/petakate/petakate_router.dart';
+import '../../features/bejelujor/bejelujor_router.dart';
 import '../../features/user_profile/user_profile_router.dart';
 import '../../features/voice/presentation/providers/voice_room_provider.dart';
 import '../../features/voice/presentation/widgets/voice_room_mini_bar.dart';
@@ -90,6 +93,7 @@ class AppRouter {
       ...LinkedAccountsRouter.routes,
       ...AboutRouter.routes,
       ...DictionaryRouter.routes,
+      ...HotTopicsRouter.routes,
         ...EncyclopediaRouter.routes,
       ...ContributionRouter.routes,
       ...MyContributionsRouter.routes,
@@ -103,6 +107,8 @@ class AppRouter {
       ...DiscussionRouter.routes,
       ...JinyeRouter.routes,
       ...EntertainmentRouter.routes,
+      ...PetakateRouter.routes,
+      ...BejelujorRouter.routes,
       ...ReviewRouter.routes,
       ...AdminAnalyticsRouter.routes,
       ...SearchMissRouter.routes,
@@ -236,15 +242,9 @@ class AppRouter {
       return '/delete-account';
     }
 
-    // Link share tempat: /wisata/<slug> → detail Place (entry analytics: link).
-    if (path.startsWith('/wisata/')) {
-      final slug = path.substring('/wisata/'.length);
-      if (slug.isNotEmpty) return '/explore/place/$slug?entry=link';
-    }
-
-    // Link share kata: /id/words/<lemma> → detail native (route /words/:id).
-    final wordLink = nativeWordPathFromPublicLink(state.uri);
-    if (wordLink != null) return wordLink;
+    // HTTPS share web (kata, wisata, kuliner, usaha, acara, profil).
+    final publicWebLink = nativeAppPathFromPublicWebUri(state.uri);
+    if (publicWebLink != null) return publicWebLink;
 
     final onboardingDone = OnboardingPrefs.done;
     final localeChosen = LocalePrefs.chosen;
@@ -301,6 +301,15 @@ class AppRouter {
       }
     }
 
+    // Buat Jinye: wajib login (strip bisa sisa CTA stale setelah logout).
+    if (loc == JinyeRouter.create.path || path == JinyeRouter.create.path) {
+      final isAuth = await _tokenStorage.getIsAuthForGate();
+      if (!isAuth) {
+        tfLog('redirect $loc -> ${AuthRouter.login.path} auth=false');
+        return AuthRouter.login.path;
+      }
+    }
+
     return null;
   }
 
@@ -316,13 +325,12 @@ class AppRouter {
         path == '/hapus-akun') {
       return true;
     }
-    if (path.startsWith('/words/')) return true;
-    if (path.startsWith('/id/words/')) return true;
+    if (nativeAppPathFromPublicWebUri(Uri(path: path)) != null) return true;
     if (path.startsWith('/huruf/')) return true;
-    if (path.startsWith('/users/')) return true;
-    if (path.startsWith('/wisata/')) return true;
     if (path.startsWith('/explore/place/')) return true;
+    if (path.startsWith('/explore/cuisine/')) return true;
     if (path.startsWith('/acara')) return true;
+    if (path.startsWith('/usaha/')) return true;
     if (path.startsWith('/discussions')) return true;
     if (path.startsWith('/jinye')) return true;
     if (path.startsWith('/entertainment')) return true;

@@ -15,6 +15,7 @@ import 'package:record/record.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/permission_helper.dart';
+import '../../../../shared/widgets/audio_trim_editor.dart';
 import '../../../contribution/presentation/utils/invalidate_word_detail.dart';
 import '../../application/wav_trim.dart';
 import '../providers/audio_player_controller.dart';
@@ -839,20 +840,12 @@ class _RecordPronunciationSheetState
     );
   }
 
-  String _fmt(double sec) {
-    final s = sec.floor().clamp(0, 9999);
-    final m = s ~/ 60;
-    final r = s % 60;
-    return '${m.toString().padLeft(2, '0')}:${r.toString().padLeft(2, '0')}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final dialectsAsync = ref.watch(wordDialectsProvider(widget.languageId));
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final isExample = widget.exampleId != null;
-    final selectionSec = (_range.end - _range.start).clamp(0.0, _totalSec);
     final l10n = AppLocalizations.of(context);
     final hintMax = isExample
         ? l10n.dictRecMaxSecondsHint(_maxSeconds)
@@ -1036,63 +1029,15 @@ class _RecordPronunciationSheetState
               ],
               if (_phase == _RecordPhase.trim ||
                   _phase == _RecordPhase.submitting) ...[
-                Text(
-                  l10n.dictRecTrim,
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                AudioTrimEditor(
+                  peaks: _peaks,
+                  totalSec: _totalSec,
+                  range: _range,
+                  minSelectionSec: _minSelectionSec,
+                  busy: _trimBusy,
+                  enabled: _phase != _RecordPhase.submitting,
+                  onChanged: _onRangeChanged,
                 ),
-                const Gap(4),
-                Text(
-                  _trimBusy
-                      ? l10n.dictRecPreparingEditor
-                      : '${l10n.dictRecTrimRange(_fmt(selectionSec), _fmt(_totalSec))} '
-                            '${l10n.dictRecTrimSelectionLabel}',
-                  style: theme.typography.body.sm.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
-                ),
-                if (!_trimBusy && _totalSec > 0) ...[
-                  const Gap(8),
-                  SizedBox(
-                    height: 64,
-                    width: double.infinity,
-                    child: CustomPaint(
-                      painter: _WavformPainter(
-                        peaks: _peaks,
-                        selectionStart: (_range.start / _totalSec).clamp(
-                          0.0,
-                          1.0,
-                        ),
-                        selectionEnd: (_range.end / _totalSec).clamp(0.0, 1.0),
-                        barColor: theme.colors.mutedForeground.withValues(
-                          alpha: 0.35,
-                        ),
-                        selectedColor: theme.colors.primary,
-                        trackColor: theme.colors.secondary,
-                      ),
-                    ),
-                  ),
-                  if (_peaks.isEmpty) ...[
-                    const Gap(4),
-                    Text(
-                      l10n.dictRecWaveformUnavailable,
-                      style: theme.typography.body.xs.copyWith(
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                  ],
-                  RangeSlider(
-                    values: _range,
-                    min: 0,
-                    max: _totalSec,
-                    divisions: (_totalSec * 20).clamp(10, 600).round(),
-                    labels: RangeLabels(_fmt(_range.start), _fmt(_range.end)),
-                    onChanged: _phase == _RecordPhase.submitting
-                        ? null
-                        : _onRangeChanged,
-                  ),
-                ],
                 const Gap(8),
                 FButton(
                   variant: FButtonVariant.outline,
@@ -1205,7 +1150,7 @@ class _RecordRoundButton extends StatelessWidget {
                   width: 76,
                   height: 76,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: _red.withValues(alpha: 0.35),
                       width: 4,
@@ -1218,7 +1163,7 @@ class _RecordRoundButton extends StatelessWidget {
                     height: recording ? 28 : 52,
                     decoration: BoxDecoration(
                       color: _red,
-                      borderRadius: BorderRadius.circular(recording ? 6 : 26),
+                      borderRadius: BorderRadius.circular(recording ? 6 : 12),
                     ),
                   ),
                 ),
@@ -1239,79 +1184,5 @@ class _RecordRoundButton extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-/// Waveform batang + highlight rentang seleksi.
-class _WavformPainter extends CustomPainter {
-  _WavformPainter({
-    required this.peaks,
-    required this.selectionStart,
-    required this.selectionEnd,
-    required this.barColor,
-    required this.selectedColor,
-    required this.trackColor,
-  });
-
-  final List<double> peaks;
-  final double selectionStart;
-  final double selectionEnd;
-  final Color barColor;
-  final Color selectedColor;
-  final Color trackColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(8)),
-      Paint()..color = trackColor.withValues(alpha: 0.5),
-    );
-
-    if (peaks.isEmpty || size.width <= 0 || size.height <= 0) return;
-
-    final n = peaks.length;
-    const gap = 1.0;
-    final barW = math.max(1.0, (size.width - gap * (n - 1)) / n);
-    final midY = size.height / 2;
-    final maxH = size.height * 0.85;
-
-    for (var i = 0; i < n; i++) {
-      final t = (i + 0.5) / n;
-      final inSel = t >= selectionStart && t <= selectionEnd;
-      final h = math.max(2.0, peaks[i] * maxH);
-      final x = i * (barW + gap);
-      final paint = Paint()
-        ..color = inSel ? selectedColor : barColor
-        ..style = PaintingStyle.fill;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(x + barW / 2, midY),
-            width: barW,
-            height: h,
-          ),
-          const Radius.circular(1),
-        ),
-        paint,
-      );
-    }
-
-    final x0 = selectionStart * size.width;
-    final x1 = selectionEnd * size.width;
-    final edge = Paint()
-      ..color = selectedColor
-      ..strokeWidth = 2;
-    canvas.drawLine(Offset(x0, 0), Offset(x0, size.height), edge);
-    canvas.drawLine(Offset(x1, 0), Offset(x1, size.height), edge);
-  }
-
-  @override
-  bool shouldRepaint(covariant _WavformPainter oldDelegate) {
-    return oldDelegate.peaks != peaks ||
-        oldDelegate.selectionStart != selectionStart ||
-        oldDelegate.selectionEnd != selectionEnd ||
-        oldDelegate.barColor != barColor ||
-        oldDelegate.selectedColor != selectedColor;
   }
 }

@@ -2,6 +2,14 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/network/network_providers.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../event/presentation/providers/event_browse_providers.dart';
+import '../../../event/presentation/providers/event_proposals_provider.dart';
+import '../../../explore/presentation/providers/cuisine_providers.dart';
+import '../../../explore/presentation/providers/places_browse_providers.dart';
+import '../../../explore/presentation/providers/places_providers.dart';
+import '../../../layanan/presentation/layanan_providers.dart';
+import '../../../usaha/presentation/providers/usaha_browse_providers.dart';
+import '../../../usaha/presentation/providers/usaha_providers.dart';
 import '../../data/repositories/exploration_review_repository_impl.dart';
 import '../../domain/entities/exploration_proposal.dart';
 import '../../domain/repositories/exploration_review_repository.dart';
@@ -94,4 +102,51 @@ void invalidateExplorationReview(
   ref.invalidate(explorationHasPendingProvider(domain));
   // Invalidate semua varian filter list (periksa/riwayat + q).
   ref.invalidate(explorationListProvider);
+}
+
+/// Invalidate daftar usulan milik user setelah approve/reject (status berubah).
+/// Place usulan pakai state lokal di halaman - tidak ada Riverpod.
+void invalidateExplorationMineProposals(
+  WidgetRef ref,
+  ExplorationReviewDomain domain,
+) {
+  switch (domain) {
+    case ExplorationReviewDomain.usaha:
+      ref.invalidate(usahaProposalsControllerProvider);
+    case ExplorationReviewDomain.event:
+      ref.invalidate(eventProposalsControllerProvider);
+    case ExplorationReviewDomain.culinary:
+      ref.invalidate(culinaryProposalsProvider);
+    case ExplorationReviewDomain.layanan:
+      ref.invalidate(layananMineProvider);
+    case ExplorationReviewDomain.place:
+      break;
+  }
+}
+
+/// Setelah usulan disetujui dan item terbit: hard-miss L1 (wisata/kuliner)
+/// lalu invalidate katalog publik supaya item baru di atas tanpa tunggu TTL.
+Future<void> invalidateExplorationPublishedCatalog(
+  WidgetRef ref,
+  ExplorationReviewDomain domain,
+) async {
+  switch (domain) {
+    case ExplorationReviewDomain.place:
+      try {
+        await ref.read(placesRefreshProvider.future);
+      } catch (_) {}
+      ref.invalidate(placesProvider);
+      ref.invalidate(placesBrowseProvider);
+    case ExplorationReviewDomain.culinary:
+      try {
+        await ref.read(cuisineRefreshProvider.future);
+      } catch (_) {}
+      ref.invalidate(cuisineProvider);
+    case ExplorationReviewDomain.usaha:
+      ref.invalidate(usahaBrowseProvider);
+    case ExplorationReviewDomain.event:
+      ref.invalidate(eventBrowseProvider);
+    case ExplorationReviewDomain.layanan:
+      ref.invalidate(layananBrowseProvider);
+  }
 }

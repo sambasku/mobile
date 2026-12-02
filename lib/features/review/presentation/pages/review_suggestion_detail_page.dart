@@ -190,18 +190,24 @@ class _SuggestionDetailBodyState extends ConsumerState<_SuggestionDetailBody> {
             current: detail.wordTypeDiff.current,
             proposed: detail.wordTypeDiff.proposed,
           ),
-        for (final klass in detail.classDiffs)
-          _DiffRow(
-            label: AppLocalizations.of(context).suggestWordClassLabelShort,
-            current: klass.current,
-            proposed: klass.proposed,
+        for (var i = 0; i < detail.meanings.length; i++)
+          _ItemDiffGroup(
+            title: detail.meanings[i].isNew
+                ? AppLocalizations.of(context).reviewSuggestionMeaningNew
+                : AppLocalizations.of(context).reviewSuggestionMeaningIndex(
+                    '${i + 1}',
+                  ),
+            item: detail.meanings[i],
           ),
-        if (detail.meaningsChanged > 0)
-          _CountRow(label: AppLocalizations.of(context).shareSectionMeaning, count: detail.meaningsChanged),
-        if (detail.examplesChanged > 0)
-          _CountRow(
-            label: AppLocalizations.of(context).suggestCategoryChangeExample,
-            count: detail.examplesChanged,
+        for (final item in detail.examples)
+          _ItemDiffGroup(
+            title: AppLocalizations.of(context).historyFieldExample,
+            item: item,
+          ),
+        for (final item in detail.pronunciations)
+          _ItemDiffGroup(
+            title: AppLocalizations.of(context).historyFieldPronunciation,
+            item: item,
           ),
         if (detail.categoriesAdded > 0 || detail.categoriesRemoved > 0)
           _CountRow(
@@ -210,38 +216,29 @@ class _SuggestionDetailBodyState extends ConsumerState<_SuggestionDetailBody> {
             detail:
                 '+${detail.categoriesAdded} / -${detail.categoriesRemoved}',
           ),
-        if (detail.relationsAdded > 0 || detail.relationsRemoved > 0)
-          _CountRow(
-            label: AppLocalizations.of(context).historyFieldRelation,
-            count: detail.relationsAdded + detail.relationsRemoved,
-            detail: '+${detail.relationsAdded} / -${detail.relationsRemoved}',
-          ),
-        if (detail.variantsAdded > 0 || detail.variantsRemoved > 0)
-          _CountRow(
-            label: AppLocalizations.of(context).historyFieldVariant,
-            count: detail.variantsAdded + detail.variantsRemoved,
-            detail: '+${detail.variantsAdded} / -${detail.variantsRemoved}',
-          ),
+        _ListDiffBlock(
+          label: AppLocalizations.of(context).historyFieldRelation,
+          diff: detail.relations,
+        ),
+        _ListDiffBlock(
+          label: AppLocalizations.of(context).historyFieldVariant,
+          diff: detail.variants,
+        ),
+        _ListDiffBlock(
+          label: AppLocalizations.of(context).historyFieldUsageLabels,
+          diff: detail.usageLabels,
+        ),
+        _ListDiffBlock(
+          label: AppLocalizations.of(context).historyFieldGroups,
+          diff: detail.groups,
+        ),
         if (detail.imagesAdded > 0 || detail.imagesRemoved > 0)
           _CountRow(
             label: AppLocalizations.of(context).historyFieldImage,
             count: detail.imagesAdded + detail.imagesRemoved,
             detail: '+${detail.imagesAdded} / -${detail.imagesRemoved}',
           ),
-        if (!detail.lemmaDiff.changed &&
-            !detail.notesDiff.changed &&
-            !detail.wordTypeDiff.changed &&
-            detail.classDiffs.isEmpty &&
-            detail.meaningsChanged == 0 &&
-            detail.examplesChanged == 0 &&
-            detail.categoriesAdded == 0 &&
-            detail.categoriesRemoved == 0 &&
-            detail.relationsAdded == 0 &&
-            detail.relationsRemoved == 0 &&
-            detail.variantsAdded == 0 &&
-            detail.variantsRemoved == 0 &&
-            detail.imagesAdded == 0 &&
-            detail.imagesRemoved == 0)
+        if (!detail.hasAnyDiff)
           Text(
             AppLocalizations.of(context).reviewSuggestionNoDiff,
             style: theme.typography.body.sm.copyWith(
@@ -332,6 +329,95 @@ class _DiffRow extends StatelessWidget {
           : AppLocalizations.of(context).reviewSuggestionProposedEmpty,
             style: theme.typography.body.sm,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+String _kindLabel(AppLocalizations l10n, WordSuggestionDiffKind kind) =>
+    switch (kind) {
+      WordSuggestionDiffKind.wordClass => l10n.suggestWordClassLabelShort,
+      WordSuggestionDiffKind.definition => l10n.historyFieldDefinition,
+      WordSuggestionDiffKind.translation => l10n.historyFieldTranslation,
+      WordSuggestionDiffKind.example => l10n.historyFieldExample,
+      WordSuggestionDiffKind.exampleTranslation =>
+        l10n.reviewSuggestionExampleTranslation,
+      WordSuggestionDiffKind.pronunciation => l10n.historyFieldPronunciation,
+      WordSuggestionDiffKind.other => l10n.historyFieldMeaning,
+    };
+
+/// Satu item (makna / contoh / pelafalan) dengan baris Sekarang/Usulan per field.
+class _ItemDiffGroup extends StatelessWidget {
+  const _ItemDiffGroup({required this.title, required this.item});
+
+  final String title;
+  final WordSuggestionItemDiff item;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: theme.typography.body.md.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const Gap(8),
+          for (final change in item.changes)
+            _DiffRow(
+              label: _kindLabel(l10n, change.kind),
+              current: change.current,
+              proposed: change.proposed,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Daftar nilai ditambah (+) / dihapus (-). Kosong = tidak tampil.
+class _ListDiffBlock extends StatelessWidget {
+  const _ListDiffBlock({required this.label, required this.diff});
+
+  final String label;
+  final WordSuggestionListDiff diff;
+
+  @override
+  Widget build(BuildContext context) {
+    if (diff.isEmpty) return const SizedBox.shrink();
+    final theme = context.theme;
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: theme.typography.body.sm.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const Gap(4),
+          for (final v in diff.removed)
+            Text(
+              l10n.reviewSuggestionRemoved(v),
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.mutedForeground,
+              ),
+            ),
+          for (final v in diff.added)
+            Text(
+              l10n.reviewSuggestionAdded(v),
+              style: theme.typography.body.sm,
+            ),
         ],
       ),
     );

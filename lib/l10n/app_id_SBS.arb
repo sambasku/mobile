@@ -1132,6 +1132,38 @@
   "aboutVerifiersBody": "Memeriksa usulan sebelum tayang.",
   "aboutSponsorsSectionTitle": "Sponsor & Mitra",
   "aboutSponsorsTooltip": "Sponsor: pemberi dana atau barang untuk biaya operasional (domain, server, honorarium). Mitra: rekan kerja sama yang berkontribusi dana, tenaga, materi, atau data. Nama semua pendukung kami cantumkan sebagai apresiasi atas dukungannya.",
+  "aboutSponsorsHeroSubtitle": "Yang mendukung operasional SambasKu.",
+  "@aboutSponsorsHeroSubtitle": {
+    "description": "Subtitle band kaca hero halaman Sponsor"
+  },
+  "aboutSponsorsEmptyTitle": "Belum ada sponsor untuk saat ini",
+  "@aboutSponsorsEmptyTitle": {
+    "description": "Empty state daftar sponsor kosong"
+  },
+  "aboutSponsorsCtaTitle": "Ingin mendukung SambasKu?",
+  "@aboutSponsorsCtaTitle": {
+    "description": "Judul CTA soft di tab Sponsor"
+  },
+  "aboutSponsorsCtaBody": "Kenali peluang kerja sama dan berbagai bentuk dukungan yang bisa kamu berikan.",
+  "@aboutSponsorsCtaBody": {
+    "description": "Body CTA soft di tab Sponsor"
+  },
+  "aboutSponsorsCtaAction": "Lihat peluang kerja sama",
+  "@aboutSponsorsCtaAction": {
+    "description": "CTA ke halaman form sponsorship"
+  },
+  "aboutSponsorshipFormTitle": "Sponsorship",
+  "@aboutSponsorshipFormTitle": {
+    "description": "Judul halaman form/penawaran sponsorship"
+  },
+  "aboutSponsorshipFormComingSoon": "Konten akan segera hadir. Nanti di sini ada penawaran dan manfaat yang kamu dapat.",
+  "@aboutSponsorshipFormComingSoon": {
+    "description": "Placeholder body halaman sponsorship form"
+  },
+  "aboutTeamHeroSubtitle": "Orang-orang yang merawat SambasKu.",
+  "@aboutTeamHeroSubtitle": {
+    "description": "Subtitle band kaca hero halaman Tim Kami"
+  },
   "aboutTeamCoreTitle": "Inti Tim",
   "aboutContributorsLoadMore": "Muat lebih banyak",
   "aboutOpenWebsiteFailed": "Tidak bisa membuka website",
@@ -1805,6 +1837,35 @@
   "reviewSuggestionCurrent": "Sekarang: {value}",
   "reviewSuggestionProposed": "Usulan: {value}",
   "reviewSuggestionEntryType": "Jenis entri",
+  "reviewSuggestionMeaningIndex": "Makna {index}",
+  "@reviewSuggestionMeaningIndex": {
+    "description": "Judul grup diff untuk makna ke-N pada detail usulan edit",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSuggestionMeaningNew": "Makna baru",
+  "reviewSuggestionExampleTranslation": "Arti contoh",
+  "reviewSuggestionAdded": "+ {value}",
+  "@reviewSuggestionAdded": {
+    "description": "Baris nilai yang ditambahkan pada detail usulan edit",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSuggestionRemoved": "- {value}",
+  "@reviewSuggestionRemoved": {
+    "description": "Baris nilai yang dihapus pada detail usulan edit",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "reviewSuggestionDiffCount": "{label}: {count} perubahan",
   "reviewSuggestionDiffValue": "{label}: {value}",
   "reviewChangeHintLemma": "lemma",
@@ -2376,13 +2437,57 @@
   "dictListTitle": "Daftar Kata A-Z",
   "dictLangSambas": "Sambas",
   "dictLangIndonesia": "Indonesia",
+  "dictSearchDirectionToIndonesia": "Sambas → Indonesia",
+  "@dictSearchDirectionToIndonesia": {
+    "description": "Label toggle arah pencarian saat mode lemma Sambas; ketuk ganti ke Indonesia"
+  },
+  "dictSearchDirectionToSambas": "Indonesia → Sambas",
+  "@dictSearchDirectionToSambas": {
+    "description": "Label toggle arah pencarian saat mode terjemahan; ketuk ganti ke Sambas"
+  },
+  "dictSearchDirectionToIndonesiaShort": "SBS → IDN",
+  "@dictSearchDirectionToIndonesiaShort": {
+    "description": "Label ringkas toggle arah di app bar (mode lemma)"
+  },
+  "dictSearchDirectionToSambasShort": "IDN → SBS",
+  "@dictSearchDirectionToSambasShort": {
+    "description": "Label ringkas toggle arah di app bar (mode terjemahan)"
+  },
+  "dictSearchDirectionToggleSemanticsToIndonesia": "Arah pencarian Sambas. Ketuk untuk cari makna bahasa Indonesia.",
+  "@dictSearchDirectionToggleSemanticsToIndonesia": {
+    "description": "Semantics tombol toggle arah pencarian (mode lemma)"
+  },
+  "dictSearchDirectionToggleSemanticsToSambas": "Arah pencarian Indonesia. Ketuk untuk cari lemma bahasa Sambas.",
+  "@dictSearchDirectionToggleSemanticsToSambas": {
+    "description": "Semantics tombol toggle arah pencarian (mode terjemahan)"
+  },
   "dictSearchIndonesianHint": "Cari kata Indonesia...",
-  "dictSearchSambasHint": "Cari atau saring kata Sambas...",
+  "dictSearchSambasHint": "Cari kata Sambas...",
   "dictSearchCommitHint": "Tekan Enter atau Cari untuk mencatat kata yang belum ada.",
   "@dictSearchCommitHint": {
     "description": "Hint commit search miss di daftar kata (bukan tiap ketikan)"
   },
   "dictCategory": "Kategori",
+  "dictWordListHeaderTitle": "Cari kata",
+  "@dictWordListHeaderTitle": {
+    "description": "Judul app bar halaman daftar/cari kata (bukan A-Z)"
+  },
+  "dictCategoryDrawerTitle": "Kategori",
+  "@dictCategoryDrawerTitle": {
+    "description": "Judul drawer filter kategori di halaman cari kata"
+  },
+  "dictCategoryDrawerAll": "Semua kategori",
+  "@dictCategoryDrawerAll": {
+    "description": "Opsi hapus filter kategori di drawer"
+  },
+  "dictCategoryFilterOpen": "Filter kategori",
+  "@dictCategoryFilterOpen": {
+    "description": "Semantics tombol buka drawer kategori di app bar"
+  },
+  "dictCategoryDrawerApply": "Terapkan",
+  "@dictCategoryDrawerApply": {
+    "description": "Tombol terapkan filter kategori di drawer kanan"
+  },
   "dictSearchIndonesianEmpty": "Ketik kata Indonesia untuk mencari terjemahannya di Sambas.",
   "dictNoPublishedWord": "Belum ada kata terbit.",
   "dictNoMatchFor": "Tidak ada kata untuk \"{query}\"",
@@ -2468,6 +2573,22 @@
     "description": "Subtitle empty tab Cek"
   },
   "hotTopicsBackfillHint": "Sebagian dari 7 hari terakhir.",
+  "hotTopicsTitleShort": "Sorotan",
+  "hotTopicsTitleWindow24h": "Sorotan 24 jam terakhir",
+  "hotTopicsTitleWindow7d": "Sorotan 7 hari terakhir",
+  "hotTopicsTitleWindow30d": "Sorotan 30 hari terakhir",
+  "hotTopicsOpenFullList": "Lihat semua sorotan",
+  "hotTopicsSettingsTitle": "Atur tampilan",
+  "hotTopicsSettingsWindow": "Jendela waktu",
+  "hotTopicsSettingsWindow24h": "24 jam terakhir",
+  "hotTopicsSettingsWindow7d": "7 hari terakhir",
+  "hotTopicsSettingsWindow30d": "30 hari terakhir",
+  "hotTopicsSettingsLimit": "Jumlah baris",
+  "hotTopicsSettingsLimitCount": "{count} baris",
+  "hotTopicsBackfillHintDays": "Sebagian dari {days} hari terakhir.",
+  "hotTopicsMetaSummary": "{inWindow} dalam jendela · {shown} ditampilkan",
+  "hotTopicsOutsideWindow": "Luar jendela",
+  "hotTopicsViewedDayFootnote": "Hit Terpopuler pakai hari kalender WIB, bukan jam.",
   "hotTopicsProposedSubtitle": "Usulan baru",
   "hotTopicsEmptySlot": "-",
   "hotTopicsViewCount": "{count}× dibuka",
@@ -2601,6 +2722,7 @@
   "authReadFullDoc": "Baca dokumen lengkap di SambasKu",
   "authRegisterWithGoogle": "Daftar dengan Google",
   "authRegisterWithFacebook": "Daftar dengan Facebook",
+  "authRegisterWithGithub": "Daftar dengan GitHub",
   "authHaveAccount": "Sudah punya akun? Masuk",
   "authRegisterCanceled": "Daftar dibatalkan",
   "authLegalLoadFailed": "Gagal memuat dokumen legal",
@@ -2645,6 +2767,10 @@
   "authFacebookFailed": "Tidak bisa masuk dengan Facebook. Coba lagi.",
   "authGithubUnavailable": "Masuk dengan GitHub belum siap di perangkat ini. Coba lagi dalam beberapa saat.",
   "authGithubFailed": "Tidak bisa masuk dengan GitHub. Coba lagi.",
+  "authSignInWithApple": "Masuk dengan Apple",
+  "authRegisterWithApple": "Daftar dengan Apple",
+  "authAppleUnavailable": "Masuk dengan Apple belum siap di perangkat ini.",
+  "authAppleFailed": "Tidak bisa masuk dengan Apple. Coba lagi.",
   "authTermsTitle": "Syarat dan Ketentuan",
   "authPrivacyTitle": "Kebijakan Privasi",
   "authRegisterFailed": "Registrasi gagal",
@@ -2665,7 +2791,9 @@
   "feedKindVote": "Penilaian",
   "feedKindDiscussion": "Diskusi",
   "feedKindImage": "Foto",
-  "feedKindAudio": "Suara",
+  "feedKindAudio": "Rekaman suara",
+  "feedBodyAudioOnly": "Rekaman suara",
+  "feedAudioPreviewSemantics": "Pratinjau rekaman suara",
   "feedKindPronunciation": "Cara baca",
   "feedKindExample": "Contoh",
   "feedKindSearchMiss": "Kata tidak ditemukan",
@@ -2906,6 +3034,7 @@
   "commonLoginRequiredShort": "Masuk",
   "commonSkeletonLemma": "lemma contoh",
   "providerGoogle": "Google",
+  "providerApple": "Apple",
   "providerFacebook": "Facebook",
   "providerGithub": "GitHub",
   "notificationTypeApproved": "Disetujui",
@@ -3367,12 +3496,12 @@
   "karyaFormTitleHintMusic": "Judul lagu",
   "karyaFormTitleHintFilm": "Judul film",
   "karyaFormCreditNameMusic": "Nama penyanyi",
-  "karyaFormCreditNameFilm": "Nama kreator",
+  "karyaFormCreditNameFilm": "Rumah produksi / channel",
   "@karyaFormCreditNameFilm": {
-    "description": "Label field kreator form cepat film (channel, rumah produksi, pembuat, dll.)"
+    "description": "Label field rumah produksi / channel form cepat film"
   },
-  "karyaFormCreditNameHintMusic": "Ketik nama, atau pilih dari saran kreator",
-  "karyaFormCreditNameHintFilm": "Channel, rumah produksi, pembuat, atau nama orang - ketik atau pilih saran",
+  "karyaFormCreditNameHintMusic": "Pilih dari daftar, atau buat nama baru di sheet",
+  "karyaFormCreditNameHintFilm": "Channel, rumah produksi, pembuat, atau nama orang - pilih dari daftar atau buat baru",
   "@karyaFormCreditNameHintFilm": {
     "description": "Hint field kreator form cepat film"
   },
@@ -3380,6 +3509,52 @@
   "karyaFormKreatorSuggestPick": "Pilih kreator ini",
   "@karyaFormKreatorSuggestPick": {
     "description": "Subtitle tile saran kreator di form usul"
+  },
+  "karyaKreatorSheetTitle": "Pilih kreator",
+  "@karyaKreatorSheetTitle": {
+    "description": "Judul bottom sheet pilih kreator usul karya (#418)"
+  },
+  "karyaKreatorSheetIntro": "Pilih dari daftar, atau ketik nama baru.",
+  "@karyaKreatorSheetIntro": {
+    "description": "Intro short sheet pilih kreator"
+  },
+  "karyaKreatorSheetHint": "Cari kreator…",
+  "@karyaKreatorSheetHint": {
+    "description": "Hint field cari di sheet kreator"
+  },
+  "karyaKreatorSheetEmpty": "Tidak ada kreator yang cocok.",
+  "@karyaKreatorSheetEmpty": {
+    "description": "Empty state hasil filter kreator"
+  },
+  "karyaKreatorSheetError": "Gagal memuat daftar kreator. Coba lagi.",
+  "@karyaKreatorSheetError": {
+    "description": "Error load daftar kreator di sheet"
+  },
+  "karyaKreatorSheetCount": "{count} kreator",
+  "@karyaKreatorSheetCount": {
+    "description": "Jumlah hasil list kreator di sheet",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "karyaKreatorSheetUseNew": "Pakai \"{name}\" sebagai kreator baru",
+  "@karyaKreatorSheetUseNew": {
+    "description": "CTA pakai nama ketikan sebagai kreator baru",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "karyaKreatorFieldPick": "Pilih nama",
+  "@karyaKreatorFieldPick": {
+    "description": "Tombol buka sheet bila belum pilih kreator"
+  },
+  "karyaKreatorFieldChange": "Ganti",
+  "@karyaKreatorFieldChange": {
+    "description": "Tombol buka sheet ulang untuk ganti kreator"
   },
   "karyaContributeSubmit": "Kirim usulan",
   "karyaContributeBusy": "Mengirim...",
@@ -3464,9 +3639,9 @@
   "karyaFormYearInvalid": "Isi tahun rilis yang valid (1800-2100)",
   "karyaFormSambasRequired": "Minimal satu kaitan dengan Sambas wajib diisi",
   "karyaFormCreditRequired": "Minimal satu kredit (nama + peran) wajib diisi",
-  "karyaFormCreditVocalRequired": "Untuk musik, minimal satu kredit dengan peran Vokal",
+  "karyaFormCreditVocalRequired": "Untuk musik, minimal satu kredit dengan peran Penyanyi",
   "karyaFormCreditFilmRequired": "Untuk film, minimal satu kredit wajib diisi",
-  "karyaFormCreditHintMusic": "Musik wajib punya minimal satu peran Vokal",
+  "karyaFormCreditHintMusic": "Musik wajib punya minimal satu peran Penyanyi",
   "karyaFormCreditHintFilm": "Film wajib punya minimal satu kredit (channel, rumah produksi, sutradara, atau peran lain)",
   "kreatorTitle": "Kreator",
   "kreatorLoadFailed": "Gagal memuat profil kreator",
@@ -3522,11 +3697,11 @@
   "@karyaFormCoverFilm": {
     "description": "Label field upload poster film di form usulan karya"
   },
-  "karyaFormCoverHintMusic": "Opsional - tampil di daftar dan detail lagu",
+  "karyaFormCoverHintMusic": "Opsional - kotak 1:1, tampil di daftar dan detail lagu",
   "@karyaFormCoverHintMusic": {
     "description": "Hint upload cover lagu"
   },
-  "karyaFormCoverHintFilm": "Opsional - tampil di daftar dan detail film",
+  "karyaFormCoverHintFilm": "Opsional - poster 2:3, tampil di daftar dan detail film",
   "@karyaFormCoverHintFilm": {
     "description": "Hint upload poster film"
   },
@@ -3567,7 +3742,7 @@
     "description": "Toast saat cover gagal upload masih ada di form"
   },
   "karyaFormAddAccess": "Tambah tautan akses",
-  "karyaCreditRoleVocal": "Vokal",
+  "karyaCreditRoleVocal": "Penyanyi",
   "karyaCreditRoleFeat": "Feat",
   "karyaCreditRoleSongwriter": "Penulis lagu",
   "karyaCreditRoleComposer": "Komposer",
@@ -3652,6 +3827,122 @@
   "petakateListSubtitle": "Tebak kata Melayu Sambas hari ini",
   "@petakateListSubtitle": {
     "description": "Subtitle baris Petakate di daftar permainan"
+  },
+  "petakateTagline": "Isi petak, tebak kata hari ini.",
+  "@petakateTagline": {
+    "description": "Tagline layar Petakate"
+  },
+  "petakatePracticeTitle": "Latihan",
+  "@petakatePracticeTitle": {
+    "description": "Judul header mode latihan Petakate"
+  },
+  "petakateClueLabel": "Petunjuk",
+  "@petakateClueLabel": {
+    "description": "Label kartu petunjuk arti"
+  },
+  "petakateGuessHint": "Tebak kata kamus",
+  "@petakateGuessHint": {
+    "description": "Placeholder input tebakan"
+  },
+  "petakateSubmitCta": "Kirim tebakan",
+  "@petakateSubmitCta": {
+    "description": "Tombol kirim tebakan di footer"
+  },
+  "petakateSubmitting": "Mengirim...",
+  "@petakateSubmitting": {
+    "description": "Label footer saat submit tebakan"
+  },
+  "petakateLivesRemaining": "Sisa nyawa: {count}",
+  "@petakateLivesRemaining": {
+    "description": "Teks sisa nyawa",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "petakateStreakLabel": "Streak: {count} hari",
+  "@petakateStreakLabel": {
+    "description": "Label streak lokal harian",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "petakateToastNotInDict": "Kata belum ada di kamus",
+  "@petakateToastNotInDict": {
+    "description": "Toast tebakan bukan lemma"
+  },
+  "petakateToastWrongLength": "Panjang huruf tidak cocok",
+  "@petakateToastWrongLength": {
+    "description": "Toast panjang tebakan salah"
+  },
+  "petakateToastAlreadyGuessed": "Kamu sudah pernah menebak kata itu",
+  "@petakateToastAlreadyGuessed": {
+    "description": "Toast duplikat tebakan"
+  },
+  "petakateToastVariantOf": "Ini bentuk lain dari kata {lemma}",
+  "@petakateToastVariantOf": {
+    "description": "Toast tebakan variant",
+    "placeholders": {
+      "lemma": {
+        "type": "String"
+      }
+    }
+  },
+  "petakateEmptyToday": "Puzzle hari ini belum tersedia. Coba lagi nanti ya.",
+  "@petakateEmptyToday": {
+    "description": "Empty state when daily puzzle pool kosong"
+  },
+  "petakateLoadFailed": "Gagal memuat Petakate",
+  "@petakateLoadFailed": {
+    "description": "Pesan error muat puzzle"
+  },
+  "petakateWinTitle": "Pas. Kata hari ini kebuka.",
+  "@petakateWinTitle": {
+    "description": "Judul hasil menang"
+  },
+  "petakateWinSubtitle": "Terbuka dalam {tries} tebakan",
+  "@petakateWinSubtitle": {
+    "description": "Subjudul hasil menang",
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "petakateLoseTitle": "Nyawa habis",
+  "@petakateLoseTitle": {
+    "description": "Judul hasil kalah"
+  },
+  "petakateLoseSubtitle": "Besok ada puzzle baru. Kamu masih bisa latihan.",
+  "@petakateLoseSubtitle": {
+    "description": "Subjudul hasil kalah"
+  },
+  "petakateSolutionLabel": "Jawaban",
+  "@petakateSolutionLabel": {
+    "description": "Label lemma di kartu hasil"
+  },
+  "petakateLearnWord": "Pelajari kata",
+  "@petakateLearnWord": {
+    "description": "CTA ke detail kata"
+  },
+  "petakateLearnShort": "Pelajari",
+  "@petakateLearnShort": {
+    "description": "Label pendek footer hasil Petakate"
+  },
+  "petakateShare": "Bagikan",
+  "@petakateShare": {
+    "description": "Tombol share emoji grid"
+  },
+  "petakatePractice": "Latihan",
+  "@petakatePractice": {
+    "description": "Tombol masuk mode latihan dari hasil harian"
+  },
+  "petakatePlayAgain": "Main lagi",
+  "@petakatePlayAgain": {
+    "description": "Tombol puzzle latihan baru"
   },
   "permainanEmptyTitle": "Belum ada permainan",
   "@permainanEmptyTitle": {
@@ -3882,6 +4173,201 @@
   "mdEditorExitDiscard": "Keluar tanpa simpan",
   "exploreCategoryKomunitas": "Komunitas",
   "exploreCategoryKomunitasSubtitle": "Grup warga dan kegiatan bersama",
+  "exploreCategoryBejelujor": "Bejelujor",
+  "exploreCategoryBejelujorSubtitle": "Catat silsilah keluarga di perangkatmu",
+  "bejelujorHubTitle": "Bejelujor",
+  "bejelujorEmptyTrees": "Belum ada silsilah. Buat yang pertama ya.",
+  "bejelujorTreeMeta": "Diperbarui {date} · {count, plural, =0{belum ada orang} =1{1 orang} other{{count} orang}}",
+  "bejelujorTreeSkeletonTitle": "Nama silsilah",
+  "bejelujorTreeSkeletonMeta": "Diperbarui 1 Jan 2026 · 8 orang",
+  "bejelujorNewTree": "Silsilah baru",
+  "bejelujorTreeTitleHint": "Nama silsilah",
+  "bejelujorFirstPersonHint": "Nama orang pertama (opsional)",
+  "bejelujorCreateTree": "Buat",
+  "bejelujorDeleteTreeTitle": "Hapus silsilah?",
+  "bejelujorDeleteTreeBody": "Semua orang di silsilah ini ikut terhapus dari perangkat.",
+  "bejelujorDeleteTreeConfirm": "Hapus",
+  "bejelujorCancel": "Batal",
+  "bejelujorPersonUnknown": "Tidak diketahui",
+  "bejelujorTabCanvas": "Silsilah",
+  "bejelujorPedigreeCanvasPreparing": "Tampilan silsilah baru sedang disiapkan. Kelola anggota lewat tab Anggota Keluarga dulu ya.",
+  "bejelujorSearchPersonTitle": "Cari anggota",
+  "bejelujorSearchPersonHint": "Ketik nama anggota...",
+  "bejelujorSearchPersonEmpty": "Tidak ada anggota yang cocok.",
+  "bejelujorSetFocalPerson": "Jadikan pusat silsilah",
+  "bejelujorFocalPersonChip": "Sumber: {name}",
+  "bejelujorShiftFocalAfterParentTitle": "Geser pusat silsilah?",
+  "bejelujorShiftFocalAfterParentBody": "Kamu menambah orang tua untuk {person}. Geser pusat ke {person} supaya cabang keluarganya tidak tumpuk di kanvas.",
+  "bejelujorShiftFocalConfirm": "Geser pusat",
+  "bejelujorKeepCurrentFocal": "Tetap di pusat sekarang",
+  "bejelujorPedigreeCollapsedParents": "{count, plural, one{Ada 1 orang tua di sudut pandang lain.} other{Ada {count} orang tua di sudut pandang lain.}}",
+  "bejelujorPedigreeHiddenRelatives": "{count} kerabat lain dilipat. Ketuk untuk buka cabangnya.",
+  "@bejelujorPedigreeHiddenRelatives": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorTabList": "Anggota Keluarga",
+  "bejelujorExportGedcom": "Export GEDCOM",
+  "bejelujorExportSuccess": "File GEDCOM sudah siap dibagikan",
+  "bejelujorImportGedcom": "Impor GEDCOM",
+  "bejelujorImportAdded": "{count} orang ditambahkan.",
+  "@bejelujorImportAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorImportMerged": "{count} orang digabung karena nama dan tanggal lahirnya sama.",
+  "@bejelujorImportMerged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorImportSkipped": "{count} relasi dilewati karena bentrok di silsilah.",
+  "@bejelujorImportSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorImportEmpty": "File ini tidak berisi orang.",
+  "bejelujorImportCharset": "File ini bukan UTF-8. Simpan ulang sebagai UTF-8, lalu impor lagi.",
+  "bejelujorImportTooLarge": "File ini terlalu besar. Maksimal 2.000 orang.",
+  "bejelujorImportReadFailed": "File tidak bisa dibaca. Pilih file .ged berformat UTF-8.",
+  "bejelujorImportProgressTitle": "Mengimpor {name}",
+  "@bejelujorImportProgressTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bejelujorImportProgressRead": "Membaca file.",
+  "bejelujorImportProgressSave": "Menyimpan {done} dari {total} orang.",
+  "@bejelujorImportProgressSave": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorImportCreatedNew": "Ini silsilah baru, bukan tambahan di silsilah yang lama.",
+  "bejelujorImportDone": "Selesai",
+  "bejelujorImportDuplicateTitle": "{name} sudah ada",
+  "@bejelujorImportDuplicateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bejelujorImportDuplicateBody": "Silsilah dengan nama ini sudah diimpor. Gabungkan supaya tidak dobel, atau buat salinan baru.",
+  "bejelujorImportDuplicateMerge": "Gabungkan",
+  "bejelujorImportDuplicateCopy": "Buat salinan baru",
+  "bejelujorImportAgainTitle": "Impor lagi ke silsilah ini?",
+  "bejelujorImportAgainBody": "Orang yang nama dan tanggal lahirnya sama digabung. Yang tanggal lahirnya kosong akan ditambahkan lagi.",
+  "bejelujorImportAgainConfirm": "Tetap impor",
+  "bejelujorTreeLoading": "Menyiapkan silsilah. Kalau orangnya banyak, tunggu sebentar ya.",
+  "bejelujorTransferFormatImportTitle": "Pilih format impor",
+  "bejelujorTransferFormatExportTitle": "Pilih format ekspor",
+  "bejelujorTransferFormatNote": "Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.",
+  "bejelujorTransferFormatGedcom551": "GEDCOM 5.5.1 (.ged)",
+  "bejelujorTransferFormatGedcom551Desc": "Standar umum aplikasi silsilah",
+  "bejelujorTransferFormatGedcom7": "GEDCOM 7.0 (.ged)",
+  "bejelujorTransferFormatGedjson": "GEDCOM X (.json)",
+  "bejelujorTransferFormatSoon": "Segera hadir",
+  "bejelujorAddRelation": "Tambah relasi",
+  "bejelujorChildPickPartner": "Anak ini dari pasangan yang mana?",
+  "bejelujorRelationSpouse": "Pasangan",
+  "bejelujorRelationHusband": "Suami",
+  "bejelujorRelationWife": "Istri",
+  "bejelujorRelationSon": "Anak laki-laki",
+  "bejelujorRelationDaughter": "Anak perempuan",
+  "bejelujorRelationChild": "Anak",
+  "bejelujorRelationBrother": "Saudara laki-laki",
+  "bejelujorRelationSister": "Saudara perempuan",
+  "bejelujorRelationFather": "Ayah",
+  "bejelujorRelationMother": "Ibu",
+  "bejelujorRelationParent": "Orang tua",
+  "bejelujorNewPerson": "Buat baru",
+  "bejelujorPickExisting": "Pilih yang sudah ada",
+  "bejelujorPersonNameHint": "Nama (opsional)",
+  "bejelujorSexLabel": "Jenis kelamin",
+  "bejelujorSexMale": "Laki-laki",
+  "bejelujorSexFemale": "Perempuan",
+  "bejelujorSexUnknown": "Tidak diketahui",
+  "bejelujorContactSection": "Kontak",
+  "bejelujorContactManualHint": "Ketik manual. Aplikasi tidak membaca buku telepon.",
+  "bejelujorContactAdd": "Tambah kontak",
+  "bejelujorContactValueHint": "Nomor, email, atau tautan",
+  "bejelujorContactRemove": "Hapus kontak",
+  "bejelujorContactPhone": "Telepon",
+  "bejelujorContactEmail": "Email",
+  "bejelujorContactWhatsapp": "WhatsApp",
+  "bejelujorContactInstagram": "Instagram",
+  "bejelujorContactFacebook": "Facebook",
+  "bejelujorContactTiktok": "TikTok",
+  "bejelujorContactYoutube": "YouTube",
+  "bejelujorContactWebsite": "Situs",
+  "bejelujorContactOther": "Lainnya",
+  "bejelujorSave": "Simpan",
+  "bejelujorErrorCycle": "Relasi ini bikin silsilah berputar. Coba orang lain.",
+  "bejelujorErrorSelfLink": "Orang tidak bisa dihubungkan ke dirinya sendiri.",
+  "bejelujorErrorNoParentsForSibling": "Orang ini belum punya orang tua di silsilah. Tambah ayah atau ibu dulu baru saudara.",
+  "bejelujorErrorParentChildMarriage": "Orang tua dan anak tidak bisa dijadukan pasangan. Pakai relasi ayah/ibu atau anak.",
+  "bejelujorErrorChildOtherMarriage": "Orang ini sudah anak di pasangan lain. Pilih pasangan yang sama.",
+  "bejelujorDeletePersonTitle": "Hapus orang ini?",
+  "bejelujorDeletePersonBody": "Relasi ke orang ini akan dilepas.",
+  "bejelujorDataLocalNotice": "Data silsilah tersimpan di perangkat ini sampai kamu export atau sync nanti.",
+  "bejelujorPrimaryPhoto": "Foto utama",
+  "bejelujorChangePrimaryPhoto": "Ganti foto utama",
+  "bejelujorLivingStatus": "Masih hidup",
+  "bejelujorDivorced": "Bercerai",
+  "bejelujorEventMarriage": "Menikah",
+  "bejelujorAlbumSection": "Album foto",
+  "bejelujorAlbumAdd": "Tambah foto",
+  "bejelujorAlbumSetPrimary": "Jadikan foto utama",
+  "bejelujorAlbumDelete": "Hapus foto",
+  "bejelujorAlbumDeleteTitle": "Hapus foto ini?",
+  "bejelujorAlbumDeleteBody": "Foto dihapus dari album. Tindakan ini tidak bisa dibatalkan.",
+  "bejelujorAlbumDeleteConfirm": "Hapus",
+  "bejelujorKinSpouse": "Pasangan: {name}",
+  "bejelujorKinSpouseGoPov": "Lihat silsilah {name}",
+  "bejelujorEventBirth": "Lahir",
+  "bejelujorEventDeath": "Meninggal",
+  "bejelujorEventDateHint": "Tanggal (opsional)",
+  "bejelujorEventDateFromFile": "Dari file: {date}",
+  "@bejelujorEventDateFromFile": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bejelujorAgeToday": "Umur hari ini: {age} tahun",
+  "@bejelujorAgeToday": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorEventPlaceHint": "Tempat (opsional)",
+  "bejelujorSaveEvents": "Simpan peristiwa",
+  "bejelujorDeletePerson": "Hapus orang",
+  "bejelujorPersonMenuEdit": "Edit data personal",
+  "bejelujorDeletePersonWithDescendantsBody": "{count, plural, =1{Keturunan 1 orang di bawahnya ikut terhapus dari perangkat.} other{Keturunan {count} orang di bawahnya ikut terhapus dari perangkat.}}",
+  "bejelujorCanvasDobAge": "{dob} · {age} th",
   "exploreMapHeroTitle": "Jelajahi Sambas",
   "exploreMapHeroBody": "Peta hidup Kabupaten Sambas - ketuk untuk membuka.",
   "exploreMapPosterTitle": "Peta Sambas",
@@ -4749,7 +5235,7 @@
       }
     }
   },
-  "discussionFeedAudio": "Suara",
+  "discussionFeedAudio": "Rekaman suara",
   "@discussionFeedAudio": {},
   "discussionFeedSortNewest": "Terbaru",
   "@discussionFeedSortNewest": {},
@@ -5226,6 +5712,34 @@
   "@analyticsAttentionReports": {},
   "analyticsAttentionVerifier": "Verifikator",
   "@analyticsAttentionVerifier": {},
+  "analyticsEngagementTitle": "Pemakaian aplikasi",
+  "@analyticsEngagementTitle": {
+    "description": "Judul blok GA4 pemakaian app di halaman Analitik"
+  },
+  "analyticsEngagementNotConfigured": "GA4 mobile belum terhubung di server.",
+  "@analyticsEngagementNotConfigured": {},
+  "analyticsEngagementEmpty": "Belum ada data pemakaian di rentang ini.",
+  "@analyticsEngagementEmpty": {},
+  "analyticsEngagementLoadFailed": "Statistik pemakaian app gagal dimuat.",
+  "@analyticsEngagementLoadFailed": {},
+  "analyticsEngagementSourceGa4": "Sumber: Google Analytics (zona property).",
+  "@analyticsEngagementSourceGa4": {},
+  "analyticsEngagementTopUsersTitle": "Paling sering buka app (login)",
+  "@analyticsEngagementTopUsersTitle": {
+    "description": "Judul daftar top user internal 28 hari"
+  },
+  "analyticsEngagementTopUsersSource": "Sumber: data sesi internal (WIB), bukan GA4.",
+  "@analyticsEngagementTopUsersSource": {},
+  "analyticsEngagementMau": "Pengguna aktif (28 hari)",
+  "@analyticsEngagementMau": {},
+  "analyticsEngagementAvgDau": "Rata-rata DAU/hari",
+  "@analyticsEngagementAvgDau": {},
+  "analyticsEngagementSessions": "Sesi",
+  "@analyticsEngagementSessions": {},
+  "analyticsEngagementAvgDuration": "Durasi rata-rata/sesi",
+  "@analyticsEngagementAvgDuration": {},
+  "analyticsEngagementStickiness": "Stickiness",
+  "@analyticsEngagementStickiness": {},
   "analyticsChartTitle": "Aktivitas {days} hari",
   "@analyticsChartTitle": {
     "description": "Judul chart aktivitas; {days} = jendela hari yang ditampilkan",
@@ -6051,6 +6565,10 @@
   "@recordDone": {},
   "recordRetry": "Ulangi",
   "@recordRetry": {},
+  "recordSheetUseRecording": "Pakai rekaman",
+  "@recordSheetUseRecording": {
+    "description": "CTA sheet rekam thread saat mode lampiran lokal (belum upload)"
+  },
   "threadRecordVoice": "Rekam suara",
   "threadAddPhoto": "Lampirkan foto ke komentar",
   "@threadRecordVoice": {},
@@ -6099,6 +6617,10 @@
   },
   "imageCreditBy": "Foto oleh ",
   "@imageCreditBy": {},
+  "presenceOnline": "Sedang online",
+  "@presenceOnline": {
+    "description": "Label aksesibilitas titik hijau di avatar user yang sedang membuka aplikasi"
+  },
   "profilePhotoSemantics": "Foto profil {name}",
   "@profilePhotoSemantics": {
     "placeholders": {
@@ -6155,6 +6677,46 @@
   "@verifiedBadgeSemantics": {},
   "verifiedBadgeTitle": "Verifikator",
   "@verifiedBadgeTitle": {},
+  "sponsorBadgeSemantics": "Sponsor, ketuk untuk info",
+  "@sponsorBadgeSemantics": {
+    "description": "Semantics label ikon handshake lencana sponsor"
+  },
+  "sponsorBadgeTitle": "Sponsor",
+  "@sponsorBadgeTitle": {
+    "description": "Judul sheet info lencana sponsor tanpa tier"
+  },
+  "sponsorBadgeBody": "Lencana handshake menandai akun sponsor yang mendukung SambasKu.",
+  "@sponsorBadgeBody": {
+    "description": "Isi sheet info lencana sponsor default"
+  },
+  "sponsorBadgeTitlePerak": "Sponsor Perak",
+  "@sponsorBadgeTitlePerak": {},
+  "sponsorBadgeBodyPerak": "Lencana Perak menandai sponsor tingkat Perak yang mendukung SambasKu.",
+  "@sponsorBadgeBodyPerak": {},
+  "sponsorBadgeTitleEmas": "Sponsor Emas",
+  "@sponsorBadgeTitleEmas": {},
+  "sponsorBadgeBodyEmas": "Lencana Emas menandai sponsor tingkat Emas yang mendukung SambasKu.",
+  "@sponsorBadgeBodyEmas": {},
+  "sponsorBadgeTitleIntan": "Sponsor Intan",
+  "@sponsorBadgeTitleIntan": {},
+  "sponsorBadgeBodyIntan": "Lencana Intan menandai sponsor tingkat Intan yang mendukung SambasKu.",
+  "@sponsorBadgeBodyIntan": {},
+  "sponsorBadgeTitleMustika": "Sponsor Mustika",
+  "@sponsorBadgeTitleMustika": {},
+  "sponsorBadgeBodyMustika": "Lencana Mustika menandai sponsor tingkat Mustika yang mendukung SambasKu.",
+  "@sponsorBadgeBodyMustika": {},
+  "profileRoleBadgeTitle": "Lencana di nama",
+  "@profileRoleBadgeTitle": {
+    "description": "Judul tile pilih lencana peran di Edit profil"
+  },
+  "profileRoleBadgeOptionSponsor": "Sponsor",
+  "@profileRoleBadgeOptionSponsor": {},
+  "profileRoleBadgeOptionSponsorHint": "Ikon handshake berwarna tier sponsor",
+  "@profileRoleBadgeOptionSponsorHint": {},
+  "profileRoleBadgeOptionVerifier": "Verifikator",
+  "@profileRoleBadgeOptionVerifier": {},
+  "profileRoleBadgeOptionVerifierHint": "Ikon centang biru verifikator",
+  "@profileRoleBadgeOptionVerifierHint": {},
   "recordStart": "Mulai rekam",
   "@recordStart": {},
   "attachmentMaxImages": "Maksimal {count} gambar",
@@ -6417,16 +6979,23 @@
   "jinyeCreateTitle": "Buat Jinye",
   "jinyeCreateBodyLabel": "Status kamu",
   "jinyeCreateBodyHint": "Tulis sampai 500 karakter, atau rekam suara / tambah foto.",
+  "jinyeCreateBodyCharCount": "{current}/{max}",
   "jinyeCreateSubmit": "Kirim",
   "jinyeCreateSubmitting": "Mengirim…",
   "jinyeCreateSuccess": "Jinye kamu sudah tayang",
   "jinyeCreateFailed": "Gagal mengirim Jinye",
-  "jinyeCreateRateLimited": "Kamu sudah membuat Jinye dalam 1 jam terakhir. Coba lagi nanti ya.",
-  "jinyeCreateRateLimitedUntil": "Kamu sudah membuat Jinye dalam 1 jam terakhir. Bisa lagi pukul {time}.",
+  "jinyeCreateRateLimited": "Kamu sudah membuat Jinye dalam 5 menit terakhir. Coba lagi nanti ya.",
+  "jinyeCreateRateLimitedUntil": "Kamu sudah membuat Jinye dalam 5 menit terakhir. Bisa lagi pukul {time}.",
+  "jinyeCreateQuotaTitle": "Jeda buat Jinye baru",
+  "jinyeCreateQuotaCountdown": "{minutes}:{seconds}",
+  "jinyeCreateQuotaHint": "Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.",
+  "jinyeCreateQuotaReady": "Sudah bisa buat Jinye lagi",
+  "jinyeCreateQuotaSemantics": "Bisa buat Jinye lagi dalam {clock}",
   "jinyeLoginFirst": "Masuk dulu untuk membuat Jinye",
   "jinyeResponseIncomplete": "Data Jinye tidak lengkap",
   "jinyeDetailTitle": "Jinye",
   "jinyeCircleHeading": "Jinye biak",
+  "jinyeCircleAddBadgeSemantics": "Buat Jinye",
   "jinyeCircleViewJinye": "Lihat Jinye",
   "jinyeCircleCreateNew": "Baru",
   "jinyeCircleComment": "Komentar",
@@ -6994,6 +7563,10 @@
   "voiceRoomDisabled": "Voice room sedang dimatikan.",
   "voiceUnavailable": "Voice room belum siap. Coba lagi nanti ya.",
   "voiceMicDenied": "Izin mikrofon dibutuhkan untuk voice room.",
+  "voiceMuteToggleFailed": "Mic tidak bisa diubah. Coba lagi sebentar ya.",
+  "@voiceMuteToggleFailed": {
+    "description": "Sheet error saat mute/unmute LiveKit gagal"
+  },
   "voiceMiniBarOpenChat": "Ketuk untuk buka Chat",
   "@voiceMiniBarOpenChat": {
     "description": "Subtitle mini bar voice room di atas bottom nav"

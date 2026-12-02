@@ -1,0 +1,503 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../data/bejelujor_providers.dart';
+import '../../data/gedcom_share_filename.dart';
+import '../../domain/bejelujor_models.dart';
+import '../bejelujor_gedcom_import.dart';
+import '../bejelujor_transfer_format_sheet.dart';
+import '../widgets/bejelujor_add_relation_flow.dart';
+import '../widgets/bejelujor_delete_person_flow.dart';
+import '../widgets/bejelujor_person_list_tab.dart';
+import '../widgets/bejelujor_person_sheet.dart';
+import '../widgets/bejelujor_tree_canvas_tab.dart';
+import '../widgets/bejelujor_person_search.dart';
+import '../widgets/bejelujor_tree_overlay_bar.dart';
+import '../widgets/bejelujor_tree_view_switcher.dart';
+
+class BejelujorTreePage extends HookConsumerWidget {
+  const BejelujorTreePage({super.key, required this.treeId});
+
+  final String treeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tab = useState(0);
+    final searchController = useTextEditingController();
+    final listSearchFocus = useFocusNode();
+    final focusPersonRequest = useMemoized(() => ValueNotifier<String?>(null));
+    final canvasSelectedPersonId = useState<String?>(null);
+    final graphAsync = ref.watch(bejelujorGraphProvider(treeId));
+
+    useEffect(() => focusPersonRequest.dispose, [focusPersonRequest]);
+
+    final overlayDark = Theme.of(context).brightness == Brightness.dark;
+
+    return FScaffold(
+      childPad: false,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overlayDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: graphAsync.when(
+          skipLoadingOnReload: true,
+          loading: () => Stack(
+            fit: StackFit.expand,
+            children: [
+              Center(child: _BejelujorTreeLoading()),
+              BejelujorTreeOverlayBar(
+                title: l10n.bejelujorHubTitle,
+                showTitle: true,
+                onBack: () =>
+                    context.canPop() ? context.pop() : context.go('/bejelujor'),
+                onDelete: () => _confirmDeleteTree(context, ref),
+                onShare: () => _exportGedcom(context, ref),
+              ),
+            ],
+          ),
+          error: (e, _) => Stack(
+            fit: StackFit.expand,
+            children: [
+              Center(child: Text(e.toString())),
+              BejelujorTreeOverlayBar(
+                title: l10n.bejelujorHubTitle,
+                showTitle: true,
+                onBack: () =>
+                    context.canPop() ? context.pop() : context.go('/bejelujor'),
+                onDelete: () => _confirmDeleteTree(context, ref),
+                onShare: () => _exportGedcom(context, ref),
+                onImport: () => _importGedcom(context, ref),
+              ),
+            ],
+          ),
+          data: (graph) {
+            final canvasSelected = tab.value == 0;
+            final listTop = BejelujorTreeOverlayBar.totalHeight(context);
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                IndexedStack(
+                  index: tab.value,
+                  children: [
+                    IgnorePointer(
+                      ignoring: tab.value != 0,
+                      child: BejelujorTreeCanvasTab(
+                        treeId: treeId,
+                        graph: graph,
+                        onCanvasSelectionChanged: (id) =>
+                            canvasSelectedPersonId.value = id,
+                        focusPersonRequest: focusPersonRequest,
+                        onPersonAddRelation: (p) => _addRelationFromCanvas(
+                          context,
+                          ref,
+                          graph,
+                          p,
+                          focusPersonRequest: focusPersonRequest,
+                        ),
+                        onPersonEdit: (p) =>
+                            _editPersonFromCanvas(context, ref, graph, p),
+                        onPersonDelete: (p) =>
+                            _deletePersonFromCanvas(context, ref, graph, p),
+                        onPersonSetFocal: (p) => _setFocalFromCanvas(
+                          context,
+                          ref,
+                          p,
+                          focusPersonRequest: focusPersonRequest,
+                        ),
+                      ),
+                    ),
+                    IgnorePointer(
+                      ignoring: tab.value != 1,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(12, listTop + 6, 12, 72),
+                        child: BejelujorPersonListTab(
+                          graph: graph,
+                          searchController: searchController,
+                          searchFocusNode: listSearchFocus,
+                          onPersonPress: (person) {
+                            tab.value = 0;
+                            unawaited(
+                              _setFocalFromCanvas(
+                                context,
+                                ref,
+                                person,
+                                focusPersonRequest: focusPersonRequest,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                BejelujorTreeOverlayBar(
+                  title: graph.tree.title,
+                  showTitle: !canvasSelected,
+                  focalPersonLabel: canvasSelected
+                      ? _canvasOverlayPersonLabel(
+                          graph,
+                          l10n,
+                          canvasSelectedPersonId.value,
+                        )
+                      : null,
+                  onPressFocal: canvasSelected
+                      ? () => _openFocalPicker(
+                          context,
+                          ref,
+                          graph,
+                          focusPersonRequest: focusPersonRequest,
+                        )
+                      : null,
+                  onBack: () => context.canPop()
+                      ? context.pop()
+                      : context.go('/bejelujor'),
+                  onDelete: () => _confirmDeleteTree(context, ref),
+                  onShare: () => _exportGedcom(context, ref),
+                  onImport: () => _importGedcom(context, ref),
+                ),
+                Positioned(
+                  right: 12,
+                  bottom: 0,
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: BejelujorTreeViewSwitcher(
+                        onPressSearch: () {
+                          if (tab.value == 1) {
+                            listSearchFocus.requestFocus();
+                            return;
+                          }
+                          unawaited(
+                            showBejelujorPersonSearchSheet(
+                              context: context,
+                              graph: graph,
+                              onPersonChosen: (person) {
+                                tab.value = 0;
+                                unawaited(
+                                  _setFocalFromCanvas(
+                                    context,
+                                    ref,
+                                    person,
+                                    focusPersonRequest: focusPersonRequest,
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                        canvasSelected: canvasSelected,
+                        onSelectCanvas: () => tab.value = 0,
+                        onSelectList: () => tab.value = 1,
+                        searchSemanticsLabel: l10n.bejelujorSearchPersonTitle,
+                        canvasSemanticsLabel: l10n.bejelujorTabCanvas,
+                        listSemanticsLabel: l10n.bejelujorTabList,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _onGraphChanged(WidgetRef ref) {
+    ref.invalidate(bejelujorGraphProvider(treeId));
+  }
+
+  Future<void> _editPersonFromCanvas(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorGraphSnapshot graph,
+    BejelujorPerson person,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (ctx) => BejelujorPersonSheet(
+        treeId: treeId,
+        person: person,
+        allPersons: graph.persons,
+        primaryPhotoPath: graph.primaryPhotoByPersonId[person.id],
+        birthEvent: graph.personEvent(person.id, BejelujorEventType.birth),
+        deathEvent: graph.personEvent(person.id, BejelujorEventType.death),
+        spouses: graph.spousesOf(person.id),
+        marriages: graph.marriagesOf(person.id),
+        contacts: graph.contactsOf(person.id),
+        onChanged: () => _onGraphChanged(ref),
+      ),
+    );
+  }
+
+  Future<void> _addRelationFromCanvas(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorGraphSnapshot graph,
+    BejelujorPerson person, {
+    required ValueNotifier<String?> focusPersonRequest,
+  }) async {
+    await openBejelujorAddRelation(
+      context,
+      ref,
+      treeId: treeId,
+      from: person,
+      allPersons: graph.persons,
+      focalPersonId: graph.tree.focalPersonId,
+      onChanged: () => _onGraphChanged(ref),
+      onShiftFocal: (p) => _setFocalFromCanvas(
+        context,
+        ref,
+        p,
+        focusPersonRequest: focusPersonRequest,
+      ),
+    );
+  }
+
+  String? _canvasOverlayPersonLabel(
+    BejelujorGraphSnapshot graph,
+    AppLocalizations l10n,
+    String? selectedPersonId,
+  ) {
+    if (selectedPersonId != null) {
+      final selected = graph.personById(selectedPersonId);
+      if (selected != null) {
+        return selected.displayLabel(l10n.bejelujorPersonUnknown);
+      }
+    }
+    return _focalPersonLabel(graph, l10n);
+  }
+
+  String? _focalPersonLabel(
+    BejelujorGraphSnapshot graph,
+    AppLocalizations l10n,
+  ) {
+    final focalId = graph.tree.focalPersonId ?? graph.persons.firstOrNull?.id;
+    if (focalId == null) return null;
+    final person = graph.personById(focalId);
+    if (person == null) return null;
+    return l10n.bejelujorFocalPersonChip(
+      person.displayLabel(l10n.bejelujorPersonUnknown),
+    );
+  }
+
+  Future<void> _openFocalPicker(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorGraphSnapshot graph, {
+    required ValueNotifier<String?> focusPersonRequest,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    await showBejelujorPersonSearchSheet(
+      context: context,
+      graph: graph,
+      onPersonChosen: (person) async {
+        if (!context.mounted) return;
+        await _setFocalFromCanvas(
+          context,
+          ref,
+          person,
+          focusPersonRequest: focusPersonRequest,
+        );
+        if (context.mounted) {
+          showFToast(
+            context: context,
+            title: Text(
+              l10n.bejelujorFocalPersonChip(
+                person.displayLabel(l10n.bejelujorPersonUnknown),
+              ),
+            ),
+          );
+        }
+      },
+    );
+  }
+
+  Future<void> _setFocalFromCanvas(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorPerson person, {
+    ValueNotifier<String?>? focusPersonRequest,
+  }) async {
+    final repo = await ref.read(bejelujorRepositoryProvider.future);
+    await repo.setFocalPerson(treeId, person.id);
+    _onGraphChanged(ref);
+    focusPersonRequest?.value = person.id;
+  }
+
+  Future<void> _deletePersonFromCanvas(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorGraphSnapshot graph,
+    BejelujorPerson person,
+  ) async {
+    final deleted = await confirmBejelujorDeletePerson(
+      context,
+      ref,
+      treeId: treeId,
+      graph: graph,
+      person: person,
+    );
+    if (deleted) _onGraphChanged(ref);
+  }
+
+  Future<void> _confirmDeleteTree(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: MediaQuery.of(sheetContext).viewInsets,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FTileGroup(
+                  children: [
+                    FTile(
+                      title: Text(l10n.bejelujorDeleteTreeTitle),
+                      subtitle: Text(l10n.bejelujorDeleteTreeBody),
+                    ),
+                    FTile(
+                      title: const SizedBox.shrink(),
+                      suffix: FButton(
+                        variant: FButtonVariant.destructive,
+                        onPress: () => Navigator.pop(sheetContext, true),
+                        child: Text(l10n.bejelujorDeleteTreeConfirm),
+                      ),
+                    ),
+                    FTile(
+                      title: const SizedBox.shrink(),
+                      suffix: FButton(
+                        onPress: () => Navigator.pop(sheetContext, false),
+                        child: Text(l10n.bejelujorCancel),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (ok != true || !context.mounted) return;
+    final repo = await ref.read(bejelujorRepositoryProvider.future);
+    final auth = await ref.read(authStatusProvider.future);
+    await repo.deleteTree(treeId, ownerUserId: bejelujorOwnerUserId(auth));
+    ref.invalidate(bejelujorTreesProvider);
+    if (context.mounted) {
+      context.go('/bejelujor');
+    }
+  }
+
+  Future<void> _importGedcom(BuildContext context, WidgetRef ref) async {
+    final format = await showBejelujorTransferFormatSheet(
+      context: context,
+      isImport: true,
+    );
+    if (format == null || !context.mounted) return;
+    final repo = await ref.read(bejelujorRepositoryProvider.future);
+    final auth = await ref.read(authStatusProvider.future);
+    if (!context.mounted) return;
+    final result = await importGedcomFromPicker(
+      context: context,
+      repo: repo,
+      ownerUserId: bejelujorOwnerUserId(auth),
+      intoTreeId: treeId,
+      currentTreeTitle: ref
+          .read(bejelujorGraphProvider(treeId))
+          .asData
+          ?.value
+          .tree
+          .title,
+      existingTrees: ref.read(bejelujorTreesProvider).asData?.value ?? const [],
+    );
+    if (result == null || !context.mounted) return;
+    ref.invalidate(bejelujorGraphProvider(treeId));
+    ref.invalidate(bejelujorTreesProvider);
+  }
+
+  Future<void> _exportGedcom(BuildContext context, WidgetRef ref) async {
+    final format = await showBejelujorTransferFormatSheet(
+      context: context,
+      isImport: false,
+    );
+    if (format == null || !context.mounted) return;
+    final l10n = AppLocalizations.of(context);
+    try {
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final auth = await ref.read(authStatusProvider.future);
+      final tree = await repo.getTree(treeId);
+      final fileName = bejelujorGedcomShareFileName(
+        treeTitle: tree?.title ?? '',
+        username: auth.username,
+      );
+      final ged = await repo.exportGedcom(
+        treeId,
+        ownerUserId: bejelujorOwnerUserId(auth),
+        fileName: fileName,
+      );
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/$fileName');
+      await file.writeAsString(ged);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'text/gedcom')],
+          subject: l10n.bejelujorExportGedcom,
+        ),
+      );
+      if (context.mounted) {
+        showFToast(context: context, title: Text(l10n.bejelujorExportSuccess));
+      }
+    } catch (e) {
+      if (context.mounted) {
+        await showAppErrorSheet(context, message: e.toString());
+      }
+    }
+  }
+}
+
+class _BejelujorTreeLoading extends StatelessWidget {
+  const _BejelujorTreeLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const FCircularProgress(),
+          const SizedBox(height: 12),
+          Text(
+            l10n.bejelujorTreeLoading,
+            textAlign: TextAlign.center,
+            style: context.theme.typography.body.sm,
+          ),
+        ],
+      ),
+    );
+  }
+}

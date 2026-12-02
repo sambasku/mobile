@@ -42,6 +42,9 @@ class ProfileIdentityHeader extends StatelessWidget {
     this.bio,
     this.speakerStatus,
     this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.leveling,
     this.stats,
     this.joinedLabel,
@@ -76,6 +79,9 @@ class ProfileIdentityHeader extends StatelessWidget {
   /// Chip penutur/pembelajar (#258). Null = disembunyikan.
   final SpeakerStatus? speakerStatus;
   final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
 
   /// Chip level + progress (+ streak di baris chip). Opsional.
   final Widget? leveling;
@@ -237,6 +243,7 @@ class ProfileIdentityHeader extends StatelessWidget {
                                         name: displayName,
                                         imageUrl: avatarUrl,
                                         size: _avatarSize,
+                                        username: username,
                                       ),
                                     ),
                                   ),
@@ -335,6 +342,9 @@ class ProfileIdentityHeader extends StatelessWidget {
     final name = PublicAccountName(
       label: displayName,
       isVerifier: isVerifier,
+      isSponsor: isSponsor,
+      sponsorTier: sponsorTier,
+      displayedRoleBadge: displayedRoleBadge,
       badgeSize: 16,
       style: theme.typography.body.lg.copyWith(
         fontWeight: FontWeight.w700,

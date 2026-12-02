@@ -1,7 +1,11 @@
+import 'package:flutter/gestures.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
+/// Lebar zona tepi kiri yang tidak boleh ikut arena geser balas (sama arah back).
+const double kChatSwipeReplyBackEdgeGuard = 20;
 
 /// Geser horizontal (kanan) untuk memicu reply - pola ringan ala WhatsApp.
 class ChatSwipeReply extends StatefulWidget {
@@ -101,6 +105,36 @@ class _ChatSwipeReplyState extends State<ChatSwipeReply>
     final l10n = AppLocalizations.of(context);
     final theme = FTheme.of(context);
     final showIcon = widget.enabled && _drag > 8;
+    final minStartDx =
+        MediaQuery.paddingOf(context).left + kChatSwipeReplyBackEdgeGuard;
+
+    final translatedChild = Transform.translate(
+      offset: Offset(_drag, 0),
+      child: widget.enabled
+          ? RawGestureDetector(
+              behavior: HitTestBehavior.opaque,
+              gestures: <
+                  Type,
+                  GestureRecognizerFactory<
+                      _ChatReplyHorizontalDragGestureRecognizer>>{
+                _ChatReplyHorizontalDragGestureRecognizer:
+                    GestureRecognizerFactoryWithHandlers<
+                        _ChatReplyHorizontalDragGestureRecognizer>(
+                  () => _ChatReplyHorizontalDragGestureRecognizer(
+                    minStartDx: minStartDx,
+                  ),
+                  (_ChatReplyHorizontalDragGestureRecognizer instance) {
+                    instance
+                      ..onUpdate = _onDragUpdate
+                      ..onEnd = _onDragEnd
+                      ..onCancel = _onDragCancel;
+                  },
+                ),
+              },
+              child: widget.child,
+            )
+          : widget.child,
+    );
 
     return Stack(
       clipBehavior: Clip.none,
@@ -124,17 +158,22 @@ class _ChatSwipeReplyState extends State<ChatSwipeReply>
               ),
             ),
           ),
-        Transform.translate(
-          offset: Offset(_drag, 0),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragUpdate: _onDragUpdate,
-            onHorizontalDragEnd: _onDragEnd,
-            onHorizontalDragCancel: _onDragCancel,
-            child: widget.child,
-          ),
-        ),
+        translatedChild,
       ],
     );
+  }
+}
+
+/// Tolak pointer di tepi kiri supaya route back swipe tidak kalah arena.
+class _ChatReplyHorizontalDragGestureRecognizer
+    extends HorizontalDragGestureRecognizer {
+  _ChatReplyHorizontalDragGestureRecognizer({required this.minStartDx});
+
+  final double minStartDx;
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    if (event.position.dx < minStartDx) return;
+    super.addAllowedPointer(event);
   }
 }

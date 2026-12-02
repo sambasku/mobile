@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:forui/forui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../core/utils/display_image_url.dart';
@@ -28,6 +29,7 @@ class CachedNetworkImageWithFallback extends StatefulWidget {
     this.fit = BoxFit.cover,
     this.alignment = Alignment.center,
     this.expand = true,
+    this.showLoadingSpinner = false,
   });
 
   final String imageUrl;
@@ -41,6 +43,10 @@ class CachedNetworkImageWithFallback extends StatefulWidget {
   /// (SizedBox.expand, carousel). False: ukuran natural, dibatasi parent -
   /// konten flow (mis. gambar di body markdown).
   final bool expand;
+
+  /// True: Bone skeleton + [FCircularProgress] di tengah (Jinye tile/lightbox).
+  /// False (default): Bone saja - perilaku lama di permukaan lain.
+  final bool showLoadingSpinner;
 
   @override
   State<CachedNetworkImageWithFallback> createState() =>
@@ -137,7 +143,7 @@ class _CachedNetworkImageWithFallbackState
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _advance();
       });
-      return _slot(const Skeletonizer(child: Bone()));
+      return _loadingPlaceholder();
     }
     return _slot(widget.fallback);
   }
@@ -153,6 +159,20 @@ class _CachedNetworkImageWithFallbackState
     return AspectRatio(aspectRatio: 16 / 9, child: child);
   }
 
+  Widget _loadingPlaceholder() {
+    const bone = Skeletonizer(child: Bone());
+    if (!widget.showLoadingSpinner) return _slot(bone);
+    return _slot(
+      const Stack(
+        fit: StackFit.expand,
+        children: [
+          bone,
+          Center(child: FCircularProgress(size: .sm)),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_activeUrl.isEmpty) {
@@ -165,7 +185,7 @@ class _CachedNetworkImageWithFallbackState
         fit: BoxFit.contain,
         width: widget.expand ? double.infinity : null,
         height: widget.expand ? double.infinity : null,
-        placeholderBuilder: (_) => _slot(const Skeletonizer(child: Bone())),
+        placeholderBuilder: (_) => _loadingPlaceholder(),
         errorBuilder: (_, _, _) => _errorChild(),
       );
     }
@@ -176,7 +196,7 @@ class _CachedNetworkImageWithFallbackState
       alignment: widget.alignment,
       width: widget.expand ? double.infinity : null,
       height: widget.expand ? double.infinity : null,
-      placeholder: (_, _) => _slot(const Skeletonizer(child: Bone())),
+      placeholder: (_, _) => _loadingPlaceholder(),
       // imageBuilder = frame sudah jadi. Batalkan timeout di frame
       // berikutnya (jangan side-effect langsung di build).
       imageBuilder: (context, imageProvider) {

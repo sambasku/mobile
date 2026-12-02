@@ -322,6 +322,7 @@ class _FeedTile extends ConsumerWidget {
                     name: actorLabel,
                     imageUrl: item.avatarUrl,
                     size: 40,
+                    username: item.username,
                   ),
                   const Gap(12),
                   Expanded(

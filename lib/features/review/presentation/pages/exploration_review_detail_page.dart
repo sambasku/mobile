@@ -34,8 +34,12 @@ class _ExplorationReviewDetailPageState
     extends ConsumerState<ExplorationReviewDetailPage> {
   bool _busy = false;
 
-  Future<void> _afterDecide(String toast) async {
+  Future<void> _afterDecide(String toast, {required bool published}) async {
     invalidateExplorationReview(ref, widget.domain);
+    invalidateExplorationMineProposals(ref, widget.domain);
+    if (published) {
+      await invalidateExplorationPublishedCatalog(ref, widget.domain);
+    }
     ref.invalidate(reviewHubHasPendingProvider);
     if (!mounted) return;
     showFToast(context: context, title: Text(toast));
@@ -56,6 +60,7 @@ class _ExplorationReviewDetailPageState
       },
       (_) => _afterDecide(
         AppLocalizations.of(context).reviewExploreApprovedToast,
+        published: true,
       ),
     );
   }
@@ -83,6 +88,7 @@ class _ExplorationReviewDetailPageState
       },
       (_) => _afterDecide(
         AppLocalizations.of(context).reviewExploreRejectedToast,
+        published: false,
       ),
     );
   }
@@ -104,6 +110,7 @@ class _ExplorationReviewDetailPageState
       },
       (_) => _afterDecide(
         AppLocalizations.of(context).reviewExploreRevisionToast,
+        published: false,
       ),
     );
   }

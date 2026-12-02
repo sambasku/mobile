@@ -47,6 +47,7 @@ class _FakeReviewRepository implements ReviewRepository {
     String? wordId,
     bool mine = false,
     bool hideSkipped = false,
+    bool prioritySort = true,
     int limit = 20,
     String? cursor,
   }) => throw UnimplementedError();

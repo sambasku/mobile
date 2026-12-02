@@ -6,13 +6,19 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import 'features/app_engagement/presentation/providers/app_engagement_providers.dart';
 import 'features/chat/presentation/providers/chat_ping_provider.dart';
+import 'features/presence/presentation/online_presence_provider.dart';
+import 'features/notification/presentation/providers/app_icon_badge_sync_provider.dart';
+
 import 'package:skeletonizer/skeletonizer.dart';
 
 import 'core/i18n/app_locale.dart';
 import 'core/i18n/locale_controller.dart';
 import 'core/router/app_router.dart';
 import 'l10n/app_localizations.dart';
+import 'core/theme/icon_button_shapes.dart';
+import 'core/theme/sambasku_scroll_behavior.dart';
 import 'core/theme/forui_palette_controller.dart';
 import 'core/theme/forui_palettes.dart';
 import 'core/theme/font_scale_controller.dart';
@@ -29,6 +35,7 @@ import 'shared/dev_tool/splash_sponsor/splash_sponsor_inspector.dart';
 import 'shared/dev_tool/storage_inspector/response_cache_inspector.dart';
 import 'shared/dev_tool/storage_inspector/secure_storage_inspector.dart';
 import 'shared/dev_tool/storage_inspector/shared_pref_inspector.dart';
+import 'shared/widgets/dismiss_keyboard_on_tap.dart';
 import 'shared/widgets/offline_banner.dart';
 
 class App extends ConsumerWidget {
@@ -43,6 +50,7 @@ class App extends ConsumerWidget {
       bottomSheetTheme: theme.bottomSheetTheme.copyWith(
         clipBehavior: Clip.antiAlias,
       ),
+      iconButtonTheme: IconButtonThemeData(style: baseIconButtonStyle()),
     );
   }
 
@@ -52,6 +60,10 @@ class App extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Bel ping in-app (listener realtime keep-alive).
     ref.watch(chatPingBellProvider);
+    ref.watch(onlinePresenceProvider);
+    // Ingest sesi foreground ke API first-party (app_sessions).
+    ref.watch(appEngagementCoordinatorProvider);
+    ref.watch(appIconBadgeSyncProvider);
     final themeMode = ref.watch(themeModeControllerProvider);
     // Palet warna pilihan user (SharedPreferences) - default zinc
     final palette =
@@ -115,48 +127,51 @@ class App extends ConsumerWidget {
           ),
           child: FTheme(
             data: fTheme,
-            child: MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(fontScale)),
-              child: FToaster(
-                child: Column(
-                  children: [
-                    const OfflineBanner(),
-                    // Cek versi terbaru (issue mobile#196): banner update
-                    // non-blocking di atas shell. UpdateBanner sendiri yang
-                    // memutuskan tampil/tidak (versi sama / offline = hilang).
-                    const UpdateBanner(),
-                    Expanded(
-                      child: VersionBanner(
-                        child: DevToolOverlay(
-                          inspectors: [
-                            NetworkMonitorInspector(),
-                            if (F.isStaging && !F.hideDevChrome)
-                              ExceptionLogInspector(),
-                            ApiHostInspector(),
-                            SharedPrefInspector(),
-                            SecureStorageInspector(),
-                            ResponseCacheInspector(),
-                            DevToolGroup(
-                              name: 'UI',
-                              description: AppLocalizations.of(
-                                context,
-                              ).devToolOtherUi,
-                              icon: FLucideIcons.layoutDashboard,
-                              color: const Color(0xFF7C3AED),
-                              children: [
-                                OnboardingInspector(),
-                                SplashSponsorInspector(),
-                                MarkdownEditorSpikeInspector(),
+            child: DismissKeyboardOnTap(
+              child: ScrollConfiguration(
+                behavior: const SambaskuScrollBehavior(),
+                child: MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(fontScale)),
+                  child: FToaster(
+                    child: Column(
+                      children: [
+                        const OfflineBanner(),
+                        // Cek versi terbaru (issue mobile#196): banner update
+                        // non-blocking di atas shell. UpdateBanner sendiri yang
+                        // memutuskan tampil/tidak (versi sama / offline = hilang).
+                        const UpdateBanner(),
+                        Expanded(
+                          child: VersionBanner(
+                            child: DevToolOverlay(
+                              inspectors: [
+                                NetworkMonitorInspector(),
+                                if (F.isStaging && !F.hideDevChrome)
+                                  ExceptionLogInspector(),
+                                ApiHostInspector(),
+                                SharedPrefInspector(),
+                                SecureStorageInspector(),
+                                ResponseCacheInspector(),
+                                DevToolGroup(
+                                  name: 'UI',
+                                  description: AppLocalizations.of(context)
+                                      .devToolOtherUi,
+                                  icon: FLucideIcons.layoutDashboard,
+                                  color: const Color(0xFF7C3AED),
+                                  children: [
+                                    OnboardingInspector(),
+                                    SplashSponsorInspector(),
+                                    MarkdownEditorSpikeInspector(),
+                                  ],
+                                ),
                               ],
+                              child: child ?? const SizedBox.shrink(),
                             ),
-                          ],
-                          child: child ?? const SizedBox.shrink(),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

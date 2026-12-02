@@ -1,7 +1,12 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
+import '../../core/theme/f_colors_x.dart';
 import '../../core/utils/display_image_url.dart';
+import '../../features/auth/presentation/providers/auth_status_providers.dart';
+import '../../features/presence/presentation/online_presence_provider.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Avatar lingkaran kanonik (foto jaringan atau ikon user).
 ///
@@ -14,11 +19,21 @@ class UserAvatar extends StatelessWidget {
     this.imageUrl,
     this.size = 36,
     this.assetUrl,
+    this.userId,
+    this.username,
   });
+
+  static const onlineDotKey = Key('userAvatarOnlineDot');
 
   /// Dipakai untuk semantics / aksesibilitas; tidak ditampilkan sebagai inisial.
   final String? name;
   final String? imageUrl;
+
+  /// Id akun. Kosong = tidak ada titik online.
+  final String? userId;
+
+  /// Handle tanpa `@`. Dipakai bila permukaan tidak punya [userId] (feed).
+  final String? username;
 
   /// Aset lokal (proto / offline): dipakai bila [imageUrl] kosong.
   final String? assetUrl;
@@ -27,10 +42,14 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final Widget placeholder =
-        (assetUrl?.trim().isNotEmpty ?? false)
-        ? Image.asset(assetUrl!.trim(), width: size, height: size,
-            fit: BoxFit.cover, gaplessPlayback: true)
+    final Widget placeholder = (assetUrl?.trim().isNotEmpty ?? false)
+        ? Image.asset(
+            assetUrl!.trim(),
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+          )
         : ColoredBox(
             color: theme.colors.muted,
             child: Center(
@@ -78,13 +97,82 @@ class UserAvatar extends StatelessWidget {
       child = placeholder;
     }
 
-    return Semantics(
+    final photo = Semantics(
       label: name,
       child: SizedBox(
         width: size,
         height: size,
         child: ClipOval(child: child),
       ),
+    );
+    final id = userId?.trim() ?? '';
+    final handle = username?.trim() ?? '';
+    if (id.isEmpty && handle.isEmpty) return photo;
+    try {
+      ProviderScope.containerOf(context, listen: false);
+    } on StateError {
+      return photo;
+    }
+    return _OnlineAvatar(
+      userId: id,
+      username: handle,
+      size: size,
+      photo: photo,
+    );
+  }
+}
+
+class _OnlineAvatar extends ConsumerWidget {
+  const _OnlineAvatar({
+    required this.userId,
+    required this.username,
+    required this.size,
+    required this.photo,
+  });
+
+  final String userId;
+  final String username;
+  final double size;
+  final Widget photo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authStatusProvider).value;
+    final online = ref
+        .watch(onlinePresenceProvider)
+        .isOtherOnline(
+          userId: userId,
+          username: username,
+          selfUserId: auth?.userId,
+          selfUsername: auth?.username,
+        );
+    final theme = context.theme;
+    final dot = (size * 0.28).clamp(7.0, 12.0);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        photo,
+        if (online)
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Semantics(
+              label: AppLocalizations.of(context).presenceOnline,
+              child: DecoratedBox(
+                key: UserAvatar.onlineDotKey,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: theme.colors.success,
+                  border: Border.all(
+                    color: theme.colors.background,
+                    width: 1.5,
+                  ),
+                ),
+                child: SizedBox(width: dot, height: dot),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

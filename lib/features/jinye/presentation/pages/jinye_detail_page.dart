@@ -165,6 +165,9 @@ class JinyeDetailPage extends ConsumerWidget {
                                 child: PublicAccountName(
                                   label: actorLabel,
                                   isVerifier: item.isVerifier,
+                                  isSponsor: item.isSponsor,
+                                  sponsorTier: item.sponsorTier,
+                                  displayedRoleBadge: item.displayedRoleBadge,
                                   onTap: canOpenProfile
                                       ? () => UserProfileRouter.open(
                                           context,
@@ -227,7 +230,7 @@ class JinyeDetailPage extends ConsumerWidget {
                   if (item.repostOfId != null)
                     _JinyeQuotedOriginalCard(originalId: item.repostOfId!),
                 ] else if (item.isQuote) ...[
-                  Text(item.quoteBody!, style: theme.typography.body.md),
+                  Text(item.quoteBody!, style: theme.typography.body.sm),
                   const Gap(8),
                   if (item.repostOfId != null)
                     _JinyeQuotedOriginalCard(originalId: item.repostOfId!),
@@ -237,7 +240,7 @@ class JinyeDetailPage extends ConsumerWidget {
                     links: item.lemmaLinks
                         .where((l) => l.commentId == null)
                         .toList(),
-                    style: theme.typography.body.md,
+                    style: theme.typography.body.sm,
                     onMentionTap: (mentionedUsername) =>
                         UserProfileRouter.open(context, mentionedUsername),
                     onLinkLongPress: (link) => _showLemmaLinkActions(
@@ -1205,10 +1208,12 @@ class _JinyeOriginalSnippet extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                actor,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              PublicAccountName(
+                label: actor,
+                isVerifier: item.isVerifier,
+                isSponsor: item.isSponsor,
+                sponsorTier: item.sponsorTier,
+                displayedRoleBadge: item.displayedRoleBadge,
                 style: theme.typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -1514,6 +1519,7 @@ class _JinyeImageRow extends StatelessWidget {
                     child: CachedNetworkImageWithFallback(
                       imageUrl: displayImageUrl(src, width: 400) ?? src,
                       fit: BoxFit.cover,
+                      showLoadingSpinner: true,
                     ),
                   ),
                 ),

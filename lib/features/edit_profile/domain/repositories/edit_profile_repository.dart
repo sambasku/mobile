@@ -24,5 +24,6 @@ abstract interface class EditProfileRepository {
     bool? hasReadContributionGuide,
     bool? notifyStreakReminder,
     bool? notifyLevelUp,
+    String? displayedRoleBadge,
   });
 }

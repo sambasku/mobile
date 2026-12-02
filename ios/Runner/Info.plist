@@ -142,5 +142,29 @@
 		<true/>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
+		<key>UTImportedTypeDeclarations</key>
+		<array>
+			<dict>
+				<key>UTTypeIdentifier</key>
+				<string>id.sambasku.gedcom</string>
+				<key>UTTypeDescription</key>
+				<string>GEDCOM family tree</string>
+				<key>UTTypeConformsTo</key>
+				<array>
+					<string>public.data</string>
+				</array>
+				<key>UTTypeTagSpecification</key>
+				<dict>
+					<key>public.filename-extension</key>
+					<array>
+						<string>ged</string>
+					</array>
+					<key>public.mime-type</key>
+					<array>
+						<string>text/gedcom</string>
+					</array>
+				</dict>
+			</dict>
+		</array>
 	</dict>
 </plist>

@@ -1,0 +1,167 @@
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
+import 'package:pedigree_view/pedigree_view.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../domain/bejelujor_models.dart';
+import 'bejelujor_person_photo.dart';
+
+/// Kartu node Bejelujor. Aksi orang terpilih ada di dock bawah layar.
+class BejelujorPedigreeNodeCard extends StatelessWidget {
+  const BejelujorPedigreeNodeCard({
+    super.key,
+    required this.node,
+    required this.person,
+    required this.l10n,
+    required this.snapshot,
+    required this.pedigreeTheme,
+    required this.onEdit,
+    this.onKinSpouseSetFocal,
+    this.collapsedParentsLabel,
+  });
+
+  final PedigreeNodeBuildContext node;
+  final BejelujorPerson person;
+  final AppLocalizations l10n;
+  final BejelujorGraphSnapshot snapshot;
+  final PedigreeViewTheme pedigreeTheme;
+  final VoidCallback onEdit;
+
+  /// Pindah POV ke pasangan kerabat (shortcut di kartu terpilih).
+  final ValueChanged<BejelujorPerson>? onKinSpouseSetFocal;
+  final String? collapsedParentsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasOwnTreePath =
+        node.collapsedParentCount != null &&
+        node.onCollapsedBranchPress != null &&
+        collapsedParentsLabel != null;
+    final kinSpouses = node.kinSpouseIds
+        .map(snapshot.personById)
+        .whereType<BejelujorPerson>()
+        .toList();
+    final kinSpouseNames = kinSpouses
+        .map((p) => p.displayLabel(l10n.bejelujorPersonUnknown))
+        .toList();
+
+    return PedigreeDefaultNodeCard(
+      theme: pedigreeTheme,
+      node: node,
+      avatarBuilder: (context, personId, size) {
+        return Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: node.onToggle,
+              onDoubleTap: onEdit,
+              child: BejelujorPersonPhoto(
+                size: size,
+                localPath: snapshot.primaryPhotoByPersonId[personId],
+                semanticsLabel: l10n.bejelujorPrimaryPhoto,
+                sex: person.sex,
+              ),
+            ),
+            if (hasOwnTreePath)
+              Positioned(
+                top: 2,
+                right: 2,
+                child: IgnorePointer(
+                  child: Semantics(
+                    label: collapsedParentsLabel,
+                    child: Icon(
+                      FLucideIcons.network,
+                      size: 10,
+                      color: pedigreeTheme.primary,
+                    ),
+                  ),
+                ),
+              ),
+            if (node.hiddenDescendantCount != null &&
+                node.onHiddenDescendantsPress != null)
+              Positioned(
+                top: 0,
+                left: 0,
+                child: Semantics(
+                  button: true,
+                  label: l10n.bejelujorPedigreeHiddenRelatives(
+                    node.hiddenDescendantCount!,
+                  ),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: node.onHiddenDescendantsPress,
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: pedigreeTheme.primary,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 3,
+                            vertical: 1,
+                          ),
+                          child: Text(
+                            '+${node.hiddenDescendantCount}',
+                            style: TextStyle(
+                              fontSize: 8,
+                              height: 1.1,
+                              fontWeight: FontWeight.w600,
+                              color: pedigreeTheme.background,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            // Kartu terpilih: ikon hati jadi tombol "lihat silsilah pasangan".
+            if (kinSpouses.isNotEmpty &&
+                node.isSelected &&
+                onKinSpouseSetFocal != null)
+              Positioned(
+                left: 0,
+                bottom: 0,
+                width: 28,
+                height: 28,
+                child: Semantics(
+                  button: true,
+                  label: l10n.bejelujorKinSpouseGoPov(kinSpouseNames.first),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onKinSpouseSetFocal!(kinSpouses.first),
+                    child: Center(
+                      child: Icon(
+                        FLucideIcons.heart,
+                        size: 14,
+                        color: pedigreeTheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            else if (kinSpouses.isNotEmpty)
+              Positioned(
+                left: 4,
+                bottom: 4,
+                child: IgnorePointer(
+                  child: Semantics(
+                    label: l10n.bejelujorKinSpouse(kinSpouseNames.join(', ')),
+                    child: Icon(
+                      FLucideIcons.heart,
+                      size: 14,
+                      color: pedigreeTheme.primary,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

@@ -15,6 +15,7 @@ import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
+import '../../../../shared/widgets/image_crop_page.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -22,6 +23,7 @@ import '../../data/karya_api.dart';
 import '../../domain/karya.dart';
 import '../../karya_router.dart';
 import '../karya_providers.dart';
+import '../widgets/kreator_search_picker_sheet.dart';
 
 class _CreditDraft {
   _CreditDraft() : name = TextEditingController(), role = 'vocal';
@@ -94,10 +96,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   var _prefilled = false;
   List<AttachmentImageSlot> _cover = const [];
 
-  Timer? _kreatorDebounce;
-  var _kreatorLoading = false;
-  List<KreatorSuggest> _kreatorHints = const [];
-
   bool get _isEdit => widget.karyaId != null && widget.karyaId!.isNotEmpty;
 
   @override
@@ -167,12 +165,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _access.clear();
   }
 
-  void _attachCreateCreditListener() {
-    if (_isEdit || _credits.isEmpty) return;
-    _credits.first.name.removeListener(_onCreditNameChanged);
-    _credits.first.name.addListener(_onCreditNameChanged);
-  }
-
   @override
   void restoreDraft(_KaryaDraft draft) {
     _title.text = draft.title;
@@ -216,13 +208,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     );
     _cover = draft.cover;
     _watchDynamicRows();
-    _attachCreateCreditListener();
     // Draft ada = jangan biarkan prefill server/route menimpa.
     if (draft.hasContent) {
       _prefilled = true;
     }
-    _kreatorHints = const [];
-    _kreatorLoading = false;
   }
 
   @override
@@ -339,9 +328,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _description.clear();
     _trailerUrl.clear();
     _primaryAccessUrl.clear();
-    if (_credits.isNotEmpty) {
-      _credits.first.name.removeListener(_onCreditNameChanged);
-    }
     _unwatchDynamicRows();
     _disposeDynamicRows();
     final prefillKind = widget.prefillKind;
@@ -355,10 +341,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _sambas.add(_SambasDraft());
     _cover = const [];
     _prefilled = false;
-    _kreatorHints = const [];
-    _kreatorLoading = false;
     _watchDynamicRows();
-    _attachCreateCreditListener();
   }
 
   Future<void> _resetForm() async {
@@ -368,9 +351,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     if (!ok || !mounted) return;
 
     if (_isEdit) {
-      if (_credits.isNotEmpty) {
-        _credits.first.name.removeListener(_onCreditNameChanged);
-      }
       _unwatchDynamicRows();
       _disposeDynamicRows();
       _credits.add(_CreditDraft());
@@ -411,7 +391,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     if (prefillName.isNotEmpty) {
       credit.name.text = prefillName;
     }
-    credit.name.addListener(_onCreditNameChanged);
     watchDraftControllers([
       _title,
       _year,
@@ -436,10 +415,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   @override
   void dispose() {
     disposeLocalDraftBindings();
-    _kreatorDebounce?.cancel();
-    if (_credits.isNotEmpty) {
-      _credits.first.name.removeListener(_onCreditNameChanged);
-    }
     _title.dispose();
     _trailerUrl.dispose();
     _primaryAccessUrl.dispose();
@@ -457,45 +432,28 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     super.dispose();
   }
 
-  void _onCreditNameChanged() {
-    if (_isEdit || !mounted) return;
+  Future<void> _openKreatorPicker() async {
+    if (_isEdit || _busy) return;
     final credit = _credits.first;
-    // Ketik ulang = lepas pick kreator.
-    if (credit.kreatorId != null) {
-      credit.kreatorId = null;
+    final l10n = AppLocalizations.of(context);
+    final picked = await showKreatorSearchPickerSheet(
+      context,
+      title: _kind == 'film'
+          ? l10n.karyaFormCreditNameFilm
+          : l10n.karyaFormCreditNameMusic,
+      initialQuery: credit.name.text.trim(),
+    );
+    if (!mounted || picked == null) return;
+    switch (picked) {
+      case KreatorPickExisting(:final id, :final displayName):
+        credit.name.text = displayName;
+        credit.kreatorId = id;
+      case KreatorPickNewName(:final displayName):
+        credit.name.text = displayName;
+        credit.kreatorId = null;
     }
-    _kreatorDebounce?.cancel();
-    final q = credit.name.text.trim();
-    if (q.length < 2) {
-      setState(() {
-        _kreatorHints = const [];
-        _kreatorLoading = false;
-      });
-      return;
-    }
-    setState(() => _kreatorLoading = true);
-    _kreatorDebounce = Timer(const Duration(milliseconds: 300), () async {
-      final api = ref.read(karyaApiProvider);
-      final items = await api.searchKreators(q);
-      if (!mounted) return;
-      if (_credits.first.name.text.trim() != q) return;
-      setState(() {
-        _kreatorHints = items;
-        _kreatorLoading = false;
-      });
-    });
-  }
-
-  void _pickKreator(KreatorSuggest item) {
-    final credit = _credits.first;
-    credit.name.removeListener(_onCreditNameChanged);
-    credit.name.text = item.displayName;
-    credit.kreatorId = item.id;
-    credit.name.addListener(_onCreditNameChanged);
-    setState(() {
-      _kreatorHints = const [];
-      _kreatorLoading = false;
-    });
+    setState(() {});
+    scheduleLocalDraftPersist();
   }
 
   void _prefillFrom(KaryaEntry entry) {
@@ -718,6 +676,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         enabled: !_busy,
         maxImages: 1,
         maxSizeMb: 5,
+        lockedAspectRatio: isFilm
+            ? const CropAspectRatio(label: '2:3', ratio: 2 / 3)
+            : kCropAspectRatioSquare,
         images: _cover,
         onChanged: (next) => setState(() {
           _cover = next;
@@ -813,6 +774,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         });
         await commitLocalDraft();
         if (!mounted) return;
+        // Invalidate sebelum navigate supaya daftar usulan memuat item baru.
+        ref.invalidate(karyaMineProvider);
         context.pushReplacement(KaryaRouter.proposals.path);
       } catch (error) {
         if (!mounted) return;
@@ -912,6 +875,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       });
       await commitLocalDraft();
       if (!mounted) return;
+      ref.invalidate(karyaMineProvider);
       context.pop();
       showFToast(context: context, title: Text(l10n.karyaProposeSuccess));
     } catch (error) {
@@ -1121,31 +1085,38 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         ),
       ),
       const Gap(12),
-      FTextField(
-        control: FTextFieldControl.managed(controller: credit.name),
-        label: Text(personLabel),
-        description: Text(personHint),
+      Text(
+        personLabel,
+        style: context.theme.typography.body.sm.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
       ),
-      if (_kreatorLoading) ...[
-        const Gap(8),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: FCircularProgress(size: .sm),
+      const Gap(4),
+      Text(
+        personHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+          fontSize: 12,
         ),
-      ],
-      if (_kreatorHints.isNotEmpty) ...[
-        const Gap(8),
-        FTileGroup(
-          children: [
-            for (final item in _kreatorHints.take(8))
-              FTile(
-                title: Text(item.displayName),
-                subtitle: Text(l10n.karyaFormKreatorSuggestPick),
-                onPress: () => _pickKreator(item),
-              ),
-          ],
+      ),
+      const Gap(8),
+      if (credit.name.text.trim().isNotEmpty) ...[
+        FTile(
+          title: Text(credit.name.text.trim()),
+          onPress: _busy ? null : _openKreatorPicker,
         ),
+        const Gap(8),
       ],
+      FButton(
+        variant: FButtonVariant.outline,
+        onPress: _busy ? null : _openKreatorPicker,
+        prefix: const Icon(FLucideIcons.search),
+        child: Text(
+          credit.name.text.trim().isEmpty
+              ? l10n.karyaKreatorFieldPick
+              : l10n.karyaKreatorFieldChange,
+        ),
+      ),
     ];
   }
 

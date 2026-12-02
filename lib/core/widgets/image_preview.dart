@@ -210,6 +210,7 @@ class _ZoomableNetworkImage extends StatelessWidget {
           imageUrl: displayImageUrl(url, width: 1200) ?? url,
           fallbackUrl: url,
           fit: BoxFit.contain,
+          showLoadingSpinner: true,
           fallback: const Icon(
             Icons.broken_image_outlined,
             color: Colors.white54,

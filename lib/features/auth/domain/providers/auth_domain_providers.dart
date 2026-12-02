@@ -6,6 +6,7 @@ import '../usecases/login_use_case.dart';
 import '../usecases/login_with_facebook_use_case.dart';
 import '../usecases/login_with_github_use_case.dart';
 import '../usecases/login_with_google_use_case.dart';
+import '../usecases/login_with_apple_use_case.dart';
 import '../usecases/logout_use_case.dart';
 import '../usecases/register_use_case.dart';
 import '../usecases/reset_password_use_case.dart';
@@ -26,6 +27,13 @@ LoginWithGoogleUseCase authLoginWithGoogleUseCase(Ref ref) =>
     LoginWithGoogleUseCase(
       ref.watch(authRepositoryProvider),
       ref.watch(googleSignInPortProvider),
+    );
+
+@riverpod
+LoginWithAppleUseCase authLoginWithAppleUseCase(Ref ref) =>
+    LoginWithAppleUseCase(
+      ref.watch(authRepositoryProvider),
+      ref.watch(appleSignInPortProvider),
     );
 
 @riverpod

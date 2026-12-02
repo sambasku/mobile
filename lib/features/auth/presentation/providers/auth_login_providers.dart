@@ -22,6 +22,9 @@ bool facebookAuthEnabled(Ref ref) => false;
 bool githubAuthEnabled(Ref ref) => isGithubAuthConfigured();
 
 @riverpod
+bool appleAuthEnabled(Ref ref) => isAppleAuthConfigured();
+
+@riverpod
 class AuthLoginNotifier extends _$AuthLoginNotifier {
   var _inFlight = false;
 
@@ -131,6 +134,27 @@ class AuthLoginNotifier extends _$AuthLoginNotifier {
     }
   }
 
+  Future<void> submitApple() async {
+    if (_inFlight) return;
+    _inFlight = true;
+    state = state.copyWith(
+      pendingAction: AuthPendingAction.apple,
+      clearErrorMessage: true,
+      clearErrorCode: true,
+      clearSession: true,
+      showUnverifiedSheet: false,
+    );
+    try {
+      final result = await ref.read(authLoginWithAppleUseCaseProvider).call();
+      result.match(
+        (failure) => _applyAppleFailure(failure),
+        (session) => _applySocialSession(session, method: 'apple'),
+      );
+    } finally {
+      _inFlight = false;
+    }
+  }
+
   Future<void> submitGithub() async {
     if (_inFlight) return;
     _inFlight = true;
@@ -201,6 +225,33 @@ class AuthLoginNotifier extends _$AuthLoginNotifier {
       AnalyticsEvents.authLoginFail,
       params: {
         'method': 'facebook',
+        if (failure.errorCode != null) 'error_code': failure.errorCode!,
+      },
+    );
+  }
+
+  void _applyAppleFailure(AuthFailure failure) {
+    if (failure.isSocialSignInCanceled) {
+      state = state.copyWith(
+        clearPendingAction: true,
+        errorCode: failure.errorCode,
+        clearErrorMessage: true,
+        clearSession: true,
+      );
+      return;
+    }
+    final hide = failure.errorCode == 'APPLE_AUTH_UNAVAILABLE';
+    state = state.copyWith(
+      clearPendingAction: true,
+      errorMessage: failure.message,
+      errorCode: failure.errorCode,
+      appleUnavailable: hide || state.appleUnavailable,
+      clearSession: true,
+    );
+    AnalyticsService.instance.log(
+      AnalyticsEvents.authLoginFail,
+      params: {
+        'method': 'apple',
         if (failure.errorCode != null) 'error_code': failure.errorCode!,
       },
     );

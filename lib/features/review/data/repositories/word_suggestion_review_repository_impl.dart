@@ -40,34 +40,84 @@ WordSuggestionFieldDiff _parseFieldDiff(Object? raw) {
   );
 }
 
+WordSuggestionDiffKind _diffKind(String? label, {required bool firstOfNew}) {
+  switch (label) {
+    case 'Kelas kata':
+      return WordSuggestionDiffKind.wordClass;
+    case 'Definisi':
+      return WordSuggestionDiffKind.definition;
+    case 'Kalimat contoh':
+      return WordSuggestionDiffKind.example;
+    case 'Arti contoh':
+      return WordSuggestionDiffKind.exampleTranslation;
+    case 'Pelafalan':
+      return WordSuggestionDiffKind.pronunciation;
+  }
+  // Tanpa label dari API: baris pertama makna baru = definisi, sisanya terjemahan.
+  return firstOfNew
+      ? WordSuggestionDiffKind.definition
+      : WordSuggestionDiffKind.translation;
+}
+
+/// Ubah `[{<idKey>, changes:[...]}]` jadi item diff; item tanpa perubahan dibuang.
+List<WordSuggestionItemDiff> _parseItemDiffs(
+  Object? raw,
+  String idKey, {
+  bool meaning = false,
+}) {
+  if (raw is! List) return const [];
+  final items = <WordSuggestionItemDiff>[];
+  for (final entry in raw.whereType<Map>()) {
+    final itemId = entry[idKey]?.toString();
+    final isNew = meaning && itemId == null;
+    final changes = <WordSuggestionFieldDiff>[];
+    final rawChanges = entry['changes'];
+    if (rawChanges is List) {
+      for (final change in rawChanges.whereType<Map>()) {
+        if (change['changed'] != true) continue;
+        final map = asStringKeyMap(change);
+        final parsed = _parseFieldDiff(map);
+        changes.add(
+          WordSuggestionFieldDiff(
+            current: parsed.current,
+            proposed: parsed.proposed,
+            changed: true,
+            kind: _diffKind(
+              map['label']?.toString(),
+              firstOfNew: isNew && changes.isEmpty,
+            ),
+          ),
+        );
+      }
+    }
+    if (changes.isEmpty) continue;
+    items.add(
+      WordSuggestionItemDiff(itemId: itemId, isNew: isNew, changes: changes),
+    );
+  }
+  return items;
+}
+
+List<String> _stringList(Object? raw, String key, String field) {
+  final map = asStringKeyMap(raw);
+  final list = map[key];
+  if (list is! List) return const [];
+  return [
+    for (final item in list)
+      if (item is Map)
+        (item[field] ?? item['name'] ?? item['word_id'])?.toString() ?? ''
+      else
+        item.toString(),
+  ].where((v) => v.isNotEmpty).toList();
+}
+
 WordSuggestionDetail _parseDetail(Map<String, dynamic> data) {
   final suggestion = asStringKeyMap(data['suggestion']);
   final diff = asStringKeyMap(data['diff']);
   final categories = asStringKeyMap(diff['categories']);
-  final relations = asStringKeyMap(diff['relations']);
-  final variants = asStringKeyMap(diff['variants']);
   final images = asStringKeyMap(diff['images']);
-  final meanings = diff['meanings'];
-  final meaningsChanged = meanings is List
-      ? meanings.whereType<Map>().length
-      : 0;
-  final examples = diff['examples'];
-  final examplesChanged = examples is List
-      ? examples.whereType<Map>().length
-      : 0;
-  final classDiffs = <WordSuggestionFieldDiff>[];
-  if (meanings is List) {
-    for (final raw in meanings.whereType<Map>()) {
-      final changes = raw['changes'];
-      if (changes is! List) continue;
-      for (final change in changes.whereType<Map>()) {
-        if (change['label']?.toString() != 'Kelas kata') continue;
-        if (change['changed'] != true) continue;
-        classDiffs.add(_parseFieldDiff(change));
-      }
-    }
-  }
   final wordType = _parseFieldDiff(diff['word_type']);
+  final groups = diff['groups'];
 
   List countList(Object? raw, String key) {
     final map = asStringKeyMap(raw);
@@ -95,15 +145,33 @@ WordSuggestionDetail _parseDetail(Map<String, dynamic> data) {
           : wordTypeOptionLabel(wordType.proposed),
       changed: wordType.changed,
     ),
-    meaningsChanged: meaningsChanged,
-    examplesChanged: examplesChanged,
-    classDiffs: classDiffs,
+    meanings: _parseItemDiffs(diff['meanings'], 'meaning_id', meaning: true),
+    examples: _parseItemDiffs(diff['examples'], 'example_id'),
+    pronunciations: _parseItemDiffs(
+      diff['pronunciations'],
+      'pronunciation_id',
+    ),
     categoriesAdded: countList(categories, 'added').length,
     categoriesRemoved: countList(categories, 'removed').length,
-    relationsAdded: countList(relations, 'added').length,
-    relationsRemoved: countList(relations, 'removed').length,
-    variantsAdded: countList(variants, 'added').length,
-    variantsRemoved: countList(variants, 'removed').length,
+    relations: WordSuggestionListDiff(
+      added: _stringList(diff['relations'], 'added', 'lemma'),
+      removed: _stringList(diff['relations'], 'removed', 'lemma'),
+    ),
+    variants: WordSuggestionListDiff(
+      added: _stringList(diff['variants'], 'added', 'form'),
+      removed: _stringList(diff['variants'], 'removed', 'form'),
+    ),
+    usageLabels: WordSuggestionListDiff(
+      added: _stringList(diff['usage_labels'], 'added', 'name'),
+      removed: _stringList(diff['usage_labels'], 'removed', 'name'),
+    ),
+    groups: WordSuggestionListDiff(
+      added: [
+        ..._stringList(groups, 'joined', 'name'),
+        ..._stringList(groups, 'created', 'name'),
+      ],
+      removed: _stringList(groups, 'left', 'name'),
+    ),
     imagesAdded: countList(images, 'added').length,
     imagesRemoved: countList(images, 'removed').length,
     proposedChanges: asStringKeyMap(suggestion['proposed_changes']),

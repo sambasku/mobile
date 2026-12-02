@@ -27,7 +27,7 @@ class KaryaMusicStage extends StatelessWidget {
   /// Buka tautan dengar luar app. Null = tombol play disembunyikan.
   final VoidCallback? onListen;
 
-  static const double _coverSize = 80;
+  static const double _coverSize = 120;
 
   @override
   Widget build(BuildContext context) {

@@ -4,17 +4,17 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../../../core/utils/format_datetime.dart';
-import '../../../../core/utils/format_number.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../dictionary/dictionary_router.dart';
+import '../../data/hot_topics_prefs.dart';
 import '../../domain/hot_topics.dart';
+import '../../hot_topics_router.dart';
 import '../providers/hot_topics_providers.dart';
+import 'hot_topics_list_tile.dart';
 
 /// Kartu Sorotan di Home: Terpopuler / Baru / Dikomentari / Usulan / Dicari / Cek.
 /// Konten digeser sebagai carousel (`PageView`); chip indikator ikut
 /// sinkron (tap chip = animasi halaman, swipe halaman = chip aktif).
-/// Tinggi list tetap 10 slot supaya kontainer tidak loncat saat ganti tab.
+/// Tinggi list ikut min(limit prefs, 10) supaya kontainer tidak loncat saat ganti tab.
 class HotTopicsCard extends ConsumerStatefulWidget {
   const HotTopicsCard({super.key});
 
@@ -23,7 +23,6 @@ class HotTopicsCard extends ConsumerStatefulWidget {
 }
 
 class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
-  static const _slotCount = 10;
   static const _columnCount = 2;
 
   /// Judul + subtitle + badge + chevron; row rapat supaya container compact.
@@ -31,18 +30,22 @@ class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
   static const _rowGap = 1.0;
   static const _colGap = 8.0;
 
-  static int get _rowCount => (_slotCount / _columnCount).ceil();
+  static int _slotCount(int userLimit) =>
+      userLimit.clamp(1, HotTopicsPrefs.homeDisplayCap);
 
-  static double get _listHeight =>
-      _rowCount * _cellHeight + (_rowCount - 1) * _rowGap;
+  static int _rowCountFor(int slotCount) => (slotCount / _columnCount).ceil();
+
+  static double listHeightFor(int slotCount) {
+    final rows = _rowCountFor(slotCount);
+    return rows * _cellHeight + (rows - 1) * _rowGap;
+  }
 
   /// Urutan kolom-mayor: kiri 1-5, kanan 6-10. Slot tanpa data = item null.
   static List<List<({int rank, HotTopicItem? item})>> _columnMajorChunks(
     List<HotTopicItem> items,
+    int slotCount,
   ) {
-    // Selalu 5 baris × 2 kolom; sisa diisi placeholder rank + "-".
-    const perCol = 5; // == _rowCount
-    assert(perCol == _rowCount);
+    final perCol = _rowCountFor(slotCount);
     return List.generate(_columnCount, (col) {
       return [
         for (var r = 0; r < perCol; r++)
@@ -113,8 +116,9 @@ class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
     required String emptyTitle,
     required String emptyBody,
     required HotTopicTab tab,
+    required int slotCount,
   }) {
-    final items = tab.items.take(_slotCount).toList(growable: false);
+    final items = tab.items.take(slotCount).toList(growable: false);
     if (items.isEmpty) {
       return _HotTopicsEmpty(
         icon: emptyIcon,
@@ -122,7 +126,7 @@ class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
         body: emptyBody,
       );
     }
-    final columns = _columnMajorChunks(items);
+    final columns = _columnMajorChunks(items, slotCount);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -135,10 +139,11 @@ class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
                   if (r > 0) const Gap(_rowGap),
                   SizedBox(
                     height: _cellHeight,
-                    child: _CompactCell(
+                    child: HotTopicListTile(
                       l10n: l10n,
                       rank: columns[c][r].rank,
                       item: columns[c][r].item,
+                      compact: true,
                     ),
                   ),
                 ],
@@ -152,6 +157,9 @@ class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
 
   @override
   Widget build(BuildContext context) {
+    final prefs = ref.watch(hotTopicsPrefsProvider);
+    final slotCount = _slotCount(prefs.limit);
+    final listHeight = listHeightFor(slotCount);
     final async = ref.watch(hotTopicsProvider);
     final bundle = async.asData?.value;
 
@@ -213,27 +221,59 @@ class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.hotTopicsTitle,
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
+        Semantics(
+          button: true,
+          label: l10n.hotTopicsOpenFullList,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => context.push(
+              '${HotTopicsRouter.path}?tab=$safeTab',
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.hotTopicsTitleShort,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                ),
+                  if (active.tab.meta.backfillUsed)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 160),
+                        child: Text(
+                          hotTopicsBackfillHintForDays(
+                            l10n,
+                            prefs.windowDays >= 7 ? prefs.windowDays : 7,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: theme.typography.body.xs.copyWith(
+                            color: theme.colors.mutedForeground,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Icon(
+                      FLucideIcons.chevronRight,
+                      size: 18,
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                ],
               ),
-              if (active.tab.meta.backfillUsed)
-                Text(
-                  l10n.hotTopicsBackfillHint,
-                  style: theme.typography.body.xs.copyWith(
-                    color: theme.colors.mutedForeground,
-                    fontSize: 10,
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
         const Gap(4),
@@ -285,7 +325,7 @@ class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
           child: SizedBox(
-            height: _listHeight,
+            height: listHeight,
             child: PageView.builder(
               controller: _pageController,
               itemCount: tabs.length,
@@ -298,6 +338,7 @@ class _HotTopicsCardState extends ConsumerState<HotTopicsCard> {
                   emptyTitle: l10n.hotTopicsTabEmpty,
                   emptyBody: page.emptyBody,
                   tab: page.tab,
+                  slotCount: slotCount,
                 );
               },
             ),
@@ -354,178 +395,6 @@ class _HotTopicsEmpty extends StatelessWidget {
   }
 }
 
-class _CompactCell extends StatelessWidget {
-  const _CompactCell({
-    required this.l10n,
-    required this.rank,
-    required this.item,
-  });
-
-  final AppLocalizations l10n;
-  final int rank;
-  final HotTopicItem? item;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final empty = item == null;
-    final (:title, :meta, :onPress) = switch (item) {
-      null => (
-        title: l10n.hotTopicsEmptySlot,
-        meta: '',
-        onPress: null as void Function()?,
-      ),
-      HotSearchedItem(
-        :final id,
-        :final term,
-        :final direction,
-        :final hitCount,
-      ) =>
-        (
-          title: term,
-          meta:
-              '${direction == 'translation' ? l10n.dictLangIndonesia : l10n.dictLangSambas}'
-              ' · ${l10n.searchMissHitCount(formatRibuan(hitCount))}',
-          onPress: () {
-            final q = Uri(
-              queryParameters: {
-                'lemma': term,
-                'search_in': direction,
-                'miss_id': id,
-              },
-            ).query;
-            context.push('/contribute?$q');
-          },
-        ),
-      // Usulan: preview lemma + makna menunggu (?include_unverified=1).
-      HotProposedItem(:final wordId, :final lemma) => (
-        title: lemma,
-        meta: l10n.hotTopicsProposedSubtitle,
-        onPress: () =>
-            context.push(wordDetailPath(wordId, includeUnverified: true)),
-      ),
-      // Terpopuler (word_views): detail kamus reguler (hanya makna verified).
-      HotViewedItem(:final wordId, :final lemma, :final viewCount) => (
-        title: lemma,
-        meta: l10n.hotTopicsViewCount(formatRibuan(viewCount)),
-        onPress: () => context.push(wordDetailPath(wordId)),
-      ),
-      HotVerifiedItem(:final wordId, :final lemma, :final verifiedAt) => (
-        title: lemma,
-        meta: l10n.hotTopicsVerifiedMeta(formatRelativeCompact(verifiedAt)),
-        onPress: () => context.push(wordDetailPath(wordId)),
-      ),
-      HotCommentedItem(
-        :final wordId,
-        :final lemma,
-        :final commentCount,
-        :final lastCommentedAt,
-      ) =>
-        (
-          title: lemma,
-          meta: l10n.hotTopicsCommentedMeta(
-            formatRibuan(commentCount),
-            formatRelativeCompact(lastCommentedAt),
-          ),
-          onPress: () => context.push(wordDetailPath(wordId)),
-        ),
-      // Cek: fokus makna downvote (mode Periksa Kata via ?meaning=).
-      HotCheckItem(
-        :final wordId,
-        :final meaningId,
-        :final lemma,
-        :final downvotes,
-      ) =>
-        (
-          title: lemma,
-          meta: l10n.hotTopicsDownvoteCount(formatRibuan(downvotes)),
-          onPress: () =>
-              context.push(wordDetailPath(wordId, meaningId: meaningId)),
-        ),
-    };
-
-    final rankStyle = theme.typography.body.xs.copyWith(
-      color: empty ? theme.colors.mutedForeground : theme.colors.primary,
-      fontWeight: FontWeight.w700,
-      fontSize: 11,
-      fontFeatures: const [FontFeature.tabularFigures()],
-      height: 1,
-    );
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onPress,
-      child: Opacity(
-        opacity: empty ? 0.55 : 1,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.colors.secondary,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: Center(
-                  child: Text(
-                    '$rank',
-                    textAlign: TextAlign.center,
-                    style: rankStyle,
-                  ),
-                ),
-              ),
-            ),
-            const Gap(6),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.sm.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                      height: 1.15,
-                      color: empty ? theme.colors.mutedForeground : null,
-                    ),
-                  ),
-                  if (!empty) ...[
-                    const Gap(1),
-                    Text(
-                      meta,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.xs.copyWith(
-                        color: theme.colors.mutedForeground,
-                        fontSize: 10,
-                        height: 1.1,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Icon(
-              FLucideIcons.chevronRight,
-              size: 14,
-              color: theme.colors.mutedForeground.withValues(
-                alpha: empty ? 0.35 : 1,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _HotTopicsSkeleton extends StatelessWidget {
   const _HotTopicsSkeleton();
 
@@ -561,7 +430,9 @@ class _HotTopicsSkeleton extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
           child: Container(
-            height: _HotTopicsCardState._listHeight,
+            height: _HotTopicsCardState.listHeightFor(
+              HotTopicsPrefs.homeDisplayCap,
+            ),
             decoration: BoxDecoration(
               color: theme.colors.secondary,
               borderRadius: BorderRadius.circular(6),

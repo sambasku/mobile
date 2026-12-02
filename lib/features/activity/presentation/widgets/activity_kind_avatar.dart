@@ -16,11 +16,15 @@ class ActivityKindAvatar extends StatelessWidget {
     required this.kind,
     this.imageUrl,
     this.name,
+    this.username,
     this.size = 36,
   });
 
   final FeedActivityKind kind;
   final String? imageUrl;
+
+  /// Handle aktor. Feed tidak mengirim user id.
+  final String? username;
 
   /// Diteruskan ke [UserAvatar] sebagai label semantics.
   final String? name;
@@ -39,7 +43,12 @@ class ActivityKindAvatar extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          UserAvatar(name: name, imageUrl: imageUrl, size: size),
+          UserAvatar(
+            name: name,
+            imageUrl: imageUrl,
+            size: size,
+            username: username,
+          ),
           Positioned(
             right: -1,
             bottom: -1,
@@ -109,10 +118,7 @@ class ActivityKindAvatar extends StatelessWidget {
           foreground: primary,
         );
       case FeedActivityKind.leaderboardRank:
-        return _KindAvatarStyle(
-          icon: FLucideIcons.trophy,
-          foreground: primary,
-        );
+        return _KindAvatarStyle(icon: FLucideIcons.trophy, foreground: primary);
       case FeedActivityKind.discussion:
         return _KindAvatarStyle(
           icon: FLucideIcons.messagesSquare,
@@ -184,21 +190,21 @@ class ActivityKindAvatar extends StatelessWidget {
           icon: FLucideIcons.calendarPlus,
           foreground: secondary,
         );
-    case FeedActivityKind.usaha:
-      return _KindAvatarStyle(
-        icon: FLucideIcons.store,
-        foreground: secondary,
-      );
-    case FeedActivityKind.layanan:
-      return _KindAvatarStyle(
-        icon: FLucideIcons.phone,
-        foreground: secondary,
-      );
-    case FeedActivityKind.culinary:
-      return _KindAvatarStyle(
-        icon: FLucideIcons.utensilsCrossed,
-        foreground: secondary,
-      );
+      case FeedActivityKind.usaha:
+        return _KindAvatarStyle(
+          icon: FLucideIcons.store,
+          foreground: secondary,
+        );
+      case FeedActivityKind.layanan:
+        return _KindAvatarStyle(
+          icon: FLucideIcons.phone,
+          foreground: secondary,
+        );
+      case FeedActivityKind.culinary:
+        return _KindAvatarStyle(
+          icon: FLucideIcons.utensilsCrossed,
+          foreground: secondary,
+        );
       case FeedActivityKind.pantun:
         return _KindAvatarStyle(
           icon: FLucideIcons.feather,

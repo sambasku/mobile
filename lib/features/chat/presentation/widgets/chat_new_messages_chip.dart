@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../core/theme/icon_button_shapes.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class ChatNewMessagesChip extends StatelessWidget {
@@ -16,12 +17,30 @@ class ChatNewMessagesChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (count <= 0) return const SizedBox.shrink();
+    final theme = context.theme;
     final l10n = AppLocalizations.of(context);
-    return Material(
-      color: Colors.transparent,
-      child: FButton(
-        onPress: onPress,
-        child: Text(l10n.chatNewMessages(count)),
+    final label = l10n.chatNewMessages(count);
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: theme.colors.secondary,
+        elevation: 1,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onPress,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Text(
+              label,
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.foreground,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -43,9 +62,9 @@ class ChatScrollToBottomButton extends StatelessWidget {
       child: Material(
         color: theme.colors.secondary,
         elevation: 1,
-        shape: const CircleBorder(),
+        shape: iconButtonRoundedShape(kIconButtonCompactRadius),
         child: InkWell(
-          customBorder: const CircleBorder(),
+          customBorder: iconButtonRoundedShape(kIconButtonCompactRadius),
           onTap: onPress,
           child: Padding(
             padding: const EdgeInsets.all(6),

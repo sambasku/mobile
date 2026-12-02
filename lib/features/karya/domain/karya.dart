@@ -45,7 +45,7 @@ class KreatorProfile {
   final List<KreatorKaryaSummary> karyas;
 }
 
-/// Hasil suggest `GET /kreators?q=` untuk form usul.
+/// Hasil list/suggest `GET /kreators` (opsional `?q=`) untuk form usul.
 class KreatorSuggest {
   const KreatorSuggest({
     required this.id,

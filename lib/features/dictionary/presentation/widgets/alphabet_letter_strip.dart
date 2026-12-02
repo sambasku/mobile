@@ -5,22 +5,22 @@ import 'package:go_router/go_router.dart';
 import '../../dictionary_router.dart';
 import '../providers/letter_words_providers.dart';
 
-/// Strip A-Z untuk halaman `/huruf/:letter`.
+/// Strip shortcut huruf a-z (browse lemma).
 ///
-/// Chip custom (bukan [FButton]) supaya ukuran tetap tanpa overflow
-/// padding default Forui.
+/// Pakai [onLetterSelected] di halaman `/words`; tanpa callback navigasi
+/// ke `/words?letter=` (kompatibel tautan `/huruf/` lewat redirect).
 class AlphabetLetterStrip extends StatelessWidget {
   const AlphabetLetterStrip({
     super.key,
     this.activeLetter,
-    this.replaceOnSelect = false,
+    this.onLetterSelected,
   });
 
-  /// Huruf aktif (a-z). Null = tidak ada yang terpilih.
+  /// Huruf aktif (a-z). Null = semua huruf.
   final String? activeLetter;
 
-  /// true di halaman huruf: ganti route tanpa menumpuk stack.
-  final bool replaceOnSelect;
+  /// Dipanggil saat chip dipilih. Jika null, buka `/words?letter=`.
+  final ValueChanged<String>? onLetterSelected;
 
   static const double _chipSize = 34;
 
@@ -40,16 +40,16 @@ class AlphabetLetterStrip extends StatelessWidget {
             selected: l == activeLetter,
             theme: theme,
             onPress: () {
-              final path = DictionaryRouter.letter.path.replaceFirst(
-                ':letter',
-                l,
-              );
-              if (replaceOnSelect) {
-                if (l == activeLetter) return;
-                context.pushReplacement(path);
-              } else {
-                context.push(path);
+              final onSelect = onLetterSelected;
+              if (onSelect != null) {
+                onSelect(l);
+                return;
               }
+              final path = Uri(
+                path: DictionaryRouter.list.path,
+                queryParameters: {'letter': l},
+              ).toString();
+              context.push(path);
             },
           ),
       ],

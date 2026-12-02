@@ -6,6 +6,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../core/utils/display_image_url.dart';
 import '../../core/utils/format_datetime.dart';
 import '../../features/auth/auth_router.dart';
 import '../../features/auth/presentation/providers/auth_status_providers.dart';
@@ -102,6 +103,7 @@ Future<void> showEntityCommentsSheet(
   BuildContext context, {
   required EntityCommentTarget target,
   required String entityId,
+  bool autofocusComposer = false,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -115,7 +117,11 @@ Future<void> showEntityCommentsSheet(
         padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
         child: SizedBox(
           height: height,
-          child: EntityCommentsSection(target: target, entityId: entityId),
+          child: EntityCommentsSection(
+            target: target,
+            entityId: entityId,
+            autofocusComposer: autofocusComposer,
+          ),
         ),
       );
     },
@@ -194,10 +200,14 @@ class EntityCommentsSection extends ConsumerStatefulWidget {
     super.key,
     required this.target,
     required this.entityId,
+    this.autofocusComposer = false,
   });
 
   final EntityCommentTarget target;
   final String entityId;
+
+  /// Buka keyboard + fokus field ketik (mis. dari chip komentar circle Jinye).
+  final bool autofocusComposer;
 
   @override
   ConsumerState<EntityCommentsSection> createState() =>
@@ -248,6 +258,15 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
   void initState() {
     super.initState();
     _bodyCtrl.addListener(_onBodyChanged);
+    if (widget.autofocusComposer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Tunggu animasi sheet (~300ms) supaya fokus tidak hilang.
+        Future<void>.delayed(const Duration(milliseconds: 320), () {
+          if (!mounted) return;
+          if (_isAuth()) _composerFocus.requestFocus();
+        });
+      });
+    }
   }
 
   @override
@@ -501,8 +520,22 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
         ),
       );
     }
+    final previewUrls = <String>[
+      for (final img in comment.allImages)
+        if (img.isPublished && img.hasDisplayableUrl)
+          displayImageUrl(img.publicUrl!, width: 1200) ?? img.publicUrl!,
+    ];
+    var publishedIndex = 0;
     for (final img in comment.allImages) {
-      parts.add(ThreadCommentImage(image: img));
+      final idx =
+          img.isPublished && img.hasDisplayableUrl ? publishedIndex++ : 0;
+      parts.add(
+        ThreadCommentImage(
+          image: img,
+          previewUrls: previewUrls,
+          previewIndex: idx,
+        ),
+      );
     }
     if (comment.hasSticker) {
       final sticker = ref
@@ -742,12 +775,16 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
       displayName: comment.displayName,
       avatarUrl: comment.avatarUrl,
       isVerifier: comment.isVerifier,
+      isSponsor: comment.isSponsor,
+      sponsorTier: comment.sponsorTier,
+      displayedRoleBadge: comment.displayedRoleBadge,
       body: bodyText,
       bodyWidget: !published || bodyText.trim().isEmpty
           ? null
           : ThreadLemmaBody(
               body: comment.body,
               links: links,
+              style: context.theme.typography.body.xs.copyWith(height: 1.35),
               onMentionTap: (mentionedUsername) =>
                   UserProfileRouter.open(context, mentionedUsername),
               onWordTap: (span, link) async {
@@ -921,7 +958,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
               Expanded(
                 child: Text(
                   '${copy.title(totalCount)} ($totalCount)',
-                  style: theme.typography.body.md.copyWith(
+                  style: theme.typography.body.sm.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),

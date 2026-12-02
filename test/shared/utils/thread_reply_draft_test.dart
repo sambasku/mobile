@@ -3,15 +3,17 @@ import 'package:sambasku_mobile/shared/utils/thread_reply_draft.dart';
 
 void main() {
   group('buildThreadReplyDraft', () {
-    test('quote + mention', () {
+    test('mention saja + quotePreview (tanpa > di text)', () {
       final draft = buildThreadReplyDraft(
         username: 'budi',
         body: 'Halo dunia',
       );
-      expect(draft.text, '> Halo dunia\n\n@budi ');
+      expect(draft.text, '@budi ');
+      expect(draft.prefix, '@budi ');
       expect(draft.cursor, draft.text.length);
       expect(draft.mentionUsername, 'budi');
       expect(draft.quotePreview, 'Halo dunia');
+      expect(draft.text.contains('>'), isFalse);
     });
 
     test('skip mention ke diri sendiri', () {
@@ -20,8 +22,9 @@ void main() {
         body: 'teks',
         currentUsername: 'budi',
       );
-      expect(draft.text, '> teks\n\n');
+      expect(draft.text, '');
       expect(draft.mentionUsername, isNull);
+      expect(draft.quotePreview, 'teks');
     });
 
     test('tanpa body → hanya mention', () {
@@ -35,8 +38,9 @@ void main() {
         username: 'anonim',
         body: 'isi',
       );
-      expect(draft.text, '> isi\n\n');
+      expect(draft.text, '');
       expect(draft.mentionUsername, isNull);
+      expect(draft.quotePreview, 'isi');
     });
 
     test('cuplikan dipotong max chars', () {
@@ -44,37 +48,38 @@ void main() {
       final draft = buildThreadReplyDraft(username: 'budi', body: long);
       expect(draft.quotePreview!.endsWith('…'), isTrue);
       expect(draft.quotePreview!.length, lessThanOrEqualTo(121));
+      expect(draft.text, '@budi ');
     });
 
-    test('balas ke balas tanpa baris quote kosong', () {
+    test('balas ke balas: preview dari quote lama, text tanpa >', () {
       final draft = buildThreadReplyDraft(
         username: 'budi',
         body: '> a\n\n@x balasan',
       );
-      expect(draft.text.contains('\n>\n'), isFalse);
-      expect(draft.text, '> a\n\n@budi ');
+      expect(draft.text, '@budi ');
       expect(draft.quotePreview, 'a');
+      expect(draft.text.contains('>'), isFalse);
     });
   });
 
   group('stripLeadingReplyDraft', () {
-    test('hapus prefix bila masih di awal', () {
+    test('hapus prefix mention bila masih di awal', () {
       expect(
-        stripLeadingReplyDraft('> hi\n\n@budi balasan', '> hi\n\n@budi '),
+        stripLeadingReplyDraft('@budi balasan', '@budi '),
         'balasan',
       );
     });
 
     test('biarkan teks bila prefix sudah diubah', () {
       expect(
-        stripLeadingReplyDraft('ubah manual', '> hi\n\n@budi '),
+        stripLeadingReplyDraft('ubah manual', '@budi '),
         'ubah manual',
       );
     });
   });
 
   group('splitLeadingBlockquote', () {
-    test('pisah quote dan sisa', () {
+    test('pisah quote dan sisa (legacy body)', () {
       const body = '> satu\n> dua\n\n@budi ya';
       final split = splitLeadingBlockquote(body);
       expect(split.quote, 'satu\ndua');

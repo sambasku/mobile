@@ -78,6 +78,8 @@ class SuggestEditPage extends ConsumerStatefulWidget {
 }
 
 class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
+  static const _formPageKey = ValueKey<String>('suggest-edit-form');
+
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
   SuggestCategory? _category;
@@ -87,6 +89,11 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
   bool _autoPickPhoto = false;
   bool _submitting = false;
   Map<String, String> _fieldErrors = const {};
+
+  /// #425: form kategori adalah route navigator ini, bukan layar yang
+  /// menolak pop. Swipe iOS / predictive back hanya hidup kalau route
+  /// benar-benar boleh di-pop.
+  final GlobalKey<NavigatorState> _categoryNavKey = GlobalKey<NavigatorState>();
 
   // #230: Ubah makna - draft per makna, semua makna bisa diubah sekaligus.
   final Map<String, ({TextEditingController def, TextEditingController pad})>
@@ -268,7 +275,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
     _category = requested;
     if (requested == SuggestCategory.changeCategories) {
       _initTopicCategories(detail);
-    _initUsageLabels(detail);
+      _initUsageLabels(detail);
     }
     if (requested == SuggestCategory.changeUsageLabels) {
       _initUsageLabels(detail);
@@ -677,9 +684,9 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
         final row = _rowsOf(proposed, 'examples').firstOrNull;
         if (row == null) return;
         final exampleId = row['exampleId']?.toString();
-        final example = [
-          for (final m in detail.meanings) ...m.examples,
-        ].where((e) => e.id == exampleId).firstOrNull;
+        final example = [for (final m in detail.meanings) ...m.examples]
+            .where((e) => e.id == exampleId)
+            .firstOrNull;
         if (example != null) {
           _originalExampleSentence = example.sourceSentence;
           _originalExampleTranslation = example.targetSentence;
@@ -947,20 +954,72 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
   bool get _isReview => widget.reviewSuggestionId != null;
 
   /// #264: dari form kategori → listing opsi dulu; dari listing → keluar.
-  /// Jangan pushReplacement antar opsi - state lokal `_category` saja.
+  /// State tetap di `_category`. Form non-review di-pop lewat navigator dalam
+  /// (#425), bukan `canPop: false` yang mematikan swipe.
   void _onBack() {
     if (_isReview) {
       context.pop();
       return;
     }
-    if (_category != null) {
-      setState(() {
-        _category = null;
-        _autoPickPhoto = false;
-      });
+    final inner = _categoryNavKey.currentState;
+    if (inner != null && inner.canPop()) {
+      inner.pop();
       return;
     }
     context.pop();
+  }
+
+  void _onCategoryPageRemoved(Page<Object?> page) {
+    if (page.key != _formPageKey || _category == null) return;
+    setState(() {
+      _category = null;
+      _autoPickPhoto = false;
+    });
+  }
+
+  Widget _scaffold({
+    required String title,
+    required Widget child,
+    Widget? footer,
+  }) {
+    return FScaffold(
+      header: FHeader.nested(
+        title: Text(title),
+        prefixes: [FHeaderAction.back(onPress: _onBack)],
+      ),
+      footer: footer,
+      child: child,
+    );
+  }
+
+  Widget _submitFooter(
+    ({String banner, String cta, String ctaBusy}) preSubmit,
+    WordDetail? detail,
+  ) {
+    final isExample = _category == SuggestCategory.addExample;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        child: FButton(
+          onPress: _submitting
+              ? null
+              : () {
+                  if (detail != null) _submit(detail);
+                },
+          prefix: _submitting ? const FCircularProgress() : null,
+          child: Text(
+            _submitting
+                ? preSubmit.ctaBusy
+                : (isExample
+                      ? _l10n.suggestSendExample
+                      : _isReview
+                      ? _l10n.reviewSuggestionCorrectCta
+                      : preSubmit.cta),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -969,9 +1028,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
     final detailAsync = ref.watch(wordDetailProvider(widget.wordId));
     final reviewAsync = widget.reviewSuggestionId == null
         ? null
-        : ref.watch(
-            reviewSuggestionDetailProvider(widget.reviewSuggestionId!),
-          );
+        : ref.watch(reviewSuggestionDetailProvider(widget.reviewSuggestionId!));
 
     if (auth?.isAuth != true) {
       return FScaffold(
@@ -992,56 +1049,28 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
     // Judul halaman ikut tile detail kata - satu sumber, supaya "Lengkapi
     // kata" di tile tidak membuka halaman bertajuk "Ubah Kata".
     final headerTitle = suggestEditEntryTileCopy(auth?.role, _l10n).title;
-    final isExample = _category == SuggestCategory.addExample;
+    // Kategori awal diisi sebelum PopScope, supaya canPop ikut form di frame
+    // yang sama. Mode tinjau tetap mengisi kategori di dalam child.
+    if (!_isReview) {
+      final loaded = detailAsync.asData?.value;
+      if (loaded != null) _prefillOnce(loaded);
+    }
     final onCategoryForm = _category != null;
 
-    // #264: system back sama dengan header - form → listing, bukan keluar.
-    return PopScope(
-      canPop: _isReview || !onCategoryForm,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _category != null) {
-          setState(() {
-        _category = null;
-        _autoPickPhoto = false;
-      });
-        }
-      },
-      child: FScaffold(
-        header: FHeader.nested(
-          title: Text(headerTitle),
-          prefixes: [FHeaderAction.back(onPress: _onBack)],
-        ),
-        footer: !onCategoryForm
-            ? null
-            : SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                  child: FButton(
-                    onPress: _submitting
-                        ? null
-                        : () {
-                            final d = detailAsync.asData?.value;
-                            if (d != null) _submit(d);
-                          },
-                    prefix: _submitting ? const FCircularProgress() : null,
-                    child: Text(
-                      _submitting
-                          ? preSubmit.ctaBusy
-                          : (isExample
-                                ? _l10n.suggestSendExample
-                                : _isReview ? _l10n.reviewSuggestionCorrectCta : preSubmit.cta),
-                    ),
-                  ),
-                ),
-              ),
-        child: detailAsync.when(
-          loading: () => const Center(child: FCircularProgress()),
-          error: (e, _) => Center(child: Text('$e')),
-          data: (detail) {
-            _prefillOnce(detail);
-            if (reviewAsync != null) {
-              return reviewAsync.when(
+    if (_isReview) {
+      return PopScope(
+        canPop: true,
+        child: _scaffold(
+          title: headerTitle,
+          footer: onCategoryForm
+              ? _submitFooter(preSubmit, detailAsync.asData?.value)
+              : null,
+          child: detailAsync.when(
+            loading: () => const Center(child: FCircularProgress()),
+            error: (e, _) => Center(child: Text('$e')),
+            data: (detail) {
+              _prefillOnce(detail);
+              return reviewAsync!.when(
                 loading: () => const Center(child: FCircularProgress()),
                 error: (e, _) => Center(child: Text('$e')),
                 data: (suggestion) {
@@ -1051,12 +1080,56 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
                       : _buildCategoryForm(detail);
                 },
               );
-            }
-            return _category == null
-                ? _buildCategoryList(detail, preSubmit.banner)
-                : _buildCategoryForm(detail);
-          },
+            },
+          ),
         ),
+      );
+    }
+
+    // #264 + #425: system back dan swipe sama dengan header.
+    // Form adalah route dalam (boleh di-pop). Route luar ditolak hanya
+    // selagi route dalam masih ada, supaya back tidak lompat ke luar.
+    return PopScope(
+      canPop: !onCategoryForm,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        final inner = _categoryNavKey.currentState;
+        if (inner != null && inner.canPop()) inner.pop();
+      },
+      child: detailAsync.when(
+        loading: () => _scaffold(
+          title: headerTitle,
+          child: const Center(child: FCircularProgress()),
+        ),
+        error: (e, _) => _scaffold(
+          title: headerTitle,
+          child: Center(child: Text('$e')),
+        ),
+        data: (detail) {
+          _prefillOnce(detail);
+          return Navigator(
+            key: _categoryNavKey,
+            pages: [
+              MaterialPage<void>(
+                key: const ValueKey<String>('suggest-edit-categories'),
+                child: _scaffold(
+                  title: headerTitle,
+                  child: _buildCategoryList(detail, preSubmit.banner),
+                ),
+              ),
+              if (_category != null)
+                MaterialPage<void>(
+                  key: _formPageKey,
+                  child: _scaffold(
+                    title: headerTitle,
+                    footer: _submitFooter(preSubmit, detail),
+                    child: _buildCategoryForm(detail),
+                  ),
+                ),
+            ],
+            onDidRemovePage: _onCategoryPageRemoved,
+          );
+        },
       ),
     );
   }
@@ -1141,20 +1214,20 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
         ),
         const Gap(12),
         if (!_isReview) ...[
-        FTile(
-          title: Text(suggestCategoryLabel(category, _l10n)),
-          subtitle: Text(_l10n.suggestChangeTypeSemantics),
-          suffix: Icon(
-            FLucideIcons.chevronsUpDown,
-            size: 16,
-            color: theme.colors.mutedForeground,
+          FTile(
+            title: Text(suggestCategoryLabel(category, _l10n)),
+            subtitle: Text(_l10n.suggestChangeTypeSemantics),
+            suffix: Icon(
+              FLucideIcons.chevronsUpDown,
+              size: 16,
+              color: theme.colors.mutedForeground,
+            ),
+            onPress: () => setState(() {
+              _category = null;
+              _autoPickPhoto = false;
+            }),
           ),
-          onPress: () => setState(() {
-        _category = null;
-        _autoPickPhoto = false;
-      }),
-        ),
-        const Gap(12),
+          const Gap(12),
         ],
         // #230: Ubah makna menampilkan semua makna sekaligus - picker
         // makna hanya untuk kategori lain yang butuh satu makna.

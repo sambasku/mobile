@@ -78,6 +78,14 @@ class _StubRepo implements AuthRepository {
   }) async => Either.left(const AuthFailure('tidak dipakai pada test ini'));
 
   @override
+  Future<Either<AuthFailure, AuthSession>> loginWithApple({
+    required String identityToken,
+    String? givenName,
+    String? familyName,
+    List<({String documentType, String documentVersion})>? consents,
+  }) async => Either.left(const AuthFailure('tidak dipakai pada test ini'));
+
+  @override
   Future<Either<AuthFailure, AuthSession>> loginWithGoogle({
     required String idToken,
     List<({String documentType, String documentVersion})>? consents,

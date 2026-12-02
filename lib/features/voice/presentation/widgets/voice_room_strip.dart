@@ -334,7 +334,7 @@ class _MicAction extends StatelessWidget {
               color: live
                   ? theme.colors.primary.withValues(alpha: 0.18)
                   : null,
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: live
                     ? theme.colors.primary.withValues(alpha: 0.7)

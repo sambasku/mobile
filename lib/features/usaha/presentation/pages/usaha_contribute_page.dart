@@ -642,6 +642,9 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
       await commitLocalDraft();
       unawaited(AnalyticsService.instance.logUsahaContributeSubmit());
       if (!mounted) return;
+      // keepAlive: invalidate sebelum sheet/navigate supaya daftar usulan
+      // langsung memuat item baru tanpa pull-to-refresh.
+      ref.invalidate(usahaProposalsControllerProvider);
       final goProposals = await showModalBottomSheet<bool>(
         context: context,
         useRootNavigator: true,

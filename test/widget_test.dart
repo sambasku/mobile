@@ -29,6 +29,8 @@ import 'package:sambasku_mobile/features/search_miss/domain/usecases/list_search
 import 'package:sambasku_mobile/flavors.dart';
 
 import 'helpers/past_splash.dart';
+import 'helpers/test_api_host_resolver.dart';
+import 'helpers/test_home_tab_overrides.dart';
 
 class _FakeListSearchMissesUseCase implements ListSearchMissesUseCase {
   const _FakeListSearchMissesUseCase();
@@ -113,6 +115,7 @@ class _EmptyLatestRepository implements DictionaryRepository {
 void main() {
   // test tidak melewati main() - flavor + onboarding wajib di-init manual
   setUpAll(() {
+    ensureTestApiHostResolver();
     F.appFlavor = Flavor.staging;
     OnboardingPrefs.done = true;
     LocalePrefs.chosen = true;
@@ -138,6 +141,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...testHomeTabProviderOverrides,
+          testStubDioProviderOverride,
+          noopAppEngagementCoordinatorOverride,
           listSearchMissesUseCaseProvider.overrideWithValue(
             const _FakeListSearchMissesUseCase(),
           ),
@@ -173,6 +179,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...testHomeTabProviderOverrides,
+          testStubDioProviderOverride,
+          noopAppEngagementCoordinatorOverride,
           listSearchMissesUseCaseProvider.overrideWithValue(
             const _FakeListSearchMissesUseCase(),
           ),

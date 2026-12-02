@@ -12,6 +12,8 @@ import 'package:sambasku_mobile/features/dictionary/presentation/pages/home_sear
 import 'package:sambasku_mobile/features/dictionary/presentation/providers/word_of_day_providers.dart';
 import 'package:sambasku_mobile/features/hot_topics/domain/hot_topics.dart';
 import 'package:sambasku_mobile/features/hot_topics/presentation/providers/hot_topics_providers.dart';
+import 'package:sambasku_mobile/features/jinye/data/jinye_providers.dart';
+import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 
 /// #193: chips kategori feed beranda.
@@ -274,6 +276,11 @@ Future<void> pumpHome(
         wordOfDayProvider.overrideWith((ref) async => wotd),
         // Tanpa override: keepAlive 90 dtk → Timer pending di akhir tes.
         hotTopicsProvider.overrideWith((ref) async => emptyHot),
+        // Tanpa override: strip loading → Skeletonizer shimmer tak pernah
+        // settle → pumpAndSettle timeout.
+        jinyeCirclesProvider.overrideWith(
+          (ref) async => const JinyeCirclePage(me: null, items: []),
+        ),
       ],
       child: FTheme(
         data: foruiPalettes['zinc']!.light.touch,

@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router/app_router.dart';
 import '../../core/router/route_definer.dart';
-import 'presentation/pages/letter_words_page.dart';
 import 'presentation/pages/word_complete_page.dart';
 import 'presentation/pages/word_detail_page.dart';
 import 'presentation/pages/word_list_page.dart';
@@ -53,9 +52,17 @@ class DictionaryRouter {
       path: list.path,
       name: list.name,
       parentNavigatorKey: AppRouter.rootNavigatorKey,
-      builder: (context, state) => WordListPage(
-        autofocus: state.uri.queryParameters['focus'] == '1',
-      ),
+      builder: (context, state) {
+        final query = state.uri.queryParameters;
+        final rawLetter = query['letter'];
+        final initialLetter = rawLetter == null || rawLetter.isEmpty
+            ? null
+            : normalizeLetterParam(rawLetter);
+        return WordListPage(
+          autofocus: query['focus'] == '1',
+          initialLetter: initialLetter,
+        );
+      },
     ),
     GoRoute(
       path: letter.path,
@@ -63,19 +70,11 @@ class DictionaryRouter {
       parentNavigatorKey: AppRouter.rootNavigatorKey,
       redirect: (context, state) {
         final raw = state.pathParameters['letter'] ?? '';
-        final normalized = normalizeLetterParam(raw);
-        if (normalized == null) {
-          return letter.path.replaceFirst(':letter', 'a');
-        }
-        if (raw != normalized) {
-          return letter.path.replaceFirst(':letter', normalized);
-        }
-        return null;
-      },
-      builder: (context, state) {
-        final letterParam =
-            normalizeLetterParam(state.pathParameters['letter'] ?? '') ?? 'a';
-        return LetterWordsPage(letter: letterParam);
+        final normalized = normalizeLetterParam(raw) ?? 'a';
+        return Uri(
+          path: list.path,
+          queryParameters: {'letter': normalized},
+        ).toString();
       },
     ),
     // Spesifik dulu supaya '/words/:id/history' tidak tertelan detail.

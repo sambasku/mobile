@@ -6,12 +6,17 @@ import 'package:gap/gap.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/public_account_name.dart';
+import '../../../../shared/widgets/public_account_name.dart';
 import '../../../../shared/widgets/thread_audio_player.dart';
 import '../../../../shared/widgets/thread_message.dart';
+import '../../../../shared/widgets/user_avatar.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../domain/chat_models.dart';
 import 'chat_sticker_view.dart';
 import 'chat_swipe_reply.dart';
+
+/// Diameter avatar kiri bubble lawan (run pertama / spacer cluster).
+const double _kChatBubbleAvatarSize = 22;
 
 class ChatBubble extends StatelessWidget {
   const ChatBubble({
@@ -109,9 +114,7 @@ class ChatBubble extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           widthFactor: 1,
-          child: _BubbleBody(
-            message: message,
-          ),
+          child: _BubbleBody(message: message),
         ),
         if (showMeta) ...[
           const Gap(2),
@@ -163,9 +166,93 @@ class ChatBubble extends StatelessWidget {
       ],
     );
 
-    final swipeReply = !message.pending &&
+    final swipeReply =
+        !message.pending &&
         !message.isDeleted &&
         message.kind != ChatMessageKind.system;
+
+    final bubbleColumn = Column(
+      crossAxisAlignment: align,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (!mine && showName && name.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 2, bottom: 1),
+            child: PublicAccountName(
+              label: name,
+              isVerifier: message.isVerifier,
+              isSponsor: message.isSponsor,
+              sponsorTier: message.sponsorTier,
+              displayedRoleBadge: message.displayedRoleBadge,
+              badgeSize: 11,
+              style: theme.typography.body.xs3.copyWith(
+                fontWeight: FontWeight.w600,
+                color: theme.colors.mutedForeground,
+              ),
+              onTap: isLinkablePublicUsername(message.username)
+                  ? () => UserProfileRouter.open(context, message.username!)
+                  : null,
+            ),
+          ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: DecoratedBox(
+            decoration: frameBubble
+                ? BoxDecoration(
+                    color: replyingTo
+                        ? theme.colors.primary.withValues(alpha: 0.08)
+                        : null,
+                    border: Border.all(color: theme.colors.primary, width: 1.5),
+                  )
+                : const BoxDecoration(),
+            child: bareContainer
+                ? bubbleBody
+                : DecoratedBox(
+                    decoration: BoxDecoration(color: bubbleColor),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(7, 3, 7, 3),
+                      child: bubbleBody,
+                    ),
+                  ),
+          ),
+        ),
+      ],
+    );
+
+    final paddedBody = Padding(
+      padding: EdgeInsets.fromLTRB(
+        2,
+        // clustered = run beruntun: rapat tapi masih ada napas
+        clustered ? 2 : 5,
+        2,
+        clustered ? 2 : 4,
+      ),
+      child: mine
+          ? bubbleColumn
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (showName)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: _ChatBubbleAvatar(
+                      name: name,
+                      avatarUrl: message.avatarUrl,
+                      username: message.username,
+                      displayName: message.displayName,
+                      userId: message.userId,
+                    ),
+                  )
+                else
+                  const SizedBox(
+                    width: _kChatBubbleAvatarSize,
+                    height: _kChatBubbleAvatarSize,
+                  ),
+                const Gap(6),
+                Flexible(child: bubbleColumn),
+              ],
+            ),
+    );
 
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
@@ -178,61 +265,10 @@ class ChatBubble extends StatelessWidget {
           onReply: onReply,
           child: GestureDetector(
             onLongPress: () => _showActions(context),
-            child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              2,
-              // clustered = run beruntun: rapat tapi masih ada napas
-              clustered ? 2 : 5,
-              2,
-              clustered ? 2 : 4,
-            ),
-            child: Column(
-              crossAxisAlignment: align,
-              children: [
-                if (!mine && showName && name.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 2, bottom: 1),
-                    child: Text(
-                      name,
-                      style: theme.typography.body.xs3.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                  ),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: DecoratedBox(
-                    decoration: frameBubble
-                        ? BoxDecoration(
-                            color: replyingTo
-                                ? theme.colors.primary.withValues(alpha: 0.08)
-                                : null,
-                            border: Border.all(
-                              color: theme.colors.primary,
-                              width: 1.5,
-                            ),
-                          )
-                        : const BoxDecoration(),
-                    child: bareContainer
-                        ? bubbleBody
-                        : DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: bubbleColor,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(7, 3, 7, 3),
-                              child: bubbleBody,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
-            ),
+            child: paddedBody,
           ),
         ),
       ),
-    ),
     );
   }
 
@@ -240,9 +276,9 @@ class ChatBubble extends StatelessWidget {
     if (message.pending || message.isDeleted) return null;
     return switch (message.kind) {
       ChatMessageKind.text || ChatMessageKind.system => () {
-          final t = (message.body ?? '').trim();
-          return t.isEmpty ? null : t;
-        }(),
+        final t = (message.body ?? '').trim();
+        return t.isEmpty ? null : t;
+      }(),
       ChatMessageKind.sticker => l10n.chatReplySnippetSticker,
       ChatMessageKind.voiceNote => l10n.chatReplySnippetVoice,
     };
@@ -309,10 +345,7 @@ class ChatBubble extends StatelessWidget {
     if (action == 'copy' && copyText != null) {
       await Clipboard.setData(ClipboardData(text: copyText));
       if (!context.mounted) return;
-      showFToast(
-        context: context,
-        title: Text(l10n.chatMessageCopied),
-      );
+      showFToast(context: context, title: Text(l10n.chatMessageCopied));
     }
     if (action == 'delete') onDelete?.call();
   }
@@ -350,32 +383,32 @@ class _ReplyQuote extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-            // softWrap false: ikut lebar teks, jangan tarik bubble ke max.
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '@$handle',
-                  softWrap: false,
-                  style: theme.typography.body.xs2.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colors.primary,
+              // softWrap false: ikut lebar teks, jangan tarik bubble ke max.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '@$handle',
+                    softWrap: false,
+                    style: theme.typography.body.xs2.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: theme.colors.primary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  text,
-                  softWrap: false,
-                  style: theme.typography.body.xs2.copyWith(
-                    color: theme.colors.foreground,
+                  Text(
+                    text,
+                    softWrap: false,
+                    style: theme.typography.body.xs2.copyWith(
+                      color: theme.colors.foreground,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+                ],
+              ),
             ),
           ),
         ),
@@ -444,9 +477,42 @@ class _BubbleBody extends StatelessWidget {
             color: theme.colors.foreground,
             height: 1.25,
           ),
-          onMentionTap: (username) =>
-              UserProfileRouter.open(context, username),
+          onMentionTap: (username) => UserProfileRouter.open(context, username),
         );
     }
+  }
+}
+
+class _ChatBubbleAvatar extends StatelessWidget {
+  const _ChatBubbleAvatar({
+    required this.name,
+    this.avatarUrl,
+    this.username,
+    this.displayName,
+    this.userId,
+  });
+
+  final String name;
+  final String? avatarUrl;
+  final String? username;
+  final String? displayName;
+  final String? userId;
+
+  @override
+  Widget build(BuildContext context) {
+    final avatar = UserAvatar(
+      name: name.isEmpty ? null : name,
+      imageUrl: avatarUrl,
+      size: _kChatBubbleAvatarSize,
+      userId: userId,
+      username: username,
+    );
+    if (!isLinkablePublicUsername(username)) return avatar;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () =>
+          UserProfileRouter.open(context, username!, displayName: displayName),
+      child: avatar,
+    );
   }
 }

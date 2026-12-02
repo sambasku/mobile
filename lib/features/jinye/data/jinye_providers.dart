@@ -111,9 +111,15 @@ class JinyeCircleLocalSeenIds extends Notifier<Set<String>> {
 
 final jinyeCirclesProvider =
     FutureProvider.autoDispose<JinyeCirclePage>((ref) async {
-  // Soft-auth circles: refetch saat login/logout supaya `seen` + `me` akurat.
-  ref.watch(authStatusProvider);
-  return ref.watch(jinyeRepositoryProvider).listCircles(limit: 50);
+  // selectAsync: tunggu auth pertama siap, lalu refetch HANYA jika
+  // isAuth/userId berubah (guest→login, logout, ganti akun).
+  // Sync avatar/displayName tidak ikut memicu fetch ulang.
+  await ref.watch(
+    authStatusProvider.selectAsync(
+      (s) => '${s.isAuth}:${s.userId ?? ''}',
+    ),
+  );
+  return ref.read(jinyeRepositoryProvider).listCircles(limit: 50);
 });
 
 final jinyeViewersProvider =

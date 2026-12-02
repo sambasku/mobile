@@ -45,6 +45,10 @@ class ChatMessage {
     this.username,
     this.displayName,
     this.avatarUrl,
+    this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
     this.body,
     this.stickerId,
     this.audioUrl,
@@ -63,6 +67,10 @@ class ChatMessage {
   final String? username;
   final String? displayName;
   final String? avatarUrl;
+  final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
   final ChatMessageKind kind;
   final String? body;
   final String? stickerId;
@@ -88,6 +96,10 @@ class ChatMessage {
     String? username,
     String? displayName,
     String? avatarUrl,
+    bool? isVerifier,
+    bool? isSponsor,
+    String? sponsorTier,
+    String? displayedRoleBadge,
     ChatMessageKind? kind,
     String? body,
     String? stickerId,
@@ -109,6 +121,10 @@ class ChatMessage {
       username: username ?? this.username,
       displayName: displayName ?? this.displayName,
       avatarUrl: avatarUrl ?? this.avatarUrl,
+      isVerifier: isVerifier ?? this.isVerifier,
+      isSponsor: isSponsor ?? this.isSponsor,
+      sponsorTier: sponsorTier ?? this.sponsorTier,
+      displayedRoleBadge: displayedRoleBadge ?? this.displayedRoleBadge,
       kind: kind ?? this.kind,
       body: body ?? this.body,
       stickerId: stickerId ?? this.stickerId,
@@ -132,6 +148,10 @@ class ChatMessage {
       username: json['username']?.toString(),
       displayName: json['display_name']?.toString(),
       avatarUrl: json['avatar_url']?.toString(),
+      isVerifier: json['is_verifier'] == true,
+      isSponsor: json['is_sponsor'] == true,
+      sponsorTier: json['sponsor_tier']?.toString(),
+      displayedRoleBadge: json['displayed_role_badge']?.toString(),
       kind: ChatMessageKind.fromWire(json['kind']?.toString()),
       body: json['body']?.toString(),
       stickerId: json['sticker_id']?.toString(),

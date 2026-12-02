@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/services/app_icon_badge.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/inbox_notification.dart';
 import '../../domain/failures/notification_failure.dart';
@@ -91,6 +92,35 @@ class NotificationInboxListController extends _$NotificationInboxListController 
     );
   }
 
+  void revertLocalUnread(String id) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      current.copyWith(
+        items: [
+          for (final item in current.items)
+            if (item.id == id)
+              InboxNotification(
+                id: item.id,
+                type: item.type,
+                title: item.title,
+                body: item.body,
+                bodyType: item.bodyType,
+                targetKind: item.targetKind,
+                targetId: item.targetId,
+                createdAt: item.createdAt,
+                readAt: null,
+                actionKind: item.actionKind,
+                actionValue: item.actionValue,
+                imageUrl: item.imageUrl,
+              )
+            else
+              item,
+        ],
+      ),
+    );
+  }
+
   void markAllLocalRead() {
     final current = state.value;
     if (current == null) return;
@@ -139,5 +169,9 @@ class UnreadNotificationCountController extends _$UnreadNotificationCountControl
 
   void clear() {
     state = const AsyncData(0);
+  }
+
+  void setCount(int count) {
+    state = AsyncData(clampAppIconBadgeCount(count));
   }
 }

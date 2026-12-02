@@ -6,6 +6,7 @@ class AuthFailure {
   static const googleSignInCanceled = 'GOOGLE_SIGN_IN_CANCELED';
   static const facebookSignInCanceled = 'FACEBOOK_SIGN_IN_CANCELED';
   static const githubSignInCanceled = 'GITHUB_SIGN_IN_CANCELED';
+  static const appleSignInCanceled = 'APPLE_SIGN_IN_CANCELED';
   static const oauthAccount = 'OAUTH_ACCOUNT';
 
   final String message;
@@ -16,7 +17,8 @@ class AuthFailure {
   bool get isSocialSignInCanceled =>
       errorCode == googleSignInCanceled ||
       errorCode == facebookSignInCanceled ||
-      errorCode == githubSignInCanceled;
+      errorCode == githubSignInCanceled ||
+      errorCode == appleSignInCanceled;
 
   /// Akun login via OAuth: reset password tidak bisa diproses.
   /// Info (bottom sheet biru), bukan error merah.

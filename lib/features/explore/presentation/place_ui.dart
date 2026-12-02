@@ -4,21 +4,14 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
-import '../../../core/constants/env.dart';
+import '../../../features/share/domain/public_web_link.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/sambas_map_config.dart';
 import '../domain/entities/place.dart';
 
 /// URL publik HTTPS detail tempat (share + App Link). Web punya halaman
 /// fallback di path yang sama untuk yang belum memasang aplikasi.
-String? placePublicUrl(String slug) {
-  final base = Env.webAppUrl;
-  if (base == null || base.isEmpty) return null;
-  final trimmed = base.endsWith('/')
-      ? base.substring(0, base.length - 1)
-      : base;
-  return '$trimmed/wisata/${Uri.encodeComponent(slug)}';
-}
+String? placePublicUrl(String slug) => placePublicWebUrl(slug);
 
 /// Key SharedPreferences posisi kamera terakhir halaman peta Place.
 /// Dipulihkan setelah app dibunuh sistem; restore best-effort (tersimpan

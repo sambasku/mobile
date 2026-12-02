@@ -23,6 +23,13 @@ FeedActivityItem? mapFeedActivityItem(Map<String, dynamic> map) {
       displayName: m['display_name']?.toString(),
       avatarUrl: _nonEmptyUrl(m['avatar_url']),
       isVerifier: m['is_verifier'] == true,
+      isSponsor: m['is_sponsor'] == true,
+      sponsorTier: m['sponsor_tier'] is String
+          ? m['sponsor_tier'] as String
+          : null,
+      displayedRoleBadge: m['displayed_role_badge'] is String
+          ? m['displayed_role_badge'] as String
+          : null,
     );
   }
 
@@ -88,7 +95,16 @@ FeedActivityItem? mapFeedActivityItem(Map<String, dynamic> map) {
     announcement: announcement,
     previewImageUrl: _nonEmptyUrl(map['preview_image_url']),
     previewImageCount: _positiveInt(map['preview_image_count']),
+    previewAudioUrl: _nonEmptyUrl(map['preview_audio_url']),
+    previewAudioDurationMs: _durationMs(map['preview_audio_duration_ms']),
   );
+}
+
+int? _durationMs(Object? raw) {
+  if (raw == null) return null;
+  final n = raw is int ? raw : int.tryParse(raw.toString());
+  if (n == null || n <= 0) return null;
+  return n;
 }
 
 int? _positiveInt(Object? raw) {

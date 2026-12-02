@@ -16,7 +16,7 @@ import '../../features/dictionary/presentation/utils/ensure_microphone_ready.dar
 import '../../../l10n/app_localizations.dart';
 import '../utils/error_bottom_sheet.dart';
 import '../utils/permission_helper.dart';
-import 'audio_waveform.dart';
+import 'audio_trim_editor.dart';
 
 enum _ThreadRecordPhase {
   idle,
@@ -117,15 +117,22 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
   String? _filePath;
   int _elapsedSec = 0;
   DateTime? _startedAt;
-  int _recordedDurationMs = 0;
   bool _previewPlaying = false;
-  double _previewProgress = 0;
-  StreamSubscription<Duration>? _previewPosSub;
   bool _stoppingForLifecycle = false;
   String? _error;
   double _ampLevel = 0;
   List<double> _peaks = const [];
   var _peaksBusy = false;
+  double _totalSec = 0;
+  RangeValues _range = const RangeValues(0, 1);
+  String? _previewTrimPath;
+  var _trimBusy = false;
+
+  /// Potongan terpilih minimal: floor sheet atau 0.3s (mana yang lebih besar).
+  double get _minSelectionSec {
+    final floor = widget.minMilliseconds / 1000.0;
+    return floor > 0.3 ? floor : 0.3;
+  }
 
   String get _minLabel {
     final ms = widget.minMilliseconds;
@@ -165,20 +172,9 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
         setState(() => _previewPlaying = playing);
       }
       if (state.processingState == ProcessingState.completed) {
-        setState(() => _previewProgress = 0);
         unawaited(_previewPlayer.seek(Duration.zero));
         unawaited(_previewPlayer.pause());
       }
-    });
-    _previewPosSub = _previewPlayer.positionStream.listen((pos) {
-      if (!mounted || !_previewPlaying) return;
-      final total = _previewPlayer.duration ??
-          Duration(milliseconds: _recordedDurationMs);
-      if (total <= Duration.zero) return;
-      setState(() {
-        _previewProgress =
-            (pos.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
-      });
     });
   }
 
@@ -219,12 +215,17 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
       await _previewSub?.cancel();
     } catch (_) {}
     try {
-      await _previewPosSub?.cancel();
-    } catch (_) {}
-    try {
       await _previewPlayer.dispose();
     } catch (_) {}
-    // Jangan hapus file jika sudah dikembalikan ke caller (local attach).
+    unawaited(_deleteQuietly(_previewTrimPath));
+    // Jangan hapus file rekaman mentah jika sudah dikembalikan ke caller.
+  }
+
+  Future<void> _invalidatePreviewTrim() async {
+    await _stopPreview();
+    final old = _previewTrimPath;
+    _previewTrimPath = null;
+    unawaited(_deleteQuietly(old));
   }
 
   Future<void> _deleteQuietly(String? path) async {
@@ -345,17 +346,23 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
       return;
     }
 
+    final totalSec = (elapsedMs / 1000).clamp(0.05, widget.maxSeconds.toDouble());
     setState(() {
       _phase = _ThreadRecordPhase.preview;
       _filePath = resolved;
-      _recordedDurationMs = elapsedMs.clamp(
-        widget.minMilliseconds,
-        widget.maxSeconds * 1000,
-      );
+      _totalSec = totalSec;
+      _range = RangeValues(0, totalSec);
       _peaksBusy = true;
       _peaks = const [];
+      _previewTrimPath = null;
     });
     unawaited(_loadPeaks(resolved));
+  }
+
+  void _onRangeChanged(RangeValues v) {
+    if (v.end - v.start < _minSelectionSec) return;
+    unawaited(_invalidatePreviewTrim());
+    setState(() => _range = v);
   }
 
   Future<void> _loadPeaks(String path) async {
@@ -377,25 +384,60 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
 
   Future<void> _togglePreview() async {
     final path = _filePath;
-    if (path == null) return;
+    if (path == null || _trimBusy) return;
+    if (_range.end - _range.start < _minSelectionSec) {
+      final l10n = AppLocalizations.of(context);
+      setState(
+        () => _error = l10n.dictRecClipTooShort(
+          _minSelectionSec.toStringAsFixed(1),
+        ),
+      );
+      return;
+    }
+
+    if (_previewPlaying) {
+      await _stopPreview();
+      return;
+    }
+
+    setState(() {
+      _trimBusy = true;
+      _error = null;
+    });
     try {
-      if (_previewPlayer.playing) {
-        await _previewPlayer.pause();
-        return;
+      var playPath = _previewTrimPath ?? '';
+      if (playPath.isEmpty || !await File(playPath).exists()) {
+        final trimmed = await trimWavFile(
+          File(path),
+          startSec: _range.start,
+          endSec: _range.end,
+        );
+        if (!mounted) return;
+        final oldPreview = _previewTrimPath;
+        _previewTrimPath = trimmed.file.path;
+        playPath = trimmed.file.path;
+        if (oldPreview != null && oldPreview != playPath) {
+          unawaited(_deleteQuietly(oldPreview));
+        }
       }
-      if (_previewPlayer.audioSource == null) {
-        await _previewPlayer.setFilePath(path);
-      }
+
+      await _previewPlayer.stop();
+      await _previewPlayer.setLoopMode(LoopMode.off);
+      await _previewPlayer.setFilePath(playPath);
       await _previewPlayer.play();
     } catch (_) {
-      if (mounted) {
-        setState(() => _error = 'Gagal memutar pratinjau');
-      }
+      if (!mounted) return;
+      setState(() {
+        _previewPlaying = false;
+        _error = AppLocalizations.of(context).dictRecPreviewFailed;
+      });
+    } finally {
+      if (mounted) setState(() => _trimBusy = false);
     }
   }
 
   Future<void> _reset() async {
-    await _stopPreview();
+    await _invalidatePreviewTrim();
     await _deleteQuietly(_filePath);
     if (!mounted) return;
     setState(() {
@@ -403,9 +445,11 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
       _filePath = null;
       _elapsedSec = 0;
       _startedAt = null;
-      _recordedDurationMs = 0;
+      _totalSec = 0;
+      _range = const RangeValues(0, 1);
       _peaks = const [];
       _peaksBusy = false;
+      _trimBusy = false;
       _error = null;
     });
   }
@@ -413,36 +457,68 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
   Future<void> _submit() async {
     final path = _filePath;
     if (path == null || _phase == _ThreadRecordPhase.submitting) return;
-    final durationMs = _recordedDurationMs > 0
-        ? _recordedDurationMs
-        : (_elapsedSec * 1000).clamp(
-            widget.minMilliseconds,
-            widget.maxSeconds * 1000,
-          );
-    final file = File(path);
-
-    final upload = widget.onSubmit;
-    if (upload == null) {
-      Navigator.of(
-        context,
-      ).pop(RecordedThreadAudio(file: file, durationMs: durationMs));
+    if (_range.end - _range.start < _minSelectionSec) {
+      final l10n = AppLocalizations.of(context);
+      setState(
+        () => _error = l10n.dictRecClipTooShort(
+          _minSelectionSec.toStringAsFixed(1),
+        ),
+      );
       return;
     }
 
     setState(() {
       _phase = _ThreadRecordPhase.submitting;
       _error = null;
+      _trimBusy = true;
     });
     await _stopPreview();
 
-    final failure = await upload(audioFile: file, durationMs: durationMs);
+    late final File uploadFile;
+    late final int durationMs;
+    try {
+      final trimmed = await trimWavFile(
+        File(path),
+        startSec: _range.start,
+        endSec: _range.end,
+      );
+      uploadFile = trimmed.file;
+      durationMs = trimmed.durationMs;
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _phase = _ThreadRecordPhase.preview;
+        _trimBusy = false;
+        _error = AppLocalizations.of(context).dictRecTrimFailed;
+      });
+      return;
+    }
+
+    final upload = widget.onSubmit;
+    if (upload == null) {
+      // Caller ambil file trim; hapus rekaman mentah.
+      unawaited(_deleteQuietly(path));
+      if (!mounted) return;
+      Navigator.of(context).pop(
+        RecordedThreadAudio(file: uploadFile, durationMs: durationMs),
+      );
+      return;
+    }
+
+    final failure = await upload(
+      audioFile: uploadFile,
+      durationMs: durationMs,
+    );
+    unawaited(_deleteQuietly(uploadFile.path));
     if (!mounted) return;
     if (failure == null) {
+      unawaited(_deleteQuietly(path));
       Navigator.of(context).pop();
       return;
     }
     setState(() {
       _phase = _ThreadRecordPhase.preview;
+      _trimBusy = false;
       _error = failure;
     });
     await showAppErrorSheet(context, message: failure);
@@ -516,37 +592,36 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
               ),
             ] else if (_phase == _ThreadRecordPhase.preview ||
                 _phase == _ThreadRecordPhase.submitting) ...[
-              Text(
-                'Durasi ${formatRibuan(_elapsedSec)}s',
-                textAlign: TextAlign.center,
-                style: theme.typography.body.sm,
+              AudioTrimEditor(
+                peaks: _peaks,
+                totalSec: _totalSec,
+                range: _range,
+                minSelectionSec: _minSelectionSec,
+                busy: _peaksBusy || _trimBusy,
+                enabled: _phase != _ThreadRecordPhase.submitting && !_trimBusy,
+                onChanged: _onRangeChanged,
               ),
-              const Gap(12),
-              if (_peaksBusy)
-                const Center(child: FCircularProgress(size: .sm))
-              else if (_peaks.isNotEmpty)
-                AudioWaveform(
-                  peaks: _peaks,
-                  progress: _previewPlaying ? _previewProgress : 1,
-                )
-              else
-                Text(
-                  AppLocalizations.of(context).dictRecWaveformUnavailable,
-                  textAlign: TextAlign.center,
-                  style: theme.typography.body.xs.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
-                ),
               const Gap(12),
               Row(
                 children: [
                   Expanded(
                     child: FButton(
                       variant: FButtonVariant.outline,
-                      onPress: _phase == _ThreadRecordPhase.submitting
+                      onPress:
+                          (_phase == _ThreadRecordPhase.submitting || _trimBusy)
                           ? null
                           : _togglePreview,
-                      child: Text(_previewPlaying ? 'Jeda' : 'Pratinjau'),
+                      prefix: Icon(
+                        _previewPlaying
+                            ? FLucideIcons.pause
+                            : FLucideIcons.play,
+                        size: 16,
+                      ),
+                      child: Text(
+                        _previewPlaying
+                            ? AppLocalizations.of(context).dictRecPause
+                            : AppLocalizations.of(context).dictRecPreview,
+                      ),
                     ),
                   ),
                   const Gap(8),
@@ -563,14 +638,15 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
               ),
               const Gap(8),
               FButton(
-                onPress: _phase == _ThreadRecordPhase.submitting
+                onPress:
+                    (_phase == _ThreadRecordPhase.submitting || _trimBusy)
                     ? null
                     : _submit,
                 child: Text(
                   _phase == _ThreadRecordPhase.submitting
-                      ? 'Mengirim…'
+                      ? AppLocalizations.of(context).dictRecSending
                       : localAttach
-                      ? 'Pakai rekaman'
+                      ? AppLocalizations.of(context).recordSheetUseRecording
                       : widget.submitLabel,
                 ),
               ),
@@ -581,6 +657,14 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
                 child: Text(AppLocalizations.of(context).recordStart),
               ),
             ],
+            const Gap(8),
+            FButton(
+              variant: FButtonVariant.ghost,
+              onPress: _blockDismiss
+                  ? null
+                  : () => Navigator.of(context).pop(),
+              child: Text(AppLocalizations.of(context).commonCancel),
+            ),
           ],
         ),
       ),

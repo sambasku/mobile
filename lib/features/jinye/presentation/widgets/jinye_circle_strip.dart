@@ -14,9 +14,11 @@ import '../../jinye_router.dart';
 import '../pages/jinye_circle_viewer_page.dart';
 
 /// Lebar satu slot (avatar + gutter) - dipakai hitung dummy pengisi.
-const double _kSlotWidth = 52;
-const double _kAvatarSize = 40;
-const int _kMinVisibleSlots = 6;
+const double _kSlotWidth = 68;
+const double _kAvatarSize = 52;
+const double _kStripHeight = 84;
+const double _kAddBadgeSize = 19;
+const int _kMinVisibleSlots = 5;
 
 class JinyeCircleStrip extends ConsumerWidget {
   const JinyeCircleStrip({super.key});
@@ -29,11 +31,18 @@ class JinyeCircleStrip extends ConsumerWidget {
     final localSeen = ref.watch(jinyeCircleLocalSeenIdsProvider);
     final theme = context.theme;
 
+    // skipLoadingOnReload: refetch (auth key / invalidate) jangan flash skeleton
+    // di atas data lama - itu yang terasa "load 2x" di beranda.
     return circles.when(
+      skipLoadingOnReload: true,
+      skipLoadingOnRefresh: true,
       loading: () => const _JinyeCircleStripSkeleton(),
       error: (_, _) => const SizedBox.shrink(),
       data: (page) {
-        final own = page.me;
+        final isAuth = auth?.isAuth == true;
+        // skipLoadingOnReload bisa menyisakan `me` lama setelah logout -
+        // jangan tampilkan ring sendiri / CTA buat bila sudah guest.
+        final own = isAuth ? page.me : null;
         final others = page.items;
         // Login: `me` selalu ada (jinyeId boleh null = CTA buat). Hanya
         // sembunyikan saat guest + tidak ada ring orang lain.
@@ -59,32 +68,45 @@ class JinyeCircleStrip extends ConsumerWidget {
               ),
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final realCount =
-                      (own != null ? 1 : 0) + others.length;
+                  final realCount = (own != null ? 1 : 0) + others.length;
                   // +1 supaya baris terisi sampai tepi layar (sering sisa
                   // celah ~1 slot setelah floor).
-                  final fitCount = ((constraints.maxWidth / _kSlotWidth)
-                          .floor() +
-                      1)
-                      .clamp(_kMinVisibleSlots, 12);
+                  final fitCount =
+                      ((constraints.maxWidth / _kSlotWidth).floor() + 1).clamp(
+                        _kMinVisibleSlots,
+                        12,
+                      );
                   final dummyCount = (fitCount - realCount).clamp(0, 12);
 
                   return SizedBox(
-                    height: 70,
+                    height: _kStripHeight,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       children: [
                         if (own != null)
                           _CircleTile(
-                            name: own.displayName ??
+                            name:
+                                own.displayName ??
                                 own.username ??
                                 l10n.jinyeDetailTitle,
                             avatarUrl: own.avatarUrl,
-                            seen: own.seen,
+                            userId: own.userId,
+                            username: own.username,
+                            // API hardcode me.seen=true; pakai localSeen supaya
+                            // ring hijau sampai dibuka, lalu muted seperti orang lain.
+                            seen:
+                                own.jinyeId != null &&
+                                localSeen.contains(own.jinyeId!),
                             isOwn: true,
                             hasJinye: own.jinyeId != null,
+                            addBadgeSemantics:
+                                l10n.jinyeCircleAddBadgeSemantics,
                             onTap: () {
+                              if (!isAuth) {
+                                context.push('/login');
+                                return;
+                              }
                               if (own.jinyeId == null) {
                                 context.push(JinyeRouter.create.path);
                                 return;
@@ -96,22 +118,21 @@ class JinyeCircleStrip extends ConsumerWidget {
                                 others: others,
                                 l10n: l10n,
                               );
-                              _openViewer(
-                                context,
-                                auth?.userId,
-                                playlist,
-                              );
+                              _openViewer(context, auth?.userId, playlist);
                             },
                           ),
                         for (final item in others)
                           _CircleTile(
-                            name: item.displayName ??
+                            name:
+                                item.displayName ??
                                 item.username ??
                                 l10n.jinyeDetailTitle,
                             avatarUrl: item.avatarUrl,
+                            userId: item.userId,
+                            username: item.username,
                             seen: item.seen || localSeen.contains(item.jinyeId),
                             onTap: () {
-                              if (auth?.isAuth != true) {
+                              if (!isAuth) {
                                 context.push('/login');
                                 return;
                               }
@@ -195,25 +216,32 @@ class _CircleTile extends StatelessWidget {
     required this.avatarUrl,
     required this.seen,
     required this.onTap,
+    this.userId,
+    this.username,
     this.isOwn = false,
     this.hasJinye = true,
+    this.addBadgeSemantics,
   });
 
   final String name;
   final String? avatarUrl;
+  final String? userId;
+  final String? username;
   final bool seen;
   final bool isOwn;
   final bool hasJinye;
+  final String? addBadgeSemantics;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    // Unseen = hijau success supaya aksen terbaca di semua palet.
-    // Own tanpa Jinye = success (CTA buat); own/seen = muted.
+    final showAddBadge = isOwn && !hasJinye;
+    // Unseen = hijau success. Own tanpa Jinye = muted + badge +.
+    // Own dengan Jinye = sama orang lain (hijau → muted setelah dibuka).
     final Color ringColor;
-    if (isOwn && !hasJinye) {
-      ringColor = theme.colors.success;
+    if (showAddBadge) {
+      ringColor = theme.colors.mutedForeground.withValues(alpha: 0.45);
     } else if (seen) {
       ringColor = theme.colors.mutedForeground.withValues(alpha: 0.45);
     } else {
@@ -229,21 +257,56 @@ class _CircleTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: ringColor, width: 2.5),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(1.5),
-                  child: UserAvatar(
-                    name: name,
-                    imageUrl: avatarUrl,
-                    size: _kAvatarSize,
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: ringColor, width: 2.5),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: UserAvatar(
+                        name: name,
+                        imageUrl: avatarUrl,
+                        size: _kAvatarSize,
+                        // Tile sendiri: tombol + (badge) tetap tampil, tanpa titik.
+                        userId: isOwn ? null : userId,
+                        username: isOwn ? null : username,
+                      ),
+                    ),
                   ),
-                ),
+                  if (showAddBadge)
+                    Positioned(
+                      right: -1,
+                      bottom: -1,
+                      child: Semantics(
+                        label: addBadgeSemantics,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: theme.colors.success,
+                            border: Border.all(
+                              color: theme.colors.background,
+                              width: 2,
+                            ),
+                          ),
+                          child: SizedBox(
+                            width: _kAddBadgeSize,
+                            height: _kAddBadgeSize,
+                            child: const Icon(
+                              FLucideIcons.plus,
+                              size: 12,
+                              color: Color(0xFFFAFAFA),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 4),
               Text(
                 name,
                 maxLines: 1,
@@ -304,13 +367,13 @@ class _DummyCircleTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 4),
             // Spacer tinggi teks supaya sejajar ring asli.
             SizedBox(
               height: 12,
               child: Center(
                 child: Container(
-                  width: 22,
+                  width: 28,
                   height: 3,
                   decoration: BoxDecoration(
                     color: theme.colors.muted.withValues(alpha: 0.7),
@@ -354,7 +417,7 @@ class _JinyeCircleStripSkeleton extends StatelessWidget {
               child: Bone(width: 88, height: 14),
             ),
             SizedBox(
-              height: 70,
+              height: _kStripHeight,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 physics: const NeverScrollableScrollPhysics(),
@@ -368,8 +431,8 @@ class _JinyeCircleStripSkeleton extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Bone.circle(size: _kAvatarSize),
-                        SizedBox(height: 3),
-                        Bone(width: 28, height: 10),
+                        SizedBox(height: 4),
+                        Bone(width: 36, height: 10),
                       ],
                     ),
                   ),

@@ -50,6 +50,7 @@ class UpdateMyProfileUseCase {
     bool? hasReadContributionGuide,
     bool? notifyStreakReminder,
     bool? notifyLevelUp,
+    String? displayedRoleBadge,
   }) =>
       _repository.updateMyProfile(
         username: username,
@@ -61,5 +62,6 @@ class UpdateMyProfileUseCase {
         hasReadContributionGuide: hasReadContributionGuide,
         notifyStreakReminder: notifyStreakReminder,
         notifyLevelUp: notifyLevelUp,
+        displayedRoleBadge: displayedRoleBadge,
       );
 }

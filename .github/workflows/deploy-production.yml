@@ -5,12 +5,15 @@ name: Deploy (Production)
 # Rollout / submit review tetap manual di masing-masing Console.
 # Build APK dan GitHub Release ditunda (langkahnya dikomentari).
 # Trigger: push tag `vMAJOR.MINOR.PATCH` (contoh `v1.1.1`).
+# flutter analyze dan flutter test tidak diulang di sini. Suite itu sudah
+# jalan di workflow Test pada branch staging.
 #
 # versionName = tag tanpa awalan `v`.
-# versionCode = 1 + versionCode tertinggi yang sudah ada di package Play
-# yang sama (semua track, termasuk draft). Job build-and-release mengantri
+# versionCode / build number = org variable APP_BUILD_NUMBER (reserve di awal
+# job: baca N, PATCH ke N+1, build pakai N). Job build-and-release mengantri
 # supaya dua tag tidak mengambil angka yang sama. Huawei memakai AAB ini
-# (versionCode Play), bukan rumus tag terpisah.
+# (versionCode sama), bukan rumus tag terpisah. iOS manual ikut counter yang
+# sama (lihat docs/mobile/APP_BUILD_NUMBER.md).
 #
 # Catch-up Huawei tanpa rebuild: workflow Deploy (Huawei AppGallery)
 # (workflow_dispatch) mengunduh artefact `production-aab` dari run ini.
@@ -19,6 +22,9 @@ name: Deploy (Production)
 #   KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
 #   PLAY_STORE_SERVICE_ACCOUNT_JSON  - JSON service account Play Developer API
 #     (lihat docs/env/google_play_console/credential.md)
+#   GH_ORG_VARIABLES_TOKEN  - PAT dengan izin tulis org variables (bump APP_BUILD_NUMBER)
+# Variables (org, expose ke repo mobile):
+#   APP_BUILD_NUMBER  - counter build production (seed > Play max sekali)
 #   HUAWEI_CLIENT_ID / HUAWEI_CLIENT_SECRET / HUAWEI_APP_ID
 #     (kosong = script upload Huawei skip exit 0)
 #
@@ -38,42 +44,7 @@ env:
   PLAY_PACKAGE_NAME: com.iamutaki.sambasku
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Reject tag that is not vMAJOR.MINOR.PATCH
-        run: |
-          if ! printf '%s' "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "tag must be vMAJOR.MINOR.PATCH" >&2
-            exit 1
-          fi
-
-      - name: Test Play version-code resolver
-        run: node --test scripts/next-play-version-code.test.mjs
-
-      - name: Test Huawei AppGallery uploader
-        run: node --test scripts/upload-huawei-appgallery.test.mjs
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-
-      - name: Resolve dependencies
-        run: flutter pub get
-
-      - name: Analyze
-        run: flutter analyze
-
-      - name: Test
-        run: flutter test
-
   build-and-release:
-    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
@@ -83,6 +54,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Test org build-number script
+        run: node --test scripts/org-build-number.test.mjs
+
+      - name: Test Play version-code resolver (legacy audit)
+        run: node --test scripts/next-play-version-code.test.mjs
+
+      - name: Test Huawei AppGallery uploader
+        run: node --test scripts/upload-huawei-appgallery.test.mjs
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -108,24 +88,24 @@ jobs:
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=upload-keystore.jks\n' \
             "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
 
-      - name: Resolve production version (tag + Play versionCode + 1)
+      - name: Reserve production build number
         id: version
         env:
-          PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
-          PLAY_PACKAGE_NAME: ${{ env.PLAY_PACKAGE_NAME }}
+          APP_BUILD_NUMBER: ${{ vars.APP_BUILD_NUMBER }}
+          GH_ORG_VARIABLES_TOKEN: ${{ secrets.GH_ORG_VARIABLES_TOKEN }}
+          GITHUB_ORG: ${{ github.repository_owner }}
         run: |
           if ! printf '%s' "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
             echo "tag must be vMAJOR.MINOR.PATCH" >&2
             exit 1
           fi
           NAME="${GITHUB_REF_NAME#v}"
-          N=$(node scripts/next-play-version-code.mjs)
-          case "$N" in
-            ''|*[!0-9]*) echo "invalid version code: '$N'" >&2; exit 1 ;;
-          esac
+          N=$(node scripts/org-build-number.mjs read)
+          NEXT=$((N + 1))
+          node scripts/org-build-number.mjs bump --next="$NEXT"
           echo "name=${NAME}" >> "$GITHUB_OUTPUT"
           echo "code=${N}"    >> "$GITHUB_OUTPUT"
-          echo "Production version: ${NAME}+${N}"
+          echo "Production version: ${NAME}+${N} (next APP_BUILD_NUMBER=${NEXT})"
 
       - name: Write resolved version into pubspec.yaml
         env:
@@ -241,7 +221,7 @@ jobs:
       #     make_latest: "true"
 
   notify:
-    needs: [test, build-and-release]
+    needs: [build-and-release]
     if: always()
     runs-on: ubuntu-latest
     steps:

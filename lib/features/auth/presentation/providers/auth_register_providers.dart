@@ -125,6 +125,31 @@ class AuthRegisterNotifier extends _$AuthRegisterNotifier {
     }
   }
 
+  Future<void> submitApple({
+    List<({String documentType, String documentVersion})>? consents,
+  }) async {
+    if (_inFlight) return;
+    _inFlight = true;
+    state = state.copyWith(
+      pendingAction: AuthPendingAction.apple,
+      clearErrorMessage: true,
+      clearErrorCode: true,
+      success: false,
+      clearSession: true,
+    );
+    try {
+      final result = await ref
+          .read(authLoginWithAppleUseCaseProvider)
+          .call(consents: consents);
+      result.match(
+        (failure) => _applyAppleFailure(failure),
+        (session) => _applySocialSession(session, method: 'apple'),
+      );
+    } finally {
+      _inFlight = false;
+    }
+  }
+
   Future<void> submitGithub({
     List<({String documentType, String documentVersion})>? consents,
   }) async {
@@ -186,6 +211,26 @@ class AuthRegisterNotifier extends _$AuthRegisterNotifier {
       errorMessage: hide ? null : failure.message,
       errorCode: failure.errorCode,
       facebookUnavailable: hide || state.facebookUnavailable,
+      success: false,
+    );
+  }
+
+  void _applyAppleFailure(AuthFailure failure) {
+    if (failure.isSocialSignInCanceled) {
+      state = state.copyWith(
+        clearPendingAction: true,
+        errorCode: failure.errorCode,
+        clearErrorMessage: true,
+        success: false,
+      );
+      return;
+    }
+    final hide = failure.errorCode == 'APPLE_AUTH_UNAVAILABLE';
+    state = state.copyWith(
+      clearPendingAction: true,
+      errorMessage: hide ? null : failure.message,
+      errorCode: failure.errorCode,
+      appleUnavailable: hide || state.appleUnavailable,
       success: false,
     );
   }

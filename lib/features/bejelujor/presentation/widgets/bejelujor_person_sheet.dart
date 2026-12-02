@@ -1,0 +1,891 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:forui/forui.dart';
+import 'package:gap/gap.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/utils/image_sheet_drawer.dart';
+import '../../../../shared/widgets/image_crop_page.dart';
+import '../../data/bejelujor_providers.dart';
+import '../../data/bejelujor_repository.dart';
+import '../../domain/bejelujor_models.dart';
+import 'bejelujor_event_date_field.dart';
+import 'bejelujor_person_photo.dart';
+import 'bejelujor_tree_overlay_bar.dart';
+
+class BejelujorPersonSheet extends HookConsumerWidget {
+  const BejelujorPersonSheet({
+    super.key,
+    required this.treeId,
+    required this.person,
+    required this.allPersons,
+    this.primaryPhotoPath,
+    this.birthEvent,
+    this.deathEvent,
+    required this.spouses,
+    this.marriages = const {},
+    this.contacts = const [],
+    required this.onChanged,
+  });
+
+  final String treeId;
+  final BejelujorPerson person;
+  final List<BejelujorPerson> allPersons;
+  final String? primaryPhotoPath;
+  final BejelujorEvent? birthEvent;
+  final BejelujorEvent? deathEvent;
+
+  /// Pasangan orang ini dan status bercerai family-nya.
+  final List<({BejelujorPerson person, bool divorced})> spouses;
+
+  /// Event nikah per pasangan. Kunci = id pasangan.
+  final Map<String, BejelujorEvent> marriages;
+
+  /// Kontak yang sudah tersimpan. Diedit sebagai teks, bukan buku telepon.
+  final List<BejelujorContact> contacts;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final nameCtrl = useTextEditingController(text: person.name ?? '');
+    final birthDateRead = useRef<String Function()>(
+      () => birthEvent?.dateText ?? '',
+    );
+    final birthPlaceCtrl = useTextEditingController(
+      text: birthEvent?.place ?? '',
+    );
+    final deathDateRead = useRef<String Function()>(
+      () => deathEvent?.dateText ?? '',
+    );
+    final deathPlaceCtrl = useTextEditingController(
+      text: deathEvent?.place ?? '',
+    );
+    final busy = useState(false);
+    final photoPath = useState<String?>(primaryPhotoPath);
+    final living = useState(_startsLiving(person, deathEvent));
+    final sex = useState(person.sex);
+    final divorced = useState<Map<String, bool>>({
+      for (final s in spouses) s.person.id: s.divorced,
+    });
+    final readContacts =
+        useRef<List<({BejelujorContactKind kind, String value})> Function()?>(
+          null,
+        );
+
+    final album = useState<List<BejelujorMedia>>(const []);
+    final marriageReaders = useRef(
+      <String, ({String Function() date, String Function() place})>{},
+    );
+
+    Future<void> reloadAlbum() async {
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final items = await repo.listPersonMedia(
+        treeId: treeId,
+        personId: person.id,
+      );
+      if (!context.mounted) return;
+      album.value = items;
+      String? primary;
+      for (final media in items) {
+        if (media.isPrimary) primary = media.localPath;
+      }
+      photoPath.value = primary;
+    }
+
+    useEffect(() {
+      reloadAlbum();
+      return null;
+    }, const []);
+
+    /// Jalankan perubahan foto, lalu segarkan album dan kanvas.
+    Future<void> runPhotoAction(
+      Future<void> Function(BejelujorRepository repo) action,
+    ) async {
+      busy.value = true;
+      try {
+        final repo = await ref.read(bejelujorRepositoryProvider.future);
+        await action(repo);
+        await reloadAlbum();
+        onChanged();
+      } catch (e) {
+        if (context.mounted) {
+          await showAppErrorSheet(context, message: e.toString());
+        }
+      } finally {
+        if (context.mounted) busy.value = false;
+      }
+    }
+
+    void pickPhoto({required bool setPrimary}) {
+      showImageSheetDrawer(
+        context,
+        galleryPicker: true,
+        cameraPicker: true,
+        filePicker: false,
+        mediaExplorerPicker: false,
+        lockedAspectRatio: kCropAspectRatioSquare,
+        onPicked: (file) async {
+          if (!context.mounted) return;
+          await runPhotoAction((repo) async {
+            await repo.addPersonPhoto(
+              treeId: treeId,
+              personId: person.id,
+              source: file,
+              setPrimary: setPrimary,
+            );
+          });
+        },
+      );
+    }
+
+    Future<bool?> confirmDeletePhoto() {
+      return showModalBottomSheet<bool>(
+        context: context,
+        useRootNavigator: true,
+        builder: (sheetContext) {
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FTileGroup(
+                  children: [
+                    FTile(
+                      title: Text(l10n.bejelujorAlbumDeleteTitle),
+                      subtitle: Text(l10n.bejelujorAlbumDeleteBody),
+                    ),
+                  ],
+                ),
+                const Gap(8),
+                FButton(
+                  variant: FButtonVariant.destructive,
+                  onPress: () => Navigator.pop(sheetContext, true),
+                  child: Text(l10n.bejelujorAlbumDeleteConfirm),
+                ),
+                const Gap(8),
+                FButton(
+                  variant: FButtonVariant.ghost,
+                  onPress: () => Navigator.pop(sheetContext, false),
+                  child: Text(l10n.bejelujorCancel),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+
+    Future<void> openAlbumPhotoActions(BejelujorMedia media) async {
+      final action = await showModalBottomSheet<_AlbumPhotoAction>(
+        context: context,
+        useRootNavigator: true,
+        builder: (sheetContext) {
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+            child: FTileGroup(
+              children: [
+                if (!media.isPrimary)
+                  FTile(
+                    title: Text(l10n.bejelujorAlbumSetPrimary),
+                    onPress: () => Navigator.pop(
+                      sheetContext,
+                      _AlbumPhotoAction.setPrimary,
+                    ),
+                  ),
+                FTile(
+                  title: Text(l10n.bejelujorAlbumDelete),
+                  onPress: () =>
+                      Navigator.pop(sheetContext, _AlbumPhotoAction.delete),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      if (!context.mounted || action == null) return;
+      switch (action) {
+        case _AlbumPhotoAction.setPrimary:
+          await runPhotoAction((repo) async {
+            await repo.setPersonPhotoPrimary(
+              treeId: treeId,
+              personId: person.id,
+              mediaId: media.id,
+            );
+          });
+        case _AlbumPhotoAction.delete:
+          final confirmed = await confirmDeletePhoto();
+          if (!context.mounted || confirmed != true) return;
+          await runPhotoAction((repo) async {
+            await repo.deletePersonPhoto(
+              treeId: treeId,
+              personId: person.id,
+              mediaId: media.id,
+            );
+          });
+      }
+    }
+
+    Future<void> save() async {
+      busy.value = true;
+      try {
+        final repo = await ref.read(bejelujorRepositoryProvider.future);
+        final next = person.copyWithUpdated(
+          DateTime.now().toUtc().toIso8601String(),
+        );
+        await repo.upsertPerson(
+          BejelujorPerson(
+            id: next.id,
+            treeId: next.treeId,
+            name: nameCtrl.text.trim().isEmpty ? null : nameCtrl.text.trim(),
+            sex: sex.value,
+            isLiving: living.value,
+            notes: next.notes,
+            layoutDx: next.layoutDx,
+            layoutDy: next.layoutDy,
+            updatedAt: next.updatedAt,
+          ),
+        );
+        await repo.upsertPersonEvent(
+          treeId: treeId,
+          personId: person.id,
+          type: BejelujorEventType.birth,
+          dateText: birthDateRead.value(),
+          place: birthPlaceCtrl.text,
+        );
+        await repo.upsertPersonEvent(
+          treeId: treeId,
+          personId: person.id,
+          type: BejelujorEventType.death,
+          dateText: living.value ? '' : deathDateRead.value(),
+          place: living.value ? '' : deathPlaceCtrl.text,
+        );
+        for (final s in spouses) {
+          final next = divorced.value[s.person.id] ?? s.divorced;
+          if (next == s.divorced) continue;
+          await repo.setCoupleDivorced(
+            treeId: treeId,
+            personA: person.id,
+            personB: s.person.id,
+            divorced: next,
+          );
+        }
+        for (final s in spouses) {
+          final reader = marriageReaders.value[s.person.id];
+          if (reader == null) continue;
+          await repo.setCoupleMarriage(
+            treeId: treeId,
+            personA: person.id,
+            personB: s.person.id,
+            dateText: reader.date(),
+            place: reader.place(),
+          );
+        }
+        await repo.replacePersonContacts(
+          treeId: treeId,
+          personId: person.id,
+          contacts: readContacts.value?.call() ?? const [],
+        );
+        onChanged();
+        if (context.mounted) Navigator.pop(context);
+      } finally {
+        if (context.mounted) busy.value = false;
+      }
+    }
+
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom;
+    final topLimit = BejelujorTreeOverlayBar.totalHeight(context);
+    final maxHeight = (media.size.height - topLimit - keyboard).clamp(
+      160.0,
+      media.size.height,
+    );
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + media.padding.bottom),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Semantics(
+                    button: true,
+                    label: l10n.bejelujorChangePrimaryPhoto,
+                    child: GestureDetector(
+                      onTap: busy.value
+                          ? null
+                          : () => pickPhoto(setPrimary: true),
+                      child: SizedBox(
+                        width: 120,
+                        height: 120,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            BejelujorPersonPhoto(
+                              size: 120,
+                              localPath: photoPath.value,
+                              sex: sex.value,
+                            ),
+                            Positioned(
+                              top: 4,
+                              right: 4,
+                              child: IgnorePointer(
+                                child: Opacity(
+                                  opacity: 0.45,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: context.theme.colors.background,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(3),
+                                      child: Icon(
+                                        FLucideIcons.pencil,
+                                        size: 12,
+                                        color: context.theme.colors.foreground,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const Gap(8),
+                Text(
+                  l10n.bejelujorAlbumSection,
+                  style: context.theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Gap(4),
+                SizedBox(
+                  height: 56,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final media in album.value)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: GestureDetector(
+                            onTap: busy.value
+                                ? null
+                                : () => openAlbumPhotoActions(media),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                border: media.isPrimary
+                                    ? Border.all(
+                                        color: context.theme.colors.primary,
+                                        width: 2,
+                                      )
+                                    : null,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(2),
+                                child: BejelujorPersonPhoto(
+                                  size: 48,
+                                  localPath: media.localPath,
+                                  sex: sex.value,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      Semantics(
+                        button: true,
+                        label: l10n.bejelujorAlbumAdd,
+                        child: GestureDetector(
+                          onTap: busy.value
+                              ? null
+                              : () => pickPhoto(setPrimary: false),
+                          child: SizedBox(
+                            width: 52,
+                            height: 52,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: context.theme.colors.border,
+                                ),
+                              ),
+                              child: Icon(
+                                FLucideIcons.plus,
+                                size: 20,
+                                color: context.theme.colors.primary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Gap(8),
+                FTextField(
+                  control: FTextFieldControl.managed(
+                    controller: nameCtrl,
+                    onChange: (_) {},
+                  ),
+                  hint: l10n.bejelujorPersonNameHint,
+                ),
+                const Gap(8),
+                Text(
+                  l10n.bejelujorSexLabel,
+                  style: context.theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Gap(4),
+                Row(
+                  children: [
+                    for (final option in BejelujorSex.values) ...[
+                      if (option != BejelujorSex.values.first) const Gap(4),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: busy.value ? null : () => sex.value = option,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: sex.value == option
+                                    ? context.theme.colors.primary
+                                    : context.theme.colors.border,
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                _sexLabel(l10n, option),
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                style: context.theme.typography.body.xs
+                                    .copyWith(
+                                      fontWeight: sex.value == option
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: sex.value == option
+                                          ? context.theme.colors.primary
+                                          : context.theme.colors.foreground,
+                                    ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const Gap(8),
+                Text(
+                  l10n.bejelujorEventBirth,
+                  style: context.theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Gap(4),
+                BejelujorEventDateField(
+                  initialText: birthEvent?.dateText,
+                  enabled: !busy.value,
+                  hint: l10n.bejelujorEventDateHint,
+                  showTodayAge: living.value,
+                  bind: (read) => birthDateRead.value = read,
+                ),
+                const Gap(4),
+                FTextField(
+                  control: FTextFieldControl.managed(
+                    controller: birthPlaceCtrl,
+                    onChange: (_) {},
+                  ),
+                  hint: l10n.bejelujorEventPlaceHint,
+                ),
+                const Gap(8),
+                Row(
+                  children: [
+                    FCheckbox(
+                      value: living.value,
+                      enabled: !busy.value,
+                      onChange: (value) => living.value = value,
+                    ),
+                    const Gap(8),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: busy.value
+                            ? null
+                            : () => living.value = !living.value,
+                        child: Text(
+                          l10n.bejelujorLivingStatus,
+                          style: context.theme.typography.body.sm.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (!living.value) ...[
+                  const Gap(4),
+                  Text(
+                    l10n.bejelujorEventDeath,
+                    style: context.theme.typography.body.sm.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Gap(4),
+                  BejelujorEventDateField(
+                    initialText: deathEvent?.dateText,
+                    enabled: !busy.value,
+                    hint: l10n.bejelujorEventDateHint,
+                    bind: (read) => deathDateRead.value = read,
+                  ),
+                  const Gap(4),
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: deathPlaceCtrl,
+                      onChange: (_) {},
+                    ),
+                    hint: l10n.bejelujorEventPlaceHint,
+                  ),
+                ],
+                if (spouses.isNotEmpty) ...[
+                  const Gap(8),
+                  Text(
+                    l10n.bejelujorRelationSpouse,
+                    style: context.theme.typography.body.sm.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Gap(4),
+                  for (final s in spouses)
+                    _SpouseRow(
+                      key: ValueKey('spouse-${s.person.id}'),
+                      l10n: l10n,
+                      name: s.person.displayLabel(l10n.bejelujorPersonUnknown),
+                      divorced: divorced.value[s.person.id] ?? s.divorced,
+                      enabled: !busy.value,
+                      marriage: marriages[s.person.id],
+                      onDivorcedChanged: (v) =>
+                          divorced.value = {...divorced.value, s.person.id: v},
+                      bind: (date, place) =>
+                          marriageReaders.value[s.person.id] = (
+                            date: date,
+                            place: place,
+                          ),
+                    ),
+                ],
+                const Gap(8),
+                _ContactEditor(
+                  l10n: l10n,
+                  initial: contacts,
+                  enabled: !busy.value,
+                  bind: (reader) => readContacts.value = reader,
+                ),
+                const Gap(8),
+                FButton(
+                  onPress: busy.value ? null : save,
+                  prefix: busy.value
+                      ? const FCircularProgress(size: .sm)
+                      : null,
+                  child: Text(l10n.bejelujorSave),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+extension _PersonCopy on BejelujorPerson {
+  BejelujorPerson copyWithUpdated(String updatedAt) => BejelujorPerson(
+    id: id,
+    treeId: treeId,
+    name: name,
+    sex: sex,
+    isLiving: isLiving,
+    notes: notes,
+    layoutDx: layoutDx,
+    layoutDy: layoutDy,
+    updatedAt: updatedAt,
+  );
+}
+
+String _sexLabel(AppLocalizations l10n, BejelujorSex sex) {
+  return switch (sex) {
+    BejelujorSex.male => l10n.bejelujorSexMale,
+    BejelujorSex.female => l10n.bejelujorSexFemale,
+    BejelujorSex.unknown => l10n.bejelujorSexUnknown,
+  };
+}
+
+bool _startsLiving(BejelujorPerson person, BejelujorEvent? death) {
+  if (person.isLiving != null) return person.isLiving!;
+  final date = death?.dateText?.trim() ?? '';
+  final place = death?.place?.trim() ?? '';
+  return date.isEmpty && place.isEmpty;
+}
+
+enum _AlbumPhotoAction { setPrimary, delete }
+
+/// Satu pasangan: switch bercerai, lalu tanggal dan tempat nikah.
+class _SpouseRow extends HookWidget {
+  const _SpouseRow({
+    super.key,
+    required this.l10n,
+    required this.name,
+    required this.divorced,
+    required this.enabled,
+    required this.marriage,
+    required this.onDivorcedChanged,
+    required this.bind,
+  });
+
+  final AppLocalizations l10n;
+  final String name;
+  final bool divorced;
+  final bool enabled;
+  final BejelujorEvent? marriage;
+  final ValueChanged<bool> onDivorcedChanged;
+  final void Function(String Function() date, String Function() place) bind;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final dateRead = useRef<String Function()>(() => marriage?.dateText ?? '');
+    final placeCtrl = useTextEditingController(text: marriage?.place ?? '');
+    bind(() => dateRead.value(), () => placeCtrl.text);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(name, style: theme.typography.body.sm)),
+              const Gap(8),
+              Text(l10n.bejelujorDivorced, style: theme.typography.body.sm),
+              const Gap(8),
+              FSwitch(
+                semanticsLabel: l10n.bejelujorDivorced,
+                value: divorced,
+                enabled: enabled,
+                onChange: onDivorcedChanged,
+              ),
+            ],
+          ),
+          const Gap(4),
+          Text(
+            l10n.bejelujorEventMarriage,
+            style: theme.typography.body.xs.copyWith(
+              fontWeight: FontWeight.w600,
+              color: theme.colors.mutedForeground,
+            ),
+          ),
+          const Gap(4),
+          BejelujorEventDateField(
+            initialText: marriage?.dateText,
+            enabled: enabled,
+            hint: l10n.bejelujorEventDateHint,
+            bind: (read) => dateRead.value = read,
+          ),
+          const Gap(4),
+          FTextField(
+            control: FTextFieldControl.managed(
+              controller: placeCtrl,
+              onChange: (_) {},
+            ),
+            hint: l10n.bejelujorEventPlaceHint,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ContactDraft {
+  _ContactDraft({required this.kind, required String text})
+    : controller = TextEditingController(text: text);
+
+  BejelujorContactKind kind;
+  final TextEditingController controller;
+}
+
+class _ContactEditor extends HookWidget {
+  const _ContactEditor({
+    required this.l10n,
+    required this.initial,
+    required this.enabled,
+    required this.bind,
+  });
+
+  final AppLocalizations l10n;
+  final List<BejelujorContact> initial;
+  final bool enabled;
+  final void Function(
+    List<({BejelujorContactKind kind, String value})> Function() read,
+  )
+  bind;
+
+  @override
+  Widget build(BuildContext context) {
+    final drafts = useRef<List<_ContactDraft>?>(null);
+    final tick = useState(0);
+    drafts.value ??= [
+      for (final contact in initial)
+        _ContactDraft(kind: contact.kind, text: contact.value),
+    ];
+    useEffect(() {
+      return () {
+        for (final draft in drafts.value ?? const <_ContactDraft>[]) {
+          draft.controller.dispose();
+        }
+      };
+    }, const []);
+
+    bind(
+      () => [
+        for (final draft in drafts.value!)
+          (kind: draft.kind, value: draft.controller.text),
+      ],
+    );
+
+    Future<void> pickKind(_ContactDraft draft) async {
+      final picked = await showModalBottomSheet<BejelujorContactKind>(
+        context: context,
+        useRootNavigator: true,
+        builder: (sheetContext) {
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+            child: FTileGroup(
+              children: [
+                for (final kind in BejelujorContactKind.values)
+                  FTile(
+                    title: Text(_contactKindLabel(l10n, kind)),
+                    onPress: () => Navigator.pop(sheetContext, kind),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
+      if (picked == null) return;
+      draft.kind = picked;
+      tick.value++;
+    }
+
+    final theme = context.theme;
+    final rows = drafts.value!;
+    final generation = tick.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          key: ValueKey('bejelujor-contacts-$generation'),
+          l10n.bejelujorContactSection,
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        Text(
+          l10n.bejelujorContactManualHint,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        for (final draft in rows) ...[
+          const Gap(8),
+          Row(
+            children: [
+              GestureDetector(
+                onTap: enabled ? () => pickKind(draft) : null,
+                child: Text(
+                  _contactKindLabel(l10n, draft.kind),
+                  style: theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colors.primary,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Semantics(
+                button: true,
+                label: l10n.bejelujorContactRemove,
+                child: GestureDetector(
+                  onTap: enabled
+                      ? () {
+                          draft.controller.dispose();
+                          drafts.value = [
+                            for (final row in rows)
+                              if (!identical(row, draft)) row,
+                          ];
+                          tick.value++;
+                        }
+                      : null,
+                  child: Icon(
+                    FLucideIcons.trash2,
+                    size: 18,
+                    color: theme.colors.destructive,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Gap(4),
+          FTextField(
+            enabled: enabled,
+            control: FTextFieldControl.managed(
+              controller: draft.controller,
+              onChange: (_) {},
+            ),
+            hint: l10n.bejelujorContactValueHint,
+          ),
+        ],
+        const Gap(8),
+        FButton(
+          variant: FButtonVariant.ghost,
+          onPress: enabled
+              ? () {
+                  drafts.value = [
+                    ...rows,
+                    _ContactDraft(kind: BejelujorContactKind.phone, text: ''),
+                  ];
+                  tick.value++;
+                }
+              : null,
+          child: Text(l10n.bejelujorContactAdd),
+        ),
+      ],
+    );
+  }
+}
+
+String _contactKindLabel(AppLocalizations l10n, BejelujorContactKind kind) {
+  return switch (kind) {
+    BejelujorContactKind.phone => l10n.bejelujorContactPhone,
+    BejelujorContactKind.email => l10n.bejelujorContactEmail,
+    BejelujorContactKind.whatsapp => l10n.bejelujorContactWhatsapp,
+    BejelujorContactKind.instagram => l10n.bejelujorContactInstagram,
+    BejelujorContactKind.facebook => l10n.bejelujorContactFacebook,
+    BejelujorContactKind.tiktok => l10n.bejelujorContactTiktok,
+    BejelujorContactKind.youtube => l10n.bejelujorContactYoutube,
+    BejelujorContactKind.website => l10n.bejelujorContactWebsite,
+    BejelujorContactKind.other => l10n.bejelujorContactOther,
+  };
+}

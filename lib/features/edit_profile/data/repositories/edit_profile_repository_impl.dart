@@ -106,6 +106,7 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
     bool? hasReadContributionGuide,
     bool? notifyStreakReminder,
     bool? notifyLevelUp,
+    String? displayedRoleBadge,
   }) async {
     try {
       final response = await _remote.updateMyProfile(
@@ -119,6 +120,7 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
           hasReadContributionGuide: hasReadContributionGuide,
           notifyStreakReminder: notifyStreakReminder,
           notifyLevelUp: notifyLevelUp,
+          displayedRoleBadge: displayedRoleBadge,
         ),
       );
       if (response.success == false || response.data == null) {
@@ -149,6 +151,10 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
     requiresConsent: dto.requiresConsent,
     notifyStreakReminder: dto.notifyStreakReminder,
     notifyLevelUp: dto.notifyLevelUp,
+    isVerifier: dto.isVerifier,
+    isSponsor: dto.isSponsor,
+    sponsorTier: dto.sponsorTier,
+    displayedRoleBadge: dto.displayedRoleBadge,
     usernameChangedAt: _parseIso(dto.usernameChangedAt),
     usernameChangeAllowedAt: _parseIso(dto.usernameChangeAllowedAt),
     usernameChangeCooldownDays: dto.usernameChangeCooldownDays,

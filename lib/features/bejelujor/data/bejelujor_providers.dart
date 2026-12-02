@@ -1,0 +1,48 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../auth/presentation/models/auth_status_state.dart';
+import '../../auth/presentation/providers/auth_status_providers.dart';
+import '../domain/bejelujor_models.dart';
+import 'bejelujor_database.dart';
+import 'bejelujor_repository.dart';
+
+/// Null saat tamu. Silsilah tamu tidak terlihat oleh akun yang login.
+String? bejelujorOwnerUserId(AuthStatusState auth) {
+  if (!auth.isAuth) return null;
+  final id = auth.userId?.trim();
+  if (id == null || id.isEmpty) return null;
+  return id;
+}
+
+final bejelujorDatabaseProvider = FutureProvider<BejelujorDatabase>((
+  ref,
+) async {
+  return BejelujorDatabase.open();
+});
+
+final bejelujorRepositoryProvider = FutureProvider<BejelujorRepository>((
+  ref,
+) async {
+  final db = await ref.watch(bejelujorDatabaseProvider.future);
+  return BejelujorRepository(db);
+});
+
+final bejelujorTreesProvider = FutureProvider<List<BejelujorTreeSummary>>((
+  ref,
+) async {
+  final auth = await ref.watch(authStatusProvider.future);
+  final repo = await ref.watch(bejelujorRepositoryProvider.future);
+  return repo.listTrees(ownerUserId: bejelujorOwnerUserId(auth));
+});
+
+final bejelujorGraphProvider =
+    FutureProvider.family<BejelujorGraphSnapshot, String>((ref, treeId) async {
+      final auth = await ref.watch(authStatusProvider.future);
+      final repo = await ref.watch(bejelujorRepositoryProvider.future);
+      final ownerUserId = bejelujorOwnerUserId(auth);
+      final tree = await repo.getTree(treeId);
+      if (tree == null || tree.ownerUserId != ownerUserId) {
+        throw StateError('tree tidak ada');
+      }
+      return repo.loadGraph(treeId);
+    });

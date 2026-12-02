@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../core/theme/icon_button_shapes.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Tombol toggle bookmark (16-api-bookmark.md). Widget tampilan murni -
@@ -54,9 +55,10 @@ class _BookmarkButtonState extends State<BookmarkButton> {
       label: widget.isBookmarked ? l10n.bookmarkRemove : l10n.bookmarkAdd,
       child: Material(
         color: Colors.transparent,
-        shape: const CircleBorder(),
+        shape: iconButtonRoundedShape(kIconButtonOverlayRadius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
+          customBorder: iconButtonRoundedShape(kIconButtonOverlayRadius),
           onTap: disabled ? null : _handlePress,
           child: Padding(
             padding: const EdgeInsets.all(8),

@@ -65,6 +65,14 @@ class KaryaApi {
     );
   }
 
+  Future<void> recordAccessClick(String slug, String accessKind) async {
+    await _dio.post<dynamic>(
+      '/api/v1/karya/${Uri.encodeComponent(slug)}/access-click',
+      data: {'access_kind': accessKind},
+      options: Options(sendTimeout: const Duration(seconds: 5)),
+    );
+  }
+
   Future<void> submit(Map<String, dynamic> body) async {
     await _dio.post<dynamic>('/api/v1/karya-contributions', data: body);
   }
@@ -279,31 +287,29 @@ class KaryaApi {
     );
   }
 
-  /// Suggest kreator untuk form usul (debounce di UI). Gagal = list kosong.
+  /// Suggest / list kreator untuk form usul (debounce di UI).
+  ///
+  /// [q] kosong = daftar default (max 50, urut nama). Non-kosong = filter.
+  /// Lempar [DioException] ke pemanggil supaya sheet bisa tampilkan error.
   Future<List<KreatorSuggest>> searchKreators(String q) async {
     final query = q.trim();
-    if (query.length < 2) return const [];
-    try {
-      final res = await _dio.get<dynamic>(
-        '/api/v1/kreators',
-        queryParameters: {'q': query},
-      );
-      final items = _map(res.data)['items'];
-      if (items is! List) return const [];
-      return items
-          .whereType<Map>()
-          .map(
-            (row) => KreatorSuggest(
-              id: '${row['id']}',
-              slug: '${row['slug']}',
-              displayName: '${row['display_name']}',
-            ),
-          )
-          .where((k) => k.id.isNotEmpty && k.displayName.isNotEmpty)
-          .toList();
-    } on DioException {
-      return const [];
-    }
+    final res = await _dio.get<dynamic>(
+      '/api/v1/kreators',
+      queryParameters: query.isEmpty ? null : {'q': query},
+    );
+    final items = _map(res.data)['items'];
+    if (items is! List) return const [];
+    return items
+        .whereType<Map>()
+        .map(
+          (row) => KreatorSuggest(
+            id: '${row['id']}',
+            slug: '${row['slug']}',
+            displayName: '${row['display_name']}',
+          ),
+        )
+        .where((k) => k.id.isNotEmpty && k.displayName.isNotEmpty)
+        .toList();
   }
 
   Future<void> createLemmaLink({

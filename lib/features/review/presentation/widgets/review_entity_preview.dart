@@ -1405,7 +1405,7 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: theme.colors.primary.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
                     child: _loading

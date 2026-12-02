@@ -17,7 +17,9 @@ import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/jinye_providers.dart';
 import '../../domain/jinye_models.dart';
 import '../../jinye_router.dart';
+import '../providers/jinye_create_quota_provider.dart';
 import '../utils/jinye_quota_message.dart';
+import '../widgets/jinye_create_quota_gate.dart';
 
 /// Form kirim Jinye (teks / suara / foto). CTA di [FScaffold.footer].
 class CreateJinyePage extends HookConsumerWidget {
@@ -25,13 +27,41 @@ class CreateJinyePage extends HookConsumerWidget {
 
   static const _maxBody = 500;
 
+  /// Highlight counter saat sisa sedikit (pola chat publik).
+  static const _bodyCountWarnAt = 450;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
     final auth = ref.watch(authStatusProvider).value;
     final isAuth = auth?.isAuth ?? false;
+    final quota = ref.watch(jinyeCreateQuotaProvider);
     final body = useTextEditingController();
+    final bodyFocus = useFocusNode();
     useListenable(body);
+
+    useEffect(() {
+      if (!isAuth) return null;
+      Future.microtask(
+        () => ref.read(jinyeCreateQuotaProvider.notifier).refresh(),
+      );
+      return null;
+    }, [isAuth]);
+
+    useEffect(() {
+      if (!isAuth || quota.loading || !quota.isReady) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (bodyFocus.canRequestFocus) bodyFocus.requestFocus();
+      });
+      return null;
+    }, [isAuth, quota.loading, quota.isReady]);
+    final bodyLength = body.text.characters.length;
+    final countStyle = theme.typography.body.xs3.copyWith(
+      color: bodyLength >= _bodyCountWarnAt
+          ? theme.colors.destructive
+          : theme.colors.mutedForeground,
+    );
     final images = useState<List<AttachmentImageSlot>>(const []);
     final attachmentsEnabled = useState(true);
     final pendingAudio = useState<RecordedThreadAudio?>(null);
@@ -43,7 +73,9 @@ class CreateJinyePage extends HookConsumerWidget {
     final trimmed = body.text.trim();
     final hasImagesReady = readyAttachmentImages(images.value).isNotEmpty;
     final hasAudio = pendingAudio.value != null;
+    final quotaReady = !isAuth || quota.isReady;
     final canSubmit = isAuth &&
+        quotaReady &&
         !submitting.value &&
         trimmed.length <= _maxBody &&
         (trimmed.isNotEmpty || hasImagesReady || hasAudio) &&
@@ -243,6 +275,9 @@ class CreateJinyePage extends HookConsumerWidget {
         // Bubble + timeline profil + feed: tanpa ini Jinye baru tidak muncul
         // sampai pull-to-refresh / cold start.
         invalidateJinyeProfileSurfaces(ref, auth?.username);
+        ref
+            .read(jinyeCreateQuotaProvider.notifier)
+            .applyAfterSuccessfulCreate();
         if (!context.mounted) return;
         showFToast(
           context: context,
@@ -250,9 +285,31 @@ class CreateJinyePage extends HookConsumerWidget {
             audioFailed ? l10n.jinyeSentAudioFailed : l10n.jinyeCreateSuccess,
           ),
         );
-        // pushReplacement: stack tetap punya layar sebelumnya (bukan go kosong).
-        context.pushReplacement(JinyeRouter.detailPath(result.id));
+        // Jangan pushReplacement: bentrok page key dengan shell/root
+        // (GlobalKey / !keyReservation.contains). Pop create, lalu push detail.
+        final detailPath = JinyeRouter.detailPath(result.id);
+        if (context.canPop()) {
+          context.pop();
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
+          context.push(detailPath);
+        });
       } on DioException catch (e) {
+        if (!context.mounted) return;
+        final code = e.response?.data is Map
+            ? (e.response!.data as Map)['error_code']
+            : null;
+        if (code == 'RATE_LIMITED') {
+          final seconds = retryAfterSecondsFromDio(e);
+          if (seconds != null) {
+            ref
+                .read(jinyeCreateQuotaProvider.notifier)
+                .applyFromRetryAfterSeconds(seconds);
+          } else {
+            await ref.read(jinyeCreateQuotaProvider.notifier).refresh();
+          }
+        }
         if (!context.mounted) return;
         await showAppErrorSheet(context, message: _mapDio(e, l10n));
       } on JinyeImageUploadUnavailable {
@@ -303,9 +360,13 @@ class CreateJinyePage extends HookConsumerWidget {
           ),
         ),
       ),
-      child: ListView(
+      child: isAuth && quota.loading
+          ? const Center(child: FCircularProgress())
+          : ListView(
         padding: EdgeInsets.zero,
         children: [
+          if (isAuth && !quota.isReady) const JinyeCreateQuotaGate(),
+          if (!isAuth || quota.isReady) ...[
           if (!isAuth) ...[
             FAlert(title: Text(l10n.jinyeLoginFirst)),
             const Gap(8),
@@ -318,6 +379,7 @@ class CreateJinyePage extends HookConsumerWidget {
           ],
           FTextField(
             control: FTextFieldControl.managed(controller: body),
+            focusNode: bodyFocus,
             maxLines: 6,
             maxLength: _maxBody,
             label: Text(l10n.jinyeCreateBodyLabel),
@@ -326,6 +388,33 @@ class CreateJinyePage extends HookConsumerWidget {
             keyboardType: TextInputType.multiline,
             textInputAction: TextInputAction.newline,
             minLines: 3,
+            style: FTextFieldStyleDelta.delta(
+              contentPadding: EdgeInsetsGeometryDelta.value(
+                const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 22),
+              ),
+            ),
+            builder: (context, style, _, field) => Stack(
+              clipBehavior: Clip.none,
+              children: [
+                field,
+                PositionedDirectional(
+                  end: 8,
+                  bottom: 4,
+                  child: IgnorePointer(
+                    child: Semantics(
+                      label: l10n.jinyeCreateBodyCharCount(
+                        bodyLength,
+                        _maxBody,
+                      ),
+                      child: Text(
+                        l10n.jinyeCreateBodyCharCount(bodyLength, _maxBody),
+                        style: countStyle,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const Gap(12),
           Wrap(
@@ -442,6 +531,7 @@ class CreateJinyePage extends HookConsumerWidget {
                 }
               },
             ),
+          ],
           ],
         ],
       ),

@@ -30,11 +30,13 @@ class HotTopicTabMeta {
     required this.inWindow,
     required this.backfilled,
     required this.backfillUsed,
+    this.windowDays = 1,
   });
 
   final int inWindow;
   final int backfilled;
   final bool backfillUsed;
+  final int windowDays;
 }
 
 class HotTopicTab {

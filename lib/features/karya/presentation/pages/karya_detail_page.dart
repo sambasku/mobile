@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/models/external_link.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comment_providers.dart';
@@ -98,6 +99,28 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
     }
   }
 
+  Future<void> _recordAccessClick(String accessKind) async {
+    try {
+      await ref
+          .read(karyaApiProvider)
+          .recordAccessClick(widget.slug, accessKind);
+    } catch (_) {
+      // best-effort
+    }
+  }
+
+  void _openAccessLink(Uri uri, String accessKind) {
+    unawaited(_recordAccessClick(accessKind));
+    unawaited(
+      AnalyticsService.instance.logKaryaAccessTap(
+        slug: widget.slug,
+        karyaKind: item.kind,
+        accessKind: accessKind,
+      ),
+    );
+    launchExternalUrl(uri);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -143,7 +166,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
               listenLabel: primary?.label,
               onListen: primary == null
                   ? null
-                  : () => launchExternalUrl(Uri.parse(primary.url)),
+                  : () => _openAccessLink(Uri.parse(primary.url), 'listen'),
             ),
             if (description.isNotEmpty) ...[
               const Gap(16),
@@ -160,12 +183,12 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
                   watch == null ? null : _accessCtaLabel(l10n, watch),
               onWatch: watch == null
                   ? null
-                  : () => launchExternalUrl(Uri.parse(watch.url)),
+                  : () => _openAccessLink(Uri.parse(watch.url), 'watch'),
               trailerLabel:
                   trailer == null ? null : _accessCtaLabel(l10n, trailer),
               onTrailer: trailer == null
                   ? null
-                  : () => launchExternalUrl(Uri.parse(trailer.url)),
+                  : () => _openAccessLink(Uri.parse(trailer.url), 'trailer'),
             ),
             if (description.isNotEmpty) ...[
               const Gap(16),
@@ -297,7 +320,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
                       color: theme.colors.mutedForeground,
                     ),
                     onPress: () =>
-                        launchExternalUrl(Uri.parse(link.url)),
+                        _openAccessLink(Uri.parse(link.url), 'other'),
                   ),
               ],
             ),

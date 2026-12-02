@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../auth/presentation/providers/auth_status_providers.dart';
-import '../../../dictionary/dictionary_router.dart';
 import '../../domain/entities/exploration_proposal.dart';
 import '../../domain/review_access.dart';
 import '../../review_router.dart';
@@ -86,21 +85,6 @@ class ReviewHomePage extends ConsumerWidget {
                     ],
                   ),
                   onPress: () => context.push(ReviewRouter.queue.path),
-                ),
-              // Diletakkan tepat setelah CTA utama: kemampuan enriching
-              // adalah bagian dari pekerjaan verifikator, tapi bukan
-              // antrean, jadi tidak boleh mendominasi posisi pertama.
-              if (showContribution)
-                FTile(
-                  prefix: Icon(FLucideIcons.sparkles),
-                  title: Text(
-                    AppLocalizations.of(context).reviewHomeCompleteWordTitle,
-                  ),
-                  subtitle: Text(
-                    AppLocalizations.of(context).reviewHomeCompleteWordSubtitle,
-                  ),
-                  suffix: const Icon(FLucideIcons.chevronRight),
-                  onPress: () => context.push(DictionaryRouter.complete.path),
                 ),
               if (showContribution)
                 FTile(

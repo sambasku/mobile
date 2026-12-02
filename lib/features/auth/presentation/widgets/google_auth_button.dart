@@ -1,32 +1,36 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:forui/forui.dart';
 
-import '../../../../l10n/app_localizations.dart';
 import 'social_icon_button.dart';
 
 export 'social_icon_button.dart' show GoogleAuthDivider;
 
-/// Tombol Google icon-only. Login dan register memakai widget yang sama.
+/// Tombol Google (Forui, bar penuh). Login dan register memakai widget yang sama.
 class GoogleAuthButton extends StatelessWidget {
   const GoogleAuthButton({
     super.key,
+    required this.label,
     required this.onPress,
     this.isLoading = false,
-    this.label,
   });
 
+  final String label;
   final VoidCallback? onPress;
   final bool isLoading;
 
-  /// Diabaikan (kompatibilitas call site lama).
-  final String? label;
-
   @override
   Widget build(BuildContext context) {
-    return SocialIconButton(
-      assetPath: SocialIconButton.googleAsset,
-      semanticLabel: label ?? AppLocalizations.of(context).authSignInWithGoogle,
-      isLoading: isLoading,
-      onPress: onPress,
+    return FButton(
+      onPress: isLoading ? null : onPress,
+      prefix: isLoading
+          ? const FCircularProgress()
+          : SvgPicture.asset(
+              SocialIconButton.googleAsset,
+              width: 18,
+              height: 18,
+            ),
+      child: Text(label),
     );
   }
 }

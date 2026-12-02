@@ -185,7 +185,7 @@ class _JinyeLemmaBodyState extends State<JinyeLemmaBody> {
     final theme = context.theme;
     final base =
         widget.style ??
-        theme.typography.body.md.copyWith(color: theme.colors.foreground);
+        theme.typography.body.sm.copyWith(color: theme.colors.foreground);
 
     if (widget.body.isEmpty) {
       return Text('-', style: base);
@@ -413,7 +413,7 @@ class ThreadLemmaBody extends StatelessWidget {
     }
 
     final rest = split.rest;
-    final baseStyle = style ?? context.theme.typography.body.md;
+    final baseStyle = style ?? context.theme.typography.body.sm;
     final restLinks = jinyeLemmaLinksInRest(links, body, split.restStart);
     final offset = split.restStart;
 

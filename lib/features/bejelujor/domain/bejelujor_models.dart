@@ -1,0 +1,355 @@
+/// Domain model Bejelujor (local graph, pola GEDCOM).
+library;
+
+enum BejelujorSex { male, female, unknown }
+
+extension BejelujorSexWire on BejelujorSex {
+  String get wire => switch (this) {
+    BejelujorSex.male => 'M',
+    BejelujorSex.female => 'F',
+    BejelujorSex.unknown => 'U',
+  };
+
+  static BejelujorSex parse(String? raw) => switch (raw) {
+    'M' => BejelujorSex.male,
+    'F' => BejelujorSex.female,
+    _ => BejelujorSex.unknown,
+  };
+}
+
+enum BejelujorPedigree { birth, adopted, step }
+
+extension BejelujorPedigreeWire on BejelujorPedigree {
+  String get wire => switch (this) {
+    BejelujorPedigree.birth => 'birth',
+    BejelujorPedigree.adopted => 'adopted',
+    BejelujorPedigree.step => 'step',
+  };
+
+  static BejelujorPedigree parse(String? raw) => switch (raw) {
+    'adopted' => BejelujorPedigree.adopted,
+    'step' => BejelujorPedigree.step,
+    _ => BejelujorPedigree.birth,
+  };
+}
+
+enum BejelujorContactKind {
+  phone,
+  email,
+  whatsapp,
+  instagram,
+  facebook,
+  tiktok,
+  youtube,
+  website,
+  other,
+}
+
+extension BejelujorContactKindWire on BejelujorContactKind {
+  String get wire => name;
+
+  /// Tag GEDCOM 5.5.1. Sosmed non-standar tidak diekspor.
+  String? get gedcomTag => switch (this) {
+    BejelujorContactKind.phone || BejelujorContactKind.whatsapp => 'PHON',
+    BejelujorContactKind.email => 'EMAIL',
+    BejelujorContactKind.website => 'WWW',
+    _ => null,
+  };
+
+  static BejelujorContactKind parse(String? raw) => switch (raw) {
+    'email' => BejelujorContactKind.email,
+    'whatsapp' => BejelujorContactKind.whatsapp,
+    'instagram' => BejelujorContactKind.instagram,
+    'facebook' => BejelujorContactKind.facebook,
+    'tiktok' => BejelujorContactKind.tiktok,
+    'youtube' => BejelujorContactKind.youtube,
+    'website' => BejelujorContactKind.website,
+    'other' => BejelujorContactKind.other,
+    _ => BejelujorContactKind.phone,
+  };
+}
+
+class BejelujorContact {
+  const BejelujorContact({
+    required this.id,
+    required this.treeId,
+    required this.personId,
+    required this.kind,
+    required this.value,
+    this.label,
+    required this.sortOrder,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String personId;
+  final BejelujorContactKind kind;
+  final String value;
+  final String? label;
+  final int sortOrder;
+  final String updatedAt;
+}
+
+enum BejelujorEventType { birth, death, marriage }
+
+extension BejelujorEventTypeWire on BejelujorEventType {
+  String get wire => switch (this) {
+    BejelujorEventType.birth => 'birt',
+    BejelujorEventType.death => 'deat',
+    BejelujorEventType.marriage => 'marr',
+  };
+
+  static BejelujorEventType parse(String raw) => switch (raw) {
+    'deat' => BejelujorEventType.death,
+    'marr' => BejelujorEventType.marriage,
+    _ => BejelujorEventType.birth,
+  };
+}
+
+/// Peran relatif terhadap orang sumber (form tambah relasi).
+enum BejelujorRelationRole {
+  spouse,
+  husband,
+  wife,
+  son,
+  daughter,
+  child,
+  brother,
+  sister,
+  father,
+  mother,
+  parent,
+}
+
+class BejelujorTree {
+  const BejelujorTree({
+    required this.id,
+    required this.title,
+    required this.createdAt,
+    required this.updatedAt,
+    this.syncOptIn = false,
+    this.viewportScale,
+    this.viewportDx,
+    this.viewportDy,
+    this.focalPersonId,
+    this.ownerUserId,
+  });
+
+  final String id;
+  final String title;
+  final String createdAt;
+  final String updatedAt;
+  final bool syncOptIn;
+  final double? viewportScale;
+  final double? viewportDx;
+  final double? viewportDy;
+  final String? focalPersonId;
+
+  /// Akun pemilik. Null = dibuat saat belum login, hanya terlihat saat tamu.
+  final String? ownerUserId;
+}
+
+/// Satu baris daftar silsilah: pohon plus jumlah orang di dalamnya.
+class BejelujorTreeSummary {
+  const BejelujorTreeSummary({required this.tree, required this.personCount});
+
+  final BejelujorTree tree;
+  final int personCount;
+}
+
+class BejelujorPerson {
+  const BejelujorPerson({
+    required this.id,
+    required this.treeId,
+    this.name,
+    required this.sex,
+    this.isLiving,
+    this.notes,
+    this.layoutDx,
+    this.layoutDy,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String? name;
+  final BejelujorSex sex;
+  final bool? isLiving;
+  final String? notes;
+  final double? layoutDx;
+  final double? layoutDy;
+  final String updatedAt;
+
+  String displayLabel(String unknownLabel) =>
+      (name != null && name!.trim().isNotEmpty) ? name!.trim() : unknownLabel;
+}
+
+class BejelujorFamily {
+  const BejelujorFamily({
+    required this.id,
+    required this.treeId,
+    this.partner1Id,
+    this.partner2Id,
+    this.relationStatus,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String? partner1Id;
+  final String? partner2Id;
+  final String? relationStatus;
+  final String updatedAt;
+
+  /// Pasangan sudah bercerai (`relation_status` = divorced).
+  bool get divorced => relationStatus == 'divorced';
+}
+
+class BejelujorFamilyChild {
+  const BejelujorFamilyChild({
+    required this.familyId,
+    required this.personId,
+    required this.pedigree,
+    required this.sortOrder,
+  });
+
+  final String familyId;
+  final String personId;
+  final BejelujorPedigree pedigree;
+  final int sortOrder;
+}
+
+class BejelujorMedia {
+  const BejelujorMedia({
+    required this.id,
+    required this.treeId,
+    required this.personId,
+    required this.localPath,
+    this.mime,
+    required this.isPrimary,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String personId;
+  final String localPath;
+  final String? mime;
+  final bool isPrimary;
+  final String createdAt;
+  final String updatedAt;
+}
+
+class BejelujorEvent {
+  const BejelujorEvent({
+    required this.id,
+    required this.treeId,
+    this.personId,
+    this.familyId,
+    required this.type,
+    this.dateText,
+    this.place,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String? personId;
+  final String? familyId;
+  final BejelujorEventType type;
+  final String? dateText;
+  final String? place;
+  final String updatedAt;
+}
+
+/// Snapshot tree untuk kanvas + export (satu muatan per tree_id).
+class BejelujorGraphSnapshot {
+  const BejelujorGraphSnapshot({
+    required this.tree,
+    required this.persons,
+    required this.families,
+    required this.children,
+    required this.events,
+    this.primaryPhotoByPersonId = const {},
+    this.contacts = const [],
+  });
+
+  final BejelujorTree tree;
+  final List<BejelujorPerson> persons;
+  final List<BejelujorFamily> families;
+  final List<BejelujorFamilyChild> children;
+  final List<BejelujorEvent> events;
+
+  /// Path absolut foto utama per [BejelujorPerson.id].
+  final Map<String, String> primaryPhotoByPersonId;
+
+  /// Kontak yang diketik manual. Bukan buku telepon perangkat.
+  final List<BejelujorContact> contacts;
+
+  List<BejelujorContact> contactsOf(String personId) => [
+    for (final contact in contacts)
+      if (contact.personId == personId) contact,
+  ];
+
+  BejelujorPerson? personById(String id) {
+    for (final p in persons) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  /// Pasangan dari [personId] beserta status bercerai family mereka.
+  List<({BejelujorPerson person, bool divorced})> spousesOf(String personId) {
+    final out = <({BejelujorPerson person, bool divorced})>[];
+    for (final f in families) {
+      final String? other;
+      if (f.partner1Id == personId) {
+        other = f.partner2Id;
+      } else if (f.partner2Id == personId) {
+        other = f.partner1Id;
+      } else {
+        other = null;
+      }
+      if (other == null) continue;
+      final spouse = personById(other);
+      if (spouse == null) continue;
+      out.add((person: spouse, divorced: f.divorced));
+    }
+    return out;
+  }
+
+  BejelujorEvent? personEvent(String personId, BejelujorEventType type) {
+    for (final e in events) {
+      if (e.personId == personId && e.type == type) return e;
+    }
+    return null;
+  }
+
+  /// Event nikah per pasangan [personId]. Kunci = id pasangan.
+  Map<String, BejelujorEvent> marriagesOf(String personId) {
+    final out = <String, BejelujorEvent>{};
+    for (final s in spousesOf(personId)) {
+      final event = marriageEventOf(personId, s.person.id);
+      if (event != null) out[s.person.id] = event;
+    }
+    return out;
+  }
+
+  /// Event nikah milik family yang memuat pasangan [personA] dan [personB].
+  BejelujorEvent? marriageEventOf(String personA, String personB) {
+    for (final f in families) {
+      final isPair =
+          (f.partner1Id == personA && f.partner2Id == personB) ||
+          (f.partner1Id == personB && f.partner2Id == personA);
+      if (!isPair) continue;
+      for (final e in events) {
+        if (e.familyId == f.id && e.type == BejelujorEventType.marriage) {
+          return e;
+        }
+      }
+    }
+    return null;
+  }
+}

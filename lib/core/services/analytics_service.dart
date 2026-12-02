@@ -69,6 +69,7 @@ static const localeChosen = 'locale_chosen';
   static const usahaOpen = 'usaha_open';
   static const eventOpen = 'event_open';
   static const pantunOpen = 'pantun_open';
+  static const karyaAccessTap = 'karya_access_tap';
 
   /// Daftar usulan milik user dibuka (bukan form kontribusi).
   static const usulanWisataOpen = 'usulan_wisata_open';
@@ -97,6 +98,12 @@ static const localeChosen = 'locale_chosen';
   static const usahaReportSubmit = 'usaha_report_submit';
   static const placePhotosOpen = 'place_photos_open';
   static const pantunReportSubmit = 'pantun_report_submit';
+  static const petakateStart = 'petakate_start';
+  static const petakateGuess = 'petakate_guess';
+  static const petakateWin = 'petakate_win';
+  static const petakateLose = 'petakate_lose';
+  static const petakateShare = 'petakate_share';
+
   static const pantunDelete = 'pantun_delete';
 
   /// Voice room (LiveKit) - analitik produk, bukan feed.
@@ -255,6 +262,17 @@ class AnalyticsService {
     required String method,
   }) => log(event, params: {'method': method});
 
+  /// ID internal akun (bukan email). Kosongkan saat logout.
+  Future<void> setAnalyticsUserId(String? userId) async {
+    if (!_ready) return;
+    try {
+      final id = userId?.trim();
+      await _analytics.setUserId(id: id != null && id.isNotEmpty ? id : null);
+    } catch (e, st) {
+      debugPrint('AnalyticsService.setAnalyticsUserId failed: $e\n$st');
+    }
+  }
+
   /// Pin peta / kartu detail Place dibuka. `entry`: list | map | pin.
   Future<void> logPoiOpen({
     required String slug,
@@ -277,6 +295,20 @@ class AnalyticsService {
 
   Future<void> logPantunOpen({required String pantunId}) =>
       log(AnalyticsEvents.pantunOpen, params: {'pantun_id': pantunId});
+
+  Future<void> logKaryaAccessTap({
+    required String slug,
+    required String karyaKind,
+    required String accessKind,
+  }) =>
+      log(
+        AnalyticsEvents.karyaAccessTap,
+        params: {
+          'slug': slug,
+          'karya_kind': karyaKind,
+          'access_kind': accessKind,
+        },
+      );
 
   Future<void> logUsulanWisataOpen() => log(AnalyticsEvents.usulanWisataOpen);
 

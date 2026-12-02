@@ -25,13 +25,11 @@ class _Permainan {
   final String? coverAsset;
 }
 
-/// Pantun sudah pindah ke kategori Eksplorasi sendiri.
-/// Game harian (Petakate) menyusul - tampil sebagai segera.
 const _items = <_Permainan>[
   _Permainan(
     id: 'petakate',
     icon: FLucideIcons.grid2x2,
-    path: null,
+    path: '/entertainment/petakate',
     coverAsset: 'assets/images/explore_covers/permainan.webp',
   ),
 ];

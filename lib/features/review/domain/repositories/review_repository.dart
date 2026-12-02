@@ -10,6 +10,8 @@ abstract class ReviewRepository {
     String? wordId,
     bool mine = false,
     bool hideSkipped = false,
+    /// false = probe hasPending tanpa urut priority_tier (API `priority_sort`).
+    bool prioritySort = true,
     int limit = 20,
     String? cursor,
   });

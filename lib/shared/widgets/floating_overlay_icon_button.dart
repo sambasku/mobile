@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
+import '../../core/theme/icon_button_shapes.dart';
+
 /// Style tombol ikon mengambang di atas peta/cover.
 ///
 /// Satu sumber untuk pins, wilayah, dan [ProfileHeroShell]: latar
@@ -18,5 +20,6 @@ ButtonStyle floatingOverlayIconButtonStyle(
     foregroundColor: theme.colors.foreground,
     elevation: 2 * t,
     shadowColor: Colors.black26,
+    shape: iconButtonRoundedShape(kIconButtonOverlayRadius),
   );
 }

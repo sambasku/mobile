@@ -38,6 +38,13 @@ abstract interface class AuthRepository {
     List<({String documentType, String documentVersion})>? consents,
   });
 
+  Future<Either<AuthFailure, AuthSession>> loginWithApple({
+    required String identityToken,
+    String? givenName,
+    String? familyName,
+    List<({String documentType, String documentVersion})>? consents,
+  });
+
   Future<Either<AuthFailure, AuthSession>> verifyEmail({
     required String email,
     required String code,

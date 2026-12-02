@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../providers/voice_room_provider.dart';
 import 'voice_chat_sheet.dart';
 import 'voice_participants_sheet.dart';
@@ -14,6 +15,14 @@ class VoiceRoomMiniBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(voiceRoomProvider.select((s) => s.errorMessage), (_, msg) {
+      if (msg == null || !context.mounted) return;
+      final clearError = ref.read(voiceRoomProvider.notifier).clearError;
+      showAppErrorSheet(context, message: msg).whenComplete(() {
+        if (context.mounted) clearError();
+      });
+    });
+
     final room = ref.watch(voiceRoomProvider);
     if (!room.isInSession) return const SizedBox.shrink();
 
@@ -196,7 +205,7 @@ class _MiniMic extends StatelessWidget {
               color: live
                   ? theme.colors.primary.withValues(alpha: 0.18)
                   : null,
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: live
                     ? theme.colors.primary.withValues(alpha: 0.7)

@@ -1,0 +1,127 @@
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/floating_overlay_icon_button.dart';
+
+/// Bar transparan + tombol melayang (bukan [FHeader]) supaya kanvas/list full-bleed.
+class BejelujorTreeOverlayBar extends StatelessWidget {
+  const BejelujorTreeOverlayBar({
+    super.key,
+    required this.title,
+    required this.showTitle,
+    this.focalPersonLabel,
+    this.onPressFocal,
+    required this.onBack,
+    required this.onDelete,
+    required this.onShare,
+    this.onImport,
+  });
+
+  final String title;
+  final bool showTitle;
+  final String? focalPersonLabel;
+  final VoidCallback? onPressFocal;
+  final VoidCallback onBack;
+  final VoidCallback onDelete;
+  final VoidCallback onShare;
+  final VoidCallback? onImport;
+
+  static const barBodyHeight = 44.0;
+
+  static double totalHeight(BuildContext context) {
+    return MediaQuery.paddingOf(context).top + barBodyHeight;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    final top = MediaQuery.paddingOf(context).top;
+    final btnStyle = floatingOverlayIconButtonStyle(context, fill: 0.3);
+
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(12, top + 4, 12, 4),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: l10n.commonBack,
+              onPressed: onBack,
+              style: btnStyle,
+              icon: const Icon(FLucideIcons.arrowLeft, size: 20),
+            ),
+            Expanded(
+              child: showTitle
+                  ? Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: theme.typography.body.md.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    )
+                  : focalPersonLabel != null && onPressFocal != null
+                  ? Semantics(
+                      button: true,
+                      label: focalPersonLabel,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: InkWell(
+                          onTap: onPressFocal,
+                          borderRadius: BorderRadius.circular(10),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
+                            ),
+                            child: Text(
+                              focalPersonLabel!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: theme.typography.body.sm.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            if (onImport != null)
+              IconButton(
+                tooltip: l10n.bejelujorImportGedcom,
+                onPressed: onImport,
+                style: btnStyle,
+                icon: const Icon(FLucideIcons.download, size: 20),
+              ),
+            if (onImport != null) const SizedBox(width: 4),
+            IconButton(
+              tooltip: l10n.bejelujorExportGedcom,
+              onPressed: onShare,
+              style: btnStyle,
+              icon: const Icon(FLucideIcons.share2, size: 20),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: l10n.bejelujorDeleteTreeTitle,
+              onPressed: onDelete,
+              style: btnStyle,
+              icon: Icon(
+                FLucideIcons.trash2,
+                size: 20,
+                color: theme.colors.destructive,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

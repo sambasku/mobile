@@ -662,7 +662,7 @@ class _Thumb extends StatelessWidget {
                     height: 22,
                     decoration: BoxDecoration(
                       color: theme.colors.destructive,
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     alignment: Alignment.center,
                     child: Icon(

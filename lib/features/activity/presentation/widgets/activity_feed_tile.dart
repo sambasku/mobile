@@ -30,6 +30,7 @@ import '../../../usaha/usaha_router.dart';
 import '../../activity_router.dart';
 import '../../domain/entities/feed_activity_item.dart';
 import 'activity_kind_avatar.dart';
+import 'feed_audio_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Satu baris feed "Aktivitas terbaru" (home + profil publik).
@@ -58,12 +59,14 @@ class ActivityFeedTile extends ConsumerWidget {
     final kindLabel = _friendlyKindLabel(item.kind, l10n);
     final subtitle = item.subtitle?.trim();
     final previewUrl = item.previewImageUrl?.trim();
-    final hasPreview = previewUrl != null && previewUrl.isNotEmpty;
+    final hasImagePreview = previewUrl != null && previewUrl.isNotEmpty;
+    final showInlineAudioChip = feedShowsInlineAudioChip(item);
+    final showAudioThumb = feedShowsAudioThumb(item);
     const thumbSize = 72.0;
     final contextMeta = [
       ?kindLabel,
       if (subtitle != null && subtitle.isNotEmpty) subtitle,
-      if (hasPreview && (item.previewImageCount ?? 0) > 1)
+      if (hasImagePreview && (item.previewImageCount ?? 0) > 1)
         l10n.discussionFeedPhotos(item.previewImageCount!),
     ].join(' · ');
 
@@ -86,6 +89,12 @@ class ActivityFeedTile extends ConsumerWidget {
         } &&
         showCta &&
         (path != null || opensPendingReview);
+    final rawBodyText = item.kind == FeedActivityKind.jinye
+        ? stripJinyeFeedPrefix(item.body)
+        : item.body;
+    final bodyText = isFeedAudioOnlyBodyText(rawBodyText)
+        ? l10n.feedBodyAudioOnly
+        : rawBodyText;
 
     final content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,6 +108,7 @@ class ActivityFeedTile extends ConsumerWidget {
             kind: item.kind,
             imageUrl: item.actor?.avatarUrl,
             name: actorLabel,
+            username: item.actor?.username,
             size: 40,
           ),
         ),
@@ -113,6 +123,9 @@ class ActivityFeedTile extends ConsumerWidget {
                     child: PublicAccountName(
                       label: actorLabel,
                       isVerifier: item.actor?.isVerifier ?? false,
+                      isSponsor: item.actor?.isSponsor ?? false,
+                      sponsorTier: item.actor?.sponsorTier,
+                      displayedRoleBadge: item.actor?.displayedRoleBadge,
                       onTap: canOpenProfile
                           ? () => UserProfileRouter.open(
                               context,
@@ -156,34 +169,42 @@ class ActivityFeedTile extends ConsumerWidget {
                     ),
                   ),
                 ),
-              const Gap(4),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    // Komentar/diskusi = teks bebas user; kutipannya bukan lemma.
-                    for (final (text, lemma) in switch (item.kind) {
-                      FeedActivityKind.comment ||
-                      FeedActivityKind.discussion ||
-                      FeedActivityKind.pantun ||
-                      FeedActivityKind.jinye ||
-                      FeedActivityKind.karya => [(item.body, false)],
-                      _ => splitQuotedLemma(item.body),
-                    })
-                      TextSpan(
-                        text: text,
-                        style: lemma
-                            ? const TextStyle(fontWeight: FontWeight.w700)
-                            : null,
-                      ),
-                  ],
+              if (showInlineAudioChip) ...[
+                const Gap(4),
+                FeedAudioChip(
+                  label: l10n.feedBodyAudioOnly,
+                  durationMs: item.previewAudioDurationMs,
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.typography.body.sm.copyWith(
-                  height: 1.35,
-                  color: theme.colors.foreground,
+              ] else if (bodyText.isNotEmpty) ...[
+                const Gap(4),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      // Komentar/diskusi = teks bebas user; kutipannya bukan lemma.
+                      for (final (text, lemma) in switch (item.kind) {
+                        FeedActivityKind.comment ||
+                        FeedActivityKind.discussion ||
+                        FeedActivityKind.pantun ||
+                        FeedActivityKind.jinye ||
+                        FeedActivityKind.karya => [(bodyText, false)],
+                        _ => splitQuotedLemma(bodyText),
+                      })
+                        TextSpan(
+                          text: text,
+                          style: lemma
+                              ? const TextStyle(fontWeight: FontWeight.w700)
+                              : null,
+                        ),
+                    ],
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.sm.copyWith(
+                    height: 1.35,
+                    color: theme.colors.foreground,
+                  ),
                 ),
-              ),
+              ],
               if (contextMeta.isNotEmpty || path != null) ...[
                 const Gap(4),
                 Row(
@@ -227,7 +248,7 @@ class ActivityFeedTile extends ConsumerWidget {
             ],
           ),
         ),
-        if (hasPreview) ...[
+        if (hasImagePreview) ...[
           const Gap(12),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -241,6 +262,9 @@ class ActivityFeedTile extends ConsumerWidget {
               ),
             ),
           ),
+        ] else if (showAudioThumb) ...[
+          const Gap(12),
+          FeedAudioThumb(semanticsLabel: l10n.feedAudioPreviewSemantics),
         ],
       ],
     );
@@ -281,7 +305,10 @@ class ActivityFeedTile extends ConsumerWidget {
   }
 
   /// Label singkat non-teknis di meta (bukan entity_type mentah).
-  static String? _friendlyKindLabel(FeedActivityKind kind, AppLocalizations l10n) {
+  static String? _friendlyKindLabel(
+    FeedActivityKind kind,
+    AppLocalizations l10n,
+  ) {
     return switch (kind) {
       FeedActivityKind.word => l10n.feedKindWord,
       FeedActivityKind.comment => l10n.feedKindComment,

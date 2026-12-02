@@ -16,6 +16,7 @@ class AuthRegisterState {
     this.googleUnavailable = false,
     this.facebookUnavailable = false,
     this.githubUnavailable = false,
+    this.appleUnavailable = false,
   });
 
   /// Null = idle. Non-null = request jalan; spinner hanya di aksi ini.
@@ -30,6 +31,7 @@ class AuthRegisterState {
   final bool googleUnavailable;
   final bool facebookUnavailable;
   final bool githubUnavailable;
+  final bool appleUnavailable;
 
   bool get isSubmitting => pendingAction != null;
 
@@ -48,6 +50,7 @@ class AuthRegisterState {
     bool? googleUnavailable,
     bool? facebookUnavailable,
     bool? githubUnavailable,
+    bool? appleUnavailable,
   }) {
     return AuthRegisterState(
       pendingAction: clearPendingAction
@@ -65,6 +68,7 @@ class AuthRegisterState {
       googleUnavailable: googleUnavailable ?? this.googleUnavailable,
       facebookUnavailable: facebookUnavailable ?? this.facebookUnavailable,
       githubUnavailable: githubUnavailable ?? this.githubUnavailable,
+      appleUnavailable: appleUnavailable ?? this.appleUnavailable,
     );
   }
 }

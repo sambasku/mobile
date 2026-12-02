@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../widgets/keyboard_dismiss_exclusion.dart';
 import 'text_color_picker.dart';
 import 'text_renderer.dart';
 
@@ -200,7 +201,7 @@ class _TextEditorBodyState extends State<_TextEditorBody> {
           decoration: BoxDecoration(
             color: gradient == null ? fill : null,
             gradient: gradient,
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected ? theme.colors.primary : theme.colors.border,
               width: selected ? 3 : 1,
@@ -303,7 +304,8 @@ class _TextEditorBodyState extends State<_TextEditorBody> {
     final line = _cur;
     final side = _editingTop ? 'top' : 'bottom';
 
-    return SafeArea(
+    return KeyboardDismissExclusion(
+      child: SafeArea(
       top: false,
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + viewInsets),
@@ -448,6 +450,7 @@ class _TextEditorBodyState extends State<_TextEditorBody> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
