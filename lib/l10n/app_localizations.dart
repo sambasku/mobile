@@ -17173,6 +17173,36 @@ abstract class AppLocalizations {
   /// **'Segera hadir'**
   String get bejelujorTransferFormatSoon;
 
+  /// No description provided for @bejelujorStorageModeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan silsilah di mana?'**
+  String get bejelujorStorageModeTitle;
+
+  /// No description provided for @bejelujorStorageModeLocal.
+  ///
+  /// In id, this message translates to:
+  /// **'Di HP'**
+  String get bejelujorStorageModeLocal;
+
+  /// No description provided for @bejelujorStorageModeLocalDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya tersimpan di perangkat ini.'**
+  String get bejelujorStorageModeLocalDesc;
+
+  /// No description provided for @bejelujorStorageModeOnline.
+  ///
+  /// In id, this message translates to:
+  /// **'Online'**
+  String get bejelujorStorageModeOnline;
+
+  /// No description provided for @bejelujorStorageModeSoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Segera hadir'**
+  String get bejelujorStorageModeSoon;
+
   /// No description provided for @bejelujorAddRelation.
   ///
   /// In id, this message translates to:

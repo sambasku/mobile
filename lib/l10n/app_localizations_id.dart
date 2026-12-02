@@ -9609,6 +9609,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorTransferFormatSoon => 'Segera hadir';
 
   @override
+  String get bejelujorStorageModeTitle => 'Simpan silsilah di mana?';
+
+  @override
+  String get bejelujorStorageModeLocal => 'Di HP';
+
+  @override
+  String get bejelujorStorageModeLocalDesc =>
+      'Hanya tersimpan di perangkat ini.';
+
+  @override
+  String get bejelujorStorageModeOnline => 'Online';
+
+  @override
+  String get bejelujorStorageModeSoon => 'Segera hadir';
+
+  @override
   String get bejelujorAddRelation => 'Tambah relasi';
 
   @override
@@ -25344,6 +25360,22 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorTransferFormatSoon => 'Segera hadir';
+
+  @override
+  String get bejelujorStorageModeTitle => 'Simpan silsilah di mana?';
+
+  @override
+  String get bejelujorStorageModeLocal => 'Di HP';
+
+  @override
+  String get bejelujorStorageModeLocalDesc =>
+      'Hanya tersimpan di perangkat ini.';
+
+  @override
+  String get bejelujorStorageModeOnline => 'Online';
+
+  @override
+  String get bejelujorStorageModeSoon => 'Segera hadir';
 
   @override
   String get bejelujorAddRelation => 'Tambah relasi';

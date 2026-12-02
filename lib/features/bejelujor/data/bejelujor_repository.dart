@@ -6,6 +6,7 @@ import 'package:ulid/ulid.dart';
 import '../../../shared/utils/compress_image_for_upload.dart';
 import '../domain/bejelujor_graph_rules.dart';
 import '../domain/bejelujor_models.dart';
+import '../domain/bejelujor_storage_mode.dart';
 import 'bejelujor_database.dart';
 import 'bejelujor_media_storage.dart';
 import 'gedcom_exporter.dart';
@@ -52,6 +53,7 @@ ORDER BY t.updated_at DESC
     required String? ownerUserId,
     String? firstPersonName,
     BejelujorSex firstPersonSex = BejelujorSex.unknown,
+    BejelujorStorageMode storageMode = BejelujorStorageMode.local,
   }) async {
     final treeId = _newId();
     final now = _nowIso();
@@ -63,6 +65,7 @@ ORDER BY t.updated_at DESC
         'updated_at': now,
         'sync_opt_in': 0,
         'owner_user_id': ownerUserId,
+        'storage_mode': storageMode.name,
       });
       final personId = _newId();
       await txn.insert('persons', {

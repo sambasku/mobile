@@ -16,6 +16,7 @@ import '../../../user_profile/presentation/widgets/profile_activity_section.dart
 import '../../bejelujor_router.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
+import '../widgets/bejelujor_storage_mode_sheet.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../domain/bejelujor_models.dart';
 
@@ -136,6 +137,8 @@ class BejelujorHubPage extends ConsumerWidget {
   }
 
   Future<void> _openCreateTreeSheet(BuildContext context, WidgetRef ref) async {
+    final storageMode = await showBejelujorStorageModeSheet(context);
+    if (storageMode == null || !context.mounted) return;
     final l10n = AppLocalizations.of(context);
     final titleCtrl = TextEditingController();
     final firstCtrl = TextEditingController();
@@ -206,6 +209,7 @@ class BejelujorHubPage extends ConsumerWidget {
       title: titleCtrl.text,
       firstPersonName: firstCtrl.text,
       ownerUserId: bejelujorOwnerUserId(auth),
+      storageMode: storageMode,
     );
     ref.invalidate(bejelujorTreesProvider);
     if (context.mounted) {
