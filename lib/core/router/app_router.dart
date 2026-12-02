@@ -55,6 +55,7 @@ import '../../features/discussion/discussion_router.dart';
 import '../../features/jinye/jinye_router.dart';
 import '../../features/entertainment/entertainment_router.dart';
 import '../../features/petakate/petakate_router.dart';
+import '../../features/bejelujor/bejelujor_router.dart';
 import '../../features/user_profile/user_profile_router.dart';
 import '../../features/voice/presentation/providers/voice_room_provider.dart';
 import '../../features/voice/presentation/widgets/voice_room_mini_bar.dart';
@@ -107,6 +108,7 @@ class AppRouter {
       ...JinyeRouter.routes,
       ...EntertainmentRouter.routes,
       ...PetakateRouter.routes,
+      ...BejelujorRouter.routes,
       ...ReviewRouter.routes,
       ...AdminAnalyticsRouter.routes,
       ...SearchMissRouter.routes,

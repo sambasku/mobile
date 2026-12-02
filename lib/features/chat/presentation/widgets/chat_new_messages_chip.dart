@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../core/theme/icon_button_shapes.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class ChatNewMessagesChip extends StatelessWidget {
@@ -61,9 +62,9 @@ class ChatScrollToBottomButton extends StatelessWidget {
       child: Material(
         color: theme.colors.secondary,
         elevation: 1,
-        shape: const CircleBorder(),
+        shape: iconButtonRoundedShape(kIconButtonCompactRadius),
         child: InkWell(
-          customBorder: const CircleBorder(),
+          customBorder: iconButtonRoundedShape(kIconButtonCompactRadius),
           onTap: onPress,
           child: Padding(
             padding: const EdgeInsets.all(6),

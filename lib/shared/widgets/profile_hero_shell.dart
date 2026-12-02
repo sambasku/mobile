@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
+import '../../core/theme/icon_button_shapes.dart';
 import 'floating_overlay_icon_button.dart';
 import 'profile_identity_header.dart' show ProfileIdentityHeader;
 
@@ -286,7 +287,7 @@ class _ActionGroup extends StatelessWidget {
       color: theme.colors.background.withValues(alpha: fill),
       elevation: 2 * fill,
       shadowColor: Colors.black26,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(kIconButtonOverlayRadius),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -33,6 +33,7 @@ class ExploreCategory {
     'layanan' => 'assets/images/explore_covers/layanan.webp',
     'karya' => 'assets/images/explore_covers/karya.webp',
     'komunitas' => 'assets/images/explore_covers/komunitas.webp',
+    'bejelujor' => 'assets/images/explore_covers/bejelujor.webp',
     _ => null,
   };
 
@@ -49,6 +50,7 @@ class ExploreCategory {
     'hiburan' => l10n.exploreCategoryPermainan,
     'ensiklopedia' => l10n.exploreCategoryEnsiklopedia,
     'komunitas' => l10n.exploreCategoryKomunitas,
+    'bejelujor' => l10n.exploreCategoryBejelujor,
     _ => id,
   };
 
@@ -65,6 +67,7 @@ class ExploreCategory {
     'hiburan' => l10n.exploreCategoryPermainanSubtitle,
     'ensiklopedia' => l10n.exploreCategoryEnsiklopediaSubtitle,
     'komunitas' => l10n.exploreCategoryKomunitasSubtitle,
+    'bejelujor' => l10n.exploreCategoryBejelujorSubtitle,
     _ => '',
   };
 
@@ -116,6 +119,11 @@ class ExploreCategory {
     ExploreCategory(
       id: 'komunitas',
       icon: FLucideIcons.users,
+      comingSoon: false,
+    ),
+    ExploreCategory(
+      id: 'bejelujor',
+      icon: FLucideIcons.gitBranch,
       comingSoon: false,
     ),
   ];

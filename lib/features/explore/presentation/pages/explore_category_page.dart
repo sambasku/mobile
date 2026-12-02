@@ -16,6 +16,7 @@ import '../../../entertainment/presentation/pages/pantun_feed_page.dart';
 import '../../../entertainment/presentation/pages/permainan_list_page.dart';
 import '../../../encyclopedia/presentation/pages/encyclopedia_article_list_page.dart';
 import '../../../community/presentation/pages/community_list_page.dart';
+import '../../../bejelujor/presentation/pages/bejelujor_hub_page.dart';
 
 /// Detail kategori. Wisata/Cuisine = daftar Place; lainnya segera hadir.
 class ExploreCategoryPage extends StatelessWidget {
@@ -51,6 +52,8 @@ class ExploreCategoryPage extends StatelessWidget {
         ? const EncyclopediaArticleListPage()
         : categoryId == 'komunitas'
         ? const CommunityListPage()
+        : categoryId == 'bejelujor'
+        ? const BejelujorHubPage()
         : FScaffold(
             childPad: false,
             header: FHeader.nested(

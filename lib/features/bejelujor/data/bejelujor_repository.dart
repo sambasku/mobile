@@ -1,0 +1,1366 @@
+import 'dart:io';
+
+import 'package:sqflite/sqflite.dart';
+import 'package:ulid/ulid.dart';
+
+import '../../../shared/utils/compress_image_for_upload.dart';
+import '../domain/bejelujor_graph_rules.dart';
+import '../domain/bejelujor_models.dart';
+import 'bejelujor_database.dart';
+import 'bejelujor_media_storage.dart';
+import 'gedcom_exporter.dart';
+import 'gedcom_importer.dart';
+import 'gedcom_parser.dart';
+
+class BejelujorRepository {
+  BejelujorRepository(this._db);
+
+  final BejelujorDatabase _db;
+
+  Database get _raw => _db.raw;
+
+  String _nowIso() => DateTime.now().toUtc().toIso8601String();
+
+  String _newId() => Ulid().toString();
+
+  Future<List<BejelujorTreeSummary>> listTrees({
+    required String? ownerUserId,
+  }) async {
+    if (ownerUserId != null) await _claimLegacyTrees(ownerUserId);
+    final rows = await _raw.rawQuery('''
+SELECT t.id, t.title, t.created_at, t.updated_at, t.sync_opt_in,
+       t.viewport_scale, t.viewport_dx, t.viewport_dy, t.focal_person_id,
+       t.owner_user_id,
+       COUNT(p.id) AS person_count
+FROM trees t
+LEFT JOIN persons p ON p.tree_id = t.id
+WHERE ${ownerUserId == null ? 't.owner_user_id IS NULL' : 't.owner_user_id = ?'}
+GROUP BY t.id
+ORDER BY t.updated_at DESC
+''', ownerUserId == null ? const <Object?>[] : [ownerUserId]);
+    return [
+      for (final row in rows)
+        BejelujorTreeSummary(
+          tree: _treeFromRow(row),
+          personCount: (row['person_count'] as num?)?.toInt() ?? 0,
+        ),
+    ];
+  }
+
+  Future<BejelujorTree> createTree({
+    required String title,
+    required String? ownerUserId,
+    String? firstPersonName,
+    BejelujorSex firstPersonSex = BejelujorSex.unknown,
+  }) async {
+    final treeId = _newId();
+    final now = _nowIso();
+    await _raw.transaction((txn) async {
+      await txn.insert('trees', {
+        'id': treeId,
+        'title': title.trim().isEmpty ? 'Silsilah' : title.trim(),
+        'created_at': now,
+        'updated_at': now,
+        'sync_opt_in': 0,
+        'owner_user_id': ownerUserId,
+      });
+      final personId = _newId();
+      await txn.insert('persons', {
+        'id': personId,
+        'tree_id': treeId,
+        'name': firstPersonName?.trim(),
+        'sex': firstPersonSex.wire,
+        'updated_at': now,
+      });
+      await txn.update(
+        'trees',
+        {'focal_person_id': personId, 'updated_at': now},
+        where: 'id = ?',
+        whereArgs: [treeId],
+      );
+    });
+    return (await getTree(treeId))!;
+  }
+
+  Future<void> deleteTree(String treeId, {required String? ownerUserId}) async {
+    await _requireOwner(treeId, ownerUserId);
+    await _raw.delete('trees', where: 'id = ?', whereArgs: [treeId]);
+    await BejelujorMediaStorage.deleteTreeMediaDir(treeId);
+  }
+
+  Future<BejelujorTree?> getTree(String treeId) async {
+    final rows = await _raw.query(
+      'trees',
+      where: 'id = ?',
+      whereArgs: [treeId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return _treeFromRow(rows.first);
+  }
+
+  Future<void> updateTreeTitle(String treeId, String title) async {
+    await _raw.update(
+      'trees',
+      {'title': title.trim(), 'updated_at': _nowIso()},
+      where: 'id = ?',
+      whereArgs: [treeId],
+    );
+  }
+
+  /// Tandai atau batalkan status bercerai antara [personA] dan [personB].
+  Future<void> setCoupleDivorced({
+    required String treeId,
+    required String personA,
+    required String personB,
+    required bool divorced,
+  }) async {
+    await _raw.update(
+      'families',
+      {
+        'relation_status': divorced ? 'divorced' : null,
+        'updated_at': _nowIso(),
+      },
+      where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?))',
+      whereArgs: [treeId, personA, personB, personB, personA],
+    );
+  }
+
+  /// Tanggal dan tempat nikah satu pasangan (event `marr` di family mereka).
+  /// Tanggal dan tempat sama-sama kosong = event dihapus.
+  Future<void> setCoupleMarriage({
+    required String treeId,
+    required String personA,
+    required String personB,
+    String? dateText,
+    String? place,
+  }) async {
+    final famRows = await _raw.query(
+      'families',
+      columns: ['id'],
+      where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?))',
+      whereArgs: [treeId, personA, personB, personB, personA],
+      limit: 1,
+    );
+    if (famRows.isEmpty) throw StateError('pasangan tidak ada');
+    final familyId = famRows.first['id']!.toString();
+
+    final date = dateText?.trim();
+    final plac = place?.trim();
+    final hasData =
+        (date != null && date.isNotEmpty) || (plac != null && plac.isNotEmpty);
+
+    final existing = await _raw.query(
+      'events',
+      columns: ['id'],
+      where: 'family_id = ? AND type = ?',
+      whereArgs: [familyId, BejelujorEventType.marriage.wire],
+      limit: 1,
+    );
+    final now = _nowIso();
+    if (!hasData) {
+      if (existing.isNotEmpty) {
+        await _raw.delete(
+          'events',
+          where: 'id = ?',
+          whereArgs: [existing.first['id']],
+        );
+      }
+    } else if (existing.isNotEmpty) {
+      await _raw.update(
+        'events',
+        {'date_text': date, 'place': plac, 'updated_at': now},
+        where: 'id = ?',
+        whereArgs: [existing.first['id']],
+      );
+    } else {
+      await _raw.insert('events', {
+        'id': _newId(),
+        'tree_id': treeId,
+        'family_id': familyId,
+        'type': BejelujorEventType.marriage.wire,
+        'date_text': date,
+        'place': plac,
+        'updated_at': now,
+      });
+    }
+    await _touchTree(treeId);
+  }
+
+  Future<void> setFocalPerson(String treeId, String personId) async {
+    await _raw.update(
+      'trees',
+      {'focal_person_id': personId, 'updated_at': _nowIso()},
+      where: 'id = ?',
+      whereArgs: [treeId],
+    );
+  }
+
+  Future<BejelujorGraphSnapshot> loadGraph(String treeId) async {
+    await _repairSoloChildFamilyLinks(treeId);
+    final tree = await getTree(treeId);
+    if (tree == null) {
+      throw StateError('tree tidak ada');
+    }
+    final persons = await _listPersons(treeId);
+    final families = await _listFamilies(treeId);
+    final children = await _listChildren(treeId);
+    final events = await _listEvents(treeId);
+    final contacts = await _listContacts(treeId);
+    final primaryPhotos = await _loadPrimaryPhotoPaths(treeId);
+    return BejelujorGraphSnapshot(
+      tree: tree,
+      persons: persons,
+      families: families,
+      children: children,
+      events: events,
+      contacts: contacts,
+      primaryPhotoByPersonId: primaryPhotos,
+    );
+  }
+
+  /// Ganti seluruh kontak satu orang. Nilai kosong dibuang.
+  /// Teks diketik manual; tidak membaca buku telepon perangkat.
+  Future<void> replacePersonContacts({
+    required String treeId,
+    required String personId,
+    required List<({BejelujorContactKind kind, String value})> contacts,
+  }) async {
+    final now = _nowIso();
+    await _raw.transaction((txn) async {
+      await txn.delete(
+        'person_contacts',
+        where: 'tree_id = ? AND person_id = ?',
+        whereArgs: [treeId, personId],
+      );
+      var order = 0;
+      for (final contact in contacts) {
+        final value = contact.value.trim();
+        if (value.isEmpty) continue;
+        await txn.insert('person_contacts', {
+          'id': _newId(),
+          'tree_id': treeId,
+          'person_id': personId,
+          'kind': contact.kind.wire,
+          'value': value,
+          'sort_order': order,
+          'updated_at': now,
+        });
+        order++;
+      }
+    });
+    await _touchTree(treeId);
+  }
+
+  Future<String?> getPrimaryPhotoPath(String personId) async {
+    final rows = await _raw.query(
+      'media',
+      columns: ['local_path'],
+      where: 'person_id = ? AND is_primary = 1',
+      whereArgs: [personId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final path = rows.first['local_path']?.toString();
+    if (path == null || path.isEmpty) return null;
+    if (!await File(path).exists()) return null;
+    return path;
+  }
+
+  /// Tambah foto ke album orang (WebP/JPEG ~512px). Foto pertama otomatis
+  /// jadi utama; [setPrimary] menjadikan foto baru sebagai avatar kartu.
+  /// Foto utama sebelumnya tetap ada di album.
+  Future<String> addPersonPhoto({
+    required String treeId,
+    required String personId,
+    required File source,
+    bool setPrimary = false,
+  }) async {
+    final person = await _getPerson(personId);
+    if (person == null || person.treeId != treeId) {
+      throw StateError('orang tidak ada di tree ini');
+    }
+
+    final side = BejelujorMediaStorage.primaryPhotoMaxSide.toDouble();
+    final compressed = await compressImageForUpload(
+      source,
+      maxWidth: side,
+      maxHeight: side,
+    );
+    final ext =
+        compressed.path.toLowerCase().endsWith('.jpg') ||
+            compressed.path.toLowerCase().endsWith('.jpeg')
+        ? 'jpg'
+        : 'webp';
+    final mime = ext == 'jpg' ? 'image/jpeg' : 'image/webp';
+    final mediaId = _newId();
+    final dest = await BejelujorMediaStorage.primaryPhotoFile(
+      treeId: treeId,
+      personId: personId,
+      mediaId: mediaId,
+      extension: ext,
+    );
+
+    await dest.parent.create(recursive: true);
+    await compressed.copy(dest.path);
+
+    final now = _nowIso();
+
+    try {
+      await _raw.transaction((txn) async {
+        final primaryRows = await txn.query(
+          'media',
+          columns: ['id'],
+          where: 'person_id = ? AND is_primary = 1',
+          whereArgs: [personId],
+          limit: 1,
+        );
+        final makePrimary = setPrimary || primaryRows.isEmpty;
+        final maxRows = await txn.rawQuery(
+          'SELECT COALESCE(MAX(sort_order), -1) AS m FROM media WHERE person_id = ?',
+          [personId],
+        );
+        final nextOrder = ((maxRows.first['m'] as num?)?.toInt() ?? -1) + 1;
+
+        if (makePrimary) {
+          await txn.update(
+            'media',
+            {'is_primary': 0},
+            where: 'person_id = ?',
+            whereArgs: [personId],
+          );
+        }
+        await txn.insert('media', {
+          'id': mediaId,
+          'tree_id': treeId,
+          'person_id': personId,
+          'local_path': dest.path,
+          'mime': mime,
+          'sort_order': nextOrder,
+          'is_primary': makePrimary ? 1 : 0,
+          'created_at': now,
+          'updated_at': now,
+        });
+      });
+    } catch (e) {
+      await BejelujorMediaStorage.deleteFileIfExists(dest.path);
+      rethrow;
+    }
+
+    await _touchTree(treeId);
+    return dest.path;
+  }
+
+  /// Album foto satu orang, urut tambah. File yang hilang disembunyikan.
+  Future<List<BejelujorMedia>> listPersonMedia({
+    required String treeId,
+    required String personId,
+  }) async {
+    final rows = await _raw.query(
+      'media',
+      where: 'tree_id = ? AND person_id = ?',
+      whereArgs: [treeId, personId],
+      orderBy: 'sort_order ASC, created_at ASC',
+    );
+    final out = <BejelujorMedia>[];
+    for (final row in rows) {
+      final media = _mediaFromRow(row);
+      if (await File(media.localPath).exists()) out.add(media);
+    }
+    return out;
+  }
+
+  /// Jadikan [mediaId] avatar kartu. Foto lain tetap di album.
+  Future<void> setPersonPhotoPrimary({
+    required String treeId,
+    required String personId,
+    required String mediaId,
+  }) async {
+    await _raw.transaction((txn) async {
+      final rows = await txn.query(
+        'media',
+        columns: ['id'],
+        where: 'id = ? AND person_id = ? AND tree_id = ?',
+        whereArgs: [mediaId, personId, treeId],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('foto tidak ada');
+      await txn.update(
+        'media',
+        {'is_primary': 0},
+        where: 'person_id = ?',
+        whereArgs: [personId],
+      );
+      await txn.update(
+        'media',
+        {'is_primary': 1, 'updated_at': _nowIso()},
+        where: 'id = ?',
+        whereArgs: [mediaId],
+      );
+    });
+    await _touchTree(treeId);
+  }
+
+  /// Hapus satu foto dari album. Jika itu avatar, foto terbaru yang tersisa
+  /// naik jadi avatar.
+  Future<void> deletePersonPhoto({
+    required String treeId,
+    required String personId,
+    required String mediaId,
+  }) async {
+    final rows = await _raw.query(
+      'media',
+      where: 'id = ? AND person_id = ? AND tree_id = ?',
+      whereArgs: [mediaId, personId, treeId],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw StateError('foto tidak ada');
+    final removed = _mediaFromRow(rows.first);
+
+    await _raw.transaction((txn) async {
+      await txn.delete('media', where: 'id = ?', whereArgs: [mediaId]);
+      if (!removed.isPrimary) return;
+      final next = await txn.query(
+        'media',
+        columns: ['id'],
+        where: 'person_id = ?',
+        whereArgs: [personId],
+        orderBy: 'sort_order DESC, created_at DESC',
+        limit: 1,
+      );
+      if (next.isNotEmpty) {
+        await txn.update(
+          'media',
+          {'is_primary': 1, 'updated_at': _nowIso()},
+          where: 'id = ?',
+          whereArgs: [next.first['id']],
+        );
+      }
+    });
+    await BejelujorMediaStorage.deleteFileIfExists(removed.localPath);
+    await _touchTree(treeId);
+  }
+
+  Future<BejelujorPerson> upsertPerson(BejelujorPerson person) async {
+    final now = _nowIso();
+    final values = <String, Object?>{
+      'name': person.name,
+      'sex': person.sex.wire,
+      'is_living': person.isLiving == null ? null : (person.isLiving! ? 1 : 0),
+      'notes': person.notes,
+      'layout_dx': person.layoutDx,
+      'layout_dy': person.layoutDy,
+      'updated_at': now,
+    };
+    // Jangan INSERT OR REPLACE: itu menghapus baris lama, lalu ON DELETE
+    // CASCADE ikut menghapus foto, event, dan link anak.
+    final updated = await _raw.update(
+      'persons',
+      values,
+      where: 'id = ?',
+      whereArgs: [person.id],
+    );
+    if (updated == 0) {
+      await _raw.insert('persons', {
+        'id': person.id,
+        'tree_id': person.treeId,
+        ...values,
+      });
+    }
+    await _touchTree(person.treeId);
+    return person.copyWithUpdated(now);
+  }
+
+  Future<void> deletePerson(String treeId, String personId) async {
+    final mediaPaths = await _mediaPathsForPerson(personId);
+    await _raw.transaction((txn) async {
+      await txn.delete('events', where: 'person_id = ?', whereArgs: [personId]);
+      await txn.delete(
+        'person_contacts',
+        where: 'person_id = ?',
+        whereArgs: [personId],
+      );
+      await txn.delete('media', where: 'person_id = ?', whereArgs: [personId]);
+      await txn.delete(
+        'family_children',
+        where: 'person_id = ?',
+        whereArgs: [personId],
+      );
+      final families = await txn.query(
+        'families',
+        where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?)',
+        whereArgs: [treeId, personId, personId],
+      );
+      for (final fam in families) {
+        final famId = fam['id']!.toString();
+        final p1 = fam['partner1_id']?.toString();
+        final p2 = fam['partner2_id']?.toString();
+        if (p1 == personId) {
+          await txn.update(
+            'families',
+            {'partner1_id': null, 'updated_at': _nowIso()},
+            where: 'id = ?',
+            whereArgs: [famId],
+          );
+        }
+        if (p2 == personId) {
+          await txn.update(
+            'families',
+            {'partner2_id': null, 'updated_at': _nowIso()},
+            where: 'id = ?',
+            whereArgs: [famId],
+          );
+        }
+      }
+      await txn.delete('persons', where: 'id = ?', whereArgs: [personId]);
+    });
+    for (final path in mediaPaths) {
+      await BejelujorMediaStorage.deleteFileIfExists(path);
+    }
+    await BejelujorMediaStorage.deletePersonMediaDir(
+      treeId: treeId,
+      personId: personId,
+    );
+    final tree = await getTree(treeId);
+    if (tree?.focalPersonId == personId) {
+      final remaining = await _listPersons(treeId);
+      await _raw.update(
+        'trees',
+        {
+          'focal_person_id': remaining.isNotEmpty ? remaining.first.id : null,
+          'updated_at': _nowIso(),
+        },
+        where: 'id = ?',
+        whereArgs: [treeId],
+      );
+    }
+    await _touchTree(treeId);
+  }
+
+  /// Hapus orang + semua keturunan (cabang di bawah) di tree ini.
+  Future<void> deletePersonWithDescendants(
+    String treeId,
+    String personId,
+  ) async {
+    final snapshot = await loadGraph(treeId);
+    final parentToChildren = bejelujorParentToChildren(
+      snapshot.families,
+      snapshot.children,
+    );
+    final descendants = bejelujorDescendants(personId, parentToChildren);
+    final pending = {...descendants};
+
+    while (pending.isNotEmpty) {
+      final leaves = pending.where((id) {
+        final kids = parentToChildren[id] ?? const <String>[];
+        return !kids.any(pending.contains);
+      }).toList();
+      for (final id in leaves) {
+        await deletePerson(treeId, id);
+        pending.remove(id);
+      }
+    }
+    await deletePerson(treeId, personId);
+  }
+
+  Future<void> upsertPersonEvent({
+    required String treeId,
+    required String personId,
+    required BejelujorEventType type,
+    String? dateText,
+    String? place,
+  }) async {
+    final date = dateText?.trim();
+    final plac = place?.trim();
+    final hasData =
+        (date != null && date.isNotEmpty) || (plac != null && plac.isNotEmpty);
+
+    final existing = await _raw.query(
+      'events',
+      where: 'tree_id = ? AND person_id = ? AND type = ?',
+      whereArgs: [treeId, personId, type.wire],
+      limit: 1,
+    );
+
+    final now = _nowIso();
+    if (!hasData) {
+      if (existing.isNotEmpty) {
+        await _raw.delete(
+          'events',
+          where: 'id = ?',
+          whereArgs: [existing.first['id']],
+        );
+      }
+      await _touchTree(treeId);
+      return;
+    }
+
+    if (existing.isNotEmpty) {
+      await _raw.update(
+        'events',
+        {'date_text': date, 'place': plac, 'updated_at': now},
+        where: 'id = ?',
+        whereArgs: [existing.first['id']],
+      );
+    } else {
+      await _raw.insert('events', {
+        'id': _newId(),
+        'tree_id': treeId,
+        'person_id': personId,
+        'type': type.wire,
+        'date_text': date,
+        'place': plac,
+        'updated_at': now,
+      });
+    }
+    await _touchTree(treeId);
+  }
+
+  Future<void> saveTreeViewport(
+    String treeId, {
+    required double scale,
+    required double dx,
+    required double dy,
+  }) async {
+    await _raw.update(
+      'trees',
+      {
+        'viewport_scale': scale,
+        'viewport_dx': dx,
+        'viewport_dy': dy,
+        'updated_at': _nowIso(),
+      },
+      where: 'id = ?',
+      whereArgs: [treeId],
+    );
+  }
+
+  Future<BejelujorPerson> addRelation({
+    required String treeId,
+    required String fromPersonId,
+    required BejelujorRelationRole role,
+    String? newPersonName,
+    BejelujorSex? newPersonSex,
+    String? existingPersonId,
+    String? coParentId,
+  }) async {
+    final graph = await loadGraph(treeId);
+    final from = graph.personById(fromPersonId);
+    if (from == null) throw StateError('orang sumber tidak ada');
+
+    final isSpouseRole = switch (role) {
+      BejelujorRelationRole.spouse ||
+      BejelujorRelationRole.husband ||
+      BejelujorRelationRole.wife => true,
+      _ => false,
+    };
+    final isChildRole = switch (role) {
+      BejelujorRelationRole.son ||
+      BejelujorRelationRole.daughter ||
+      BejelujorRelationRole.child => true,
+      _ => false,
+    };
+    final isSiblingRole = switch (role) {
+      BejelujorRelationRole.brother || BejelujorRelationRole.sister => true,
+      _ => false,
+    };
+    final isParentRole = switch (role) {
+      BejelujorRelationRole.father ||
+      BejelujorRelationRole.mother ||
+      BejelujorRelationRole.parent => true,
+      _ => false,
+    };
+
+    BejelujorSex sexForNew() => switch (role) {
+      BejelujorRelationRole.husband ||
+      BejelujorRelationRole.son ||
+      BejelujorRelationRole.brother => BejelujorSex.male,
+      BejelujorRelationRole.wife ||
+      BejelujorRelationRole.daughter ||
+      BejelujorRelationRole.sister => BejelujorSex.female,
+      _ => newPersonSex ?? BejelujorSex.unknown,
+    };
+
+    final targetId = existingPersonId ?? _newId();
+    final now = _nowIso();
+
+    await _raw.transaction((txn) async {
+      if (existingPersonId == null) {
+        await txn.insert('persons', {
+          'id': targetId,
+          'tree_id': treeId,
+          'name': newPersonName?.trim(),
+          'sex': sexForNew().wire,
+          'updated_at': now,
+        });
+      } else {
+        final rows = await txn.query(
+          'persons',
+          where: 'id = ? AND tree_id = ?',
+          whereArgs: [existingPersonId, treeId],
+          limit: 1,
+        );
+        if (rows.isEmpty) throw StateError('orang tidak ada di tree ini');
+      }
+
+      if (isSpouseRole) {
+        await _linkSpouse(
+          txn: txn,
+          treeId: treeId,
+          a: fromPersonId,
+          b: targetId,
+          now: now,
+          graph: graph,
+        );
+      } else if (isChildRole) {
+        await _linkChild(
+          txn: txn,
+          treeId: treeId,
+          parentId: fromPersonId,
+          childId: targetId,
+          coParentId: coParentId,
+          pedigree: BejelujorPedigree.birth,
+          now: now,
+          graph: graph,
+        );
+      } else if (isSiblingRole) {
+        final parentIds = parentIdsForChild(
+          fromPersonId,
+          graph.children,
+          graph.families,
+        );
+        if (parentIds.isEmpty) {
+          throw BejelujorGraphException.noParentsForSibling();
+        }
+        await _linkChild(
+          txn: txn,
+          treeId: treeId,
+          parentId: parentIds.first,
+          childId: targetId,
+          coParentId: parentIds.length >= 2 ? parentIds[1] : null,
+          pedigree: BejelujorPedigree.birth,
+          now: now,
+          graph: graph,
+        );
+      } else if (isParentRole) {
+        if (bejelujorWouldCreateParentCycle(
+          childId: fromPersonId,
+          proposedParentId: targetId,
+          families: graph.families,
+          childrenLinks: graph.children,
+        )) {
+          throw BejelujorGraphException.cycle();
+        }
+        await _linkChild(
+          txn: txn,
+          treeId: treeId,
+          parentId: targetId,
+          childId: fromPersonId,
+          pedigree: BejelujorPedigree.birth,
+          now: now,
+          graph: graph,
+        );
+      }
+    });
+
+    await _touchTree(treeId);
+    return (await _getPerson(targetId))!;
+  }
+
+  Future<void> _linkSpouse({
+    required Transaction txn,
+    required String treeId,
+    required String a,
+    required String b,
+    required String now,
+    required BejelujorGraphSnapshot graph,
+  }) async {
+    if (a == b) throw BejelujorGraphException.selfLink();
+
+    final parentsOfA = parentIdsForChild(a, graph.children, graph.families);
+    final parentsOfB = parentIdsForChild(b, graph.children, graph.families);
+    if (parentsOfA.contains(b) || parentsOfB.contains(a)) {
+      throw BejelujorGraphException.parentCannotMarryChild();
+    }
+
+    final rows = await txn.query(
+      'families',
+      where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?))',
+      whereArgs: [treeId, a, b, b, a],
+      limit: 1,
+    );
+    if (rows.isNotEmpty) return;
+
+    var famRows = await txn.query(
+      'families',
+      where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?) AND (partner2_id IS NULL OR partner1_id IS NULL)',
+      whereArgs: [treeId, a, a],
+      limit: 1,
+    );
+    if (famRows.isEmpty) {
+      famRows = await txn.query(
+        'families',
+        where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?)',
+        whereArgs: [treeId, a, a],
+        limit: 1,
+      );
+    }
+
+    if (famRows.isNotEmpty) {
+      final famId = famRows.first['id']!.toString();
+      final p1 = famRows.first['partner1_id']?.toString();
+      final p2 = famRows.first['partner2_id']?.toString();
+      if (_familyPartnerIsGeneParentOf(a, p1, p2, graph) ||
+          _familyPartnerIsGeneParentOf(b, p1, p2, graph)) {
+        await txn.insert('families', {
+          'id': _newId(),
+          'tree_id': treeId,
+          'partner1_id': a,
+          'partner2_id': b,
+          'updated_at': now,
+        });
+        return;
+      }
+      if (p1 == null) {
+        await txn.update(
+          'families',
+          {'partner1_id': a, 'partner2_id': b, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [famId],
+        );
+      } else if (p2 == null) {
+        await txn.update(
+          'families',
+          {'partner2_id': b, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [famId],
+        );
+      } else {
+        await txn.insert('families', {
+          'id': _newId(),
+          'tree_id': treeId,
+          'partner1_id': a,
+          'partner2_id': b,
+          'updated_at': now,
+        });
+      }
+    } else {
+      await txn.insert('families', {
+        'id': _newId(),
+        'tree_id': treeId,
+        'partner1_id': a,
+        'partner2_id': b,
+        'updated_at': now,
+      });
+    }
+  }
+
+  Future<void> _linkChild({
+    required Transaction txn,
+    required String treeId,
+    required String parentId,
+    required String childId,
+    String? coParentId,
+    required BejelujorPedigree pedigree,
+    required String now,
+    required BejelujorGraphSnapshot graph,
+  }) async {
+    if (parentId == childId) throw BejelujorGraphException.selfLink();
+
+    if (bejelujorWouldCreateParentCycle(
+      childId: childId,
+      proposedParentId: parentId,
+      families: graph.families,
+      childrenLinks: graph.children,
+    )) {
+      throw BejelujorGraphException.cycle();
+    }
+
+    if (coParentId != null) {
+      final existing = await txn.rawQuery(
+        '''
+        SELECT f.partner1_id AS p1, f.partner2_id AS p2
+        FROM family_children fc
+        INNER JOIN families f ON f.id = fc.family_id
+        WHERE fc.person_id = ? AND f.tree_id = ?
+        ''',
+        [childId, treeId],
+      );
+      for (final row in existing) {
+        final partners = {
+          if (row['p1'] != null) row['p1'].toString(),
+          if (row['p2'] != null) row['p2'].toString(),
+        };
+        if (!partners.contains(parentId)) continue;
+        final others = partners.where((id) => id != parentId);
+        if (others.length == 1 && !others.contains(coParentId)) {
+          throw BejelujorGraphException.childOtherMarriage();
+        }
+      }
+    }
+
+    var familyId = await _familyForParentChild(
+      txn,
+      treeId: treeId,
+      parentId: parentId,
+      childId: childId,
+      coParentId: coParentId,
+    );
+
+    if (familyId == null && coParentId != null) {
+      familyId = _newId();
+      await txn.insert('families', {
+        'id': familyId,
+        'tree_id': treeId,
+        'partner1_id': parentId,
+        'partner2_id': coParentId,
+        'updated_at': now,
+      });
+    }
+
+    if (familyId == null) {
+      familyId = _newId();
+      await txn.insert('families', {
+        'id': familyId,
+        'tree_id': treeId,
+        'partner1_id': parentId,
+        'updated_at': now,
+      });
+    }
+
+    await txn.insert('family_children', {
+      'family_id': familyId,
+      'person_id': childId,
+      'pedigree': pedigree.wire,
+      'sort_order': 0,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+  }
+
+  /// Konsolidasi saudara ke satu family pasangan ayah (lihat
+  /// [bejelujorPlanChildLinks]). Idempotent: tree yang sudah rapi tidak ditulis.
+  Future<void> _repairSoloChildFamilyLinks(String treeId) async {
+    await _raw.transaction((txn) async {
+      final famRows = await txn.query(
+        'families',
+        where: 'tree_id = ?',
+        whereArgs: [treeId],
+      );
+      final families = famRows.map(_familyFromRow).toList();
+      final childRows = await txn.rawQuery(
+        '''
+        SELECT fc.family_id, fc.person_id, fc.pedigree, fc.sort_order
+        FROM family_children fc
+        INNER JOIN families f ON f.id = fc.family_id
+        WHERE f.tree_id = ?
+        ''',
+        [treeId],
+      );
+      final children = childRows.map(_childFromRow).toList();
+      final plan = bejelujorPlanChildLinks(families, children);
+
+      for (final d in plan.drop) {
+        await txn.delete(
+          'family_children',
+          where: 'family_id = ? AND person_id = ?',
+          whereArgs: [d.familyId, d.personId],
+        );
+      }
+      for (final a in plan.add) {
+        await txn.insert('family_children', {
+          'family_id': a.familyId,
+          'person_id': a.personId,
+          'pedigree': a.pedigree.wire,
+          'sort_order': a.sortOrder,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+    });
+  }
+
+  Future<String?> _familyForParentChild(
+    Transaction txn, {
+    required String treeId,
+    required String parentId,
+    required String childId,
+    String? coParentId,
+  }) async {
+    if (coParentId != null) {
+      final couple = await txn.query(
+        'families',
+        where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?))',
+        whereArgs: [treeId, parentId, coParentId, coParentId, parentId],
+        limit: 1,
+      );
+      if (couple.isNotEmpty) return couple.first['id']!.toString();
+      return null;
+    }
+
+    final childLinks = await txn.query(
+      'family_children',
+      where: 'person_id = ?',
+      whereArgs: [childId],
+    );
+    for (final link in childLinks) {
+      final famId = link['family_id']!.toString();
+      final famRows = await txn.query(
+        'families',
+        where: 'id = ? AND tree_id = ?',
+        whereArgs: [famId, treeId],
+        limit: 1,
+      );
+      if (famRows.isEmpty) continue;
+      final fam = famRows.first;
+      if (fam['partner1_id']?.toString() == parentId ||
+          fam['partner2_id']?.toString() == parentId) {
+        return famId;
+      }
+    }
+
+    final couples = await txn.rawQuery(
+      '''
+      SELECT id FROM families
+      WHERE tree_id = ?
+        AND partner1_id IS NOT NULL
+        AND partner2_id IS NOT NULL
+        AND (partner1_id = ? OR partner2_id = ?)
+      ''',
+      [treeId, parentId, parentId],
+    );
+    if (couples.length > 1) {
+      final solo = await txn.query(
+        'families',
+        where: 'tree_id = ? AND ((partner1_id = ? AND partner2_id IS NULL) OR (partner2_id = ? AND partner1_id IS NULL))',
+        whereArgs: [treeId, parentId, parentId],
+        limit: 1,
+      );
+      if (solo.isNotEmpty) return solo.first['id']!.toString();
+      return null;
+    }
+
+    final cohortFamilies = await txn.rawQuery(
+      '''
+      SELECT DISTINCT f.id AS id
+      FROM families f
+      INNER JOIN family_children fc ON fc.family_id = f.id
+      WHERE f.tree_id = ?
+        AND (f.partner1_id = ? OR f.partner2_id = ?)
+      ORDER BY
+        (CASE WHEN f.partner2_id IS NOT NULL THEN 0 ELSE 1 END),
+        f.updated_at DESC
+      LIMIT 1
+      ''',
+      [treeId, parentId, parentId],
+    );
+    if (cohortFamilies.isNotEmpty) {
+      return cohortFamilies.first['id']!.toString();
+    }
+
+    final partnerFamilies = await txn.query(
+      'families',
+      where: 'tree_id = ? AND (partner1_id = ? OR partner2_id = ?)',
+      whereArgs: [treeId, parentId, parentId],
+      orderBy: 'partner2_id IS NOT NULL DESC, updated_at DESC',
+      limit: 1,
+    );
+    if (partnerFamilies.isNotEmpty) {
+      return partnerFamilies.first['id']!.toString();
+    }
+    return null;
+  }
+
+  Future<String> exportGedcom(
+    String treeId, {
+    required String? ownerUserId,
+    String? fileName,
+  }) async {
+    await _requireOwner(treeId, ownerUserId);
+    final snapshot = await loadGraph(treeId);
+    return GedcomExporter(fileName: fileName).export(snapshot);
+  }
+
+  /// Impor teks GEDCOM. [intoTreeId] kosong = silsilah baru.
+  /// Pemilik dicek hanya saat mengisi silsilah yang sudah ada.
+  Future<GedcomImportResult> importGedcom({
+    required String gedcom,
+    required String? ownerUserId,
+    String? intoTreeId,
+    String? title,
+    void Function(int done, int total)? onPersonProgress,
+  }) async {
+    if (intoTreeId != null) await _requireOwner(intoTreeId, ownerUserId);
+    return GedcomImporter(_raw).import(
+      gedcom: gedcom,
+      ownerUserId: ownerUserId,
+      intoTreeId: intoTreeId,
+      title: title,
+      onPersonProgress: onPersonProgress,
+    );
+  }
+
+  Future<List<BejelujorPerson>> _listPersons(String treeId) async {
+    final rows = await _raw.query(
+      'persons',
+      where: 'tree_id = ?',
+      whereArgs: [treeId],
+      orderBy: 'name COLLATE NOCASE ASC',
+    );
+    return rows.map(_personFromRow).toList();
+  }
+
+  Future<List<BejelujorFamily>> _listFamilies(String treeId) async {
+    final rows = await _raw.query(
+      'families',
+      where: 'tree_id = ?',
+      whereArgs: [treeId],
+    );
+    return rows.map(_familyFromRow).toList();
+  }
+
+  Future<List<BejelujorFamilyChild>> _listChildren(String treeId) async {
+    final rows = await _raw.rawQuery(
+      '''
+SELECT fc.family_id, fc.person_id, fc.pedigree, fc.sort_order
+FROM family_children fc
+JOIN families f ON f.id = fc.family_id
+WHERE f.tree_id = ?
+''',
+      [treeId],
+    );
+    return rows.map(_childFromRow).toList();
+  }
+
+  Future<Map<String, String>> _loadPrimaryPhotoPaths(String treeId) async {
+    final rows = await _raw.query(
+      'media',
+      columns: ['person_id', 'local_path'],
+      where: 'tree_id = ? AND is_primary = 1',
+      whereArgs: [treeId],
+    );
+    final map = <String, String>{};
+    for (final row in rows) {
+      final personId = row['person_id']?.toString();
+      final path = row['local_path']?.toString();
+      if (personId == null || path == null || path.isEmpty) continue;
+      if (await File(path).exists()) {
+        map[personId] = path;
+      }
+    }
+    return map;
+  }
+
+  Future<List<String>> _mediaPathsForPerson(String personId) async {
+    final rows = await _raw.query(
+      'media',
+      columns: ['local_path'],
+      where: 'person_id = ?',
+      whereArgs: [personId],
+    );
+    return [
+      for (final row in rows)
+        if (row['local_path'] != null) row['local_path']!.toString(),
+    ];
+  }
+
+  Future<List<BejelujorContact>> _listContacts(String treeId) async {
+    final rows = await _raw.query(
+      'person_contacts',
+      where: 'tree_id = ?',
+      whereArgs: [treeId],
+      orderBy: 'sort_order ASC, updated_at ASC',
+    );
+    return rows.map(_contactFromRow).toList();
+  }
+
+  BejelujorContact _contactFromRow(Map<String, Object?> row) =>
+      BejelujorContact(
+        id: row['id']!.toString(),
+        treeId: row['tree_id']!.toString(),
+        personId: row['person_id']!.toString(),
+        kind: BejelujorContactKindWire.parse(row['kind']?.toString()),
+        value: row['value']!.toString(),
+        label: row['label']?.toString(),
+        sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+        updatedAt: row['updated_at']!.toString(),
+      );
+
+  Future<List<BejelujorEvent>> _listEvents(String treeId) async {
+    final rows = await _raw.query(
+      'events',
+      where: 'tree_id = ?',
+      whereArgs: [treeId],
+    );
+    return rows.map(_eventFromRow).toList();
+  }
+
+  Future<BejelujorPerson?> _getPerson(String id) async {
+    final rows = await _raw.query(
+      'persons',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return _personFromRow(rows.first);
+  }
+
+  Future<void> _touchTree(String treeId) async {
+    await _raw.update(
+      'trees',
+      {'updated_at': _nowIso()},
+      where: 'id = ?',
+      whereArgs: [treeId],
+    );
+  }
+
+  BejelujorTree _treeFromRow(Map<String, Object?> row) => BejelujorTree(
+    id: row['id']!.toString(),
+    title: row['title']!.toString(),
+    createdAt: row['created_at']!.toString(),
+    updatedAt: row['updated_at']!.toString(),
+    syncOptIn: (row['sync_opt_in'] as int? ?? 0) == 1,
+    viewportScale: row['viewport_scale'] as double?,
+    viewportDx: row['viewport_dx'] as double?,
+    viewportDy: row['viewport_dy'] as double?,
+    focalPersonId: row['focal_person_id']?.toString(),
+    ownerUserId: row['owner_user_id']?.toString(),
+  );
+
+  /// Silsilah lama (tanpa pemilik) dipasangkan sekali ke akun yang pertama
+  /// membuka Bejelujor setelah kolom owner ada. Silsilah tamu setelah itu
+  /// tetap tanpa pemilik.
+  Future<void> _claimLegacyTrees(String ownerUserId) async {
+    final done = await _raw.query(
+      'bejelujor_meta',
+      where: 'key = ?',
+      whereArgs: const ['legacy_owner_claimed'],
+      limit: 1,
+    );
+    if (done.isNotEmpty) return;
+    await _raw.transaction((txn) async {
+      final again = await txn.query(
+        'bejelujor_meta',
+        where: 'key = ?',
+        whereArgs: const ['legacy_owner_claimed'],
+        limit: 1,
+      );
+      if (again.isNotEmpty) return;
+      await txn.update('trees', {
+        'owner_user_id': ownerUserId,
+      }, where: 'owner_user_id IS NULL');
+      await txn.insert('bejelujor_meta', {
+        'key': 'legacy_owner_claimed',
+        'value': ownerUserId,
+      });
+    });
+  }
+
+  Future<void> _requireOwner(String treeId, String? ownerUserId) async {
+    final tree = await getTree(treeId);
+    if (tree == null || tree.ownerUserId != ownerUserId) {
+      throw StateError('tree tidak ada');
+    }
+  }
+
+  BejelujorPerson _personFromRow(Map<String, Object?> row) => BejelujorPerson(
+    id: row['id']!.toString(),
+    treeId: row['tree_id']!.toString(),
+    name: row['name']?.toString(),
+    sex: BejelujorSexWire.parse(row['sex']?.toString()),
+    isLiving: row['is_living'] == null ? null : (row['is_living'] as int) == 1,
+    notes: row['notes']?.toString(),
+    layoutDx: row['layout_dx'] as double?,
+    layoutDy: row['layout_dy'] as double?,
+    updatedAt: row['updated_at']!.toString(),
+  );
+
+  BejelujorFamily _familyFromRow(Map<String, Object?> row) => BejelujorFamily(
+    id: row['id']!.toString(),
+    treeId: row['tree_id']!.toString(),
+    partner1Id: row['partner1_id']?.toString(),
+    partner2Id: row['partner2_id']?.toString(),
+    relationStatus: row['relation_status']?.toString(),
+    updatedAt: row['updated_at']!.toString(),
+  );
+
+  BejelujorFamilyChild _childFromRow(Map<String, Object?> row) =>
+      BejelujorFamilyChild(
+        familyId: row['family_id']!.toString(),
+        personId: row['person_id']!.toString(),
+        pedigree: BejelujorPedigreeWire.parse(row['pedigree']?.toString()),
+        sortOrder: row['sort_order'] as int? ?? 0,
+      );
+
+  BejelujorEvent _eventFromRow(Map<String, Object?> row) => BejelujorEvent(
+    id: row['id']!.toString(),
+    treeId: row['tree_id']!.toString(),
+    personId: row['person_id']?.toString(),
+    familyId: row['family_id']?.toString(),
+    type: BejelujorEventTypeWire.parse(row['type']!.toString()),
+    dateText: row['date_text']?.toString(),
+    place: row['place']?.toString(),
+    updatedAt: row['updated_at']!.toString(),
+  );
+
+  BejelujorMedia _mediaFromRow(Map<String, Object?> row) => BejelujorMedia(
+    id: row['id']!.toString(),
+    treeId: row['tree_id']!.toString(),
+    personId: row['person_id']!.toString(),
+    localPath: row['local_path']!.toString(),
+    mime: row['mime']?.toString(),
+    isPrimary: ((row['is_primary'] as num?)?.toInt() ?? 0) == 1,
+    createdAt: row['created_at']!.toString(),
+    updatedAt: row['updated_at']!.toString(),
+  );
+}
+
+class BejelujorGraphException implements Exception {
+  BejelujorGraphException(this.code);
+
+  factory BejelujorGraphException.cycle() =>
+      BejelujorGraphException('PARENT_CYCLE');
+
+  factory BejelujorGraphException.selfLink() =>
+      BejelujorGraphException('SELF_LINK');
+
+  factory BejelujorGraphException.noParentsForSibling() =>
+      BejelujorGraphException('NO_PARENTS_FOR_SIBLING');
+
+  factory BejelujorGraphException.parentCannotMarryChild() =>
+      BejelujorGraphException('PARENT_CHILD_MARRIAGE');
+
+  factory BejelujorGraphException.childOtherMarriage() =>
+      BejelujorGraphException('CHILD_OTHER_MARRIAGE');
+
+  final String code;
+
+  @override
+  String toString() => 'BejelujorGraphException($code)';
+}
+
+bool _familyPartnerIsGeneParentOf(
+  String personId,
+  String? p1,
+  String? p2,
+  BejelujorGraphSnapshot graph,
+) {
+  final parents = parentIdsForChild(personId, graph.children, graph.families);
+  for (final other in [p1, p2]) {
+    if (other != null && other != personId && parents.contains(other)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+extension on BejelujorPerson {
+  BejelujorPerson copyWithUpdated(String updatedAt) => BejelujorPerson(
+    id: id,
+    treeId: treeId,
+    name: name,
+    sex: sex,
+    isLiving: isLiving,
+    notes: notes,
+    layoutDx: layoutDx,
+    layoutDy: layoutDy,
+    updatedAt: updatedAt,
+  );
+}

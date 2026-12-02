@@ -15,6 +15,7 @@ import 'core/i18n/app_locale.dart';
 import 'core/i18n/locale_controller.dart';
 import 'core/router/app_router.dart';
 import 'l10n/app_localizations.dart';
+import 'core/theme/icon_button_shapes.dart';
 import 'core/theme/sambasku_scroll_behavior.dart';
 import 'core/theme/forui_palette_controller.dart';
 import 'core/theme/forui_palettes.dart';
@@ -47,6 +48,7 @@ class App extends ConsumerWidget {
       bottomSheetTheme: theme.bottomSheetTheme.copyWith(
         clipBehavior: Clip.antiAlias,
       ),
+      iconButtonTheme: IconButtonThemeData(style: baseIconButtonStyle()),
     );
   }
 

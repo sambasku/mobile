@@ -1150,7 +1150,7 @@ class _RecordRoundButton extends StatelessWidget {
                   width: 76,
                   height: 76,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: _red.withValues(alpha: 0.35),
                       width: 4,
@@ -1163,7 +1163,7 @@ class _RecordRoundButton extends StatelessWidget {
                     height: recording ? 28 : 52,
                     decoration: BoxDecoration(
                       color: _red,
-                      borderRadius: BorderRadius.circular(recording ? 6 : 26),
+                      borderRadius: BorderRadius.circular(recording ? 6 : 12),
                     ),
                   ),
                 ),

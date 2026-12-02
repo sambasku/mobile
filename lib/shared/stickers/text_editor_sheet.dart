@@ -201,7 +201,7 @@ class _TextEditorBodyState extends State<_TextEditorBody> {
           decoration: BoxDecoration(
             color: gradient == null ? fill : null,
             gradient: gradient,
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected ? theme.colors.primary : theme.colors.border,
               width: selected ? 3 : 1,

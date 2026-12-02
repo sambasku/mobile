@@ -9358,6 +9358,466 @@ class AppLocalizationsId extends AppLocalizations {
       'Grup warga dan kegiatan bersama';
 
   @override
+  String get exploreCategoryBejelujor => 'Bejelujor';
+
+  @override
+  String get exploreCategoryBejelujorSubtitle =>
+      'Catat silsilah keluarga di perangkatmu';
+
+  @override
+  String get bejelujorHubTitle => 'Bejelujor';
+
+  @override
+  String get bejelujorEmptyTrees => 'Belum ada silsilah. Buat yang pertama ya.';
+
+  @override
+  String bejelujorTreeMeta(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang',
+      one: '1 orang',
+      zero: 'belum ada orang',
+    );
+    return 'Diperbarui $date · $_temp0';
+  }
+
+  @override
+  String get bejelujorTreeSkeletonTitle => 'Nama silsilah';
+
+  @override
+  String get bejelujorTreeSkeletonMeta => 'Diperbarui 1 Jan 2026 · 8 orang';
+
+  @override
+  String get bejelujorNewTree => 'Silsilah baru';
+
+  @override
+  String get bejelujorTreeTitleHint => 'Nama silsilah';
+
+  @override
+  String get bejelujorFirstPersonHint => 'Nama orang pertama (opsional)';
+
+  @override
+  String get bejelujorCreateTree => 'Buat';
+
+  @override
+  String get bejelujorDeleteTreeTitle => 'Hapus silsilah?';
+
+  @override
+  String get bejelujorDeleteTreeBody =>
+      'Semua orang di silsilah ini ikut terhapus dari perangkat.';
+
+  @override
+  String get bejelujorDeleteTreeConfirm => 'Hapus';
+
+  @override
+  String get bejelujorCancel => 'Batal';
+
+  @override
+  String get bejelujorPersonUnknown => 'Tidak diketahui';
+
+  @override
+  String get bejelujorTabCanvas => 'Silsilah';
+
+  @override
+  String get bejelujorPedigreeCanvasPreparing =>
+      'Tampilan silsilah baru sedang disiapkan. Kelola anggota lewat tab Anggota Keluarga dulu ya.';
+
+  @override
+  String get bejelujorTabList => 'Anggota Keluarga';
+
+  @override
+  String get bejelujorSearchPersonTitle => 'Cari anggota';
+
+  @override
+  String get bejelujorSearchPersonHint => 'Ketik nama anggota...';
+
+  @override
+  String get bejelujorSearchPersonEmpty => 'Tidak ada anggota yang cocok.';
+
+  @override
+  String get bejelujorSetFocalPerson => 'Jadikan pusat silsilah';
+
+  @override
+  String bejelujorFocalPersonChip(String name) {
+    return 'Sumber: $name';
+  }
+
+  @override
+  String get bejelujorShiftFocalAfterParentTitle => 'Geser pusat silsilah?';
+
+  @override
+  String bejelujorShiftFocalAfterParentBody(String person) {
+    return 'Kamu menambah orang tua untuk $person. Geser pusat ke $person supaya cabang keluarganya tidak tumpuk di kanvas.';
+  }
+
+  @override
+  String get bejelujorShiftFocalConfirm => 'Geser pusat';
+
+  @override
+  String get bejelujorKeepCurrentFocal => 'Tetap di pusat sekarang';
+
+  @override
+  String bejelujorPedigreeCollapsedParents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ada $count orang tua di sudut pandang lain.',
+      one: 'Ada 1 orang tua di sudut pandang lain.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bejelujorPedigreeHiddenRelatives(int count) {
+    return '$count kerabat lain dilipat. Ketuk untuk buka cabangnya.';
+  }
+
+  @override
+  String get bejelujorExportGedcom => 'Export GEDCOM';
+
+  @override
+  String get bejelujorExportSuccess => 'File GEDCOM sudah siap dibagikan';
+
+  @override
+  String get bejelujorImportGedcom => 'Impor GEDCOM';
+
+  @override
+  String bejelujorImportAdded(int count) {
+    return '$count orang ditambahkan.';
+  }
+
+  @override
+  String bejelujorImportMerged(int count) {
+    return '$count orang digabung karena nama dan tanggal lahirnya sama.';
+  }
+
+  @override
+  String bejelujorImportSkipped(int count) {
+    return '$count relasi dilewati karena bentrok di silsilah.';
+  }
+
+  @override
+  String get bejelujorImportEmpty => 'File ini tidak berisi orang.';
+
+  @override
+  String get bejelujorImportCharset =>
+      'File ini bukan UTF-8. Simpan ulang sebagai UTF-8, lalu impor lagi.';
+
+  @override
+  String get bejelujorImportTooLarge =>
+      'File ini terlalu besar. Maksimal 2.000 orang.';
+
+  @override
+  String get bejelujorImportReadFailed =>
+      'File tidak bisa dibaca. Pilih file .ged berformat UTF-8.';
+
+  @override
+  String bejelujorImportProgressTitle(String name) {
+    return 'Mengimpor $name';
+  }
+
+  @override
+  String get bejelujorImportProgressRead => 'Membaca file.';
+
+  @override
+  String bejelujorImportProgressSave(int done, int total) {
+    return 'Menyimpan $done dari $total orang.';
+  }
+
+  @override
+  String get bejelujorImportCreatedNew =>
+      'Ini silsilah baru, bukan tambahan di silsilah yang lama.';
+
+  @override
+  String get bejelujorImportDone => 'Selesai';
+
+  @override
+  String bejelujorImportDuplicateTitle(String name) {
+    return '$name sudah ada';
+  }
+
+  @override
+  String get bejelujorImportDuplicateBody =>
+      'Silsilah dengan nama ini sudah diimpor. Gabungkan supaya tidak dobel, atau buat salinan baru.';
+
+  @override
+  String get bejelujorImportDuplicateMerge => 'Gabungkan';
+
+  @override
+  String get bejelujorImportDuplicateCopy => 'Buat salinan baru';
+
+  @override
+  String get bejelujorImportAgainTitle => 'Impor lagi ke silsilah ini?';
+
+  @override
+  String get bejelujorImportAgainBody =>
+      'Orang yang nama dan tanggal lahirnya sama digabung. Yang tanggal lahirnya kosong akan ditambahkan lagi.';
+
+  @override
+  String get bejelujorImportAgainConfirm => 'Tetap impor';
+
+  @override
+  String get bejelujorTreeLoading =>
+      'Menyiapkan silsilah. Kalau orangnya banyak, tunggu sebentar ya.';
+
+  @override
+  String get bejelujorTransferFormatImportTitle => 'Pilih format impor';
+
+  @override
+  String get bejelujorTransferFormatExportTitle => 'Pilih format ekspor';
+
+  @override
+  String get bejelujorTransferFormatNote =>
+      'Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.';
+
+  @override
+  String get bejelujorTransferFormatGedcom551 => 'GEDCOM 5.5.1 (.ged)';
+
+  @override
+  String get bejelujorTransferFormatGedcom551Desc =>
+      'Standar umum aplikasi silsilah';
+
+  @override
+  String get bejelujorTransferFormatGedcom7 => 'GEDCOM 7.0 (.ged)';
+
+  @override
+  String get bejelujorTransferFormatGedjson => 'GEDJSON (.json)';
+
+  @override
+  String get bejelujorTransferFormatSoon => 'Segera hadir';
+
+  @override
+  String get bejelujorAddRelation => 'Tambah relasi';
+
+  @override
+  String get bejelujorChildPickPartner => 'Anak ini dari pasangan yang mana?';
+
+  @override
+  String get bejelujorRelationSpouse => 'Pasangan';
+
+  @override
+  String get bejelujorRelationHusband => 'Suami';
+
+  @override
+  String get bejelujorRelationWife => 'Istri';
+
+  @override
+  String get bejelujorRelationSon => 'Anak laki-laki';
+
+  @override
+  String get bejelujorRelationDaughter => 'Anak perempuan';
+
+  @override
+  String get bejelujorRelationChild => 'Anak';
+
+  @override
+  String get bejelujorRelationBrother => 'Saudara laki-laki';
+
+  @override
+  String get bejelujorRelationSister => 'Saudara perempuan';
+
+  @override
+  String get bejelujorRelationFather => 'Ayah';
+
+  @override
+  String get bejelujorRelationMother => 'Ibu';
+
+  @override
+  String get bejelujorRelationParent => 'Orang tua';
+
+  @override
+  String get bejelujorNewPerson => 'Buat baru';
+
+  @override
+  String get bejelujorPickExisting => 'Pilih yang sudah ada';
+
+  @override
+  String get bejelujorPersonNameHint => 'Nama (opsional)';
+
+  @override
+  String get bejelujorSexLabel => 'Jenis kelamin';
+
+  @override
+  String get bejelujorSexMale => 'Laki-laki';
+
+  @override
+  String get bejelujorSexFemale => 'Perempuan';
+
+  @override
+  String get bejelujorSexUnknown => 'Tidak diketahui';
+
+  @override
+  String get bejelujorContactSection => 'Kontak';
+
+  @override
+  String get bejelujorContactManualHint =>
+      'Ketik manual. Aplikasi tidak membaca buku telepon.';
+
+  @override
+  String get bejelujorContactAdd => 'Tambah kontak';
+
+  @override
+  String get bejelujorContactValueHint => 'Nomor, email, atau tautan';
+
+  @override
+  String get bejelujorContactRemove => 'Hapus kontak';
+
+  @override
+  String get bejelujorContactPhone => 'Telepon';
+
+  @override
+  String get bejelujorContactEmail => 'Email';
+
+  @override
+  String get bejelujorContactWhatsapp => 'WhatsApp';
+
+  @override
+  String get bejelujorContactInstagram => 'Instagram';
+
+  @override
+  String get bejelujorContactFacebook => 'Facebook';
+
+  @override
+  String get bejelujorContactTiktok => 'TikTok';
+
+  @override
+  String get bejelujorContactYoutube => 'YouTube';
+
+  @override
+  String get bejelujorContactWebsite => 'Situs';
+
+  @override
+  String get bejelujorContactOther => 'Lainnya';
+
+  @override
+  String get bejelujorSave => 'Simpan';
+
+  @override
+  String get bejelujorErrorCycle =>
+      'Relasi ini bikin silsilah berputar. Coba orang lain.';
+
+  @override
+  String get bejelujorErrorSelfLink =>
+      'Orang tidak bisa dihubungkan ke dirinya sendiri.';
+
+  @override
+  String get bejelujorErrorNoParentsForSibling =>
+      'Orang ini belum punya orang tua di silsilah. Tambah ayah atau ibu dulu baru saudara.';
+
+  @override
+  String get bejelujorErrorParentChildMarriage =>
+      'Orang tua dan anak tidak bisa dijadikan pasangan. Pakai relasi ayah/ibu atau anak.';
+
+  @override
+  String get bejelujorErrorChildOtherMarriage =>
+      'Orang ini sudah anak di pasangan lain. Pilih pasangan yang sama.';
+
+  @override
+  String get bejelujorDeletePersonTitle => 'Hapus orang ini?';
+
+  @override
+  String get bejelujorDeletePersonBody => 'Relasi ke orang ini akan dilepas.';
+
+  @override
+  String get bejelujorDataLocalNotice =>
+      'Data silsilah tersimpan di perangkat ini sampai kamu export atau sync nanti.';
+
+  @override
+  String get bejelujorPrimaryPhoto => 'Foto utama';
+
+  @override
+  String get bejelujorChangePrimaryPhoto => 'Ganti foto utama';
+
+  @override
+  String get bejelujorLivingStatus => 'Masih hidup';
+
+  @override
+  String get bejelujorDivorced => 'Bercerai';
+
+  @override
+  String get bejelujorEventMarriage => 'Menikah';
+
+  @override
+  String get bejelujorAlbumSection => 'Album foto';
+
+  @override
+  String get bejelujorAlbumAdd => 'Tambah foto';
+
+  @override
+  String get bejelujorAlbumSetPrimary => 'Jadikan foto utama';
+
+  @override
+  String get bejelujorAlbumDelete => 'Hapus foto';
+
+  @override
+  String get bejelujorAlbumDeleteTitle => 'Hapus foto ini?';
+
+  @override
+  String get bejelujorAlbumDeleteBody =>
+      'Foto dihapus dari album. Tindakan ini tidak bisa dibatalkan.';
+
+  @override
+  String get bejelujorAlbumDeleteConfirm => 'Hapus';
+
+  @override
+  String bejelujorKinSpouse(String name) {
+    return 'Pasangan: $name';
+  }
+
+  @override
+  String bejelujorKinSpouseGoPov(String name) {
+    return 'Lihat silsilah $name';
+  }
+
+  @override
+  String get bejelujorEventBirth => 'Lahir';
+
+  @override
+  String get bejelujorEventDeath => 'Meninggal';
+
+  @override
+  String get bejelujorEventDateHint => 'Tanggal (opsional)';
+
+  @override
+  String bejelujorEventDateFromFile(String date) {
+    return 'Dari file: $date';
+  }
+
+  @override
+  String bejelujorAgeToday(int age) {
+    return 'Umur hari ini: $age tahun';
+  }
+
+  @override
+  String get bejelujorEventPlaceHint => 'Tempat (opsional)';
+
+  @override
+  String get bejelujorSaveEvents => 'Simpan peristiwa';
+
+  @override
+  String get bejelujorDeletePerson => 'Hapus orang';
+
+  @override
+  String get bejelujorPersonMenuEdit => 'Edit data personal';
+
+  @override
+  String bejelujorDeletePersonWithDescendantsBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Keturunan $count orang di bawahnya ikut terhapus dari perangkat.',
+      one: 'Keturunan 1 orang di bawahnya ikut terhapus dari perangkat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bejelujorCanvasDobAge(String dob, int age) {
+    return '$dob · $age th';
+  }
+
+  @override
   String get exploreMapHeroTitle => 'Jelajahi Sambas';
 
   @override
@@ -24609,6 +25069,466 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get exploreCategoryKomunitasSubtitle =>
       'Grup warga dan kegiatan bersama';
+
+  @override
+  String get exploreCategoryBejelujor => 'Bejelujor';
+
+  @override
+  String get exploreCategoryBejelujorSubtitle =>
+      'Catat silsilah keluarga di perangkatmu';
+
+  @override
+  String get bejelujorHubTitle => 'Bejelujor';
+
+  @override
+  String get bejelujorEmptyTrees => 'Belum ada silsilah. Buat yang pertama ya.';
+
+  @override
+  String bejelujorTreeMeta(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang',
+      one: '1 orang',
+      zero: 'belum ada orang',
+    );
+    return 'Diperbarui $date · $_temp0';
+  }
+
+  @override
+  String get bejelujorTreeSkeletonTitle => 'Nama silsilah';
+
+  @override
+  String get bejelujorTreeSkeletonMeta => 'Diperbarui 1 Jan 2026 · 8 orang';
+
+  @override
+  String get bejelujorNewTree => 'Silsilah baru';
+
+  @override
+  String get bejelujorTreeTitleHint => 'Nama silsilah';
+
+  @override
+  String get bejelujorFirstPersonHint => 'Nama orang pertama (opsional)';
+
+  @override
+  String get bejelujorCreateTree => 'Buat';
+
+  @override
+  String get bejelujorDeleteTreeTitle => 'Hapus silsilah?';
+
+  @override
+  String get bejelujorDeleteTreeBody =>
+      'Semua orang di silsilah ini ikut terhapus dari perangkat.';
+
+  @override
+  String get bejelujorDeleteTreeConfirm => 'Hapus';
+
+  @override
+  String get bejelujorCancel => 'Batal';
+
+  @override
+  String get bejelujorPersonUnknown => 'Tidak diketahui';
+
+  @override
+  String get bejelujorTabCanvas => 'Silsilah';
+
+  @override
+  String get bejelujorPedigreeCanvasPreparing =>
+      'Tampilan silsilah baru sedang disiapkan. Kelola anggota lewat tab Anggota Keluarga dulu ya.';
+
+  @override
+  String get bejelujorTabList => 'Anggota Keluarga';
+
+  @override
+  String get bejelujorSearchPersonTitle => 'Cari anggota';
+
+  @override
+  String get bejelujorSearchPersonHint => 'Ketik nama anggota...';
+
+  @override
+  String get bejelujorSearchPersonEmpty => 'Tidak ada anggota yang cocok.';
+
+  @override
+  String get bejelujorSetFocalPerson => 'Jadikan pusat silsilah';
+
+  @override
+  String bejelujorFocalPersonChip(String name) {
+    return 'Sumber: $name';
+  }
+
+  @override
+  String get bejelujorShiftFocalAfterParentTitle => 'Geser pusat silsilah?';
+
+  @override
+  String bejelujorShiftFocalAfterParentBody(String person) {
+    return 'Kamu menambah orang tua untuk $person. Geser pusat ke $person supaya cabang keluarganya tidak tumpuk di kanvas.';
+  }
+
+  @override
+  String get bejelujorShiftFocalConfirm => 'Geser pusat';
+
+  @override
+  String get bejelujorKeepCurrentFocal => 'Tetap di pusat sekarang';
+
+  @override
+  String bejelujorPedigreeCollapsedParents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ada $count orang tua di sudut pandang lain.',
+      one: 'Ada 1 orang tua di sudut pandang lain.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bejelujorPedigreeHiddenRelatives(int count) {
+    return '$count kerabat lain dilipat. Ketuk untuk buka cabangnya.';
+  }
+
+  @override
+  String get bejelujorExportGedcom => 'Export GEDCOM';
+
+  @override
+  String get bejelujorExportSuccess => 'File GEDCOM sudah siap dibagikan';
+
+  @override
+  String get bejelujorImportGedcom => 'Impor GEDCOM';
+
+  @override
+  String bejelujorImportAdded(int count) {
+    return '$count orang ditambahkan.';
+  }
+
+  @override
+  String bejelujorImportMerged(int count) {
+    return '$count orang digabung karena nama dan tanggal lahirnya sama.';
+  }
+
+  @override
+  String bejelujorImportSkipped(int count) {
+    return '$count relasi dilewati karena bentrok di silsilah.';
+  }
+
+  @override
+  String get bejelujorImportEmpty => 'File ini tidak berisi orang.';
+
+  @override
+  String get bejelujorImportCharset =>
+      'File ini bukan UTF-8. Simpan ulang sebagai UTF-8, lalu impor lagi.';
+
+  @override
+  String get bejelujorImportTooLarge =>
+      'File ini terlalu besar. Maksimal 2.000 orang.';
+
+  @override
+  String get bejelujorImportReadFailed =>
+      'File tidak bisa dibaca. Pilih file .ged berformat UTF-8.';
+
+  @override
+  String bejelujorImportProgressTitle(String name) {
+    return 'Mengimpor $name';
+  }
+
+  @override
+  String get bejelujorImportProgressRead => 'Membaca file.';
+
+  @override
+  String bejelujorImportProgressSave(int done, int total) {
+    return 'Menyimpan $done dari $total orang.';
+  }
+
+  @override
+  String get bejelujorImportCreatedNew =>
+      'Ini silsilah baru, bukan tambahan di silsilah yang lama.';
+
+  @override
+  String get bejelujorImportDone => 'Selesai';
+
+  @override
+  String bejelujorImportDuplicateTitle(String name) {
+    return '$name sudah ada';
+  }
+
+  @override
+  String get bejelujorImportDuplicateBody =>
+      'Silsilah dengan nama ini sudah diimpor. Gabungkan supaya tidak dobel, atau buat salinan baru.';
+
+  @override
+  String get bejelujorImportDuplicateMerge => 'Gabungkan';
+
+  @override
+  String get bejelujorImportDuplicateCopy => 'Buat salinan baru';
+
+  @override
+  String get bejelujorImportAgainTitle => 'Impor lagi ke silsilah ini?';
+
+  @override
+  String get bejelujorImportAgainBody =>
+      'Orang yang nama dan tanggal lahirnya sama digabung. Yang tanggal lahirnya kosong akan ditambahkan lagi.';
+
+  @override
+  String get bejelujorImportAgainConfirm => 'Tetap impor';
+
+  @override
+  String get bejelujorTreeLoading =>
+      'Menyiapkan silsilah. Kalau orangnya banyak, tunggu sebentar ya.';
+
+  @override
+  String get bejelujorTransferFormatImportTitle => 'Pilih format impor';
+
+  @override
+  String get bejelujorTransferFormatExportTitle => 'Pilih format ekspor';
+
+  @override
+  String get bejelujorTransferFormatNote =>
+      'Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.';
+
+  @override
+  String get bejelujorTransferFormatGedcom551 => 'GEDCOM 5.5.1 (.ged)';
+
+  @override
+  String get bejelujorTransferFormatGedcom551Desc =>
+      'Standar umum aplikasi silsilah';
+
+  @override
+  String get bejelujorTransferFormatGedcom7 => 'GEDCOM 7.0 (.ged)';
+
+  @override
+  String get bejelujorTransferFormatGedjson => 'GEDJSON (.json)';
+
+  @override
+  String get bejelujorTransferFormatSoon => 'Segera hadir';
+
+  @override
+  String get bejelujorAddRelation => 'Tambah relasi';
+
+  @override
+  String get bejelujorChildPickPartner => 'Anak ini dari pasangan yang mana?';
+
+  @override
+  String get bejelujorRelationSpouse => 'Pasangan';
+
+  @override
+  String get bejelujorRelationHusband => 'Suami';
+
+  @override
+  String get bejelujorRelationWife => 'Istri';
+
+  @override
+  String get bejelujorRelationSon => 'Anak laki-laki';
+
+  @override
+  String get bejelujorRelationDaughter => 'Anak perempuan';
+
+  @override
+  String get bejelujorRelationChild => 'Anak';
+
+  @override
+  String get bejelujorRelationBrother => 'Saudara laki-laki';
+
+  @override
+  String get bejelujorRelationSister => 'Saudara perempuan';
+
+  @override
+  String get bejelujorRelationFather => 'Ayah';
+
+  @override
+  String get bejelujorRelationMother => 'Ibu';
+
+  @override
+  String get bejelujorRelationParent => 'Orang tua';
+
+  @override
+  String get bejelujorNewPerson => 'Buat baru';
+
+  @override
+  String get bejelujorPickExisting => 'Pilih yang sudah ada';
+
+  @override
+  String get bejelujorPersonNameHint => 'Nama (opsional)';
+
+  @override
+  String get bejelujorSexLabel => 'Jenis kelamin';
+
+  @override
+  String get bejelujorSexMale => 'Laki-laki';
+
+  @override
+  String get bejelujorSexFemale => 'Perempuan';
+
+  @override
+  String get bejelujorSexUnknown => 'Tidak diketahui';
+
+  @override
+  String get bejelujorContactSection => 'Kontak';
+
+  @override
+  String get bejelujorContactManualHint =>
+      'Ketik manual. Aplikasi tidak membaca buku telepon.';
+
+  @override
+  String get bejelujorContactAdd => 'Tambah kontak';
+
+  @override
+  String get bejelujorContactValueHint => 'Nomor, email, atau tautan';
+
+  @override
+  String get bejelujorContactRemove => 'Hapus kontak';
+
+  @override
+  String get bejelujorContactPhone => 'Telepon';
+
+  @override
+  String get bejelujorContactEmail => 'Email';
+
+  @override
+  String get bejelujorContactWhatsapp => 'WhatsApp';
+
+  @override
+  String get bejelujorContactInstagram => 'Instagram';
+
+  @override
+  String get bejelujorContactFacebook => 'Facebook';
+
+  @override
+  String get bejelujorContactTiktok => 'TikTok';
+
+  @override
+  String get bejelujorContactYoutube => 'YouTube';
+
+  @override
+  String get bejelujorContactWebsite => 'Situs';
+
+  @override
+  String get bejelujorContactOther => 'Lainnya';
+
+  @override
+  String get bejelujorSave => 'Simpan';
+
+  @override
+  String get bejelujorErrorCycle =>
+      'Relasi ini bikin silsilah berputar. Coba orang lain.';
+
+  @override
+  String get bejelujorErrorSelfLink =>
+      'Orang tidak bisa dihubungkan ke dirinya sendiri.';
+
+  @override
+  String get bejelujorErrorNoParentsForSibling =>
+      'Orang ini belum punya orang tua di silsilah. Tambah ayah atau ibu dulu baru saudara.';
+
+  @override
+  String get bejelujorErrorParentChildMarriage =>
+      'Orang tua dan anak tidak bisa dijadukan pasangan. Pakai relasi ayah/ibu atau anak.';
+
+  @override
+  String get bejelujorErrorChildOtherMarriage =>
+      'Orang ini sudah anak di pasangan lain. Pilih pasangan yang sama.';
+
+  @override
+  String get bejelujorDeletePersonTitle => 'Hapus orang ini?';
+
+  @override
+  String get bejelujorDeletePersonBody => 'Relasi ke orang ini akan dilepas.';
+
+  @override
+  String get bejelujorDataLocalNotice =>
+      'Data silsilah tersimpan di perangkat ini sampai kamu export atau sync nanti.';
+
+  @override
+  String get bejelujorPrimaryPhoto => 'Foto utama';
+
+  @override
+  String get bejelujorChangePrimaryPhoto => 'Ganti foto utama';
+
+  @override
+  String get bejelujorLivingStatus => 'Masih hidup';
+
+  @override
+  String get bejelujorDivorced => 'Bercerai';
+
+  @override
+  String get bejelujorEventMarriage => 'Menikah';
+
+  @override
+  String get bejelujorAlbumSection => 'Album foto';
+
+  @override
+  String get bejelujorAlbumAdd => 'Tambah foto';
+
+  @override
+  String get bejelujorAlbumSetPrimary => 'Jadikan foto utama';
+
+  @override
+  String get bejelujorAlbumDelete => 'Hapus foto';
+
+  @override
+  String get bejelujorAlbumDeleteTitle => 'Hapus foto ini?';
+
+  @override
+  String get bejelujorAlbumDeleteBody =>
+      'Foto dihapus dari album. Tindakan ini tidak bisa dibatalkan.';
+
+  @override
+  String get bejelujorAlbumDeleteConfirm => 'Hapus';
+
+  @override
+  String bejelujorKinSpouse(String name) {
+    return 'Pasangan: $name';
+  }
+
+  @override
+  String bejelujorKinSpouseGoPov(String name) {
+    return 'Lihat silsilah $name';
+  }
+
+  @override
+  String get bejelujorEventBirth => 'Lahir';
+
+  @override
+  String get bejelujorEventDeath => 'Meninggal';
+
+  @override
+  String get bejelujorEventDateHint => 'Tanggal (opsional)';
+
+  @override
+  String bejelujorEventDateFromFile(String date) {
+    return 'Dari file: $date';
+  }
+
+  @override
+  String bejelujorAgeToday(int age) {
+    return 'Umur hari ini: $age tahun';
+  }
+
+  @override
+  String get bejelujorEventPlaceHint => 'Tempat (opsional)';
+
+  @override
+  String get bejelujorSaveEvents => 'Simpan peristiwa';
+
+  @override
+  String get bejelujorDeletePerson => 'Hapus orang';
+
+  @override
+  String get bejelujorPersonMenuEdit => 'Edit data personal';
+
+  @override
+  String bejelujorDeletePersonWithDescendantsBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Keturunan $count orang di bawahnya ikut terhapus dari perangkat.',
+      one: 'Keturunan 1 orang di bawahnya ikut terhapus dari perangkat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bejelujorCanvasDobAge(String dob, int age) {
+    return '$dob · $age th';
+  }
 
   @override
   String get exploreMapHeroTitle => 'Jelajahi Sambas';

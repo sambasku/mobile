@@ -1160,7 +1160,7 @@ class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
                                       height: 32,
                                       margin: const EdgeInsets.only(right: 8),
                                       decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
+                                        borderRadius: BorderRadius.circular(8),
                                         color: c.lemma,
                                         border: Border.all(
                                           color: _settings.textColorId == c
@@ -1243,7 +1243,7 @@ class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
                                     height: 32,
                                     margin: const EdgeInsets.only(right: 8),
                                     decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
+                                      borderRadius: BorderRadius.circular(8),
                                       color: _settings.solidColor,
                                       border: Border.all(
                                         color:

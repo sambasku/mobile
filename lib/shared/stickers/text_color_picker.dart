@@ -64,7 +64,7 @@ class _TextColorPickerState extends State<TextColorPicker> {
     height: _kThumb,
     decoration: BoxDecoration(
       color: fill,
-      shape: BoxShape.circle,
+      borderRadius: BorderRadius.circular(8),
       border: Border.all(color: Colors.white, width: 3),
       boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 3)],
     ),

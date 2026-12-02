@@ -853,7 +853,7 @@ class _FooterChip extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: theme.colors.background.withValues(alpha: 0.92),
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(color: theme.colors.border),
           ),
           child: Padding(

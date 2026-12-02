@@ -1,0 +1,416 @@
+import 'package:forui/forui.dart';
+import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+
+import '../../../../core/utils/format_datetime.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
+import '../../../../shared/widgets/profile_hero_shell.dart';
+import '../../../../shared/widgets/profile_identity_header.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show OverlapAboveBox, ProfileBarClearanceHeader;
+import '../../bejelujor_router.dart';
+import '../bejelujor_gedcom_import.dart';
+import '../bejelujor_transfer_format_sheet.dart';
+import '../../data/bejelujor_providers.dart';
+import '../../domain/bejelujor_models.dart';
+
+const _bejelujorHeroAsset = 'assets/images/bejelujor/hero.webp';
+
+class BejelujorHubPage extends ConsumerWidget {
+  const BejelujorHubPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final treesAsync = ref.watch(bejelujorTreesProvider);
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
+
+    Widget scrollBody(Widget body) {
+      return CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: ProfileBarClearanceHeader(height: barOffset),
+          ),
+          SliverToBoxAdapter(
+            child: OverlapAboveBox(
+              overlap: barOffset,
+              child: _BejelujorHero(l10n: l10n),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            sliver: SliverToBoxAdapter(
+              child: Text(
+                l10n.bejelujorDataLocalNotice,
+                style: context.theme.typography.body.sm.copyWith(
+                  color: context.theme.colors.mutedForeground,
+                ),
+              ),
+            ),
+          ),
+          body,
+          const SliverPadding(padding: EdgeInsets.only(bottom: 16)),
+        ],
+      );
+    }
+
+    return FScaffold(
+      childPad: false,
+      child: ProfileHeroShell(
+        showBack: true,
+        onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
+        backLabel: l10n.commonBack,
+        coverHeight: ProfileIdentityHeader.coverHeightOf(
+          ProfileHeaderVariant.compact,
+          MediaQuery.sizeOf(context).width,
+        ),
+        title: l10n.bejelujorHubTitle,
+        compactActions: true,
+        scrollView: treesAsync.when(
+          loading: () => scrollBody(
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              sliver: SliverToBoxAdapter(
+                child: _BejelujorTreeListSkeleton(l10n: l10n),
+              ),
+            ),
+          ),
+          error: (e, _) => scrollBody(
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: Text(e.toString())),
+            ),
+          ),
+          data: (trees) => scrollBody(
+            trees.isEmpty
+                ? SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: Text(l10n.bejelujorEmptyTrees)),
+                  )
+                : SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    sliver: SliverToBoxAdapter(
+                      child: FTileGroup(
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: [
+                          for (final item in trees)
+                            _BejelujorTreeTile(item: item, l10n: l10n),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+        ),
+      ),
+      footer: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FButton(
+                variant: FButtonVariant.outline,
+                onPress: () => _importGedcom(context, ref),
+                child: Text(l10n.bejelujorImportGedcom),
+              ),
+              const Gap(8),
+              FButton(
+                onPress: () => _openCreateTreeSheet(context, ref),
+                child: Text(l10n.bejelujorNewTree),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openCreateTreeSheet(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final titleCtrl = TextEditingController();
+    final firstCtrl = TextEditingController();
+
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final viewInsets = MediaQuery.viewInsetsOf(sheetContext).bottom;
+        final bottomPad = MediaQuery.paddingOf(sheetContext).bottom;
+        final theme = sheetContext.theme;
+        return KeyboardDismissExclusion(
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                12,
+                12,
+                12,
+                12 + viewInsets + bottomPad,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.bejelujorNewTree,
+                      style: theme.typography.body.lg.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Gap(12),
+                    FTextField(
+                      control: FTextFieldControl.managed(
+                        controller: titleCtrl,
+                        onChange: (_) {},
+                      ),
+                      hint: l10n.bejelujorTreeTitleHint,
+                    ),
+                    const Gap(8),
+                    FTextField(
+                      control: FTextFieldControl.managed(
+                        controller: firstCtrl,
+                        onChange: (_) {},
+                      ),
+                      hint: l10n.bejelujorFirstPersonHint,
+                    ),
+                    const Gap(12),
+                    FButton(
+                      onPress: () => Navigator.pop(sheetContext, true),
+                      child: Text(l10n.bejelujorCreateTree),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (ok != true || !context.mounted) return;
+    final repo = await ref.read(bejelujorRepositoryProvider.future);
+    final auth = await ref.read(authStatusProvider.future);
+    final tree = await repo.createTree(
+      title: titleCtrl.text,
+      firstPersonName: firstCtrl.text,
+      ownerUserId: bejelujorOwnerUserId(auth),
+    );
+    ref.invalidate(bejelujorTreesProvider);
+    if (context.mounted) {
+      context.push(BejelujorRouter.treePath(tree.id));
+    }
+  }
+
+  Future<void> _importGedcom(BuildContext context, WidgetRef ref) async {
+    final format = await showBejelujorTransferFormatSheet(
+      context: context,
+      isImport: true,
+    );
+    if (format == null || !context.mounted) return;
+    final repo = await ref.read(bejelujorRepositoryProvider.future);
+    final auth = await ref.read(authStatusProvider.future);
+    if (!context.mounted) return;
+    final trees = await ref.read(bejelujorTreesProvider.future);
+    if (!context.mounted) return;
+    final result = await importGedcomFromPicker(
+      context: context,
+      repo: repo,
+      ownerUserId: bejelujorOwnerUserId(auth),
+      existingTrees: trees,
+    );
+    if (result == null || !context.mounted) return;
+    ref.invalidate(bejelujorTreesProvider);
+    context.push(BejelujorRouter.treePath(result.treeId));
+  }
+}
+
+class _BejelujorTreeListSkeleton extends StatelessWidget {
+  const _BejelujorTreeListSkeleton({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.theme.colors.muted;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return SkeletonizerConfig(
+      data: SkeletonizerConfigData(
+        effectResolver: (brightness) => ShimmerEffect(
+          baseColor: isDark
+              ? muted.withValues(alpha: 0.35)
+              : const Color(0xFFE7E7EA),
+          highlightColor: isDark
+              ? muted.withValues(alpha: 0.55)
+              : const Color(0xFFF4F4F5),
+          duration: const Duration(milliseconds: 1500),
+        ),
+      ),
+      child: IgnorePointer(
+        child: Skeletonizer(
+          enabled: true,
+          child: FTileGroup(
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (var i = 0; i < 4; i++)
+                _BejelujorTreeSkeletonTile(l10n: l10n),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BejelujorTreeSkeletonTile extends StatelessWidget with FTileMixin {
+  const _BejelujorTreeSkeletonTile({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return FTile(
+      title: Text(l10n.bejelujorTreeSkeletonTitle),
+      subtitle: Text(l10n.bejelujorTreeSkeletonMeta),
+      suffix: const Icon(FLucideIcons.chevronRight),
+    );
+  }
+}
+
+class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
+  const _BejelujorTreeTile({required this.item, required this.l10n});
+
+  final BejelujorTreeSummary item;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final updated = formatDateTimeIso(item.tree.updatedAt);
+    return FTile(
+      title: Text(item.tree.title),
+      subtitle: Text(
+        l10n.bejelujorTreeMeta(
+          updated.isEmpty ? '-' : updated,
+          item.personCount,
+        ),
+      ),
+      suffix: const Icon(FLucideIcons.chevronRight),
+      onPress: () => context.push(BejelujorRouter.treePath(item.tree.id)),
+    );
+  }
+}
+
+class _BejelujorHero extends StatelessWidget {
+  const _BejelujorHero({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final coverHeight = ProfileIdentityHeader.coverHeightOf(
+      ProfileHeaderVariant.compact,
+      MediaQuery.sizeOf(context).width,
+    );
+
+    return SizedBox(
+      height: coverHeight,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(_bejelujorHeroAsset, fit: BoxFit.cover),
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.0, 0.4, 1.0],
+                  colors: [
+                    Color(0x40000000),
+                    Color(0x14000000),
+                    Color(0x33000000),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: _BejelujorHeroGlassBand(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.bejelujorHubTitle,
+                    style: theme.typography.body.lg.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: theme.colors.foreground,
+                      height: 1.2,
+                    ),
+                  ),
+                  const Gap(4),
+                  Text(
+                    l10n.exploreCategoryBejelujorSubtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.typography.body.xs.copyWith(
+                      color: theme.colors.mutedForeground,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BejelujorHeroGlassBand extends StatelessWidget {
+  const _BejelujorHeroGlassBand({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context).brightness == Brightness.light
+        ? Colors.white
+        : Colors.black;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0.0, 0.4, 0.7, 1.0],
+          colors: [
+            base.withValues(alpha: 0),
+            base.withValues(alpha: 0.78),
+            base.withValues(alpha: 0.92),
+            base.withValues(alpha: 0.96),
+          ],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 26, 16, 14),
+        child: child,
+      ),
+    );
+  }
+}

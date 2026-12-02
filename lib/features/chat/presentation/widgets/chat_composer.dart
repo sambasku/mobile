@@ -250,9 +250,13 @@ class _ChatSendButtonState extends State<_ChatSendButton> {
         curve: Curves.easeOutCubic,
         child: Material(
           color: Colors.transparent,
-          shape: const CircleBorder(),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
           child: InkWell(
-            customBorder: const CircleBorder(),
+            customBorder: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             onTapDown: widget.sending
                 ? null
                 : (_) => setState(() => _pressed = true),
@@ -272,7 +276,7 @@ class _ChatSendButtonState extends State<_ChatSendButton> {
                 color: widget.sending
                     ? widget.color.withValues(alpha: 0.5)
                     : widget.color,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Center(
                 child: AnimatedSwitcher(

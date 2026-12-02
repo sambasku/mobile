@@ -2,12 +2,14 @@ name: sambasku_mobile
 description: "SambasKu : Bahasa & Budaya"
 publish_to: 'none'
 
-version: 1.0.0+84
+version: 1.1.0+85
 
 environment:
   sdk: ^3.14.0
 
 dependencies:
+  pedigree_view:
+    path: packages/pedigree_view
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -86,7 +88,6 @@ dependencies:
   livekit_client: ^2.13.2
   livekit_noise_filter: 0.3.0
   lottie: ^3.8.2
-  graphview: ^1.5.1
   ulid: ^2.2.1
 dev_dependencies:
   flutter_test:
@@ -160,6 +161,7 @@ flutter:
     # Subdir wajib didaftarkan terpisah - `images/` tidak recursive.
     - assets/images/explore_covers/
     - assets/images/community/
+    - assets/images/bejelujor/
     - assets/svg/
     - assets/data/
     - assets/gif/

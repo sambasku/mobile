@@ -602,9 +602,13 @@ class _ThreadSendButtonState extends State<_ThreadSendButton> {
         curve: Curves.easeOutCubic,
         child: Material(
           color: Colors.transparent,
-          shape: const CircleBorder(),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
           child: InkWell(
-            customBorder: const CircleBorder(),
+            customBorder: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             onTapDown: widget.isSubmitting
                 ? null
                 : (_) => setState(() => _pressed = true),
@@ -624,7 +628,7 @@ class _ThreadSendButtonState extends State<_ThreadSendButton> {
                 color: widget.isSubmitting
                     ? widget.color.withValues(alpha: 0.5)
                     : widget.color,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Center(
                 child: AnimatedSwitcher(
