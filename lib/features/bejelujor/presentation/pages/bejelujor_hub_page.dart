@@ -16,9 +16,11 @@ import '../../../user_profile/presentation/widgets/profile_activity_section.dart
 import '../../bejelujor_router.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
+import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_storage_mode_sheet.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../domain/bejelujor_models.dart';
+import '../../domain/bejelujor_storage_mode.dart';
 
 const _bejelujorHeroAsset = 'assets/images/bejelujor/hero.webp';
 
@@ -137,7 +139,12 @@ class BejelujorHubPage extends ConsumerWidget {
   }
 
   Future<void> _openCreateTreeSheet(BuildContext context, WidgetRef ref) async {
-    final storageMode = await showBejelujorStorageModeSheet(context);
+    final auth = await ref.read(authStatusProvider.future);
+    if (!context.mounted) return;
+    final storageMode = await showBejelujorStorageModeSheet(
+      context,
+      loggedIn: auth.isAuth,
+    );
     if (storageMode == null || !context.mounted) return;
     final l10n = AppLocalizations.of(context);
     final titleCtrl = TextEditingController();
@@ -204,14 +211,17 @@ class BejelujorHubPage extends ConsumerWidget {
 
     if (ok != true || !context.mounted) return;
     final repo = await ref.read(bejelujorRepositoryProvider.future);
-    final auth = await ref.read(authStatusProvider.future);
+    // Selalu dibuat lokal dulu. Online = naik lewat alur jadikan online.
     final tree = await repo.createTree(
       title: titleCtrl.text,
       firstPersonName: firstCtrl.text,
       ownerUserId: bejelujorOwnerUserId(auth),
-      storageMode: storageMode,
     );
     ref.invalidate(bejelujorTreesProvider);
+    if (storageMode == BejelujorStorageMode.online && context.mounted) {
+      // Gagal tetap membiarkan silsilah lokal; tree page dibuka seperti biasa.
+      await startGoOnlineFlow(context, ref, tree.id);
+    }
     if (context.mounted) {
       context.push(BejelujorRouter.treePath(tree.id));
     }

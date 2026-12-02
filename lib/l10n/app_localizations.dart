@@ -17203,6 +17203,66 @@ abstract class AppLocalizations {
   /// **'Segera hadir'**
   String get bejelujorStorageModeSoon;
 
+  /// No description provided for @bejelujorStorageModeOnlineDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa dibuka dan diubah dari akun ini di HP lain.'**
+  String get bejelujorStorageModeOnlineDesc;
+
+  /// No description provided for @bejelujorStorageModeLoginRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Login dulu untuk membuat silsilah online.'**
+  String get bejelujorStorageModeLoginRequired;
+
+  /// No description provided for @bejelujorGoOnlineTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan online'**
+  String get bejelujorGoOnlineTooltip;
+
+  /// No description provided for @bejelujorGoOnlineTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan online?'**
+  String get bejelujorGoOnlineTitle;
+
+  /// No description provided for @bejelujorGoOnlineBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Seluruh isi silsilah dikirim ke server. Setelah itu, perubahan tersinkron otomatis ke akun ini.'**
+  String get bejelujorGoOnlineBody;
+
+  /// No description provided for @bejelujorGoOnlineConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan online'**
+  String get bejelujorGoOnlineConfirm;
+
+  /// No description provided for @bejelujorGoOnlineDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah sekarang online.'**
+  String get bejelujorGoOnlineDone;
+
+  /// No description provided for @bejelujorGoOnlineErrorNetwork.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada koneksi. Silsilah tetap lokal, coba lagi saat online.'**
+  String get bejelujorGoOnlineErrorNetwork;
+
+  /// No description provided for @bejelujorGoOnlineErrorTooLarge.
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah terlalu besar untuk diunggah (maks 2.000 orang). Silsilah tetap lokal.'**
+  String get bejelujorGoOnlineErrorTooLarge;
+
+  /// No description provided for @bejelujorGoOnlineErrorGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.'**
+  String get bejelujorGoOnlineErrorGeneric;
+
   /// No description provided for @bejelujorAddRelation.
   ///
   /// In id, this message translates to:

@@ -16,10 +16,12 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/gedcom_share_filename.dart';
 import '../../domain/bejelujor_models.dart';
+import '../../domain/bejelujor_storage_mode.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
 import '../widgets/bejelujor_add_relation_flow.dart';
 import '../widgets/bejelujor_delete_person_flow.dart';
+import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_person_list_tab.dart';
 import '../widgets/bejelujor_person_sheet.dart';
 import '../widgets/bejelujor_tree_canvas_tab.dart';
@@ -168,6 +170,9 @@ class BejelujorTreePage extends HookConsumerWidget {
                   onDelete: () => _confirmDeleteTree(context, ref),
                   onShare: () => _exportGedcom(context, ref),
                   onImport: () => _importGedcom(context, ref),
+                  onGoOnline: _canGoOnline(graph, ref)
+                      ? () => startGoOnlineFlow(context, ref, graph.tree.id)
+                      : null,
                 ),
                 Positioned(
                   right: 12,
@@ -409,6 +414,12 @@ class BejelujorTreePage extends HookConsumerWidget {
     if (context.mounted) {
       context.go('/bejelujor');
     }
+  }
+
+  /// Tombol "Jadikan online" hanya untuk silsilah lokal milik akun yang login.
+  bool _canGoOnline(BejelujorGraphSnapshot graph, WidgetRef ref) {
+    final isAuth = ref.watch(authStatusProvider).asData?.value.isAuth ?? false;
+    return isAuth && graph.tree.storageMode == BejelujorStorageMode.local;
   }
 
   Future<void> _importGedcom(BuildContext context, WidgetRef ref) async {

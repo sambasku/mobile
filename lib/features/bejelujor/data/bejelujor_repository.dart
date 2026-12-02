@@ -1498,6 +1498,9 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
     viewportDy: row['viewport_dy'] as double?,
     focalPersonId: row['focal_person_id']?.toString(),
     ownerUserId: row['owner_user_id']?.toString(),
+    storageMode: row['storage_mode'] == 'online'
+        ? BejelujorStorageMode.online
+        : BejelujorStorageMode.local,
   );
 
   /// Silsilah lama (tanpa pemilik) dipasangkan sekali ke akun yang pertama

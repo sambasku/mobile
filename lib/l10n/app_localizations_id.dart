@@ -9625,6 +9625,42 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorStorageModeSoon => 'Segera hadir';
 
   @override
+  String get bejelujorStorageModeOnlineDesc =>
+      'Bisa dibuka dan diubah dari akun ini di HP lain.';
+
+  @override
+  String get bejelujorStorageModeLoginRequired =>
+      'Login dulu untuk membuat silsilah online.';
+
+  @override
+  String get bejelujorGoOnlineTooltip => 'Jadikan online';
+
+  @override
+  String get bejelujorGoOnlineTitle => 'Jadikan online?';
+
+  @override
+  String get bejelujorGoOnlineBody =>
+      'Seluruh isi silsilah dikirim ke server. Setelah itu, perubahan tersinkron otomatis ke akun ini.';
+
+  @override
+  String get bejelujorGoOnlineConfirm => 'Jadikan online';
+
+  @override
+  String get bejelujorGoOnlineDone => 'Silsilah sekarang online.';
+
+  @override
+  String get bejelujorGoOnlineErrorNetwork =>
+      'Tidak ada koneksi. Silsilah tetap lokal, coba lagi saat online.';
+
+  @override
+  String get bejelujorGoOnlineErrorTooLarge =>
+      'Silsilah terlalu besar untuk diunggah (maks 2.000 orang). Silsilah tetap lokal.';
+
+  @override
+  String get bejelujorGoOnlineErrorGeneric =>
+      'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
+
+  @override
   String get bejelujorAddRelation => 'Tambah relasi';
 
   @override
@@ -25376,6 +25412,42 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorStorageModeSoon => 'Segera hadir';
+
+  @override
+  String get bejelujorStorageModeOnlineDesc =>
+      'Bisa dibuka dan diubah dari akun ini di HP lain.';
+
+  @override
+  String get bejelujorStorageModeLoginRequired =>
+      'Login dulu untuk membuat silsilah online.';
+
+  @override
+  String get bejelujorGoOnlineTooltip => 'Jadikan online';
+
+  @override
+  String get bejelujorGoOnlineTitle => 'Jadikan online?';
+
+  @override
+  String get bejelujorGoOnlineBody =>
+      'Seluruh isi silsilah dikirim ke server. Setelah itu, perubahan tersinkron otomatis ke akun ini.';
+
+  @override
+  String get bejelujorGoOnlineConfirm => 'Jadikan online';
+
+  @override
+  String get bejelujorGoOnlineDone => 'Silsilah sekarang online.';
+
+  @override
+  String get bejelujorGoOnlineErrorNetwork =>
+      'Tidak ada koneksi. Silsilah tetap lokal, coba lagi saat online.';
+
+  @override
+  String get bejelujorGoOnlineErrorTooLarge =>
+      'Silsilah terlalu besar untuk diunggah (maks 2.000 orang). Silsilah tetap lokal.';
+
+  @override
+  String get bejelujorGoOnlineErrorGeneric =>
+      'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
 
   @override
   String get bejelujorAddRelation => 'Tambah relasi';

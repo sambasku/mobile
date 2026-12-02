@@ -1,6 +1,8 @@
 /// Domain model Bejelujor (local graph, pola GEDCOM).
 library;
 
+import 'bejelujor_storage_mode.dart';
+
 enum BejelujorSex { male, female, unknown }
 
 extension BejelujorSexWire on BejelujorSex {
@@ -134,6 +136,7 @@ class BejelujorTree {
     this.viewportDy,
     this.focalPersonId,
     this.ownerUserId,
+    this.storageMode = BejelujorStorageMode.local,
   });
 
   final String id;
@@ -141,6 +144,7 @@ class BejelujorTree {
   final String createdAt;
   final String updatedAt;
   final bool syncOptIn;
+  final BejelujorStorageMode storageMode;
   final double? viewportScale;
   final double? viewportDx;
   final double? viewportDy;

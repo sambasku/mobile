@@ -16,6 +16,7 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
     required this.onDelete,
     required this.onShare,
     this.onImport,
+    this.onGoOnline,
   });
 
   final String title;
@@ -26,6 +27,9 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback onShare;
   final VoidCallback? onImport;
+
+  /// Null untuk silsilah yang sudah online atau tamu.
+  final VoidCallback? onGoOnline;
 
   static const barBodyHeight = 44.0;
 
@@ -102,6 +106,14 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
                 icon: const Icon(FLucideIcons.download, size: 20),
               ),
             if (onImport != null) const SizedBox(width: 4),
+            if (onGoOnline != null)
+              IconButton(
+                tooltip: l10n.bejelujorGoOnlineTooltip,
+                onPressed: onGoOnline,
+                style: btnStyle,
+                icon: const Icon(FLucideIcons.cloudUpload, size: 20),
+              ),
+            if (onGoOnline != null) const SizedBox(width: 4),
             IconButton(
               tooltip: l10n.bejelujorExportGedcom,
               onPressed: onShare,

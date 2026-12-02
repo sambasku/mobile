@@ -8,8 +8,9 @@ import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
 Future<void> _openSheet(
   WidgetTester tester,
-  void Function(BejelujorStorageMode?) onResult,
-) async {
+  void Function(BejelujorStorageMode?) onResult, {
+  bool loggedIn = false,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: foruiPalettes['zinc']!.light.touch.toApproximateMaterialTheme(),
@@ -26,7 +27,12 @@ Future<void> _openSheet(
           builder: (context) => Center(
             child: FButton(
               onPress: () async {
-                onResult(await showBejelujorStorageModeSheet(context));
+                onResult(
+                  await showBejelujorStorageModeSheet(
+                    context,
+                    loggedIn: loggedIn,
+                  ),
+                );
               },
               child: const Text('Buka'),
             ),
@@ -56,7 +62,7 @@ void main() {
     expect(result, BejelujorStorageMode.local);
   });
 
-  testWidgets('Online belum aktif: ketuk tidak menutup sheet', (tester) async {
+  testWidgets('Online untuk tamu tidak bisa dipilih', (tester) async {
     var called = false;
     await _openSheet(tester, (_) => called = true);
 
@@ -65,5 +71,15 @@ void main() {
 
     expect(called, isFalse);
     expect(find.text('Simpan silsilah di mana?'), findsOneWidget);
+  });
+
+  testWidgets('Online untuk akun login mengembalikan online', (tester) async {
+    BejelujorStorageMode? result;
+    await _openSheet(tester, (mode) => result = mode, loggedIn: true);
+
+    await tester.tap(find.text('Online'));
+    await tester.pumpAndSettle();
+
+    expect(result, BejelujorStorageMode.online);
   });
 }

@@ -6,10 +6,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/bejelujor_storage_mode.dart';
 
 /// Bottom sheet pilih tempat simpan saat membuat silsilah.
-/// Pilihan Online ditampilkan tapi belum bisa dipilih sampai sinkronisasi siap.
+/// Online hanya untuk akun yang login (server butuh pemilik).
 Future<BejelujorStorageMode?> showBejelujorStorageModeSheet(
-  BuildContext context,
-) {
+  BuildContext context, {
+  required bool loggedIn,
+}) {
   final l10n = AppLocalizations.of(context);
   return showModalBottomSheet<BejelujorStorageMode>(
     context: context,
@@ -44,9 +45,20 @@ Future<BejelujorStorageMode?> showBejelujorStorageModeSheet(
                         Navigator.pop(sheetContext, BejelujorStorageMode.local),
                   ),
                   FTile(
-                    enabled: false,
+                    enabled: loggedIn,
                     title: Text(l10n.bejelujorStorageModeOnline),
-                    subtitle: Text(l10n.bejelujorStorageModeSoon),
+                    subtitle: Text(
+                      loggedIn
+                          ? l10n.bejelujorStorageModeOnlineDesc
+                          : l10n.bejelujorStorageModeLoginRequired,
+                    ),
+                    suffix: const Icon(FLucideIcons.chevronRight),
+                    onPress: loggedIn
+                        ? () => Navigator.pop(
+                            sheetContext,
+                            BejelujorStorageMode.online,
+                          )
+                        : null,
                   ),
                 ],
               ),
