@@ -271,8 +271,9 @@ class _CircleTile extends StatelessWidget {
                         name: name,
                         imageUrl: avatarUrl,
                         size: _kAvatarSize,
-                        userId: userId,
-                        username: username,
+                        // Tile sendiri: tombol + (badge) tetap tampil, tanpa titik.
+                        userId: isOwn ? null : userId,
+                        username: isOwn ? null : username,
                       ),
                     ),
                   ),
