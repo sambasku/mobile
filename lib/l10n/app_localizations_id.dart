@@ -16103,6 +16103,60 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get blockedAuthorPlaceholder =>
       'Konten dari pengguna yang kamu blokir';
+
+  @override
+  String get voiceKickedDenied =>
+      'Kamu baru saja dikeluarkan dari voice. Coba lagi nanti ya.';
+
+  @override
+  String get voiceModMuteAction => 'Bisukan mic';
+
+  @override
+  String get voiceModKickAction => 'Keluarkan';
+
+  @override
+  String get voiceModKickConfirmTitle => 'Keluarkan dari voice?';
+
+  @override
+  String voiceModKickConfirmBody(String name) {
+    return '$name keluar dari room dan tidak bisa gabung lagi sekitar 15 menit.';
+  }
+
+  @override
+  String get voiceModKickConfirm => 'Keluarkan';
+
+  @override
+  String get voiceModKickSent => 'Peserta dikeluarkan';
+
+  @override
+  String get voiceModMuteSent => 'Mic peserta dibisukan';
+
+  @override
+  String get voiceModSelfDenied => 'Kamu tidak bisa memoderasi diri sendiri';
+
+  @override
+  String get voiceModModeratorDenied =>
+      'Sesama moderator tidak bisa di-kick atau di-mute';
+
+  @override
+  String get voiceModNoAudio =>
+      'Peserta belum menyalakan mic, atau sudah keluar';
+
+  @override
+  String get voiceModForbidden =>
+      'Hanya verifikator yang bisa memoderasi voice';
+
+  @override
+  String get voiceModUserMissing => 'Pengguna tidak ditemukan';
+
+  @override
+  String get voiceModFailed => 'Gagal memoderasi peserta voice';
+
+  @override
+  String get voiceModBusy => 'Sedang memproses...';
+
+  @override
+  String get voiceParticipantActionsTitle => 'Peserta';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -32119,4 +32173,58 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get blockedAuthorPlaceholder =>
       'Konten dari pengguna yang kamu blokir';
+
+  @override
+  String get voiceKickedDenied =>
+      'Kamu baru saja dikeluarkan dari voice. Coba lagi nanti ya.';
+
+  @override
+  String get voiceModMuteAction => 'Bisukan mic';
+
+  @override
+  String get voiceModKickAction => 'Keluarkan';
+
+  @override
+  String get voiceModKickConfirmTitle => 'Keluarkan dari voice?';
+
+  @override
+  String voiceModKickConfirmBody(String name) {
+    return '$name keluar dari room dan tidak bisa gabung lagi sekitar 15 menit.';
+  }
+
+  @override
+  String get voiceModKickConfirm => 'Keluarkan';
+
+  @override
+  String get voiceModKickSent => 'Peserta dikeluarkan';
+
+  @override
+  String get voiceModMuteSent => 'Mic peserta dibisukan';
+
+  @override
+  String get voiceModSelfDenied => 'Kamu tidak bisa memoderasi diri sendiri';
+
+  @override
+  String get voiceModModeratorDenied =>
+      'Sesama moderator tidak bisa di-kick atau di-mute';
+
+  @override
+  String get voiceModNoAudio =>
+      'Peserta belum menyalakan mic, atau sudah keluar';
+
+  @override
+  String get voiceModForbidden =>
+      'Hanya verifikator yang bisa memoderasi voice';
+
+  @override
+  String get voiceModUserMissing => 'Pengguna tidak ditemukan';
+
+  @override
+  String get voiceModFailed => 'Gagal memoderasi peserta voice';
+
+  @override
+  String get voiceModBusy => 'Sedang memproses...';
+
+  @override
+  String get voiceParticipantActionsTitle => 'Peserta';
 }

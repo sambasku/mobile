@@ -13237,5 +13237,72 @@
   "settingsGroupSafety": "Keamanan",
   "@settingsGroupSafety": { "description": "Label grup pengaturan keamanan/blokir" },
   "blockedAuthorPlaceholder": "Konten dari pengguna yang kamu blokir",
-  "@blockedAuthorPlaceholder": { "description": "Placeholder baris thread/feed penulis diblokir" }
+  "@blockedAuthorPlaceholder": { "description": "Placeholder baris thread/feed penulis diblokir" },
+  "voiceKickedDenied": "Kamu baru saja dikeluarkan dari voice. Coba lagi nanti ya.",
+  "@voiceKickedDenied": {
+    "description": "Gagal join karena deny remint setelah kick (~15 menit)"
+  },
+  "voiceModMuteAction": "Bisukan mic",
+  "@voiceModMuteAction": {
+    "description": "Aksi verifikator mute mic peserta voice"
+  },
+  "voiceModKickAction": "Keluarkan",
+  "@voiceModKickAction": {
+    "description": "Aksi verifikator kick peserta voice"
+  },
+  "voiceModKickConfirmTitle": "Keluarkan dari voice?",
+  "@voiceModKickConfirmTitle": {
+    "description": "Judul sheet konfirmasi kick voice"
+  },
+  "voiceModKickConfirmBody": "{name} keluar dari room dan tidak bisa gabung lagi sekitar 15 menit.",
+  "@voiceModKickConfirmBody": {
+    "description": "Isi sheet konfirmasi kick voice",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "voiceModKickConfirm": "Keluarkan",
+  "@voiceModKickConfirm": {
+    "description": "Tombol konfirmasi kick"
+  },
+  "voiceModKickSent": "Peserta dikeluarkan",
+  "@voiceModKickSent": {
+    "description": "Toast sukses kick"
+  },
+  "voiceModMuteSent": "Mic peserta dibisukan",
+  "@voiceModMuteSent": {
+    "description": "Toast sukses mute remote"
+  },
+  "voiceModSelfDenied": "Kamu tidak bisa memoderasi diri sendiri",
+  "@voiceModSelfDenied": {
+    "description": "Error moderasi self"
+  },
+  "voiceModModeratorDenied": "Sesama moderator tidak bisa di-kick atau di-mute",
+  "@voiceModModeratorDenied": {
+    "description": "Error moderasi sesama verifikator"
+  },
+  "voiceModNoAudio": "Peserta belum menyalakan mic, atau sudah keluar",
+  "@voiceModNoAudio": {
+    "description": "Error mute tanpa track audio"
+  },
+  "voiceModForbidden": "Hanya verifikator yang bisa memoderasi voice",
+  "@voiceModForbidden": {
+    "description": "Error 403 bukan verifikator"
+  },
+  "voiceModUserMissing": "Pengguna tidak ditemukan",
+  "@voiceModUserMissing": {
+    "description": "Error 404 target moderasi"
+  },
+  "voiceModFailed": "Gagal memoderasi peserta voice",
+  "@voiceModFailed": {
+    "description": "Error generik moderasi voice"
+  },
+  "voiceModBusy": "Sedang memproses...",
+  "@voiceModBusy": {
+    "description": "Label saat request kick/mute jalan"
+  },
+  "voiceParticipantActionsTitle": "Peserta",
+  "@voiceParticipantActionsTitle": {
+    "description": "Judul sheet aksi peserta voice"
+  }
 }

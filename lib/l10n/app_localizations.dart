@@ -28256,6 +28256,102 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Konten dari pengguna yang kamu blokir'**
   String get blockedAuthorPlaceholder;
+
+  /// Gagal join karena deny remint setelah kick (~15 menit)
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu baru saja dikeluarkan dari voice. Coba lagi nanti ya.'**
+  String get voiceKickedDenied;
+
+  /// Aksi verifikator mute mic peserta voice
+  ///
+  /// In id, this message translates to:
+  /// **'Bisukan mic'**
+  String get voiceModMuteAction;
+
+  /// Aksi verifikator kick peserta voice
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarkan'**
+  String get voiceModKickAction;
+
+  /// Judul sheet konfirmasi kick voice
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarkan dari voice?'**
+  String get voiceModKickConfirmTitle;
+
+  /// Isi sheet konfirmasi kick voice
+  ///
+  /// In id, this message translates to:
+  /// **'{name} keluar dari room dan tidak bisa gabung lagi sekitar 15 menit.'**
+  String voiceModKickConfirmBody(String name);
+
+  /// Tombol konfirmasi kick
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarkan'**
+  String get voiceModKickConfirm;
+
+  /// Toast sukses kick
+  ///
+  /// In id, this message translates to:
+  /// **'Peserta dikeluarkan'**
+  String get voiceModKickSent;
+
+  /// Toast sukses mute remote
+  ///
+  /// In id, this message translates to:
+  /// **'Mic peserta dibisukan'**
+  String get voiceModMuteSent;
+
+  /// Error moderasi self
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu tidak bisa memoderasi diri sendiri'**
+  String get voiceModSelfDenied;
+
+  /// Error moderasi sesama verifikator
+  ///
+  /// In id, this message translates to:
+  /// **'Sesama moderator tidak bisa di-kick atau di-mute'**
+  String get voiceModModeratorDenied;
+
+  /// Error mute tanpa track audio
+  ///
+  /// In id, this message translates to:
+  /// **'Peserta belum menyalakan mic, atau sudah keluar'**
+  String get voiceModNoAudio;
+
+  /// Error 403 bukan verifikator
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya verifikator yang bisa memoderasi voice'**
+  String get voiceModForbidden;
+
+  /// Error 404 target moderasi
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna tidak ditemukan'**
+  String get voiceModUserMissing;
+
+  /// Error generik moderasi voice
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memoderasi peserta voice'**
+  String get voiceModFailed;
+
+  /// Label saat request kick/mute jalan
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang memproses...'**
+  String get voiceModBusy;
+
+  /// Judul sheet aksi peserta voice
+  ///
+  /// In id, this message translates to:
+  /// **'Peserta'**
+  String get voiceParticipantActionsTitle;
 }
 
 class _AppLocalizationsDelegate
