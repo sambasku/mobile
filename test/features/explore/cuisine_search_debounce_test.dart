@@ -15,7 +15,7 @@ const _cuisine = Cuisine(
   name: 'Bubur Pedas Sambas',
   description: 'desc',
   images: [],
-  ingredients: [],
+  ingredients: null,
   region: 'Sambas',
   tags: [],
   servingSuggestion: null,

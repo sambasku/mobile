@@ -48,12 +48,30 @@ void main() {
       expect(k.images, hasLength(1));
       expect(k.images.first.isMain, isTrue);
       expect(k.images.first.attribution?.license, 'CC BY-SA 3.0');
-      // elemen non-string / kosong di-skip
-      expect(k.ingredients, ['Beras', 'Santan']);
+      // elemen non-string / kosong di-skip; array lama dikonversi jadi bullet Markdown
+      expect(k.ingredients, '- Beras\n- Santan');
       expect(k.tags, ['sarapan']);
       expect(k.servingSuggestion, 'Sajikan hangat.');
       expect(k.sources, hasLength(1));
       expect(k.cover, isNotNull);
+    });
+
+    test('parse ingredients berupa string Markdown (wire API baru)', () {
+      final dto = CuisineDto.fromJson(const {
+        'items': [
+          {
+            'id': 'pengkang',
+            'slug': 'pengkang',
+            'name': 'Pengkang',
+            'description': '**Ketan** isi ebi.',
+            'ingredients': '## Bahan utama\n- Ketan\n- Udang ebi',
+            'origin_region': 'Sambas',
+          },
+        ],
+      });
+
+      final k = dto.cuisines.first.toEntity();
+      expect(k.ingredients, '## Bahan utama\n- Ketan\n- Udang ebi');
     });
 
     test('json rusak: collection kosong, bukan throw', () {

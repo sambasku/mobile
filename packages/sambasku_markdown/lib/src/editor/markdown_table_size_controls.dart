@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
-import '../../../l10n/app_localizations.dart';
+import '../config/markdown_editor_strings.dart';
 
 /// Stepper baris/kolom padat (satu baris) untuk editor tabel Markdown.
 class MarkdownTableSizeControls extends StatelessWidget {
@@ -15,6 +15,7 @@ class MarkdownTableSizeControls extends StatelessWidget {
     required this.onRemoveColumn,
     this.minRows = 2,
     this.minCols = 1,
+    this.strings = const SambaskuMarkdownStrings(),
   });
 
   final int rowCount;
@@ -25,20 +26,20 @@ class MarkdownTableSizeControls extends StatelessWidget {
   final VoidCallback onRemoveColumn;
   final int minRows;
   final int minCols;
+  final SambaskuMarkdownStrings strings;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = context.theme;
 
     return Row(
       children: [
         _CompactStepper(
           icon: FLucideIcons.rows3,
-          label: l10n.mdEditorTableRows,
+          label: strings.editorTableRows,
           value: rowCount,
-          decreaseLabel: l10n.mdEditorTableRemoveRow,
-          increaseLabel: l10n.mdEditorTableAddRow,
+          decreaseLabel: strings.editorTableRemoveRow,
+          increaseLabel: strings.editorTableAddRow,
           onDecrease: rowCount > minRows ? onRemoveRow : null,
           onIncrease: onAddRow,
         ),
@@ -53,16 +54,16 @@ class MarkdownTableSizeControls extends StatelessWidget {
         ),
         _CompactStepper(
           icon: FLucideIcons.columns3,
-          label: l10n.mdEditorTableColumns,
+          label: strings.editorTableColumns,
           value: colCount,
-          decreaseLabel: l10n.mdEditorTableRemoveCol,
-          increaseLabel: l10n.mdEditorTableAddCol,
+          decreaseLabel: strings.editorTableRemoveCol,
+          increaseLabel: strings.editorTableAddCol,
           onDecrease: colCount > minCols ? onRemoveColumn : null,
           onIncrease: onAddColumn,
         ),
         const Spacer(),
         Text(
-          l10n.mdEditorTableSize(rowCount, colCount),
+          strings.tableSize(rowCount, colCount),
           style: theme.typography.body.xs.copyWith(
             color: theme.colors.mutedForeground,
             fontWeight: FontWeight.w600,

@@ -1875,6 +1875,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.28.0"
+  sambasku_markdown:
+    dependency: "direct main"
+    description:
+      path: "packages/sambasku_markdown"
+      relative: true
+    source: path
+    version: "0.1.0"
   sdp_transform:
     dependency: transitive
     description:

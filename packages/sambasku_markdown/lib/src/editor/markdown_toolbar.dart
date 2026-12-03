@@ -1,14 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
-import '../../../l10n/app_localizations.dart';
+import '../config/markdown_editor_strings.dart';
 
 /// Toolbar format Markdown (undo/redo, bold/italic/strike, heading, list,
 /// table, quote, code, hr, tautan, gambar, preview).
-///
-/// Dibungkus [ExcludeFocus] supaya tap tombol tidak merebut fokus dari TextField
-/// (seleksi/handles tetap hidup). [onPreserveSelection] dipanggil di pointer-down
-/// sebagai jaring pengaman.
 class MarkdownToolbar extends StatelessWidget {
   const MarkdownToolbar({
     super.key,
@@ -32,6 +28,7 @@ class MarkdownToolbar extends StatelessWidget {
     required this.onImage,
     required this.onTogglePreview,
     this.imageEnabled = true,
+    this.strings = const SambaskuMarkdownStrings(),
   });
 
   final bool previewing;
@@ -54,10 +51,10 @@ class MarkdownToolbar extends StatelessWidget {
   final VoidCallback onImage;
   final VoidCallback onTogglePreview;
   final bool imageEnabled;
+  final SambaskuMarkdownStrings strings;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final writeEnabled = !previewing && !uploading;
 
@@ -78,74 +75,76 @@ class MarkdownToolbar extends StatelessWidget {
               children: [
                 _Tool(
                   icon: FLucideIcons.undo2,
-                  label: l10n.mdEditorUndo,
+                  label: strings.editorUndo,
                   onPress: writeEnabled && canUndo ? onUndo : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.redo2,
-                  label: l10n.mdEditorRedo,
+                  label: strings.editorRedo,
                   onPress: writeEnabled && canRedo ? onRedo : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.bold,
-                  label: l10n.mdEditorBold,
+                  label: strings.editorBold,
                   onPress: writeEnabled ? onBold : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.italic,
-                  label: l10n.mdEditorItalic,
+                  label: strings.editorItalic,
                   onPress: writeEnabled ? onItalic : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.strikethrough,
-                  label: l10n.mdEditorStrike,
+                  label: strings.editorStrike,
                   onPress: writeEnabled ? onStrike : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.heading,
-                  label: l10n.mdEditorHeading,
+                  label: strings.editorHeading,
                   onPress: writeEnabled ? onHeading : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.list,
-                  label: l10n.mdEditorList,
+                  label: strings.editorList,
                   onPress: writeEnabled ? onList : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.table,
-                  label: l10n.mdEditorTable,
+                  label: strings.editorTable,
                   onPress: writeEnabled ? onTable : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.textQuote,
-                  label: l10n.mdEditorQuote,
+                  label: strings.editorQuote,
                   onPress: writeEnabled ? onQuote : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.code,
-                  label: l10n.mdEditorCode,
+                  label: strings.editorCode,
                   onPress: writeEnabled ? onCode : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.minus,
-                  label: l10n.mdEditorHr,
+                  label: strings.editorHr,
                   onPress: writeEnabled ? onHr : null,
                 ),
                 _Tool(
                   icon: FLucideIcons.link,
-                  label: l10n.mdEditorLink,
+                  label: strings.editorLink,
                   onPress: writeEnabled ? onLink : null,
                 ),
                 if (imageEnabled)
                   _Tool(
                     icon: FLucideIcons.image,
-                    label: l10n.mdEditorImage,
+                    label: strings.editorImage,
                     onPress: writeEnabled ? onImage : null,
                     busy: uploading,
                   ),
                 _Tool(
                   icon: previewing ? FLucideIcons.pencil : FLucideIcons.eye,
-                  label: previewing ? l10n.mdEditorWrite : l10n.mdEditorPreview,
+                  label: previewing
+                      ? strings.editorWrite
+                      : strings.editorPreview,
                   onPress: uploading ? null : onTogglePreview,
                 ),
               ],

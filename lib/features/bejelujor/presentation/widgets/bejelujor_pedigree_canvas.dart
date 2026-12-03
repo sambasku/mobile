@@ -100,6 +100,7 @@ class BejelujorPedigreeCanvas extends StatelessWidget {
           snapshot: snapshot,
           pedigreeTheme: pedigreeTheme,
           onEdit: () => onPersonEdit(person),
+          onAddRelation: () => onPersonAddRelation(person),
           onKinSpouseSetFocal: onPersonSetFocal,
           collapsedParentsLabel: node.collapsedParentCount == null
               ? null

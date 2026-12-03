@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart' show showModalBottomSheet;
 
-import '../../../l10n/app_localizations.dart';
+import '../config/markdown_editor_strings.dart';
 
 /// Hasil sheet gambar: simpan alt, ganti file, atau hapus.
 sealed class MarkdownImageSheetResult {
@@ -26,6 +26,7 @@ Future<MarkdownImageSheetResult?> showMarkdownImageSheet(
   BuildContext context, {
   required String initialAlt,
   required String url,
+  SambaskuMarkdownStrings strings = const SambaskuMarkdownStrings(),
 }) {
   return showModalBottomSheet<MarkdownImageSheetResult>(
     context: context,
@@ -34,6 +35,7 @@ Future<MarkdownImageSheetResult?> showMarkdownImageSheet(
     builder: (_) => _MarkdownImageSheet(
       initialAlt: initialAlt,
       url: url,
+      strings: strings,
     ),
   );
 }
@@ -42,10 +44,12 @@ class _MarkdownImageSheet extends StatefulWidget {
   const _MarkdownImageSheet({
     required this.initialAlt,
     required this.url,
+    required this.strings,
   });
 
   final String initialAlt;
   final String url;
+  final SambaskuMarkdownStrings strings;
 
   @override
   State<_MarkdownImageSheet> createState() => _MarkdownImageSheetState();
@@ -68,7 +72,7 @@ class _MarkdownImageSheetState extends State<_MarkdownImageSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final s = widget.strings;
     final theme = context.theme;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
 
@@ -83,7 +87,7 @@ class _MarkdownImageSheetState extends State<_MarkdownImageSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.mdEditorImageEditTitle,
+                s.editorImageEditTitle,
                 style: theme.typography.body.sm.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -100,8 +104,8 @@ class _MarkdownImageSheetState extends State<_MarkdownImageSheet> {
               const SizedBox(height: 12),
               FTextField(
                 control: FTextFieldControl.managed(controller: _alt),
-                label: Text(l10n.mdEditorImageAltLabel),
-                hint: l10n.mdEditorImageAlt,
+                label: Text(s.editorImageAltLabel),
+                hint: s.editorImageAlt,
               ),
               const SizedBox(height: 16),
               FButton(
@@ -109,7 +113,7 @@ class _MarkdownImageSheetState extends State<_MarkdownImageSheet> {
                   context,
                   MarkdownImageSheetSaveAlt(_alt.text),
                 ),
-                child: Text(l10n.mdEditorImageSaveAlt),
+                child: Text(s.editorImageSaveAlt),
               ),
               const SizedBox(height: 8),
               FButton(
@@ -118,7 +122,7 @@ class _MarkdownImageSheetState extends State<_MarkdownImageSheet> {
                   context,
                   const MarkdownImageSheetReplace(),
                 ),
-                child: Text(l10n.mdEditorImageReplace),
+                child: Text(s.editorImageReplace),
               ),
               const SizedBox(height: 8),
               FButton(
@@ -127,7 +131,7 @@ class _MarkdownImageSheetState extends State<_MarkdownImageSheet> {
                   context,
                   const MarkdownImageSheetRemove(),
                 ),
-                child: Text(l10n.mdEditorImageRemove),
+                child: Text(s.editorImageRemove),
               ),
             ],
           ),

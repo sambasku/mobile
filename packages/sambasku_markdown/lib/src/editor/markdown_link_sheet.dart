@@ -1,11 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart'
     show TextInputAction, showModalBottomSheet;
 
-import '../../../core/utils/https_url.dart';
-import '../../../l10n/app_localizations.dart';
-import '../pasteable_url_field.dart';
+import '../config/markdown_editor_strings.dart';
+import '../syntax/https_url.dart';
 
 /// Hasil sheet tautan: simpan atribut, atau hapus span.
 sealed class MarkdownLinkSheetResult {
@@ -22,11 +22,12 @@ class MarkdownLinkSheetRemove extends MarkdownLinkSheetResult {
   const MarkdownLinkSheetRemove();
 }
 
-Future<MarkdownLinkSheetResult?> showMarkdownLinkSheet(
+Future<MarkdownLinkSheetResult?> showMarkdownLinkEditSheet(
   BuildContext context, {
   String initialLabel = '',
   String initialUrl = '',
   bool editing = false,
+  SambaskuMarkdownStrings strings = const SambaskuMarkdownStrings(),
 }) {
   return showModalBottomSheet<MarkdownLinkSheetResult>(
     context: context,
@@ -36,6 +37,7 @@ Future<MarkdownLinkSheetResult?> showMarkdownLinkSheet(
       initialLabel: initialLabel,
       initialUrl: initialUrl,
       editing: editing,
+      strings: strings,
     ),
   );
 }
@@ -45,11 +47,13 @@ class _MarkdownLinkSheet extends StatefulWidget {
     required this.initialLabel,
     required this.initialUrl,
     required this.editing,
+    required this.strings,
   });
 
   final String initialLabel;
   final String initialUrl;
   final bool editing;
+  final SambaskuMarkdownStrings strings;
 
   @override
   State<_MarkdownLinkSheet> createState() => _MarkdownLinkSheetState();
@@ -82,9 +86,27 @@ class _MarkdownLinkSheetState extends State<_MarkdownLinkSheet> {
     );
   }
 
+  Future<void> _pasteUrl() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text?.trim() ?? '';
+    if (!mounted) return;
+    if (text.isEmpty) {
+      showFToast(
+        context: context,
+        title: Text(widget.strings.commonClipboardEmpty),
+      );
+      return;
+    }
+    final normalized = normalizeHttpsUrl(text) ?? text;
+    _url
+      ..text = normalized
+      ..selection = TextSelection.collapsed(offset: normalized.length);
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final s = widget.strings;
     final theme = context.theme;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final url = _url.text.trim();
@@ -102,9 +124,7 @@ class _MarkdownLinkSheetState extends State<_MarkdownLinkSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                widget.editing
-                    ? l10n.mdEditorLinkEditTitle
-                    : l10n.mdEditorLinkSheetTitle,
+                widget.editing ? s.editorLinkEditTitle : s.editorLinkSheetTitle,
                 style: theme.typography.body.sm.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -112,29 +132,44 @@ class _MarkdownLinkSheetState extends State<_MarkdownLinkSheet> {
               const SizedBox(height: 12),
               FTextField(
                 control: FTextFieldControl.managed(controller: _label),
-                label: Text(l10n.mdEditorLinkLabel),
-                hint: l10n.mdEditorLinkLabelHint,
+                label: Text(s.editorLinkLabel),
+                hint: s.editorLinkLabelHint,
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: 12),
-              PasteableUrlField(
-                controller: _url,
-                onChanged: (_) => setState(() {}),
-                label: Text(l10n.mdEditorLinkUrl),
-                hint: l10n.mdEditorLinkUrlHint,
+              FTextField(
+                control: FTextFieldControl.managed(
+                  controller: _url,
+                  onChange: (_) => setState(() {}),
+                ),
+                label: Text(s.editorLinkUrl),
+                hint: s.editorLinkUrlHint,
+                keyboardType: TextInputType.url,
                 textInputAction: TextInputAction.done,
                 autofocus: !widget.editing,
                 autocorrect: false,
-                error: showInvalid ? Text(l10n.mdEditorLinkInvalid) : null,
+                error: showInvalid ? Text(s.editorLinkInvalid) : null,
                 onSubmit: (_) => _submit(),
+                suffixBuilder: (context, style, variants) {
+                  final disabled = variants.contains(FTextFieldVariant.disabled);
+                  return Padding(
+                    padding: style.clearButtonPadding,
+                    child: FButton.icon(
+                      style: style.clearButtonStyle,
+                      onPress: disabled ? null : _pasteUrl,
+                      child: Icon(
+                        FLucideIcons.clipboardPaste,
+                        semanticLabel: s.commonPaste,
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               FButton(
                 onPress: canSave ? _submit : null,
                 child: Text(
-                  widget.editing
-                      ? l10n.mdEditorLinkSave
-                      : l10n.mdEditorLinkInsert,
+                  widget.editing ? s.editorLinkSave : s.editorLinkInsert,
                 ),
               ),
               if (widget.editing) ...[
@@ -143,7 +178,7 @@ class _MarkdownLinkSheetState extends State<_MarkdownLinkSheet> {
                   variant: .destructive,
                   onPress: () =>
                       Navigator.pop(context, const MarkdownLinkSheetRemove()),
-                  child: Text(l10n.mdEditorLinkRemove),
+                  child: Text(s.editorLinkRemove),
                 ),
               ],
             ],

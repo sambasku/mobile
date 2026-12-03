@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sambasku_mobile/shared/widgets/markdown_editor/markdown_syntax.dart';
+import 'package:sambasku_markdown/sambasku_markdown.dart';
 
 void main() {
   group('MarkdownSyntax', () {

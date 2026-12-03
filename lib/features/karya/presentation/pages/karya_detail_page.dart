@@ -13,6 +13,7 @@ import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comment_providers.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../../encyclopedia/encyclopedia_router.dart';
@@ -170,10 +171,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
             ),
             if (description.isNotEmpty) ...[
               const Gap(16),
-              Text(
-                description,
-                style: theme.typography.body.sm.copyWith(height: 1.45),
-              ),
+              AppMarkdownView(data: description),
             ],
           ] else if (item.isFilm) ...[
             KaryaFilmStage(
@@ -192,10 +190,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
             ),
             if (description.isNotEmpty) ...[
               const Gap(16),
-              Text(
-                description,
-                style: theme.typography.body.sm.copyWith(height: 1.45),
-              ),
+              AppMarkdownView(data: description),
             ],
           ] else ...[
             Wrap(
@@ -215,10 +210,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
             ),
             if (description.isNotEmpty) ...[
               const Gap(12),
-              Text(
-                description,
-                style: theme.typography.body.sm.copyWith(height: 1.45),
-              ),
+              AppMarkdownView(data: description),
             ],
           ],
           const Gap(18),

@@ -33,7 +33,7 @@ class Cuisine {
     required this.name,
     required this.description,
     required this.images,
-    required this.ingredients,
+    this.ingredients,
     required this.region,
     required this.tags,
     required this.sources,
@@ -51,7 +51,8 @@ class Cuisine {
   /// tanpa true = pertama dianggap main. Reuse skema images `places.json`.
   final List<PlaceImage> images;
 
-  final List<String> ingredients;
+  /// Daftar bahan dalam format Markdown (opsional).
+  final String? ingredients;
 
   /// Daerah asal (`origin_region`). String kosong = tidak diisi.
   final String region;

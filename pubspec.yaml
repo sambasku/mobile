@@ -10,6 +10,8 @@ environment:
 dependencies:
   pedigree_view:
     path: packages/pedigree_view
+  sambasku_markdown:
+    path: packages/sambasku_markdown
   flutter:
     sdk: flutter
   flutter_localizations:

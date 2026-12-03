@@ -18,6 +18,7 @@ import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/contributor_appreciation.dart';
+import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../auth/auth_router.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/culinary_contribution_api.dart';
@@ -217,13 +218,12 @@ class _BodyState extends ConsumerState<_Body> {
                         height: 1.25,
                       ),
                     ),
-                    const Gap(8),
-                    // Region disembunyikan: promosi kuliner di level
-                    // kabupaten, tidak perlu badge "Sambas" per item.
-                    Text(
-                      item.description,
-                      style: theme.typography.body.sm.copyWith(height: 1.5),
-                    ),
+                    if (item.description.trim().isNotEmpty) ...[
+                      const Gap(8),
+                      // Region disembunyikan: promosi kuliner di level
+                      // kabupaten, tidak perlu badge "Sambas" per item.
+                      AppMarkdownView(data: item.description),
+                    ],
                     if (item.author case final author?)
                       ContributorAppreciationSection(
                         label: l10n.usahaContributorProposedBy,
@@ -234,7 +234,8 @@ class _BodyState extends ConsumerState<_Body> {
                           ),
                         ],
                       ),
-                    if (item.ingredients.isNotEmpty) ...[
+                    if (item.ingredients != null &&
+                        item.ingredients!.trim().isNotEmpty) ...[
                       const Gap(20),
                       Text(
                         l10n.cuisineDetailIngredients,
@@ -243,17 +244,7 @@ class _BodyState extends ConsumerState<_Body> {
                         ),
                       ),
                       const Gap(8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final bahan in item.ingredients)
-                            FBadge(
-                              variant: FBadgeVariant.outline,
-                              child: Text(bahan),
-                            ),
-                        ],
-                      ),
+                      AppMarkdownView(data: item.ingredients!),
                     ],
                     if (item.servingSuggestion != null) ...[
                       const Gap(20),

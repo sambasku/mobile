@@ -1,54 +1,71 @@
-import 'dart:io';
-
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart'
     show
         InputBorder,
         InputDecoration,
         Material,
         MaterialType,
-        showModalBottomSheet,
         TextAlignVertical,
         TextField,
-        TextInputType;
-import 'package:flutter/widgets.dart';
-import 'package:forui/forui.dart';
+        TextInputType,
+        showModalBottomSheet;
 
-import '../../../l10n/app_localizations.dart';
-import '../../utils/image_sheet_drawer.dart';
-import '../option_picker_sheet.dart';
-import '../sambasku_markdown.dart';
+import '../config/markdown_editor_strings.dart';
+import '../renderer/sambasku_markdown_view.dart';
+import '../syntax/markdown_syntax.dart';
 import 'markdown_image_sheet.dart';
 import 'markdown_inline_edit_bar.dart';
 import 'markdown_link_sheet.dart';
-import 'markdown_syntax.dart';
 import 'markdown_table_sheet.dart';
-import '../keyboard_dismiss_exclusion.dart';
 import 'markdown_toolbar.dart';
 
-/// Callback unggah gambar; kembalikan URL HTTPS publik.
-typedef MarkdownImageUpload = Future<String> Function(File file);
+/// Callback pilih + unggah gambar berbasis alur host (mis. bottom sheet picker).
+///
+/// Host memanggil [onUploadingChanged] saat proses upload mulai/selesai,
+/// [onUploaded] dengan URL HTTPS publik saat sukses, atau [onError] saat gagal.
+/// Jika user membatalkan pemilihan file, host cukup tidak memanggil apa pun.
+typedef MarkdownPickAndUploadImage = void Function(
+  BuildContext context, {
+  required ValueChanged<bool> onUploadingChanged,
+  required ValueChanged<String> onUploaded,
+  required ValueChanged<Object> onError,
+});
 
-/// Builder pratinjau Markdown (default: [SambaskuMarkdown]).
+/// Builder pratinjau Markdown (default: [SambaskuMarkdownView]).
 typedef MarkdownPreviewBuilder =
     Widget Function(BuildContext context, String md);
 
+/// Wrapper opsional di sekitar layar editor (mis. KeyboardDismissExclusion).
+typedef MarkdownEditorWrapper = Widget Function(BuildContext context, Widget child);
+
 /// Halaman editor Markdown full-screen: toolbar format, sisip gambar, preview.
 ///
-/// Isolasi fitur: tidak mengimpor encyclopedia. Upload lewat [uploadImage];
-/// selesai → `Navigator.pop(context, markdown)`.
+/// Selesai -> `Navigator.pop(context, markdown)`. Batal -> `pop(null)`.
 class MarkdownEditorPage extends StatefulWidget {
   const MarkdownEditorPage({
     super.key,
     this.initialMarkdown = '',
-    this.uploadImage,
+    this.onChanged,
+    this.onPickAndUploadImage,
     this.previewBuilder,
+    this.editorWrapper,
     this.title,
+    this.hintText,
+    this.strings = const SambaskuMarkdownStrings(),
   });
 
   final String initialMarkdown;
-  final MarkdownImageUpload? uploadImage;
+
+  /// Dipanggil setiap kali isi teks Markdown berubah (bukan sekadar pindah kursor).
+  /// Berguna untuk auto-save draft di form induk saat editor masih terbuka.
+  final ValueChanged<String>? onChanged;
+  final MarkdownPickAndUploadImage? onPickAndUploadImage;
   final MarkdownPreviewBuilder? previewBuilder;
+  final MarkdownEditorWrapper? editorWrapper;
   final String? title;
+  final String? hintText;
+  final SambaskuMarkdownStrings strings;
 
   @override
   State<MarkdownEditorPage> createState() => _MarkdownEditorPageState();
@@ -56,22 +73,24 @@ class MarkdownEditorPage extends StatefulWidget {
 
 class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
   late final TextEditingController _controller;
+  late String _lastNotifiedText;
   final FocusNode _focusNode = FocusNode();
   final UndoHistoryController _undoController = UndoHistoryController();
 
-  /// Seleksi terakhir sebelum pointer turun di toolbar (hindari hilang saat tap).
   TextSelection? _preservedSelection;
 
   bool _previewing = false;
   bool _uploading = false;
   bool _allowPop = false;
 
-  /// Target inline di caret: gambar > tautan > tabel.
   _InlineCaretTarget? _inlineTarget;
+
+  SambaskuMarkdownStrings get _s => widget.strings;
 
   @override
   void initState() {
     super.initState();
+    _lastNotifiedText = widget.initialMarkdown;
     _controller = TextEditingController(text: widget.initialMarkdown);
     _controller.addListener(_onControllerChanged);
     _undoController.addListener(_onUndoStateChanged);
@@ -84,6 +103,11 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
 
   void _onControllerChanged() {
     _syncInlineTarget();
+    final text = _controller.text;
+    if (text != _lastNotifiedText) {
+      _lastNotifiedText = text;
+      widget.onChanged?.call(text);
+    }
   }
 
   void _syncInlineTarget() {
@@ -140,51 +164,53 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
   }
 
   Future<_EditorExitAction?> _confirmExitSheet() {
-    final l10n = AppLocalizations.of(context);
     return showModalBottomSheet<_EditorExitAction>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (sheetContext) => Padding(
         padding: MediaQuery.of(sheetContext).viewInsets,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FTileGroup(
-              children: [
-                FTile(
-                  title: Text(l10n.mdEditorExitConfirmTitle),
-                  subtitle: Text(l10n.mdEditorExitConfirmBody),
-                ),
-                FTile(
-                  title: const SizedBox.shrink(),
-                  suffix: FButton(
-                    onPress: () =>
-                        Navigator.of(sheetContext).pop(_EditorExitAction.save),
-                    child: Text(l10n.mdEditorExitSave),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(_s.editorExitConfirmTitle),
+                    subtitle: Text(_s.editorExitConfirmBody),
                   ),
-                ),
-                FTile(
-                  title: const SizedBox.shrink(),
-                  suffix: FButton(
-                    variant: FButtonVariant.destructive,
-                    onPress: () => Navigator.of(
-                      sheetContext,
-                    ).pop(_EditorExitAction.discard),
-                    child: Text(l10n.mdEditorExitDiscard),
+                  FTile(
+                    title: const SizedBox.shrink(),
+                    suffix: FButton(
+                      onPress: () => Navigator.of(sheetContext)
+                          .pop(_EditorExitAction.save),
+                      child: Text(_s.editorExitSave),
+                    ),
                   ),
-                ),
-                FTile(
-                  title: const SizedBox.shrink(),
-                  suffix: FButton(
-                    onPress: () =>
-                        Navigator.of(sheetContext).pop(_EditorExitAction.stay),
-                    child: Text(l10n.commonCancel),
+                  FTile(
+                    title: const SizedBox.shrink(),
+                    suffix: FButton(
+                      variant: FButtonVariant.destructive,
+                      onPress: () => Navigator.of(
+                        sheetContext,
+                      ).pop(_EditorExitAction.discard),
+                      child: Text(_s.editorExitDiscard),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  FTile(
+                    title: const SizedBox.shrink(),
+                    suffix: FButton(
+                      onPress: () => Navigator.of(sheetContext)
+                          .pop(_EditorExitAction.stay),
+                      child: Text(_s.commonCancel),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -208,7 +234,6 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
   }
 
   Future<void> _openQuickPreview(Widget Function(BuildContext, String) builder) {
-    final l10n = AppLocalizations.of(context);
     final md = _controller.text;
     return showModalBottomSheet<void>(
       context: context,
@@ -226,7 +251,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    l10n.mdEditorPreview,
+                    _s.editorPreview,
                     style: context.theme.typography.body.md.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -236,7 +261,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                     child: SingleChildScrollView(
                       child: md.trim().isEmpty
                           ? Text(
-                              l10n.mdEditorEmptyPreview,
+                              _s.editorEmptyPreview,
                               style: context.theme.typography.body.sm.copyWith(
                                 color: context.theme.colors.mutedForeground,
                               ),
@@ -246,6 +271,58 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                   ),
                 ],
               ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<T?> _showOptionSheet<T>({
+    required String title,
+    required IconData icon,
+    required List<({T value, String label})> items,
+  }) {
+    return showModalBottomSheet<T>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final theme = sheetContext.theme;
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(icon, size: 16, color: theme.colors.mutedForeground),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: theme.typography.body.sm.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                FTileGroup(
+                  children: [
+                    for (final item in items)
+                      FTile(
+                        title: Text(item.label),
+                        onPress: () =>
+                            Navigator.of(sheetContext).pop(item.value),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
         );
@@ -275,7 +352,6 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     }
   }
 
-  /// Jalankan aksi format dengan seleksi yang diawetkan dari pointer-down.
   void _runFormat(VoidCallback action) {
     _restoreSelectionIfNeeded();
     _ensureFocus();
@@ -313,15 +389,13 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
 
   Future<void> _onHeading() async {
     _preserveSelection();
-    final l10n = AppLocalizations.of(context);
-    final level = await showOptionPickerSheet<int>(
-      context,
-      title: l10n.mdEditorHeadingPick,
+    final level = await _showOptionSheet<int>(
+      title: _s.editorHeadingPick,
       icon: FLucideIcons.heading,
       items: [
-        OptionPickerItem(value: 1, label: l10n.mdEditorHeading1),
-        OptionPickerItem(value: 2, label: l10n.mdEditorHeading2),
-        OptionPickerItem(value: 3, label: l10n.mdEditorHeading3),
+        (value: 1, label: _s.editorHeading1),
+        (value: 2, label: _s.editorHeading2),
+        (value: 3, label: _s.editorHeading3),
       ],
     );
     if (level == null || !mounted) return;
@@ -332,14 +406,12 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
 
   Future<void> _onList() async {
     _preserveSelection();
-    final l10n = AppLocalizations.of(context);
-    final ordered = await showOptionPickerSheet<bool>(
-      context,
-      title: l10n.mdEditorListPick,
+    final ordered = await _showOptionSheet<bool>(
+      title: _s.editorListPick,
       icon: FLucideIcons.list,
       items: [
-        OptionPickerItem(value: false, label: l10n.mdEditorListBullet),
-        OptionPickerItem(value: true, label: l10n.mdEditorListOrdered),
+        (value: false, label: _s.editorListBullet),
+        (value: true, label: _s.editorListOrdered),
       ],
     );
     if (ordered == null || !mounted) return;
@@ -357,6 +429,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     final rows = await showMarkdownTableSheet(
       context,
       initialRows: found?.rows,
+      strings: _s,
     );
     if (rows == null || !mounted) return;
     _runFormat(
@@ -396,14 +469,14 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
 
   Future<void> _onLink() async {
     _preserveSelection();
-    final existing = _inlineTarget?.kind == _InlineKind.link
-        ? _inlineTarget
-        : null;
-    final result = await showMarkdownLinkSheet(
+    final existing =
+        _inlineTarget?.kind == _InlineKind.link ? _inlineTarget : null;
+    final result = await showMarkdownLinkEditSheet(
       context,
       initialLabel: existing?.label ?? _selectedText(),
       initialUrl: existing?.url ?? '',
       editing: existing != null,
+      strings: _s,
     );
     if (result == null || !mounted) return;
     if (result is MarkdownLinkSheetRemove && existing != null) {
@@ -446,9 +519,8 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
   }
 
   Future<void> _onImage() async {
-    final existing = _inlineTarget?.kind == _InlineKind.image
-        ? _inlineTarget
-        : null;
+    final existing =
+        _inlineTarget?.kind == _InlineKind.image ? _inlineTarget : null;
     if (existing != null) {
       await _onEditImage(existing);
       return;
@@ -461,6 +533,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
       context,
       initialAlt: existing.alt ?? '',
       url: existing.url ?? '',
+      strings: _s,
     );
     if (result == null || !mounted) return;
     if (result is MarkdownImageSheetRemove) {
@@ -502,190 +575,237 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     int? replaceEnd,
     String? keepAlt,
   }) async {
-    final upload = widget.uploadImage;
-    if (upload == null || _uploading) return;
-    final l10n = AppLocalizations.of(context);
+    final pickAndUpload = widget.onPickAndUploadImage;
+    if (pickAndUpload == null || _uploading) return;
     _preserveSelection();
 
-    showImageSheetDrawer(
+    pickAndUpload(
       context,
-      filePicker: false,
-      mediaExplorerPicker: false,
-      // Artikel butuh detail teks/ilustrasi lebih tajam dari default kontribusi.
-      maxWidth: 2048,
-      maxHeight: 2048,
-      imageQuality: 92,
-      onPicked: (file) async {
-        if (!mounted) return;
-        setState(() => _uploading = true);
-        try {
-          final url = await upload(file);
-          if (!mounted) return;
-          final alt = (keepAlt != null && keepAlt.trim().isNotEmpty)
-              ? keepAlt
-              : l10n.mdEditorImageAlt;
-          final md = MarkdownSyntax.formatImage(alt: alt, url: url);
-          if (replaceStart != null && replaceEnd != null) {
-            _runFormat(
-              () => MarkdownSyntax.replaceSpan(
-                _controller,
-                start: replaceStart,
-                end: replaceEnd,
-                replacement: md,
-              ),
-            );
-          } else {
-            _runFormat(
-              () => MarkdownSyntax.insertImage(
-                _controller,
-                url: url,
-                alt: alt,
-              ),
-            );
-          }
-        } catch (error) {
-          if (!mounted) return;
-          final raw = error.toString().trim();
-          final message = raw.isNotEmpty
-              ? raw.replaceFirst(RegExp(r'^[A-Za-z]+Exception:\s*'), '')
-              : l10n.mdEditorUploadFailed;
-          showFToast(
-            context: context,
-            title: Text(message.isNotEmpty ? message : l10n.mdEditorUploadFailed),
-            variant: FToastVariant.destructive,
+      onUploadingChanged: (busy) {
+        if (mounted) setState(() => _uploading = busy);
+      },
+      onUploaded: (url) {
+        if (!mounted || url.trim().isEmpty) return;
+        final alt = (keepAlt != null && keepAlt.trim().isNotEmpty)
+            ? keepAlt
+            : _s.editorImageAlt;
+        final md = MarkdownSyntax.formatImage(alt: alt, url: url.trim());
+        if (replaceStart != null && replaceEnd != null) {
+          _runFormat(
+            () => MarkdownSyntax.replaceSpan(
+              _controller,
+              start: replaceStart,
+              end: replaceEnd,
+              replacement: md,
+            ),
           );
-        } finally {
-          if (mounted) setState(() => _uploading = false);
+        } else {
+          _runFormat(
+            () => MarkdownSyntax.insertImage(
+              _controller,
+              url: url.trim(),
+              alt: alt,
+            ),
+          );
         }
+      },
+      onError: (error) {
+        if (!mounted) return;
+        final raw = error.toString().trim();
+        final message = raw.isNotEmpty
+            ? raw.replaceFirst(RegExp(r'^[A-Za-z]+Exception:\s*'), '')
+            : _s.editorUploadFailed;
+        showFToast(
+          context: context,
+          title: Text(message.isNotEmpty ? message : _s.editorUploadFailed),
+          variant: FToastVariant.destructive,
+        );
       },
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final md = _controller.text;
     final previewBuilder =
         widget.previewBuilder ??
-        (BuildContext ctx, String data) => SambaskuMarkdown(data: data);
+        (BuildContext ctx, String data) => SambaskuMarkdownView(
+          data: data,
+          strings: _s,
+        );
     final undoValue = _undoController.value;
 
-    return KeyboardDismissExclusion(
-      child: PopScope(
-        canPop: _allowPop,
-        onPopInvokedWithResult: (didPop, _) {
-          if (didPop) return;
-          _onBack();
-        },
-        child: FScaffold(
+    final body = PopScope(
+      canPop: _allowPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _onBack();
+      },
+      child: FScaffold(
         header: FHeader.nested(
-        title: Text(widget.title ?? l10n.mdEditorTitle),
-        prefixes: [
-          FHeaderAction.back(onPress: _onBack),
-        ],
-        suffixes: [
-          FHeaderAction(
-            icon: Icon(
-              _previewing ? FLucideIcons.pencil : FLucideIcons.eye,
+          title: Text(widget.title ?? _s.editorTitle),
+          prefixes: [
+            FHeaderAction.back(onPress: _onBack),
+          ],
+          suffixes: [
+            FHeaderAction(
+              icon: Icon(
+                _previewing ? FLucideIcons.pencil : FLucideIcons.eye,
+              ),
+              onPress: _uploading
+                  ? null
+                  : () => setState(() => _previewing = !_previewing),
             ),
-            onPress: _uploading
-                ? null
-                : () => setState(() => _previewing = !_previewing),
-          ),
-        ],
-      ),
+          ],
+        ),
         footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: _uploading ? null : _done,
-            prefix: _uploading ? const FCircularProgress() : null,
-            child: Text(l10n.mdEditorDone),
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: FButton(
+              onPress: _uploading ? null : _done,
+              prefix: _uploading ? const FCircularProgress() : null,
+              child: Text(_s.editorDone),
+            ),
           ),
         ),
-      ),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: _previewing
-                ? SingleChildScrollView(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: md.trim().isEmpty
-                        ? Text(
-                            l10n.mdEditorEmptyPreview,
-                            style: theme.typography.body.sm.copyWith(
-                              color: theme.colors.mutedForeground,
-                            ),
-                          )
-                        : previewBuilder(context, md),
-                  )
-                // TextField Material butuh ancestor Material di pohon Forui.
-                : Material(
-                    type: MaterialType.transparency,
-                    child: TextField(
-                      controller: _controller,
-                      focusNode: _focusNode,
-                      undoController: _undoController,
-                      maxLines: null,
-                      expands: true,
-                      textAlignVertical: TextAlignVertical.top,
-                      keyboardType: TextInputType.multiline,
-                      style: theme.typography.body.sm.copyWith(
-                        color: theme.colors.foreground,
-                        height: 1.45,
-                      ),
-                      cursorColor: theme.colors.primary,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        border: InputBorder.none,
-                        hintText: l10n.mdEditorHint,
-                        hintStyle: theme.typography.body.sm.copyWith(
-                          color: theme.colors.mutedForeground,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _previewing
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: md.trim().isEmpty
+                          ? Text(
+                              _s.editorEmptyPreview,
+                              style: theme.typography.body.sm.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            )
+                          : previewBuilder(context, md),
+                    )
+                  : Material(
+                      type: MaterialType.transparency,
+                      child: TextField(
+                        controller: _controller,
+                        focusNode: _focusNode,
+                        undoController: _undoController,
+                        maxLines: null,
+                        expands: true,
+                        textAlignVertical: TextAlignVertical.top,
+                        keyboardType: TextInputType.multiline,
+                        style: theme.typography.body.sm.copyWith(
+                          color: theme.colors.foreground,
+                          height: 1.45,
+                        ),
+                        cursorColor: theme.colors.primary,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          border: InputBorder.none,
+                          hintText: widget.hintText ?? _s.editorHint,
+                          hintStyle: theme.typography.body.sm.copyWith(
+                            color: theme.colors.mutedForeground,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-          ),
-          if (!_previewing && _inlineTarget != null)
-            _buildInlineEditBar(l10n),
-          MarkdownToolbar(
-            previewing: _previewing,
-            uploading: _uploading,
-            canUndo: undoValue.canUndo,
-            canRedo: undoValue.canRedo,
-            imageEnabled: widget.uploadImage != null,
-            onPreserveSelection: _preserveSelection,
-            onUndo: _onUndo,
-            onRedo: _onRedo,
-            onBold: _onBold,
-            onItalic: _onItalic,
-            onStrike: _onStrike,
-            onHeading: _onHeading,
-            onList: _onList,
-            onTable: () {
-              _onTable();
-            },
-            onQuote: _onQuote,
-            onCode: _onCode,
-            onHr: _onHr,
-            onLink: _onLink,
-            onImage: _onImage,
-            onTogglePreview: () {
-              if (_previewing) {
-                setState(() => _previewing = false);
-                return;
-              }
-              _openQuickPreview(previewBuilder);
-            },
-          ),
-        ],
-        ),
+            ),
+            if (!_previewing && _inlineTarget != null) _buildInlineEditBar(),
+            MarkdownToolbar(
+              previewing: _previewing,
+              uploading: _uploading,
+              canUndo: undoValue.canUndo,
+              canRedo: undoValue.canRedo,
+              imageEnabled: widget.onPickAndUploadImage != null,
+              strings: _s,
+              onPreserveSelection: _preserveSelection,
+              onUndo: _onUndo,
+              onRedo: _onRedo,
+              onBold: _onBold,
+              onItalic: _onItalic,
+              onStrike: _onStrike,
+              onHeading: _onHeading,
+              onList: _onList,
+              onTable: _onTable,
+              onQuote: _onQuote,
+              onCode: _onCode,
+              onHr: _onHr,
+              onLink: _onLink,
+              onImage: _onImage,
+              onTogglePreview: () {
+                if (_previewing) {
+                  setState(() => _previewing = false);
+                  return;
+                }
+                _openQuickPreview(previewBuilder);
+              },
+            ),
+          ],
         ),
       ),
     );
+
+    return widget.editorWrapper?.call(context, body) ?? body;
+  }
+
+  Widget _buildInlineEditBar() {
+    final target = _inlineTarget!;
+    switch (target.kind) {
+      case _InlineKind.table:
+        final rows = target.rows ?? const [];
+        final cols = rows.isEmpty ? 0 : rows.first.length;
+        return MarkdownInlineEditBar(
+          icon: FLucideIcons.table,
+          summary: _s.tableSize(rows.length, cols),
+          editLabel: _s.editorTableEdit,
+          removeLabel: _s.editorTableRemove,
+          enabled: !_uploading,
+          onEdit: _onTable,
+          onRemove: _onRemoveTable,
+        );
+      case _InlineKind.link:
+        return MarkdownInlineEditBar(
+          icon: FLucideIcons.link,
+          summary: target.label?.isNotEmpty == true
+              ? target.label!
+              : (target.url ?? ''),
+          editLabel: _s.editorLinkEdit,
+          removeLabel: _s.editorLinkRemove,
+          enabled: !_uploading,
+          onEdit: _onLink,
+          onRemove: () {
+            _runFormat(
+              () => MarkdownSyntax.removeSpan(
+                _controller,
+                start: target.start,
+                end: target.end,
+              ),
+            );
+          },
+        );
+      case _InlineKind.image:
+        return MarkdownInlineEditBar(
+          icon: FLucideIcons.image,
+          summary: target.alt?.isNotEmpty == true
+              ? target.alt!
+              : (target.url ?? ''),
+          editLabel: _s.editorImageEdit,
+          removeLabel: _s.editorImageRemove,
+          enabled: !_uploading,
+          onEdit: () => _onEditImage(target),
+          onRemove: () {
+            _runFormat(
+              () => MarkdownSyntax.removeSpan(
+                _controller,
+                start: target.start,
+                end: target.end,
+              ),
+            );
+          },
+        );
+    }
   }
 }
 
@@ -773,65 +893,5 @@ class _InlineCaretTarget {
       }
     }
     return true;
-  }
-}
-
-extension on _MarkdownEditorPageState {
-  Widget _buildInlineEditBar(AppLocalizations l10n) {
-    final target = _inlineTarget!;
-    switch (target.kind) {
-      case _InlineKind.table:
-        final rows = target.rows ?? const [];
-        final cols = rows.isEmpty ? 0 : rows.first.length;
-        return MarkdownInlineEditBar(
-          icon: FLucideIcons.table,
-          summary: l10n.mdEditorTableSize(rows.length, cols),
-          editLabel: l10n.mdEditorTableEdit,
-          removeLabel: l10n.mdEditorTableRemove,
-          enabled: !_uploading,
-          onEdit: _onTable,
-          onRemove: _onRemoveTable,
-        );
-      case _InlineKind.link:
-        return MarkdownInlineEditBar(
-          icon: FLucideIcons.link,
-          summary: target.label?.isNotEmpty == true
-              ? target.label!
-              : (target.url ?? ''),
-          editLabel: l10n.mdEditorLinkEdit,
-          removeLabel: l10n.mdEditorLinkRemove,
-          enabled: !_uploading,
-          onEdit: _onLink,
-          onRemove: () {
-            _runFormat(
-              () => MarkdownSyntax.removeSpan(
-                _controller,
-                start: target.start,
-                end: target.end,
-              ),
-            );
-          },
-        );
-      case _InlineKind.image:
-        return MarkdownInlineEditBar(
-          icon: FLucideIcons.image,
-          summary: target.alt?.isNotEmpty == true
-              ? target.alt!
-              : (target.url ?? ''),
-          editLabel: l10n.mdEditorImageEdit,
-          removeLabel: l10n.mdEditorImageRemove,
-          enabled: !_uploading,
-          onEdit: () => _onEditImage(target),
-          onRemove: () {
-            _runFormat(
-              () => MarkdownSyntax.removeSpan(
-                _controller,
-                start: target.start,
-                end: target.end,
-              ),
-            );
-          },
-        );
-    }
   }
 }

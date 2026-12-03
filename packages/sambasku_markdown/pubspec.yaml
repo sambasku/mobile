@@ -1,0 +1,24 @@
+name: sambasku_markdown
+description: >-
+  Shared Forui-styled Markdown editor, toolbar, visual table/link/image sheets,
+  GFM renderer, and form field trigger for SambasKu mobile.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_markdown_plus: ^1.0.12
+  forui: ^0.28.0
+  forui_lucide: ^0.28.0
+  gap: ^3.0.1
+  markdown: ^7.3.1
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

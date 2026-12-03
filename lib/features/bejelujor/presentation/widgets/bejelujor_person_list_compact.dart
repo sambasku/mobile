@@ -6,22 +6,21 @@ abstract final class BejelujorPersonListCompact {
   static const double avatarSize = 32;
   static const double listGap = 6;
 
-  static FItemStyleDelta tileStyleDelta() => FItemStyleDelta.delta(
+  static FItemStyleDelta tileStyleDelta() => _style(vertical: 2);
+
+  /// Sheet cari: padding atas-bawah sama dengan kiri-kanan.
+  static FItemStyleDelta searchTileStyleDelta() => _style(vertical: 8);
+
+  static FItemStyleDelta _style({required double vertical}) =>
+      FItemStyleDelta.delta(
         contentStyle: FItemContentStyleDelta.delta(
           unsuffixedPadding: EdgeInsetsGeometryDelta.value(
-            const EdgeInsetsDirectional.fromSTEB(10, 5, 10, 5),
+            EdgeInsetsDirectional.fromSTEB(8, vertical, 8, vertical),
           ),
           prefixIconSpacing: 8,
           titleSpacing: 1,
           titleMaxLines: () => 1,
           subtitleMaxLines: () => 1,
-        ),
-      );
-
-  static FTextFieldStyleDelta searchFieldStyleDelta() =>
-      FTextFieldStyleDelta.delta(
-        contentPadding: EdgeInsetsGeometryDelta.value(
-          const EdgeInsetsDirectional.fromSTEB(8, 5, 8, 5),
         ),
       );
 }

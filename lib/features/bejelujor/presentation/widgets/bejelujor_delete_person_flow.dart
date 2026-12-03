@@ -72,3 +72,54 @@ Future<bool> confirmBejelujorDeletePerson(
   }
   return true;
 }
+
+/// Konfirmasi hapus banyak orang yang dicentang di daftar.
+/// Penghapusan dan loader ada di pemanggil, bukan di sheet ini.
+Future<bool> confirmBejelujorDeletePersons(
+  BuildContext context, {
+  required int count,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final ok = await showModalBottomSheet<bool>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    builder: (sheetContext) {
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: MediaQuery.of(sheetContext).viewInsets,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.bejelujorDeletePersonsTitle(count)),
+                    subtitle: Text(l10n.bejelujorDeletePersonsBody),
+                  ),
+                  FTile(
+                    title: const SizedBox.shrink(),
+                    suffix: FButton(
+                      variant: FButtonVariant.destructive,
+                      onPress: () => Navigator.pop(sheetContext, true),
+                      child: Text(l10n.bejelujorDeleteTreeConfirm),
+                    ),
+                  ),
+                  FTile(
+                    title: const SizedBox.shrink(),
+                    suffix: FButton(
+                      onPress: () => Navigator.pop(sheetContext, false),
+                      child: Text(l10n.bejelujorCancel),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+  return ok == true && context.mounted;
+}

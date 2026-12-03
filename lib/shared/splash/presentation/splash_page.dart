@@ -143,6 +143,8 @@ class _SplashPageState extends ConsumerState<SplashPage>
   }
 
   Future<SplashSponsorLogo?> _toLogo(AboutSponsorship s) async {
+    // Server sudah filter kind=usaha + logo; client skip perorangan / tanpa logo.
+    if (s.kind == 'perorangan') return null;
     final url = s.logoUrl?.trim();
     if (url == null || url.isEmpty) return null;
     final tier = switch (s.tier) {

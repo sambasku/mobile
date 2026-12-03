@@ -144,9 +144,11 @@ class BejelujorTreePage extends HookConsumerWidget {
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(12, listTop + 6, 12, 72),
                         child: BejelujorPersonListTab(
+                          treeId: treeId,
                           graph: graph,
                           searchController: searchController,
                           searchFocusNode: listSearchFocus,
+                          onDeleted: () => _onGraphChanged(ref),
                           onPersonPress: (person) {
                             tab.value = 0;
                             unawaited(
@@ -264,6 +266,7 @@ class BejelujorTreePage extends HookConsumerWidget {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      enableDrag: true,
       builder: (ctx) => BejelujorPersonSheet(
         treeId: treeId,
         person: person,

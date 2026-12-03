@@ -162,11 +162,12 @@ Future<List<LayananEntry>> list({
       regionId: '${raw['region_id']}',
       regionName: raw['region_name'] as String?,
       regionSlug: raw['region_slug'] as String?,
-villageName: raw['village_name'] as String?,
-note: raw['note'] as String?,
-author: PublicAuthorRef.fromJson(raw['author']),
-updatedAt: updated.toLocal(),
-);
+      villageName: raw['village_name'] as String?,
+      note: raw['note'] as String?,
+      description: raw['description'] as String?,
+      author: PublicAuthorRef.fromJson(raw['author']),
+      updatedAt: updated.toLocal(),
+    );
   }
 
   List<LayananPhone> _phones(Object? raw) {

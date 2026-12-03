@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_markdown/sambasku_markdown.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -19,11 +20,13 @@ import '../../../../core/widgets/image_preview.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../core/models/image_attribution.dart';
 import '../../../../shared/widgets/contributor_appreciation.dart';
+import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../auth/auth_router.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../../about/presentation/providers/contributors_providers.dart';
 import '../../domain/entities/place.dart';
+import '../../domain/place_hours.dart';
 import '../../explore_router.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../event/presentation/widgets/event_ui.dart';
@@ -209,7 +212,7 @@ class _BodyState extends ConsumerState<_Body> {
     final link =
         placePublicUrl(place.slug) ?? placeGoogleMapsUri(place)?.toString();
     final box = buttonContext.findRenderObject() as RenderBox?;
-    final desc = place.shortDescription.trim();
+    final desc = stripMarkdownToPlainText(place.shortDescription);
     final text = desc.isEmpty
         ? '${place.name}\n\n$link'
         : '${place.name}\n$desc\n\n$link';
@@ -295,12 +298,9 @@ class _BodyState extends ConsumerState<_Body> {
                         const Gap(12),
                         _InfoStrip(hours: place.hours, contact: place.contact),
                       ],
-                      if (place.shortDescription.isNotEmpty) ...[
+                      if (place.shortDescription.trim().isNotEmpty) ...[
                         const Gap(12),
-                        Text(
-                          place.shortDescription,
-                          style: theme.typography.body.sm.copyWith(height: 1.5),
-                        ),
+                        AppMarkdownView(data: place.shortDescription),
                       ],
                       if (place.images.length > 1)
                         _PhotoGrid(slug: place.slug, images: place.images),
@@ -688,11 +688,12 @@ class _InfoStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
+    final hoursLabel = PlaceHoursDraft.decode(hours ?? '').label;
     final rows = <({IconData icon, String value, String caption, Uri? uri})>[
-      if (hours != null && hours!.trim().isNotEmpty)
+      if (hoursLabel != null)
         (
           icon: FLucideIcons.clock,
-          value: hours!.trim(),
+          value: hoursLabel,
           caption: l10n.placeInfoHours,
           uri: null,
         ),

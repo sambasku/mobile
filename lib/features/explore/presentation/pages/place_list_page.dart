@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_markdown/sambasku_markdown.dart';
 
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -562,9 +563,11 @@ class _PlaceCard extends StatelessWidget {
                         color: theme.colors.primary,
                       ),
                     ),
-                    if (place.shortDescription.isNotEmpty)
+                    if (stripMarkdownToPlainText(
+                      place.shortDescription,
+                    ) case final descSnippet when descSnippet.isNotEmpty)
                       Text(
-                        place.shortDescription,
+                        descSnippet,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.typography.body.xs.copyWith(

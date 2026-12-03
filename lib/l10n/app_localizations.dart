@@ -16897,6 +16897,12 @@ abstract class AppLocalizations {
   /// **'Hapus'**
   String get bejelujorDeleteTreeConfirm;
 
+  /// No description provided for @bejelujorDeleteTreeDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah dihapus.'**
+  String get bejelujorDeleteTreeDone;
+
   /// No description provided for @bejelujorCancel.
   ///
   /// In id, this message translates to:
@@ -17188,7 +17194,7 @@ abstract class AppLocalizations {
   /// No description provided for @bejelujorStorageModeLocal.
   ///
   /// In id, this message translates to:
-  /// **'Di HP'**
+  /// **'Mode Lokal'**
   String get bejelujorStorageModeLocal;
 
   /// No description provided for @bejelujorStorageModeLocalDesc.
@@ -17200,7 +17206,7 @@ abstract class AppLocalizations {
   /// No description provided for @bejelujorStorageModeOnline.
   ///
   /// In id, this message translates to:
-  /// **'Online'**
+  /// **'Mode Cloud'**
   String get bejelujorStorageModeOnline;
 
   /// No description provided for @bejelujorStorageModeSoon.
@@ -17569,6 +17575,48 @@ abstract class AppLocalizations {
   /// **'Relasi ke orang ini akan dilepas.'**
   String get bejelujorDeletePersonBody;
 
+  /// Judul sheet konfirmasi hapus banyak orang dari daftar
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =1{Hapus 1 orang?} other{Hapus {count} orang?}}'**
+  String bejelujorDeletePersonsTitle(int count);
+
+  /// Isi sheet hapus banyak. Keturunan yang tidak dicentang tidak ikut.
+  ///
+  /// In id, this message translates to:
+  /// **'Relasi mereka dilepas. Orang yang tidak dipilih tetap ada.'**
+  String get bejelujorDeletePersonsBody;
+
+  /// Tombol hapus di bar pilihan daftar
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =1{Hapus 1 orang} other{Hapus {count} orang}}'**
+  String bejelujorDeletePersonsAction(int count);
+
+  /// Label tombol hapus saat proses berjalan
+  ///
+  /// In id, this message translates to:
+  /// **'Menghapus...'**
+  String get bejelujorDeletePersonsBusy;
+
+  /// Toast setelah hapus banyak berhasil
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =1{1 orang dihapus.} other{{count} orang dihapus.}}'**
+  String bejelujorDeletePersonsDone(int count);
+
+  /// Sheet error bila hapus banyak gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Orang belum terhapus. Coba lagi.'**
+  String get bejelujorDeletePersonsFailed;
+
+  /// Tombol centang semua orang yang sedang tampil di daftar
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih semua'**
+  String get bejelujorListSelectAll;
+
   /// No description provided for @bejelujorDataLocalNotice.
   ///
   /// In id, this message translates to:
@@ -17718,6 +17766,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count, plural, =1{Keturunan 1 orang di bawahnya ikut terhapus dari perangkat.} other{Keturunan {count} orang di bawahnya ikut terhapus dari perangkat.}}'**
   String bejelujorDeletePersonWithDescendantsBody(int count);
+
+  /// Label baris lahir di kartu kanvas silsilah
+  ///
+  /// In id, this message translates to:
+  /// **'Lahir'**
+  String get bejelujorCanvasBirthLabel;
+
+  /// Label baris wafat di kartu kanvas silsilah
+  ///
+  /// In id, this message translates to:
+  /// **'Wafat'**
+  String get bejelujorCanvasDeathLabel;
+
+  /// Usia singkat di kartu kanvas, di kiri tanggal lahir
+  ///
+  /// In id, this message translates to:
+  /// **'{age} th'**
+  String bejelujorCanvasAgeShort(int age);
+
+  /// Chip di sheet orang bila isi belum habis di-scroll
+  ///
+  /// In id, this message translates to:
+  /// **'Gulir ke bawah'**
+  String get bejelujorSheetMoreBelow;
 
   /// Baris kanvas: tanggal lahir + usia
   ///
@@ -19032,6 +19104,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Opsional'**
   String get placeFormHoursHint;
+
+  /// Label picker jam mulai operasional wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Buka'**
+  String get placeFormHoursOpen;
+
+  /// Label picker jam selesai operasional wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup'**
+  String get placeFormHoursClose;
+
+  /// Placeholder dan tombol sheet picker jam buka wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jam'**
+  String get placeFormHoursPick;
+
+  /// Tombol mengosongkan jam buka wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus jam buka'**
+  String get placeFormHoursClear;
+
+  /// Jam buka lama yang bukan hasil picker, ditampilkan sampai diganti
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan lama: {hours}. Pilih jam baru kalau mau menggantinya.'**
+  String placeFormHoursLegacy(String hours);
 
   /// No description provided for @placeFormLoginGate.
   ///
@@ -27950,6 +28052,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal mengubah visibilitas. Coba lagi ya.'**
   String get profileAvatarVisibilityUpdateFailed;
+
+  /// Label field deskripsi Markdown pada form layanan publik
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi lengkap (opsional)'**
+  String get layananFormDescription;
+
+  /// Hint field deskripsi Markdown pada form layanan publik
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis informasi lengkap layanan, jam operasional, atau syarat layanan'**
+  String get layananFormDescriptionHint;
+
+  /// Label field deskripsi Markdown pada form karya
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi (opsional)'**
+  String get karyaFormDescription;
+
+  /// Hint field deskripsi Markdown pada form karya
+  ///
+  /// In id, this message translates to:
+  /// **'Ceritakan latar belakang, sinopsis, atau catatan karya ini'**
+  String get karyaFormDescriptionHint;
+
+  /// Hint field bahan kuliner dalam format Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis daftar bahan dalam format Markdown (mis. - Ketan)'**
+  String get culinaryFormIngredientsMdHint;
 }
 
 class _AppLocalizationsDelegate

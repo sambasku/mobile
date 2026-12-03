@@ -16,6 +16,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
+import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -767,6 +768,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           ],
           coverUrl: _readyCoverUrl(),
           accessLinks: accessLinks,
+          description: _description.text.trim(),
         );
         await ref.read(karyaApiProvider).submit({
           'kind': 'new',
@@ -1063,6 +1065,20 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         ),
       ),
       const Gap(12),
+      AppMarkdownField(
+        label: l10n.karyaFormDescription,
+        value: _description.text,
+        placeholder: l10n.karyaFormDescriptionHint,
+        imagePurpose: 'karya',
+        imageUploadPath: '/api/v1/karya/images',
+        enabled: !_busy,
+        onChanged: (next) {
+          _description.text = next;
+          setState(() {});
+          noteDraftChanged();
+        },
+      ),
+      const Gap(12),
       ..._coverField(l10n),
       if (_kind == 'film') ...[
         const Gap(12),
@@ -1143,6 +1159,20 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         label: Text(l10n.karyaYear),
         description: Text(l10n.karyaFormYearHint),
         keyboardType: TextInputType.number,
+      ),
+      const Gap(12),
+      AppMarkdownField(
+        label: l10n.karyaFormDescription,
+        value: _description.text,
+        placeholder: l10n.karyaFormDescriptionHint,
+        imagePurpose: 'karya',
+        imageUploadPath: '/api/v1/karya/images',
+        enabled: !_busy,
+        onChanged: (next) {
+          _description.text = next;
+          setState(() {});
+          noteDraftChanged();
+        },
       ),
       const Gap(12),
       Text(

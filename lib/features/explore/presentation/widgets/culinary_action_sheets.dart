@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/culinary_contribution_api.dart';
@@ -17,7 +18,7 @@ class CulinaryEditTarget {
     required this.id,
     required this.name,
     required this.description,
-    this.ingredients = const [],
+    this.ingredients,
   }) : isPlace = false,
        addressText = null;
 
@@ -27,14 +28,14 @@ class CulinaryEditTarget {
     required this.description,
     this.addressText,
   }) : isPlace = true,
-       ingredients = const [];
+       ingredients = null;
 
   final String id;
   final bool isPlace;
   final String name;
   final String description;
   final String? addressText;
-  final List<String> ingredients;
+  final String? ingredients;
 }
 
 
@@ -111,13 +112,10 @@ Future<String?> showCulinaryReasonSheet(
   if (target.isPlace) {
     add('addressText', address, target.addressText ?? '');
   } else {
-    final next = ingredients
-        .split(',')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .toList();
-    if (next.join('|') != target.ingredients.join('|')) {
-      payload['ingredients'] = next;
+    final next = ingredients.trim();
+    final prev = (target.ingredients ?? '').trim();
+    if (next != prev) {
+      payload['ingredients'] = next.isEmpty ? null : next;
       fields.add('ingredients');
     }
   }
@@ -142,7 +140,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
     text: widget.target.addressText ?? '',
   );
   late final _ingredients = TextEditingController(
-    text: widget.target.ingredients.join(', '),
+    text: widget.target.ingredients ?? '',
   );
   var _submitting = false;
 
@@ -251,12 +249,16 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
                         textCapitalization: TextCapitalization.words,
                       ),
                       const Gap(10),
-                      FTextField(
-                        control: FTextFieldControl.managed(
-                          controller: _description,
-                        ),
-                        label: Text(l10n.exploreEditDescriptionLabel),
-                        maxLines: 3,
+                      AppMarkdownField(
+                        label: l10n.exploreEditDescriptionLabel,
+                        value: _description.text,
+                        imagePurpose: 'culinary',
+                        imageUploadPath: '/api/v1/culinary-contributions/images',
+                        enabled: !_submitting,
+                        onChanged: (next) {
+                          _description.text = next;
+                          setState(() {});
+                        },
                       ),
                       const Gap(10),
                       if (target.isPlace)
@@ -268,13 +270,17 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
                           maxLines: 2,
                         )
                       else
-                        FTextField(
-                          control: FTextFieldControl.managed(
-                            controller: _ingredients,
-                          ),
-                          label: Text(l10n.exploreEditIngredientsLabel),
-                          hint: l10n.exploreEditIngredientsHint,
-                          maxLines: 2,
+                        AppMarkdownField(
+                          label: l10n.exploreEditIngredientsLabel,
+                          value: _ingredients.text,
+                          placeholder: l10n.culinaryFormIngredientsMdHint,
+                          imagePurpose: 'culinary',
+                          imageUploadPath: '/api/v1/culinary-contributions/images',
+                          enabled: !_submitting,
+                          onChanged: (next) {
+                            _ingredients.text = next;
+                            setState(() {});
+                          },
                         ),
                     ],
                   ),

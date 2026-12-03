@@ -7459,6 +7459,7 @@
   "bejelujorDeleteTreeTitle": "Hapus silsilah?",
   "bejelujorDeleteTreeBody": "Semua orang di silsilah ini ikut terhapus dari perangkat.",
   "bejelujorDeleteTreeConfirm": "Hapus",
+  "bejelujorDeleteTreeDone": "Silsilah dihapus.",
   "bejelujorCancel": "Batal",
   "bejelujorPersonUnknown": "Tidak diketahui",
   "bejelujorTabCanvas": "Silsilah",
@@ -7614,9 +7615,9 @@
   "bejelujorTransferFormatGedjson": "GEDCOM X (.json)",
   "bejelujorTransferFormatSoon": "Segera hadir",
   "bejelujorStorageModeTitle": "Simpan silsilah di mana?",
-  "bejelujorStorageModeLocal": "Di HP",
+  "bejelujorStorageModeLocal": "Mode Lokal",
   "bejelujorStorageModeLocalDesc": "Hanya tersimpan di perangkat ini.",
-  "bejelujorStorageModeOnline": "Online",
+  "bejelujorStorageModeOnline": "Mode Cloud",
   "bejelujorStorageModeSoon": "Segera hadir",
   "bejelujorStorageModeOnlineDesc": "Bisa dibuka dan diubah dari akun ini di HP lain.",
   "bejelujorStorageModeLoginRequired": "Login dulu untuk membuat silsilah online.",
@@ -7716,6 +7717,43 @@
   },
   "bejelujorDeletePersonTitle": "Hapus orang ini?",
   "bejelujorDeletePersonBody": "Relasi ke orang ini akan dilepas.",
+  "bejelujorDeletePersonsTitle": "{count, plural, =1{Hapus 1 orang?} other{Hapus {count} orang?}}",
+  "@bejelujorDeletePersonsTitle": {
+    "description": "Judul sheet konfirmasi hapus banyak orang dari daftar",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorDeletePersonsBody": "Relasi mereka dilepas. Orang yang tidak dipilih tetap ada.",
+  "@bejelujorDeletePersonsBody": {
+    "description": "Isi sheet hapus banyak. Keturunan yang tidak dicentang tidak ikut."
+  },
+  "bejelujorDeletePersonsAction": "{count, plural, =1{Hapus 1 orang} other{Hapus {count} orang}}",
+  "@bejelujorDeletePersonsAction": {
+    "description": "Tombol hapus di bar pilihan daftar",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorDeletePersonsBusy": "Menghapus...",
+  "@bejelujorDeletePersonsBusy": {
+    "description": "Label tombol hapus saat proses berjalan"
+  },
+  "bejelujorDeletePersonsDone": "{count, plural, =1{1 orang dihapus.} other{{count} orang dihapus.}}",
+  "@bejelujorDeletePersonsDone": {
+    "description": "Toast setelah hapus banyak berhasil",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorDeletePersonsFailed": "Orang belum terhapus. Coba lagi.",
+  "@bejelujorDeletePersonsFailed": {
+    "description": "Sheet error bila hapus banyak gagal"
+  },
+  "bejelujorListSelectAll": "Pilih semua",
+  "@bejelujorListSelectAll": {
+    "description": "Tombol centang semua orang yang sedang tampil di daftar"
+  },
   "bejelujorDataLocalNotice": "Data silsilah tersimpan di perangkat ini sampai kamu export atau sync nanti.",
   "bejelujorPrimaryPhoto": "Foto utama",
   "@bejelujorPrimaryPhoto": {
@@ -7787,6 +7825,25 @@
     "placeholders": {
       "count": { "type": "int" }
     }
+  },
+  "bejelujorCanvasBirthLabel": "Lahir",
+  "@bejelujorCanvasBirthLabel": {
+    "description": "Label baris lahir di kartu kanvas silsilah"
+  },
+  "bejelujorCanvasDeathLabel": "Wafat",
+  "@bejelujorCanvasDeathLabel": {
+    "description": "Label baris wafat di kartu kanvas silsilah"
+  },
+  "bejelujorCanvasAgeShort": "{age} th",
+  "@bejelujorCanvasAgeShort": {
+    "description": "Usia singkat di kartu kanvas, di kiri tanggal lahir",
+    "placeholders": {
+      "age": { "type": "int" }
+    }
+  },
+  "bejelujorSheetMoreBelow": "Gulir ke bawah",
+  "@bejelujorSheetMoreBelow": {
+    "description": "Chip di sheet orang bila isi belum habis di-scroll"
   },
   "bejelujorCanvasDobAge": "{dob} · {age} th",
   "@bejelujorCanvasDobAge": {
@@ -8161,6 +8218,31 @@
   "placeFormMapHint": "Ketuk peta untuk memilih koordinat. Opsional.",
   "placeFormContactHint": "Nomor, email, atau catatan",
   "placeFormHoursHint": "Opsional",
+  "placeFormHoursOpen": "Buka",
+  "@placeFormHoursOpen": {
+    "description": "Label picker jam mulai operasional wisata"
+  },
+  "placeFormHoursClose": "Tutup",
+  "@placeFormHoursClose": {
+    "description": "Label picker jam selesai operasional wisata"
+  },
+  "placeFormHoursPick": "Pilih jam",
+  "@placeFormHoursPick": {
+    "description": "Placeholder dan tombol sheet picker jam buka wisata"
+  },
+  "placeFormHoursClear": "Hapus jam buka",
+  "@placeFormHoursClear": {
+    "description": "Tombol mengosongkan jam buka wisata"
+  },
+  "placeFormHoursLegacy": "Catatan lama: {hours}. Pilih jam baru kalau mau menggantinya.",
+  "@placeFormHoursLegacy": {
+    "description": "Jam buka lama yang bukan hasil picker, ditampilkan sampai diganti",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "placeFormLoginGate": "Masuk dulu untuk mengusulkan tempat. Nama kamu tercantum sebagai kredit.",
   "placeFormStepInfo": "Informasi umum",
   "placeFormStepLocation": "Lokasi",
@@ -13074,5 +13156,25 @@
   "profileAvatarVisibilityUpdateFailed": "Gagal mengubah visibilitas. Coba lagi ya.",
   "@profileAvatarVisibilityUpdateFailed": {
     "description": "Toast gagal mengubah visibilitas riwayat foto profil"
+  },
+  "layananFormDescription": "Deskripsi lengkap (opsional)",
+  "@layananFormDescription": {
+    "description": "Label field deskripsi Markdown pada form layanan publik"
+  },
+  "layananFormDescriptionHint": "Tulis informasi lengkap layanan, jam operasional, atau syarat layanan",
+  "@layananFormDescriptionHint": {
+    "description": "Hint field deskripsi Markdown pada form layanan publik"
+  },
+  "karyaFormDescription": "Deskripsi (opsional)",
+  "@karyaFormDescription": {
+    "description": "Label field deskripsi Markdown pada form karya"
+  },
+  "karyaFormDescriptionHint": "Ceritakan latar belakang, sinopsis, atau catatan karya ini",
+  "@karyaFormDescriptionHint": {
+    "description": "Hint field deskripsi Markdown pada form karya"
+  },
+  "culinaryFormIngredientsMdHint": "Tulis daftar bahan dalam format Markdown (mis. - Ketan)",
+  "@culinaryFormIngredientsMdHint": {
+    "description": "Hint field bahan kuliner dalam format Markdown"
   }
 }

@@ -96,10 +96,10 @@ class PedigreeLayoutEngine {
 
   /// Jarak antar keluarga yang berbeda (sepupu). Lebih lebar dari [_hGap]
   /// supaya kartu sepupu tidak terbaca sebagai saudara.
-  static const _familyGroupGap = 12.0;
+  static const _familyGroupGap = 48.0;
 
-  /// Celah antar generasi untuk satu bus siku per keluarga.
-  static const _vGap = 6.0;
+  /// Celah antar generasi. Cukup untuk garis keturunan terbaca.
+  static const _vGap = 16.0;
   static const _canvasMargin = 12.0;
 
   static double get _rowPitch => kPedigreeNodeHeight + _vGap;
@@ -250,11 +250,17 @@ class PedigreeLayoutEngine {
 
       final x = <String, double>{};
       var cursor = 0.0;
-      for (final id in chain) {
+      for (var i = 0; i < chain.length; i++) {
+        final id = chain[i];
         x[id] = cursor;
-        cursor += kPedigreeNodeWidth + _hGap;
+        if (i + 1 >= chain.length) break;
+        final next = chain[i + 1];
+        final gap = (spousesOf[id] ?? const <String>[]).contains(next)
+            ? kPedigreeSpouseGap
+            : _hGap;
+        cursor += kPedigreeNodeWidth + gap;
       }
-      var width = chain.isEmpty ? 0.0 : cursor - _hGap;
+      var width = chain.isEmpty ? 0.0 : x[chain.last]! + kPedigreeNodeWidth;
       var usedRight = 0.0;
 
       final units = <List<String>>[];
@@ -439,7 +445,7 @@ class PedigreeLayoutEngine {
         for (final entry in b2.x.entries) {
           x[entry.key] = entry.value + shift;
         }
-        const pairWidth = kPedigreeNodeWidth + _hGap;
+        const pairWidth = kPedigreeNodeWidth + kPedigreeSpouseGap;
         final a1 = b1.anchor;
         final a2 = b2.anchor + shift;
         final double mid;
@@ -452,8 +458,8 @@ class PedigreeLayoutEngine {
         } else {
           mid = pairWidth / 2;
         }
-        x[parents[0]] = mid - _hGap / 2 - kPedigreeNodeWidth;
-        x[parents[1]] = mid + _hGap / 2;
+        x[parents[0]] = mid - kPedigreeSpouseGap / 2 - kPedigreeNodeWidth;
+        x[parents[1]] = mid + kPedigreeSpouseGap / 2;
         return _AncestorBlock(x, mid, true);
       }
 
@@ -583,16 +589,16 @@ class PedigreeLayoutEngine {
       if (extras.isEmpty) return;
       final parentGen = generations[personId];
       if (toTheRight) {
-        var cursor = x[personId]! + kPedigreeNodeWidth + _hGap;
+        var cursor = x[personId]! + kPedigreeNodeWidth + kPedigreeSpouseGap;
         for (final id in extras) {
           x[id] = cursor;
           if (parentGen != null) generations[id] = parentGen;
-          cursor += kPedigreeNodeWidth + _hGap;
+          cursor += kPedigreeNodeWidth + kPedigreeSpouseGap;
         }
       } else {
         var cursor = x[personId]!;
         for (final id in extras) {
-          cursor -= kPedigreeNodeWidth + _hGap;
+          cursor -= kPedigreeNodeWidth + kPedigreeSpouseGap;
           x[id] = cursor;
           if (parentGen != null) generations[id] = parentGen;
         }

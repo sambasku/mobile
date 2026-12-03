@@ -1,9 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart'
     show Color, IconData, MaterialPageRoute;
+import 'package:sambasku_markdown/sambasku_markdown.dart';
 
-import '../../widgets/markdown_editor/markdown_editor_page.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../utils/image_sheet_drawer.dart';
+import '../../widgets/keyboard_dismiss_exclusion.dart';
+import '../../widgets/markdown/app_markdown_strings.dart';
+import '../../widgets/markdown/app_markdown_view.dart';
 import '../../widgets/markdown_editor/spike/markdown_spike_harness.dart';
 import '../dev_tool_group.dart';
 import '../dev_tool_inspector.dart';
@@ -25,6 +32,52 @@ class MarkdownEditorSpikeInspector extends DevToolGroup {
         );
 }
 
+Future<String?> _openSpikeEditor(
+  BuildContext ctx, {
+  required String title,
+  required String initialMarkdown,
+  required Future<String> Function(File file) uploadImage,
+}) {
+  final strings = appMarkdownStrings(AppLocalizations.of(ctx));
+  return Navigator.of(ctx).push<String>(
+    MaterialPageRoute(
+      builder: (_) => MarkdownEditorPage(
+        initialMarkdown: initialMarkdown,
+        title: title,
+        strings: strings,
+        previewBuilder: (_, md) => AppMarkdownView(data: md),
+        editorWrapper: (_, child) => KeyboardDismissExclusion(child: child),
+        onPickAndUploadImage: (
+          pickCtx, {
+          required onUploadingChanged,
+          required onUploaded,
+          required onError,
+        }) {
+          showImageSheetDrawer(
+            pickCtx,
+            filePicker: false,
+            mediaExplorerPicker: false,
+            maxWidth: 2048,
+            maxHeight: 2048,
+            imageQuality: 92,
+            onPicked: (file) async {
+              onUploadingChanged(true);
+              try {
+                final url = await uploadImage(file);
+                onUploaded(url);
+              } catch (error) {
+                onError(error);
+              } finally {
+                onUploadingChanged(false);
+              }
+            },
+          );
+        },
+      ),
+    ),
+  );
+}
+
 class _HybridSpikeInspector extends DevToolInspector {
   @override
   String get name => 'Hybrid (Forui)';
@@ -42,17 +95,13 @@ class _HybridSpikeInspector extends DevToolInspector {
   Widget buildPage(BuildContext context) {
     return MarkdownSpikeHarness(
       engineLabel: 'Hybrid',
-      openEditor: (ctx, {required initialMarkdown, required uploadImage}) {
-        return Navigator.of(ctx).push<String>(
-          MaterialPageRoute(
-            builder: (_) => MarkdownEditorPage(
-              initialMarkdown: initialMarkdown,
-              title: 'Hybrid editor',
-              uploadImage: uploadImage,
-            ),
+      openEditor: (ctx, {required initialMarkdown, required uploadImage}) =>
+          _openSpikeEditor(
+            ctx,
+            title: 'Hybrid editor',
+            initialMarkdown: initialMarkdown,
+            uploadImage: uploadImage,
           ),
-        );
-      },
     );
   }
 }
@@ -75,17 +124,13 @@ class _SuperEditorSpikeInspector extends DevToolInspector {
   Widget buildPage(BuildContext context) {
     return MarkdownSpikeHarness(
       engineLabel: 'Super Editor (fallback Hybrid)',
-      openEditor: (ctx, {required initialMarkdown, required uploadImage}) {
-        return Navigator.of(ctx).push<String>(
-          MaterialPageRoute(
-            builder: (_) => MarkdownEditorPage(
-              initialMarkdown: initialMarkdown,
-              title: 'Super Editor fallback',
-              uploadImage: uploadImage,
-            ),
+      openEditor: (ctx, {required initialMarkdown, required uploadImage}) =>
+          _openSpikeEditor(
+            ctx,
+            title: 'Super Editor fallback',
+            initialMarkdown: initialMarkdown,
+            uploadImage: uploadImage,
           ),
-        );
-      },
     );
   }
 }
@@ -108,17 +153,13 @@ class _AppFlowySpikeInspector extends DevToolInspector {
   Widget buildPage(BuildContext context) {
     return MarkdownSpikeHarness(
       engineLabel: 'AppFlowy (fallback Hybrid)',
-      openEditor: (ctx, {required initialMarkdown, required uploadImage}) {
-        return Navigator.of(ctx).push<String>(
-          MaterialPageRoute(
-            builder: (_) => MarkdownEditorPage(
-              initialMarkdown: initialMarkdown,
-              title: 'AppFlowy fallback',
-              uploadImage: uploadImage,
-            ),
+      openEditor: (ctx, {required initialMarkdown, required uploadImage}) =>
+          _openSpikeEditor(
+            ctx,
+            title: 'AppFlowy fallback',
+            initialMarkdown: initialMarkdown,
+            uploadImage: uploadImage,
           ),
-        );
-      },
     );
   }
 }

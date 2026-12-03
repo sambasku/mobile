@@ -6,12 +6,14 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:sambasku_markdown/sambasku_markdown.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/compress_image_for_upload.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/image_sheet_drawer.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
+import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../explore/explore_router.dart';
 import '../../data/community_api.dart';
@@ -66,7 +68,7 @@ class _CommunityContributePageState
       );
       return;
     }
-    if (description.length < 10) {
+    if (stripMarkdownToPlainText(description).length < 10) {
       showFToast(
         context: context,
         title: Text(l10n.communityContributeDescRequired),
@@ -179,6 +181,11 @@ class _CommunityContributePageState
                     ],
                 onCategory: (id) => setState(() => _categoryId = id),
                 onPickLogo: _pickLogo,
+                submitting: _submitting,
+                onDescriptionChanged: (next) {
+                  _description.text = next;
+                  setState(() {});
+                },
               )
             : _LoginGate(l10n: l10n),
       ),
@@ -206,6 +213,8 @@ class _FormBody extends StatelessWidget {
     required this.categories,
     required this.onCategory,
     required this.onPickLogo,
+    required this.submitting,
+    required this.onDescriptionChanged,
   });
 
   final FThemeData theme;
@@ -216,6 +225,8 @@ class _FormBody extends StatelessWidget {
   final List<CommunityCategoryRef> categories;
   final ValueChanged<String> onCategory;
   final VoidCallback onPickLogo;
+  final bool submitting;
+  final ValueChanged<String> onDescriptionChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -295,16 +306,13 @@ class _FormBody extends StatelessWidget {
           ],
         ),
         const Gap(16),
-        Text(
-          l10n.communityContributeDesc,
-          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const Gap(6),
-        FTextField(
-          control: FTextFieldControl.managed(controller: description),
-          hint: l10n.communityContributeDescHint,
-          maxLines: 4,
-          maxLength: 320,
+        AppMarkdownField(
+          label: l10n.communityContributeDesc,
+          value: description.text,
+          placeholder: l10n.communityContributeDescHint,
+          imagePurpose: 'community',
+          enabled: !submitting,
+          onChanged: onDescriptionChanged,
         ),
         const Gap(8),
         Text(

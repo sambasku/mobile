@@ -7,12 +7,9 @@ import 'package:material_ui/material_ui.dart'
         TextEditingController,
         TextField;
 
-import '../../../l10n/app_localizations.dart';
+import '../config/markdown_editor_strings.dart';
 
 /// Grid sel tabel Markdown generik (edit atau preview).
-///
-/// Mode edit: lebar kolom bisa di-drag + hint scroll bila overflow.
-/// Mode preview: lebar tetap.
 class MarkdownTableGrid extends StatelessWidget {
   const MarkdownTableGrid.editable({
     super.key,
@@ -22,6 +19,7 @@ class MarkdownTableGrid extends StatelessWidget {
     this.headerHints = true,
     this.minColumnWidth = 48,
     this.maxColumnWidth = 220,
+    this.strings = const SambaskuMarkdownStrings(),
   })  : rows = null,
         readOnly = false;
 
@@ -33,6 +31,7 @@ class MarkdownTableGrid extends StatelessWidget {
     this.headerHints = false,
     this.minColumnWidth = 48,
     this.maxColumnWidth = 220,
+    this.strings = const SambaskuMarkdownStrings(),
   })  : controllers = null,
         readOnly = true;
 
@@ -44,6 +43,7 @@ class MarkdownTableGrid extends StatelessWidget {
   final bool readOnly;
   final double minColumnWidth;
   final double maxColumnWidth;
+  final SambaskuMarkdownStrings strings;
 
   int get _rowCount =>
       readOnly ? (rows?.length ?? 0) : (controllers?.length ?? 0);
@@ -74,6 +74,7 @@ class MarkdownTableGrid extends StatelessWidget {
       maxColumnWidth: maxColumnWidth,
       headerHints: headerHints,
       maxHeight: maxHeight,
+      strings: strings,
     );
   }
 }
@@ -85,6 +86,7 @@ class _EditableResizableGrid extends StatefulWidget {
     required this.minColumnWidth,
     required this.maxColumnWidth,
     required this.headerHints,
+    required this.strings,
     this.maxHeight,
   });
 
@@ -94,6 +96,7 @@ class _EditableResizableGrid extends StatefulWidget {
   final double maxColumnWidth;
   final bool headerHints;
   final double? maxHeight;
+  final SambaskuMarkdownStrings strings;
 
   @override
   State<_EditableResizableGrid> createState() => _EditableResizableGridState();
@@ -150,9 +153,11 @@ class _EditableResizableGridState extends State<_EditableResizableGrid> {
     final h = _hScroll.hasClients ? _hScroll.position : null;
     final v = _vScroll.hasClients ? _vScroll.position : null;
     final left = h != null && h.pixels > 0.5;
-    final right = h != null && h.maxScrollExtent > 0.5 &&
+    final right = h != null &&
+        h.maxScrollExtent > 0.5 &&
         h.pixels < h.maxScrollExtent - 0.5;
-    final down = v != null && v.maxScrollExtent > 0.5 &&
+    final down = v != null &&
+        v.maxScrollExtent > 0.5 &&
         v.pixels < v.maxScrollExtent - 0.5;
     if (left == _canScrollLeft &&
         right == _canScrollRight &&
@@ -176,7 +181,7 @@ class _EditableResizableGridState extends State<_EditableResizableGrid> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final s = widget.strings;
     final theme = context.theme;
 
     Widget grid = ScrollConfiguration(
@@ -209,8 +214,8 @@ class _EditableResizableGridState extends State<_EditableResizableGrid> {
                               ),
                               hintText: widget.headerHints && r == 0
                                   ? (c == 0
-                                      ? l10n.mdEditorTableCol1
-                                      : l10n.mdEditorTableCol2)
+                                      ? s.editorTableCol1
+                                      : s.editorTableCol2)
                                   : null,
                               hintStyle: theme.typography.body.xs.copyWith(
                                 color: theme.colors.mutedForeground,
@@ -317,12 +322,8 @@ class _EdgeFade extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: isH
-                  ? Alignment.centerLeft
-                  : Alignment.topCenter,
-              end: isH
-                  ? Alignment.centerRight
-                  : Alignment.bottomCenter,
+              begin: isH ? Alignment.centerLeft : Alignment.topCenter,
+              end: isH ? Alignment.centerRight : Alignment.bottomCenter,
               colors: colors,
             ),
           ),
@@ -444,9 +445,7 @@ class _PreviewCell extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border.all(color: theme.colors.border),
         borderRadius: BorderRadius.circular(4),
-        color: isHeader
-            ? theme.colors.secondary
-            : theme.colors.background,
+        color: isHeader ? theme.colors.secondary : theme.colors.background,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),

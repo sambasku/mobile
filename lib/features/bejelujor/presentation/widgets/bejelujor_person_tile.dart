@@ -14,11 +14,21 @@ class BejelujorPersonTile extends StatelessWidget with FTileMixin {
     required this.graph,
     required this.person,
     required this.onPress,
+    this.onLongPress,
+    this.selected,
+    this.style,
   });
 
   final BejelujorGraphSnapshot graph;
   final BejelujorPerson person;
   final VoidCallback onPress;
+  final VoidCallback? onLongPress;
+
+  /// `null` = mode biasa. `true`/`false` = mode pilih, centang ikut nilai ini.
+  final bool? selected;
+
+  /// Gaya baris. Kosong = daftar rapat.
+  final FItemStyleDelta? style;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +47,7 @@ class BejelujorPersonTile extends StatelessWidget with FTileMixin {
     );
 
     return FTile(
-      style: BejelujorPersonListCompact.tileStyleDelta(),
+      style: style ?? BejelujorPersonListCompact.tileStyleDelta(),
       title: Text(
         name,
         maxLines: 1,
@@ -62,7 +72,13 @@ class BejelujorPersonTile extends StatelessWidget with FTileMixin {
         semanticsLabel: l10n.bejelujorPrimaryPhoto,
         sex: person.sex,
       ),
+      suffix: selected == null
+          ? null
+          : IgnorePointer(
+              child: FCheckbox(value: selected!, onChange: (_) {}),
+            ),
       onPress: onPress,
+      onLongPress: onLongPress,
     );
   }
 }

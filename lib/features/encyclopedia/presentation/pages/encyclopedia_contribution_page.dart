@@ -18,6 +18,7 @@ import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
+import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../data/encyclopedia_markdown_upload.dart';
@@ -256,18 +257,6 @@ class _EncyclopediaContributionPageState
     setState(() => _categoryId = picked);
   }
 
-  Future<void> _openBodyEditor() async {
-    final result = await context.push<String>(
-      EncyclopediaRouter.editor.path,
-      extra: _bodyMd,
-    );
-    if (!mounted || result == null) return;
-    setState(() {
-      _bodyMd = result;
-      noteDraftChanged();
-    });
-  }
-
   void _applyArticle(EncyclopediaArticle article) {
     _prefilled = true;
     _articleId = article.id;
@@ -491,9 +480,6 @@ class _EncyclopediaContributionPageState
     final categories = ref.watch(encyclopediaCategoriesProvider).value ?? [];
     final selectedCategory = _selectedCategoryName(categories);
     final bodyEmpty = _bodyMd.trim().isEmpty;
-    final bodyPreview = bodyEmpty
-        ? null
-        : _bodyMd.trim().replaceAll(RegExp(r'\s+'), ' ');
 
     final contributionId = widget.contributionId;
     if (contributionId != null &&
@@ -680,42 +666,22 @@ class _EncyclopediaContributionPageState
               },
             ),
             const Gap(12),
-            Text(
-              l10n.encyclopediaFieldBody,
-              style: theme.typography.body.sm.copyWith(
-                fontWeight: FontWeight.w600,
-                color: theme.colors.foreground,
-              ),
+            AppMarkdownField(
+              label: l10n.encyclopediaFieldBody,
+              value: _bodyMd,
+              placeholder: l10n.encyclopediaBodyTapHint,
+              description:
+                  bodyEmpty ? null : l10n.encyclopediaBodyHasContentHint,
+              editorTitle: l10n.mdEditorTitle,
+              imagePurpose: 'encyclopedia',
+              enabled: !_submitting,
+              onChanged: (next) {
+                setState(() {
+                  _bodyMd = next;
+                  noteDraftChanged();
+                });
+              },
             ),
-            const Gap(6),
-            FTileGroup(
-              children: [
-                FTile(
-                  title: Text(l10n.encyclopediaBodyTapToEdit),
-                  subtitle: Text(
-                    bodyEmpty
-                        ? l10n.encyclopediaBodyTapHint
-                        : (bodyPreview!.length > 120
-                              ? '${bodyPreview.substring(0, 120)}...'
-                              : bodyPreview),
-                  ),
-                  suffix: Icon(
-                    FLucideIcons.chevronRight,
-                    color: theme.colors.mutedForeground,
-                  ),
-                  onPress: _submitting ? null : _openBodyEditor,
-                ),
-              ],
-            ),
-            if (!bodyEmpty) ...[
-              const Gap(4),
-              Text(
-                l10n.encyclopediaBodyHasContentHint,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-            ],
             const Gap(16),
             Text(
               l10n.contentRelatedSection,

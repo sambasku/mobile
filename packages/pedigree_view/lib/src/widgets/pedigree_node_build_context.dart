@@ -43,5 +43,5 @@ typedef PedigreeNodeBuilder = Widget Function(
 typedef PedigreeAvatarBuilder = Widget Function(
   BuildContext context,
   String personId,
-  double size,
+  Size size,
 );

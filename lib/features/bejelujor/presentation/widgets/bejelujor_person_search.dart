@@ -38,7 +38,6 @@ class BejelujorPersonSearchField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     return FTextField(
-      style: BejelujorPersonListCompact.searchFieldStyleDelta(),
       control: FTextFieldControl.managed(
         controller: controller,
         onChange: (_) {},
@@ -116,7 +115,7 @@ class _BejelujorPersonSearchSheet extends HookWidget {
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           12,
-          8,
+          12,
           12,
           12 +
               MediaQuery.paddingOf(context).bottom +
@@ -137,7 +136,7 @@ class _BejelujorPersonSearchSheet extends HookWidget {
               controller: queryController,
               hint: l10n.bejelujorSearchPersonHint,
             ),
-            const SizedBox(height: BejelujorPersonListCompact.listGap),
+            const SizedBox(height: 12),
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: listMaxHeight),
               child: filtered.isEmpty
@@ -158,6 +157,7 @@ class _BejelujorPersonSearchSheet extends HookWidget {
                       tileBuilder: (context, person) => BejelujorPersonTile(
                         graph: graph,
                         person: person,
+                        style: BejelujorPersonListCompact.searchTileStyleDelta(),
                         onPress: () => onPersonChosen(person),
                       ),
                     ),

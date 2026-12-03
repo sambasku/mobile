@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -127,7 +128,12 @@ class BejelujorHubPage extends ConsumerWidget {
                         physics: const NeverScrollableScrollPhysics(),
                         children: [
                           for (final item in trees)
-                            _BejelujorTreeTile(item: item, l10n: l10n),
+                            _BejelujorTreeTile(
+                              item: item,
+                              l10n: l10n,
+                              onDelete: () =>
+                                  _confirmDeleteTree(context, ref, item),
+                            ),
                         ],
                       ),
                     ),
@@ -163,6 +169,71 @@ class BejelujorHubPage extends ConsumerWidget {
     }
     if (context.mounted) {
       context.push(BejelujorRouter.treePath(tree.id));
+    }
+  }
+
+  Future<void> _confirmDeleteTree(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorTreeSummary item,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.bejelujorDeleteTreeTitle),
+                    subtitle: Text(l10n.bejelujorDeleteTreeBody),
+                  ),
+                ],
+              ),
+              const Gap(8),
+              FButton(
+                variant: FButtonVariant.destructive,
+                onPress: () => Navigator.pop(sheetContext, true),
+                child: Text(l10n.bejelujorDeleteTreeConfirm),
+              ),
+              const Gap(8),
+              FButton(
+                variant: FButtonVariant.ghost,
+                onPress: () => Navigator.pop(sheetContext, false),
+                child: Text(l10n.bejelujorCancel),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final auth = await ref.read(authStatusProvider.future);
+      await repo.deleteTree(
+        item.tree.id,
+        ownerUserId: bejelujorOwnerUserId(auth),
+      );
+      ref.invalidate(bejelujorTreesProvider);
+      if (context.mounted) {
+        showFToast(
+          context: context,
+          title: Text(l10n.bejelujorDeleteTreeDone),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        showAppErrorSheet(context, message: e.toString());
+      }
     }
   }
 
@@ -237,9 +308,9 @@ class _BejelujorTreeSkeletonTile extends StatelessWidget with FTileMixin {
     return FTile(
       title: Text(l10n.bejelujorTreeSkeletonTitle),
       subtitle: Text(l10n.bejelujorTreeSkeletonMeta),
-      suffix: Icon(
-        FLucideIcons.network,
-        size: 20,
+      prefix: Icon(
+        FLucideIcons.smartphone,
+        size: 18,
         color: theme.colors.mutedForeground,
       ),
     );
@@ -247,29 +318,48 @@ class _BejelujorTreeSkeletonTile extends StatelessWidget with FTileMixin {
 }
 
 class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
-  const _BejelujorTreeTile({required this.item, required this.l10n});
+  const _BejelujorTreeTile({
+    required this.item,
+    required this.l10n,
+    required this.onDelete,
+  });
 
   final BejelujorTreeSummary item;
   final AppLocalizations l10n;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final updated = formatDateTimeIso(item.tree.updatedAt);
+    final cloud = item.tree.storageMode == BejelujorStorageMode.online;
+    final modeLabel = cloud
+        ? l10n.bejelujorStorageModeOnline
+        : l10n.bejelujorStorageModeLocal;
     return FTile(
       title: Text(item.tree.title),
       subtitle: Text(
-        l10n.bejelujorTreeMeta(
-          updated.isEmpty ? '-' : updated,
-          item.personCount,
-        ),
+        '$modeLabel\n${l10n.bejelujorTreeMeta(updated.isEmpty ? '-' : updated, item.personCount)}',
       ),
-      suffix: Icon(
-        FLucideIcons.network,
-        size: 20,
+      prefix: Icon(
+        cloud ? FLucideIcons.cloud : FLucideIcons.smartphone,
+        size: 18,
         color: theme.colors.mutedForeground,
       ),
+      suffix: Semantics(
+        button: true,
+        label: l10n.bejelujorDeleteTreeConfirm,
+        child: GestureDetector(
+          onTap: onDelete,
+          child: Icon(
+            FLucideIcons.trash2,
+            size: 18,
+            color: theme.colors.destructive,
+          ),
+        ),
+      ),
       onPress: () => context.push(BejelujorRouter.treePath(item.tree.id)),
+      onLongPress: onDelete,
     );
   }
 }

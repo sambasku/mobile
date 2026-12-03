@@ -129,7 +129,7 @@ void main() {
               theme: PedigreeViewTheme.material(ThemeData.light()),
               node: node,
               avatarBuilder: (_, _, size) =>
-                  SizedBox(width: size, height: size),
+                  SizedBox(width: size.width, height: size.height),
             );
           },
         ),
@@ -883,15 +883,18 @@ void main() {
     }
   });
 
-  test('card is wider than the photo and height matches the content', () {
+  test('photo fills the card width and height matches the content', () {
     expect(kPedigreeNodeWidth, 104);
-    expect(kPedigreeNodeWidth, greaterThan(kPedigreeAvatarOuterSize));
+    expect(kPedigreeAvatarOuterSize, kPedigreeNodeWidth);
     expect(
       kPedigreeNodeHeight,
       kPedigreeAvatarBandHeight +
-          kPedigreeLabelGap +
+          kPedigreeContentPaddingV +
           kPedigreePrimaryLabelHeight +
-          kPedigreeSecondaryLabelHeight,
+          kPedigreeLabelGap +
+          kPedigreeMetaRowHeight +
+          kPedigreeContentPaddingV +
+          kPedigreeAccentStripeHeight,
     );
   });
 }

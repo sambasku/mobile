@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../core/utils/https_url.dart' as https_url;
+import 'https_url.dart' as https_url;
 
 /// Helper sisip/bungkus sintaks Markdown pada [TextEditingController.selection].
 class MarkdownSyntax {
@@ -102,7 +102,6 @@ class MarkdownSyntax {
         : text.length;
     final a = rawStart <= rawEnd ? rawStart : rawEnd;
     final b = rawStart <= rawEnd ? rawEnd : rawStart;
-    // Seleksi yang berakhir tepat di awal baris berikutnya tidak ikut baris itu.
     final endProbe = b > a && b > 0 && text[b - 1] == '\n' ? b - 1 : b;
     return (_lineStart(text, a), _lineEnd(text, endProbe));
   }
@@ -170,7 +169,7 @@ class MarkdownSyntax {
     });
   }
 
-  /// Toggle `> ` di awal tiap baris seleksi (sudah quote → cabut).
+  /// Toggle `> ` di awal tiap baris seleksi (sudah quote -> cabut).
   static void setBlockquoteLines(TextEditingController controller) {
     final value = controller.value;
     final text = value.text;
@@ -196,7 +195,7 @@ class MarkdownSyntax {
     });
   }
 
-  /// Seleksi berisi newline → fenced code; selain itu bungkus inline `` ` ``.
+  /// Seleksi berisi newline -> fenced code; selain itu bungkus inline `` ` ``.
   static void wrapOrFenceCode(TextEditingController controller) {
     final value = controller.value;
     final text = value.text;
@@ -489,7 +488,6 @@ class MarkdownSyntax {
   ) {
     final o = offset.clamp(0, text.length);
     for (final m in _linkOpenRe.allMatches(text)) {
-      // Lewati `![...](...)` - itu gambar.
       if (m.start > 0 && text[m.start - 1] == '!') continue;
       final close = _findClosingParen(text, m.end - 1);
       if (close == null) continue;

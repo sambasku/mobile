@@ -2,13 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        Material,
-        MaterialType,
-        TextEditingController,
-        showModalBottomSheet;
+    show Material, MaterialType, TextEditingController, showModalBottomSheet;
 
-import '../../../l10n/app_localizations.dart';
+import '../config/markdown_editor_strings.dart';
 import 'markdown_table_grid.dart';
 import 'markdown_table_size_controls.dart';
 
@@ -16,6 +12,7 @@ import 'markdown_table_size_controls.dart';
 Future<List<List<String>>?> showMarkdownTableSheet(
   BuildContext context, {
   List<List<String>>? initialRows,
+  SambaskuMarkdownStrings strings = const SambaskuMarkdownStrings(),
 }) {
   return showModalBottomSheet<List<List<String>>>(
     context: context,
@@ -25,9 +22,10 @@ Future<List<List<String>>?> showMarkdownTableSheet(
       return MarkdownTableSheet(
         initialRows: initialRows ??
             [
-              ['Kolom 1', 'Kolom 2'],
+              [strings.editorTableCol1, strings.editorTableCol2],
               ['', ''],
             ],
+        strings: strings,
       );
     },
   );
@@ -35,9 +33,14 @@ Future<List<List<String>>?> showMarkdownTableSheet(
 
 /// Sheet editor tabel Markdown (publik agar bisa dipakai di luar editor page).
 class MarkdownTableSheet extends StatefulWidget {
-  const MarkdownTableSheet({super.key, required this.initialRows});
+  const MarkdownTableSheet({
+    super.key,
+    required this.initialRows,
+    this.strings = const SambaskuMarkdownStrings(),
+  });
 
   final List<List<String>> initialRows;
+  final SambaskuMarkdownStrings strings;
 
   @override
   State<MarkdownTableSheet> createState() => _MarkdownTableSheetState();
@@ -111,7 +114,7 @@ class _MarkdownTableSheetState extends State<MarkdownTableSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final s = widget.strings;
     final theme = context.theme;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final viewInsets = MediaQuery.viewInsetsOf(context).bottom;
@@ -130,7 +133,7 @@ class _MarkdownTableSheetState extends State<MarkdownTableSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  l10n.mdEditorTable,
+                  s.editorTable,
                   style: theme.typography.body.xs.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -143,17 +146,19 @@ class _MarkdownTableSheetState extends State<MarkdownTableSheet> {
                   onRemoveRow: _removeLastRow,
                   onAddColumn: _addColumn,
                   onRemoveColumn: _removeLastColumn,
+                  strings: s,
                 ),
                 const Gap(4),
                 MarkdownTableGrid.editable(
                   controllers: _cells,
                   cellWidth: 72,
                   maxHeight: maxH,
+                  strings: s,
                 ),
                 const Gap(6),
                 FButton(
                   onPress: _apply,
-                  child: Text(l10n.mdEditorTableApply),
+                  child: Text(s.editorTableApply),
                 ),
               ],
             ),

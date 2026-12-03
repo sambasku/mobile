@@ -9435,6 +9435,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorDeleteTreeConfirm => 'Hapus';
 
   @override
+  String get bejelujorDeleteTreeDone => 'Silsilah dihapus.';
+
+  @override
   String get bejelujorCancel => 'Batal';
 
   @override
@@ -9615,14 +9618,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorStorageModeTitle => 'Simpan silsilah di mana?';
 
   @override
-  String get bejelujorStorageModeLocal => 'Di HP';
+  String get bejelujorStorageModeLocal => 'Mode Lokal';
 
   @override
   String get bejelujorStorageModeLocalDesc =>
       'Hanya tersimpan di perangkat ini.';
 
   @override
-  String get bejelujorStorageModeOnline => 'Online';
+  String get bejelujorStorageModeOnline => 'Mode Cloud';
 
   @override
   String get bejelujorStorageModeSoon => 'Segera hadir';
@@ -9824,6 +9827,52 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorDeletePersonBody => 'Relasi ke orang ini akan dilepas.';
 
   @override
+  String bejelujorDeletePersonsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count orang?',
+      one: 'Hapus 1 orang?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsBody =>
+      'Relasi mereka dilepas. Orang yang tidak dipilih tetap ada.';
+
+  @override
+  String bejelujorDeletePersonsAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count orang',
+      one: 'Hapus 1 orang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsBusy => 'Menghapus...';
+
+  @override
+  String bejelujorDeletePersonsDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang dihapus.',
+      one: '1 orang dihapus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsFailed => 'Orang belum terhapus. Coba lagi.';
+
+  @override
+  String get bejelujorListSelectAll => 'Pilih semua';
+
+  @override
   String get bejelujorDataLocalNotice =>
       'Data silsilah tersimpan di perangkat ini sampai kamu export atau sync nanti.';
 
@@ -9915,6 +9964,20 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get bejelujorCanvasBirthLabel => 'Lahir';
+
+  @override
+  String get bejelujorCanvasDeathLabel => 'Wafat';
+
+  @override
+  String bejelujorCanvasAgeShort(int age) {
+    return '$age th';
+  }
+
+  @override
+  String get bejelujorSheetMoreBelow => 'Gulir ke bawah';
 
   @override
   String bejelujorCanvasDobAge(String dob, int age) {
@@ -10647,6 +10710,23 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get placeFormHoursHint => 'Opsional';
+
+  @override
+  String get placeFormHoursOpen => 'Buka';
+
+  @override
+  String get placeFormHoursClose => 'Tutup';
+
+  @override
+  String get placeFormHoursPick => 'Pilih jam';
+
+  @override
+  String get placeFormHoursClear => 'Hapus jam buka';
+
+  @override
+  String placeFormHoursLegacy(String hours) {
+    return 'Catatan lama: $hours. Pilih jam baru kalau mau menggantinya.';
+  }
 
   @override
   String get placeFormLoginGate =>
@@ -15914,6 +15994,24 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get profileAvatarVisibilityUpdateFailed =>
       'Gagal mengubah visibilitas. Coba lagi ya.';
+
+  @override
+  String get layananFormDescription => 'Deskripsi lengkap (opsional)';
+
+  @override
+  String get layananFormDescriptionHint =>
+      'Tulis informasi lengkap layanan, jam operasional, atau syarat layanan';
+
+  @override
+  String get karyaFormDescription => 'Deskripsi (opsional)';
+
+  @override
+  String get karyaFormDescriptionHint =>
+      'Ceritakan latar belakang, sinopsis, atau catatan karya ini';
+
+  @override
+  String get culinaryFormIngredientsMdHint =>
+      'Tulis daftar bahan dalam format Markdown (mis. - Ketan)';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -25262,6 +25360,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorDeleteTreeConfirm => 'Hapus';
 
   @override
+  String get bejelujorDeleteTreeDone => 'Silsilah dihapus.';
+
+  @override
   String get bejelujorCancel => 'Batal';
 
   @override
@@ -25442,14 +25543,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorStorageModeTitle => 'Simpan silsilah di mana?';
 
   @override
-  String get bejelujorStorageModeLocal => 'Di HP';
+  String get bejelujorStorageModeLocal => 'Mode Lokal';
 
   @override
   String get bejelujorStorageModeLocalDesc =>
       'Hanya tersimpan di perangkat ini.';
 
   @override
-  String get bejelujorStorageModeOnline => 'Online';
+  String get bejelujorStorageModeOnline => 'Mode Cloud';
 
   @override
   String get bejelujorStorageModeSoon => 'Segera hadir';
@@ -25651,6 +25752,52 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorDeletePersonBody => 'Relasi ke orang ini akan dilepas.';
 
   @override
+  String bejelujorDeletePersonsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count orang?',
+      one: 'Hapus 1 orang?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsBody =>
+      'Relasi mereka dilepas. Orang yang tidak dipilih tetap ada.';
+
+  @override
+  String bejelujorDeletePersonsAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count orang',
+      one: 'Hapus 1 orang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsBusy => 'Menghapus...';
+
+  @override
+  String bejelujorDeletePersonsDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang dihapus.',
+      one: '1 orang dihapus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsFailed => 'Orang belum terhapus. Coba lagi.';
+
+  @override
+  String get bejelujorListSelectAll => 'Pilih semua';
+
+  @override
   String get bejelujorDataLocalNotice =>
       'Data silsilah tersimpan di perangkat ini sampai kamu export atau sync nanti.';
 
@@ -25742,6 +25889,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
     );
     return '$_temp0';
   }
+
+  @override
+  String get bejelujorCanvasBirthLabel => 'Lahir';
+
+  @override
+  String get bejelujorCanvasDeathLabel => 'Wafat';
+
+  @override
+  String bejelujorCanvasAgeShort(int age) {
+    return '$age th';
+  }
+
+  @override
+  String get bejelujorSheetMoreBelow => 'Gulir ke bawah';
 
   @override
   String bejelujorCanvasDobAge(String dob, int age) {
@@ -26474,6 +26635,23 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get placeFormHoursHint => 'Opsional';
+
+  @override
+  String get placeFormHoursOpen => 'Buka';
+
+  @override
+  String get placeFormHoursClose => 'Tutup';
+
+  @override
+  String get placeFormHoursPick => 'Pilih jam';
+
+  @override
+  String get placeFormHoursClear => 'Hapus jam buka';
+
+  @override
+  String placeFormHoursLegacy(String hours) {
+    return 'Catatan lama: $hours. Pilih jam baru kalau mau menggantinya.';
+  }
 
   @override
   String get placeFormLoginGate =>
@@ -31741,4 +31919,22 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get profileAvatarVisibilityUpdateFailed =>
       'Gagal mengubah visibilitas. Coba lagi ya.';
+
+  @override
+  String get layananFormDescription => 'Deskripsi lengkap (opsional)';
+
+  @override
+  String get layananFormDescriptionHint =>
+      'Tulis informasi lengkap layanan, jam operasional, atau syarat layanan';
+
+  @override
+  String get karyaFormDescription => 'Deskripsi (opsional)';
+
+  @override
+  String get karyaFormDescriptionHint =>
+      'Ceritakan latar belakang, sinopsis, atau catatan karya ini';
+
+  @override
+  String get culinaryFormIngredientsMdHint =>
+      'Tulis daftar bahan dalam format Markdown (mis. - Ketan)';
 }

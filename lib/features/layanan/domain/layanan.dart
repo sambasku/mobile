@@ -26,12 +26,13 @@ class LayananEntry {
     this.lat,
     this.lng,
     this.mapsUrl,
-this.regionName,
-this.regionSlug,
-this.villageName,
-this.note,
-this.author,
-});
+    this.regionName,
+    this.regionSlug,
+    this.villageName,
+    this.note,
+    this.description,
+    this.author,
+  });
 
   final String id;
   final String slug;
@@ -48,6 +49,7 @@ this.author,
   final String? regionSlug;
   final String? villageName;
   final String? note;
+  final String? description;
   final DateTime updatedAt;
 
   /// Pengusul live dari API detail (null bila anonim / admin).

@@ -127,10 +127,10 @@ void main() {
     // Di skala 1.0, hanya sebagian kecil dari 600 node yang dipasang di viewport.
     expect(builtIds.length, lessThan(120));
 
-    // Zoom-out jauh ke bawah ambang LOD (0.2 < 0.35): semua kartu digambar
+    // Zoom-out jauh ke bawah ambang LOD (0.15 < 0.2): semua kartu digambar
     // lewat CustomPainter, 0 node widget dipasang saat belum ada seleksi.
     builtIds.clear();
-    transform.value = Matrix4.diagonal3Values(0.2, 0.2, 1.0);
+    transform.value = Matrix4.diagonal3Values(0.15, 0.15, 1.0);
     await tester.pump();
     expect(builtIds, isEmpty);
 

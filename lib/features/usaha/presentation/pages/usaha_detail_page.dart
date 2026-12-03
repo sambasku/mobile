@@ -19,6 +19,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/contributor_appreciation.dart';
+import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../contribution/data/providers/contribution_data_providers.dart';
@@ -364,12 +365,10 @@ class _BodyState extends ConsumerState<_Body> {
             ),
           ],
         ),
-        if (usaha.description != null) ...[
+        if (usaha.description != null &&
+            usaha.description!.trim().isNotEmpty) ...[
           const Gap(14),
-          Text(
-            usaha.description!,
-            style: theme.typography.body.sm.copyWith(height: 1.5),
-          ),
+          AppMarkdownView(data: usaha.description!),
         ],
         if (usaha.manager case final manager?)
           ContributorAppreciationSection(
