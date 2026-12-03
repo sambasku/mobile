@@ -16,8 +16,9 @@ class F {
   /// `flutter run --flavor staging --dart-define=SCREENSHOT_MODE=true`
   static const hideDevChrome = bool.fromEnvironment('SCREENSHOT_MODE');
 
-  /// Label "BETA" di samping wordmark header. Matikan saat rilis stabil.
-  static const isBeta = true;
+  /// Label "BETA" di samping wordmark header. Hanya staging: App Store 2.2
+  /// menolak build produksi berlabel beta.
+  static bool get isBeta => isStaging;
 
   static String get title => isStaging ? 'SambasKu' : 'SambasKu';
 
