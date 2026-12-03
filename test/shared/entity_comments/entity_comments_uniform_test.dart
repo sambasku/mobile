@@ -19,6 +19,13 @@ void main() {
       expect(EntityCommentTarget.karya.voteTargetType, 'karya_comment');
       expect(EntityCommentTarget.photo.voteTargetType, 'photo_comment');
 
+      // Jinye lapor lewat jalur khusus; sisanya wajib bisa dilaporkan (1.2).
+      for (final t in EntityCommentTarget.values) {
+        if (t == EntityCommentTarget.jinye) continue;
+        expect(t.contentReportTargetType, isNotNull, reason: t.name);
+      }
+      expect(EntityCommentTarget.article.contentReportTargetType, 'article_comment');
+
       // Jinye has no ugc-comment-lemma anchor; all other 8 do.
       expect(anchorForEntityCommentTarget(EntityCommentTarget.jinye), isNull);
       for (final t in EntityCommentTarget.values) {

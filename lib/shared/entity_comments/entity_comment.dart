@@ -37,7 +37,7 @@ enum EntityCommentTarget {
         EntityCommentTarget.event => 'event_comment',
         EntityCommentTarget.karya => 'karya_comment',
         EntityCommentTarget.photo => 'photo_comment',
-        EntityCommentTarget.article => null,
+        EntityCommentTarget.article => 'article_comment',
         EntityCommentTarget.jinye => null,
       };
 }
