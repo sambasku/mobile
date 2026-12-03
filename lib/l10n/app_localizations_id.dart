@@ -9680,6 +9680,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorLogoutPendingConfirm => 'Tetap logout';
 
   @override
+  String get bejelujorRenameTreeTitle => 'Ganti nama silsilah';
+
+  @override
+  String get bejelujorRenameTreeSave => 'Simpan';
+
+  @override
+  String get bejelujorRenameTreeTooLong => 'Nama maksimal 120 huruf ya.';
+
+  @override
   String get bejelujorAddRelation => 'Tambah relasi';
 
   @override
@@ -25494,6 +25503,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorChildPickPartner => 'Anak ini dari pasangan yang mana?';
 
   @override
+  @override
+  String get bejelujorRenameTreeTitle => 'Ganti nama silsilah';
+
+  @override
+  String get bejelujorRenameTreeSave => 'Simpan';
+
+  @override
+  String get bejelujorRenameTreeTooLong => 'Nama maksimal 120 huruf ya.';
+
   String get bejelujorRelationSpouse => 'Pasangan';
 
   @override

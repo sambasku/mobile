@@ -60,9 +60,11 @@ BejelujorPullResult _page({
   List<Map<String, Object?>> families = const [],
   List<Map<String, Object?>> familyChildren = const [],
   List<Map<String, Object?>> events = const [],
+  String? title,
 }) => BejelujorPullResult(
   rev: rev,
   myRole: 'owner',
+  title: title,
   hasMore: hasMore,
   nextSince: nextSince,
   rows: {
@@ -336,5 +338,42 @@ void main() {
 
     expect(await repo.countPendingOps(treeId: treeId), before + 1);
     expect(await repo.countPendingOps(), before + 1);
+  });
+
+  test(
+    'syncNow melaporkan error jaringan lewat notices, tidak melempar',
+    () async {
+      await seedOnlineTree();
+      api.pullError = BejelujorSyncException('NETWORK');
+      final codes = <String>[];
+      final sub = engine.notices.listen(codes.add);
+
+      await engine.syncNow(treeId);
+      // Notice lewat stream broadcast: beri satu giliran event sebelum cancel.
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+
+      expect(codes, ['NETWORK']);
+    },
+  );
+
+  test('judul dari server diterapkan saat pull', () async {
+    await seedOnlineTree();
+    api.pullPages.add(_page(rev: 3, title: 'Judul Server'));
+
+    await engine.pull(treeId);
+
+    expect((await repo.getTree(treeId))!.title, 'Judul Server');
+  });
+
+  test('judul lokal yang belum terkirim tidak ditimpa pull', () async {
+    await seedOnlineTree();
+    await repo.updateTreeTitle(treeId, 'Judul Lokal');
+    api.pullPages.add(_page(rev: 3, title: 'Judul Server'));
+
+    await engine.pull(treeId);
+
+    expect((await repo.getTree(treeId))!.title, 'Judul Lokal');
+    expect(await outbox(), hasLength(1));
   });
 }

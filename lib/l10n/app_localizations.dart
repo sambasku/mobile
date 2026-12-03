@@ -17293,6 +17293,24 @@ abstract class AppLocalizations {
   /// **'Tetap logout'**
   String get bejelujorLogoutPendingConfirm;
 
+  /// No description provided for @bejelujorRenameTreeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti nama silsilah'**
+  String get bejelujorRenameTreeTitle;
+
+  /// No description provided for @bejelujorRenameTreeSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get bejelujorRenameTreeSave;
+
+  /// No description provided for @bejelujorRenameTreeTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama maksimal 120 huruf ya.'**
+  String get bejelujorRenameTreeTooLong;
+
   /// No description provided for @bejelujorAddRelation.
   ///
   /// In id, this message translates to:

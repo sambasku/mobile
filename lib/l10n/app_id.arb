@@ -7646,6 +7646,9 @@
     }
   },
   "bejelujorLogoutPendingConfirm": "Tetap logout",
+  "bejelujorRenameTreeTitle": "Ganti nama silsilah",
+  "bejelujorRenameTreeSave": "Simpan",
+  "bejelujorRenameTreeTooLong": "Nama maksimal 120 huruf ya.",
   "bejelujorAddRelation": "Tambah relasi",
   "bejelujorChildPickPartner": "Anak ini dari pasangan yang mana?",
   "@bejelujorChildPickPartner": {

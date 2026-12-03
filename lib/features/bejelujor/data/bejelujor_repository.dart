@@ -142,13 +142,28 @@ ORDER BY t.updated_at DESC
     return _treeFromRow(rows.first);
   }
 
+  /// Ganti judul. Silsilah online juga mengirim op `tree` ke server.
   Future<void> updateTreeTitle(String treeId, String title) async {
-    await _raw.update(
-      'trees',
-      {'title': title.trim(), 'updated_at': _nowIso()},
-      where: 'id = ?',
-      whereArgs: [treeId],
-    );
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(title, 'title', 'tidak boleh kosong');
+    }
+    await _raw.transaction((txn) async {
+      await txn.update(
+        'trees',
+        {'title': trimmed, 'updated_at': _nowIso()},
+        where: 'id = ?',
+        whereArgs: [treeId],
+      );
+      await _enqueue(
+        txn,
+        treeId: treeId,
+        entity: 'tree',
+        entityKey: treeId,
+        action: 'upsert',
+        fields: {'title': trimmed},
+      );
+    });
   }
 
   /// Tandai atau batalkan status bercerai antara [personA] dan [personB].

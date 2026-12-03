@@ -49,6 +49,17 @@ class BejelujorSyncEngine {
   Future<void> flush(String treeId) =>
       _track(treeId, () => _serial(() => _flush(treeId)));
 
+  /// Tarik perubahan server, lalu kirim perubahan lokal. Error tidak dilempar
+  /// ke pemanggil (mis. saat dibuka dari UI); dilaporkan lewat [notices].
+  Future<void> syncNow(String treeId) async {
+    try {
+      await pull(treeId);
+      await flush(treeId);
+    } catch (error) {
+      _report(error);
+    }
+  }
+
   Future<void> _track(String treeId, Future<void> Function() task) async {
     _running[treeId] = (_running[treeId] ?? 0) + 1;
     _emitActivity(treeId);
@@ -111,9 +122,16 @@ class BejelujorSyncEngine {
           // remote_rev hanya naik setelah halaman terakhir, supaya halaman
           // yang terputus diulang dari cursor lama (idempoten).
           if (!page.hasMore) {
+            final title = page.title;
             await txn.update(
               'trees',
-              {'remote_rev': page.rev, 'my_role': page.myRole},
+              {
+                'remote_rev': page.rev,
+                'my_role': page.myRole,
+                // Judul yang belum terkirim tetap menang atas server.
+                if (title != null && !pending.contains('tree|$treeId'))
+                  'title': title,
+              },
               where: 'id = ?',
               whereArgs: [treeId],
             );

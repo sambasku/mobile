@@ -26,6 +26,7 @@ import '../widgets/bejelujor_person_list_tab.dart';
 import '../widgets/bejelujor_person_sheet.dart';
 import '../widgets/bejelujor_tree_canvas_tab.dart';
 import '../widgets/bejelujor_person_search.dart';
+import '../widgets/bejelujor_rename_tree_sheet.dart';
 import '../widgets/bejelujor_sync_indicator.dart';
 import '../widgets/bejelujor_tree_overlay_bar.dart';
 import '../widgets/bejelujor_tree_view_switcher.dart';
@@ -50,13 +51,14 @@ class BejelujorTreePage extends HookConsumerWidget {
         BejelujorStorageMode.online;
 
     useEffect(() => focusPersonRequest.dispose, [focusPersonRequest]);
-    // Kirim perubahan yang tertunda saat silsilah online dibuka lagi.
+    // Tarik perubahan dari HP lain, lalu kirim yang tertunda, tiap silsilah
+    // online dibuka.
     useEffect(() {
       if (!isOnline) return null;
       unawaited(
         ref
             .read(bejelujorSyncEngineProvider.future)
-            .then((engine) => engine.scheduleFlush(treeId)),
+            .then((engine) => engine.syncNow(treeId)),
       );
       return null;
     }, [treeId, isOnline]);
@@ -164,6 +166,7 @@ class BejelujorTreePage extends HookConsumerWidget {
                 BejelujorTreeOverlayBar(
                   title: graph.tree.title,
                   showTitle: !canvasSelected,
+                  onPressTitle: () => _renameTree(context, ref, graph.tree),
                   focalPersonLabel: canvasSelected
                       ? _canvasOverlayPersonLabel(
                           graph,
@@ -437,6 +440,26 @@ class BejelujorTreePage extends HookConsumerWidget {
     ref.invalidate(bejelujorTreesProvider);
     if (context.mounted) {
       context.go('/bejelujor');
+    }
+  }
+
+  Future<void> _renameTree(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorTree tree,
+  ) async {
+    final title = await showBejelujorRenameTreeSheet(
+      context,
+      initialTitle: tree.title,
+    );
+    if (title == null || title == tree.title || !context.mounted) return;
+    final repo = await ref.read(bejelujorRepositoryProvider.future);
+    await repo.updateTreeTitle(treeId, title);
+    ref.invalidate(bejelujorTreesProvider);
+    _onGraphChanged(ref);
+    if (tree.storageMode == BejelujorStorageMode.online) {
+      final engine = await ref.read(bejelujorSyncEngineProvider.future);
+      engine.scheduleFlush(treeId);
     }
   }
 

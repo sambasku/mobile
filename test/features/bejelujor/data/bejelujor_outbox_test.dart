@@ -174,4 +174,33 @@ void main() {
       expect(fields, containsPair('place', 'Samarinda'));
     },
   );
+
+  test(
+    'ganti judul silsilah online menulis op tree dengan judul dipangkas',
+    () async {
+      final treeId = await createTree(BejelujorStorageMode.online);
+
+      await repo.updateTreeTitle(treeId, '  Keluarga Baru  ');
+
+      final tree = await repo.getTree(treeId);
+      expect(tree!.title, 'Keluarga Baru');
+      final rows = await outbox();
+      expect(rows, hasLength(1));
+      expect(rows.single['entity'], 'tree');
+      expect(rows.single['entity_key'], treeId);
+      expect(rows.single['action'], 'upsert');
+      expect(jsonDecode(rows.single['fields_json']! as String), {
+        'title': 'Keluarga Baru',
+      });
+    },
+  );
+
+  test('ganti judul silsilah lokal tidak menulis outbox', () async {
+    final treeId = await createTree(BejelujorStorageMode.local);
+
+    await repo.updateTreeTitle(treeId, 'Keluarga Lokal');
+
+    expect((await repo.getTree(treeId))!.title, 'Keluarga Lokal');
+    expect(await outbox(), isEmpty);
+  });
 }

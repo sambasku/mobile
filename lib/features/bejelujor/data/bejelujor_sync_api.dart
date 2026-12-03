@@ -88,6 +88,7 @@ class BejelujorPullResult {
     required this.hasMore,
     required this.nextSince,
     required this.rows,
+    this.title,
   });
 
   /// Rev tree saat query. Disimpan sebagai `remote_rev` setelah semua halaman.
@@ -97,6 +98,9 @@ class BejelujorPullResult {
 
   /// Lanjutkan dengan `since = nextSince` saat [hasMore].
   final int? nextSince;
+
+  /// Judul silsilah di server. Null kalau server belum mengirimnya.
+  final String? title;
 
   /// Kunci: `persons`, `families`, `family_children`, `events`.
   /// Baris dengan `deleted_at` tidak null adalah tombstone.
@@ -146,6 +150,7 @@ class BejelujorSyncApi {
           hasMore: data['has_more'] as bool,
           nextSince: (data['next_since'] as num?)?.toInt(),
           rows: {for (final t in _tables) t: _rows(data[t])},
+          title: data['title'] as String?,
         );
       });
 
