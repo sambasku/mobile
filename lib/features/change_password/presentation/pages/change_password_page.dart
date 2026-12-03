@@ -9,6 +9,7 @@ import '../../../../features/auth/presentation/providers/auth_status_providers.d
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../providers/change_password_providers.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_password_field.dart';
 
 /// Halaman ubah password (profil → menu "Ubah Password"). Sukses =
 /// SEMUA session ter-revoke backend: tampilkan dialog lalu logout paksa
@@ -106,23 +107,23 @@ class ChangePasswordPage extends HookConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          FTextField.password(
-            control: .managed(controller: oldPassword),
+          AppPasswordField(
+            controller: oldPassword,
             enabled: !state.isSubmitting,
             label: Text(l10n.passwordOldLabel),
             textInputAction: .next,
           ),
           const Gap(12),
-          FTextField.password(
-            control: .managed(controller: newPassword),
+          AppPasswordField(
+            controller: newPassword,
             enabled: !state.isSubmitting,
             label: Text(l10n.passwordNewLabel),
             hint: l10n.authPasswordHint,
             textInputAction: .next,
           ),
           const Gap(12),
-          FTextField.password(
-            control: .managed(controller: confirmPassword),
+          AppPasswordField(
+            controller: confirmPassword,
             enabled: !state.isSubmitting,
             label: Text(l10n.passwordConfirmNewLabel),
             textInputAction: .done,

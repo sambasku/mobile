@@ -10,6 +10,7 @@ import '../../../linked_accounts/presentation/providers/linked_accounts_provider
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../providers/set_password_providers.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_password_field.dart';
 
 /// Buat password pertama untuk akun OAuth. Dua kolom, bukti provider
 /// ulang, lalu logout karena semua refresh token dicabut.
@@ -158,16 +159,16 @@ class SetPasswordPage extends HookConsumerWidget {
                   ),
                   const Gap(12),
                 ],
-                FTextField.password(
-                  control: .managed(controller: newPassword),
+                AppPasswordField(
+                  controller: newPassword,
                   enabled: !state.isSubmitting,
                   label: Text(l10n.passwordNewLabel),
                   hint: l10n.authPasswordHint,
                   textInputAction: .next,
                 ),
                 const Gap(12),
-                FTextField.password(
-                  control: .managed(controller: confirmPassword),
+                AppPasswordField(
+                  controller: confirmPassword,
                   enabled: !state.isSubmitting,
                   label: Text(l10n.passwordConfirmNewLabel),
                   textInputAction: .done,

@@ -9,6 +9,7 @@ import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../providers/delete_account_providers.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_password_field.dart';
 
 /// Profil → Hapus akun. Sukses mengosongkan sesi lokal karena server
 /// sudah mencabut refresh token dan token perangkat.
@@ -101,8 +102,8 @@ class DeleteAccountPage extends HookConsumerWidget {
             ),
           ),
           const Gap(16),
-          FTextField.password(
-            control: .managed(controller: password),
+          AppPasswordField(
+            controller: password,
             enabled: !state.isSubmitting,
             label: Text(l10n.deleteAccountPasswordLabel),
             hint: l10n.deleteAccountPasswordHint,

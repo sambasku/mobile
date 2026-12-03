@@ -10,6 +10,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/widgets/app_version_label.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_password_field.dart';
 import '../../../about/about_router.dart';
 import '../../../report_bug/report_bug_router.dart';
 import '../../auth_router.dart';
@@ -194,8 +195,8 @@ class LoginPage extends HookConsumerWidget {
                 ],
               ),
               const Gap(12),
-              FTextField.password(
-                control: .managed(controller: password),
+              AppPasswordField(
+                controller: password,
                 enabled: !busy,
                 label: Text(AppLocalizations.of(context).authPasswordLabel),
                 textInputAction: .done,

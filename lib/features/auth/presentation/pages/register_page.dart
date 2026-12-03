@@ -14,6 +14,7 @@ import '../../../../shared/utils/phone_country.dart';
 import '../../../../shared/utils/phone_country_picker_sheet.dart';
 import '../../../../shared/utils/phone_national_digits_formatter.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/app_password_field.dart';
 import '../../../../shared/widgets/phone_country_flag.dart';
 import '../../auth_router.dart';
 import '../../domain/failures/auth_failure.dart';
@@ -301,16 +302,16 @@ class RegisterPage extends HookConsumerWidget {
                 ),
               ),
               const Gap(12),
-              FTextField.password(
-                control: .managed(controller: password),
+              AppPasswordField(
+                controller: password,
                 enabled: !state.isSubmitting,
                 label: Text(AppLocalizations.of(context).authPasswordLabel),
                 hint: AppLocalizations.of(context).authPasswordHint,
                 textInputAction: .next,
               ),
               const Gap(12),
-              FTextField.password(
-                control: .managed(controller: confirmPassword),
+              AppPasswordField(
+                controller: confirmPassword,
                 enabled: !state.isSubmitting,
                 label: Text(
                   AppLocalizations.of(context).authConfirmPasswordLabel,
