@@ -9416,7 +9416,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorTreeTitleHint => 'Nama silsilah';
 
   @override
-  String get bejelujorFirstPersonHint => 'Nama orang pertama (opsional)';
+  String get bejelujorFirstPersonHint => 'Nama orang pertama';
+
+  @override
+  String get bejelujorFirstPersonNameTooLong => 'Nama maksimal 200 huruf ya.';
 
   @override
   String get bejelujorCreateTree => 'Buat';
@@ -25233,7 +25236,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorTreeTitleHint => 'Nama silsilah';
 
   @override
-  String get bejelujorFirstPersonHint => 'Nama orang pertama (opsional)';
+  String get bejelujorFirstPersonHint => 'Nama orang pertama';
+
+  @override
+  String get bejelujorFirstPersonNameTooLong => 'Nama maksimal 200 huruf ya.';
 
   @override
   String get bejelujorCreateTree => 'Buat';
@@ -25497,13 +25503,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorLogoutPendingConfirm => 'Tetap logout';
 
   @override
-  String get bejelujorAddRelation => 'Tambah relasi';
-
-  @override
-  String get bejelujorChildPickPartner => 'Anak ini dari pasangan yang mana?';
-
-  @override
-  @override
   String get bejelujorRenameTreeTitle => 'Ganti nama silsilah';
 
   @override
@@ -25512,6 +25511,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorRenameTreeTooLong => 'Nama maksimal 120 huruf ya.';
 
+  @override
+  String get bejelujorAddRelation => 'Tambah relasi';
+
+  @override
+  String get bejelujorChildPickPartner => 'Anak ini dari pasangan yang mana?';
+
+  @override
   String get bejelujorRelationSpouse => 'Pasangan';
 
   @override

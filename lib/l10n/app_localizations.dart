@@ -16864,8 +16864,14 @@ abstract class AppLocalizations {
   /// No description provided for @bejelujorFirstPersonHint.
   ///
   /// In id, this message translates to:
-  /// **'Nama orang pertama (opsional)'**
+  /// **'Nama orang pertama'**
   String get bejelujorFirstPersonHint;
+
+  /// No description provided for @bejelujorFirstPersonNameTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama maksimal 200 huruf ya.'**
+  String get bejelujorFirstPersonNameTooLong;
 
   /// No description provided for @bejelujorCreateTree.
   ///

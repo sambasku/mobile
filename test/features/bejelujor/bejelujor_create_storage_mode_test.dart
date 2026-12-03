@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_database.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_repository.dart';
+import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_models.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -29,5 +30,23 @@ void main() {
       whereArgs: [tree.id],
     )).single;
     expect(row['storage_mode'], 'local');
+  });
+
+  test('createTree menyimpan jenis kelamin orang pertama', () async {
+    final tree = await repo.createTree(
+      title: 'Uji',
+      ownerUserId: null,
+      firstPersonName: 'Pak A',
+      firstPersonSex: BejelujorSex.male,
+    );
+
+    final row = (await db.raw.query(
+      'persons',
+      columns: ['name', 'sex'],
+      where: 'tree_id = ?',
+      whereArgs: [tree.id],
+    )).single;
+    expect(row['name'], 'Pak A');
+    expect(row['sex'], 'M');
   });
 }
