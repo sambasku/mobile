@@ -1,10 +1,43 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/network_providers.dart';
+import '../application/bejelujor_go_online.dart';
 import '../../auth/presentation/models/auth_status_state.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
 import '../domain/bejelujor_models.dart';
 import 'bejelujor_database.dart';
 import 'bejelujor_repository.dart';
+import 'bejelujor_sync_api.dart';
+import 'bejelujor_sync_engine.dart';
+import 'bejelujor_sync_status.dart';
+
+final bejelujorSyncApiProvider = Provider<BejelujorSyncApi>(
+  (ref) => BejelujorSyncApi(ref.watch(dioProvider)),
+);
+
+final bejelujorGoOnlineProvider = FutureProvider<BejelujorGoOnline>((
+  ref,
+) async {
+  final db = await ref.watch(bejelujorDatabaseProvider.future);
+  final engine = await ref.watch(bejelujorSyncEngineProvider.future);
+  return BejelujorGoOnline(
+    db: db,
+    api: ref.watch(bejelujorSyncApiProvider),
+    engine: engine,
+  );
+});
+
+final bejelujorSyncEngineProvider = FutureProvider<BejelujorSyncEngine>((
+  ref,
+) async {
+  final db = await ref.watch(bejelujorDatabaseProvider.future);
+  final engine = BejelujorSyncEngine(
+    db: db,
+    api: ref.watch(bejelujorSyncApiProvider),
+  );
+  ref.onDispose(engine.dispose);
+  return engine;
+});
 
 /// Null saat tamu. Silsilah tamu tidak terlihat oleh akun yang login.
 String? bejelujorOwnerUserId(AuthStatusState auth) {
@@ -34,6 +67,23 @@ final bejelujorTreesProvider = FutureProvider<List<BejelujorTreeSummary>>((
   final repo = await ref.watch(bejelujorRepositoryProvider.future);
   return repo.listTrees(ownerUserId: bejelujorOwnerUserId(auth));
 });
+
+/// Status sinkron satu silsilah. Dihitung ulang saat sync mulai/selesai dan
+/// saat graph berubah (edit lokal menambah op di outbox).
+final bejelujorSyncStatusProvider =
+    FutureProvider.family<BejelujorSyncStatus, String>((ref, treeId) async {
+      ref.watch(bejelujorGraphProvider(treeId));
+      final repo = await ref.watch(bejelujorRepositoryProvider.future);
+      final engine = await ref.watch(bejelujorSyncEngineProvider.future);
+      final sub = engine.activity
+          .where((id) => id == treeId)
+          .listen((_) => ref.invalidateSelf());
+      ref.onDispose(sub.cancel);
+      return BejelujorSyncStatus(
+        pending: await repo.countPendingOps(treeId: treeId),
+        syncing: engine.isSyncing(treeId),
+      );
+    });
 
 final bejelujorGraphProvider =
     FutureProvider.family<BejelujorGraphSnapshot, String>((ref, treeId) async {

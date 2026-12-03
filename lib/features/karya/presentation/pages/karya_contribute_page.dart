@@ -673,7 +673,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       ),
       const Gap(8),
       AttachmentImagesField(
-        enabled: !_busy,
+        busy: _busy,
         maxImages: 1,
         maxSizeMb: 5,
         lockedAspectRatio: isFilm

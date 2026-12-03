@@ -16,14 +16,18 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/gedcom_share_filename.dart';
 import '../../domain/bejelujor_models.dart';
+import '../../domain/bejelujor_storage_mode.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
 import '../widgets/bejelujor_add_relation_flow.dart';
 import '../widgets/bejelujor_delete_person_flow.dart';
+import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_person_list_tab.dart';
 import '../widgets/bejelujor_person_sheet.dart';
 import '../widgets/bejelujor_tree_canvas_tab.dart';
 import '../widgets/bejelujor_person_search.dart';
+import '../widgets/bejelujor_rename_tree_sheet.dart';
+import '../widgets/bejelujor_sync_indicator.dart';
 import '../widgets/bejelujor_tree_overlay_bar.dart';
 import '../widgets/bejelujor_tree_view_switcher.dart';
 
@@ -41,8 +45,23 @@ class BejelujorTreePage extends HookConsumerWidget {
     final focusPersonRequest = useMemoized(() => ValueNotifier<String?>(null));
     final canvasSelectedPersonId = useState<String?>(null);
     final graphAsync = ref.watch(bejelujorGraphProvider(treeId));
+    final syncStatus = ref.watch(bejelujorSyncStatusProvider(treeId));
+    final isOnline =
+        graphAsync.asData?.value.tree.storageMode ==
+        BejelujorStorageMode.online;
 
     useEffect(() => focusPersonRequest.dispose, [focusPersonRequest]);
+    // Tarik perubahan dari HP lain, lalu kirim yang tertunda, tiap silsilah
+    // online dibuka.
+    useEffect(() {
+      if (!isOnline) return null;
+      unawaited(
+        ref
+            .read(bejelujorSyncEngineProvider.future)
+            .then((engine) => engine.syncNow(treeId)),
+      );
+      return null;
+    }, [treeId, isOnline]);
 
     final overlayDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -147,6 +166,7 @@ class BejelujorTreePage extends HookConsumerWidget {
                 BejelujorTreeOverlayBar(
                   title: graph.tree.title,
                   showTitle: !canvasSelected,
+                  onPressTitle: () => _renameTree(context, ref, graph.tree),
                   focalPersonLabel: canvasSelected
                       ? _canvasOverlayPersonLabel(
                           graph,
@@ -168,7 +188,19 @@ class BejelujorTreePage extends HookConsumerWidget {
                   onDelete: () => _confirmDeleteTree(context, ref),
                   onShare: () => _exportGedcom(context, ref),
                   onImport: () => _importGedcom(context, ref),
+                  onGoOnline: _canGoOnline(graph, ref)
+                      ? () => startGoOnlineFlow(context, ref, graph.tree.id)
+                      : null,
                 ),
+                if (syncStatus.asData?.value case final status?)
+                  Positioned(
+                    top: listTop + 4,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: BejelujorSyncIndicator(status: status),
+                    ),
+                  ),
                 Positioned(
                   right: 12,
                   bottom: 0,
@@ -409,6 +441,32 @@ class BejelujorTreePage extends HookConsumerWidget {
     if (context.mounted) {
       context.go('/bejelujor');
     }
+  }
+
+  Future<void> _renameTree(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorTree tree,
+  ) async {
+    final title = await showBejelujorRenameTreeSheet(
+      context,
+      initialTitle: tree.title,
+    );
+    if (title == null || title == tree.title || !context.mounted) return;
+    final repo = await ref.read(bejelujorRepositoryProvider.future);
+    await repo.updateTreeTitle(treeId, title);
+    ref.invalidate(bejelujorTreesProvider);
+    _onGraphChanged(ref);
+    if (tree.storageMode == BejelujorStorageMode.online) {
+      final engine = await ref.read(bejelujorSyncEngineProvider.future);
+      engine.scheduleFlush(treeId);
+    }
+  }
+
+  /// Tombol "Jadikan online" hanya untuk silsilah lokal milik akun yang login.
+  bool _canGoOnline(BejelujorGraphSnapshot graph, WidgetRef ref) {
+    final isAuth = ref.watch(authStatusProvider).asData?.value.isAuth ?? false;
+    return isAuth && graph.tree.storageMode == BejelujorStorageMode.local;
   }
 
   Future<void> _importGedcom(BuildContext context, WidgetRef ref) async {

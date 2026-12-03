@@ -8,7 +8,6 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
-import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
@@ -16,8 +15,12 @@ import '../../../user_profile/presentation/widgets/profile_activity_section.dart
 import '../../bejelujor_router.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
+import '../widgets/bejelujor_create_tree_sheet.dart';
+import '../widgets/bejelujor_go_online_flow.dart';
+import '../widgets/bejelujor_storage_mode_sheet.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../domain/bejelujor_models.dart';
+import '../../domain/bejelujor_storage_mode.dart';
 
 const _bejelujorHeroAsset = 'assets/images/bejelujor/hero.webp';
 
@@ -136,78 +139,28 @@ class BejelujorHubPage extends ConsumerWidget {
   }
 
   Future<void> _openCreateTreeSheet(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final titleCtrl = TextEditingController();
-    final firstCtrl = TextEditingController();
-
-    final ok = await showModalBottomSheet<bool>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (sheetContext) {
-        final viewInsets = MediaQuery.viewInsetsOf(sheetContext).bottom;
-        final bottomPad = MediaQuery.paddingOf(sheetContext).bottom;
-        final theme = sheetContext.theme;
-        return KeyboardDismissExclusion(
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                12,
-                12,
-                12,
-                12 + viewInsets + bottomPad,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l10n.bejelujorNewTree,
-                      style: theme.typography.body.lg.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const Gap(12),
-                    FTextField(
-                      control: FTextFieldControl.managed(
-                        controller: titleCtrl,
-                        onChange: (_) {},
-                      ),
-                      hint: l10n.bejelujorTreeTitleHint,
-                    ),
-                    const Gap(8),
-                    FTextField(
-                      control: FTextFieldControl.managed(
-                        controller: firstCtrl,
-                        onChange: (_) {},
-                      ),
-                      hint: l10n.bejelujorFirstPersonHint,
-                    ),
-                    const Gap(12),
-                    FButton(
-                      onPress: () => Navigator.pop(sheetContext, true),
-                      child: Text(l10n.bejelujorCreateTree),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-
-    if (ok != true || !context.mounted) return;
-    final repo = await ref.read(bejelujorRepositoryProvider.future);
     final auth = await ref.read(authStatusProvider.future);
+    if (!context.mounted) return;
+    final storageMode = await showBejelujorStorageModeSheet(
+      context,
+      loggedIn: auth.isAuth,
+    );
+    if (storageMode == null || !context.mounted) return;
+    final draft = await showBejelujorCreateTreeSheet(context);
+    if (draft == null || !context.mounted) return;
+    final repo = await ref.read(bejelujorRepositoryProvider.future);
+    // Selalu dibuat lokal dulu. Online = naik lewat alur jadikan online.
     final tree = await repo.createTree(
-      title: titleCtrl.text,
-      firstPersonName: firstCtrl.text,
+      title: draft.title,
+      firstPersonName: draft.firstPersonName,
+      firstPersonSex: draft.firstPersonSex,
       ownerUserId: bejelujorOwnerUserId(auth),
     );
     ref.invalidate(bejelujorTreesProvider);
+    if (storageMode == BejelujorStorageMode.online && context.mounted) {
+      // Gagal tetap membiarkan silsilah lokal; tree page dibuka seperti biasa.
+      await startGoOnlineFlow(context, ref, tree.id);
+    }
     if (context.mounted) {
       context.push(BejelujorRouter.treePath(tree.id));
     }

@@ -839,7 +839,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
   /// upload segera, thumbnail + status + hapus, preview fullscreen.
   Widget _imagesField() {
     return AttachmentImagesField(
-      enabled: !_busy,
+      busy: _busy,
       maxImages: _maxImages,
       maxSizeMb: 5,
       images: _images,

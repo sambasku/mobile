@@ -16,6 +16,7 @@ import '../../domain/failures/auth_failure.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/info_bottom_sheet.dart';
+import '../../../../shared/widgets/app_password_field.dart';
 
 const _resendCooldown = Duration(minutes: 2);
 
@@ -219,16 +220,16 @@ class ResetPasswordPage extends HookConsumerWidget {
             ),
             const Gap(12),
           ],
-          FTextField.password(
-            control: .managed(controller: newPassword),
+          AppPasswordField(
+            controller: newPassword,
             enabled: !state.isSubmitting,
             label: Text(AppLocalizations.of(context).authNewPasswordTitle),
             hint: AppLocalizations.of(context).authPasswordHint,
             textInputAction: .next,
           ),
           const Gap(12),
-          FTextField.password(
-            control: .managed(controller: confirmPassword),
+          AppPasswordField(
+            controller: confirmPassword,
             enabled: !state.isSubmitting,
             label: Text(AppLocalizations.of(context).authConfirmNewPassword),
             textInputAction: .done,

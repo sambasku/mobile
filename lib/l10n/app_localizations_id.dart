@@ -9416,7 +9416,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorTreeTitleHint => 'Nama silsilah';
 
   @override
-  String get bejelujorFirstPersonHint => 'Nama orang pertama (opsional)';
+  String get bejelujorFirstPersonHint => 'Nama orang pertama';
+
+  @override
+  String get bejelujorFirstPersonNameTooLong => 'Nama maksimal 200 huruf ya.';
 
   @override
   String get bejelujorCreateTree => 'Buat';
@@ -9607,6 +9610,86 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorTransferFormatSoon => 'Segera hadir';
+
+  @override
+  String get bejelujorStorageModeTitle => 'Simpan silsilah di mana?';
+
+  @override
+  String get bejelujorStorageModeLocal => 'Di HP';
+
+  @override
+  String get bejelujorStorageModeLocalDesc =>
+      'Hanya tersimpan di perangkat ini.';
+
+  @override
+  String get bejelujorStorageModeOnline => 'Online';
+
+  @override
+  String get bejelujorStorageModeSoon => 'Segera hadir';
+
+  @override
+  String get bejelujorStorageModeOnlineDesc =>
+      'Bisa dibuka dan diubah dari akun ini di HP lain.';
+
+  @override
+  String get bejelujorStorageModeLoginRequired =>
+      'Login dulu untuk membuat silsilah online.';
+
+  @override
+  String get bejelujorGoOnlineTooltip => 'Jadikan online';
+
+  @override
+  String get bejelujorGoOnlineTitle => 'Jadikan online?';
+
+  @override
+  String get bejelujorGoOnlineBody =>
+      'Seluruh isi silsilah dikirim ke server. Setelah itu, perubahan tersinkron otomatis ke akun ini.';
+
+  @override
+  String get bejelujorGoOnlineConfirm => 'Jadikan online';
+
+  @override
+  String get bejelujorGoOnlineDone => 'Silsilah sekarang online.';
+
+  @override
+  String get bejelujorGoOnlineErrorNetwork =>
+      'Tidak ada koneksi. Silsilah tetap lokal, coba lagi saat online.';
+
+  @override
+  String get bejelujorGoOnlineErrorTooLarge =>
+      'Silsilah terlalu besar untuk diunggah (maks 2.000 orang). Silsilah tetap lokal.';
+
+  @override
+  String get bejelujorGoOnlineErrorGeneric =>
+      'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
+
+  @override
+  String get bejelujorSyncSyncing => 'Menyinkronkan';
+
+  @override
+  String bejelujorSyncPending(int count) {
+    return '$count perubahan belum terkirim';
+  }
+
+  @override
+  String get bejelujorLogoutPendingTitle => 'Ada perubahan belum terkirim';
+
+  @override
+  String bejelujorLogoutPendingBody(int count) {
+    return '$count perubahan silsilah belum terkirim. Perubahan itu tetap tersimpan di HP ini dan terkirim saat kamu login lagi dengan akun ini, lalu membuka silsilahnya.';
+  }
+
+  @override
+  String get bejelujorLogoutPendingConfirm => 'Tetap logout';
+
+  @override
+  String get bejelujorRenameTreeTitle => 'Ganti nama silsilah';
+
+  @override
+  String get bejelujorRenameTreeSave => 'Simpan';
+
+  @override
+  String get bejelujorRenameTreeTooLong => 'Nama maksimal 120 huruf ya.';
 
   @override
   String get bejelujorAddRelation => 'Tambah relasi';
@@ -10427,6 +10510,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get culinaryFormNameTooShort => 'Nama minimal 3 huruf ya.';
+
+  @override
+  String get culinaryFormNameTooLong => 'Nama maksimal 120 huruf ya.';
+
+  @override
+  String get culinaryFormIngredientTooLong =>
+      'Satu bahan maksimal 120 huruf. Pendekkan atau pecah dengan koma.';
 
   @override
   String get culinaryFormLinkIntro =>
@@ -25153,7 +25243,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorTreeTitleHint => 'Nama silsilah';
 
   @override
-  String get bejelujorFirstPersonHint => 'Nama orang pertama (opsional)';
+  String get bejelujorFirstPersonHint => 'Nama orang pertama';
+
+  @override
+  String get bejelujorFirstPersonNameTooLong => 'Nama maksimal 200 huruf ya.';
 
   @override
   String get bejelujorCreateTree => 'Buat';
@@ -25344,6 +25437,86 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorTransferFormatSoon => 'Segera hadir';
+
+  @override
+  String get bejelujorStorageModeTitle => 'Simpan silsilah di mana?';
+
+  @override
+  String get bejelujorStorageModeLocal => 'Di HP';
+
+  @override
+  String get bejelujorStorageModeLocalDesc =>
+      'Hanya tersimpan di perangkat ini.';
+
+  @override
+  String get bejelujorStorageModeOnline => 'Online';
+
+  @override
+  String get bejelujorStorageModeSoon => 'Segera hadir';
+
+  @override
+  String get bejelujorStorageModeOnlineDesc =>
+      'Bisa dibuka dan diubah dari akun ini di HP lain.';
+
+  @override
+  String get bejelujorStorageModeLoginRequired =>
+      'Login dulu untuk membuat silsilah online.';
+
+  @override
+  String get bejelujorGoOnlineTooltip => 'Jadikan online';
+
+  @override
+  String get bejelujorGoOnlineTitle => 'Jadikan online?';
+
+  @override
+  String get bejelujorGoOnlineBody =>
+      'Seluruh isi silsilah dikirim ke server. Setelah itu, perubahan tersinkron otomatis ke akun ini.';
+
+  @override
+  String get bejelujorGoOnlineConfirm => 'Jadikan online';
+
+  @override
+  String get bejelujorGoOnlineDone => 'Silsilah sekarang online.';
+
+  @override
+  String get bejelujorGoOnlineErrorNetwork =>
+      'Tidak ada koneksi. Silsilah tetap lokal, coba lagi saat online.';
+
+  @override
+  String get bejelujorGoOnlineErrorTooLarge =>
+      'Silsilah terlalu besar untuk diunggah (maks 2.000 orang). Silsilah tetap lokal.';
+
+  @override
+  String get bejelujorGoOnlineErrorGeneric =>
+      'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
+
+  @override
+  String get bejelujorSyncSyncing => 'Menyinkronkan';
+
+  @override
+  String bejelujorSyncPending(int count) {
+    return '$count perubahan belum terkirim';
+  }
+
+  @override
+  String get bejelujorLogoutPendingTitle => 'Ada perubahan belum terkirim';
+
+  @override
+  String bejelujorLogoutPendingBody(int count) {
+    return '$count perubahan silsilah belum terkirim. Perubahan itu tetap tersimpan di HP ini dan terkirim saat kamu login lagi dengan akun ini, lalu membuka silsilahnya.';
+  }
+
+  @override
+  String get bejelujorLogoutPendingConfirm => 'Tetap logout';
+
+  @override
+  String get bejelujorRenameTreeTitle => 'Ganti nama silsilah';
+
+  @override
+  String get bejelujorRenameTreeSave => 'Simpan';
+
+  @override
+  String get bejelujorRenameTreeTooLong => 'Nama maksimal 120 huruf ya.';
 
   @override
   String get bejelujorAddRelation => 'Tambah relasi';
@@ -26164,6 +26337,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get culinaryFormNameTooShort => 'Nama minimal 3 huruf ya.';
+
+  @override
+  String get culinaryFormNameTooLong => 'Nama maksimal 120 huruf ya.';
+
+  @override
+  String get culinaryFormIngredientTooLong =>
+      'Satu bahan maksimal 120 huruf. Pendekkan atau pecah dengan koma.';
 
   @override
   String get culinaryFormLinkIntro =>

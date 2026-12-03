@@ -154,7 +154,7 @@ class _CuisineAddPhotoPageState extends ConsumerState<CuisineAddPhotoPage> {
                 Text(l10n.cuisineAddPhotoIntro),
                 const Gap(16),
                 AttachmentImagesField(
-                  enabled: !_busy,
+                  busy: _busy,
                   maxImages: _maxImages,
                   maxSizeMb: 5,
                   images: _images,

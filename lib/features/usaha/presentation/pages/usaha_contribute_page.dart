@@ -886,7 +886,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
           // (AttachmentImagesField kanonik: sheet kamera/galeri, upload
           // segera, thumbnail + status upload + hapus di pojok).
           AttachmentImagesField(
-            enabled: !_submitting,
+            busy: _submitting,
             maxImages: 1,
             maxSizeMb: 5,
             images: _cover,

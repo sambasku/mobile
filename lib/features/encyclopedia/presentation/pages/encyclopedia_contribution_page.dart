@@ -653,7 +653,7 @@ class _EncyclopediaContributionPageState
             ),
             const Gap(6),
             AttachmentImagesField(
-              enabled: !_submitting,
+              busy: _submitting,
               maxImages: 1,
               maxSizeMb: 5,
               lockedAspectRatio: _kCoverAspect,

@@ -24,6 +24,8 @@ import '../../../jinye/jinye_router.dart';
 import '../../../user_profile/presentation/providers/user_profile_providers.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../../achievement/presentation/providers/achievement_providers.dart';
+import '../../../bejelujor/data/bejelujor_providers.dart';
+import '../../../bejelujor/presentation/widgets/bejelujor_logout_pending_sheet.dart';
 import '../../../../core/network/failover/api_host_resolver.dart';
 import '../../../../core/widgets/app_version_label.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -295,6 +297,20 @@ class ProfilePage extends HookConsumerWidget {
                               onPress: state.isLoggingOut
                                   ? null
                                   : () async {
+                                      final repo = await ref.read(
+                                        bejelujorRepositoryProvider.future,
+                                      );
+                                      final pending = await repo
+                                          .countPendingOps();
+                                      if (pending > 0) {
+                                        if (!context.mounted) return;
+                                        final proceed =
+                                            await confirmBejelujorLogoutPending(
+                                              context,
+                                              pending: pending,
+                                            );
+                                        if (!proceed) return;
+                                      }
                                       await ref
                                           .read(authStatusProvider.notifier)
                                           .logout();
@@ -465,11 +481,7 @@ class _JinyeComposeQuoteCta extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
             child: Row(
               children: [
-                Icon(
-                  FLucideIcons.quote,
-                  size: 16,
-                  color: theme.colors.primary,
-                ),
+                Icon(FLucideIcons.quote, size: 16, color: theme.colors.primary),
                 const Gap(10),
                 Expanded(
                   child: Text(

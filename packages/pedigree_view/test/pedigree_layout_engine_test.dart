@@ -817,4 +817,81 @@ void main() {
       }
     }
   });
+
+  test('two husbands sit beside the wife, lines touch the photos', () {
+    final graph = PedigreeGraphData(
+      nodes: {
+        'h1': const PedigreeNodeData(id: 'h1', primaryLabel: 'Sukarni'),
+        'w': const PedigreeNodeData(id: 'w', primaryLabel: 'Nurjanah'),
+        'h2': const PedigreeNodeData(id: 'h2', primaryLabel: 'Komar'),
+        'dad': const PedigreeNodeData(id: 'dad', primaryLabel: 'Ayah'),
+        'c1': const PedigreeNodeData(id: 'c1', primaryLabel: 'Rafif'),
+        'c2': const PedigreeNodeData(id: 'c2', primaryLabel: 'Tiri'),
+      },
+      families: const [
+        PedigreeFamilyData(id: 'f1', partner1Id: 'h1', partner2Id: 'w'),
+        PedigreeFamilyData(id: 'f2', partner1Id: 'h2', partner2Id: 'w'),
+        PedigreeFamilyData(id: 'f_dad', partner1Id: 'dad'),
+      ],
+      childLinks: const [
+        PedigreeChildLinkData(familyId: 'f1', personId: 'c1'),
+        PedigreeChildLinkData(familyId: 'f2', personId: 'c2'),
+        PedigreeChildLinkData(familyId: 'f_dad', personId: 'h1'),
+      ],
+    );
+
+    final layout = PedigreeLayoutEngine.build(
+      graph: graph,
+      focalPersonId: 'c1',
+    )!;
+    final tl = layout.nodeTopLeft;
+    final row = ['h1', 'w', 'h2']
+      ..sort((a, b) => tl[a]!.dx.compareTo(tl[b]!.dx));
+    expect(row[1], 'w');
+    expect((tl['h1']!.dy - tl['w']!.dy).abs(), lessThan(0.5));
+    expect((tl['h2']!.dy - tl['w']!.dy).abs(), lessThan(0.5));
+    expect(tl['dad']!.dy, lessThan(tl['h1']!.dy));
+    final dadCenter = tl['dad']!.dx + kPedigreeNodeWidth / 2;
+    final h1Center = tl['h1']!.dx + kPedigreeNodeWidth / 2;
+    expect((dadCenter - h1Center).abs(), lessThan(kPedigreeNodeWidth));
+
+    double avatarCenter(String id) => tl[id]!.dx + kPedigreeNodeWidth / 2;
+    final half = kPedigreeAvatarOuterSize / 2;
+    final midY = kPedigreeAvatarBandHeight / 2;
+
+    for (final pair in [
+      ['h1', 'w'],
+      ['h2', 'w'],
+    ]) {
+      final seg = layout.segments.singleWhere(
+        (s) => s.spouseIds.toSet().containsAll(pair),
+      );
+      expect((seg.a.dy - seg.b.dy).abs(), lessThan(0.5));
+      final left = tl[pair[0]]!.dx <= tl[pair[1]]!.dx ? pair[0] : pair[1];
+      final right = left == pair[0] ? pair[1] : pair[0];
+      expect(seg.a.dx, closeTo(avatarCenter(left) + half, 0.1));
+      expect(seg.b.dx, closeTo(avatarCenter(right) - half, 0.1));
+      expect(seg.a.dy, closeTo(tl[left]!.dy + midY, 0.1));
+    }
+
+    for (final seg in layout.segments.where((s) => s.spouseIds.isNotEmpty)) {
+      expect((seg.a.dy - seg.b.dy).abs(), lessThan(0.5));
+    }
+    for (final seg in layout.segments) {
+      final kids = seg.childIds.toSet();
+      expect(kids.containsAll({'c1', 'c2'}), isFalse);
+    }
+  });
+
+  test('card is wider than the photo and height matches the content', () {
+    expect(kPedigreeNodeWidth, 104);
+    expect(kPedigreeNodeWidth, greaterThan(kPedigreeAvatarOuterSize));
+    expect(
+      kPedigreeNodeHeight,
+      kPedigreeAvatarBandHeight +
+          kPedigreeLabelGap +
+          kPedigreePrimaryLabelHeight +
+          kPedigreeSecondaryLabelHeight,
+    );
+  });
 }

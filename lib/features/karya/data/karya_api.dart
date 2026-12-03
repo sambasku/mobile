@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import '../../../core/network/api_error_text.dart';
 import '../../../core/utils/https_url.dart';
 import '../domain/karya.dart';
 
@@ -380,22 +381,14 @@ String karyaErrorMessage(Object error) {
   if (error is DioException) {
     final data = error.response?.data;
     if (data is Map) {
-      final errors = data['errors'];
-      if (errors is List && errors.isNotEmpty) {
-        final parts = <String>[];
-        for (final row in errors) {
-          if (row is! Map) continue;
-          final message = row['message'];
-          if (message is String && message.trim().isNotEmpty) {
-            parts.add(message.trim());
-          }
-        }
-        if (parts.isNotEmpty) return parts.join('\n');
-      }
-      final message = data['message'];
-      if (message is String && message.trim().isNotEmpty) {
-        return message.trim();
-      }
+      final text = apiErrorText(
+        {
+          'details': data['details'] ?? data['errors'],
+          'message': data['message'],
+        },
+        '',
+      );
+      if (text.isNotEmpty) return text;
     }
   }
   return '';

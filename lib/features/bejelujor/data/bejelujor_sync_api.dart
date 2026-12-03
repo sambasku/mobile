@@ -1,0 +1,211 @@
+import 'package:dio/dio.dart';
+
+/// Gagal dari API sinkronisasi. [code] = `error_code` dari server, atau
+/// fallback dari HTTP status. Pesan untuk user dibuat di UI lewat ARB.
+class BejelujorSyncException implements Exception {
+  BejelujorSyncException(this.code);
+
+  final String code;
+
+  @override
+  String toString() => 'BejelujorSyncException($code)';
+}
+
+/// Isi snapshot untuk `POST /trees` (silsilah lokal yang naik ke online).
+class BejelujorSyncSnapshot {
+  const BejelujorSyncSnapshot({
+    required this.tree,
+    required this.persons,
+    required this.families,
+    required this.familyChildren,
+    required this.events,
+  });
+
+  /// Berisi `id` dan `title`.
+  final Map<String, Object?> tree;
+  final List<Map<String, Object?>> persons;
+  final List<Map<String, Object?>> families;
+  final List<Map<String, Object?>> familyChildren;
+  final List<Map<String, Object?>> events;
+
+  Map<String, Object?> toJson() => {
+    'tree': tree,
+    'persons': persons,
+    'families': families,
+    'family_children': familyChildren,
+    'events': events,
+  };
+}
+
+/// Satu op di `POST /trees/:id/ops`. Field yang null tidak ikut dikirim.
+class BejelujorSyncOp {
+  const BejelujorSyncOp({
+    required this.opId,
+    required this.entity,
+    required this.action,
+    this.id,
+    this.familyId,
+    this.personId,
+    this.baseRev = 0,
+    this.fields,
+  });
+
+  final String opId;
+
+  /// `person | family | family_child | event`.
+  final String entity;
+
+  /// `upsert | delete`.
+  final String action;
+
+  /// Untuk entity selain family_child.
+  final String? id;
+
+  /// Khusus family_child.
+  final String? familyId;
+  final String? personId;
+  final int baseRev;
+
+  /// Hanya kolom yang berubah. Null berarti kolom dikosongkan.
+  final Map<String, Object?>? fields;
+
+  Map<String, Object?> toJson() => {
+    'op_id': opId,
+    'entity': entity,
+    'action': action,
+    if (id != null) 'id': id,
+    if (familyId != null) 'family_id': familyId,
+    if (personId != null) 'person_id': personId,
+    'base_rev': baseRev,
+    if (fields != null) 'fields': fields,
+  };
+}
+
+class BejelujorPullResult {
+  const BejelujorPullResult({
+    required this.rev,
+    required this.myRole,
+    required this.hasMore,
+    required this.nextSince,
+    required this.rows,
+    this.title,
+  });
+
+  /// Rev tree saat query. Disimpan sebagai `remote_rev` setelah semua halaman.
+  final int rev;
+  final String myRole;
+  final bool hasMore;
+
+  /// Lanjutkan dengan `since = nextSince` saat [hasMore].
+  final int? nextSince;
+
+  /// Judul silsilah di server. Null kalau server belum mengirimnya.
+  final String? title;
+
+  /// Kunci: `persons`, `families`, `family_children`, `events`.
+  /// Baris dengan `deleted_at` tidak null adalah tombstone.
+  final Map<String, List<Map<String, Object?>>> rows;
+}
+
+class BejelujorPushResult {
+  const BejelujorPushResult({
+    required this.rev,
+    required this.applied,
+    required this.rejected,
+  });
+
+  final int rev;
+  final List<String> applied;
+  final List<({String opId, String code})> rejected;
+}
+
+/// Klien `/api/v1/bejelujor/trees`. Error dipetakan ke [BejelujorSyncException].
+class BejelujorSyncApi {
+  BejelujorSyncApi(this._dio);
+
+  final Dio _dio;
+
+  static const _base = '/api/v1/bejelujor';
+  static const _tables = ['persons', 'families', 'family_children', 'events'];
+
+  /// 201 -> rev. 409 `TREE_EXISTS` -> exception (pemilik sama menganggap sukses).
+  Future<int> createTree(BejelujorSyncSnapshot snapshot) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '$_base/trees',
+      data: snapshot.toJson(),
+    );
+    return (_data(res)['rev'] as num).toInt();
+  });
+
+  Future<BejelujorPullResult> pull(String treeId, {required int since}) =>
+      _guard(() async {
+        final res = await _dio.get<Map<String, dynamic>>(
+          '$_base/trees/${_id(treeId)}/changes',
+          queryParameters: {'since': since},
+        );
+        final data = _data(res);
+        return BejelujorPullResult(
+          rev: (data['rev'] as num).toInt(),
+          myRole: data['my_role'] as String,
+          hasMore: data['has_more'] as bool,
+          nextSince: (data['next_since'] as num?)?.toInt(),
+          rows: {for (final t in _tables) t: _rows(data[t])},
+          title: data['title'] as String?,
+        );
+      });
+
+  Future<BejelujorPushResult> push(String treeId, List<BejelujorSyncOp> ops) =>
+      _guard(() async {
+        final res = await _dio.post<Map<String, dynamic>>(
+          '$_base/trees/${_id(treeId)}/ops',
+          data: {
+            'ops': [for (final op in ops) op.toJson()],
+          },
+        );
+        final data = _data(res);
+        return BejelujorPushResult(
+          rev: (data['rev'] as num).toInt(),
+          applied: (data['applied'] as List).cast<String>(),
+          rejected: [
+            for (final r in data['rejected'] as List)
+              (opId: (r as Map)['op_id'] as String, code: r['code'] as String),
+          ],
+        );
+      });
+
+  Future<void> deleteTree(String treeId) => _guard(() async {
+    await _dio.delete<Map<String, dynamic>>('$_base/trees/${_id(treeId)}');
+  });
+
+  String _id(String treeId) => Uri.encodeComponent(treeId);
+
+  Map<String, dynamic> _data(Response<Map<String, dynamic>> res) {
+    final data = res.data?['data'];
+    if (data is! Map<String, dynamic>) {
+      throw BejelujorSyncException('INVALID_RESPONSE');
+    }
+    return data;
+  }
+
+  List<Map<String, Object?>> _rows(Object? raw) => [
+    for (final r in (raw as List?) ?? const <Object?>[])
+      Map<String, Object?>.from(r as Map),
+  ];
+
+  Future<T> _guard<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on DioException catch (e) {
+      throw BejelujorSyncException(_codeOf(e));
+    }
+  }
+
+  String _codeOf(DioException e) {
+    final body = e.response?.data;
+    if (body is Map && body['error_code'] is String) {
+      return body['error_code'] as String;
+    }
+    if (e.response == null) return 'NETWORK';
+    return e.response?.statusCode == 404 ? 'TREE_NOT_FOUND' : 'UNKNOWN';
+  }
+}

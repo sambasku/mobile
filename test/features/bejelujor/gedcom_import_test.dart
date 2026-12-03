@@ -40,6 +40,43 @@ void main() {
       expect(person.contacts.single.value, '0812');
     });
 
+    test('_MSTAT former menandai perkawinan selesai', () {
+      final draft = GedcomParser().parse('''
+0 HEAD
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Sukarni
+1 SEX M
+0 @I2@ INDI
+1 NAME Nurjanah
+1 SEX F
+0 @F@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 MARR
+1 _MSTAT former
+0 TRLR
+''');
+      expect(draft.families.single.divorced, isTrue);
+
+      final current = GedcomParser().parse('''
+0 HEAD
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Komar
+1 SEX M
+0 @I2@ INDI
+1 NAME Nurjanah
+1 SEX F
+0 @F@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 _MSTAT current
+0 TRLR
+''');
+      expect(current.families.single.divorced, isFalse);
+    });
+
     test('Unknown dan BOM jadi nama kosong', () {
       final draft = GedcomParser().parse(
         '\uFEFF0 @I1@ INDI\r\n1 NAME Unknown\r\n1 SEX U\r\n',

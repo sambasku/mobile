@@ -236,6 +236,13 @@ class GedcomParser {
           ));
         case 'DIV':
           family.divorced = true;
+        case '_MSTAT':
+          final status = kid.value.trim().toLowerCase();
+          if (status == 'former' ||
+              status == 'deceased' ||
+              status == 'divorced') {
+            family.divorced = true;
+          }
         case 'MARR':
           family.marriageDate ??= _eventText(kid, 'DATE', 120);
           family.marriagePlace ??= _eventText(kid, 'PLAC', 200);

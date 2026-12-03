@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class PlaceContributionException implements Exception {
   const PlaceContributionException(this.message, {this.code});
@@ -157,11 +158,8 @@ class PlaceContributionApi {
     } on DioException catch (e) {
       final data = e.response?.data;
       if (data is Map) {
-        final message = data['message'];
         throw PlaceContributionException(
-          message is String && message.isNotEmpty
-              ? message
-              : l10n.placeSaveFailed,
+          apiErrorText(data, l10n.placeSaveFailed),
           code: data['error_code'] as String?,
         );
       }

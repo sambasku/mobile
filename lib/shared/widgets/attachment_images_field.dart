@@ -131,6 +131,7 @@ class AttachmentImagesField extends StatefulWidget {
     required this.onChanged,
     required this.upload,
     this.enabled = true,
+    this.busy = false,
     this.allowLocalPick = true,
     this.maxImages = 3,
     this.maxSizeMb = 5,
@@ -150,6 +151,10 @@ class AttachmentImagesField extends StatefulWidget {
   });
 
   final bool enabled;
+
+  /// Form sedang kirim. Thumbnail tetap; tambah/hapus mati.
+  /// Bukan mode tamu: hint login hanya saat [enabled] false.
+  final bool busy;
 
   /// Kamera/galeri (butuh upload CDN). False = hanya Media Explorer bila ada.
   final bool allowLocalPick;
@@ -176,17 +181,25 @@ class AttachmentImagesField extends StatefulWidget {
   final bool openPickerOnMount;
 
   @override
-  State<AttachmentImagesField> createState() => _AttachmentImagesFieldState();
+  State<AttachmentImagesField> createState() => AttachmentImagesFieldState();
 }
 
-class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
+class AttachmentImagesFieldState extends State<AttachmentImagesField> {
   final _picker = ImagePicker();
+  final Set<String> _dismissed = {};
   bool _unavailable = false;
+
+  /// Mulai upload tanpa sheet. Tes pakai ini untuk hapus-saat-upload.
+  @visibleForTesting
+  Future<void> debugStartUpload(File file) => _handlePicked(file);
 
   @override
   void initState() {
     super.initState();
-    if (widget.openPickerOnMount && widget.images.isEmpty) {
+    if (widget.openPickerOnMount &&
+        widget.enabled &&
+        !widget.busy &&
+        widget.images.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         if (widget.images.isNotEmpty) return;
@@ -196,7 +209,7 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
   }
 
   void _openPicker() {
-    if (!widget.enabled || _unavailable) return;
+    if (!widget.enabled || widget.busy || _unavailable) return;
     if (widget.images.length >= widget.maxImages) {
       _toast(
         AppLocalizations.of(context).attachmentMaxImages(widget.maxImages),
@@ -233,6 +246,9 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
               _handlePicked(cropped, originalFile: original);
             },
       onRemoved: () {
+        for (final img in widget.images) {
+          _dismissed.add(img.id);
+        }
         widget.onChanged(const []);
         Navigator.of(context).pop();
       },
@@ -241,7 +257,7 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
 
   Future<void> _handleStockPick() async {
     final pick = widget.onPickStockImage;
-    if (pick == null || !mounted) return;
+    if (pick == null || !mounted || widget.busy || !widget.enabled) return;
     if (widget.images.length >= widget.maxImages) {
       _toast(
         AppLocalizations.of(context).attachmentMaxImages(widget.maxImages),
@@ -277,7 +293,7 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
   }
 
   Future<void> _handlePicked(File file, {File? originalFile}) async {
-    if (!mounted) return;
+    if (!mounted || widget.busy || !widget.enabled) return;
     if (widget.images.length >= widget.maxImages) {
       _toast(
         AppLocalizations.of(context).attachmentMaxImages(widget.maxImages),
@@ -337,6 +353,7 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
           setState(() => _unavailable = true);
           widget.onUnavailable?.call();
         }
+        if (_dismissed.contains(id)) return;
         final failed = afterAdd
             .map(
               (s) => s.id == id
@@ -344,7 +361,7 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
                   : s,
             )
             .toList(growable: false);
-        widget.onChanged(failed);
+        widget.onChanged(_withoutDismissed(failed));
         _toast(oriFailed.message);
         return;
       }
@@ -391,19 +408,29 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
     );
   }
 
+  List<AttachmentImageSlot> _withoutDismissed(List<AttachmentImageSlot> slots) {
+    if (_dismissed.isEmpty) return slots;
+    return [
+      for (final slot in slots)
+        if (!_dismissed.contains(slot.id)) slot,
+    ];
+  }
+
   /// Gabungkan list parent terkini dengan [afterAdd] supaya slot baru tidak
   /// hilang jika parent belum rebuild, dan slot paralel tidak tertimpa.
+  /// Id yang user hapus ([_dismissed]) tidak boleh hidup lagi.
   List<AttachmentImageSlot> _baseForPatch(
     String id,
     List<AttachmentImageSlot> afterAdd,
   ) {
-    final current = widget.images;
+    if (_dismissed.contains(id)) return _withoutDismissed(widget.images);
+    final current = _withoutDismissed(widget.images);
     if (current.any((e) => e.id == id)) return current;
     final seen = {for (final s in current) s.id};
     return [
       ...current,
       for (final s in afterAdd)
-        if (!seen.contains(s.id)) s,
+        if (!seen.contains(s.id) && !_dismissed.contains(s.id)) s,
     ];
   }
 
@@ -412,6 +439,7 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
     AttachmentImageSlot Function(AttachmentImageSlot) map, {
     required List<AttachmentImageSlot> afterAdd,
   }) {
+    if (_dismissed.contains(id)) return;
     final base = _baseForPatch(id, afterAdd);
     widget.onChanged([
       for (final img in base)
@@ -420,6 +448,8 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
   }
 
   void _remove(String id) {
+    if (widget.busy) return;
+    _dismissed.add(id);
     widget.onChanged([
       for (final img in widget.images)
         if (img.id != id) img,
@@ -499,7 +529,7 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
         for (var i = 0; i < widget.images.length; i++) ...[
           _Thumb(
             slot: widget.images[i],
-            onRemove: () => _remove(widget.images[i].id),
+            onRemove: widget.busy ? null : () => _remove(widget.images[i].id),
             onViolenceToggle: () => _toggleViolence(widget.images[i].id),
           ),
           if (i != widget.images.length - 1)
@@ -510,7 +540,7 @@ class _AttachmentImagesFieldState extends State<AttachmentImagesField> {
         if (widget.images.length < widget.maxImages)
           FButton(
             variant: FButtonVariant.outline,
-            onPress: _openPicker,
+            onPress: widget.busy ? null : _openPicker,
             prefix: const Icon(FLucideIcons.imagePlus, size: 14),
             child: Text(
               widget.allowLocalPick ? 'Tambah' : 'Pilih dari Media Explorer',
@@ -537,7 +567,7 @@ class _Thumb extends StatelessWidget {
   });
 
   final AttachmentImageSlot slot;
-  final VoidCallback onRemove;
+  final VoidCallback? onRemove;
   final VoidCallback onViolenceToggle;
 
   /// Preview fullscreen: lokal (baru pilih) atau URL (sudah terunggah).

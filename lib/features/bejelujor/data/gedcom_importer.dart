@@ -155,8 +155,8 @@ class GedcomImporter {
       '''
       SELECT p.id, p.name, e.date_text
       FROM persons p
-      LEFT JOIN events e ON e.person_id = p.id AND e.type = 'birt'
-      WHERE p.tree_id = ?
+      LEFT JOIN events e ON e.person_id = p.id AND e.type = 'birt' AND e.deleted_at IS NULL
+      WHERE p.tree_id = ? AND p.deleted_at IS NULL
       ''',
       [treeId],
     );
@@ -169,7 +169,7 @@ class GedcomImporter {
     }
     final famRows = await txn.query(
       'families',
-      where: 'tree_id = ?',
+      where: 'tree_id = ? AND deleted_at IS NULL',
       whereArgs: [treeId],
     );
     for (final row in famRows) {
@@ -190,7 +190,7 @@ class GedcomImporter {
       SELECT fc.family_id, fc.person_id, fc.pedigree, fc.sort_order
       FROM family_children fc
       INNER JOIN families f ON f.id = fc.family_id
-      WHERE f.tree_id = ?
+      WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
       ''',
       [treeId],
     );
@@ -515,7 +515,7 @@ class GedcomImporter {
     final rows = await txn.query(
       'events',
       columns: ['id'],
-      where: 'person_id = ? AND type = ?',
+      where: 'person_id = ? AND type = ? AND deleted_at IS NULL',
       whereArgs: [personId, type.wire],
       limit: 1,
     );
@@ -530,7 +530,7 @@ class GedcomImporter {
     final rows = await txn.query(
       'events',
       columns: ['id'],
-      where: 'family_id = ? AND type = ?',
+      where: 'family_id = ? AND type = ? AND deleted_at IS NULL',
       whereArgs: [familyId, type.wire],
       limit: 1,
     );

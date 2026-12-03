@@ -16,6 +16,8 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
     required this.onDelete,
     required this.onShare,
     this.onImport,
+    this.onGoOnline,
+    this.onPressTitle,
   });
 
   final String title;
@@ -27,10 +29,42 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
   final VoidCallback onShare;
   final VoidCallback? onImport;
 
+  /// Null untuk silsilah yang sudah online atau tamu.
+  final VoidCallback? onGoOnline;
+
+  /// Tap judul untuk ganti nama. Null = judul tidak bisa ditekan.
+  final VoidCallback? onPressTitle;
+
   static const barBodyHeight = 44.0;
 
   static double totalHeight(BuildContext context) {
     return MediaQuery.paddingOf(context).top + barBodyHeight;
+  }
+
+  Widget _titleText(BuildContext context, FThemeData theme) {
+    final text = Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
+    );
+    final onPress = onPressTitle;
+    if (onPress == null) return text;
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: title,
+      hint: l10n.bejelujorRenameTreeTitle,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onPress,
+          borderRadius: BorderRadius.circular(10),
+          child: text,
+        ),
+      ),
+    );
   }
 
   @override
@@ -56,15 +90,7 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
             ),
             Expanded(
               child: showTitle
-                  ? Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: theme.typography.body.md.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    )
+                  ? _titleText(context, theme)
                   : focalPersonLabel != null && onPressFocal != null
                   ? Semantics(
                       button: true,
@@ -102,6 +128,14 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
                 icon: const Icon(FLucideIcons.download, size: 20),
               ),
             if (onImport != null) const SizedBox(width: 4),
+            if (onGoOnline != null)
+              IconButton(
+                tooltip: l10n.bejelujorGoOnlineTooltip,
+                onPressed: onGoOnline,
+                style: btnStyle,
+                icon: const Icon(FLucideIcons.cloudUpload, size: 20),
+              ),
+            if (onGoOnline != null) const SizedBox(width: 4),
             IconButton(
               tooltip: l10n.bejelujorExportGedcom,
               onPressed: onShare,

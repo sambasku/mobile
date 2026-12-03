@@ -19,15 +19,9 @@ const _team = AboutTeamMember(
   teamNote: 'Penggagas',
 );
 
-const _contributor = AboutContributorName(
-  username: 'ali',
-  displayName: 'Ali',
-);
+const _contributor = AboutContributorName(username: 'ali', displayName: 'Ali');
 
-const _verifier = AboutVerifier(
-  username: 'fatimah',
-  displayName: 'Fatimah',
-);
+const _verifier = AboutVerifier(username: 'fatimah', displayName: 'Fatimah');
 
 const _sponsorWithUrl = AboutSponsorship(
   id: '1',
@@ -71,17 +65,16 @@ void main() {
     List<AboutContributorName> contributors = const [],
     List<AboutVerifier> verifiers = const [],
     List<AboutSponsorship> sponsorships = const [],
+    AboutContributors Function()? contributorsBuilder,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           aboutTeamProvider.overrideWith((ref) async => team),
-          aboutVerifiersProvider.overrideWith(
-            () => _FakeVerifiers(verifiers),
-          ),
+          aboutVerifiersProvider.overrideWith(() => _FakeVerifiers(verifiers)),
           aboutSponsorshipsProvider.overrideWith((ref) async => sponsorships),
           aboutContributorsProvider.overrideWith(
-            () => _FakeContributors(contributors),
+            contributorsBuilder ?? () => _FakeContributors(contributors),
           ),
         ],
         child: FTheme(
@@ -197,6 +190,44 @@ void main() {
     await tester.tap(find.text('Ali'));
     await tester.pumpAndSettle();
     expect(find.text('PROFILE:ali'), findsOneWidget);
+  });
+
+  testWidgets('scroll ekor daftar warga memanggil loadMore', (tester) async {
+    tester.view.physicalSize = const Size(800, 700);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var loadMoreCalls = 0;
+    final names = [
+      for (var i = 0; i < 50; i++)
+        AboutContributorName(username: 'warga$i', displayName: 'Warga $i'),
+    ];
+
+    await pumpSponsorshipPage(
+      tester,
+      router: teamRouter(),
+      contributorsBuilder: () => _CountingContributors(names, () {
+        loadMoreCalls++;
+      }),
+    );
+    await pumpFrames(tester);
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await pumpFrames(tester);
+    await tester.tap(find.text('Warga'));
+    await pumpFrames(tester);
+    expect(loadMoreCalls, 0);
+    expect(find.text('Muat lebih banyak'), findsNothing);
+
+    final controller = tester
+        .widget<CustomScrollView>(find.byType(CustomScrollView))
+        .controller!;
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pump();
+
+    expect(loadMoreCalls, greaterThanOrEqualTo(1));
+    expect(find.text('Muat lebih banyak'), findsNothing);
   });
 
   testWidgets('tap verifikator -> profil', (tester) async {
@@ -425,6 +456,30 @@ class _FakeContributors extends AboutContributors {
   @override
   Future<AboutContributorsState?> build() async {
     return AboutContributorsState(items: items, hasMore: false);
+  }
+}
+
+class _CountingContributors extends AboutContributors {
+  _CountingContributors(this.items, this.onLoadMore);
+
+  final List<AboutContributorName> items;
+  final void Function() onLoadMore;
+
+  @override
+  Future<AboutContributorsState?> build() async {
+    return AboutContributorsState(
+      items: items,
+      nextCursor: 'next',
+      hasMore: true,
+    );
+  }
+
+  @override
+  Future<void> loadMore() async {
+    onLoadMore();
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(hasMore: false, clearCursor: true));
   }
 }
 

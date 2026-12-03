@@ -423,7 +423,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
           ),
           const SizedBox(height: 8),
           AttachmentImagesField(
-            enabled: !_busy,
+            busy: _busy,
             maxImages: 1,
             maxSizeMb: 5,
             lockedAspectRatio: kCropAspectRatioSquare,

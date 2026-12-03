@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 import '../../../core/models/public_author_ref.dart';
 import '../domain/layanan.dart';
 
@@ -110,11 +111,8 @@ Future<List<LayananEntry>> list({
     } on DioException catch (e) {
       final data = e.response?.data;
       if (data is Map) {
-        final message = data['message'];
         throw LayananException(
-          message is String && message.isNotEmpty
-              ? message
-              : l10n.layananUploadImageFailed,
+          apiErrorText(data, l10n.layananUploadImageFailed),
           code: data['error_code'] as String?,
         );
       }
@@ -190,10 +188,8 @@ updatedAt: updated.toLocal(),
 String layananErrorMessage(Object error) {
   if (error is LayananException) return error.message;
   if (error is DioException) {
-    final data = error.response?.data;
-    if (data is Map && data['message'] is String) {
-      return data['message'] as String;
-    }
+    final text = apiErrorText(error.response?.data, '');
+    if (text.isNotEmpty) return text;
   }
   return '';
 }

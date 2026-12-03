@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../../../core/models/external_link.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -113,8 +114,7 @@ class SponsorshipTeamPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final title =
-        showTeam ? l10n.aboutTabTeam : l10n.aboutSponsorsSectionTitle;
+    final title = showTeam ? l10n.aboutTabTeam : l10n.aboutSponsorsSectionTitle;
     final coverHeight = ProfileIdentityHeader.coverHeightOf(
       ProfileHeaderVariant.compact,
       MediaQuery.sizeOf(context).width,
@@ -179,8 +179,7 @@ class _SponsorsTab extends ConsumerWidget {
                   body: l10n.aboutSponsorsCtaBody,
                   actionLabel: l10n.aboutSponsorsCtaAction,
                   actionIcon: FLucideIcons.handshake,
-                  onPress: () =>
-                      context.push(AboutRouter.sponsorshipForm.path),
+                  onPress: () => context.push(AboutRouter.sponsorshipForm.path),
                 ),
                 const Gap(16),
                 const _SponsorsSection(),
@@ -208,6 +207,44 @@ class _TeamTab extends ConsumerStatefulWidget {
 
 class _TeamTabState extends ConsumerState<_TeamTab> {
   var _chip = _TeamChip.tim;
+  final _scroll = ScrollController();
+  Object? _fillToken;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_maybeLoadMore);
+  }
+
+  @override
+  void dispose() {
+    _scroll.removeListener(_maybeLoadMore);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _maybeLoadMore() {
+    if (_chip != _TeamChip.kontributor || !_scroll.hasClients) return;
+    final data = ref.read(aboutContributorsProvider).value;
+    if (data == null || !data.hasMore || data.loadingMore) return;
+    if (_scroll.position.maxScrollExtent - _scroll.position.pixels < 200) {
+      ref.read(aboutContributorsProvider.notifier).loadMore();
+    }
+  }
+
+  /// Halaman penuh tapi viewport belum penuh - paksa muat lagi sampai
+  /// bisa scroll atau habis.
+  void _scheduleFillCheck() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      if (_chip != _TeamChip.kontributor) return;
+      final data = ref.read(aboutContributorsProvider).value;
+      if (data == null || !data.hasMore || data.loadingMore) return;
+      if (_scroll.position.maxScrollExtent <= _scroll.position.pixels) {
+        _maybeLoadMore();
+      }
+    });
+  }
 
   Future<void> _refresh() async {
     switch (_chip) {
@@ -237,9 +274,25 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
         l10n.aboutContributorsSectionBody,
       ),
     };
+    if (_chip == _TeamChip.kontributor) {
+      final contributors = ref.watch(aboutContributorsProvider).value;
+      if (contributors != null &&
+          contributors.hasMore &&
+          !contributors.loadingMore) {
+        final fillToken = Object.hash(
+          contributors.items.length,
+          contributors.hasMore,
+        );
+        if (fillToken != _fillToken) {
+          _fillToken = fillToken;
+          _scheduleFillCheck();
+        }
+      }
+    }
     return RefreshIndicator(
       onRefresh: _refresh,
       child: CustomScrollView(
+        controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverPersistentHeader(
@@ -262,7 +315,10 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
               children: [
                 _TeamFilterChips(
                   selected: _chip,
-                  onSelect: (c) => setState(() => _chip = c),
+                  onSelect: (c) {
+                    _fillToken = null;
+                    setState(() => _chip = c);
+                  },
                 ),
                 const Gap(12),
                 _AboutBlock(title: title, body: body),
@@ -292,26 +348,25 @@ class _TeamCtaSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return switch (chip) {
       _TeamChip.tim => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: _CompactTappableCta(
-            title: l10n.aboutTeamCtaTitle,
-            body: l10n.aboutTeamCtaBody,
-            actionLabel: l10n.aboutContributeWhoEntryAction,
-            actionIcon: FLucideIcons.users,
-            onPress: () => context.push(AboutRouter.teamContribute.path),
-          ),
+        padding: const EdgeInsets.only(bottom: 8),
+        child: _CompactTappableCta(
+          title: l10n.aboutTeamCtaTitle,
+          body: l10n.aboutTeamCtaBody,
+          actionLabel: l10n.aboutContributeWhoEntryAction,
+          actionIcon: FLucideIcons.users,
+          onPress: () => context.push(AboutRouter.teamContribute.path),
         ),
+      ),
       _TeamChip.verifikator => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: _CompactTappableCta(
-            title: l10n.aboutVerifierCtaTitle,
-            body: l10n.aboutVerifierCtaBody,
-            actionLabel: l10n.aboutVerifierCtaAction,
-            actionIcon: FLucideIcons.shieldCheck,
-            onPress: () =>
-                context.push(VerifierApplicationRouter.apply.path),
-          ),
+        padding: const EdgeInsets.only(bottom: 8),
+        child: _CompactTappableCta(
+          title: l10n.aboutVerifierCtaTitle,
+          body: l10n.aboutVerifierCtaBody,
+          actionLabel: l10n.aboutVerifierCtaAction,
+          actionIcon: FLucideIcons.shieldCheck,
+          onPress: () => context.push(VerifierApplicationRouter.apply.path),
         ),
+      ),
       _TeamChip.kontributor => const SizedBox.shrink(),
     };
   }
@@ -369,11 +424,7 @@ class _CompactTappableCta extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          actionIcon,
-                          size: 12,
-                          color: theme.colors.primary,
-                        ),
+                        Icon(actionIcon, size: 12, color: theme.colors.primary),
                         const Gap(4),
                         Text(
                           actionLabel,
@@ -531,16 +582,9 @@ class _ContributorsFlatSection extends ConsumerWidget {
               ),
             ),
           ),
-        if (state.hasMore) ...[
+        if (state.loadingMore) ...[
           const Gap(8),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: state.loadingMore
-                ? null
-                : () => ref.read(aboutContributorsProvider.notifier).loadMore(),
-            prefix: state.loadingMore ? const FCircularProgress() : null,
-            child: Text(l10n.aboutContributorsLoadMore),
-          ),
+          const Center(child: FCircularProgress(size: .sm)),
         ],
       ],
     );
@@ -655,7 +699,6 @@ class _CompactVerifierTile extends StatelessWidget {
     );
   }
 }
-
 
 class _TeamMemberTile extends StatelessWidget {
   const _TeamMemberTile({required this.member});
@@ -881,10 +924,7 @@ class _SponsorTile extends StatelessWidget {
       padding: const EdgeInsets.only(right: 10),
       child: imageSource == SponsorImageSource.avatar
           ? ClipOval(child: image)
-          : ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: image,
-            ),
+          : ClipRRect(borderRadius: BorderRadius.circular(8), child: image),
     );
 
     final username = sponsor.username;
@@ -907,7 +947,8 @@ class _SponsorTile extends StatelessWidget {
     }
 
     final displayName = sponsor.userDisplayName?.trim();
-    final showMiddleDisplay = username != null &&
+    final showMiddleDisplay =
+        username != null &&
         displayName != null &&
         displayName.isNotEmpty &&
         !_sponsorNameMatchesDisplay(sponsor.name, displayName);

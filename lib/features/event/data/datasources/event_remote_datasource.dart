@@ -9,6 +9,7 @@ import '../models/event_contribution_dto.dart';
 import '../models/event_dto.dart';
 import '../models/event_image_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 /// Ukuran halaman daftar acara. Batas API 500; 50 cukup untuk layar
 /// ponsel dan sisanya lewat `next_cursor`.
@@ -213,11 +214,8 @@ class EventContributionApi {
     } on DioException catch (e) {
       final data = e.response?.data;
       if (data is Map) {
-        final message = data['message'];
         throw EventContributionException(
-          message is String && message.isNotEmpty
-              ? message
-              : l10n.eventSaveFailed,
+          apiErrorText(data, l10n.eventSaveFailed),
           code: data['error_code'] as String?,
         );
       }
@@ -273,12 +271,7 @@ class EventImageUploadApi {
   }
 
   String _message(DioException e, String fallback) {
-    final data = e.response?.data;
-    if (data is Map) {
-      final message = data['message'];
-      if (message is String && message.isNotEmpty) return message;
-    }
-    return fallback;
+    return apiErrorText(e.response?.data, fallback);
   }
 }
 

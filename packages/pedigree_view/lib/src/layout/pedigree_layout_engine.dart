@@ -516,6 +516,12 @@ class PedigreeLayoutEngine {
             x[entry.key] = origins[i] + delta + entry.value;
           }
         }
+        _seatOuterSpouses(
+          x: x,
+          couple: focalParents,
+          spousesOf: spousesOf,
+          generations: generations,
+        );
         commit(x);
       }
     }
@@ -556,6 +562,49 @@ class PedigreeLayoutEngine {
       }
     }
     return nodeTopLeft;
+  }
+
+  /// Suami atau istri lain duduk di sisi luar pasangannya, satu baris.
+  /// Ayah-ibu yang sudah ada di [x] tidak digeser.
+  static void _seatOuterSpouses({
+    required Map<String, double> x,
+    required List<String> couple,
+    required Map<String, List<String>> spousesOf,
+    required Map<String, int> generations,
+  }) {
+    final seated = couple.where(x.containsKey).toList();
+    if (seated.isEmpty) return;
+    seated.sort((a, b) => x[a]!.compareTo(x[b]!));
+
+    void place(String personId, {required bool toTheRight}) {
+      final extras = (spousesOf[personId] ?? const <String>[])
+          .where((id) => !x.containsKey(id))
+          .toList();
+      if (extras.isEmpty) return;
+      final parentGen = generations[personId];
+      if (toTheRight) {
+        var cursor = x[personId]! + kPedigreeNodeWidth + _hGap;
+        for (final id in extras) {
+          x[id] = cursor;
+          if (parentGen != null) generations[id] = parentGen;
+          cursor += kPedigreeNodeWidth + _hGap;
+        }
+      } else {
+        var cursor = x[personId]!;
+        for (final id in extras) {
+          cursor -= kPedigreeNodeWidth + _hGap;
+          x[id] = cursor;
+          if (parentGen != null) generations[id] = parentGen;
+        }
+      }
+    }
+
+    if (seated.length == 1) {
+      place(seated.single, toTheRight: true);
+      return;
+    }
+    place(seated.first, toTheRight: false);
+    place(seated.last, toTheRight: true);
   }
 
   static String _pairKey(String a, String b) =>
@@ -676,10 +725,32 @@ class PedigreeLayoutEngine {
 
     var maxAssigned = gen.values.fold<int>(0, (a, b) => a > b ? a : b);
 
+    final fresh = <String>{};
     for (final id in graph.nodes.keys) {
       if (gen.containsKey(id)) continue;
       gen[id] = maxAssigned + 1;
       maxAssigned++;
+      fresh.add(id);
+    }
+    for (final id in fresh) {
+      final spouses = spousesOf[id] ?? const <String>[];
+      int? target;
+      for (final spouse in spouses) {
+        if (!fresh.contains(spouse)) {
+          target = gen[spouse];
+          break;
+        }
+      }
+      if (target == null) {
+        for (final spouse in spouses) {
+          final other = gen[spouse];
+          if (other == null) continue;
+          final mine = gen[id]!;
+          target = mine < other ? mine : other;
+          gen[spouse] = target;
+        }
+      }
+      if (target != null) gen[id] = target;
     }
 
     return gen;
@@ -924,7 +995,8 @@ class PedigreeLayoutEngine {
         if (drawnSpouse.contains(key)) continue;
         if (nodeTopLeft[a] == null || nodeTopLeft[b] == null) continue;
         drawnSpouse.add(key);
-        if (someoneBetween(nodeTopLeft[a]!, nodeTopLeft[b]!)) {
+        final sameRow = (nodeTopLeft[a]!.dy - nodeTopLeft[b]!.dy).abs() <= 0.5;
+        if (!sameRow || someoneBetween(nodeTopLeft[a]!, nodeTopLeft[b]!)) {
           detachedSpouses.putIfAbsent(a, () => []).add(b);
           detachedSpouses.putIfAbsent(b, () => []).add(a);
           continue;

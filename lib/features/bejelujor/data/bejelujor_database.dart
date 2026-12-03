@@ -9,7 +9,7 @@ class BejelujorDatabase {
 
   final Database _db;
   static const _dbName = 'bejelujor.db';
-  static const _schemaVersion = 2;
+  static const _schemaVersion = 3;
 
   static Completer<Database>? _opening;
 
@@ -32,9 +32,7 @@ class BejelujorDatabase {
           await _createV1(db);
         },
         onUpgrade: (db, oldVersion, newVersion) async {
-          for (var v = oldVersion + 1; v <= newVersion; v++) {
-            await _migrate(db, v);
-          }
+          await migrateSchema(db, oldVersion, newVersion);
         },
       );
       _opening!.complete(db);
@@ -47,6 +45,17 @@ class BejelujorDatabase {
   }
 
   Database get raw => _db;
+
+  /// Jalur upgrade yang sama dengan `onUpgrade`. Dipakai juga oleh test migrasi.
+  static Future<void> migrateSchema(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    for (var v = oldVersion + 1; v <= newVersion; v++) {
+      await _migrate(db, v);
+    }
+  }
 
   /// Hanya untuk test: skema penuh di memori, tanpa path_provider.
   static Future<BejelujorDatabase> openInMemoryForTest() async {
@@ -167,6 +176,7 @@ CREATE TABLE person_contacts (
   FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE
 );
 ''');
+    await _addV3Schema(db);
   }
 
   static Future<void> _migrate(Database db, int targetVersion) async {
@@ -185,5 +195,44 @@ CREATE TABLE IF NOT EXISTS bejelujor_meta (
 );
 ''');
     }
+    if (targetVersion == 3) {
+      await _addV3Schema(db);
+    }
+  }
+
+  /// Kolom mode online, tombstone `deleted_at`, dan outbox sinkronisasi.
+  /// Dipanggil dari `_createV1` (instalasi baru) dan `_migrate` (v2 -> v3).
+  static Future<void> _addV3Schema(Database db) async {
+    await db.execute(
+      "ALTER TABLE trees ADD COLUMN storage_mode TEXT NOT NULL DEFAULT 'local' "
+      "CHECK (storage_mode IN ('local', 'online'))",
+    );
+    await db.execute('ALTER TABLE trees ADD COLUMN remote_rev INTEGER');
+    await db.execute('ALTER TABLE trees ADD COLUMN my_role TEXT');
+    for (final table in [
+      'persons',
+      'families',
+      'family_children',
+      'events',
+      'media',
+    ]) {
+      await db.execute('ALTER TABLE $table ADD COLUMN deleted_at TEXT');
+    }
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS sync_outbox (
+  op_id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  entity TEXT NOT NULL,
+  entity_key TEXT NOT NULL,
+  action TEXT NOT NULL,
+  fields_json TEXT,
+  created_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE
+);
+''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_outbox_tree ON sync_outbox(tree_id, created_at);',
+    );
   }
 }

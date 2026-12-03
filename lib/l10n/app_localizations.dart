@@ -16864,8 +16864,14 @@ abstract class AppLocalizations {
   /// No description provided for @bejelujorFirstPersonHint.
   ///
   /// In id, this message translates to:
-  /// **'Nama orang pertama (opsional)'**
+  /// **'Nama orang pertama'**
   String get bejelujorFirstPersonHint;
+
+  /// No description provided for @bejelujorFirstPersonNameTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama maksimal 200 huruf ya.'**
+  String get bejelujorFirstPersonNameTooLong;
 
   /// No description provided for @bejelujorCreateTree.
   ///
@@ -17172,6 +17178,144 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Segera hadir'**
   String get bejelujorTransferFormatSoon;
+
+  /// No description provided for @bejelujorStorageModeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan silsilah di mana?'**
+  String get bejelujorStorageModeTitle;
+
+  /// No description provided for @bejelujorStorageModeLocal.
+  ///
+  /// In id, this message translates to:
+  /// **'Di HP'**
+  String get bejelujorStorageModeLocal;
+
+  /// No description provided for @bejelujorStorageModeLocalDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya tersimpan di perangkat ini.'**
+  String get bejelujorStorageModeLocalDesc;
+
+  /// No description provided for @bejelujorStorageModeOnline.
+  ///
+  /// In id, this message translates to:
+  /// **'Online'**
+  String get bejelujorStorageModeOnline;
+
+  /// No description provided for @bejelujorStorageModeSoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Segera hadir'**
+  String get bejelujorStorageModeSoon;
+
+  /// No description provided for @bejelujorStorageModeOnlineDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa dibuka dan diubah dari akun ini di HP lain.'**
+  String get bejelujorStorageModeOnlineDesc;
+
+  /// No description provided for @bejelujorStorageModeLoginRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Login dulu untuk membuat silsilah online.'**
+  String get bejelujorStorageModeLoginRequired;
+
+  /// No description provided for @bejelujorGoOnlineTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan online'**
+  String get bejelujorGoOnlineTooltip;
+
+  /// No description provided for @bejelujorGoOnlineTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan online?'**
+  String get bejelujorGoOnlineTitle;
+
+  /// No description provided for @bejelujorGoOnlineBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Seluruh isi silsilah dikirim ke server. Setelah itu, perubahan tersinkron otomatis ke akun ini.'**
+  String get bejelujorGoOnlineBody;
+
+  /// No description provided for @bejelujorGoOnlineConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan online'**
+  String get bejelujorGoOnlineConfirm;
+
+  /// No description provided for @bejelujorGoOnlineDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah sekarang online.'**
+  String get bejelujorGoOnlineDone;
+
+  /// No description provided for @bejelujorGoOnlineErrorNetwork.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada koneksi. Silsilah tetap lokal, coba lagi saat online.'**
+  String get bejelujorGoOnlineErrorNetwork;
+
+  /// No description provided for @bejelujorGoOnlineErrorTooLarge.
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah terlalu besar untuk diunggah (maks 2.000 orang). Silsilah tetap lokal.'**
+  String get bejelujorGoOnlineErrorTooLarge;
+
+  /// No description provided for @bejelujorGoOnlineErrorGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.'**
+  String get bejelujorGoOnlineErrorGeneric;
+
+  /// No description provided for @bejelujorSyncSyncing.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyinkronkan'**
+  String get bejelujorSyncSyncing;
+
+  /// No description provided for @bejelujorSyncPending.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} perubahan belum terkirim'**
+  String bejelujorSyncPending(int count);
+
+  /// No description provided for @bejelujorLogoutPendingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ada perubahan belum terkirim'**
+  String get bejelujorLogoutPendingTitle;
+
+  /// No description provided for @bejelujorLogoutPendingBody.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} perubahan silsilah belum terkirim. Perubahan itu tetap tersimpan di HP ini dan terkirim saat kamu login lagi dengan akun ini, lalu membuka silsilahnya.'**
+  String bejelujorLogoutPendingBody(int count);
+
+  /// No description provided for @bejelujorLogoutPendingConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap logout'**
+  String get bejelujorLogoutPendingConfirm;
+
+  /// No description provided for @bejelujorRenameTreeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti nama silsilah'**
+  String get bejelujorRenameTreeTitle;
+
+  /// No description provided for @bejelujorRenameTreeSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get bejelujorRenameTreeSave;
+
+  /// No description provided for @bejelujorRenameTreeTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama maksimal 120 huruf ya.'**
+  String get bejelujorRenameTreeTooLong;
 
   /// No description provided for @bejelujorAddRelation.
   ///
@@ -18654,6 +18798,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Nama minimal 3 huruf ya.'**
   String get culinaryFormNameTooShort;
+
+  /// Validasi nama usulan kuliner melebihi batas API
+  ///
+  /// In id, this message translates to:
+  /// **'Nama maksimal 120 huruf ya.'**
+  String get culinaryFormNameTooLong;
+
+  /// Validasi satu item bahan usulan kuliner melebihi batas API
+  ///
+  /// In id, this message translates to:
+  /// **'Satu bahan maksimal 120 huruf. Pendekkan atau pecah dengan koma.'**
+  String get culinaryFormIngredientTooLong;
 
   /// No description provided for @culinaryFormLinkIntro.
   ///

@@ -1,0 +1,193 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_database.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+/// Skema v2 (sebelum mode online). Hanya tabel dan kolom yang disentuh migrasi v3.
+const _v2Statements = [
+  '''
+CREATE TABLE trees (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  sync_opt_in INTEGER NOT NULL DEFAULT 0,
+  viewport_scale REAL,
+  viewport_dx REAL,
+  viewport_dy REAL,
+  focal_person_id TEXT,
+  owner_user_id TEXT
+);
+''',
+  '''
+CREATE TABLE persons (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  name TEXT,
+  sex TEXT NOT NULL DEFAULT 'U',
+  is_living INTEGER,
+  notes TEXT,
+  layout_dx REAL,
+  layout_dy REAL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE
+);
+''',
+  '''
+CREATE TABLE families (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  partner1_id TEXT,
+  partner2_id TEXT,
+  relation_status TEXT,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE
+);
+''',
+  '''
+CREATE TABLE family_children (
+  family_id TEXT NOT NULL,
+  person_id TEXT NOT NULL,
+  pedigree TEXT NOT NULL DEFAULT 'birth',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (family_id, person_id),
+  FOREIGN KEY (family_id) REFERENCES families(id) ON DELETE CASCADE,
+  FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE
+);
+''',
+  '''
+CREATE TABLE events (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  person_id TEXT,
+  family_id TEXT,
+  type TEXT NOT NULL,
+  date_text TEXT,
+  place TEXT,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE
+);
+''',
+  '''
+CREATE TABLE media (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  person_id TEXT NOT NULL,
+  local_path TEXT NOT NULL,
+  mime TEXT,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_primary INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE,
+  FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE
+);
+''',
+];
+
+Future<List<String>> _columns(Database db, String table) async {
+  final rows = await db.rawQuery('PRAGMA table_info($table)');
+  return rows.map((r) => r['name']! as String).toList();
+}
+
+Future<bool> _tableExists(Database db, String table) async {
+  final rows = await db.rawQuery(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+    [table],
+  );
+  return rows.isNotEmpty;
+}
+
+void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  group('BejelujorDatabase skema v3', () {
+    test(
+      'instalasi baru punya kolom mode online, tombstone, dan sync_outbox',
+      () async {
+        final db = await BejelujorDatabase.openInMemoryForTest();
+        addTearDown(() => db.raw.close());
+
+        final trees = await _columns(db.raw, 'trees');
+        expect(trees, containsAll(['storage_mode', 'remote_rev', 'my_role']));
+        for (final table in [
+          'persons',
+          'families',
+          'family_children',
+          'events',
+          'media',
+        ]) {
+          expect(
+            await _columns(db.raw, table),
+            contains('deleted_at'),
+            reason: table,
+          );
+        }
+        expect(await _tableExists(db.raw, 'sync_outbox'), isTrue);
+      },
+    );
+
+    test('upgrade v2 ke v3 mempertahankan tree lokal dan datanya', () async {
+      final raw = await openDatabase(
+        inMemoryDatabasePath,
+        version: 2,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+        onCreate: (db, version) async {
+          for (final sql in _v2Statements) {
+            await db.execute(sql);
+          }
+        },
+      );
+      addTearDown(() => raw.close());
+
+      await raw.insert('trees', {
+        'id': 'tree-lokal',
+        'title': 'Keluarga Lama',
+        'created_at': '2026-11-01T00:00:00.000Z',
+        'updated_at': '2026-11-01T00:00:00.000Z',
+        'sync_opt_in': 0,
+      });
+      await raw.insert('persons', {
+        'id': 'p1',
+        'tree_id': 'tree-lokal',
+        'name': 'Pak A',
+        'sex': 'M',
+        'updated_at': '2026-11-01T00:00:00.000Z',
+      });
+
+      await BejelujorDatabase.migrateSchema(raw, 2, 3);
+
+      final tree = (await raw.query('trees')).single;
+      expect(tree['storage_mode'], 'local');
+      expect(tree['remote_rev'], isNull);
+      expect(tree['my_role'], isNull);
+      expect(tree['title'], 'Keluarga Lama');
+
+      final person = (await raw.query('persons')).single;
+      expect(person['name'], 'Pak A');
+      expect(person['deleted_at'], isNull);
+
+      expect(await _tableExists(raw, 'sync_outbox'), isTrue);
+    });
+
+    test('storage_mode hanya menerima local atau online', () async {
+      final db = await BejelujorDatabase.openInMemoryForTest();
+      addTearDown(() => db.raw.close());
+
+      expect(
+        () => db.raw.insert('trees', {
+          'id': 'bad',
+          'title': 'Salah',
+          'created_at': '2026-12-03T00:00:00.000Z',
+          'updated_at': '2026-12-03T00:00:00.000Z',
+          'storage_mode': 'cloud',
+        }),
+        throwsA(isA<DatabaseException>()),
+      );
+    });
+  });
+}

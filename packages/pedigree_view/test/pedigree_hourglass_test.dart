@@ -122,7 +122,12 @@ void main() {
 
   test('pasangan rapat dan kartu tidak bertumpuk', () {
     for (final s in layout.segments.where((s) => s.spouseIds.isNotEmpty)) {
-      expect((s.b.dx - s.a.dx).abs(), lessThan(5), reason: '${s.spouseIds}');
+      final photoGap = kPedigreeNodeWidth - kPedigreeAvatarOuterSize + 2;
+      expect(
+        (s.b.dx - s.a.dx).abs(),
+        closeTo(photoGap, 0.5),
+        reason: '${s.spouseIds}',
+      );
     }
     final ids = tl.keys.toList();
     for (var i = 0; i < ids.length; i++) {
