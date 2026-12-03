@@ -4,14 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import 'keyboard_dismiss_exclusion.dart';
 
 /// Tutup keyboard jika ada fokus, kecuali [globalPosition] ada di dalam subtree
-/// widget yang sedang fokus (tap untuk pindah kursor tetap aman), atau di zona
-/// [KeyboardDismissExclusion] (editor Markdown + toolbar).
-void dismissKeyboardIfFocused({Offset? globalPosition}) {
+/// widget yang sedang fokus (tap untuk pindah kursor tetap aman), di zona
+/// [KeyboardDismissExclusion] (editor Markdown + toolbar), atau di dalam
+/// [TextFieldTapRegion] (context menu Paste/Copy/Cut/Select All, selection
+/// handles, spell-check popup, autocomplete, dan field teks lain).
+void dismissKeyboardIfFocused({Offset? globalPosition, int? viewId}) {
   final focus = FocusManager.instance.primaryFocus;
   if (focus == null || !focus.hasFocus) return;
   if (globalPosition != null) {
     if (_positionHitsFocusNode(globalPosition, focus)) return;
-    if (_pointerHitsDismissExclusion(globalPosition)) return;
+    if (_pointerHitsProtectedTarget(globalPosition, viewId: viewId)) return;
   }
   focus.unfocus();
 }
@@ -26,17 +28,22 @@ bool _positionHitsFocusNode(Offset globalPosition, FocusNode focus) {
   return renderObject.hitTest(result, position: local);
 }
 
-bool _pointerHitsDismissExclusion(Offset globalPosition) {
-  final view = WidgetsBinding.instance.platformDispatcher.implicitView;
-  if (view == null) return false;
+bool _pointerHitsProtectedTarget(Offset globalPosition, {int? viewId}) {
+  final targetViewId =
+      viewId ?? WidgetsBinding.instance.platformDispatcher.implicitView?.viewId;
+  if (targetViewId == null) return false;
   final result = HitTestResult();
   WidgetsBinding.instance.hitTestInView(
     result,
     globalPosition,
-    view.viewId,
+    targetViewId,
   );
   for (final entry in result.path) {
-    if (entry.target is RenderKeyboardDismissExclusion) {
+    final target = entry.target;
+    if (target is RenderKeyboardDismissExclusion) {
+      return true;
+    }
+    if (target is RenderTapRegion && target.groupId == EditableText) {
       return true;
     }
   }
@@ -70,8 +77,10 @@ class DismissKeyboardOnTap extends StatelessWidget {
     if (!enabled) return child;
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (event) =>
-          dismissKeyboardIfFocused(globalPosition: event.position),
+      onPointerDown: (event) => dismissKeyboardIfFocused(
+        globalPosition: event.position,
+        viewId: event.viewId,
+      ),
       child: child,
     );
   }

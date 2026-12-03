@@ -18799,6 +18799,18 @@ abstract class AppLocalizations {
   /// **'Nama minimal 3 huruf ya.'**
   String get culinaryFormNameTooShort;
 
+  /// Validasi nama usulan kuliner melebihi batas API
+  ///
+  /// In id, this message translates to:
+  /// **'Nama maksimal 120 huruf ya.'**
+  String get culinaryFormNameTooLong;
+
+  /// Validasi satu item bahan usulan kuliner melebihi batas API
+  ///
+  /// In id, this message translates to:
+  /// **'Satu bahan maksimal 120 huruf. Pendekkan atau pecah dengan koma.'**
+  String get culinaryFormIngredientTooLong;
+
   /// No description provided for @culinaryFormLinkIntro.
   ///
   /// In id, this message translates to:

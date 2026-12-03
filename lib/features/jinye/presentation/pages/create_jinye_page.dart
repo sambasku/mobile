@@ -478,7 +478,8 @@ class CreateJinyePage extends HookConsumerWidget {
             AttachmentImagesField(
               // Foto pertama: chip → langsung sheet Kamera/Galeri.
               openPickerOnMount: images.value.isEmpty,
-              enabled: !submitting.value && isAuth,
+              enabled: isAuth,
+              busy: submitting.value,
               maxImages: 4,
               maxSizeMb: 5,
               images: images.value,

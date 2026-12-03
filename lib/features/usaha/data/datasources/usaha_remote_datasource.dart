@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 import '../../domain/entities/usaha.dart';
 import '../models/usaha_dto.dart';
 
@@ -172,11 +173,8 @@ class UsahaRemoteDatasource {
     } on DioException catch (e) {
       final data = e.response?.data;
       if (data is Map) {
-        final message = data['message'];
         throw UsahaException(
-          message is String && message.isNotEmpty
-              ? message
-              : l10n.usahaSaveFailed,
+          apiErrorText(data, l10n.usahaSaveFailed),
           code: data['error_code'] as String?,
         );
       }
@@ -210,11 +208,8 @@ class UsahaRemoteDatasource {
     } on DioException catch (e) {
       final data = e.response?.data;
       if (data is Map) {
-        final message = data['message'];
         throw UsahaException(
-          message is String && message.isNotEmpty
-              ? message
-              : l10n.usahaUploadImageFailed,
+          apiErrorText(data, l10n.usahaUploadImageFailed),
           code: data['error_code'] as String?,
         );
       }
@@ -391,11 +386,8 @@ class UsahaContributionApi {
     } on DioException catch (e) {
       final data = e.response?.data;
       if (data is Map) {
-        final message = data['message'];
         throw UsahaException(
-          message is String && message.isNotEmpty
-              ? message
-              : l10n.usahaSaveFailed,
+          apiErrorText(data, l10n.usahaSaveFailed),
           code: data['error_code'] as String?,
         );
       }

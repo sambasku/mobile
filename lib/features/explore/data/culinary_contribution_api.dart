@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../domain/entities/culinary_proposal.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 /// Klien usulan/klaim/laporan kuliner (`/api/v1/culinary*`).
 ///
@@ -260,11 +261,8 @@ class CulinaryContributionApi {
     } on DioException catch (e) {
       final data = e.response?.data;
       if (data is Map) {
-        final message = data['message'];
         throw CulinaryException(
-          message is String && message.isNotEmpty
-              ? message
-              : l10n.exploreSubmitFailed,
+          apiErrorText(data, l10n.exploreSubmitFailed),
           code: data['error_code'] as String?,
         );
       }

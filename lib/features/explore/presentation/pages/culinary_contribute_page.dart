@@ -206,8 +206,22 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
     }
 
     final name = _name.text.trim();
+    final l10n = AppLocalizations.of(context);
     if (name.length < 3) {
-      _warn(AppLocalizations.of(context).culinaryFormNameTooShort);
+      _warn(l10n.culinaryFormNameTooShort);
+      return;
+    }
+    if (widget.mode == CulinaryContributeMode.cuisine && name.length > 120) {
+      _warn(l10n.culinaryFormNameTooLong);
+      return;
+    }
+    final ingredients = _ingredients.text
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList(growable: false);
+    if (ingredients.any((item) => item.length > 120)) {
+      _warn(l10n.culinaryFormIngredientTooLong);
       return;
     }
 
@@ -258,11 +272,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
         await api.submitNewCuisine(
           name: name,
           description: _description.text,
-          ingredients: _ingredients.text
-              .split(',')
-              .map((s) => s.trim())
-              .where((s) => s.isNotEmpty)
-              .toList(),
+          ingredients: ingredients,
           images: images,
         );
       } else {
@@ -463,7 +473,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
               // Foto opsional - field kanonik (pola form usul kata): sheet
               // kamera/galeri, upload segera, thumbnail + status + hapus.
               AttachmentImagesField(
-                enabled: !_submitting,
+                busy: _submitting,
                 maxImages: 5,
                 maxSizeMb: 5,
                 images: _images,

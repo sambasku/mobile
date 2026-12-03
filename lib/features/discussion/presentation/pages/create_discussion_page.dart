@@ -427,7 +427,8 @@ class CreateDiscussionPage extends HookConsumerWidget {
             ),
             const Gap(8),
             AttachmentImagesField(
-              enabled: !submitting.value && isAuth,
+              enabled: isAuth,
+              busy: submitting.value,
               maxImages: 4,
               maxSizeMb: 5,
               images: images.value,

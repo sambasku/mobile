@@ -77,7 +77,7 @@ class _EventPhotosAddPageState extends ConsumerState<EventPhotosAddPage> {
           ),
           const SizedBox(height: 12),
           AttachmentImagesField(
-            enabled: !_submitting,
+            busy: _submitting,
             maxImages: _maxPerBatch,
             maxSizeMb: 5,
             images: _images,

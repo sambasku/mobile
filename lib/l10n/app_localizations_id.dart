@@ -10512,6 +10512,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get culinaryFormNameTooShort => 'Nama minimal 3 huruf ya.';
 
   @override
+  String get culinaryFormNameTooLong => 'Nama maksimal 120 huruf ya.';
+
+  @override
+  String get culinaryFormIngredientTooLong =>
+      'Satu bahan maksimal 120 huruf. Pendekkan atau pecah dengan koma.';
+
+  @override
   String get culinaryFormLinkIntro =>
       'Bantu hubungkan kuliner dengan tempat yang menjualnya. Wajib masuk dulu.';
 
@@ -26330,6 +26337,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get culinaryFormNameTooShort => 'Nama minimal 3 huruf ya.';
+
+  @override
+  String get culinaryFormNameTooLong => 'Nama maksimal 120 huruf ya.';
+
+  @override
+  String get culinaryFormIngredientTooLong =>
+      'Satu bahan maksimal 120 huruf. Pendekkan atau pecah dengan koma.';
 
   @override
   String get culinaryFormLinkIntro =>

@@ -8091,6 +8091,14 @@
   "culinaryFormTitleLink": "Tandai penjual",
   "culinaryFormPickBoth": "Pilih kuliner dan tempatnya dulu ya.",
   "culinaryFormNameTooShort": "Nama minimal 3 huruf ya.",
+  "culinaryFormNameTooLong": "Nama maksimal 120 huruf ya.",
+  "@culinaryFormNameTooLong": {
+    "description": "Validasi nama usulan kuliner melebihi batas API"
+  },
+  "culinaryFormIngredientTooLong": "Satu bahan maksimal 120 huruf. Pendekkan atau pecah dengan koma.",
+  "@culinaryFormIngredientTooLong": {
+    "description": "Validasi satu item bahan usulan kuliner melebihi batas API"
+  },
   "culinaryFormLinkIntro": "Bantu hubungkan kuliner dengan tempat yang menjualnya. Wajib masuk dulu.",
   "culinaryFormIntro": "Isi yang kamu tahu saja. Nama wajib, sisanya boleh menyusul - admin bisa melengkapi.",
   "culinaryFormFieldCuisine": "Kuliner",

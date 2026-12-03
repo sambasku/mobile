@@ -736,7 +736,7 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
           // Poster - field kanonik (pola form usul kata): sheet kamera/galeri,
           // upload segera, thumbnail + status + hapus. Gambar pertama sampul.
           AttachmentImagesField(
-            enabled: !_busy,
+            busy: _busy,
             maxImages: _maxPosters,
             maxSizeMb: 5,
             images: _posters,
