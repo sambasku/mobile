@@ -10,6 +10,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:forui/forui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sambasku_mobile/core/network/auth_token_storage.dart';
+import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_providers.dart';
+import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_repository.dart';
 import 'package:sambasku_mobile/core/network/failover/api_host_resolver.dart';
 import 'package:sambasku_mobile/core/network/network_providers.dart';
 import 'package:sambasku_mobile/core/services/analytics_service.dart';
@@ -136,6 +138,20 @@ class _FakeNotificationRepository implements NotificationRepository {
       Either.right(0);
 }
 
+/// Repository Bejelujor palsu: tes profil tidak membuka sqflite.
+class _FakeBejelujorRepository implements BejelujorRepository {
+  _FakeBejelujorRepository(this.pending);
+
+  final int pending;
+
+  @override
+  Future<int> countPendingOps({String? treeId}) async => pending;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
 /// Jangan biarkan Dio menjadwalkan connectTimeout (pending Timer di tes).
 class _ThrowingAdapter implements HttpClientAdapter {
   @override
@@ -174,6 +190,7 @@ void main() {
     // ponytail: List<Object> + cast dynamic karena Override tidak diekspor
     // publik dari package:flutter_riverpod (hanya lewat riverpod/misc.dart).
     List<Object> extraOverrides = const [],
+    int pendingBejelujorOps = 0,
   }) async {
     // Viewport default 800x600: tile Notifikasi + menu tema mendorong
     // Keluar ke luar cacheExtent. Scrollable.first lalu kena nested
@@ -214,6 +231,9 @@ void main() {
           authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
           notificationRepositoryProvider.overrideWithValue(
             _FakeNotificationRepository(),
+          ),
+          bejelujorRepositoryProvider.overrideWith(
+            (ref) async => _FakeBejelujorRepository(pendingBejelujorOps),
           ),
           ...extraOverrides.cast<dynamic>(),
         ],
@@ -330,6 +350,60 @@ void main() {
     expect(find.text('halaman login'), findsOneWidget);
     expect(find.text('Keluar'), findsNothing);
   });
+
+  testWidgets(
+    'sudah login - logout dengan perubahan belum terkirim minta konfirmasi dulu',
+    (tester) async {
+      await pumpProfile(
+        tester,
+        prefs: {
+          'isAuth': true,
+          'sessionUsername': 'budi',
+          'sessionRole': 'contributor',
+        },
+        secure: {'accessToken': 'test-access', 'refreshToken': 'test-refresh'},
+        pendingBejelujorOps: 2,
+      );
+
+      await tester.tap(find.text('Keluar'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Ada perubahan belum terkirim'), findsOneWidget);
+      await tester.tap(find.text('Batal'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('halaman login'), findsNothing);
+      expect(find.text('Keluar'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'sudah login - Tetap logout di konfirmasi tetap keluar ke /login',
+    (tester) async {
+      await pumpProfile(
+        tester,
+        prefs: {
+          'isAuth': true,
+          'sessionUsername': 'budi',
+          'sessionRole': 'contributor',
+        },
+        secure: {'accessToken': 'test-access', 'refreshToken': 'test-refresh'},
+        pendingBejelujorOps: 2,
+      );
+
+      await tester.tap(find.text('Keluar'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Tetap logout'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('halaman login'), findsOneWidget);
+    },
+  );
 
   testWidgets('sudah login - verifikator hanya punya satu centang (di nama)', (
     tester,

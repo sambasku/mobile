@@ -27,17 +27,48 @@ class BejelujorSyncEngine {
   static const _purgeCodes = {'FORBIDDEN_ROLE', 'TREE_NOT_FOUND'};
 
   final _notices = StreamController<String>.broadcast();
+  final _activity = StreamController<String>.broadcast();
+  final _running = <String, int>{};
   final _timers = <String, Timer>{};
   Future<void> _tail = Future<void>.value();
 
   /// Kode error untuk ditampilkan singkat ke user. UI memetakannya ke ARB.
   Stream<String> get notices => _notices.stream;
 
+  /// treeId setiap kali pull atau flush mulai dan selesai.
+  Stream<String> get activity => _activity.stream;
+
+  /// True selama pull atau flush untuk [treeId] berjalan.
+  bool isSyncing(String treeId) => (_running[treeId] ?? 0) > 0;
+
   Database get _raw => db.raw;
 
-  Future<void> pull(String treeId) => _serial(() => _pull(treeId));
+  Future<void> pull(String treeId) =>
+      _track(treeId, () => _serial(() => _pull(treeId)));
 
-  Future<void> flush(String treeId) => _serial(() => _flush(treeId));
+  Future<void> flush(String treeId) =>
+      _track(treeId, () => _serial(() => _flush(treeId)));
+
+  Future<void> _track(String treeId, Future<void> Function() task) async {
+    _running[treeId] = (_running[treeId] ?? 0) + 1;
+    _emitActivity(treeId);
+    try {
+      await task();
+    } finally {
+      final left = (_running[treeId] ?? 1) - 1;
+      if (left == 0) {
+        _running.remove(treeId);
+      } else {
+        _running[treeId] = left;
+      }
+      _emitActivity(treeId);
+    }
+  }
+
+  /// Engine bisa di-dispose saat task masih jalan; jangan tulis ke stream tertutup.
+  void _emitActivity(String treeId) {
+    if (!_activity.isClosed) _activity.add(treeId);
+  }
 
   /// Jadwalkan flush setelah [debounce]. Panggilan baru mengatur ulang timer.
   void scheduleFlush(String treeId) {
@@ -54,6 +85,7 @@ class BejelujorSyncEngine {
     }
     _timers.clear();
     _notices.close();
+    _activity.close();
   }
 
   Future<T> _serial<T>(Future<T> Function() task) {

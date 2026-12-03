@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_database.dart';
@@ -14,6 +16,9 @@ class _FakeSyncApi implements BejelujorSyncApi {
   final List<({String treeId, int since})> pullCalls = [];
   BejelujorSyncException? pullError;
 
+  /// Kalau diisi, pull menunggu future ini (untuk menguji status sedang sync).
+  Future<void>? pullGate;
+
   final List<List<BejelujorSyncOp>> pushCalls = [];
   BejelujorPushResult Function(List<BejelujorSyncOp> ops) onPush = (ops) =>
       BejelujorPushResult(
@@ -25,6 +30,7 @@ class _FakeSyncApi implements BejelujorSyncApi {
   @override
   Future<BejelujorPullResult> pull(String treeId, {required int since}) async {
     pullCalls.add((treeId: treeId, since: since));
+    if (pullGate != null) await pullGate;
     if (pullError != null) throw pullError!;
     return pullPages.removeAt(0);
   }
@@ -300,4 +306,35 @@ void main() {
       expect(await outbox(), isEmpty);
     },
   );
+
+  test('isSyncing dan activity menandai pull yang sedang berjalan', () async {
+    await seedOnlineTree();
+    final gate = Completer<void>();
+    api.pullGate = gate.future;
+    api.pullPages.add(_page(rev: 2));
+    final events = <String>[];
+    final sub = engine.activity.listen(events.add);
+
+    final pulling = engine.pull(treeId);
+    await Future<void>.delayed(Duration.zero);
+    expect(engine.isSyncing(treeId), isTrue);
+
+    gate.complete();
+    await pulling;
+    await Future<void>.delayed(Duration.zero);
+    await sub.cancel();
+
+    expect(engine.isSyncing(treeId), isFalse);
+    expect(events, [treeId, treeId]);
+  });
+
+  test('countPendingOps menghitung op tertunda per tree', () async {
+    await seedOnlineTree();
+    final before = await repo.countPendingOps(treeId: treeId);
+
+    await renamePakA('Pak B');
+
+    expect(await repo.countPendingOps(treeId: treeId), before + 1);
+    expect(await repo.countPendingOps(), before + 1);
+  });
 }

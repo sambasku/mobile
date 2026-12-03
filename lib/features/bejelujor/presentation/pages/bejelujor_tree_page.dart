@@ -26,6 +26,7 @@ import '../widgets/bejelujor_person_list_tab.dart';
 import '../widgets/bejelujor_person_sheet.dart';
 import '../widgets/bejelujor_tree_canvas_tab.dart';
 import '../widgets/bejelujor_person_search.dart';
+import '../widgets/bejelujor_sync_indicator.dart';
 import '../widgets/bejelujor_tree_overlay_bar.dart';
 import '../widgets/bejelujor_tree_view_switcher.dart';
 
@@ -43,8 +44,22 @@ class BejelujorTreePage extends HookConsumerWidget {
     final focusPersonRequest = useMemoized(() => ValueNotifier<String?>(null));
     final canvasSelectedPersonId = useState<String?>(null);
     final graphAsync = ref.watch(bejelujorGraphProvider(treeId));
+    final syncStatus = ref.watch(bejelujorSyncStatusProvider(treeId));
+    final isOnline =
+        graphAsync.asData?.value.tree.storageMode ==
+        BejelujorStorageMode.online;
 
     useEffect(() => focusPersonRequest.dispose, [focusPersonRequest]);
+    // Kirim perubahan yang tertunda saat silsilah online dibuka lagi.
+    useEffect(() {
+      if (!isOnline) return null;
+      unawaited(
+        ref
+            .read(bejelujorSyncEngineProvider.future)
+            .then((engine) => engine.scheduleFlush(treeId)),
+      );
+      return null;
+    }, [treeId, isOnline]);
 
     final overlayDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -174,6 +189,15 @@ class BejelujorTreePage extends HookConsumerWidget {
                       ? () => startGoOnlineFlow(context, ref, graph.tree.id)
                       : null,
                 ),
+                if (syncStatus.asData?.value case final status?)
+                  Positioned(
+                    top: listTop + 4,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: BejelujorSyncIndicator(status: status),
+                    ),
+                  ),
                 Positioned(
                   right: 12,
                   bottom: 0,

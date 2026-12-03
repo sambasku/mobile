@@ -114,6 +114,17 @@ ORDER BY t.updated_at DESC
     return (await getTree(treeId))!;
   }
 
+  /// Jumlah perubahan yang belum terkirim ke server. [treeId] null = semua tree.
+  Future<int> countPendingOps({String? treeId}) async {
+    final rows = await _raw.rawQuery(
+      treeId == null
+          ? 'SELECT COUNT(*) AS n FROM sync_outbox'
+          : 'SELECT COUNT(*) AS n FROM sync_outbox WHERE tree_id = ?',
+      treeId == null ? const <Object?>[] : [treeId],
+    );
+    return (rows.single['n'] as int?) ?? 0;
+  }
+
   Future<void> deleteTree(String treeId, {required String? ownerUserId}) async {
     await _requireOwner(treeId, ownerUserId);
     await _raw.delete('trees', where: 'id = ?', whereArgs: [treeId]);

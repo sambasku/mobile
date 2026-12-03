@@ -9,6 +9,7 @@ import 'bejelujor_database.dart';
 import 'bejelujor_repository.dart';
 import 'bejelujor_sync_api.dart';
 import 'bejelujor_sync_engine.dart';
+import 'bejelujor_sync_status.dart';
 
 final bejelujorSyncApiProvider = Provider<BejelujorSyncApi>(
   (ref) => BejelujorSyncApi(ref.watch(dioProvider)),
@@ -66,6 +67,23 @@ final bejelujorTreesProvider = FutureProvider<List<BejelujorTreeSummary>>((
   final repo = await ref.watch(bejelujorRepositoryProvider.future);
   return repo.listTrees(ownerUserId: bejelujorOwnerUserId(auth));
 });
+
+/// Status sinkron satu silsilah. Dihitung ulang saat sync mulai/selesai dan
+/// saat graph berubah (edit lokal menambah op di outbox).
+final bejelujorSyncStatusProvider =
+    FutureProvider.family<BejelujorSyncStatus, String>((ref, treeId) async {
+      ref.watch(bejelujorGraphProvider(treeId));
+      final repo = await ref.watch(bejelujorRepositoryProvider.future);
+      final engine = await ref.watch(bejelujorSyncEngineProvider.future);
+      final sub = engine.activity
+          .where((id) => id == treeId)
+          .listen((_) => ref.invalidateSelf());
+      ref.onDispose(sub.cancel);
+      return BejelujorSyncStatus(
+        pending: await repo.countPendingOps(treeId: treeId),
+        syncing: engine.isSyncing(treeId),
+      );
+    });
 
 final bejelujorGraphProvider =
     FutureProvider.family<BejelujorGraphSnapshot, String>((ref, treeId) async {

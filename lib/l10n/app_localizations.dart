@@ -17263,6 +17263,36 @@ abstract class AppLocalizations {
   /// **'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.'**
   String get bejelujorGoOnlineErrorGeneric;
 
+  /// No description provided for @bejelujorSyncSyncing.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyinkronkan'**
+  String get bejelujorSyncSyncing;
+
+  /// No description provided for @bejelujorSyncPending.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} perubahan belum terkirim'**
+  String bejelujorSyncPending(int count);
+
+  /// No description provided for @bejelujorLogoutPendingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ada perubahan belum terkirim'**
+  String get bejelujorLogoutPendingTitle;
+
+  /// No description provided for @bejelujorLogoutPendingBody.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} perubahan silsilah belum terkirim. Perubahan itu tetap tersimpan di HP ini dan terkirim saat kamu login lagi dengan akun ini, lalu membuka silsilahnya.'**
+  String bejelujorLogoutPendingBody(int count);
+
+  /// No description provided for @bejelujorLogoutPendingConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap logout'**
+  String get bejelujorLogoutPendingConfirm;
+
   /// No description provided for @bejelujorAddRelation.
   ///
   /// In id, this message translates to:

@@ -4301,6 +4301,25 @@
   "bejelujorGoOnlineErrorNetwork": "Tidak ada koneksi. Silsilah tetap lokal, coba lagi saat online.",
   "bejelujorGoOnlineErrorTooLarge": "Silsilah terlalu besar untuk diunggah (maks 2.000 orang). Silsilah tetap lokal.",
   "bejelujorGoOnlineErrorGeneric": "Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.",
+  "bejelujorSyncSyncing": "Menyinkronkan",
+  "bejelujorSyncPending": "{count} perubahan belum terkirim",
+  "@bejelujorSyncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorLogoutPendingTitle": "Ada perubahan belum terkirim",
+  "bejelujorLogoutPendingBody": "{count} perubahan silsilah belum terkirim. Perubahan itu tetap tersimpan di HP ini dan terkirim saat kamu login lagi dengan akun ini, lalu membuka silsilahnya.",
+  "@bejelujorLogoutPendingBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorLogoutPendingConfirm": "Tetap logout",
   "bejelujorAddRelation": "Tambah relasi",
   "bejelujorChildPickPartner": "Anak ini dari pasangan yang mana?",
   "bejelujorRelationSpouse": "Pasangan",

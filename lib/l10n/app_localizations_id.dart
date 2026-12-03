@@ -9661,6 +9661,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
 
   @override
+  String get bejelujorSyncSyncing => 'Menyinkronkan';
+
+  @override
+  String bejelujorSyncPending(int count) {
+    return '$count perubahan belum terkirim';
+  }
+
+  @override
+  String get bejelujorLogoutPendingTitle => 'Ada perubahan belum terkirim';
+
+  @override
+  String bejelujorLogoutPendingBody(int count) {
+    return '$count perubahan silsilah belum terkirim. Perubahan itu tetap tersimpan di HP ini dan terkirim saat kamu login lagi dengan akun ini, lalu membuka silsilahnya.';
+  }
+
+  @override
+  String get bejelujorLogoutPendingConfirm => 'Tetap logout';
+
+  @override
   String get bejelujorAddRelation => 'Tambah relasi';
 
   @override
@@ -25448,6 +25467,25 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorGoOnlineErrorGeneric =>
       'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
+
+  @override
+  String get bejelujorSyncSyncing => 'Menyinkronkan';
+
+  @override
+  String bejelujorSyncPending(int count) {
+    return '$count perubahan belum terkirim';
+  }
+
+  @override
+  String get bejelujorLogoutPendingTitle => 'Ada perubahan belum terkirim';
+
+  @override
+  String bejelujorLogoutPendingBody(int count) {
+    return '$count perubahan silsilah belum terkirim. Perubahan itu tetap tersimpan di HP ini dan terkirim saat kamu login lagi dengan akun ini, lalu membuka silsilahnya.';
+  }
+
+  @override
+  String get bejelujorLogoutPendingConfirm => 'Tetap logout';
 
   @override
   String get bejelujorAddRelation => 'Tambah relasi';
