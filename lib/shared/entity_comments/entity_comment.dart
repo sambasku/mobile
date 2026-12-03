@@ -27,6 +27,19 @@ enum EntityCommentTarget {
         // Foto tidak punya vote komentar (UI tidak memanggil API vote).
         EntityCommentTarget.photo => 'photo_comment',
       };
+
+  /// Target `POST /api/v1/content-reports`. null = jalur khusus (jinye) / belum didukung.
+  String? get contentReportTargetType => switch (this) {
+        EntityCommentTarget.word => 'comment',
+        EntityCommentTarget.place => 'place_comment',
+        EntityCommentTarget.usaha => 'usaha_comment',
+        EntityCommentTarget.cuisine => 'cuisine_comment',
+        EntityCommentTarget.event => 'event_comment',
+        EntityCommentTarget.karya => 'karya_comment',
+        EntityCommentTarget.photo => 'photo_comment',
+        EntityCommentTarget.article => null,
+        EntityCommentTarget.jinye => null,
+      };
 }
 
 /// Satu snapshot revisi komentar dari `GET .../edit-history`.

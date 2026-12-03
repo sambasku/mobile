@@ -25,6 +25,8 @@ class ChatBubble extends StatelessWidget {
     required this.mine,
     required this.onReply,
     this.onDelete,
+    this.onReport,
+    this.onBlockAuthor,
     this.onJumpToReply,
     this.highlighted = false,
     this.replyingTo = false,
@@ -40,6 +42,8 @@ class ChatBubble extends StatelessWidget {
   final bool mine;
   final VoidCallback onReply;
   final VoidCallback? onDelete;
+  final VoidCallback? onReport;
+  final VoidCallback? onBlockAuthor;
   final VoidCallback? onJumpToReply;
 
   /// Bingkai singkat setelah loncat dari quote reply.
@@ -345,6 +349,16 @@ class ChatBubble extends StatelessWidget {
                         title: Text(l10n.chatLongPressDelete),
                         onPress: () => Navigator.pop(sheetContext, 'delete'),
                       ),
+                    if (onReport != null)
+                      FTile(
+                        title: Text(l10n.contentReportAction),
+                        onPress: () => Navigator.pop(sheetContext, 'report'),
+                      ),
+                    if (onBlockAuthor != null)
+                      FTile(
+                        title: Text(l10n.userBlockAction),
+                        onPress: () => Navigator.pop(sheetContext, 'block'),
+                      ),
                     FTile(
                       title: Text(l10n.commonCancel),
                       onPress: () => Navigator.pop(sheetContext),
@@ -367,6 +381,8 @@ class ChatBubble extends StatelessWidget {
       showFToast(context: context, title: Text(l10n.chatMessageCopied));
     }
     if (action == 'delete') onDelete?.call();
+    if (action == 'report') onReport?.call();
+    if (action == 'block') onBlockAuthor?.call();
   }
 }
 

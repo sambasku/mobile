@@ -19,6 +19,9 @@ import '../../../../core/network/network_providers.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/report/content_report_api.dart';
+import '../../../../shared/report/content_report_sheet.dart';
+import '../../../../shared/report/user_block_sheet.dart';
 import '../../../../shared/utils/image_sheet_drawer.dart';
 import '../../../../shared/utils/photo_pick_constants.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
@@ -125,6 +128,72 @@ class PublicProfilePage extends HookConsumerWidget {
       await ref.read(publicProfileProvider(handle).future);
     }
 
+    final l10n = AppLocalizations.of(context);
+    final profile = async.asData?.value;
+    final canModerateOther = !isOwnProfile &&
+        profile != null &&
+        (profile.userId?.isNotEmpty ?? false);
+
+    Future<void> openSafetySheet() async {
+      if (profile?.userId == null || !context.mounted) return;
+      final action = await showModalBottomSheet<String>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          final sheetL10n = AppLocalizations.of(sheetContext);
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: MediaQuery.of(sheetContext).viewInsets,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FTileGroup(
+                    children: [
+                      FTile(
+                        prefix: const Icon(FLucideIcons.flag, size: 18),
+                        title: Text(sheetL10n.contentReportAction),
+                        onPress: () =>
+                            Navigator.pop(sheetContext, 'report'),
+                      ),
+                      FTile(
+                        prefix: const Icon(FLucideIcons.ban, size: 18),
+                        title: Text(sheetL10n.userBlockAction),
+                        onPress: () =>
+                            Navigator.pop(sheetContext, 'block'),
+                      ),
+                      FTile(
+                        title: Text(sheetL10n.commonCancel),
+                        onPress: () => Navigator.pop(sheetContext),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+      if (!context.mounted || action == null) return;
+      if (action == 'report') {
+        await reportContentFromUi(
+          context,
+          ref,
+          targetType: ContentReportTargetType.user,
+          targetId: profile!.userId!,
+        );
+      } else if (action == 'block') {
+        await blockUserFromUi(
+          context,
+          ref,
+          userId: profile!.userId!,
+          username: profile.username,
+          displayName: profile.displayName,
+        );
+      }
+    }
+
     return FScaffold(
       // childPad: false - gutter horizontal dipasang manual per sliver supaya
       // baris chip kategori bisa full-bleed seperti feed beranda (#193).
@@ -136,13 +205,21 @@ class PublicProfilePage extends HookConsumerWidget {
       child: ProfileHeroShell(
         showBack: true,
         onBack: () => context.pop(),
-        backLabel: AppLocalizations.of(context).commonBack,
+        backLabel: l10n.commonBack,
+        actions: [
+          if (canModerateOther)
+            ProfileHeroAction(
+              icon: FLucideIcons.ellipsisVertical,
+              tooltip: l10n.contentReportAction,
+              onPress: openSafetySheet,
+            ),
+        ],
         coverHeight: ProfileIdentityHeader.coverHeightOf(
           ProfileHeaderVariant.compact,
           MediaQuery.sizeOf(context).width,
         ),
         title: _appBarTitle(
-          l10n: AppLocalizations.of(context),
+          l10n: l10n,
           async: async,
           isOwnProfile: isOwnProfile,
           sessionDisplayName: me?.displayName,

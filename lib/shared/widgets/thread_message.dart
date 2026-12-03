@@ -41,6 +41,8 @@ class ThreadMessageRow extends StatelessWidget {
     this.onMentionTap,
     this.onDelete,
     this.onEdit,
+    this.onReport,
+    this.onBlockAuthor,
     this.onReply,
     this.isEdited = false,
     this.editedLabel,
@@ -77,6 +79,12 @@ class ThreadMessageRow extends StatelessWidget {
   final VoidCallback? onUsernameTap;
   final VoidCallback? onDelete;
   final VoidCallback? onEdit;
+
+  /// Laporkan konten baris ini (bukan milik viewer).
+  final VoidCallback? onReport;
+
+  /// Blokir penulis baris ini (satu arah).
+  final VoidCallback? onBlockAuthor;
 
   /// Shortcut balas (#205): tampil bila non-null dan baris tidak redacted.
   final VoidCallback? onReply;
@@ -173,11 +181,19 @@ class ThreadMessageRow extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if ((onEdit != null || onDelete != null) &&
+                  if ((onEdit != null ||
+                          onDelete != null ||
+                          onReport != null ||
+                          onBlockAuthor != null) &&
                       footer == null &&
                       !_showReplyAction) ...[
                     const Gap(4),
-                    _ThreadRowActions(onEdit: onEdit, onDelete: onDelete),
+                    _ThreadRowActions(
+                      onEdit: onEdit,
+                      onDelete: onDelete,
+                      onReport: onReport,
+                      onBlockAuthor: onBlockAuthor,
+                    ),
                   ],
                 ],
               ),
@@ -216,7 +232,9 @@ class ThreadMessageRow extends StatelessWidget {
               if (footer != null ||
                   _showReplyAction ||
                   onEdit != null ||
-                  onDelete != null) ...[
+                  onDelete != null ||
+                  onReport != null ||
+                  onBlockAuthor != null) ...[
                 const Gap(4),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -232,7 +250,12 @@ class ThreadMessageRow extends StatelessWidget {
                       const Spacer(),
                     if (_showReplyAction)
                       _ThreadReplyButton(onPressed: onReply!),
-                    _ThreadRowActions(onEdit: onEdit, onDelete: onDelete),
+                    _ThreadRowActions(
+                      onEdit: onEdit,
+                      onDelete: onDelete,
+                      onReport: onReport,
+                      onBlockAuthor: onBlockAuthor,
+                    ),
                   ],
                 ),
               ],
@@ -364,14 +387,27 @@ class _ThreadMetaRow extends StatelessWidget {
 }
 
 class _ThreadRowActions extends StatelessWidget {
-  const _ThreadRowActions({this.onEdit, this.onDelete});
+  const _ThreadRowActions({
+    this.onEdit,
+    this.onDelete,
+    this.onReport,
+    this.onBlockAuthor,
+  });
 
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final VoidCallback? onReport;
+  final VoidCallback? onBlockAuthor;
 
   @override
   Widget build(BuildContext context) {
-    if (onEdit == null && onDelete == null) return const SizedBox.shrink();
+    if (onEdit == null &&
+        onDelete == null &&
+        onReport == null &&
+        onBlockAuthor == null) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -379,13 +415,25 @@ class _ThreadRowActions extends StatelessWidget {
           _ThreadIconButton(
             icon: FLucideIcons.pencil,
             onPressed: onEdit!,
-            semanticsLabel: AppLocalizations.of(context).commentEdit,
+            semanticsLabel: l10n.commentEdit,
           ),
         if (onDelete != null)
           _ThreadIconButton(
             icon: FLucideIcons.trash,
             onPressed: onDelete!,
-            semanticsLabel: AppLocalizations.of(context).commonDelete,
+            semanticsLabel: l10n.commonDelete,
+          ),
+        if (onReport != null)
+          _ThreadIconButton(
+            icon: FLucideIcons.flag,
+            onPressed: onReport!,
+            semanticsLabel: l10n.contentReportAction,
+          ),
+        if (onBlockAuthor != null)
+          _ThreadIconButton(
+            icon: FLucideIcons.ban,
+            onPressed: onBlockAuthor!,
+            semanticsLabel: l10n.userBlockAction,
           ),
       ],
     );

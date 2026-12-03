@@ -16012,6 +16012,97 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get culinaryFormIngredientsMdHint =>
       'Tulis daftar bahan dalam format Markdown (mis. - Ketan)';
+
+  @override
+  String get contentReportTitle => 'Laporkan konten';
+
+  @override
+  String get contentReportSubtitle =>
+      'Laporanmu ditinjau tim Sambasku. Konten tetap tayang sampai diputuskan.';
+
+  @override
+  String get contentReportInappropriate => 'Tidak pantas';
+
+  @override
+  String get contentReportSexual => 'Konten seksual';
+
+  @override
+  String get contentReportHarassment => 'Pelecehan atau perundungan';
+
+  @override
+  String get contentReportHateSpeech => 'Ujaran kebencian';
+
+  @override
+  String get contentReportSpam => 'Spam';
+
+  @override
+  String get contentReportOther => 'Lainnya';
+
+  @override
+  String get contentReportSent => 'Terima kasih, laporanmu sudah kami terima';
+
+  @override
+  String get contentReportLoginFirst => 'Masuk dulu ya untuk melaporkan konten';
+
+  @override
+  String get contentReportFailed => 'Gagal mengirim laporan';
+
+  @override
+  String get contentReportAction => 'Laporkan';
+
+  @override
+  String get userBlockConfirmTitle => 'Blokir pengguna?';
+
+  @override
+  String userBlockConfirmBody(String name) {
+    return '$name tidak lagi muncul di feed dan notifikasi kamu. Mereka tidak diberi tahu.';
+  }
+
+  @override
+  String get userBlockConfirmAction => 'Blokir';
+
+  @override
+  String get userBlockSent => 'Pengguna diblokir';
+
+  @override
+  String get userBlockLoginFirst => 'Masuk dulu ya untuk memblokir pengguna';
+
+  @override
+  String get userBlockSelfDenied => 'Kamu tidak bisa memblokir akun sendiri';
+
+  @override
+  String get userBlockFailed => 'Gagal memblokir pengguna';
+
+  @override
+  String get userUnblockFailed => 'Gagal membuka blokir';
+
+  @override
+  String get userBlockListFailed => 'Gagal memuat daftar blokir';
+
+  @override
+  String get userBlockAction => 'Blokir';
+
+  @override
+  String get settingsBlockedUsers => 'Pengguna diblokir';
+
+  @override
+  String get settingsBlockedUsersTitle => 'Pengguna diblokir';
+
+  @override
+  String get settingsBlockedUsersEmpty => 'Belum ada pengguna yang kamu blokir';
+
+  @override
+  String get settingsBlockedUsersUnblock => 'Buka blokir';
+
+  @override
+  String get settingsBlockedUsersUnblocked => 'Blokir dibuka';
+
+  @override
+  String get settingsGroupSafety => 'Keamanan';
+
+  @override
+  String get blockedAuthorPlaceholder =>
+      'Konten dari pengguna yang kamu blokir';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -31937,4 +32028,95 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get culinaryFormIngredientsMdHint =>
       'Tulis daftar bahan dalam format Markdown (mis. - Ketan)';
+
+  @override
+  String get contentReportTitle => 'Laporkan konten';
+
+  @override
+  String get contentReportSubtitle =>
+      'Laporanmu ditinjau tim Sambasku. Konten tetap tayang sampai diputuskan.';
+
+  @override
+  String get contentReportInappropriate => 'Tidak pantas';
+
+  @override
+  String get contentReportSexual => 'Konten seksual';
+
+  @override
+  String get contentReportHarassment => 'Pelecehan atau perundungan';
+
+  @override
+  String get contentReportHateSpeech => 'Ujaran kebencian';
+
+  @override
+  String get contentReportSpam => 'Spam';
+
+  @override
+  String get contentReportOther => 'Lainnya';
+
+  @override
+  String get contentReportSent => 'Terima kasih, laporanmu sudah kami terima';
+
+  @override
+  String get contentReportLoginFirst => 'Masuk dulu ya untuk melaporkan konten';
+
+  @override
+  String get contentReportFailed => 'Gagal mengirim laporan';
+
+  @override
+  String get contentReportAction => 'Laporkan';
+
+  @override
+  String get userBlockConfirmTitle => 'Blokir pengguna?';
+
+  @override
+  String userBlockConfirmBody(String name) {
+    return '$name tidak lagi muncul di feed dan notifikasi kamu. Mereka tidak diberi tahu.';
+  }
+
+  @override
+  String get userBlockConfirmAction => 'Blokir';
+
+  @override
+  String get userBlockSent => 'Pengguna diblokir';
+
+  @override
+  String get userBlockLoginFirst => 'Masuk dulu ya untuk memblokir pengguna';
+
+  @override
+  String get userBlockSelfDenied => 'Kamu tidak bisa memblokir akun sendiri';
+
+  @override
+  String get userBlockFailed => 'Gagal memblokir pengguna';
+
+  @override
+  String get userUnblockFailed => 'Gagal membuka blokir';
+
+  @override
+  String get userBlockListFailed => 'Gagal memuat daftar blokir';
+
+  @override
+  String get userBlockAction => 'Blokir';
+
+  @override
+  String get settingsBlockedUsers => 'Pengguna diblokir';
+
+  @override
+  String get settingsBlockedUsersTitle => 'Pengguna diblokir';
+
+  @override
+  String get settingsBlockedUsersEmpty => 'Belum ada pengguna yang kamu blokir';
+
+  @override
+  String get settingsBlockedUsersUnblock => 'Buka blokir';
+
+  @override
+  String get settingsBlockedUsersUnblocked => 'Blokir dibuka';
+
+  @override
+  String get settingsGroupSafety => 'Keamanan';
+
+  @override
+  String get blockedAuthorPlaceholder =>
+      'Konten dari pengguna yang kamu blokir';
 }

@@ -69,6 +69,19 @@ class SettingsPage extends ConsumerWidget {
           const LemmaDatasetSettingsSection(),
           const VoiceOptInSection(),
           FTileGroup(
+            label: Text(l10n.settingsGroupSafety),
+            children: [
+              FTile(
+                prefix: const Icon(FLucideIcons.ban, size: 18),
+                title: Text(l10n.settingsBlockedUsers),
+                suffix: const Icon(FLucideIcons.chevronRight, size: 16),
+                onPress: () =>
+                    context.push(SettingsRouter.blockedUsers.path),
+              ),
+            ],
+          ),
+          const Gap(8),
+          FTileGroup(
             label: Text(l10n.settingsGroupSupport),
             children: [
               FTile(

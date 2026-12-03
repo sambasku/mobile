@@ -5,6 +5,8 @@ part 'public_profile_dto.g.dart';
 @freezed
 abstract class PublicProfileDto with _$PublicProfileDto {
   const factory PublicProfileDto({
+    /// ID publik untuk laporan/blokir. Opsional sampai API selalu kirim.
+    @JsonKey(name: 'user_id') String? userId,
     required String username,
     @JsonKey(name: 'display_name') String? displayName,
     String? bio,

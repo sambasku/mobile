@@ -28082,6 +28082,180 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tulis daftar bahan dalam format Markdown (mis. - Ketan)'**
   String get culinaryFormIngredientsMdHint;
+
+  /// Judul sheet laporan UGC generik
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan konten'**
+  String get contentReportTitle;
+
+  /// Subjudul sheet laporan UGC generik
+  ///
+  /// In id, this message translates to:
+  /// **'Laporanmu ditinjau tim Sambasku. Konten tetap tayang sampai diputuskan.'**
+  String get contentReportSubtitle;
+
+  /// Alasan laporan UGC: tidak pantas
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak pantas'**
+  String get contentReportInappropriate;
+
+  /// Alasan laporan UGC: seksual
+  ///
+  /// In id, this message translates to:
+  /// **'Konten seksual'**
+  String get contentReportSexual;
+
+  /// Alasan laporan UGC: pelecehan
+  ///
+  /// In id, this message translates to:
+  /// **'Pelecehan atau perundungan'**
+  String get contentReportHarassment;
+
+  /// Alasan laporan UGC: ujaran kebencian
+  ///
+  /// In id, this message translates to:
+  /// **'Ujaran kebencian'**
+  String get contentReportHateSpeech;
+
+  /// Alasan laporan UGC: spam
+  ///
+  /// In id, this message translates to:
+  /// **'Spam'**
+  String get contentReportSpam;
+
+  /// Alasan laporan UGC: lainnya
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get contentReportOther;
+
+  /// Toast sukses kirim laporan UGC
+  ///
+  /// In id, this message translates to:
+  /// **'Terima kasih, laporanmu sudah kami terima'**
+  String get contentReportSent;
+
+  /// Toast wajib login sebelum lapor UGC
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu ya untuk melaporkan konten'**
+  String get contentReportLoginFirst;
+
+  /// Error generik submit laporan UGC
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengirim laporan'**
+  String get contentReportFailed;
+
+  /// Semantics/label aksi laporkan di thread
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan'**
+  String get contentReportAction;
+
+  /// Judul sheet konfirmasi blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Blokir pengguna?'**
+  String get userBlockConfirmTitle;
+
+  /// Isi sheet konfirmasi blokir
+  ///
+  /// In id, this message translates to:
+  /// **'{name} tidak lagi muncul di feed dan notifikasi kamu. Mereka tidak diberi tahu.'**
+  String userBlockConfirmBody(String name);
+
+  /// Tombol konfirmasi blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Blokir'**
+  String get userBlockConfirmAction;
+
+  /// Toast sukses blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna diblokir'**
+  String get userBlockSent;
+
+  /// Toast wajib login sebelum blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu ya untuk memblokir pengguna'**
+  String get userBlockLoginFirst;
+
+  /// Toast tolak blokir diri sendiri
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu tidak bisa memblokir akun sendiri'**
+  String get userBlockSelfDenied;
+
+  /// Error generik blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memblokir pengguna'**
+  String get userBlockFailed;
+
+  /// Error generik unblock
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuka blokir'**
+  String get userUnblockFailed;
+
+  /// Error muat daftar pengguna diblokir
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat daftar blokir'**
+  String get userBlockListFailed;
+
+  /// Semantics/label aksi blokir di thread/profil
+  ///
+  /// In id, this message translates to:
+  /// **'Blokir'**
+  String get userBlockAction;
+
+  /// Tile pengaturan daftar blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna diblokir'**
+  String get settingsBlockedUsers;
+
+  /// Judul halaman daftar blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna diblokir'**
+  String get settingsBlockedUsersTitle;
+
+  /// Empty state daftar blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada pengguna yang kamu blokir'**
+  String get settingsBlockedUsersEmpty;
+
+  /// Tombol unblock di daftar
+  ///
+  /// In id, this message translates to:
+  /// **'Buka blokir'**
+  String get settingsBlockedUsersUnblock;
+
+  /// Toast sukses unblock
+  ///
+  /// In id, this message translates to:
+  /// **'Blokir dibuka'**
+  String get settingsBlockedUsersUnblocked;
+
+  /// Label grup pengaturan keamanan/blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Keamanan'**
+  String get settingsGroupSafety;
+
+  /// Placeholder baris thread/feed penulis diblokir
+  ///
+  /// In id, this message translates to:
+  /// **'Konten dari pengguna yang kamu blokir'**
+  String get blockedAuthorPlaceholder;
 }
 
 class _AppLocalizationsDelegate

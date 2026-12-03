@@ -36,6 +36,7 @@ class PublicProfile {
     required this.correctionsApproved,
     required this.verificationsDone,
     required this.commentsPublished,
+    this.userId,
     this.bio,
     this.speakerStatus,
     this.isSponsor = false,
@@ -46,6 +47,9 @@ class PublicProfile {
     this.activeBorderAssetKind = 'image',
     this.leveling,
   });
+
+  /// ID user untuk laporan/blokir; null bila wire lama tanpa `user_id`.
+  final String? userId;
   final String username;
   final String displayName;
   final String? bio;

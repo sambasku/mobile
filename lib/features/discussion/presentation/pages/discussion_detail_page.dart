@@ -14,6 +14,9 @@ import 'package:dio/dio.dart';
 import '../../../../shared/stickers/sticker_providers.dart';
 import '../../../../shared/stickers/sticker_sheet.dart';
 import '../../../../shared/stickers/sticker_view.dart';
+import '../../../../shared/report/content_report_api.dart';
+import '../../../../shared/report/content_report_sheet.dart';
+import '../../../../shared/report/user_block_sheet.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/public_account_name.dart';
 import '../../../../shared/utils/thread_reply_draft.dart';
@@ -937,6 +940,27 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
                                 item.isOwner(auth?.userId)
                             ? () => _withdrawOpening(item)
                             : null,
+                        onReport: item.isPublished &&
+                                !item.isOwner(auth?.userId)
+                            ? () => reportContentFromUi(
+                                  context,
+                                  ref,
+                                  targetType:
+                                      ContentReportTargetType.discussion,
+                                  targetId: item.id,
+                                )
+                            : null,
+                        onBlockAuthor: item.isPublished &&
+                                !item.isOwner(auth?.userId) &&
+                                item.userId.isNotEmpty
+                            ? () => blockUserFromUi(
+                                  context,
+                                  ref,
+                                  userId: item.userId,
+                                  username: item.username,
+                                  displayName: item.displayName,
+                                )
+                            : null,
                         onUsernameTap: isLinkablePublicUsername(item.username)
                             ? () => UserProfileRouter.open(
                                 context,
@@ -1073,6 +1097,27 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
                             onDelete: reply.isPublished &&
                                     reply.isOwner(auth?.userId)
                                 ? () => _deleteReply(reply)
+                                : null,
+                            onReport: reply.isPublished &&
+                                    !reply.isOwner(auth?.userId)
+                                ? () => reportContentFromUi(
+                                      context,
+                                      ref,
+                                      targetType:
+                                          ContentReportTargetType.discussion,
+                                      targetId: item.id,
+                                    )
+                                : null,
+                            onBlockAuthor: reply.isPublished &&
+                                    !reply.isOwner(auth?.userId) &&
+                                    reply.userId.isNotEmpty
+                                ? () => blockUserFromUi(
+                                      context,
+                                      ref,
+                                      userId: reply.userId,
+                                      username: reply.username,
+                                      displayName: reply.displayName,
+                                    )
                                 : null,
                             onUsernameTap:
                                 isLinkablePublicUsername(reply.username)
