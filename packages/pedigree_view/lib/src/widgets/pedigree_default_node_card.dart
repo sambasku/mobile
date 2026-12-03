@@ -25,19 +25,20 @@ class PedigreeDefaultNodeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nameStyle = theme.nameTextStyle.copyWith(
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: node.isFocal || node.isSelected
           ? FontWeight.w700
           : FontWeight.w600,
       color: node.isSelected || node.isFocal ? theme.primary : theme.foreground,
-      height: 1.1,
+      height: 1.15,
     );
     final metaStyle = theme.secondaryTextStyle.copyWith(
-      fontSize: 6.5,
+      fontSize: 11,
       color: theme.mutedForeground,
-      height: 1.1,
+      height: 1.15,
     );
-    final meta = _personMeta(node.person.secondaryLabel);
+    final years = node.person.secondaryLabel?.trim();
+    final lifespan = (years == null || years.isEmpty) ? null : years;
 
     final showToolbar = node.isSelected && selectedActions.isNotEmpty;
 
@@ -58,28 +59,26 @@ class PedigreeDefaultNodeCard extends StatelessWidget {
         height: kPedigreePrimaryLabelHeight + kPedigreeSecondaryLabelHeight,
         child: Column(
           children: [
-            Text(
-              node.person.primaryLabel,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: nameStyle,
-            ),
-            if (meta.date != null)
-              Text(
-                meta.date!,
-                maxLines: 1,
+            SizedBox(
+              height: kPedigreePrimaryLabelHeight,
+              child: Text(
+                node.person.primaryLabel,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: metaStyle,
+                style: nameStyle,
               ),
-            if (meta.age != null)
-              Text(
-                meta.age!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: metaStyle,
+            ),
+            if (lifespan != null)
+              SizedBox(
+                height: kPedigreeSecondaryLabelHeight,
+                child: Text(
+                  lifespan,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: metaStyle,
+                ),
               ),
           ],
         ),
@@ -121,16 +120,6 @@ class PedigreeDefaultNodeCard extends StatelessWidget {
       ),
     );
   }
-}
-
-({String? date, String? age}) _personMeta(String? raw) {
-  final text = raw?.trim();
-  if (text == null || text.isEmpty) return (date: null, age: null);
-  final parts = text.split(' · ');
-  if (parts.length < 2) return (date: text, age: null);
-  final date = parts.first.trim();
-  final age = parts.sublist(1).join(' · ').trim();
-  return (date: date.isEmpty ? null : date, age: age.isEmpty ? null : age);
 }
 
 /// Foto sudut membulat di tengah kotak avatar. Seleksi ditandai border kartu.

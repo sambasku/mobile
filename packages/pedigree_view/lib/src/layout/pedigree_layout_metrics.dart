@@ -4,12 +4,13 @@ const double kPedigreeAvatarSize = 44;
 /// Ring seleksi di luar foto.
 const double kPedigreeAvatarSelectionRing = 2;
 
-/// Lebar kartu = lebar foto termasuk ring, supaya nama dan tanggal
-/// duduk di kolom yang sama dan orang bisa dirapatkan.
+/// Foto plus ring. Kartu lebih lebar dari ini; foto duduk di tengah.
 const double kPedigreeAvatarOuterSize =
     kPedigreeAvatarSize + kPedigreeAvatarSelectionRing * 2;
 
-const double kPedigreeNodeWidth = kPedigreeAvatarOuterSize;
+/// Lebar kartu. Lebih lebar dari foto supaya nama dua baris dan tahun
+/// lahir-mati terbaca. Foto tetap di tengah.
+const double kPedigreeNodeWidth = 104;
 
 /// Jarak antara tepi foto dan ring supaya konten tidak menempel border.
 const double kPedigreeAvatarSelectionGap = 3;
@@ -21,11 +22,11 @@ const double kPedigreeLabelGap = 2;
 /// Sudut container nama, tanggal lahir, dan umur.
 const double kPedigreePersonCardRadius = 6;
 
-/// Dua baris nama di dalam container, selebar foto.
-const double kPedigreePrimaryLabelHeight = 22;
+/// Dua baris nama, sekitar 12px.
+const double kPedigreePrimaryLabelHeight = 28;
 
-/// Tanggal lahir dan umur, masing-masing satu baris.
-const double kPedigreeSecondaryLabelHeight = 22;
+/// Satu baris tahun lahir-mati.
+const double kPedigreeSecondaryLabelHeight = 16;
 
 /// Tinggi blok konten (avatar + label) dari [PedigreeDefaultNodeCard].
 /// Harus selaras dengan widget supaya ujung garis menempel kartu.
