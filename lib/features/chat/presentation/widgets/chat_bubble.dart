@@ -76,6 +76,10 @@ class ChatBubble extends StatelessWidget {
       displayName: message.displayName,
       username: message.username,
     );
+    final handle = message.username?.trim();
+    final showHandle =
+        isLinkablePublicUsername(handle) &&
+        name.toLowerCase() != handle!.toLowerCase();
 
     final align = mine ? CrossAxisAlignment.end : CrossAxisAlignment.start;
     final bubbleColor = mine
@@ -178,20 +182,35 @@ class ChatBubble extends StatelessWidget {
         if (!mine && showName && name.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(left: 2, bottom: 1),
-            child: PublicAccountName(
-              label: name,
-              isVerifier: message.isVerifier,
-              isSponsor: message.isSponsor,
-              sponsorTier: message.sponsorTier,
-              displayedRoleBadge: message.displayedRoleBadge,
-              badgeSize: 11,
-              style: theme.typography.body.xs3.copyWith(
-                fontWeight: FontWeight.w600,
-                color: theme.colors.mutedForeground,
-              ),
-              onTap: isLinkablePublicUsername(message.username)
-                  ? () => UserProfileRouter.open(context, message.username!)
-                  : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PublicAccountName(
+                  label: name,
+                  isVerifier: message.isVerifier,
+                  isSponsor: message.isSponsor,
+                  sponsorTier: message.sponsorTier,
+                  displayedRoleBadge: message.displayedRoleBadge,
+                  badgeSize: 11,
+                  style: theme.typography.body.xs3.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colors.mutedForeground,
+                  ),
+                  onTap: isLinkablePublicUsername(message.username)
+                      ? () => UserProfileRouter.open(context, message.username!)
+                      : null,
+                ),
+                if (showHandle)
+                  Text(
+                    '@$handle',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.typography.body.xs3.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+              ],
             ),
           ),
         ClipRRect(
