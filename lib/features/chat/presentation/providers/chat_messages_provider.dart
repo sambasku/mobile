@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../shared/report/blocked_users_provider.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/chat_providers.dart';
 import '../../data/chat_realtime.dart';
@@ -65,13 +66,31 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
       });
     }
 
+    // REST sudah difilter server; realtime (Supabase) dan list yang sudah
+    // termuat tidak, jadi blokir baru langsung disaring di sini.
+    ref.listen(blockedUserIdsProvider, (_, next) {
+      final blocked = next.asData?.value;
+      final current = state.value;
+      if (blocked == null || blocked.isEmpty || current == null) return;
+      final kept = current.items
+          .where((m) => !blocked.contains(m.userId))
+          .toList();
+      if (kept.length == current.items.length) return;
+      state = AsyncData(current.copyWith(items: kept));
+    });
+
     return ChatMessagesState(items: value.items, hasMoreOlder: value.hasMore);
   }
+
+  bool _isBlockedAuthor(ChatMessage m) =>
+      ref.read(blockedUserIdsProvider).asData?.value.contains(m.userId) ??
+      false;
 
   void _onRealtime(ChatRealtimeEvent event) {
     if (!ref.mounted) return;
     switch (event.type) {
       case ChatRealtimeEventType.upsert:
+        if (_isBlockedAuthor(event.message)) return;
         applyRealtimeUpsert(event.message);
       case ChatRealtimeEventType.delete:
         _removeById(event.message.id);
@@ -104,9 +123,7 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
       };
     }).toList();
 
-    state = AsyncData(
-      current.copyWith(items: [...withoutPending, message]),
-    );
+    state = AsyncData(current.copyWith(items: [...withoutPending, message]));
   }
 
   Future<void> refresh() async {
@@ -423,7 +440,10 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
 
   /// Optimistic: badge dari role sesi bila ada; sponsor menunggu ACK wire.
   bool _authIsVerifier(String? role) =>
-      role == 'admin' || role == 'root' || role == 'reviewer' || role == 'editor';
+      role == 'admin' ||
+      role == 'root' ||
+      role == 'reviewer' ||
+      role == 'editor';
 
   void _appendOptimistic(ChatMessage message) {
     final current = state.value ?? const ChatMessagesState();

@@ -11,6 +11,7 @@ import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/thread_audio_player_provider.dart';
+import '../../../../shared/report/user_block_sheet.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/public_account_name.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
@@ -343,21 +344,37 @@ class JinyeDetailPage extends ConsumerWidget {
                       ),
                     ),
                     const Gap(8),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: FButton(
-                      size: .xs,
-                      variant: FButtonVariant.ghost,
-                      // Sama pantun/lemma: flag = aksi laporkan.
-                      prefix: const Icon(FLucideIcons.flag, size: 14),
-                      onPress: () => reportJinyeFromUi(
-                        context,
-                        ref,
-                        targetType: 'jinye',
-                        targetId: item.id,
-                      ),
-                      child: Text(l10n.reportJinyeAction),
-                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (!(isAuth && auth?.userId == item.userId))
+                          FButton(
+                            size: .xs,
+                            variant: FButtonVariant.ghost,
+                            prefix: const Icon(FLucideIcons.ban, size: 14),
+                            onPress: () => blockUserFromUi(
+                              context,
+                              ref,
+                              userId: item.userId,
+                              username: item.username,
+                              displayName: item.displayName,
+                            ),
+                            child: Text(l10n.userBlockAction),
+                          ),
+                        FButton(
+                          size: .xs,
+                          variant: FButtonVariant.ghost,
+                          // Sama pantun/lemma: flag = aksi laporkan.
+                          prefix: const Icon(FLucideIcons.flag, size: 14),
+                          onPress: () => reportJinyeFromUi(
+                            context,
+                            ref,
+                            targetType: 'jinye',
+                            targetId: item.id,
+                          ),
+                          child: Text(l10n.reportJinyeAction),
+                        ),
+                      ],
                     ),
                   ],
                 ),
