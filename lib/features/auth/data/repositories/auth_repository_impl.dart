@@ -9,7 +9,6 @@ import '../../domain/failures/auth_failure.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
 import '../models/apple_login_request_dto.dart';
-import '../models/facebook_login_request_dto.dart';
 import '../models/github_login_request_dto.dart';
 import '../models/google_login_request_dto.dart';
 import '../models/login_request_dto.dart';
@@ -181,36 +180,6 @@ class AuthRepositoryImpl implements AuthRepository {
       error.type == DioExceptionType.receiveTimeout ||
       error.type == DioExceptionType.connectionTimeout;
 
-  @override
-  Future<Either<AuthFailure, AuthSession>> loginWithFacebook({
-    required String accessToken,
-    List<({String documentType, String documentVersion})>? consents,
-  }) async {
-    try {
-      final response = await _remoteDatasource.loginWithFacebook(
-        FacebookLoginRequestDto(
-          accessToken: accessToken,
-          consents: _toConsentDtos(consents),
-        ),
-      );
-      final payload = response.data;
-      if (payload == null) {
-        return Either.left(
-          AuthFailure(
-            response.message ?? l10n.authFacebookFailed,
-            errorCode: response.errorCode,
-          ),
-        );
-      }
-      return await _persistSession(payload);
-    } on DioException catch (error) {
-      return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
-      );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
-    }
-  }
 
   @override
   Future<Either<AuthFailure, AuthSession>> loginWithGithub({

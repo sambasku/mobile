@@ -190,55 +190,6 @@ final class AuthLoginWithAppleUseCaseProvider
 String _$authLoginWithAppleUseCaseHash() =>
     r'd3e7a6033cb086770b9d3581b4590c0761b1f82a';
 
-@ProviderFor(authLoginWithFacebookUseCase)
-final authLoginWithFacebookUseCaseProvider =
-    AuthLoginWithFacebookUseCaseProvider._();
-
-final class AuthLoginWithFacebookUseCaseProvider
-    extends
-        $FunctionalProvider<
-          LoginWithFacebookUseCase,
-          LoginWithFacebookUseCase,
-          LoginWithFacebookUseCase
-        >
-    with $Provider<LoginWithFacebookUseCase> {
-  AuthLoginWithFacebookUseCaseProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'authLoginWithFacebookUseCaseProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$authLoginWithFacebookUseCaseHash();
-
-  @$internal
-  @override
-  $ProviderElement<LoginWithFacebookUseCase> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  LoginWithFacebookUseCase create(Ref ref) {
-    return authLoginWithFacebookUseCase(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(LoginWithFacebookUseCase value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<LoginWithFacebookUseCase>(value),
-    );
-  }
-}
-
-String _$authLoginWithFacebookUseCaseHash() =>
-    r'9ca1a4fbb3b3a61aae1d5161a1cd76dca0be2ef3';
-
 @ProviderFor(authLoginWithGithubUseCase)
 final authLoginWithGithubUseCaseProvider =
     AuthLoginWithGithubUseCaseProvider._();

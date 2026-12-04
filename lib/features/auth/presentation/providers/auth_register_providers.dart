@@ -100,30 +100,6 @@ class AuthRegisterNotifier extends _$AuthRegisterNotifier {
     }
   }
 
-  Future<void> submitFacebook({
-    List<({String documentType, String documentVersion})>? consents,
-  }) async {
-    if (_inFlight) return;
-    _inFlight = true;
-    state = state.copyWith(
-      pendingAction: AuthPendingAction.facebook,
-      clearErrorMessage: true,
-      clearErrorCode: true,
-      success: false,
-      clearSession: true,
-    );
-    try {
-      final result = await ref
-          .read(authLoginWithFacebookUseCaseProvider)
-          .call(consents: consents);
-      result.match(
-        (failure) => _applyFacebookFailure(failure),
-        (session) => _applySocialSession(session, method: 'facebook'),
-      );
-    } finally {
-      _inFlight = false;
-    }
-  }
 
   Future<void> submitApple({
     List<({String documentType, String documentVersion})>? consents,
@@ -195,25 +171,6 @@ class AuthRegisterNotifier extends _$AuthRegisterNotifier {
     );
   }
 
-  void _applyFacebookFailure(AuthFailure failure) {
-    if (failure.isSocialSignInCanceled) {
-      state = state.copyWith(
-        clearPendingAction: true,
-        errorCode: failure.errorCode,
-        clearErrorMessage: true,
-        success: false,
-      );
-      return;
-    }
-    final hide = failure.errorCode == 'FACEBOOK_AUTH_UNAVAILABLE';
-    state = state.copyWith(
-      clearPendingAction: true,
-      errorMessage: hide ? null : failure.message,
-      errorCode: failure.errorCode,
-      facebookUnavailable: hide || state.facebookUnavailable,
-      success: false,
-    );
-  }
 
   void _applyAppleFailure(AuthFailure failure) {
     if (failure.isSocialSignInCanceled) {

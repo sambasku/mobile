@@ -17,7 +17,7 @@ part 'network_providers.g.dart';
 @riverpod
 AuthTokenStorage authTokenStorage(Ref ref) => AuthTokenStorage.instance;
 
-/// Klien HTTP bersama. keepAlive: sheet Google/Facebook menaruh activity
+/// Klien HTTP bersama. keepAlive: sheet Google/GitHub menaruh activity
 /// di background selama beberapa detik. Provider autoDispose akan menutup
 /// adapter di jeda itu (`Can't establish connection after the adapter was
 /// closed`) sebelum POST /auth/google sempat jalan.

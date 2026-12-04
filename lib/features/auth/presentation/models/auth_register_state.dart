@@ -14,7 +14,6 @@ class AuthRegisterState {
     this.pendingEmail,
     this.session,
     this.googleUnavailable = false,
-    this.facebookUnavailable = false,
     this.githubUnavailable = false,
     this.appleUnavailable = false,
   });
@@ -29,7 +28,6 @@ class AuthRegisterState {
   final String? pendingEmail;
   final AuthSession? session;
   final bool googleUnavailable;
-  final bool facebookUnavailable;
   final bool githubUnavailable;
   final bool appleUnavailable;
 
@@ -48,7 +46,6 @@ class AuthRegisterState {
     AuthSession? session,
     bool clearSession = false,
     bool? googleUnavailable,
-    bool? facebookUnavailable,
     bool? githubUnavailable,
     bool? appleUnavailable,
   }) {
@@ -66,7 +63,6 @@ class AuthRegisterState {
           : pendingEmail ?? this.pendingEmail,
       session: clearSession ? null : session ?? this.session,
       googleUnavailable: googleUnavailable ?? this.googleUnavailable,
-      facebookUnavailable: facebookUnavailable ?? this.facebookUnavailable,
       githubUnavailable: githubUnavailable ?? this.githubUnavailable,
       appleUnavailable: appleUnavailable ?? this.appleUnavailable,
     );

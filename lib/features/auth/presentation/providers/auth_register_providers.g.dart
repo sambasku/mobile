@@ -42,7 +42,7 @@ final class AuthRegisterNotifierProvider
 }
 
 String _$authRegisterNotifierHash() =>
-    r'c2f44b349420986311bf3baedc0cfa4b31d7c5d3';
+    r'b9892a8e5150756c2f9e483e4c3f680cdf6fa7aa';
 
 abstract class _$AuthRegisterNotifier extends $Notifier<AuthRegisterState> {
   AuthRegisterState build();

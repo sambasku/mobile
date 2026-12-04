@@ -23,7 +23,6 @@ import '../providers/auth_register_providers.dart';
 import '../providers/auth_status_providers.dart';
 import '../models/auth_pending_action.dart';
 import '../widgets/apple_auth_button.dart';
-import '../widgets/facebook_auth_button.dart';
 import '../widgets/github_auth_button.dart';
 import '../widgets/google_auth_button.dart';
 
@@ -54,7 +53,6 @@ class RegisterPage extends HookConsumerWidget {
     final busy = state.isSubmitting;
     final emailLoading = state.pendingAction == AuthPendingAction.email;
     final googleLoading = state.pendingAction == AuthPendingAction.google;
-    final facebookLoading = state.pendingAction == AuthPendingAction.facebook;
     final githubLoading = state.pendingAction == AuthPendingAction.github;
     final appleLoading = state.pendingAction == AuthPendingAction.apple;
 
@@ -107,7 +105,6 @@ class RegisterPage extends HookConsumerWidget {
         return;
       }
       if (code == AuthFailure.googleSignInCanceled ||
-          code == AuthFailure.facebookSignInCanceled ||
           code == AuthFailure.githubSignInCanceled) {
         showFToast(
           context: context,
@@ -122,7 +119,6 @@ class RegisterPage extends HookConsumerWidget {
       final code = ref.read(authRegisterProvider).errorCode;
       if (code == 'RATE_LIMITED' ||
           code == AuthFailure.googleSignInCanceled ||
-          code == AuthFailure.facebookSignInCanceled ||
           code == AuthFailure.githubSignInCanceled) {
         return;
       }
@@ -383,8 +379,6 @@ class RegisterPage extends HookConsumerWidget {
                       !state.googleUnavailable) ||
                   (ref.watch(githubAuthEnabledProvider) &&
                       !state.githubUnavailable) ||
-                  (ref.watch(facebookAuthEnabledProvider) &&
-                      !state.facebookUnavailable) ||
                   (ref.watch(appleAuthEnabledProvider) &&
                       !state.appleUnavailable)) ...[
                 const Gap(16),
@@ -417,21 +411,6 @@ class RegisterPage extends HookConsumerWidget {
                               .submitGithub(consents: socialConsents())
                         : null,
                   ),
-                if (ref.watch(facebookAuthEnabledProvider) &&
-                    !state.facebookUnavailable) ...[
-                  const Gap(12),
-                  FacebookAuthButton(
-                    label: AppLocalizations.of(
-                      context,
-                    ).authRegisterWithFacebook,
-                    isLoading: facebookLoading,
-                    onPress: socialReady
-                        ? () => ref
-                              .read(authRegisterProvider.notifier)
-                              .submitFacebook(consents: socialConsents())
-                        : null,
-                  ),
-                ],
                 if (ref.watch(appleAuthEnabledProvider) &&
                     !state.appleUnavailable) ...[
                   const Gap(16),

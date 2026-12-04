@@ -57,25 +57,6 @@
 		<!-- Google Sign-In: reversed client ID staging dan production (tidak rahasia).
 		     clientId dikirim dari Dart per flavor, bukan GIDClientID di plist. -->
 		<!-- GitHub OAuth: HTTPS di web → custom scheme sambasku / sambasku-staging. -->
-		<!-- Facebook Login: isi FacebookAppID + FacebookClientToken + URL scheme
-	     fb{APP_ID} (array terpisah, jangan timpa sambasku).
-	     LSApplicationQueriesSchemes: fbapi, fb-messenger-share-api.
-	     -->
-		<key>FacebookAppID</key>
-		<string>0</string>
-		<key>FacebookClientToken</key>
-		<string>0</string>
-		<key>FacebookDisplayName</key>
-		<string>SambasKu</string>
-		<key>FacebookAutoLogAppEventsEnabled</key>
-		<false/>
-		<key>FacebookAdvertiserIDCollectionEnabled</key>
-		<false/>
-		<key>LSApplicationQueriesSchemes</key>
-		<array>
-			<string>fbapi</string>
-			<string>fb-messenger-share-api</string>
-		</array>
 		<key>CFBundleShortVersionString</key>
 		<string>$(FLUTTER_BUILD_NAME)</string>
 		<key>CFBundleSignature</key>

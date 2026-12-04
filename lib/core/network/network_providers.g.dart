@@ -55,7 +55,7 @@ final class AuthTokenStorageProvider
 
 String _$authTokenStorageHash() => r'e130a4f875fd7c9d293071d8a77c099ae6cad05b';
 
-/// Klien HTTP bersama. keepAlive: sheet Google/Facebook menaruh activity
+/// Klien HTTP bersama. keepAlive: sheet Google/GitHub menaruh activity
 /// di background selama beberapa detik. Provider autoDispose akan menutup
 /// adapter di jeda itu (`Can't establish connection after the adapter was
 /// closed`) sebelum POST /auth/google sempat jalan.
@@ -63,14 +63,14 @@ String _$authTokenStorageHash() => r'e130a4f875fd7c9d293071d8a77c099ae6cad05b';
 @ProviderFor(dio)
 final dioProvider = DioProvider._();
 
-/// Klien HTTP bersama. keepAlive: sheet Google/Facebook menaruh activity
+/// Klien HTTP bersama. keepAlive: sheet Google/GitHub menaruh activity
 /// di background selama beberapa detik. Provider autoDispose akan menutup
 /// adapter di jeda itu (`Can't establish connection after the adapter was
 /// closed`) sebelum POST /auth/google sempat jalan.
 
 final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio>
     with $Provider<Dio> {
-  /// Klien HTTP bersama. keepAlive: sheet Google/Facebook menaruh activity
+  /// Klien HTTP bersama. keepAlive: sheet Google/GitHub menaruh activity
   /// di background selama beberapa detik. Provider autoDispose akan menutup
   /// adapter di jeda itu (`Can't establish connection after the adapter was
   /// closed`) sebelum POST /auth/google sempat jalan.
