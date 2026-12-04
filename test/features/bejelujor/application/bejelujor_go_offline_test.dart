@@ -64,6 +64,13 @@ class _FakeApi implements BejelujorSyncApi {
     required String userId,
   }) =>
       throw UnimplementedError();
+
+  @override
+  Future<({String slug, String url, bool includeLiving})> createPublicShare({
+    required String treeId,
+    bool includeLiving = false,
+  }) =>
+      throw UnimplementedError();
 }
 
 void main() {

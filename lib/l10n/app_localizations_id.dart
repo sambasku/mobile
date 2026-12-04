@@ -9820,6 +9820,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorMergeFailed => 'Gagal menggabungkan. Coba lagi.';
 
   @override
+  String get bejelujorPublicShareAction => 'Bagikan tautan publik';
+
+  @override
+  String get bejelujorPublicShareCreated => 'Tautan publik siap dibagikan';
+
+  @override
+  String get bejelujorPublicShareFailed =>
+      'Gagal membuat tautan publik. Coba lagi.';
+
+  @override
   String get bejelujorDeleteTreeOnlineBody =>
       'Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.';
 
@@ -26387,6 +26397,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorMergeFailed => 'Gagal menggabungkan. Coba lagi.';
+
+  @override
+  String get bejelujorPublicShareAction => 'Bagikan tautan publik';
+
+  @override
+  String get bejelujorPublicShareCreated => 'Tautan publik siap dibagikan';
+
+  @override
+  String get bejelujorPublicShareFailed =>
+      'Gagal membuat tautan publik. Coba lagi.';
 
   @override
   String get bejelujorDeleteTreeOnlineBody =>

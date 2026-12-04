@@ -87,6 +87,36 @@ class _BejelujorMembersPageState extends ConsumerState<BejelujorMembersPage> {
     }
   }
 
+  Future<void> _createPublicShare() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      final api = ref.read(bejelujorSyncApiProvider);
+      final share = await api.createPublicShare(treeId: widget.treeId);
+      if (!mounted) return;
+      await SharePlus.instance.share(ShareParams(text: share.url));
+      if (!mounted) return;
+      showFToast(
+        context: context,
+        title: Text(l10n.bejelujorPublicShareCreated),
+      );
+    } on BejelujorSyncException catch (e) {
+      if (!mounted) return;
+      await showAppErrorSheet(
+        context,
+        message: _inviteError(l10n, e.code),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      await showAppErrorSheet(
+        context,
+        message: l10n.bejelujorPublicShareFailed,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _revoke(BejelujorTreeMember member) async {
     final l10n = AppLocalizations.of(context);
     final ok = await showModalBottomSheet<bool>(
@@ -210,6 +240,12 @@ class _BejelujorMembersPageState extends ConsumerState<BejelujorMembersPage> {
                     variant: FButtonVariant.outline,
                     onPress: _busy ? null : () => _createInvite('viewer'),
                     child: Text(l10n.bejelujorMembersInviteViewer),
+                  ),
+                  const Gap(8),
+                  FButton(
+                    variant: FButtonVariant.outline,
+                    onPress: _busy ? null : _createPublicShare,
+                    child: Text(l10n.bejelujorPublicShareAction),
                   ),
                   const Gap(16),
                 ],

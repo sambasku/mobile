@@ -330,6 +330,23 @@ class BejelujorSyncApi {
     );
   });
 
+  /// Buat tautan publik (owner). Living dimask kecuali [includeLiving].
+  Future<({String slug, String url, bool includeLiving})> createPublicShare({
+    required String treeId,
+    bool includeLiving = false,
+  }) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/public-shares',
+      data: {'include_living': includeLiving},
+    );
+    final data = _data(res);
+    return (
+      slug: data['slug'] as String,
+      url: data['url'] as String,
+      includeLiving: data['include_living'] == true,
+    );
+  });
+
   String _id(String treeId) => Uri.encodeComponent(treeId);
 
   Map<String, dynamic> _data(Response<Map<String, dynamic>> res) {

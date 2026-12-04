@@ -17533,6 +17533,24 @@ abstract class AppLocalizations {
   /// **'Gagal menggabungkan. Coba lagi.'**
   String get bejelujorMergeFailed;
 
+  /// Owner: buat link web publik (living dimask).
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan tautan publik'**
+  String get bejelujorPublicShareAction;
+
+  /// No description provided for @bejelujorPublicShareCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan publik siap dibagikan'**
+  String get bejelujorPublicShareCreated;
+
+  /// No description provided for @bejelujorPublicShareFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat tautan publik. Coba lagi.'**
+  String get bejelujorPublicShareFailed;
+
   /// Peringatan hapus silsilah yang Mode Cloud.
   ///
   /// In id, this message translates to:
