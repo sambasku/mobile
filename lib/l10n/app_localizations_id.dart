@@ -9994,6 +9994,65 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorGalleryPhotoSemantics => 'Foto silsilah';
 
   @override
+  String get bejelujorKinshipAction => 'Hubungan dengan…';
+
+  @override
+  String get bejelujorKinshipPickTitle => 'Pilih orang kedua';
+
+  @override
+  String get bejelujorKinshipResultTitle => 'Hubungan';
+
+  @override
+  String get bejelujorKinshipSelf => 'Orang yang sama';
+
+  @override
+  String bejelujorKinshipAncestor(String nameA, String nameB, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count generasi',
+      one: '1 generasi',
+    );
+    return '$nameA leluhur $nameB ($_temp0 ke atas)';
+  }
+
+  @override
+  String bejelujorKinshipDescendant(String nameA, String nameB, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count generasi',
+      one: '1 generasi',
+    );
+    return '$nameA keturunan $nameB ($_temp0 ke bawah)';
+  }
+
+  @override
+  String get bejelujorKinshipSibling => 'Saudara kandung';
+
+  @override
+  String get bejelujorKinshipHalfSibling => 'Saudara seayah atau seibu';
+
+  @override
+  String bejelujorKinshipCousin(int degree, String removed) {
+    return 'Sepupu ${degree}x$removed';
+  }
+
+  @override
+  String bejelujorKinshipCousinRemoved(int count) {
+    return ', ${count}x dihilangkan';
+  }
+
+  @override
+  String get bejelujorKinshipCousinMisanHint => ' (misan)';
+
+  @override
+  String get bejelujorKinshipCousinMindoanHint => ' (mindoan)';
+
+  @override
+  String get bejelujorKinshipUnrelated => 'Belum ada hubungan di silsilah ini';
+
+  @override
   String bejelujorKinSpouse(String name) {
     return 'Pasangan: $name';
   }
@@ -26214,6 +26273,65 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorGalleryPhotoSemantics => 'Foto silsilah';
+
+  @override
+  String get bejelujorKinshipAction => 'Hubungan dengan…';
+
+  @override
+  String get bejelujorKinshipPickTitle => 'Pilih orang kedua';
+
+  @override
+  String get bejelujorKinshipResultTitle => 'Hubungan';
+
+  @override
+  String get bejelujorKinshipSelf => 'Orang yang sama';
+
+  @override
+  String bejelujorKinshipAncestor(String nameA, String nameB, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count generasi',
+      one: '1 generasi',
+    );
+    return '$nameA leluhur $nameB ($_temp0 ke atas)';
+  }
+
+  @override
+  String bejelujorKinshipDescendant(String nameA, String nameB, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count generasi',
+      one: '1 generasi',
+    );
+    return '$nameA keturunan $nameB ($_temp0 ke bawah)';
+  }
+
+  @override
+  String get bejelujorKinshipSibling => 'Saudara kandung';
+
+  @override
+  String get bejelujorKinshipHalfSibling => 'Saudara seayah atau seibu';
+
+  @override
+  String bejelujorKinshipCousin(int degree, String removed) {
+    return 'Sepupu ${degree}x$removed';
+  }
+
+  @override
+  String bejelujorKinshipCousinRemoved(int count) {
+    return ', ${count}x dihilangkan';
+  }
+
+  @override
+  String get bejelujorKinshipCousinMisanHint => ' (misan)';
+
+  @override
+  String get bejelujorKinshipCousinMindoanHint => ' (mindoan)';
+
+  @override
+  String get bejelujorKinshipUnrelated => 'Belum ada hubungan di silsilah ini';
 
   @override
   String bejelujorKinSpouse(String name) {

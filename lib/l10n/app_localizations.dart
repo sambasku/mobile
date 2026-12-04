@@ -17851,6 +17851,84 @@ abstract class AppLocalizations {
   /// **'Foto silsilah'**
   String get bejelujorGalleryPhotoSemantics;
 
+  /// Tombol menu orang: buka kalkulator relasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Hubungan dengan…'**
+  String get bejelujorKinshipAction;
+
+  /// Judul sheet pilih orang untuk bandingkan hubungan.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih orang kedua'**
+  String get bejelujorKinshipPickTitle;
+
+  /// No description provided for @bejelujorKinshipResultTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hubungan'**
+  String get bejelujorKinshipResultTitle;
+
+  /// No description provided for @bejelujorKinshipSelf.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang yang sama'**
+  String get bejelujorKinshipSelf;
+
+  /// A adalah leluhur B.
+  ///
+  /// In id, this message translates to:
+  /// **'{nameA} leluhur {nameB} ({count, plural, =1{1 generasi} other{{count} generasi}} ke atas)'**
+  String bejelujorKinshipAncestor(String nameA, String nameB, int count);
+
+  /// A adalah keturunan B.
+  ///
+  /// In id, this message translates to:
+  /// **'{nameA} keturunan {nameB} ({count, plural, =1{1 generasi} other{{count} generasi}} ke bawah)'**
+  String bejelujorKinshipDescendant(String nameA, String nameB, int count);
+
+  /// No description provided for @bejelujorKinshipSibling.
+  ///
+  /// In id, this message translates to:
+  /// **'Saudara kandung'**
+  String get bejelujorKinshipSibling;
+
+  /// No description provided for @bejelujorKinshipHalfSibling.
+  ///
+  /// In id, this message translates to:
+  /// **'Saudara seayah atau seibu'**
+  String get bejelujorKinshipHalfSibling;
+
+  /// degree 1=misan, 2=mindoan; removed teks tambahan atau kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Sepupu {degree}x{removed}'**
+  String bejelujorKinshipCousin(int degree, String removed);
+
+  /// Sisipan removed untuk sepupu.
+  ///
+  /// In id, this message translates to:
+  /// **', {count}x dihilangkan'**
+  String bejelujorKinshipCousinRemoved(int count);
+
+  /// No description provided for @bejelujorKinshipCousinMisanHint.
+  ///
+  /// In id, this message translates to:
+  /// **' (misan)'**
+  String get bejelujorKinshipCousinMisanHint;
+
+  /// No description provided for @bejelujorKinshipCousinMindoanHint.
+  ///
+  /// In id, this message translates to:
+  /// **' (mindoan)'**
+  String get bejelujorKinshipCousinMindoanHint;
+
+  /// No description provided for @bejelujorKinshipUnrelated.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada hubungan di silsilah ini'**
+  String get bejelujorKinshipUnrelated;
+
   /// Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.
   ///
   /// In id, this message translates to:

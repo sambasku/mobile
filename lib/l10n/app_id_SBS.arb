@@ -4431,6 +4431,54 @@
   "@bejelujorGalleryPhotoSemantics": {
     "description": "Semantics tile galeri tanpa nama orang."
   },
+  "bejelujorKinshipAction": "Hubungan dengan…",
+  "@bejelujorKinshipAction": {
+    "description": "Tombol menu orang: buka kalkulator relasi."
+  },
+  "bejelujorKinshipPickTitle": "Pilih orang kedua",
+  "@bejelujorKinshipPickTitle": {
+    "description": "Judul sheet pilih orang untuk bandingkan hubungan."
+  },
+  "bejelujorKinshipResultTitle": "Hubungan",
+  "bejelujorKinshipSelf": "Orang yang sama",
+  "bejelujorKinshipAncestor": "{nameA} leluhur {nameB} ({count, plural, =1{1 generasi} other{{count} generasi}} ke atas)",
+  "@bejelujorKinshipAncestor": {
+    "description": "A adalah leluhur B.",
+    "placeholders": {
+      "nameA": { "type": "String" },
+      "nameB": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorKinshipDescendant": "{nameA} keturunan {nameB} ({count, plural, =1{1 generasi} other{{count} generasi}} ke bawah)",
+  "@bejelujorKinshipDescendant": {
+    "description": "A adalah keturunan B.",
+    "placeholders": {
+      "nameA": { "type": "String" },
+      "nameB": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorKinshipSibling": "Saudara kandung",
+  "bejelujorKinshipHalfSibling": "Saudara seayah atau seibu",
+  "bejelujorKinshipCousin": "Sepupu {degree}x{removed}",
+  "@bejelujorKinshipCousin": {
+    "description": "degree 1=misan, 2=mindoan; removed teks tambahan atau kosong.",
+    "placeholders": {
+      "degree": { "type": "int" },
+      "removed": { "type": "String" }
+    }
+  },
+  "bejelujorKinshipCousinRemoved": ", {count}x dihilangkan",
+  "@bejelujorKinshipCousinRemoved": {
+    "description": "Sisipan removed untuk sepupu.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorKinshipCousinMisanHint": " (misan)",
+  "bejelujorKinshipCousinMindoanHint": " (mindoan)",
+  "bejelujorKinshipUnrelated": "Belum ada hubungan di silsilah ini",
   "bejelujorKinSpouse": "Pasangan: {name}",
   "bejelujorKinSpouseGoPov": "Lihat silsilah {name}",
   "bejelujorEventBirth": "Lahir",
