@@ -4135,10 +4135,6 @@
   "@authLoginAction": {
     "description": "Tombol kirim form masuk"
   },
-  "authFacebookLogin": "Masuk dengan Facebook",
-  "@authFacebookLogin": {
-    "description": "Label tombol masuk lewat Facebook"
-  },
   "authNoAccountPrefix": "Belum punya akun? ",
   "@authNoAccountPrefix": {
     "description": "Awalan kalimat menuju halaman daftar"
@@ -4242,10 +4238,6 @@
   "authRegisterWithGoogle": "Daftar dengan Google",
   "@authRegisterWithGoogle": {
     "description": "Label aksesibilitas tombol daftar lewat Google"
-  },
-  "authRegisterWithFacebook": "Daftar dengan Facebook",
-  "@authRegisterWithFacebook": {
-    "description": "Label tombol daftar lewat Facebook"
   },
   "authRegisterWithGithub": "Daftar dengan GitHub",
   "@authRegisterWithGithub": {
@@ -4440,10 +4432,6 @@
   "@authGoogleFailed": {
     "description": "Kegagalan umum Google Sign-In"
   },
-  "authFacebookFailed": "Tidak bisa masuk dengan Facebook. Coba lagi.",
-  "@authFacebookFailed": {
-    "description": "Kegagalan umum Facebook Sign-In"
-  },
   "authGithubUnavailable": "Masuk dengan GitHub belum siap di perangkat ini. Coba lagi dalam beberapa saat.",
   "@authGithubUnavailable": {
     "description": "Konfigurasi GitHub OAuth belum lengkap"
@@ -4495,10 +4483,6 @@
   "authServerUnreachable": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
   "@authServerUnreachable": {
     "description": "Pesan saat tidak ada koneksi ke API"
-  },
-  "authFacebookUnavailable": "Masuk dengan Facebook belum siap di perangkat ini.",
-  "@authFacebookUnavailable": {
-    "description": "Konfigurasi Facebook Sign-In belum lengkap"
   },
   "feedCategoryAll": "Semua",
   "@feedCategoryAll": {
@@ -5305,6 +5289,14 @@
   "deleteAccountDone": "Akun dihapus",
   "@deleteAccountDone": {
     "description": "Judul sheet setelah akun dihapus"
+  },
+  "deleteAccountAppleReauthRequired": "Konfirmasi Sign in with Apple dulu sebelum menghapus akun.",
+  "@deleteAccountAppleReauthRequired": {
+    "description": "Error bila hapus akun Apple tanpa authorization_code"
+  },
+  "deleteAccountAppleReauthCanceled": "Penghapusan dibatalkan. Sign in with Apple dibutuhkan untuk akun ini.",
+  "@deleteAccountAppleReauthCanceled": {
+    "description": "User batal sheet Apple saat hapus akun"
   },
   "linkedAccountsTitle": "Akun Terhubung",
   "@linkedAccountsTitle": {
@@ -7700,6 +7692,26 @@
   "bejelujorContactYoutube": "YouTube",
   "bejelujorContactWebsite": "Situs",
   "bejelujorContactOther": "Lainnya",
+  "bejelujorAppellationsSection": "Panggilan",
+  "@bejelujorAppellationsSection": {
+    "description": "Judul bagian petuturan panggilan kekerabatan Sambas (Paklong, Maklong, dsb.) di form edit orang."
+  },
+  "bejelujorAppellationsHint": "Petuturan kekerabatan khas Sambas, contoh: Paklong, Maklong, Pakngah. Boleh lebih dari satu.",
+  "@bejelujorAppellationsHint": {
+    "description": "Keterangan singkat di atas daftar panggilan"
+  },
+  "bejelujorAppellationsValueHint": "Panggilan (mis. Paklong)",
+  "@bejelujorAppellationsValueHint": {
+    "description": "Hint input panggilan satu baris"
+  },
+  "bejelujorAppellationsAdd": "Tambah panggilan",
+  "@bejelujorAppellationsAdd": {
+    "description": "Tombol tambah panggilan baru"
+  },
+  "bejelujorAppellationsRemove": "Hapus panggilan",
+  "@bejelujorAppellationsRemove": {
+    "description": "Label semantic hapus satu panggilan"
+  },
   "bejelujorSave": "Simpan",
   "bejelujorErrorCycle": "Relasi ini bikin silsilah berputar. Coba orang lain.",
   "bejelujorErrorSelfLink": "Orang tidak bisa dihubungkan ke dirinya sendiri.",

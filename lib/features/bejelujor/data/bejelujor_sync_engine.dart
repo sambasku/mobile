@@ -318,6 +318,26 @@ class BejelujorSyncEngine {
         },
       );
     }
+    for (final r
+        in rows['person_appellations'] ?? const <Map<String, Object?>>[]) {
+      if (pending.contains('appellation|${r['id']}')) continue;
+      await _upsert(
+        txn,
+        'person_appellations',
+        ['id'],
+        {
+          'tree_id': treeId,
+          ..._pick(r, const [
+            'id',
+            'person_id',
+            'value',
+            'sort_order',
+            'updated_at',
+            'deleted_at',
+          ]),
+        },
+      );
+    }
   }
 
   /// Update dulu, insert kalau belum ada. Tidak memakai INSERT OR REPLACE,

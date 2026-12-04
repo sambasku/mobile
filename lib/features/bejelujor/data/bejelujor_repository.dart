@@ -313,6 +313,7 @@ ORDER BY t.updated_at DESC
     final children = await _listChildren(treeId);
     final events = await _listEvents(treeId);
     final contacts = await _listContacts(treeId);
+    final appellations = await _listAppellations(treeId);
     final primaryPhotos = await _loadPrimaryPhotoPaths(treeId);
     return BejelujorGraphSnapshot(
       tree: tree,
@@ -321,6 +322,7 @@ ORDER BY t.updated_at DESC
       children: children,
       events: events,
       contacts: contacts,
+      appellations: appellations,
       primaryPhotoByPersonId: primaryPhotos,
     );
   }
@@ -353,6 +355,100 @@ ORDER BY t.updated_at DESC
           'updated_at': now,
         });
         order++;
+      }
+    });
+    await _touchTree(treeId);
+  }
+
+  /// Ganti seluruh petuturan panggilan satu orang. Nilai kosong dibuang.
+  /// Diff lama vs baru dipakai supaya sync outbox hanya menulis yang berubah
+  /// (upsert baru/berubah, delete tombstone untuk yang hilang).
+  Future<void> replacePersonAppellations({
+    required String treeId,
+    required String personId,
+    required List<String> values,
+  }) async {
+    final now = _nowIso();
+    final trimmed = <String>[];
+    for (final raw in values) {
+      final v = raw.trim();
+      if (v.isNotEmpty) trimmed.add(v);
+    }
+    await _raw.transaction((txn) async {
+      final existing = await txn.query(
+        'person_appellations',
+        where: 'tree_id = ? AND person_id = ? AND deleted_at IS NULL',
+        whereArgs: [treeId, personId],
+        orderBy: 'sort_order ASC, updated_at ASC',
+      );
+      // Pakai ulang baris lama (urut) supaya id stabil; surplus ditombstone,
+      // defisit di-insert sebagai baris baru.
+      final shared = trimmed.length < existing.length
+          ? trimmed.length
+          : existing.length;
+      for (var i = 0; i < shared; i++) {
+        final row = existing[i];
+        final oldValue = row['value']?.toString() ?? '';
+        final oldOrder = (row['sort_order'] as num?)?.toInt() ?? 0;
+        if (oldValue == trimmed[i] && oldOrder == i) continue;
+        final id = row['id']!.toString();
+        await txn.update(
+          'person_appellations',
+          {'value': trimmed[i], 'sort_order': i, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'appellation',
+          entityKey: id,
+          action: 'upsert',
+          fields: {
+            'person_id': personId,
+            'value': trimmed[i],
+            'sort_order': i,
+          },
+        );
+      }
+      for (var i = shared; i < existing.length; i++) {
+        final id = existing[i]['id']!.toString();
+        await txn.update(
+          'person_appellations',
+          {'deleted_at': now, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'appellation',
+          entityKey: id,
+          action: 'delete',
+        );
+      }
+      for (var i = shared; i < trimmed.length; i++) {
+        final id = _newId();
+        await txn.insert('person_appellations', {
+          'id': id,
+          'tree_id': treeId,
+          'person_id': personId,
+          'value': trimmed[i],
+          'sort_order': i,
+          'updated_at': now,
+        });
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'appellation',
+          entityKey: id,
+          action: 'upsert',
+          fields: {
+            'person_id': personId,
+            'value': trimmed[i],
+            'sort_order': i,
+          },
+        );
       }
     });
     await _touchTree(treeId);
@@ -1480,6 +1576,26 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
         kind: BejelujorContactKindWire.parse(row['kind']?.toString()),
         value: row['value']!.toString(),
         label: row['label']?.toString(),
+        sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+        updatedAt: row['updated_at']!.toString(),
+      );
+
+  Future<List<BejelujorAppellation>> _listAppellations(String treeId) async {
+    final rows = await _raw.query(
+      'person_appellations',
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+      orderBy: 'sort_order ASC, updated_at ASC',
+    );
+    return rows.map(_appellationFromRow).toList();
+  }
+
+  BejelujorAppellation _appellationFromRow(Map<String, Object?> row) =>
+      BejelujorAppellation(
+        id: row['id']!.toString(),
+        treeId: row['tree_id']!.toString(),
+        personId: row['person_id']!.toString(),
+        value: row['value']!.toString(),
         sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
         updatedAt: row['updated_at']!.toString(),
       );

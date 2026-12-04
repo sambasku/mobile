@@ -19,6 +19,7 @@ class BejelujorSyncSnapshot {
     required this.families,
     required this.familyChildren,
     required this.events,
+    this.appellations = const [],
   });
 
   /// Berisi `id` dan `title`.
@@ -28,12 +29,16 @@ class BejelujorSyncSnapshot {
   final List<Map<String, Object?>> familyChildren;
   final List<Map<String, Object?>> events;
 
+  /// Petuturan panggilan kekerabatan. Opsional di API (default kosong).
+  final List<Map<String, Object?>> appellations;
+
   Map<String, Object?> toJson() => {
     'tree': tree,
     'persons': persons,
     'families': families,
     'family_children': familyChildren,
     'events': events,
+    'person_appellations': appellations,
   };
 }
 
@@ -126,7 +131,13 @@ class BejelujorSyncApi {
   final Dio _dio;
 
   static const _base = '/api/v1/bejelujor';
-  static const _tables = ['persons', 'families', 'family_children', 'events'];
+  static const _tables = [
+    'persons',
+    'families',
+    'family_children',
+    'events',
+    'person_appellations',
+  ];
 
   /// 201 -> rev. 409 `TREE_EXISTS` -> exception (pemilik sama menganggap sukses).
   Future<int> createTree(BejelujorSyncSnapshot snapshot) => _guard(() async {
