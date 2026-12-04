@@ -50,56 +50,6 @@ final class GoogleAuthEnabledProvider
 
 String _$googleAuthEnabledHash() => r'09bb77939c4ab51794a94ac34ecfb26479bb80b4';
 
-/// Sementara dimatikan di semua flavor (staging + production).
-/// Nyalakan lagi: `=> isFacebookAuthConfigured();`
-
-@ProviderFor(facebookAuthEnabled)
-final facebookAuthEnabledProvider = FacebookAuthEnabledProvider._();
-
-/// Sementara dimatikan di semua flavor (staging + production).
-/// Nyalakan lagi: `=> isFacebookAuthConfigured();`
-
-final class FacebookAuthEnabledProvider
-    extends $FunctionalProvider<bool, bool, bool>
-    with $Provider<bool> {
-  /// Sementara dimatikan di semua flavor (staging + production).
-  /// Nyalakan lagi: `=> isFacebookAuthConfigured();`
-  FacebookAuthEnabledProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'facebookAuthEnabledProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$facebookAuthEnabledHash();
-
-  @$internal
-  @override
-  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  bool create(Ref ref) {
-    return facebookAuthEnabled(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
-    );
-  }
-}
-
-String _$facebookAuthEnabledHash() =>
-    r'424948d76984687d69736c98a75d6c8af3fad0bb';
-
 @ProviderFor(githubAuthEnabled)
 final githubAuthEnabledProvider = GithubAuthEnabledProvider._();
 
@@ -214,7 +164,7 @@ final class AuthLoginNotifierProvider
   }
 }
 
-String _$authLoginNotifierHash() => r'91d1452209e1b9049e99ed186c55473d28790a5d';
+String _$authLoginNotifierHash() => r'41125db92c37f6df9ca1bfb9767766b5ad85ff3a';
 
 abstract class _$AuthLoginNotifier extends $Notifier<AuthLoginState> {
   AuthLoginState build();

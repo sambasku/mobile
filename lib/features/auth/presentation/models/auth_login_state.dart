@@ -16,7 +16,6 @@ class AuthLoginState {
     this.session,
     this.showUnverifiedSheet = false,
     this.googleUnavailable = false,
-    this.facebookUnavailable = false,
     this.githubUnavailable = false,
     this.appleUnavailable = false,
   });
@@ -33,8 +32,6 @@ class AuthLoginState {
   /// 503 GOOGLE_AUTH_UNAVAILABLE - sembunyikan tombol Google.
   final bool googleUnavailable;
 
-  /// 503 FACEBOOK_AUTH_UNAVAILABLE - sembunyikan tombol Facebook.
-  final bool facebookUnavailable;
 
   /// 503 GITHUB_AUTH_UNAVAILABLE - sembunyikan tombol GitHub.
   final bool githubUnavailable;
@@ -55,7 +52,6 @@ class AuthLoginState {
     bool clearSession = false,
     bool? showUnverifiedSheet,
     bool? googleUnavailable,
-    bool? facebookUnavailable,
     bool? githubUnavailable,
     bool? appleUnavailable,
   }) {
@@ -70,7 +66,6 @@ class AuthLoginState {
       session: clearSession ? null : session ?? this.session,
       showUnverifiedSheet: showUnverifiedSheet ?? this.showUnverifiedSheet,
       googleUnavailable: googleUnavailable ?? this.googleUnavailable,
-      facebookUnavailable: facebookUnavailable ?? this.facebookUnavailable,
       githubUnavailable: githubUnavailable ?? this.githubUnavailable,
       appleUnavailable: appleUnavailable ?? this.appleUnavailable,
     );
@@ -82,10 +77,6 @@ bool isGoogleAuthConfigured() {
   return id != null && id.trim().isNotEmpty;
 }
 
-bool isFacebookAuthConfigured() {
-  final id = Env.facebookAppId;
-  return id != null && id.trim().isNotEmpty;
-}
 
 bool isGithubAuthConfigured() {
   final id = Env.githubClientId;

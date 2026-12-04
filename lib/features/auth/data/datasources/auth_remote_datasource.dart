@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../../../../core/models/api_response.dart';
-import '../models/facebook_login_request_dto.dart';
 import '../models/github_login_request_dto.dart';
 import '../models/apple_login_request_dto.dart';
 import '../models/google_login_request_dto.dart';
@@ -37,10 +36,6 @@ abstract interface class AuthRemoteDatasource {
     @Body() GoogleLoginRequestDto body,
   );
 
-  @POST('/api/v1/auth/facebook')
-  Future<ApiResponse<LoginResponseDto>> loginWithFacebook(
-    @Body() FacebookLoginRequestDto body,
-  );
 
   @POST('/api/v1/auth/github')
   Future<ApiResponse<LoginResponseDto>> loginWithGithub(

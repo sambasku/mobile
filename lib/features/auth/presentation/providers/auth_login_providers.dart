@@ -13,10 +13,6 @@ part 'auth_login_providers.g.dart';
 @riverpod
 bool googleAuthEnabled(Ref ref) => isGoogleAuthConfigured();
 
-/// Sementara dimatikan di semua flavor (staging + production).
-/// Nyalakan lagi: `=> isFacebookAuthConfigured();`
-@riverpod
-bool facebookAuthEnabled(Ref ref) => false;
 
 @riverpod
 bool githubAuthEnabled(Ref ref) => isGithubAuthConfigured();
@@ -111,28 +107,6 @@ class AuthLoginNotifier extends _$AuthLoginNotifier {
     }
   }
 
-  Future<void> submitFacebook() async {
-    if (_inFlight) return;
-    _inFlight = true;
-    state = state.copyWith(
-      pendingAction: AuthPendingAction.facebook,
-      clearErrorMessage: true,
-      clearErrorCode: true,
-      clearSession: true,
-      showUnverifiedSheet: false,
-    );
-    try {
-      final result = await ref
-          .read(authLoginWithFacebookUseCaseProvider)
-          .call();
-      result.match(
-        (failure) => _applyFacebookFailure(failure),
-        (session) => _applySocialSession(session, method: 'facebook'),
-      );
-    } finally {
-      _inFlight = false;
-    }
-  }
 
   Future<void> submitApple() async {
     if (_inFlight) return;
@@ -203,32 +177,6 @@ class AuthLoginNotifier extends _$AuthLoginNotifier {
     );
   }
 
-  void _applyFacebookFailure(AuthFailure failure) {
-    if (failure.isSocialSignInCanceled) {
-      state = state.copyWith(
-        clearPendingAction: true,
-        errorCode: failure.errorCode,
-        clearErrorMessage: true,
-        clearSession: true,
-      );
-      return;
-    }
-    final hide = failure.errorCode == 'FACEBOOK_AUTH_UNAVAILABLE';
-    state = state.copyWith(
-      clearPendingAction: true,
-      errorMessage: failure.message,
-      errorCode: failure.errorCode,
-      facebookUnavailable: hide || state.facebookUnavailable,
-      clearSession: true,
-    );
-    AnalyticsService.instance.log(
-      AnalyticsEvents.authLoginFail,
-      params: {
-        'method': 'facebook',
-        if (failure.errorCode != null) 'error_code': failure.errorCode!,
-      },
-    );
-  }
 
   void _applyAppleFailure(AuthFailure failure) {
     if (failure.isSocialSignInCanceled) {

@@ -26,10 +26,6 @@ abstract interface class AuthRepository {
     List<({String documentType, String documentVersion})>? consents,
   });
 
-  Future<Either<AuthFailure, AuthSession>> loginWithFacebook({
-    required String accessToken,
-    List<({String documentType, String documentVersion})>? consents,
-  });
 
   Future<Either<AuthFailure, AuthSession>> loginWithGithub({
     required String code,
