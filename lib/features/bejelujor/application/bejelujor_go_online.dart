@@ -87,6 +87,7 @@ class BejelujorGoOnline {
         'partner1_id',
         'partner2_id',
         'relation_status',
+        'marriage_kind',
         'updated_at',
       ],
       where: 'tree_id = ? AND deleted_at IS NULL',

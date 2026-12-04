@@ -316,9 +316,19 @@ Future<void> _sharePersonProfile(
     for (final s in graph.spousesOf(person.id)) {
       final spouseName = s.person.displayLabel(unknown);
       final marr = graph.marriageEventOf(person.id, s.person.id);
+      final kindLabel = switch (s.marriageKind) {
+        BejelujorMarriageKind.resmi => l10n.bejelujorMarriageKindResmi,
+        BejelujorMarriageKind.adat => l10n.bejelujorMarriageKindAdat,
+        BejelujorMarriageKind.siri => l10n.bejelujorMarriageKindSiri,
+        BejelujorMarriageKind.kawinLari => l10n.bejelujorMarriageKindKawinLari,
+        BejelujorMarriageKind.tidakTercatat =>
+          l10n.bejelujorMarriageKindTidakTercatat,
+        null => null,
+      };
       final bits = <String>[
         l10n.bejelujorPdfMarriageWith(spouseName),
         if (marr?.dateText?.trim().isNotEmpty == true) marr!.dateText!.trim(),
+        ?kindLabel,
         if (s.divorced) l10n.bejelujorDivorced,
       ];
       spouses.add(bits.join(' · '));

@@ -18157,6 +18157,48 @@ abstract class AppLocalizations {
   /// **'Menikah'**
   String get bejelujorSpouseStatusMarried;
 
+  /// Judul picker cara perkawinan pasangan (Phase 6B).
+  ///
+  /// In id, this message translates to:
+  /// **'Cara kawin'**
+  String get bejelujorMarriageKindTitle;
+
+  /// Opsi kosong untuk cara kawin.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum diisi'**
+  String get bejelujorMarriageKindUnset;
+
+  /// Cara kawin: resmi/catat negara.
+  ///
+  /// In id, this message translates to:
+  /// **'Resmi'**
+  String get bejelujorMarriageKindResmi;
+
+  /// Cara kawin: adat.
+  ///
+  /// In id, this message translates to:
+  /// **'Adat'**
+  String get bejelujorMarriageKindAdat;
+
+  /// Cara kawin: siri.
+  ///
+  /// In id, this message translates to:
+  /// **'Siri'**
+  String get bejelujorMarriageKindSiri;
+
+  /// Cara kawin: kawin lari.
+  ///
+  /// In id, this message translates to:
+  /// **'Kawin lari'**
+  String get bejelujorMarriageKindKawinLari;
+
+  /// Cara kawin: tidak tercatat.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak tercatat'**
+  String get bejelujorMarriageKindTidakTercatat;
+
   /// No description provided for @bejelujorEventMarriage.
   ///
   /// In id, this message translates to:

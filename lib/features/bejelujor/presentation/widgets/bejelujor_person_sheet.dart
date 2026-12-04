@@ -50,8 +50,15 @@ class BejelujorPersonSheet extends HookConsumerWidget {
   final BejelujorEvent? birthEvent;
   final BejelujorEvent? deathEvent;
 
-  /// Pasangan orang ini dan status bercerai family-nya.
-  final List<({BejelujorPerson person, bool divorced})> spouses;
+  /// Pasangan orang ini: status cerai + cara kawin family-nya.
+  final List<
+    ({
+      BejelujorPerson person,
+      bool divorced,
+      BejelujorMarriageKind? marriageKind,
+    })
+  >
+  spouses;
 
   /// Event nikah per pasangan. Kunci = id pasangan.
   final Map<String, BejelujorEvent> marriages;
@@ -102,6 +109,9 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     final sex = useState(person.sex);
     final divorced = useState<Map<String, bool>>({
       for (final s in spouses) s.person.id: s.divorced,
+    });
+    final marriageKinds = useState<Map<String, BejelujorMarriageKind?>>({
+      for (final s in spouses) s.person.id: s.marriageKind,
     });
     final readContacts =
         useRef<List<({BejelujorContactKind kind, String value})> Function()?>(
@@ -570,6 +580,16 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           );
         }
         for (final s in spouses) {
+          final nextKind = marriageKinds.value[s.person.id];
+          if (nextKind == s.marriageKind) continue;
+          await repo.setCoupleMarriageKind(
+            treeId: treeId,
+            personA: person.id,
+            personB: s.person.id,
+            kind: nextKind,
+          );
+        }
+        for (final s in spouses) {
           final reader = marriageReaders.value[s.person.id];
           if (reader == null) continue;
           final marr = reader.date();
@@ -1027,12 +1047,19 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                                 ),
                                 divorced:
                                     divorced.value[s.person.id] ?? s.divorced,
+                                marriageKind:
+                                    marriageKinds.value[s.person.id],
                                 enabled: !busy.value,
                                 marriage: marriages[s.person.id],
                                 onDivorcedChanged: (v) => divorced.value = {
                                   ...divorced.value,
                                   s.person.id: v,
                                 },
+                                onMarriageKindChanged: (v) =>
+                                    marriageKinds.value = {
+                                      ...marriageKinds.value,
+                                      s.person.id: v,
+                                    },
                                 bind: (date, place) =>
                                     marriageReaders.value[s.person.id] = (
                                       date: date,
@@ -1289,16 +1316,18 @@ class _MediaTagPickerSheet extends HookWidget {
   }
 }
 
-/// Satu pasangan: status kawin via bottomsheet, lalu tanggal dan tempat nikah.
+/// Satu pasangan: status kawin + cara kawin via bottomsheet, lalu tanggal/tempat.
 class _SpouseRow extends HookWidget {
   const _SpouseRow({
     super.key,
     required this.l10n,
     required this.name,
     required this.divorced,
+    required this.marriageKind,
     required this.enabled,
     required this.marriage,
     required this.onDivorcedChanged,
+    required this.onMarriageKindChanged,
     required this.bind,
     required this.treeId,
   });
@@ -1306,15 +1335,27 @@ class _SpouseRow extends HookWidget {
   final AppLocalizations l10n;
   final String name;
   final bool divorced;
+  final BejelujorMarriageKind? marriageKind;
   final bool enabled;
   final BejelujorEvent? marriage;
   final ValueChanged<bool> onDivorcedChanged;
+  final ValueChanged<BejelujorMarriageKind?> onMarriageKindChanged;
   final void Function(
     BejelujorEventDate Function() date,
     BejelujorPlaceValue Function() place,
   )
   bind;
   final String treeId;
+
+  String _kindLabel(BejelujorMarriageKind? kind) => switch (kind) {
+    BejelujorMarriageKind.resmi => l10n.bejelujorMarriageKindResmi,
+    BejelujorMarriageKind.adat => l10n.bejelujorMarriageKindAdat,
+    BejelujorMarriageKind.siri => l10n.bejelujorMarriageKindSiri,
+    BejelujorMarriageKind.kawinLari => l10n.bejelujorMarriageKindKawinLari,
+    BejelujorMarriageKind.tidakTercatat =>
+      l10n.bejelujorMarriageKindTidakTercatat,
+    null => l10n.bejelujorMarriageKindUnset,
+  };
 
   Future<void> _pickStatus(BuildContext context) async {
     if (!enabled) return;
@@ -1368,6 +1409,60 @@ class _SpouseRow extends HookWidget {
     onDivorcedChanged(picked);
   }
 
+  Future<void> _pickMarriageKind(BuildContext context) async {
+    if (!enabled) return;
+    // Sentinel: bottomsheet tidak bisa bedakan null (batal) vs unset.
+    const unsetSentinel = Object();
+    final picked = await showModalBottomSheet<Object?>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+        Widget check(bool selected) => selected
+            ? Icon(
+                FLucideIcons.check,
+                size: 18,
+                color: sheetContext.theme.colors.primary,
+              )
+            : const SizedBox.shrink();
+        return Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.bejelujorMarriageKindTitle),
+                    subtitle: Text(name),
+                  ),
+                  FTile(
+                    title: Text(l10n.bejelujorMarriageKindUnset),
+                    suffix: check(marriageKind == null),
+                    onPress: () => Navigator.pop(sheetContext, unsetSentinel),
+                  ),
+                  for (final kind in BejelujorMarriageKind.values)
+                    FTile(
+                      title: Text(_kindLabel(kind)),
+                      suffix: check(marriageKind == kind),
+                      onPress: () => Navigator.pop(sheetContext, kind),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (picked == null) return;
+    final next = identical(picked, unsetSentinel)
+        ? null
+        : picked as BejelujorMarriageKind;
+    if (next == marriageKind) return;
+    onMarriageKindChanged(next);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -1404,6 +1499,17 @@ class _SpouseRow extends HookWidget {
                   color: theme.colors.mutedForeground,
                 ),
                 onPress: enabled ? () => _pickStatus(context) : null,
+              ),
+              FTile(
+                title: Text(l10n.bejelujorMarriageKindTitle),
+                subtitle: Text(_kindLabel(marriageKind)),
+                enabled: enabled,
+                suffix: Icon(
+                  FLucideIcons.chevronRight,
+                  size: 16,
+                  color: theme.colors.mutedForeground,
+                ),
+                onPress: enabled ? () => _pickMarriageKind(context) : null,
               ),
             ],
           ),

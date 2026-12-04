@@ -287,6 +287,7 @@ class BejelujorSyncEngine {
             'partner1_id',
             'partner2_id',
             'relation_status',
+            'marriage_kind',
             'updated_at',
             'deleted_at',
           ]),

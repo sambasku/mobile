@@ -267,6 +267,38 @@ class BejelujorPerson {
       structuredName.formatDisplay(unknown: unknownLabel);
 }
 
+/// Cara perkawinan (GEDCOM-ish cultural; Phase 6B). Beda dari [BejelujorFamily.relationStatus] cerai.
+enum BejelujorMarriageKind {
+  resmi,
+  adat,
+  siri,
+  kawinLari,
+  tidakTercatat,
+}
+
+extension BejelujorMarriageKindWire on BejelujorMarriageKind {
+  String get wire => switch (this) {
+    BejelujorMarriageKind.resmi => 'resmi',
+    BejelujorMarriageKind.adat => 'adat',
+    BejelujorMarriageKind.siri => 'siri',
+    BejelujorMarriageKind.kawinLari => 'kawin_lari',
+    BejelujorMarriageKind.tidakTercatat => 'tidak_tercatat',
+  };
+
+  static BejelujorMarriageKind? tryParse(String? raw) {
+    final v = raw?.trim();
+    if (v == null || v.isEmpty) return null;
+    return switch (v) {
+      'resmi' => BejelujorMarriageKind.resmi,
+      'adat' => BejelujorMarriageKind.adat,
+      'siri' => BejelujorMarriageKind.siri,
+      'kawin_lari' => BejelujorMarriageKind.kawinLari,
+      'tidak_tercatat' => BejelujorMarriageKind.tidakTercatat,
+      _ => null,
+    };
+  }
+}
+
 class BejelujorFamily {
   const BejelujorFamily({
     required this.id,
@@ -274,6 +306,7 @@ class BejelujorFamily {
     this.partner1Id,
     this.partner2Id,
     this.relationStatus,
+    this.marriageKind,
     required this.updatedAt,
   });
 
@@ -282,6 +315,9 @@ class BejelujorFamily {
   final String? partner1Id;
   final String? partner2Id;
   final String? relationStatus;
+
+  /// Cara kawin (`resmi`/`adat`/…). Null = belum diisi.
+  final BejelujorMarriageKind? marriageKind;
   final String updatedAt;
 
   /// Pasangan sudah bercerai (`relation_status` = divorced).
@@ -585,9 +621,36 @@ class BejelujorGraphSnapshot {
     return out;
   }
 
-  /// Pasangan dari [personId] beserta status bercerai family mereka.
-  List<({BejelujorPerson person, bool divorced})> spousesOf(String personId) {
-    final out = <({BejelujorPerson person, bool divorced})>[];
+  /// Family pasangan antara [personA] dan [personB], jika ada.
+  BejelujorFamily? coupleFamilyOf(String personA, String personB) {
+    for (final f in families) {
+      final a = f.partner1Id;
+      final b = f.partner2Id;
+      if (a == null || b == null) continue;
+      if ((a == personA && b == personB) || (a == personB && b == personA)) {
+        return f;
+      }
+    }
+    return null;
+  }
+
+  /// Pasangan dari [personId] beserta status cerai + cara kawin family mereka.
+  List<
+    ({
+      BejelujorPerson person,
+      bool divorced,
+      BejelujorMarriageKind? marriageKind,
+    })
+  >
+  spousesOf(String personId) {
+    final out =
+        <
+          ({
+            BejelujorPerson person,
+            bool divorced,
+            BejelujorMarriageKind? marriageKind,
+          })
+        >[];
     for (final f in families) {
       final String? other;
       if (f.partner1Id == personId) {
@@ -600,7 +663,11 @@ class BejelujorGraphSnapshot {
       if (other == null) continue;
       final spouse = personById(other);
       if (spouse == null) continue;
-      out.add((person: spouse, divorced: f.divorced));
+      out.add((
+        person: spouse,
+        divorced: f.divorced,
+        marriageKind: f.marriageKind,
+      ));
     }
     return out;
   }

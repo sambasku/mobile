@@ -7942,6 +7942,34 @@
   "@bejelujorSpouseStatusMarried": {
     "description": "Opsi status perkawinan: masih menikah."
   },
+  "bejelujorMarriageKindTitle": "Cara kawin",
+  "@bejelujorMarriageKindTitle": {
+    "description": "Judul picker cara perkawinan pasangan (Phase 6B)."
+  },
+  "bejelujorMarriageKindUnset": "Belum diisi",
+  "@bejelujorMarriageKindUnset": {
+    "description": "Opsi kosong untuk cara kawin."
+  },
+  "bejelujorMarriageKindResmi": "Resmi",
+  "@bejelujorMarriageKindResmi": {
+    "description": "Cara kawin: resmi/catat negara."
+  },
+  "bejelujorMarriageKindAdat": "Adat",
+  "@bejelujorMarriageKindAdat": {
+    "description": "Cara kawin: adat."
+  },
+  "bejelujorMarriageKindSiri": "Siri",
+  "@bejelujorMarriageKindSiri": {
+    "description": "Cara kawin: siri."
+  },
+  "bejelujorMarriageKindKawinLari": "Kawin lari",
+  "@bejelujorMarriageKindKawinLari": {
+    "description": "Cara kawin: kawin lari."
+  },
+  "bejelujorMarriageKindTidakTercatat": "Tidak tercatat",
+  "@bejelujorMarriageKindTidakTercatat": {
+    "description": "Cara kawin: tidak tercatat."
+  },
   "bejelujorEventMarriage": "Menikah",
   "bejelujorAlbumSection": "Album foto",
   "bejelujorAlbumAdd": "Tambah foto",

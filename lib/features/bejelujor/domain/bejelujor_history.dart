@@ -62,7 +62,12 @@ Map<String, Object?> _pick(String entity, Map<String, Object?>? row) {
   final allowed = switch (entity) {
     'tree' => const ['title'],
     'person' => _personFields,
-    'family' => const ['partner1_id', 'partner2_id', 'relation_status'],
+    'family' => const [
+      'partner1_id',
+      'partner2_id',
+      'relation_status',
+      'marriage_kind',
+    ],
     'family_child' => const ['pedigree', 'sort_order'],
     'event' => const [
       'person_id',

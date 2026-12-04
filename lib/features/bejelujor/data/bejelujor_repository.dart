@@ -232,6 +232,7 @@ ORDER BY t.updated_at DESC
           'partner1_id': mapPerson(row['partner1_id']),
           'partner2_id': mapPerson(row['partner2_id']),
           'relation_status': row['relation_status'],
+          'marriage_kind': row['marriage_kind'],
           'updated_at': now,
         });
       }
@@ -422,6 +423,43 @@ ORDER BY t.updated_at DESC
           entityKey: fam['id']!.toString(),
           action: 'upsert',
           fields: {'relation_status': status},
+        );
+      }
+    });
+  }
+
+  /// Set cara kawin pasangan ([kind] null = hapus / belum diisi).
+  Future<void> setCoupleMarriageKind({
+    required String treeId,
+    required String personA,
+    required String personB,
+    required BejelujorMarriageKind? kind,
+  }) async {
+    const where =
+        'tree_id = ? AND ((partner1_id = ? AND partner2_id = ?) OR (partner1_id = ? AND partner2_id = ?))';
+    final whereArgs = [treeId, personA, personB, personB, personA];
+    final wire = kind?.wire;
+    await _raw.transaction((txn) async {
+      final fams = await txn.query(
+        'families',
+        columns: ['id'],
+        where: where,
+        whereArgs: whereArgs,
+      );
+      await txn.update(
+        'families',
+        {'marriage_kind': wire, 'updated_at': _nowIso()},
+        where: where,
+        whereArgs: whereArgs,
+      );
+      for (final fam in fams) {
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'family',
+          entityKey: fam['id']!.toString(),
+          action: 'upsert',
+          fields: {'marriage_kind': wire},
         );
       }
     });
@@ -2693,6 +2731,9 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
     partner1Id: row['partner1_id']?.toString(),
     partner2Id: row['partner2_id']?.toString(),
     relationStatus: row['relation_status']?.toString(),
+    marriageKind: BejelujorMarriageKindWire.tryParse(
+      row['marriage_kind']?.toString(),
+    ),
     updatedAt: row['updated_at']!.toString(),
   );
 

@@ -10180,6 +10180,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorSpouseStatusMarried => 'Menikah';
 
   @override
+  String get bejelujorMarriageKindTitle => 'Cara kawin';
+
+  @override
+  String get bejelujorMarriageKindUnset => 'Belum diisi';
+
+  @override
+  String get bejelujorMarriageKindResmi => 'Resmi';
+
+  @override
+  String get bejelujorMarriageKindAdat => 'Adat';
+
+  @override
+  String get bejelujorMarriageKindSiri => 'Siri';
+
+  @override
+  String get bejelujorMarriageKindKawinLari => 'Kawin lari';
+
+  @override
+  String get bejelujorMarriageKindTidakTercatat => 'Tidak tercatat';
+
+  @override
   String get bejelujorEventMarriage => 'Menikah';
 
   @override
@@ -26868,6 +26889,27 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorSpouseStatusMarried => 'Menikah';
+
+  @override
+  String get bejelujorMarriageKindTitle => 'Cara kawin';
+
+  @override
+  String get bejelujorMarriageKindUnset => 'Belum diisi';
+
+  @override
+  String get bejelujorMarriageKindResmi => 'Resmi';
+
+  @override
+  String get bejelujorMarriageKindAdat => 'Adat';
+
+  @override
+  String get bejelujorMarriageKindSiri => 'Siri';
+
+  @override
+  String get bejelujorMarriageKindKawinLari => 'Kawin lari';
+
+  @override
+  String get bejelujorMarriageKindTidakTercatat => 'Tidak tercatat';
 
   @override
   String get bejelujorEventMarriage => 'Menikah';
