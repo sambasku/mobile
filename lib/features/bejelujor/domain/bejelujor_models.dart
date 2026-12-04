@@ -1,7 +1,12 @@
 /// Domain model Bejelujor (local graph, pola GEDCOM).
 library;
 
+import 'bejelujor_event_date.dart';
+import 'bejelujor_person_name.dart';
 import 'bejelujor_storage_mode.dart';
+
+export 'bejelujor_event_date.dart';
+export 'bejelujor_person_name.dart';
 
 enum BejelujorSex { male, female, unknown }
 
@@ -188,6 +193,11 @@ class BejelujorPerson {
     required this.id,
     required this.treeId,
     this.name,
+    this.given,
+    this.surname,
+    this.prefix,
+    this.suffix,
+    this.nickname,
     required this.sex,
     this.isLiving,
     this.notes,
@@ -198,7 +208,16 @@ class BejelujorPerson {
 
   final String id;
   final String treeId;
+
+  /// Cache tampilan (`name_display`). Diisi dari format struct atau teks bebas.
   final String? name;
+  final String? given;
+  final String? surname;
+  final String? prefix;
+  final String? suffix;
+
+  /// Julukan tunggal sehari-hari. Beda dari petuturan `Panggilan` (Phase 0).
+  final String? nickname;
   final BejelujorSex sex;
   final bool? isLiving;
   final String? notes;
@@ -206,8 +225,17 @@ class BejelujorPerson {
   final double? layoutDy;
   final String updatedAt;
 
+  BejelujorPersonName get structuredName => BejelujorPersonName(
+    given: given,
+    surname: surname,
+    prefix: prefix,
+    suffix: suffix,
+    nickname: nickname,
+    displayFallback: name,
+  );
+
   String displayLabel(String unknownLabel) =>
-      (name != null && name!.trim().isNotEmpty) ? name!.trim() : unknownLabel;
+      structuredName.formatDisplay(unknown: unknownLabel);
 }
 
 class BejelujorFamily {
@@ -275,6 +303,9 @@ class BejelujorEvent {
     this.familyId,
     required this.type,
     this.dateText,
+    this.dateKind,
+    this.dateFrom,
+    this.dateTo,
     this.place,
     required this.updatedAt,
   });
@@ -284,9 +315,21 @@ class BejelujorEvent {
   final String? personId;
   final String? familyId;
   final BejelujorEventType type;
+
+  /// Catatan mentah / legacy. Struct di [dateKind]/[dateFrom]/[dateTo].
   final String? dateText;
+  final BejelujorDateKind? dateKind;
+  final String? dateFrom;
+  final String? dateTo;
   final String? place;
   final String updatedAt;
+
+  BejelujorEventDate get structuredDate => BejelujorEventDate(
+    kind: dateKind,
+    from: dateFrom,
+    to: dateTo,
+    dateText: dateText,
+  );
 }
 
 /// Snapshot tree untuk kanvas + export (satu muatan per tree_id).

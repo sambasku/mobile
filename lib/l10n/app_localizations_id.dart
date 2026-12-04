@@ -9737,6 +9737,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorPersonNameHint => 'Nama (opsional)';
 
   @override
+  String get bejelujorPersonNamePartsShow => 'Lihat bagian nama';
+
+  @override
+  String get bejelujorPersonNamePartsHide => 'Sembunyikan bagian nama';
+
+  @override
+  String get bejelujorPersonPrefixHint => 'Awalan (Pak Haji, Datuk)';
+
+  @override
+  String get bejelujorPersonGivenHint => 'Nama depan / given';
+
+  @override
+  String get bejelujorPersonSurnameHint => 'Nama belakang / marga';
+
+  @override
+  String get bejelujorPersonSuffixHint => 'Akhiran (Jr., III)';
+
+  @override
+  String get bejelujorPersonNicknameHint => 'Nama panggilan / julukan';
+
+  @override
   String get bejelujorSexLabel => 'Jenis kelamin';
 
   @override
@@ -9941,6 +9962,48 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorEventDateHint => 'Tanggal (opsional)';
+
+  @override
+  String get bejelujorDateKindLabel => 'Cara tulis tanggal';
+
+  @override
+  String get bejelujorDateKindExact => 'Tepat';
+
+  @override
+  String get bejelujorDateKindAbout => 'Sekitar';
+
+  @override
+  String get bejelujorDateKindBefore => 'Sebelum';
+
+  @override
+  String get bejelujorDateKindAfter => 'Sesudah';
+
+  @override
+  String get bejelujorDateKindBetween => 'Antara';
+
+  @override
+  String get bejelujorDateKindRange => 'Rentang';
+
+  @override
+  String get bejelujorDateKindEstimated => 'Perkiraan';
+
+  @override
+  String get bejelujorDateKindCalculated => 'Dihitung';
+
+  @override
+  String get bejelujorDateFromHint => 'Dari tanggal';
+
+  @override
+  String get bejelujorDateToHint => 'Sampai tanggal';
+
+  @override
+  String get bejelujorDateNoteShow => 'Catatan tanggal mentah';
+
+  @override
+  String get bejelujorDateNoteHide => 'Sembunyikan catatan';
+
+  @override
+  String get bejelujorDateNoteHint => 'Mis. sebelum perang Jepang';
 
   @override
   String bejelujorEventDateFromFile(String date) {
@@ -25817,6 +25880,27 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorPersonNameHint => 'Nama (opsional)';
 
   @override
+  String get bejelujorPersonNamePartsShow => 'Lihat bagian nama';
+
+  @override
+  String get bejelujorPersonNamePartsHide => 'Sembunyikan bagian nama';
+
+  @override
+  String get bejelujorPersonPrefixHint => 'Awalan (Pak Haji, Datuk)';
+
+  @override
+  String get bejelujorPersonGivenHint => 'Nama depan / given';
+
+  @override
+  String get bejelujorPersonSurnameHint => 'Nama belakang / marga';
+
+  @override
+  String get bejelujorPersonSuffixHint => 'Akhiran (Jr., III)';
+
+  @override
+  String get bejelujorPersonNicknameHint => 'Nama panggilan / julukan';
+
+  @override
   String get bejelujorSexLabel => 'Jenis kelamin';
 
   @override
@@ -26021,6 +26105,48 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorEventDateHint => 'Tanggal (opsional)';
+
+  @override
+  String get bejelujorDateKindLabel => 'Cara tulis tanggal';
+
+  @override
+  String get bejelujorDateKindExact => 'Tepat';
+
+  @override
+  String get bejelujorDateKindAbout => 'Sekitar';
+
+  @override
+  String get bejelujorDateKindBefore => 'Sebelum';
+
+  @override
+  String get bejelujorDateKindAfter => 'Sesudah';
+
+  @override
+  String get bejelujorDateKindBetween => 'Antara';
+
+  @override
+  String get bejelujorDateKindRange => 'Rentang';
+
+  @override
+  String get bejelujorDateKindEstimated => 'Perkiraan';
+
+  @override
+  String get bejelujorDateKindCalculated => 'Dihitung';
+
+  @override
+  String get bejelujorDateFromHint => 'Dari tanggal';
+
+  @override
+  String get bejelujorDateToHint => 'Sampai tanggal';
+
+  @override
+  String get bejelujorDateNoteShow => 'Catatan tanggal mentah';
+
+  @override
+  String get bejelujorDateNoteHide => 'Sembunyikan catatan';
+
+  @override
+  String get bejelujorDateNoteHint => 'Mis. sebelum perang Jepang';
 
   @override
   String bejelujorEventDateFromFile(String date) {

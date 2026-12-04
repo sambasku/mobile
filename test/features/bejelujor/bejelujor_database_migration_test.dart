@@ -235,4 +235,87 @@ void main() {
       expect(await _tableExists(raw, 'person_appellations'), isTrue);
     });
   });
+
+  group('BejelujorDatabase skema v5 (nama + tanggal terstruktur)', () {
+    test('instalasi baru punya kolom given/surname dan date_kind/from/to',
+        () async {
+      final db = await BejelujorDatabase.openInMemoryForTest();
+      addTearDown(() => db.raw.close());
+
+      final personCols = await _columns(db.raw, 'persons');
+      expect(
+        personCols,
+        containsAll(['given', 'surname', 'prefix', 'suffix', 'nickname']),
+      );
+      final eventCols = await _columns(db.raw, 'events');
+      expect(
+        eventCols,
+        containsAll(['date_kind', 'date_from', 'date_to', 'date_text']),
+      );
+    });
+
+    test('upgrade v4 ke v5 menambah kolom tanpa hilangkan name/date_text',
+        () async {
+      final raw = await openDatabase(
+        inMemoryDatabasePath,
+        version: 4,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+        onCreate: (db, _) async {
+          for (final sql in _v2Statements) {
+            await db.execute(sql);
+          }
+          await BejelujorDatabase.migrateSchema(db, 2, 4);
+        },
+      );
+      addTearDown(() => raw.close());
+
+      const treeId = 't1';
+      const personId = 'p1';
+      const eventId = 'e1';
+      await raw.insert('trees', {
+        'id': treeId,
+        'title': 'Silsilah uji',
+        'created_at': '2020-01-01T00:00:00.000Z',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+        'storage_mode': 'local',
+      });
+      await raw.insert('persons', {
+        'id': personId,
+        'tree_id': treeId,
+        'name': 'Udin bin Hasan',
+        'sex': 'M',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+      await raw.insert('events', {
+        'id': eventId,
+        'tree_id': treeId,
+        'person_id': personId,
+        'type': 'birth',
+        'date_text': 'sekitar 80an',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+
+      await BejelujorDatabase.migrateSchema(raw, 4, 5);
+
+      final person = (await raw.query(
+        'persons',
+        where: 'id = ?',
+        whereArgs: [personId],
+      )).single;
+      expect(person['name'], 'Udin bin Hasan');
+      expect(person['given'], isNull);
+      expect(person['surname'], isNull);
+
+      final event = (await raw.query(
+        'events',
+        where: 'id = ?',
+        whereArgs: [eventId],
+      )).single;
+      expect(event['date_text'], 'sekitar 80an');
+      expect(event['date_kind'], isNull);
+      expect(event['date_from'], isNull);
+    });
+  });
 }

@@ -9,7 +9,7 @@ class BejelujorDatabase {
 
   final Database _db;
   static const _dbName = 'bejelujor.db';
-  static const _schemaVersion = 4;
+  static const _schemaVersion = 5;
 
   static Completer<Database>? _opening;
 
@@ -178,6 +178,7 @@ CREATE TABLE person_contacts (
 ''');
     await _addV3Schema(db);
     await _addV4Schema(db);
+    await _addV5Schema(db);
   }
 
   static Future<void> _migrate(Database db, int targetVersion) async {
@@ -201,6 +202,9 @@ CREATE TABLE IF NOT EXISTS bejelujor_meta (
     }
     if (targetVersion == 4) {
       await _addV4Schema(db);
+    }
+    if (targetVersion == 5) {
+      await _addV5Schema(db);
     }
   }
 
@@ -261,5 +265,23 @@ CREATE TABLE IF NOT EXISTS person_appellations (
       'CREATE INDEX IF NOT EXISTS idx_person_appellations_tree_person '
       'ON person_appellations(tree_id, person_id);',
     );
+  }
+
+  /// Nama terstruktur + tanggal GEDCOM-compliant (Phase 1).
+  /// `persons.name` tetap sebagai cache tampilan; `events.date_text` tetap
+  /// sebagai catatan mentah.
+  static Future<void> _addV5Schema(Database db) async {
+    for (final col in [
+      'given',
+      'surname',
+      'prefix',
+      'suffix',
+      'nickname',
+    ]) {
+      await db.execute('ALTER TABLE persons ADD COLUMN $col TEXT');
+    }
+    await db.execute('ALTER TABLE events ADD COLUMN date_kind TEXT');
+    await db.execute('ALTER TABLE events ADD COLUMN date_from TEXT');
+    await db.execute('ALTER TABLE events ADD COLUMN date_to TEXT');
   }
 }

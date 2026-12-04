@@ -61,10 +61,14 @@ String? bejelujorCanvasLifespanLine(
   BejelujorEvent? birth,
   BejelujorEvent? death,
 ) {
-  final dob = birth?.dateText?.trim();
+  final dobIso = birth?.structuredDate.primaryIso();
+  final dobLegacy = birth?.dateText?.trim();
+  final dob = (dobIso != null && dobIso.isNotEmpty) ? dobIso : dobLegacy;
   if (dob == null || dob.isEmpty) return null;
 
-  final birthDate = bejelujorParseIsoDate(dob);
+  final birthDate = bejelujorParseIsoDate(
+    dob.length == 10 ? dob : birth?.structuredDate.primaryIso(),
+  );
   if (birthDate != null && person.isLiving != false) {
     final age = bejelujorCompletedAge(birthDate, DateTime.now());
     if (age != null) return l10n.bejelujorCanvasDobAge(dob, age);
@@ -73,7 +77,9 @@ String? bejelujorCanvasLifespanLine(
   final birthYear = bejelujorExtractYear(dob);
   if (birthYear == null) return dob;
 
-  final deathYear = bejelujorExtractYear(death?.dateText);
+  final deathYear = bejelujorExtractYear(
+    death?.structuredDate.primaryIso() ?? death?.dateText,
+  );
   final age = bejelujorAgeFromBirthYear(
     birthYear: birthYear,
     deathYear: deathYear,

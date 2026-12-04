@@ -17407,6 +17407,48 @@ abstract class AppLocalizations {
   /// **'Nama (opsional)'**
   String get bejelujorPersonNameHint;
 
+  /// No description provided for @bejelujorPersonNamePartsShow.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat bagian nama'**
+  String get bejelujorPersonNamePartsShow;
+
+  /// No description provided for @bejelujorPersonNamePartsHide.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan bagian nama'**
+  String get bejelujorPersonNamePartsHide;
+
+  /// No description provided for @bejelujorPersonPrefixHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Awalan (Pak Haji, Datuk)'**
+  String get bejelujorPersonPrefixHint;
+
+  /// No description provided for @bejelujorPersonGivenHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama depan / given'**
+  String get bejelujorPersonGivenHint;
+
+  /// No description provided for @bejelujorPersonSurnameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama belakang / marga'**
+  String get bejelujorPersonSurnameHint;
+
+  /// No description provided for @bejelujorPersonSuffixHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Akhiran (Jr., III)'**
+  String get bejelujorPersonSuffixHint;
+
+  /// Julukan tunggal sehari-hari. Beda dari petuturan Panggilan (Paklong/Maklong).
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan / julukan'**
+  String get bejelujorPersonNicknameHint;
+
   /// Label pilihan jenis kelamin di form edit orang.
   ///
   /// In id, this message translates to:
@@ -17742,6 +17784,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tanggal (opsional)'**
   String get bejelujorEventDateHint;
+
+  /// No description provided for @bejelujorDateKindLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara tulis tanggal'**
+  String get bejelujorDateKindLabel;
+
+  /// No description provided for @bejelujorDateKindExact.
+  ///
+  /// In id, this message translates to:
+  /// **'Tepat'**
+  String get bejelujorDateKindExact;
+
+  /// No description provided for @bejelujorDateKindAbout.
+  ///
+  /// In id, this message translates to:
+  /// **'Sekitar'**
+  String get bejelujorDateKindAbout;
+
+  /// No description provided for @bejelujorDateKindBefore.
+  ///
+  /// In id, this message translates to:
+  /// **'Sebelum'**
+  String get bejelujorDateKindBefore;
+
+  /// No description provided for @bejelujorDateKindAfter.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesudah'**
+  String get bejelujorDateKindAfter;
+
+  /// No description provided for @bejelujorDateKindBetween.
+  ///
+  /// In id, this message translates to:
+  /// **'Antara'**
+  String get bejelujorDateKindBetween;
+
+  /// No description provided for @bejelujorDateKindRange.
+  ///
+  /// In id, this message translates to:
+  /// **'Rentang'**
+  String get bejelujorDateKindRange;
+
+  /// No description provided for @bejelujorDateKindEstimated.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan'**
+  String get bejelujorDateKindEstimated;
+
+  /// No description provided for @bejelujorDateKindCalculated.
+  ///
+  /// In id, this message translates to:
+  /// **'Dihitung'**
+  String get bejelujorDateKindCalculated;
+
+  /// No description provided for @bejelujorDateFromHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari tanggal'**
+  String get bejelujorDateFromHint;
+
+  /// No description provided for @bejelujorDateToHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Sampai tanggal'**
+  String get bejelujorDateToHint;
+
+  /// No description provided for @bejelujorDateNoteShow.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan tanggal mentah'**
+  String get bejelujorDateNoteShow;
+
+  /// No description provided for @bejelujorDateNoteHide.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan catatan'**
+  String get bejelujorDateNoteHide;
+
+  /// No description provided for @bejelujorDateNoteHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Mis. sebelum perang Jepang'**
+  String get bejelujorDateNoteHint;
 
   /// No description provided for @bejelujorEventDateFromFile.
   ///

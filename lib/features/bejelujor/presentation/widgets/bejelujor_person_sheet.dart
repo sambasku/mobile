@@ -54,15 +54,23 @@ class BejelujorPersonSheet extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final nameCtrl = useTextEditingController(text: person.name ?? '');
-    final birthDateRead = useRef<String Function()>(
-      () => birthEvent?.dateText ?? '',
+    final nameCtrl = useTextEditingController(
+      text: person.structuredName.formatDisplay(unknown: ''),
+    );
+    final givenCtrl = useTextEditingController(text: person.given ?? '');
+    final surnameCtrl = useTextEditingController(text: person.surname ?? '');
+    final prefixCtrl = useTextEditingController(text: person.prefix ?? '');
+    final suffixCtrl = useTextEditingController(text: person.suffix ?? '');
+    final nicknameCtrl = useTextEditingController(text: person.nickname ?? '');
+    final namePartsOpen = useState(person.structuredName.hasStructuredParts);
+    final birthDateRead = useRef<BejelujorEventDate Function()>(
+      () => birthEvent?.structuredDate ?? const BejelujorEventDate(),
     );
     final birthPlaceCtrl = useTextEditingController(
       text: birthEvent?.place ?? '',
     );
-    final deathDateRead = useRef<String Function()>(
-      () => deathEvent?.dateText ?? '',
+    final deathDateRead = useRef<BejelujorEventDate Function()>(
+      () => deathEvent?.structuredDate ?? const BejelujorEventDate(),
     );
     final deathPlaceCtrl = useTextEditingController(
       text: deathEvent?.place ?? '',
@@ -82,7 +90,10 @@ class BejelujorPersonSheet extends HookConsumerWidget {
 
     final album = useState<List<BejelujorMedia>>(const []);
     final marriageReaders = useRef(
-      <String, ({String Function() date, String Function() place})>{},
+      <
+        String,
+        ({BejelujorEventDate Function() date, String Function() place})
+      >{},
     );
     final showMore = useState(false);
     final pullDown = useRef(0.0);
@@ -275,11 +286,32 @@ class BejelujorPersonSheet extends HookConsumerWidget {
         final next = person.copyWithUpdated(
           DateTime.now().toUtc().toIso8601String(),
         );
+        final given = _trimOrNull(givenCtrl.text);
+        final surname = _trimOrNull(surnameCtrl.text);
+        final prefix = _trimOrNull(prefixCtrl.text);
+        final suffix = _trimOrNull(suffixCtrl.text);
+        final nickname = _trimOrNull(nicknameCtrl.text);
+        final structured = BejelujorPersonName(
+          given: given,
+          surname: surname,
+          prefix: prefix,
+          suffix: suffix,
+          nickname: nickname,
+          displayFallback: _trimOrNull(nameCtrl.text),
+        );
+        final displayName = structured.hasStructuredParts
+            ? structured.formatDisplay(unknown: '')
+            : _trimOrNull(nameCtrl.text);
         await repo.upsertPerson(
           BejelujorPerson(
             id: next.id,
             treeId: next.treeId,
-            name: nameCtrl.text.trim().isEmpty ? null : nameCtrl.text.trim(),
+            name: displayName?.isEmpty ?? true ? null : displayName,
+            given: given,
+            surname: surname,
+            prefix: prefix,
+            suffix: suffix,
+            nickname: nickname,
             sex: sex.value,
             isLiving: living.value,
             notes: next.notes,
@@ -288,18 +320,28 @@ class BejelujorPersonSheet extends HookConsumerWidget {
             updatedAt: next.updatedAt,
           ),
         );
+        final birth = birthDateRead.value();
         await repo.upsertPersonEvent(
           treeId: treeId,
           personId: person.id,
           type: BejelujorEventType.birth,
-          dateText: birthDateRead.value(),
+          dateText: birth.dateText,
+          dateKind: birth.kind?.wire,
+          dateFrom: birth.from,
+          dateTo: birth.to,
           place: birthPlaceCtrl.text,
         );
+        final death = living.value
+            ? const BejelujorEventDate()
+            : deathDateRead.value();
         await repo.upsertPersonEvent(
           treeId: treeId,
           personId: person.id,
           type: BejelujorEventType.death,
-          dateText: living.value ? '' : deathDateRead.value(),
+          dateText: living.value ? '' : death.dateText,
+          dateKind: living.value ? null : death.kind?.wire,
+          dateFrom: living.value ? null : death.from,
+          dateTo: living.value ? null : death.to,
           place: living.value ? '' : deathPlaceCtrl.text,
         );
         for (final s in spouses) {
@@ -315,11 +357,15 @@ class BejelujorPersonSheet extends HookConsumerWidget {
         for (final s in spouses) {
           final reader = marriageReaders.value[s.person.id];
           if (reader == null) continue;
+          final marr = reader.date();
           await repo.setCoupleMarriage(
             treeId: treeId,
             personA: person.id,
             personB: s.person.id,
-            dateText: reader.date(),
+            dateText: marr.dateText,
+            dateKind: marr.kind?.wire,
+            dateFrom: marr.from,
+            dateTo: marr.to,
             place: reader.place(),
           );
         }
@@ -586,6 +632,64 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                             ),
                             hint: l10n.bejelujorPersonNameHint,
                           ),
+                          const Gap(4),
+                          GestureDetector(
+                            onTap: busy.value
+                                ? null
+                                : () =>
+                                      namePartsOpen.value = !namePartsOpen.value,
+                            child: Text(
+                              namePartsOpen.value
+                                  ? l10n.bejelujorPersonNamePartsHide
+                                  : l10n.bejelujorPersonNamePartsShow,
+                              style: context.theme.typography.body.xs.copyWith(
+                                color: context.theme.colors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          if (namePartsOpen.value) ...[
+                            const Gap(8),
+                            FTextField(
+                              control: FTextFieldControl.managed(
+                                controller: prefixCtrl,
+                                onChange: (_) {},
+                              ),
+                              hint: l10n.bejelujorPersonPrefixHint,
+                            ),
+                            const Gap(8),
+                            FTextField(
+                              control: FTextFieldControl.managed(
+                                controller: givenCtrl,
+                                onChange: (_) {},
+                              ),
+                              hint: l10n.bejelujorPersonGivenHint,
+                            ),
+                            const Gap(8),
+                            FTextField(
+                              control: FTextFieldControl.managed(
+                                controller: surnameCtrl,
+                                onChange: (_) {},
+                              ),
+                              hint: l10n.bejelujorPersonSurnameHint,
+                            ),
+                            const Gap(8),
+                            FTextField(
+                              control: FTextFieldControl.managed(
+                                controller: suffixCtrl,
+                                onChange: (_) {},
+                              ),
+                              hint: l10n.bejelujorPersonSuffixHint,
+                            ),
+                            const Gap(8),
+                            FTextField(
+                              control: FTextFieldControl.managed(
+                                controller: nicknameCtrl,
+                                onChange: (_) {},
+                              ),
+                              hint: l10n.bejelujorPersonNicknameHint,
+                            ),
+                          ],
                           const Gap(8),
                           Text(
                             l10n.bejelujorSexLabel,
@@ -657,7 +761,9 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                           ),
                           const Gap(4),
                           BejelujorEventDateField(
-                            initialText: birthEvent?.dateText,
+                            initial:
+                                birthEvent?.structuredDate ??
+                                const BejelujorEventDate(),
                             enabled: !busy.value,
                             hint: l10n.bejelujorEventDateHint,
                             showTodayAge: living.value,
@@ -704,7 +810,9 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                             ),
                             const Gap(4),
                             BejelujorEventDateField(
-                              initialText: deathEvent?.dateText,
+                              initial:
+                                  deathEvent?.structuredDate ??
+                                  const BejelujorEventDate(),
                               enabled: !busy.value,
                               hint: l10n.bejelujorEventDateHint,
                               bind: (read) => deathDateRead.value = read,
@@ -843,6 +951,11 @@ extension _PersonCopy on BejelujorPerson {
     id: id,
     treeId: treeId,
     name: name,
+    given: given,
+    surname: surname,
+    prefix: prefix,
+    suffix: suffix,
+    nickname: nickname,
     sex: sex,
     isLiving: isLiving,
     notes: notes,
@@ -850,6 +963,11 @@ extension _PersonCopy on BejelujorPerson {
     layoutDy: layoutDy,
     updatedAt: updatedAt,
   );
+}
+
+String? _trimOrNull(String raw) {
+  final text = raw.trim();
+  return text.isEmpty ? null : text;
 }
 
 String _sexLabel(AppLocalizations l10n, BejelujorSex sex) {
@@ -862,7 +980,10 @@ String _sexLabel(AppLocalizations l10n, BejelujorSex sex) {
 
 bool _startsLiving(BejelujorPerson person, BejelujorEvent? death) {
   if (person.isLiving != null) return person.isLiving!;
-  final date = death?.dateText?.trim() ?? '';
+  final date =
+      death?.structuredDate.primaryIso()?.trim() ??
+      death?.dateText?.trim() ??
+      '';
   final place = death?.place?.trim() ?? '';
   return date.isEmpty && place.isEmpty;
 }
@@ -888,12 +1009,18 @@ class _SpouseRow extends HookWidget {
   final bool enabled;
   final BejelujorEvent? marriage;
   final ValueChanged<bool> onDivorcedChanged;
-  final void Function(String Function() date, String Function() place) bind;
+  final void Function(
+    BejelujorEventDate Function() date,
+    String Function() place,
+  )
+  bind;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final dateRead = useRef<String Function()>(() => marriage?.dateText ?? '');
+    final dateRead = useRef<BejelujorEventDate Function()>(
+      () => marriage?.structuredDate ?? const BejelujorEventDate(),
+    );
     final placeCtrl = useTextEditingController(text: marriage?.place ?? '');
     bind(() => dateRead.value(), () => placeCtrl.text);
 
@@ -926,7 +1053,8 @@ class _SpouseRow extends HookWidget {
           ),
           const Gap(4),
           BejelujorEventDateField(
-            initialText: marriage?.dateText,
+            initial:
+                marriage?.structuredDate ?? const BejelujorEventDate(),
             enabled: enabled,
             hint: l10n.bejelujorEventDateHint,
             bind: (read) => dateRead.value = read,

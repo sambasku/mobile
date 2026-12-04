@@ -60,7 +60,19 @@ class BejelujorGoOnline {
 
     final persons = await raw.query(
       'persons',
-      columns: ['id', 'name', 'sex', 'is_living', 'notes', 'updated_at'],
+      columns: [
+        'id',
+        'name',
+        'given',
+        'surname',
+        'prefix',
+        'suffix',
+        'nickname',
+        'sex',
+        'is_living',
+        'notes',
+        'updated_at',
+      ],
       where: 'tree_id = ? AND deleted_at IS NULL',
       whereArgs: [treeId],
     );
@@ -97,6 +109,9 @@ class BejelujorGoOnline {
         'family_id',
         'type',
         'date_text',
+        'date_kind',
+        'date_from',
+        'date_to',
         'place',
         'updated_at',
       ],

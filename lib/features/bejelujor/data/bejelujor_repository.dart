@@ -210,6 +210,9 @@ ORDER BY t.updated_at DESC
     required String personA,
     required String personB,
     String? dateText,
+    String? dateKind,
+    String? dateFrom,
+    String? dateTo,
     String? place,
   }) async {
     final famRows = await _raw.query(
@@ -223,9 +226,15 @@ ORDER BY t.updated_at DESC
     final familyId = famRows.first['id']!.toString();
 
     final date = dateText?.trim();
+    final kind = dateKind?.trim();
+    final from = dateFrom?.trim();
+    final to = dateTo?.trim();
     final plac = place?.trim();
     final hasData =
-        (date != null && date.isNotEmpty) || (plac != null && plac.isNotEmpty);
+        (date != null && date.isNotEmpty) ||
+        (from != null && from.isNotEmpty) ||
+        (to != null && to.isNotEmpty) ||
+        (plac != null && plac.isNotEmpty);
 
     final existing = await _raw.query(
       'events',
@@ -235,6 +244,21 @@ ORDER BY t.updated_at DESC
       limit: 1,
     );
     final now = _nowIso();
+    final eventValues = <String, Object?>{
+      'date_text': date,
+      'date_kind': kind,
+      'date_from': from,
+      'date_to': to,
+      'place': plac,
+      'updated_at': now,
+    };
+    final eventFields = <String, Object?>{
+      'date_text': date,
+      'date_kind': kind,
+      'date_from': from,
+      'date_to': to,
+      'place': plac,
+    };
     await _raw.transaction((txn) async {
       if (!hasData) {
         if (existing.isNotEmpty) {
@@ -252,7 +276,7 @@ ORDER BY t.updated_at DESC
         final id = existing.first['id']!.toString();
         await txn.update(
           'events',
-          {'date_text': date, 'place': plac, 'updated_at': now},
+          eventValues,
           where: 'id = ?',
           whereArgs: [id],
         );
@@ -262,7 +286,7 @@ ORDER BY t.updated_at DESC
           entity: 'event',
           entityKey: id,
           action: 'upsert',
-          fields: {'date_text': date, 'place': plac},
+          fields: eventFields,
         );
       } else {
         final id = _newId();
@@ -271,9 +295,7 @@ ORDER BY t.updated_at DESC
           'tree_id': treeId,
           'family_id': familyId,
           'type': BejelujorEventType.marriage.wire,
-          'date_text': date,
-          'place': plac,
-          'updated_at': now,
+          ...eventValues,
         });
         await _enqueue(
           txn,
@@ -284,8 +306,7 @@ ORDER BY t.updated_at DESC
           fields: {
             'family_id': familyId,
             'type': BejelujorEventType.marriage.wire,
-            'date_text': date,
-            'place': plac,
+            ...eventFields,
           },
         );
       }
@@ -648,6 +669,11 @@ ORDER BY t.updated_at DESC
     final now = _nowIso();
     final values = <String, Object?>{
       'name': person.name,
+      'given': person.given,
+      'surname': person.surname,
+      'prefix': person.prefix,
+      'suffix': person.suffix,
+      'nickname': person.nickname,
       'sex': person.sex.wire,
       'is_living': person.isLiving == null ? null : (person.isLiving! ? 1 : 0),
       'notes': person.notes,
@@ -679,6 +705,11 @@ ORDER BY t.updated_at DESC
         action: 'upsert',
         fields: {
           'name': person.name,
+          'given': person.given,
+          'surname': person.surname,
+          'prefix': person.prefix,
+          'suffix': person.suffix,
+          'nickname': person.nickname,
           'sex': person.sex.wire,
           'is_living': values['is_living'],
           'notes': person.notes,
@@ -840,12 +871,21 @@ ORDER BY t.updated_at DESC
     required String personId,
     required BejelujorEventType type,
     String? dateText,
+    String? dateKind,
+    String? dateFrom,
+    String? dateTo,
     String? place,
   }) async {
     final date = dateText?.trim();
+    final kind = dateKind?.trim();
+    final from = dateFrom?.trim();
+    final to = dateTo?.trim();
     final plac = place?.trim();
     final hasData =
-        (date != null && date.isNotEmpty) || (plac != null && plac.isNotEmpty);
+        (date != null && date.isNotEmpty) ||
+        (from != null && from.isNotEmpty) ||
+        (to != null && to.isNotEmpty) ||
+        (plac != null && plac.isNotEmpty);
 
     final existing = await _raw.query(
       'events',
@@ -874,12 +914,28 @@ ORDER BY t.updated_at DESC
       return;
     }
 
+    final eventValues = <String, Object?>{
+      'date_text': date,
+      'date_kind': kind,
+      'date_from': from,
+      'date_to': to,
+      'place': plac,
+      'updated_at': now,
+    };
+    final eventFields = <String, Object?>{
+      'date_text': date,
+      'date_kind': kind,
+      'date_from': from,
+      'date_to': to,
+      'place': plac,
+    };
+
     if (existing.isNotEmpty) {
       final id = existing.first['id']!.toString();
       await _raw.transaction((txn) async {
         await txn.update(
           'events',
-          {'date_text': date, 'place': plac, 'updated_at': now},
+          eventValues,
           where: 'id = ?',
           whereArgs: [id],
         );
@@ -889,7 +945,7 @@ ORDER BY t.updated_at DESC
           entity: 'event',
           entityKey: id,
           action: 'upsert',
-          fields: {'date_text': date, 'place': plac},
+          fields: eventFields,
         );
       });
     } else {
@@ -900,9 +956,7 @@ ORDER BY t.updated_at DESC
           'tree_id': treeId,
           'person_id': personId,
           'type': type.wire,
-          'date_text': date,
-          'place': plac,
-          'updated_at': now,
+          ...eventValues,
         });
         await _enqueue(
           txn,
@@ -913,8 +967,7 @@ ORDER BY t.updated_at DESC
           fields: {
             'person_id': personId,
             'type': type.wire,
-            'date_text': date,
-            'place': plac,
+            ...eventFields,
           },
         );
       });
@@ -1685,6 +1738,11 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
     id: row['id']!.toString(),
     treeId: row['tree_id']!.toString(),
     name: row['name']?.toString(),
+    given: row['given']?.toString(),
+    surname: row['surname']?.toString(),
+    prefix: row['prefix']?.toString(),
+    suffix: row['suffix']?.toString(),
+    nickname: row['nickname']?.toString(),
     sex: BejelujorSexWire.parse(row['sex']?.toString()),
     isLiving: row['is_living'] == null ? null : (row['is_living'] as int) == 1,
     notes: row['notes']?.toString(),
@@ -1717,6 +1775,9 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
     familyId: row['family_id']?.toString(),
     type: BejelujorEventTypeWire.parse(row['type']!.toString()),
     dateText: row['date_text']?.toString(),
+    dateKind: BejelujorDateKind.tryParse(row['date_kind']?.toString()),
+    dateFrom: row['date_from']?.toString(),
+    dateTo: row['date_to']?.toString(),
     place: row['place']?.toString(),
     updatedAt: row['updated_at']!.toString(),
   );
@@ -1777,6 +1838,11 @@ extension on BejelujorPerson {
     id: id,
     treeId: treeId,
     name: name,
+    given: given,
+    surname: surname,
+    prefix: prefix,
+    suffix: suffix,
+    nickname: nickname,
     sex: sex,
     isLiving: isLiving,
     notes: notes,

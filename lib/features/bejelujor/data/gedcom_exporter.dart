@@ -43,11 +43,14 @@ class GedcomExporter {
     for (final p in snapshot.persons) {
       final ref = '@${p.id}@';
       indi[p.id] = ref;
-      final name = _gedcomName(p.name);
+      final structured = p.structuredName;
       buf
         ..writeln('0 $ref INDI')
-        ..writeln('1 NAME $name')
-        ..writeln('1 SEX ${p.sex.wire}');
+        ..writeln('1 NAME ${structured.toGedcomNameLine()}');
+      for (final entry in structured.toGedcomSubTags().entries) {
+        buf.writeln('2 ${entry.key} ${entry.value}');
+      }
+      buf.writeln('1 SEX ${p.sex.wire}');
       for (final ev in snapshot.events.where((e) => e.personId == p.id)) {
         _writeEvent(buf, ev, indent: 1);
       }
@@ -98,8 +101,9 @@ class GedcomExporter {
       BejelujorEventType.marriage => 'MARR',
     };
     buf.writeln('$indent $tag');
-    if (ev.dateText != null && ev.dateText!.trim().isNotEmpty) {
-      buf.writeln('${indent + 1} DATE ${ev.dateText!.trim()}');
+    final gedcomDate = ev.structuredDate.toGedcom();
+    if (gedcomDate.isNotEmpty) {
+      buf.writeln('${indent + 1} DATE $gedcomDate');
     }
     if (ev.place != null && ev.place!.trim().isNotEmpty) {
       buf.writeln('${indent + 1} PLAC ${ev.place!.trim()}');
@@ -132,11 +136,4 @@ class GedcomExporter {
     return '$hour:$minute:$second.$milli';
   }
 
-  String _gedcomName(String? name) {
-    final trimmed = name?.trim();
-    if (trimmed == null || trimmed.isEmpty) {
-      return 'Unknown';
-    }
-    return trimmed.replaceAll('/', '_');
-  }
 }
