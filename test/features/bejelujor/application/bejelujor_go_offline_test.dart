@@ -4,7 +4,6 @@ import 'package:sambasku_mobile/features/bejelujor/application/bejelujor_go_offl
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_database.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_repository.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_sync_api.dart';
-import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_models.dart';
 import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_storage_mode.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

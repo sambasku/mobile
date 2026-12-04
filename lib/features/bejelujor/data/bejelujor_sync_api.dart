@@ -251,8 +251,8 @@ class BejelujorSyncApi {
     final res = await _dio.get<Map<String, dynamic>>(
       '$_base/trees/${_id(treeId)}/history',
       queryParameters: {
-        if (entity != null) 'entity': entity,
-        if (entityId != null) 'entity_id': entityId,
+        'entity': ?entity,
+        'entity_id': ?entityId,
         'limit': limit,
       },
     );

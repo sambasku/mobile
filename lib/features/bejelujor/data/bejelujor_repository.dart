@@ -346,7 +346,7 @@ ORDER BY t.updated_at DESC
         {
           'storage_mode': 'online',
           'my_role': myRole,
-          if (ownerUserId != null) 'owner_user_id': ownerUserId,
+          'owner_user_id': ?ownerUserId,
         },
         where: 'id = ?',
         whereArgs: [treeId],
@@ -874,9 +874,9 @@ ORDER BY t.updated_at DESC
       {
         'upload_state': BejelujorMediaUploadState.uploaded.wire,
         'remote_url': publicId,
-        if (width != null) 'width': width,
-        if (height != null) 'height': height,
-        if (sizeBytes != null) 'size_bytes': sizeBytes,
+        'width': ?width,
+        'height': ?height,
+        'size_bytes': ?sizeBytes,
         'updated_at': _nowIso(),
       },
       where: 'id = ? AND tree_id = ?',
