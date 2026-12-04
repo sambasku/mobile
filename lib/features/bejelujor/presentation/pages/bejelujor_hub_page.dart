@@ -444,15 +444,31 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
         size: 18,
         color: theme.colors.mutedForeground,
       ),
-      suffix: Semantics(
-        button: true,
-        label: l10n.bejelujorDeleteTreeConfirm,
-        child: GestureDetector(
-          onTap: onDelete,
-          child: Icon(
-            FLucideIcons.trash2,
-            size: 18,
-            color: theme.colors.destructive,
+      // Zona kanan khusus hapus: lebar tetap + IconButton agar tidak
+      // bentrok dengan onPress buka detail di sisa baris.
+      suffix: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(color: theme.colors.border.withValues(alpha: 0.7)),
+          ),
+        ),
+        child: Semantics(
+          button: true,
+          label: l10n.bejelujorDeleteTreeConfirm,
+          child: SizedBox(
+            width: 56,
+            height: 48,
+            child: IconButton(
+              tooltip: l10n.bejelujorDeleteTreeConfirm,
+              onPressed: onDelete,
+              style: IconButton.styleFrom(
+                foregroundColor: theme.colors.destructive,
+                minimumSize: const Size(48, 48),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: EdgeInsets.zero,
+              ),
+              icon: const Icon(FLucideIcons.trash2, size: 20),
+            ),
           ),
         ),
       ),

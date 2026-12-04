@@ -27,6 +27,7 @@ import '../widgets/bejelujor_fork_flow.dart';
 import '../widgets/bejelujor_go_offline_flow.dart';
 import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_person_list_tab.dart';
+import '../widgets/bejelujor_person_menu_sheet.dart';
 import '../widgets/bejelujor_person_sheet.dart';
 import '../widgets/bejelujor_tree_canvas_tab.dart';
 import '../widgets/bejelujor_person_search.dart';
@@ -156,6 +157,13 @@ class BejelujorTreePage extends HookConsumerWidget {
                         onPersonSetFocal: (p) => _setFocalFromCanvas(
                           context,
                           ref,
+                          p,
+                          focusPersonRequest: focusPersonRequest,
+                        ),
+                        onPersonMore: (p) => _openPersonMoreFromCanvas(
+                          context,
+                          ref,
+                          graph,
                           p,
                           focusPersonRequest: focusPersonRequest,
                         ),
@@ -394,6 +402,30 @@ class BejelujorTreePage extends HookConsumerWidget {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _openPersonMoreFromCanvas(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorGraphSnapshot graph,
+    BejelujorPerson person, {
+    required ValueNotifier<String?> focusPersonRequest,
+  }) async {
+    await showBejelujorPersonMenu(
+      context,
+      ref,
+      treeId: treeId,
+      graph: graph,
+      person: person,
+      onGraphChanged: () => _onGraphChanged(ref),
+      focalPersonId: graph.tree.focalPersonId,
+      onShiftFocal: (p) => _setFocalFromCanvas(
+        context,
+        ref,
+        p,
+        focusPersonRequest: focusPersonRequest,
+      ),
     );
   }
 

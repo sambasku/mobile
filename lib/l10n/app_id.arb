@@ -7932,7 +7932,15 @@
   },
   "bejelujorDivorced": "Bercerai",
   "@bejelujorDivorced": {
-    "description": "Switch status bercerai untuk pasangan di form edit orang."
+    "description": "Opsi status perkawinan: bercerai."
+  },
+  "bejelujorSpouseStatusTitle": "Status perkawinan",
+  "@bejelujorSpouseStatusTitle": {
+    "description": "Judul bottomsheet pilih status perkawinan pasangan."
+  },
+  "bejelujorSpouseStatusMarried": "Menikah",
+  "@bejelujorSpouseStatusMarried": {
+    "description": "Opsi status perkawinan: masih menikah."
   },
   "bejelujorEventMarriage": "Menikah",
   "bejelujorAlbumSection": "Album foto",
@@ -8120,6 +8128,18 @@
   "bejelujorEventPlaceHint": "Tempat (opsional)",
   "bejelujorSaveEvents": "Simpan peristiwa",
   "bejelujorDeletePerson": "Hapus orang",
+  "bejelujorPersonMoreActions": "Lainnya",
+  "@bejelujorPersonMoreActions": {
+    "description": "Tombol dock kanvas: buka menu kipas, PDF, merge, dsb."
+  },
+  "bejelujorTreeMoreActions": "Lainnya",
+  "@bejelujorTreeMoreActions": {
+    "description": "Tombol overflow di overlay bar silsilah."
+  },
+  "bejelujorOpenPersonProfile": "Lihat profil",
+  "@bejelujorOpenPersonProfile": {
+    "description": "CTA dari lightbox galeri ke sheet profil orang."
+  },
   "bejelujorPersonMenuEdit": "Edit data personal",
   "@bejelujorPersonMenuEdit": {
     "description": "Tombol menu sheet orang sebelum form edit"

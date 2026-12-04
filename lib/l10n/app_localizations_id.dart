@@ -10173,6 +10173,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorDivorced => 'Bercerai';
 
   @override
+  String get bejelujorSpouseStatusTitle => 'Status perkawinan';
+
+  @override
+  String get bejelujorSpouseStatusMarried => 'Menikah';
+
+  @override
   String get bejelujorEventMarriage => 'Menikah';
 
   @override
@@ -10459,6 +10465,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorDeletePerson => 'Hapus orang';
+
+  @override
+  String get bejelujorPersonMoreActions => 'Lainnya';
+
+  @override
+  String get bejelujorTreeMoreActions => 'Lainnya';
+
+  @override
+  String get bejelujorOpenPersonProfile => 'Lihat profil';
 
   @override
   String get bejelujorPersonMenuEdit => 'Edit data personal';
@@ -26758,6 +26773,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorDivorced => 'Bercerai';
 
   @override
+  String get bejelujorSpouseStatusTitle => 'Status perkawinan';
+
+  @override
+  String get bejelujorSpouseStatusMarried => 'Menikah';
+
+  @override
   String get bejelujorEventMarriage => 'Menikah';
 
   @override
@@ -27044,6 +27065,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorDeletePerson => 'Hapus orang';
+
+  @override
+  String get bejelujorPersonMoreActions => 'Lainnya';
+
+  @override
+  String get bejelujorTreeMoreActions => 'Lainnya';
+
+  @override
+  String get bejelujorOpenPersonProfile => 'Lihat profil';
 
   @override
   String get bejelujorPersonMenuEdit => 'Edit data personal';

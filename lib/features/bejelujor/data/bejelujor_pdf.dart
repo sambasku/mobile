@@ -11,7 +11,7 @@ import 'package:pedigree_view/pedigree_view.dart';
 class BejelujorPdf {
   BejelujorPdf._();
 
-  static const watermark = 'Dibuat dengan SambasKu Bejelujur - sambasku.com';
+  static const watermark = 'Dibuat dengan SambasKu Bejelujor - sambasku.com';
 
   static const _regularAsset = 'assets/fonts/NotoSans-Regular.ttf';
   static const _boldAsset = 'assets/fonts/NotoSans-Bold.ttf';

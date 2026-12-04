@@ -18139,11 +18139,23 @@ abstract class AppLocalizations {
   /// **'Masih hidup'**
   String get bejelujorLivingStatus;
 
-  /// Switch status bercerai untuk pasangan di form edit orang.
+  /// Opsi status perkawinan: bercerai.
   ///
   /// In id, this message translates to:
   /// **'Bercerai'**
   String get bejelujorDivorced;
+
+  /// Judul bottomsheet pilih status perkawinan pasangan.
+  ///
+  /// In id, this message translates to:
+  /// **'Status perkawinan'**
+  String get bejelujorSpouseStatusTitle;
+
+  /// Opsi status perkawinan: masih menikah.
+  ///
+  /// In id, this message translates to:
+  /// **'Menikah'**
+  String get bejelujorSpouseStatusMarried;
 
   /// No description provided for @bejelujorEventMarriage.
   ///
@@ -18642,6 +18654,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Hapus orang'**
   String get bejelujorDeletePerson;
+
+  /// Tombol dock kanvas: buka menu kipas, PDF, merge, dsb.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get bejelujorPersonMoreActions;
+
+  /// Tombol overflow di overlay bar silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get bejelujorTreeMoreActions;
+
+  /// CTA dari lightbox galeri ke sheet profil orang.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat profil'**
+  String get bejelujorOpenPersonProfile;
 
   /// Tombol menu sheet orang sebelum form edit
   ///

@@ -24,6 +24,7 @@ class BejelujorTreeCanvasTab extends ConsumerStatefulWidget {
     required this.onPersonEdit,
     required this.onPersonDelete,
     required this.onPersonSetFocal,
+    required this.onPersonMore,
   });
 
   final String treeId;
@@ -36,6 +37,7 @@ class BejelujorTreeCanvasTab extends ConsumerStatefulWidget {
   final void Function(BejelujorPerson person) onPersonEdit;
   final void Function(BejelujorPerson person) onPersonDelete;
   final void Function(BejelujorPerson person) onPersonSetFocal;
+  final void Function(BejelujorPerson person) onPersonMore;
 
   @override
   ConsumerState<BejelujorTreeCanvasTab> createState() =>
@@ -292,6 +294,7 @@ class _BejelujorTreeCanvasTabState
                       onEdit: () => widget.onPersonEdit(person),
                       onDelete: () => widget.onPersonDelete(person),
                       onSetFocal: () => widget.onPersonSetFocal(person),
+                      onMore: () => widget.onPersonMore(person),
                     ),
                   ),
                 ),

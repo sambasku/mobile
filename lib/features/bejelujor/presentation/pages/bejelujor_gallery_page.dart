@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../domain/bejelujor_models.dart';
+import '../widgets/bejelujor_person_sheet.dart';
+import '../widgets/bejelujor_tree_overlay_bar.dart';
 
 /// Galeri foto satu silsilah (lokal dulu; Cloudinary untuk online menyusul).
 class BejelujorGalleryPage extends ConsumerWidget {
@@ -51,10 +53,9 @@ class BejelujorGalleryPage extends ConsumerWidget {
             );
           }
           final unknown = l10n.bejelujorPersonUnknown;
+          final graph = graphAsync.asData?.value;
           final persons = {
-            for (final p
-                in graphAsync.asData?.value.persons ??
-                    const <BejelujorPerson>[])
+            for (final p in graph?.persons ?? const <BejelujorPerson>[])
               p.id: p,
           };
           return GridView.builder(
@@ -79,6 +80,15 @@ class BejelujorGalleryPage extends ConsumerWidget {
                   initialIndex: i,
                   persons: persons,
                   unknownLabel: unknown,
+                  onOpenPerson: graph == null
+                      ? null
+                      : (p) => _openPersonProfile(
+                          context,
+                          ref,
+                          treeId: treeId,
+                          graph: graph,
+                          person: p,
+                        ),
                 ),
               );
             },
@@ -142,12 +152,57 @@ class _GalleryTile extends StatelessWidget {
   }
 }
 
+Future<void> _openPersonProfile(
+  BuildContext context,
+  WidgetRef ref, {
+  required String treeId,
+  required BejelujorGraphSnapshot graph,
+  required BejelujorPerson person,
+}) async {
+  await showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    enableDrag: true,
+    builder: (ctx) {
+      final height = MediaQuery.sizeOf(ctx).height;
+      final topLimit = BejelujorTreeOverlayBar.totalHeight(ctx);
+      final maxFraction = ((height - topLimit) / height).clamp(0.5, 0.95);
+      return DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: maxFraction,
+        minChildSize: 0.35,
+        maxChildSize: maxFraction,
+        builder: (sheetCtx, scrollController) => BejelujorPersonSheet(
+          treeId: treeId,
+          person: person,
+          graph: graph,
+          allPersons: graph.persons,
+          primaryPhotoPath: graph.primaryPhotoByPersonId[person.id],
+          birthEvent: graph.personEvent(person.id, BejelujorEventType.birth),
+          deathEvent: graph.personEvent(person.id, BejelujorEventType.death),
+          spouses: graph.spousesOf(person.id),
+          marriages: graph.marriagesOf(person.id),
+          contacts: graph.contactsOf(person.id),
+          appellations: graph.appellationsOf(person.id),
+          onChanged: () {
+            ref.invalidate(bejelujorGraphProvider(treeId));
+            ref.invalidate(bejelujorTreeMediaProvider(treeId));
+          },
+          scrollController: scrollController,
+        ),
+      );
+    },
+  );
+}
+
 Future<void> _openLightbox(
   BuildContext context, {
   required List<BejelujorMedia> items,
   required int initialIndex,
   required Map<String, BejelujorPerson> persons,
   required String unknownLabel,
+  Future<void> Function(BejelujorPerson person)? onOpenPerson,
 }) {
   return Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<void>(
@@ -163,6 +218,7 @@ Future<void> _openLightbox(
           initialIndex: initialIndex,
           persons: persons,
           unknownLabel: unknownLabel,
+          onOpenPerson: onOpenPerson,
         ),
       ),
     ),
@@ -175,12 +231,14 @@ class _BejelujorLightbox extends StatefulWidget {
     required this.initialIndex,
     required this.persons,
     required this.unknownLabel,
+    this.onOpenPerson,
   });
 
   final List<BejelujorMedia> items;
   final int initialIndex;
   final Map<String, BejelujorPerson> persons;
   final String unknownLabel;
+  final Future<void> Function(BejelujorPerson person)? onOpenPerson;
 
   @override
   State<_BejelujorLightbox> createState() => _BejelujorLightboxState();
@@ -259,38 +317,52 @@ class _BejelujorLightboxState extends State<_BejelujorLightbox> {
                 icon: const Icon(FLucideIcons.x, size: 20),
               ),
             ),
-            if (subtitle.isNotEmpty)
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: widget.items.length > 1 ? 40 : 16,
-                child: Text(
-                  subtitle,
-                  textAlign: TextAlign.center,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 12,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (subtitle.isNotEmpty)
+                    Text(
+                      subtitle,
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  if (person != null && widget.onOpenPerson != null) ...[
+                    if (subtitle.isNotEmpty) const SizedBox(height: 10),
+                    FButton(
+                      variant: FButtonVariant.secondary,
+                      onPress: () async {
+                        final open = widget.onOpenPerson!;
+                        _close();
+                        await open(person);
+                      },
+                      child: Text(l10n.bejelujorOpenPersonProfile),
+                    ),
+                  ],
+                  if (widget.items.length > 1) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      '${_index + 1} / ${widget.items.length}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            if (widget.items.length > 1)
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: 12,
-                child: Text(
-                  '${_index + 1} / ${widget.items.length}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
+            ),
           ],
         ),
       ),

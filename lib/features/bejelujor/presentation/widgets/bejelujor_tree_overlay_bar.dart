@@ -5,6 +5,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/floating_overlay_icon_button.dart';
 
 /// Bar transparan + tombol melayang (bukan [FHeader]) supaya kanvas/list full-bleed.
+///
+/// Aksi sekunder digabung di tombol "Lainnya" supaya Row tidak overflow di
+/// layar sempit (banyak IconButton = ~72px overflow).
 class BejelujorTreeOverlayBar extends StatelessWidget {
   const BejelujorTreeOverlayBar({
     super.key,
@@ -83,19 +86,127 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
     );
   }
 
+  ButtonStyle _compactBtn(BuildContext context) {
+    return floatingOverlayIconButtonStyle(context, fill: 0.3).copyWith(
+      minimumSize: const WidgetStatePropertyAll(Size(36, 36)),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
+      padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
+    );
+  }
+
+  Future<void> _showMoreActions(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  if (onGallery != null)
+                    FTile(
+                      title: Text(l10n.bejelujorGalleryTitle),
+                      prefix: const Icon(FLucideIcons.images, size: 18),
+                      onPress: () {
+                        Navigator.pop(sheetContext);
+                        onGallery!();
+                      },
+                    ),
+                  if (onMembers != null)
+                    FTile(
+                      title: Text(l10n.bejelujorMembersTitle),
+                      prefix: const Icon(FLucideIcons.users, size: 18),
+                      onPress: () {
+                        Navigator.pop(sheetContext);
+                        onMembers!();
+                      },
+                    ),
+                  if (onImport != null)
+                    FTile(
+                      title: Text(l10n.bejelujorImportGedcom),
+                      prefix: const Icon(FLucideIcons.download, size: 18),
+                      onPress: () {
+                        Navigator.pop(sheetContext);
+                        onImport!();
+                      },
+                    ),
+                  if (onGoOnline != null)
+                    FTile(
+                      title: Text(l10n.bejelujorGoOnlineTooltip),
+                      prefix: const Icon(FLucideIcons.cloudUpload, size: 18),
+                      onPress: () {
+                        Navigator.pop(sheetContext);
+                        onGoOnline!();
+                      },
+                    ),
+                  if (onGoOffline != null)
+                    FTile(
+                      title: Text(l10n.bejelujorGoOfflineTooltip),
+                      prefix: const Icon(FLucideIcons.cloudOff, size: 18),
+                      onPress: () {
+                        Navigator.pop(sheetContext);
+                        onGoOffline!();
+                      },
+                    ),
+                  if (onFork != null)
+                    FTile(
+                      title: Text(l10n.bejelujorForkTooltip),
+                      prefix: const Icon(FLucideIcons.copy, size: 18),
+                      onPress: () {
+                        Navigator.pop(sheetContext);
+                        onFork!();
+                      },
+                    ),
+                  FTile(
+                    title: Text(l10n.bejelujorExportGedcom),
+                    prefix: const Icon(FLucideIcons.share2, size: 18),
+                    onPress: () {
+                      Navigator.pop(sheetContext);
+                      onShare();
+                    },
+                  ),
+                  FTile(
+                    title: Text(l10n.bejelujorDeleteTreeConfirm),
+                    prefix: Icon(
+                      FLucideIcons.trash2,
+                      size: 18,
+                      color: theme.colors.destructive,
+                    ),
+                    onPress: () {
+                      Navigator.pop(sheetContext);
+                      onDelete();
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final top = MediaQuery.paddingOf(context).top;
-    final btnStyle = floatingOverlayIconButtonStyle(context, fill: 0.3);
+    final btnStyle = _compactBtn(context);
 
     return Positioned(
       top: 0,
       left: 0,
       right: 0,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(12, top + 4, 12, 4),
+        padding: EdgeInsets.fromLTRB(8, top + 4, 8, 4),
         child: Row(
           children: [
             IconButton(
@@ -136,70 +247,11 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
                     )
                   : const SizedBox.shrink(),
             ),
-            if (onImport != null)
-              IconButton(
-                tooltip: l10n.bejelujorImportGedcom,
-                onPressed: onImport,
-                style: btnStyle,
-                icon: const Icon(FLucideIcons.download, size: 20),
-              ),
-            if (onImport != null) const SizedBox(width: 4),
-            if (onGoOnline != null)
-              IconButton(
-                tooltip: l10n.bejelujorGoOnlineTooltip,
-                onPressed: onGoOnline,
-                style: btnStyle,
-                icon: const Icon(FLucideIcons.cloudUpload, size: 20),
-              ),
-            if (onGoOnline != null) const SizedBox(width: 4),
-            if (onGoOffline != null)
-              IconButton(
-                tooltip: l10n.bejelujorGoOfflineTooltip,
-                onPressed: onGoOffline,
-                style: btnStyle,
-                icon: const Icon(FLucideIcons.cloudOff, size: 20),
-              ),
-            if (onGoOffline != null) const SizedBox(width: 4),
-            if (onFork != null)
-              IconButton(
-                tooltip: l10n.bejelujorForkTooltip,
-                onPressed: onFork,
-                style: btnStyle,
-                icon: const Icon(FLucideIcons.copy, size: 20),
-              ),
-            if (onFork != null) const SizedBox(width: 4),
-            if (onGallery != null)
-              IconButton(
-                tooltip: l10n.bejelujorGalleryTitle,
-                onPressed: onGallery,
-                style: btnStyle,
-                icon: const Icon(FLucideIcons.images, size: 20),
-              ),
-            if (onGallery != null) const SizedBox(width: 4),
-            if (onMembers != null)
-              IconButton(
-                tooltip: l10n.bejelujorMembersTitle,
-                onPressed: onMembers,
-                style: btnStyle,
-                icon: const Icon(FLucideIcons.users, size: 20),
-              ),
-            if (onMembers != null) const SizedBox(width: 4),
             IconButton(
-              tooltip: l10n.bejelujorExportGedcom,
-              onPressed: onShare,
+              tooltip: l10n.bejelujorTreeMoreActions,
+              onPressed: () => _showMoreActions(context),
               style: btnStyle,
-              icon: const Icon(FLucideIcons.share2, size: 20),
-            ),
-            const SizedBox(width: 4),
-            IconButton(
-              tooltip: l10n.bejelujorDeleteTreeTitle,
-              onPressed: onDelete,
-              style: btnStyle,
-              icon: Icon(
-                FLucideIcons.trash2,
-                size: 20,
-                color: theme.colors.destructive,
-              ),
+              icon: const Icon(FLucideIcons.ellipsis, size: 20),
             ),
           ],
         ),

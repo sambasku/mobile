@@ -60,7 +60,8 @@ class BejelujorPedigreeNodeCard extends StatelessWidget {
           children: [
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: node.onToggle,
+              // Foto terpilih → profil; belum terpilih → pilih dulu.
+              onTap: node.isSelected ? onEdit : node.onToggle,
               onDoubleTap: onEdit,
               onLongPress: onAddRelation,
               child: BejelujorPersonPhoto(

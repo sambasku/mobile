@@ -1257,7 +1257,7 @@ class _MediaTagPickerSheet extends HookWidget {
   }
 }
 
-/// Satu pasangan: switch bercerai, lalu tanggal dan tempat nikah.
+/// Satu pasangan: status kawin via bottomsheet, lalu tanggal dan tempat nikah.
 class _SpouseRow extends HookWidget {
   const _SpouseRow({
     super.key,
@@ -1284,6 +1284,58 @@ class _SpouseRow extends HookWidget {
   bind;
   final String treeId;
 
+  Future<void> _pickStatus(BuildContext context) async {
+    if (!enabled) return;
+    final picked = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.bejelujorSpouseStatusTitle),
+                    subtitle: Text(name),
+                  ),
+                  FTile(
+                    title: Text(l10n.bejelujorSpouseStatusMarried),
+                    suffix: divorced
+                        ? null
+                        : Icon(
+                            FLucideIcons.check,
+                            size: 18,
+                            color: sheetContext.theme.colors.primary,
+                          ),
+                    onPress: () => Navigator.pop(sheetContext, false),
+                  ),
+                  FTile(
+                    title: Text(l10n.bejelujorDivorced),
+                    suffix: divorced
+                        ? Icon(
+                            FLucideIcons.check,
+                            size: 18,
+                            color: sheetContext.theme.colors.primary,
+                          )
+                        : null,
+                    onPress: () => Navigator.pop(sheetContext, true),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (picked == null || picked == divorced) return;
+    onDivorcedChanged(picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -1297,23 +1349,29 @@ class _SpouseRow extends HookWidget {
       ),
     );
     bind(() => dateRead.value(), () => place.value);
+    final statusLabel = divorced
+        ? l10n.bejelujorDivorced
+        : l10n.bejelujorSpouseStatusMarried;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Text(name, style: theme.typography.body.sm),
+          const Gap(4),
+          FTileGroup(
             children: [
-              Expanded(child: Text(name, style: theme.typography.body.sm)),
-              const Gap(8),
-              Text(l10n.bejelujorDivorced, style: theme.typography.body.sm),
-              const Gap(8),
-              FSwitch(
-                semanticsLabel: l10n.bejelujorDivorced,
-                value: divorced,
+              FTile(
+                title: Text(l10n.bejelujorSpouseStatusTitle),
+                subtitle: Text(statusLabel),
                 enabled: enabled,
-                onChange: onDivorcedChanged,
+                suffix: Icon(
+                  FLucideIcons.chevronRight,
+                  size: 16,
+                  color: theme.colors.mutedForeground,
+                ),
+                onPress: enabled ? () => _pickStatus(context) : null,
               ),
             ],
           ),
