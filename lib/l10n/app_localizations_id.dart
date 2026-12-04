@@ -8381,11 +8381,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaExcerptRightsLicensed => 'Berlisensi';
 
   @override
-  String get karyaExcerptRightsNote => 'Catatan hak';
+  String get karyaExcerptRightsNote => 'Catatan hak (opsional)';
 
   @override
   String get karyaExcerptRightsNoteHint =>
-      'Jelaskan izin atau sumber lisensinya';
+      'Opsional - jelaskan izin atau sumber lisensinya';
 
   @override
   String get karyaExcerptRightsNoteRequired =>
@@ -16462,6 +16462,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get feedbackThanks => 'Terima kasih, masukan kamu sudah kami terima';
+
+  @override
+  String get feedKindBejelujor => 'Silsilah';
+
+  @override
+  String get feedCtaSeeBejelujor => 'Lihat silsilah';
 
   @override
   String get feedKindAvatarUpdate => 'Foto profil';
@@ -24960,11 +24966,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaExcerptRightsLicensed => 'Berlisensi';
 
   @override
-  String get karyaExcerptRightsNote => 'Catatan hak';
+  String get karyaExcerptRightsNote => 'Catatan hak (opsional)';
 
   @override
   String get karyaExcerptRightsNoteHint =>
-      'Jelaskan izin atau sumber lisensinya';
+      'Opsional - jelaskan izin atau sumber lisensinya';
 
   @override
   String get karyaExcerptRightsNoteRequired =>
@@ -33041,6 +33047,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get feedbackThanks => 'Terima kasih, masukan kamu sudah kami terima';
+
+  @override
+  String get feedKindBejelujor => 'Silsilah';
+
+  @override
+  String get feedCtaSeeBejelujor => 'Lihat silsilah';
 
   @override
   String get feedKindAvatarUpdate => 'Foto profil';

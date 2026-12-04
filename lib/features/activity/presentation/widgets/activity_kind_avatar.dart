@@ -231,6 +231,11 @@ class ActivityKindAvatar extends StatelessWidget {
           icon: FLucideIcons.megaphone,
           foreground: primary,
         );
+      case FeedActivityKind.bejelujor:
+        return _KindAvatarStyle(
+          icon: FLucideIcons.gitFork,
+          foreground: secondary,
+        );
     }
   }
 }

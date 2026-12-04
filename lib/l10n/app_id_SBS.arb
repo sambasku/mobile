@@ -3610,8 +3610,8 @@
   "karyaExcerptRights": "Status hak",
   "karyaExcerptRightsFairQuote": "Cuplikan wajar",
   "karyaExcerptRightsLicensed": "Berlisensi",
-  "karyaExcerptRightsNote": "Catatan hak",
-  "karyaExcerptRightsNoteHint": "Jelaskan izin atau sumber lisensinya",
+  "karyaExcerptRightsNote": "Catatan hak (opsional)",
+  "karyaExcerptRightsNoteHint": "Opsional - jelaskan izin atau sumber lisensinya",
   "karyaExcerptRightsNoteRequired": "Catatan hak wajib diisi untuk teks berizin/lisensi/domain publik",
   "karyaExcerptRightsPermission": "Ada izin",
   "karyaExcerptRightsPublicDomain": "Domain publik",
@@ -8698,6 +8698,14 @@
   "feedbackSubmit": "Kirim Masukan",
   "feedbackSubmitting": "Mengirim...",
   "feedbackThanks": "Terima kasih, masukan kamu sudah kami terima",
+  "feedKindBejelujor": "Silsilah",
+  "@feedKindBejelujor": {
+    "description": "Chip/label jenis aktivitas Bejelujor di feed"
+  },
+  "feedCtaSeeBejelujor": "Lihat silsilah",
+  "@feedCtaSeeBejelujor": {
+    "description": "CTA tile feed untuk event Bejelujor"
+  },
   "feedKindAvatarUpdate": "Foto profil",
   "profileAvatarVisibilitySheetTitle": "Tampilkan di feed publik?",
   "profileAvatarVisibilitySheetSubtitle": "Jika dimatikan, riwayat ubah foto profil ini hanya terlihat olehmu.",

@@ -14968,13 +14968,13 @@ abstract class AppLocalizations {
   /// No description provided for @karyaExcerptRightsNote.
   ///
   /// In id, this message translates to:
-  /// **'Catatan hak'**
+  /// **'Catatan hak (opsional)'**
   String get karyaExcerptRightsNote;
 
   /// No description provided for @karyaExcerptRightsNoteHint.
   ///
   /// In id, this message translates to:
-  /// **'Jelaskan izin atau sumber lisensinya'**
+  /// **'Opsional - jelaskan izin atau sumber lisensinya'**
   String get karyaExcerptRightsNoteHint;
 
   /// No description provided for @karyaExcerptRightsNoteRequired.
@@ -28868,6 +28868,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terima kasih, masukan kamu sudah kami terima'**
   String get feedbackThanks;
+
+  /// Chip/label jenis aktivitas Bejelujor di feed
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah'**
+  String get feedKindBejelujor;
+
+  /// CTA tile feed untuk event Bejelujor
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat silsilah'**
+  String get feedCtaSeeBejelujor;
 
   /// Label jenis aktivitas ubah foto profil di feed
   ///
