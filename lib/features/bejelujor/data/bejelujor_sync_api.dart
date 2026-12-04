@@ -214,6 +214,18 @@ class BejelujorSyncApi {
     await _dio.delete<Map<String, dynamic>>('$_base/trees/${_id(treeId)}');
   });
 
+  /// Salinan mandiri di server. Return id + rev pohon baru.
+  Future<({String id, int rev})> forkTree(String treeId) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/fork',
+    );
+    final data = _data(res);
+    return (
+      id: data['id'] as String,
+      rev: (data['rev'] as num).toInt(),
+    );
+  });
+
   Future<List<BejelujorTreeMember>> listMembers(String treeId) =>
       _guard(() async {
         final res = await _dio.get<Map<String, dynamic>>(

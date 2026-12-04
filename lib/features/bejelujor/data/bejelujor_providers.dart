@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/network_providers.dart';
+import '../application/bejelujor_go_offline.dart';
 import '../application/bejelujor_go_online.dart';
 import '../../auth/presentation/models/auth_status_state.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
@@ -29,6 +30,16 @@ final bejelujorGoOnlineProvider = FutureProvider<BejelujorGoOnline>((
     db: db,
     api: ref.watch(bejelujorSyncApiProvider),
     engine: engine,
+  );
+});
+
+final bejelujorGoOfflineProvider = FutureProvider<BejelujorGoOffline>((
+  ref,
+) async {
+  final db = await ref.watch(bejelujorDatabaseProvider.future);
+  return BejelujorGoOffline(
+    db: db,
+    api: ref.watch(bejelujorSyncApiProvider),
   );
 });
 

@@ -132,6 +132,192 @@ ORDER BY t.updated_at DESC
     await BejelujorMediaStorage.deleteTreeMediaDir(treeId);
   }
 
+  /// Salinan mandiri lokal: ID baru, [ownerUserId] jadi pemilik, tanpa outbox/media.
+  Future<BejelujorTree> forkTree(
+    String sourceTreeId, {
+    required String? ownerUserId,
+  }) async {
+    final source = await getTree(sourceTreeId);
+    if (source == null) {
+      throw StateError('silsilah sumber tidak ada');
+    }
+    final newTreeId = _newId();
+    final now = _nowIso();
+    final personMap = <String, String>{};
+    final familyMap = <String, String>{};
+    final placeMap = <String, String>{};
+
+    await _raw.transaction((txn) async {
+      final persons = await txn.query(
+        'persons',
+        where: 'tree_id = ? AND deleted_at IS NULL',
+        whereArgs: [sourceTreeId],
+      );
+      for (final row in persons) {
+        personMap[row['id']!.toString()] = _newId();
+      }
+      final families = await txn.query(
+        'families',
+        where: 'tree_id = ? AND deleted_at IS NULL',
+        whereArgs: [sourceTreeId],
+      );
+      for (final row in families) {
+        familyMap[row['id']!.toString()] = _newId();
+      }
+      final places = await txn.query(
+        'places',
+        where: 'tree_id = ? AND deleted_at IS NULL',
+        whereArgs: [sourceTreeId],
+      );
+      for (final row in places) {
+        placeMap[row['id']!.toString()] = _newId();
+      }
+
+      String? mapPerson(Object? id) {
+        if (id == null) return null;
+        return personMap[id.toString()];
+      }
+
+      String? mapFamily(Object? id) {
+        if (id == null) return null;
+        return familyMap[id.toString()];
+      }
+
+      String? mapPlace(Object? id) {
+        if (id == null) return null;
+        return placeMap[id.toString()];
+      }
+
+      final title = source.title.trim().isEmpty
+          ? 'Silsilah'
+          : '${source.title.trim()} (salinan)';
+      await txn.insert('trees', {
+        'id': newTreeId,
+        'title': title,
+        'created_at': now,
+        'updated_at': now,
+        'sync_opt_in': 0,
+        'owner_user_id': ownerUserId,
+        'storage_mode': 'local',
+        'my_role': null,
+        'remote_rev': null,
+        'focal_person_id': mapPerson(source.focalPersonId),
+      });
+
+      for (final row in persons) {
+        final oldId = row['id']!.toString();
+        await txn.insert('persons', {
+          'id': personMap[oldId],
+          'tree_id': newTreeId,
+          'name': row['name'],
+          'given': row['given'],
+          'surname': row['surname'],
+          'prefix': row['prefix'],
+          'suffix': row['suffix'],
+          'nickname': row['nickname'],
+          'sex': row['sex'] ?? 'U',
+          'is_living': row['is_living'],
+          'notes': row['notes'],
+          'layout_dx': row['layout_dx'],
+          'layout_dy': row['layout_dy'],
+          'updated_at': now,
+        });
+      }
+
+      for (final row in families) {
+        final oldId = row['id']!.toString();
+        await txn.insert('families', {
+          'id': familyMap[oldId],
+          'tree_id': newTreeId,
+          'partner1_id': mapPerson(row['partner1_id']),
+          'partner2_id': mapPerson(row['partner2_id']),
+          'relation_status': row['relation_status'],
+          'updated_at': now,
+        });
+      }
+
+      final links = await txn.query(
+        'family_children',
+        where:
+            'family_id IN (SELECT id FROM families WHERE tree_id = ?) '
+            'AND deleted_at IS NULL',
+        whereArgs: [sourceTreeId],
+      );
+      for (final row in links) {
+        final familyId = mapFamily(row['family_id']);
+        final personId = mapPerson(row['person_id']);
+        if (familyId == null || personId == null) continue;
+        await txn.insert('family_children', {
+          'family_id': familyId,
+          'person_id': personId,
+          'pedigree': row['pedigree'] ?? 'birth',
+          'sort_order': row['sort_order'] ?? 0,
+        });
+      }
+
+      for (final row in places) {
+        final oldId = row['id']!.toString();
+        await txn.insert('places', {
+          'id': placeMap[oldId],
+          'tree_id': newTreeId,
+          'display_name': row['display_name'],
+          'short_label': row['short_label'],
+          'lat': row['lat'],
+          'lng': row['lng'],
+          'country_code': row['country_code'],
+          'admin1': row['admin1'],
+          'admin2': row['admin2'],
+          'osm_type': row['osm_type'],
+          'osm_id': row['osm_id'],
+          'created_at': now,
+          'updated_at': now,
+        });
+      }
+
+      final events = await txn.query(
+        'events',
+        where: 'tree_id = ? AND deleted_at IS NULL',
+        whereArgs: [sourceTreeId],
+      );
+      for (final row in events) {
+        await txn.insert('events', {
+          'id': _newId(),
+          'tree_id': newTreeId,
+          'person_id': mapPerson(row['person_id']),
+          'family_id': mapFamily(row['family_id']),
+          'type': row['type'],
+          'date_text': row['date_text'],
+          'date_kind': row['date_kind'],
+          'date_from': row['date_from'],
+          'date_to': row['date_to'],
+          'place': row['place'],
+          'place_id': mapPlace(row['place_id']),
+          'updated_at': now,
+        });
+      }
+
+      final appellations = await txn.query(
+        'person_appellations',
+        where: 'tree_id = ? AND deleted_at IS NULL',
+        whereArgs: [sourceTreeId],
+      );
+      for (final row in appellations) {
+        final personId = mapPerson(row['person_id']);
+        if (personId == null) continue;
+        await txn.insert('person_appellations', {
+          'id': _newId(),
+          'tree_id': newTreeId,
+          'person_id': personId,
+          'value': row['value'],
+          'sort_order': row['sort_order'] ?? 0,
+          'updated_at': now,
+        });
+      }
+    });
+
+    return (await getTree(newTreeId))!;
+  }
+
   Future<BejelujorTree?> getTree(String treeId) async {
     final rows = await _raw.query(
       'trees',

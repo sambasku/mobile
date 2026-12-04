@@ -17263,6 +17263,108 @@ abstract class AppLocalizations {
   /// **'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.'**
   String get bejelujorGoOnlineErrorGeneric;
 
+  /// Tooltip tombol Cloud ke Mode Lokal.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan lokal'**
+  String get bejelujorGoOfflineTooltip;
+
+  /// Judul konfirmasi putus sync cloud.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan lokal?'**
+  String get bejelujorGoOfflineTitle;
+
+  /// Isi konsekuensi Cloud ke Lokal.
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.'**
+  String get bejelujorGoOfflineBody;
+
+  /// No description provided for @bejelujorGoOfflineConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan lokal'**
+  String get bejelujorGoOfflineConfirm;
+
+  /// No description provided for @bejelujorGoOfflineDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah sekarang Mode Lokal.'**
+  String get bejelujorGoOfflineDone;
+
+  /// No description provided for @bejelujorGoOfflineErrorNetwork.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada koneksi. Mode Cloud belum diubah.'**
+  String get bejelujorGoOfflineErrorNetwork;
+
+  /// No description provided for @bejelujorGoOfflineErrorForbidden.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya pemilik yang bisa menjadikan silsilah lokal.'**
+  String get bejelujorGoOfflineErrorForbidden;
+
+  /// No description provided for @bejelujorGoOfflineErrorGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menjadikan lokal. Mode Cloud belum diubah.'**
+  String get bejelujorGoOfflineErrorGeneric;
+
+  /// Tooltip aksi gandakan silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Gandakan'**
+  String get bejelujorForkTooltip;
+
+  /// Judul konfirmasi fork silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Gandakan silsilah?'**
+  String get bejelujorForkTitle;
+
+  /// Isi konsekuensi fork.
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan mandiri dibuat dengan kamu sebagai pemilik. Relasi dan teks ikut; foto cloud tidak disalin.'**
+  String get bejelujorForkBody;
+
+  /// No description provided for @bejelujorForkConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Gandakan'**
+  String get bejelujorForkConfirm;
+
+  /// No description provided for @bejelujorForkBusy.
+  ///
+  /// In id, this message translates to:
+  /// **'Menggandakan...'**
+  String get bejelujorForkBusy;
+
+  /// No description provided for @bejelujorForkDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan silsilah siap.'**
+  String get bejelujorForkDone;
+
+  /// No description provided for @bejelujorForkErrorNetwork.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada koneksi. Silsilah belum digandakan.'**
+  String get bejelujorForkErrorNetwork;
+
+  /// No description provided for @bejelujorForkErrorGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menggandakan silsilah. Coba lagi nanti.'**
+  String get bejelujorForkErrorGeneric;
+
+  /// Peringatan hapus silsilah yang Mode Cloud.
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.'**
+  String get bejelujorDeleteTreeOnlineBody;
+
   /// Judul halaman anggota silsilah online.
   ///
   /// In id, this message translates to:

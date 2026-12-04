@@ -9661,6 +9661,65 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
 
   @override
+  String get bejelujorGoOfflineTooltip => 'Jadikan lokal';
+
+  @override
+  String get bejelujorGoOfflineTitle => 'Jadikan lokal?';
+
+  @override
+  String get bejelujorGoOfflineBody =>
+      'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.';
+
+  @override
+  String get bejelujorGoOfflineConfirm => 'Jadikan lokal';
+
+  @override
+  String get bejelujorGoOfflineDone => 'Silsilah sekarang Mode Lokal.';
+
+  @override
+  String get bejelujorGoOfflineErrorNetwork =>
+      'Tidak ada koneksi. Mode Cloud belum diubah.';
+
+  @override
+  String get bejelujorGoOfflineErrorForbidden =>
+      'Hanya pemilik yang bisa menjadikan silsilah lokal.';
+
+  @override
+  String get bejelujorGoOfflineErrorGeneric =>
+      'Gagal menjadikan lokal. Mode Cloud belum diubah.';
+
+  @override
+  String get bejelujorForkTooltip => 'Gandakan';
+
+  @override
+  String get bejelujorForkTitle => 'Gandakan silsilah?';
+
+  @override
+  String get bejelujorForkBody =>
+      'Salinan mandiri dibuat dengan kamu sebagai pemilik. Relasi dan teks ikut; foto cloud tidak disalin.';
+
+  @override
+  String get bejelujorForkConfirm => 'Gandakan';
+
+  @override
+  String get bejelujorForkBusy => 'Menggandakan...';
+
+  @override
+  String get bejelujorForkDone => 'Salinan silsilah siap.';
+
+  @override
+  String get bejelujorForkErrorNetwork =>
+      'Tidak ada koneksi. Silsilah belum digandakan.';
+
+  @override
+  String get bejelujorForkErrorGeneric =>
+      'Gagal menggandakan silsilah. Coba lagi nanti.';
+
+  @override
+  String get bejelujorDeleteTreeOnlineBody =>
+      'Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.';
+
+  @override
   String get bejelujorMembersTitle => 'Anggota silsilah';
 
   @override
@@ -26065,6 +26124,65 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorGoOnlineErrorGeneric =>
       'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
+
+  @override
+  String get bejelujorGoOfflineTooltip => 'Jadikan lokal';
+
+  @override
+  String get bejelujorGoOfflineTitle => 'Jadikan lokal?';
+
+  @override
+  String get bejelujorGoOfflineBody =>
+      'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.';
+
+  @override
+  String get bejelujorGoOfflineConfirm => 'Jadikan lokal';
+
+  @override
+  String get bejelujorGoOfflineDone => 'Silsilah sekarang Mode Lokal.';
+
+  @override
+  String get bejelujorGoOfflineErrorNetwork =>
+      'Tidak ada koneksi. Mode Cloud belum diubah.';
+
+  @override
+  String get bejelujorGoOfflineErrorForbidden =>
+      'Hanya pemilik yang bisa menjadikan silsilah lokal.';
+
+  @override
+  String get bejelujorGoOfflineErrorGeneric =>
+      'Gagal menjadikan lokal. Mode Cloud belum diubah.';
+
+  @override
+  String get bejelujorForkTooltip => 'Gandakan';
+
+  @override
+  String get bejelujorForkTitle => 'Gandakan silsilah?';
+
+  @override
+  String get bejelujorForkBody =>
+      'Salinan mandiri dibuat dengan kamu sebagai pemilik. Relasi dan teks ikut; foto cloud tidak disalin.';
+
+  @override
+  String get bejelujorForkConfirm => 'Gandakan';
+
+  @override
+  String get bejelujorForkBusy => 'Menggandakan...';
+
+  @override
+  String get bejelujorForkDone => 'Salinan silsilah siap.';
+
+  @override
+  String get bejelujorForkErrorNetwork =>
+      'Tidak ada koneksi. Silsilah belum digandakan.';
+
+  @override
+  String get bejelujorForkErrorGeneric =>
+      'Gagal menggandakan silsilah. Coba lagi nanti.';
+
+  @override
+  String get bejelujorDeleteTreeOnlineBody =>
+      'Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.';
 
   @override
   String get bejelujorMembersTitle => 'Anggota silsilah';

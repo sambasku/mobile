@@ -17,9 +17,12 @@ import '../../bejelujor_router.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
 import '../widgets/bejelujor_create_tree_sheet.dart';
+import '../widgets/bejelujor_fork_flow.dart';
+import '../widgets/bejelujor_go_offline_flow.dart';
 import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_storage_mode_sheet.dart';
 import '../../data/bejelujor_providers.dart';
+import '../../data/bejelujor_sync_api.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_storage_mode.dart';
 
@@ -138,6 +141,21 @@ class BejelujorHubPage extends ConsumerWidget {
                                 l10n: l10n,
                                 onDelete: () =>
                                     _confirmDeleteTree(context, ref, item),
+                                onFork: () => startForkTreeFlow(
+                                  context,
+                                  ref,
+                                  item.tree,
+                                ),
+                                onGoOffline:
+                                    item.tree.storageMode ==
+                                            BejelujorStorageMode.online &&
+                                        item.tree.myRole == 'owner'
+                                    ? () => startGoOfflineFlow(
+                                        context,
+                                        ref,
+                                        item.tree.id,
+                                      )
+                                    : null,
                               ),
                           ],
                         ),
@@ -184,6 +202,7 @@ class BejelujorHubPage extends ConsumerWidget {
     BejelujorTreeSummary item,
   ) async {
     final l10n = AppLocalizations.of(context);
+    final online = item.tree.storageMode == BejelujorStorageMode.online;
     final ok = await showModalBottomSheet<bool>(
       context: context,
       useRootNavigator: true,
@@ -200,7 +219,11 @@ class BejelujorHubPage extends ConsumerWidget {
                 children: [
                   FTile(
                     title: Text(l10n.bejelujorDeleteTreeTitle),
-                    subtitle: Text(l10n.bejelujorDeleteTreeBody),
+                    subtitle: Text(
+                      online
+                          ? l10n.bejelujorDeleteTreeOnlineBody
+                          : l10n.bejelujorDeleteTreeBody,
+                    ),
                   ),
                 ],
               ),
@@ -225,6 +248,13 @@ class BejelujorHubPage extends ConsumerWidget {
     try {
       final repo = await ref.read(bejelujorRepositoryProvider.future);
       final auth = await ref.read(authStatusProvider.future);
+      if (online) {
+        try {
+          await ref.read(bejelujorSyncApiProvider).deleteTree(item.tree.id);
+        } on BejelujorSyncException catch (e) {
+          if (e.code != 'TREE_NOT_FOUND') rethrow;
+        }
+      }
       await repo.deleteTree(
         item.tree.id,
         ownerUserId: bejelujorOwnerUserId(auth),
@@ -238,7 +268,13 @@ class BejelujorHubPage extends ConsumerWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        showAppErrorSheet(context, message: e.toString());
+        final message = e is BejelujorSyncException
+            ? switch (e.code) {
+                'NETWORK' => l10n.bejelujorGoOnlineErrorNetwork,
+                _ => e.toString(),
+              }
+            : e.toString();
+        showAppErrorSheet(context, message: message);
       }
     }
   }
@@ -328,11 +364,67 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
     required this.item,
     required this.l10n,
     required this.onDelete,
+    required this.onFork,
+    this.onGoOffline,
   });
 
   final BejelujorTreeSummary item;
   final AppLocalizations l10n;
   final VoidCallback onDelete;
+  final VoidCallback onFork;
+  final VoidCallback? onGoOffline;
+
+  Future<void> _showActions(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.bejelujorForkTooltip),
+                    prefix: const Icon(FLucideIcons.copy, size: 18),
+                    onPress: () {
+                      Navigator.pop(sheetContext);
+                      onFork();
+                    },
+                  ),
+                  if (onGoOffline != null)
+                    FTile(
+                      title: Text(l10n.bejelujorGoOfflineTooltip),
+                      prefix: const Icon(FLucideIcons.cloudOff, size: 18),
+                      onPress: () {
+                        Navigator.pop(sheetContext);
+                        onGoOffline!();
+                      },
+                    ),
+                  FTile(
+                    title: Text(l10n.bejelujorDeleteTreeConfirm),
+                    prefix: Icon(
+                      FLucideIcons.trash2,
+                      size: 18,
+                      color: context.theme.colors.destructive,
+                    ),
+                    onPress: () {
+                      Navigator.pop(sheetContext);
+                      onDelete();
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -365,7 +457,7 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
         ),
       ),
       onPress: () => context.push(BejelujorRouter.treePath(item.tree.id)),
-      onLongPress: onDelete,
+      onLongPress: () => _showActions(context),
     );
   }
 }

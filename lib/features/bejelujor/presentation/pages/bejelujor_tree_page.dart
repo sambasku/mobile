@@ -22,6 +22,8 @@ import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
 import '../widgets/bejelujor_add_relation_flow.dart';
 import '../widgets/bejelujor_delete_person_flow.dart';
+import '../widgets/bejelujor_fork_flow.dart';
+import '../widgets/bejelujor_go_offline_flow.dart';
 import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_person_list_tab.dart';
 import '../widgets/bejelujor_person_sheet.dart';
@@ -31,6 +33,7 @@ import '../widgets/bejelujor_rename_tree_sheet.dart';
 import '../widgets/bejelujor_sync_indicator.dart';
 import '../widgets/bejelujor_tree_overlay_bar.dart';
 import '../widgets/bejelujor_tree_view_switcher.dart';
+import '../../data/bejelujor_sync_api.dart';
 
 class BejelujorTreePage extends HookConsumerWidget {
   const BejelujorTreePage({super.key, required this.treeId});
@@ -196,6 +199,10 @@ class BejelujorTreePage extends HookConsumerWidget {
                   onGoOnline: _canGoOnline(graph, ref)
                       ? () => startGoOnlineFlow(context, ref, graph.tree.id)
                       : null,
+                  onGoOffline: _canGoOffline(graph, ref)
+                      ? () => startGoOfflineFlow(context, ref, graph.tree.id)
+                      : null,
+                  onFork: () => startForkTreeFlow(context, ref, graph.tree),
                   onMembers:
                       graph.tree.storageMode == BejelujorStorageMode.online
                       ? () => context.push(
@@ -418,6 +425,8 @@ class BejelujorTreePage extends HookConsumerWidget {
 
   Future<void> _confirmDeleteTree(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
+    final graph = ref.read(bejelujorGraphProvider(treeId)).asData?.value;
+    final online = graph?.tree.storageMode == BejelujorStorageMode.online;
     final ok = await showModalBottomSheet<bool>(
       context: context,
       useRootNavigator: true,
@@ -434,7 +443,11 @@ class BejelujorTreePage extends HookConsumerWidget {
                   children: [
                     FTile(
                       title: Text(l10n.bejelujorDeleteTreeTitle),
-                      subtitle: Text(l10n.bejelujorDeleteTreeBody),
+                      subtitle: Text(
+                        online
+                            ? l10n.bejelujorDeleteTreeOnlineBody
+                            : l10n.bejelujorDeleteTreeBody,
+                      ),
                     ),
                     FTile(
                       title: const SizedBox.shrink(),
@@ -460,12 +473,31 @@ class BejelujorTreePage extends HookConsumerWidget {
       },
     );
     if (ok != true || !context.mounted) return;
-    final repo = await ref.read(bejelujorRepositoryProvider.future);
-    final auth = await ref.read(authStatusProvider.future);
-    await repo.deleteTree(treeId, ownerUserId: bejelujorOwnerUserId(auth));
-    ref.invalidate(bejelujorTreesProvider);
-    if (context.mounted) {
-      context.go('/bejelujor');
+    try {
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final auth = await ref.read(authStatusProvider.future);
+      if (online) {
+        try {
+          await ref.read(bejelujorSyncApiProvider).deleteTree(treeId);
+        } on BejelujorSyncException catch (e) {
+          if (e.code != 'TREE_NOT_FOUND') rethrow;
+        }
+      }
+      await repo.deleteTree(treeId, ownerUserId: bejelujorOwnerUserId(auth));
+      ref.invalidate(bejelujorTreesProvider);
+      if (context.mounted) {
+        context.go('/bejelujor');
+      }
+    } catch (e) {
+      if (context.mounted) {
+        final message = e is BejelujorSyncException
+            ? switch (e.code) {
+                'NETWORK' => l10n.bejelujorGoOnlineErrorNetwork,
+                _ => e.toString(),
+              }
+            : e.toString();
+        await showAppErrorSheet(context, message: message);
+      }
     }
   }
 
@@ -493,6 +525,15 @@ class BejelujorTreePage extends HookConsumerWidget {
   bool _canGoOnline(BejelujorGraphSnapshot graph, WidgetRef ref) {
     final isAuth = ref.watch(authStatusProvider).asData?.value.isAuth ?? false;
     return isAuth && graph.tree.storageMode == BejelujorStorageMode.local;
+  }
+
+  /// Cloud → lokal: hanya owner Mode Cloud.
+  bool _canGoOffline(BejelujorGraphSnapshot graph, WidgetRef ref) {
+    final isAuth = ref.watch(authStatusProvider).asData?.value.isAuth ?? false;
+    if (!isAuth || graph.tree.storageMode != BejelujorStorageMode.online) {
+      return false;
+    }
+    return graph.tree.myRole == 'owner';
   }
 
   Future<void> _importGedcom(BuildContext context, WidgetRef ref) async {

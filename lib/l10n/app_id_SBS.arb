@@ -4301,6 +4301,45 @@
   "bejelujorGoOnlineErrorNetwork": "Tidak ada koneksi. Silsilah tetap lokal, coba lagi saat online.",
   "bejelujorGoOnlineErrorTooLarge": "Silsilah terlalu besar untuk diunggah (maks 2.000 orang). Silsilah tetap lokal.",
   "bejelujorGoOnlineErrorGeneric": "Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.",
+
+  "bejelujorGoOfflineTooltip": "Jadikan lokal",
+  "@bejelujorGoOfflineTooltip": {
+    "description": "Tooltip tombol Cloud ke Mode Lokal."
+  },
+  "bejelujorGoOfflineTitle": "Jadikan lokal?",
+  "@bejelujorGoOfflineTitle": {
+    "description": "Judul konfirmasi putus sync cloud."
+  },
+  "bejelujorGoOfflineBody": "Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.",
+  "@bejelujorGoOfflineBody": {
+    "description": "Isi konsekuensi Cloud ke Lokal."
+  },
+  "bejelujorGoOfflineConfirm": "Jadikan lokal",
+  "bejelujorGoOfflineDone": "Silsilah sekarang Mode Lokal.",
+  "bejelujorGoOfflineErrorNetwork": "Tidak ada koneksi. Mode Cloud belum diubah.",
+  "bejelujorGoOfflineErrorForbidden": "Hanya pemilik yang bisa menjadikan silsilah lokal.",
+  "bejelujorGoOfflineErrorGeneric": "Gagal menjadikan lokal. Mode Cloud belum diubah.",
+  "bejelujorForkTooltip": "Gandakan",
+  "@bejelujorForkTooltip": {
+    "description": "Tooltip aksi gandakan silsilah."
+  },
+  "bejelujorForkTitle": "Gandakan silsilah?",
+  "@bejelujorForkTitle": {
+    "description": "Judul konfirmasi fork silsilah."
+  },
+  "bejelujorForkBody": "Salinan mandiri dibuat dengan kamu sebagai pemilik. Relasi dan teks ikut; foto cloud tidak disalin.",
+  "@bejelujorForkBody": {
+    "description": "Isi konsekuensi fork."
+  },
+  "bejelujorForkConfirm": "Gandakan",
+  "bejelujorForkBusy": "Menggandakan...",
+  "bejelujorForkDone": "Salinan silsilah siap.",
+  "bejelujorForkErrorNetwork": "Tidak ada koneksi. Silsilah belum digandakan.",
+  "bejelujorForkErrorGeneric": "Gagal menggandakan silsilah. Coba lagi nanti.",
+  "bejelujorDeleteTreeOnlineBody": "Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.",
+  "@bejelujorDeleteTreeOnlineBody": {
+    "description": "Peringatan hapus silsilah yang Mode Cloud."
+  },
   "bejelujorMembersTitle": "Anggota silsilah",
   "bejelujorMembersInviteSection": "Undang keluarga",
   "bejelujorMembersInviteEditor": "Undang sebagai editor",
