@@ -5,6 +5,8 @@ import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_descendant_b
 import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_models.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('descendantBook PDF menghasilkan byte %PDF', () async {
     final graph = BejelujorGraphSnapshot(
       tree: const BejelujorTree(
@@ -32,7 +34,7 @@ void main() {
     );
     final bytes = await BejelujorPdf.descendantBook(
       markdown: md,
-      title: 'Keturunan Udin',
+      title: 'Keturunan Udin - silsilah keluarga',
     );
     expect(bytes.length, greaterThan(100));
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');

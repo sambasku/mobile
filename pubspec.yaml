@@ -165,7 +165,13 @@ flutter:
     # Sample logo PNG transparan untuk DevTool splash sponsor.
     - assets/dev/splash_sponsors/
   # Font teks stiker (SIL OFL, lisensi di assets/fonts/OFL.txt).
+  # Noto Sans: PDF Bejelujor (SIL OFL, assets/fonts/NotoSans-OFL.txt).
   fonts:
     - family: Anton
       fonts:
         - asset: assets/fonts/Anton-Regular.ttf
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf
+        - asset: assets/fonts/NotoSans-Bold.ttf
+          weight: 700

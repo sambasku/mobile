@@ -1,22 +1,37 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pedigree_view/pedigree_view.dart';
 
 /// PDF Bejelujor: buku keturunan (A4) + bagan kipas (A3 landscape).
+///
+/// Font: Noto Sans (OFL) - Unicode Latin untuk teks Indonesia.
 class BejelujorPdf {
   BejelujorPdf._();
 
   static const watermark = 'Dibuat dengan SambasKu Bejelujur - sambasku.com';
+
+  static const _regularAsset = 'assets/fonts/NotoSans-Regular.ttf';
+  static const _boldAsset = 'assets/fonts/NotoSans-Bold.ttf';
+
+  static pw.Font? _regular;
+  static pw.Font? _bold;
+
+  /// Muat Noto sekali per proses (cache).
+  static Future<pw.ThemeData> theme() async {
+    _regular ??= pw.Font.ttf(await rootBundle.load(_regularAsset));
+    _bold ??= pw.Font.ttf(await rootBundle.load(_boldAsset));
+    return pw.ThemeData.withFont(base: _regular!, bold: _bold!);
+  }
 
   /// Markdown Modified Register → PDF multi-halaman A4.
   static Future<Uint8List> descendantBook({
     required String markdown,
     required String title,
   }) async {
-    final doc = pw.Document();
+    final doc = pw.Document(theme: await theme());
     final blocks = _parseMarkdown(markdown);
     doc.addPage(
       pw.MultiPage(
@@ -62,7 +77,7 @@ class BejelujorPdf {
     required PedigreeGraphData graph,
     required String title,
   }) async {
-    final doc = pw.Document();
+    final doc = pw.Document(theme: await theme());
     final bounds = layout.canvasBounds;
     doc.addPage(
       pw.Page(
@@ -107,7 +122,7 @@ class BejelujorPdf {
                                     height: e.key == layout.focalPersonId
                                         ? 12
                                         : 8,
-                                    decoration: pw.BoxDecoration(
+                                    decoration: const pw.BoxDecoration(
                                       color: PdfColors.blue800,
                                       shape: pw.BoxShape.circle,
                                     ),
