@@ -4479,6 +4479,11 @@
   "bejelujorKinshipCousinMisanHint": " (misan)",
   "bejelujorKinshipCousinMindoanHint": " (mindoan)",
   "bejelujorKinshipUnrelated": "Belum ada hubungan di silsilah ini",
+  "bejelujorDescendantBookAction": "Buku keturunan",
+  "@bejelujorDescendantBookAction": {
+    "description": "Menu orang: buat markdown Modified Register lalu share."
+  },
+  "bejelujorDescendantBookShareFailed": "Gagal membuat buku keturunan",
   "bejelujorKinSpouse": "Pasangan: {name}",
   "bejelujorKinSpouseGoPov": "Lihat silsilah {name}",
   "bejelujorEventBirth": "Lahir",

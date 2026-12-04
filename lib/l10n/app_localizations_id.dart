@@ -10053,6 +10053,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorKinshipUnrelated => 'Belum ada hubungan di silsilah ini';
 
   @override
+  String get bejelujorDescendantBookAction => 'Buku keturunan';
+
+  @override
+  String get bejelujorDescendantBookShareFailed =>
+      'Gagal membuat buku keturunan';
+
+  @override
   String bejelujorKinSpouse(String name) {
     return 'Pasangan: $name';
   }
@@ -26332,6 +26339,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorKinshipUnrelated => 'Belum ada hubungan di silsilah ini';
+
+  @override
+  String get bejelujorDescendantBookAction => 'Buku keturunan';
+
+  @override
+  String get bejelujorDescendantBookShareFailed =>
+      'Gagal membuat buku keturunan';
 
   @override
   String bejelujorKinSpouse(String name) {

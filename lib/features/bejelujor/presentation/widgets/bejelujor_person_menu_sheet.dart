@@ -1,9 +1,15 @@
+import 'dart:io';
+
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../domain/bejelujor_descendant_book.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_person_lifespan.dart';
 import 'bejelujor_add_relation_flow.dart';
@@ -139,6 +145,20 @@ Future<void> showBejelujorPersonMenu(
               ),
               const Gap(8),
               FButton(
+                variant: FButtonVariant.ghost,
+                onPress: () async {
+                  Navigator.pop(sheetContext);
+                  if (!context.mounted) return;
+                  await _shareDescendantBook(
+                    context,
+                    graph: graph,
+                    person: person,
+                  );
+                },
+                child: Text(l10n.bejelujorDescendantBookAction),
+              ),
+              const Gap(8),
+              FButton(
                 variant: FButtonVariant.destructive,
                 onPress: () async {
                   Navigator.pop(sheetContext);
@@ -160,4 +180,37 @@ Future<void> showBejelujorPersonMenu(
       );
     },
   );
+}
+
+Future<void> _shareDescendantBook(
+  BuildContext context, {
+  required BejelujorGraphSnapshot graph,
+  required BejelujorPerson person,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  try {
+    final md = BejelujorDescendantBook.toMarkdown(
+      focusId: person.id,
+      graph: graph,
+      unknownLabel: l10n.bejelujorPersonUnknown,
+    );
+    final dir = await getTemporaryDirectory();
+    final safe = person
+        .displayLabel(l10n.bejelujorPersonUnknown)
+        .replaceAll(RegExp(r'[^\w\-]+'), '_');
+    final file = File('${dir.path}/keturunan_$safe.md');
+    await file.writeAsString(md);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'text/markdown')],
+        subject: l10n.bejelujorDescendantBookAction,
+      ),
+    );
+  } catch (e) {
+    if (!context.mounted) return;
+    await showAppErrorSheet(
+      context,
+      message: l10n.bejelujorDescendantBookShareFailed,
+    );
+  }
 }

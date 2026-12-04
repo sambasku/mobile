@@ -7880,6 +7880,11 @@
   "bejelujorKinshipCousinMisanHint": " (misan)",
   "bejelujorKinshipCousinMindoanHint": " (mindoan)",
   "bejelujorKinshipUnrelated": "Belum ada hubungan di silsilah ini",
+  "bejelujorDescendantBookAction": "Buku keturunan",
+  "@bejelujorDescendantBookAction": {
+    "description": "Menu orang: buat markdown Modified Register lalu share."
+  },
+  "bejelujorDescendantBookShareFailed": "Gagal membuat buku keturunan",
   "bejelujorKinSpouse": "Pasangan: {name}",
   "@bejelujorKinSpouse": {
     "description": "Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.",

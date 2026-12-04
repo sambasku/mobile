@@ -17929,6 +17929,18 @@ abstract class AppLocalizations {
   /// **'Belum ada hubungan di silsilah ini'**
   String get bejelujorKinshipUnrelated;
 
+  /// Menu orang: buat markdown Modified Register lalu share.
+  ///
+  /// In id, this message translates to:
+  /// **'Buku keturunan'**
+  String get bejelujorDescendantBookAction;
+
+  /// No description provided for @bejelujorDescendantBookShareFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat buku keturunan'**
+  String get bejelujorDescendantBookShareFailed;
+
   /// Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.
   ///
   /// In id, this message translates to:
