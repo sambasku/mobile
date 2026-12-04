@@ -315,6 +315,30 @@ ORDER BY t.updated_at DESC
           'updated_at': now,
         });
       }
+
+      final titles = await txn.query(
+        'person_titles',
+        where: 'tree_id = ? AND deleted_at IS NULL',
+        whereArgs: [sourceTreeId],
+      );
+      for (final row in titles) {
+        final personId = mapPerson(row['person_id']);
+        if (personId == null) continue;
+        await txn.insert('person_titles', {
+          'id': _newId(),
+          'tree_id': newTreeId,
+          'person_id': personId,
+          'title': row['title'],
+          'granted_by': row['granted_by'],
+          'note': row['note'],
+          'sort_order': row['sort_order'] ?? 0,
+          'date_text': row['date_text'],
+          'date_kind': row['date_kind'],
+          'date_from': row['date_from'],
+          'date_to': row['date_to'],
+          'updated_at': now,
+        });
+      }
     });
 
     return (await getTree(newTreeId))!;
@@ -602,6 +626,7 @@ ORDER BY t.updated_at DESC
     final events = await _listEvents(treeId);
     final contacts = await _listContacts(treeId);
     final appellations = await _listAppellations(treeId);
+    final personTitles = await _listPersonTitles(treeId);
     final primaryPhotos = await _loadPrimaryPhotoPaths(treeId);
     return BejelujorGraphSnapshot(
       tree: tree,
@@ -611,6 +636,7 @@ ORDER BY t.updated_at DESC
       events: events,
       contacts: contacts,
       appellations: appellations,
+      personTitles: personTitles,
       primaryPhotoByPersonId: primaryPhotos,
     );
   }
@@ -736,6 +762,194 @@ ORDER BY t.updated_at DESC
             'value': trimmed[i],
             'sort_order': i,
           },
+        );
+      }
+    });
+    await _touchTree(treeId);
+  }
+
+  /// Ganti seluruh gelar adat satu orang. Judul kosong dibuang.
+  /// Id opsional di-reuse seperti appellation (posisi) atau life-event (id
+  /// eksplisit); surplus ditombstone + outbox `person_title`.
+  Future<void> replacePersonTitles({
+    required String treeId,
+    required String personId,
+    required List<
+      ({
+        String? id,
+        String title,
+        String? grantedBy,
+        String? note,
+        String? dateText,
+        String? dateKind,
+        String? dateFrom,
+        String? dateTo,
+      })
+    >
+    titles,
+  }) async {
+    final now = _nowIso();
+    final cleaned = <
+      ({
+        String? id,
+        String title,
+        String? grantedBy,
+        String? note,
+        String? dateText,
+        String? dateKind,
+        String? dateFrom,
+        String? dateTo,
+      })
+    >[];
+    for (final raw in titles) {
+      final title = raw.title.trim();
+      if (title.isEmpty) continue;
+      cleaned.add((
+        id: raw.id,
+        title: title,
+        grantedBy: raw.grantedBy?.trim(),
+        note: raw.note?.trim(),
+        dateText: raw.dateText?.trim(),
+        dateKind: raw.dateKind?.trim(),
+        dateFrom: raw.dateFrom?.trim(),
+        dateTo: raw.dateTo?.trim(),
+      ));
+    }
+
+    await _raw.transaction((txn) async {
+      final existing = await txn.query(
+        'person_titles',
+        where: 'tree_id = ? AND person_id = ? AND deleted_at IS NULL',
+        whereArgs: [treeId, personId],
+        orderBy: 'sort_order ASC, updated_at ASC',
+      );
+      final byId = <String, Map<String, Object?>>{
+        for (final row in existing) row['id']!.toString(): row,
+      };
+      final keepIds = <String>{};
+      final unused = <Map<String, Object?>>[
+        for (final row in existing) row,
+      ];
+
+      String? takeReuseId(String? preferred) {
+        if (preferred != null &&
+            preferred.isNotEmpty &&
+            byId.containsKey(preferred) &&
+            !keepIds.contains(preferred)) {
+          unused.removeWhere((r) => r['id']!.toString() == preferred);
+          return preferred;
+        }
+        if (unused.isEmpty) return null;
+        final row = unused.removeAt(0);
+        return row['id']!.toString();
+      }
+
+      for (var i = 0; i < cleaned.length; i++) {
+        final item = cleaned[i];
+        final granted = (item.grantedBy == null || item.grantedBy!.isEmpty)
+            ? null
+            : item.grantedBy;
+        final note = (item.note == null || item.note!.isEmpty)
+            ? null
+            : item.note;
+        final dateText = (item.dateText == null || item.dateText!.isEmpty)
+            ? null
+            : item.dateText;
+        final dateKind = (item.dateKind == null || item.dateKind!.isEmpty)
+            ? null
+            : item.dateKind;
+        final dateFrom = (item.dateFrom == null || item.dateFrom!.isEmpty)
+            ? null
+            : item.dateFrom;
+        final dateTo = (item.dateTo == null || item.dateTo!.isEmpty)
+            ? null
+            : item.dateTo;
+        final values = <String, Object?>{
+          'title': item.title,
+          'granted_by': granted,
+          'note': note,
+          'sort_order': i,
+          'date_text': dateText,
+          'date_kind': dateKind,
+          'date_from': dateFrom,
+          'date_to': dateTo,
+          'updated_at': now,
+        };
+        final fields = <String, Object?>{
+          'person_id': personId,
+          'title': item.title,
+          'granted_by': granted,
+          'note': note,
+          'sort_order': i,
+          'date_text': dateText,
+          'date_kind': dateKind,
+          'date_from': dateFrom,
+          'date_to': dateTo,
+        };
+
+        final reuseId = takeReuseId(item.id?.trim());
+        if (reuseId != null) {
+          keepIds.add(reuseId);
+          final old = byId[reuseId]!;
+          final unchanged =
+              (old['title']?.toString() ?? '') == item.title &&
+              (old['granted_by']?.toString() ?? '') == (granted ?? '') &&
+              (old['note']?.toString() ?? '') == (note ?? '') &&
+              ((old['sort_order'] as num?)?.toInt() ?? 0) == i &&
+              (old['date_text']?.toString() ?? '') == (dateText ?? '') &&
+              (old['date_kind']?.toString() ?? '') == (dateKind ?? '') &&
+              (old['date_from']?.toString() ?? '') == (dateFrom ?? '') &&
+              (old['date_to']?.toString() ?? '') == (dateTo ?? '');
+          if (unchanged) continue;
+          await txn.update(
+            'person_titles',
+            values,
+            where: 'id = ?',
+            whereArgs: [reuseId],
+          );
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'person_title',
+            entityKey: reuseId,
+            action: 'upsert',
+            fields: fields,
+          );
+        } else {
+          final id = _newId();
+          keepIds.add(id);
+          await txn.insert('person_titles', {
+            'id': id,
+            'tree_id': treeId,
+            'person_id': personId,
+            ...values,
+          });
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'person_title',
+            entityKey: id,
+            action: 'upsert',
+            fields: fields,
+          );
+        }
+      }
+
+      for (final row in existing) {
+        final id = row['id']!.toString();
+        if (keepIds.contains(id)) continue;
+        await txn.update(
+          'person_titles',
+          {'deleted_at': now, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'person_title',
+          entityKey: id,
+          action: 'delete',
         );
       }
     });
@@ -1250,6 +1464,30 @@ ORDER BY t.updated_at DESC
         where: 'person_id = ?',
         whereArgs: [personId],
       );
+      // Gelar adat: tombstone + outbox delete (pola appellation surplus).
+      final titles = await txn.query(
+        'person_titles',
+        columns: ['id'],
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [personId],
+      );
+      final titleNow = _nowIso();
+      for (final row in titles) {
+        final id = row['id']!.toString();
+        await txn.update(
+          'person_titles',
+          {'deleted_at': titleNow, 'updated_at': titleNow},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'person_title',
+          entityKey: id,
+          action: 'delete',
+        );
+      }
       await txn.delete('media', where: 'person_id = ?', whereArgs: [personId]);
       await txn.delete(
         'family_children',
@@ -1599,6 +1837,39 @@ ORDER BY t.updated_at DESC
             'person_id': keepId,
             'value': row['value'],
             'sort_order': row['sort_order'],
+          },
+        );
+      }
+
+      final titles = await txn.query(
+        'person_titles',
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [discardId],
+      );
+      for (final row in titles) {
+        final id = row['id']!.toString();
+        await txn.update(
+          'person_titles',
+          {'person_id': keepId, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'person_title',
+          entityKey: id,
+          action: 'upsert',
+          fields: {
+            'person_id': keepId,
+            'title': row['title'],
+            'granted_by': row['granted_by'],
+            'note': row['note'],
+            'sort_order': row['sort_order'],
+            'date_text': row['date_text'],
+            'date_kind': row['date_kind'],
+            'date_from': row['date_from'],
+            'date_to': row['date_to'],
           },
         );
       }
@@ -2623,6 +2894,32 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
         personId: row['person_id']!.toString(),
         value: row['value']!.toString(),
         sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+        updatedAt: row['updated_at']!.toString(),
+      );
+
+  Future<List<BejelujorPersonTitle>> _listPersonTitles(String treeId) async {
+    final rows = await _raw.query(
+      'person_titles',
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+      orderBy: 'sort_order ASC, updated_at ASC',
+    );
+    return rows.map(_personTitleFromRow).toList();
+  }
+
+  BejelujorPersonTitle _personTitleFromRow(Map<String, Object?> row) =>
+      BejelujorPersonTitle(
+        id: row['id']!.toString(),
+        treeId: row['tree_id']!.toString(),
+        personId: row['person_id']!.toString(),
+        title: row['title']!.toString(),
+        grantedBy: row['granted_by']?.toString(),
+        note: row['note']?.toString(),
+        sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+        dateText: row['date_text']?.toString(),
+        dateKind: BejelujorDateKind.tryParse(row['date_kind']?.toString()),
+        dateFrom: row['date_from']?.toString(),
+        dateTo: row['date_to']?.toString(),
         updatedAt: row['updated_at']!.toString(),
       );
 

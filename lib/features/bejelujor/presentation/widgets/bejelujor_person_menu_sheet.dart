@@ -114,6 +114,7 @@ Future<void> showBejelujorPersonMenu(
                           marriages: graph.marriagesOf(person.id),
                           contacts: graph.contactsOf(person.id),
                           appellations: graph.appellationsOf(person.id),
+                          personTitles: graph.personTitlesOf(person.id),
                           onChanged: onGraphChanged,
                         ),
                       );

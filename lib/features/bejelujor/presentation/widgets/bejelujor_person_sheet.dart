@@ -38,6 +38,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     this.marriages = const {},
     this.contacts = const [],
     this.appellations = const [],
+    this.personTitles = const [],
     required this.onChanged,
     this.scrollController,
   });
@@ -68,6 +69,9 @@ class BejelujorPersonSheet extends HookConsumerWidget {
 
   /// Petuturan panggilan kekerabatan (free text, detail-only).
   final List<BejelujorAppellation> appellations;
+
+  /// Gelar adat (Phase 6C). Multi-baris; tanpa chip kartu.
+  final List<BejelujorPersonTitle> personTitles;
   final VoidCallback onChanged;
 
   /// Dari [DraggableScrollableSheet] supaya swipe-turun di seluruh isi menutup sheet.
@@ -118,6 +122,22 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           null,
         );
     final readAppellations = useRef<List<String> Function()?>(null);
+    final readPersonTitles =
+        useRef<
+          List<
+            ({
+              String? id,
+              String title,
+              String? grantedBy,
+              String? note,
+              String? dateText,
+              String? dateKind,
+              String? dateFrom,
+              String? dateTo,
+            })
+          >
+          Function()?
+        >(null);
     final readLifeEvents =
         useRef<
           List<
@@ -616,6 +636,11 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           personId: person.id,
           values: readAppellations.value?.call() ?? const [],
         );
+        await repo.replacePersonTitles(
+          treeId: treeId,
+          personId: person.id,
+          titles: readPersonTitles.value?.call() ?? const [],
+        );
         final lifeItems = readLifeEvents.value?.call() ?? const [];
         for (final item in lifeItems) {
           if (item.type == BejelujorEventType.even &&
@@ -1082,6 +1107,13 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                             initial: appellations,
                             enabled: !busy.value,
                             bind: (reader) => readAppellations.value = reader,
+                          ),
+                          const Gap(8),
+                          _PersonTitleEditor(
+                            l10n: l10n,
+                            initial: personTitles,
+                            enabled: !busy.value,
+                            bind: (reader) => readPersonTitles.value = reader,
                           ),
                           const Gap(8),
                           _ContactEditor(
@@ -1817,6 +1849,204 @@ class _AppellationEditor extends HookWidget {
                 }
               : null,
           child: Text(l10n.bejelujorAppellationsAdd),
+        ),
+      ],
+    );
+  }
+}
+
+class _TitleDraft {
+  _TitleDraft({
+    this.id,
+    required String title,
+    String? grantedBy,
+    String? note,
+    BejelujorEventDate? date,
+  }) : titleCtrl = TextEditingController(text: title),
+       grantedByCtrl = TextEditingController(text: grantedBy ?? ''),
+       noteCtrl = TextEditingController(text: note ?? ''),
+       date = date ?? const BejelujorEventDate();
+
+  final String? id;
+  final TextEditingController titleCtrl;
+  final TextEditingController grantedByCtrl;
+  final TextEditingController noteCtrl;
+  BejelujorEventDate date;
+  BejelujorEventDate Function()? dateRead;
+
+  void dispose() {
+    titleCtrl.dispose();
+    grantedByCtrl.dispose();
+    noteCtrl.dispose();
+  }
+}
+
+/// Editor gelar adat multi-baris (Phase 6C). Tanpa chip kartu kanvas.
+class _PersonTitleEditor extends HookWidget {
+  const _PersonTitleEditor({
+    required this.l10n,
+    required this.initial,
+    required this.enabled,
+    required this.bind,
+  });
+
+  final AppLocalizations l10n;
+  final List<BejelujorPersonTitle> initial;
+  final bool enabled;
+  final void Function(
+    List<
+      ({
+        String? id,
+        String title,
+        String? grantedBy,
+        String? note,
+        String? dateText,
+        String? dateKind,
+        String? dateFrom,
+        String? dateTo,
+      })
+    >
+    Function()
+    read,
+  )
+  bind;
+
+  @override
+  Widget build(BuildContext context) {
+    final drafts = useRef<List<_TitleDraft>?>(null);
+    final tick = useState(0);
+    drafts.value ??= [
+      for (final t in initial)
+        _TitleDraft(
+          id: t.id,
+          title: t.title,
+          grantedBy: t.grantedBy,
+          note: t.note,
+          date: t.structuredDate,
+        ),
+    ];
+    useEffect(() {
+      return () {
+        for (final d in drafts.value ?? const <_TitleDraft>[]) {
+          d.dispose();
+        }
+      };
+    }, const []);
+
+    bind(() {
+      final rows = drafts.value ?? const <_TitleDraft>[];
+      return [
+        for (final d in rows)
+          () {
+            final date = d.dateRead?.call() ?? d.date;
+            return (
+              id: d.id,
+              title: d.titleCtrl.text,
+              grantedBy: d.grantedByCtrl.text,
+              note: d.noteCtrl.text,
+              dateText: date.dateText,
+              dateKind: date.kind?.wire,
+              dateFrom: date.from,
+              dateTo: date.to,
+            );
+          }(),
+      ];
+    });
+
+    final theme = context.theme;
+    final rows = drafts.value!;
+    final generation = tick.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          key: ValueKey('bejelujor-person-titles-$generation'),
+          l10n.bejelujorPersonTitlesSection,
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        Text(
+          l10n.bejelujorPersonTitlesHint,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        for (final d in rows) ...[
+          const Gap(8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: FTextField(
+                  enabled: enabled,
+                  control: FTextFieldControl.managed(
+                    controller: d.titleCtrl,
+                    onChange: (_) {},
+                  ),
+                  hint: l10n.bejelujorPersonTitlesTitleHint,
+                ),
+              ),
+              const Gap(8),
+              Semantics(
+                button: true,
+                label: l10n.bejelujorPersonTitlesRemove,
+                child: GestureDetector(
+                  onTap: enabled
+                      ? () {
+                          d.dispose();
+                          drafts.value = [
+                            for (final row in rows)
+                              if (!identical(row, d)) row,
+                          ];
+                          tick.value++;
+                        }
+                      : null,
+                  child: Icon(
+                    FLucideIcons.trash2,
+                    size: 18,
+                    color: theme.colors.destructive,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Gap(4),
+          FTextField(
+            enabled: enabled,
+            control: FTextFieldControl.managed(
+              controller: d.grantedByCtrl,
+              onChange: (_) {},
+            ),
+            hint: l10n.bejelujorPersonTitlesGrantedByHint,
+          ),
+          const Gap(4),
+          FTextField(
+            enabled: enabled,
+            control: FTextFieldControl.managed(
+              controller: d.noteCtrl,
+              onChange: (_) {},
+            ),
+            hint: l10n.bejelujorPersonTitlesNoteHint,
+          ),
+          const Gap(4),
+          BejelujorEventDateField(
+            initial: d.date,
+            enabled: enabled,
+            hint: l10n.bejelujorEventDateHint,
+            bind: (read) => d.dateRead = read,
+          ),
+        ],
+        const Gap(8),
+        FButton(
+          variant: FButtonVariant.ghost,
+          onPress: enabled
+              ? () {
+                  drafts.value = [...rows, _TitleDraft(title: '')];
+                  tick.value++;
+                }
+              : null,
+          child: Text(l10n.bejelujorPersonTitlesAdd),
         ),
       ],
     );

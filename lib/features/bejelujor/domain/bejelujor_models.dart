@@ -119,6 +119,45 @@ class BejelujorAppellation {
   final String updatedAt;
 }
 
+/// Gelar adat per orang (Phase 6C). Multi-baris; beda dari appellation
+/// (petuturan panggilan) dan dari `events.title` life-event.
+class BejelujorPersonTitle {
+  const BejelujorPersonTitle({
+    required this.id,
+    required this.treeId,
+    required this.personId,
+    required this.title,
+    this.grantedBy,
+    this.note,
+    required this.sortOrder,
+    this.dateText,
+    this.dateKind,
+    this.dateFrom,
+    this.dateTo,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String personId;
+  final String title;
+  final String? grantedBy;
+  final String? note;
+  final int sortOrder;
+  final String? dateText;
+  final BejelujorDateKind? dateKind;
+  final String? dateFrom;
+  final String? dateTo;
+  final String updatedAt;
+
+  BejelujorEventDate get structuredDate => BejelujorEventDate(
+    kind: dateKind,
+    from: dateFrom,
+    to: dateTo,
+    dateText: dateText,
+  );
+}
+
 /// Jenis event GEDCOM 5.5.1 (wire lowercase).
 ///
 /// Life events multi-baris: [graduation] (`GRAD`), [occupation] (`OCCU`),
@@ -549,6 +588,7 @@ class BejelujorGraphSnapshot {
     this.primaryPhotoByPersonId = const {},
     this.contacts = const [],
     this.appellations = const [],
+    this.personTitles = const [],
   });
 
   final BejelujorTree tree;
@@ -566,6 +606,9 @@ class BejelujorGraphSnapshot {
   /// Petuturan panggilan kekerabatan (free text, multi-baris per orang).
   final List<BejelujorAppellation> appellations;
 
+  /// Gelar adat (Phase 6C). Multi-baris per orang; tanpa chip kartu.
+  final List<BejelujorPersonTitle> personTitles;
+
   List<BejelujorContact> contactsOf(String personId) => [
     for (final contact in contacts)
       if (contact.personId == personId) contact,
@@ -574,6 +617,11 @@ class BejelujorGraphSnapshot {
   List<BejelujorAppellation> appellationsOf(String personId) => [
     for (final a in appellations)
       if (a.personId == personId) a,
+  ];
+
+  List<BejelujorPersonTitle> personTitlesOf(String personId) => [
+    for (final t in personTitles)
+      if (t.personId == personId) t,
   ];
 
   BejelujorPerson? personById(String id) {

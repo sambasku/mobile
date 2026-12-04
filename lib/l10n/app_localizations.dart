@@ -18025,6 +18025,48 @@ abstract class AppLocalizations {
   /// **'Hapus panggilan'**
   String get bejelujorAppellationsRemove;
 
+  /// Judul bagian gelar adat (Phase 6C) di form edit orang
+  ///
+  /// In id, this message translates to:
+  /// **'Gelar adat'**
+  String get bejelujorPersonTitlesSection;
+
+  /// Keterangan singkat di atas daftar gelar adat
+  ///
+  /// In id, this message translates to:
+  /// **'Gelar adat yang pernah kamu terima, misalnya panglima, datuk. Boleh lebih dari satu, boleh isi tanggal.'**
+  String get bejelujorPersonTitlesHint;
+
+  /// Hint input nama gelar adat
+  ///
+  /// In id, this message translates to:
+  /// **'Nama gelar'**
+  String get bejelujorPersonTitlesTitleHint;
+
+  /// Hint input pemberi gelar (teks bebas)
+  ///
+  /// In id, this message translates to:
+  /// **'Diberikan oleh (opsional)'**
+  String get bejelujorPersonTitlesGrantedByHint;
+
+  /// Hint input catatan gelar adat
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan (opsional)'**
+  String get bejelujorPersonTitlesNoteHint;
+
+  /// Tombol tambah baris gelar adat
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah gelar'**
+  String get bejelujorPersonTitlesAdd;
+
+  /// Label semantic hapus satu gelar adat
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus gelar'**
+  String get bejelujorPersonTitlesRemove;
+
   /// No description provided for @bejelujorSave.
   ///
   /// In id, this message translates to:

@@ -9,7 +9,7 @@ class BejelujorDatabase {
 
   final Database _db;
   static const _dbName = 'bejelujor.db';
-  static const _schemaVersion = 9;
+  static const _schemaVersion = 10;
 
   static Completer<Database>? _opening;
 
@@ -183,6 +183,7 @@ CREATE TABLE person_contacts (
     await _addV7Schema(db);
     await _addV8Schema(db);
     await _addV9Schema(db);
+    await _addV10Schema(db);
   }
 
   static Future<void> _migrate(Database db, int targetVersion) async {
@@ -221,6 +222,9 @@ CREATE TABLE IF NOT EXISTS bejelujor_meta (
     }
     if (targetVersion == 9) {
       await _addV9Schema(db);
+    }
+    if (targetVersion == 10) {
+      await _addV10Schema(db);
     }
   }
 
@@ -425,5 +429,32 @@ CREATE TABLE IF NOT EXISTS places (
   /// Phase 6B: cara kawin di family (`resmi`/`adat`/`siri`/…).
   static Future<void> _addV9Schema(Database db) async {
     await db.execute('ALTER TABLE families ADD COLUMN marriage_kind TEXT');
+  }
+
+  /// Phase 6C: gelar adat multi-baris per orang (`bj_person_titles` online).
+  static Future<void> _addV10Schema(Database db) async {
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS person_titles (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  person_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  granted_by TEXT,
+  note TEXT,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  date_text TEXT,
+  date_kind TEXT,
+  date_from TEXT,
+  date_to TEXT,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE,
+  FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE
+);
+''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_person_titles_tree_person '
+      'ON person_titles(tree_id, person_id);',
+    );
   }
 }

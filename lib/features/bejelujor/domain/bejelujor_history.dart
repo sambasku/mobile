@@ -81,6 +81,17 @@ Map<String, Object?> _pick(String entity, Map<String, Object?>? row) {
       'place',
     ],
     'appellation' => const ['person_id', 'value', 'sort_order'],
+    'person_title' => const [
+      'person_id',
+      'title',
+      'granted_by',
+      'note',
+      'sort_order',
+      'date_text',
+      'date_kind',
+      'date_from',
+      'date_to',
+    ],
     _ => const <String>[],
   };
   return {

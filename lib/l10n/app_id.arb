@@ -7863,6 +7863,34 @@
   "@bejelujorAppellationsRemove": {
     "description": "Label semantic hapus satu panggilan"
   },
+  "bejelujorPersonTitlesSection": "Gelar adat",
+  "@bejelujorPersonTitlesSection": {
+    "description": "Judul bagian gelar adat (Phase 6C) di form edit orang"
+  },
+  "bejelujorPersonTitlesHint": "Gelar adat yang pernah kamu terima, misalnya panglima, datuk. Boleh lebih dari satu, boleh isi tanggal.",
+  "@bejelujorPersonTitlesHint": {
+    "description": "Keterangan singkat di atas daftar gelar adat"
+  },
+  "bejelujorPersonTitlesTitleHint": "Nama gelar",
+  "@bejelujorPersonTitlesTitleHint": {
+    "description": "Hint input nama gelar adat"
+  },
+  "bejelujorPersonTitlesGrantedByHint": "Diberikan oleh (opsional)",
+  "@bejelujorPersonTitlesGrantedByHint": {
+    "description": "Hint input pemberi gelar (teks bebas)"
+  },
+  "bejelujorPersonTitlesNoteHint": "Catatan (opsional)",
+  "@bejelujorPersonTitlesNoteHint": {
+    "description": "Hint input catatan gelar adat"
+  },
+  "bejelujorPersonTitlesAdd": "Tambah gelar",
+  "@bejelujorPersonTitlesAdd": {
+    "description": "Tombol tambah baris gelar adat"
+  },
+  "bejelujorPersonTitlesRemove": "Hapus gelar",
+  "@bejelujorPersonTitlesRemove": {
+    "description": "Label semantic hapus satu gelar adat"
+  },
   "bejelujorSave": "Simpan",
   "bejelujorErrorCycle": "Relasi ini bikin silsilah berputar. Coba orang lain.",
   "bejelujorErrorSelfLink": "Orang tidak bisa dihubungkan ke dirinya sendiri.",

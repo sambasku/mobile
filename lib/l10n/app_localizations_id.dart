@@ -10083,6 +10083,28 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorAppellationsRemove => 'Hapus panggilan';
 
   @override
+  String get bejelujorPersonTitlesSection => 'Gelar adat';
+
+  @override
+  String get bejelujorPersonTitlesHint =>
+      'Gelar adat yang pernah kamu terima, misalnya panglima, datuk. Boleh lebih dari satu, boleh isi tanggal.';
+
+  @override
+  String get bejelujorPersonTitlesTitleHint => 'Nama gelar';
+
+  @override
+  String get bejelujorPersonTitlesGrantedByHint => 'Diberikan oleh (opsional)';
+
+  @override
+  String get bejelujorPersonTitlesNoteHint => 'Catatan (opsional)';
+
+  @override
+  String get bejelujorPersonTitlesAdd => 'Tambah gelar';
+
+  @override
+  String get bejelujorPersonTitlesRemove => 'Hapus gelar';
+
+  @override
   String get bejelujorSave => 'Simpan';
 
   @override
@@ -26792,6 +26814,28 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorAppellationsRemove => 'Hapus panggilan';
+
+  @override
+  String get bejelujorPersonTitlesSection => 'Gelar adat';
+
+  @override
+  String get bejelujorPersonTitlesHint =>
+      'Gelar adat yang pernah kamu terima, misalnya panglima, datuk. Boleh lebih dari satu, boleh isi tanggal.';
+
+  @override
+  String get bejelujorPersonTitlesTitleHint => 'Nama gelar';
+
+  @override
+  String get bejelujorPersonTitlesGrantedByHint => 'Diberikan oleh (opsional)';
+
+  @override
+  String get bejelujorPersonTitlesNoteHint => 'Catatan (opsional)';
+
+  @override
+  String get bejelujorPersonTitlesAdd => 'Tambah gelar';
+
+  @override
+  String get bejelujorPersonTitlesRemove => 'Hapus gelar';
 
   @override
   String get bejelujorSave => 'Simpan';
