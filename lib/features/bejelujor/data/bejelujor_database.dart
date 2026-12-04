@@ -9,7 +9,7 @@ class BejelujorDatabase {
 
   final Database _db;
   static const _dbName = 'bejelujor.db';
-  static const _schemaVersion = 5;
+  static const _schemaVersion = 6;
 
   static Completer<Database>? _opening;
 
@@ -179,6 +179,7 @@ CREATE TABLE person_contacts (
     await _addV3Schema(db);
     await _addV4Schema(db);
     await _addV5Schema(db);
+    await _addV6Schema(db);
   }
 
   static Future<void> _migrate(Database db, int targetVersion) async {
@@ -205,6 +206,9 @@ CREATE TABLE IF NOT EXISTS bejelujor_meta (
     }
     if (targetVersion == 5) {
       await _addV5Schema(db);
+    }
+    if (targetVersion == 6) {
+      await _addV6Schema(db);
     }
   }
 
@@ -283,5 +287,89 @@ CREATE TABLE IF NOT EXISTS person_appellations (
     await db.execute('ALTER TABLE events ADD COLUMN date_kind TEXT');
     await db.execute('ALTER TABLE events ADD COLUMN date_from TEXT');
     await db.execute('ALTER TABLE events ADD COLUMN date_to TEXT');
+  }
+
+  /// Galeri media kaya (Phase 2): metadata + tag siapa di foto.
+  /// `person_id` jadi nullable (foto keluarga tanpa subjek utama) lewat
+  /// rebuild tabel - SQLite tidak bisa drop NOT NULL.
+  static Future<void> _addV6Schema(Database db) async {
+    await db.execute('PRAGMA foreign_keys = OFF');
+    await db.execute('''
+CREATE TABLE media_v6 (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  person_id TEXT,
+  local_path TEXT NOT NULL,
+  mime TEXT,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_primary INTEGER NOT NULL DEFAULT 0,
+  kind TEXT NOT NULL DEFAULT 'image',
+  caption TEXT,
+  taken_at TEXT,
+  taken_kind TEXT,
+  place_text TEXT,
+  source TEXT,
+  upload_state TEXT NOT NULL DEFAULT 'local',
+  remote_url TEXT,
+  size_bytes INTEGER,
+  width INTEGER,
+  height INTEGER,
+  duration_ms INTEGER,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE,
+  FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE
+);
+''');
+    await db.execute('''
+INSERT INTO media_v6 (
+  id, tree_id, person_id, local_path, mime, sort_order, is_primary,
+  kind, caption, taken_at, taken_kind, place_text, source, upload_state,
+  remote_url, size_bytes, width, height, duration_ms,
+  created_at, updated_at, deleted_at
+)
+SELECT
+  id, tree_id, person_id, local_path, mime, sort_order, is_primary,
+  'image', NULL, NULL, NULL, NULL, NULL, 'local',
+  NULL, NULL, NULL, NULL, NULL,
+  created_at, updated_at, deleted_at
+FROM media;
+''');
+    await db.execute('DROP TABLE media');
+    await db.execute('ALTER TABLE media_v6 RENAME TO media');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_media_tree_person '
+      'ON media(tree_id, person_id);',
+    );
+
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS media_tags (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  media_id TEXT NOT NULL,
+  person_id TEXT NOT NULL,
+  bbox_x REAL,
+  bbox_y REAL,
+  bbox_w REAL,
+  bbox_h REAL,
+  note TEXT,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE,
+  FOREIGN KEY (media_id) REFERENCES media(id) ON DELETE CASCADE,
+  FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE
+);
+''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_media_tags_media '
+      'ON media_tags(tree_id, media_id);',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_media_tags_person '
+      'ON media_tags(tree_id, person_id);',
+    );
+    await db.execute('PRAGMA foreign_keys = ON');
   }
 }

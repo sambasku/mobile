@@ -7801,6 +7801,25 @@
   "bejelujorAlbumDeleteTitle": "Hapus foto ini?",
   "bejelujorAlbumDeleteBody": "Foto dihapus dari album. Tindakan ini tidak bisa dibatalkan.",
   "bejelujorAlbumDeleteConfirm": "Hapus",
+  "bejelujorMediaMetaAction": "Edit info foto",
+  "@bejelujorMediaMetaAction": {
+    "description": "Aksi album: buka sheet caption/sumber/tempat/tanggal ambil."
+  },
+  "bejelujorMediaMetaTitle": "Info foto",
+  "bejelujorMediaMetaSave": "Simpan info",
+  "bejelujorMediaCaptionLabel": "Keterangan",
+  "bejelujorMediaCaptionHint": "Misal: resepsi di rumah nenek",
+  "bejelujorMediaSourceLabel": "Sumber",
+  "bejelujorMediaSourceHint": "Misal: koleksi keluarga, studio Udin",
+  "bejelujorMediaPlaceLabel": "Tempat ambil",
+  "bejelujorMediaPlaceHint": "Kota atau desa (teks bebas)",
+  "bejelujorMediaTakenHint": "Tanggal ambil (opsional)",
+  "bejelujorMediaTagsAction": "Tag orang di foto",
+  "@bejelujorMediaTagsAction": {
+    "description": "Aksi album: pilih siapa yang muncul di foto."
+  },
+  "bejelujorMediaTagsTitle": "Siapa di foto ini?",
+  "bejelujorMediaTagsSave": "Simpan tag",
   "bejelujorKinSpouse": "Pasangan: {name}",
   "@bejelujorKinSpouse": {
     "description": "Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.",

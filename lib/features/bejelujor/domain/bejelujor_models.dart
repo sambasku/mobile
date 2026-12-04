@@ -273,26 +273,126 @@ class BejelujorFamilyChild {
   final int sortOrder;
 }
 
+/// Jenis file di galeri Bejelujur (Phase 2).
+enum BejelujorMediaKind {
+  image,
+  pdf,
+  audio,
+  video;
+
+  String get wire => name;
+
+  static BejelujorMediaKind parse(String? raw) {
+    final text = raw?.trim();
+    for (final k in BejelujorMediaKind.values) {
+      if (k.wire == text) return k;
+    }
+    return BejelujorMediaKind.image;
+  }
+}
+
+/// Status unggah ke CDN (lokal dulu; R2 menyusul).
+enum BejelujorMediaUploadState {
+  local,
+  uploading,
+  uploaded,
+  failed;
+
+  String get wire => name;
+
+  static BejelujorMediaUploadState parse(String? raw) {
+    final text = raw?.trim();
+    for (final s in BejelujorMediaUploadState.values) {
+      if (s.wire == text) return s;
+    }
+    return BejelujorMediaUploadState.local;
+  }
+}
+
 class BejelujorMedia {
   const BejelujorMedia({
     required this.id,
     required this.treeId,
-    required this.personId,
+    this.personId,
     required this.localPath,
     this.mime,
     required this.isPrimary,
+    this.kind = BejelujorMediaKind.image,
+    this.caption,
+    this.takenAt,
+    this.takenKind,
+    this.placeText,
+    this.source,
+    this.uploadState = BejelujorMediaUploadState.local,
+    this.remoteUrl,
+    this.sizeBytes,
+    this.width,
+    this.height,
+    this.durationMs,
     required this.createdAt,
     required this.updatedAt,
   });
 
   final String id;
   final String treeId;
-  final String personId;
+
+  /// Subjek utama opsional. Siapa di foto = [BejelujorMediaTag].
+  final String? personId;
   final String localPath;
   final String? mime;
   final bool isPrimary;
+  final BejelujorMediaKind kind;
+  final String? caption;
+  final String? takenAt;
+  final BejelujorDateKind? takenKind;
+  final String? placeText;
+  final String? source;
+  final BejelujorMediaUploadState uploadState;
+  final String? remoteUrl;
+  final int? sizeBytes;
+  final int? width;
+  final int? height;
+  final int? durationMs;
   final String createdAt;
   final String updatedAt;
+
+  BejelujorEventDate get takenDate => BejelujorEventDate(
+    kind: takenKind,
+    from: takenAt,
+    dateText: null,
+  );
+}
+
+/// Siapa yang ada di satu media (opsional bbox relatif 0..1).
+class BejelujorMediaTag {
+  const BejelujorMediaTag({
+    required this.id,
+    required this.treeId,
+    required this.mediaId,
+    required this.personId,
+    this.bboxX,
+    this.bboxY,
+    this.bboxW,
+    this.bboxH,
+    this.note,
+    required this.sortOrder,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String mediaId;
+  final String personId;
+  final double? bboxX;
+  final double? bboxY;
+  final double? bboxW;
+  final double? bboxH;
+  final String? note;
+  final int sortOrder;
+  final String updatedAt;
+
+  bool get hasBbox =>
+      bboxX != null && bboxY != null && bboxW != null && bboxH != null;
 }
 
 class BejelujorEvent {

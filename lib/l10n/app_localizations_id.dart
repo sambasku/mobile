@@ -9945,6 +9945,45 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorAlbumDeleteConfirm => 'Hapus';
 
   @override
+  String get bejelujorMediaMetaAction => 'Edit info foto';
+
+  @override
+  String get bejelujorMediaMetaTitle => 'Info foto';
+
+  @override
+  String get bejelujorMediaMetaSave => 'Simpan info';
+
+  @override
+  String get bejelujorMediaCaptionLabel => 'Keterangan';
+
+  @override
+  String get bejelujorMediaCaptionHint => 'Misal: resepsi di rumah nenek';
+
+  @override
+  String get bejelujorMediaSourceLabel => 'Sumber';
+
+  @override
+  String get bejelujorMediaSourceHint => 'Misal: koleksi keluarga, studio Udin';
+
+  @override
+  String get bejelujorMediaPlaceLabel => 'Tempat ambil';
+
+  @override
+  String get bejelujorMediaPlaceHint => 'Kota atau desa (teks bebas)';
+
+  @override
+  String get bejelujorMediaTakenHint => 'Tanggal ambil (opsional)';
+
+  @override
+  String get bejelujorMediaTagsAction => 'Tag orang di foto';
+
+  @override
+  String get bejelujorMediaTagsTitle => 'Siapa di foto ini?';
+
+  @override
+  String get bejelujorMediaTagsSave => 'Simpan tag';
+
+  @override
   String bejelujorKinSpouse(String name) {
     return 'Pasangan: $name';
   }
@@ -26086,6 +26125,45 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorAlbumDeleteConfirm => 'Hapus';
+
+  @override
+  String get bejelujorMediaMetaAction => 'Edit info foto';
+
+  @override
+  String get bejelujorMediaMetaTitle => 'Info foto';
+
+  @override
+  String get bejelujorMediaMetaSave => 'Simpan info';
+
+  @override
+  String get bejelujorMediaCaptionLabel => 'Keterangan';
+
+  @override
+  String get bejelujorMediaCaptionHint => 'Misal: resepsi di rumah nenek';
+
+  @override
+  String get bejelujorMediaSourceLabel => 'Sumber';
+
+  @override
+  String get bejelujorMediaSourceHint => 'Misal: koleksi keluarga, studio Udin';
+
+  @override
+  String get bejelujorMediaPlaceLabel => 'Tempat ambil';
+
+  @override
+  String get bejelujorMediaPlaceHint => 'Kota atau desa (teks bebas)';
+
+  @override
+  String get bejelujorMediaTakenHint => 'Tanggal ambil (opsional)';
+
+  @override
+  String get bejelujorMediaTagsAction => 'Tag orang di foto';
+
+  @override
+  String get bejelujorMediaTagsTitle => 'Siapa di foto ini?';
+
+  @override
+  String get bejelujorMediaTagsSave => 'Simpan tag';
 
   @override
   String bejelujorKinSpouse(String name) {

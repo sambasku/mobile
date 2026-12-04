@@ -17755,6 +17755,84 @@ abstract class AppLocalizations {
   /// **'Hapus'**
   String get bejelujorAlbumDeleteConfirm;
 
+  /// Aksi album: buka sheet caption/sumber/tempat/tanggal ambil.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit info foto'**
+  String get bejelujorMediaMetaAction;
+
+  /// No description provided for @bejelujorMediaMetaTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Info foto'**
+  String get bejelujorMediaMetaTitle;
+
+  /// No description provided for @bejelujorMediaMetaSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan info'**
+  String get bejelujorMediaMetaSave;
+
+  /// No description provided for @bejelujorMediaCaptionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Keterangan'**
+  String get bejelujorMediaCaptionLabel;
+
+  /// No description provided for @bejelujorMediaCaptionHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Misal: resepsi di rumah nenek'**
+  String get bejelujorMediaCaptionHint;
+
+  /// No description provided for @bejelujorMediaSourceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber'**
+  String get bejelujorMediaSourceLabel;
+
+  /// No description provided for @bejelujorMediaSourceHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Misal: koleksi keluarga, studio Udin'**
+  String get bejelujorMediaSourceHint;
+
+  /// No description provided for @bejelujorMediaPlaceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempat ambil'**
+  String get bejelujorMediaPlaceLabel;
+
+  /// No description provided for @bejelujorMediaPlaceHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kota atau desa (teks bebas)'**
+  String get bejelujorMediaPlaceHint;
+
+  /// No description provided for @bejelujorMediaTakenHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal ambil (opsional)'**
+  String get bejelujorMediaTakenHint;
+
+  /// Aksi album: pilih siapa yang muncul di foto.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag orang di foto'**
+  String get bejelujorMediaTagsAction;
+
+  /// No description provided for @bejelujorMediaTagsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Siapa di foto ini?'**
+  String get bejelujorMediaTagsTitle;
+
+  /// No description provided for @bejelujorMediaTagsSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan tag'**
+  String get bejelujorMediaTagsSave;
+
   /// Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.
   ///
   /// In id, this message translates to:

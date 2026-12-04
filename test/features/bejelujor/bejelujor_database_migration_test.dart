@@ -318,4 +318,117 @@ void main() {
       expect(event['date_from'], isNull);
     });
   });
+
+  group('BejelujorDatabase skema v6 (galeri media)', () {
+    test('instalasi baru punya kolom media kaya + tabel media_tags', () async {
+      final db = await BejelujorDatabase.openInMemoryForTest();
+      addTearDown(() => db.raw.close());
+
+      final mediaCols = await _columns(db.raw, 'media');
+      expect(
+        mediaCols,
+        containsAll([
+          'kind',
+          'caption',
+          'taken_at',
+          'taken_kind',
+          'place_text',
+          'source',
+          'upload_state',
+          'remote_url',
+          'size_bytes',
+          'width',
+          'height',
+          'duration_ms',
+          'deleted_at',
+        ]),
+      );
+      final personIdInfo = await db.raw.rawQuery('PRAGMA table_info(media)');
+      final personIdCol = personIdInfo.firstWhere(
+        (r) => r['name'] == 'person_id',
+      );
+      expect(personIdCol['notnull'], 0);
+
+      expect(await _tableExists(db.raw, 'media_tags'), isTrue);
+      final tagCols = await _columns(db.raw, 'media_tags');
+      expect(
+        tagCols,
+        containsAll([
+          'id',
+          'tree_id',
+          'media_id',
+          'person_id',
+          'bbox_x',
+          'bbox_y',
+          'bbox_w',
+          'bbox_h',
+          'note',
+          'sort_order',
+          'updated_at',
+          'deleted_at',
+        ]),
+      );
+    });
+
+    test('upgrade v5 ke v6 mempertahankan baris media lama', () async {
+      final raw = await openDatabase(
+        inMemoryDatabasePath,
+        version: 5,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+        onCreate: (db, _) async {
+          for (final sql in _v2Statements) {
+            await db.execute(sql);
+          }
+          await BejelujorDatabase.migrateSchema(db, 2, 5);
+        },
+      );
+      addTearDown(() => raw.close());
+
+      const treeId = 't1';
+      const personId = 'p1';
+      const mediaId = 'm1';
+      await raw.insert('trees', {
+        'id': treeId,
+        'title': 'Silsilah uji',
+        'created_at': '2020-01-01T00:00:00.000Z',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+        'storage_mode': 'local',
+      });
+      await raw.insert('persons', {
+        'id': personId,
+        'tree_id': treeId,
+        'name': 'Udin',
+        'sex': 'M',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+      await raw.insert('media', {
+        'id': mediaId,
+        'tree_id': treeId,
+        'person_id': personId,
+        'local_path': '/tmp/m1.webp',
+        'mime': 'image/webp',
+        'sort_order': 0,
+        'is_primary': 1,
+        'created_at': '2020-01-01T00:00:00.000Z',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+
+      expect(await _tableExists(raw, 'media_tags'), isFalse);
+      await BejelujorDatabase.migrateSchema(raw, 5, 6);
+
+      final media = (await raw.query(
+        'media',
+        where: 'id = ?',
+        whereArgs: [mediaId],
+      )).single;
+      expect(media['local_path'], '/tmp/m1.webp');
+      expect(media['person_id'], personId);
+      expect(media['kind'], 'image');
+      expect(media['upload_state'], 'local');
+      expect(media['caption'], isNull);
+      expect(await _tableExists(raw, 'media_tags'), isTrue);
+    });
+  });
 }

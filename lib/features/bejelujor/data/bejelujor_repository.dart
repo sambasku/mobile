@@ -561,6 +561,8 @@ ORDER BY t.updated_at DESC
           'mime': mime,
           'sort_order': nextOrder,
           'is_primary': makePrimary ? 1 : 0,
+          'kind': BejelujorMediaKind.image.wire,
+          'upload_state': BejelujorMediaUploadState.local.wire,
           'created_at': now,
           'updated_at': now,
         });
@@ -591,6 +593,133 @@ ORDER BY t.updated_at DESC
       if (await File(media.localPath).exists()) out.add(media);
     }
     return out;
+  }
+
+  /// Perbarui metadata galeri (caption, tanggal ambil, tempat, sumber).
+  /// Field null = kosongkan kolom; tidak menyentuh file/local_path.
+  Future<void> updateMediaMeta({
+    required String treeId,
+    required String mediaId,
+    String? caption,
+    String? takenAt,
+    BejelujorDateKind? takenKind,
+    String? placeText,
+    String? source,
+  }) async {
+    final rows = await _raw.query(
+      'media',
+      columns: ['id'],
+      where: 'id = ? AND tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [mediaId, treeId],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw StateError('media tidak ada');
+
+    String? trimOrNull(String? raw) {
+      final t = raw?.trim();
+      if (t == null || t.isEmpty) return null;
+      return t;
+    }
+
+    await _raw.update(
+      'media',
+      {
+        'caption': trimOrNull(caption),
+        'taken_at': trimOrNull(takenAt),
+        'taken_kind': takenKind?.wire,
+        'place_text': trimOrNull(placeText),
+        'source': trimOrNull(source),
+        'updated_at': _nowIso(),
+      },
+      where: 'id = ?',
+      whereArgs: [mediaId],
+    );
+    await _touchTree(treeId);
+  }
+
+  Future<List<BejelujorMediaTag>> listMediaTags({
+    required String treeId,
+    required String mediaId,
+  }) async {
+    final rows = await _raw.query(
+      'media_tags',
+      where: 'tree_id = ? AND media_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId, mediaId],
+      orderBy: 'sort_order ASC, updated_at ASC',
+    );
+    return rows.map(_mediaTagFromRow).toList();
+  }
+
+  /// Ganti daftar orang yang ada di foto. [personIds] unik, urut append.
+  /// Bbox dipertahankan bila orang yang sama masih ada; orang baru tanpa bbox.
+  Future<void> replaceMediaTags({
+    required String treeId,
+    required String mediaId,
+    required List<String> personIds,
+  }) async {
+    final mediaRows = await _raw.query(
+      'media',
+      columns: ['id'],
+      where: 'id = ? AND tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [mediaId, treeId],
+      limit: 1,
+    );
+    if (mediaRows.isEmpty) throw StateError('media tidak ada');
+
+    final seen = <String>{};
+    final ordered = <String>[];
+    for (final raw in personIds) {
+      final id = raw.trim();
+      if (id.isEmpty || !seen.add(id)) continue;
+      ordered.add(id);
+    }
+
+    final now = _nowIso();
+    await _raw.transaction((txn) async {
+      final existing = await txn.query(
+        'media_tags',
+        where: 'tree_id = ? AND media_id = ? AND deleted_at IS NULL',
+        whereArgs: [treeId, mediaId],
+        orderBy: 'sort_order ASC, updated_at ASC',
+      );
+      final byPerson = <String, Map<String, Object?>>{
+        for (final row in existing) row['person_id']!.toString(): row,
+      };
+
+      for (var i = 0; i < ordered.length; i++) {
+        final personId = ordered[i];
+        final prev = byPerson.remove(personId);
+        if (prev != null) {
+          final oldOrder = (prev['sort_order'] as num?)?.toInt() ?? 0;
+          if (oldOrder == i) continue;
+          await txn.update(
+            'media_tags',
+            {'sort_order': i, 'updated_at': now},
+            where: 'id = ?',
+            whereArgs: [prev['id']],
+          );
+          continue;
+        }
+        await txn.insert('media_tags', {
+          'id': _newId(),
+          'tree_id': treeId,
+          'media_id': mediaId,
+          'person_id': personId,
+          'sort_order': i,
+          'updated_at': now,
+        });
+      }
+
+      for (final leftover in byPerson.values) {
+        await txn.update(
+          'media_tags',
+          {'deleted_at': now, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [leftover['id']],
+        );
+      }
+    });
+    await _touchTree(treeId);
   }
 
   /// Jadikan [mediaId] avatar kartu. Foto lain tetap di album.
@@ -641,7 +770,14 @@ ORDER BY t.updated_at DESC
     if (rows.isEmpty) throw StateError('foto tidak ada');
     final removed = _mediaFromRow(rows.first);
 
+    final now = _nowIso();
     await _raw.transaction((txn) async {
+      await txn.update(
+        'media_tags',
+        {'deleted_at': now, 'updated_at': now},
+        where: 'media_id = ? AND deleted_at IS NULL',
+        whereArgs: [mediaId],
+      );
       await txn.delete('media', where: 'id = ?', whereArgs: [mediaId]);
       if (!removed.isPrimary) return;
       final next = await txn.query(
@@ -655,7 +791,7 @@ ORDER BY t.updated_at DESC
       if (next.isNotEmpty) {
         await txn.update(
           'media',
-          {'is_primary': 1, 'updated_at': _nowIso()},
+          {'is_primary': 1, 'updated_at': now},
           where: 'id = ?',
           whereArgs: [next.first['id']],
         );
@@ -1785,13 +1921,42 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
   BejelujorMedia _mediaFromRow(Map<String, Object?> row) => BejelujorMedia(
     id: row['id']!.toString(),
     treeId: row['tree_id']!.toString(),
-    personId: row['person_id']!.toString(),
+    personId: row['person_id']?.toString(),
     localPath: row['local_path']!.toString(),
     mime: row['mime']?.toString(),
     isPrimary: ((row['is_primary'] as num?)?.toInt() ?? 0) == 1,
+    kind: BejelujorMediaKind.parse(row['kind']?.toString()),
+    caption: row['caption']?.toString(),
+    takenAt: row['taken_at']?.toString(),
+    takenKind: BejelujorDateKind.tryParse(row['taken_kind']?.toString()),
+    placeText: row['place_text']?.toString(),
+    source: row['source']?.toString(),
+    uploadState: BejelujorMediaUploadState.parse(
+      row['upload_state']?.toString(),
+    ),
+    remoteUrl: row['remote_url']?.toString(),
+    sizeBytes: (row['size_bytes'] as num?)?.toInt(),
+    width: (row['width'] as num?)?.toInt(),
+    height: (row['height'] as num?)?.toInt(),
+    durationMs: (row['duration_ms'] as num?)?.toInt(),
     createdAt: row['created_at']!.toString(),
     updatedAt: row['updated_at']!.toString(),
   );
+
+  BejelujorMediaTag _mediaTagFromRow(Map<String, Object?> row) =>
+      BejelujorMediaTag(
+        id: row['id']!.toString(),
+        treeId: row['tree_id']!.toString(),
+        mediaId: row['media_id']!.toString(),
+        personId: row['person_id']!.toString(),
+        bboxX: (row['bbox_x'] as num?)?.toDouble(),
+        bboxY: (row['bbox_y'] as num?)?.toDouble(),
+        bboxW: (row['bbox_w'] as num?)?.toDouble(),
+        bboxH: (row['bbox_h'] as num?)?.toDouble(),
+        note: row['note']?.toString(),
+        sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+        updatedAt: row['updated_at']!.toString(),
+      );
 }
 
 class BejelujorGraphException implements Exception {

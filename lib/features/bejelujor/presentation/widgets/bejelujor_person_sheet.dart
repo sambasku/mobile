@@ -228,6 +228,135 @@ class BejelujorPersonSheet extends HookConsumerWidget {
       });
     }
 
+    Future<void> editMediaMeta(BejelujorMedia media) async {
+      final captionCtrl = TextEditingController(text: media.caption ?? '');
+      final sourceCtrl = TextEditingController(text: media.source ?? '');
+      final placeCtrl = TextEditingController(text: media.placeText ?? '');
+      BejelujorEventDate Function() readTaken = () => media.takenDate;
+      final saved = await showModalBottomSheet<bool>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          final keyboard = MediaQuery.viewInsetsOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom + keyboard),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.bejelujorMediaMetaTitle,
+                    style: context.theme.typography.body.sm.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Gap(12),
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: captionCtrl,
+                      onChange: (_) {},
+                    ),
+                    label: Text(l10n.bejelujorMediaCaptionLabel),
+                    hint: l10n.bejelujorMediaCaptionHint,
+                  ),
+                  const Gap(8),
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: sourceCtrl,
+                      onChange: (_) {},
+                    ),
+                    label: Text(l10n.bejelujorMediaSourceLabel),
+                    hint: l10n.bejelujorMediaSourceHint,
+                  ),
+                  const Gap(8),
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: placeCtrl,
+                      onChange: (_) {},
+                    ),
+                    label: Text(l10n.bejelujorMediaPlaceLabel),
+                    hint: l10n.bejelujorMediaPlaceHint,
+                  ),
+                  const Gap(8),
+                  BejelujorEventDateField(
+                    initial: media.takenDate,
+                    enabled: true,
+                    hint: l10n.bejelujorMediaTakenHint,
+                    bind: (read) => readTaken = read,
+                  ),
+                  const Gap(12),
+                  FButton(
+                    onPress: () => Navigator.pop(sheetContext, true),
+                    child: Text(l10n.bejelujorMediaMetaSave),
+                  ),
+                  const Gap(8),
+                  FButton(
+                    variant: FButtonVariant.ghost,
+                    onPress: () => Navigator.pop(sheetContext, false),
+                    child: Text(l10n.bejelujorCancel),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+      final caption = captionCtrl.text;
+      final source = sourceCtrl.text;
+      final place = placeCtrl.text;
+      final taken = readTaken();
+      captionCtrl.dispose();
+      sourceCtrl.dispose();
+      placeCtrl.dispose();
+      if (!context.mounted || saved != true) return;
+      await runPhotoAction((repo) async {
+        await repo.updateMediaMeta(
+          treeId: treeId,
+          mediaId: media.id,
+          caption: caption,
+          source: source,
+          placeText: place,
+          takenAt: taken.from ?? taken.primaryIso(),
+          takenKind: taken.kind,
+        );
+      });
+    }
+
+    Future<void> editMediaTags(BejelujorMedia media) async {
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final existing = await repo.listMediaTags(
+        treeId: treeId,
+        mediaId: media.id,
+      );
+      if (!context.mounted) return;
+      final selected = {for (final t in existing) t.personId};
+      final saved = await showModalBottomSheet<Set<String>>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          return _MediaTagPickerSheet(
+            title: l10n.bejelujorMediaTagsTitle,
+            saveLabel: l10n.bejelujorMediaTagsSave,
+            cancelLabel: l10n.bejelujorCancel,
+            persons: allPersons,
+            initialSelected: selected,
+          );
+        },
+      );
+      if (!context.mounted || saved == null) return;
+      await runPhotoAction((r) async {
+        await r.replaceMediaTags(
+          treeId: treeId,
+          mediaId: media.id,
+          personIds: saved.toList(),
+        );
+      });
+    }
+
     Future<void> openAlbumPhotoActions(BejelujorMedia media) async {
       final action = await showModalBottomSheet<_AlbumPhotoAction>(
         context: context,
@@ -246,6 +375,20 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                       _AlbumPhotoAction.setPrimary,
                     ),
                   ),
+                FTile(
+                  title: Text(l10n.bejelujorMediaMetaAction),
+                  onPress: () => Navigator.pop(
+                    sheetContext,
+                    _AlbumPhotoAction.editMeta,
+                  ),
+                ),
+                FTile(
+                  title: Text(l10n.bejelujorMediaTagsAction),
+                  onPress: () => Navigator.pop(
+                    sheetContext,
+                    _AlbumPhotoAction.editTags,
+                  ),
+                ),
                 FTile(
                   title: Text(l10n.bejelujorAlbumDelete),
                   onPress: () =>
@@ -266,6 +409,10 @@ class BejelujorPersonSheet extends HookConsumerWidget {
               mediaId: media.id,
             );
           });
+        case _AlbumPhotoAction.editMeta:
+          await editMediaMeta(media);
+        case _AlbumPhotoAction.editTags:
+          await editMediaTags(media);
         case _AlbumPhotoAction.delete:
           final confirmed = await confirmDeletePhoto();
           if (!context.mounted || confirmed != true) return;
@@ -988,7 +1135,103 @@ bool _startsLiving(BejelujorPerson person, BejelujorEvent? death) {
   return date.isEmpty && place.isEmpty;
 }
 
-enum _AlbumPhotoAction { setPrimary, delete }
+enum _AlbumPhotoAction { setPrimary, editMeta, editTags, delete }
+
+/// Pilih orang yang ada di foto (tanpa bbox; bbox menyusul di lightbox).
+class _MediaTagPickerSheet extends HookWidget {
+  const _MediaTagPickerSheet({
+    required this.title,
+    required this.saveLabel,
+    required this.cancelLabel,
+    required this.persons,
+    required this.initialSelected,
+  });
+
+  final String title;
+  final String saveLabel;
+  final String cancelLabel;
+  final List<BejelujorPerson> persons;
+  final Set<String> initialSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = useState<Set<String>>({...initialSelected});
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.7;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom + keyboard),
+      child: SizedBox(
+        height: maxHeight,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: context.theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const Gap(8),
+            Expanded(
+              child: ListView.builder(
+                itemCount: persons.length,
+                itemBuilder: (context, index) {
+                  final p = persons[index];
+                  final label = p.structuredName.formatDisplay(
+                    unknown: p.name?.trim().isNotEmpty == true
+                        ? p.name!.trim()
+                        : p.id,
+                  );
+                  final on = selected.value.contains(p.id);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: FTile(
+                      title: Text(label),
+                      suffix: FCheckbox(
+                        value: on,
+                        onChange: (v) {
+                          final next = {...selected.value};
+                          if (v) {
+                            next.add(p.id);
+                          } else {
+                            next.remove(p.id);
+                          }
+                          selected.value = next;
+                        },
+                      ),
+                      onPress: () {
+                        final next = {...selected.value};
+                        if (on) {
+                          next.remove(p.id);
+                        } else {
+                          next.add(p.id);
+                        }
+                        selected.value = next;
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+            const Gap(8),
+            FButton(
+              onPress: () => Navigator.pop(context, selected.value),
+              child: Text(saveLabel),
+            ),
+            const Gap(8),
+            FButton(
+              variant: FButtonVariant.ghost,
+              onPress: () => Navigator.pop(context),
+              child: Text(cancelLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Satu pasangan: switch bercerai, lalu tanggal dan tempat nikah.
 class _SpouseRow extends HookWidget {
