@@ -5,6 +5,8 @@ import '../../core/router/route_definer.dart';
 import 'presentation/pages/bejelujor_fan_chart_page.dart';
 import 'presentation/pages/bejelujor_gallery_page.dart';
 import 'presentation/pages/bejelujor_hub_page.dart';
+import 'presentation/pages/bejelujor_invite_accept_page.dart';
+import 'presentation/pages/bejelujor_members_page.dart';
 import 'presentation/pages/bejelujor_tree_page.dart';
 
 class BejelujorRouter {
@@ -30,6 +32,16 @@ class BejelujorRouter {
     name: 'BejelujorRouter.fan',
   );
 
+  static const members = RouteDefiner(
+    path: '/bejelujor/:treeId/members',
+    name: 'BejelujorRouter.members',
+  );
+
+  static const invite = RouteDefiner(
+    path: '/bejelujor/invite/:token',
+    name: 'BejelujorRouter.invite',
+  );
+
   static String treePath(String treeId) => '/bejelujor/$treeId';
 
   static String galleryPath(String treeId) => '/bejelujor/$treeId/gallery';
@@ -37,12 +49,25 @@ class BejelujorRouter {
   static String fanPath(String treeId, String personId) =>
       '/bejelujor/$treeId/fan/$personId';
 
+  static String membersPath(String treeId) => '/bejelujor/$treeId/members';
+
+  static String invitePath(String token) => '/bejelujor/invite/$token';
+
   static final List<GoRoute> routes = [
     GoRoute(
       path: hub.path,
       name: hub.name,
       parentNavigatorKey: AppRouter.rootNavigatorKey,
       builder: (context, state) => const BejelujorHubPage(),
+    ),
+    GoRoute(
+      path: invite.path,
+      name: invite.name,
+      parentNavigatorKey: AppRouter.rootNavigatorKey,
+      builder: (context, state) {
+        final token = state.pathParameters['token']!;
+        return BejelujorInviteAcceptPage(token: token);
+      },
     ),
     GoRoute(
       path: tree.path,
@@ -60,6 +85,15 @@ class BejelujorRouter {
       builder: (context, state) {
         final treeId = state.pathParameters['treeId']!;
         return BejelujorGalleryPage(treeId: treeId);
+      },
+    ),
+    GoRoute(
+      path: members.path,
+      name: members.name,
+      parentNavigatorKey: AppRouter.rootNavigatorKey,
+      builder: (context, state) {
+        final treeId = state.pathParameters['treeId']!;
+        return BejelujorMembersPage(treeId: treeId);
       },
     ),
     GoRoute(

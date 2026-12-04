@@ -9661,6 +9661,86 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
 
   @override
+  String get bejelujorMembersTitle => 'Anggota silsilah';
+
+  @override
+  String get bejelujorMembersInviteSection => 'Undang keluarga';
+
+  @override
+  String get bejelujorMembersInviteEditor => 'Undang sebagai editor';
+
+  @override
+  String get bejelujorMembersInviteViewer => 'Undang sebagai penonton';
+
+  @override
+  String get bejelujorMembersInviteCreated => 'Link undangan siap dibagikan';
+
+  @override
+  String get bejelujorMembersListSection => 'Anggota';
+
+  @override
+  String get bejelujorMembersRoleOwner => 'Pemilik';
+
+  @override
+  String get bejelujorMembersRoleEditor => 'Editor';
+
+  @override
+  String get bejelujorMembersRoleViewer => 'Penonton';
+
+  @override
+  String get bejelujorMembersRevokeTitle => 'Cabut akses?';
+
+  @override
+  String get bejelujorMembersRevokeBody =>
+      'Orang ini tidak bisa sync silsilah lagi dari akunnya.';
+
+  @override
+  String get bejelujorMembersRevokeConfirm => 'Cabut';
+
+  @override
+  String get bejelujorMembersOfflineOnly =>
+      'Anggota hanya untuk silsilah Mode Cloud.';
+
+  @override
+  String get bejelujorMembersErrorGeneric =>
+      'Gagal memuat anggota. Coba lagi nanti ya.';
+
+  @override
+  String get bejelujorMembersErrorForbidden =>
+      'Hanya pemilik yang bisa mengelola undangan.';
+
+  @override
+  String get bejelujorMembersInviteExpired =>
+      'Undangan sudah kedaluwarsa. Minta link baru ya.';
+
+  @override
+  String get bejelujorMembersInviteMissing =>
+      'Undangan tidak ditemukan atau sudah dicabut.';
+
+  @override
+  String get bejelujorMembersLoginRequired =>
+      'Login dulu untuk menerima undangan.';
+
+  @override
+  String get bejelujorMembersAcceptTitle => 'Terima undangan';
+
+  @override
+  String get bejelujorMembersAcceptBody =>
+      'Kamu diundang bergabung ke silsilah keluarga. Setelah diterima, silsilah muncul di daftar kamu.';
+
+  @override
+  String get bejelujorMembersAcceptAction => 'Terima undangan';
+
+  @override
+  String get bejelujorMembersAcceptBusy => 'Menerima...';
+
+  @override
+  String get bejelujorMembersAcceptDone => 'Kamu sudah bergabung.';
+
+  @override
+  String get bejelujorMembersAlreadyOwner => 'Kamu sudah pemilik silsilah ini.';
+
+  @override
   String get bejelujorSyncSyncing => 'Menyinkronkan';
 
   @override
@@ -25985,6 +26065,86 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorGoOnlineErrorGeneric =>
       'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
+
+  @override
+  String get bejelujorMembersTitle => 'Anggota silsilah';
+
+  @override
+  String get bejelujorMembersInviteSection => 'Undang keluarga';
+
+  @override
+  String get bejelujorMembersInviteEditor => 'Undang sebagai editor';
+
+  @override
+  String get bejelujorMembersInviteViewer => 'Undang sebagai penonton';
+
+  @override
+  String get bejelujorMembersInviteCreated => 'Link undangan siap dibagikan';
+
+  @override
+  String get bejelujorMembersListSection => 'Anggota';
+
+  @override
+  String get bejelujorMembersRoleOwner => 'Pemilik';
+
+  @override
+  String get bejelujorMembersRoleEditor => 'Editor';
+
+  @override
+  String get bejelujorMembersRoleViewer => 'Penonton';
+
+  @override
+  String get bejelujorMembersRevokeTitle => 'Cabut akses?';
+
+  @override
+  String get bejelujorMembersRevokeBody =>
+      'Orang ini tidak bisa sync silsilah lagi dari akunnya.';
+
+  @override
+  String get bejelujorMembersRevokeConfirm => 'Cabut';
+
+  @override
+  String get bejelujorMembersOfflineOnly =>
+      'Anggota hanya untuk silsilah Mode Cloud.';
+
+  @override
+  String get bejelujorMembersErrorGeneric =>
+      'Gagal memuat anggota. Coba lagi nanti ya.';
+
+  @override
+  String get bejelujorMembersErrorForbidden =>
+      'Hanya pemilik yang bisa mengelola undangan.';
+
+  @override
+  String get bejelujorMembersInviteExpired =>
+      'Undangan sudah kedaluwarsa. Minta link baru ya.';
+
+  @override
+  String get bejelujorMembersInviteMissing =>
+      'Undangan tidak ditemukan atau sudah dicabut.';
+
+  @override
+  String get bejelujorMembersLoginRequired =>
+      'Login dulu untuk menerima undangan.';
+
+  @override
+  String get bejelujorMembersAcceptTitle => 'Terima undangan';
+
+  @override
+  String get bejelujorMembersAcceptBody =>
+      'Kamu diundang bergabung ke silsilah keluarga. Setelah diterima, silsilah muncul di daftar kamu.';
+
+  @override
+  String get bejelujorMembersAcceptAction => 'Terima undangan';
+
+  @override
+  String get bejelujorMembersAcceptBusy => 'Menerima...';
+
+  @override
+  String get bejelujorMembersAcceptDone => 'Kamu sudah bergabung.';
+
+  @override
+  String get bejelujorMembersAlreadyOwner => 'Kamu sudah pemilik silsilah ini.';
 
   @override
   String get bejelujorSyncSyncing => 'Menyinkronkan';

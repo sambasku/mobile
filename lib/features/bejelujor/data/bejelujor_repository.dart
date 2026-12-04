@@ -61,7 +61,7 @@ class BejelujorRepository {
     final rows = await _raw.rawQuery('''
 SELECT t.id, t.title, t.created_at, t.updated_at, t.sync_opt_in,
        t.viewport_scale, t.viewport_dx, t.viewport_dy, t.focal_person_id,
-       t.owner_user_id, t.storage_mode,
+       t.owner_user_id, t.storage_mode, t.my_role,
        COUNT(p.id) AS person_count
 FROM trees t
 LEFT JOIN persons p ON p.tree_id = t.id AND p.deleted_at IS NULL
@@ -141,6 +141,42 @@ ORDER BY t.updated_at DESC
     );
     if (rows.isEmpty) return null;
     return _treeFromRow(rows.first);
+  }
+
+  /// Stub lokal setelah terima undangan (belum ada baris tree di HP ini).
+  /// [ownerUserId] = akun yang menyimpan cache (bukan harus owner server).
+  Future<void> ensureOnlineStub({
+    required String treeId,
+    required String? ownerUserId,
+    required String myRole,
+    String title = 'Silsilah',
+  }) async {
+    final existing = await getTree(treeId);
+    if (existing != null) {
+      await _raw.update(
+        'trees',
+        {
+          'storage_mode': 'online',
+          'my_role': myRole,
+          if (ownerUserId != null) 'owner_user_id': ownerUserId,
+        },
+        where: 'id = ?',
+        whereArgs: [treeId],
+      );
+      return;
+    }
+    final now = _nowIso();
+    await _raw.insert('trees', {
+      'id': treeId,
+      'title': title,
+      'created_at': now,
+      'updated_at': now,
+      'sync_opt_in': 0,
+      'owner_user_id': ownerUserId,
+      'storage_mode': 'online',
+      'my_role': myRole,
+      'remote_rev': 0,
+    });
   }
 
   /// Ganti judul. Silsilah online juga mengirim op `tree` ke server.
@@ -2002,6 +2038,7 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
     storageMode: row['storage_mode'] == 'online'
         ? BejelujorStorageMode.online
         : BejelujorStorageMode.local,
+    myRole: row['my_role']?.toString(),
   );
 
   /// Silsilah lama (tanpa pemilik) dipasangkan sekali ke akun yang pertama

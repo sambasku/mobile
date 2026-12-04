@@ -17263,6 +17263,150 @@ abstract class AppLocalizations {
   /// **'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.'**
   String get bejelujorGoOnlineErrorGeneric;
 
+  /// Judul halaman anggota silsilah online.
+  ///
+  /// In id, this message translates to:
+  /// **'Anggota silsilah'**
+  String get bejelujorMembersTitle;
+
+  /// No description provided for @bejelujorMembersInviteSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Undang keluarga'**
+  String get bejelujorMembersInviteSection;
+
+  /// Buat link undangan peran editor.
+  ///
+  /// In id, this message translates to:
+  /// **'Undang sebagai editor'**
+  String get bejelujorMembersInviteEditor;
+
+  /// Buat link undangan peran penonton.
+  ///
+  /// In id, this message translates to:
+  /// **'Undang sebagai penonton'**
+  String get bejelujorMembersInviteViewer;
+
+  /// No description provided for @bejelujorMembersInviteCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'Link undangan siap dibagikan'**
+  String get bejelujorMembersInviteCreated;
+
+  /// No description provided for @bejelujorMembersListSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Anggota'**
+  String get bejelujorMembersListSection;
+
+  /// No description provided for @bejelujorMembersRoleOwner.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemilik'**
+  String get bejelujorMembersRoleOwner;
+
+  /// No description provided for @bejelujorMembersRoleEditor.
+  ///
+  /// In id, this message translates to:
+  /// **'Editor'**
+  String get bejelujorMembersRoleEditor;
+
+  /// No description provided for @bejelujorMembersRoleViewer.
+  ///
+  /// In id, this message translates to:
+  /// **'Penonton'**
+  String get bejelujorMembersRoleViewer;
+
+  /// No description provided for @bejelujorMembersRevokeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cabut akses?'**
+  String get bejelujorMembersRevokeTitle;
+
+  /// No description provided for @bejelujorMembersRevokeBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang ini tidak bisa sync silsilah lagi dari akunnya.'**
+  String get bejelujorMembersRevokeBody;
+
+  /// No description provided for @bejelujorMembersRevokeConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Cabut'**
+  String get bejelujorMembersRevokeConfirm;
+
+  /// No description provided for @bejelujorMembersOfflineOnly.
+  ///
+  /// In id, this message translates to:
+  /// **'Anggota hanya untuk silsilah Mode Cloud.'**
+  String get bejelujorMembersOfflineOnly;
+
+  /// No description provided for @bejelujorMembersErrorGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat anggota. Coba lagi nanti ya.'**
+  String get bejelujorMembersErrorGeneric;
+
+  /// No description provided for @bejelujorMembersErrorForbidden.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya pemilik yang bisa mengelola undangan.'**
+  String get bejelujorMembersErrorForbidden;
+
+  /// No description provided for @bejelujorMembersInviteExpired.
+  ///
+  /// In id, this message translates to:
+  /// **'Undangan sudah kedaluwarsa. Minta link baru ya.'**
+  String get bejelujorMembersInviteExpired;
+
+  /// No description provided for @bejelujorMembersInviteMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Undangan tidak ditemukan atau sudah dicabut.'**
+  String get bejelujorMembersInviteMissing;
+
+  /// No description provided for @bejelujorMembersLoginRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Login dulu untuk menerima undangan.'**
+  String get bejelujorMembersLoginRequired;
+
+  /// No description provided for @bejelujorMembersAcceptTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Terima undangan'**
+  String get bejelujorMembersAcceptTitle;
+
+  /// Penjelasan singkat sebelum menerima undangan.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu diundang bergabung ke silsilah keluarga. Setelah diterima, silsilah muncul di daftar kamu.'**
+  String get bejelujorMembersAcceptBody;
+
+  /// No description provided for @bejelujorMembersAcceptAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Terima undangan'**
+  String get bejelujorMembersAcceptAction;
+
+  /// No description provided for @bejelujorMembersAcceptBusy.
+  ///
+  /// In id, this message translates to:
+  /// **'Menerima...'**
+  String get bejelujorMembersAcceptBusy;
+
+  /// No description provided for @bejelujorMembersAcceptDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah bergabung.'**
+  String get bejelujorMembersAcceptDone;
+
+  /// No description provided for @bejelujorMembersAlreadyOwner.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah pemilik silsilah ini.'**
+  String get bejelujorMembersAlreadyOwner;
+
   /// No description provided for @bejelujorSyncSyncing.
   ///
   /// In id, this message translates to:

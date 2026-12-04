@@ -163,6 +163,7 @@ class BejelujorTree {
     this.focalPersonId,
     this.ownerUserId,
     this.storageMode = BejelujorStorageMode.local,
+    this.myRole,
   });
 
   final String id;
@@ -178,6 +179,9 @@ class BejelujorTree {
 
   /// Akun pemilik. Null = dibuat saat belum login, hanya terlihat saat tamu.
   final String? ownerUserId;
+
+  /// Peran sync lokal: `owner` | `editor` | `viewer`. Null kalau belum online.
+  final String? myRole;
 }
 
 /// Satu baris daftar silsilah: pohon plus jumlah orang di dalamnya.

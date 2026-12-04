@@ -196,6 +196,12 @@ class BejelujorTreePage extends HookConsumerWidget {
                   onGoOnline: _canGoOnline(graph, ref)
                       ? () => startGoOnlineFlow(context, ref, graph.tree.id)
                       : null,
+                  onMembers:
+                      graph.tree.storageMode == BejelujorStorageMode.online
+                      ? () => context.push(
+                          BejelujorRouter.membersPath(graph.tree.id),
+                        )
+                      : null,
                 ),
                 if (syncStatus.asData?.value case final status?)
                   Positioned(

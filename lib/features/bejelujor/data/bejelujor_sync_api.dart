@@ -124,6 +124,32 @@ class BejelujorPushResult {
   final List<({String opId, String code})> rejected;
 }
 
+class BejelujorTreeMember {
+  const BejelujorTreeMember({
+    required this.userId,
+    required this.role,
+    required this.joinedAt,
+  });
+
+  final String userId;
+  final String role;
+  final String joinedAt;
+}
+
+class BejelujorTreeInvite {
+  const BejelujorTreeInvite({
+    required this.token,
+    required this.role,
+    required this.expiresAt,
+    required this.url,
+  });
+
+  final String token;
+  final String role;
+  final String expiresAt;
+  final String url;
+}
+
 /// Klien `/api/v1/bejelujor/trees`. Error dipetakan ke [BejelujorSyncException].
 class BejelujorSyncApi {
   BejelujorSyncApi(this._dio);
@@ -186,6 +212,61 @@ class BejelujorSyncApi {
 
   Future<void> deleteTree(String treeId) => _guard(() async {
     await _dio.delete<Map<String, dynamic>>('$_base/trees/${_id(treeId)}');
+  });
+
+  Future<List<BejelujorTreeMember>> listMembers(String treeId) =>
+      _guard(() async {
+        final res = await _dio.get<Map<String, dynamic>>(
+          '$_base/trees/${_id(treeId)}/members',
+        );
+        final members = _data(res)['members'];
+        if (members is! List) throw BejelujorSyncException('INVALID_RESPONSE');
+        return [
+          for (final m in members)
+            BejelujorTreeMember(
+              userId: (m as Map)['user_id'] as String,
+              role: m['role'] as String,
+              joinedAt: m['joined_at'] as String? ?? '',
+            ),
+        ];
+      });
+
+  Future<BejelujorTreeInvite> createInvite({
+    required String treeId,
+    required String role,
+  }) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/invites',
+      data: {'role': role},
+    );
+    final data = _data(res);
+    return BejelujorTreeInvite(
+      token: data['token'] as String,
+      role: data['role'] as String,
+      expiresAt: data['expires_at'] as String,
+      url: data['url'] as String,
+    );
+  });
+
+  Future<({String treeId, String role})> acceptInvite(String token) =>
+      _guard(() async {
+        final res = await _dio.post<Map<String, dynamic>>(
+          '$_base/invites/${_id(token)}/accept',
+        );
+        final data = _data(res);
+        return (
+          treeId: data['tree_id'] as String,
+          role: data['role'] as String,
+        );
+      });
+
+  Future<void> revokeMember({
+    required String treeId,
+    required String userId,
+  }) => _guard(() async {
+    await _dio.delete<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/members/${_id(userId)}',
+    );
   });
 
   String _id(String treeId) => Uri.encodeComponent(treeId);

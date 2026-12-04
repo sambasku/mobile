@@ -64,4 +64,17 @@ void main() {
     expect(row['name'], 'Pak A');
     expect(row['sex'], 'M');
   });
+
+  test('ensureOnlineStub menyimpan my_role dan mode online', () async {
+    await repo.ensureOnlineStub(
+      treeId: '01BJINVITESTUB000000000001',
+      ownerUserId: 'u2',
+      myRole: 'editor',
+      title: 'Undangan',
+    );
+    final tree = await repo.getTree('01BJINVITESTUB000000000001');
+    expect(tree?.storageMode, BejelujorStorageMode.online);
+    expect(tree?.myRole, 'editor');
+    expect(tree?.ownerUserId, 'u2');
+  });
 }
