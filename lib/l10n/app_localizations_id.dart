@@ -10060,6 +10060,24 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal membuat buku keturunan';
 
   @override
+  String get bejelujorFanChartAction => 'Bagan kipas';
+
+  @override
+  String get bejelujorFanChartTitle => 'Bagan kipas';
+
+  @override
+  String bejelujorFanChartGenerations(int count) {
+    return '$count gen';
+  }
+
+  @override
+  String get bejelujorFanChartMissingFocal =>
+      'Orang fokus tidak ada di silsilah ini';
+
+  @override
+  String get bejelujorFanChartEmpty => 'Belum ada data untuk digambar';
+
+  @override
   String bejelujorKinSpouse(String name) {
     return 'Pasangan: $name';
   }
@@ -26346,6 +26364,24 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorDescendantBookShareFailed =>
       'Gagal membuat buku keturunan';
+
+  @override
+  String get bejelujorFanChartAction => 'Bagan kipas';
+
+  @override
+  String get bejelujorFanChartTitle => 'Bagan kipas';
+
+  @override
+  String bejelujorFanChartGenerations(int count) {
+    return '$count gen';
+  }
+
+  @override
+  String get bejelujorFanChartMissingFocal =>
+      'Orang fokus tidak ada di silsilah ini';
+
+  @override
+  String get bejelujorFanChartEmpty => 'Belum ada data untuk digambar';
 
   @override
   String bejelujorKinSpouse(String name) {

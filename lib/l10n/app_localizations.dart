@@ -17941,6 +17941,36 @@ abstract class AppLocalizations {
   /// **'Gagal membuat buku keturunan'**
   String get bejelujorDescendantBookShareFailed;
 
+  /// Menu orang: buka ancestor fan chart.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagan kipas'**
+  String get bejelujorFanChartAction;
+
+  /// No description provided for @bejelujorFanChartTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagan kipas'**
+  String get bejelujorFanChartTitle;
+
+  /// Chip kedalaman leluhur fan chart.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} gen'**
+  String bejelujorFanChartGenerations(int count);
+
+  /// No description provided for @bejelujorFanChartMissingFocal.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang fokus tidak ada di silsilah ini'**
+  String get bejelujorFanChartMissingFocal;
+
+  /// No description provided for @bejelujorFanChartEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data untuk digambar'**
+  String get bejelujorFanChartEmpty;
+
   /// Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.
   ///
   /// In id, this message translates to:

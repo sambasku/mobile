@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -9,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../bejelujor_router.dart';
 import '../../domain/bejelujor_descendant_book.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_person_lifespan.dart';
@@ -156,6 +158,18 @@ Future<void> showBejelujorPersonMenu(
                   );
                 },
                 child: Text(l10n.bejelujorDescendantBookAction),
+              ),
+              const Gap(8),
+              FButton(
+                variant: FButtonVariant.ghost,
+                onPress: () {
+                  Navigator.pop(sheetContext);
+                  if (!context.mounted) return;
+                  context.push(
+                    BejelujorRouter.fanPath(treeId, person.id),
+                  );
+                },
+                child: Text(l10n.bejelujorFanChartAction),
               ),
               const Gap(8),
               FButton(

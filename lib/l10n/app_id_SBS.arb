@@ -4484,6 +4484,20 @@
     "description": "Menu orang: buat markdown Modified Register lalu share."
   },
   "bejelujorDescendantBookShareFailed": "Gagal membuat buku keturunan",
+  "bejelujorFanChartAction": "Bagan kipas",
+  "@bejelujorFanChartAction": {
+    "description": "Menu orang: buka ancestor fan chart."
+  },
+  "bejelujorFanChartTitle": "Bagan kipas",
+  "bejelujorFanChartGenerations": "{count} gen",
+  "@bejelujorFanChartGenerations": {
+    "description": "Chip kedalaman leluhur fan chart.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorFanChartMissingFocal": "Orang fokus tidak ada di silsilah ini",
+  "bejelujorFanChartEmpty": "Belum ada data untuk digambar",
   "bejelujorKinSpouse": "Pasangan: {name}",
   "bejelujorKinSpouseGoPov": "Lihat silsilah {name}",
   "bejelujorEventBirth": "Lahir",
