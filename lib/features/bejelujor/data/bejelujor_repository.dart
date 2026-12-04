@@ -61,7 +61,7 @@ class BejelujorRepository {
     final rows = await _raw.rawQuery('''
 SELECT t.id, t.title, t.created_at, t.updated_at, t.sync_opt_in,
        t.viewport_scale, t.viewport_dx, t.viewport_dy, t.focal_person_id,
-       t.owner_user_id,
+       t.owner_user_id, t.storage_mode,
        COUNT(p.id) AS person_count
 FROM trees t
 LEFT JOIN persons p ON p.tree_id = t.id AND p.deleted_at IS NULL
