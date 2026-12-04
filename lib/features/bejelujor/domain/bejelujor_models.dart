@@ -93,6 +93,27 @@ class BejelujorContact {
   final String updatedAt;
 }
 
+/// Petuturan panggilan kekerabatan Sambas per orang (Paklong, Maklong, dsb).
+/// Berbeda dari nickname: ini sapaan sopan konteks adat, dan satu orang
+/// boleh punya banyak. Hanya tampil di detail orang, tidak di kartu kanvas.
+class BejelujorAppellation {
+  const BejelujorAppellation({
+    required this.id,
+    required this.treeId,
+    required this.personId,
+    required this.value,
+    required this.sortOrder,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String personId;
+  final String value;
+  final int sortOrder;
+  final String updatedAt;
+}
+
 enum BejelujorEventType { birth, death, marriage }
 
 extension BejelujorEventTypeWire on BejelujorEventType {
@@ -278,6 +299,7 @@ class BejelujorGraphSnapshot {
     required this.events,
     this.primaryPhotoByPersonId = const {},
     this.contacts = const [],
+    this.appellations = const [],
   });
 
   final BejelujorTree tree;
@@ -292,9 +314,17 @@ class BejelujorGraphSnapshot {
   /// Kontak yang diketik manual. Bukan buku telepon perangkat.
   final List<BejelujorContact> contacts;
 
+  /// Petuturan panggilan kekerabatan (free text, multi-baris per orang).
+  final List<BejelujorAppellation> appellations;
+
   List<BejelujorContact> contactsOf(String personId) => [
     for (final contact in contacts)
       if (contact.personId == personId) contact,
+  ];
+
+  List<BejelujorAppellation> appellationsOf(String personId) => [
+    for (final a in appellations)
+      if (a.personId == personId) a,
   ];
 
   BejelujorPerson? personById(String id) {

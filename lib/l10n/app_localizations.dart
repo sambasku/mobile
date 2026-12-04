@@ -10141,12 +10141,6 @@ abstract class AppLocalizations {
   /// **'Masuk'**
   String get authLoginAction;
 
-  /// Label tombol masuk lewat Facebook
-  ///
-  /// In id, this message translates to:
-  /// **'Masuk dengan Facebook'**
-  String get authFacebookLogin;
-
   /// Awalan kalimat menuju halaman daftar
   ///
   /// In id, this message translates to:
@@ -10302,12 +10296,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Daftar dengan Google'**
   String get authRegisterWithGoogle;
-
-  /// Label tombol daftar lewat Facebook
-  ///
-  /// In id, this message translates to:
-  /// **'Daftar dengan Facebook'**
-  String get authRegisterWithFacebook;
 
   /// Label tombol daftar lewat GitHub
   ///
@@ -10561,12 +10549,6 @@ abstract class AppLocalizations {
   /// **'Tidak bisa masuk dengan Google. Coba lagi.'**
   String get authGoogleFailed;
 
-  /// Kegagalan umum Facebook Sign-In
-  ///
-  /// In id, this message translates to:
-  /// **'Tidak bisa masuk dengan Facebook. Coba lagi.'**
-  String get authFacebookFailed;
-
   /// Konfigurasi GitHub OAuth belum lengkap
   ///
   /// In id, this message translates to:
@@ -10644,12 +10626,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal terhubung ke server. Coba lagi dalam beberapa saat.'**
   String get authServerUnreachable;
-
-  /// Konfigurasi Facebook Sign-In belum lengkap
-  ///
-  /// In id, this message translates to:
-  /// **'Masuk dengan Facebook belum siap di perangkat ini.'**
-  String get authFacebookUnavailable;
 
   /// Chip kategori feed: semua aktivitas
   ///
@@ -11802,6 +11778,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Akun dihapus'**
   String get deleteAccountDone;
+
+  /// Error bila hapus akun Apple tanpa authorization_code
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi Sign in with Apple dulu sebelum menghapus akun.'**
+  String get deleteAccountAppleReauthRequired;
+
+  /// User batal sheet Apple saat hapus akun
+  ///
+  /// In id, this message translates to:
+  /// **'Penghapusan dibatalkan. Sign in with Apple dibutuhkan untuk akun ini.'**
+  String get deleteAccountAppleReauthCanceled;
 
   /// Judul halaman akun terhubung
   ///
@@ -17526,6 +17514,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lainnya'**
   String get bejelujorContactOther;
+
+  /// Judul bagian petuturan panggilan kekerabatan Sambas (Paklong, Maklong, dsb.) di form edit orang.
+  ///
+  /// In id, this message translates to:
+  /// **'Panggilan'**
+  String get bejelujorAppellationsSection;
+
+  /// Keterangan singkat di atas daftar panggilan
+  ///
+  /// In id, this message translates to:
+  /// **'Petuturan kekerabatan khas Sambas, contoh: Paklong, Maklong, Pakngah. Boleh lebih dari satu.'**
+  String get bejelujorAppellationsHint;
+
+  /// Hint input panggilan satu baris
+  ///
+  /// In id, this message translates to:
+  /// **'Panggilan (mis. Paklong)'**
+  String get bejelujorAppellationsValueHint;
+
+  /// Tombol tambah panggilan baru
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah panggilan'**
+  String get bejelujorAppellationsAdd;
+
+  /// Label semantic hapus satu panggilan
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus panggilan'**
+  String get bejelujorAppellationsRemove;
 
   /// No description provided for @bejelujorSave.
   ///

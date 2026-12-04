@@ -277,6 +277,7 @@ class BejelujorTreePage extends HookConsumerWidget {
         spouses: graph.spousesOf(person.id),
         marriages: graph.marriagesOf(person.id),
         contacts: graph.contactsOf(person.id),
+        appellations: graph.appellationsOf(person.id),
         onChanged: () => _onGraphChanged(ref),
       ),
     );

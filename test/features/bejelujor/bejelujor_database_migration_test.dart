@@ -190,4 +190,49 @@ void main() {
       );
     });
   });
+
+  group('BejelujorDatabase skema v4 (petuturan panggilan)', () {
+    test('instalasi baru punya tabel person_appellations dengan tombstone',
+        () async {
+      final db = await BejelujorDatabase.openInMemoryForTest();
+      addTearDown(() => db.raw.close());
+
+      expect(await _tableExists(db.raw, 'person_appellations'), isTrue);
+      final cols = await _columns(db.raw, 'person_appellations');
+      expect(
+        cols,
+        containsAll([
+          'id',
+          'tree_id',
+          'person_id',
+          'value',
+          'sort_order',
+          'updated_at',
+          'deleted_at',
+        ]),
+      );
+    });
+
+    test('upgrade v3 ke v4 menambah tabel person_appellations', () async {
+      final raw = await openDatabase(
+        inMemoryDatabasePath,
+        version: 3,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+        onCreate: (db, _) async {
+          // Pakai jalur migrasi penuh dari skema kosong ke v3.
+          for (final sql in _v2Statements) {
+            await db.execute(sql);
+          }
+          await BejelujorDatabase.migrateSchema(db, 2, 3);
+        },
+      );
+      addTearDown(() => raw.close());
+
+      expect(await _tableExists(raw, 'person_appellations'), isFalse);
+      await BejelujorDatabase.migrateSchema(raw, 3, 4);
+      expect(await _tableExists(raw, 'person_appellations'), isTrue);
+    });
+  });
 }

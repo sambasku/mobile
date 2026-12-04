@@ -9,7 +9,7 @@ class BejelujorDatabase {
 
   final Database _db;
   static const _dbName = 'bejelujor.db';
-  static const _schemaVersion = 3;
+  static const _schemaVersion = 4;
 
   static Completer<Database>? _opening;
 
@@ -177,6 +177,7 @@ CREATE TABLE person_contacts (
 );
 ''');
     await _addV3Schema(db);
+    await _addV4Schema(db);
   }
 
   static Future<void> _migrate(Database db, int targetVersion) async {
@@ -197,6 +198,9 @@ CREATE TABLE IF NOT EXISTS bejelujor_meta (
     }
     if (targetVersion == 3) {
       await _addV3Schema(db);
+    }
+    if (targetVersion == 4) {
+      await _addV4Schema(db);
     }
   }
 
@@ -233,6 +237,29 @@ CREATE TABLE IF NOT EXISTS sync_outbox (
 ''');
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_outbox_tree ON sync_outbox(tree_id, created_at);',
+    );
+  }
+
+  /// Tabel petuturan panggilan kekerabatan per orang (Phase 0 Bejelujur pro).
+  /// Multi-baris free text, tombstone sinkron dengan `person_appellations`
+  /// online di server (`bj_person_appellations`).
+  static Future<void> _addV4Schema(Database db) async {
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS person_appellations (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  person_id TEXT NOT NULL,
+  value TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE,
+  FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE
+);
+''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_person_appellations_tree_person '
+      'ON person_appellations(tree_id, person_id);',
     );
   }
 }

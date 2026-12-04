@@ -27,6 +27,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     required this.spouses,
     this.marriages = const {},
     this.contacts = const [],
+    this.appellations = const [],
     required this.onChanged,
   });
 
@@ -45,6 +46,9 @@ class BejelujorPersonSheet extends HookConsumerWidget {
 
   /// Kontak yang sudah tersimpan. Diedit sebagai teks, bukan buku telepon.
   final List<BejelujorContact> contacts;
+
+  /// Petuturan panggilan kekerabatan (free text, detail-only).
+  final List<BejelujorAppellation> appellations;
   final VoidCallback onChanged;
 
   @override
@@ -74,6 +78,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
         useRef<List<({BejelujorContactKind kind, String value})> Function()?>(
           null,
         );
+    final readAppellations = useRef<List<String> Function()?>(null);
 
     final album = useState<List<BejelujorMedia>>(const []);
     final marriageReaders = useRef(
@@ -322,6 +327,11 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           treeId: treeId,
           personId: person.id,
           contacts: readContacts.value?.call() ?? const [],
+        );
+        await repo.replacePersonAppellations(
+          treeId: treeId,
+          personId: person.id,
+          values: readAppellations.value?.call() ?? const [],
         );
         onChanged();
         if (context.mounted) Navigator.pop(context);
@@ -740,6 +750,13 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                               ),
                           ],
                           const Gap(8),
+                          _AppellationEditor(
+                            l10n: l10n,
+                            initial: appellations,
+                            enabled: !busy.value,
+                            bind: (reader) => readAppellations.value = reader,
+                          ),
+                          const Gap(8),
                           _ContactEditor(
                             l10n: l10n,
                             initial: contacts,
@@ -1098,4 +1115,112 @@ String _contactKindLabel(AppLocalizations l10n, BejelujorContactKind kind) {
     BejelujorContactKind.website => l10n.bejelujorContactWebsite,
     BejelujorContactKind.other => l10n.bejelujorContactOther,
   };
+}
+
+/// Editor petuturan panggilan kekerabatan Sambas (Paklong, Maklong, dsb.).
+/// Multi-baris free text. Hanya tampil di detail orang; tidak pernah di
+/// kartu kanvas (tree node card). Pola identik `_ContactEditor` tapi tanpa
+/// jenis - hanya nilai teks, tanpa cap panjang (server cap 60).
+class _AppellationEditor extends HookWidget {
+  const _AppellationEditor({
+    required this.l10n,
+    required this.initial,
+    required this.enabled,
+    required this.bind,
+  });
+
+  final AppLocalizations l10n;
+  final List<BejelujorAppellation> initial;
+  final bool enabled;
+  final void Function(List<String> Function() read) bind;
+
+  @override
+  Widget build(BuildContext context) {
+    final controllers = useRef<List<TextEditingController>?>(null);
+    final tick = useState(0);
+    controllers.value ??= [
+      for (final a in initial) TextEditingController(text: a.value),
+    ];
+    useEffect(() {
+      return () {
+        for (final c in controllers.value ?? const <TextEditingController>[]) {
+          c.dispose();
+        }
+      };
+    }, const []);
+
+    bind(() => [for (final c in controllers.value!) c.text]);
+
+    final theme = context.theme;
+    final rows = controllers.value!;
+    final generation = tick.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          key: ValueKey('bejelujor-appellations-$generation'),
+          l10n.bejelujorAppellationsSection,
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        Text(
+          l10n.bejelujorAppellationsHint,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        for (final controller in rows) ...[
+          const Gap(8),
+          Row(
+            children: [
+              Expanded(
+                child: FTextField(
+                  enabled: enabled,
+                  control: FTextFieldControl.managed(
+                    controller: controller,
+                    onChange: (_) {},
+                  ),
+                  hint: l10n.bejelujorAppellationsValueHint,
+                ),
+              ),
+              const Gap(8),
+              Semantics(
+                button: true,
+                label: l10n.bejelujorAppellationsRemove,
+                child: GestureDetector(
+                  onTap: enabled
+                      ? () {
+                          controller.dispose();
+                          controllers.value = [
+                            for (final row in rows)
+                              if (!identical(row, controller)) row,
+                          ];
+                          tick.value++;
+                        }
+                      : null,
+                  child: Icon(
+                    FLucideIcons.trash2,
+                    size: 18,
+                    color: theme.colors.destructive,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+        const Gap(8),
+        FButton(
+          variant: FButtonVariant.ghost,
+          onPress: enabled
+              ? () {
+                  controllers.value = [...rows, TextEditingController()];
+                  tick.value++;
+                }
+              : null,
+          child: Text(l10n.bejelujorAppellationsAdd),
+        ),
+      ],
+    );
+  }
 }

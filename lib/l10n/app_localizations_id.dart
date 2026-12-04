@@ -5818,9 +5818,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get authLoginAction => 'Masuk';
 
   @override
-  String get authFacebookLogin => 'Masuk dengan Facebook';
-
-  @override
   String get authNoAccountPrefix => 'Belum punya akun? ';
 
   @override
@@ -5900,9 +5897,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authRegisterWithGoogle => 'Daftar dengan Google';
-
-  @override
-  String get authRegisterWithFacebook => 'Daftar dengan Facebook';
 
   @override
   String get authRegisterWithGithub => 'Daftar dengan GitHub';
@@ -6050,10 +6044,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get authGoogleFailed => 'Tidak bisa masuk dengan Google. Coba lagi.';
 
   @override
-  String get authFacebookFailed =>
-      'Tidak bisa masuk dengan Facebook. Coba lagi.';
-
-  @override
   String get authGithubUnavailable =>
       'Masuk dengan GitHub belum siap di perangkat ini. Coba lagi dalam beberapa saat.';
 
@@ -6094,10 +6084,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get authServerUnreachable =>
       'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get authFacebookUnavailable =>
-      'Masuk dengan Facebook belum siap di perangkat ini.';
 
   @override
   String get feedCategoryAll => 'Semua';
@@ -6712,6 +6698,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'Akun dihapus';
+
+  @override
+  String get deleteAccountAppleReauthRequired =>
+      'Konfirmasi Sign in with Apple dulu sebelum menghapus akun.';
+
+  @override
+  String get deleteAccountAppleReauthCanceled =>
+      'Penghapusan dibatalkan. Sign in with Apple dibutuhkan untuk akun ini.';
 
   @override
   String get linkedAccountsTitle => 'Akun Terhubung';
@@ -9796,6 +9790,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorContactOther => 'Lainnya';
+
+  @override
+  String get bejelujorAppellationsSection => 'Panggilan';
+
+  @override
+  String get bejelujorAppellationsHint =>
+      'Petuturan kekerabatan khas Sambas, contoh: Paklong, Maklong, Pakngah. Boleh lebih dari satu.';
+
+  @override
+  String get bejelujorAppellationsValueHint => 'Panggilan (mis. Paklong)';
+
+  @override
+  String get bejelujorAppellationsAdd => 'Tambah panggilan';
+
+  @override
+  String get bejelujorAppellationsRemove => 'Hapus panggilan';
 
   @override
   String get bejelujorSave => 'Simpan';
@@ -21888,9 +21898,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get authLoginAction => 'Masuk';
 
   @override
-  String get authFacebookLogin => 'Masuk dengan Facebook';
-
-  @override
   String get authNoAccountPrefix => 'Belum punya akun? ';
 
   @override
@@ -21970,9 +21977,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get authRegisterWithGoogle => 'Daftar dengan Google';
-
-  @override
-  String get authRegisterWithFacebook => 'Daftar dengan Facebook';
 
   @override
   String get authRegisterWithGithub => 'Daftar dengan GitHub';
@@ -22120,10 +22124,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get authGoogleFailed => 'Tidak bisa masuk dengan Google. Coba lagi.';
 
   @override
-  String get authFacebookFailed =>
-      'Tidak bisa masuk dengan Facebook. Coba lagi.';
-
-  @override
   String get authGithubUnavailable =>
       'Masuk dengan GitHub belum siap di perangkat ini. Coba lagi dalam beberapa saat.';
 
@@ -22164,10 +22164,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get authServerUnreachable =>
       'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get authFacebookUnavailable =>
-      'Masuk dengan Facebook belum siap di perangkat ini.';
 
   @override
   String get feedCategoryAll => 'Semua';
@@ -22782,6 +22778,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get deleteAccountDone => 'Akun dihapus';
+
+  @override
+  String get deleteAccountAppleReauthRequired =>
+      'Konfirmasi Sign in with Apple dulu sebelum menghapus akun.';
+
+  @override
+  String get deleteAccountAppleReauthCanceled =>
+      'Penghapusan dibatalkan. Sign in with Apple dibutuhkan untuk akun ini.';
 
   @override
   String get linkedAccountsTitle => 'Akun Terhubung';
@@ -25866,6 +25870,22 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorContactOther => 'Lainnya';
+
+  @override
+  String get bejelujorAppellationsSection => 'Panggilan';
+
+  @override
+  String get bejelujorAppellationsHint =>
+      'Petuturan kekerabatan khas Sambas, contoh: Paklong, Maklong, Pakngah. Boleh lebih darik satu.';
+
+  @override
+  String get bejelujorAppellationsValueHint => 'Panggilan (mis. Paklong)';
+
+  @override
+  String get bejelujorAppellationsAdd => 'Tambah panggilan';
+
+  @override
+  String get bejelujorAppellationsRemove => 'Hapus panggilan';
 
   @override
   String get bejelujorSave => 'Simpan';
