@@ -28,6 +28,8 @@ class BejelujorSyncEngine {
 
   final _notices = StreamController<String>.broadcast();
   final _activity = StreamController<String>.broadcast();
+  final _conflicts =
+      StreamController<({String treeId, List<BejelujorPushConflict> items})>.broadcast();
   final _running = <String, int>{};
   final _timers = <String, Timer>{};
   Future<void> _tail = Future<void>.value();
@@ -37,6 +39,10 @@ class BejelujorSyncEngine {
 
   /// treeId setiap kali pull atau flush mulai dan selesai.
   Stream<String> get activity => _activity.stream;
+
+  /// Konflik LWW dari push (Phase 5C). UI tampilkan banner + diff.
+  Stream<({String treeId, List<BejelujorPushConflict> items})> get conflicts =>
+      _conflicts.stream;
 
   /// True selama pull atau flush untuk [treeId] berjalan.
   bool isSyncing(String treeId) => (_running[treeId] ?? 0) > 0;
@@ -97,6 +103,7 @@ class BejelujorSyncEngine {
     _timers.clear();
     _notices.close();
     _activity.close();
+    _conflicts.close();
   }
 
   Future<T> _serial<T>(Future<T> Function() task) {
@@ -191,6 +198,9 @@ class BejelujorSyncEngine {
           for (final code in result.rejected.map((r) => r.code).toSet()) {
             _notices.add(code);
           }
+        }
+        if (result.conflicted.isNotEmpty && !_conflicts.isClosed) {
+          _conflicts.add((treeId: treeId, items: result.conflicted));
         }
       }
       if (repull) {

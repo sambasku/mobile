@@ -4354,6 +4354,18 @@
   "bejelujorHistoryRestoreConfirm": "Kembalikan",
   "bejelujorHistoryRestoreDone": "Versi sebelumnya dikembalikan.",
   "bejelujorHistoryRestoreFailed": "Gagal mengembalikan versi. Coba lagi.",
+  "bejelujorConflictBanner": "{count, plural, =1{1 perubahan bertabrakan dengan edit lain} other{{count} perubahan bertabrakan dengan edit lain}}",
+  "@bejelujorConflictBanner": {
+    "description": "Banner konflik LWW setelah push.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorConflictBannerHint": "Ketuk untuk pilih field. Default tetap versi server menang.",
+  "bejelujorConflictDiffTitle": "Perubahan bertabrakan",
+  "bejelujorDiffMine": "Dari HP ini",
+  "bejelujorDiffTheirs": "Di server",
+  "bejelujorDiffApply": "Terapkan pilihan",
   "bejelujorDeleteTreeOnlineBody": "Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.",
   "@bejelujorDeleteTreeOnlineBody": {
     "description": "Peringatan hapus silsilah yang Mode Cloud."

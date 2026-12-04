@@ -17431,6 +17431,42 @@ abstract class AppLocalizations {
   /// **'Gagal mengembalikan versi. Coba lagi.'**
   String get bejelujorHistoryRestoreFailed;
 
+  /// Banner konflik LWW setelah push.
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =1{1 perubahan bertabrakan dengan edit lain} other{{count} perubahan bertabrakan dengan edit lain}}'**
+  String bejelujorConflictBanner(int count);
+
+  /// No description provided for @bejelujorConflictBannerHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk pilih field. Default tetap versi server menang.'**
+  String get bejelujorConflictBannerHint;
+
+  /// No description provided for @bejelujorConflictDiffTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan bertabrakan'**
+  String get bejelujorConflictDiffTitle;
+
+  /// No description provided for @bejelujorDiffMine.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari HP ini'**
+  String get bejelujorDiffMine;
+
+  /// No description provided for @bejelujorDiffTheirs.
+  ///
+  /// In id, this message translates to:
+  /// **'Di server'**
+  String get bejelujorDiffTheirs;
+
+  /// No description provided for @bejelujorDiffApply.
+  ///
+  /// In id, this message translates to:
+  /// **'Terapkan pilihan'**
+  String get bejelujorDiffApply;
+
   /// Peringatan hapus silsilah yang Mode Cloud.
   ///
   /// In id, this message translates to:

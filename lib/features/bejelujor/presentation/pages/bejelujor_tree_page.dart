@@ -22,6 +22,7 @@ import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
 import '../widgets/bejelujor_add_relation_flow.dart';
 import '../widgets/bejelujor_delete_person_flow.dart';
+import '../widgets/bejelujor_field_diff_sheet.dart';
 import '../widgets/bejelujor_fork_flow.dart';
 import '../widgets/bejelujor_go_offline_flow.dart';
 import '../widgets/bejelujor_go_online_flow.dart';
@@ -34,6 +35,7 @@ import '../widgets/bejelujor_sync_indicator.dart';
 import '../widgets/bejelujor_tree_overlay_bar.dart';
 import '../widgets/bejelujor_tree_view_switcher.dart';
 import '../../data/bejelujor_sync_api.dart';
+import 'package:ulid/ulid.dart';
 
 class BejelujorTreePage extends HookConsumerWidget {
   const BejelujorTreePage({super.key, required this.treeId});
@@ -48,6 +50,7 @@ class BejelujorTreePage extends HookConsumerWidget {
     final listSearchFocus = useFocusNode();
     final focusPersonRequest = useMemoized(() => ValueNotifier<String?>(null));
     final canvasSelectedPersonId = useState<String?>(null);
+    final conflictItems = useState<List<BejelujorPushConflict>?>(null);
     final graphAsync = ref.watch(bejelujorGraphProvider(treeId));
     final syncStatus = ref.watch(bejelujorSyncStatusProvider(treeId));
     final isOnline =
@@ -65,6 +68,21 @@ class BejelujorTreePage extends HookConsumerWidget {
             .then((engine) => engine.syncNow(treeId)),
       );
       return null;
+    }, [treeId, isOnline]);
+
+    useEffect(() {
+      if (!isOnline) return null;
+      StreamSubscription<({String treeId, List<BejelujorPushConflict> items})>?
+      sub;
+      unawaited(
+        ref.read(bejelujorSyncEngineProvider.future).then((engine) {
+          sub = engine.conflicts.listen((event) {
+            if (event.treeId != treeId) return;
+            conflictItems.value = event.items;
+          });
+        }),
+      );
+      return () => sub?.cancel();
     }, [treeId, isOnline]);
 
     final overlayDark = Theme.of(context).brightness == Brightness.dark;
@@ -217,6 +235,73 @@ class BejelujorTreePage extends HookConsumerWidget {
                     right: 0,
                     child: Center(
                       child: BejelujorSyncIndicator(status: status),
+                    ),
+                  ),
+                if (conflictItems.value case final conflicts?)
+                  Positioned(
+                    top: listTop + 36,
+                    left: 12,
+                    right: 12,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: FTile(
+                        title: Text(
+                          l10n.bejelujorConflictBanner(conflicts.length),
+                        ),
+                        subtitle: Text(l10n.bejelujorConflictBannerHint),
+                        onPress: () async {
+                          final first = conflicts.first;
+                          final picked = await showBejelujorFieldDiffSheet(
+                            context: context,
+                            title: l10n.bejelujorConflictDiffTitle,
+                            mine: first.mine,
+                            theirs: first.theirs,
+                            mineLabel: l10n.bejelujorDiffMine,
+                            theirsLabel: l10n.bejelujorDiffTheirs,
+                          );
+                          if (picked == null || !context.mounted) return;
+                          try {
+                            final api = ref.read(bejelujorSyncApiProvider);
+                            final engine = await ref.read(
+                              bejelujorSyncEngineProvider.future,
+                            );
+                            final isLink = first.entity == 'family_child';
+                            final parts = isLink
+                                ? first.id.split('|')
+                                : const <String>[];
+                            await api.push(treeId, [
+                              BejelujorSyncOp(
+                                opId: Ulid().toString(),
+                                entity: first.entity,
+                                action: 'upsert',
+                                id: isLink ? null : first.id,
+                                familyId: isLink && parts.length == 2
+                                    ? parts[0]
+                                    : null,
+                                personId: isLink && parts.length == 2
+                                    ? parts[1]
+                                    : null,
+                                baseRev: 0,
+                                fields: picked,
+                              ),
+                            ]);
+                            await engine.pull(treeId);
+                            conflictItems.value = null;
+                            _onGraphChanged(ref);
+                          } catch (e) {
+                            if (context.mounted) {
+                              await showAppErrorSheet(
+                                context,
+                                message: e.toString(),
+                              );
+                            }
+                          }
+                        },
+                        suffix: IconButton(
+                          onPressed: () => conflictItems.value = null,
+                          icon: const Icon(FLucideIcons.x, size: 16),
+                        ),
+                      ),
                     ),
                   ),
                 Positioned(

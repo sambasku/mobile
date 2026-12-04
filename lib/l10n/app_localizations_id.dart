@@ -9754,6 +9754,33 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal mengembalikan versi. Coba lagi.';
 
   @override
+  String bejelujorConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perubahan bertabrakan dengan edit lain',
+      one: '1 perubahan bertabrakan dengan edit lain',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorConflictBannerHint =>
+      'Ketuk untuk pilih field. Default tetap versi server menang.';
+
+  @override
+  String get bejelujorConflictDiffTitle => 'Perubahan bertabrakan';
+
+  @override
+  String get bejelujorDiffMine => 'Dari HP ini';
+
+  @override
+  String get bejelujorDiffTheirs => 'Di server';
+
+  @override
+  String get bejelujorDiffApply => 'Terapkan pilihan';
+
+  @override
   String get bejelujorDeleteTreeOnlineBody =>
       'Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.';
 
@@ -26255,6 +26282,33 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorHistoryRestoreFailed =>
       'Gagal mengembalikan versi. Coba lagi.';
+
+  @override
+  String bejelujorConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perubahan bertabrakan dengan edit lain',
+      one: '1 perubahan bertabrakan dengan edit lain',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorConflictBannerHint =>
+      'Ketuk untuk pilih field. Default tetap versi server menang.';
+
+  @override
+  String get bejelujorConflictDiffTitle => 'Perubahan bertabrakan';
+
+  @override
+  String get bejelujorDiffMine => 'Dari HP ini';
+
+  @override
+  String get bejelujorDiffTheirs => 'Di server';
+
+  @override
+  String get bejelujorDiffApply => 'Terapkan pilihan';
 
   @override
   String get bejelujorDeleteTreeOnlineBody =>

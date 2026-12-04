@@ -112,16 +112,32 @@ class BejelujorPullResult {
   final Map<String, List<Map<String, Object?>>> rows;
 }
 
+class BejelujorPushConflict {
+  const BejelujorPushConflict({
+    required this.entity,
+    required this.id,
+    required this.mine,
+    required this.theirs,
+  });
+
+  final String entity;
+  final String id;
+  final Map<String, Object?> mine;
+  final Map<String, Object?> theirs;
+}
+
 class BejelujorPushResult {
   const BejelujorPushResult({
     required this.rev,
     required this.applied,
     required this.rejected,
+    this.conflicted = const [],
   });
 
   final int rev;
   final List<String> applied;
   final List<({String opId, String code})> rejected;
+  final List<BejelujorPushConflict> conflicted;
 }
 
 class BejelujorTreeMember {
@@ -200,12 +216,24 @@ class BejelujorSyncApi {
           },
         );
         final data = _data(res);
+        final conflictedRaw = data['conflicted'];
         return BejelujorPushResult(
           rev: (data['rev'] as num).toInt(),
           applied: (data['applied'] as List).cast<String>(),
           rejected: [
             for (final r in data['rejected'] as List)
               (opId: (r as Map)['op_id'] as String, code: r['code'] as String),
+          ],
+          conflicted: [
+            for (final c in (conflictedRaw as List?) ?? const [])
+              BejelujorPushConflict(
+                entity: (c as Map)['entity'] as String,
+                id: c['id'] as String,
+                mine: Map<String, Object?>.from((c['mine'] as Map?) ?? const {}),
+                theirs: Map<String, Object?>.from(
+                  (c['theirs'] as Map?) ?? const {},
+                ),
+              ),
           ],
         );
       });
