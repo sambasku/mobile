@@ -9781,6 +9781,45 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorDiffApply => 'Terapkan pilihan';
 
   @override
+  String get bejelujorMergeAction => 'Gabungkan duplikat';
+
+  @override
+  String get bejelujorMergeCandidatesTitle => 'Kemungkinan duplikat';
+
+  @override
+  String get bejelujorMergeCandidatesHint =>
+      'Skor dari nama, tahun lahir, dan orang tua. Gabungan menempel data ke orang yang dipertahankan.';
+
+  @override
+  String get bejelujorMergeCandidatesEmpty =>
+      'Tidak ada pasangan mirip (skor ≥ 70) untuk orang ini.';
+
+  @override
+  String bejelujorMergeScore(int score) {
+    return 'Skor $score';
+  }
+
+  @override
+  String get bejelujorMergeDiffTitle => 'Pilih data yang dipertahankan';
+
+  @override
+  String get bejelujorMergeConfirmTitle => 'Gabungkan orang ini?';
+
+  @override
+  String bejelujorMergeConfirmBody(String keep, String discard) {
+    return '$keep tetap ada. $discard dihapus; keluarga, peristiwa, dan foto dipindahkan ke $keep.';
+  }
+
+  @override
+  String get bejelujorMergeConfirmAction => 'Gabungkan';
+
+  @override
+  String get bejelujorMergeDone => 'Orang digabung.';
+
+  @override
+  String get bejelujorMergeFailed => 'Gagal menggabungkan. Coba lagi.';
+
+  @override
   String get bejelujorDeleteTreeOnlineBody =>
       'Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.';
 
@@ -26309,6 +26348,45 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorDiffApply => 'Terapkan pilihan';
+
+  @override
+  String get bejelujorMergeAction => 'Gabungkan duplikat';
+
+  @override
+  String get bejelujorMergeCandidatesTitle => 'Kemungkinan duplikat';
+
+  @override
+  String get bejelujorMergeCandidatesHint =>
+      'Skor dari nama, tahun lahir, dan orang tua. Gabungan menempel data ke orang yang dipertahankan.';
+
+  @override
+  String get bejelujorMergeCandidatesEmpty =>
+      'Tidak ada pasangan mirip (skor ≥ 70) untuk orang ini.';
+
+  @override
+  String bejelujorMergeScore(int score) {
+    return 'Skor $score';
+  }
+
+  @override
+  String get bejelujorMergeDiffTitle => 'Pilih data yang dipertahankan';
+
+  @override
+  String get bejelujorMergeConfirmTitle => 'Gabungkan orang ini?';
+
+  @override
+  String bejelujorMergeConfirmBody(String keep, String discard) {
+    return '$keep tetap ada. $discard dihapus; keluarga, peristiwa, dan foto dipindahkan ke $keep.';
+  }
+
+  @override
+  String get bejelujorMergeConfirmAction => 'Gabungkan';
+
+  @override
+  String get bejelujorMergeDone => 'Orang digabung.';
+
+  @override
+  String get bejelujorMergeFailed => 'Gagal menggabungkan. Coba lagi.';
 
   @override
   String get bejelujorDeleteTreeOnlineBody =>

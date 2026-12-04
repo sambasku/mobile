@@ -17467,6 +17467,72 @@ abstract class AppLocalizations {
   /// **'Terapkan pilihan'**
   String get bejelujorDiffApply;
 
+  /// Menu orang: buka kandidat merge skor ≥ 70.
+  ///
+  /// In id, this message translates to:
+  /// **'Gabungkan duplikat'**
+  String get bejelujorMergeAction;
+
+  /// Judul sheet daftar pasangan orang mirip.
+  ///
+  /// In id, this message translates to:
+  /// **'Kemungkinan duplikat'**
+  String get bejelujorMergeCandidatesTitle;
+
+  /// No description provided for @bejelujorMergeCandidatesHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor dari nama, tahun lahir, dan orang tua. Gabungan menempel data ke orang yang dipertahankan.'**
+  String get bejelujorMergeCandidatesHint;
+
+  /// No description provided for @bejelujorMergeCandidatesEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada pasangan mirip (skor ≥ 70) untuk orang ini.'**
+  String get bejelujorMergeCandidatesEmpty;
+
+  /// Subtitle skor kandidat merge.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor {score}'**
+  String bejelujorMergeScore(int score);
+
+  /// No description provided for @bejelujorMergeDiffTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih data yang dipertahankan'**
+  String get bejelujorMergeDiffTitle;
+
+  /// No description provided for @bejelujorMergeConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Gabungkan orang ini?'**
+  String get bejelujorMergeConfirmTitle;
+
+  /// Konfirmasi merge: keep dipertahankan, discard dihapus.
+  ///
+  /// In id, this message translates to:
+  /// **'{keep} tetap ada. {discard} dihapus; keluarga, peristiwa, dan foto dipindahkan ke {keep}.'**
+  String bejelujorMergeConfirmBody(String keep, String discard);
+
+  /// No description provided for @bejelujorMergeConfirmAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Gabungkan'**
+  String get bejelujorMergeConfirmAction;
+
+  /// No description provided for @bejelujorMergeDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang digabung.'**
+  String get bejelujorMergeDone;
+
+  /// No description provided for @bejelujorMergeFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menggabungkan. Coba lagi.'**
+  String get bejelujorMergeFailed;
+
   /// Peringatan hapus silsilah yang Mode Cloud.
   ///
   /// In id, this message translates to:

@@ -15,6 +15,7 @@ import '../../domain/bejelujor_person_lifespan.dart';
 import 'bejelujor_add_relation_flow.dart';
 import 'bejelujor_delete_person_flow.dart';
 import 'bejelujor_kinship_flow.dart';
+import 'bejelujor_merge_flow.dart';
 import 'bejelujor_person_photo.dart';
 import 'bejelujor_person_sheet.dart';
 
@@ -169,6 +170,23 @@ Future<void> showBejelujorPersonMenu(
                   );
                 },
                 child: Text(l10n.bejelujorFanChartAction),
+              ),
+              const Gap(8),
+              FButton(
+                variant: FButtonVariant.ghost,
+                onPress: () async {
+                  Navigator.pop(sheetContext);
+                  if (!context.mounted) return;
+                  await showBejelujorMergeCandidatesSheet(
+                    context,
+                    ref,
+                    treeId: treeId,
+                    graph: graph,
+                    focusPersonId: person.id,
+                    onMerged: onGraphChanged,
+                  );
+                },
+                child: Text(l10n.bejelujorMergeAction),
               ),
               const Gap(8),
               FButton(

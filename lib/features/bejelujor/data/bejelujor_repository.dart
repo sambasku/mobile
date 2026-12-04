@@ -1317,6 +1317,271 @@ ORDER BY t.updated_at DESC
     await deletePerson(treeId, personId);
   }
 
+  /// Gabung [discardId] ke [keepId]: field keep dari [fields], retarget relasi,
+  /// lalu hapus discard. Outbox online ikut (reversible via history setelah push).
+  Future<void> mergePersons({
+    required String treeId,
+    required String keepId,
+    required String discardId,
+    Map<String, Object?>? fields,
+  }) async {
+    if (keepId == discardId) {
+      throw ArgumentError('keep dan discard harus beda orang');
+    }
+    final now = _nowIso();
+    await _raw.transaction((txn) async {
+      final keepRows = await txn.query(
+        'persons',
+        where: 'id = ? AND tree_id = ? AND deleted_at IS NULL',
+        whereArgs: [keepId, treeId],
+        limit: 1,
+      );
+      final discardRows = await txn.query(
+        'persons',
+        where: 'id = ? AND tree_id = ? AND deleted_at IS NULL',
+        whereArgs: [discardId, treeId],
+        limit: 1,
+      );
+      if (keepRows.isEmpty || discardRows.isEmpty) {
+        throw StateError('orang keep/discard tidak ada di tree ini');
+      }
+
+      if (fields != null && fields.isNotEmpty) {
+        final allowed = <String>{
+          'name',
+          'given',
+          'surname',
+          'prefix',
+          'suffix',
+          'nickname',
+          'sex',
+          'is_living',
+          'notes',
+        };
+        final values = <String, Object?>{
+          for (final e in fields.entries)
+            if (allowed.contains(e.key)) e.key: e.value,
+          'updated_at': now,
+        };
+        if (values.length > 1) {
+          await txn.update(
+            'persons',
+            values,
+            where: 'id = ?',
+            whereArgs: [keepId],
+          );
+          final enqueueFields = Map<String, Object?>.from(values)
+            ..remove('updated_at');
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'person',
+            entityKey: keepId,
+            action: 'upsert',
+            fields: enqueueFields,
+          );
+        }
+      }
+
+      // family_children: pindah ke keep, skip bila keep sudah anak family itu.
+      final childLinks = await txn.query(
+        'family_children',
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [discardId],
+      );
+      for (final link in childLinks) {
+        final famId = link['family_id']!.toString();
+        final pedigree = link['pedigree']?.toString() ?? 'birth';
+        final sortOrder = (link['sort_order'] as num?)?.toInt() ?? 0;
+        final keepLink = await txn.query(
+          'family_children',
+          where: 'family_id = ? AND person_id = ? AND deleted_at IS NULL',
+          whereArgs: [famId, keepId],
+          limit: 1,
+        );
+        await txn.delete(
+          'family_children',
+          where: 'family_id = ? AND person_id = ?',
+          whereArgs: [famId, discardId],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'family_child',
+          entityKey: '$famId|$discardId',
+          action: 'delete',
+        );
+        if (keepLink.isEmpty) {
+          await txn.insert('family_children', {
+            'family_id': famId,
+            'person_id': keepId,
+            'pedigree': pedigree,
+            'sort_order': sortOrder,
+          });
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'family_child',
+            entityKey: '$famId|$keepId',
+            action: 'upsert',
+            fields: {'pedigree': pedigree, 'sort_order': sortOrder},
+          );
+        }
+      }
+
+      // families: partner slot discard → keep (hindari A menikah A).
+      final families = await txn.query(
+        'families',
+        where:
+            'tree_id = ? AND (partner1_id = ? OR partner2_id = ?) AND deleted_at IS NULL',
+        whereArgs: [treeId, discardId, discardId],
+      );
+      for (final fam in families) {
+        final famId = fam['id']!.toString();
+        var p1 = fam['partner1_id']?.toString();
+        var p2 = fam['partner2_id']?.toString();
+        final fieldsFam = <String, Object?>{};
+        if (p1 == discardId) {
+          p1 = (p2 == keepId) ? null : keepId;
+          fieldsFam['partner1_id'] = p1;
+        }
+        if (p2 == discardId) {
+          p2 = (p1 == keepId) ? null : keepId;
+          fieldsFam['partner2_id'] = p2;
+        }
+        if (fieldsFam.isEmpty) continue;
+        await txn.update(
+          'families',
+          {...fieldsFam, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [famId],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'family',
+          entityKey: famId,
+          action: 'upsert',
+          fields: fieldsFam,
+        );
+      }
+
+      // events: retarget; tipe sama di keep → hapus milik discard.
+      final events = await txn.query(
+        'events',
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [discardId],
+      );
+      for (final ev in events) {
+        final evId = ev['id']!.toString();
+        final type = ev['type']?.toString() ?? '';
+        final keepEv = type.isEmpty
+            ? const <Map<String, Object?>>[]
+            : await txn.query(
+                'events',
+                where:
+                    'tree_id = ? AND person_id = ? AND type = ? AND deleted_at IS NULL',
+                whereArgs: [treeId, keepId, type],
+                limit: 1,
+              );
+        if (keepEv.isNotEmpty) {
+          await txn.delete('events', where: 'id = ?', whereArgs: [evId]);
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'event',
+            entityKey: evId,
+            action: 'delete',
+          );
+        } else {
+          await txn.update(
+            'events',
+            {'person_id': keepId, 'updated_at': now},
+            where: 'id = ?',
+            whereArgs: [evId],
+          );
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'event',
+            entityKey: evId,
+            action: 'upsert',
+            fields: {
+              'person_id': keepId,
+              'type': type,
+              'date_text': ev['date_text'],
+              'date_kind': ev['date_kind'],
+              'date_from': ev['date_from'],
+              'date_to': ev['date_to'],
+              'place': ev['place'],
+            },
+          );
+        }
+      }
+
+      // media + contacts: lokal (belum entity outbox).
+      await txn.update(
+        'media',
+        {'person_id': keepId, 'updated_at': now},
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [discardId],
+      );
+      await txn.update(
+        'person_contacts',
+        {'person_id': keepId, 'updated_at': now},
+        where: 'person_id = ?',
+        whereArgs: [discardId],
+      );
+
+      final appellations = await txn.query(
+        'person_appellations',
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [discardId],
+      );
+      for (final row in appellations) {
+        final id = row['id']!.toString();
+        await txn.update(
+          'person_appellations',
+          {'person_id': keepId, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'appellation',
+          entityKey: id,
+          action: 'upsert',
+          fields: {
+            'person_id': keepId,
+            'value': row['value'],
+            'sort_order': row['sort_order'],
+          },
+        );
+      }
+
+      await txn.delete('persons', where: 'id = ?', whereArgs: [discardId]);
+      await _enqueue(
+        txn,
+        treeId: treeId,
+        entity: 'person',
+        entityKey: discardId,
+        action: 'delete',
+      );
+    });
+
+    final tree = await getTree(treeId);
+    if (tree?.focalPersonId == discardId) {
+      await _raw.update(
+        'trees',
+        {'focal_person_id': keepId, 'updated_at': _nowIso()},
+        where: 'id = ?',
+        whereArgs: [treeId],
+      );
+    }
+    await _touchTree(treeId);
+  }
+
   /// Simpan / pakai ulang tempat dari hasil Nominatim (dedupe OSM per tree).
   Future<BejelujorPlace> upsertPlaceFromHit({
     required String treeId,

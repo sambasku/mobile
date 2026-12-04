@@ -7686,6 +7686,36 @@
   "bejelujorDiffMine": "Dari HP ini",
   "bejelujorDiffTheirs": "Di server",
   "bejelujorDiffApply": "Terapkan pilihan",
+  "bejelujorMergeAction": "Gabungkan duplikat",
+  "@bejelujorMergeAction": {
+    "description": "Menu orang: buka kandidat merge skor ≥ 70."
+  },
+  "bejelujorMergeCandidatesTitle": "Kemungkinan duplikat",
+  "@bejelujorMergeCandidatesTitle": {
+    "description": "Judul sheet daftar pasangan orang mirip."
+  },
+  "bejelujorMergeCandidatesHint": "Skor dari nama, tahun lahir, dan orang tua. Gabungan menempel data ke orang yang dipertahankan.",
+  "bejelujorMergeCandidatesEmpty": "Tidak ada pasangan mirip (skor ≥ 70) untuk orang ini.",
+  "bejelujorMergeScore": "Skor {score}",
+  "@bejelujorMergeScore": {
+    "description": "Subtitle skor kandidat merge.",
+    "placeholders": {
+      "score": { "type": "int" }
+    }
+  },
+  "bejelujorMergeDiffTitle": "Pilih data yang dipertahankan",
+  "bejelujorMergeConfirmTitle": "Gabungkan orang ini?",
+  "bejelujorMergeConfirmBody": "{keep} tetap ada. {discard} dihapus; keluarga, peristiwa, dan foto dipindahkan ke {keep}.",
+  "@bejelujorMergeConfirmBody": {
+    "description": "Konfirmasi merge: keep dipertahankan, discard dihapus.",
+    "placeholders": {
+      "keep": { "type": "String" },
+      "discard": { "type": "String" }
+    }
+  },
+  "bejelujorMergeConfirmAction": "Gabungkan",
+  "bejelujorMergeDone": "Orang digabung.",
+  "bejelujorMergeFailed": "Gagal menggabungkan. Coba lagi.",
   "bejelujorDeleteTreeOnlineBody": "Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.",
   "@bejelujorDeleteTreeOnlineBody": {
     "description": "Peringatan hapus silsilah yang Mode Cloud."
