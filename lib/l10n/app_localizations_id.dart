@@ -10422,6 +10422,47 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorEventDeath => 'Meninggal';
 
   @override
+  String get bejelujorLifeEventsSection => 'Peristiwa';
+
+  @override
+  String get bejelujorLifeEventsHint =>
+      'Catat lulus, kerja, penghargaan, atau peristiwa lain.';
+
+  @override
+  String get bejelujorEventGraduation => 'Lulus sekolah / kuliah';
+
+  @override
+  String get bejelujorEventOccupation => 'Mulai kerja';
+
+  @override
+  String get bejelujorEventAward => 'Mendapat penghargaan';
+
+  @override
+  String get bejelujorEventOther => 'Lainnya';
+
+  @override
+  String get bejelujorLifeEventTitleHintGrad =>
+      'Nama sekolah / kampus (opsional)';
+
+  @override
+  String get bejelujorLifeEventTitleHintOccu => 'Nama pekerjaan (opsional)';
+
+  @override
+  String get bejelujorLifeEventTitleHintEven => 'Jenis peristiwa (wajib)';
+
+  @override
+  String get bejelujorLifeEventTitleRequired => 'Isi judul peristiwa dulu.';
+
+  @override
+  String get bejelujorLifeEventsAdd => 'Tambah peristiwa';
+
+  @override
+  String get bejelujorLifeEventsRemove => 'Hapus';
+
+  @override
+  String get bejelujorLifeEventsPickType => 'Pilih jenis peristiwa';
+
+  @override
   String get bejelujorEventDateHint => 'Tanggal (opsional)';
 
   @override
@@ -27069,6 +27110,47 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorEventDeath => 'Meninggal';
+
+  @override
+  String get bejelujorLifeEventsSection => 'Peristiwa';
+
+  @override
+  String get bejelujorLifeEventsHint =>
+      'Catat lulus, kerja, penghargaan, atau peristiwa lain.';
+
+  @override
+  String get bejelujorEventGraduation => 'Lulus sekolah / kuliah';
+
+  @override
+  String get bejelujorEventOccupation => 'Mulai kerja';
+
+  @override
+  String get bejelujorEventAward => 'Mendapat penghargaan';
+
+  @override
+  String get bejelujorEventOther => 'Lainnya';
+
+  @override
+  String get bejelujorLifeEventTitleHintGrad =>
+      'Nama sekolah / kampus (opsional)';
+
+  @override
+  String get bejelujorLifeEventTitleHintOccu => 'Nama pekerjaan (opsional)';
+
+  @override
+  String get bejelujorLifeEventTitleHintEven => 'Jenis peristiwa (wajib)';
+
+  @override
+  String get bejelujorLifeEventTitleRequired => 'Isi judul peristiwa dulu.';
+
+  @override
+  String get bejelujorLifeEventsAdd => 'Tambah peristiwa';
+
+  @override
+  String get bejelujorLifeEventsRemove => 'Hapus';
+
+  @override
+  String get bejelujorLifeEventsPickType => 'Pilih jenis peristiwa';
 
   @override
   String get bejelujorEventDateHint => 'Tanggal (opsional)';

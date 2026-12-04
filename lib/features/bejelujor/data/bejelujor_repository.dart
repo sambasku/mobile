@@ -286,6 +286,7 @@ ORDER BY t.updated_at DESC
           'person_id': mapPerson(row['person_id']),
           'family_id': mapFamily(row['family_id']),
           'type': row['type'],
+          'title': row['title'],
           'date_text': row['date_text'],
           'date_kind': row['date_kind'],
           'date_from': row['date_from'],
@@ -1484,7 +1485,10 @@ ORDER BY t.updated_at DESC
                 whereArgs: [treeId, keepId, type],
                 limit: 1,
               );
-        if (keepEv.isNotEmpty) {
+        // Singleton GEDCOM: birt/deat/marr. Life events (grad/occu/even) multi.
+        final singleton =
+            type == 'birt' || type == 'deat' || type == 'marr';
+        if (singleton && keepEv.isNotEmpty) {
           await txn.delete('events', where: 'id = ?', whereArgs: [evId]);
           await _enqueue(
             txn,
@@ -1509,6 +1513,7 @@ ORDER BY t.updated_at DESC
             fields: {
               'person_id': keepId,
               'type': type,
+              'title': ev['title'],
               'date_text': ev['date_text'],
               'date_kind': ev['date_kind'],
               'date_from': ev['date_from'],
@@ -1765,6 +1770,143 @@ ORDER BY t.updated_at DESC
         );
       });
     }
+    await _touchTree(treeId);
+  }
+
+  /// Draft peristiwa hidup (GRAD/OCCU/EVEN) untuk [replacePersonLifeEvents].
+  ///
+  /// [id] null = baris baru. [type] wajib life-event. [title] wajib bila `even`.
+  static const lifeEventTitleMax = 80;
+
+  Future<void> replacePersonLifeEvents({
+    required String treeId,
+    required String personId,
+    required List<
+      ({
+        String? id,
+        BejelujorEventType type,
+        String? title,
+        String? dateText,
+        String? dateKind,
+        String? dateFrom,
+        String? dateTo,
+        String? place,
+        String? placeId,
+      })
+    >
+    items,
+  }) async {
+    for (final item in items) {
+      if (!item.type.isLifeEvent) {
+        throw ArgumentError('type bukan life event: ${item.type.wire}');
+      }
+      final title = item.title?.trim();
+      if (item.type == BejelujorEventType.even &&
+          (title == null || title.isEmpty)) {
+        throw ArgumentError('EVEN wajib punya title (GEDCOM TYPE)');
+      }
+      if (title != null && title.length > lifeEventTitleMax) {
+        throw ArgumentError('title maks $lifeEventTitleMax karakter');
+      }
+    }
+
+    final existing = await _raw.query(
+      'events',
+      where:
+          'tree_id = ? AND person_id = ? AND type IN (?, ?, ?) AND deleted_at IS NULL',
+      whereArgs: [
+        treeId,
+        personId,
+        BejelujorEventType.graduation.wire,
+        BejelujorEventType.occupation.wire,
+        BejelujorEventType.even.wire,
+      ],
+    );
+    final keepIds = <String>{
+      for (final item in items)
+        if (item.id != null && item.id!.isNotEmpty) item.id!,
+    };
+    final now = _nowIso();
+
+    await _raw.transaction((txn) async {
+      for (final row in existing) {
+        final id = row['id']!.toString();
+        if (keepIds.contains(id)) continue;
+        await txn.delete('events', where: 'id = ?', whereArgs: [id]);
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'event',
+          entityKey: id,
+          action: 'delete',
+        );
+      }
+
+      for (final item in items) {
+        final title = item.title?.trim();
+        final date = item.dateText?.trim();
+        final kind = item.dateKind?.trim();
+        final from = item.dateFrom?.trim();
+        final to = item.dateTo?.trim();
+        final plac = item.place?.trim();
+        final pid = item.placeId?.trim();
+        final values = <String, Object?>{
+          'type': item.type.wire,
+          'title': (title == null || title.isEmpty) ? null : title,
+          'date_text': (date == null || date.isEmpty) ? null : date,
+          'date_kind': (kind == null || kind.isEmpty) ? null : kind,
+          'date_from': (from == null || from.isEmpty) ? null : from,
+          'date_to': (to == null || to.isEmpty) ? null : to,
+          'place': (plac == null || plac.isEmpty) ? null : plac,
+          'place_id': (pid == null || pid.isEmpty) ? null : pid,
+          'updated_at': now,
+        };
+        final fields = <String, Object?>{
+          'person_id': personId,
+          'type': item.type.wire,
+          'title': values['title'],
+          'date_text': values['date_text'],
+          'date_kind': values['date_kind'],
+          'date_from': values['date_from'],
+          'date_to': values['date_to'],
+          'place': values['place'],
+        };
+
+        final existingId = item.id?.trim();
+        if (existingId != null && existingId.isNotEmpty) {
+          await txn.update(
+            'events',
+            values,
+            where: 'id = ? AND tree_id = ?',
+            whereArgs: [existingId, treeId],
+          );
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'event',
+            entityKey: existingId,
+            action: 'upsert',
+            fields: fields,
+          );
+        } else {
+          final id = _newId();
+          await txn.insert('events', {
+            'id': id,
+            'tree_id': treeId,
+            'person_id': personId,
+            ...values,
+          });
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'event',
+            entityKey: id,
+            action: 'upsert',
+            fields: fields,
+          );
+        }
+      }
+    });
     await _touchTree(treeId);
   }
 
@@ -2568,6 +2710,7 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
     personId: row['person_id']?.toString(),
     familyId: row['family_id']?.toString(),
     type: BejelujorEventTypeWire.parse(row['type']!.toString()),
+    title: row['title']?.toString(),
     dateText: row['date_text']?.toString(),
     dateKind: BejelujorDateKind.tryParse(row['date_kind']?.toString()),
     dateFrom: row['date_from']?.toString(),

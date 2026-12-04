@@ -8109,6 +8109,22 @@
   },
   "bejelujorEventBirth": "Lahir",
   "bejelujorEventDeath": "Meninggal",
+  "bejelujorLifeEventsSection": "Peristiwa",
+  "@bejelujorLifeEventsSection": {
+    "description": "Section peristiwa hidup GEDCOM (GRAD/OCCU/EVEN) di person sheet."
+  },
+  "bejelujorLifeEventsHint": "Catat lulus, kerja, penghargaan, atau peristiwa lain.",
+  "bejelujorEventGraduation": "Lulus sekolah / kuliah",
+  "bejelujorEventOccupation": "Mulai kerja",
+  "bejelujorEventAward": "Mendapat penghargaan",
+  "bejelujorEventOther": "Lainnya",
+  "bejelujorLifeEventTitleHintGrad": "Nama sekolah / kampus (opsional)",
+  "bejelujorLifeEventTitleHintOccu": "Nama pekerjaan (opsional)",
+  "bejelujorLifeEventTitleHintEven": "Jenis peristiwa (wajib)",
+  "bejelujorLifeEventTitleRequired": "Isi judul peristiwa dulu.",
+  "bejelujorLifeEventsAdd": "Tambah peristiwa",
+  "bejelujorLifeEventsRemove": "Hapus",
+  "bejelujorLifeEventsPickType": "Pilih jenis peristiwa",
   "bejelujorEventDateHint": "Tanggal (opsional)",
   "bejelujorPlaceSearchAction": "Cari di peta",
   "@bejelujorPlaceSearchAction": {

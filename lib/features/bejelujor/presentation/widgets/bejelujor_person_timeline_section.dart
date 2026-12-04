@@ -52,6 +52,7 @@ class BejelujorPersonTimelineSection extends StatelessWidget {
     BejelujorTimelineKind.birth => FLucideIcons.baby,
     BejelujorTimelineKind.death => FLucideIcons.flower2,
     BejelujorTimelineKind.marriage => FLucideIcons.heart,
+    BejelujorTimelineKind.lifeEvent => FLucideIcons.calendar,
     BejelujorTimelineKind.photo => FLucideIcons.image,
   };
 
@@ -60,6 +61,12 @@ class BejelujorPersonTimelineSection extends StatelessWidget {
       BejelujorTimelineKind.birth => l10n.bejelujorEventBirth,
       BejelujorTimelineKind.death => l10n.bejelujorEventDeath,
       BejelujorTimelineKind.marriage => l10n.bejelujorEventMarriage,
+      BejelujorTimelineKind.lifeEvent => switch (item.caption) {
+        'grad' => l10n.bejelujorEventGraduation,
+        'occu' => l10n.bejelujorEventOccupation,
+        null || '' => l10n.bejelujorLifeEventsSection,
+        final t => t,
+      },
       BejelujorTimelineKind.photo => item.caption == null || item.caption!.isEmpty
           ? l10n.bejelujorTimelinePhoto
           : item.caption!,

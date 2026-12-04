@@ -108,6 +108,23 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           null,
         );
     final readAppellations = useRef<List<String> Function()?>(null);
+    final readLifeEvents =
+        useRef<
+          List<
+            ({
+              String? id,
+              BejelujorEventType type,
+              String? title,
+              String? dateText,
+              String? dateKind,
+              String? dateFrom,
+              String? dateTo,
+              String? place,
+              String? placeId,
+            })
+          >
+          Function()?
+        >(null);
 
     final album = useState<List<BejelujorMedia>>(const []);
     final marriageReaders = useRef(
@@ -579,6 +596,23 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           personId: person.id,
           values: readAppellations.value?.call() ?? const [],
         );
+        final lifeItems = readLifeEvents.value?.call() ?? const [];
+        for (final item in lifeItems) {
+          if (item.type == BejelujorEventType.even &&
+              (item.title == null || item.title!.trim().isEmpty)) {
+            if (!context.mounted) return;
+            await showAppErrorSheet(
+              context,
+              message: l10n.bejelujorLifeEventTitleRequired,
+            );
+            return;
+          }
+        }
+        await repo.replacePersonLifeEvents(
+          treeId: treeId,
+          personId: person.id,
+          items: lifeItems,
+        );
         onChanged();
         if (context.mounted) Navigator.pop(context);
       } finally {
@@ -1007,6 +1041,14 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                                 treeId: treeId,
                               ),
                           ],
+                          const Gap(8),
+                          _LifeEventEditor(
+                            l10n: l10n,
+                            treeId: treeId,
+                            initial: graph.lifeEventsOf(person.id),
+                            enabled: !busy.value,
+                            bind: (reader) => readLifeEvents.value = reader,
+                          ),
                           const Gap(8),
                           _AppellationEditor(
                             l10n: l10n,
@@ -1669,6 +1711,258 @@ class _AppellationEditor extends HookWidget {
                 }
               : null,
           child: Text(l10n.bejelujorAppellationsAdd),
+        ),
+      ],
+    );
+  }
+}
+
+enum _LifePreset { graduation, occupation, award, other }
+
+class _LifeDraft {
+  _LifeDraft({
+    this.id,
+    required this.type,
+    required this.preset,
+    required String title,
+    BejelujorEventDate? date,
+    BejelujorPlaceValue? place,
+  }) : titleCtrl = TextEditingController(text: title),
+       date = date ?? const BejelujorEventDate(),
+       place = place ?? const BejelujorPlaceValue(text: '');
+
+  final String? id;
+  BejelujorEventType type;
+  _LifePreset preset;
+  final TextEditingController titleCtrl;
+  BejelujorEventDate date;
+  BejelujorPlaceValue place;
+  BejelujorEventDate Function()? dateRead;
+
+  void dispose() => titleCtrl.dispose();
+}
+
+/// Peristiwa hidup multi-baris (GEDCOM GRAD / OCCU / EVEN).
+class _LifeEventEditor extends HookWidget {
+  const _LifeEventEditor({
+    required this.l10n,
+    required this.treeId,
+    required this.initial,
+    required this.enabled,
+    required this.bind,
+  });
+
+  final AppLocalizations l10n;
+  final String treeId;
+  final List<BejelujorEvent> initial;
+  final bool enabled;
+  final void Function(
+    List<
+      ({
+        String? id,
+        BejelujorEventType type,
+        String? title,
+        String? dateText,
+        String? dateKind,
+        String? dateFrom,
+        String? dateTo,
+        String? place,
+        String? placeId,
+      })
+    >
+    Function(),
+  )
+  bind;
+
+  static _LifePreset _presetOf(BejelujorEvent e) {
+    if (e.type == BejelujorEventType.graduation) {
+      return _LifePreset.graduation;
+    }
+    if (e.type == BejelujorEventType.occupation) {
+      return _LifePreset.occupation;
+    }
+    final t = e.title?.trim().toLowerCase() ?? '';
+    if (t == 'award' || t == 'penghargaan') return _LifePreset.award;
+    return _LifePreset.other;
+  }
+
+  static String _label(AppLocalizations l10n, _LifePreset p) => switch (p) {
+    _LifePreset.graduation => l10n.bejelujorEventGraduation,
+    _LifePreset.occupation => l10n.bejelujorEventOccupation,
+    _LifePreset.award => l10n.bejelujorEventAward,
+    _LifePreset.other => l10n.bejelujorEventOther,
+  };
+
+  static String _titleHint(AppLocalizations l10n, _LifePreset p) => switch (p) {
+    _LifePreset.graduation => l10n.bejelujorLifeEventTitleHintGrad,
+    _LifePreset.occupation => l10n.bejelujorLifeEventTitleHintOccu,
+    _LifePreset.award || _LifePreset.other =>
+      l10n.bejelujorLifeEventTitleHintEven,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final tick = useState(0);
+    final drafts = useRef<List<_LifeDraft>?>(null);
+    drafts.value ??= [
+      for (final e in initial)
+        _LifeDraft(
+          id: e.id,
+          type: e.type,
+          preset: _presetOf(e),
+          title: e.title ?? '',
+          date: e.structuredDate,
+          place: BejelujorPlaceValue(text: e.place ?? '', placeId: e.placeId),
+        ),
+    ];
+    useEffect(() {
+      return () {
+        for (final d in drafts.value ?? const <_LifeDraft>[]) {
+          d.dispose();
+        }
+      };
+    }, const []);
+
+    bind(() {
+      return [
+        for (final d in drafts.value ?? const <_LifeDraft>[])
+          (
+            id: d.id,
+            type: d.type,
+            title: d.titleCtrl.text.trim().isEmpty
+                ? null
+                : d.titleCtrl.text.trim(),
+            dateText: (d.dateRead?.call() ?? d.date).dateText,
+            dateKind: (d.dateRead?.call() ?? d.date).kind?.wire,
+            dateFrom: (d.dateRead?.call() ?? d.date).from,
+            dateTo: (d.dateRead?.call() ?? d.date).to,
+            place: d.place.text,
+            placeId: d.place.placeId,
+          ),
+      ];
+    });
+
+    Future<void> addRow() async {
+      final picked = await showModalBottomSheet<_LifePreset>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (ctx) => Padding(
+          padding: MediaQuery.of(ctx).viewInsets,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(title: Text(l10n.bejelujorLifeEventsPickType)),
+                  for (final p in _LifePreset.values)
+                    FTile(
+                      title: Text(_label(l10n, p)),
+                      onPress: () => Navigator.pop(ctx, p),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+      if (picked == null) return;
+      final type = switch (picked) {
+        _LifePreset.graduation => BejelujorEventType.graduation,
+        _LifePreset.occupation => BejelujorEventType.occupation,
+        _LifePreset.award || _LifePreset.other => BejelujorEventType.even,
+      };
+      final title = picked == _LifePreset.award ? 'Award' : '';
+      drafts.value = [
+        ...?drafts.value,
+        _LifeDraft(type: type, preset: picked, title: title),
+      ];
+      tick.value++;
+    }
+
+    final rows = drafts.value ?? const <_LifeDraft>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.bejelujorLifeEventsSection,
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        Text(
+          l10n.bejelujorLifeEventsHint,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        for (final d in rows) ...[
+          const Gap(8),
+          Text(
+            _label(l10n, d.preset),
+            style: theme.typography.body.xs.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const Gap(4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: FTextField(
+                  enabled: enabled,
+                  control: FTextFieldControl.managed(
+                    controller: d.titleCtrl,
+                    onChange: (_) {},
+                  ),
+                  hint: _titleHint(l10n, d.preset),
+                ),
+              ),
+              const Gap(8),
+              Semantics(
+                button: true,
+                label: l10n.bejelujorLifeEventsRemove,
+                child: GestureDetector(
+                  onTap: enabled
+                      ? () {
+                          d.dispose();
+                          drafts.value = [
+                            for (final row in rows)
+                              if (!identical(row, d)) row,
+                          ];
+                          tick.value++;
+                        }
+                      : null,
+                  child: Icon(
+                    FLucideIcons.trash2,
+                    size: 18,
+                    color: theme.colors.destructive,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Gap(4),
+          BejelujorEventDateField(
+            initial: d.date,
+            enabled: enabled,
+            hint: l10n.bejelujorEventDateHint,
+            bind: (read) => d.dateRead = read,
+          ),
+          const Gap(4),
+          BejelujorPlaceField(
+            treeId: treeId,
+            initial: d.place,
+            enabled: enabled,
+            hint: l10n.bejelujorEventPlaceHint,
+            onChanged: (v) => d.place = v,
+          ),
+        ],
+        const Gap(8),
+        FButton(
+          variant: FButtonVariant.ghost,
+          onPress: enabled ? addRow : null,
+          child: Text(l10n.bejelujorLifeEventsAdd),
         ),
       ],
     );

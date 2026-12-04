@@ -325,23 +325,33 @@ Future<void> _sharePersonProfile(
     }
 
     final eventRows = <({String label, String value})>[];
-    for (final e in graph.events) {
-      if (e.personId != person.id) continue;
-      if (e.type == BejelujorEventType.birth ||
-          e.type == BejelujorEventType.death) {
-        continue;
-      }
+    for (final e in graph.lifeEventsOf(person.id)) {
       final label = switch (e.type) {
+        BejelujorEventType.graduation => l10n.bejelujorEventGraduation,
+        BejelujorEventType.occupation => l10n.bejelujorEventOccupation,
+        BejelujorEventType.even =>
+          (e.title?.trim().isNotEmpty ?? false)
+              ? e.title!.trim()
+              : l10n.bejelujorEventOther,
         BejelujorEventType.marriage => l10n.bejelujorEventMarriage,
         BejelujorEventType.birth => l10n.bejelujorEventBirth,
         BejelujorEventType.death => l10n.bejelujorEventDeath,
       };
       final value = [
-        if (e.dateText?.trim().isNotEmpty == true) e.dateText!.trim(),
+        if (e.type != BejelujorEventType.even &&
+            e.title?.trim().isNotEmpty == true)
+          e.title!.trim(),
+        if (e.structuredDate.formatWire().trim().isNotEmpty)
+          e.structuredDate.formatWire().trim()
+        else if (e.dateText?.trim().isNotEmpty == true)
+          e.dateText!.trim(),
         if (e.place?.trim().isNotEmpty == true) e.place!.trim(),
       ].join(' · ');
-      if (value.isEmpty) continue;
-      eventRows.add((label: label, value: value));
+      if (value.isEmpty && e.type != BejelujorEventType.even) continue;
+      eventRows.add((
+        label: label,
+        value: value.isEmpty ? '-' : value,
+      ));
     }
 
     String contactLabel(BejelujorContactKind kind) => switch (kind) {

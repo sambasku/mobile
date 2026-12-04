@@ -9,7 +9,7 @@ class BejelujorDatabase {
 
   final Database _db;
   static const _dbName = 'bejelujor.db';
-  static const _schemaVersion = 7;
+  static const _schemaVersion = 8;
 
   static Completer<Database>? _opening;
 
@@ -181,6 +181,7 @@ CREATE TABLE person_contacts (
     await _addV5Schema(db);
     await _addV6Schema(db);
     await _addV7Schema(db);
+    await _addV8Schema(db);
   }
 
   static Future<void> _migrate(Database db, int targetVersion) async {
@@ -213,6 +214,9 @@ CREATE TABLE IF NOT EXISTS bejelujor_meta (
     }
     if (targetVersion == 7) {
       await _addV7Schema(db);
+    }
+    if (targetVersion == 8) {
+      await _addV8Schema(db);
     }
   }
 
@@ -407,5 +411,10 @@ CREATE TABLE IF NOT EXISTS places (
       'ON places(tree_id, osm_type, osm_id);',
     );
     await db.execute('ALTER TABLE events ADD COLUMN place_id TEXT');
+  }
+
+  /// Life events GEDCOM: `title` = TYPE (`EVEN`) / deskripsi (`GRAD`/`OCCU`).
+  static Future<void> _addV8Schema(Database db) async {
+    await db.execute('ALTER TABLE events ADD COLUMN title TEXT');
   }
 }

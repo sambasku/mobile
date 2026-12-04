@@ -68,6 +68,7 @@ Map<String, Object?> _pick(String entity, Map<String, Object?>? row) {
       'person_id',
       'family_id',
       'type',
+      'title',
       'date_text',
       'date_kind',
       'date_from',

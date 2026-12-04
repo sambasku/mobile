@@ -99,14 +99,35 @@ class GedcomExporter {
       BejelujorEventType.birth => 'BIRT',
       BejelujorEventType.death => 'DEAT',
       BejelujorEventType.marriage => 'MARR',
+      BejelujorEventType.graduation => 'GRAD',
+      BejelujorEventType.occupation => 'OCCU',
+      BejelujorEventType.even => 'EVEN',
     };
-    buf.writeln('$indent $tag');
+    final title = ev.title?.trim();
+    if (ev.type == BejelujorEventType.occupation &&
+        title != null &&
+        title.isNotEmpty) {
+      buf.writeln('$indent $tag $title');
+    } else {
+      buf.writeln('$indent $tag');
+    }
+    if (ev.type == BejelujorEventType.even &&
+        title != null &&
+        title.isNotEmpty) {
+      buf.writeln('${indent + 1} TYPE $title');
+    }
     final gedcomDate = ev.structuredDate.toGedcom();
     if (gedcomDate.isNotEmpty) {
       buf.writeln('${indent + 1} DATE $gedcomDate');
     }
     if (ev.place != null && ev.place!.trim().isNotEmpty) {
       buf.writeln('${indent + 1} PLAC ${ev.place!.trim()}');
+    }
+    // GRAD: title = institusi → NOTE ringan sampai Phase 7 punya field khusus.
+    if (ev.type == BejelujorEventType.graduation &&
+        title != null &&
+        title.isNotEmpty) {
+      buf.writeln('${indent + 1} NOTE $title');
     }
   }
 

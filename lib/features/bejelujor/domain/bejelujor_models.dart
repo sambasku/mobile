@@ -119,18 +119,43 @@ class BejelujorAppellation {
   final String updatedAt;
 }
 
-enum BejelujorEventType { birth, death, marriage }
+/// Jenis event GEDCOM 5.5.1 (wire lowercase).
+///
+/// Life events multi-baris: [graduation] (`GRAD`), [occupation] (`OCCU`),
+/// [even] (`EVEN` + TYPE di [BejelujorEvent.title]).
+enum BejelujorEventType {
+  birth,
+  death,
+  marriage,
+  graduation,
+  occupation,
+  even,
+}
 
 extension BejelujorEventTypeWire on BejelujorEventType {
   String get wire => switch (this) {
     BejelujorEventType.birth => 'birt',
     BejelujorEventType.death => 'deat',
     BejelujorEventType.marriage => 'marr',
+    BejelujorEventType.graduation => 'grad',
+    BejelujorEventType.occupation => 'occu',
+    BejelujorEventType.even => 'even',
+  };
+
+  /// True untuk peristiwa hidup multi-baris (bukan lahir/wafat/nikah singleton).
+  bool get isLifeEvent => switch (this) {
+    BejelujorEventType.graduation ||
+    BejelujorEventType.occupation ||
+    BejelujorEventType.even => true,
+    _ => false,
   };
 
   static BejelujorEventType parse(String raw) => switch (raw) {
     'deat' => BejelujorEventType.death,
     'marr' => BejelujorEventType.marriage,
+    'grad' => BejelujorEventType.graduation,
+    'occu' => BejelujorEventType.occupation,
+    'even' => BejelujorEventType.even,
     _ => BejelujorEventType.birth,
   };
 }
@@ -439,6 +464,7 @@ class BejelujorEvent {
     this.personId,
     this.familyId,
     required this.type,
+    this.title,
     this.dateText,
     this.dateKind,
     this.dateFrom,
@@ -453,6 +479,9 @@ class BejelujorEvent {
   final String? personId;
   final String? familyId;
   final BejelujorEventType type;
+
+  /// GEDCOM: TYPE untuk `EVEN`; nama sekolah/`OCCU` value untuk grad/occu.
+  final String? title;
 
   /// Catatan mentah / legacy. Struct di [dateKind]/[dateFrom]/[dateTo].
   final String? dateText;
@@ -573,6 +602,16 @@ class BejelujorGraphSnapshot {
       if (spouse == null) continue;
       out.add((person: spouse, divorced: f.divorced));
     }
+    return out;
+  }
+
+  /// Peristiwa hidup multi-baris (`grad` / `occu` / `even`) untuk [personId].
+  List<BejelujorEvent> lifeEventsOf(String personId) {
+    final out = [
+      for (final e in events)
+        if (e.personId == personId && e.type.isLifeEvent) e,
+    ];
+    out.sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
     return out;
   }
 

@@ -1,7 +1,7 @@
 import 'bejelujor_models.dart';
 import 'bejelujor_person_lifespan.dart';
 
-enum BejelujorTimelineKind { birth, death, marriage, photo }
+enum BejelujorTimelineKind { birth, death, marriage, lifeEvent, photo }
 
 class BejelujorTimelineItem {
   const BejelujorTimelineItem({
@@ -70,6 +70,36 @@ List<BejelujorTimelineItem> bejelujorPersonTimeline({
 
   addEvent(birth, BejelujorTimelineKind.birth);
   addEvent(death, BejelujorTimelineKind.death);
+
+  for (final e in graph.lifeEventsOf(personId)) {
+    final iso = e.structuredDate.primaryIso()?.trim();
+    final legacy = e.dateText?.trim();
+    final sort = (iso != null && iso.isNotEmpty) ? iso : (legacy ?? '');
+    final label = e.structuredDate.formatWire().trim().isNotEmpty
+        ? e.structuredDate.formatWire().trim()
+        : legacy;
+    final on = bejelujorParseIsoDate(iso);
+    final caption = switch (e.type) {
+      BejelujorEventType.graduation => 'grad',
+      BejelujorEventType.occupation => 'occu',
+      BejelujorEventType.even => (e.title?.trim().isNotEmpty ?? false)
+          ? e.title!.trim()
+          : 'even',
+      _ => e.type.wire,
+    };
+    out.add(
+      BejelujorTimelineItem(
+        kind: BejelujorTimelineKind.lifeEvent,
+        sortKey: sort,
+        dateLabel: (label == null || label.isEmpty) ? null : label,
+        placeLabel: e.place?.trim().isEmpty ?? true ? null : e.place!.trim(),
+        caption: caption,
+        ageAtEventYears: (birthDate != null && on != null)
+            ? bejelujorCompletedAge(birthDate, on)
+            : null,
+      ),
+    );
+  }
 
   for (final s in graph.spousesOf(personId)) {
     final marriage = graph.marriagesOf(personId)[s.person.id];

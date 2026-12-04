@@ -325,6 +325,7 @@ class BejelujorSyncEngine {
             'person_id',
             'family_id',
             'type',
+            'title',
             'date_text',
             'date_kind',
             'date_from',

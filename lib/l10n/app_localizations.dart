@@ -18571,6 +18571,84 @@ abstract class AppLocalizations {
   /// **'Meninggal'**
   String get bejelujorEventDeath;
 
+  /// Section peristiwa hidup GEDCOM (GRAD/OCCU/EVEN) di person sheet.
+  ///
+  /// In id, this message translates to:
+  /// **'Peristiwa'**
+  String get bejelujorLifeEventsSection;
+
+  /// No description provided for @bejelujorLifeEventsHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat lulus, kerja, penghargaan, atau peristiwa lain.'**
+  String get bejelujorLifeEventsHint;
+
+  /// No description provided for @bejelujorEventGraduation.
+  ///
+  /// In id, this message translates to:
+  /// **'Lulus sekolah / kuliah'**
+  String get bejelujorEventGraduation;
+
+  /// No description provided for @bejelujorEventOccupation.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai kerja'**
+  String get bejelujorEventOccupation;
+
+  /// No description provided for @bejelujorEventAward.
+  ///
+  /// In id, this message translates to:
+  /// **'Mendapat penghargaan'**
+  String get bejelujorEventAward;
+
+  /// No description provided for @bejelujorEventOther.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get bejelujorEventOther;
+
+  /// No description provided for @bejelujorLifeEventTitleHintGrad.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama sekolah / kampus (opsional)'**
+  String get bejelujorLifeEventTitleHintGrad;
+
+  /// No description provided for @bejelujorLifeEventTitleHintOccu.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama pekerjaan (opsional)'**
+  String get bejelujorLifeEventTitleHintOccu;
+
+  /// No description provided for @bejelujorLifeEventTitleHintEven.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis peristiwa (wajib)'**
+  String get bejelujorLifeEventTitleHintEven;
+
+  /// No description provided for @bejelujorLifeEventTitleRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi judul peristiwa dulu.'**
+  String get bejelujorLifeEventTitleRequired;
+
+  /// No description provided for @bejelujorLifeEventsAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah peristiwa'**
+  String get bejelujorLifeEventsAdd;
+
+  /// No description provided for @bejelujorLifeEventsRemove.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get bejelujorLifeEventsRemove;
+
+  /// No description provided for @bejelujorLifeEventsPickType.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jenis peristiwa'**
+  String get bejelujorLifeEventsPickType;
+
   /// No description provided for @bejelujorEventDateHint.
   ///
   /// In id, this message translates to:
