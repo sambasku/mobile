@@ -17,7 +17,9 @@ import '../../domain/bejelujor_storage_mode.dart';
 import '../../domain/bejelujor_person_timeline.dart';
 import 'bejelujor_event_date_field.dart';
 import 'bejelujor_history_sheet.dart';
+import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_photo.dart';
+import 'bejelujor_person_tile.dart';
 import 'bejelujor_person_timeline_section.dart';
 import 'bejelujor_place_field.dart';
 import 'bejelujor_select_chips.dart';
@@ -388,6 +390,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
             title: l10n.bejelujorMediaTagsTitle,
             saveLabel: l10n.bejelujorMediaTagsSave,
             cancelLabel: l10n.bejelujorCancel,
+            graph: graph,
             persons: allPersons,
             initialSelected: selected,
           );
@@ -1167,6 +1170,7 @@ class _MediaTagPickerSheet extends HookWidget {
     required this.title,
     required this.saveLabel,
     required this.cancelLabel,
+    required this.graph,
     required this.persons,
     required this.initialSelected,
   });
@@ -1174,6 +1178,7 @@ class _MediaTagPickerSheet extends HookWidget {
   final String title;
   final String saveLabel;
   final String cancelLabel;
+  final BejelujorGraphSnapshot graph;
   final List<BejelujorPerson> persons;
   final Set<String> initialSelected;
 
@@ -1183,6 +1188,7 @@ class _MediaTagPickerSheet extends HookWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.7;
+    final scroll = useScrollController();
 
     return Padding(
       padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom + keyboard),
@@ -1199,42 +1205,26 @@ class _MediaTagPickerSheet extends HookWidget {
             ),
             const Gap(8),
             Expanded(
-              child: ListView.builder(
-                itemCount: persons.length,
-                itemBuilder: (context, index) {
+              child: FTileGroup.builder(
+                scrollController: scroll,
+                count: persons.length,
+                tileBuilder: (context, index) {
                   final p = persons[index];
-                  final label = p.structuredName.formatDisplay(
-                    unknown: p.name?.trim().isNotEmpty == true
-                        ? p.name!.trim()
-                        : p.id,
-                  );
                   final on = selected.value.contains(p.id);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: FTile(
-                      title: Text(label),
-                      suffix: FCheckbox(
-                        value: on,
-                        onChange: (v) {
-                          final next = {...selected.value};
-                          if (v) {
-                            next.add(p.id);
-                          } else {
-                            next.remove(p.id);
-                          }
-                          selected.value = next;
-                        },
-                      ),
-                      onPress: () {
-                        final next = {...selected.value};
-                        if (on) {
-                          next.remove(p.id);
-                        } else {
-                          next.add(p.id);
-                        }
-                        selected.value = next;
-                      },
-                    ),
+                  return BejelujorPersonTile(
+                    graph: graph,
+                    person: p,
+                    selected: on,
+                    style: BejelujorPersonListCompact.searchTileStyleDelta(),
+                    onPress: () {
+                      final next = {...selected.value};
+                      if (on) {
+                        next.remove(p.id);
+                      } else {
+                        next.add(p.id);
+                      }
+                      selected.value = next;
+                    },
                   );
                 },
               ),

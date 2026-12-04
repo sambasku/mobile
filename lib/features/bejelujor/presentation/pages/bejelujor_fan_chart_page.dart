@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -12,9 +10,10 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../data/bejelujor_pdf.dart';
 import '../../data/bejelujor_providers.dart';
 import '../pedigree/bejelujor_pedigree_graph_adapter.dart';
+import '../widgets/bejelujor_fan_chart_painter.dart';
 import '../widgets/bejelujor_select_chips.dart';
 
-/// Kipas leluhur (ancestor fan) untuk satu fokus orang.
+/// Bagan leluhur (ancestor fan) untuk satu fokus orang.
 class BejelujorFanChartPage extends ConsumerStatefulWidget {
   const BejelujorFanChartPage({
     super.key,
@@ -49,7 +48,7 @@ class _BejelujorFanChartPageState extends ConsumerState<BejelujorFanChartPage> {
       );
       await Printing.sharePdf(
         bytes: bytes,
-        filename: 'bagan_kipas.pdf',
+        filename: 'bagan_leluhur.pdf',
       );
     } catch (_) {
       if (!mounted) return;
@@ -91,6 +90,9 @@ class _BejelujorFanChartPageState extends ConsumerState<BejelujorFanChartPage> {
             graph: pedigree,
             focalPersonId: widget.focalPersonId,
             generations: _generations,
+            ringPitch: 88,
+            focusRadius: 42,
+            cellPad: 36,
           );
           final focalLabel = focal.displayLabel(l10n.bejelujorPersonUnknown);
           return Column(
@@ -142,11 +144,16 @@ class _BejelujorFanChartPageState extends ConsumerState<BejelujorFanChartPage> {
                     : _FanChartCanvas(
                         layout: layout,
                         graph: pedigree,
-                        accent: context.theme.colors.primary,
-                        muted: context.theme.colors.mutedForeground,
                         labelStyle: context.theme.typography.body.sm.copyWith(
-                          fontSize: 11,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
                           color: context.theme.colors.foreground,
+                          height: 1.1,
+                        ),
+                        metaStyle: context.theme.typography.body.xs.copyWith(
+                          fontSize: 8,
+                          color: context.theme.colors.mutedForeground,
+                          height: 1.05,
                         ),
                       ),
               ),
@@ -162,16 +169,14 @@ class _FanChartCanvas extends StatelessWidget {
   const _FanChartCanvas({
     required this.layout,
     required this.graph,
-    required this.accent,
-    required this.muted,
     required this.labelStyle,
+    required this.metaStyle,
   });
 
   final PedigreeFanLayout layout;
   final PedigreeGraphData graph;
-  final Color accent;
-  final Color muted;
   final TextStyle labelStyle;
+  final TextStyle metaStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -179,103 +184,21 @@ class _FanChartCanvas extends StatelessWidget {
     return InteractiveViewer(
       constrained: false,
       boundaryMargin: const EdgeInsets.all(48),
-      minScale: 0.4,
+      minScale: 0.35,
       maxScale: 3,
       child: SizedBox(
         width: size.width,
         height: size.height,
         child: CustomPaint(
           size: size,
-          painter: _FanChartPainter(
+          painter: BejelujorFanChartPainter(
             layout: layout,
             graph: graph,
-            accent: accent,
-            muted: muted,
             labelStyle: labelStyle,
+            metaStyle: metaStyle,
           ),
         ),
       ),
     );
-  }
-}
-
-class _FanChartPainter extends CustomPainter {
-  _FanChartPainter({
-    required this.layout,
-    required this.graph,
-    required this.accent,
-    required this.muted,
-    required this.labelStyle,
-  });
-
-  final PedigreeFanLayout layout;
-  final PedigreeGraphData graph;
-  final Color accent;
-  final Color muted;
-  final TextStyle labelStyle;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final ringPaint = Paint()
-      ..color = muted.withValues(alpha: 0.25)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final spokePaint = Paint()
-      ..color = accent.withValues(alpha: 0.35)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final fillPaint = Paint()
-      ..color = accent.withValues(alpha: 0.12)
-      ..style = PaintingStyle.fill;
-    final nodeStroke = Paint()
-      ..color = accent
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    final nodeDot = Paint()
-      ..color = accent
-      ..style = PaintingStyle.fill;
-
-    final origin = layout.origin;
-    for (final r in layout.radiiByGeneration) {
-      canvas.drawArc(
-        Rect.fromCircle(center: origin, radius: r),
-        -math.pi,
-        math.pi,
-        false,
-        ringPaint,
-      );
-    }
-
-    for (final entry in layout.ahnentafel.entries) {
-      final center = layout.centers[entry.value];
-      if (center == null) continue;
-      canvas.drawLine(origin, center, spokePaint);
-    }
-
-    for (final entry in layout.centers.entries) {
-      final id = entry.key;
-      final c = entry.value;
-      final isFocal = id == layout.focalPersonId;
-      final radius = isFocal ? 10.0 : 7.0;
-      canvas.drawCircle(c, radius, fillPaint);
-      canvas.drawCircle(c, radius, nodeStroke);
-      canvas.drawCircle(c, isFocal ? 4 : 3, nodeDot);
-
-      final label = graph.nodeById(id)?.primaryLabel ?? id;
-      final tp = TextPainter(
-        text: TextSpan(text: label, style: labelStyle),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-        ellipsis: '...',
-      )..layout(maxWidth: 72);
-      tp.paint(canvas, Offset(c.dx - tp.width / 2, c.dy + 10));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _FanChartPainter oldDelegate) {
-    return oldDelegate.layout != layout ||
-        oldDelegate.accent != accent ||
-        oldDelegate.muted != muted;
   }
 }

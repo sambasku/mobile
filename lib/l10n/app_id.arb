@@ -1277,7 +1277,7 @@
       }
     }
   },
-  "splashTagline": "Kamus, Bahasa & Budaya (v{version})",
+  "splashTagline": "Rumah Digital untuk Bahasa dan Budaya Sambas (v{version})",
   "@splashTagline": {
     "description": "Tagline kaki splash dengan versi app",
     "placeholders": {
@@ -1286,7 +1286,7 @@
       }
     }
   },
-  "splashTaglinePending": "Kamus, Bahasa & Budaya",
+  "splashTaglinePending": "Rumah Digital untuk Bahasa dan Budaya Sambas",
   "@splashTaglinePending": {
     "description": "Tagline kaki splash sebelum PackageInfo siap"
   },
@@ -8034,14 +8034,14 @@
     "description": "Menu orang: buat markdown Modified Register lalu share."
   },
   "bejelujorDescendantBookShareFailed": "Gagal membuat buku keturunan",
-  "bejelujorFanChartAction": "Bagan kipas",
+  "bejelujorFanChartAction": "Bagan leluhur",
   "@bejelujorFanChartAction": {
-    "description": "Menu orang: buka ancestor fan chart."
+    "description": "Menu orang: buka bagan leluhur (ancestor fan chart)."
   },
-  "bejelujorFanChartTitle": "Bagan kipas",
+  "bejelujorFanChartTitle": "Bagan leluhur",
   "bejelujorFanChartGenerations": "{count} gen",
   "@bejelujorFanChartGenerations": {
-    "description": "Chip kedalaman leluhur fan chart.",
+    "description": "Chip kedalaman leluhur di bagan leluhur.",
     "placeholders": {
       "count": { "type": "int" }
     }
@@ -8063,9 +8063,36 @@
   },
   "bejelujorPdfShareAction": "Bagikan PDF",
   "@bejelujorPdfShareAction": {
-    "description": "Aksi share PDF buku keturunan / bagan kipas."
+    "description": "Aksi share PDF buku keturunan / bagan leluhur."
   },
   "bejelujorPdfShareFailed": "Gagal membuat PDF",
+  "bejelujorPdfBrandTagline": "Rumah Digital untuk Bahasa dan Budaya Sambas",
+  "@bejelujorPdfBrandTagline": {
+    "description": "Tagline footer dokumen PDF Bejelujor."
+  },
+  "bejelujorPersonProfilePdfAction": "Cetak data personal",
+  "@bejelujorPersonProfilePdfAction": {
+    "description": "Menu orang: buat PDF profil (identitas, pasangan, anak, event, galeri)."
+  },
+  "bejelujorPdfSectionIdentity": "Identitas",
+  "bejelujorPdfSectionParents": "Orang tua",
+  "bejelujorPdfSectionSpouses": "Pasangan",
+  "bejelujorPdfSectionChildren": "Anak",
+  "bejelujorPdfSectionEvents": "Peristiwa",
+  "bejelujorPdfSectionContacts": "Kontak",
+  "bejelujorPdfSectionAppellations": "Panggilan",
+  "bejelujorPdfSectionGallery": "Galeri",
+  "bejelujorPdfFieldSex": "Jenis kelamin",
+  "bejelujorPdfFieldLiving": "Status hidup",
+  "bejelujorPdfEmptySection": "Tidak ada data",
+  "bejelujorPdfDeceased": "Sudah meninggal",
+  "bejelujorPdfMarriageWith": "Menikah dengan {name}",
+  "@bejelujorPdfMarriageWith": {
+    "description": "Baris pasangan di PDF profil.",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "bejelujorKinSpouse": "Pasangan: {name}",
   "@bejelujorKinSpouse": {
     "description": "Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.",

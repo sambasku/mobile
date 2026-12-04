@@ -518,6 +518,44 @@ class BejelujorGraphSnapshot {
     return null;
   }
 
+  /// Anak kandung dari [personId] lewat family yang dia jadi pasangan.
+  List<BejelujorPerson> childrenOf(String personId) {
+    final familyIds = {
+      for (final f in families)
+        if (f.partner1Id == personId || f.partner2Id == personId) f.id,
+    };
+    if (familyIds.isEmpty) return const [];
+    final out = <BejelujorPerson>[];
+    final seen = <String>{};
+    final links = [...children]
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    for (final link in links) {
+      if (!familyIds.contains(link.familyId)) continue;
+      if (!seen.add(link.personId)) continue;
+      final child = personById(link.personId);
+      if (child != null) out.add(child);
+    }
+    return out;
+  }
+
+  /// Orang tua [personId] dari family tempat dia tercatat sebagai anak.
+  List<BejelujorPerson> parentsOf(String personId) {
+    final out = <BejelujorPerson>[];
+    final seen = <String>{};
+    for (final link in children) {
+      if (link.personId != personId) continue;
+      for (final f in families) {
+        if (f.id != link.familyId) continue;
+        for (final pid in [f.partner1Id, f.partner2Id]) {
+          if (pid == null || !seen.add(pid)) continue;
+          final parent = personById(pid);
+          if (parent != null) out.add(parent);
+        }
+      }
+    }
+    return out;
+  }
+
   /// Pasangan dari [personId] beserta status bercerai family mereka.
   List<({BejelujorPerson person, bool divorced})> spousesOf(String personId) {
     final out = <({BejelujorPerson person, bool divorced})>[];

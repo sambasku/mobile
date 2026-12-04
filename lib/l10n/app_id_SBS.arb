@@ -1094,8 +1094,8 @@
   "aboutTitle": "Tentang",
   "aboutTagline": "Platform digital bahasa dan budaya Sambas",
   "aboutVersion": "Versi {version}",
-  "splashTagline": "Kamus, Bahasa & Budaya (v{version})",
-  "splashTaglinePending": "Kamus, Bahasa & Budaya",
+  "splashTagline": "Rumah Digital untuk Bahasa dan Budaya Sambas (v{version})",
+  "splashTaglinePending": "Rumah Digital untuk Bahasa dan Budaya Sambas",
   "splashSupportedBy": "Didukung oleh",
   "aboutWhatTitle": "Apa itu SambasKu?",
   "aboutWhatBody": "Platform digital untuk belajar bahasa dan budaya Sambas. Kamu bisa mengenal dan mengeksplorasi Sambas lewat kosakata, tempat, kuliner, acara, komunitas, dan konten yang dirawat bersama warga.",
@@ -4615,14 +4615,14 @@
     "description": "Menu orang: buat markdown Modified Register lalu share."
   },
   "bejelujorDescendantBookShareFailed": "Gagal membuat buku keturunan",
-  "bejelujorFanChartAction": "Bagan kipas",
+  "bejelujorFanChartAction": "Bagan leluhur",
   "@bejelujorFanChartAction": {
-    "description": "Menu orang: buka ancestor fan chart."
+    "description": "Menu orang: buka bagan leluhur (ancestor fan chart)."
   },
-  "bejelujorFanChartTitle": "Bagan kipas",
+  "bejelujorFanChartTitle": "Bagan leluhur",
   "bejelujorFanChartGenerations": "{count} gen",
   "@bejelujorFanChartGenerations": {
-    "description": "Chip kedalaman leluhur fan chart.",
+    "description": "Chip kedalaman leluhur di bagan leluhur.",
     "placeholders": {
       "count": { "type": "int" }
     }
@@ -4644,9 +4644,29 @@
   },
   "bejelujorPdfShareAction": "Bagikan PDF",
   "@bejelujorPdfShareAction": {
-    "description": "Aksi share PDF buku keturunan / bagan kipas."
+    "description": "Aksi share PDF buku keturunan / bagan leluhur."
   },
   "bejelujorPdfShareFailed": "Gagal membuat PDF",
+  "bejelujorPdfBrandTagline": "Rumah Digital untuk Bahasa dan Budaya Sambas",
+  "bejelujorPersonProfilePdfAction": "Cetak data personal",
+  "bejelujorPdfSectionIdentity": "Identitas",
+  "bejelujorPdfSectionParents": "Orang tua",
+  "bejelujorPdfSectionSpouses": "Pasangan",
+  "bejelujorPdfSectionChildren": "Anak",
+  "bejelujorPdfSectionEvents": "Peristiwa",
+  "bejelujorPdfSectionContacts": "Kontak",
+  "bejelujorPdfSectionAppellations": "Panggilan",
+  "bejelujorPdfSectionGallery": "Galeri",
+  "bejelujorPdfFieldSex": "Jenis kelamin",
+  "bejelujorPdfFieldLiving": "Status hidup",
+  "bejelujorPdfEmptySection": "Tidak ada data",
+  "bejelujorPdfDeceased": "Sudah meninggal",
+  "bejelujorPdfMarriageWith": "Menikah dengan {name}",
+  "@bejelujorPdfMarriageWith": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "bejelujorKinSpouse": "Pasangan: {name}",
   "bejelujorKinSpouseGoPov": "Lihat silsilah {name}",
   "bejelujorEventBirth": "Lahir",

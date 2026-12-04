@@ -62,7 +62,38 @@ void main() {
     final bytes = await BejelujorPdf.fanChart(
       layout: layout,
       graph: pedigree,
-      title: 'Bagan kipas X',
+      title: 'Bagan leluhur X',
+    );
+    expect(bytes.length, greaterThan(100));
+    expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+  });
+
+  test('personProfile PDF menghasilkan byte %PDF', () async {
+    final bytes = await BejelujorPdf.personProfile(
+      const BejelujorPersonProfilePdfInput(
+        documentTitle: 'Cetak data personal: Udin',
+        personName: 'Udin',
+        identityRows: [
+          (label: 'Jenis kelamin', value: 'Laki-laki'),
+          (label: 'Status hidup', value: 'Masih hidup'),
+        ],
+        parents: ['Ayah', 'Ibu'],
+        spouses: ['Menikah dengan Siti'],
+        children: ['Anak 1'],
+        events: [],
+        contacts: [(label: 'Telepon', value: '0812')],
+        appellations: ['Abang'],
+        galleryBytes: [],
+        sectionIdentity: 'Identitas',
+        sectionParents: 'Orang tua',
+        sectionSpouses: 'Pasangan',
+        sectionChildren: 'Anak',
+        sectionEvents: 'Peristiwa',
+        sectionContacts: 'Kontak',
+        sectionAppellations: 'Panggilan',
+        sectionGallery: 'Galeri',
+        emptySection: 'Tidak ada data',
+      ),
     );
     expect(bytes.length, greaterThan(100));
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');

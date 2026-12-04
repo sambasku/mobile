@@ -2364,13 +2364,13 @@ abstract class AppLocalizations {
   /// Tagline kaki splash dengan versi app
   ///
   /// In id, this message translates to:
-  /// **'Kamus, Bahasa & Budaya (v{version})'**
+  /// **'Rumah Digital untuk Bahasa dan Budaya Sambas (v{version})'**
   String splashTagline(String version);
 
   /// Tagline kaki splash sebelum PackageInfo siap
   ///
   /// In id, this message translates to:
-  /// **'Kamus, Bahasa & Budaya'**
+  /// **'Rumah Digital untuk Bahasa dan Budaya Sambas'**
   String get splashTaglinePending;
 
   /// Label Area sponsor di splash (isi strip = plan follow-up)
@@ -18391,19 +18391,19 @@ abstract class AppLocalizations {
   /// **'Gagal membuat buku keturunan'**
   String get bejelujorDescendantBookShareFailed;
 
-  /// Menu orang: buka ancestor fan chart.
+  /// Menu orang: buka bagan leluhur (ancestor fan chart).
   ///
   /// In id, this message translates to:
-  /// **'Bagan kipas'**
+  /// **'Bagan leluhur'**
   String get bejelujorFanChartAction;
 
   /// No description provided for @bejelujorFanChartTitle.
   ///
   /// In id, this message translates to:
-  /// **'Bagan kipas'**
+  /// **'Bagan leluhur'**
   String get bejelujorFanChartTitle;
 
-  /// Chip kedalaman leluhur fan chart.
+  /// Chip kedalaman leluhur di bagan leluhur.
   ///
   /// In id, this message translates to:
   /// **'{count} gen'**
@@ -18445,7 +18445,7 @@ abstract class AppLocalizations {
   /// **'usia {years} tahun'**
   String bejelujorTimelineAgeAt(int years);
 
-  /// Aksi share PDF buku keturunan / bagan kipas.
+  /// Aksi share PDF buku keturunan / bagan leluhur.
   ///
   /// In id, this message translates to:
   /// **'Bagikan PDF'**
@@ -18456,6 +18456,96 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal membuat PDF'**
   String get bejelujorPdfShareFailed;
+
+  /// Tagline footer dokumen PDF Bejelujor.
+  ///
+  /// In id, this message translates to:
+  /// **'Rumah Digital untuk Bahasa dan Budaya Sambas'**
+  String get bejelujorPdfBrandTagline;
+
+  /// Menu orang: buat PDF profil (identitas, pasangan, anak, event, galeri).
+  ///
+  /// In id, this message translates to:
+  /// **'Cetak data personal'**
+  String get bejelujorPersonProfilePdfAction;
+
+  /// No description provided for @bejelujorPdfSectionIdentity.
+  ///
+  /// In id, this message translates to:
+  /// **'Identitas'**
+  String get bejelujorPdfSectionIdentity;
+
+  /// No description provided for @bejelujorPdfSectionParents.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang tua'**
+  String get bejelujorPdfSectionParents;
+
+  /// No description provided for @bejelujorPdfSectionSpouses.
+  ///
+  /// In id, this message translates to:
+  /// **'Pasangan'**
+  String get bejelujorPdfSectionSpouses;
+
+  /// No description provided for @bejelujorPdfSectionChildren.
+  ///
+  /// In id, this message translates to:
+  /// **'Anak'**
+  String get bejelujorPdfSectionChildren;
+
+  /// No description provided for @bejelujorPdfSectionEvents.
+  ///
+  /// In id, this message translates to:
+  /// **'Peristiwa'**
+  String get bejelujorPdfSectionEvents;
+
+  /// No description provided for @bejelujorPdfSectionContacts.
+  ///
+  /// In id, this message translates to:
+  /// **'Kontak'**
+  String get bejelujorPdfSectionContacts;
+
+  /// No description provided for @bejelujorPdfSectionAppellations.
+  ///
+  /// In id, this message translates to:
+  /// **'Panggilan'**
+  String get bejelujorPdfSectionAppellations;
+
+  /// No description provided for @bejelujorPdfSectionGallery.
+  ///
+  /// In id, this message translates to:
+  /// **'Galeri'**
+  String get bejelujorPdfSectionGallery;
+
+  /// No description provided for @bejelujorPdfFieldSex.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis kelamin'**
+  String get bejelujorPdfFieldSex;
+
+  /// No description provided for @bejelujorPdfFieldLiving.
+  ///
+  /// In id, this message translates to:
+  /// **'Status hidup'**
+  String get bejelujorPdfFieldLiving;
+
+  /// No description provided for @bejelujorPdfEmptySection.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada data'**
+  String get bejelujorPdfEmptySection;
+
+  /// No description provided for @bejelujorPdfDeceased.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah meninggal'**
+  String get bejelujorPdfDeceased;
+
+  /// Baris pasangan di PDF profil.
+  ///
+  /// In id, this message translates to:
+  /// **'Menikah dengan {name}'**
+  String bejelujorPdfMarriageWith(String name);
 
   /// Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.
   ///

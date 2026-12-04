@@ -1305,11 +1305,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String splashTagline(String version) {
-    return 'Kamus, Bahasa & Budaya (v$version)';
+    return 'Rumah Digital untuk Bahasa dan Budaya Sambas (v$version)';
   }
 
   @override
-  String get splashTaglinePending => 'Kamus, Bahasa & Budaya';
+  String get splashTaglinePending =>
+      'Rumah Digital untuk Bahasa dan Budaya Sambas';
 
   @override
   String get splashSupportedBy => 'Didukung oleh';
@@ -10319,10 +10320,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal membuat buku keturunan';
 
   @override
-  String get bejelujorFanChartAction => 'Bagan kipas';
+  String get bejelujorFanChartAction => 'Bagan leluhur';
 
   @override
-  String get bejelujorFanChartTitle => 'Bagan kipas';
+  String get bejelujorFanChartTitle => 'Bagan leluhur';
 
   @override
   String bejelujorFanChartGenerations(int count) {
@@ -10355,6 +10356,54 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorPdfShareFailed => 'Gagal membuat PDF';
+
+  @override
+  String get bejelujorPdfBrandTagline =>
+      'Rumah Digital untuk Bahasa dan Budaya Sambas';
+
+  @override
+  String get bejelujorPersonProfilePdfAction => 'Cetak data personal';
+
+  @override
+  String get bejelujorPdfSectionIdentity => 'Identitas';
+
+  @override
+  String get bejelujorPdfSectionParents => 'Orang tua';
+
+  @override
+  String get bejelujorPdfSectionSpouses => 'Pasangan';
+
+  @override
+  String get bejelujorPdfSectionChildren => 'Anak';
+
+  @override
+  String get bejelujorPdfSectionEvents => 'Peristiwa';
+
+  @override
+  String get bejelujorPdfSectionContacts => 'Kontak';
+
+  @override
+  String get bejelujorPdfSectionAppellations => 'Panggilan';
+
+  @override
+  String get bejelujorPdfSectionGallery => 'Galeri';
+
+  @override
+  String get bejelujorPdfFieldSex => 'Jenis kelamin';
+
+  @override
+  String get bejelujorPdfFieldLiving => 'Status hidup';
+
+  @override
+  String get bejelujorPdfEmptySection => 'Tidak ada data';
+
+  @override
+  String get bejelujorPdfDeceased => 'Sudah meninggal';
+
+  @override
+  String bejelujorPdfMarriageWith(String name) {
+    return 'Menikah dengan $name';
+  }
 
   @override
   String bejelujorKinSpouse(String name) {
@@ -17989,11 +18038,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String splashTagline(String version) {
-    return 'Kamus, Bahasa & Budaya (v$version)';
+    return 'Rumah Digital untuk Bahasa dan Budaya Sambas (v$version)';
   }
 
   @override
-  String get splashTaglinePending => 'Kamus, Bahasa & Budaya';
+  String get splashTaglinePending =>
+      'Rumah Digital untuk Bahasa dan Budaya Sambas';
 
   @override
   String get splashSupportedBy => 'Didukung oleh';
@@ -26919,10 +26969,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Gagal membuat buku keturunan';
 
   @override
-  String get bejelujorFanChartAction => 'Bagan kipas';
+  String get bejelujorFanChartAction => 'Bagan leluhur';
 
   @override
-  String get bejelujorFanChartTitle => 'Bagan kipas';
+  String get bejelujorFanChartTitle => 'Bagan leluhur';
 
   @override
   String bejelujorFanChartGenerations(int count) {
@@ -26955,6 +27005,54 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorPdfShareFailed => 'Gagal membuat PDF';
+
+  @override
+  String get bejelujorPdfBrandTagline =>
+      'Rumah Digital untuk Bahasa dan Budaya Sambas';
+
+  @override
+  String get bejelujorPersonProfilePdfAction => 'Cetak data personal';
+
+  @override
+  String get bejelujorPdfSectionIdentity => 'Identitas';
+
+  @override
+  String get bejelujorPdfSectionParents => 'Orang tua';
+
+  @override
+  String get bejelujorPdfSectionSpouses => 'Pasangan';
+
+  @override
+  String get bejelujorPdfSectionChildren => 'Anak';
+
+  @override
+  String get bejelujorPdfSectionEvents => 'Peristiwa';
+
+  @override
+  String get bejelujorPdfSectionContacts => 'Kontak';
+
+  @override
+  String get bejelujorPdfSectionAppellations => 'Panggilan';
+
+  @override
+  String get bejelujorPdfSectionGallery => 'Galeri';
+
+  @override
+  String get bejelujorPdfFieldSex => 'Jenis kelamin';
+
+  @override
+  String get bejelujorPdfFieldLiving => 'Status hidup';
+
+  @override
+  String get bejelujorPdfEmptySection => 'Tidak ada data';
+
+  @override
+  String get bejelujorPdfDeceased => 'Sudah meninggal';
+
+  @override
+  String bejelujorPdfMarriageWith(String name) {
+    return 'Menikah dengan $name';
+  }
 
   @override
   String bejelujorKinSpouse(String name) {
