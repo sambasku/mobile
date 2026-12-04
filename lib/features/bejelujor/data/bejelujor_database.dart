@@ -9,7 +9,7 @@ class BejelujorDatabase {
 
   final Database _db;
   static const _dbName = 'bejelujor.db';
-  static const _schemaVersion = 10;
+  static const _schemaVersion = 11;
 
   static Completer<Database>? _opening;
 
@@ -184,6 +184,7 @@ CREATE TABLE person_contacts (
     await _addV8Schema(db);
     await _addV9Schema(db);
     await _addV10Schema(db);
+    await _addV11Schema(db);
   }
 
   static Future<void> _migrate(Database db, int targetVersion) async {
@@ -225,6 +226,9 @@ CREATE TABLE IF NOT EXISTS bejelujor_meta (
     }
     if (targetVersion == 10) {
       await _addV10Schema(db);
+    }
+    if (targetVersion == 11) {
+      await _addV11Schema(db);
     }
   }
 
@@ -455,6 +459,42 @@ CREATE TABLE IF NOT EXISTS person_titles (
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_person_titles_tree_person '
       'ON person_titles(tree_id, person_id);',
+    );
+  }
+
+  /// Phase 6D: katalog marga flat + link orang (`bj_clans` / `bj_person_clans`).
+  static Future<void> _addV11Schema(Database db) async {
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS clans (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE
+);
+''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_clans_tree ON clans(tree_id);',
+    );
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS person_clans (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  person_id TEXT NOT NULL,
+  clan_id TEXT NOT NULL,
+  acquired_kind TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE,
+  FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE CASCADE,
+  FOREIGN KEY (clan_id) REFERENCES clans(id) ON DELETE CASCADE
+);
+''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_person_clans_tree_person '
+      'ON person_clans(tree_id, person_id);',
     );
   }
 }

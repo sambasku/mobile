@@ -383,6 +383,43 @@ class BejelujorSyncEngine {
         },
       );
     }
+    for (final r in rows['clans'] ?? const <Map<String, Object?>>[]) {
+      if (pending.contains('clan|${r['id']}')) continue;
+      await _upsert(
+        txn,
+        'clans',
+        ['id'],
+        {
+          'tree_id': treeId,
+          ..._pick(r, const [
+            'id',
+            'name',
+            'updated_at',
+            'deleted_at',
+          ]),
+        },
+      );
+    }
+    for (final r in rows['person_clans'] ?? const <Map<String, Object?>>[]) {
+      if (pending.contains('person_clan|${r['id']}')) continue;
+      await _upsert(
+        txn,
+        'person_clans',
+        ['id'],
+        {
+          'tree_id': treeId,
+          ..._pick(r, const [
+            'id',
+            'person_id',
+            'clan_id',
+            'acquired_kind',
+            'sort_order',
+            'updated_at',
+            'deleted_at',
+          ]),
+        },
+      );
+    }
   }
 
   /// Update dulu, insert kalau belum ada. Tidak memakai INSERT OR REPLACE,

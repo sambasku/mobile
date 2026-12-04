@@ -10105,6 +10105,40 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorPersonTitlesRemove => 'Hapus gelar';
 
   @override
+  String get bejelujorClansSection => 'Marga / suku';
+
+  @override
+  String get bejelujorClansHint =>
+      'Marga atau suku yang kamu miliki. Boleh lebih dari satu, misalnya dari lahir dan dari kawin.';
+
+  @override
+  String get bejelujorClansAdd => 'Tambah marga';
+
+  @override
+  String get bejelujorClansRemove => 'Hapus dari orang ini';
+
+  @override
+  String get bejelujorClanNameHint => 'Nama marga';
+
+  @override
+  String get bejelujorClanCreate => 'Buat marga baru';
+
+  @override
+  String get bejelujorClanAcquiredBirth => 'Dari lahir';
+
+  @override
+  String get bejelujorClanAcquiredMarriage => 'Dari kawin';
+
+  @override
+  String get bejelujorClanAcquiredAdoption => 'Dari angkat';
+
+  @override
+  String get bejelujorClanPickTitle => 'Pilih marga';
+
+  @override
+  String get bejelujorClanAcquiredTitle => 'Cara memperoleh';
+
+  @override
   String get bejelujorSave => 'Simpan';
 
   @override
@@ -26836,6 +26870,40 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorPersonTitlesRemove => 'Hapus gelar';
+
+  @override
+  String get bejelujorClansSection => 'Marga / suku';
+
+  @override
+  String get bejelujorClansHint =>
+      'Marga atau suku yang kamu miliki. Boleh lebih dari satu, misalnya dari lahir dan dari kawin.';
+
+  @override
+  String get bejelujorClansAdd => 'Tambah marga';
+
+  @override
+  String get bejelujorClansRemove => 'Hapus dari orang ini';
+
+  @override
+  String get bejelujorClanNameHint => 'Nama marga';
+
+  @override
+  String get bejelujorClanCreate => 'Buat marga baru';
+
+  @override
+  String get bejelujorClanAcquiredBirth => 'Dari lahir';
+
+  @override
+  String get bejelujorClanAcquiredMarriage => 'Dari kawin';
+
+  @override
+  String get bejelujorClanAcquiredAdoption => 'Dari angkat';
+
+  @override
+  String get bejelujorClanPickTitle => 'Pilih marga';
+
+  @override
+  String get bejelujorClanAcquiredTitle => 'Cara memperoleh';
 
   @override
   String get bejelujorSave => 'Simpan';

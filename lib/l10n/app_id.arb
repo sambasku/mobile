@@ -7891,6 +7891,50 @@
   "@bejelujorPersonTitlesRemove": {
     "description": "Label semantic hapus satu gelar adat"
   },
+  "bejelujorClansSection": "Marga / suku",
+  "@bejelujorClansSection": {
+    "description": "Judul section marga di sheet orang Bejelujor"
+  },
+  "bejelujorClansHint": "Marga atau suku yang kamu miliki. Boleh lebih dari satu, misalnya dari lahir dan dari kawin.",
+  "@bejelujorClansHint": {
+    "description": "Petunjuk singkat di bawah judul section marga"
+  },
+  "bejelujorClansAdd": "Tambah marga",
+  "@bejelujorClansAdd": {
+    "description": "Tombol menambah link marga di sheet orang"
+  },
+  "bejelujorClansRemove": "Hapus dari orang ini",
+  "@bejelujorClansRemove": {
+    "description": "Label semantic melepas link marga dari orang (bukan hapus katalog)"
+  },
+  "bejelujorClanNameHint": "Nama marga",
+  "@bejelujorClanNameHint": {
+    "description": "Hint field buat marga baru"
+  },
+  "bejelujorClanCreate": "Buat marga baru",
+  "@bejelujorClanCreate": {
+    "description": "Aksi di sheet pilih: buka form buat marga"
+  },
+  "bejelujorClanAcquiredBirth": "Dari lahir",
+  "@bejelujorClanAcquiredBirth": {
+    "description": "Label jenis perolehan marga: lahir"
+  },
+  "bejelujorClanAcquiredMarriage": "Dari kawin",
+  "@bejelujorClanAcquiredMarriage": {
+    "description": "Label jenis perolehan marga: kawin"
+  },
+  "bejelujorClanAcquiredAdoption": "Dari angkat",
+  "@bejelujorClanAcquiredAdoption": {
+    "description": "Label jenis perolehan marga: angkat"
+  },
+  "bejelujorClanPickTitle": "Pilih marga",
+  "@bejelujorClanPickTitle": {
+    "description": "Judul sheet pilih atau buat marga"
+  },
+  "bejelujorClanAcquiredTitle": "Cara memperoleh",
+  "@bejelujorClanAcquiredTitle": {
+    "description": "Judul sheet pilih jenis perolehan marga"
+  },
   "bejelujorSave": "Simpan",
   "bejelujorErrorCycle": "Relasi ini bikin silsilah berputar. Coba orang lain.",
   "bejelujorErrorSelfLink": "Orang tidak bisa dihubungkan ke dirinya sendiri.",

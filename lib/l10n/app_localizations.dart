@@ -18067,6 +18067,72 @@ abstract class AppLocalizations {
   /// **'Hapus gelar'**
   String get bejelujorPersonTitlesRemove;
 
+  /// Judul section marga di sheet orang Bejelujor
+  ///
+  /// In id, this message translates to:
+  /// **'Marga / suku'**
+  String get bejelujorClansSection;
+
+  /// Petunjuk singkat di bawah judul section marga
+  ///
+  /// In id, this message translates to:
+  /// **'Marga atau suku yang kamu miliki. Boleh lebih dari satu, misalnya dari lahir dan dari kawin.'**
+  String get bejelujorClansHint;
+
+  /// Tombol menambah link marga di sheet orang
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah marga'**
+  String get bejelujorClansAdd;
+
+  /// Label semantic melepas link marga dari orang (bukan hapus katalog)
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus dari orang ini'**
+  String get bejelujorClansRemove;
+
+  /// Hint field buat marga baru
+  ///
+  /// In id, this message translates to:
+  /// **'Nama marga'**
+  String get bejelujorClanNameHint;
+
+  /// Aksi di sheet pilih: buka form buat marga
+  ///
+  /// In id, this message translates to:
+  /// **'Buat marga baru'**
+  String get bejelujorClanCreate;
+
+  /// Label jenis perolehan marga: lahir
+  ///
+  /// In id, this message translates to:
+  /// **'Dari lahir'**
+  String get bejelujorClanAcquiredBirth;
+
+  /// Label jenis perolehan marga: kawin
+  ///
+  /// In id, this message translates to:
+  /// **'Dari kawin'**
+  String get bejelujorClanAcquiredMarriage;
+
+  /// Label jenis perolehan marga: angkat
+  ///
+  /// In id, this message translates to:
+  /// **'Dari angkat'**
+  String get bejelujorClanAcquiredAdoption;
+
+  /// Judul sheet pilih atau buat marga
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih marga'**
+  String get bejelujorClanPickTitle;
+
+  /// Judul sheet pilih jenis perolehan marga
+  ///
+  /// In id, this message translates to:
+  /// **'Cara memperoleh'**
+  String get bejelujorClanAcquiredTitle;
+
   /// No description provided for @bejelujorSave.
   ///
   /// In id, this message translates to:

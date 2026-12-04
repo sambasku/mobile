@@ -21,6 +21,8 @@ class BejelujorSyncSnapshot {
     required this.events,
     this.appellations = const [],
     this.personTitles = const [],
+    this.clans = const [],
+    this.personClans = const [],
   });
 
   /// Berisi `id` dan `title`.
@@ -36,6 +38,12 @@ class BejelujorSyncSnapshot {
   /// Gelar adat (Phase 6C). Opsional di API (default kosong).
   final List<Map<String, Object?>> personTitles;
 
+  /// Katalog marga (Phase 6D). Opsional di API (default kosong).
+  final List<Map<String, Object?>> clans;
+
+  /// Link orang-marga (Phase 6D). Opsional di API (default kosong).
+  final List<Map<String, Object?>> personClans;
+
   Map<String, Object?> toJson() => {
     'tree': tree,
     'persons': persons,
@@ -44,6 +52,8 @@ class BejelujorSyncSnapshot {
     'events': events,
     'person_appellations': appellations,
     'person_titles': personTitles,
+    'clans': clans,
+    'person_clans': personClans,
   };
 }
 
@@ -185,6 +195,8 @@ class BejelujorSyncApi {
     'events',
     'person_appellations',
     'person_titles',
+    'clans',
+    'person_clans',
   ];
 
   /// 201 -> rev. 409 `TREE_EXISTS` -> exception (pemilik sama menganggap sukses).

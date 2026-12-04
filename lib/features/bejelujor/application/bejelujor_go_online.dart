@@ -144,6 +144,25 @@ class BejelujorGoOnline {
       where: 'tree_id = ? AND deleted_at IS NULL',
       whereArgs: [treeId],
     );
+    final clans = await raw.query(
+      'clans',
+      columns: ['id', 'name', 'updated_at'],
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+    );
+    final personClans = await raw.query(
+      'person_clans',
+      columns: [
+        'id',
+        'person_id',
+        'clan_id',
+        'acquired_kind',
+        'sort_order',
+        'updated_at',
+      ],
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+    );
 
     return BejelujorSyncSnapshot(
       tree: {'id': treeId, 'title': trees.single['title']},
@@ -153,6 +172,8 @@ class BejelujorGoOnline {
       events: events,
       appellations: appellations,
       personTitles: personTitles,
+      clans: clans,
+      personClans: personClans,
     );
   }
 }

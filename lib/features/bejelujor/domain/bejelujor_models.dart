@@ -119,6 +119,55 @@ class BejelujorAppellation {
   final String updatedAt;
 }
 
+/// Cara orang memperoleh marga (Phase 6D). Wire = nama enum.
+enum BejelujorClanAcquiredKind { birth, marriage, adoption }
+
+extension BejelujorClanAcquiredKindWire on BejelujorClanAcquiredKind {
+  String get wire => name;
+
+  static BejelujorClanAcquiredKind parse(String? raw) => switch (raw) {
+    'marriage' => BejelujorClanAcquiredKind.marriage,
+    'adoption' => BejelujorClanAcquiredKind.adoption,
+    _ => BejelujorClanAcquiredKind.birth,
+  };
+}
+
+/// Katalog marga / suku flat per silsilah (Phase 6D). Tanpa hierarki.
+class BejelujorClan {
+  const BejelujorClan({
+    required this.id,
+    required this.treeId,
+    required this.name,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String name;
+  final String updatedAt;
+}
+
+/// Link orang ke marga dengan jenis perolehan (Phase 6D).
+class BejelujorPersonClan {
+  const BejelujorPersonClan({
+    required this.id,
+    required this.treeId,
+    required this.personId,
+    required this.clanId,
+    required this.acquiredKind,
+    required this.sortOrder,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String personId;
+  final String clanId;
+  final BejelujorClanAcquiredKind acquiredKind;
+  final int sortOrder;
+  final String updatedAt;
+}
+
 /// Gelar adat per orang (Phase 6C). Multi-baris; beda dari appellation
 /// (petuturan panggilan) dan dari `events.title` life-event.
 class BejelujorPersonTitle {
@@ -589,6 +638,8 @@ class BejelujorGraphSnapshot {
     this.contacts = const [],
     this.appellations = const [],
     this.personTitles = const [],
+    this.clans = const [],
+    this.personClans = const [],
   });
 
   final BejelujorTree tree;
@@ -609,6 +660,12 @@ class BejelujorGraphSnapshot {
   /// Gelar adat (Phase 6C). Multi-baris per orang; tanpa chip kartu.
   final List<BejelujorPersonTitle> personTitles;
 
+  /// Katalog marga flat per silsilah (Phase 6D).
+  final List<BejelujorClan> clans;
+
+  /// Link orang ke marga (Phase 6D).
+  final List<BejelujorPersonClan> personClans;
+
   List<BejelujorContact> contactsOf(String personId) => [
     for (final contact in contacts)
       if (contact.personId == personId) contact,
@@ -622,6 +679,18 @@ class BejelujorGraphSnapshot {
   List<BejelujorPersonTitle> personTitlesOf(String personId) => [
     for (final t in personTitles)
       if (t.personId == personId) t,
+  ];
+
+  List<BejelujorClan> clansOf(String personId) {
+    final ids = {
+      for (final link in personClansOf(personId)) link.clanId,
+    };
+    return [for (final c in clans) if (ids.contains(c.id)) c];
+  }
+
+  List<BejelujorPersonClan> personClansOf(String personId) => [
+    for (final link in personClans)
+      if (link.personId == personId) link,
   ];
 
   BejelujorPerson? personById(String id) {

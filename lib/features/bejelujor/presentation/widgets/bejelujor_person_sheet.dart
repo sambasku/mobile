@@ -39,6 +39,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     this.contacts = const [],
     this.appellations = const [],
     this.personTitles = const [],
+    this.personClans = const [],
     required this.onChanged,
     this.scrollController,
   });
@@ -72,6 +73,9 @@ class BejelujorPersonSheet extends HookConsumerWidget {
 
   /// Gelar adat (Phase 6C). Multi-baris; tanpa chip kartu.
   final List<BejelujorPersonTitle> personTitles;
+
+  /// Link marga orang ini (Phase 6D). Katalog dari [graph.clans].
+  final List<BejelujorPersonClan> personClans;
   final VoidCallback onChanged;
 
   /// Dari [DraggableScrollableSheet] supaya swipe-turun di seluruh isi menutup sheet.
@@ -134,6 +138,17 @@ class BejelujorPersonSheet extends HookConsumerWidget {
               String? dateKind,
               String? dateFrom,
               String? dateTo,
+            })
+          >
+          Function()?
+        >(null);
+    final readPersonClans =
+        useRef<
+          List<
+            ({
+              String? id,
+              String clanId,
+              BejelujorClanAcquiredKind acquiredKind,
             })
           >
           Function()?
@@ -641,6 +656,11 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           personId: person.id,
           titles: readPersonTitles.value?.call() ?? const [],
         );
+        await repo.replacePersonClans(
+          treeId: treeId,
+          personId: person.id,
+          links: readPersonClans.value?.call() ?? const [],
+        );
         final lifeItems = readLifeEvents.value?.call() ?? const [];
         for (final item in lifeItems) {
           if (item.type == BejelujorEventType.even &&
@@ -1114,6 +1134,15 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                             initial: personTitles,
                             enabled: !busy.value,
                             bind: (reader) => readPersonTitles.value = reader,
+                          ),
+                          const Gap(8),
+                          _PersonClanEditor(
+                            l10n: l10n,
+                            treeId: treeId,
+                            initial: personClans,
+                            availableClans: graph.clans,
+                            enabled: !busy.value,
+                            bind: (reader) => readPersonClans.value = reader,
                           ),
                           const Gap(8),
                           _ContactEditor(
@@ -2052,6 +2081,283 @@ class _PersonTitleEditor extends HookWidget {
     );
   }
 }
+
+class _ClanLinkDraft {
+  _ClanLinkDraft({
+    this.id,
+    required this.clanId,
+    required this.clanName,
+    required this.acquiredKind,
+  });
+
+  final String? id;
+  final String clanId;
+  final String clanName;
+  BejelujorClanAcquiredKind acquiredKind;
+}
+
+/// Editor link marga (Phase 6D): pilih/buat katalog + jenis perolehan.
+class _PersonClanEditor extends HookConsumerWidget {
+  const _PersonClanEditor({
+    required this.l10n,
+    required this.treeId,
+    required this.initial,
+    required this.availableClans,
+    required this.enabled,
+    required this.bind,
+  });
+
+  final AppLocalizations l10n;
+  final String treeId;
+  final List<BejelujorPersonClan> initial;
+  final List<BejelujorClan> availableClans;
+  final bool enabled;
+  final void Function(
+    List<
+      ({
+        String? id,
+        String clanId,
+        BejelujorClanAcquiredKind acquiredKind,
+      })
+    >
+    Function()
+    read,
+  )
+  bind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final drafts = useRef<List<_ClanLinkDraft>?>(null);
+    final catalog = useRef<List<BejelujorClan>?>(null);
+    final tick = useState(0);
+    catalog.value ??= [...availableClans];
+    drafts.value ??= [
+      for (final link in initial)
+        _ClanLinkDraft(
+          id: link.id,
+          clanId: link.clanId,
+          clanName: _clanNameOf(catalog.value!, link.clanId),
+          acquiredKind: link.acquiredKind,
+        ),
+    ];
+
+    bind(() {
+      final rows = drafts.value ?? const <_ClanLinkDraft>[];
+      return [
+        for (final d in rows)
+          (id: d.id, clanId: d.clanId, acquiredKind: d.acquiredKind),
+      ];
+    });
+
+    Future<BejelujorClan?> pickOrCreateClan() async {
+      final clans = catalog.value!;
+      final choice = await showModalBottomSheet<Object>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+            child: FTileGroup(
+              children: [
+                FTile(title: Text(l10n.bejelujorClanPickTitle)),
+                for (final clan in clans)
+                  FTile(
+                    title: Text(clan.name),
+                    onPress: () => Navigator.pop(sheetContext, clan),
+                  ),
+                FTile(
+                  title: Text(l10n.bejelujorClanCreate),
+                  onPress: () => Navigator.pop(sheetContext, 'create'),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      if (choice == null) return null;
+      if (choice is BejelujorClan) return choice;
+      if (choice != 'create') return null;
+
+      if (!context.mounted) return null;
+      final nameCtrl = TextEditingController();
+      try {
+        final created = await showModalBottomSheet<bool>(
+          context: context,
+          useRootNavigator: true,
+          isScrollControlled: true,
+          builder: (sheetContext) {
+            final insets = MediaQuery.of(sheetContext).viewInsets;
+            final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                12,
+                8,
+                12,
+                8 + bottom + insets.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FTileGroup(
+                    children: [
+                      FTile(title: Text(l10n.bejelujorClanCreate)),
+                    ],
+                  ),
+                  const Gap(8),
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: nameCtrl,
+                      onChange: (_) {},
+                    ),
+                    hint: l10n.bejelujorClanNameHint,
+                  ),
+                  const Gap(8),
+                  FButton(
+                    onPress: () => Navigator.pop(sheetContext, true),
+                    child: Text(l10n.bejelujorSave),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+        if (created != true) return null;
+        final name = nameCtrl.text.trim();
+        if (name.isEmpty) return null;
+        final repo = await ref.read(bejelujorRepositoryProvider.future);
+        final clan = await repo.createClan(treeId: treeId, name: name);
+        catalog.value = [...catalog.value!, clan];
+        return clan;
+      } finally {
+        nameCtrl.dispose();
+      }
+    }
+
+    Future<BejelujorClanAcquiredKind?> pickAcquiredKind() async {
+      return showModalBottomSheet<BejelujorClanAcquiredKind>(
+        context: context,
+        useRootNavigator: true,
+        builder: (sheetContext) {
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+            child: FTileGroup(
+              children: [
+                FTile(title: Text(l10n.bejelujorClanAcquiredTitle)),
+                for (final kind in BejelujorClanAcquiredKind.values)
+                  FTile(
+                    title: Text(_clanAcquiredLabel(l10n, kind)),
+                    onPress: () => Navigator.pop(sheetContext, kind),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+
+    Future<void> addLink() async {
+      final clan = await pickOrCreateClan();
+      if (clan == null || !context.mounted) return;
+      final kind = await pickAcquiredKind();
+      if (kind == null || !context.mounted) return;
+      drafts.value = [
+        ...drafts.value!,
+        _ClanLinkDraft(
+          clanId: clan.id,
+          clanName: clan.name,
+          acquiredKind: kind,
+        ),
+      ];
+      tick.value++;
+    }
+
+    final theme = context.theme;
+    final rows = drafts.value!;
+    final generation = tick.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          key: ValueKey('bejelujor-person-clans-$generation'),
+          l10n.bejelujorClansSection,
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        Text(
+          l10n.bejelujorClansHint,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        for (var i = 0; i < rows.length; i++) ...[
+          const Gap(8),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      rows[i].clanName,
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      _clanAcquiredLabel(l10n, rows[i].acquiredKind),
+                      style: theme.typography.body.xs.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              FButton(
+                variant: FButtonVariant.ghost,
+                onPress: enabled
+                    ? () {
+                        drafts.value = [
+                          for (var j = 0; j < rows.length; j++)
+                            if (j != i) rows[j],
+                        ];
+                        tick.value++;
+                      }
+                    : null,
+                child: Text(l10n.bejelujorClansRemove),
+              ),
+            ],
+          ),
+        ],
+        const Gap(8),
+        FButton(
+          variant: FButtonVariant.ghost,
+          onPress: enabled ? addLink : null,
+          child: Text(l10n.bejelujorClansAdd),
+        ),
+      ],
+    );
+  }
+}
+
+String _clanNameOf(List<BejelujorClan> clans, String clanId) {
+  for (final c in clans) {
+    if (c.id == clanId) return c.name;
+  }
+  return clanId;
+}
+
+String _clanAcquiredLabel(
+  AppLocalizations l10n,
+  BejelujorClanAcquiredKind kind,
+) => switch (kind) {
+  BejelujorClanAcquiredKind.birth => l10n.bejelujorClanAcquiredBirth,
+  BejelujorClanAcquiredKind.marriage => l10n.bejelujorClanAcquiredMarriage,
+  BejelujorClanAcquiredKind.adoption => l10n.bejelujorClanAcquiredAdoption,
+};
 
 enum _LifePreset { graduation, occupation, award, other }
 

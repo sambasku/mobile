@@ -339,6 +339,43 @@ ORDER BY t.updated_at DESC
           'updated_at': now,
         });
       }
+
+      final clanIdMap = <String, String>{};
+      final clans = await txn.query(
+        'clans',
+        where: 'tree_id = ? AND deleted_at IS NULL',
+        whereArgs: [sourceTreeId],
+      );
+      for (final row in clans) {
+        final newId = _newId();
+        clanIdMap[row['id']!.toString()] = newId;
+        await txn.insert('clans', {
+          'id': newId,
+          'tree_id': newTreeId,
+          'name': row['name'],
+          'updated_at': now,
+        });
+      }
+
+      final personClans = await txn.query(
+        'person_clans',
+        where: 'tree_id = ? AND deleted_at IS NULL',
+        whereArgs: [sourceTreeId],
+      );
+      for (final row in personClans) {
+        final personId = mapPerson(row['person_id']);
+        final clanId = clanIdMap[row['clan_id']?.toString()];
+        if (personId == null || clanId == null) continue;
+        await txn.insert('person_clans', {
+          'id': _newId(),
+          'tree_id': newTreeId,
+          'person_id': personId,
+          'clan_id': clanId,
+          'acquired_kind': row['acquired_kind'],
+          'sort_order': row['sort_order'] ?? 0,
+          'updated_at': now,
+        });
+      }
     });
 
     return (await getTree(newTreeId))!;
@@ -627,6 +664,8 @@ ORDER BY t.updated_at DESC
     final contacts = await _listContacts(treeId);
     final appellations = await _listAppellations(treeId);
     final personTitles = await _listPersonTitles(treeId);
+    final clans = await listClans(treeId);
+    final personClans = await _listPersonClans(treeId);
     final primaryPhotos = await _loadPrimaryPhotoPaths(treeId);
     return BejelujorGraphSnapshot(
       tree: tree,
@@ -637,6 +676,8 @@ ORDER BY t.updated_at DESC
       contacts: contacts,
       appellations: appellations,
       personTitles: personTitles,
+      clans: clans,
+      personClans: personClans,
       primaryPhotoByPersonId: primaryPhotos,
     );
   }
@@ -769,6 +810,183 @@ ORDER BY t.updated_at DESC
   }
 
   /// Ganti seluruh gelar adat satu orang. Judul kosong dibuang.
+  Future<List<BejelujorClan>> listClans(String treeId) async {
+    final rows = await _raw.query(
+      'clans',
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+      orderBy: 'name COLLATE NOCASE ASC, updated_at ASC',
+    );
+    return rows.map(_clanFromRow).toList();
+  }
+
+  /// Buat marga baru di katalog silsilah. Nama di-trim; kosong ditolak.
+  Future<BejelujorClan> createClan({
+    required String treeId,
+    required String name,
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'nama marga kosong');
+    }
+    final id = _newId();
+    final now = _nowIso();
+    await _raw.transaction((txn) async {
+      await txn.insert('clans', {
+        'id': id,
+        'tree_id': treeId,
+        'name': trimmed,
+        'updated_at': now,
+      });
+      await _enqueue(
+        txn,
+        treeId: treeId,
+        entity: 'clan',
+        entityKey: id,
+        action: 'upsert',
+        fields: {'name': trimmed},
+      );
+    });
+    await _touchTree(treeId);
+    return BejelujorClan(
+      id: id,
+      treeId: treeId,
+      name: trimmed,
+      updatedAt: now,
+    );
+  }
+
+  /// Id opsional di-reuse seperti titles; surplus ditombstone + outbox
+  /// `person_clan`. Tidak menghapus katalog `clans`.
+  Future<void> replacePersonClans({
+    required String treeId,
+    required String personId,
+    required List<
+      ({String? id, String clanId, BejelujorClanAcquiredKind acquiredKind})
+    >
+    links,
+  }) async {
+    final now = _nowIso();
+    final cleaned = <
+      ({String? id, String clanId, BejelujorClanAcquiredKind acquiredKind})
+    >[
+      for (final raw in links)
+        if (raw.clanId.trim().isNotEmpty)
+          (
+            id: raw.id,
+            clanId: raw.clanId.trim(),
+            acquiredKind: raw.acquiredKind,
+          ),
+    ];
+
+    await _raw.transaction((txn) async {
+      final existing = await txn.query(
+        'person_clans',
+        where: 'tree_id = ? AND person_id = ? AND deleted_at IS NULL',
+        whereArgs: [treeId, personId],
+        orderBy: 'sort_order ASC, updated_at ASC',
+      );
+      final byId = <String, Map<String, Object?>>{
+        for (final row in existing) row['id']!.toString(): row,
+      };
+      final keepIds = <String>{};
+      final unused = <Map<String, Object?>>[
+        for (final row in existing) row,
+      ];
+
+      String? takeReuseId(String? preferred) {
+        if (preferred != null &&
+            preferred.isNotEmpty &&
+            byId.containsKey(preferred) &&
+            !keepIds.contains(preferred)) {
+          unused.removeWhere((r) => r['id']!.toString() == preferred);
+          return preferred;
+        }
+        if (unused.isEmpty) return null;
+        final row = unused.removeAt(0);
+        return row['id']!.toString();
+      }
+
+      for (var i = 0; i < cleaned.length; i++) {
+        final item = cleaned[i];
+        final kindWire = item.acquiredKind.wire;
+        final values = <String, Object?>{
+          'clan_id': item.clanId,
+          'acquired_kind': kindWire,
+          'sort_order': i,
+          'updated_at': now,
+        };
+        final fields = <String, Object?>{
+          'person_id': personId,
+          'clan_id': item.clanId,
+          'acquired_kind': kindWire,
+          'sort_order': i,
+        };
+
+        final reuseId = takeReuseId(item.id?.trim());
+        if (reuseId != null) {
+          keepIds.add(reuseId);
+          final old = byId[reuseId]!;
+          final unchanged =
+              (old['clan_id']?.toString() ?? '') == item.clanId &&
+              (old['acquired_kind']?.toString() ?? '') == kindWire &&
+              ((old['sort_order'] as num?)?.toInt() ?? 0) == i;
+          if (unchanged) continue;
+          await txn.update(
+            'person_clans',
+            values,
+            where: 'id = ?',
+            whereArgs: [reuseId],
+          );
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'person_clan',
+            entityKey: reuseId,
+            action: 'upsert',
+            fields: fields,
+          );
+        } else {
+          final id = _newId();
+          keepIds.add(id);
+          await txn.insert('person_clans', {
+            'id': id,
+            'tree_id': treeId,
+            'person_id': personId,
+            ...values,
+          });
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'person_clan',
+            entityKey: id,
+            action: 'upsert',
+            fields: fields,
+          );
+        }
+      }
+
+      for (final row in existing) {
+        final id = row['id']!.toString();
+        if (keepIds.contains(id)) continue;
+        await txn.update(
+          'person_clans',
+          {'deleted_at': now, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'person_clan',
+          entityKey: id,
+          action: 'delete',
+        );
+      }
+    });
+    await _touchTree(treeId);
+  }
+
   /// Id opsional di-reuse seperti appellation (posisi) atau life-event (id
   /// eksplisit); surplus ditombstone + outbox `person_title`.
   Future<void> replacePersonTitles({
@@ -1488,6 +1706,29 @@ ORDER BY t.updated_at DESC
           action: 'delete',
         );
       }
+      // Marga: tombstone link saja; katalog clan tetap.
+      final personClans = await txn.query(
+        'person_clans',
+        columns: ['id'],
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [personId],
+      );
+      for (final row in personClans) {
+        final id = row['id']!.toString();
+        await txn.update(
+          'person_clans',
+          {'deleted_at': titleNow, 'updated_at': titleNow},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'person_clan',
+          entityKey: id,
+          action: 'delete',
+        );
+      }
       await txn.delete('media', where: 'person_id = ?', whereArgs: [personId]);
       await txn.delete(
         'family_children',
@@ -1870,6 +2111,34 @@ ORDER BY t.updated_at DESC
             'date_kind': row['date_kind'],
             'date_from': row['date_from'],
             'date_to': row['date_to'],
+          },
+        );
+      }
+
+      final personClans = await txn.query(
+        'person_clans',
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [discardId],
+      );
+      for (final row in personClans) {
+        final id = row['id']!.toString();
+        await txn.update(
+          'person_clans',
+          {'person_id': keepId, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'person_clan',
+          entityKey: id,
+          action: 'upsert',
+          fields: {
+            'person_id': keepId,
+            'clan_id': row['clan_id'],
+            'acquired_kind': row['acquired_kind'],
+            'sort_order': row['sort_order'],
           },
         );
       }
@@ -2920,6 +3189,36 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
         dateKind: BejelujorDateKind.tryParse(row['date_kind']?.toString()),
         dateFrom: row['date_from']?.toString(),
         dateTo: row['date_to']?.toString(),
+        updatedAt: row['updated_at']!.toString(),
+      );
+
+  BejelujorClan _clanFromRow(Map<String, Object?> row) => BejelujorClan(
+    id: row['id']!.toString(),
+    treeId: row['tree_id']!.toString(),
+    name: row['name']!.toString(),
+    updatedAt: row['updated_at']!.toString(),
+  );
+
+  Future<List<BejelujorPersonClan>> _listPersonClans(String treeId) async {
+    final rows = await _raw.query(
+      'person_clans',
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+      orderBy: 'sort_order ASC, updated_at ASC',
+    );
+    return rows.map(_personClanFromRow).toList();
+  }
+
+  BejelujorPersonClan _personClanFromRow(Map<String, Object?> row) =>
+      BejelujorPersonClan(
+        id: row['id']!.toString(),
+        treeId: row['tree_id']!.toString(),
+        personId: row['person_id']!.toString(),
+        clanId: row['clan_id']!.toString(),
+        acquiredKind: BejelujorClanAcquiredKindWire.parse(
+          row['acquired_kind']?.toString(),
+        ),
+        sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
         updatedAt: row['updated_at']!.toString(),
       );
 
