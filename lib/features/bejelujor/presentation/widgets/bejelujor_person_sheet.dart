@@ -14,8 +14,10 @@ import '../../data/bejelujor_providers.dart';
 import '../../data/bejelujor_repository.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_storage_mode.dart';
+import '../../domain/bejelujor_person_timeline.dart';
 import 'bejelujor_event_date_field.dart';
 import 'bejelujor_person_photo.dart';
+import 'bejelujor_person_timeline_section.dart';
 import 'bejelujor_place_field.dart';
 import 'bejelujor_select_chips.dart';
 
@@ -24,6 +26,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     super.key,
     required this.treeId,
     required this.person,
+    required this.graph,
     required this.allPersons,
     this.primaryPhotoPath,
     this.birthEvent,
@@ -38,6 +41,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
 
   final String treeId;
   final BejelujorPerson person;
+  final BejelujorGraphSnapshot graph;
   final List<BejelujorPerson> allPersons;
   final String? primaryPhotoPath;
   final BejelujorEvent? birthEvent;
@@ -793,6 +797,24 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                                 ),
                               ],
                             ),
+                          ),
+                          const Gap(12),
+                          BejelujorPersonTimelineSection(
+                            items: bejelujorPersonTimeline(
+                              personId: person.id,
+                              graph: graph,
+                              media: album.value,
+                            ),
+                            personLabelOf: (id) {
+                              for (final p in allPersons) {
+                                if (p.id == id) {
+                                  return p.displayLabel(
+                                    l10n.bejelujorPersonUnknown,
+                                  );
+                                }
+                              }
+                              return l10n.bejelujorPersonUnknown;
+                            },
                           ),
                           const Gap(8),
                           FTextField(

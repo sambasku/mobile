@@ -86,6 +86,8 @@ dependencies:
   livekit_noise_filter: 0.3.0
   lottie: ^3.8.2
   ulid: ^2.2.1
+  pdf: ^3.13.1
+  printing: ^5.15.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

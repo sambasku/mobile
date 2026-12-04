@@ -5,8 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedigree_view/pedigree_view.dart';
+import 'package:printing/printing.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../data/bejelujor_pdf.dart';
 import '../../data/bejelujor_providers.dart';
 import '../pedigree/bejelujor_pedigree_graph_adapter.dart';
 import '../widgets/bejelujor_select_chips.dart';
@@ -29,6 +32,35 @@ class BejelujorFanChartPage extends ConsumerStatefulWidget {
 
 class _BejelujorFanChartPageState extends ConsumerState<BejelujorFanChartPage> {
   int _generations = 4;
+  var _sharing = false;
+
+  Future<void> _sharePdf({
+    required PedigreeFanLayout layout,
+    required PedigreeGraphData pedigree,
+    required String title,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _sharing = true);
+    try {
+      final bytes = await BejelujorPdf.fanChart(
+        layout: layout,
+        graph: pedigree,
+        title: title,
+      );
+      await Printing.sharePdf(
+        bytes: bytes,
+        filename: 'bagan_kipas.pdf',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      await showAppErrorSheet(
+        context,
+        message: l10n.bejelujorPdfShareFailed,
+      );
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,16 +92,39 @@ class _BejelujorFanChartPageState extends ConsumerState<BejelujorFanChartPage> {
             focalPersonId: widget.focalPersonId,
             generations: _generations,
           );
+          final focalLabel = focal.displayLabel(l10n.bejelujorPersonUnknown);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                child: Text(
-                  focal.displayLabel(l10n.bejelujorPersonUnknown),
-                  style: context.theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        focalLabel,
+                        style: context.theme.typography.body.sm.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (layout != null)
+                      FButton(
+                        variant: FButtonVariant.ghost,
+                        onPress: _sharing
+                            ? null
+                            : () => _sharePdf(
+                                layout: layout,
+                                pedigree: pedigree,
+                                title:
+                                    '${l10n.bejelujorFanChartTitle}: $focalLabel',
+                              ),
+                        prefix: _sharing
+                            ? const FCircularProgress(size: .sm)
+                            : const Icon(FLucideIcons.share2, size: 16),
+                        child: Text(l10n.bejelujorPdfShareAction),
+                      ),
+                  ],
                 ),
               ),
               Padding(

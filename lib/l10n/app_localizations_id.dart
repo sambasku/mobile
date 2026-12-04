@@ -10078,6 +10078,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorFanChartEmpty => 'Belum ada data untuk digambar';
 
   @override
+  String get bejelujorTimelineSection => 'Linimasa';
+
+  @override
+  String get bejelujorTimelineEmpty => 'Belum ada peristiwa bertanggal';
+
+  @override
+  String get bejelujorTimelinePhoto => 'Foto';
+
+  @override
+  String bejelujorTimelineAgeAt(int years) {
+    return 'usia $years tahun';
+  }
+
+  @override
+  String get bejelujorPdfShareAction => 'Bagikan PDF';
+
+  @override
+  String get bejelujorPdfShareFailed => 'Gagal membuat PDF';
+
+  @override
   String bejelujorKinSpouse(String name) {
     return 'Pasangan: $name';
   }
@@ -26382,6 +26402,26 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorFanChartEmpty => 'Belum ada data untuk digambar';
+
+  @override
+  String get bejelujorTimelineSection => 'Linimasa';
+
+  @override
+  String get bejelujorTimelineEmpty => 'Belum ada peristiwa bertanggal';
+
+  @override
+  String get bejelujorTimelinePhoto => 'Foto';
+
+  @override
+  String bejelujorTimelineAgeAt(int years) {
+    return 'usia $years tahun';
+  }
+
+  @override
+  String get bejelujorPdfShareAction => 'Bagikan PDF';
+
+  @override
+  String get bejelujorPdfShareFailed => 'Gagal membuat PDF';
 
   @override
   String bejelujorKinSpouse(String name) {

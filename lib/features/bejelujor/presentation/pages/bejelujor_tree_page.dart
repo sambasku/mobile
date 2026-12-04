@@ -282,6 +282,7 @@ class BejelujorTreePage extends HookConsumerWidget {
           builder: (sheetCtx, scrollController) => BejelujorPersonSheet(
             treeId: treeId,
             person: person,
+            graph: graph,
             allPersons: graph.persons,
             primaryPhotoPath: graph.primaryPhotoByPersonId[person.id],
             birthEvent: graph.personEvent(person.id, BejelujorEventType.birth),

@@ -7899,6 +7899,24 @@
   },
   "bejelujorFanChartMissingFocal": "Orang fokus tidak ada di silsilah ini",
   "bejelujorFanChartEmpty": "Belum ada data untuk digambar",
+  "bejelujorTimelineSection": "Linimasa",
+  "@bejelujorTimelineSection": {
+    "description": "Judul section kronologi di person sheet."
+  },
+  "bejelujorTimelineEmpty": "Belum ada peristiwa bertanggal",
+  "bejelujorTimelinePhoto": "Foto",
+  "bejelujorTimelineAgeAt": "usia {years} tahun",
+  "@bejelujorTimelineAgeAt": {
+    "description": "Usia saat peristiwa di linimasa.",
+    "placeholders": {
+      "years": { "type": "int" }
+    }
+  },
+  "bejelujorPdfShareAction": "Bagikan PDF",
+  "@bejelujorPdfShareAction": {
+    "description": "Aksi share PDF buku keturunan / bagan kipas."
+  },
+  "bejelujorPdfShareFailed": "Gagal membuat PDF",
   "bejelujorKinSpouse": "Pasangan: {name}",
   "@bejelujorKinSpouse": {
     "description": "Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.",

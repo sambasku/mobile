@@ -1,16 +1,14 @@
-import 'dart:io';
-
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:printing/printing.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../bejelujor_router.dart';
+import '../../data/bejelujor_pdf.dart';
 import '../../domain/bejelujor_descendant_book.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_person_lifespan.dart';
@@ -92,6 +90,7 @@ Future<void> showBejelujorPersonMenu(
                     builder: (ctx) => BejelujorPersonSheet(
                       treeId: treeId,
                       person: person,
+                      graph: graph,
                       allPersons: graph.persons,
                       primaryPhotoPath: graph.primaryPhotoByPersonId[person.id],
                       birthEvent: graph.personEvent(
@@ -203,28 +202,26 @@ Future<void> _shareDescendantBook(
 }) async {
   final l10n = AppLocalizations.of(context);
   try {
+    final name = person.displayLabel(l10n.bejelujorPersonUnknown);
     final md = BejelujorDescendantBook.toMarkdown(
       focusId: person.id,
       graph: graph,
       unknownLabel: l10n.bejelujorPersonUnknown,
     );
-    final dir = await getTemporaryDirectory();
-    final safe = person
-        .displayLabel(l10n.bejelujorPersonUnknown)
-        .replaceAll(RegExp(r'[^\w\-]+'), '_');
-    final file = File('${dir.path}/keturunan_$safe.md');
-    await file.writeAsString(md);
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(file.path, mimeType: 'text/markdown')],
-        subject: l10n.bejelujorDescendantBookAction,
-      ),
+    final bytes = await BejelujorPdf.descendantBook(
+      markdown: md,
+      title: '${l10n.bejelujorDescendantBookAction}: $name',
+    );
+    final safe = name.replaceAll(RegExp(r'[^\w\-]+'), '_');
+    await Printing.sharePdf(
+      bytes: bytes,
+      filename: 'keturunan_$safe.pdf',
     );
   } catch (e) {
     if (!context.mounted) return;
     await showAppErrorSheet(
       context,
-      message: l10n.bejelujorDescendantBookShareFailed,
+      message: l10n.bejelujorPdfShareFailed,
     );
   }
 }

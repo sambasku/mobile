@@ -17971,6 +17971,42 @@ abstract class AppLocalizations {
   /// **'Belum ada data untuk digambar'**
   String get bejelujorFanChartEmpty;
 
+  /// Judul section kronologi di person sheet.
+  ///
+  /// In id, this message translates to:
+  /// **'Linimasa'**
+  String get bejelujorTimelineSection;
+
+  /// No description provided for @bejelujorTimelineEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada peristiwa bertanggal'**
+  String get bejelujorTimelineEmpty;
+
+  /// No description provided for @bejelujorTimelinePhoto.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto'**
+  String get bejelujorTimelinePhoto;
+
+  /// Usia saat peristiwa di linimasa.
+  ///
+  /// In id, this message translates to:
+  /// **'usia {years} tahun'**
+  String bejelujorTimelineAgeAt(int years);
+
+  /// Aksi share PDF buku keturunan / bagan kipas.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan PDF'**
+  String get bejelujorPdfShareAction;
+
+  /// No description provided for @bejelujorPdfShareFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat PDF'**
+  String get bejelujorPdfShareFailed;
+
   /// Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.
   ///
   /// In id, this message translates to:
