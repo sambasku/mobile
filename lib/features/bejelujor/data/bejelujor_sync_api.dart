@@ -214,6 +214,27 @@ class BejelujorSyncApi {
     await _dio.delete<Map<String, dynamic>>('$_base/trees/${_id(treeId)}');
   });
 
+  Future<List<Map<String, dynamic>>> listHistory(
+    String treeId, {
+    String? entity,
+    String? entityId,
+    int limit = 50,
+  }) => _guard(() async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/history',
+      queryParameters: {
+        if (entity != null) 'entity': entity,
+        if (entityId != null) 'entity_id': entityId,
+        'limit': limit,
+      },
+    );
+    final items = _data(res)['items'];
+    if (items is! List) throw BejelujorSyncException('INVALID_RESPONSE');
+    return [
+      for (final raw in items) Map<String, dynamic>.from(raw as Map),
+    ];
+  });
+
   /// Salinan mandiri di server. Return id + rev pohon baru.
   Future<({String id, int rev})> forkTree(String treeId) => _guard(() async {
     final res = await _dio.post<Map<String, dynamic>>(

@@ -4336,6 +4336,24 @@
   "bejelujorForkDone": "Salinan silsilah siap.",
   "bejelujorForkErrorNetwork": "Tidak ada koneksi. Silsilah belum digandakan.",
   "bejelujorForkErrorGeneric": "Gagal menggandakan silsilah. Coba lagi nanti.",
+  "bejelujorHistoryTitle": "Riwayat edit",
+  "@bejelujorHistoryTitle": {
+    "description": "Judul sheet riwayat push Bejelujor."
+  },
+  "bejelujorHistoryEmpty": "Belum ada riwayat untuk orang ini.",
+  "bejelujorHistoryLoadFailed": "Riwayat gagal dimuat. Coba lagi.",
+  "bejelujorHistoryOpCreate": "Ditambahkan",
+  "bejelujorHistoryOpUpdate": "Diubah",
+  "bejelujorHistoryOpDelete": "Dihapus",
+  "bejelujorHistoryRestoreAction": "Kembalikan",
+  "bejelujorHistoryRestoreTitle": "Kembalikan versi ini?",
+  "bejelujorHistoryRestoreBody": "Perubahan dikirim sebagai edit baru lewat sync. Versi sekarang diganti dengan isi sebelumnya.",
+  "@bejelujorHistoryRestoreBody": {
+    "description": "Konfirmasi rollback history Bejelujor."
+  },
+  "bejelujorHistoryRestoreConfirm": "Kembalikan",
+  "bejelujorHistoryRestoreDone": "Versi sebelumnya dikembalikan.",
+  "bejelujorHistoryRestoreFailed": "Gagal mengembalikan versi. Coba lagi.",
   "bejelujorDeleteTreeOnlineBody": "Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.",
   "@bejelujorDeleteTreeOnlineBody": {
     "description": "Peringatan hapus silsilah yang Mode Cloud."

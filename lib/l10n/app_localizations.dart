@@ -17359,6 +17359,78 @@ abstract class AppLocalizations {
   /// **'Gagal menggandakan silsilah. Coba lagi nanti.'**
   String get bejelujorForkErrorGeneric;
 
+  /// Judul sheet riwayat push Bejelujor.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat edit'**
+  String get bejelujorHistoryTitle;
+
+  /// No description provided for @bejelujorHistoryEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada riwayat untuk orang ini.'**
+  String get bejelujorHistoryEmpty;
+
+  /// No description provided for @bejelujorHistoryLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat gagal dimuat. Coba lagi.'**
+  String get bejelujorHistoryLoadFailed;
+
+  /// No description provided for @bejelujorHistoryOpCreate.
+  ///
+  /// In id, this message translates to:
+  /// **'Ditambahkan'**
+  String get bejelujorHistoryOpCreate;
+
+  /// No description provided for @bejelujorHistoryOpUpdate.
+  ///
+  /// In id, this message translates to:
+  /// **'Diubah'**
+  String get bejelujorHistoryOpUpdate;
+
+  /// No description provided for @bejelujorHistoryOpDelete.
+  ///
+  /// In id, this message translates to:
+  /// **'Dihapus'**
+  String get bejelujorHistoryOpDelete;
+
+  /// No description provided for @bejelujorHistoryRestoreAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembalikan'**
+  String get bejelujorHistoryRestoreAction;
+
+  /// No description provided for @bejelujorHistoryRestoreTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembalikan versi ini?'**
+  String get bejelujorHistoryRestoreTitle;
+
+  /// Konfirmasi rollback history Bejelujor.
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan dikirim sebagai edit baru lewat sync. Versi sekarang diganti dengan isi sebelumnya.'**
+  String get bejelujorHistoryRestoreBody;
+
+  /// No description provided for @bejelujorHistoryRestoreConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembalikan'**
+  String get bejelujorHistoryRestoreConfirm;
+
+  /// No description provided for @bejelujorHistoryRestoreDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi sebelumnya dikembalikan.'**
+  String get bejelujorHistoryRestoreDone;
+
+  /// No description provided for @bejelujorHistoryRestoreFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengembalikan versi. Coba lagi.'**
+  String get bejelujorHistoryRestoreFailed;
+
   /// Peringatan hapus silsilah yang Mode Cloud.
   ///
   /// In id, this message translates to:

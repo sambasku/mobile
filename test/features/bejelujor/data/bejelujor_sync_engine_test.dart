@@ -54,6 +54,15 @@ class _FakeSyncApi implements BejelujorSyncApi {
   @override
   Future<({String id, int rev})> forkTree(String treeId) =>
       throw UnimplementedError();
+  @override
+  Future<List<Map<String, dynamic>>> listHistory(
+    String treeId, {
+    String? entity,
+    String? entityId,
+    int limit = 50,
+  }) =>
+      throw UnimplementedError();
+
 
   @override
   Future<List<BejelujorTreeMember>> listMembers(String treeId) =>

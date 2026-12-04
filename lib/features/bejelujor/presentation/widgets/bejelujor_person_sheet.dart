@@ -16,6 +16,7 @@ import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_storage_mode.dart';
 import '../../domain/bejelujor_person_timeline.dart';
 import 'bejelujor_event_date_field.dart';
+import 'bejelujor_history_sheet.dart';
 import 'bejelujor_person_photo.dart';
 import 'bejelujor_person_timeline_section.dart';
 import 'bejelujor_place_field.dart';
@@ -1078,10 +1079,35 @@ class BejelujorPersonSheet extends HookConsumerWidget {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                child: FButton(
-                  onPress: busy.value ? null : save,
-                  prefix: busy.value ? const FCircularProgress() : null,
-                  child: Text(l10n.bejelujorSave),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (graph.tree.storageMode == BejelujorStorageMode.online)
+                      FButton(
+                        variant: FButtonVariant.ghost,
+                        onPress: busy.value
+                            ? null
+                            : () => showBejelujorHistorySheet(
+                                context: context,
+                                ref: ref,
+                                treeId: treeId,
+                                entity: 'person',
+                                entityId: person.id,
+                                onRestored: onChanged,
+                              ),
+                        child: Text(l10n.bejelujorHistoryTitle),
+                      ),
+                    if (graph.tree.storageMode == BejelujorStorageMode.online)
+                      const Gap(8),
+                    FButton(
+                      onPress: busy.value ? null : save,
+                      prefix: busy.value
+                          ? const FCircularProgress()
+                          : null,
+                      child: Text(l10n.bejelujorSave),
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -9716,6 +9716,44 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal menggandakan silsilah. Coba lagi nanti.';
 
   @override
+  String get bejelujorHistoryTitle => 'Riwayat edit';
+
+  @override
+  String get bejelujorHistoryEmpty => 'Belum ada riwayat untuk orang ini.';
+
+  @override
+  String get bejelujorHistoryLoadFailed => 'Riwayat gagal dimuat. Coba lagi.';
+
+  @override
+  String get bejelujorHistoryOpCreate => 'Ditambahkan';
+
+  @override
+  String get bejelujorHistoryOpUpdate => 'Diubah';
+
+  @override
+  String get bejelujorHistoryOpDelete => 'Dihapus';
+
+  @override
+  String get bejelujorHistoryRestoreAction => 'Kembalikan';
+
+  @override
+  String get bejelujorHistoryRestoreTitle => 'Kembalikan versi ini?';
+
+  @override
+  String get bejelujorHistoryRestoreBody =>
+      'Perubahan dikirim sebagai edit baru lewat sync. Versi sekarang diganti dengan isi sebelumnya.';
+
+  @override
+  String get bejelujorHistoryRestoreConfirm => 'Kembalikan';
+
+  @override
+  String get bejelujorHistoryRestoreDone => 'Versi sebelumnya dikembalikan.';
+
+  @override
+  String get bejelujorHistoryRestoreFailed =>
+      'Gagal mengembalikan versi. Coba lagi.';
+
+  @override
   String get bejelujorDeleteTreeOnlineBody =>
       'Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.';
 
@@ -26179,6 +26217,44 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorForkErrorGeneric =>
       'Gagal menggandakan silsilah. Coba lagi nanti.';
+
+  @override
+  String get bejelujorHistoryTitle => 'Riwayat edit';
+
+  @override
+  String get bejelujorHistoryEmpty => 'Belum ada riwayat untuk orang ini.';
+
+  @override
+  String get bejelujorHistoryLoadFailed => 'Riwayat gagal dimuat. Coba lagi.';
+
+  @override
+  String get bejelujorHistoryOpCreate => 'Ditambahkan';
+
+  @override
+  String get bejelujorHistoryOpUpdate => 'Diubah';
+
+  @override
+  String get bejelujorHistoryOpDelete => 'Dihapus';
+
+  @override
+  String get bejelujorHistoryRestoreAction => 'Kembalikan';
+
+  @override
+  String get bejelujorHistoryRestoreTitle => 'Kembalikan versi ini?';
+
+  @override
+  String get bejelujorHistoryRestoreBody =>
+      'Perubahan dikirim sebagai edit baru lewat sync. Versi sekarang diganti dengan isi sebelumnya.';
+
+  @override
+  String get bejelujorHistoryRestoreConfirm => 'Kembalikan';
+
+  @override
+  String get bejelujorHistoryRestoreDone => 'Versi sebelumnya dikembalikan.';
+
+  @override
+  String get bejelujorHistoryRestoreFailed =>
+      'Gagal mengembalikan versi. Coba lagi.';
 
   @override
   String get bejelujorDeleteTreeOnlineBody =>
