@@ -100,44 +100,50 @@ class BejelujorHubPage extends ConsumerWidget {
         ),
         title: l10n.bejelujorHubTitle,
         compactActions: true,
-        scrollView: treesAsync.when(
-          loading: () => scrollBody(
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              sliver: SliverToBoxAdapter(
-                child: _BejelujorTreeListSkeleton(l10n: l10n),
+        scrollView: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(bejelujorTreesProvider);
+            await ref.read(bejelujorTreesProvider.future);
+          },
+          child: treesAsync.when(
+            loading: () => scrollBody(
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                sliver: SliverToBoxAdapter(
+                  child: _BejelujorTreeListSkeleton(l10n: l10n),
+                ),
               ),
             ),
-          ),
-          error: (e, _) => scrollBody(
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: Text(e.toString())),
+            error: (e, _) => scrollBody(
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: Text(e.toString())),
+              ),
             ),
-          ),
-          data: (trees) => scrollBody(
-            trees.isEmpty
-                ? SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(child: Text(l10n.bejelujorEmptyTrees)),
-                  )
-                : SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    sliver: SliverToBoxAdapter(
-                      child: FTileGroup(
-                        physics: const NeverScrollableScrollPhysics(),
-                        children: [
-                          for (final item in trees)
-                            _BejelujorTreeTile(
-                              item: item,
-                              l10n: l10n,
-                              onDelete: () =>
-                                  _confirmDeleteTree(context, ref, item),
-                            ),
-                        ],
+            data: (trees) => scrollBody(
+              trees.isEmpty
+                  ? SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: Text(l10n.bejelujorEmptyTrees)),
+                    )
+                  : SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      sliver: SliverToBoxAdapter(
+                        child: FTileGroup(
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            for (final item in trees)
+                              _BejelujorTreeTile(
+                                item: item,
+                                l10n: l10n,
+                                onDelete: () =>
+                                    _confirmDeleteTree(context, ref, item),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),
