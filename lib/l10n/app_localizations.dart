@@ -16999,6 +16999,36 @@ abstract class AppLocalizations {
   /// **'File GEDCOM sudah siap dibagikan'**
   String get bejelujorExportSuccess;
 
+  /// Judul sheet pilihan living mask saat ekspor silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor dan privasi'**
+  String get bejelujorExportLivingTitle;
+
+  /// Opsi default: skip orang living di ekspor GEDCOM/PDF.
+  ///
+  /// In id, this message translates to:
+  /// **'Jangan sertakan orang yang masih hidup'**
+  String get bejelujorExportLivingSkip;
+
+  /// Opsi konfirmasi: ikutkan orang living di ekspor.
+  ///
+  /// In id, this message translates to:
+  /// **'Sertakan orang yang masih hidup'**
+  String get bejelujorExportLivingInclude;
+
+  /// Penjelasan singkat di sheet living mask ekspor.
+  ///
+  /// In id, this message translates to:
+  /// **'Default aman: orang yang masih hidup tidak ikut diekspor.'**
+  String get bejelujorExportLivingHint;
+
+  /// Toast/sheet saat living mask mengosongkan fokus ekspor multi-orang.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada orang yang bisa diekspor dengan filter ini. Coba sertakan orang yang masih hidup.'**
+  String get bejelujorExportLivingEmpty;
+
   /// No description provided for @bejelujorImportGedcom.
   ///
   /// In id, this message translates to:
@@ -18688,7 +18718,7 @@ abstract class AppLocalizations {
   /// No description provided for @bejelujorPdfDeceased.
   ///
   /// In id, this message translates to:
-  /// **'Sudah meninggal'**
+  /// **'Meninggal dunia'**
   String get bejelujorPdfDeceased;
 
   /// Baris pasangan di PDF profil.

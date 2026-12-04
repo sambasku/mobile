@@ -6,6 +6,7 @@ import 'package:ulid/ulid.dart';
 
 import '../../../shared/utils/compress_image_for_upload.dart';
 import '../domain/bejelujor_graph_rules.dart';
+import '../domain/bejelujor_living.dart';
 import '../domain/bejelujor_models.dart';
 import '../domain/bejelujor_storage_mode.dart';
 import 'bejelujor_database.dart';
@@ -3023,10 +3024,15 @@ ORDER BY t.updated_at DESC
     String treeId, {
     required String? ownerUserId,
     String? fileName,
+    bool includeLiving = false,
   }) async {
     await _requireOwner(treeId, ownerUserId);
     final snapshot = await loadGraph(treeId);
-    return GedcomExporter(fileName: fileName).export(snapshot);
+    final masked = maskBejelujorGraphForExport(
+      snapshot,
+      includeLiving: includeLiving,
+    );
+    return GedcomExporter(fileName: fileName).export(masked);
   }
 
   /// Impor teks GEDCOM. [intoTreeId] kosong = silsilah baru.

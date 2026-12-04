@@ -18,6 +18,7 @@ import '../../data/bejelujor_providers.dart';
 import '../../data/gedcom_share_filename.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_storage_mode.dart';
+import '../bejelujor_export_living_sheet.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
 import '../widgets/bejelujor_add_relation_flow.dart';
@@ -688,6 +689,10 @@ class BejelujorTreePage extends HookConsumerWidget {
       isImport: false,
     );
     if (format == null || !context.mounted) return;
+    final includeLiving = await showBejelujorExportLivingSheet(
+      context: context,
+    );
+    if (includeLiving == null || !context.mounted) return;
     final l10n = AppLocalizations.of(context);
     try {
       final repo = await ref.read(bejelujorRepositoryProvider.future);
@@ -701,6 +706,7 @@ class BejelujorTreePage extends HookConsumerWidget {
         treeId,
         ownerUserId: bejelujorOwnerUserId(auth),
         fileName: fileName,
+        includeLiving: includeLiving,
       );
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/$fileName');

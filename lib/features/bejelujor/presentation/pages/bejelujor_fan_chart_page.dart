@@ -9,6 +9,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../data/bejelujor_pdf.dart';
 import '../../data/bejelujor_providers.dart';
+import '../../domain/bejelujor_living.dart';
+import '../../domain/bejelujor_models.dart';
+import '../bejelujor_export_living_sheet.dart';
 import '../pedigree/bejelujor_pedigree_graph_adapter.dart';
 import '../widgets/bejelujor_fan_chart_painter.dart';
 import '../widgets/bejelujor_select_chips.dart';
@@ -34,13 +37,46 @@ class _BejelujorFanChartPageState extends ConsumerState<BejelujorFanChartPage> {
   var _sharing = false;
 
   Future<void> _sharePdf({
-    required PedigreeFanLayout layout,
-    required PedigreeGraphData pedigree,
+    required BejelujorGraphSnapshot snapshot,
     required String title,
   }) async {
     final l10n = AppLocalizations.of(context);
+    final includeLiving = await showBejelujorExportLivingSheet(
+      context: context,
+    );
+    if (includeLiving == null || !mounted) return;
+
     setState(() => _sharing = true);
     try {
+      final masked = maskBejelujorGraphForExport(
+        snapshot,
+        includeLiving: includeLiving,
+      );
+      if (masked.personById(widget.focalPersonId) == null) {
+        if (!mounted) return;
+        showFToast(
+          context: context,
+          title: Text(l10n.bejelujorExportLivingEmpty),
+        );
+        return;
+      }
+      final pedigree = bejelujorToPedigreeGraphData(masked, l10n);
+      final layout = PedigreeFanLayout.build(
+        graph: pedigree,
+        focalPersonId: widget.focalPersonId,
+        generations: _generations,
+        ringPitch: 88,
+        focusRadius: 42,
+        cellPad: 36,
+      );
+      if (layout == null) {
+        if (!mounted) return;
+        showFToast(
+          context: context,
+          title: Text(l10n.bejelujorExportLivingEmpty),
+        );
+        return;
+      }
       final bytes = await BejelujorPdf.fanChart(
         layout: layout,
         graph: pedigree,
@@ -116,8 +152,7 @@ class _BejelujorFanChartPageState extends ConsumerState<BejelujorFanChartPage> {
                         onPress: _sharing
                             ? null
                             : () => _sharePdf(
-                                layout: layout,
-                                pedigree: pedigree,
+                                snapshot: snapshot,
                                 title:
                                     '${l10n.bejelujorFanChartTitle}: $focalLabel',
                               ),

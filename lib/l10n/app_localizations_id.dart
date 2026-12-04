@@ -9502,6 +9502,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorExportSuccess => 'File GEDCOM sudah siap dibagikan';
 
   @override
+  String get bejelujorExportLivingTitle => 'Ekspor dan privasi';
+
+  @override
+  String get bejelujorExportLivingSkip =>
+      'Jangan sertakan orang yang masih hidup';
+
+  @override
+  String get bejelujorExportLivingInclude => 'Sertakan orang yang masih hidup';
+
+  @override
+  String get bejelujorExportLivingHint =>
+      'Default aman: orang yang masih hidup tidak ikut diekspor.';
+
+  @override
+  String get bejelujorExportLivingEmpty =>
+      'Tidak ada orang yang bisa diekspor dengan filter ini. Coba sertakan orang yang masih hidup.';
+
+  @override
   String get bejelujorImportGedcom => 'Impor GEDCOM';
 
   @override
@@ -10475,7 +10493,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorPdfEmptySection => 'Tidak ada data';
 
   @override
-  String get bejelujorPdfDeceased => 'Sudah meninggal';
+  String get bejelujorPdfDeceased => 'Meninggal dunia';
 
   @override
   String bejelujorPdfMarriageWith(String name) {
@@ -26269,6 +26287,24 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorExportSuccess => 'File GEDCOM sudah siap dibagikan';
 
   @override
+  String get bejelujorExportLivingTitle => 'Ekspor dan privasi';
+
+  @override
+  String get bejelujorExportLivingSkip =>
+      'Jangan sertakan orang yang masih hidup';
+
+  @override
+  String get bejelujorExportLivingInclude => 'Sertakan orang yang masih hidup';
+
+  @override
+  String get bejelujorExportLivingHint =>
+      'Default aman: orang yang masih hidup tidak ikut diekspor.';
+
+  @override
+  String get bejelujorExportLivingEmpty =>
+      'Tidak ada orang yang bisa diekspor dengan filter ini. Coba sertakan orang yang masih hidup.';
+
+  @override
   String get bejelujorImportGedcom => 'Impor GEDCOM';
 
   @override
@@ -27242,7 +27278,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorPdfEmptySection => 'Tidak ada data';
 
   @override
-  String get bejelujorPdfDeceased => 'Sudah meninggal';
+  String get bejelujorPdfDeceased => 'Meninggal dunia';
 
   @override
   String bejelujorPdfMarriageWith(String name) {

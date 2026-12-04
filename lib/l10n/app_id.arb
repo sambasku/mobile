@@ -7532,6 +7532,26 @@
   },
   "bejelujorExportGedcom": "Export GEDCOM",
   "bejelujorExportSuccess": "File GEDCOM sudah siap dibagikan",
+  "bejelujorExportLivingTitle": "Ekspor dan privasi",
+  "@bejelujorExportLivingTitle": {
+    "description": "Judul sheet pilihan living mask saat ekspor silsilah."
+  },
+  "bejelujorExportLivingSkip": "Jangan sertakan orang yang masih hidup",
+  "@bejelujorExportLivingSkip": {
+    "description": "Opsi default: skip orang living di ekspor GEDCOM/PDF."
+  },
+  "bejelujorExportLivingInclude": "Sertakan orang yang masih hidup",
+  "@bejelujorExportLivingInclude": {
+    "description": "Opsi konfirmasi: ikutkan orang living di ekspor."
+  },
+  "bejelujorExportLivingHint": "Default aman: orang yang masih hidup tidak ikut diekspor.",
+  "@bejelujorExportLivingHint": {
+    "description": "Penjelasan singkat di sheet living mask ekspor."
+  },
+  "bejelujorExportLivingEmpty": "Tidak ada orang yang bisa diekspor dengan filter ini. Coba sertakan orang yang masih hidup.",
+  "@bejelujorExportLivingEmpty": {
+    "description": "Toast/sheet saat living mask mengosongkan fokus ekspor multi-orang."
+  },
   "bejelujorImportGedcom": "Impor GEDCOM",
   "bejelujorImportAdded": "{count} orang ditambahkan.",
   "@bejelujorImportAdded": {
@@ -8185,7 +8205,7 @@
   "bejelujorPdfFieldSex": "Jenis kelamin",
   "bejelujorPdfFieldLiving": "Status hidup",
   "bejelujorPdfEmptySection": "Tidak ada data",
-  "bejelujorPdfDeceased": "Sudah meninggal",
+  "bejelujorPdfDeceased": "Meninggal dunia",
   "bejelujorPdfMarriageWith": "Menikah dengan {name}",
   "@bejelujorPdfMarriageWith": {
     "description": "Baris pasangan di PDF profil.",

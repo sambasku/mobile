@@ -14,8 +14,10 @@ import '../../bejelujor_router.dart';
 import '../../data/bejelujor_pdf.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../domain/bejelujor_descendant_book.dart';
+import '../../domain/bejelujor_living.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_person_lifespan.dart';
+import '../bejelujor_export_living_sheet.dart';
 import 'bejelujor_add_relation_flow.dart';
 import 'bejelujor_delete_person_flow.dart';
 import 'bejelujor_kinship_flow.dart';
@@ -246,11 +248,24 @@ Future<void> _shareDescendantBook(
   required BejelujorPerson person,
 }) async {
   final l10n = AppLocalizations.of(context);
+  final includeLiving = await showBejelujorExportLivingSheet(context: context);
+  if (includeLiving == null || !context.mounted) return;
   try {
+    final masked = maskBejelujorGraphForExport(
+      graph,
+      includeLiving: includeLiving,
+    );
+    if (masked.personById(person.id) == null) {
+      showFToast(
+        context: context,
+        title: Text(l10n.bejelujorExportLivingEmpty),
+      );
+      return;
+    }
     final name = person.displayLabel(l10n.bejelujorPersonUnknown);
     final md = BejelujorDescendantBook.toMarkdown(
       focusId: person.id,
-      graph: graph,
+      graph: masked,
       unknownLabel: l10n.bejelujorPersonUnknown,
     );
     final bytes = await BejelujorPdf.descendantBook(
