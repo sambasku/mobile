@@ -431,4 +431,92 @@ void main() {
       expect(await _tableExists(raw, 'media_tags'), isTrue);
     });
   });
+
+  group('BejelujorDatabase skema v7 (tempat Nominatim)', () {
+    test('instalasi baru punya places + events.place_id', () async {
+      final db = await BejelujorDatabase.openInMemoryForTest();
+      addTearDown(() => db.raw.close());
+
+      expect(await _tableExists(db.raw, 'places'), isTrue);
+      final placeCols = await _columns(db.raw, 'places');
+      expect(
+        placeCols,
+        containsAll([
+          'id',
+          'tree_id',
+          'display_name',
+          'short_label',
+          'lat',
+          'lng',
+          'country_code',
+          'admin1',
+          'admin2',
+          'osm_type',
+          'osm_id',
+          'created_at',
+          'updated_at',
+          'deleted_at',
+        ]),
+      );
+      final eventCols = await _columns(db.raw, 'events');
+      expect(eventCols, contains('place_id'));
+      expect(eventCols, contains('place'));
+    });
+
+    test('upgrade v6 ke v7 menambah places tanpa hilangkan place teks',
+        () async {
+      final raw = await openDatabase(
+        inMemoryDatabasePath,
+        version: 6,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+        onCreate: (db, _) async {
+          for (final sql in _v2Statements) {
+            await db.execute(sql);
+          }
+          await BejelujorDatabase.migrateSchema(db, 2, 6);
+        },
+      );
+      addTearDown(() => raw.close());
+
+      const treeId = 't1';
+      const personId = 'p1';
+      const eventId = 'e1';
+      await raw.insert('trees', {
+        'id': treeId,
+        'title': 'Silsilah uji',
+        'created_at': '2020-01-01T00:00:00.000Z',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+        'storage_mode': 'local',
+      });
+      await raw.insert('persons', {
+        'id': personId,
+        'tree_id': treeId,
+        'name': 'Udin',
+        'sex': 'M',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+      await raw.insert('events', {
+        'id': eventId,
+        'tree_id': treeId,
+        'person_id': personId,
+        'type': 'birth',
+        'place': 'Kampung Sungai Buluh',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+
+      expect(await _tableExists(raw, 'places'), isFalse);
+      await BejelujorDatabase.migrateSchema(raw, 6, 7);
+
+      expect(await _tableExists(raw, 'places'), isTrue);
+      final event = (await raw.query(
+        'events',
+        where: 'id = ?',
+        whereArgs: [eventId],
+      )).single;
+      expect(event['place'], 'Kampung Sungai Buluh');
+      expect(event['place_id'], isNull);
+    });
+  });
 }

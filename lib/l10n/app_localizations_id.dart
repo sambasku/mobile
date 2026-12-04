@@ -10003,6 +10003,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorEventDateHint => 'Tanggal (opsional)';
 
   @override
+  String get bejelujorPlaceSearchAction => 'Cari di peta';
+
+  @override
+  String get bejelujorPlaceSearchTitle => 'Cari tempat';
+
+  @override
+  String get bejelujorPlaceSearchHint => 'Kota, desa, atau daerah';
+
+  @override
+  String get bejelujorPlaceSearchEmpty =>
+      'Ketik minimal 3 huruf untuk mencari.';
+
+  @override
+  String get bejelujorPlaceSearchFailed =>
+      'Pencarian gagal. Coba lagi atau ketik manual.';
+
+  @override
+  String get bejelujorPlaceOsmAttribution =>
+      'Data peta © OpenStreetMap contributors';
+
+  @override
+  String get bejelujorPlaceGeocoded => 'Terhubung ke peta';
+
+  @override
+  String get bejelujorPlaceClearGeocode => 'Lepas tautan peta';
+
+  @override
+  String get bejelujorPlaceSaveFailed => 'Tempat tidak tersimpan. Coba lagi.';
+
+  @override
   String get bejelujorDateKindLabel => 'Cara tulis tanggal';
 
   @override
@@ -26183,6 +26213,36 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorEventDateHint => 'Tanggal (opsional)';
+
+  @override
+  String get bejelujorPlaceSearchAction => 'Cari di peta';
+
+  @override
+  String get bejelujorPlaceSearchTitle => 'Cari tempat';
+
+  @override
+  String get bejelujorPlaceSearchHint => 'Kota, desa, atau daerah';
+
+  @override
+  String get bejelujorPlaceSearchEmpty =>
+      'Ketik minimal 3 huruf untuk mencari.';
+
+  @override
+  String get bejelujorPlaceSearchFailed =>
+      'Pencarian gagal. Coba lagi atau ketik manual.';
+
+  @override
+  String get bejelujorPlaceOsmAttribution =>
+      'Data peta © OpenStreetMap contributors';
+
+  @override
+  String get bejelujorPlaceGeocoded => 'Terhubung ke peta';
+
+  @override
+  String get bejelujorPlaceClearGeocode => 'Lepas tautan peta';
+
+  @override
+  String get bejelujorPlaceSaveFailed => 'Tempat tidak tersimpan. Coba lagi.';
 
   @override
   String get bejelujorDateKindLabel => 'Cara tulis tanggal';

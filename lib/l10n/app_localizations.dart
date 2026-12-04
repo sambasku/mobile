@@ -17863,6 +17863,60 @@ abstract class AppLocalizations {
   /// **'Tanggal (opsional)'**
   String get bejelujorEventDateHint;
 
+  /// Tombol buka pencarian Nominatim untuk tempat event.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari di peta'**
+  String get bejelujorPlaceSearchAction;
+
+  /// No description provided for @bejelujorPlaceSearchTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari tempat'**
+  String get bejelujorPlaceSearchTitle;
+
+  /// No description provided for @bejelujorPlaceSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kota, desa, atau daerah'**
+  String get bejelujorPlaceSearchHint;
+
+  /// No description provided for @bejelujorPlaceSearchEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik minimal 3 huruf untuk mencari.'**
+  String get bejelujorPlaceSearchEmpty;
+
+  /// No description provided for @bejelujorPlaceSearchFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Pencarian gagal. Coba lagi atau ketik manual.'**
+  String get bejelujorPlaceSearchFailed;
+
+  /// No description provided for @bejelujorPlaceOsmAttribution.
+  ///
+  /// In id, this message translates to:
+  /// **'Data peta © OpenStreetMap contributors'**
+  String get bejelujorPlaceOsmAttribution;
+
+  /// No description provided for @bejelujorPlaceGeocoded.
+  ///
+  /// In id, this message translates to:
+  /// **'Terhubung ke peta'**
+  String get bejelujorPlaceGeocoded;
+
+  /// No description provided for @bejelujorPlaceClearGeocode.
+  ///
+  /// In id, this message translates to:
+  /// **'Lepas tautan peta'**
+  String get bejelujorPlaceClearGeocode;
+
+  /// No description provided for @bejelujorPlaceSaveFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempat tidak tersimpan. Coba lagi.'**
+  String get bejelujorPlaceSaveFailed;
+
   /// No description provided for @bejelujorDateKindLabel.
   ///
   /// In id, this message translates to:

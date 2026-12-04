@@ -395,6 +395,39 @@ class BejelujorMediaTag {
       bboxX != null && bboxY != null && bboxW != null && bboxH != null;
 }
 
+/// Tempat terstruktur hasil Nominatim / pin manual (Phase 3).
+class BejelujorPlace {
+  const BejelujorPlace({
+    required this.id,
+    required this.treeId,
+    required this.displayName,
+    required this.shortLabel,
+    required this.lat,
+    required this.lng,
+    this.countryCode,
+    this.admin1,
+    this.admin2,
+    this.osmType,
+    this.osmId,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String treeId;
+  final String displayName;
+  final String shortLabel;
+  final double lat;
+  final double lng;
+  final String? countryCode;
+  final String? admin1;
+  final String? admin2;
+  final String? osmType;
+  final String? osmId;
+  final String createdAt;
+  final String updatedAt;
+}
+
 class BejelujorEvent {
   const BejelujorEvent({
     required this.id,
@@ -407,6 +440,7 @@ class BejelujorEvent {
     this.dateFrom,
     this.dateTo,
     this.place,
+    this.placeId,
     required this.updatedAt,
   });
 
@@ -421,7 +455,10 @@ class BejelujorEvent {
   final BejelujorDateKind? dateKind;
   final String? dateFrom;
   final String? dateTo;
+
+  /// Teks bebas / fallback. Prefer [placeId] bila ada.
   final String? place;
+  final String? placeId;
   final String updatedAt;
 
   BejelujorEventDate get structuredDate => BejelujorEventDate(

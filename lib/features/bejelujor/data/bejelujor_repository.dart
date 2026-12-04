@@ -10,6 +10,7 @@ import '../domain/bejelujor_models.dart';
 import '../domain/bejelujor_storage_mode.dart';
 import 'bejelujor_database.dart';
 import 'bejelujor_media_storage.dart';
+import 'bejelujor_nominatim.dart';
 import 'gedcom_exporter.dart';
 import 'gedcom_importer.dart';
 import 'gedcom_parser.dart';
@@ -214,6 +215,7 @@ ORDER BY t.updated_at DESC
     String? dateFrom,
     String? dateTo,
     String? place,
+    String? placeId,
   }) async {
     final famRows = await _raw.query(
       'families',
@@ -230,11 +232,13 @@ ORDER BY t.updated_at DESC
     final from = dateFrom?.trim();
     final to = dateTo?.trim();
     final plac = place?.trim();
+    final pid = placeId?.trim();
     final hasData =
         (date != null && date.isNotEmpty) ||
         (from != null && from.isNotEmpty) ||
         (to != null && to.isNotEmpty) ||
-        (plac != null && plac.isNotEmpty);
+        (plac != null && plac.isNotEmpty) ||
+        (pid != null && pid.isNotEmpty);
 
     final existing = await _raw.query(
       'events',
@@ -250,8 +254,10 @@ ORDER BY t.updated_at DESC
       'date_from': from,
       'date_to': to,
       'place': plac,
+      'place_id': pid,
       'updated_at': now,
     };
+    // Sync wire: teks `place` saja dulu; `place_id` lokal sampai bj_places live.
     final eventFields = <String, Object?>{
       'date_text': date,
       'date_kind': kind,
@@ -1002,6 +1008,78 @@ ORDER BY t.updated_at DESC
     await deletePerson(treeId, personId);
   }
 
+  /// Simpan / pakai ulang tempat dari hasil Nominatim (dedupe OSM per tree).
+  Future<BejelujorPlace> upsertPlaceFromHit({
+    required String treeId,
+    required BejelujorNominatimHit hit,
+  }) async {
+    final now = _nowIso();
+    final osmType = hit.osmType?.trim();
+    final osmId = hit.osmId?.trim();
+    if (osmType != null &&
+        osmType.isNotEmpty &&
+        osmId != null &&
+        osmId.isNotEmpty) {
+      final existing = await _raw.query(
+        'places',
+        where:
+            'tree_id = ? AND osm_type = ? AND osm_id = ? AND deleted_at IS NULL',
+        whereArgs: [treeId, osmType, osmId],
+        limit: 1,
+      );
+      if (existing.isNotEmpty) {
+        final id = existing.first['id']!.toString();
+        await _raw.update(
+          'places',
+          {
+            'display_name': hit.displayName,
+            'short_label': hit.shortLabel,
+            'lat': hit.lat,
+            'lng': hit.lng,
+            'country_code': hit.countryCode,
+            'admin1': hit.admin1,
+            'admin2': hit.admin2,
+            'updated_at': now,
+          },
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+        await _touchTree(treeId);
+        return (await getPlace(id))!;
+      }
+    }
+
+    final id = _newId();
+    await _raw.insert('places', {
+      'id': id,
+      'tree_id': treeId,
+      'display_name': hit.displayName,
+      'short_label': hit.shortLabel,
+      'lat': hit.lat,
+      'lng': hit.lng,
+      'country_code': hit.countryCode,
+      'admin1': hit.admin1,
+      'admin2': hit.admin2,
+      'osm_type': osmType,
+      'osm_id': osmId,
+      'created_at': now,
+      'updated_at': now,
+    });
+    await _touchTree(treeId);
+    return (await getPlace(id))!;
+  }
+
+  Future<BejelujorPlace?> getPlace(String placeId) async {
+    final rows = await _raw.query(
+      'places',
+      where: 'id = ? AND deleted_at IS NULL',
+      whereArgs: [placeId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return _placeFromRow(rows.first);
+  }
+
   Future<void> upsertPersonEvent({
     required String treeId,
     required String personId,
@@ -1011,17 +1089,20 @@ ORDER BY t.updated_at DESC
     String? dateFrom,
     String? dateTo,
     String? place,
+    String? placeId,
   }) async {
     final date = dateText?.trim();
     final kind = dateKind?.trim();
     final from = dateFrom?.trim();
     final to = dateTo?.trim();
     final plac = place?.trim();
+    final pid = placeId?.trim();
     final hasData =
         (date != null && date.isNotEmpty) ||
         (from != null && from.isNotEmpty) ||
         (to != null && to.isNotEmpty) ||
-        (plac != null && plac.isNotEmpty);
+        (plac != null && plac.isNotEmpty) ||
+        (pid != null && pid.isNotEmpty);
 
     final existing = await _raw.query(
       'events',
@@ -1056,8 +1137,10 @@ ORDER BY t.updated_at DESC
       'date_from': from,
       'date_to': to,
       'place': plac,
+      'place_id': pid,
       'updated_at': now,
     };
+    // Sync wire: teks `place` saja dulu; `place_id` lokal sampai bj_places live.
     final eventFields = <String, Object?>{
       'date_text': date,
       'date_kind': kind,
@@ -1915,6 +1998,23 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
     dateFrom: row['date_from']?.toString(),
     dateTo: row['date_to']?.toString(),
     place: row['place']?.toString(),
+    placeId: row['place_id']?.toString(),
+    updatedAt: row['updated_at']!.toString(),
+  );
+
+  BejelujorPlace _placeFromRow(Map<String, Object?> row) => BejelujorPlace(
+    id: row['id']!.toString(),
+    treeId: row['tree_id']!.toString(),
+    displayName: row['display_name']!.toString(),
+    shortLabel: row['short_label']!.toString(),
+    lat: (row['lat'] as num).toDouble(),
+    lng: (row['lng'] as num).toDouble(),
+    countryCode: row['country_code']?.toString(),
+    admin1: row['admin1']?.toString(),
+    admin2: row['admin2']?.toString(),
+    osmType: row['osm_type']?.toString(),
+    osmId: row['osm_id']?.toString(),
+    createdAt: row['created_at']!.toString(),
     updatedAt: row['updated_at']!.toString(),
   );
 

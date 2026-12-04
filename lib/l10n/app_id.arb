@@ -7837,6 +7837,18 @@
   "bejelujorEventBirth": "Lahir",
   "bejelujorEventDeath": "Meninggal",
   "bejelujorEventDateHint": "Tanggal (opsional)",
+  "bejelujorPlaceSearchAction": "Cari di peta",
+  "@bejelujorPlaceSearchAction": {
+    "description": "Tombol buka pencarian Nominatim untuk tempat event."
+  },
+  "bejelujorPlaceSearchTitle": "Cari tempat",
+  "bejelujorPlaceSearchHint": "Kota, desa, atau daerah",
+  "bejelujorPlaceSearchEmpty": "Ketik minimal 3 huruf untuk mencari.",
+  "bejelujorPlaceSearchFailed": "Pencarian gagal. Coba lagi atau ketik manual.",
+  "bejelujorPlaceOsmAttribution": "Data peta © OpenStreetMap contributors",
+  "bejelujorPlaceGeocoded": "Terhubung ke peta",
+  "bejelujorPlaceClearGeocode": "Lepas tautan peta",
+  "bejelujorPlaceSaveFailed": "Tempat tidak tersimpan. Coba lagi.",
   "bejelujorDateKindLabel": "Cara tulis tanggal",
   "bejelujorDateKindExact": "Tepat",
   "bejelujorDateKindAbout": "Sekitar",

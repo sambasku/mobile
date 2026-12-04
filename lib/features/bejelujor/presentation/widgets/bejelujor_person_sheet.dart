@@ -13,6 +13,7 @@ import '../../data/bejelujor_repository.dart';
 import '../../domain/bejelujor_models.dart';
 import 'bejelujor_event_date_field.dart';
 import 'bejelujor_person_photo.dart';
+import 'bejelujor_place_field.dart';
 import 'bejelujor_tree_overlay_bar.dart';
 
 class BejelujorPersonSheet extends HookConsumerWidget {
@@ -66,14 +67,20 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     final birthDateRead = useRef<BejelujorEventDate Function()>(
       () => birthEvent?.structuredDate ?? const BejelujorEventDate(),
     );
-    final birthPlaceCtrl = useTextEditingController(
-      text: birthEvent?.place ?? '',
+    final birthPlace = useState(
+      BejelujorPlaceValue(
+        text: birthEvent?.place ?? '',
+        placeId: birthEvent?.placeId,
+      ),
     );
     final deathDateRead = useRef<BejelujorEventDate Function()>(
       () => deathEvent?.structuredDate ?? const BejelujorEventDate(),
     );
-    final deathPlaceCtrl = useTextEditingController(
-      text: deathEvent?.place ?? '',
+    final deathPlace = useState(
+      BejelujorPlaceValue(
+        text: deathEvent?.place ?? '',
+        placeId: deathEvent?.placeId,
+      ),
     );
     final busy = useState(false);
     final photoPath = useState<String?>(primaryPhotoPath);
@@ -92,7 +99,10 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     final marriageReaders = useRef(
       <
         String,
-        ({BejelujorEventDate Function() date, String Function() place})
+        ({
+          BejelujorEventDate Function() date,
+          BejelujorPlaceValue Function() place,
+        })
       >{},
     );
     final showMore = useState(false);
@@ -476,7 +486,8 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           dateKind: birth.kind?.wire,
           dateFrom: birth.from,
           dateTo: birth.to,
-          place: birthPlaceCtrl.text,
+          place: birthPlace.value.text,
+          placeId: birthPlace.value.placeId,
         );
         final death = living.value
             ? const BejelujorEventDate()
@@ -489,7 +500,8 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           dateKind: living.value ? null : death.kind?.wire,
           dateFrom: living.value ? null : death.from,
           dateTo: living.value ? null : death.to,
-          place: living.value ? '' : deathPlaceCtrl.text,
+          place: living.value ? '' : deathPlace.value.text,
+          placeId: living.value ? null : deathPlace.value.placeId,
         );
         for (final s in spouses) {
           final next = divorced.value[s.person.id] ?? s.divorced;
@@ -505,6 +517,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           final reader = marriageReaders.value[s.person.id];
           if (reader == null) continue;
           final marr = reader.date();
+          final marrPlace = reader.place();
           await repo.setCoupleMarriage(
             treeId: treeId,
             personA: person.id,
@@ -513,7 +526,8 @@ class BejelujorPersonSheet extends HookConsumerWidget {
             dateKind: marr.kind?.wire,
             dateFrom: marr.from,
             dateTo: marr.to,
-            place: reader.place(),
+            place: marrPlace.text,
+            placeId: marrPlace.placeId,
           );
         }
         await repo.replacePersonContacts(
@@ -917,12 +931,12 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                             bind: (read) => birthDateRead.value = read,
                           ),
                           const Gap(4),
-                          FTextField(
-                            control: FTextFieldControl.managed(
-                              controller: birthPlaceCtrl,
-                              onChange: (_) {},
-                            ),
+                          BejelujorPlaceField(
+                            treeId: treeId,
+                            initial: birthPlace.value,
+                            enabled: !busy.value,
                             hint: l10n.bejelujorEventPlaceHint,
+                            onChanged: (v) => birthPlace.value = v,
                           ),
                           const Gap(8),
                           Row(
@@ -965,12 +979,12 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                               bind: (read) => deathDateRead.value = read,
                             ),
                             const Gap(4),
-                            FTextField(
-                              control: FTextFieldControl.managed(
-                                controller: deathPlaceCtrl,
-                                onChange: (_) {},
-                              ),
+                            BejelujorPlaceField(
+                              treeId: treeId,
+                              initial: deathPlace.value,
+                              enabled: !busy.value,
                               hint: l10n.bejelujorEventPlaceHint,
+                              onChanged: (v) => deathPlace.value = v,
                             ),
                           ],
                           if (spouses.isNotEmpty) ...[
@@ -1002,6 +1016,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                                       date: date,
                                       place: place,
                                     ),
+                                treeId: treeId,
                               ),
                           ],
                           const Gap(8),
@@ -1244,6 +1259,7 @@ class _SpouseRow extends HookWidget {
     required this.marriage,
     required this.onDivorcedChanged,
     required this.bind,
+    required this.treeId,
   });
 
   final AppLocalizations l10n;
@@ -1254,9 +1270,10 @@ class _SpouseRow extends HookWidget {
   final ValueChanged<bool> onDivorcedChanged;
   final void Function(
     BejelujorEventDate Function() date,
-    String Function() place,
+    BejelujorPlaceValue Function() place,
   )
   bind;
+  final String treeId;
 
   @override
   Widget build(BuildContext context) {
@@ -1264,8 +1281,13 @@ class _SpouseRow extends HookWidget {
     final dateRead = useRef<BejelujorEventDate Function()>(
       () => marriage?.structuredDate ?? const BejelujorEventDate(),
     );
-    final placeCtrl = useTextEditingController(text: marriage?.place ?? '');
-    bind(() => dateRead.value(), () => placeCtrl.text);
+    final place = useState(
+      BejelujorPlaceValue(
+        text: marriage?.place ?? '',
+        placeId: marriage?.placeId,
+      ),
+    );
+    bind(() => dateRead.value(), () => place.value);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1303,12 +1325,12 @@ class _SpouseRow extends HookWidget {
             bind: (read) => dateRead.value = read,
           ),
           const Gap(4),
-          FTextField(
-            control: FTextFieldControl.managed(
-              controller: placeCtrl,
-              onChange: (_) {},
-            ),
+          BejelujorPlaceField(
+            treeId: treeId,
+            initial: place.value,
+            enabled: enabled,
             hint: l10n.bejelujorEventPlaceHint,
+            onChanged: (v) => place.value = v,
           ),
         ],
       ),

@@ -9,7 +9,7 @@ class BejelujorDatabase {
 
   final Database _db;
   static const _dbName = 'bejelujor.db';
-  static const _schemaVersion = 6;
+  static const _schemaVersion = 7;
 
   static Completer<Database>? _opening;
 
@@ -180,6 +180,7 @@ CREATE TABLE person_contacts (
     await _addV4Schema(db);
     await _addV5Schema(db);
     await _addV6Schema(db);
+    await _addV7Schema(db);
   }
 
   static Future<void> _migrate(Database db, int targetVersion) async {
@@ -209,6 +210,9 @@ CREATE TABLE IF NOT EXISTS bejelujor_meta (
     }
     if (targetVersion == 6) {
       await _addV6Schema(db);
+    }
+    if (targetVersion == 7) {
+      await _addV7Schema(db);
     }
   }
 
@@ -371,5 +375,37 @@ CREATE TABLE IF NOT EXISTS media_tags (
       'ON media_tags(tree_id, person_id);',
     );
     await db.execute('PRAGMA foreign_keys = ON');
+  }
+
+  /// Tempat terstruktur + Nominatim (Phase 3).
+  /// `events.place` tetap sebagai fallback teks bebas / belum ter-geocode.
+  static Future<void> _addV7Schema(Database db) async {
+    await db.execute('''
+CREATE TABLE IF NOT EXISTS places (
+  id TEXT PRIMARY KEY,
+  tree_id TEXT NOT NULL,
+  display_name TEXT NOT NULL,
+  short_label TEXT NOT NULL,
+  lat REAL NOT NULL,
+  lng REAL NOT NULL,
+  country_code TEXT,
+  admin1 TEXT,
+  admin2 TEXT,
+  osm_type TEXT,
+  osm_id TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT,
+  FOREIGN KEY (tree_id) REFERENCES trees(id) ON DELETE CASCADE
+);
+''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_places_tree ON places(tree_id);',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_places_osm '
+      'ON places(tree_id, osm_type, osm_id);',
+    );
+    await db.execute('ALTER TABLE events ADD COLUMN place_id TEXT');
   }
 }
