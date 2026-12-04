@@ -4419,6 +4419,18 @@
   },
   "bejelujorMediaTagsTitle": "Siapa di foto ini?",
   "bejelujorMediaTagsSave": "Simpan tag",
+  "bejelujorGalleryTitle": "Galeri foto",
+  "@bejelujorGalleryTitle": {
+    "description": "Judul halaman galeri silsilah + tooltip tombol overlay."
+  },
+  "bejelujorGalleryEmpty": "Belum ada foto di silsilah ini. Tambah dari album orang dulu ya.",
+  "@bejelujorGalleryEmpty": {
+    "description": "Empty state grid galeri tree."
+  },
+  "bejelujorGalleryPhotoSemantics": "Foto silsilah",
+  "@bejelujorGalleryPhotoSemantics": {
+    "description": "Semantics tile galeri tanpa nama orang."
+  },
   "bejelujorKinSpouse": "Pasangan: {name}",
   "bejelujorKinSpouseGoPov": "Lihat silsilah {name}",
   "bejelujorEventBirth": "Lahir",

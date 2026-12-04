@@ -33,9 +33,9 @@ class CloudinaryUploadInspector extends DevToolInspector {
 
 const _basePath = '/api/v1/bejelujor/dev/cloudinary/uploads';
 
-/// Spec Bejelujor: sisi terpanjang 1024 px, JPEG kualitas 80.
+/// Spec Bejelujor: sisi terpanjang 1024 px, JPEG kualitas 90.
 const _maxSide = 1024.0;
-const _jpegQuality = 80;
+const _jpegQuality = 90;
 
 class _UploadResult {
   _UploadResult({
@@ -215,7 +215,7 @@ class _CloudinaryUploadPageState extends ConsumerState<_CloudinaryUploadPage> {
       padding: EdgeInsets.zero,
       children: [
         const Text(
-          'Pilih foto, dikecilkan ke 1024 px JPEG q80, lalu diunggah ke '
+          'Pilih foto, dikecilkan ke 1024 px JPEG q90, lalu diunggah ke '
           'bejelujor/_devtool/{userId}/ (type=authenticated). Wajib login. '
           'Preview memakai link unduh 10 menit.',
           style: TextStyle(fontSize: 12, color: Colors.grey),

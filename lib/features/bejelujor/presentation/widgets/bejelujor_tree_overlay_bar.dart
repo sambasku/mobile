@@ -17,6 +17,7 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
     required this.onShare,
     this.onImport,
     this.onGoOnline,
+    this.onGallery,
     this.onPressTitle,
   });
 
@@ -31,6 +32,9 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
 
   /// Null untuk silsilah yang sudah online atau tamu.
   final VoidCallback? onGoOnline;
+
+  /// Buka galeri foto tree. Null saat loading/error tanpa tree.
+  final VoidCallback? onGallery;
 
   /// Tap judul untuk ganti nama. Null = judul tidak bisa ditekan.
   final VoidCallback? onPressTitle;
@@ -136,6 +140,14 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
                 icon: const Icon(FLucideIcons.cloudUpload, size: 20),
               ),
             if (onGoOnline != null) const SizedBox(width: 4),
+            if (onGallery != null)
+              IconButton(
+                tooltip: l10n.bejelujorGalleryTitle,
+                onPressed: onGallery,
+                style: btnStyle,
+                icon: const Icon(FLucideIcons.images, size: 20),
+              ),
+            if (onGallery != null) const SizedBox(width: 4),
             IconButton(
               tooltip: l10n.bejelujorExportGedcom,
               onPressed: onShare,

@@ -17833,6 +17833,24 @@ abstract class AppLocalizations {
   /// **'Simpan tag'**
   String get bejelujorMediaTagsSave;
 
+  /// Judul halaman galeri silsilah + tooltip tombol overlay.
+  ///
+  /// In id, this message translates to:
+  /// **'Galeri foto'**
+  String get bejelujorGalleryTitle;
+
+  /// Empty state grid galeri tree.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada foto di silsilah ini. Tambah dari album orang dulu ya.'**
+  String get bejelujorGalleryEmpty;
+
+  /// Semantics tile galeri tanpa nama orang.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto silsilah'**
+  String get bejelujorGalleryPhotoSemantics;
+
   /// Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.
   ///
   /// In id, this message translates to:

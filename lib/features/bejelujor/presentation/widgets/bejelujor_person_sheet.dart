@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
@@ -11,10 +13,11 @@ import '../../../../shared/widgets/image_crop_page.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/bejelujor_repository.dart';
 import '../../domain/bejelujor_models.dart';
+import '../../domain/bejelujor_storage_mode.dart';
 import 'bejelujor_event_date_field.dart';
 import 'bejelujor_person_photo.dart';
 import 'bejelujor_place_field.dart';
-import 'bejelujor_tree_overlay_bar.dart';
+import 'bejelujor_select_chips.dart';
 
 class BejelujorPersonSheet extends HookConsumerWidget {
   const BejelujorPersonSheet({
@@ -30,6 +33,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     this.contacts = const [],
     this.appellations = const [],
     required this.onChanged,
+    this.scrollController,
   });
 
   final String treeId;
@@ -51,6 +55,9 @@ class BejelujorPersonSheet extends HookConsumerWidget {
   /// Petuturan panggilan kekerabatan (free text, detail-only).
   final List<BejelujorAppellation> appellations;
   final VoidCallback onChanged;
+
+  /// Dari [DraggableScrollableSheet] supaya swipe-turun di seluruh isi menutup sheet.
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,8 +113,6 @@ class BejelujorPersonSheet extends HookConsumerWidget {
       >{},
     );
     final showMore = useState(false);
-    final pullDown = useRef(0.0);
-    final closingSheet = useRef(false);
 
     Future<void> reloadAlbum() async {
       final repo = await ref.read(bejelujorRepositoryProvider.future);
@@ -159,12 +164,38 @@ class BejelujorPersonSheet extends HookConsumerWidget {
         onPicked: (file) async {
           if (!context.mounted) return;
           await runPhotoAction((repo) async {
-            await repo.addPersonPhoto(
+            final mediaId = await repo.addPersonPhoto(
               treeId: treeId,
               personId: person.id,
               source: file,
               setPrimary: setPrimary,
             );
+            final tree = await repo.getTree(treeId);
+            if (tree?.storageMode != BejelujorStorageMode.online) return;
+            final media = await repo.getMedia(treeId: treeId, mediaId: mediaId);
+            if (media == null) return;
+            await repo.markMediaUploading(treeId: treeId, mediaId: mediaId);
+            try {
+              final api = ref.read(bejelujorMediaUploadApiProvider);
+              final uploaded = await api.upload(
+                treeId: treeId,
+                mediaId: mediaId,
+                file: File(media.localPath),
+              );
+              await repo.markMediaUploaded(
+                treeId: treeId,
+                mediaId: mediaId,
+                publicId: uploaded.publicId,
+                width: uploaded.width,
+                height: uploaded.height,
+                sizeBytes: uploaded.bytes,
+              );
+            } catch (_) {
+              await repo.markMediaUploadFailed(
+                treeId: treeId,
+                mediaId: mediaId,
+              );
+            }
           });
         },
       );
@@ -549,63 +580,41 @@ class BejelujorPersonSheet extends HookConsumerWidget {
 
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
-    final topLimit = BejelujorTreeOverlayBar.totalHeight(context);
-    final maxHeight = (media.size.height - topLimit - keyboard).clamp(
-      160.0,
-      media.size.height,
-    );
 
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Column(
-          children: [
-            const SizedBox(height: 8),
-            Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: context.theme.colors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: const SizedBox(width: 36, height: 4),
+      child: Column(
+        children: [
+          const SizedBox(height: 8),
+          Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.theme.colors.border,
+                borderRadius: BorderRadius.circular(2),
               ),
+              child: const SizedBox(width: 36, height: 4),
             ),
-            const SizedBox(height: 8),
-            Flexible(
-              child: Stack(
-                children: [
-                  NotificationListener<ScrollNotification>(
-                    onNotification: (notice) {
-                      final more =
-                          notice.metrics.maxScrollExtent > 8 &&
-                          notice.metrics.pixels <
-                              notice.metrics.maxScrollExtent - 8;
-                      if (showMore.value != more) showMore.value = more;
-                      if (notice is ScrollStartNotification) {
-                        pullDown.value = 0;
-                      }
-                      if (notice is OverscrollNotification &&
-                          notice.metrics.pixels <= 0 &&
-                          notice.overscroll < 0) {
-                        pullDown.value += notice.overscroll;
-                        if (!closingSheet.value && pullDown.value < -28) {
-                          closingSheet.value = true;
-                          Navigator.of(context).pop();
-                        }
-                      }
-                      if (notice is ScrollEndNotification) {
-                        pullDown.value = 0;
-                      }
-                      return false;
-                    },
-                    child: SingleChildScrollView(
-                      primary: true,
-                      physics: const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                      child: Column(
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: Stack(
+              children: [
+                NotificationListener<ScrollNotification>(
+                  onNotification: (notice) {
+                    final more =
+                        notice.metrics.maxScrollExtent > 8 &&
+                        notice.metrics.pixels <
+                            notice.metrics.maxScrollExtent - 8;
+                    if (showMore.value != more) showMore.value = more;
+                    return false;
+                  },
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -859,59 +868,12 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                             ),
                           ),
                           const Gap(4),
-                          Row(
-                            children: [
-                              for (final option in BejelujorSex.values) ...[
-                                if (option != BejelujorSex.values.first)
-                                  const Gap(4),
-                                Expanded(
-                                  child: GestureDetector(
-                                    onTap: busy.value
-                                        ? null
-                                        : () => sex.value = option,
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                          color: sex.value == option
-                                              ? context.theme.colors.primary
-                                              : context.theme.colors.border,
-                                        ),
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 8,
-                                        ),
-                                        child: Text(
-                                          _sexLabel(l10n, option),
-                                          textAlign: TextAlign.center,
-                                          maxLines: 2,
-                                          style: context
-                                              .theme
-                                              .typography
-                                              .body
-                                              .xs
-                                              .copyWith(
-                                                fontWeight: sex.value == option
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w500,
-                                                color: sex.value == option
-                                                    ? context
-                                                          .theme
-                                                          .colors
-                                                          .primary
-                                                    : context
-                                                          .theme
-                                                          .colors
-                                                          .foreground,
-                                              ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
+                          BejelujorSelectChips<BejelujorSex>(
+                            options: BejelujorSex.values,
+                            selected: sex.value,
+                            enabled: !busy.value,
+                            labelOf: (option) => _sexLabel(l10n, option),
+                            onChanged: (option) => sex.value = option,
                           ),
                           const Gap(8),
                           Text(
@@ -1103,7 +1065,6 @@ class BejelujorPersonSheet extends HookConsumerWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }

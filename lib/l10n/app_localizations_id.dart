@@ -9984,6 +9984,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorMediaTagsSave => 'Simpan tag';
 
   @override
+  String get bejelujorGalleryTitle => 'Galeri foto';
+
+  @override
+  String get bejelujorGalleryEmpty =>
+      'Belum ada foto di silsilah ini. Tambah dari album orang dulu ya.';
+
+  @override
+  String get bejelujorGalleryPhotoSemantics => 'Foto silsilah';
+
+  @override
   String bejelujorKinSpouse(String name) {
     return 'Pasangan: $name';
   }
@@ -26194,6 +26204,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorMediaTagsSave => 'Simpan tag';
+
+  @override
+  String get bejelujorGalleryTitle => 'Galeri foto';
+
+  @override
+  String get bejelujorGalleryEmpty =>
+      'Belum ada foto di silsilah ini. Tambah dari album orang dulu ya.';
+
+  @override
+  String get bejelujorGalleryPhotoSemantics => 'Foto silsilah';
 
   @override
   String bejelujorKinSpouse(String name) {

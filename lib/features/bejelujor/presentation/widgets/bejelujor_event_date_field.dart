@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/bejelujor_event_date.dart';
 import '../../domain/bejelujor_person_lifespan.dart';
+import 'bejelujor_select_chips.dart';
 
 /// Tahun kalender silsilah: cukup jauh ke belakang untuk leluhur.
 final DateTime kBejelujorDatePickerStart = DateTime.utc(1500, 1, 1);
@@ -137,50 +138,15 @@ class BejelujorEventDateField extends HookWidget {
           ),
         ),
         const Gap(4),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final k in BejelujorDateKind.values) ...[
-                if (k != BejelujorDateKind.values.first) const Gap(4),
-                GestureDetector(
-                  onTap: !enabled
-                      ? null
-                      : () {
-                          kind.value = k;
-                          markChanged();
-                        },
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: kind.value == k
-                            ? context.theme.colors.primary
-                            : context.theme.colors.border,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 6,
-                      ),
-                      child: Text(
-                        kindLabel(k),
-                        style: context.theme.typography.body.xs.copyWith(
-                          fontWeight: kind.value == k
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: kind.value == k
-                              ? context.theme.colors.primary
-                              : context.theme.colors.foreground,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+        BejelujorSelectChips<BejelujorDateKind>(
+          options: BejelujorDateKind.values,
+          selected: kind.value,
+          enabled: enabled,
+          labelOf: kindLabel,
+          onChanged: (k) {
+            kind.value = k;
+            markChanged();
+          },
         ),
         const Gap(8),
         FDateField.calendar(

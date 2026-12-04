@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../bejelujor_router.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/gedcom_share_filename.dart';
 import '../../domain/bejelujor_models.dart';
@@ -190,6 +191,8 @@ class BejelujorTreePage extends HookConsumerWidget {
                   onDelete: () => _confirmDeleteTree(context, ref),
                   onShare: () => _exportGedcom(context, ref),
                   onImport: () => _importGedcom(context, ref),
+                  onGallery: () =>
+                      context.push(BejelujorRouter.galleryPath(treeId)),
                   onGoOnline: _canGoOnline(graph, ref)
                       ? () => startGoOnlineFlow(context, ref, graph.tree.id)
                       : null,
@@ -267,19 +270,31 @@ class BejelujorTreePage extends HookConsumerWidget {
       useRootNavigator: true,
       isScrollControlled: true,
       enableDrag: true,
-      builder: (ctx) => BejelujorPersonSheet(
-        treeId: treeId,
-        person: person,
-        allPersons: graph.persons,
-        primaryPhotoPath: graph.primaryPhotoByPersonId[person.id],
-        birthEvent: graph.personEvent(person.id, BejelujorEventType.birth),
-        deathEvent: graph.personEvent(person.id, BejelujorEventType.death),
-        spouses: graph.spousesOf(person.id),
-        marriages: graph.marriagesOf(person.id),
-        contacts: graph.contactsOf(person.id),
-        appellations: graph.appellationsOf(person.id),
-        onChanged: () => _onGraphChanged(ref),
-      ),
+      builder: (ctx) {
+        final height = MediaQuery.sizeOf(ctx).height;
+        final topLimit = BejelujorTreeOverlayBar.totalHeight(ctx);
+        final maxFraction = ((height - topLimit) / height).clamp(0.5, 0.95);
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: maxFraction,
+          minChildSize: 0.35,
+          maxChildSize: maxFraction,
+          builder: (sheetCtx, scrollController) => BejelujorPersonSheet(
+            treeId: treeId,
+            person: person,
+            allPersons: graph.persons,
+            primaryPhotoPath: graph.primaryPhotoByPersonId[person.id],
+            birthEvent: graph.personEvent(person.id, BejelujorEventType.birth),
+            deathEvent: graph.personEvent(person.id, BejelujorEventType.death),
+            spouses: graph.spousesOf(person.id),
+            marriages: graph.marriagesOf(person.id),
+            contacts: graph.contactsOf(person.id),
+            appellations: graph.appellationsOf(person.id),
+            onChanged: () => _onGraphChanged(ref),
+            scrollController: scrollController,
+          ),
+        );
+      },
     );
   }
 

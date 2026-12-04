@@ -119,6 +119,42 @@ void main() {
     expect(tombstoned.single['person_id'], personA);
   });
 
+  test('upload state: uploading → uploaded + listTreeMedia', () async {
+    await seedPhoto('m1');
+    await repo.markMediaUploading(treeId: treeId, mediaId: 'm1');
+    expect(
+      (await repo.getMedia(treeId: treeId, mediaId: 'm1'))!.uploadState,
+      BejelujorMediaUploadState.uploading,
+    );
+
+    await repo.markMediaUploaded(
+      treeId: treeId,
+      mediaId: 'm1',
+      publicId: 'bejelujor/$treeId/m1',
+      width: 800,
+      height: 600,
+      sizeBytes: 42,
+    );
+    final uploaded = await repo.getMedia(treeId: treeId, mediaId: 'm1');
+    expect(uploaded!.uploadState, BejelujorMediaUploadState.uploaded);
+    expect(uploaded.remoteUrl, 'bejelujor/$treeId/m1');
+    expect(uploaded.width, 800);
+    expect(uploaded.height, 600);
+    expect(uploaded.sizeBytes, 42);
+
+    final treeMedia = await repo.listTreeMedia(treeId);
+    expect(treeMedia.map((m) => m.id), ['m1']);
+  });
+
+  test('markMediaUploadFailed menyimpan state failed', () async {
+    await seedPhoto('m2');
+    await repo.markMediaUploadFailed(treeId: treeId, mediaId: 'm2');
+    expect(
+      (await repo.getMedia(treeId: treeId, mediaId: 'm2'))!.uploadState,
+      BejelujorMediaUploadState.failed,
+    );
+  });
+
   test('hapus foto menombstone tag terkait', () async {
     final path = File('${tmp.path}/m1.webp');
     await path.writeAsBytes([0]);

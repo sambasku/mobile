@@ -496,9 +496,9 @@ ORDER BY t.updated_at DESC
     return path;
   }
 
-  /// Tambah foto ke album orang (WebP/JPEG ~512px). Foto pertama otomatis
-  /// jadi utama; [setPrimary] menjadikan foto baru sebagai avatar kartu.
-  /// Foto utama sebelumnya tetap ada di album.
+  /// Tambah foto ke album orang (JPEG/WebP max 1024px q90). Foto pertama
+  /// otomatis jadi utama; [setPrimary] menjadikan foto baru sebagai avatar.
+  /// Mengembalikan id media (untuk unggah Cloudinary).
   Future<String> addPersonPhoto({
     required String treeId,
     required String personId,
@@ -515,6 +515,7 @@ ORDER BY t.updated_at DESC
       source,
       maxWidth: side,
       maxHeight: side,
+      quality: BejelujorMediaStorage.uploadJpegQuality,
     );
     final ext =
         compressed.path.toLowerCase().endsWith('.jpg') ||
@@ -532,6 +533,7 @@ ORDER BY t.updated_at DESC
 
     await dest.parent.create(recursive: true);
     await compressed.copy(dest.path);
+    final sizeBytes = await dest.length();
 
     final now = _nowIso();
 
@@ -569,6 +571,7 @@ ORDER BY t.updated_at DESC
           'is_primary': makePrimary ? 1 : 0,
           'kind': BejelujorMediaKind.image.wire,
           'upload_state': BejelujorMediaUploadState.local.wire,
+          'size_bytes': sizeBytes,
           'created_at': now,
           'updated_at': now,
         });
@@ -579,7 +582,91 @@ ORDER BY t.updated_at DESC
     }
 
     await _touchTree(treeId);
-    return dest.path;
+    return mediaId;
+  }
+
+  Future<void> markMediaUploading({
+    required String treeId,
+    required String mediaId,
+  }) async {
+    await _raw.update(
+      'media',
+      {
+        'upload_state': BejelujorMediaUploadState.uploading.wire,
+        'updated_at': _nowIso(),
+      },
+      where: 'id = ? AND tree_id = ?',
+      whereArgs: [mediaId, treeId],
+    );
+  }
+
+  Future<void> markMediaUploaded({
+    required String treeId,
+    required String mediaId,
+    required String publicId,
+    int? width,
+    int? height,
+    int? sizeBytes,
+  }) async {
+    await _raw.update(
+      'media',
+      {
+        'upload_state': BejelujorMediaUploadState.uploaded.wire,
+        'remote_url': publicId,
+        if (width != null) 'width': width,
+        if (height != null) 'height': height,
+        if (sizeBytes != null) 'size_bytes': sizeBytes,
+        'updated_at': _nowIso(),
+      },
+      where: 'id = ? AND tree_id = ?',
+      whereArgs: [mediaId, treeId],
+    );
+    await _touchTree(treeId);
+  }
+
+  Future<void> markMediaUploadFailed({
+    required String treeId,
+    required String mediaId,
+  }) async {
+    await _raw.update(
+      'media',
+      {
+        'upload_state': BejelujorMediaUploadState.failed.wire,
+        'updated_at': _nowIso(),
+      },
+      where: 'id = ? AND tree_id = ?',
+      whereArgs: [mediaId, treeId],
+    );
+  }
+
+  /// Semua media tree (file lokal yang masih ada), terbaru dulu.
+  Future<List<BejelujorMedia>> listTreeMedia(String treeId) async {
+    final rows = await _raw.query(
+      'media',
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+      orderBy: 'created_at DESC, sort_order ASC',
+    );
+    final out = <BejelujorMedia>[];
+    for (final row in rows) {
+      final media = _mediaFromRow(row);
+      if (await File(media.localPath).exists()) out.add(media);
+    }
+    return out;
+  }
+
+  Future<BejelujorMedia?> getMedia({
+    required String treeId,
+    required String mediaId,
+  }) async {
+    final rows = await _raw.query(
+      'media',
+      where: 'id = ? AND tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [mediaId, treeId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return _mediaFromRow(rows.first);
   }
 
   /// Album foto satu orang, urut tambah. File yang hilang disembunyikan.
