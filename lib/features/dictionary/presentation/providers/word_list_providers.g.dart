@@ -74,7 +74,7 @@ final class WordListNotifierProvider
   }
 }
 
-String _$wordListNotifierHash() => r'27caccc142660a27701b18f5e5976772cab1a205';
+String _$wordListNotifierHash() => r'ee267beac86965d4b5a5bb4496c91795cdfd3e9f';
 
 /// Notifier halaman Daftar Kata A-Z (18-api-list-words.md). Meniru
 /// DictionarySearchNotifier: debounce, req id guard anti stale response,
