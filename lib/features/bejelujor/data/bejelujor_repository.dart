@@ -9,12 +9,16 @@ import '../domain/bejelujor_graph_rules.dart';
 import '../domain/bejelujor_living.dart';
 import '../domain/bejelujor_models.dart';
 import '../domain/bejelujor_storage_mode.dart';
+import '../domain/bejelujor_transfer_format.dart';
 import 'bejelujor_database.dart';
+import 'bejelujor_export_file.dart';
 import 'bejelujor_media_storage.dart';
 import 'bejelujor_nominatim.dart';
 import 'gedcom_exporter.dart';
+import 'gedcom7_exporter.dart';
 import 'gedcom_importer.dart';
 import 'gedcom_parser.dart';
+import 'gedcomx_exporter.dart';
 
 class BejelujorRepository {
   BejelujorRepository(this._db);
@@ -3020,11 +3024,30 @@ ORDER BY t.updated_at DESC
     return null;
   }
 
+  /// Ekspor GEDCOM 5.5.1 (kompat lama). Prefer [exportTransfer] untuk format baru.
   Future<String> exportGedcom(
     String treeId, {
     required String? ownerUserId,
     String? fileName,
     bool includeLiving = false,
+  }) async {
+    final file = await exportTransfer(
+      treeId,
+      ownerUserId: ownerUserId,
+      format: BejelujorTransferFormat.gedcom551,
+      includeLiving: includeLiving,
+      fileName: fileName,
+    );
+    return file.body;
+  }
+
+  /// Ekspor menurut [format]; living mask dulu, lalu writer yang sesuai.
+  Future<BejelujorExportFile> exportTransfer(
+    String treeId, {
+    required String? ownerUserId,
+    required BejelujorTransferFormat format,
+    required bool includeLiving,
+    String? fileName,
   }) async {
     await _requireOwner(treeId, ownerUserId);
     final snapshot = await loadGraph(treeId);
@@ -3032,7 +3055,53 @@ ORDER BY t.updated_at DESC
       snapshot,
       includeLiving: includeLiving,
     );
-    return GedcomExporter(fileName: fileName).export(masked);
+    final keptIds = {for (final p in masked.persons) p.id};
+    final media = switch (format) {
+      BejelujorTransferFormat.gedcom551 => const <BejelujorMedia>[],
+      BejelujorTransferFormat.gedcom7 ||
+      BejelujorTransferFormat.gedjson =>
+        await _listUploadedMediaForExport(treeId, keptPersonIds: keptIds),
+    };
+    final resolvedName = (fileName == null || fileName.trim().isEmpty)
+        ? 'silsilah${format.fileExtension}'
+        : fileName.trim();
+    final body = switch (format) {
+      BejelujorTransferFormat.gedcom551 =>
+        GedcomExporter(fileName: resolvedName).export(masked),
+      BejelujorTransferFormat.gedcom7 => Gedcom7Exporter(
+        fileName: resolvedName,
+      ).export(masked, media: media),
+      BejelujorTransferFormat.gedjson =>
+        GedcomXExporter().export(masked, media: media),
+    };
+    return BejelujorExportFile(
+      body: body,
+      fileName: resolvedName,
+      format: format,
+    );
+  }
+
+  /// Media uploaded dengan remote_url; tidak wajib file lokal masih ada.
+  Future<List<BejelujorMedia>> _listUploadedMediaForExport(
+    String treeId, {
+    required Set<String> keptPersonIds,
+  }) async {
+    final rows = await _raw.query(
+      'media',
+      where: 'tree_id = ? AND deleted_at IS NULL AND upload_state = ?',
+      whereArgs: [treeId, BejelujorMediaUploadState.uploaded.wire],
+      orderBy: 'sort_order ASC, created_at ASC',
+    );
+    final out = <BejelujorMedia>[];
+    for (final row in rows) {
+      final media = _mediaFromRow(row);
+      final pid = media.personId;
+      if (pid == null || !keptPersonIds.contains(pid)) continue;
+      final remote = media.remoteUrl?.trim() ?? '';
+      if (remote.isEmpty) continue;
+      out.add(media);
+    }
+    return out;
   }
 
   /// Impor teks GEDCOM. [intoTreeId] kosong = silsilah baru.

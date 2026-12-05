@@ -684,15 +684,15 @@ class BejelujorTreePage extends HookConsumerWidget {
   }
 
   Future<void> _exportGedcom(BuildContext context, WidgetRef ref) async {
+    final includeLiving = await showBejelujorExportLivingSheet(
+      context: context,
+    );
+    if (includeLiving == null || !context.mounted) return;
     final format = await showBejelujorTransferFormatSheet(
       context: context,
       isImport: false,
     );
     if (format == null || !context.mounted) return;
-    final includeLiving = await showBejelujorExportLivingSheet(
-      context: context,
-    );
-    if (includeLiving == null || !context.mounted) return;
     final l10n = AppLocalizations.of(context);
     try {
       final repo = await ref.read(bejelujorRepositoryProvider.future);
@@ -701,19 +701,21 @@ class BejelujorTreePage extends HookConsumerWidget {
       final fileName = bejelujorGedcomShareFileName(
         treeTitle: tree?.title ?? '',
         username: auth.username,
+        format: format,
       );
-      final ged = await repo.exportGedcom(
+      final exported = await repo.exportTransfer(
         treeId,
         ownerUserId: bejelujorOwnerUserId(auth),
-        fileName: fileName,
+        format: format,
         includeLiving: includeLiving,
+        fileName: fileName,
       );
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/$fileName');
-      await file.writeAsString(ged);
+      final file = File('${dir.path}/${exported.fileName}');
+      await file.writeAsString(exported.body);
       await SharePlus.instance.share(
         ShareParams(
-          files: [XFile(file.path, mimeType: 'text/gedcom')],
+          files: [XFile(file.path, mimeType: exported.mimeType)],
           subject: l10n.bejelujorExportGedcom,
         ),
       );

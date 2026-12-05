@@ -17167,11 +17167,23 @@ abstract class AppLocalizations {
   /// **'Pilih format ekspor'**
   String get bejelujorTransferFormatExportTitle;
 
-  /// No description provided for @bejelujorTransferFormatNote.
+  /// Legacy/fallback note transfer format; prefer import/export note.
   ///
   /// In id, this message translates to:
-  /// **'Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.'**
+  /// **'Pilih format. Tidak ada pilihan bawaan.'**
   String get bejelujorTransferFormatNote;
+
+  /// Hint sheet format saat impor silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Untuk saat ini impor hanya GEDCOM 5.5.1. Format lain segera hadir.'**
+  String get bejelujorTransferFormatImportNote;
+
+  /// Hint sheet format saat ekspor silsilah (tanpa default).
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih format ekspor. Tidak ada pilihan bawaan - kamu wajib pilih salah satu.'**
+  String get bejelujorTransferFormatExportNote;
 
   /// No description provided for @bejelujorTransferFormatGedcom551.
   ///
@@ -17191,11 +17203,23 @@ abstract class AppLocalizations {
   /// **'GEDCOM 7.0 (.ged)'**
   String get bejelujorTransferFormatGedcom7;
 
+  /// Subtitle opsi ekspor GEDCOM 7.0.
+  ///
+  /// In id, this message translates to:
+  /// **'GEDCOM 7 + gelar, marga, dan media terunggah'**
+  String get bejelujorTransferFormatGedcom7Desc;
+
   /// No description provided for @bejelujorTransferFormatGedjson.
   ///
   /// In id, this message translates to:
   /// **'GEDCOM X (.json)'**
   String get bejelujorTransferFormatGedjson;
+
+  /// Subtitle opsi ekspor GEDCOM-X JSON.
+  ///
+  /// In id, this message translates to:
+  /// **'JSON GEDCOM-X + ekstensi SambasKu'**
+  String get bejelujorTransferFormatGedjsonDesc;
 
   /// No description provided for @bejelujorTransferFormatSoon.
   ///

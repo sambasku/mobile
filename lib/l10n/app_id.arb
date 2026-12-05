@@ -7620,11 +7620,30 @@
   "bejelujorTreeLoading": "Menyiapkan silsilah. Kalau orangnya banyak, tunggu sebentar ya.",
   "bejelujorTransferFormatImportTitle": "Pilih format impor",
   "bejelujorTransferFormatExportTitle": "Pilih format ekspor",
-  "bejelujorTransferFormatNote": "Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.",
+  "bejelujorTransferFormatNote": "Pilih format. Tidak ada pilihan bawaan.",
+  "@bejelujorTransferFormatNote": {
+    "description": "Legacy/fallback note transfer format; prefer import/export note."
+  },
+  "bejelujorTransferFormatImportNote": "Untuk saat ini impor hanya GEDCOM 5.5.1. Format lain segera hadir.",
+  "@bejelujorTransferFormatImportNote": {
+    "description": "Hint sheet format saat impor silsilah."
+  },
+  "bejelujorTransferFormatExportNote": "Pilih format ekspor. Tidak ada pilihan bawaan - kamu wajib pilih salah satu.",
+  "@bejelujorTransferFormatExportNote": {
+    "description": "Hint sheet format saat ekspor silsilah (tanpa default)."
+  },
   "bejelujorTransferFormatGedcom551": "GEDCOM 5.5.1 (.ged)",
   "bejelujorTransferFormatGedcom551Desc": "Standar umum aplikasi silsilah",
   "bejelujorTransferFormatGedcom7": "GEDCOM 7.0 (.ged)",
+  "bejelujorTransferFormatGedcom7Desc": "GEDCOM 7 + gelar, marga, dan media terunggah",
+  "@bejelujorTransferFormatGedcom7Desc": {
+    "description": "Subtitle opsi ekspor GEDCOM 7.0."
+  },
   "bejelujorTransferFormatGedjson": "GEDCOM X (.json)",
+  "bejelujorTransferFormatGedjsonDesc": "JSON GEDCOM-X + ekstensi SambasKu",
+  "@bejelujorTransferFormatGedjsonDesc": {
+    "description": "Subtitle opsi ekspor GEDCOM-X JSON."
+  },
   "bejelujorTransferFormatSoon": "Segera hadir",
   "bejelujorStorageModeTitle": "Simpan silsilah di mana?",
   "bejelujorStorageModeLocal": "Mode Lokal",

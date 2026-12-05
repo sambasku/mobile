@@ -9609,7 +9609,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorTransferFormatNote =>
-      'Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.';
+      'Pilih format. Tidak ada pilihan bawaan.';
+
+  @override
+  String get bejelujorTransferFormatImportNote =>
+      'Untuk saat ini impor hanya GEDCOM 5.5.1. Format lain segera hadir.';
+
+  @override
+  String get bejelujorTransferFormatExportNote =>
+      'Pilih format ekspor. Tidak ada pilihan bawaan - kamu wajib pilih salah satu.';
 
   @override
   String get bejelujorTransferFormatGedcom551 => 'GEDCOM 5.5.1 (.ged)';
@@ -9622,7 +9630,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorTransferFormatGedcom7 => 'GEDCOM 7.0 (.ged)';
 
   @override
+  String get bejelujorTransferFormatGedcom7Desc =>
+      'GEDCOM 7 + gelar, marga, dan media terunggah';
+
+  @override
   String get bejelujorTransferFormatGedjson => 'GEDCOM X (.json)';
+
+  @override
+  String get bejelujorTransferFormatGedjsonDesc =>
+      'JSON GEDCOM-X + ekstensi SambasKu';
 
   @override
   String get bejelujorTransferFormatSoon => 'Segera hadir';
@@ -26394,7 +26410,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorTransferFormatNote =>
-      'Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.';
+      'Pilih format. Tidak ada pilihan bawaan.';
+
+  @override
+  String get bejelujorTransferFormatImportNote =>
+      'Untuk saat ini impor hanya GEDCOM 5.5.1. Format lain segera hadir.';
+
+  @override
+  String get bejelujorTransferFormatExportNote =>
+      'Pilih format ekspor. Tidak ada pilihan bawaan - kamu wajib pilih salah satu.';
 
   @override
   String get bejelujorTransferFormatGedcom551 => 'GEDCOM 5.5.1 (.ged)';
@@ -26407,7 +26431,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorTransferFormatGedcom7 => 'GEDCOM 7.0 (.ged)';
 
   @override
+  String get bejelujorTransferFormatGedcom7Desc =>
+      'GEDCOM 7 + gelar, marga, dan media terunggah';
+
+  @override
   String get bejelujorTransferFormatGedjson => 'GEDCOM X (.json)';
+
+  @override
+  String get bejelujorTransferFormatGedjsonDesc =>
+      'JSON GEDCOM-X + ekstensi SambasKu';
 
   @override
   String get bejelujorTransferFormatSoon => 'Segera hadir';
