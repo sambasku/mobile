@@ -17176,7 +17176,7 @@ abstract class AppLocalizations {
   /// Hint sheet format saat impor silsilah.
   ///
   /// In id, this message translates to:
-  /// **'Untuk saat ini impor hanya GEDCOM 5.5.1. Format lain segera hadir.'**
+  /// **'Pilih format impor. GEDCOM 5.5.1 dan 7.0 tersedia; GEDCOM-X segera hadir.'**
   String get bejelujorTransferFormatImportNote;
 
   /// Hint sheet format saat ekspor silsilah (tanpa default).

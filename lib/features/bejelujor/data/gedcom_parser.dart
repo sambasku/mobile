@@ -29,6 +29,35 @@ class GedcomImportResult {
   final int linksSkipped;
 }
 
+class GedcomDraftPersonTitle {
+  GedcomDraftPersonTitle({
+    required this.title,
+    this.grantedBy,
+    this.note,
+    this.dateText,
+  });
+
+  final String title;
+  final String? grantedBy;
+  final String? note;
+  final String? dateText;
+}
+
+class GedcomDraftPersonClan {
+  GedcomDraftPersonClan({required this.name, required this.acquiredKind});
+
+  final String name;
+  final BejelujorClanAcquiredKind acquiredKind;
+}
+
+class GedcomDraftMediaRef {
+  GedcomDraftMediaRef({required this.remoteUrl, this.mime});
+
+  /// public_id Cloudinary atau URL http(s).
+  final String remoteUrl;
+  final String? mime;
+}
+
 class GedcomDraftPerson {
   GedcomDraftPerson(this.xref);
 
@@ -42,6 +71,9 @@ class GedcomDraftPerson {
   bool hasDeath = false;
   String? notes;
   final List<({BejelujorContactKind kind, String value})> contacts = [];
+  final List<GedcomDraftPersonTitle> titles = [];
+  final List<GedcomDraftPersonClan> clans = [];
+  final List<GedcomDraftMediaRef> media = [];
 }
 
 class GedcomDraftFamily {
@@ -50,6 +82,7 @@ class GedcomDraftFamily {
   bool divorced = false;
   String? marriageDate;
   String? marriagePlace;
+  BejelujorMarriageKind? marriageKind;
   final List<({String xref, BejelujorPedigree pedigree})> children = [];
 }
 
@@ -198,18 +231,68 @@ class GedcomParser {
     }
     person.notes = _personNotes(root);
     for (final kid in root.kids) {
-      if (person.contacts.length >= 8) break;
-      final kind = switch (kid.tag) {
-        'PHON' => BejelujorContactKind.phone,
-        'EMAIL' => BejelujorContactKind.email,
-        'WWW' => BejelujorContactKind.website,
-        _ => null,
-      };
-      if (kind == null) continue;
-      final value = _squash(kid.value);
-      if (value == null) continue;
-      final clipped = value.length <= 200 ? value : value.substring(0, 200);
-      person.contacts.add((kind: kind, value: clipped));
+      if (person.contacts.length < 8) {
+        final kind = switch (kid.tag) {
+          'PHON' => BejelujorContactKind.phone,
+          'EMAIL' => BejelujorContactKind.email,
+          'WWW' => BejelujorContactKind.website,
+          _ => null,
+        };
+        if (kind != null) {
+          final value = _squash(kid.value);
+          if (value != null) {
+            final clipped = value.length <= 200 ? value : value.substring(0, 200);
+            person.contacts.add((kind: kind, value: clipped));
+          }
+        }
+      }
+      if (kid.tag == '_SAMBASKU_TITLE') {
+        final title = _squash(kid.value);
+        if (title == null) continue;
+        final noteRaw = _eventText(kid, 'NOTE', 500);
+        person.titles.add(
+          GedcomDraftPersonTitle(
+            title: title.length <= 120 ? title : title.substring(0, 120),
+            grantedBy: _noteField(noteRaw, 'granted_by'),
+            note: _noteField(noteRaw, 'note'),
+            dateText: _noteField(noteRaw, 'date'),
+          ),
+        );
+      } else if (kid.tag == '_SAMBASKU_CLAN') {
+        final name = _squash(kid.value);
+        if (name == null) continue;
+        final typeNode = kid.kids.where((n) => n.tag == 'TYPE');
+        final acquired = typeNode.isEmpty
+            ? BejelujorClanAcquiredKind.birth
+            : BejelujorClanAcquiredKindWire.parse(
+                typeNode.first.value.trim().toLowerCase(),
+              );
+        person.clans.add(
+          GedcomDraftPersonClan(
+            name: name.length <= 120 ? name : name.substring(0, 120),
+            acquiredKind: acquired,
+          ),
+        );
+      } else if (kid.tag == '_SAMBASKU_PUBLIC_ID') {
+        final remote = _squash(kid.value);
+        if (remote == null) continue;
+        person.media.add(GedcomDraftMediaRef(remoteUrl: remote));
+      } else if (kid.tag == 'OBJE') {
+        final file = _eventText(kid, 'FILE', 500);
+        if (file == null) continue;
+        final form = _eventText(kid, 'FORM', 20);
+        final mime = switch (form?.toLowerCase()) {
+          'jpg' || 'jpeg' => 'image/jpeg',
+          'png' => 'image/png',
+          'webp' => 'image/webp',
+          'gif' => 'image/gif',
+          _ => null,
+        };
+        // Lokal path Windows/Mac dari GEDCOM asing diabaikan; hanya http(s)
+        // atau string non-path (public_id) yang kita simpan.
+        if (_looksLikeLocalPath(file) && !_isHttpUrl(file)) continue;
+        person.media.add(GedcomDraftMediaRef(remoteUrl: file, mime: mime));
+      }
     }
     return person;
   }
@@ -246,9 +329,38 @@ class GedcomParser {
         case 'MARR':
           family.marriageDate ??= _eventText(kid, 'DATE', 120);
           family.marriagePlace ??= _eventText(kid, 'PLAC', 200);
+        case '_SAMBASKU_MARRIAGE_KIND':
+          family.marriageKind ??= BejelujorMarriageKindWire.tryParse(
+            kid.value.trim().toLowerCase(),
+          );
       }
     }
     return family;
+  }
+
+  /// Parse `granted_by=X; note=Y; date=Z` dari NOTE anak `_SAMBASKU_TITLE`.
+  static String? _noteField(String? raw, String key) {
+    if (raw == null || raw.isEmpty) return null;
+    for (final part in raw.split(';')) {
+      final piece = part.trim();
+      final prefix = '$key=';
+      if (!piece.toLowerCase().startsWith(prefix)) continue;
+      final value = _squash(piece.substring(prefix.length));
+      return value;
+    }
+    return null;
+  }
+
+  static bool _isHttpUrl(String value) {
+    final lower = value.toLowerCase();
+    return lower.startsWith('http://') || lower.startsWith('https://');
+  }
+
+  static bool _looksLikeLocalPath(String value) {
+    if (value.contains('\\')) return true;
+    if (RegExp(r'^[A-Za-z]:[/\\]').hasMatch(value)) return true;
+    if (value.startsWith('/') && !value.startsWith('//')) return true;
+    return false;
   }
 
   String? _personNotes(_Node root) {

@@ -9613,7 +9613,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorTransferFormatImportNote =>
-      'Untuk saat ini impor hanya GEDCOM 5.5.1. Format lain segera hadir.';
+      'Pilih format impor. GEDCOM 5.5.1 dan 7.0 tersedia; GEDCOM-X segera hadir.';
 
   @override
   String get bejelujorTransferFormatExportNote =>
@@ -26414,7 +26414,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorTransferFormatImportNote =>
-      'Untuk saat ini impor hanya GEDCOM 5.5.1. Format lain segera hadir.';
+      'Pilih format impor. GEDCOM 5.5.1 dan 7.0 tersedia; GEDCOM-X segera hadir.';
 
   @override
   String get bejelujorTransferFormatExportNote =>

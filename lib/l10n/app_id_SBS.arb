@@ -4301,7 +4301,7 @@
   "bejelujorTransferFormatImportTitle": "Pilih format impor",
   "bejelujorTransferFormatExportTitle": "Pilih format ekspor",
   "bejelujorTransferFormatNote": "Pilih format. Tidak ada pilihan bawaan.",
-  "bejelujorTransferFormatImportNote": "Untuk saat ini impor hanya GEDCOM 5.5.1. Format lain segera hadir.",
+  "bejelujorTransferFormatImportNote": "Pilih format impor. GEDCOM 5.5.1 dan 7.0 tersedia; GEDCOM-X segera hadir.",
   "bejelujorTransferFormatExportNote": "Pilih format ekspor. Tidak ada pilihan bawaan - kamu wajib pilih salah satu.",
   "bejelujorTransferFormatGedcom551": "GEDCOM 5.5.1 (.ged)",
   "bejelujorTransferFormatGedcom551Desc": "Standar umum aplikasi silsilah",

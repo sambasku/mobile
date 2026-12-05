@@ -9,7 +9,7 @@ export '../domain/bejelujor_transfer_format.dart';
 
 /// Bottom sheet pilih format impor/ekspor.
 /// Ekspor: 5.5.1 / 7.0 / GEDCOM-X aktif, tanpa default.
-/// Impor: hanya 5.5.1 aktif (7B nanti).
+/// Impor: 5.5.1 + 7.0 aktif; GEDCOM-X soon (7B.2+).
 Future<BejelujorTransferFormat?> showBejelujorTransferFormatSheet({
   required BuildContext context,
   required bool isImport,
@@ -60,22 +60,15 @@ Future<BejelujorTransferFormat?> showBejelujorTransferFormatSheet({
                       BejelujorTransferFormat.gedcom551,
                     ),
                   ),
-                  if (isImport)
-                    FTile(
-                      enabled: false,
-                      title: Text(l10n.bejelujorTransferFormatGedcom7),
-                      subtitle: Text(l10n.bejelujorTransferFormatSoon),
-                    )
-                  else
-                    FTile(
-                      title: Text(l10n.bejelujorTransferFormatGedcom7),
-                      subtitle: Text(l10n.bejelujorTransferFormatGedcom7Desc),
-                      suffix: const Icon(FLucideIcons.chevronRight),
-                      onPress: () => Navigator.pop(
-                        sheetContext,
-                        BejelujorTransferFormat.gedcom7,
-                      ),
+                  FTile(
+                    title: Text(l10n.bejelujorTransferFormatGedcom7),
+                    subtitle: Text(l10n.bejelujorTransferFormatGedcom7Desc),
+                    suffix: const Icon(FLucideIcons.chevronRight),
+                    onPress: () => Navigator.pop(
+                      sheetContext,
+                      BejelujorTransferFormat.gedcom7,
                     ),
+                  ),
                   if (isImport)
                     FTile(
                       enabled: false,

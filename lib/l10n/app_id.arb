@@ -7624,7 +7624,7 @@
   "@bejelujorTransferFormatNote": {
     "description": "Legacy/fallback note transfer format; prefer import/export note."
   },
-  "bejelujorTransferFormatImportNote": "Untuk saat ini impor hanya GEDCOM 5.5.1. Format lain segera hadir.",
+  "bejelujorTransferFormatImportNote": "Pilih format impor. GEDCOM 5.5.1 dan 7.0 tersedia; GEDCOM-X segera hadir.",
   "@bejelujorTransferFormatImportNote": {
     "description": "Hint sheet format saat impor silsilah."
   },
