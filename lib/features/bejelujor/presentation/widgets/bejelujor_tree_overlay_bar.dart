@@ -25,6 +25,8 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
     this.onGallery,
     this.onMembers,
     this.onPressTitle,
+    this.healthScore,
+    this.onPressHealth,
   });
 
   final String title;
@@ -53,6 +55,10 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
 
   /// Tap judul untuk ganti nama. Null = judul tidak bisa ditekan.
   final VoidCallback? onPressTitle;
+
+  /// Skor kesehatan data 0–100 (Phase 7D). Null = sembunyikan chip.
+  final int? healthScore;
+  final VoidCallback? onPressHealth;
 
   static const barBodyHeight = 44.0;
 
@@ -247,6 +253,20 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
                     )
                   : const SizedBox.shrink(),
             ),
+            if (healthScore != null && onPressHealth != null)
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: TextButton(
+                  onPressed: onPressHealth,
+                  style: btnStyle,
+                  child: Text(
+                    l10n.bejelujorDataHealthChip(healthScore!),
+                    style: theme.typography.body.sm.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
             IconButton(
               tooltip: l10n.bejelujorTreeMoreActions,
               onPressed: () => _showMoreActions(context),

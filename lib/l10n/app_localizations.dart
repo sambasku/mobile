@@ -19039,6 +19039,84 @@ abstract class AppLocalizations {
   /// **'Lainnya'**
   String get bejelujorTreeMoreActions;
 
+  /// Label chip skor kesehatan data di header silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor {score}'**
+  String bejelujorDataHealthChip(int score);
+
+  /// Judul bottom sheet breakdown skor data health.
+  ///
+  /// In id, this message translates to:
+  /// **'Kesehatan data silsilah'**
+  String get bejelujorDataHealthTitle;
+
+  /// Ringkasan skor total di sheet data health.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor keseluruhan: {score} dari 100'**
+  String bejelujorDataHealthTotal(int score);
+
+  /// No description provided for @bejelujorDataHealthDimName.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelengkapan nama'**
+  String get bejelujorDataHealthDimName;
+
+  /// No description provided for @bejelujorDataHealthDimNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang dengan nama depan dan nama keluarga'**
+  String get bejelujorDataHealthDimNameHint;
+
+  /// No description provided for @bejelujorDataHealthDimDates.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelengkapan tanggal'**
+  String get bejelujorDataHealthDimDates;
+
+  /// No description provided for @bejelujorDataHealthDimDatesHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Event lahir/wafat/nikah yang punya tanggal'**
+  String get bejelujorDataHealthDimDatesHint;
+
+  /// No description provided for @bejelujorDataHealthDimAge.
+  ///
+  /// In id, this message translates to:
+  /// **'Konsistensi usia'**
+  String get bejelujorDataHealthDimAge;
+
+  /// No description provided for @bejelujorDataHealthDimAgeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada tanggal bentrok atau umur tidak masuk akal'**
+  String get bejelujorDataHealthDimAgeHint;
+
+  /// No description provided for @bejelujorDataHealthDimConnectivity.
+  ///
+  /// In id, this message translates to:
+  /// **'Keterhubungan'**
+  String get bejelujorDataHealthDimConnectivity;
+
+  /// No description provided for @bejelujorDataHealthDimConnectivityHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang yang terhubung ke keluarga'**
+  String get bejelujorDataHealthDimConnectivityHint;
+
+  /// No description provided for @bejelujorDataHealthDimPrivacy.
+  ///
+  /// In id, this message translates to:
+  /// **'Status hidup jelas'**
+  String get bejelujorDataHealthDimPrivacy;
+
+  /// No description provided for @bejelujorDataHealthDimPrivacyHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masih hidup atau meninggal dunia sudah terdeteksi'**
+  String get bejelujorDataHealthDimPrivacyHint;
+
   /// CTA dari lightbox galeri ke sheet profil orang.
   ///
   /// In id, this message translates to:

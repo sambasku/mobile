@@ -10674,6 +10674,54 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorTreeMoreActions => 'Lainnya';
 
   @override
+  String bejelujorDataHealthChip(int score) {
+    return 'Skor $score';
+  }
+
+  @override
+  String get bejelujorDataHealthTitle => 'Kesehatan data silsilah';
+
+  @override
+  String bejelujorDataHealthTotal(int score) {
+    return 'Skor keseluruhan: $score dari 100';
+  }
+
+  @override
+  String get bejelujorDataHealthDimName => 'Kelengkapan nama';
+
+  @override
+  String get bejelujorDataHealthDimNameHint =>
+      'Orang dengan nama depan dan nama keluarga';
+
+  @override
+  String get bejelujorDataHealthDimDates => 'Kelengkapan tanggal';
+
+  @override
+  String get bejelujorDataHealthDimDatesHint =>
+      'Event lahir/wafat/nikah yang punya tanggal';
+
+  @override
+  String get bejelujorDataHealthDimAge => 'Konsistensi usia';
+
+  @override
+  String get bejelujorDataHealthDimAgeHint =>
+      'Tidak ada tanggal bentrok atau umur tidak masuk akal';
+
+  @override
+  String get bejelujorDataHealthDimConnectivity => 'Keterhubungan';
+
+  @override
+  String get bejelujorDataHealthDimConnectivityHint =>
+      'Orang yang terhubung ke keluarga';
+
+  @override
+  String get bejelujorDataHealthDimPrivacy => 'Status hidup jelas';
+
+  @override
+  String get bejelujorDataHealthDimPrivacyHint =>
+      'Masih hidup atau meninggal dunia sudah terdeteksi';
+
+  @override
   String get bejelujorOpenPersonProfile => 'Lihat profil';
 
   @override
@@ -27473,6 +27521,54 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorTreeMoreActions => 'Lainnya';
+
+  @override
+  String bejelujorDataHealthChip(int score) {
+    return 'Skor $score';
+  }
+
+  @override
+  String get bejelujorDataHealthTitle => 'Kesehatan data silsilah';
+
+  @override
+  String bejelujorDataHealthTotal(int score) {
+    return 'Skor keseluruhan: $score dari 100';
+  }
+
+  @override
+  String get bejelujorDataHealthDimName => 'Kelengkapan nama';
+
+  @override
+  String get bejelujorDataHealthDimNameHint =>
+      'Orang dengan nama depan dan nama keluarga';
+
+  @override
+  String get bejelujorDataHealthDimDates => 'Kelengkapan tanggal';
+
+  @override
+  String get bejelujorDataHealthDimDatesHint =>
+      'Event lahir/wafat/nikah yang punya tanggal';
+
+  @override
+  String get bejelujorDataHealthDimAge => 'Konsistensi usia';
+
+  @override
+  String get bejelujorDataHealthDimAgeHint =>
+      'Tidak ada tanggal bentrok atau umur tidak masuk akal';
+
+  @override
+  String get bejelujorDataHealthDimConnectivity => 'Keterhubungan';
+
+  @override
+  String get bejelujorDataHealthDimConnectivityHint =>
+      'Orang yang terhubung ke keluarga';
+
+  @override
+  String get bejelujorDataHealthDimPrivacy => 'Status hidup jelas';
+
+  @override
+  String get bejelujorDataHealthDimPrivacyHint =>
+      'Masih hidup atau meninggal dunia sudah terdeteksi';
 
   @override
   String get bejelujorOpenPersonProfile => 'Lihat profil';

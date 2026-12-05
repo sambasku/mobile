@@ -8315,6 +8315,34 @@
     "description": "Tombol dock kanvas: buka menu kipas, PDF, merge, dsb."
   },
   "bejelujorTreeMoreActions": "Lainnya",
+  "bejelujorDataHealthChip": "Skor {score}",
+  "@bejelujorDataHealthChip": {
+    "description": "Label chip skor kesehatan data di header silsilah.",
+    "placeholders": {
+      "score": {"type": "int"}
+    }
+  },
+  "bejelujorDataHealthTitle": "Kesehatan data silsilah",
+  "@bejelujorDataHealthTitle": {
+    "description": "Judul bottom sheet breakdown skor data health."
+  },
+  "bejelujorDataHealthTotal": "Skor keseluruhan: {score} dari 100",
+  "@bejelujorDataHealthTotal": {
+    "description": "Ringkasan skor total di sheet data health.",
+    "placeholders": {
+      "score": {"type": "int"}
+    }
+  },
+  "bejelujorDataHealthDimName": "Kelengkapan nama",
+  "bejelujorDataHealthDimNameHint": "Orang dengan nama depan dan nama keluarga",
+  "bejelujorDataHealthDimDates": "Kelengkapan tanggal",
+  "bejelujorDataHealthDimDatesHint": "Event lahir/wafat/nikah yang punya tanggal",
+  "bejelujorDataHealthDimAge": "Konsistensi usia",
+  "bejelujorDataHealthDimAgeHint": "Tidak ada tanggal bentrok atau umur tidak masuk akal",
+  "bejelujorDataHealthDimConnectivity": "Keterhubungan",
+  "bejelujorDataHealthDimConnectivityHint": "Orang yang terhubung ke keluarga",
+  "bejelujorDataHealthDimPrivacy": "Status hidup jelas",
+  "bejelujorDataHealthDimPrivacyHint": "Masih hidup atau meninggal dunia sudah terdeteksi",
   "@bejelujorTreeMoreActions": {
     "description": "Tombol overflow di overlay bar silsilah."
   },

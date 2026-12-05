@@ -16,8 +16,10 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../bejelujor_router.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/gedcom_share_filename.dart';
+import '../../domain/bejelujor_data_health.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_storage_mode.dart';
+import '../bejelujor_data_health_sheet.dart';
 import '../bejelujor_export_living_sheet.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
@@ -129,6 +131,7 @@ class BejelujorTreePage extends HookConsumerWidget {
           data: (graph) {
             final canvasSelected = tab.value == 0;
             final listTop = BejelujorTreeOverlayBar.totalHeight(context);
+            final health = scoreBejelujorDataHealth(graph);
 
             return Stack(
               fit: StackFit.expand,
@@ -236,6 +239,11 @@ class BejelujorTreePage extends HookConsumerWidget {
                           BejelujorRouter.membersPath(graph.tree.id),
                         )
                       : null,
+                  healthScore: health.total,
+                  onPressHealth: () => showBejelujorDataHealthSheet(
+                    context: context,
+                    report: health,
+                  ),
                 ),
                 if (syncStatus.asData?.value case final status?)
                   Positioned(
