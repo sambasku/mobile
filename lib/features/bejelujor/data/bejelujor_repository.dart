@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart';
 import 'package:ulid/ulid.dart';
 
 import '../../../shared/utils/compress_image_for_upload.dart';

@@ -1,17 +1,28 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite/sqflite.dart' as plain show databaseFactory;
+import 'package:sqflite_sqlcipher/sqflite.dart';
+
+import 'bejelujor_db_key.dart';
 
 /// SQLite terpisah dari DB kamus (`bejelujor.db`).
+///
+/// Phase 7E: at-rest SQLCipher. Kamus tetap `package:sqflite` polos.
 class BejelujorDatabase {
   BejelujorDatabase._(this._db);
 
   final Database _db;
   static const _dbName = 'bejelujor.db';
+  static const _migratingName = 'bejelujor.db.migrating';
   static const _schemaVersion = 11;
 
   static Completer<Database>? _opening;
+  static BejelujorDbKey _keys = BejelujorDbKey();
+
+  /// Inject key store (test).
+  static void debugSetKeyStore(BejelujorDbKey keys) => _keys = keys;
 
   static Future<BejelujorDatabase> open() async {
     if (_opening != null) {
@@ -22,19 +33,19 @@ class BejelujorDatabase {
     try {
       final dir = await getDatabasesPath();
       final path = p.join(dir, _dbName);
-      final db = await openDatabase(
-        path,
-        version: _schemaVersion,
-        onConfigure: (db) async {
-          await db.execute('PRAGMA foreign_keys = ON');
-        },
-        onCreate: (db, version) async {
-          await _createV1(db);
-        },
-        onUpgrade: (db, oldVersion, newVersion) async {
-          await migrateSchema(db, oldVersion, newVersion);
-        },
-      );
+      final passphrase = await _keys.getOrCreatePassphrase();
+      final ready = await _keys.isCipherReady();
+      final plainExists = await File(path).exists();
+
+      if (!ready && plainExists) {
+        await _migratePlainToCipher(
+          plainPath: path,
+          passphrase: passphrase,
+        );
+      }
+
+      final db = await _openCipher(path, passphrase);
+      if (!ready) await _keys.markCipherReady();
       _opening!.complete(db);
       return BejelujorDatabase._(db);
     } catch (e, st) {
@@ -57,10 +68,30 @@ class BejelujorDatabase {
     }
   }
 
-  /// Hanya untuk test: skema penuh di memori, tanpa path_provider.
+  /// Hanya untuk test: skema penuh di memori, tanpa path_provider / cipher.
+  ///
+  /// Pakai `sqflite.databaseFactory` (ffi di test), bukan factory SQLCipher
+  /// yang tidak punya setter dan butuh platform channel.
   static Future<BejelujorDatabase> openInMemoryForTest() async {
-    final db = await openDatabase(
+    final db = await plain.databaseFactory.openDatabase(
       inMemoryDatabasePath,
+      options: OpenDatabaseOptions(
+        version: _schemaVersion,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+        onCreate: (db, version) async {
+          await _createV1(db);
+        },
+      ),
+    );
+    return BejelujorDatabase._(db);
+  }
+
+  static Future<Database> _openCipher(String path, String passphrase) {
+    return openDatabase(
+      path,
+      password: passphrase,
       version: _schemaVersion,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
@@ -68,8 +99,85 @@ class BejelujorDatabase {
       onCreate: (db, version) async {
         await _createV1(db);
       },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        await migrateSchema(db, oldVersion, newVersion);
+      },
     );
-    return BejelujorDatabase._(db);
+  }
+
+  /// Plaintext `bejelujor.db` → encrypted (satu kali).
+  static Future<void> _migratePlainToCipher({
+    required String plainPath,
+    required String passphrase,
+  }) async {
+    final migratingPath = p.join(p.dirname(plainPath), _migratingName);
+    final migrating = File(migratingPath);
+    if (await migrating.exists()) {
+      await migrating.delete();
+    }
+
+    // SQLCipher buka file polos tanpa password.
+    final plain = await openDatabase(
+      plainPath,
+      version: _schemaVersion,
+      onConfigure: (db) async {
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        await migrateSchema(db, oldVersion, newVersion);
+      },
+    );
+
+    final enc = await _openCipher(migratingPath, passphrase);
+    try {
+      await _copyAllUserTables(from: plain, to: enc);
+    } finally {
+      await plain.close();
+      await enc.close();
+    }
+
+    final plainFile = File(plainPath);
+    final bakPath = '$plainPath.bak';
+    if (await File(bakPath).exists()) {
+      await File(bakPath).delete();
+    }
+    await plainFile.rename(bakPath);
+    await migrating.rename(plainPath);
+    await File(bakPath).delete();
+  }
+
+  static Future<void> _copyAllUserTables({
+    required Database from,
+    required Database to,
+  }) async {
+    final tables = await from.rawQuery(
+      "SELECT name FROM sqlite_master "
+      "WHERE type = 'table' "
+      "AND name NOT LIKE 'sqlite_%' "
+      "AND name NOT LIKE 'android_%' "
+      "ORDER BY name",
+    );
+    // Nonaktifkan FK saat salin agar urutan tabel bebas.
+    await to.execute('PRAGMA foreign_keys = OFF');
+    try {
+      for (final row in tables) {
+        final name = row['name']?.toString();
+        if (name == null || name.isEmpty) continue;
+        final rows = await from.query(name);
+        if (rows.isEmpty) continue;
+        final batch = to.batch();
+        for (final data in rows) {
+          batch.insert(
+            name,
+            data,
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+        }
+        await batch.commit(noResult: true);
+      }
+    } finally {
+      await to.execute('PRAGMA foreign_keys = ON');
+    }
   }
 
   static Future<void> _createV1(Database db) async {

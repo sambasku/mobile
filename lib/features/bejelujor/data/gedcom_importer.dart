@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart';
 import 'package:ulid/ulid.dart';
 
 import '../domain/bejelujor_graph_rules.dart';
