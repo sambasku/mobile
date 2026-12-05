@@ -29732,6 +29732,324 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Peserta'**
   String get voiceParticipantActionsTitle;
+
+  /// Label chip Tutur Adat di ActionChipsRow (Home/Kontribusi)
+  ///
+  /// In id, this message translates to:
+  /// **'Tutur Adat'**
+  String get tuturAdatChip;
+
+  /// No description provided for @tuturAdatTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutur Adat'**
+  String get tuturAdatTitle;
+
+  /// No description provided for @tuturAdatSearchPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari tutur adat...'**
+  String get tuturAdatSearchPlaceholder;
+
+  /// No description provided for @tuturAdatFilterAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get tuturAdatFilterAll;
+
+  /// No description provided for @tuturAdatEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada entri'**
+  String get tuturAdatEmptyTitle;
+
+  /// No description provided for @tuturAdatEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada Tutur Adat di kategori ini. Kamu bisa mengusulkan yang pertama.'**
+  String get tuturAdatEmptyBody;
+
+  /// No description provided for @tuturAdatLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat Tutur Adat'**
+  String get tuturAdatLoadFailed;
+
+  /// No description provided for @tuturAdatRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get tuturAdatRetry;
+
+  /// No description provided for @tuturAdatDetailTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail Tutur Adat'**
+  String get tuturAdatDetailTitle;
+
+  /// No description provided for @tuturAdatDetailActions.
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi'**
+  String get tuturAdatDetailActions;
+
+  /// CTA usul perbaikan di detail Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Usulkan perbaikan'**
+  String get tuturAdatProposeEdit;
+
+  /// No description provided for @tuturAdatBodyEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi belum tersedia'**
+  String get tuturAdatBodyEmpty;
+
+  /// No description provided for @tuturAdatCommentsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar'**
+  String get tuturAdatCommentsTitle;
+
+  /// No description provided for @tuturAdatCommentPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis komentar kamu...'**
+  String get tuturAdatCommentPlaceholder;
+
+  /// No description provided for @tuturAdatCommentEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada komentar. Jadilah yang pertama berkomentar!'**
+  String get tuturAdatCommentEmpty;
+
+  /// No description provided for @tuturAdatContributeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulkan Tutur Adat'**
+  String get tuturAdatContributeTitle;
+
+  /// No description provided for @tuturAdatContributeEditTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Usul Perbaikan Tutur Adat'**
+  String get tuturAdatContributeEditTitle;
+
+  /// No description provided for @tuturAdatContributeUpdateTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Usulan'**
+  String get tuturAdatContributeUpdateTitle;
+
+  /// No description provided for @tuturAdatFieldTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul'**
+  String get tuturAdatFieldTitle;
+
+  /// No description provided for @tuturAdatFieldTitlePlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Serapah membuka majlis'**
+  String get tuturAdatFieldTitlePlaceholder;
+
+  /// No description provided for @tuturAdatFieldCategory.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get tuturAdatFieldCategory;
+
+  /// No description provided for @tuturAdatFieldCategoryPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori'**
+  String get tuturAdatFieldCategoryPlaceholder;
+
+  /// No description provided for @tuturAdatFieldTags.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag (pisahkan koma)'**
+  String get tuturAdatFieldTags;
+
+  /// No description provided for @tuturAdatFieldTagsPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'adat, majlis, serapah'**
+  String get tuturAdatFieldTagsPlaceholder;
+
+  /// No description provided for @tuturAdatFieldBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi (Markdown)'**
+  String get tuturAdatFieldBody;
+
+  /// No description provided for @tuturAdatBodyTapHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk menulis isi...'**
+  String get tuturAdatBodyTapHint;
+
+  /// No description provided for @tuturAdatBodyHasContentHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi sudah tersimpan di draft lokal'**
+  String get tuturAdatBodyHasContentHint;
+
+  /// No description provided for @tuturAdatFieldRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul, kategori, dan isi wajib diisi'**
+  String get tuturAdatFieldRequired;
+
+  /// No description provided for @tuturAdatCategoryEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori dulu'**
+  String get tuturAdatCategoryEmpty;
+
+  /// No description provided for @tuturAdatSubmitButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim Usulan'**
+  String get tuturAdatSubmitButton;
+
+  /// No description provided for @tuturAdatUpdateButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Perubahan'**
+  String get tuturAdatUpdateButton;
+
+  /// No description provided for @tuturAdatSubmitFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengirim usulan Tutur Adat'**
+  String get tuturAdatSubmitFailed;
+
+  /// No description provided for @tuturAdatUpdateFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyimpan perubahan usulan'**
+  String get tuturAdatUpdateFailed;
+
+  /// No description provided for @tuturAdatEditEntryMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Data entri belum termuat. Tarik untuk refresh lalu coba lagi.'**
+  String get tuturAdatEditEntryMissing;
+
+  /// No description provided for @tuturAdatMyContributionsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulan Tutur Adat Saya'**
+  String get tuturAdatMyContributionsTitle;
+
+  /// No description provided for @tuturAdatMyContributionsEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu belum pernah mengirim usulan Tutur Adat.'**
+  String get tuturAdatMyContributionsEmpty;
+
+  /// No description provided for @tuturAdatProposalKindNew.
+  ///
+  /// In id, this message translates to:
+  /// **'Entri baru'**
+  String get tuturAdatProposalKindNew;
+
+  /// No description provided for @tuturAdatProposalKindEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbaikan'**
+  String get tuturAdatProposalKindEdit;
+
+  /// No description provided for @tuturAdatStatusApproved.
+  ///
+  /// In id, this message translates to:
+  /// **'Disetujui'**
+  String get tuturAdatStatusApproved;
+
+  /// No description provided for @tuturAdatStatusRejected.
+  ///
+  /// In id, this message translates to:
+  /// **'Ditolak'**
+  String get tuturAdatStatusRejected;
+
+  /// No description provided for @tuturAdatStatusNeedsRevision.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu revisi'**
+  String get tuturAdatStatusNeedsRevision;
+
+  /// No description provided for @tuturAdatStatusPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu'**
+  String get tuturAdatStatusPending;
+
+  /// No description provided for @tuturAdatLoginFirstTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu'**
+  String get tuturAdatLoginFirstTitle;
+
+  /// No description provided for @tuturAdatLoginContributeBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk mengusulkan Tutur Adat.'**
+  String get tuturAdatLoginContributeBody;
+
+  /// No description provided for @tuturAdatLoginMyContributionsBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk melihat usulan Tutur Adat kamu.'**
+  String get tuturAdatLoginMyContributionsBody;
+
+  /// Body sheet login sebelum clap Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk memberi apresiasi pada entri ini.'**
+  String get tuturAdatClapLoginBody;
+
+  /// Semantics tombol clap Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Apresiasi Tutur Adat: {total} clap, kamu memberi {mine}'**
+  String tuturAdatClapSemantics(String total, String mine);
+
+  /// Label clap yang sudah diberikan user pada Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'({count} dari kamu)'**
+  String tuturAdatClapYours(String count);
+
+  /// No description provided for @tuturAdatReportTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan Tutur Adat'**
+  String get tuturAdatReportTitle;
+
+  /// No description provided for @tuturAdatReportBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih alasan laporan. Kami akan meninjau.'**
+  String get tuturAdatReportBody;
+
+  /// Alasan laporan misinformation khusus Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi keliru'**
+  String get tuturAdatReportMisinformation;
+
+  /// Label jenis aktivitas Tutur Adat di feed
+  ///
+  /// In id, this message translates to:
+  /// **'Tutur Adat'**
+  String get feedKindTuturAdat;
+
+  /// CTA buka detail Tutur Adat dari feed
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Tutur Adat'**
+  String get feedCtaSeeTuturAdat;
 }
 
 class _AppLocalizationsDelegate

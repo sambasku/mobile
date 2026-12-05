@@ -16936,6 +16936,177 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get voiceParticipantActionsTitle => 'Peserta';
+
+  @override
+  String get tuturAdatChip => 'Tutur Adat';
+
+  @override
+  String get tuturAdatTitle => 'Tutur Adat';
+
+  @override
+  String get tuturAdatSearchPlaceholder => 'Cari tutur adat...';
+
+  @override
+  String get tuturAdatFilterAll => 'Semua';
+
+  @override
+  String get tuturAdatEmptyTitle => 'Belum ada entri';
+
+  @override
+  String get tuturAdatEmptyBody =>
+      'Belum ada Tutur Adat di kategori ini. Kamu bisa mengusulkan yang pertama.';
+
+  @override
+  String get tuturAdatLoadFailed => 'Gagal memuat Tutur Adat';
+
+  @override
+  String get tuturAdatRetry => 'Coba lagi';
+
+  @override
+  String get tuturAdatDetailTitle => 'Detail Tutur Adat';
+
+  @override
+  String get tuturAdatDetailActions => 'Aksi';
+
+  @override
+  String get tuturAdatProposeEdit => 'Usulkan perbaikan';
+
+  @override
+  String get tuturAdatBodyEmpty => 'Isi belum tersedia';
+
+  @override
+  String get tuturAdatCommentsTitle => 'Komentar';
+
+  @override
+  String get tuturAdatCommentPlaceholder => 'Tulis komentar kamu...';
+
+  @override
+  String get tuturAdatCommentEmpty =>
+      'Belum ada komentar. Jadilah yang pertama berkomentar!';
+
+  @override
+  String get tuturAdatContributeTitle => 'Usulkan Tutur Adat';
+
+  @override
+  String get tuturAdatContributeEditTitle => 'Usul Perbaikan Tutur Adat';
+
+  @override
+  String get tuturAdatContributeUpdateTitle => 'Ubah Usulan';
+
+  @override
+  String get tuturAdatFieldTitle => 'Judul';
+
+  @override
+  String get tuturAdatFieldTitlePlaceholder => 'Contoh: Serapah membuka majlis';
+
+  @override
+  String get tuturAdatFieldCategory => 'Kategori';
+
+  @override
+  String get tuturAdatFieldCategoryPlaceholder => 'Pilih kategori';
+
+  @override
+  String get tuturAdatFieldTags => 'Tag (pisahkan koma)';
+
+  @override
+  String get tuturAdatFieldTagsPlaceholder => 'adat, majlis, serapah';
+
+  @override
+  String get tuturAdatFieldBody => 'Isi (Markdown)';
+
+  @override
+  String get tuturAdatBodyTapHint => 'Ketuk untuk menulis isi...';
+
+  @override
+  String get tuturAdatBodyHasContentHint =>
+      'Isi sudah tersimpan di draft lokal';
+
+  @override
+  String get tuturAdatFieldRequired => 'Judul, kategori, dan isi wajib diisi';
+
+  @override
+  String get tuturAdatCategoryEmpty => 'Pilih kategori dulu';
+
+  @override
+  String get tuturAdatSubmitButton => 'Kirim Usulan';
+
+  @override
+  String get tuturAdatUpdateButton => 'Simpan Perubahan';
+
+  @override
+  String get tuturAdatSubmitFailed => 'Gagal mengirim usulan Tutur Adat';
+
+  @override
+  String get tuturAdatUpdateFailed => 'Gagal menyimpan perubahan usulan';
+
+  @override
+  String get tuturAdatEditEntryMissing =>
+      'Data entri belum termuat. Tarik untuk refresh lalu coba lagi.';
+
+  @override
+  String get tuturAdatMyContributionsTitle => 'Usulan Tutur Adat Saya';
+
+  @override
+  String get tuturAdatMyContributionsEmpty =>
+      'Kamu belum pernah mengirim usulan Tutur Adat.';
+
+  @override
+  String get tuturAdatProposalKindNew => 'Entri baru';
+
+  @override
+  String get tuturAdatProposalKindEdit => 'Perbaikan';
+
+  @override
+  String get tuturAdatStatusApproved => 'Disetujui';
+
+  @override
+  String get tuturAdatStatusRejected => 'Ditolak';
+
+  @override
+  String get tuturAdatStatusNeedsRevision => 'Perlu revisi';
+
+  @override
+  String get tuturAdatStatusPending => 'Menunggu';
+
+  @override
+  String get tuturAdatLoginFirstTitle => 'Masuk dulu';
+
+  @override
+  String get tuturAdatLoginContributeBody =>
+      'Masuk dulu untuk mengusulkan Tutur Adat.';
+
+  @override
+  String get tuturAdatLoginMyContributionsBody =>
+      'Masuk dulu untuk melihat usulan Tutur Adat kamu.';
+
+  @override
+  String get tuturAdatClapLoginBody =>
+      'Masuk dulu untuk memberi apresiasi pada entri ini.';
+
+  @override
+  String tuturAdatClapSemantics(String total, String mine) {
+    return 'Apresiasi Tutur Adat: $total clap, kamu memberi $mine';
+  }
+
+  @override
+  String tuturAdatClapYours(String count) {
+    return '($count dari kamu)';
+  }
+
+  @override
+  String get tuturAdatReportTitle => 'Laporkan Tutur Adat';
+
+  @override
+  String get tuturAdatReportBody => 'Pilih alasan laporan. Kami akan meninjau.';
+
+  @override
+  String get tuturAdatReportMisinformation => 'Informasi keliru';
+
+  @override
+  String get feedKindTuturAdat => 'Tutur Adat';
+
+  @override
+  String get feedCtaSeeTuturAdat => 'Lihat Tutur Adat';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -33785,4 +33956,175 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get voiceParticipantActionsTitle => 'Peserta';
+
+  @override
+  String get tuturAdatChip => 'Tutur Adat';
+
+  @override
+  String get tuturAdatTitle => 'Tutur Adat';
+
+  @override
+  String get tuturAdatSearchPlaceholder => 'Cari tutur adat...';
+
+  @override
+  String get tuturAdatFilterAll => 'Semua';
+
+  @override
+  String get tuturAdatEmptyTitle => 'Belum ada entri';
+
+  @override
+  String get tuturAdatEmptyBody =>
+      'Belum ada Tutur Adat di kategori ini. Kamu bisa mengusulkan yang pertama.';
+
+  @override
+  String get tuturAdatLoadFailed => 'Gagal memuat Tutur Adat';
+
+  @override
+  String get tuturAdatRetry => 'Coba lagi';
+
+  @override
+  String get tuturAdatDetailTitle => 'Detail Tutur Adat';
+
+  @override
+  String get tuturAdatDetailActions => 'Aksi';
+
+  @override
+  String get tuturAdatProposeEdit => 'Usulkan perbaikan';
+
+  @override
+  String get tuturAdatBodyEmpty => 'Isi belum tersedia';
+
+  @override
+  String get tuturAdatCommentsTitle => 'Komentar';
+
+  @override
+  String get tuturAdatCommentPlaceholder => 'Tulis komentar kamu...';
+
+  @override
+  String get tuturAdatCommentEmpty =>
+      'Belum ada komentar. Jadilah yang pertama berkomentar!';
+
+  @override
+  String get tuturAdatContributeTitle => 'Usulkan Tutur Adat';
+
+  @override
+  String get tuturAdatContributeEditTitle => 'Usul Perbaikan Tutur Adat';
+
+  @override
+  String get tuturAdatContributeUpdateTitle => 'Ubah Usulan';
+
+  @override
+  String get tuturAdatFieldTitle => 'Judul';
+
+  @override
+  String get tuturAdatFieldTitlePlaceholder => 'Contoh: Serapah membuka majlis';
+
+  @override
+  String get tuturAdatFieldCategory => 'Kategori';
+
+  @override
+  String get tuturAdatFieldCategoryPlaceholder => 'Pilih kategori';
+
+  @override
+  String get tuturAdatFieldTags => 'Tag (pisahkan koma)';
+
+  @override
+  String get tuturAdatFieldTagsPlaceholder => 'adat, majlis, serapah';
+
+  @override
+  String get tuturAdatFieldBody => 'Isi (Markdown)';
+
+  @override
+  String get tuturAdatBodyTapHint => 'Ketuk untuk menulis isi...';
+
+  @override
+  String get tuturAdatBodyHasContentHint =>
+      'Isi sudah tersimpan di draft lokal';
+
+  @override
+  String get tuturAdatFieldRequired => 'Judul, kategori, dan isi wajib diisi';
+
+  @override
+  String get tuturAdatCategoryEmpty => 'Pilih kategori dulu';
+
+  @override
+  String get tuturAdatSubmitButton => 'Kirim Usulan';
+
+  @override
+  String get tuturAdatUpdateButton => 'Simpan Perubahan';
+
+  @override
+  String get tuturAdatSubmitFailed => 'Gagal mengirim usulan Tutur Adat';
+
+  @override
+  String get tuturAdatUpdateFailed => 'Gagal menyimpan perubahan usulan';
+
+  @override
+  String get tuturAdatEditEntryMissing =>
+      'Data entri belum termuat. Tarik untuk refresh lalu coba lagi.';
+
+  @override
+  String get tuturAdatMyContributionsTitle => 'Usulan Tutur Adat Saya';
+
+  @override
+  String get tuturAdatMyContributionsEmpty =>
+      'Kamu belum pernah mengirim usulan Tutur Adat.';
+
+  @override
+  String get tuturAdatProposalKindNew => 'Entri baru';
+
+  @override
+  String get tuturAdatProposalKindEdit => 'Perbaikan';
+
+  @override
+  String get tuturAdatStatusApproved => 'Disetujui';
+
+  @override
+  String get tuturAdatStatusRejected => 'Ditolak';
+
+  @override
+  String get tuturAdatStatusNeedsRevision => 'Perlu revisi';
+
+  @override
+  String get tuturAdatStatusPending => 'Menunggu';
+
+  @override
+  String get tuturAdatLoginFirstTitle => 'Masuk dulu';
+
+  @override
+  String get tuturAdatLoginContributeBody =>
+      'Masuk dulu untuk mengusulkan Tutur Adat.';
+
+  @override
+  String get tuturAdatLoginMyContributionsBody =>
+      'Masuk dulu untuk melihat usulan Tutur Adat kamu.';
+
+  @override
+  String get tuturAdatClapLoginBody =>
+      'Masuk dulu untuk memberi apresiasi pada entri ini.';
+
+  @override
+  String tuturAdatClapSemantics(String total, String mine) {
+    return 'Apresiasi Tutur Adat: $total clap, kamu memberi $mine';
+  }
+
+  @override
+  String tuturAdatClapYours(String count) {
+    return '($count dari kamu)';
+  }
+
+  @override
+  String get tuturAdatReportTitle => 'Laporkan Tutur Adat';
+
+  @override
+  String get tuturAdatReportBody => 'Pilih alasan laporan. Kami akan meninjau.';
+
+  @override
+  String get tuturAdatReportMisinformation => 'Informasi keliru';
+
+  @override
+  String get feedKindTuturAdat => 'Tutur Adat';
+
+  @override
+  String get feedCtaSeeTuturAdat => 'Lihat Tutur Adat';
 }

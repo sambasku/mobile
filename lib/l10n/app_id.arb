@@ -13847,5 +13847,95 @@
   "voiceParticipantActionsTitle": "Peserta",
   "@voiceParticipantActionsTitle": {
     "description": "Judul sheet aksi peserta voice"
+  },
+"tuturAdatChip": "Tutur Adat",
+  "@tuturAdatChip": {
+    "description": "Label chip Tutur Adat di ActionChipsRow (Home/Kontribusi)"
+  },
+  "tuturAdatTitle": "Tutur Adat",
+  "tuturAdatSearchPlaceholder": "Cari tutur adat...",
+  "tuturAdatFilterAll": "Semua",
+  "tuturAdatEmptyTitle": "Belum ada entri",
+  "tuturAdatEmptyBody": "Belum ada Tutur Adat di kategori ini. Kamu bisa mengusulkan yang pertama.",
+  "tuturAdatLoadFailed": "Gagal memuat Tutur Adat",
+  "tuturAdatRetry": "Coba lagi",
+  "tuturAdatDetailTitle": "Detail Tutur Adat",
+  "tuturAdatDetailActions": "Aksi",
+  "tuturAdatProposeEdit": "Usulkan perbaikan",
+  "@tuturAdatProposeEdit": {
+    "description": "CTA usul perbaikan di detail Tutur Adat"
+  },
+  "tuturAdatBodyEmpty": "Isi belum tersedia",
+  "tuturAdatCommentsTitle": "Komentar",
+  "tuturAdatCommentPlaceholder": "Tulis komentar kamu...",
+  "tuturAdatCommentEmpty": "Belum ada komentar. Jadilah yang pertama berkomentar!",
+  "tuturAdatContributeTitle": "Usulkan Tutur Adat",
+  "tuturAdatContributeEditTitle": "Usul Perbaikan Tutur Adat",
+  "tuturAdatContributeUpdateTitle": "Ubah Usulan",
+  "tuturAdatFieldTitle": "Judul",
+  "tuturAdatFieldTitlePlaceholder": "Contoh: Serapah membuka majlis",
+  "tuturAdatFieldCategory": "Kategori",
+  "tuturAdatFieldCategoryPlaceholder": "Pilih kategori",
+  "tuturAdatFieldTags": "Tag (pisahkan koma)",
+  "tuturAdatFieldTagsPlaceholder": "adat, majlis, serapah",
+  "tuturAdatFieldBody": "Isi (Markdown)",
+  "tuturAdatBodyTapHint": "Ketuk untuk menulis isi...",
+  "tuturAdatBodyHasContentHint": "Isi sudah tersimpan di draft lokal",
+  "tuturAdatFieldRequired": "Judul, kategori, dan isi wajib diisi",
+  "tuturAdatCategoryEmpty": "Pilih kategori dulu",
+  "tuturAdatSubmitButton": "Kirim Usulan",
+  "tuturAdatUpdateButton": "Simpan Perubahan",
+  "tuturAdatSubmitFailed": "Gagal mengirim usulan Tutur Adat",
+  "tuturAdatUpdateFailed": "Gagal menyimpan perubahan usulan",
+  "tuturAdatEditEntryMissing": "Data entri belum termuat. Tarik untuk refresh lalu coba lagi.",
+  "tuturAdatMyContributionsTitle": "Usulan Tutur Adat Saya",
+  "tuturAdatMyContributionsEmpty": "Kamu belum pernah mengirim usulan Tutur Adat.",
+  "tuturAdatProposalKindNew": "Entri baru",
+  "tuturAdatProposalKindEdit": "Perbaikan",
+  "tuturAdatStatusApproved": "Disetujui",
+  "tuturAdatStatusRejected": "Ditolak",
+  "tuturAdatStatusNeedsRevision": "Perlu revisi",
+  "tuturAdatStatusPending": "Menunggu",
+  "tuturAdatLoginFirstTitle": "Masuk dulu",
+  "tuturAdatLoginContributeBody": "Masuk dulu untuk mengusulkan Tutur Adat.",
+  "tuturAdatLoginMyContributionsBody": "Masuk dulu untuk melihat usulan Tutur Adat kamu.",
+  "tuturAdatClapLoginBody": "Masuk dulu untuk memberi apresiasi pada entri ini.",
+  "@tuturAdatClapLoginBody": {
+    "description": "Body sheet login sebelum clap Tutur Adat"
+  },
+  "tuturAdatClapSemantics": "Apresiasi Tutur Adat: {total} clap, kamu memberi {mine}",
+  "@tuturAdatClapSemantics": {
+    "description": "Semantics tombol clap Tutur Adat",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "tuturAdatClapYours": "({count} dari kamu)",
+  "@tuturAdatClapYours": {
+    "description": "Label clap yang sudah diberikan user pada Tutur Adat",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tuturAdatReportTitle": "Laporkan Tutur Adat",
+  "tuturAdatReportBody": "Pilih alasan laporan. Kami akan meninjau.",
+  "tuturAdatReportMisinformation": "Informasi keliru",
+  "@tuturAdatReportMisinformation": {
+    "description": "Alasan laporan misinformation khusus Tutur Adat"
+  },
+  "feedKindTuturAdat": "Tutur Adat",
+  "@feedKindTuturAdat": {
+    "description": "Label jenis aktivitas Tutur Adat di feed"
+  },
+  "feedCtaSeeTuturAdat": "Lihat Tutur Adat",
+  "@feedCtaSeeTuturAdat": {
+    "description": "CTA buka detail Tutur Adat dari feed"
   }
 }

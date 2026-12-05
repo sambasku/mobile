@@ -12,7 +12,8 @@ enum EntityCommentTarget {
   cuisine,
   event,
   karya,
-  photo;
+  photo,
+  tuturAdat;
 
   /// Nilai `target_type` untuk API vote polimorfik (`/api/v1/votes`).
   String get voteTargetType => switch (this) {
@@ -24,11 +25,12 @@ enum EntityCommentTarget {
         EntityCommentTarget.cuisine => 'cuisine_comment',
         EntityCommentTarget.event => 'event_comment',
         EntityCommentTarget.karya => 'karya_comment',
-        // Foto tidak punya vote komentar (UI tidak memanggil API vote).
+        // Foto / Tutur Adat: UI tidak memanggil API vote.
         EntityCommentTarget.photo => 'photo_comment',
+        EntityCommentTarget.tuturAdat => 'tutur_adat_comment',
       };
 
-  /// Target `POST /api/v1/content-reports`. null = jalur khusus (jinye) / belum didukung.
+  /// Target `POST /api/v1/content-reports`. null = jalur khusus / belum didukung.
   String? get contentReportTargetType => switch (this) {
         EntityCommentTarget.word => 'comment',
         EntityCommentTarget.place => 'place_comment',
@@ -39,6 +41,7 @@ enum EntityCommentTarget {
         EntityCommentTarget.photo => 'photo_comment',
         EntityCommentTarget.article => 'article_comment',
         EntityCommentTarget.jinye => null,
+        EntityCommentTarget.tuturAdat => null,
       };
 }
 
@@ -236,8 +239,8 @@ class EntityComment {
     Map<String, dynamic> json, {
     required String entityIdKey,
   }) {
-    // Support nested `user: {...}` (entity/article) dan flat `user_id` (word/jinye).
-    final userRaw = json['user'];
+    // Support nested `user` / `author` (entity) dan flat `user_id` (word/jinye).
+    final userRaw = json['user'] ?? json['author'];
     final userMap =
         userRaw is Map ? Map<String, dynamic>.from(userRaw) : const {};
     final userId =

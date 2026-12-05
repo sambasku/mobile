@@ -18,6 +18,7 @@ import '../../../discussion/discussion_router.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../../encyclopedia/encyclopedia_router.dart';
 import '../../../karya/karya_router.dart';
+import '../../../tutur_adat/tutur_adat_router.dart';
 import '../../../entertainment/entertainment_router.dart';
 import '../../../explore/explore_router.dart';
 import '../../../event/event_router.dart';
@@ -337,6 +338,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.layanan => l10n.feedKindLayanan,
       FeedActivityKind.culinary => l10n.feedKindCulinary,
       FeedActivityKind.article => l10n.feedKindArticle,
+      FeedActivityKind.tuturAdat => l10n.feedKindTuturAdat,
       FeedActivityKind.karya => l10n.feedKindKarya,
       FeedActivityKind.leaderboardRank => l10n.feedKindLeaderboard,
       FeedActivityKind.avatarUpdate => l10n.feedKindAvatarUpdate,
@@ -382,6 +384,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.layanan => l10n.feedCtaSeeLayanan,
       FeedActivityKind.culinary => l10n.feedCtaSeeCulinary,
       FeedActivityKind.article => l10n.feedCtaSeeArticle,
+      FeedActivityKind.tuturAdat => l10n.feedCtaSeeTuturAdat,
       FeedActivityKind.karya => l10n.feedCtaSeeKarya,
       FeedActivityKind.leaderboardRank => l10n.feedCtaSeeLeaderboard,
       FeedActivityKind.bejelujor => l10n.feedCtaSeeBejelujor,
@@ -445,6 +448,8 @@ class ActivityFeedTile extends ConsumerWidget {
         return UsahaRouter.detailPath(target.id);
       case 'article':
         return EncyclopediaRouter.detailPath(target.id);
+      case 'tutur_adat':
+        return TuturAdatRouter.detailPath(target.id);
       case 'karya':
         return KaryaRouter.detailPath(target.id);
       case 'user':

@@ -41,6 +41,7 @@ import '../widgets/thread_comment_image.dart';
 import '../widgets/thread_edit_sheets.dart';
 import '../widgets/thread_message.dart';
 import '../../features/jinye/presentation/widgets/jinye_report_sheet.dart';
+import '../../features/tutur_adat/presentation/widgets/tutur_adat_report_sheet.dart';
 import 'entity_comment.dart';
 import 'entity_comment_providers.dart';
 
@@ -99,6 +100,11 @@ EntityCommentCopy entityCommentCopy(
         title: (c) => l10n.photoCommentsTitle,
         empty: l10n.photoCommentsEmpty,
         hint: l10n.photoCommentHint,
+      ),
+    EntityCommentTarget.tuturAdat => (
+        title: (c) => l10n.tuturAdatCommentsTitle,
+        empty: l10n.tuturAdatCommentEmpty,
+        hint: l10n.tuturAdatCommentPlaceholder,
       ),
   };
 }
@@ -694,6 +700,15 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
       );
       return;
     }
+    if (widget.target == EntityCommentTarget.tuturAdat) {
+      await reportTuturAdatFromUi(
+        context,
+        ref,
+        targetType: 'comment',
+        targetId: comment.id,
+      );
+      return;
+    }
     final targetType = widget.target.contentReportTargetType;
     if (targetType == null) return;
     await reportContentFromUi(
@@ -790,7 +805,8 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
       type: widget.target.voteTargetType,
       id: comment.id,
     );
-    final hasVotes = widget.target != EntityCommentTarget.photo;
+    final hasVotes = widget.target != EntityCommentTarget.photo &&
+        widget.target != EntityCommentTarget.tuturAdat;
     final voteAsync =
         hasVotes ? ref.watch(voteControllerProvider(voteTarget)) : null;
 
@@ -1142,15 +1158,19 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                         isSubmitting: (listState?.isSubmitting ?? false) ||
                             _uploadingImage,
                         onSubmit: _submit,
-                        onRecordAudio: widget.target == EntityCommentTarget.photo
-                            ? null
-                            : _recordAudioComment,
+                        onRecordAudio:
+                            widget.target == EntityCommentTarget.photo ||
+                                    widget.target == EntityCommentTarget.tuturAdat
+                                ? null
+                                : _recordAudioComment,
                         onPickImage: widget.target == EntityCommentTarget.photo
                             ? null
                             : _pickCommentPhoto,
-                        onPickSticker: widget.target == EntityCommentTarget.photo
-                            ? null
-                            : _pickCommentSticker,
+                        onPickSticker:
+                            widget.target == EntityCommentTarget.photo ||
+                                    widget.target == EntityCommentTarget.tuturAdat
+                                ? null
+                                : _pickCommentSticker,
                         attachmentPreview: _buildAttachmentPreview(context),
                         hint: copy.hint,
                       ),
