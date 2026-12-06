@@ -73,6 +73,42 @@ void main() {
     expect(find.text('3 perubahan belum terkirim'), findsOneWidget);
   });
 
+  testWidgets('ketuk chip pending memanggil onSyncNow', (tester) async {
+    var tapped = false;
+    await _pumpHost(
+      tester,
+      Scaffold(
+        body: BejelujorSyncIndicator(
+          status: const BejelujorSyncStatus(pending: 2, syncing: false),
+          onSyncNow: () => tapped = true,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('2 perubahan belum terkirim'));
+    await tester.pump();
+
+    expect(tapped, isTrue);
+  });
+
+  testWidgets('chip sedang sync tidak memanggil onSyncNow', (tester) async {
+    var tapped = false;
+    await _pumpHost(
+      tester,
+      Scaffold(
+        body: BejelujorSyncIndicator(
+          status: const BejelujorSyncStatus(pending: 2, syncing: true),
+          onSyncNow: () => tapped = true,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Menyinkronkan'));
+    await tester.pump();
+
+    expect(tapped, isFalse);
+  });
+
   group('konfirmasi logout dengan perubahan tertunda', () {
     Future<void> openSheet(
       WidgetTester tester,

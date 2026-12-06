@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -7,6 +8,7 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/https_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/content_related_link.dart';
@@ -203,6 +205,10 @@ class _EncyclopediaContributionPageState
     ]);
     unawaited(loadLocalDraft());
     WidgetsBinding.instance.addPostFrameCallback((_) => _ensureAuth());
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logEncyclopediaContributeOpen());
+    });
   }
 
   Future<void> _ensureAuth() async {
@@ -370,6 +376,16 @@ class _EncyclopediaContributionPageState
         if (!mounted) return;
         ref.invalidate(myEncyclopediaContributionsProvider);
         context.pushReplacement(EncyclopediaRouter.myContributions.path);
+      } on DioException catch (e) {
+        if (!mounted) return;
+        await showAppErrorSheet(
+          context,
+          message: _encyclopediaSubmitErrorMessage(
+            e,
+            l10n,
+            fallback: l10n.encyclopediaUpdateFailed,
+          ),
+        );
       } catch (_) {
         if (!mounted) return;
         await showAppErrorSheet(
@@ -412,10 +428,21 @@ class _EncyclopediaContributionPageState
       await ref
           .read(encyclopediaRepositoryProvider)
           .submitContribution(payload);
+      unawaited(AnalyticsService.instance.logEncyclopediaContributeSubmit());
       await commitLocalDraft();
       if (!mounted) return;
       ref.invalidate(myEncyclopediaContributionsProvider);
       context.pushReplacement(EncyclopediaRouter.myContributions.path);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      await showAppErrorSheet(
+        context,
+        message: _encyclopediaSubmitErrorMessage(
+          e,
+          l10n,
+          fallback: l10n.encyclopediaSubmitFailed,
+        ),
+      );
     } catch (_) {
       if (!mounted) return;
       await showAppErrorSheet(
@@ -759,4 +786,19 @@ class _EncyclopediaDraft {
       cover.isNotEmpty ||
       related.isNotEmpty ||
       (categoryId != null && categoryId!.isNotEmpty);
+}
+
+String _encyclopediaSubmitErrorMessage(
+  DioException error,
+  AppLocalizations l10n, {
+  required String fallback,
+}) {
+  final data = error.response?.data;
+  if (data is Map) {
+    final message = data['message'];
+    if (message is String && message.trim().isNotEmpty) {
+      return message.trim();
+    }
+  }
+  return fallback;
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
@@ -40,6 +42,7 @@ import '../widgets/discussion_reply_audio_player.dart';
 import '../widgets/record_discussion_reply_sheet.dart';
 import '../../../comment/presentation/providers/mention_suggest_providers.dart';
 import '../../../comment/presentation/widgets/mention_suggest_overlay.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Detail diskusi + thread balasan.
@@ -83,6 +86,14 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage> {
     super.initState();
     _replyCtrl = TextEditingController();
     _replyCtrl.addListener(_onReplyChanged);
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(
+        AnalyticsService.instance.logDiscussionView(
+          discussionId: widget.id,
+        ),
+      );
+    });
   }
 
   @override

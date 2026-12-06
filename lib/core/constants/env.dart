@@ -100,9 +100,11 @@ abstract final class Env {
     ].whereType<String>().toList(growable: false);
   }
 
-  /// Client ID Google mengikuti backend yang sedang dihubungi (`apiHost`).
+  /// Client ID Google OAuth per **flavor** (bundle/package), bukan tier API.
+  /// Build production wajib pakai client production walau `.env` belum
+  /// mengisi host produksi (issue mobile#441).
   static String? get googleWebClientId {
-    if (F.isStaging || apiHostProduction == null) {
+    if (F.isStaging) {
       return _nonEmpty(googleWebClientIdStaging);
     }
     return _nonEmpty(googleWebClientIdProduction) ??
@@ -111,16 +113,16 @@ abstract final class Env {
 
   /// iOS client ID mengikuti flavor yang sama dengan [googleWebClientId].
   static String? get googleIosClientId {
-    if (F.isStaging || apiHostProduction == null) {
+    if (F.isStaging) {
       return _nonEmpty(googleIosClientIdStaging);
     }
     return _nonEmpty(googleIosClientIdProduction) ??
         _nonEmpty(googleIosClientIdStaging);
   }
 
-  /// Client ID GitHub mengikuti backend yang sedang dihubungi (`apiHost`).
+  /// Client ID GitHub per flavor (sama alasan dengan [googleWebClientId]).
   static String? get githubClientId {
-    if (F.isStaging || apiHostProduction == null) {
+    if (F.isStaging) {
       return _nonEmpty(githubClientIdStaging);
     }
     return _nonEmpty(githubClientIdProduction) ??

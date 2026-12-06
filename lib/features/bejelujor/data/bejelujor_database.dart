@@ -16,7 +16,7 @@ class BejelujorDatabase {
   final Database _db;
   static const _dbName = 'bejelujor.db';
   static const _migratingName = 'bejelujor.db.migrating';
-  static const _schemaVersion = 11;
+  static const _schemaVersion = 12;
 
   static Completer<Database>? _opening;
   static BejelujorDbKey _keys = BejelujorDbKey();
@@ -293,6 +293,7 @@ CREATE TABLE person_contacts (
     await _addV9Schema(db);
     await _addV10Schema(db);
     await _addV11Schema(db);
+    await _addV12Schema(db);
   }
 
   static Future<void> _migrate(Database db, int targetVersion) async {
@@ -337,6 +338,9 @@ CREATE TABLE IF NOT EXISTS bejelujor_meta (
     }
     if (targetVersion == 11) {
       await _addV11Schema(db);
+    }
+    if (targetVersion == 12) {
+      await _addV12Schema(db);
     }
   }
 
@@ -603,6 +607,16 @@ CREATE TABLE IF NOT EXISTS person_clans (
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_person_clans_tree_person '
       'ON person_clans(tree_id, person_id);',
+    );
+  }
+
+  /// Link person → profil SambasKu anggota pohon (`bj_persons.linked_user_id`).
+  static Future<void> _addV12Schema(Database db) async {
+    await db.execute('ALTER TABLE persons ADD COLUMN linked_user_id TEXT');
+    await db.execute(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_persons_linked_user '
+      'ON persons(tree_id, linked_user_id) '
+      'WHERE linked_user_id IS NOT NULL AND deleted_at IS NULL',
     );
   }
 }

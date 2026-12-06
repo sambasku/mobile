@@ -1,25 +1,33 @@
+import 'dart:async';
+
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/bejelujor_repository.dart';
 import '../../domain/bejelujor_models.dart';
-import 'bejelujor_person_list_compact.dart';
-import 'bejelujor_person_tile.dart';
+import '../../domain/bejelujor_parent_couple.dart';
+import '../../domain/bejelujor_relation_infer.dart';
+import 'bejelujor_child_couple_sheet.dart';
+import 'bejelujor_person_pick_sheet.dart';
+import 'bejelujor_select_chips.dart';
 
 /// Hasil sheet tambah relasi: orang baru (nama) atau orang yang sudah ada.
 class _AddRelationChoice {
-  const _AddRelationChoice.newPerson(this.name) : existingPersonId = null;
+  const _AddRelationChoice.newPerson(this.name, this.sex)
+      : existingPersonId = null;
 
-  const _AddRelationChoice.existing(this.existingPersonId) : name = null;
+  const _AddRelationChoice.existing(this.existingPersonId) : name = null, sex = null;
 
   final String? name;
   final String? existingPersonId;
+  final BejelujorSex? sex;
 }
 
 Future<void> openBejelujorAddRelation(
@@ -33,20 +41,17 @@ Future<void> openBejelujorAddRelation(
   Future<void> Function(BejelujorPerson person)? onShiftFocal,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final sex = from.sex;
+  final repoEarly = await ref.read(bejelujorRepositoryProvider.future);
+  final graphEarly = await repoEarly.loadGraph(treeId);
+  if (!context.mounted) return;
+  final effectiveSex = effectiveSexForSpousePicker(
+    from.sex,
+    graphEarly.spousesOf(from.id).map((s) => s.person.sex),
+  );
   final roles = <BejelujorRelationRole>[
-    if (sex == BejelujorSex.female) ...[
-      BejelujorRelationRole.husband,
-      BejelujorRelationRole.spouse,
-    ] else if (sex == BejelujorSex.male) ...[
-      BejelujorRelationRole.wife,
-      BejelujorRelationRole.spouse,
-    ] else ...[
-      BejelujorRelationRole.spouse,
-    ],
+    ...spouseRelationRolesForPicker(effectiveSex),
     BejelujorRelationRole.son,
     BejelujorRelationRole.daughter,
-    BejelujorRelationRole.child,
     BejelujorRelationRole.brother,
     BejelujorRelationRole.sister,
     BejelujorRelationRole.father,
@@ -147,10 +152,13 @@ Future<void> openBejelujorAddRelation(
     isScrollControlled: true,
     builder: (sheetContext) => _BejelujorNewPersonNameSheet(
       l10n: l10n,
+      role: picked,
       graph: graphForPick,
       candidates: others,
-      onSave: (name) =>
-          Navigator.pop(sheetContext, _AddRelationChoice.newPerson(name)),
+      onSave: (name, sex) => Navigator.pop(
+        sheetContext,
+        _AddRelationChoice.newPerson(name, sex),
+      ),
       onPickExisting: (personId) =>
           Navigator.pop(sheetContext, _AddRelationChoice.existing(personId)),
     ),
@@ -159,11 +167,56 @@ Future<void> openBejelujorAddRelation(
 
   try {
     final repo = await ref.read(bejelujorRepositoryProvider.future);
+    final graph = await repo.loadGraph(treeId);
+    if (!context.mounted) return;
+
+  final existingChildId = choice.existingPersonId;
+  if (existingChildId != null &&
+      isChildRole &&
+      coParentId != null &&
+      bejelujorChildOnWrongCouple(
+        childId: existingChildId,
+        anchorParentId: from.id,
+        targetCoParentId: coParentId,
+        families: graph.families,
+        children: graph.children,
+      )) {
+      final coLabel = graph
+              .personById(coParentId)
+              ?.displayLabel(l10n.bejelujorPersonUnknown) ??
+          l10n.bejelujorPersonUnknown;
+      final anchorLabel = from.displayLabel(l10n.bejelujorPersonUnknown);
+      final coupleLabel = l10n.bejelujorParentCoupleLabel(
+        anchorLabel,
+        coLabel,
+      );
+      final move = await confirmBejelujorReassignChildCouple(
+        context,
+        l10n,
+        coupleLabel: coupleLabel,
+      );
+      if (!context.mounted || move != true) return;
+      await repo.reassignChildToParentCouple(
+        treeId: treeId,
+        childId: existingChildId,
+        anchorParentId: from.id,
+        coParentId: coParentId,
+      );
+      unawaited(
+        AnalyticsService.instance.logBejelujorChildReassignCouple(
+          treeId: treeId,
+        ),
+      );
+      onChanged();
+      return;
+    }
+
     await repo.addRelation(
       treeId: treeId,
       fromPersonId: from.id,
       role: picked,
       newPersonName: choice.name,
+      newPersonSex: choice.sex,
       existingPersonId: choice.existingPersonId,
       coParentId: coParentId,
     );
@@ -230,21 +283,70 @@ Future<void> openBejelujorAddRelation(
     }
   } on BejelujorGraphException catch (e) {
     if (!context.mounted) return;
-    final msg = switch (e.code) {
+    if (e.code == 'CHILD_OTHER_MARRIAGE' &&
+        choice.existingPersonId != null &&
+        coParentId != null &&
+        isChildRole) {
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final graph = await repo.loadGraph(treeId);
+      if (!context.mounted) return;
+      final coLabel = graph
+              .personById(coParentId)
+              ?.displayLabel(l10n.bejelujorPersonUnknown) ??
+          l10n.bejelujorPersonUnknown;
+      final coupleLabel = l10n.bejelujorParentCoupleLabel(
+        from.displayLabel(l10n.bejelujorPersonUnknown),
+        coLabel,
+      );
+      final move = await confirmBejelujorReassignChildCouple(
+        context,
+        l10n,
+        coupleLabel: coupleLabel,
+      );
+      if (!context.mounted || move != true) return;
+      try {
+        await repo.reassignChildToParentCouple(
+          treeId: treeId,
+          childId: choice.existingPersonId!,
+          anchorParentId: from.id,
+          coParentId: coParentId,
+        );
+        unawaited(
+          AnalyticsService.instance.logBejelujorChildReassignCouple(
+            treeId: treeId,
+          ),
+        );
+        onChanged();
+      } on BejelujorGraphException catch (inner) {
+        if (!context.mounted) return;
+        await showAppErrorSheet(
+          context,
+          message: _graphErrorMessage(l10n, inner.code),
+        );
+      }
+      return;
+    }
+    await showAppErrorSheet(
+      context,
+      message: _graphErrorMessage(l10n, e.code),
+    );
+  }
+}
+
+String _graphErrorMessage(AppLocalizations l10n, String code) => switch (code) {
       'PARENT_CYCLE' => l10n.bejelujorErrorCycle,
       'SELF_LINK' => l10n.bejelujorErrorSelfLink,
       'NO_PARENTS_FOR_SIBLING' => l10n.bejelujorErrorNoParentsForSibling,
       'PARENT_CHILD_MARRIAGE' => l10n.bejelujorErrorParentChildMarriage,
       'CHILD_OTHER_MARRIAGE' => l10n.bejelujorErrorChildOtherMarriage,
-      _ => e.toString(),
+      'SEX_ROLE_MISMATCH' => l10n.bejelujorErrorSexRoleMismatch,
+      _ => code,
     };
-    await showAppErrorSheet(context, message: msg);
-  }
-}
 
 class _BejelujorNewPersonNameSheet extends StatefulWidget {
   const _BejelujorNewPersonNameSheet({
     required this.l10n,
+    required this.role,
     required this.graph,
     required this.candidates,
     required this.onSave,
@@ -252,9 +354,10 @@ class _BejelujorNewPersonNameSheet extends StatefulWidget {
   });
 
   final AppLocalizations l10n;
+  final BejelujorRelationRole role;
   final BejelujorGraphSnapshot graph;
   final List<BejelujorPerson> candidates;
-  final void Function(String name) onSave;
+  final void Function(String name, BejelujorSex sex) onSave;
   final void Function(String personId) onPickExisting;
 
   @override
@@ -266,12 +369,15 @@ class _BejelujorNewPersonNameSheetState
     extends State<_BejelujorNewPersonNameSheet> {
   late final FocusNode _nameFocus;
   late final TextEditingController _nameCtrl;
+  late BejelujorSex _sex;
 
   @override
   void initState() {
     super.initState();
     _nameFocus = FocusNode();
     _nameCtrl = TextEditingController();
+    _sex = inferSexForRelationRole(widget.role) ??
+        resolveSexForNewRelation(role: widget.role);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _nameFocus.requestFocus();
     });
@@ -285,16 +391,14 @@ class _BejelujorNewPersonNameSheetState
   }
 
   Future<void> _openSearch() async {
-    final personId = await showModalBottomSheet<String>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => _ExistingPersonPicker(
-        l10n: widget.l10n,
-        graph: widget.graph,
-        candidates: widget.candidates,
-      ),
+    final picked = await showBejelujorPersonPickSheet(
+      context,
+      l10n: widget.l10n,
+      graph: widget.graph,
+      candidates: widget.candidates,
+      title: widget.l10n.bejelujorSearchPersonTitle,
     );
+    final personId = picked?.id;
     if (personId != null && mounted) widget.onPickExisting(personId);
   }
 
@@ -324,7 +428,7 @@ class _BejelujorNewPersonNameSheetState
                         ),
                         hint: widget.l10n.bejelujorPersonNameHint,
                         textInputAction: TextInputAction.done,
-                        onSubmit: (_) => widget.onSave(_nameCtrl.text),
+                        onSubmit: (_) => widget.onSave(_nameCtrl.text, _sex),
                       ),
                     ),
                     const Gap(8),
@@ -339,9 +443,25 @@ class _BejelujorNewPersonNameSheetState
                     ),
                   ],
                 ),
+                if (inferSexForRelationRole(widget.role) == null) ...[
+                  const Gap(8),
+                  Text(
+                    widget.l10n.bejelujorSexLabel,
+                    style: context.theme.typography.body.sm.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Gap(4),
+                  BejelujorSelectChips<BejelujorSex>(
+                    options: BejelujorSex.values,
+                    selected: _sex,
+                    labelOf: (option) => _sexChipLabel(widget.l10n, option),
+                    onChanged: (option) => setState(() => _sex = option),
+                  ),
+                ],
                 const Gap(8),
                 FButton(
-                  onPress: () => widget.onSave(_nameCtrl.text),
+                  onPress: () => widget.onSave(_nameCtrl.text, _sex),
                   child: Text(widget.l10n.bejelujorSave),
                 ),
               ],
@@ -353,88 +473,11 @@ class _BejelujorNewPersonNameSheetState
   }
 }
 
-class _ExistingPersonPicker extends StatefulWidget {
-  const _ExistingPersonPicker({
-    required this.l10n,
-    required this.graph,
-    required this.candidates,
-  });
-
-  final AppLocalizations l10n;
-  final BejelujorGraphSnapshot graph;
-  final List<BejelujorPerson> candidates;
-
-  @override
-  State<_ExistingPersonPicker> createState() => _ExistingPersonPickerState();
-}
-
-class _ExistingPersonPickerState extends State<_ExistingPersonPicker> {
-  final _query = TextEditingController();
-  final _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _query.dispose();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final q = _query.text.trim().toLowerCase();
-    final unknown = widget.l10n.bejelujorPersonUnknown;
-    final filtered = [
-      for (final person in widget.candidates)
-        if (q.isEmpty || person.displayLabel(unknown).toLowerCase().contains(q))
-          person,
-    ];
-    final height = MediaQuery.sizeOf(context).height * 0.7;
-    final bottom = MediaQuery.viewInsetsOf(context).bottom;
-
-    return SafeArea(
-      top: false,
-      child: SizedBox(
-        height: height,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + bottom),
-          child: Column(
-            children: [
-              FTextField(
-                control: FTextFieldControl.managed(
-                  controller: _query,
-                  onChange: (_) => setState(() {}),
-                ),
-                hint: widget.l10n.bejelujorSearchPersonHint,
-                textInputAction: TextInputAction.search,
-              ),
-              const Gap(8),
-              Expanded(
-                child: filtered.isEmpty
-                    ? Center(
-                        child: Text(widget.l10n.bejelujorSearchPersonEmpty),
-                      )
-                    : FTileGroup.builder(
-                        scrollController: _scroll,
-                        count: filtered.length,
-                        tileBuilder: (context, index) {
-                          final person = filtered[index];
-                          return BejelujorPersonTile(
-                            graph: widget.graph,
-                            person: person,
-                            style: BejelujorPersonListCompact
-                                .searchTileStyleDelta(),
-                            onPress: () => Navigator.pop(context, person.id),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
+String _sexChipLabel(AppLocalizations l10n, BejelujorSex sex) => switch (sex) {
+      BejelujorSex.male => l10n.bejelujorSexMale,
+      BejelujorSex.female => l10n.bejelujorSexFemale,
+      BejelujorSex.unknown => l10n.bejelujorSexUnknown,
+    };
 
 String _roleLabel(AppLocalizations l10n, BejelujorRelationRole role) {
   return switch (role) {

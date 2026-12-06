@@ -30,9 +30,10 @@ class ChatTypingController extends Notifier<List<ChatTyper>> {
 
   @override
   List<ChatTyper> build() {
+    final realtime = ref.read(chatRealtimeProvider);
     ref.onDispose(() {
       _cancelAllExpiry();
-      unawaited(ref.read(chatRealtimeProvider)?.stopTyping() ?? Future.value());
+      unawaited(realtime?.stopTyping() ?? Future.value());
     });
     return const [];
   }

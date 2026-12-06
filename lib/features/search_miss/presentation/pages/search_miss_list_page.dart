@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
@@ -12,7 +15,7 @@ import '../widgets/search_miss_skeleton_list.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Halaman list "Dicari warga" (ex-tab Kontribusi).
-class SearchMissListPage extends ConsumerWidget {
+class SearchMissListPage extends HookConsumerWidget {
   const SearchMissListPage({super.key});
 
   static const _limit = 30;
@@ -76,6 +79,11 @@ class SearchMissListPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logSearchMissListOpen(from: 'home'));
+      return null;
+    }, const []);
+
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
     final missesAsync = ref.watch(searchMissListProvider(_limit));

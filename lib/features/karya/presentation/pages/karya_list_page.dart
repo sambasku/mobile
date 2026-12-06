@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -33,6 +34,15 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
         kind: _kind,
         q: _q,
       );
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logKaryaListOpen());
+    });
+  }
 
   @override
   void dispose() {

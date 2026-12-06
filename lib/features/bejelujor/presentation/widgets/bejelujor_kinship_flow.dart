@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_relationship.dart';
+import 'bejelujor_person_pick_sheet.dart';
 
 String bejelujorKinshipLabel(
   AppLocalizations l10n, {
@@ -59,54 +60,12 @@ Future<void> openBejelujorKinshipFlow(
         .compareTo(b.displayLabel(unknown).toLowerCase()),
   );
 
-  final other = await showModalBottomSheet<BejelujorPerson>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    builder: (sheetContext) {
-      final bottom = MediaQuery.paddingOf(sheetContext).bottom;
-      return SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.bejelujorKinshipPickTitle,
-                style: sheetContext.theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Gap(8),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.5,
-                ),
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: others.length,
-                  itemBuilder: (context, i) {
-                    final person = others[i];
-                    return FTile(
-                      title: Text(person.displayLabel(unknown)),
-                      onPress: () => Navigator.pop(sheetContext, person),
-                    );
-                  },
-                ),
-              ),
-              const Gap(8),
-              FButton(
-                variant: FButtonVariant.ghost,
-                onPress: () => Navigator.pop(sheetContext),
-                child: Text(l10n.bejelujorCancel),
-              ),
-            ],
-          ),
-        ),
-      );
-    },
+  final other = await showBejelujorPersonPickSheet(
+    context,
+    l10n: l10n,
+    graph: graph,
+    candidates: others,
+    title: l10n.bejelujorKinshipPickTitle,
   );
   if (!context.mounted || other == null) return;
 

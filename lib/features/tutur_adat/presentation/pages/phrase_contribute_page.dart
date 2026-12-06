@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:async';
+
 import '../../../../core/cache/cache_entry.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/cache/cache_key.dart';
 import '../../../../core/cache/cache_providers.dart';
 import '../../../../core/network/network_providers.dart';
@@ -34,6 +37,11 @@ class PhraseContributePage extends HookConsumerWidget {
     final submitState = ref.watch(submitWordProvider);
     final busy = submitState.isSubmitting;
 
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logTuturAdatContributeOpen());
+      return null;
+    }, const []);
+
     ref.listen(submitWordProvider, (prev, next) {
       if (!context.mounted) return;
       final msg = next.errorMessage;
@@ -46,6 +54,7 @@ class PhraseContributePage extends HookConsumerWidget {
         return;
       }
       if (next.result != null && prev?.result == null) {
+        unawaited(AnalyticsService.instance.logTuturAdatContributeSubmit());
         showFToast(
           context: context,
           title: Text(l10n.tuturAdatPhraseSubmitSuccess),

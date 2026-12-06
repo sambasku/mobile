@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Satu permainan di hub. Tambah entri baru cukup di [_items].
@@ -50,8 +53,21 @@ const _kCoverSize = 64.0;
 
 /// Hub Permainan: daftar vertikal (pola item ensiklopedia).
 /// Permainan baru tinggal ditambah ke [_items] - halaman ini tidak berubah.
-class PermainanListPage extends StatelessWidget {
+class PermainanListPage extends StatefulWidget {
   const PermainanListPage({super.key});
+
+  @override
+  State<PermainanListPage> createState() => _PermainanListPageState();
+}
+
+class _PermainanListPageState extends State<PermainanListPage> {
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(() {
+      unawaited(AnalyticsService.instance.logPermainanListOpen());
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

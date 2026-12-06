@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_mobile/core/theme/f_colors_x.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/features/activity/domain/entities/feed_activity_item.dart';
 import 'package:sambasku_mobile/features/activity/presentation/widgets/activity_kind_avatar.dart';
@@ -13,6 +14,8 @@ import 'package:sambasku_mobile/features/jinye/presentation/widgets/jinye_circle
 import 'package:sambasku_mobile/features/presence/domain/online_presence.dart';
 import 'package:sambasku_mobile/features/presence/presentation/online_presence_provider.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
+import 'package:sambasku_mobile/shared/widgets/avatar_online_ring.dart';
+import 'package:sambasku_mobile/shared/widgets/profile_identity_header.dart';
 import 'package:sambasku_mobile/shared/widgets/user_avatar.dart';
 
 class _Auth extends AuthStatusNotifier {
@@ -82,7 +85,8 @@ void main() {
     expect(find.bySemanticsLabel('Sedang online'), findsOneWidget);
   });
 
-  testWidgets('feed meletakkan titik di kanan bawah', (tester) async {
+  testWidgets('feed: badge hijau saat online, tanpa titik', (tester) async {
+    final theme = foruiPalettes['zinc']!.light.touch;
     await _pump(
       tester,
       const Center(
@@ -95,10 +99,31 @@ void main() {
       ),
     );
 
-    final avatar = tester.getRect(find.byType(ActivityKindAvatar));
-    final dot = tester.getRect(find.byKey(UserAvatar.onlineDotKey));
-    expect(dot.center.dy, greaterThan(avatar.center.dy));
-    expect(dot.center.dx, greaterThan(avatar.center.dx));
+    expect(find.byKey(UserAvatar.onlineDotKey), findsNothing);
+    expect(find.byKey(ActivityKindAvatar.onlineBadgeKey), findsOneWidget);
+    final badge = tester.widget<DecoratedBox>(
+      find.byKey(ActivityKindAvatar.onlineBadgeKey),
+    );
+    expect(
+      (badge.decoration as BoxDecoration).color,
+      theme.colors.success,
+    );
+  });
+
+  testWidgets('profil publik: cincin online tanpa titik', (tester) async {
+    await _pump(
+      tester,
+      const ProfileIdentityHeader(
+        variant: ProfileHeaderVariant.compact,
+        displayName: 'Budi',
+        username: 'budi',
+        userId: 'u-budi',
+        onlinePresenceRing: true,
+      ),
+    );
+
+    expect(find.byKey(UserAvatar.onlineDotKey), findsNothing);
+    expect(find.byKey(AvatarOnlineRing.onlineRingKey), findsOneWidget);
   });
 
   testWidgets('cincin Jinye tetap ada saat titik online di kanan bawah', (

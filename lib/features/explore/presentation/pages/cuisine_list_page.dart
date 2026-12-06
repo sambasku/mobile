@@ -1,10 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -37,6 +39,15 @@ class CuisineListPage extends ConsumerStatefulWidget {
 class _CuisineListPageState extends ConsumerState<CuisineListPage> {
   String _query = '';
   Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logCuisineListOpen());
+    });
+  }
 
   @override
   void dispose() {

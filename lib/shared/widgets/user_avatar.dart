@@ -8,6 +8,10 @@ import '../../features/auth/presentation/providers/auth_status_providers.dart';
 import '../../features/presence/presentation/online_presence_provider.dart';
 import '../../l10n/app_localizations.dart';
 
+/// Cara menampilkan presence online di luar permukaan yang punya pola sendiri
+/// (mis. cincin profil publik, badge feed).
+enum UserAvatarOnlineIndicator { dot, none }
+
 /// Avatar lingkaran kanonik (foto jaringan atau ikon user).
 ///
 /// Diameter diseragamkan lewat [SizedBox] + [ClipOval].
@@ -21,6 +25,7 @@ class UserAvatar extends StatelessWidget {
     this.assetUrl,
     this.userId,
     this.username,
+    this.onlineIndicator = UserAvatarOnlineIndicator.dot,
   });
 
   static const onlineDotKey = Key('userAvatarOnlineDot');
@@ -38,6 +43,9 @@ class UserAvatar extends StatelessWidget {
   /// Aset lokal (proto / offline): dipakai bila [imageUrl] kosong.
   final String? assetUrl;
   final double size;
+
+  /// [none] = tanpa titik (caller tangani cincin/badge sendiri).
+  final UserAvatarOnlineIndicator onlineIndicator;
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +116,7 @@ class UserAvatar extends StatelessWidget {
     final id = userId?.trim() ?? '';
     final handle = username?.trim() ?? '';
     if (id.isEmpty && handle.isEmpty) return photo;
+    if (onlineIndicator == UserAvatarOnlineIndicator.none) return photo;
     try {
       ProviderScope.containerOf(context, listen: false);
     } on StateError {

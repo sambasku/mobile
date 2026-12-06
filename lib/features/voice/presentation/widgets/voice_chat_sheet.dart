@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,28 +16,40 @@ Future<void> showVoiceChatSheet(BuildContext context) {
     return Future<void>.value();
   }
 
-  final theme = FTheme.of(context);
+  final container = ProviderScope.containerOf(context);
+  final fTheme = FTheme.of(context);
+  final materialTheme = Theme.of(context);
+
   return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: false,
     enableDrag: false,
-    backgroundColor: theme.colors.background,
+    backgroundColor: fTheme.colors.background,
     builder: (sheetContext) {
-      final sheetTheme = FTheme.of(sheetContext);
       final size = MediaQuery.sizeOf(sheetContext);
       final viewInsets = MediaQuery.viewInsetsOf(sheetContext);
-      // Material wajib supaya Forui/chat di route modal tidak kosong (abu-abu).
-      return Material(
-        color: sheetTheme.colors.background,
-        child: SizedBox(
-          width: size.width,
-          height: size.height,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: viewInsets.bottom),
-            child: const SafeArea(
-              child: ChatPage(embeddedInSheet: true),
+      // Route modal root navigator tidak selalu warisi Theme/FTheme/Riverpod.
+      // Material + FTheme + ProviderScope eksplisit (issue #446).
+      return UncontrolledProviderScope(
+        container: container,
+        child: Theme(
+          data: materialTheme,
+          child: FTheme(
+            data: fTheme,
+            child: Material(
+              color: fTheme.colors.background,
+              child: SizedBox(
+                width: size.width,
+                height: size.height,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: viewInsets.bottom),
+                  child: const SafeArea(
+                    child: ChatPage(embeddedInSheet: true),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

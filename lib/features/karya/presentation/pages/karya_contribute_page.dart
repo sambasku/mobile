@@ -9,13 +9,13 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/https_url.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
-import '../../../../shared/widgets/image_crop_page.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
@@ -24,6 +24,7 @@ import '../../data/karya_api.dart';
 import '../../domain/karya.dart';
 import '../../karya_router.dart';
 import '../karya_providers.dart';
+import '../widgets/karya_cover_upload_field.dart';
 import '../widgets/kreator_search_picker_sheet.dart';
 
 class _CreditDraft {
@@ -401,6 +402,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     ]);
     _watchDynamicRows();
     unawaited(loadLocalDraft());
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logKaryaContributeOpen());
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       final authed = ref.read(authStatusProvider).value?.isAuth ?? false;
@@ -433,15 +438,13 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     super.dispose();
   }
 
-  Future<void> _openKreatorPicker() async {
-    if (_isEdit || _busy) return;
-    final credit = _credits.first;
+  Future<void> _openKreatorPicker(int index) async {
+    if (_busy || index < 0 || index >= _credits.length) return;
+    final credit = _credits[index];
     final l10n = AppLocalizations.of(context);
     final picked = await showKreatorSearchPickerSheet(
       context,
-      title: _kind == 'film'
-          ? l10n.karyaFormCreditNameFilm
-          : l10n.karyaFormCreditNameMusic,
+      title: _isEdit ? l10n.karyaFormCreditName : l10n.karyaKreatorSheetTitle,
       initialQuery: credit.name.text.trim(),
     );
     if (!mounted || picked == null) return;
@@ -656,38 +659,19 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     }
   }
 
-  List<Widget> _coverField(AppLocalizations l10n) {
+  Widget _coverField(AppLocalizations l10n) {
     final isFilm = _kind == 'film';
-    return [
-      Text(
-        isFilm ? l10n.karyaFormCoverFilm : l10n.karyaFormCoverMusic,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const Gap(4),
-      Text(
-        isFilm ? l10n.karyaFormCoverHintFilm : l10n.karyaFormCoverHintMusic,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-        ),
-      ),
-      const Gap(8),
-      AttachmentImagesField(
-        busy: _busy,
-        maxImages: 1,
-        maxSizeMb: 5,
-        lockedAspectRatio: isFilm
-            ? const CropAspectRatio(label: '2:3', ratio: 2 / 3)
-            : kCropAspectRatioSquare,
-        images: _cover,
-        onChanged: (next) => setState(() {
-          _cover = next;
-          noteDraftChanged();
-        }),
-        upload: _uploadCover,
-      ),
-    ];
+    return KaryaCoverUploadField(
+      isFilm: isFilm,
+      busy: _busy,
+      images: _cover,
+      hint: isFilm ? l10n.karyaFormCoverHintFilm : l10n.karyaFormCoverHintMusic,
+      onChanged: (next) => setState(() {
+        _cover = next;
+        noteDraftChanged();
+      }),
+      upload: _uploadCover,
+    );
   }
 
   Map<String, dynamic>? _trailerAccessRow() {
@@ -774,6 +758,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           'kind': 'new',
           'payload': payload,
         });
+        unawaited(AnalyticsService.instance.logKaryaContributeSubmit());
         await commitLocalDraft();
         if (!mounted) return;
         // Invalidate sebelum navigate supaya daftar usulan memuat item baru.
@@ -875,6 +860,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         'karya_id': widget.karyaId,
         'payload': payload,
       });
+      unawaited(AnalyticsService.instance.logKaryaContributeSubmit());
       await commitLocalDraft();
       if (!mounted) return;
       ref.invalidate(karyaMineProvider);
@@ -1044,9 +1030,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     final personLabel = _kind == 'film'
         ? l10n.karyaFormCreditNameFilm
         : l10n.karyaFormCreditNameMusic;
-    final personHint = _kind == 'film'
-        ? l10n.karyaFormCreditNameHintFilm
-        : l10n.karyaFormCreditNameHintMusic;
+    final creditName = credit.name.text.trim();
     return [
       Text(
         l10n.karyaFormQuickHint,
@@ -1054,6 +1038,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           color: context.theme.colors.mutedForeground,
         ),
       ),
+      const Gap(12),
+      _coverField(l10n),
       const Gap(12),
       FTextField(
         control: FTextFieldControl.managed(controller: _title),
@@ -1064,31 +1050,24 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
               : l10n.karyaFormTitleHintMusic,
         ),
       ),
-      const Gap(12),
-      AppMarkdownField(
-        label: l10n.karyaFormDescription,
-        value: _description.text,
-        placeholder: l10n.karyaFormDescriptionHint,
-        imagePurpose: 'karya',
-        imageUploadPath: '/api/v1/karya/images',
-        enabled: !_busy,
-        onChanged: (next) {
-          _description.text = next;
-          setState(() {});
-          noteDraftChanged();
-        },
+      const Gap(8),
+      FTileGroup(
+        children: [
+          FTile(
+            title: Text(
+              creditName.isEmpty ? l10n.karyaKreatorFieldPick : creditName,
+            ),
+            subtitle: Text(personLabel),
+            suffix: Icon(
+              FLucideIcons.chevronRight,
+              size: 16,
+              color: context.theme.colors.mutedForeground,
+            ),
+            onPress: _busy ? null : () => unawaited(_openKreatorPicker(0)),
+          ),
+        ],
       ),
-      const Gap(12),
-      ..._coverField(l10n),
-      if (_kind == 'film') ...[
-        const Gap(12),
-        PasteableUrlField(
-          controller: _trailerUrl,
-          label: Text(l10n.karyaFormTrailerUrl),
-          description: Text(l10n.karyaFormTrailerUrlHint),
-        ),
-      ],
-      const Gap(12),
+      const Gap(8),
       PasteableUrlField(
         controller: _primaryAccessUrl,
         label: Text(
@@ -1100,65 +1079,197 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
               : l10n.karyaFormListenUrlHint,
         ),
       ),
-      const Gap(12),
-      Text(
-        personLabel,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      const Gap(4),
-      Text(
-        personHint,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-          fontSize: 12,
-        ),
-      ),
-      const Gap(8),
-      if (credit.name.text.trim().isNotEmpty) ...[
-        FTile(
-          title: Text(credit.name.text.trim()),
-          onPress: _busy ? null : _openKreatorPicker,
-        ),
-        const Gap(8),
-      ],
-      FButton(
-        variant: FButtonVariant.outline,
-        onPress: _busy ? null : _openKreatorPicker,
-        prefix: const Icon(FLucideIcons.search),
-        child: Text(
-          credit.name.text.trim().isEmpty
-              ? l10n.karyaKreatorFieldPick
-              : l10n.karyaKreatorFieldChange,
-        ),
-      ),
-    ];
-  }
-
-  List<Widget> _editFields(AppLocalizations l10n) {
-    return [
-      FTextField(
-        control: FTextFieldControl.managed(controller: _title),
-        label: Text(l10n.karyaFormTitle),
-        description: Text(l10n.karyaFormTitleHint),
-      ),
-      const Gap(12),
-      ..._coverField(l10n),
       if (_kind == 'film') ...[
-        const Gap(12),
+        const Gap(8),
         PasteableUrlField(
           controller: _trailerUrl,
           label: Text(l10n.karyaFormTrailerUrl),
           description: Text(l10n.karyaFormTrailerUrlHint),
         ),
       ],
+      const Gap(8),
+      AppMarkdownField(
+        label: l10n.karyaFormDescription,
+        value: _description.text,
+        placeholder: l10n.karyaFormDescriptionHint,
+        imagePurpose: 'karya',
+        imageUploadPath: '/api/v1/karya/images',
+        enabled: !_busy,
+        onChanged: (next) {
+          _description.text = next;
+          setState(() {});
+          noteDraftChanged();
+        },
+      ),
+    ];
+  }
+
+  List<Widget> _editFields(AppLocalizations l10n) {
+    return [
+      Text(
+        l10n.karyaFormEditHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+        ),
+      ),
       const Gap(12),
+      _coverField(l10n),
+      const Gap(12),
+      FTextField(
+        control: FTextFieldControl.managed(controller: _title),
+        label: Text(l10n.karyaFormTitle),
+        description: Text(l10n.karyaFormTitleHint),
+      ),
+      const Gap(8),
       FTextField(
         control: FTextFieldControl.managed(controller: _year),
         label: Text(l10n.karyaYear),
         description: Text(l10n.karyaFormYearHint),
         keyboardType: TextInputType.number,
+      ),
+      const Gap(12),
+      Text(
+        l10n.karyaCredits,
+        style: context.theme.typography.body.sm.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const Gap(4),
+      Text(
+        _kind == 'film'
+            ? l10n.karyaFormCreditHintFilm
+            : l10n.karyaFormCreditHintMusic,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+          fontSize: 12,
+        ),
+      ),
+      const Gap(8),
+      for (var i = 0; i < _credits.length; i++) ...[
+        if (i > 0) const Gap(8),
+        FTileGroup(
+          children: [
+            FTile(
+              title: Text(_roleLabel(l10n, _credits[i].role)),
+              subtitle: Text(l10n.karyaFormCreditRole),
+              suffix: _credits.length > 1
+                  ? FButton.icon(
+                      onPress: () => _removeCredit(i),
+                      child: Icon(
+                        FLucideIcons.trash,
+                        semanticLabel: l10n.karyaFormRemoveCredit,
+                      ),
+                    )
+                  : null,
+              onPress: () async {
+                final picked = await showOptionPickerSheet<String>(
+                  context,
+                  title: l10n.karyaFormCreditRole,
+                  items: _creditRoles(l10n),
+                );
+                if (picked == null || !mounted) return;
+                setState(() => _credits[i].role = picked);
+              },
+            ),
+            FTile(
+              title: Text(
+                _credits[i].name.text.trim().isEmpty
+                    ? l10n.karyaKreatorFieldPick
+                    : _credits[i].name.text.trim(),
+              ),
+              subtitle: Text(l10n.karyaFormCreditName),
+              suffix: Icon(
+                FLucideIcons.chevronRight,
+                size: 16,
+                color: context.theme.colors.mutedForeground,
+              ),
+              onPress:
+                  _busy ? null : () => unawaited(_openKreatorPicker(i)),
+            ),
+          ],
+        ),
+      ],
+      const Gap(8),
+      FTileGroup(
+        children: [
+          FTile(
+            title: Text(l10n.karyaFormAddCredit),
+            prefix: const Icon(FLucideIcons.plus, size: 18),
+            onPress: _addCredit,
+          ),
+        ],
+      ),
+      const Gap(12),
+      Text(
+        l10n.karyaAccess,
+        style: context.theme.typography.body.sm.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const Gap(4),
+      Text(
+        l10n.karyaFormAccessSectionHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+          fontSize: 12,
+        ),
+      ),
+      const Gap(8),
+      if (_kind == 'film') ...[
+        PasteableUrlField(
+          controller: _trailerUrl,
+          label: Text(l10n.karyaFormTrailerUrl),
+        ),
+        const Gap(8),
+      ],
+      for (var i = 0; i < _access.length; i++) ...[
+        if (i > 0) const Gap(8),
+        FTileGroup(
+          children: [
+            FTile(
+              title: Text(_accessLabel(l10n, _access[i].kind)),
+              subtitle: Text(l10n.karyaFormAccessKind),
+              suffix: FButton.icon(
+                onPress: () => _removeAccess(i),
+                child: Icon(
+                  FLucideIcons.trash,
+                  semanticLabel: l10n.karyaFormRemoveAccess,
+                ),
+              ),
+              onPress: () async {
+                final picked = await showOptionPickerSheet<String>(
+                  context,
+                  title: l10n.karyaFormAccessKind,
+                  items: _accessKinds(l10n),
+                );
+                if (picked == null || !mounted) return;
+                setState(() => _access[i].kind = picked);
+              },
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: FTextField(
+            control: FTextFieldControl.managed(controller: _access[i].label),
+            label: Text(l10n.karyaFormAccessLabel),
+          ),
+        ),
+        const Gap(8),
+        PasteableUrlField(
+          controller: _access[i].url,
+          label: Text(l10n.karyaFormAccessUrl),
+        ),
+      ],
+      const Gap(8),
+      FTileGroup(
+        children: [
+          FTile(
+            title: Text(l10n.karyaFormAddAccess),
+            prefix: const Icon(FLucideIcons.plus, size: 18),
+            onPress: _addAccess,
+          ),
+        ],
       ),
       const Gap(12),
       AppMarkdownField(
@@ -1176,9 +1287,17 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       ),
       const Gap(12),
       Text(
-        l10n.karyaSambasSection,
+        l10n.karyaSambasSectionOptional,
         style: context.theme.typography.body.sm.copyWith(
           fontWeight: FontWeight.w700,
+        ),
+      ),
+      const Gap(4),
+      Text(
+        l10n.karyaFormSambasSectionHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+          fontSize: 12,
         ),
       ),
       const Gap(8),
@@ -1210,12 +1329,13 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
             ),
           ],
         ),
-        const Gap(8),
-        FTextField(
-          control: FTextFieldControl.managed(controller: _sambas[i].note),
-          label: Text(l10n.karyaSambasNote),
-          description: Text(l10n.karyaSambasNoteHint),
-          maxLines: 3,
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: FTextField(
+            control: FTextFieldControl.managed(controller: _sambas[i].note),
+            label: Text(l10n.karyaSambasNote),
+            maxLines: 3,
+          ),
         ),
       ],
       const Gap(8),
@@ -1225,125 +1345,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
             title: Text(l10n.karyaFormAddSambas),
             prefix: const Icon(FLucideIcons.plus, size: 18),
             onPress: _addSambas,
-          ),
-        ],
-      ),
-      const Gap(12),
-      Text(
-        l10n.karyaCredits,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const Gap(4),
-      Text(
-        _kind == 'film'
-            ? l10n.karyaFormCreditHintFilm
-            : l10n.karyaFormCreditHintMusic,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-        ),
-      ),
-      const Gap(8),
-      for (var i = 0; i < _credits.length; i++) ...[
-        if (i > 0) const Gap(8),
-        FTileGroup(
-          children: [
-            FTile(
-              title: Text(_roleLabel(l10n, _credits[i].role)),
-              subtitle: Text(l10n.karyaFormCreditRole),
-              suffix: _credits.length > 1
-                  ? FButton.icon(
-                      onPress: () => _removeCredit(i),
-                      child: Icon(
-                        FLucideIcons.trash,
-                        semanticLabel: l10n.karyaFormRemoveCredit,
-                      ),
-                    )
-                  : null,
-              onPress: () async {
-                final picked = await showOptionPickerSheet<String>(
-                  context,
-                  title: l10n.karyaFormCreditRole,
-                  items: _creditRoles(l10n),
-                );
-                if (picked == null || !mounted) return;
-                setState(() => _credits[i].role = picked);
-              },
-            ),
-          ],
-        ),
-        const Gap(8),
-        FTextField(
-          control: FTextFieldControl.managed(controller: _credits[i].name),
-          label: Text(l10n.karyaFormCreditName),
-          description: Text(l10n.karyaFormCreditNameHint),
-        ),
-      ],
-      const Gap(8),
-      FTileGroup(
-        children: [
-          FTile(
-            title: Text(l10n.karyaFormAddCredit),
-            prefix: const Icon(FLucideIcons.plus, size: 18),
-            onPress: _addCredit,
-          ),
-        ],
-      ),
-      const Gap(12),
-      Text(
-        l10n.karyaAccess,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const Gap(8),
-      for (var i = 0; i < _access.length; i++) ...[
-        if (i > 0) const Gap(8),
-        FTileGroup(
-          children: [
-            FTile(
-              title: Text(_accessLabel(l10n, _access[i].kind)),
-              subtitle: Text(l10n.karyaFormAccessKind),
-              suffix: FButton.icon(
-                onPress: () => _removeAccess(i),
-                child: Icon(
-                  FLucideIcons.trash,
-                  semanticLabel: l10n.karyaFormRemoveAccess,
-                ),
-              ),
-              onPress: () async {
-                final picked = await showOptionPickerSheet<String>(
-                  context,
-                  title: l10n.karyaFormAccessKind,
-                  items: _accessKinds(l10n),
-                );
-                if (picked == null || !mounted) return;
-                setState(() => _access[i].kind = picked);
-              },
-            ),
-          ],
-        ),
-        const Gap(8),
-        FTextField(
-          control: FTextFieldControl.managed(controller: _access[i].label),
-          label: Text(l10n.karyaFormAccessLabel),
-          description: Text(l10n.karyaFormAccessLabelHint),
-        ),
-        const Gap(8),
-        PasteableUrlField(
-          controller: _access[i].url,
-          label: Text(l10n.karyaFormAccessUrl),
-          description: Text(l10n.karyaFormAccessUrlHint),
-        ),
-      ],
-      const Gap(8),
-      FTileGroup(
-        children: [
-          FTile(
-            title: Text(l10n.karyaFormAddAccess),
-            prefix: const Icon(FLucideIcons.plus, size: 18),
-            onPress: _addAccess,
           ),
         ],
       ),

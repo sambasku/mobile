@@ -6,6 +6,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/utils/permission_helper.dart';
+import '../../../dictionary/presentation/utils/ensure_microphone_ready.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../chat/data/chat_providers.dart';
 import '../../../settings/settings_router.dart';
@@ -61,13 +63,23 @@ class _VoiceRoomStripState extends ConsumerState<VoiceRoomStrip> {
     final auth = ref.watch(authStatusProvider).value;
     final isAuth = auth?.isAuth ?? false;
 
-    ref.listen(voiceRoomProvider.select((s) => s.errorMessage), (_, msg) {
-      if (msg == null || !context.mounted) return;
-      final clearError = ref.read(voiceRoomProvider.notifier).clearError;
-      showAppErrorSheet(context, message: msg).whenComplete(() {
-        if (context.mounted) clearError();
-      });
-    });
+    ref.listen(
+      voiceRoomProvider.select((s) => (s.errorMessage, s.errorCode)),
+      (_, record) {
+        final (msg, code) = record;
+        if (msg == null || !context.mounted) return;
+        final clearError = ref.read(voiceRoomProvider.notifier).clearError;
+        if (code == 'MIC_PERMANENTLY_DENIED') {
+          showMicrophonePermissionDeniedDialog(context).whenComplete(() {
+            if (context.mounted) clearError();
+          });
+          return;
+        }
+        showAppErrorSheet(context, message: msg).whenComplete(() {
+          if (context.mounted) clearError();
+        });
+      },
+    );
 
     final colors = FTheme.of(context).colors;
 
@@ -89,7 +101,11 @@ class _VoiceRoomStripState extends ConsumerState<VoiceRoomStrip> {
                   idleParticipantCount: summary.participantCount,
                   isAuth: isAuth,
                   onLogin: () => context.push('/login'),
-                  onJoin: () => ref.read(voiceRoomProvider.notifier).join(l10n),
+                  onJoin: () async {
+                    final ready = await ensureMicrophoneReady(context);
+                    if (!context.mounted || !ready) return;
+                    await ref.read(voiceRoomProvider.notifier).join(l10n);
+                  },
                   onLeave: () => ref.read(voiceRoomProvider.notifier).leave(),
                   onMute: () =>
                       ref.read(voiceRoomProvider.notifier).toggleMute(),

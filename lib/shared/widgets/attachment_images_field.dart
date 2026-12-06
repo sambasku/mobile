@@ -193,6 +193,9 @@ class AttachmentImagesFieldState extends State<AttachmentImagesField> {
   @visibleForTesting
   Future<void> debugStartUpload(File file) => _handlePicked(file);
 
+  /// Buka sheet pilih gambar (dipakai UI hero cover dll.).
+  void openPicker() => _openPicker();
+
   @override
   void initState() {
     super.initState();

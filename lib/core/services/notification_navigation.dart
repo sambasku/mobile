@@ -89,6 +89,12 @@ return;
   }
 
   if (actionKind == 'bejelujor_tree' || type.startsWith('bejelujor_')) {
+    if (actionValue != null &&
+        actionValue.isNotEmpty &&
+        actionValue.startsWith('/bejelujor/')) {
+      _go(router, actionValue);
+      return;
+    }
     _go(router, BejelujorRouter.hub.path);
     return;
   }
@@ -221,6 +227,13 @@ return;
   }
 
   if (targetKind == 'bejelujor_tree' || type.startsWith('bejelujor_')) {
+    final invitePath = data['action_value']?.trim();
+    if (invitePath != null &&
+        invitePath.isNotEmpty &&
+        invitePath.startsWith('/bejelujor/')) {
+      _go(router, invitePath);
+      return;
+    }
     _go(router, BejelujorRouter.hub.path);
     return;
   }

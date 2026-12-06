@@ -7,6 +7,7 @@ import 'presentation/pages/bejelujor_gallery_page.dart';
 import 'presentation/pages/bejelujor_hub_page.dart';
 import 'presentation/pages/bejelujor_invite_accept_page.dart';
 import 'presentation/pages/bejelujor_members_page.dart';
+import 'presentation/pages/bejelujor_pending_invites_page.dart';
 import 'presentation/pages/bejelujor_tree_page.dart';
 
 class BejelujorRouter {
@@ -15,6 +16,11 @@ class BejelujorRouter {
   static const hub = RouteDefiner(
     path: '/bejelujor',
     name: 'BejelujorRouter.hub',
+  );
+
+  static const pendingInvites = RouteDefiner(
+    path: '/bejelujor/invites',
+    name: 'BejelujorRouter.pendingInvites',
   );
 
   static const tree = RouteDefiner(
@@ -59,6 +65,12 @@ class BejelujorRouter {
       name: hub.name,
       parentNavigatorKey: AppRouter.rootNavigatorKey,
       builder: (context, state) => const BejelujorHubPage(),
+    ),
+    GoRoute(
+      path: pendingInvites.path,
+      name: pendingInvites.name,
+      parentNavigatorKey: AppRouter.rootNavigatorKey,
+      builder: (context, state) => const BejelujorPendingInvitesPage(),
     ),
     GoRoute(
       path: invite.path,

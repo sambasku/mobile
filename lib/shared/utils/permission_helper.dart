@@ -31,8 +31,8 @@ void showPermissionDeniedDialog(BuildContext context) {
             children: [
               FTile(
                 title: Text(AppLocalizations.of(context).permissionDeniedTitle),
-                subtitle: const Text(
-                  'Biar fitur ini jalan, izinkan akses ke galeri atau kamera dari pengaturan aplikasi.',
+                subtitle: Text(
+                  AppLocalizations.of(context).permissionGalleryDeniedBody,
                 ),
               ),
               FTile(
@@ -61,8 +61,8 @@ void showPermissionDeniedDialog(BuildContext context) {
 }
 
 /// Dialog khusus saat izin mikrofon ditolak permanen (buka Pengaturan).
-void showMicrophonePermissionDeniedDialog(BuildContext context) {
-  showModalBottomSheet<void>(
+Future<void> showMicrophonePermissionDeniedDialog(BuildContext context) {
+  return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
@@ -76,8 +76,8 @@ void showMicrophonePermissionDeniedDialog(BuildContext context) {
             children: [
               FTile(
                 title: Text(AppLocalizations.of(context).permissionMicRequiredTitle),
-                subtitle: const Text(
-                  'Akses mikrofon dimatikan untuk SambasKu. Aktifkan di Pengaturan perangkat agar bisa merekam pelafalan kata.',
+                subtitle: Text(
+                  AppLocalizations.of(context).permissionMicRequiredBody,
                 ),
               ),
               FTile(

@@ -184,6 +184,7 @@ class _ContentRelatedSearchBodyState
           queryParameters: {
             if (q.isNotEmpty) 'q': q,
             'limit': _kPageLimit,
+            'reference_eligible': true,
             if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
           },
         );

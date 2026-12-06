@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide ConnectionState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:livekit_noise_filter/livekit_noise_filter.dart';
-import 'package:permission_handler/permission_handler.dart';
-
 import '../../../../core/network/network_providers.dart';
+import '../../../../shared/utils/microphone_permission.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/thread_audio_player_provider.dart';
 import '../../data/voice_repository.dart';
+import '../voice_presence_gate.dart';
 import '../voice_room_sfx.dart';
 
 enum VoiceRoomPhase { idle, connecting, connected, reconnecting, error }
@@ -40,6 +40,7 @@ class VoiceRoomState {
     this.participantCount = 0,
     this.participants = const [],
     this.errorMessage,
+    this.errorCode,
   });
 
   final VoiceRoomPhase phase;
@@ -47,6 +48,7 @@ class VoiceRoomState {
   final int participantCount;
   final List<VoiceRoomParticipant> participants;
   final String? errorMessage;
+  final String? errorCode;
 
   bool get isConnected => phase == VoiceRoomPhase.connected;
 
@@ -77,6 +79,7 @@ class VoiceRoomState {
     int? participantCount,
     List<VoiceRoomParticipant>? participants,
     String? errorMessage,
+    String? errorCode,
     bool clearError = false,
   }) {
     return VoiceRoomState(
@@ -85,6 +88,7 @@ class VoiceRoomState {
       participantCount: participantCount ?? this.participantCount,
       participants: participants ?? this.participants,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      errorCode: clearError ? null : (errorCode ?? this.errorCode),
     );
   }
 }
@@ -106,6 +110,8 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
   static const _refreshFallbackInterval = Duration(minutes: 20);
   static const _refreshRetryOnFail = Duration(minutes: 2);
   static const _refreshMinDelay = Duration(minutes: 1);
+  /// Tunggu sesi LiveKit stabil sebelum umumkan bergabung ke chat (#447).
+  static const _presenceStabilityWindow = Duration(milliseconds: 400);
 
   Room? _room;
   EventsListener<RoomEvent>? _listener;
@@ -126,6 +132,9 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
   AppLocalizations? _l10n;
   _VoiceLifecycleObserver? _lifecycle;
   var _resumeRecoverInFlight = false;
+  /// Chat/API `joined` sudah dikirim untuk sesi LiveKit ini.
+  var _presenceAnnounced = false;
+  var _presenceAnnounceGeneration = 0;
 
   @override
   VoiceRoomState build() {
@@ -169,21 +178,72 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
     }
   }
 
-  Future<void> _ensureMicPublishing() async {
-    if (!ref.mounted || state.muted) return;
+  /// Mic aktif (atau sengaja mute). `false` = gagal publish, jangan umumkan join.
+  Future<bool> _ensureMicPublishing() async {
+    if (!ref.mounted) return false;
+    if (state.muted) return true;
     final lp = _room?.localParticipant;
-    if (lp == null) return;
+    if (lp == null) return false;
     try {
       if (!lp.isMicrophoneEnabled()) {
         await lp.setMicrophoneEnabled(true).timeout(
           const Duration(seconds: 5),
         );
       }
+      if (!lp.isMicrophoneEnabled()) return false;
     } catch (e, st) {
-      debugPrint('VoiceRoom resume mic restore failed: $e\n$st');
-      return;
+      debugPrint('VoiceRoom mic publish failed: $e\n$st');
+      return false;
     }
     if (ref.mounted) _syncParticipants();
+    return true;
+  }
+
+  void _cancelPresenceAnnounce() {
+    _presenceAnnounceGeneration++;
+  }
+
+  bool _alivePresenceAnnounce(int generation, Room expectedRoom) {
+    return ref.mounted &&
+        !_intentionalLeave &&
+        generation == _presenceAnnounceGeneration &&
+        _room == expectedRoom &&
+        !_presenceAnnounced &&
+        expectedRoom.connectionState == ConnectionState.connected;
+  }
+
+  Future<void> _announcePresenceIfStable() async {
+    final generation = _presenceAnnounceGeneration;
+    final room = _room;
+    if (room == null || _presenceAnnounced) return;
+    if (!_alivePresenceAnnounce(generation, room)) return;
+
+    await Future<void>.delayed(_presenceStabilityWindow);
+    if (!_alivePresenceAnnounce(generation, room)) return;
+
+    final micOk = await _ensureMicPublishing();
+    if (!_alivePresenceAnnounce(generation, room)) return;
+
+    if (!micOk) {
+      debugPrint('VoiceRoom: unstable mic, skipping presence announce');
+      final l10n = _l10n;
+      await _disconnectSilent();
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        phase: VoiceRoomPhase.error,
+        errorMessage: l10n?.voiceJoinFailed,
+      );
+      _trackVoiceEvent(
+        VoiceRoomEventKind.joinFailed,
+        errorCode: 'MIC_PUBLISH_FAILED',
+      );
+      return;
+    }
+
+    if (!_alivePresenceAnnounce(generation, room)) return;
+    _presenceAnnounced = true;
+    _trackVoiceEvent(VoiceRoomEventKind.joined);
+    unawaited(VoiceRoomSfx.joinSelf());
   }
 
   Future<void> _ensureLiveKit() async {
@@ -196,16 +256,25 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
     if (state.phase == VoiceRoomPhase.connecting || state.isInSession) return;
 
     _l10n = l10n;
-    final mic = await Permission.microphone.request();
-    if (!mic.isGranted) {
+    var micOutcome = MicrophoneAccessOutcome.granted;
+    if (!await isMicrophoneAccessGranted()) {
+      micOutcome = await requestMicrophoneAccess();
+    }
+    if (!ref.mounted) return;
+    if (micOutcome != MicrophoneAccessOutcome.granted) {
       _sessionDesired = false;
+      final joinErrorCode =
+          micOutcome == MicrophoneAccessOutcome.permanentlyDenied
+          ? 'MIC_PERMANENTLY_DENIED'
+          : 'MIC_DENIED';
       state = state.copyWith(
         phase: VoiceRoomPhase.error,
         errorMessage: l10n.voiceMicDenied,
+        errorCode: joinErrorCode,
       );
       _trackVoiceEvent(
         VoiceRoomEventKind.joinFailed,
-        errorCode: 'MIC_DENIED',
+        errorCode: joinErrorCode,
       );
       return;
     }
@@ -347,13 +416,9 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
       }
 
       _applySessionToken(jwt);
-      // FastConnect kadang belum publish track; paksa mic hidup (bukan mute default).
-      await _ensureMicPublishing();
-      if (!ref.mounted) return;
       _syncParticipants(forceConnected: true, seedPresence: true);
       _scheduleTokenRefresh(jwt);
-      _trackVoiceEvent(VoiceRoomEventKind.joined);
-      unawaited(VoiceRoomSfx.joinSelf());
+      unawaited(_announcePresenceIfStable());
     } catch (e, st) {
       debugPrint('VoiceRoom join failed: $e\n$st');
       await _disconnectSilent();
@@ -376,6 +441,10 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
     String? detail,
   }) {
     if (!ref.mounted) return;
+    if (kind == VoiceRoomEventKind.left &&
+        !shouldReportVoiceLeft(presenceAnnounced: _presenceAnnounced)) {
+      return;
+    }
     final platform = defaultTargetPlatform.name;
     final repo = ref.read(voiceRepositoryProvider);
     unawaited(
@@ -411,7 +480,9 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
   Future<void> _onUnexpectedDisconnect() async {
     if (_intentionalLeave) return;
     _trackVoiceEvent(VoiceRoomEventKind.disconnect);
-    unawaited(VoiceRoomSfx.leaveSelf());
+    if (_presenceAnnounced) {
+      unawaited(VoiceRoomSfx.leaveSelf());
+    }
     await _disconnectSilent();
     if (!ref.mounted) return;
     state = VoiceRoomState(
@@ -520,8 +591,12 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
   Future<void> leave() async {
     _intentionalLeave = true;
     _sessionDesired = false;
+    _cancelPresenceAnnounce();
+    final announced = _presenceAnnounced;
     _trackVoiceEvent(VoiceRoomEventKind.left);
-    unawaited(VoiceRoomSfx.leaveSelf());
+    if (announced) {
+      unawaited(VoiceRoomSfx.leaveSelf());
+    }
     await _disconnectSilent();
     if (!ref.mounted) return;
     state = const VoiceRoomState();
@@ -632,6 +707,8 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
   }
 
   Future<void> _disconnectSilent() async {
+    _cancelPresenceAnnounce();
+    _presenceAnnounced = false;
     _tokenRefreshTimer?.cancel();
     _tokenRefreshTimer = null;
     _tokenRefreshInFlight = false;

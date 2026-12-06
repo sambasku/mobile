@@ -640,7 +640,7 @@ abstract class AppLocalizations {
   /// No description provided for @balehoLeaderboardRank.
   ///
   /// In id, this message translates to:
-  /// **'#{rank}'**
+  /// **'{rank}'**
   String balehoLeaderboardRank(int rank);
 
   /// No description provided for @balehoLeaderboardScoreCombined.
@@ -14524,8 +14524,44 @@ abstract class AppLocalizations {
   /// Petunjuk form usul karya cepat
   ///
   /// In id, this message translates to:
-  /// **'Cukup judul dan nama kreator. Tautan dengar atau tonton boleh diisi sekarang. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.'**
+  /// **'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar atau tonton kalau kamu punya. Tim melengkapi sisanya sebelum tayang.'**
   String get karyaFormQuickHint;
+
+  /// Intro form usulan perbaikan karya
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.'**
+  String get karyaFormEditHint;
+
+  /// CTA unggah cover lagu saat belum ada file
+  ///
+  /// In id, this message translates to:
+  /// **'Upload cover'**
+  String get karyaFormUploadCoverMusic;
+
+  /// CTA unggah poster film saat belum ada file
+  ///
+  /// In id, this message translates to:
+  /// **'Upload poster'**
+  String get karyaFormUploadCoverFilm;
+
+  /// Hint section tautan akses di form edit
+  ///
+  /// In id, this message translates to:
+  /// **'Link tempat orang dengar, tonton, atau beli karya ini (https).'**
+  String get karyaFormAccessSectionHint;
+
+  /// Hint section kaitan Sambas di form edit
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional - hubungan karya dengan bahasa, tempat, atau budaya Sambas.'**
+  String get karyaFormSambasSectionHint;
+
+  /// Judul section kaitan Sambas di form edit
+  ///
+  /// In id, this message translates to:
+  /// **'Kaitan dengan Sambas (opsional)'**
+  String get karyaSambasSectionOptional;
 
   /// No description provided for @karyaFormTitleHintMusic.
   ///
@@ -15142,13 +15178,13 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormCreditHintMusic.
   ///
   /// In id, this message translates to:
-  /// **'Musik wajib punya minimal satu peran Penyanyi'**
+  /// **'Pilih penyanyi utama. Kamu bisa tambah musisi lain.'**
   String get karyaFormCreditHintMusic;
 
   /// No description provided for @karyaFormCreditHintFilm.
   ///
   /// In id, this message translates to:
-  /// **'Film wajib punya minimal satu kredit (channel, rumah produksi, sutradara, atau peran lain)'**
+  /// **'Tambah sutradara, pemain, atau tim produksi yang relevan.'**
   String get karyaFormCreditHintFilm;
 
   /// Judul fallback halaman profil kreator
@@ -16942,43 +16978,43 @@ abstract class AppLocalizations {
   /// Aksi kanvas: set orang sebagai fokal layout pedigree
   ///
   /// In id, this message translates to:
-  /// **'Jadikan pusat silsilah'**
+  /// **'Jadikan fokus silsilah'**
   String get bejelujorSetFocalPerson;
 
-  /// Chip kanvas: orang yang jadi sumber layout silsilah
+  /// Chip kanvas: orang yang jadi fokus layout silsilah
   ///
   /// In id, this message translates to:
-  /// **'Sumber: {name}'**
+  /// **'Fokus: {name}'**
   String bejelujorFocalPersonChip(String name);
 
-  /// Judul sheet setelah menambah orang tua ke anggota non-pusat
+  /// Judul sheet setelah menambah orang tua ke anggota non-fokus
   ///
   /// In id, this message translates to:
-  /// **'Geser pusat silsilah?'**
+  /// **'Pindah fokus silsilah?'**
   String get bejelujorShiftFocalAfterParentTitle;
 
   /// Isi sheet ajakan geser focal setelah tambah orang tua
   ///
   /// In id, this message translates to:
-  /// **'Kamu menambah orang tua untuk {person}. Geser pusat ke {person} supaya cabang keluarganya tidak tumpuk di kanvas.'**
+  /// **'Kamu menambah orang tua untuk {person}. Pindah fokus ke {person} supaya cabang keluarganya tidak tumpuk di kanvas.'**
   String bejelujorShiftFocalAfterParentBody(String person);
 
   /// Tombol konfirmasi geser focal ke anggota terkait
   ///
   /// In id, this message translates to:
-  /// **'Geser pusat'**
+  /// **'Pindah fokus'**
   String get bejelujorShiftFocalConfirm;
 
   /// Tombol tolak geser focal setelah tambah orang tua
   ///
   /// In id, this message translates to:
-  /// **'Tetap di pusat sekarang'**
+  /// **'Tetap di fokus sekarang'**
   String get bejelujorKeepCurrentFocal;
 
   /// Hint cabang tersembunyi di kartu pasangan/keluarga saat focal bukan dia
   ///
   /// In id, this message translates to:
-  /// **'{count, plural, one{Ada 1 orang tua di sudut pandang lain.} other{Ada {count} orang tua di sudut pandang lain.}}'**
+  /// **'{count, plural, one{Ada 1 orang tua di fokus silsilah lain.} other{Ada {count} orang tua di fokus silsilah lain.}}'**
   String bejelujorPedigreeCollapsedParents(int count);
 
   /// Chip +N di kartu leluhur: paman, sepupu, dst disembunyikan; ketuk jadikan leluhur ini sudut pandang
@@ -17590,8 +17626,14 @@ abstract class AppLocalizations {
   /// Owner: buat link web publik (living dimask).
   ///
   /// In id, this message translates to:
-  /// **'Bagikan tautan publik'**
+  /// **'Bagikan Publik'**
   String get bejelujorPublicShareAction;
+
+  /// Penjelasan singkat Bagikan Publik di halaman anggota.
+  ///
+  /// In id, this message translates to:
+  /// **'Siapa pun dapat melihat melalui tautan publik.'**
+  String get bejelujorPublicShareHint;
 
   /// No description provided for @bejelujorPublicShareCreated.
   ///
@@ -17623,17 +17665,125 @@ abstract class AppLocalizations {
   /// **'Undang keluarga'**
   String get bejelujorMembersInviteSection;
 
-  /// Buat link undangan peran editor.
+  /// Judul blok undangan terarah by username.
   ///
   /// In id, this message translates to:
-  /// **'Undang sebagai editor'**
+  /// **'Undang lewat username'**
+  String get bejelujorMembersInviteByUsername;
+
+  /// No description provided for @bejelujorMembersInviteUsernameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Username SambasKu (tanpa @)'**
+  String get bejelujorMembersInviteUsernameHint;
+
+  /// No description provided for @bejelujorMembersInviteUsernameEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih pengguna dulu ya.'**
+  String get bejelujorMembersInviteUsernameEmpty;
+
+  /// No description provided for @bejelujorMembersInviteUsernameDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Undangan terkirim ke akun itu'**
+  String get bejelujorMembersInviteUsernameDone;
+
+  /// Toast sukses undang multi user
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =1{Undangan terkirim ke 1 akun} other{Undangan terkirim ke {count} akun}}'**
+  String bejelujorMembersInviteUsernameDoneCount(int count);
+
+  /// CTA buka bottom sheet multi-pilih username
+  ///
+  /// In id, this message translates to:
+  /// **'Cari & pilih pengguna'**
+  String get bejelujorMembersInvitePickAction;
+
+  /// Judul bottom sheet undangan by username
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih pengguna'**
+  String get bejelujorMembersInvitePickTitle;
+
+  /// No description provided for @bejelujorMembersInvitePickHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik username...'**
+  String get bejelujorMembersInvitePickHint;
+
+  /// No description provided for @bejelujorMembersInvitePickPrompt.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik minimal 2 huruf untuk mencari.'**
+  String get bejelujorMembersInvitePickPrompt;
+
+  /// No description provided for @bejelujorMembersInvitePickEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Username tidak ditemukan.'**
+  String get bejelujorMembersInvitePickEmpty;
+
+  /// No description provided for @bejelujorMembersInvitePickFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat pencarian. Coba lagi ya.'**
+  String get bejelujorMembersInvitePickFailed;
+
+  /// CTA konfirmasi multi-pilih di bottom sheet
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Pilih pengguna} =1{Pilih 1 orang} other{Pilih {count} orang}}'**
+  String bejelujorMembersInvitePickConfirm(int count);
+
+  /// Kosongkan daftar user terpilih sebelum undang
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus pilihan'**
+  String get bejelujorMembersInvitePickClear;
+
+  /// Judul blok undangan link reusable.
+  ///
+  /// In id, this message translates to:
+  /// **'Atau bagikan tautan'**
+  String get bejelujorMembersInviteLinkSection;
+
+  /// Label peran editor di undangan/berbagi.
+  ///
+  /// In id, this message translates to:
+  /// **'Editor'**
   String get bejelujorMembersInviteEditor;
 
-  /// Buat link undangan peran penonton.
+  /// Penjelasan singkat peran Editor.
   ///
   /// In id, this message translates to:
-  /// **'Undang sebagai penonton'**
+  /// **'Dapat melihat dan mengubah data.'**
+  String get bejelujorMembersInviteEditorHint;
+
+  /// Label peran pembaca (viewer) di undangan/berbagi.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembaca'**
   String get bejelujorMembersInviteViewer;
+
+  /// Penjelasan singkat peran Pembaca.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya dapat melihat data.'**
+  String get bejelujorMembersInviteViewerHint;
+
+  /// No description provided for @bejelujorMembersInviteLinkEditor.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat tautan Editor'**
+  String get bejelujorMembersInviteLinkEditor;
+
+  /// No description provided for @bejelujorMembersInviteLinkViewer.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat tautan Pembaca'**
+  String get bejelujorMembersInviteLinkViewer;
 
   /// No description provided for @bejelujorMembersInviteCreated.
   ///
@@ -17646,6 +17796,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Anggota'**
   String get bejelujorMembersListSection;
+
+  /// Tanggal anggota diberi akses
+  ///
+  /// In id, this message translates to:
+  /// **'Akses sejak {date}'**
+  String bejelujorMembersJoinedAt(String date);
 
   /// No description provided for @bejelujorMembersRoleOwner.
   ///
@@ -17662,8 +17818,56 @@ abstract class AppLocalizations {
   /// No description provided for @bejelujorMembersRoleViewer.
   ///
   /// In id, this message translates to:
-  /// **'Penonton'**
+  /// **'Pembaca'**
   String get bejelujorMembersRoleViewer;
+
+  /// Judul halaman daftar undangan terarah untuk penerima.
+  ///
+  /// In id, this message translates to:
+  /// **'Undangan silsilah'**
+  String get bejelujorPendingInvitesTitle;
+
+  /// No description provided for @bejelujorPendingInvitesEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada undangan menunggu.'**
+  String get bejelujorPendingInvitesEmpty;
+
+  /// Label entry hub ke daftar undangan pending.
+  ///
+  /// In id, this message translates to:
+  /// **'Undangan'**
+  String get bejelujorPendingInvitesHubEntry;
+
+  /// No description provided for @bejelujorPendingInvitesAccept.
+  ///
+  /// In id, this message translates to:
+  /// **'Terima'**
+  String get bejelujorPendingInvitesAccept;
+
+  /// No description provided for @bejelujorPendingInvitesDecline.
+  ///
+  /// In id, this message translates to:
+  /// **'Tolak'**
+  String get bejelujorPendingInvitesDecline;
+
+  /// No description provided for @bejelujorPendingInvitesDeclined.
+  ///
+  /// In id, this message translates to:
+  /// **'Undangan ditolak'**
+  String get bejelujorPendingInvitesDeclined;
+
+  /// No description provided for @bejelujorPendingInvitesInvitedBy.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari {name}'**
+  String bejelujorPendingInvitesInvitedBy(String name);
+
+  /// No description provided for @bejelujorPendingInvitesExpires.
+  ///
+  /// In id, this message translates to:
+  /// **'Berlaku sampai {date}'**
+  String bejelujorPendingInvitesExpires(String date);
 
   /// No description provided for @bejelujorMembersRevokeTitle.
   ///
@@ -17689,6 +17893,66 @@ abstract class AppLocalizations {
   /// **'Anggota hanya untuk silsilah Mode Cloud.'**
   String get bejelujorMembersOfflineOnly;
 
+  /// Judul blok kaitkan person ke profil anggota
+  ///
+  /// In id, this message translates to:
+  /// **'Profil SambasKu'**
+  String get bejelujorPersonProfileSection;
+
+  /// Label person yang sudah dikaitkan ke profil
+  ///
+  /// In id, this message translates to:
+  /// **'@{username}'**
+  String bejelujorPersonProfileLinked(String username);
+
+  /// No description provided for @bejelujorPersonProfileOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka profil'**
+  String get bejelujorPersonProfileOpen;
+
+  /// CTA memilih anggota pohon untuk dikaitkan ke person
+  ///
+  /// In id, this message translates to:
+  /// **'Kaitkan ke anggota'**
+  String get bejelujorPersonProfileLink;
+
+  /// No description provided for @bejelujorPersonProfileUnlink.
+  ///
+  /// In id, this message translates to:
+  /// **'Lepas kaitan'**
+  String get bejelujorPersonProfileUnlink;
+
+  /// Judul sheet daftar anggota untuk dikaitkan
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih anggota'**
+  String get bejelujorPersonProfilePickTitle;
+
+  /// No description provided for @bejelujorPersonProfileEmptyMembers.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada anggota lain yang bisa dikaitkan.'**
+  String get bejelujorPersonProfileEmptyMembers;
+
+  /// No description provided for @bejelujorPersonProfileLinkDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Profil sudah dikaitkan'**
+  String get bejelujorPersonProfileLinkDone;
+
+  /// No description provided for @bejelujorPersonProfileUnlinkDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Kaitan profil dilepas'**
+  String get bejelujorPersonProfileUnlinkDone;
+
+  /// No description provided for @bejelujorPersonProfileError.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengkaitkan profil. Coba lagi nanti ya.'**
+  String get bejelujorPersonProfileError;
+
   /// No description provided for @bejelujorMembersErrorGeneric.
   ///
   /// In id, this message translates to:
@@ -17712,6 +17976,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Undangan tidak ditemukan atau sudah dicabut.'**
   String get bejelujorMembersInviteMissing;
+
+  /// Accept directed invite as wrong user
+  ///
+  /// In id, this message translates to:
+  /// **'Undangan ini ditujukan ke akun lain.'**
+  String get bejelujorMembersInviteNotForYou;
 
   /// No description provided for @bejelujorMembersLoginRequired.
   ///
@@ -17766,6 +18036,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} perubahan belum terkirim'**
   String bejelujorSyncPending(int count);
+
+  /// Semantics hint chip sync silsilah saat ada perubahan tertunda
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk kirim perubahan ke server'**
+  String get bejelujorSyncTapHint;
+
+  /// Pesan error sync manual selain masalah jaringan
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyinkronkan silsilah. Coba lagi nanti ya.'**
+  String get bejelujorSyncErrorGeneric;
 
   /// No description provided for @bejelujorLogoutPendingTitle.
   ///
@@ -18222,6 +18504,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Orang ini sudah anak di pasangan lain. Pilih pasangan yang sama.'**
   String get bejelujorErrorChildOtherMarriage;
+
+  /// Gagal taut relasi karena sex orang existing bertentangan inferensi role
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis kelamin orang ini tidak cocok dengan peran relasi (misalnya ibu tapi tercatat laki-laki). Ubah jenis kelamin di profil orang dulu.'**
+  String get bejelujorErrorSexRoleMismatch;
+
+  /// Judul section pilih pasangan ayah-ibu untuk anak (poligami)
+  ///
+  /// In id, this message translates to:
+  /// **'Pasangan ortu'**
+  String get bejelujorParentCoupleSectionTitle;
+
+  /// Subjudul section pasangan ortu di person sheet
+  ///
+  /// In id, this message translates to:
+  /// **'Anak dicatat di bawah pasangan ini di pohon.'**
+  String get bejelujorParentCoupleSectionHint;
+
+  /// Tombol buka sheet ganti pasangan ortu
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti'**
+  String get bejelujorParentCoupleChange;
+
+  /// Badge pasangan ortu yang sedang dipakai untuk anak
+  ///
+  /// In id, this message translates to:
+  /// **'Aktif'**
+  String get bejelujorParentCoupleCurrent;
+
+  /// Label satu baris dua nama ortu
+  ///
+  /// In id, this message translates to:
+  /// **'{parent1} · {parent2}'**
+  String bejelujorParentCoupleLabel(String parent1, String parent2);
+
+  /// Judul konfirmasi pindah anak ke pasangan ortu lain
+  ///
+  /// In id, this message translates to:
+  /// **'Pindahkan ke pasangan ini?'**
+  String get bejelujorReassignChildCoupleTitle;
+
+  /// Isi konfirmasi reassign anak
+  ///
+  /// In id, this message translates to:
+  /// **'Anak akan dicatat di bawah {coupleLabel}. Relasi ke pasangan ortu sebelumnya dilepas.'**
+  String bejelujorReassignChildCoupleBody(String coupleLabel);
+
+  /// Tombol setuju pindah anak ke pasangan ortu
+  ///
+  /// In id, this message translates to:
+  /// **'Pindahkan'**
+  String get bejelujorReassignChildCoupleConfirm;
 
   /// No description provided for @bejelujorDeletePersonTitle.
   ///
@@ -25043,6 +25379,12 @@ abstract class AppLocalizations {
   /// **'Izin Ditolak'**
   String get permissionDeniedTitle;
 
+  /// Subtitle sheet izin galeri/kamera ditolak permanen
+  ///
+  /// In id, this message translates to:
+  /// **'Biar fitur ini jalan, izinkan akses ke galeri atau kamera dari pengaturan aplikasi.'**
+  String get permissionGalleryDeniedBody;
+
   /// No description provided for @wordTypeKata.
   ///
   /// In id, this message translates to:
@@ -25348,6 +25690,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Izin mikrofon diperlukan'**
   String get permissionMicRequiredTitle;
+
+  /// Subtitle sheet izin mikrofon ditolak permanen
+  ///
+  /// In id, this message translates to:
+  /// **'Akses mikrofon dimatikan untuk SambasKu. Aktifkan di Pengaturan perangkat agar bisa merekam pelafalan kata.'**
+  String get permissionMicRequiredBody;
 
   /// No description provided for @notificationOpenLinkFailed.
   ///

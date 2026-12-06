@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/models/external_link.dart';
+import '../../../core/services/analytics_service.dart';
 import '../../../core/widgets/image_preview.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/profile/profile_covers_provider.dart';
@@ -141,6 +142,9 @@ class _LayananDetailBodyState extends ConsumerState<_LayananDetailBody> {
     Future<void>.microtask(() {
       if (!mounted) return;
       unawaited(_recordView());
+      unawaited(
+        AnalyticsService.instance.logLayananOpen(slug: widget.item.slug),
+      );
     });
   }
 

@@ -18,6 +18,7 @@ import '../../../../core/cache/cache_providers.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/widgets/image_preview.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/report/content_report_api.dart';
 import '../../../../shared/report/content_report_sheet.dart';
@@ -63,6 +64,10 @@ class PublicProfilePage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // API case-sensitive; samakan key provider dengan router + invalidate.
     final handle = username.trim().toLowerCase();
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logUserProfileOpen(username: handle));
+      return null;
+    }, [handle]);
     final async = ref.watch(publicProfileProvider(handle));
     final activityAsync = ref.watch(publicActivityProvider(handle));
     final me = ref.watch(authStatusProvider).value;
@@ -373,6 +378,8 @@ class _ProfileBody extends HookConsumerWidget {
                             )
                           : null,
                       username: profile.username,
+                      userId: profile.userId,
+                      onlinePresenceRing: true,
                       avatarUrl: avatarSrc,
                       borderUrl: borderUrl,
                       borderAssetKind: borderAssetKind,

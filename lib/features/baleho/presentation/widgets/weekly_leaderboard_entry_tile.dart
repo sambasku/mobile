@@ -227,6 +227,63 @@ class _AvatarRing extends StatelessWidget {
   }
 }
 
+/// Avatar + badge peringkat compact untuk baris 4+ (tanpa kolom `#` terpisah).
+class _LeaderboardListAvatarPrefix extends StatelessWidget {
+  const _LeaderboardListAvatarPrefix({
+    required this.entry,
+    required this.rankLabel,
+    required this.rankStyle,
+  });
+
+  final LeaderboardEntry entry;
+  final String rankLabel;
+  final TextStyle rankStyle;
+
+  static const _avatarSize = 40.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return SizedBox(
+      width: _avatarSize,
+      height: _avatarSize,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          UserAvatar(
+            name: entry.username,
+            imageUrl: entry.avatarUrl,
+            size: _avatarSize,
+            username: entry.username,
+          ),
+          Positioned(
+            left: -4,
+            top: -2,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: theme.colors.background,
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: theme.colors.border),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 18),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  child: Text(
+                    rankLabel,
+                    textAlign: TextAlign.center,
+                    style: rankStyle,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Satu baris papan peringkat (peringkat 4+ di dalam [FTileGroup]).
 FTile leaderboardEntryTile({
   required BuildContext context,
@@ -234,15 +291,18 @@ FTile leaderboardEntryTile({
   required AppLocalizations l10n,
 }) {
   final theme = context.theme;
+  final rankLabel = l10n.balehoLeaderboardRank(entry.rank);
   final rankStyle = theme.typography.body.xs.copyWith(
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     color: theme.colors.mutedForeground,
     height: 1.1,
     letterSpacing: -0.2,
+    fontFeatures: const [FontFeature.tabularFigures()],
   );
   final nameStyle = theme.typography.body.md.copyWith(
     fontWeight: FontWeight.w600,
   );
+  final displayName = entry.displayName ?? entry.username;
   final scoreStyle = theme.typography.body.md.copyWith(
     fontWeight: FontWeight.w700,
     color: theme.colors.primary,
@@ -258,30 +318,16 @@ FTile leaderboardEntryTile({
   final subtitleText = breakdown;
 
   return FTile(
+    semanticsLabel: '$rankLabel, $displayName',
     onPress: entry.username.isEmpty
         ? null
         : () => UserProfileRouter.open(context, entry.username),
-    prefix: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: 28,
-          child: Text(
-            l10n.balehoLeaderboardRank(entry.rank),
-            style: rankStyle,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const Gap(8),
-        UserAvatar(
-          name: entry.username,
-          imageUrl: entry.avatarUrl,
-          size: 40,
-          username: entry.username,
-        ),
-      ],
+    prefix: _LeaderboardListAvatarPrefix(
+      entry: entry,
+      rankLabel: rankLabel,
+      rankStyle: rankStyle,
     ),
-    title: Text(entry.displayName ?? entry.username, style: nameStyle),
+    title: Text(displayName, style: nameStyle),
     subtitle: Text(subtitleText, style: breakdownStyle),
     suffix: Text(
       l10n.balehoLeaderboardScoreCombined(formatRibuan(entry.combined)),

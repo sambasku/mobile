@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
@@ -45,6 +46,10 @@ class _TuturAdatListPageState extends ConsumerState<TuturAdatListPage> {
     super.initState();
     _categoryId = widget.initialCategoryId;
     _scroll.addListener(_onScroll);
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logTuturAdatListOpen());
+    });
   }
 
   @override

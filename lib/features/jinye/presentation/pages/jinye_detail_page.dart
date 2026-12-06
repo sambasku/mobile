@@ -2,7 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+import 'dart:async';
+
+import '../../../../core/services/analytics_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -40,13 +45,18 @@ import '../widgets/jinye_word_meaning_sheet.dart';
 import '../widgets/jinye_word_picker_sheet.dart';
 
 /// Detail Jinye: media + vote OP; komentar lewat bottom sheet (pola lemma).
-class JinyeDetailPage extends ConsumerWidget {
+class JinyeDetailPage extends HookConsumerWidget {
   const JinyeDetailPage({super.key, required this.id});
 
   final String id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logJinyeOpen(jinyeId: id));
+      return null;
+    }, const []);
+
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(jinyeDetailProvider(id));
     final theme = context.theme;

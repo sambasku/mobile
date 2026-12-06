@@ -82,6 +82,9 @@
                 <data android:scheme="sambasku" android:host="app" android:pathPrefix="/explore/cuisine" />
                 <data android:scheme="sambasku" android:host="app" android:pathPrefix="/hapus-akun" />
                 <data android:scheme="sambasku" android:host="app" android:pathPrefix="/delete-account" />
+                <!-- URL web publik = bejelujur; rute app = bejelujor. -->
+                <data android:scheme="sambasku" android:host="app" android:pathPrefix="/bejelujor/invite" />
+                <data android:scheme="sambasku" android:host="app" android:pathPrefix="/bejelujur/invite" />
             </intent-filter>
             <!-- GitHub OAuth: scheme per flavor (staging ≠ prod). -->
             <intent-filter>
@@ -119,6 +122,7 @@
                 <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/acara" />
                 <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id/acara/.*" />
                 <data android:scheme="https" android:host="${deepLinkHost}" android:pathPattern="/id-SBS/acara/.*" />
+                <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/bejelujur/invite" />
             </intent-filter>
         </activity>
         <!-- GitHub OAuth tidak memakai RedirectUriReceiverActivity AppAuth.

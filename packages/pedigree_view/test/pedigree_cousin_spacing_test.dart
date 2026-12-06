@@ -42,7 +42,12 @@ void main() {
     final remo = layout.nodeTopLeft['remo']!;
     final gap = remo.dx - (hati.dx + kPedigreeNodeWidth);
 
-    expect(gap, greaterThanOrEqualTo(10), reason: 'kartu sepupu terlalu rapat');
+    expect(
+      gap,
+      greaterThanOrEqualTo(40),
+      reason: 'kartu sepupu terlalu rapat',
+    );
+    expect(gap, greaterThan(kPedigreeSiblingGap));
 
     final bidolSide = [
       layout.nodeTopLeft['bidol']!.dx,
@@ -54,7 +59,7 @@ void main() {
     ].reduce((a, b) => a < b ? a : b);
     expect(
       gimaSide - (bidolSide + kPedigreeNodeWidth),
-      lessThanOrEqualTo(4),
+      lessThanOrEqualTo(kPedigreeSiblingGap + 4),
       reason: 'saudara kandung terlalu jauh',
     );
   });
@@ -108,7 +113,8 @@ void main() {
     final a2 = layout.nodeTopLeft['a2']!;
     final gap = (a1.dx - a2.dx).abs() - kPedigreeNodeWidth;
 
-    expect(gap, lessThan(16));
+    expect(gap, lessThanOrEqualTo(20));
+    expect(gap, closeTo(kPedigreeSiblingGap, 4));
   });
 
   test('bus yang rentangnya bertumpuk dapat lajur berbeda', () {

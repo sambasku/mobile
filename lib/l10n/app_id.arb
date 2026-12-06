@@ -390,7 +390,7 @@
       }
     }
   },
-  "balehoLeaderboardRank": "#{rank}",
+  "balehoLeaderboardRank": "{rank}",
   "@balehoLeaderboardRank": {
     "placeholders": {
       "rank": {
@@ -6417,9 +6417,33 @@
   "@karyaContributePickSubtitle": {
     "description": "Subjudul sheet pilih jenis usulan karya"
   },
-  "karyaFormQuickHint": "Cukup judul dan nama kreator. Tautan dengar atau tonton boleh diisi sekarang. Tim akan melengkapi tahun dan kaitan Sambas sebelum tayang.",
+  "karyaFormQuickHint": "Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar atau tonton kalau kamu punya. Tim melengkapi sisanya sebelum tayang.",
   "@karyaFormQuickHint": {
     "description": "Petunjuk form usul karya cepat"
+  },
+  "karyaFormEditHint": "Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.",
+  "@karyaFormEditHint": {
+    "description": "Intro form usulan perbaikan karya"
+  },
+  "karyaFormUploadCoverMusic": "Upload cover",
+  "@karyaFormUploadCoverMusic": {
+    "description": "CTA unggah cover lagu saat belum ada file"
+  },
+  "karyaFormUploadCoverFilm": "Upload poster",
+  "@karyaFormUploadCoverFilm": {
+    "description": "CTA unggah poster film saat belum ada file"
+  },
+  "karyaFormAccessSectionHint": "Link tempat orang dengar, tonton, atau beli karya ini (https).",
+  "@karyaFormAccessSectionHint": {
+    "description": "Hint section tautan akses di form edit"
+  },
+  "karyaFormSambasSectionHint": "Opsional - hubungan karya dengan bahasa, tempat, atau budaya Sambas.",
+  "@karyaFormSambasSectionHint": {
+    "description": "Hint section kaitan Sambas di form edit"
+  },
+  "karyaSambasSectionOptional": "Kaitan dengan Sambas (opsional)",
+  "@karyaSambasSectionOptional": {
+    "description": "Judul section kaitan Sambas di form edit"
   },
   "karyaFormTitleHintMusic": "Judul lagu",
   "karyaFormTitleHintFilm": "Judul film",
@@ -6602,8 +6626,8 @@
   "karyaFormCreditRequired": "Minimal satu kredit (nama + peran) wajib diisi",
   "karyaFormCreditVocalRequired": "Untuk musik, minimal satu kredit dengan peran Penyanyi",
   "karyaFormCreditFilmRequired": "Untuk film, minimal satu kredit wajib diisi",
-  "karyaFormCreditHintMusic": "Musik wajib punya minimal satu peran Penyanyi",
-  "karyaFormCreditHintFilm": "Film wajib punya minimal satu kredit (channel, rumah produksi, sutradara, atau peran lain)",
+  "karyaFormCreditHintMusic": "Pilih penyanyi utama. Kamu bisa tambah musisi lain.",
+  "karyaFormCreditHintFilm": "Tambah sutradara, pemain, atau tim produksi yang relevan.",
   "kreatorTitle": "Kreator",
   "@kreatorTitle": {
     "description": "Judul fallback halaman profil kreator"
@@ -7478,24 +7502,24 @@
   "@bejelujorSearchPersonEmpty": {
     "description": "Kosong saat filter pencarian tanpa hasil"
   },
-  "bejelujorSetFocalPerson": "Jadikan pusat silsilah",
+  "bejelujorSetFocalPerson": "Jadikan fokus silsilah",
   "@bejelujorSetFocalPerson": {
     "description": "Aksi kanvas: set orang sebagai fokal layout pedigree"
   },
-  "bejelujorFocalPersonChip": "Sumber: {name}",
+  "bejelujorFocalPersonChip": "Fokus: {name}",
   "@bejelujorFocalPersonChip": {
-    "description": "Chip kanvas: orang yang jadi sumber layout silsilah",
+    "description": "Chip kanvas: orang yang jadi fokus layout silsilah",
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "bejelujorShiftFocalAfterParentTitle": "Geser pusat silsilah?",
+  "bejelujorShiftFocalAfterParentTitle": "Pindah fokus silsilah?",
   "@bejelujorShiftFocalAfterParentTitle": {
-    "description": "Judul sheet setelah menambah orang tua ke anggota non-pusat"
+    "description": "Judul sheet setelah menambah orang tua ke anggota non-fokus"
   },
-  "bejelujorShiftFocalAfterParentBody": "Kamu menambah orang tua untuk {person}. Geser pusat ke {person} supaya cabang keluarganya tidak tumpuk di kanvas.",
+  "bejelujorShiftFocalAfterParentBody": "Kamu menambah orang tua untuk {person}. Pindah fokus ke {person} supaya cabang keluarganya tidak tumpuk di kanvas.",
   "@bejelujorShiftFocalAfterParentBody": {
     "description": "Isi sheet ajakan geser focal setelah tambah orang tua",
     "placeholders": {
@@ -7504,15 +7528,15 @@
       }
     }
   },
-  "bejelujorShiftFocalConfirm": "Geser pusat",
+  "bejelujorShiftFocalConfirm": "Pindah fokus",
   "@bejelujorShiftFocalConfirm": {
     "description": "Tombol konfirmasi geser focal ke anggota terkait"
   },
-  "bejelujorKeepCurrentFocal": "Tetap di pusat sekarang",
+  "bejelujorKeepCurrentFocal": "Tetap di fokus sekarang",
   "@bejelujorKeepCurrentFocal": {
     "description": "Tombol tolak geser focal setelah tambah orang tua"
   },
-  "bejelujorPedigreeCollapsedParents": "{count, plural, one{Ada 1 orang tua di sudut pandang lain.} other{Ada {count} orang tua di sudut pandang lain.}}",
+  "bejelujorPedigreeCollapsedParents": "{count, plural, one{Ada 1 orang tua di fokus silsilah lain.} other{Ada {count} orang tua di fokus silsilah lain.}}",
   "@bejelujorPedigreeCollapsedParents": {
     "description": "Hint cabang tersembunyi di kartu pasangan/keluarga saat focal bukan dia",
     "placeholders": {
@@ -7755,9 +7779,13 @@
   "bejelujorMergeConfirmAction": "Gabungkan",
   "bejelujorMergeDone": "Orang digabung.",
   "bejelujorMergeFailed": "Gagal menggabungkan. Coba lagi.",
-  "bejelujorPublicShareAction": "Bagikan tautan publik",
+  "bejelujorPublicShareAction": "Bagikan Publik",
   "@bejelujorPublicShareAction": {
     "description": "Owner: buat link web publik (living dimask)."
+  },
+  "bejelujorPublicShareHint": "Siapa pun dapat melihat melalui tautan publik.",
+  "@bejelujorPublicShareHint": {
+    "description": "Penjelasan singkat Bagikan Publik di halaman anggota."
   },
   "bejelujorPublicShareCreated": "Tautan publik siap dibagikan",
   "bejelujorPublicShareFailed": "Gagal membuat tautan publik. Coba lagi.",
@@ -7770,27 +7798,150 @@
     "description": "Judul halaman anggota silsilah online."
   },
   "bejelujorMembersInviteSection": "Undang keluarga",
-  "bejelujorMembersInviteEditor": "Undang sebagai editor",
+  "bejelujorMembersInviteByUsername": "Undang lewat username",
+  "@bejelujorMembersInviteByUsername": {
+    "description": "Judul blok undangan terarah by username."
+  },
+  "bejelujorMembersInviteUsernameHint": "Username SambasKu (tanpa @)",
+  "bejelujorMembersInviteUsernameEmpty": "Pilih pengguna dulu ya.",
+  "bejelujorMembersInviteUsernameDone": "Undangan terkirim ke akun itu",
+  "bejelujorMembersInviteUsernameDoneCount": "{count, plural, =1{Undangan terkirim ke 1 akun} other{Undangan terkirim ke {count} akun}}",
+  "@bejelujorMembersInviteUsernameDoneCount": {
+    "description": "Toast sukses undang multi user",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorMembersInvitePickAction": "Cari & pilih pengguna",
+  "@bejelujorMembersInvitePickAction": {
+    "description": "CTA buka bottom sheet multi-pilih username"
+  },
+  "bejelujorMembersInvitePickTitle": "Pilih pengguna",
+  "@bejelujorMembersInvitePickTitle": {
+    "description": "Judul bottom sheet undangan by username"
+  },
+  "bejelujorMembersInvitePickHint": "Ketik username...",
+  "bejelujorMembersInvitePickPrompt": "Ketik minimal 2 huruf untuk mencari.",
+  "bejelujorMembersInvitePickEmpty": "Username tidak ditemukan.",
+  "bejelujorMembersInvitePickFailed": "Gagal memuat pencarian. Coba lagi ya.",
+  "bejelujorMembersInvitePickConfirm": "{count, plural, =0{Pilih pengguna} =1{Pilih 1 orang} other{Pilih {count} orang}}",
+  "@bejelujorMembersInvitePickConfirm": {
+    "description": "CTA konfirmasi multi-pilih di bottom sheet",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorMembersInvitePickClear": "Hapus pilihan",
+  "@bejelujorMembersInvitePickClear": {
+    "description": "Kosongkan daftar user terpilih sebelum undang"
+  },
+  "bejelujorMembersInviteLinkSection": "Atau bagikan tautan",
+  "@bejelujorMembersInviteLinkSection": {
+    "description": "Judul blok undangan link reusable."
+  },
+  "bejelujorMembersInviteEditor": "Editor",
   "@bejelujorMembersInviteEditor": {
-    "description": "Buat link undangan peran editor."
+    "description": "Label peran editor di undangan/berbagi."
   },
-  "bejelujorMembersInviteViewer": "Undang sebagai penonton",
+  "bejelujorMembersInviteEditorHint": "Dapat melihat dan mengubah data.",
+  "@bejelujorMembersInviteEditorHint": {
+    "description": "Penjelasan singkat peran Editor."
+  },
+  "bejelujorMembersInviteViewer": "Pembaca",
   "@bejelujorMembersInviteViewer": {
-    "description": "Buat link undangan peran penonton."
+    "description": "Label peran pembaca (viewer) di undangan/berbagi."
   },
+  "bejelujorMembersInviteViewerHint": "Hanya dapat melihat data.",
+  "@bejelujorMembersInviteViewerHint": {
+    "description": "Penjelasan singkat peran Pembaca."
+  },
+  "bejelujorMembersInviteLinkEditor": "Buat tautan Editor",
+  "bejelujorMembersInviteLinkViewer": "Buat tautan Pembaca",
   "bejelujorMembersInviteCreated": "Link undangan siap dibagikan",
   "bejelujorMembersListSection": "Anggota",
+  "bejelujorMembersJoinedAt": "Akses sejak {date}",
+  "@bejelujorMembersJoinedAt": {
+    "description": "Tanggal anggota diberi akses",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bejelujorMembersRoleOwner": "Pemilik",
   "bejelujorMembersRoleEditor": "Editor",
-  "bejelujorMembersRoleViewer": "Penonton",
+  "bejelujorMembersRoleViewer": "Pembaca",
+  "bejelujorPendingInvitesTitle": "Undangan silsilah",
+  "@bejelujorPendingInvitesTitle": {
+    "description": "Judul halaman daftar undangan terarah untuk penerima."
+  },
+  "bejelujorPendingInvitesEmpty": "Tidak ada undangan menunggu.",
+  "bejelujorPendingInvitesHubEntry": "Undangan",
+  "@bejelujorPendingInvitesHubEntry": {
+    "description": "Label entry hub ke daftar undangan pending."
+  },
+  "bejelujorPendingInvitesAccept": "Terima",
+  "bejelujorPendingInvitesDecline": "Tolak",
+  "bejelujorPendingInvitesDeclined": "Undangan ditolak",
+  "bejelujorPendingInvitesInvitedBy": "Dari {name}",
+  "@bejelujorPendingInvitesInvitedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bejelujorPendingInvitesExpires": "Berlaku sampai {date}",
+  "@bejelujorPendingInvitesExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bejelujorMembersRevokeTitle": "Cabut akses?",
   "bejelujorMembersRevokeBody": "Orang ini tidak bisa sync silsilah lagi dari akunnya.",
   "bejelujorMembersRevokeConfirm": "Cabut",
   "bejelujorMembersOfflineOnly": "Anggota hanya untuk silsilah Mode Cloud.",
+  "bejelujorPersonProfileSection": "Profil SambasKu",
+  "@bejelujorPersonProfileSection": {
+    "description": "Judul blok kaitkan person ke profil anggota"
+  },
+  "bejelujorPersonProfileLinked": "@{username}",
+  "@bejelujorPersonProfileLinked": {
+    "description": "Label person yang sudah dikaitkan ke profil",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "bejelujorPersonProfileOpen": "Buka profil",
+  "bejelujorPersonProfileLink": "Kaitkan ke anggota",
+  "@bejelujorPersonProfileLink": {
+    "description": "CTA memilih anggota pohon untuk dikaitkan ke person"
+  },
+  "bejelujorPersonProfileUnlink": "Lepas kaitan",
+  "bejelujorPersonProfilePickTitle": "Pilih anggota",
+  "@bejelujorPersonProfilePickTitle": {
+    "description": "Judul sheet daftar anggota untuk dikaitkan"
+  },
+  "bejelujorPersonProfileEmptyMembers": "Belum ada anggota lain yang bisa dikaitkan.",
+  "bejelujorPersonProfileLinkDone": "Profil sudah dikaitkan",
+  "bejelujorPersonProfileUnlinkDone": "Kaitan profil dilepas",
+  "bejelujorPersonProfileError": "Gagal mengkaitkan profil. Coba lagi nanti ya.",
   "bejelujorMembersErrorGeneric": "Gagal memuat anggota. Coba lagi nanti ya.",
   "bejelujorMembersErrorForbidden": "Hanya pemilik yang bisa mengelola undangan.",
   "bejelujorMembersInviteExpired": "Undangan sudah kedaluwarsa. Minta link baru ya.",
   "bejelujorMembersInviteMissing": "Undangan tidak ditemukan atau sudah dicabut.",
+  "bejelujorMembersInviteNotForYou": "Undangan ini ditujukan ke akun lain.",
+  "@bejelujorMembersInviteNotForYou": {
+    "description": "Accept directed invite as wrong user"
+  },
   "bejelujorMembersLoginRequired": "Login dulu untuk menerima undangan.",
   "bejelujorMembersAcceptTitle": "Terima undangan",
   "bejelujorMembersAcceptBody": "Kamu diundang bergabung ke silsilah keluarga. Setelah diterima, silsilah muncul di daftar kamu.",
@@ -7809,6 +7960,14 @@
         "type": "int"
       }
     }
+  },
+  "bejelujorSyncTapHint": "Ketuk untuk kirim perubahan ke server",
+  "@bejelujorSyncTapHint": {
+    "description": "Semantics hint chip sync silsilah saat ada perubahan tertunda"
+  },
+  "bejelujorSyncErrorGeneric": "Gagal menyinkronkan silsilah. Coba lagi nanti ya.",
+  "@bejelujorSyncErrorGeneric": {
+    "description": "Pesan error sync manual selain masalah jaringan"
   },
   "bejelujorLogoutPendingTitle": "Ada perubahan belum terkirim",
   "bejelujorLogoutPendingBody": "{count} perubahan silsilah belum terkirim. Perubahan itu tetap tersimpan di HP ini dan terkirim saat kamu login lagi dengan akun ini, lalu membuka silsilahnya.",
@@ -7988,6 +8147,49 @@
   "bejelujorErrorChildOtherMarriage": "Orang ini sudah anak di pasangan lain. Pilih pasangan yang sama.",
   "@bejelujorErrorChildOtherMarriage": {
     "description": "Tolak menambah anak yang sudah punya perkawinan lain dengan orang tua yang sama"
+  },
+  "bejelujorErrorSexRoleMismatch": "Jenis kelamin orang ini tidak cocok dengan peran relasi (misalnya ibu tapi tercatat laki-laki). Ubah jenis kelamin di profil orang dulu.",
+  "@bejelujorErrorSexRoleMismatch": {
+    "description": "Gagal taut relasi karena sex orang existing bertentangan inferensi role"
+  },
+  "bejelujorParentCoupleSectionTitle": "Pasangan ortu",
+  "@bejelujorParentCoupleSectionTitle": {
+    "description": "Judul section pilih pasangan ayah-ibu untuk anak (poligami)"
+  },
+  "bejelujorParentCoupleSectionHint": "Anak dicatat di bawah pasangan ini di pohon.",
+  "@bejelujorParentCoupleSectionHint": {
+    "description": "Subjudul section pasangan ortu di person sheet"
+  },
+  "bejelujorParentCoupleChange": "Ganti",
+  "@bejelujorParentCoupleChange": {
+    "description": "Tombol buka sheet ganti pasangan ortu"
+  },
+  "bejelujorParentCoupleCurrent": "Aktif",
+  "@bejelujorParentCoupleCurrent": {
+    "description": "Badge pasangan ortu yang sedang dipakai untuk anak"
+  },
+  "bejelujorParentCoupleLabel": "{parent1} · {parent2}",
+  "@bejelujorParentCoupleLabel": {
+    "description": "Label satu baris dua nama ortu",
+    "placeholders": {
+      "parent1": { "type": "String" },
+      "parent2": { "type": "String" }
+    }
+  },
+  "bejelujorReassignChildCoupleTitle": "Pindahkan ke pasangan ini?",
+  "@bejelujorReassignChildCoupleTitle": {
+    "description": "Judul konfirmasi pindah anak ke pasangan ortu lain"
+  },
+  "bejelujorReassignChildCoupleBody": "Anak akan dicatat di bawah {coupleLabel}. Relasi ke pasangan ortu sebelumnya dilepas.",
+  "@bejelujorReassignChildCoupleBody": {
+    "description": "Isi konfirmasi reassign anak",
+    "placeholders": {
+      "coupleLabel": { "type": "String" }
+    }
+  },
+  "bejelujorReassignChildCoupleConfirm": "Pindahkan",
+  "@bejelujorReassignChildCoupleConfirm": {
+    "description": "Tombol setuju pindah anak ke pasangan ortu"
   },
   "bejelujorDeletePersonTitle": "Hapus orang ini?",
   "bejelujorDeletePersonBody": "Relasi ke orang ini akan dilepas.",
@@ -10764,6 +10966,10 @@
   "@imageSheetFile": {},
   "permissionDeniedTitle": "Izin Ditolak",
   "@permissionDeniedTitle": {},
+  "permissionGalleryDeniedBody": "Biar fitur ini jalan, izinkan akses ke galeri atau kamera dari pengaturan aplikasi.",
+  "@permissionGalleryDeniedBody": {
+    "description": "Subtitle sheet izin galeri/kamera ditolak permanen"
+  },
   "wordTypeKata": "Kata",
   "@wordTypeKata": {},
   "wordTypeIdiom": "Idiom",
@@ -10901,6 +11107,10 @@
   "@imageSheetFilePickFailed": {},
   "permissionMicRequiredTitle": "Izin mikrofon diperlukan",
   "@permissionMicRequiredTitle": {},
+  "permissionMicRequiredBody": "Akses mikrofon dimatikan untuk SambasKu. Aktifkan di Pengaturan perangkat agar bisa merekam pelafalan kata.",
+  "@permissionMicRequiredBody": {
+    "description": "Subtitle sheet izin mikrofon ditolak permanen"
+  },
   "notificationOpenLinkFailed": "Tidak bisa membuka tautan",
   "@notificationOpenLinkFailed": {},
   "verifiedBadgeSemantics": "Verifikator, ketuk untuk info",

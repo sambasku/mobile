@@ -7,7 +7,6 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
 import '../../core/utils/format_number.dart';
@@ -15,6 +14,7 @@ import '../../features/dictionary/application/wav_trim.dart';
 import '../../features/dictionary/presentation/utils/ensure_microphone_ready.dart';
 import '../../../l10n/app_localizations.dart';
 import '../utils/error_bottom_sheet.dart';
+import '../utils/microphone_permission.dart';
 import '../utils/permission_helper.dart';
 import 'audio_trim_editor.dart';
 
@@ -242,28 +242,25 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
       _phase = _ThreadRecordPhase.requestingPermission;
     });
 
-    final status = await Permission.microphone.request();
+    final micReady = await ensureRecorderCanCapture(_recorder);
     if (!mounted) return;
-    if (!status.isGranted) {
+    if (micReady != RecorderMicReady.ready) {
       setState(() => _phase = _ThreadRecordPhase.idle);
-      if (status.isPermanentlyDenied && mounted) {
-        showMicrophonePermissionDeniedDialog(context);
-      } else if (mounted) {
-        showFToast(
-          context: context,
-          title: Text(AppLocalizations.of(context).recordMicPermissionTitle),
-        );
+      switch (micReady) {
+        case RecorderMicReady.ready:
+          break;
+        case RecorderMicReady.permanentlyDenied:
+          showMicrophonePermissionDeniedDialog(context);
+        case RecorderMicReady.denied:
+          showFToast(
+            context: context,
+            title: Text(AppLocalizations.of(context).recordMicPermissionTitle),
+          );
+        case RecorderMicReady.unavailable:
+          setState(() {
+            _error = AppLocalizations.of(context).dictRecMicUnavailable;
+          });
       }
-      return;
-    }
-
-    final hasPerm = await _recorder.hasPermission();
-    if (!mounted) return;
-    if (!hasPerm) {
-      setState(() {
-        _phase = _ThreadRecordPhase.idle;
-        _error = 'Mikrofon tidak tersedia';
-      });
       return;
     }
 

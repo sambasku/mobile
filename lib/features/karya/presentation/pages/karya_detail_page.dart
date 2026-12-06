@@ -90,6 +90,9 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
     Future<void>.microtask(() {
       if (!mounted) return;
       unawaited(_recordView());
+      unawaited(
+        AnalyticsService.instance.logKaryaOpen(slug: widget.slug),
+      );
     });
   }
 
@@ -317,25 +320,27 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
                   ),
               ],
             ),
-          const Gap(8),
-          FTileGroup(
-            children: [
-              FTile(
-                prefix: Icon(
-                  FLucideIcons.link,
-                  size: 18,
-                  color: theme.colors.primary,
+          if (item.accessLinks.isEmpty) ...[
+            const Gap(8),
+            FTileGroup(
+              children: [
+                FTile(
+                  prefix: Icon(
+                    FLucideIcons.link,
+                    size: 18,
+                    color: theme.colors.primary,
+                  ),
+                  title: Text(l10n.karyaProposeAccessLink),
+                  suffix: Icon(
+                    FLucideIcons.chevronRight,
+                    size: 16,
+                    color: theme.colors.mutedForeground,
+                  ),
+                  onPress: () => _openContribute(context),
                 ),
-                title: Text(l10n.karyaProposeAccessLink),
-                suffix: Icon(
-                  FLucideIcons.chevronRight,
-                  size: 16,
-                  color: theme.colors.mutedForeground,
-                ),
-                onPress: () => _openContribute(context),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
           const Gap(18),
           Text(
             l10n.karyaExcerptSection,

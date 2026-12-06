@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/services/analytics_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/state/form_draft_attachments.dart';
 import '../../../shared/state/local_form_draft_store.dart';
@@ -228,6 +229,10 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       watchDraftControllers([row.phone, row.note]);
     }
     unawaited(loadLocalDraft());
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logLayananContributeOpen());
+    });
   }
 
   @override
@@ -311,6 +316,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
         if (_description.text.trim().isNotEmpty)
           'description': _description.text.trim(),
       });
+      unawaited(AnalyticsService.instance.logLayananContributeSubmit());
       await commitLocalDraft();
       if (!mounted) return;
       // Invalidate sebelum navigate supaya daftar usulan memuat item baru.

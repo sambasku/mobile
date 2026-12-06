@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -48,6 +49,13 @@ class BejelujorTreePage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(
+        AnalyticsService.instance.logBejelujorTreeOpen(treeId: treeId),
+      );
+      return null;
+    }, const []);
+
     final l10n = AppLocalizations.of(context);
     final tab = useState(0);
     final searchController = useTextEditingController();
@@ -251,7 +259,14 @@ class BejelujorTreePage extends HookConsumerWidget {
                     left: 0,
                     right: 0,
                     child: Center(
-                      child: BejelujorSyncIndicator(status: status),
+                      child: BejelujorSyncIndicator(
+                        status: status,
+                        onSyncNow: isOnline
+                            ? () => unawaited(
+                                _syncNowFromChip(context, ref),
+                              )
+                            : null,
+                      ),
                     ),
                   ),
                 if (conflictItems.value case final conflicts?)
@@ -371,6 +386,24 @@ class BejelujorTreePage extends HookConsumerWidget {
   }
 
   void _onGraphChanged(WidgetRef ref) {
+    ref.invalidate(bejelujorGraphProvider(treeId));
+  }
+
+  Future<void> _syncNowFromChip(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    unawaited(
+      AnalyticsService.instance.logBejelujorSyncManual(treeId: treeId),
+    );
+    final engine = await ref.read(bejelujorSyncEngineProvider.future);
+    final code = await engine.syncNowForUi(treeId);
+    if (code != null) {
+      if (!context.mounted) return;
+      await showAppErrorSheet(
+        context,
+        message: bejelujorSyncErrorMessage(l10n, code),
+      );
+      return;
+    }
     ref.invalidate(bejelujorGraphProvider(treeId));
   }
 
@@ -737,6 +770,12 @@ class BejelujorTreePage extends HookConsumerWidget {
     }
   }
 }
+
+String bejelujorSyncErrorMessage(AppLocalizations l10n, String code) =>
+    switch (code) {
+      'NETWORK' => l10n.bejelujorGoOnlineErrorNetwork,
+      _ => l10n.bejelujorSyncErrorGeneric,
+    };
 
 class _BejelujorTreeLoading extends StatelessWidget {
   const _BejelujorTreeLoading();

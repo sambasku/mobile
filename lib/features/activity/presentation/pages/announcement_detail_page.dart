@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/models/external_link.dart';
+import '../../../../core/services/analytics_service.dart';
 
 import '../../domain/entities/feed_activity_item.dart';
 import '../widgets/announcement_body.dart';
@@ -11,23 +14,13 @@ import '../../../../l10n/app_localizations.dart';
 /// Halaman detail pengumuman (#102): payload beku dari baris feed.
 /// Action (opsional): host SambasKu = deep link in-app (route dikenal),
 /// host lain = browser eksternal (#124).
-class AnnouncementDetailPage extends StatelessWidget {
+class AnnouncementDetailPage extends StatefulWidget {
   const AnnouncementDetailPage({super.key, required this.announcement});
 
   final FeedAnnouncement announcement;
 
-  /// Snapshot tujuan tombol: host + label in-app/eksternal (#124).
-  /// Host saja - full URL sengaja tidak ditampilkan.
-  String _hostSnapshot(BuildContext context) {
-    final url = Uri.tryParse(announcement.actionUrl ?? '');
-    final host = url?.host.toLowerCase() ?? '';
-    if (host.isEmpty) return '';
-    return isInAppDeepLink
-        ? AppLocalizations.of(context).announcementInAppHost(host)
-        : host;
-  }
-
   /// Host SambasKu sendiri = kemungkinan besar ada route in-app.
+  /// Tetap di Widget supaya #124 test bisa assert tanpa pump State.
   bool get isInAppDeepLink {
     final url = Uri.tryParse(announcement.actionUrl ?? '');
     if (url == null || !url.isScheme('https')) return false;
@@ -35,10 +28,40 @@ class AnnouncementDetailPage extends StatelessWidget {
     return host == 'sambasku.com' || host == 'www.sambasku.com';
   }
 
+  @override
+  State<AnnouncementDetailPage> createState() => _AnnouncementDetailPageState();
+}
+
+class _AnnouncementDetailPageState extends State<AnnouncementDetailPage> {
+  FeedAnnouncement get announcement => widget.announcement;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(() {
+      unawaited(
+        AnalyticsService.instance.logAnnouncementOpen(
+          announcementId: widget.announcement.id,
+        ),
+      );
+    });
+  }
+
+  /// Snapshot tujuan tombol: host + label in-app/eksternal (#124).
+  /// Host saja - full URL sengaja tidak ditampilkan.
+  String _hostSnapshot(BuildContext context) {
+    final url = Uri.tryParse(announcement.actionUrl ?? '');
+    final host = url?.host.toLowerCase() ?? '';
+    if (host.isEmpty) return '';
+    return widget.isInAppDeepLink
+        ? AppLocalizations.of(context).announcementInAppHost(host)
+        : host;
+  }
+
   Future<void> _openAction(BuildContext context) async {
     final url = Uri.tryParse(announcement.actionUrl ?? '');
     if (url == null || !url.isScheme('https')) return;
-    if (isInAppDeepLink) {
+    if (widget.isInAppDeepLink) {
       // Deep link in-app: route GoRouter (path+query), tanpa keluar app.
       GoRouter.of(
         context,
@@ -100,7 +123,7 @@ class AnnouncementDetailPage extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            isInAppDeepLink
+                            widget.isInAppDeepLink
                                 ? FLucideIcons.link
                                 : FLucideIcons.globe,
                             size: 16,

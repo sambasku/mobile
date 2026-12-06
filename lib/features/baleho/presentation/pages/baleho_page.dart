@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/models/external_link.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/header_action_icon.dart';
 import '../../../../core/widgets/theme_toggle_header_action.dart';
@@ -48,6 +49,13 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
     super.initState();
     _slideIndex = widget.initialSlide.clamp(0, 1);
     _pageController = PageController(initialPage: _slideIndex);
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logBalehoOpen());
+      unawaited(
+        AnalyticsService.instance.logLeaderboardView(source: 'baleho'),
+      );
+    });
   }
 
   @override

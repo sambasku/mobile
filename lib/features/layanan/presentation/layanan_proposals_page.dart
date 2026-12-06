@@ -1,17 +1,26 @@
+import 'dart:async';
+
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../core/services/analytics_service.dart';
 import '../../../l10n/app_localizations.dart';
 import 'layanan_providers.dart';
 
-class LayananProposalsPage extends ConsumerWidget {
+class LayananProposalsPage extends HookConsumerWidget {
   const LayananProposalsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logUsulanLayananOpen());
+      return null;
+    }, const []);
+
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(layananMineProvider);
     return FScaffold(

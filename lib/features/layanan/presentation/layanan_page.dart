@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../core/services/analytics_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
 import '../../explore/domain/entities/region.dart';
@@ -34,6 +35,15 @@ class _LayananPageState extends ConsumerState<LayananPage> {
   String? _category;
   String _q = '';
   Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logLayananListOpen());
+    });
+  }
 
   LayananBrowseQuery get _query => LayananBrowseQuery(
     regionId: _regionId,

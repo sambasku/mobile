@@ -202,20 +202,104 @@ class _ZoomableNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ZoomableNetworkImage(
+      imageUrl: displayImageUrl(url, width: 1200) ?? url,
+      fallbackUrl: url,
+      fallback: const Icon(
+        Icons.broken_image_outlined,
+        color: Colors.white54,
+        size: 48,
+      ),
+    );
+  }
+}
+
+/// Pinch zoom in/out + pan (`InteractiveViewer`).
+class ZoomableNetworkImage extends StatefulWidget {
+  const ZoomableNetworkImage({
+    super.key,
+    required this.imageUrl,
+    this.fallbackUrl,
+    this.fit = BoxFit.contain,
+    this.showLoadingSpinner = true,
+    this.onZoomActiveChanged,
+    this.zoomReportingEnabled = true,
+    this.fallback,
+  });
+
+  final String imageUrl;
+  final String? fallbackUrl;
+  final BoxFit fit;
+  final bool showLoadingSpinner;
+  final ValueChanged<bool>? onZoomActiveChanged;
+  final bool zoomReportingEnabled;
+  final Widget? fallback;
+
+  @override
+  State<ZoomableNetworkImage> createState() => _ZoomableNetworkImageState();
+}
+
+class _ZoomableNetworkImageState extends State<ZoomableNetworkImage> {
+  static const _zoomEpsilon = 1.01;
+
+  late final TransformationController _controller;
+  bool _zoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TransformationController()..addListener(_onTransform);
+  }
+
+  @override
+  void didUpdateWidget(covariant ZoomableNetworkImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.zoomReportingEnabled && oldWidget.zoomReportingEnabled) {
+      _resetZoom(notify: true);
+    } else if (!widget.zoomReportingEnabled) {
+      _resetZoom(notify: false);
+    }
+    if (oldWidget.imageUrl != widget.imageUrl) {
+      _resetZoom(notify: widget.zoomReportingEnabled);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onTransform);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onTransform() {
+    if (!widget.zoomReportingEnabled) return;
+    final scale = _controller.value.getMaxScaleOnAxis();
+    final next = scale > _zoomEpsilon;
+    if (next == _zoomed) return;
+    _zoomed = next;
+    widget.onZoomActiveChanged?.call(next);
+  }
+
+  void _resetZoom({required bool notify}) {
+    _controller.value = Matrix4.identity();
+    if (!_zoomed) return;
+    _zoomed = false;
+    if (notify) widget.onZoomActiveChanged?.call(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return InteractiveViewer(
+      transformationController: _controller,
       minScale: 1,
       maxScale: 5,
       child: SizedBox.expand(
         child: CachedNetworkImageWithFallback(
-          imageUrl: displayImageUrl(url, width: 1200) ?? url,
-          fallbackUrl: url,
-          fit: BoxFit.contain,
-          showLoadingSpinner: true,
-          fallback: const Icon(
-            Icons.broken_image_outlined,
-            color: Colors.white54,
-            size: 48,
-          ),
+          imageUrl: widget.imageUrl,
+          fallbackUrl: widget.fallbackUrl ?? widget.imageUrl,
+          fit: widget.fit,
+          showLoadingSpinner: widget.showLoadingSpinner,
+          fallback: widget.fallback,
         ),
       ),
     );

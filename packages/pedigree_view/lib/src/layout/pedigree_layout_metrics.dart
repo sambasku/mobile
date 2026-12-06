@@ -11,6 +11,15 @@ const double kPedigreeAvatarOuterSize = kPedigreeNodeWidth;
 /// dan garis cerai kelihatan. Saudara tetap lebih rapat.
 const double kPedigreeSpouseGap = 16;
 
+/// Jarak antar kartu saudara kandung (satu unit orang tua yang sama).
+const double kPedigreeSiblingGap = 12;
+
+/// Jarak antar kelompok anak dari unit ortu berbeda (mis. saudara tiri, ibu beda).
+const double kPedigreeParentUnitGap = 32;
+
+/// Jarak antar cabang keluarga (sepupu). Harus lebih lebar dari [kPedigreeParentUnitGap].
+const double kPedigreeCousinFamilyGap = 56;
+
 /// Sisi foto yang dipakai placeholder LOD (zoom jauh).
 const double kPedigreeAvatarSize = kPedigreePhotoHeight;
 

@@ -1,9 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
-import 'package:permission_handler/permission_handler.dart';
-
+import '../../../../shared/utils/microphone_permission.dart';
 import '../../../../shared/utils/permission_helper.dart';
 
 /// Halaman edukasi sebelum dialog izin mikrofon sistem.
@@ -17,43 +18,60 @@ class MicPermissionOnboardingPage extends StatefulWidget {
 }
 
 class _MicPermissionOnboardingPageState
-    extends State<MicPermissionOnboardingPage> {
+    extends State<MicPermissionOnboardingPage> with WidgetsBindingObserver {
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_recheckAfterExternalGrant());
+    }
+  }
+
+  Future<void> _recheckAfterExternalGrant() async {
+    if (_busy || !mounted) return;
+    if (!await isMicrophoneAccessGranted()) return;
+    if (!mounted) return;
+    Navigator.of(context).pop(true);
+  }
 
   Future<void> _continue() async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final current = await Permission.microphone.status;
-      if (!mounted) return;
-
-      if (current.isGranted) {
+      if (await isMicrophoneAccessGranted()) {
+        if (!mounted) return;
         Navigator.of(context).pop(true);
         return;
       }
 
-      if (current.isPermanentlyDenied) {
-        showMicrophonePermissionDeniedDialog(context);
-        return;
-      }
-
-      final status = await Permission.microphone.request();
+      final outcome = await requestMicrophoneAccess();
       if (!mounted) return;
 
-      if (status.isGranted) {
-        Navigator.of(context).pop(true);
-        return;
+      switch (outcome) {
+        case MicrophoneAccessOutcome.granted:
+          Navigator.of(context).pop(true);
+        case MicrophoneAccessOutcome.permanentlyDenied:
+          showMicrophonePermissionDeniedDialog(context);
+          Navigator.of(context).pop(false);
+        case MicrophoneAccessOutcome.denied:
+          showFToast(
+            context: context,
+            title: Text(AppLocalizations.of(context).dictMicPermissionTooltip),
+          );
       }
-
-      if (status.isPermanentlyDenied) {
-        showMicrophonePermissionDeniedDialog(context);
-        return;
-      }
-
-      showFToast(
-        context: context,
-        title: Text(AppLocalizations.of(context).dictMicPermissionTooltip),
-      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }

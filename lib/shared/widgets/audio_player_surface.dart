@@ -2,13 +2,12 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'audio_waveform.dart';
-import 'seeded_audio_peaks.dart';
+import 'smooth_audio_progress_bar.dart';
 
 /// Shell visual seragam untuk semua player audio (detail lemma, pantun,
 /// komentar, chat, diskusi, jinye).
 ///
-/// Layout: waveform bebas di atas (di luar kotak), kontrol play bersih di bawah.
+/// Satu container sekunder: baris kontrol play, lalu bar progress tipis di bawah.
 class AudioPlayerSurface extends StatelessWidget {
   const AudioPlayerSurface({
     super.key,
@@ -26,9 +25,6 @@ class AudioPlayerSurface extends StatelessWidget {
     this.trailing,
     this.progressSemanticsLabel,
     this.onSeek,
-    this.peaks,
-    this.waveformSeed,
-    this.animateBars = true,
   });
 
   final String semanticsLabel;
@@ -46,15 +42,6 @@ class AudioPlayerSurface extends StatelessWidget {
   final String? progressSemanticsLabel;
   final ValueChanged<double>? onSeek;
 
-  /// Peak eksplisit. Null = generate dari [waveformSeed] / [semanticsLabel].
-  final List<double>? peaks;
-
-  /// Seed untuk [seededAudioPeaks] bila [peaks] null.
-  final String? waveformSeed;
-
-  /// Goyangan batang saat play. Matikan bila peak = RMS file asli.
-  final bool animateBars;
-
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -66,42 +53,23 @@ class AudioPlayerSurface extends StatelessWidget {
         ? FLucideIcons.pause
         : FLucideIcons.play;
 
-    final resolvedPeaks =
-        peaks ?? seededAudioPeaks(waveformSeed ?? semanticsLabel);
-    final totalMs = duration.inMilliseconds;
-    // Idle: progress null → siluet batang.
-    // Playing/paused dengan posisi: warnai kiri sebagai scrubber.
-    final double? progress =
-        totalMs > 0 && (isPlaying || position > Duration.zero)
-        ? (position.inMilliseconds / totalMs).clamp(0.0, 1.0)
-        : null;
+    final seekEnabled = canSeek && onSeek != null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (showBar) ...[
-          _WaveformSeekBar(
-            peaks: resolvedPeaks,
-            progress: progress,
-            isPlaying: isPlaying && animateBars,
-            enabled: canSeek && onSeek != null,
-            semanticsLabel: progressSemanticsLabel,
-            onSeek: onSeek,
-          ),
-          const Gap(8),
-        ],
-        Semantics(
-          button: true,
-          label: semanticsLabel,
-          child: Material(
-            color: theme.colors.secondary.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(8),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+    return Material(
+      color: theme.colors.secondary.withValues(alpha: 0.4),
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              button: true,
+              label: semanticsLabel,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(6),
+                onTap: onTap,
                 child: Row(
                   children: [
                     SizedBox(
@@ -136,12 +104,24 @@ class AudioPlayerSurface extends StatelessWidget {
                     ),
                     const Gap(6),
                     Expanded(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.typography.body.xs.copyWith(
-                          fontWeight: FontWeight.w600,
+                      child: AnimatedSwitcher(
+                        duration: disableAnim
+                            ? Duration.zero
+                            : const Duration(milliseconds: 160),
+                        switchInCurve: Curves.easeOut,
+                        switchOutCurve: Curves.easeIn,
+                        transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: child,
+                        ),
+                        child: Text(
+                          label,
+                          key: ValueKey<String>(label),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.xs.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -151,13 +131,23 @@ class AudioPlayerSurface extends StatelessWidget {
                     ],
                     if (timeLabel != null && timeLabel!.isNotEmpty) ...[
                       const Gap(6),
-                      Text(
-                        timeLabel!,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: theme.typography.body.xs.copyWith(
-                          color: theme.colors.mutedForeground,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                      AnimatedSwitcher(
+                        duration: disableAnim
+                            ? Duration.zero
+                            : const Duration(milliseconds: 160),
+                        switchInCurve: Curves.easeOut,
+                        switchOutCurve: Curves.easeIn,
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(opacity: animation, child: child),
+                        child: Text(
+                          timeLabel!,
+                          key: ValueKey<String>(timeLabel!),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: theme.typography.body.xs.copyWith(
+                            color: theme.colors.mutedForeground,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
                     ],
@@ -165,60 +155,41 @@ class AudioPlayerSurface extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _WaveformSeekBar extends StatelessWidget {
-  const _WaveformSeekBar({
-    required this.peaks,
-    required this.progress,
-    required this.isPlaying,
-    required this.enabled,
-    required this.onSeek,
-    this.semanticsLabel,
-  });
-
-  final List<double> peaks;
-  final double? progress;
-  final bool isPlaying;
-  final bool enabled;
-  final ValueChanged<double>? onSeek;
-  final String? semanticsLabel;
-
-  void _seekAt(Offset local, double width) {
-    if (!enabled || onSeek == null || width <= 0) return;
-    onSeek!(local.dx.clamp(0.0, width) / width);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: semanticsLabel,
-      slider: enabled,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: enabled
-                ? (details) => _seekAt(details.localPosition, width)
-                : null,
-            onHorizontalDragUpdate: enabled
-                ? (details) => _seekAt(details.localPosition, width)
-                : null,
-            child: AudioWaveform(
-              peaks: peaks,
-              progress: progress,
-              isPlaying: isPlaying,
-              showTrack: false,
-              height: 40,
+            AnimatedCrossFade(
+              duration: disableAnim
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              sizeCurve: Curves.easeOutCubic,
+              firstCurve: Curves.easeOut,
+              secondCurve: Curves.easeIn,
+              crossFadeState: showBar
+                  ? CrossFadeState.showFirst
+                  : CrossFadeState.showSecond,
+              firstChild: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Gap(6),
+                  SmoothAudioProgressBar(
+                    position: position,
+                    duration: duration,
+                    isPlaying: isPlaying,
+                    color: theme.colors.primary,
+                    trackColor:
+                        theme.colors.mutedForeground.withValues(alpha: 0.25),
+                    enabled: seekEnabled,
+                    semanticsLabel: progressSemanticsLabel,
+                    onSeek: onSeek,
+                  ),
+                ],
+              ),
+              secondChild: const SizedBox(
+                width: double.infinity,
+                height: 0,
+              ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
