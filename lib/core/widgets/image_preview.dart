@@ -11,6 +11,7 @@ import '../../shared/entity_comments/entity_comments_section.dart';
 import '../../shared/entity_comments/photo_love_api.dart';
 import '../../shared/entity_comments/photo_love_providers.dart';
 import '../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../shared/widgets/image_placeholder_256.dart';
 import '../../shared/widgets/image_credit.dart';
 import '../models/image_attribution.dart';
 import '../utils/format_number.dart';
@@ -299,7 +300,7 @@ class _ZoomableNetworkImageState extends State<ZoomableNetworkImage> {
           fallbackUrl: widget.fallbackUrl ?? widget.imageUrl,
           fit: widget.fit,
           showLoadingSpinner: widget.showLoadingSpinner,
-          fallback: widget.fallback,
+          fallback: widget.fallback ?? const ImagePlaceholder256(),
         ),
       ),
     );

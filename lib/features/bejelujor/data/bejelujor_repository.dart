@@ -6,7 +6,6 @@ import 'package:ulid/ulid.dart';
 
 import '../../../shared/utils/compress_image_for_upload.dart';
 import '../domain/bejelujor_graph_rules.dart';
-import '../domain/bejelujor_parent_couple.dart';
 import '../domain/bejelujor_relation_infer.dart';
 import '../domain/bejelujor_living.dart';
 import '../domain/bejelujor_models.dart';
@@ -2742,10 +2741,7 @@ ORDER BY t.updated_at DESC
       for (final row in existing) {
         final p1 = row['p1']?.toString();
         final p2 = row['p2']?.toString();
-        final partners = <String>{
-          if (p1 != null) p1,
-          if (p2 != null) p2,
-        };
+        final partners = <String>{?p1, ?p2};
         if (!partners.contains(anchorParentId)) continue;
         final others = partners.where((id) => id != anchorParentId).toList();
         if (others.isEmpty) continue;
