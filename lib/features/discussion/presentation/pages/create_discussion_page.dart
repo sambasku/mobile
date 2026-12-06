@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -11,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/utils/https_url.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 
 import '../../../../shared/widgets/attachment_images_field.dart';
@@ -46,6 +48,11 @@ class CreateDiscussionPage extends HookConsumerWidget {
     final shareSocialLink = useState(false);
     final pendingAudio = useState<RecordedThreadAudio?>(null);
     final submitting = useState(false);
+
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logDiscussionCreateOpen());
+      return null;
+    }, const []);
 
     useEffect(() {
       if (!autofocus || !isAuth) return null;
@@ -225,6 +232,7 @@ class CreateDiscussionPage extends HookConsumerWidget {
               DiscussionImageRef(url: u.url, providerFileId: u.providerFileId),
           ],
         );
+        unawaited(AnalyticsService.instance.logDiscussionCreateSubmit());
 
         final audio = pendingAudio.value;
         var audioFailed = false;

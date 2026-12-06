@@ -2,7 +2,7 @@ name: sambasku_mobile
 description: "SambasKu : Bahasa & Budaya"
 publish_to: 'none'
 
-version: 1.1.0+85
+version: 1.1.1+88
 
 environment:
   sdk: ^3.14.0

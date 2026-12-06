@@ -111,6 +111,73 @@ static const localeChosen = 'locale_chosen';
   static const voiceLeave = 'voice_leave';
   static const voiceDisconnect = 'voice_disconnect';
   static const voiceJoinFail = 'voice_join_fail';
+
+  static const tuturAdatOpen = 'tutur_adat_open';
+  static const tuturAdatListOpen = 'tutur_adat_list_open';
+  static const tuturAdatContributeOpen = 'tutur_adat_contribute_open';
+  static const tuturAdatContributeSubmit = 'tutur_adat_contribute_submit';
+  static const tuturAdatReportSubmit = 'tutur_adat_report_submit';
+
+  static const encyclopediaOpen = 'encyclopedia_open';
+  static const encyclopediaListOpen = 'encyclopedia_list_open';
+  static const encyclopediaContributeOpen = 'encyclopedia_contribute_open';
+  static const encyclopediaContributeSubmit = 'encyclopedia_contribute_submit';
+
+  static const layananOpen = 'layanan_open';
+  static const layananListOpen = 'layanan_list_open';
+  static const layananContributeOpen = 'layanan_contribute_open';
+  static const layananContributeSubmit = 'layanan_contribute_submit';
+  static const usulanLayananOpen = 'usulan_layanan_open';
+
+  static const communityOpen = 'community_open';
+  static const communityListOpen = 'community_list_open';
+  static const communityContributeOpen = 'community_contribute_open';
+  static const communityContributeSubmit = 'community_contribute_submit';
+  static const usulanCommunityOpen = 'usulan_community_open';
+
+  static const bejelujorHubOpen = 'bejelujor_hub_open';
+  static const bejelujorTreeOpen = 'bejelujor_tree_open';
+  static const bejelujorInviteAccept = 'bejelujor_invite_accept';
+  static const bejelujorInviteUsername = 'bejelujor_invite_username';
+  static const bejelujorInvitesOpen = 'bejelujor_invites_open';
+  static const bejelujorInviteDecline = 'bejelujor_invite_decline';
+  static const bejelujorPersonLink = 'bejelujor_person_link';
+  static const bejelujorPersonUnlink = 'bejelujor_person_unlink';
+  static const bejelujorPersonProfileOpen = 'bejelujor_person_profile_open';
+  static const bejelujorChildReassignCouple =
+      'bejelujor_child_reassign_couple';
+  static const bejelujorSyncManual = 'bejelujor_sync_manual';
+
+  static const karyaOpen = 'karya_open';
+  static const karyaListOpen = 'karya_list_open';
+  static const karyaContributeOpen = 'karya_contribute_open';
+  static const karyaContributeSubmit = 'karya_contribute_submit';
+  static const usulanKaryaOpen = 'usulan_karya_open';
+
+  static const pantunFeedOpen = 'pantun_feed_open';
+  static const permainanListOpen = 'permainan_list_open';
+  static const placeListOpen = 'place_list_open';
+  static const cuisineListOpen = 'cuisine_list_open';
+  static const pinsOpen = 'pins_open';
+
+  static const jinyeOpen = 'jinye_open';
+  static const jinyeCreateOpen = 'jinye_create_open';
+  static const jinyeCreateSubmit = 'jinye_create_submit';
+
+  static const discussionView = 'discussion_view';
+  static const discussionCreateOpen = 'discussion_create_open';
+  static const discussionCreateSubmit = 'discussion_create_submit';
+
+  static const userProfileOpen = 'user_profile_open';
+  static const hotTopicsOpen = 'hot_topics_open';
+  static const announcementOpen = 'announcement_open';
+
+  /// `source`: baleho | weekly.
+  static const leaderboardView = 'leaderboard_view';
+  static const balehoOpen = 'baleho_open';
+
+  static const chatOpen = 'chat_open';
+  static const chatSend = 'chat_send';
 }
 
 /// Abstraksi Firebase Analytics. Page/notifier memanggil ini, bukan
@@ -411,4 +478,173 @@ class AnalyticsService {
   /// Satu lencana dilihat/diketuk. Param identitas: code.
   Future<void> logAchievementBadgeView({required String code}) =>
       log(AnalyticsEvents.achievementBadgeView, params: {'code': code});
+
+  Future<void> logSearchMissListOpen({required String from}) =>
+      log(AnalyticsEvents.searchMissListOpen, params: {'from': from});
+
+  Future<void> logTuturAdatOpen({required String slug}) =>
+      log(AnalyticsEvents.tuturAdatOpen, params: {'slug': slug});
+
+  Future<void> logTuturAdatListOpen() => log(AnalyticsEvents.tuturAdatListOpen);
+
+  Future<void> logTuturAdatContributeOpen() =>
+      log(AnalyticsEvents.tuturAdatContributeOpen);
+
+  Future<void> logTuturAdatContributeSubmit() =>
+      log(AnalyticsEvents.tuturAdatContributeSubmit);
+
+  Future<void> logTuturAdatReportSubmit() =>
+      log(AnalyticsEvents.tuturAdatReportSubmit);
+
+  Future<void> logEncyclopediaOpen({required String slug}) =>
+      log(AnalyticsEvents.encyclopediaOpen, params: {'slug': slug});
+
+  Future<void> logEncyclopediaListOpen() =>
+      log(AnalyticsEvents.encyclopediaListOpen);
+
+  Future<void> logEncyclopediaContributeOpen() =>
+      log(AnalyticsEvents.encyclopediaContributeOpen);
+
+  Future<void> logEncyclopediaContributeSubmit() =>
+      log(AnalyticsEvents.encyclopediaContributeSubmit);
+
+  Future<void> logLayananOpen({required String slug}) =>
+      log(AnalyticsEvents.layananOpen, params: {'slug': slug});
+
+  Future<void> logLayananListOpen() => log(AnalyticsEvents.layananListOpen);
+
+  Future<void> logLayananContributeOpen() =>
+      log(AnalyticsEvents.layananContributeOpen);
+
+  Future<void> logLayananContributeSubmit() =>
+      log(AnalyticsEvents.layananContributeSubmit);
+
+  Future<void> logUsulanLayananOpen() => log(AnalyticsEvents.usulanLayananOpen);
+
+  Future<void> logCommunityOpen({required String slug}) =>
+      log(AnalyticsEvents.communityOpen, params: {'slug': slug});
+
+  Future<void> logCommunityListOpen() => log(AnalyticsEvents.communityListOpen);
+
+  Future<void> logCommunityContributeOpen() =>
+      log(AnalyticsEvents.communityContributeOpen);
+
+  Future<void> logCommunityContributeSubmit() =>
+      log(AnalyticsEvents.communityContributeSubmit);
+
+  Future<void> logUsulanCommunityOpen() =>
+      log(AnalyticsEvents.usulanCommunityOpen);
+
+  Future<void> logBejelujorHubOpen() => log(AnalyticsEvents.bejelujorHubOpen);
+
+  Future<void> logBejelujorTreeOpen({String? treeId}) => log(
+        AnalyticsEvents.bejelujorTreeOpen,
+        params: {if (treeId != null && treeId.isNotEmpty) 'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorInviteAccept() =>
+      log(AnalyticsEvents.bejelujorInviteAccept);
+
+  Future<void> logBejelujorInviteUsername({required String treeId}) => log(
+        AnalyticsEvents.bejelujorInviteUsername,
+        params: {'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorInvitesOpen() =>
+      log(AnalyticsEvents.bejelujorInvitesOpen);
+
+  Future<void> logBejelujorInviteDecline() =>
+      log(AnalyticsEvents.bejelujorInviteDecline);
+
+  Future<void> logBejelujorPersonLink({required String treeId}) => log(
+        AnalyticsEvents.bejelujorPersonLink,
+        params: {'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorPersonUnlink({required String treeId}) => log(
+        AnalyticsEvents.bejelujorPersonUnlink,
+        params: {'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorPersonProfileOpen({required String treeId}) => log(
+        AnalyticsEvents.bejelujorPersonProfileOpen,
+        params: {'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorChildReassignCouple({required String treeId}) =>
+      log(
+        AnalyticsEvents.bejelujorChildReassignCouple,
+        params: {'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorSyncManual({required String treeId}) => log(
+        AnalyticsEvents.bejelujorSyncManual,
+        params: {'tree_id': treeId},
+      );
+
+  Future<void> logKaryaOpen({required String slug}) =>
+      log(AnalyticsEvents.karyaOpen, params: {'slug': slug});
+
+  Future<void> logKaryaListOpen() => log(AnalyticsEvents.karyaListOpen);
+
+  Future<void> logKaryaContributeOpen() =>
+      log(AnalyticsEvents.karyaContributeOpen);
+
+  Future<void> logKaryaContributeSubmit() =>
+      log(AnalyticsEvents.karyaContributeSubmit);
+
+  Future<void> logUsulanKaryaOpen() => log(AnalyticsEvents.usulanKaryaOpen);
+
+  Future<void> logPantunFeedOpen() => log(AnalyticsEvents.pantunFeedOpen);
+
+  Future<void> logPermainanListOpen() =>
+      log(AnalyticsEvents.permainanListOpen);
+
+  Future<void> logPlaceListOpen() => log(AnalyticsEvents.placeListOpen);
+
+  Future<void> logCuisineListOpen() => log(AnalyticsEvents.cuisineListOpen);
+
+  Future<void> logPinsOpen() => log(AnalyticsEvents.pinsOpen);
+
+  Future<void> logJinyeOpen({required String jinyeId}) =>
+      log(AnalyticsEvents.jinyeOpen, params: {'jinye_id': jinyeId});
+
+  Future<void> logJinyeCreateOpen() => log(AnalyticsEvents.jinyeCreateOpen);
+
+  Future<void> logJinyeCreateSubmit() => log(AnalyticsEvents.jinyeCreateSubmit);
+
+  Future<void> logDiscussionView({String? discussionId}) => log(
+        AnalyticsEvents.discussionView,
+        params: {
+          if (discussionId != null && discussionId.isNotEmpty)
+            'discussion_id': discussionId,
+        },
+      );
+
+  Future<void> logDiscussionCreateOpen() =>
+      log(AnalyticsEvents.discussionCreateOpen);
+
+  Future<void> logDiscussionCreateSubmit() =>
+      log(AnalyticsEvents.discussionCreateSubmit);
+
+  Future<void> logUserProfileOpen({required String username}) => log(
+        AnalyticsEvents.userProfileOpen,
+        params: {'username': username},
+      );
+
+  Future<void> logHotTopicsOpen() => log(AnalyticsEvents.hotTopicsOpen);
+
+  Future<void> logAnnouncementOpen({required String announcementId}) => log(
+        AnalyticsEvents.announcementOpen,
+        params: {'announcement_id': announcementId},
+      );
+
+  Future<void> logLeaderboardView({required String source}) =>
+      log(AnalyticsEvents.leaderboardView, params: {'source': source});
+
+  Future<void> logBalehoOpen() => log(AnalyticsEvents.balehoOpen);
+
+  Future<void> logChatOpen() => log(AnalyticsEvents.chatOpen);
+
+  Future<void> logChatSend() => log(AnalyticsEvents.chatSend);
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -6,15 +7,20 @@ import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/user_avatar.dart';
 import '../../../../shared/utils/image_sheet_drawer.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
+import '../../../user_profile/user_profile_router.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/bejelujor_repository.dart';
+import '../../data/bejelujor_sync_api.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_storage_mode.dart';
 import '../../domain/bejelujor_person_timeline.dart';
+import 'bejelujor_child_couple_sheet.dart';
 import 'bejelujor_event_date_field.dart';
 import 'bejelujor_history_sheet.dart';
 import 'bejelujor_person_list_compact.dart';
@@ -573,6 +579,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
             sex: sex.value,
             isLiving: living.value,
             notes: next.notes,
+            linkedUserId: next.linkedUserId,
             layoutDx: next.layoutDx,
             layoutDy: next.layoutDy,
             updatedAt: next.updatedAt,
@@ -1074,6 +1081,13 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                               onChanged: (v) => deathPlace.value = v,
                             ),
                           ],
+                          BejelujorParentCoupleSection(
+                            treeId: treeId,
+                            person: person,
+                            graph: graph,
+                            enabled: !busy.value,
+                            onChanged: onChanged,
+                          ),
                           if (spouses.isNotEmpty) ...[
                             const Gap(8),
                             Text(
@@ -1150,6 +1164,14 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                             initial: contacts,
                             enabled: !busy.value,
                             bind: (reader) => readContacts.value = reader,
+                          ),
+                          const Gap(8),
+                          _PersonProfileLinkSection(
+                            treeId: treeId,
+                            person: person,
+                            graph: graph,
+                            enabled: !busy.value,
+                            onChanged: onChanged,
                           ),
                           const Gap(8),
                         ],
@@ -1263,6 +1285,7 @@ extension _PersonCopy on BejelujorPerson {
     sex: sex,
     isLiving: isLiving,
     notes: notes,
+    linkedUserId: linkedUserId,
     layoutDx: layoutDx,
     layoutDy: layoutDy,
     updatedAt: updatedAt,
@@ -2609,4 +2632,345 @@ class _LifeEventEditor extends HookWidget {
       ],
     );
   }
+}
+
+/// Kaitan person → profil anggota (online; owner/editor edit; semua lihat).
+class _PersonProfileLinkSection extends HookConsumerWidget {
+  const _PersonProfileLinkSection({
+    required this.treeId,
+    required this.person,
+    required this.graph,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String treeId;
+  final BejelujorPerson person;
+  final BejelujorGraphSnapshot graph;
+  final bool enabled;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final online = graph.tree.storageMode == BejelujorStorageMode.online;
+    if (!online) return const SizedBox.shrink();
+
+    final role = graph.tree.myRole;
+    final canEdit = role == 'owner' || role == 'editor';
+    final members = useState<List<BejelujorTreeMember>?>(null);
+    final linkedUserId = useState<String?>(person.linkedUserId);
+    final localBusy = useState(false);
+
+    useEffect(() {
+      linkedUserId.value = person.linkedUserId;
+      return null;
+    }, [person.linkedUserId]);
+
+    useEffect(() {
+      var cancelled = false;
+      () async {
+        try {
+          final api = ref.read(bejelujorSyncApiProvider);
+          final list = await api.listMembers(treeId);
+          if (!cancelled) members.value = list;
+        } catch (_) {
+          if (!cancelled) members.value = const [];
+        }
+      }();
+      return () => cancelled = true;
+    }, [treeId]);
+
+    BejelujorTreeMember? linkedMember;
+    final linkedId = linkedUserId.value;
+    if (linkedId != null && members.value != null) {
+      for (final m in members.value!) {
+        if (m.userId == linkedId) {
+          linkedMember = m;
+          break;
+        }
+      }
+    }
+    final username = linkedMember?.username;
+    final display =
+        linkedMember?.displayName ?? username ?? linkedId;
+
+    Future<void> linkTo(BejelujorTreeMember member) async {
+      localBusy.value = true;
+      try {
+        final api = ref.read(bejelujorSyncApiProvider);
+        final rev = await api.linkPersonUser(
+          treeId: treeId,
+          personId: person.id,
+          userId: member.userId,
+        );
+        final repo = await ref.read(bejelujorRepositoryProvider.future);
+        await repo.setPersonLinkedUserId(
+          treeId: treeId,
+          personId: person.id,
+          linkedUserId: member.userId,
+        );
+        await repo.setRemoteRev(treeId, rev);
+        linkedUserId.value = member.userId;
+        members.value = [
+          for (final m in members.value ?? const <BejelujorTreeMember>[])
+            BejelujorTreeMember(
+              userId: m.userId,
+              role: m.role,
+              joinedAt: m.joinedAt,
+              username: m.username,
+              displayName: m.displayName,
+              avatarUrl: m.avatarUrl,
+              linkedPersonId: m.userId == member.userId
+                  ? person.id
+                  : (m.linkedPersonId == person.id ? null : m.linkedPersonId),
+            ),
+        ];
+        unawaited(
+          AnalyticsService.instance.logBejelujorPersonLink(treeId: treeId),
+        );
+        if (context.mounted) {
+          showFToast(
+            context: context,
+            title: Text(l10n.bejelujorPersonProfileLinkDone),
+          );
+        }
+        onChanged();
+      } catch (_) {
+        if (context.mounted) {
+          await showAppErrorSheet(
+            context,
+            message: l10n.bejelujorPersonProfileError,
+          );
+        }
+      } finally {
+        if (context.mounted) localBusy.value = false;
+      }
+    }
+
+    Future<void> unlink() async {
+      localBusy.value = true;
+      try {
+        final api = ref.read(bejelujorSyncApiProvider);
+        final rev = await api.unlinkPersonUser(
+          treeId: treeId,
+          personId: person.id,
+        );
+        final repo = await ref.read(bejelujorRepositoryProvider.future);
+        await repo.setPersonLinkedUserId(
+          treeId: treeId,
+          personId: person.id,
+          linkedUserId: null,
+        );
+        await repo.setRemoteRev(treeId, rev);
+        linkedUserId.value = null;
+        members.value = [
+          for (final m in members.value ?? const <BejelujorTreeMember>[])
+            BejelujorTreeMember(
+              userId: m.userId,
+              role: m.role,
+              joinedAt: m.joinedAt,
+              username: m.username,
+              displayName: m.displayName,
+              avatarUrl: m.avatarUrl,
+              linkedPersonId: m.linkedPersonId == person.id
+                  ? null
+                  : m.linkedPersonId,
+            ),
+        ];
+        unawaited(
+          AnalyticsService.instance.logBejelujorPersonUnlink(treeId: treeId),
+        );
+        if (context.mounted) {
+          showFToast(
+            context: context,
+            title: Text(l10n.bejelujorPersonProfileUnlinkDone),
+          );
+        }
+        onChanged();
+      } catch (_) {
+        if (context.mounted) {
+          await showAppErrorSheet(
+            context,
+            message: l10n.bejelujorPersonProfileError,
+          );
+        }
+      } finally {
+        if (context.mounted) localBusy.value = false;
+      }
+    }
+
+    Future<void> pickMember() async {
+      final list = members.value;
+      if (list == null) return;
+      final available = [
+        for (final m in list)
+          if (m.linkedPersonId == null || m.linkedPersonId == person.id) m,
+      ];
+      if (available.isEmpty) {
+        if (context.mounted) {
+          showFToast(
+            context: context,
+            title: Text(l10n.bejelujorPersonProfileEmptyMembers),
+          );
+        }
+        return;
+      }
+      final picked = await showModalBottomSheet<BejelujorTreeMember>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          final theme = sheetContext.theme;
+          final media = MediaQuery.of(sheetContext);
+          final height = media.size.height * 0.78;
+          return Padding(
+            padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+            child: SizedBox(
+              height: height,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+                    child: Row(
+                      children: [
+                        Icon(
+                          FLucideIcons.link,
+                          size: 18,
+                          color: theme.colors.primary,
+                        ),
+                        const Gap(8),
+                        Expanded(
+                          child: Text(
+                            l10n.bejelujorPersonProfilePickTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.typography.body.lg.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        FButton(
+                          variant: FButtonVariant.ghost,
+                          onPress: () => Navigator.pop(sheetContext),
+                          child: const Icon(FLucideIcons.x, size: 18),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: FTileGroup.builder(
+                      count: available.length,
+                      tileBuilder: (context, index) {
+                        final m = available[index];
+                        return FTile(
+                          prefix: UserAvatar(
+                            name: m.displayName ?? m.username,
+                            imageUrl: m.avatarUrl,
+                            userId: m.userId,
+                            username: m.username,
+                            size: 32,
+                          ),
+                          title: Text(
+                            _memberPickTitle(l10n, m),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: _memberPickSubtitle(l10n, m),
+                          onPress: () => Navigator.pop(sheetContext, m),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+      if (picked != null) await linkTo(picked);
+    }
+
+    final actionBusy = !enabled || localBusy.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.bejelujorPersonProfileSection,
+          style: context.theme.typography.body.sm.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const Gap(8),
+        FTileGroup(
+          children: [
+            if (linkedId != null)
+              FTile(
+                title: Text(
+                  username != null
+                      ? l10n.bejelujorPersonProfileLinked(username)
+                      : (display ?? linkedId),
+                ),
+                subtitle: Text(l10n.bejelujorPersonProfileOpen),
+                onPress: actionBusy || username == null
+                    ? null
+                    : () {
+                        unawaited(
+                          AnalyticsService.instance
+                              .logBejelujorPersonProfileOpen(treeId: treeId),
+                        );
+                        UserProfileRouter.open(
+                          context,
+                          username,
+                          displayName: linkedMember?.displayName,
+                        );
+                      },
+              ),
+            if (linkedId != null && canEdit)
+              FTile(
+                title: Text(l10n.bejelujorPersonProfileUnlink),
+                onPress: actionBusy ? null : unlink,
+              ),
+            if (linkedId == null && canEdit)
+              FTile(
+                title: Text(l10n.bejelujorPersonProfileLink),
+                onPress: actionBusy || members.value == null
+                    ? null
+                    : pickMember,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+String _roleLabelSheet(AppLocalizations l10n, String role) => switch (role) {
+  'owner' => l10n.bejelujorMembersRoleOwner,
+  'editor' => l10n.bejelujorMembersRoleEditor,
+  'viewer' => l10n.bejelujorMembersRoleViewer,
+  _ => role,
+};
+
+String _memberPickTitle(AppLocalizations l10n, BejelujorTreeMember m) {
+  final name = m.displayName?.trim();
+  if (name != null && name.isNotEmpty) return name;
+  final user = m.username?.trim();
+  if (user != null && user.isNotEmpty) return user;
+  return _roleLabelSheet(l10n, m.role);
+}
+
+Widget _memberPickSubtitle(AppLocalizations l10n, BejelujorTreeMember m) {
+  final user = m.username?.trim();
+  final role = _roleLabelSheet(l10n, m.role);
+  if (user != null && user.isNotEmpty) {
+    return Text(
+      '@$user · $role',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+  return Text(role);
 }

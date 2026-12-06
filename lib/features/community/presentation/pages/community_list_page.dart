@@ -9,6 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../about/about_router.dart';
 import '../../../explore/explore_router.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
     show OverlapAboveBox, ProfileBarClearanceHeader;
@@ -34,6 +35,15 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
   var _query = '';
   Timer? _debounce;
   final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logCommunityListOpen());
+    });
+  }
 
   @override
   void dispose() {

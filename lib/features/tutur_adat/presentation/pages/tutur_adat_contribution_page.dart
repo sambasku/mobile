@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -120,6 +121,10 @@ class _TuturAdatContributionPageState
     watchDraftControllers([_titleController, _tagsController]);
     unawaited(loadLocalDraft());
     WidgetsBinding.instance.addPostFrameCallback((_) => _ensureAuth());
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logTuturAdatContributeOpen());
+    });
   }
 
   Future<void> _ensureAuth() async {
@@ -267,6 +272,7 @@ class _TuturAdatContributionPageState
     setState(() => _submitting = true);
     try {
       await ref.read(tuturAdatRepositoryProvider).submitContribution(payload);
+      unawaited(AnalyticsService.instance.logTuturAdatContributeSubmit());
       await commitLocalDraft();
       if (!mounted) return;
       ref.invalidate(myTuturAdatContributionsProvider);

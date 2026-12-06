@@ -50,11 +50,34 @@ class _FakeApi implements BejelujorSyncApi {
   Future<BejelujorTreeInvite> createInvite({
     required String treeId,
     required String role,
+    String? username,
   }) =>
       throw UnimplementedError();
 
   @override
+  Future<List<BejelujorPendingInvite>> listPendingInvites() =>
+      throw UnimplementedError();
+
+  @override
   Future<({String treeId, String role})> acceptInvite(String token) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> declineInvite(String token) => throw UnimplementedError();
+
+  @override
+  Future<int> linkPersonUser({
+    required String treeId,
+    required String personId,
+    required String userId,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<int> unlinkPersonUser({
+    required String treeId,
+    required String personId,
+  }) =>
       throw UnimplementedError();
 
   @override

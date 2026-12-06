@@ -6,6 +6,7 @@ import 'package:ulid/ulid.dart';
 
 import '../../../shared/utils/compress_image_for_upload.dart';
 import '../domain/bejelujor_graph_rules.dart';
+import '../domain/bejelujor_relation_infer.dart';
 import '../domain/bejelujor_living.dart';
 import '../domain/bejelujor_models.dart';
 import '../domain/bejelujor_storage_mode.dart';
@@ -1592,6 +1593,35 @@ ORDER BY t.updated_at DESC
     await _touchTree(treeId);
   }
 
+  /// Set lokal saja (server-managed via REST). Tidak enqueue sync op.
+  Future<void> setPersonLinkedUserId({
+    required String treeId,
+    required String personId,
+    required String? linkedUserId,
+  }) async {
+    final now = _nowIso();
+    await _raw.update(
+      'persons',
+      {
+        'linked_user_id': linkedUserId,
+        'updated_at': now,
+      },
+      where: 'id = ? AND tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [personId, treeId],
+    );
+    await _touchTree(treeId);
+  }
+
+  /// Ikuti bump rev dari REST link/unlink supaya pull berikutnya tidak mundur.
+  Future<void> setRemoteRev(String treeId, int rev) async {
+    await _raw.update(
+      'trees',
+      {'remote_rev': rev, 'updated_at': _nowIso()},
+      where: 'id = ?',
+      whereArgs: [treeId],
+    );
+  }
+
   Future<BejelujorPerson> upsertPerson(BejelujorPerson person) async {
     final now = _nowIso();
     final values = <String, Object?>{
@@ -2548,15 +2578,10 @@ ORDER BY t.updated_at DESC
       _ => false,
     };
 
-    BejelujorSex sexForNew() => switch (role) {
-      BejelujorRelationRole.husband ||
-      BejelujorRelationRole.son ||
-      BejelujorRelationRole.brother => BejelujorSex.male,
-      BejelujorRelationRole.wife ||
-      BejelujorRelationRole.daughter ||
-      BejelujorRelationRole.sister => BejelujorSex.female,
-      _ => newPersonSex ?? BejelujorSex.unknown,
-    };
+    final resolvedSex = resolveSexForNewRelation(
+      role: role,
+      chosenSex: newPersonSex,
+    );
 
     final targetId = existingPersonId ?? _newId();
     final now = _nowIso();
@@ -2567,7 +2592,7 @@ ORDER BY t.updated_at DESC
           'id': targetId,
           'tree_id': treeId,
           'name': newPersonName?.trim(),
-          'sex': sexForNew().wire,
+          'sex': resolvedSex.wire,
           'updated_at': now,
         });
         await _enqueue(
@@ -2576,7 +2601,7 @@ ORDER BY t.updated_at DESC
           entity: 'person',
           entityKey: targetId,
           action: 'upsert',
-          fields: {'name': newPersonName?.trim(), 'sex': sexForNew().wire},
+          fields: {'name': newPersonName?.trim(), 'sex': resolvedSex.wire},
         );
       } else {
         final rows = await txn.query(
@@ -2586,6 +2611,27 @@ ORDER BY t.updated_at DESC
           limit: 1,
         );
         if (rows.isEmpty) throw StateError('orang tidak ada di tree ini');
+        final existingSex = BejelujorSexWire.parse(rows.first['sex'] as String?);
+        if (sexConflictsWithRole(existingSex, role)) {
+          throw BejelujorGraphException.sexRoleMismatch();
+        }
+        final inferred = inferSexForRelationRole(role);
+        if (inferred != null && existingSex == BejelujorSex.unknown) {
+          await txn.update(
+            'persons',
+            {'sex': inferred.wire, 'updated_at': now},
+            where: 'id = ?',
+            whereArgs: [targetId],
+          );
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'person',
+            entityKey: targetId,
+            action: 'upsert',
+            fields: {'sex': inferred.wire},
+          );
+        }
       }
 
       if (isSpouseRole) {
@@ -2650,6 +2696,85 @@ ORDER BY t.updated_at DESC
 
     await _touchTree(treeId);
     return (await _getPerson(targetId))!;
+  }
+
+  /// Pindahkan anak ke family pasangan ortu lain (poligami).
+  Future<void> reassignChildToParentCouple({
+    required String treeId,
+    required String childId,
+    required String anchorParentId,
+    required String coParentId,
+  }) async {
+    if (childId == anchorParentId || childId == coParentId) {
+      throw BejelujorGraphException.selfLink();
+    }
+    final graph = await loadGraph(treeId);
+    if (bejelujorWouldCreateParentCycle(
+      childId: childId,
+      proposedParentId: anchorParentId,
+      families: graph.families,
+      childrenLinks: graph.children,
+    )) {
+      throw BejelujorGraphException.cycle();
+    }
+
+    final coupleExists = graph.families.any((f) {
+      if (f.partner1Id == null || f.partner2Id == null) return false;
+      final partners = {f.partner1Id!, f.partner2Id!};
+      return partners.contains(anchorParentId) && partners.contains(coParentId);
+    });
+    if (!coupleExists) {
+      throw StateError('pasangan ortu tidak ada di tree ini');
+    }
+
+    final now = _nowIso();
+    await _raw.transaction((txn) async {
+      final existing = await txn.rawQuery(
+        '''
+        SELECT fc.family_id AS fid, f.partner1_id AS p1, f.partner2_id AS p2
+        FROM family_children fc
+        INNER JOIN families f ON f.id = fc.family_id
+        WHERE fc.person_id = ? AND f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
+        ''',
+        [childId, treeId],
+      );
+      for (final row in existing) {
+        final p1 = row['p1']?.toString();
+        final p2 = row['p2']?.toString();
+        final partners = <String>{?p1, ?p2};
+        if (!partners.contains(anchorParentId)) continue;
+        final others = partners.where((id) => id != anchorParentId).toList();
+        if (others.isEmpty) continue;
+        if (others.single == coParentId) continue;
+        final fid = row['fid']!.toString();
+        await txn.delete(
+          'family_children',
+          where: 'family_id = ? AND person_id = ?',
+          whereArgs: [fid, childId],
+        );
+        await _enqueue(
+          txn,
+          treeId: treeId,
+          entity: 'family_child',
+          entityKey: '$fid|$childId',
+          action: 'delete',
+        );
+      }
+
+      await _linkChild(
+        txn: txn,
+        treeId: treeId,
+        parentId: anchorParentId,
+        childId: childId,
+        coParentId: coParentId,
+        pedigree: BejelujorPedigree.birth,
+        now: now,
+        graph: graph,
+        skipChildOtherMarriageCheck: true,
+      );
+    });
+
+    await _touchTree(treeId);
   }
 
   Future<void> _linkSpouse({
@@ -2802,6 +2927,7 @@ ORDER BY t.updated_at DESC
     required BejelujorPedigree pedigree,
     required String now,
     required BejelujorGraphSnapshot graph,
+    bool skipChildOtherMarriageCheck = false,
   }) async {
     if (parentId == childId) throw BejelujorGraphException.selfLink();
 
@@ -2814,7 +2940,7 @@ ORDER BY t.updated_at DESC
       throw BejelujorGraphException.cycle();
     }
 
-    if (coParentId != null) {
+    if (!skipChildOtherMarriageCheck && coParentId != null) {
       final existing = await txn.rawQuery(
         '''
         SELECT f.partner1_id AS p1, f.partner2_id AS p2
@@ -3391,6 +3517,7 @@ WHERE f.tree_id = ? AND fc.deleted_at IS NULL AND f.deleted_at IS NULL
     sex: BejelujorSexWire.parse(row['sex']?.toString()),
     isLiving: row['is_living'] == null ? null : (row['is_living'] as int) == 1,
     notes: row['notes']?.toString(),
+    linkedUserId: row['linked_user_id']?.toString(),
     layoutDx: row['layout_dx'] as double?,
     layoutDy: row['layout_dy'] as double?,
     updatedAt: row['updated_at']!.toString(),
@@ -3507,6 +3634,9 @@ class BejelujorGraphException implements Exception {
   factory BejelujorGraphException.childOtherMarriage() =>
       BejelujorGraphException('CHILD_OTHER_MARRIAGE');
 
+  factory BejelujorGraphException.sexRoleMismatch() =>
+      BejelujorGraphException('SEX_ROLE_MISMATCH');
+
   final String code;
 
   @override
@@ -3541,6 +3671,7 @@ extension on BejelujorPerson {
     sex: sex,
     isLiving: isLiving,
     notes: notes,
+    linkedUserId: linkedUserId,
     layoutDx: layoutDx,
     layoutDy: layoutDy,
     updatedAt: updatedAt,

@@ -54,6 +54,15 @@ String? nativeAppPathFromPublicWebUri(Uri uri) {
   final segments = uri.pathSegments;
   if (segments.isEmpty) return null;
 
+  // Undangan silsilah: URL web `bejelujur`, rute app `bejelujor`.
+  // API emit `https://sambasku.com/bejelujur/invite/:token` (tanpa locale).
+  if (segments.length == 3 &&
+      segments[0] == 'bejelujur' &&
+      segments[1] == 'invite' &&
+      segments[2].isNotEmpty) {
+    return '/bejelujor/invite/${Uri.encodeComponent(segments[2])}';
+  }
+
   if (segments.length == 2 &&
       _publicEntitySegments.contains(segments[0])) {
     return _nativePathForEntity(segments[0], segments[1]);

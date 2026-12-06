@@ -160,11 +160,19 @@ class BejelujorTreeMember {
     required this.userId,
     required this.role,
     required this.joinedAt,
+    this.username,
+    this.displayName,
+    this.avatarUrl,
+    this.linkedPersonId,
   });
 
   final String userId;
   final String role;
   final String joinedAt;
+  final String? username;
+  final String? displayName;
+  final String? avatarUrl;
+  final String? linkedPersonId;
 }
 
 class BejelujorTreeInvite {
@@ -173,12 +181,42 @@ class BejelujorTreeInvite {
     required this.role,
     required this.expiresAt,
     required this.url,
+    this.inviteeUserId,
   });
 
   final String token;
   final String role;
   final String expiresAt;
   final String url;
+  final String? inviteeUserId;
+}
+
+class BejelujorPendingInvite {
+  const BejelujorPendingInvite({
+    required this.token,
+    required this.role,
+    required this.treeId,
+    required this.treeTitle,
+    required this.createdAt,
+    required this.expiresAt,
+    required this.url,
+    this.inviterUserId,
+    this.inviterUsername,
+    this.inviterDisplayName,
+    this.inviterAvatarUrl,
+  });
+
+  final String token;
+  final String role;
+  final String treeId;
+  final String treeTitle;
+  final String createdAt;
+  final String expiresAt;
+  final String url;
+  final String? inviterUserId;
+  final String? inviterUsername;
+  final String? inviterDisplayName;
+  final String? inviterAvatarUrl;
 }
 
 /// Klien `/api/v1/bejelujor/trees`. Error dipetakan ke [BejelujorSyncException].
@@ -306,17 +344,50 @@ class BejelujorSyncApi {
               userId: (m as Map)['user_id'] as String,
               role: m['role'] as String,
               joinedAt: m['joined_at'] as String? ?? '',
+              username: m['username'] as String?,
+              displayName: m['display_name'] as String?,
+              avatarUrl: m['avatar_url'] as String?,
+              linkedPersonId: m['linked_person_id'] as String?,
             ),
         ];
       });
 
+  /// Kaitkan person ke anggota aktif. Return rev pohon setelah bump.
+  Future<int> linkPersonUser({
+    required String treeId,
+    required String personId,
+    required String userId,
+  }) => _guard(() async {
+    final res = await _dio.put<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/persons/${_id(personId)}/linked-user',
+      data: {'user_id': userId},
+    );
+    return (_data(res)['rev'] as num).toInt();
+  });
+
+  Future<int> unlinkPersonUser({
+    required String treeId,
+    required String personId,
+  }) => _guard(() async {
+    final res = await _dio.delete<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/persons/${_id(personId)}/linked-user',
+    );
+    return (_data(res)['rev'] as num).toInt();
+  });
+
   Future<BejelujorTreeInvite> createInvite({
     required String treeId,
     required String role,
+    String? username,
   }) => _guard(() async {
+    final body = <String, Object?>{
+      'role': role,
+      if (username != null && username.trim().isNotEmpty)
+        'username': username.trim().replaceFirst(RegExp(r'^@'), ''),
+    };
     final res = await _dio.post<Map<String, dynamic>>(
       '$_base/trees/${_id(treeId)}/invites',
-      data: {'role': role},
+      data: body,
     );
     final data = _data(res);
     return BejelujorTreeInvite(
@@ -324,8 +395,37 @@ class BejelujorSyncApi {
       role: data['role'] as String,
       expiresAt: data['expires_at'] as String,
       url: data['url'] as String,
+      inviteeUserId: data['invitee_user_id'] as String?,
     );
   });
+
+  Future<List<BejelujorPendingInvite>> listPendingInvites() =>
+      _guard(() async {
+        final res = await _dio.get<Map<String, dynamic>>(
+          '$_base/invites/pending',
+        );
+        final invites = _data(res)['invites'];
+        if (invites is! List) throw BejelujorSyncException('INVALID_RESPONSE');
+        return [
+          for (final raw in invites)
+            BejelujorPendingInvite(
+              token: (raw as Map)['token'] as String,
+              role: raw['role'] as String,
+              treeId: raw['tree_id'] as String,
+              treeTitle: raw['tree_title'] as String? ?? '',
+              createdAt: raw['created_at'] as String? ?? '',
+              expiresAt: raw['expires_at'] as String? ?? '',
+              url: raw['url'] as String? ?? '',
+              inviterUserId: (raw['invited_by'] as Map?)?['user_id'] as String?,
+              inviterUsername:
+                  (raw['invited_by'] as Map?)?['username'] as String?,
+              inviterDisplayName:
+                  (raw['invited_by'] as Map?)?['display_name'] as String?,
+              inviterAvatarUrl:
+                  (raw['invited_by'] as Map?)?['avatar_url'] as String?,
+            ),
+        ];
+      });
 
   Future<({String treeId, String role})> acceptInvite(String token) =>
       _guard(() async {
@@ -338,6 +438,12 @@ class BejelujorSyncApi {
           role: data['role'] as String,
         );
       });
+
+  Future<void> declineInvite(String token) => _guard(() async {
+    await _dio.post<Map<String, dynamic>>(
+      '$_base/invites/${_id(token)}/decline',
+    );
+  });
 
   Future<void> revokeMember({
     required String treeId,

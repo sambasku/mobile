@@ -1,16 +1,25 @@
+import 'dart:async';
+
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../karya_providers.dart';
 
-class KaryaProposalsPage extends ConsumerWidget {
+class KaryaProposalsPage extends HookConsumerWidget {
   const KaryaProposalsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logUsulanKaryaOpen());
+      return null;
+    }, const []);
+
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(karyaMineProvider);
     return FScaffold(

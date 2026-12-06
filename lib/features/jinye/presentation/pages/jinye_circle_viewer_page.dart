@@ -1,15 +1,17 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart'
-    show Brightness, Color, Theme, showModalBottomSheet;
+  show AnnotatedRegion, Brightness, Color, Colors, Theme, showModalBottomSheet;
 import 'package:skeletonizer/skeletonizer.dart';
 
-import '../../../../core/theme/f_colors_x.dart';
+import '../../../../core/widgets/image_preview.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -38,6 +40,9 @@ int _jinyeFrameCount(JinyeItem? detail) {
   final n = _jinyeDisplayImageUrls(detail).length;
   return n == 0 ? 1 : n;
 }
+
+/// Semua orientasi: contain + blur. `cover` hanya fallback bila probe dimensi gagal.
+bool _jinyePhotoUseLetterbox(double width, double height) => true;
 
 class JinyeCircleViewerEntry {
   const JinyeCircleViewerEntry({
@@ -89,9 +94,18 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
   /// Offset tarik ke bawah untuk dismiss.
   double _pullDy = 0;
 
+  /// Pinch zoom aktif: jangan tap prev/next atau swipe dismiss.
+  bool _photoPinchZoomed = false;
+
   List<JinyeCircleViewerEntry> get _entries => widget.args.entries;
 
+  void _onPhotoZoomActiveChanged(bool zoomed) {
+    if (_photoPinchZoomed == zoomed) return;
+    setState(() => _photoPinchZoomed = zoomed);
+  }
+
   void _onPullUpdate(DragUpdateDetails details) {
+    if (_photoPinchZoomed) return;
     final dy = details.delta.dy;
     if (dy == 0) return;
     // Swipe turun mulai terdengar = stop audio dulu.
@@ -263,7 +277,10 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (_entries.isEmpty) {
-      return FScaffold(child: Center(child: Text(l10n.jinyeDetailLoadFailed)));
+      return FScaffold(
+        childPad: false,
+        child: Center(child: Text(l10n.jinyeDetailLoadFailed)),
+      );
     }
     final entry = _entries[_index];
     final auth = ref.watch(authStatusProvider).value;
@@ -279,43 +296,65 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
         ?.value;
     final frameCount = _jinyeFrameCount(currentDetail);
     final imageIndex = _imageIndex.clamp(0, frameCount - 1);
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
     final topPad = MediaQuery.paddingOf(context).top + 52;
-    // Footer chip ~40px + gap ke konten.
-    final bottomPad = bottomInset + 48;
+    final detailAsync = ref.watch(jinyeDetailProvider(entry.jinyeId));
 
     // GestureDetector induk mengklaim vertical drag (onVerticalDragStart
     // wajib ada) supaya menang arena vs PageView horizontal. Seluruh UI
     // ikut Transform supaya swipe turun terasa dari area mana pun.
-    return StopThreadAudioOnLeave(
-      child: FScaffold(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onVerticalDragStart: (_) {},
-          onVerticalDragUpdate: _onPullUpdate,
-          onVerticalDragEnd: _onPullEnd,
-          onVerticalDragCancel: () => setState(() => _pullDy = 0),
-          onTapUp: (event) {
-            if (_pullDy > 16) return;
-            final width = MediaQuery.sizeOf(context).width;
-            if (event.localPosition.dx < width * 0.35) {
-              _prev();
-            } else {
-              _next();
-            }
-          },
-          child: Transform.translate(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: StopThreadAudioOnLeave(
+        child: FScaffold(
+          childPad: false,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragStart: (_) {},
+            onVerticalDragUpdate: _onPullUpdate,
+            onVerticalDragEnd: _onPullEnd,
+            onVerticalDragCancel: () {
+              if (_photoPinchZoomed) return;
+              setState(() => _pullDy = 0);
+            },
+            onTapUp: (event) {
+              if (_photoPinchZoomed || _pullDy > 16) return;
+              final width = MediaQuery.sizeOf(context).width;
+              if (event.localPosition.dx < width * 0.35) {
+                _prev();
+              } else {
+                _next();
+              }
+            },
+            child: Transform.translate(
             offset: Offset(0, _pullDy),
             child: Opacity(
               opacity: (1 - (_pullDy / 360)).clamp(0.4, 1.0),
               child: Stack(
                 children: [
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: MediaQuery.paddingOf(context).top + 88,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.55),
+                            Colors.black.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                   Positioned.fill(
                     child: PageView.builder(
                       controller: _pageController,
                       itemCount: _entries.length,
                       onPageChanged: _onPageChanged,
-                      physics: _pullDy > 0
+                      physics: _pullDy > 0 || _photoPinchZoomed
                           ? const NeverScrollableScrollPhysics()
                           : const BouncingScrollPhysics(
                               parent: PageScrollPhysics(),
@@ -325,8 +364,9 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
                         return _JinyeCirclePageBody(
                           jinyeId: pageEntry.jinyeId,
                           topPad: topPad,
-                          bottomPad: bottomPad,
                           imageIndex: pageIndex == _index ? imageIndex : 0,
+                          zoomReportingEnabled: pageIndex == _index,
+                          onPhotoZoomActiveChanged: _onPhotoZoomActiveChanged,
                         );
                       },
                     ),
@@ -374,52 +414,65 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
                     ),
                   ),
                   Positioned(
-                    left: 10,
-                    right: 10,
-                    bottom: bottomInset + 8,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _FooterChip(
-                          icon: FLucideIcons.maximize2,
-                          semanticsLabel: l10n.jinyeCircleViewJinye,
-                          onTap: () {
-                            _stopAudio();
-                            context.push(JinyeRouter.detailPath(entry.jinyeId));
-                          },
-                        ),
-                        const Gap(12),
-                        _FooterChip(
-                          icon: FLucideIcons.messageSquare,
-                          semanticsLabel: l10n.jinyeCircleComment,
-                          onTap: () {
-                            _stopAudio();
-                            unawaited(
-                              showEntityCommentsSheet(
-                                context,
-                                target: EntityCommentTarget.jinye,
-                                entityId: entry.jinyeId,
-                                autofocusComposer: true,
-                              ),
-                            );
-                          },
-                        ),
-                        if (isOwn) ...[
-                          const Gap(12),
-                          _FooterChip(
-                            icon: FLucideIcons.plus,
-                            semanticsLabel: l10n.jinyeCircleCreateNew,
-                            onTap: () {
-                              if (!isAuth) {
-                                context.push('/login');
-                                return;
-                              }
-                              _stopAudio();
-                              context.push(JinyeRouter.create.path);
-                            },
-                          ),
-                        ],
-                      ],
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: detailAsync.when(
+                      data: (detail) => _JinyeCircleBottomChrome(
+                        detail: detail,
+                        isOwn: isOwn,
+                        onOpenDetail: () {
+                          _stopAudio();
+                          context.push(JinyeRouter.detailPath(entry.jinyeId));
+                        },
+                        onOpenComments: () {
+                          _stopAudio();
+                          unawaited(
+                            showEntityCommentsSheet(
+                              context,
+                              target: EntityCommentTarget.jinye,
+                              entityId: entry.jinyeId,
+                              autofocusComposer: true,
+                            ),
+                          );
+                        },
+                        onCreateNew: () {
+                          if (!isAuth) {
+                            context.push('/login');
+                            return;
+                          }
+                          _stopAudio();
+                          context.push(JinyeRouter.create.path);
+                        },
+                      ),
+                      loading: () => _JinyeCircleBottomChrome(
+                        detail: null,
+                        isOwn: isOwn,
+                        onOpenDetail: () {
+                          _stopAudio();
+                          context.push(JinyeRouter.detailPath(entry.jinyeId));
+                        },
+                        onOpenComments: () {
+                          _stopAudio();
+                          unawaited(
+                            showEntityCommentsSheet(
+                              context,
+                              target: EntityCommentTarget.jinye,
+                              entityId: entry.jinyeId,
+                              autofocusComposer: true,
+                            ),
+                          );
+                        },
+                        onCreateNew: () {
+                          if (!isAuth) {
+                            context.push('/login');
+                            return;
+                          }
+                          _stopAudio();
+                          context.push(JinyeRouter.create.path);
+                        },
+                      ),
+                      error: (_, _) => const SizedBox.shrink(),
                     ),
                   ),
                 ],
@@ -428,6 +481,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage> {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -436,58 +490,40 @@ class _JinyeCirclePageBody extends ConsumerWidget {
   const _JinyeCirclePageBody({
     required this.jinyeId,
     required this.topPad,
-    required this.bottomPad,
     required this.imageIndex,
+    required this.zoomReportingEnabled,
+    required this.onPhotoZoomActiveChanged,
   });
 
   final String jinyeId;
   final double topPad;
-  final double bottomPad;
   final int imageIndex;
+  final bool zoomReportingEnabled;
+  final ValueChanged<bool> onPhotoZoomActiveChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
     final detailAsync = ref.watch(jinyeDetailProvider(jinyeId));
 
     return detailAsync.when(
       data: (detail) {
         final urls = _jinyeDisplayImageUrls(detail);
         final body = detail.body.trim();
-        final audio = detail.audio;
-        // Ganti frame (tap kiri/kanan) HANYA ganti foto.
-        // Caption + VN di luar slot foto - props tetap, tidak ikut imageIndex.
         return ColoredBox(
-          color: theme.colors.background,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(12, topPad, 12, bottomPad),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _JinyeCirclePhotoStage(
-                    urls: urls,
-                    imageIndex: imageIndex,
-                    bodyFallback: body,
-                    emptyLabel: l10n.jinyePreviewEmpty,
-                  ),
-                ),
-                _JinyeCircleCaptionAudio(
-                  key: ValueKey('chrome-${detail.id}'),
-                  showCaption: urls.isNotEmpty && body.isNotEmpty,
-                  body: body,
-                  audioUrl: detail.hasAudio ? audio?.url : null,
-                  audioId: 'jinye:${detail.id}',
-                  durationMs: audio?.durationMs,
-                ),
-              ],
-            ),
+          color: Colors.black,
+          child: _JinyeCirclePhotoStage(
+            urls: urls,
+            imageIndex: imageIndex,
+            bodyFallback: body,
+            emptyLabel: l10n.jinyePreviewEmpty,
+            topPad: topPad,
+            zoomReportingEnabled: zoomReportingEnabled,
+            onPhotoZoomActiveChanged: onPhotoZoomActiveChanged,
           ),
         );
       },
-      loading: () =>
-          _JinyeCirclePageSkeleton(topPad: topPad, bottomPad: bottomPad),
+      loading: () => _JinyeCirclePageSkeleton(topPad: topPad),
       error: (_, _) => Center(child: Text(l10n.jinyeDetailLoadFailed)),
     );
   }
@@ -500,107 +536,328 @@ class _JinyeCirclePhotoStage extends StatelessWidget {
     required this.imageIndex,
     required this.bodyFallback,
     required this.emptyLabel,
+    required this.topPad,
+    required this.zoomReportingEnabled,
+    required this.onPhotoZoomActiveChanged,
   });
 
   final List<String> urls;
   final int imageIndex;
   final String bodyFallback;
   final String emptyLabel;
+  final double topPad;
+  final bool zoomReportingEnabled;
+  final ValueChanged<bool> onPhotoZoomActiveChanged;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     if (urls.isEmpty) {
       final text = bodyFallback.isNotEmpty ? bodyFallback : emptyLabel;
-      return Center(
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: theme.typography.body.sm.copyWith(
-            height: 1.35,
-            fontWeight: FontWeight.w600,
-            color: bodyFallback.isEmpty ? theme.colors.mutedForeground : null,
+      return Padding(
+        padding: EdgeInsets.fromLTRB(24, topPad, 24, 0),
+        child: Center(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: theme.typography.body.sm.copyWith(
+              height: 1.35,
+              fontWeight: FontWeight.w600,
+              color: bodyFallback.isEmpty
+                  ? Colors.white.withValues(alpha: 0.55)
+                  : Colors.white,
+            ),
           ),
         ),
       );
     }
 
     final safeIndex = imageIndex.clamp(0, urls.length - 1);
-    // IndexedStack: semua foto tetap di pohon - ganti index tanpa reload
-    // caption/audio di bawah, dan tanpa flash loading tiap tap.
-    // Slot tetap 3:4 (layout stabil); contain = penuh tanpa crop, letterbox
-    // diisi warna muted.
-    return Center(
-      child: AspectRatio(
-        aspectRatio: 3 / 4,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: ColoredBox(
-            color: theme.colors.secondary,
-            child: IndexedStack(
-              index: safeIndex,
-              sizing: StackFit.expand,
-              children: [
-                for (final url in urls)
-                  CachedNetworkImageWithFallback(
-                    key: ValueKey(url),
-                    imageUrl: displayImageUrl(url, width: 1200) ?? url,
-                    fallbackUrl: url,
-                    fit: BoxFit.contain,
-                    showLoadingSpinner: true,
+    return ColoredBox(
+      color: Colors.black,
+      child: IndexedStack(
+        index: safeIndex,
+        sizing: StackFit.expand,
+        children: [
+          for (var i = 0; i < urls.length; i++)
+            _JinyeStoryPhotoFrame(
+              key: ValueKey(urls[i]),
+              url: urls[i],
+              zoomReportingEnabled: zoomReportingEnabled && i == safeIndex,
+              onZoomActiveChanged: onPhotoZoomActiveChanged,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _JinyePhotoLayout { pending, cover, letterbox }
+
+/// Satu foto story: contain + blur letterbox (semua orientasi).
+class _JinyeStoryPhotoFrame extends StatefulWidget {
+  const _JinyeStoryPhotoFrame({
+    super.key,
+    required this.url,
+    required this.zoomReportingEnabled,
+    this.onZoomActiveChanged,
+  });
+
+  final String url;
+  final bool zoomReportingEnabled;
+  final ValueChanged<bool>? onZoomActiveChanged;
+
+  @override
+  State<_JinyeStoryPhotoFrame> createState() => _JinyeStoryPhotoFrameState();
+}
+
+class _JinyeStoryPhotoFrameState extends State<_JinyeStoryPhotoFrame> {
+  _JinyePhotoLayout _layout = _JinyePhotoLayout.pending;
+
+  @override
+  void initState() {
+    super.initState();
+    _probeAspect();
+  }
+
+  @override
+  void didUpdateWidget(covariant _JinyeStoryPhotoFrame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url) {
+      setState(() => _layout = _JinyePhotoLayout.pending);
+      _probeAspect();
+    }
+  }
+
+  void _probeAspect() {
+    final display = displayImageUrl(widget.url, width: 1200) ?? widget.url;
+    final provider = NetworkImage(display);
+    final stream = provider.resolve(const ImageConfiguration());
+    late ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (info, _) {
+        if (!mounted) return;
+        final w = info.image.width.toDouble();
+        final h = info.image.height.toDouble();
+        setState(() {
+          _layout = _jinyePhotoUseLetterbox(w, h)
+              ? _JinyePhotoLayout.letterbox
+              : _JinyePhotoLayout.cover;
+        });
+        stream.removeListener(listener);
+      },
+      onError: (_, _) {
+        if (!mounted) return;
+        setState(() => _layout = _JinyePhotoLayout.cover);
+        stream.removeListener(listener);
+      },
+    );
+    stream.addListener(listener);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final display = displayImageUrl(widget.url, width: 1200) ?? widget.url;
+    if (_layout == _JinyePhotoLayout.letterbox ||
+        _layout == _JinyePhotoLayout.pending) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+              child: Opacity(
+                opacity: 0.88,
+                child: Transform.scale(
+                  scale: 1.12,
+                  child: CachedNetworkImageWithFallback(
+                    imageUrl: display,
+                    fallbackUrl: widget.url,
+                    fit: BoxFit.cover,
+                    showLoadingSpinner: false,
                   ),
-              ],
+                ),
+              ),
             ),
           ),
+          Positioned.fill(
+            child: ZoomableNetworkImage(
+              imageUrl: display,
+              fallbackUrl: widget.url,
+              onZoomActiveChanged: widget.onZoomActiveChanged,
+              zoomReportingEnabled: widget.zoomReportingEnabled,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ZoomableNetworkImage(
+      imageUrl: display,
+      fallbackUrl: widget.url,
+      fit: BoxFit.cover,
+      onZoomActiveChanged: widget.onZoomActiveChanged,
+      zoomReportingEnabled: widget.zoomReportingEnabled,
+    );
+  }
+}
+
+/// Caption, VN, dan aksi bawah dalam satu overlay (gradient + SafeArea).
+class _JinyeCircleBottomChrome extends StatelessWidget {
+  const _JinyeCircleBottomChrome({
+    required this.detail,
+    required this.isOwn,
+    required this.onOpenDetail,
+    required this.onOpenComments,
+    required this.onCreateNew,
+  });
+
+  final JinyeItem? detail;
+  final bool isOwn;
+  final VoidCallback onOpenDetail;
+  final VoidCallback onOpenComments;
+  final VoidCallback onCreateNew;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    final item = detail;
+    final urls = item == null ? const <String>[] : _jinyeDisplayImageUrls(item);
+    final body = item?.body.trim() ?? '';
+    final showCaption = urls.isNotEmpty && body.isNotEmpty;
+    final audio = item?.audio;
+    final hasAudio =
+        item?.hasAudio == true && (audio?.url.isNotEmpty ?? false);
+    final hasContent = showCaption || hasAudio;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, 0.45, 1],
+          colors: [
+            Colors.black.withValues(alpha: 0),
+            Colors.black.withValues(alpha: 0.35),
+            Colors.black.withValues(alpha: 0.88),
+          ],
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(12, 20, 12, 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (hasContent) ...[
+              if (showCaption)
+                Text(
+                  body,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.typography.body.sm.copyWith(
+                    height: 1.35,
+                    color: Colors.white,
+                  ),
+                ),
+              if (hasAudio) ...[
+                if (showCaption) const Gap(10),
+                Align(
+                  alignment: Alignment.center,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 340),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.18),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        child: ThreadAudioPlayer(
+                          key: ValueKey('jinye:${item!.id}'),
+                          url: audio!.url,
+                          audioId: 'jinye:${item.id}',
+                          durationMs: audio.durationMs,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              const Gap(12),
+            ],
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _FooterChip(
+                  icon: FLucideIcons.maximize2,
+                  semanticsLabel: l10n.jinyeCircleViewJinye,
+                  onTap: onOpenDetail,
+                ),
+                const Gap(10),
+                _FooterChip(
+                  icon: FLucideIcons.messageSquare,
+                  semanticsLabel: l10n.jinyeCircleComment,
+                  onTap: onOpenComments,
+                ),
+                if (isOwn) ...[
+                  const Gap(10),
+                  _FooterChip(
+                    icon: FLucideIcons.plus,
+                    semanticsLabel: l10n.jinyeCircleCreateNew,
+                    onTap: onCreateNew,
+                  ),
+                ],
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Caption + VN tetap untuk satu Jinye. Tidak menerima [imageIndex].
-class _JinyeCircleCaptionAudio extends StatelessWidget {
-  const _JinyeCircleCaptionAudio({
-    super.key,
-    required this.showCaption,
-    required this.body,
-    required this.audioUrl,
-    required this.audioId,
-    required this.durationMs,
+/// Chip aksi footer: ikon saja, compact, label lewat semantics.
+class _FooterChip extends StatelessWidget {
+  const _FooterChip({
+    required this.icon,
+    required this.onTap,
+    required this.semanticsLabel,
   });
 
-  final bool showCaption;
-  final String body;
-  final String? audioUrl;
-  final String audioId;
-  final int? durationMs;
+  final IconData icon;
+  final VoidCallback onTap;
+  final String semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (showCaption) ...[
-          const Gap(8),
-          Text(
-            body,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: theme.typography.body.xs.copyWith(height: 1.3),
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
-        ],
-        if (audioUrl != null && audioUrl!.isNotEmpty) ...[
-          const Gap(10),
-          ThreadAudioPlayer(
-            key: ValueKey(audioId),
-            url: audioUrl!,
-            audioId: audioId,
-            durationMs: durationMs,
+          child: Padding(
+            padding: const EdgeInsets.all(9),
+            child: Icon(icon, size: 17, color: Colors.white),
           ),
-        ],
-      ],
+        ),
+      ),
     );
   }
 }
@@ -618,33 +875,19 @@ ShimmerEffect _jinyeCircleShimmer(BuildContext context) {
 }
 
 class _JinyeCirclePageSkeleton extends StatelessWidget {
-  const _JinyeCirclePageSkeleton({
-    required this.topPad,
-    required this.bottomPad,
-  });
+  const _JinyeCirclePageSkeleton({required this.topPad});
 
   final double topPad;
-  final double bottomPad;
 
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: context.theme.colors.background,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(12, topPad, 12, bottomPad),
-        child: Skeletonizer(
-          enabled: true,
-          effect: _jinyeCircleShimmer(context),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: Bone(width: double.infinity)),
-              Gap(8),
-              Bone(width: 220, height: 12),
-              Gap(4),
-              Bone(width: 160, height: 12),
-            ],
-          ),
+      color: Colors.black,
+      child: Skeletonizer(
+        enabled: true,
+        effect: _jinyeCircleShimmer(context),
+        child: const SizedBox.expand(
+          child: Bone(width: double.infinity, height: double.infinity),
         ),
       ),
     );
@@ -798,9 +1041,10 @@ class _ProfileChrome extends StatelessWidget {
                 style: theme.typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                   height: 1.1,
-                  color: canOpen
-                      ? theme.colors.primary
-                      : theme.colors.foreground,
+                  color: Colors.white,
+                  shadows: const [
+                    Shadow(color: Color(0x99000000), blurRadius: 6),
+                  ],
                 ),
               ),
             ),
@@ -824,7 +1068,6 @@ class _ChromeIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
     return Semantics(
       button: true,
       label: semanticsLabel,
@@ -833,44 +1076,7 @@ class _ChromeIcon extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(6),
-          child: Icon(icon, size: 20, color: theme.colors.foreground),
-        ),
-      ),
-    );
-  }
-}
-
-/// Chip aksi footer circle: ikon saja, label lewat semantics.
-class _FooterChip extends StatelessWidget {
-  const _FooterChip({
-    required this.icon,
-    required this.onTap,
-    required this.semanticsLabel,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-  final String semanticsLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Semantics(
-      button: true,
-      label: semanticsLabel,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: theme.colors.background.withValues(alpha: 0.92),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: theme.colors.border),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Icon(icon, size: 18, color: theme.colors.foreground),
-          ),
+          child: Icon(icon, size: 20, color: Colors.white),
         ),
       ),
     );
@@ -886,7 +1092,6 @@ class _SegmentProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
     final n = count < 1 ? 1 : count;
     final active = activeIndex.clamp(0, n - 1);
     return Row(
@@ -900,8 +1105,8 @@ class _SegmentProgress extends StatelessWidget {
                 height: 2.5,
                 child: ColoredBox(
                   color: i <= active
-                      ? theme.colors.success
-                      : theme.colors.muted,
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.35),
                 ),
               ),
             ),

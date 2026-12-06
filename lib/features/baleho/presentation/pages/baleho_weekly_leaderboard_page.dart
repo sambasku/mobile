@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/format_datetime.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
@@ -52,6 +53,13 @@ class BalehoWeeklyLeaderboardPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(
+        AnalyticsService.instance.logLeaderboardView(source: 'weekly'),
+      );
+      return null;
+    }, const []);
+
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final weekOptions = ref.watch(weeklyLeaderboardHistoryWeekOptionsProvider);

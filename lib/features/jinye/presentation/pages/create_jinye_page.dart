@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -9,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
@@ -69,6 +71,11 @@ class CreateJinyePage extends HookConsumerWidget {
     // Opsi 2: panel media collapsible - chip buka on-demand.
     final showAudioPanel = useState(false);
     final showPhotoPanel = useState(false);
+
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logJinyeCreateOpen());
+      return null;
+    }, const []);
 
     final trimmed = body.text.trim();
     final hasImagesReady = readyAttachmentImages(images.value).isNotEmpty;
@@ -246,6 +253,7 @@ class CreateJinyePage extends HookConsumerWidget {
           ],
           hasPendingAudio: voiceOnly,
         );
+        unawaited(AnalyticsService.instance.logJinyeCreateSubmit());
 
         var audioFailed = false;
         var result = item;

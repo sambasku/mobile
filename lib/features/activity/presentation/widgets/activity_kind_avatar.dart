@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/theme/f_colors_x.dart';
+import '../../../../features/auth/presentation/providers/auth_status_providers.dart';
+import '../../../../features/presence/presentation/online_presence_provider.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../domain/entities/feed_activity_item.dart';
 
@@ -10,7 +13,8 @@ import '../../domain/entities/feed_activity_item.dart';
 ///
 /// Foto dan fallback ikon user diurus [UserAvatar]. Badge memakai ikon
 /// aksi per [kind] dengan latar solid supaya tetap terbaca di atas foto.
-class ActivityKindAvatar extends StatelessWidget {
+/// Saat aktor online, latar badge hijau (#442); offline = warna kind.
+class ActivityKindAvatar extends ConsumerWidget {
   const ActivityKindAvatar({
     super.key,
     required this.kind,
@@ -32,10 +36,20 @@ class ActivityKindAvatar extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final style = _styleFor(kind, theme);
     final badge = size * 0.4;
+    final handle = username?.trim() ?? '';
+    final auth = ref.watch(authStatusProvider).value;
+    final online = handle.isNotEmpty
+        ? ref.watch(onlinePresenceProvider).isOtherOnline(
+              username: handle,
+              selfUserId: auth?.userId,
+              selfUsername: auth?.username,
+            )
+        : false;
+    final badgeColor = online ? theme.colors.success : style.foreground;
 
     return SizedBox(
       width: size,
@@ -48,6 +62,7 @@ class ActivityKindAvatar extends StatelessWidget {
             imageUrl: imageUrl,
             size: size,
             username: username,
+            onlineIndicator: UserAvatarOnlineIndicator.none,
           ),
           Positioned(
             right: -1,
@@ -58,8 +73,9 @@ class ActivityKindAvatar extends StatelessWidget {
             // tulang lingkaran dan tidak menggambar glyph-nya.
             child: Skeleton.leaf(
               child: DecoratedBox(
+                key: online ? ActivityKindAvatar.onlineBadgeKey : null,
                 decoration: BoxDecoration(
-                  color: style.foreground,
+                  color: badgeColor,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: theme.colors.background,
@@ -82,6 +98,8 @@ class ActivityKindAvatar extends StatelessWidget {
       ),
     );
   }
+
+  static const onlineBadgeKey = Key('activityKindAvatarOnlineBadge');
 
   static _KindAvatarStyle _styleFor(FeedActivityKind kind, FThemeData theme) {
     final primary = theme.colors.primary;

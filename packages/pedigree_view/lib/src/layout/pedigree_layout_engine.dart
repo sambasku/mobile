@@ -92,12 +92,6 @@ class PedigreeLayoutEngine {
 
   static const defaultCanvas = Size(800, 600);
 
-  static const _hGap = 2.0;
-
-  /// Jarak antar keluarga yang berbeda (sepupu). Lebih lebar dari [_hGap]
-  /// supaya kartu sepupu tidak terbaca sebagai saudara.
-  static const _familyGroupGap = 48.0;
-
   /// Celah antar generasi. Cukup untuk garis keturunan terbaca.
   static const _vGap = 16.0;
   static const _canvasMargin = 12.0;
@@ -257,7 +251,7 @@ class PedigreeLayoutEngine {
         final next = chain[i + 1];
         final gap = (spousesOf[id] ?? const <String>[]).contains(next)
             ? kPedigreeSpouseGap
-            : _hGap;
+            : kPedigreeSiblingGap;
         cursor += kPedigreeNodeWidth + gap;
       }
       var width = chain.isEmpty ? 0.0 : x[chain.last]! + kPedigreeNodeWidth;
@@ -309,9 +303,9 @@ class PedigreeLayoutEngine {
         var pack = 0.0;
         for (final block in childBlocks) {
           origins.add(pack);
-          pack += block.width + _hGap;
+          pack += block.width + kPedigreeSiblingGap;
         }
-        final packedWidth = pack - _hGap;
+        final packedWidth = pack - kPedigreeSiblingGap;
         final firstAnchor = origins.first + childBlocks.first.anchor;
         final lastAnchor = origins.last + childBlocks.last.anchor;
         final anchorsMid = (firstAnchor + lastAnchor) / 2;
@@ -331,8 +325,10 @@ class PedigreeLayoutEngine {
           if (lastAnchor + delta > limit) delta = limit - lastAnchor;
         }
         var rowLeft = delta;
-        if (usedRight > 0 && rowLeft < usedRight + _hGap) {
-          final extra = usedRight + _hGap - rowLeft;
+        final gapAfterPriorUnit =
+            u > 0 ? kPedigreeParentUnitGap : kPedigreeSiblingGap;
+        if (usedRight > 0 && rowLeft < usedRight + gapAfterPriorUnit) {
+          final extra = usedRight + gapAfterPriorUnit - rowLeft;
           delta += extra;
           rowLeft += extra;
         }
@@ -384,7 +380,7 @@ class PedigreeLayoutEngine {
         }
       }
       if (x.isEmpty) return 0;
-      if (placedRoot) left += _familyGroupGap;
+      if (placedRoot) left += kPedigreeCousinFamilyGap;
       for (final entry in x.entries) {
         final gen = generations[entry.key] ?? minGen;
         final y = _canvasMargin + (gen - minGen) * _rowPitch;
@@ -437,7 +433,7 @@ class PedigreeLayoutEngine {
           if (entry.key >= rowGen) continue;
           final other = c2[entry.key];
           if (other == null) continue;
-          final need = entry.value[1] + _familyGroupGap - other[0];
+          final need = entry.value[1] + kPedigreeCousinFamilyGap - other[0];
           if (offset == null || need > offset) offset = need;
         }
         final shift = offset ?? 0;
@@ -502,7 +498,9 @@ class PedigreeLayoutEngine {
         var pack = 0.0;
         for (var i = 0; i < blocks.length; i++) {
           if (i > 0) {
-            pack += units[i] == units[i - 1] ? _hGap : _familyGroupGap;
+            pack += units[i] == units[i - 1]
+                ? kPedigreeSiblingGap
+                : kPedigreeParentUnitGap;
           }
           origins.add(pack);
           pack += blocks[i].width;
@@ -563,8 +561,8 @@ class PedigreeLayoutEngine {
         if (nodeTopLeft.containsKey(id)) continue;
         final gen = generations[id] ?? minGen;
         final y = _canvasMargin + (gen - minGen) * _rowPitch;
-        nodeTopLeft[id] = Offset(left + _familyGroupGap, y);
-        left += kPedigreeNodeWidth + _hGap;
+        nodeTopLeft[id] = Offset(left + kPedigreeCousinFamilyGap, y);
+        left += kPedigreeNodeWidth + kPedigreeSiblingGap;
       }
     }
     return nodeTopLeft;

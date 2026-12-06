@@ -9,6 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sambasku_markdown/sambasku_markdown.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
@@ -116,6 +117,10 @@ class _CommunityContributePageState
     super.initState();
     watchDraftControllers([_name, _description]);
     unawaited(loadLocalDraft());
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logCommunityContributeOpen());
+    });
   }
 
   @override
@@ -199,6 +204,7 @@ class _CommunityContributePageState
         category: _categoryId,
         logoUrl: logoUrl,
       );
+      unawaited(AnalyticsService.instance.logCommunityContributeSubmit());
       await commitLocalDraft();
       if (!mounted) return;
       showFToast(

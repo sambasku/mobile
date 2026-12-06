@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/hot_topics.dart';
 import '../providers/hot_topics_providers.dart';
@@ -27,6 +30,10 @@ class _HotTopicsPageState extends ConsumerState<HotTopicsPage> {
   void initState() {
     super.initState();
     _tab = widget.initialTab.clamp(0, _tabCount - 1);
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logHotTopicsOpen());
+    });
   }
 
   @override

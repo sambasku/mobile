@@ -72,11 +72,34 @@ class _FakeSyncApi implements BejelujorSyncApi {
   Future<BejelujorTreeInvite> createInvite({
     required String treeId,
     required String role,
+    String? username,
   }) =>
       throw UnimplementedError();
 
   @override
   Future<({String treeId, String role})> acceptInvite(String token) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> declineInvite(String token) => throw UnimplementedError();
+
+  @override
+  Future<List<BejelujorPendingInvite>> listPendingInvites() =>
+      throw UnimplementedError();
+
+  @override
+  Future<int> linkPersonUser({
+    required String treeId,
+    required String personId,
+    required String userId,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<int> unlinkPersonUser({
+    required String treeId,
+    required String personId,
+  }) =>
       throw UnimplementedError();
 
   @override
@@ -350,6 +373,18 @@ void main() {
       expect(await outbox(), isEmpty);
     },
   );
+
+  test('syncNowForUi mengembalikan kode saat push gagal jaringan', () async {
+    await seedOnlineTree();
+    await renamePakA('Pak B');
+    api.pullPages.add(_page(rev: 2));
+    api.onPush = (_) => throw BejelujorSyncException('NETWORK');
+
+    final code = await engine.syncNowForUi(treeId);
+
+    expect(code, 'NETWORK');
+    expect(await outbox(), isNotEmpty);
+  });
 
   test('isSyncing dan activity menandai pull yang sedang berjalan', () async {
     await seedOnlineTree();

@@ -55,15 +55,26 @@ class BejelujorSyncEngine {
   Future<void> flush(String treeId) =>
       _track(treeId, () => _serial(() => _flush(treeId)));
 
-  /// Tarik perubahan server, lalu kirim perubahan lokal. Error tidak dilempar
-  /// ke pemanggil (mis. saat dibuka dari UI); dilaporkan lewat [notices].
-  Future<void> syncNow(String treeId) async {
+  /// Tarik perubahan server, lalu kirim perubahan lokal. `null` = sukses;
+  /// selain itu kode error untuk UI. Tetap [notices] lewat [_report].
+  Future<String?> syncNowForUi(String treeId) async {
     try {
       await pull(treeId);
       await flush(treeId);
+      return null;
+    } on BejelujorSyncException catch (e) {
+      _report(e);
+      return e.code;
     } catch (error) {
       _report(error);
+      return 'UNKNOWN';
     }
+  }
+
+  /// Tarik perubahan server, lalu kirim perubahan lokal. Error tidak dilempar
+  /// ke pemanggil (mis. saat dibuka dari UI); dilaporkan lewat [notices].
+  Future<void> syncNow(String treeId) async {
+    await syncNowForUi(treeId);
   }
 
   Future<void> _track(String treeId, Future<void> Function() task) async {
@@ -268,6 +279,7 @@ class BejelujorSyncEngine {
             'sex',
             'is_living',
             'notes',
+            'linked_user_id',
             'updated_at',
             'deleted_at',
           ]),

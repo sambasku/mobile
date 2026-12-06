@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -51,6 +54,7 @@ class _BejelujorInviteAcceptPageState
       await engine.pull(result.treeId);
       ref.invalidate(bejelujorTreesProvider);
       ref.invalidate(bejelujorGraphProvider(result.treeId));
+      unawaited(AnalyticsService.instance.logBejelujorInviteAccept());
       if (!mounted) return;
       showFToast(
         context: context,
@@ -65,6 +69,7 @@ class _BejelujorInviteAcceptPageState
           'NETWORK' => l10n.bejelujorGoOnlineErrorNetwork,
           'INVITE_EXPIRED' => l10n.bejelujorMembersInviteExpired,
           'INVITE_NOT_FOUND' => l10n.bejelujorMembersInviteMissing,
+          'INVITE_NOT_FOR_YOU' => l10n.bejelujorMembersInviteNotForYou,
           'ALREADY_OWNER' => l10n.bejelujorMembersAlreadyOwner,
           _ => l10n.bejelujorMembersErrorGeneric,
         },

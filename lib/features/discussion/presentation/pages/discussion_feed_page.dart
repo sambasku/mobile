@@ -20,6 +20,9 @@ import '../../domain/discussion_models.dart';
 import '../../discussion_router.dart';
 import '../providers/discussion_list_providers.dart';
 import '../widgets/discussion_image_thumb.dart';
+import 'dart:async';
+
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Isi tab Ruang Diskusi (feed). Chrome hub ada di [DiscussionHubShell].
@@ -31,6 +34,11 @@ class DiscussionRoomsPage extends HookConsumerWidget {
     final async = ref.watch(discussionFeedProvider);
     final sortState = ref.watch(discussionFeedSortProvider);
     final scroll = useScrollController();
+
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logDiscussionView());
+      return null;
+    }, const []);
 
     Future<void> applySortChange(VoidCallback mutate) async {
       // Hapus cache dulu supaya rebuild (watch sort) tidak dapat halaman lama.

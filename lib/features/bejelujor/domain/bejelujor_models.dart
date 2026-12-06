@@ -318,6 +318,7 @@ class BejelujorPerson {
     required this.sex,
     this.isLiving,
     this.notes,
+    this.linkedUserId,
     this.layoutDx,
     this.layoutDy,
     required this.updatedAt,
@@ -338,6 +339,9 @@ class BejelujorPerson {
   final BejelujorSex sex;
   final bool? isLiving;
   final String? notes;
+
+  /// Profil SambasKu anggota pohon yang dikaitkan (server-managed; online).
+  final String? linkedUserId;
   final double? layoutDx;
   final double? layoutDy;
   final String updatedAt;

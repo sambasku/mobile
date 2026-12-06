@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/public_account_name.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
@@ -129,6 +130,9 @@ class _EncyclopediaArticleDetailPageState
       if (!_viewRecorded) {
         _viewRecorded = true;
         unawaited(_recordView(article.slug));
+        unawaited(
+          AnalyticsService.instance.logEncyclopediaOpen(slug: article.slug),
+        );
       }
     }
 

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/utils/display_image_url.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
@@ -43,6 +44,10 @@ class _EncyclopediaArticleListPageState
     super.initState();
     _categoryId = widget.initialCategoryId;
     _scroll.addListener(_onScroll);
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logEncyclopediaListOpen());
+    });
   }
 
   @override

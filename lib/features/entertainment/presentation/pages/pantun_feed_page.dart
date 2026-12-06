@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../entertainment_router.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -31,6 +32,11 @@ class PantunFeedPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logPantunFeedOpen());
+      return null;
+    }, const []);
+
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(pantunFeedProvider);
     final scroll = useScrollController();

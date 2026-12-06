@@ -3,10 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/format_number.dart';
 import '../../l10n/app_localizations.dart';
-import '../providers/audio_peaks_provider.dart';
 import '../providers/thread_audio_player_provider.dart';
 import 'audio_player_surface.dart';
-import 'seeded_audio_peaks.dart';
 
 /// Player audio thread (pantun / balasan diskusi / komentar / chat / jinye).
 ///
@@ -57,11 +55,12 @@ class ThreadAudioPlayer extends ConsumerWidget {
         ? view.duration
         : (seed ?? Duration.zero);
     final canSeek = isActive && view.canSeek;
-    // Waveform selalu tampil (kecuali error) supaya voice note terbaca idle.
-    final showBar = playback != ThreadAudioPlaybackState.error;
-    // Peak asli dari WAV (RMS); seed hanya placeholder sampai unduhan selesai.
-    final peaksAsync = ref.watch(audioPeaksProvider(url));
-    final peaks = peaksAsync.asData?.value ?? seededAudioPeaks(_id);
+    // Bar sejak loading (bukan hanya playing) supaya tidak pop saat buffer selesai.
+    final showBar =
+        isActive &&
+        effectiveDuration > Duration.zero &&
+        playback != ThreadAudioPlaybackState.error &&
+        playback != ThreadAudioPlaybackState.idle;
 
     final semanticsLabel = error
         ? l10n.threadAudioRetry
@@ -95,10 +94,6 @@ class ThreadAudioPlayer extends ConsumerWidget {
       duration: effectiveDuration,
       timeLabel: timeLabel,
       progressSemanticsLabel: l10n.dictAudioProgress,
-      peaks: peaks,
-      waveformSeed: _id,
-      // Peak = RMS file; progress warnai batang. Tanpa goyangan palsu.
-      animateBars: false,
       onTap: () => unawaitedToggle(ref, seed),
       onSeek: (ratio) {
         ref.read(threadAudioPlayerProvider.notifier).seekRatio(ratio);

@@ -819,6 +819,44 @@ void main() {
     },
   );
 
+  test('polygamy: half-siblings get parent-unit gap, full siblings tighter', () {
+    final graph = PedigreeGraphData(
+      nodes: {
+        for (final id in ['ayah', 'ibuA', 'ibuB', 'anakA1', 'anakA2', 'anakB1'])
+          id: PedigreeNodeData(id: id, primaryLabel: id),
+      },
+      families: const [
+        PedigreeFamilyData(id: 'mA', partner1Id: 'ayah', partner2Id: 'ibuA'),
+        PedigreeFamilyData(id: 'mB', partner1Id: 'ayah', partner2Id: 'ibuB'),
+      ],
+      childLinks: const [
+        PedigreeChildLinkData(familyId: 'mA', personId: 'anakA1'),
+        PedigreeChildLinkData(familyId: 'mA', personId: 'anakA2'),
+        PedigreeChildLinkData(familyId: 'mB', personId: 'anakB1'),
+      ],
+    );
+    final layout = PedigreeLayoutEngine.build(
+      graph: graph,
+      focalPersonId: 'ayah',
+    )!;
+    final tl = layout.nodeTopLeft;
+    final fullSiblingGap =
+        (tl['anakA2']!.dx - tl['anakA1']!.dx).abs() - kPedigreeNodeWidth;
+    final childRow = ['anakA1', 'anakA2', 'anakB1']
+      ..sort((a, b) => tl[a]!.dx.compareTo(tl[b]!.dx));
+    final adjacentHalfGap =
+        tl[childRow[2]]!.dx -
+        tl[childRow[1]]!.dx -
+        kPedigreeNodeWidth;
+
+    expect(fullSiblingGap, lessThanOrEqualTo(20));
+    expect(
+      adjacentHalfGap,
+      greaterThanOrEqualTo(kPedigreeParentUnitGap - 8),
+    );
+    expect(adjacentHalfGap, greaterThan(fullSiblingGap));
+  });
+
   test('cousins keep a wider gap than siblings', () {
     final graph = PedigreeGraphData(
       nodes: {
@@ -843,7 +881,8 @@ void main() {
     )!;
     final tl = layout.nodeTopLeft;
     final cousinGap = (tl['c1']!.dx - tl['c2']!.dx).abs() - kPedigreeNodeWidth;
-    expect(cousinGap, greaterThanOrEqualTo(10));
+    expect(cousinGap, greaterThanOrEqualTo(40));
+    expect(cousinGap, greaterThan(kPedigreeSiblingGap));
 
     final ids = tl.keys.toList();
     for (var i = 0; i < ids.length; i++) {

@@ -170,9 +170,13 @@ class _SmoothAudioProgressBarState extends State<SmoothAudioProgressBar>
                     fit: StackFit.expand,
                     children: [
                       ColoredBox(color: widget.trackColor),
-                      FractionallySizedBox(
+                      AnimatedAlign(
+                        duration: widget.isPlaying
+                            ? Duration.zero
+                            : const Duration(milliseconds: 180),
+                        curve: Curves.easeOutCubic,
                         alignment: Alignment.centerLeft,
-                        widthFactor: ratio,
+                        widthFactor: ratio.clamp(0.0, 1.0),
                         child: ColoredBox(color: widget.color),
                       ),
                     ],

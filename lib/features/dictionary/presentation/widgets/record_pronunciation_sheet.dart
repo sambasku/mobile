@@ -9,12 +9,13 @@ import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/microphone_permission.dart';
 import '../../../../shared/utils/permission_helper.dart';
+import '../utils/ensure_microphone_ready.dart';
 import '../../../../shared/widgets/audio_trim_editor.dart';
 import '../../../contribution/presentation/utils/invalidate_word_detail.dart';
 import '../../application/wav_trim.dart';
@@ -47,11 +48,14 @@ Future<bool?> showRecordPronunciationSheet(
   String? exampleId,
   String? spokenText,
   String defaultSpeakerName = '',
-}) {
+}) async {
   // Hentikan audio di halaman detail sebelum sheet membuka player sendiri.
   try {
     ref.read(wordDetailAudioPlayerProvider(wordId).notifier).stop();
   } catch (_) {}
+
+  final ready = await ensureMicrophoneReady(context);
+  if (!ready || !context.mounted) return null;
 
   return showModalBottomSheet<bool>(
     context: context,
@@ -275,42 +279,40 @@ class _RecordPronunciationSheetState
     return ((db - floor) / -floor).clamp(0.0, 1.0);
   }
 
+  Future<void> _failMicReady(RecorderMicReady ready) async {
+    setState(() {
+      _phase = _RecordPhase.idle;
+      _holdRecording = false;
+      _lockedRecording = false;
+      _releaseWhileStarting = false;
+    });
+    switch (ready) {
+      case RecorderMicReady.ready:
+        return;
+      case RecorderMicReady.permanentlyDenied:
+        showMicrophonePermissionDeniedDialog(context);
+      case RecorderMicReady.denied:
+        showFToast(
+          context: context,
+          title: Text(AppLocalizations.of(context).dictMicPermissionTooltip),
+        );
+      case RecorderMicReady.unavailable:
+        setState(() {
+          _error = AppLocalizations.of(context).dictRecMicUnavailable;
+        });
+    }
+  }
+
   Future<void> _startRecording() async {
     setState(() {
       _error = null;
       _phase = _RecordPhase.requestingPermission;
     });
 
-    final status = await Permission.microphone.request();
+    final micReady = await ensureRecorderCanCapture(_recorder);
     if (!mounted) return;
-    if (!status.isGranted) {
-      setState(() {
-        _phase = _RecordPhase.idle;
-        _holdRecording = false;
-        _lockedRecording = false;
-        _releaseWhileStarting = false;
-      });
-      if (status.isPermanentlyDenied && mounted) {
-        showMicrophonePermissionDeniedDialog(context);
-      } else if (mounted) {
-        showFToast(
-          context: context,
-          title: Text(AppLocalizations.of(context).dictMicPermissionTitle),
-        );
-      }
-      return;
-    }
-
-    final hasPerm = await _recorder.hasPermission();
-    if (!mounted) return;
-    if (!hasPerm) {
-      setState(() {
-        _phase = _RecordPhase.idle;
-        _holdRecording = false;
-        _lockedRecording = false;
-        _releaseWhileStarting = false;
-        _error = AppLocalizations.of(context).dictRecMicUnavailable;
-      });
+    if (micReady != RecorderMicReady.ready) {
+      await _failMicReady(micReady);
       return;
     }
 

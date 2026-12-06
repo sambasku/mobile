@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/tile_group_list.dart';
@@ -14,11 +18,16 @@ import '../../domain/community_org.dart';
 import '../providers/community_providers.dart';
 
 /// Status usulan komunitas milik akun yang sedang masuk.
-class CommunityProposalsPage extends ConsumerWidget {
+class CommunityProposalsPage extends HookConsumerWidget {
   const CommunityProposalsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logUsulanCommunityOpen());
+      return null;
+    }, const []);
+
     final l10n = AppLocalizations.of(context);
     final authed = ref.watch(authStatusProvider).value?.isAuth == true;
 

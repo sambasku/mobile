@@ -37,7 +37,7 @@ void main() {
   });
 
   test('getWordByLemma returns detail', () async {
-    final detail = await ds.getWordByLemma('1 pais');
+    final detail = await ds.getWordByLemma('pais');
     expect(detail, isNotNull);
     expect(detail!.meanings, isNotEmpty);
   });

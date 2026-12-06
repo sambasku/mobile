@@ -7,6 +7,7 @@ import '../../core/models/speaker_status.dart';
 import '../../core/utils/display_image_url.dart';
 import '../utils/profile_border_asset.dart';
 import 'avatar_border_overlay.dart';
+import 'avatar_online_ring.dart';
 import 'profile_stat_inline.dart';
 import 'public_account_name.dart';
 import 'speaker_status_chip.dart';
@@ -56,6 +57,8 @@ class ProfileIdentityHeader extends StatelessWidget {
     this.avatarOverlay,
     this.footer,
     this.horizontalPadding = 16,
+    this.userId,
+    this.onlinePresenceRing = false,
   });
 
   final ProfileHeaderVariant variant;
@@ -66,6 +69,12 @@ class ProfileIdentityHeader extends StatelessWidget {
 
   /// Handle tanpa `@`. Null/kosong = baris handle tidak dirender.
   final String? username;
+
+  /// Id akun untuk presence (profil publik).
+  final String? userId;
+
+  /// Cincin hijau di tepi foto saat user lain online (#442).
+  final bool onlinePresenceRing;
   final String? avatarUrl;
 
   /// Aset lokal avatar (proto): dipakai bila [avatarUrl] kosong.
@@ -239,11 +248,14 @@ class ProfileIdentityHeader extends StatelessWidget {
                                       size: _avatarSize,
                                       borderUrl: borderUrl,
                                       borderAssetKind: borderAssetKind,
-                                      child: UserAvatar(
-                                        name: displayName,
-                                        imageUrl: avatarUrl,
-                                        size: _avatarSize,
+                                      child: _ProfileHeaderAvatar(
+                                        displayName: displayName,
+                                        avatarUrl: avatarUrl,
+                                        avatarSize: _avatarSize,
                                         username: username,
+                                        userId: userId,
+                                        onlinePresenceRing:
+                                            onlinePresenceRing,
                                       ),
                                     ),
                                   ),
@@ -388,6 +400,47 @@ class ProfileIdentityHeader extends StatelessWidget {
   Widget _wrapNameTap(Widget child) {
     if (onNameTap == null) return child;
     return FTappable(onPress: onNameTap, child: child);
+  }
+}
+
+class _ProfileHeaderAvatar extends StatelessWidget {
+  const _ProfileHeaderAvatar({
+    required this.displayName,
+    required this.avatarUrl,
+    required this.avatarSize,
+    this.username,
+    this.userId,
+    required this.onlinePresenceRing,
+  });
+
+  final String displayName;
+  final String? avatarUrl;
+  final double avatarSize;
+  final String? username;
+  final String? userId;
+  final bool onlinePresenceRing;
+
+  @override
+  Widget build(BuildContext context) {
+    final presenceOff = onlinePresenceRing;
+    Widget avatar = UserAvatar(
+      name: displayName,
+      imageUrl: avatarUrl,
+      size: avatarSize,
+      username: username,
+      userId: userId,
+      onlineIndicator: presenceOff
+          ? UserAvatarOnlineIndicator.none
+          : UserAvatarOnlineIndicator.dot,
+    );
+    if (onlinePresenceRing) {
+      avatar = AvatarOnlineRing(
+        userId: userId,
+        username: username,
+        child: avatar,
+      );
+    }
+    return avatar;
   }
 }
 

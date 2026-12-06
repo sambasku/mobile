@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -5,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../../core/models/external_link.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 
 import '../../../../core/theme/forui_palette_controller.dart';
@@ -32,6 +35,11 @@ class PinsPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logPinsOpen());
+      return null;
+    }, const []);
+
     final mapBrightness = useState<Brightness?>(null);
     final reloadToken = useState(0);
     final brightness = mapBrightness.value ?? Theme.of(context).brightness;

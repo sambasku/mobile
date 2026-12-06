@@ -4,16 +4,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
-import 'package:sambasku_mobile/shared/providers/audio_peaks_provider.dart';
 import 'package:sambasku_mobile/shared/widgets/audio_player_surface.dart';
-import 'package:sambasku_mobile/shared/widgets/audio_waveform.dart';
 import 'package:sambasku_mobile/shared/widgets/smooth_audio_progress_bar.dart';
 import 'package:sambasku_mobile/shared/widgets/thread_audio_player.dart';
 
 double _widthFactorOf(WidgetTester tester) {
-  final box = tester.widget<FractionallySizedBox>(
-    find.byType(FractionallySizedBox),
-  );
+  final box = tester.widget<AnimatedAlign>(find.byType(AnimatedAlign));
   return box.widthFactor ?? 0.0;
 }
 
@@ -103,6 +99,7 @@ void main() {
     final bar = find.byType(SmoothAudioProgressBar);
     await tester.tapAt(tester.getCenter(bar));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(sought, closeTo(0.5, 0.05));
     expect(_widthFactorOf(tester), closeTo(0.5, 0.05));
@@ -113,11 +110,6 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          audioPeaksProvider.overrideWith(
-            (ref, url) async => const [0.2, 0.5, 0.8, 0.4, 0.6],
-          ),
-        ],
         child: MaterialApp(
           localizationsDelegates: [
             ...AppLocalizations.localizationsDelegates,
@@ -146,7 +138,10 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AudioPlayerSurface), findsOneWidget);
-    expect(find.byType(AudioWaveform), findsOneWidget);
+    final crossFade = tester.widget<AnimatedCrossFade>(
+      find.byType(AnimatedCrossFade),
+    );
+    expect(crossFade.crossFadeState, CrossFadeState.showSecond);
     expect(find.byIcon(FLucideIcons.play), findsOneWidget);
   });
 }

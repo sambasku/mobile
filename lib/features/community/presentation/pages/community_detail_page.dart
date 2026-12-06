@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_markdown/sambasku_markdown.dart';
 
+import 'dart:async';
+
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../../shared/widgets/back_to_top_button.dart'
@@ -38,6 +41,7 @@ class CommunityDetailPage extends ConsumerStatefulWidget {
 
 class _CommunityDetailPageState extends ConsumerState<CommunityDetailPage> {
   final _scroll = ScrollController();
+  var _openLogged = false;
 
   @override
   void dispose() {
@@ -67,6 +71,13 @@ class _CommunityDetailPageState extends ConsumerState<CommunityDetailPage> {
         ),
       ),
       data: (org) {
+        if (org != null && !_openLogged) {
+          _openLogged = true;
+          final slug = org.slug.isNotEmpty ? org.slug : widget.orgId;
+          unawaited(
+            AnalyticsService.instance.logCommunityOpen(slug: slug),
+          );
+        }
         if (org == null) {
           return FScaffold(
             header: _header(context, l10n),

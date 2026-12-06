@@ -244,7 +244,14 @@ class AppRouter {
       return '/delete-account';
     }
 
-    // HTTPS share web (kata, wisata, kuliner, usaha, acara, profil).
+    // URL web publik undangan = /bejelujur/invite/:token → rute app bejelujor.
+    // Cover custom scheme / path-only (tanpa http) yang tidak masuk mapper HTTPS.
+    if (path.startsWith('/bejelujur/invite/')) {
+      final token = path.substring('/bejelujur/invite/'.length);
+      if (token.isNotEmpty) return '/bejelujor/invite/$token';
+    }
+
+    // HTTPS share web (kata, wisata, kuliner, usaha, acara, profil, undangan).
     final publicWebLink = nativeAppPathFromPublicWebUri(state.uri);
     if (publicWebLink != null) return publicWebLink;
 
@@ -336,6 +343,10 @@ class AppRouter {
     if (path.startsWith('/discussions')) return true;
     if (path.startsWith('/jinye')) return true;
     if (path.startsWith('/entertainment')) return true;
+    if (path.startsWith('/bejelujor/invite/') ||
+        path.startsWith('/bejelujur/invite/')) {
+      return true;
+    }
     return false;
   }
 }

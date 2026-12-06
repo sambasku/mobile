@@ -52,4 +52,15 @@ void main() {
       '/users/budi',
     );
   });
+
+  test('nativeAppPathFromPublicWebUri memetakan undangan bejelujur', () {
+    expect(
+      nativeAppPathFromPublicWebUri(
+        Uri.parse(
+          'https://sambasku.com/bejelujur/invite/01M95VN9XXGP3109Q6QDXVH1V1',
+        ),
+      ),
+      '/bejelujor/invite/01M95VN9XXGP3109Q6QDXVH1V1',
+    );
+  });
 }

@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
@@ -34,6 +35,17 @@ class TuturAdatDetailPage extends ConsumerStatefulWidget {
 
 class _TuturAdatDetailPageState extends ConsumerState<TuturAdatDetailPage> {
   final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(
+        AnalyticsService.instance.logTuturAdatOpen(slug: widget.slug),
+      );
+    });
+  }
 
   @override
   void dispose() {

@@ -1,8 +1,13 @@
+import 'dart:async';
+
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/services/analytics_service.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -28,11 +33,38 @@ import '../../domain/bejelujor_storage_mode.dart';
 
 const _bejelujorHeroAsset = 'assets/images/bejelujor/hero.webp';
 
-class BejelujorHubPage extends ConsumerWidget {
+class BejelujorHubPage extends HookConsumerWidget {
   const BejelujorHubPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(AnalyticsService.instance.logBejelujorHubOpen());
+      return null;
+    }, const []);
+
+    final authAsync = ref.watch(authStatusProvider);
+    final isAuth = authAsync.asData?.value.isAuth ?? false;
+    final pendingCount = useState<int?>(null);
+    useEffect(() {
+      if (!isAuth) {
+        pendingCount.value = 0;
+        return null;
+      }
+      var cancelled = false;
+      () async {
+        try {
+          final list =
+              await ref.read(bejelujorSyncApiProvider).listPendingInvites();
+          if (!cancelled) pendingCount.value = list.length;
+        } catch (_) {
+          // Tetap tampilkan entry; count null = belum diketahui / gagal.
+          if (!cancelled) pendingCount.value = null;
+        }
+      }();
+      return () => cancelled = true;
+    }, [isAuth]);
+
     final l10n = AppLocalizations.of(context);
     final treesAsync = ref.watch(bejelujorTreesProvider);
     final barOffset =
@@ -63,6 +95,35 @@ class BejelujorHubPage extends ConsumerWidget {
               ),
             ),
           ),
+          if (isAuth)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+              sliver: SliverToBoxAdapter(
+                child: FTileGroup(
+                  children: [
+                    FTile(
+                      title: Text(l10n.bejelujorPendingInvitesHubEntry),
+                      subtitle: Text(
+                        (pendingCount.value ?? 0) > 0
+                            ? l10n.bejelujorMembersInvitePickConfirm(
+                                pendingCount.value!,
+                              )
+                            : l10n.bejelujorPendingInvitesEmpty,
+                      ),
+                      prefix: const Icon(FLucideIcons.mail, size: 18),
+                      suffix: FBadge(
+                        variant: (pendingCount.value ?? 0) > 0
+                            ? FBadgeVariant.primary
+                            : FBadgeVariant.secondary,
+                        child: Text('${pendingCount.value ?? 0}'),
+                      ),
+                      onPress: () =>
+                          context.push(BejelujorRouter.pendingInvites.path),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           body,
           const SliverPadding(padding: EdgeInsets.only(bottom: 16)),
         ],
@@ -106,6 +167,19 @@ class BejelujorHubPage extends ConsumerWidget {
         scrollView: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(bejelujorTreesProvider);
+            try {
+              final auth = await ref.read(authStatusProvider.future);
+              if (auth.isAuth) {
+                final list = await ref
+                    .read(bejelujorSyncApiProvider)
+                    .listPendingInvites();
+                pendingCount.value = list.length;
+              } else {
+                pendingCount.value = 0;
+              }
+            } catch (_) {
+              // Biarkan count sebelumnya; entry tetap tampil.
+            }
             await ref.read(bejelujorTreesProvider.future);
           },
           child: treesAsync.when(

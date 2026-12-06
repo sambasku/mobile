@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_markdown/sambasku_markdown.dart';
 
 import '../../../../core/utils/display_image_url.dart';
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -61,6 +62,10 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
         ? PlaceListFilter.kuliner
         : PlaceListFilter.semua;
     _scroll.addListener(_maybeLoadMore);
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(AnalyticsService.instance.logPlaceListOpen());
+    });
   }
 
   String _query = '';

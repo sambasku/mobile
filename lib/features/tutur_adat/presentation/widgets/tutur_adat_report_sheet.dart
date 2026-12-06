@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:async';
+
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/tutur_adat_providers.dart';
@@ -109,6 +112,7 @@ class _TuturAdatReportSheetState extends ConsumerState<_TuturAdatReportSheet> {
             reasonCode: _reason,
             note: note.isEmpty ? null : note,
           );
+      unawaited(AnalyticsService.instance.logTuturAdatReportSubmit());
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (_) {

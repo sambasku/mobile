@@ -8,6 +8,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/report/content_report_api.dart';
 import '../../../../shared/report/content_report_sheet.dart';
@@ -335,6 +336,7 @@ class ChatPage extends HookConsumerWidget {
       return () {
         active = false;
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
           unawaited(presence.leave());
         });
       };
@@ -350,6 +352,7 @@ class ChatPage extends HookConsumerWidget {
       return () {
         active = false;
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
           unawaited(typing.stopListening());
         });
       };
@@ -357,6 +360,7 @@ class ChatPage extends HookConsumerWidget {
 
     // Badge Diskusi (#360): chat terbuka = semua pesan terlihat.
     useEffect(() {
+      unawaited(AnalyticsService.instance.logChatOpen());
       final unread = ref.read(chatUnreadProvider.notifier);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) unread.chatViewOpened();
@@ -428,6 +432,7 @@ class ChatPage extends HookConsumerWidget {
         textController.removeListener(onText);
         // dismiss() set state - defer (useEffect cleanup sync di rebuild).
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
           mention.dismiss();
         });
       };
@@ -624,6 +629,7 @@ class ChatPage extends HookConsumerWidget {
         await showAppErrorSheet(context, message: failure.message);
         return;
       }
+      unawaited(AnalyticsService.instance.logChatSend());
       await scrollToBottom();
     }
 
@@ -665,6 +671,7 @@ class ChatPage extends HookConsumerWidget {
         await showAppErrorSheet(context, message: failure.message);
         return;
       }
+      unawaited(AnalyticsService.instance.logChatSend());
       await scrollToBottom();
     }
 
@@ -714,6 +721,7 @@ class ChatPage extends HookConsumerWidget {
         await showAppErrorSheet(context, message: failure.message);
         return;
       }
+      unawaited(AnalyticsService.instance.logChatSend());
       await scrollToBottom();
     }
 
