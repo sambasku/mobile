@@ -59,7 +59,7 @@ void main() {
     expect(find.byType(BrandMark), findsOneWidget);
     expect(find.byType(FCircularProgress), findsOneWidget);
     expect(
-      find.textContaining('Rumah Digital untuk Bahasa dan Budaya Sambas'),
+      find.textContaining('Rumah Digital Bahasa & Budaya Sambas'),
       findsOneWidget,
     );
 

@@ -93,7 +93,9 @@ class LocalFormDraftStore {
     _memory.remove(draftKey);
     final prefs = await _prefs();
     await prefs.remove(_prefsKey(draftKey));
-    await deleteFormDraftImages(draftKey);
+    // ponytail: jangan await path_provider - di widget test channel bisa hang
+    // tanpa throw, dan submit sukses tidak boleh nunggu cleanup file.
+    unawaited(deleteFormDraftImages(draftKey));
   }
 
   Future<void> clearAll() async {
