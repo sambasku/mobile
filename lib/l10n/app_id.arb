@@ -1277,7 +1277,7 @@
       }
     }
   },
-  "splashTagline": "Kamus, Bahasa & Budaya (v{version})",
+  "splashTagline": "Rumah Digital Bahasa & Budaya Sambas (v{version})",
   "@splashTagline": {
     "description": "Tagline kaki splash dengan versi app",
     "placeholders": {
@@ -1286,7 +1286,7 @@
       }
     }
   },
-  "splashTaglinePending": "Kamus, Bahasa & Budaya",
+  "splashTaglinePending": "Rumah Digital Bahasa & Budaya Sambas",
   "@splashTaglinePending": {
     "description": "Tagline kaki splash sebelum PackageInfo siap"
   },
@@ -4135,10 +4135,6 @@
   "@authLoginAction": {
     "description": "Tombol kirim form masuk"
   },
-  "authFacebookLogin": "Masuk dengan Facebook",
-  "@authFacebookLogin": {
-    "description": "Label tombol masuk lewat Facebook"
-  },
   "authNoAccountPrefix": "Belum punya akun? ",
   "@authNoAccountPrefix": {
     "description": "Awalan kalimat menuju halaman daftar"
@@ -4242,10 +4238,6 @@
   "authRegisterWithGoogle": "Daftar dengan Google",
   "@authRegisterWithGoogle": {
     "description": "Label aksesibilitas tombol daftar lewat Google"
-  },
-  "authRegisterWithFacebook": "Daftar dengan Facebook",
-  "@authRegisterWithFacebook": {
-    "description": "Label tombol daftar lewat Facebook"
   },
   "authRegisterWithGithub": "Daftar dengan GitHub",
   "@authRegisterWithGithub": {
@@ -4440,10 +4432,6 @@
   "@authGoogleFailed": {
     "description": "Kegagalan umum Google Sign-In"
   },
-  "authFacebookFailed": "Tidak bisa masuk dengan Facebook. Coba lagi.",
-  "@authFacebookFailed": {
-    "description": "Kegagalan umum Facebook Sign-In"
-  },
   "authGithubUnavailable": "Masuk dengan GitHub belum siap di perangkat ini. Coba lagi dalam beberapa saat.",
   "@authGithubUnavailable": {
     "description": "Konfigurasi GitHub OAuth belum lengkap"
@@ -4495,10 +4483,6 @@
   "authServerUnreachable": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
   "@authServerUnreachable": {
     "description": "Pesan saat tidak ada koneksi ke API"
-  },
-  "authFacebookUnavailable": "Masuk dengan Facebook belum siap di perangkat ini.",
-  "@authFacebookUnavailable": {
-    "description": "Konfigurasi Facebook Sign-In belum lengkap"
   },
   "feedCategoryAll": "Semua",
   "@feedCategoryAll": {
@@ -5305,6 +5289,14 @@
   "deleteAccountDone": "Akun dihapus",
   "@deleteAccountDone": {
     "description": "Judul sheet setelah akun dihapus"
+  },
+  "deleteAccountAppleReauthRequired": "Konfirmasi Sign in with Apple dulu sebelum menghapus akun.",
+  "@deleteAccountAppleReauthRequired": {
+    "description": "Error bila hapus akun Apple tanpa authorization_code"
+  },
+  "deleteAccountAppleReauthCanceled": "Penghapusan dibatalkan. Sign in with Apple dibutuhkan untuk akun ini.",
+  "@deleteAccountAppleReauthCanceled": {
+    "description": "User batal sheet Apple saat hapus akun"
   },
   "linkedAccountsTitle": "Akun Terhubung",
   "@linkedAccountsTitle": {
@@ -6560,8 +6552,8 @@
   "karyaExcerptRights": "Status hak",
   "karyaExcerptRightsFairQuote": "Cuplikan wajar",
   "karyaExcerptRightsLicensed": "Berlisensi",
-  "karyaExcerptRightsNote": "Catatan hak",
-  "karyaExcerptRightsNoteHint": "Jelaskan izin atau sumber lisensinya",
+  "karyaExcerptRightsNote": "Catatan hak (opsional)",
+  "karyaExcerptRightsNoteHint": "Opsional - jelaskan izin atau sumber lisensinya",
   "karyaExcerptRightsNoteRequired": "Catatan hak wajib diisi untuk teks berizin/lisensi/domain publik",
   "karyaExcerptRightsPermission": "Ada izin",
   "karyaExcerptRightsPublicDomain": "Domain publik",
@@ -7459,6 +7451,7 @@
   "bejelujorDeleteTreeTitle": "Hapus silsilah?",
   "bejelujorDeleteTreeBody": "Semua orang di silsilah ini ikut terhapus dari perangkat.",
   "bejelujorDeleteTreeConfirm": "Hapus",
+  "bejelujorDeleteTreeDone": "Silsilah dihapus.",
   "bejelujorCancel": "Batal",
   "bejelujorPersonUnknown": "Tidak diketahui",
   "bejelujorTabCanvas": "Silsilah",
@@ -7539,6 +7532,26 @@
   },
   "bejelujorExportGedcom": "Export GEDCOM",
   "bejelujorExportSuccess": "File GEDCOM sudah siap dibagikan",
+  "bejelujorExportLivingTitle": "Ekspor dan privasi",
+  "@bejelujorExportLivingTitle": {
+    "description": "Judul sheet pilihan living mask saat ekspor silsilah."
+  },
+  "bejelujorExportLivingSkip": "Jangan sertakan orang yang masih hidup",
+  "@bejelujorExportLivingSkip": {
+    "description": "Opsi default: skip orang living di ekspor GEDCOM/PDF."
+  },
+  "bejelujorExportLivingInclude": "Sertakan orang yang masih hidup",
+  "@bejelujorExportLivingInclude": {
+    "description": "Opsi konfirmasi: ikutkan orang living di ekspor."
+  },
+  "bejelujorExportLivingHint": "Default aman: orang yang masih hidup tidak ikut diekspor.",
+  "@bejelujorExportLivingHint": {
+    "description": "Penjelasan singkat di sheet living mask ekspor."
+  },
+  "bejelujorExportLivingEmpty": "Tidak ada orang yang bisa diekspor dengan filter ini. Coba sertakan orang yang masih hidup.",
+  "@bejelujorExportLivingEmpty": {
+    "description": "Toast/sheet saat living mask mengosongkan fokus ekspor multi-orang."
+  },
   "bejelujorImportGedcom": "Impor GEDCOM",
   "bejelujorImportAdded": "{count} orang ditambahkan.",
   "@bejelujorImportAdded": {
@@ -7607,16 +7620,35 @@
   "bejelujorTreeLoading": "Menyiapkan silsilah. Kalau orangnya banyak, tunggu sebentar ya.",
   "bejelujorTransferFormatImportTitle": "Pilih format impor",
   "bejelujorTransferFormatExportTitle": "Pilih format ekspor",
-  "bejelujorTransferFormatNote": "Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.",
+  "bejelujorTransferFormatNote": "Pilih format. Tidak ada pilihan bawaan.",
+  "@bejelujorTransferFormatNote": {
+    "description": "Legacy/fallback note transfer format; prefer import/export note."
+  },
+  "bejelujorTransferFormatImportNote": "Pilih format impor. GEDCOM 5.5.1 dan 7.0 tersedia; GEDCOM-X segera hadir.",
+  "@bejelujorTransferFormatImportNote": {
+    "description": "Hint sheet format saat impor silsilah."
+  },
+  "bejelujorTransferFormatExportNote": "Pilih format ekspor. Tidak ada pilihan bawaan - kamu wajib pilih salah satu.",
+  "@bejelujorTransferFormatExportNote": {
+    "description": "Hint sheet format saat ekspor silsilah (tanpa default)."
+  },
   "bejelujorTransferFormatGedcom551": "GEDCOM 5.5.1 (.ged)",
   "bejelujorTransferFormatGedcom551Desc": "Standar umum aplikasi silsilah",
   "bejelujorTransferFormatGedcom7": "GEDCOM 7.0 (.ged)",
+  "bejelujorTransferFormatGedcom7Desc": "GEDCOM 7 + gelar, marga, dan media terunggah",
+  "@bejelujorTransferFormatGedcom7Desc": {
+    "description": "Subtitle opsi ekspor GEDCOM 7.0."
+  },
   "bejelujorTransferFormatGedjson": "GEDCOM X (.json)",
+  "bejelujorTransferFormatGedjsonDesc": "JSON GEDCOM-X + ekstensi SambasKu",
+  "@bejelujorTransferFormatGedjsonDesc": {
+    "description": "Subtitle opsi ekspor GEDCOM-X JSON."
+  },
   "bejelujorTransferFormatSoon": "Segera hadir",
   "bejelujorStorageModeTitle": "Simpan silsilah di mana?",
-  "bejelujorStorageModeLocal": "Di HP",
+  "bejelujorStorageModeLocal": "Mode Lokal",
   "bejelujorStorageModeLocalDesc": "Hanya tersimpan di perangkat ini.",
-  "bejelujorStorageModeOnline": "Online",
+  "bejelujorStorageModeOnline": "Mode Cloud",
   "bejelujorStorageModeSoon": "Segera hadir",
   "bejelujorStorageModeOnlineDesc": "Bisa dibuka dan diubah dari akun ini di HP lain.",
   "bejelujorStorageModeLoginRequired": "Login dulu untuk membuat silsilah online.",
@@ -7628,6 +7660,147 @@
   "bejelujorGoOnlineErrorNetwork": "Tidak ada koneksi. Silsilah tetap lokal, coba lagi saat online.",
   "bejelujorGoOnlineErrorTooLarge": "Silsilah terlalu besar untuk diunggah (maks 2.000 orang). Silsilah tetap lokal.",
   "bejelujorGoOnlineErrorGeneric": "Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.",
+
+  "bejelujorGoOfflineTooltip": "Jadikan lokal",
+  "@bejelujorGoOfflineTooltip": {
+    "description": "Tooltip tombol Cloud ke Mode Lokal."
+  },
+  "bejelujorGoOfflineTitle": "Jadikan lokal?",
+  "@bejelujorGoOfflineTitle": {
+    "description": "Judul konfirmasi putus sync cloud."
+  },
+  "bejelujorGoOfflineBody": "Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.",
+  "@bejelujorGoOfflineBody": {
+    "description": "Isi konsekuensi Cloud ke Lokal."
+  },
+  "bejelujorGoOfflineConfirm": "Jadikan lokal",
+  "bejelujorGoOfflineDone": "Silsilah sekarang Mode Lokal.",
+  "bejelujorGoOfflineErrorNetwork": "Tidak ada koneksi. Mode Cloud belum diubah.",
+  "bejelujorGoOfflineErrorForbidden": "Hanya pemilik yang bisa menjadikan silsilah lokal.",
+  "bejelujorGoOfflineErrorGeneric": "Gagal menjadikan lokal. Mode Cloud belum diubah.",
+  "bejelujorForkTooltip": "Gandakan",
+  "@bejelujorForkTooltip": {
+    "description": "Tooltip aksi gandakan silsilah."
+  },
+  "bejelujorForkTitle": "Gandakan silsilah?",
+  "@bejelujorForkTitle": {
+    "description": "Judul konfirmasi fork silsilah."
+  },
+  "bejelujorForkBody": "Salinan mandiri dibuat dengan kamu sebagai pemilik. Relasi dan teks ikut; foto cloud tidak disalin.",
+  "@bejelujorForkBody": {
+    "description": "Isi konsekuensi fork."
+  },
+  "bejelujorForkConfirm": "Gandakan",
+  "bejelujorForkBusy": "Menggandakan...",
+  "bejelujorForkDone": "Salinan silsilah siap.",
+  "bejelujorForkErrorNetwork": "Tidak ada koneksi. Silsilah belum digandakan.",
+  "bejelujorForkErrorGeneric": "Gagal menggandakan silsilah. Coba lagi nanti.",
+  "bejelujorHistoryTitle": "Riwayat edit",
+  "@bejelujorHistoryTitle": {
+    "description": "Judul sheet riwayat push Bejelujor."
+  },
+  "bejelujorHistoryEmpty": "Belum ada riwayat untuk orang ini.",
+  "bejelujorHistoryLoadFailed": "Riwayat gagal dimuat. Coba lagi.",
+  "bejelujorHistoryOpCreate": "Ditambahkan",
+  "bejelujorHistoryOpUpdate": "Diubah",
+  "bejelujorHistoryOpDelete": "Dihapus",
+  "bejelujorHistoryRestoreAction": "Kembalikan",
+  "bejelujorHistoryRestoreTitle": "Kembalikan versi ini?",
+  "bejelujorHistoryRestoreBody": "Perubahan dikirim sebagai edit baru lewat sync. Versi sekarang diganti dengan isi sebelumnya.",
+  "@bejelujorHistoryRestoreBody": {
+    "description": "Konfirmasi rollback history Bejelujor."
+  },
+  "bejelujorHistoryRestoreConfirm": "Kembalikan",
+  "bejelujorHistoryRestoreDone": "Versi sebelumnya dikembalikan.",
+  "bejelujorHistoryRestoreFailed": "Gagal mengembalikan versi. Coba lagi.",
+  "bejelujorConflictBanner": "{count, plural, =1{1 perubahan bertabrakan dengan edit lain} other{{count} perubahan bertabrakan dengan edit lain}}",
+  "@bejelujorConflictBanner": {
+    "description": "Banner konflik LWW setelah push.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorConflictBannerHint": "Ketuk untuk pilih field. Default tetap versi server menang.",
+  "bejelujorConflictDiffTitle": "Perubahan bertabrakan",
+  "bejelujorDiffMine": "Dari HP ini",
+  "bejelujorDiffTheirs": "Di server",
+  "bejelujorDiffApply": "Terapkan pilihan",
+  "bejelujorMergeAction": "Gabungkan duplikat",
+  "@bejelujorMergeAction": {
+    "description": "Menu orang: buka kandidat merge skor ≥ 70."
+  },
+  "bejelujorMergeCandidatesTitle": "Kemungkinan duplikat",
+  "@bejelujorMergeCandidatesTitle": {
+    "description": "Judul sheet daftar pasangan orang mirip."
+  },
+  "bejelujorMergeCandidatesHint": "Skor dari nama, tahun lahir, dan orang tua. Gabungan menempel data ke orang yang dipertahankan.",
+  "bejelujorMergeCandidatesEmpty": "Tidak ada pasangan mirip (skor ≥ 70) untuk orang ini.",
+  "bejelujorMergeScore": "Skor {score}",
+  "@bejelujorMergeScore": {
+    "description": "Subtitle skor kandidat merge.",
+    "placeholders": {
+      "score": { "type": "int" }
+    }
+  },
+  "bejelujorMergeDiffTitle": "Pilih data yang dipertahankan",
+  "bejelujorMergeConfirmTitle": "Gabungkan orang ini?",
+  "bejelujorMergeConfirmBody": "{keep} tetap ada. {discard} dihapus; keluarga, peristiwa, dan foto dipindahkan ke {keep}.",
+  "@bejelujorMergeConfirmBody": {
+    "description": "Konfirmasi merge: keep dipertahankan, discard dihapus.",
+    "placeholders": {
+      "keep": { "type": "String" },
+      "discard": { "type": "String" }
+    }
+  },
+  "bejelujorMergeConfirmAction": "Gabungkan",
+  "bejelujorMergeDone": "Orang digabung.",
+  "bejelujorMergeFailed": "Gagal menggabungkan. Coba lagi.",
+  "bejelujorPublicShareAction": "Bagikan tautan publik",
+  "@bejelujorPublicShareAction": {
+    "description": "Owner: buat link web publik (living dimask)."
+  },
+  "bejelujorPublicShareCreated": "Tautan publik siap dibagikan",
+  "bejelujorPublicShareFailed": "Gagal membuat tautan publik. Coba lagi.",
+  "bejelujorDeleteTreeOnlineBody": "Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.",
+  "@bejelujorDeleteTreeOnlineBody": {
+    "description": "Peringatan hapus silsilah yang Mode Cloud."
+  },
+  "bejelujorMembersTitle": "Anggota silsilah",
+  "@bejelujorMembersTitle": {
+    "description": "Judul halaman anggota silsilah online."
+  },
+  "bejelujorMembersInviteSection": "Undang keluarga",
+  "bejelujorMembersInviteEditor": "Undang sebagai editor",
+  "@bejelujorMembersInviteEditor": {
+    "description": "Buat link undangan peran editor."
+  },
+  "bejelujorMembersInviteViewer": "Undang sebagai penonton",
+  "@bejelujorMembersInviteViewer": {
+    "description": "Buat link undangan peran penonton."
+  },
+  "bejelujorMembersInviteCreated": "Link undangan siap dibagikan",
+  "bejelujorMembersListSection": "Anggota",
+  "bejelujorMembersRoleOwner": "Pemilik",
+  "bejelujorMembersRoleEditor": "Editor",
+  "bejelujorMembersRoleViewer": "Penonton",
+  "bejelujorMembersRevokeTitle": "Cabut akses?",
+  "bejelujorMembersRevokeBody": "Orang ini tidak bisa sync silsilah lagi dari akunnya.",
+  "bejelujorMembersRevokeConfirm": "Cabut",
+  "bejelujorMembersOfflineOnly": "Anggota hanya untuk silsilah Mode Cloud.",
+  "bejelujorMembersErrorGeneric": "Gagal memuat anggota. Coba lagi nanti ya.",
+  "bejelujorMembersErrorForbidden": "Hanya pemilik yang bisa mengelola undangan.",
+  "bejelujorMembersInviteExpired": "Undangan sudah kedaluwarsa. Minta link baru ya.",
+  "bejelujorMembersInviteMissing": "Undangan tidak ditemukan atau sudah dicabut.",
+  "bejelujorMembersLoginRequired": "Login dulu untuk menerima undangan.",
+  "bejelujorMembersAcceptTitle": "Terima undangan",
+  "bejelujorMembersAcceptBody": "Kamu diundang bergabung ke silsilah keluarga. Setelah diterima, silsilah muncul di daftar kamu.",
+  "@bejelujorMembersAcceptBody": {
+    "description": "Penjelasan singkat sebelum menerima undangan."
+  },
+  "bejelujorMembersAcceptAction": "Terima undangan",
+  "bejelujorMembersAcceptBusy": "Menerima...",
+  "bejelujorMembersAcceptDone": "Kamu sudah bergabung.",
+  "bejelujorMembersAlreadyOwner": "Kamu sudah pemilik silsilah ini.",
   "bejelujorSyncSyncing": "Menyinkronkan",
   "bejelujorSyncPending": "{count} perubahan belum terkirim",
   "@bejelujorSyncPending": {
@@ -7675,6 +7848,16 @@
   "bejelujorNewPerson": "Buat baru",
   "bejelujorPickExisting": "Pilih yang sudah ada",
   "bejelujorPersonNameHint": "Nama (opsional)",
+  "bejelujorPersonNamePartsShow": "Lihat bagian nama",
+  "bejelujorPersonNamePartsHide": "Sembunyikan bagian nama",
+  "bejelujorPersonPrefixHint": "Awalan (Pak Haji, Datuk)",
+  "bejelujorPersonGivenHint": "Nama depan / given",
+  "bejelujorPersonSurnameHint": "Nama belakang / marga",
+  "bejelujorPersonSuffixHint": "Akhiran (Jr., III)",
+  "bejelujorPersonNicknameHint": "Nama panggilan / julukan",
+  "@bejelujorPersonNicknameHint": {
+    "description": "Julukan tunggal sehari-hari. Beda dari petuturan Panggilan (Paklong/Maklong)."
+  },
   "bejelujorSexLabel": "Jenis kelamin",
   "@bejelujorSexLabel": {
     "description": "Label pilihan jenis kelamin di form edit orang."
@@ -7699,6 +7882,98 @@
   "bejelujorContactYoutube": "YouTube",
   "bejelujorContactWebsite": "Situs",
   "bejelujorContactOther": "Lainnya",
+  "bejelujorAppellationsSection": "Panggilan",
+  "@bejelujorAppellationsSection": {
+    "description": "Judul bagian petuturan panggilan kekerabatan Sambas (Paklong, Maklong, dsb.) di form edit orang."
+  },
+  "bejelujorAppellationsHint": "Petuturan kekerabatan khas Sambas, contoh: Paklong, Maklong, Pakngah. Boleh lebih dari satu.",
+  "@bejelujorAppellationsHint": {
+    "description": "Keterangan singkat di atas daftar panggilan"
+  },
+  "bejelujorAppellationsValueHint": "Panggilan (mis. Paklong)",
+  "@bejelujorAppellationsValueHint": {
+    "description": "Hint input panggilan satu baris"
+  },
+  "bejelujorAppellationsAdd": "Tambah panggilan",
+  "@bejelujorAppellationsAdd": {
+    "description": "Tombol tambah panggilan baru"
+  },
+  "bejelujorAppellationsRemove": "Hapus panggilan",
+  "@bejelujorAppellationsRemove": {
+    "description": "Label semantic hapus satu panggilan"
+  },
+  "bejelujorPersonTitlesSection": "Gelar adat",
+  "@bejelujorPersonTitlesSection": {
+    "description": "Judul bagian gelar adat (Phase 6C) di form edit orang"
+  },
+  "bejelujorPersonTitlesHint": "Gelar adat yang pernah kamu terima, misalnya panglima, datuk. Boleh lebih dari satu, boleh isi tanggal.",
+  "@bejelujorPersonTitlesHint": {
+    "description": "Keterangan singkat di atas daftar gelar adat"
+  },
+  "bejelujorPersonTitlesTitleHint": "Nama gelar",
+  "@bejelujorPersonTitlesTitleHint": {
+    "description": "Hint input nama gelar adat"
+  },
+  "bejelujorPersonTitlesGrantedByHint": "Diberikan oleh (opsional)",
+  "@bejelujorPersonTitlesGrantedByHint": {
+    "description": "Hint input pemberi gelar (teks bebas)"
+  },
+  "bejelujorPersonTitlesNoteHint": "Catatan (opsional)",
+  "@bejelujorPersonTitlesNoteHint": {
+    "description": "Hint input catatan gelar adat"
+  },
+  "bejelujorPersonTitlesAdd": "Tambah gelar",
+  "@bejelujorPersonTitlesAdd": {
+    "description": "Tombol tambah baris gelar adat"
+  },
+  "bejelujorPersonTitlesRemove": "Hapus gelar",
+  "@bejelujorPersonTitlesRemove": {
+    "description": "Label semantic hapus satu gelar adat"
+  },
+  "bejelujorClansSection": "Marga / suku",
+  "@bejelujorClansSection": {
+    "description": "Judul section marga di sheet orang Bejelujor"
+  },
+  "bejelujorClansHint": "Marga atau suku yang kamu miliki. Boleh lebih dari satu, misalnya dari lahir dan dari kawin.",
+  "@bejelujorClansHint": {
+    "description": "Petunjuk singkat di bawah judul section marga"
+  },
+  "bejelujorClansAdd": "Tambah marga",
+  "@bejelujorClansAdd": {
+    "description": "Tombol menambah link marga di sheet orang"
+  },
+  "bejelujorClansRemove": "Hapus dari orang ini",
+  "@bejelujorClansRemove": {
+    "description": "Label semantic melepas link marga dari orang (bukan hapus katalog)"
+  },
+  "bejelujorClanNameHint": "Nama marga",
+  "@bejelujorClanNameHint": {
+    "description": "Hint field buat marga baru"
+  },
+  "bejelujorClanCreate": "Buat marga baru",
+  "@bejelujorClanCreate": {
+    "description": "Aksi di sheet pilih: buka form buat marga"
+  },
+  "bejelujorClanAcquiredBirth": "Dari lahir",
+  "@bejelujorClanAcquiredBirth": {
+    "description": "Label jenis perolehan marga: lahir"
+  },
+  "bejelujorClanAcquiredMarriage": "Dari kawin",
+  "@bejelujorClanAcquiredMarriage": {
+    "description": "Label jenis perolehan marga: kawin"
+  },
+  "bejelujorClanAcquiredAdoption": "Dari angkat",
+  "@bejelujorClanAcquiredAdoption": {
+    "description": "Label jenis perolehan marga: angkat"
+  },
+  "bejelujorClanPickTitle": "Pilih marga",
+  "@bejelujorClanPickTitle": {
+    "description": "Judul sheet pilih atau buat marga"
+  },
+  "bejelujorClanAcquiredTitle": "Cara memperoleh",
+  "@bejelujorClanAcquiredTitle": {
+    "description": "Judul sheet pilih jenis perolehan marga"
+  },
   "bejelujorSave": "Simpan",
   "bejelujorErrorCycle": "Relasi ini bikin silsilah berputar. Coba orang lain.",
   "bejelujorErrorSelfLink": "Orang tidak bisa dihubungkan ke dirinya sendiri.",
@@ -7716,6 +7991,43 @@
   },
   "bejelujorDeletePersonTitle": "Hapus orang ini?",
   "bejelujorDeletePersonBody": "Relasi ke orang ini akan dilepas.",
+  "bejelujorDeletePersonsTitle": "{count, plural, =1{Hapus 1 orang?} other{Hapus {count} orang?}}",
+  "@bejelujorDeletePersonsTitle": {
+    "description": "Judul sheet konfirmasi hapus banyak orang dari daftar",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorDeletePersonsBody": "Relasi mereka dilepas. Orang yang tidak dipilih tetap ada.",
+  "@bejelujorDeletePersonsBody": {
+    "description": "Isi sheet hapus banyak. Keturunan yang tidak dicentang tidak ikut."
+  },
+  "bejelujorDeletePersonsAction": "{count, plural, =1{Hapus 1 orang} other{Hapus {count} orang}}",
+  "@bejelujorDeletePersonsAction": {
+    "description": "Tombol hapus di bar pilihan daftar",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorDeletePersonsBusy": "Menghapus...",
+  "@bejelujorDeletePersonsBusy": {
+    "description": "Label tombol hapus saat proses berjalan"
+  },
+  "bejelujorDeletePersonsDone": "{count, plural, =1{1 orang dihapus.} other{{count} orang dihapus.}}",
+  "@bejelujorDeletePersonsDone": {
+    "description": "Toast setelah hapus banyak berhasil",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorDeletePersonsFailed": "Orang belum terhapus. Coba lagi.",
+  "@bejelujorDeletePersonsFailed": {
+    "description": "Sheet error bila hapus banyak gagal"
+  },
+  "bejelujorListSelectAll": "Pilih semua",
+  "@bejelujorListSelectAll": {
+    "description": "Tombol centang semua orang yang sedang tampil di daftar"
+  },
   "bejelujorDataLocalNotice": "Data silsilah tersimpan di perangkat ini sampai kamu export atau sync nanti.",
   "bejelujorPrimaryPhoto": "Foto utama",
   "@bejelujorPrimaryPhoto": {
@@ -7731,7 +8043,43 @@
   },
   "bejelujorDivorced": "Bercerai",
   "@bejelujorDivorced": {
-    "description": "Switch status bercerai untuk pasangan di form edit orang."
+    "description": "Opsi status perkawinan: bercerai."
+  },
+  "bejelujorSpouseStatusTitle": "Status perkawinan",
+  "@bejelujorSpouseStatusTitle": {
+    "description": "Judul bottomsheet pilih status perkawinan pasangan."
+  },
+  "bejelujorSpouseStatusMarried": "Menikah",
+  "@bejelujorSpouseStatusMarried": {
+    "description": "Opsi status perkawinan: masih menikah."
+  },
+  "bejelujorMarriageKindTitle": "Cara kawin",
+  "@bejelujorMarriageKindTitle": {
+    "description": "Judul picker cara perkawinan pasangan (Phase 6B)."
+  },
+  "bejelujorMarriageKindUnset": "Belum diisi",
+  "@bejelujorMarriageKindUnset": {
+    "description": "Opsi kosong untuk cara kawin."
+  },
+  "bejelujorMarriageKindResmi": "Resmi",
+  "@bejelujorMarriageKindResmi": {
+    "description": "Cara kawin: resmi/catat negara."
+  },
+  "bejelujorMarriageKindAdat": "Adat",
+  "@bejelujorMarriageKindAdat": {
+    "description": "Cara kawin: adat."
+  },
+  "bejelujorMarriageKindSiri": "Siri",
+  "@bejelujorMarriageKindSiri": {
+    "description": "Cara kawin: siri."
+  },
+  "bejelujorMarriageKindKawinLari": "Kawin lari",
+  "@bejelujorMarriageKindKawinLari": {
+    "description": "Cara kawin: kawin lari."
+  },
+  "bejelujorMarriageKindTidakTercatat": "Tidak tercatat",
+  "@bejelujorMarriageKindTidakTercatat": {
+    "description": "Cara kawin: tidak tercatat."
   },
   "bejelujorEventMarriage": "Menikah",
   "bejelujorAlbumSection": "Album foto",
@@ -7741,6 +8089,149 @@
   "bejelujorAlbumDeleteTitle": "Hapus foto ini?",
   "bejelujorAlbumDeleteBody": "Foto dihapus dari album. Tindakan ini tidak bisa dibatalkan.",
   "bejelujorAlbumDeleteConfirm": "Hapus",
+  "bejelujorMediaMetaAction": "Edit info foto",
+  "@bejelujorMediaMetaAction": {
+    "description": "Aksi album: buka sheet caption/sumber/tempat/tanggal ambil."
+  },
+  "bejelujorMediaMetaTitle": "Info foto",
+  "bejelujorMediaMetaSave": "Simpan info",
+  "bejelujorMediaCaptionLabel": "Keterangan",
+  "bejelujorMediaCaptionHint": "Misal: resepsi di rumah nenek",
+  "bejelujorMediaSourceLabel": "Sumber",
+  "bejelujorMediaSourceHint": "Misal: koleksi keluarga, studio Udin",
+  "bejelujorMediaPlaceLabel": "Tempat ambil",
+  "bejelujorMediaPlaceHint": "Kota atau desa (teks bebas)",
+  "bejelujorMediaTakenHint": "Tanggal ambil (opsional)",
+  "bejelujorMediaTagsAction": "Tag orang di foto",
+  "@bejelujorMediaTagsAction": {
+    "description": "Aksi album: pilih siapa yang muncul di foto."
+  },
+  "bejelujorMediaTagsTitle": "Siapa di foto ini?",
+  "bejelujorMediaTagsSave": "Simpan tag",
+  "bejelujorGalleryTitle": "Galeri foto",
+  "@bejelujorGalleryTitle": {
+    "description": "Judul halaman galeri silsilah + tooltip tombol overlay."
+  },
+  "bejelujorGalleryEmpty": "Belum ada foto di silsilah ini. Tambah dari album orang dulu ya.",
+  "@bejelujorGalleryEmpty": {
+    "description": "Empty state grid galeri tree."
+  },
+  "bejelujorGalleryPhotoSemantics": "Foto silsilah",
+  "@bejelujorGalleryPhotoSemantics": {
+    "description": "Semantics tile galeri tanpa nama orang."
+  },
+  "bejelujorKinshipAction": "Hubungan dengan…",
+  "@bejelujorKinshipAction": {
+    "description": "Tombol menu orang: buka kalkulator relasi."
+  },
+  "bejelujorKinshipPickTitle": "Pilih orang kedua",
+  "@bejelujorKinshipPickTitle": {
+    "description": "Judul sheet pilih orang untuk bandingkan hubungan."
+  },
+  "bejelujorKinshipResultTitle": "Hubungan",
+  "bejelujorKinshipSelf": "Orang yang sama",
+  "bejelujorKinshipAncestor": "{nameA} leluhur {nameB} ({count, plural, =1{1 generasi} other{{count} generasi}} ke atas)",
+  "@bejelujorKinshipAncestor": {
+    "description": "A adalah leluhur B.",
+    "placeholders": {
+      "nameA": { "type": "String" },
+      "nameB": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorKinshipDescendant": "{nameA} keturunan {nameB} ({count, plural, =1{1 generasi} other{{count} generasi}} ke bawah)",
+  "@bejelujorKinshipDescendant": {
+    "description": "A adalah keturunan B.",
+    "placeholders": {
+      "nameA": { "type": "String" },
+      "nameB": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorKinshipSibling": "Saudara kandung",
+  "bejelujorKinshipHalfSibling": "Saudara seayah atau seibu",
+  "bejelujorKinshipCousin": "Sepupu {degree}x{removed}",
+  "@bejelujorKinshipCousin": {
+    "description": "degree 1=misan, 2=mindoan; removed teks tambahan atau kosong.",
+    "placeholders": {
+      "degree": { "type": "int" },
+      "removed": { "type": "String" }
+    }
+  },
+  "bejelujorKinshipCousinRemoved": ", {count}x dihilangkan",
+  "@bejelujorKinshipCousinRemoved": {
+    "description": "Sisipan removed untuk sepupu.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorKinshipCousinMisanHint": " (misan)",
+  "bejelujorKinshipCousinMindoanHint": " (mindoan)",
+  "bejelujorKinshipUnrelated": "Belum ada hubungan di silsilah ini",
+  "bejelujorDescendantBookAction": "Buku keturunan",
+  "@bejelujorDescendantBookAction": {
+    "description": "Menu orang: buat markdown Modified Register lalu share."
+  },
+  "bejelujorDescendantBookShareFailed": "Gagal membuat buku keturunan",
+  "bejelujorFanChartAction": "Bagan leluhur",
+  "@bejelujorFanChartAction": {
+    "description": "Menu orang: buka bagan leluhur (ancestor fan chart)."
+  },
+  "bejelujorFanChartTitle": "Bagan leluhur",
+  "bejelujorFanChartGenerations": "{count} gen",
+  "@bejelujorFanChartGenerations": {
+    "description": "Chip kedalaman leluhur di bagan leluhur.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bejelujorFanChartMissingFocal": "Orang fokus tidak ada di silsilah ini",
+  "bejelujorFanChartEmpty": "Belum ada data untuk digambar",
+  "bejelujorTimelineSection": "Linimasa",
+  "@bejelujorTimelineSection": {
+    "description": "Judul section kronologi di person sheet."
+  },
+  "bejelujorTimelineEmpty": "Belum ada peristiwa bertanggal",
+  "bejelujorTimelinePhoto": "Foto",
+  "bejelujorTimelineAgeAt": "usia {years} tahun",
+  "@bejelujorTimelineAgeAt": {
+    "description": "Usia saat peristiwa di linimasa.",
+    "placeholders": {
+      "years": { "type": "int" }
+    }
+  },
+  "bejelujorPdfShareAction": "Bagikan PDF",
+  "@bejelujorPdfShareAction": {
+    "description": "Aksi share PDF buku keturunan / bagan leluhur."
+  },
+  "bejelujorPdfShareFailed": "Gagal membuat PDF",
+  "bejelujorPdfBrandTagline": "Rumah Digital untuk Bahasa dan Budaya Sambas",
+  "@bejelujorPdfBrandTagline": {
+    "description": "Tagline footer dokumen PDF Bejelujor."
+  },
+  "bejelujorPersonProfilePdfAction": "Cetak data personal",
+  "@bejelujorPersonProfilePdfAction": {
+    "description": "Menu orang: buat PDF profil (identitas, pasangan, anak, event, galeri)."
+  },
+  "bejelujorPdfSectionIdentity": "Identitas",
+  "bejelujorPdfSectionParents": "Orang tua",
+  "bejelujorPdfSectionSpouses": "Pasangan",
+  "bejelujorPdfSectionChildren": "Anak",
+  "bejelujorPdfSectionEvents": "Peristiwa",
+  "bejelujorPdfSectionContacts": "Kontak",
+  "bejelujorPdfSectionAppellations": "Panggilan",
+  "bejelujorPdfSectionGallery": "Galeri",
+  "bejelujorPdfFieldSex": "Jenis kelamin",
+  "bejelujorPdfFieldLiving": "Status hidup",
+  "bejelujorPdfEmptySection": "Tidak ada data",
+  "bejelujorPdfDeceased": "Meninggal dunia",
+  "bejelujorPdfMarriageWith": "Menikah dengan {name}",
+  "@bejelujorPdfMarriageWith": {
+    "description": "Baris pasangan di PDF profil.",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "bejelujorKinSpouse": "Pasangan: {name}",
   "@bejelujorKinSpouse": {
     "description": "Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.",
@@ -7757,7 +8248,49 @@
   },
   "bejelujorEventBirth": "Lahir",
   "bejelujorEventDeath": "Meninggal",
+  "bejelujorLifeEventsSection": "Peristiwa",
+  "@bejelujorLifeEventsSection": {
+    "description": "Section peristiwa hidup GEDCOM (GRAD/OCCU/EVEN) di person sheet."
+  },
+  "bejelujorLifeEventsHint": "Catat lulus, kerja, penghargaan, atau peristiwa lain.",
+  "bejelujorEventGraduation": "Lulus sekolah / kuliah",
+  "bejelujorEventOccupation": "Mulai kerja",
+  "bejelujorEventAward": "Mendapat penghargaan",
+  "bejelujorEventOther": "Lainnya",
+  "bejelujorLifeEventTitleHintGrad": "Nama sekolah / kampus (opsional)",
+  "bejelujorLifeEventTitleHintOccu": "Nama pekerjaan (opsional)",
+  "bejelujorLifeEventTitleHintEven": "Jenis peristiwa (wajib)",
+  "bejelujorLifeEventTitleRequired": "Isi judul peristiwa dulu.",
+  "bejelujorLifeEventsAdd": "Tambah peristiwa",
+  "bejelujorLifeEventsRemove": "Hapus",
+  "bejelujorLifeEventsPickType": "Pilih jenis peristiwa",
   "bejelujorEventDateHint": "Tanggal (opsional)",
+  "bejelujorPlaceSearchAction": "Cari di peta",
+  "@bejelujorPlaceSearchAction": {
+    "description": "Tombol buka pencarian Nominatim untuk tempat event."
+  },
+  "bejelujorPlaceSearchTitle": "Cari tempat",
+  "bejelujorPlaceSearchHint": "Kota, desa, atau daerah",
+  "bejelujorPlaceSearchEmpty": "Ketik minimal 3 huruf untuk mencari.",
+  "bejelujorPlaceSearchFailed": "Pencarian gagal. Coba lagi atau ketik manual.",
+  "bejelujorPlaceOsmAttribution": "Data peta © OpenStreetMap contributors",
+  "bejelujorPlaceGeocoded": "Terhubung ke peta",
+  "bejelujorPlaceClearGeocode": "Lepas tautan peta",
+  "bejelujorPlaceSaveFailed": "Tempat tidak tersimpan. Coba lagi.",
+  "bejelujorDateKindLabel": "Cara tulis tanggal",
+  "bejelujorDateKindExact": "Tepat",
+  "bejelujorDateKindAbout": "Sekitar",
+  "bejelujorDateKindBefore": "Sebelum",
+  "bejelujorDateKindAfter": "Sesudah",
+  "bejelujorDateKindBetween": "Antara",
+  "bejelujorDateKindRange": "Rentang",
+  "bejelujorDateKindEstimated": "Perkiraan",
+  "bejelujorDateKindCalculated": "Dihitung",
+  "bejelujorDateFromHint": "Dari tanggal",
+  "bejelujorDateToHint": "Sampai tanggal",
+  "bejelujorDateNoteShow": "Catatan tanggal mentah",
+  "bejelujorDateNoteHide": "Sembunyikan catatan",
+  "bejelujorDateNoteHint": "Mis. sebelum perang Jepang",
   "bejelujorEventDateFromFile": "Dari file: {date}",
   "@bejelujorEventDateFromFile": {
     "placeholders": {
@@ -7777,6 +8310,46 @@
   "bejelujorEventPlaceHint": "Tempat (opsional)",
   "bejelujorSaveEvents": "Simpan peristiwa",
   "bejelujorDeletePerson": "Hapus orang",
+  "bejelujorPersonMoreActions": "Lainnya",
+  "@bejelujorPersonMoreActions": {
+    "description": "Tombol dock kanvas: buka menu kipas, PDF, merge, dsb."
+  },
+  "bejelujorTreeMoreActions": "Lainnya",
+  "bejelujorDataHealthChip": "Skor {score}",
+  "@bejelujorDataHealthChip": {
+    "description": "Label chip skor kesehatan data di header silsilah.",
+    "placeholders": {
+      "score": {"type": "int"}
+    }
+  },
+  "bejelujorDataHealthTitle": "Kesehatan data silsilah",
+  "@bejelujorDataHealthTitle": {
+    "description": "Judul bottom sheet breakdown skor data health."
+  },
+  "bejelujorDataHealthTotal": "Skor keseluruhan: {score} dari 100",
+  "@bejelujorDataHealthTotal": {
+    "description": "Ringkasan skor total di sheet data health.",
+    "placeholders": {
+      "score": {"type": "int"}
+    }
+  },
+  "bejelujorDataHealthDimName": "Kelengkapan nama",
+  "bejelujorDataHealthDimNameHint": "Orang dengan nama depan dan nama keluarga",
+  "bejelujorDataHealthDimDates": "Kelengkapan tanggal",
+  "bejelujorDataHealthDimDatesHint": "Event lahir/wafat/nikah yang punya tanggal",
+  "bejelujorDataHealthDimAge": "Konsistensi usia",
+  "bejelujorDataHealthDimAgeHint": "Tidak ada tanggal bentrok atau umur tidak masuk akal",
+  "bejelujorDataHealthDimConnectivity": "Keterhubungan",
+  "bejelujorDataHealthDimConnectivityHint": "Orang yang terhubung ke keluarga",
+  "bejelujorDataHealthDimPrivacy": "Status hidup jelas",
+  "bejelujorDataHealthDimPrivacyHint": "Masih hidup atau meninggal dunia sudah terdeteksi",
+  "@bejelujorTreeMoreActions": {
+    "description": "Tombol overflow di overlay bar silsilah."
+  },
+  "bejelujorOpenPersonProfile": "Lihat profil",
+  "@bejelujorOpenPersonProfile": {
+    "description": "CTA dari lightbox galeri ke sheet profil orang."
+  },
   "bejelujorPersonMenuEdit": "Edit data personal",
   "@bejelujorPersonMenuEdit": {
     "description": "Tombol menu sheet orang sebelum form edit"
@@ -7787,6 +8360,25 @@
     "placeholders": {
       "count": { "type": "int" }
     }
+  },
+  "bejelujorCanvasBirthLabel": "Lahir",
+  "@bejelujorCanvasBirthLabel": {
+    "description": "Label baris lahir di kartu kanvas silsilah"
+  },
+  "bejelujorCanvasDeathLabel": "Wafat",
+  "@bejelujorCanvasDeathLabel": {
+    "description": "Label baris wafat di kartu kanvas silsilah"
+  },
+  "bejelujorCanvasAgeShort": "{age} th",
+  "@bejelujorCanvasAgeShort": {
+    "description": "Usia singkat di kartu kanvas, di kiri tanggal lahir",
+    "placeholders": {
+      "age": { "type": "int" }
+    }
+  },
+  "bejelujorSheetMoreBelow": "Gulir ke bawah",
+  "@bejelujorSheetMoreBelow": {
+    "description": "Chip di sheet orang bila isi belum habis di-scroll"
   },
   "bejelujorCanvasDobAge": "{dob} · {age} th",
   "@bejelujorCanvasDobAge": {
@@ -8161,6 +8753,31 @@
   "placeFormMapHint": "Ketuk peta untuk memilih koordinat. Opsional.",
   "placeFormContactHint": "Nomor, email, atau catatan",
   "placeFormHoursHint": "Opsional",
+  "placeFormHoursOpen": "Buka",
+  "@placeFormHoursOpen": {
+    "description": "Label picker jam mulai operasional wisata"
+  },
+  "placeFormHoursClose": "Tutup",
+  "@placeFormHoursClose": {
+    "description": "Label picker jam selesai operasional wisata"
+  },
+  "placeFormHoursPick": "Pilih jam",
+  "@placeFormHoursPick": {
+    "description": "Placeholder dan tombol sheet picker jam buka wisata"
+  },
+  "placeFormHoursClear": "Hapus jam buka",
+  "@placeFormHoursClear": {
+    "description": "Tombol mengosongkan jam buka wisata"
+  },
+  "placeFormHoursLegacy": "Catatan lama: {hours}. Pilih jam baru kalau mau menggantinya.",
+  "@placeFormHoursLegacy": {
+    "description": "Jam buka lama yang bukan hasil picker, ditampilkan sampai diganti",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "placeFormLoginGate": "Masuk dulu untuk mengusulkan tempat. Nama kamu tercantum sebagai kredit.",
   "placeFormStepInfo": "Informasi umum",
   "placeFormStepLocation": "Lokasi",
@@ -13027,6 +13644,14 @@
   "@feedbackThanks": {
     "description": "Toast sukses setelah kirim kritik dan saran"
   },
+  "feedKindBejelujor": "Silsilah",
+  "@feedKindBejelujor": {
+    "description": "Chip/label jenis aktivitas Bejelujor di feed"
+  },
+  "feedCtaSeeBejelujor": "Lihat silsilah",
+  "@feedCtaSeeBejelujor": {
+    "description": "CTA tile feed untuk event Bejelujor"
+  },
   "feedKindAvatarUpdate": "Foto profil",
   "@feedKindAvatarUpdate": {
     "description": "Label jenis aktivitas ubah foto profil di feed"
@@ -13074,5 +13699,313 @@
   "profileAvatarVisibilityUpdateFailed": "Gagal mengubah visibilitas. Coba lagi ya.",
   "@profileAvatarVisibilityUpdateFailed": {
     "description": "Toast gagal mengubah visibilitas riwayat foto profil"
-  }
+  },
+  "layananFormDescription": "Deskripsi lengkap (opsional)",
+  "@layananFormDescription": {
+    "description": "Label field deskripsi Markdown pada form layanan publik"
+  },
+  "layananFormDescriptionHint": "Tulis informasi lengkap layanan, jam operasional, atau syarat layanan",
+  "@layananFormDescriptionHint": {
+    "description": "Hint field deskripsi Markdown pada form layanan publik"
+  },
+  "karyaFormDescription": "Deskripsi (opsional)",
+  "@karyaFormDescription": {
+    "description": "Label field deskripsi Markdown pada form karya"
+  },
+  "karyaFormDescriptionHint": "Ceritakan latar belakang, sinopsis, atau catatan karya ini",
+  "@karyaFormDescriptionHint": {
+    "description": "Hint field deskripsi Markdown pada form karya"
+  },
+  "culinaryFormIngredientsMdHint": "Tulis daftar bahan dalam format Markdown (mis. - Ketan)",
+  "@culinaryFormIngredientsMdHint": {
+    "description": "Hint field bahan kuliner dalam format Markdown"
+  },
+  "contentReportTitle": "Laporkan konten",
+  "@contentReportTitle": { "description": "Judul sheet laporan UGC generik" },
+  "contentReportSubtitle": "Laporanmu ditinjau tim Sambasku. Konten tetap tayang sampai diputuskan.",
+  "@contentReportSubtitle": { "description": "Subjudul sheet laporan UGC generik" },
+  "contentReportInappropriate": "Tidak pantas",
+  "@contentReportInappropriate": { "description": "Alasan laporan UGC: tidak pantas" },
+  "contentReportSexual": "Konten seksual",
+  "@contentReportSexual": { "description": "Alasan laporan UGC: seksual" },
+  "contentReportHarassment": "Pelecehan atau perundungan",
+  "@contentReportHarassment": { "description": "Alasan laporan UGC: pelecehan" },
+  "contentReportHateSpeech": "Ujaran kebencian",
+  "@contentReportHateSpeech": { "description": "Alasan laporan UGC: ujaran kebencian" },
+  "contentReportSpam": "Spam",
+  "@contentReportSpam": { "description": "Alasan laporan UGC: spam" },
+  "contentReportOther": "Lainnya",
+  "@contentReportOther": { "description": "Alasan laporan UGC: lainnya" },
+  "contentReportSent": "Terima kasih, laporanmu sudah kami terima",
+  "@contentReportSent": { "description": "Toast sukses kirim laporan UGC" },
+  "contentReportLoginFirst": "Masuk dulu ya untuk melaporkan konten",
+  "@contentReportLoginFirst": { "description": "Toast wajib login sebelum lapor UGC" },
+  "contentReportFailed": "Gagal mengirim laporan",
+  "@contentReportFailed": { "description": "Error generik submit laporan UGC" },
+  "contentReportAction": "Laporkan",
+  "@contentReportAction": { "description": "Semantics/label aksi laporkan di thread" },
+  "userBlockConfirmTitle": "Blokir pengguna?",
+  "@userBlockConfirmTitle": { "description": "Judul sheet konfirmasi blokir" },
+  "userBlockConfirmBody": "{name} tidak lagi muncul di feed dan notifikasi kamu. Mereka tidak diberi tahu.",
+  "@userBlockConfirmBody": {
+    "description": "Isi sheet konfirmasi blokir",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "userBlockConfirmAction": "Blokir",
+  "@userBlockConfirmAction": { "description": "Tombol konfirmasi blokir" },
+  "userBlockSent": "Pengguna diblokir",
+  "@userBlockSent": { "description": "Toast sukses blokir" },
+  "userBlockLoginFirst": "Masuk dulu ya untuk memblokir pengguna",
+  "@userBlockLoginFirst": { "description": "Toast wajib login sebelum blokir" },
+  "userBlockSelfDenied": "Kamu tidak bisa memblokir akun sendiri",
+  "@userBlockSelfDenied": { "description": "Toast tolak blokir diri sendiri" },
+  "userBlockFailed": "Gagal memblokir pengguna",
+  "@userBlockFailed": { "description": "Error generik blokir" },
+  "userUnblockFailed": "Gagal membuka blokir",
+  "@userUnblockFailed": { "description": "Error generik unblock" },
+  "userBlockListFailed": "Gagal memuat daftar blokir",
+  "@userBlockListFailed": { "description": "Error muat daftar pengguna diblokir" },
+  "userBlockAction": "Blokir",
+  "@userBlockAction": { "description": "Semantics/label aksi blokir di thread/profil" },
+  "settingsBlockedUsers": "Pengguna diblokir",
+  "@settingsBlockedUsers": { "description": "Tile pengaturan daftar blokir" },
+  "settingsBlockedUsersTitle": "Pengguna diblokir",
+  "@settingsBlockedUsersTitle": { "description": "Judul halaman daftar blokir" },
+  "settingsBlockedUsersEmpty": "Belum ada pengguna yang kamu blokir",
+  "@settingsBlockedUsersEmpty": { "description": "Empty state daftar blokir" },
+  "settingsBlockedUsersUnblock": "Buka blokir",
+  "@settingsBlockedUsersUnblock": { "description": "Tombol unblock di daftar" },
+  "settingsBlockedUsersUnblocked": "Blokir dibuka",
+  "@settingsBlockedUsersUnblocked": { "description": "Toast sukses unblock" },
+  "settingsGroupSafety": "Keamanan",
+  "@settingsGroupSafety": { "description": "Label grup pengaturan keamanan/blokir" },
+  "blockedAuthorPlaceholder": "Konten dari pengguna yang kamu blokir",
+  "@blockedAuthorPlaceholder": { "description": "Placeholder baris thread/feed penulis diblokir" },
+  "voiceKickedDenied": "Kamu baru saja dikeluarkan dari voice. Coba lagi nanti ya.",
+  "@voiceKickedDenied": {
+    "description": "Gagal join karena deny remint setelah kick (~15 menit)"
+  },
+  "voiceModMuteAction": "Bisukan mic",
+  "@voiceModMuteAction": {
+    "description": "Aksi verifikator mute mic peserta voice"
+  },
+  "voiceModKickAction": "Keluarkan",
+  "@voiceModKickAction": {
+    "description": "Aksi verifikator kick peserta voice"
+  },
+  "voiceModKickConfirmTitle": "Keluarkan dari voice?",
+  "@voiceModKickConfirmTitle": {
+    "description": "Judul sheet konfirmasi kick voice"
+  },
+  "voiceModKickConfirmBody": "{name} keluar dari room dan tidak bisa gabung lagi sekitar 15 menit.",
+  "@voiceModKickConfirmBody": {
+    "description": "Isi sheet konfirmasi kick voice",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "voiceModKickConfirm": "Keluarkan",
+  "@voiceModKickConfirm": {
+    "description": "Tombol konfirmasi kick"
+  },
+  "voiceModKickSent": "Peserta dikeluarkan",
+  "@voiceModKickSent": {
+    "description": "Toast sukses kick"
+  },
+  "voiceModMuteSent": "Mic peserta dibisukan",
+  "@voiceModMuteSent": {
+    "description": "Toast sukses mute remote"
+  },
+  "voiceModSelfDenied": "Kamu tidak bisa memoderasi diri sendiri",
+  "@voiceModSelfDenied": {
+    "description": "Error moderasi self"
+  },
+  "voiceModModeratorDenied": "Sesama moderator tidak bisa di-kick atau di-mute",
+  "@voiceModModeratorDenied": {
+    "description": "Error moderasi sesama verifikator"
+  },
+  "voiceModNoAudio": "Peserta belum menyalakan mic, atau sudah keluar",
+  "@voiceModNoAudio": {
+    "description": "Error mute tanpa track audio"
+  },
+  "voiceModForbidden": "Hanya verifikator yang bisa memoderasi voice",
+  "@voiceModForbidden": {
+    "description": "Error 403 bukan verifikator"
+  },
+  "voiceModUserMissing": "Pengguna tidak ditemukan",
+  "@voiceModUserMissing": {
+    "description": "Error 404 target moderasi"
+  },
+  "voiceModFailed": "Gagal memoderasi peserta voice",
+  "@voiceModFailed": {
+    "description": "Error generik moderasi voice"
+  },
+  "voiceModBusy": "Sedang memproses...",
+  "@voiceModBusy": {
+    "description": "Label saat request kick/mute jalan"
+  },
+  "voiceParticipantActionsTitle": "Peserta",
+  "@voiceParticipantActionsTitle": {
+    "description": "Judul sheet aksi peserta voice"
+  },
+"tuturAdatChip": "Tutur Adat",
+  "@tuturAdatChip": {
+    "description": "Label chip Tutur Adat di ActionChipsRow (Home/Kontribusi)"
+  },
+  "tuturAdatTitle": "Tutur Adat",
+  "tuturAdatSearchPlaceholder": "Cari tutur adat...",
+  "tuturAdatFilterAll": "Semua",
+  "tuturAdatEmptyTitle": "Belum ada entri",
+  "tuturAdatEmptyBody": "Belum ada Tutur Adat di kategori ini. Kamu bisa mengusulkan yang pertama.",
+  "tuturAdatLoadFailed": "Gagal memuat Tutur Adat",
+  "tuturAdatRetry": "Coba lagi",
+  "tuturAdatDetailTitle": "Detail Tutur Adat",
+  "tuturAdatDetailActions": "Aksi",
+  "tuturAdatProposeEdit": "Usulkan perbaikan",
+  "@tuturAdatProposeEdit": {
+    "description": "CTA usul perbaikan di detail Tutur Adat"
+  },
+  "tuturAdatBodyEmpty": "Isi belum tersedia",
+  "tuturAdatCommentsTitle": "Komentar",
+  "tuturAdatCommentPlaceholder": "Tulis komentar kamu...",
+  "tuturAdatCommentEmpty": "Belum ada komentar. Jadilah yang pertama berkomentar!",
+  "tuturAdatContributeTitle": "Usulkan Tutur Adat",
+  "tuturAdatContributeEditTitle": "Usul Perbaikan Tutur Adat",
+  "tuturAdatContributeUpdateTitle": "Ubah Usulan",
+  "tuturAdatFieldTitle": "Judul",
+  "tuturAdatFieldTitlePlaceholder": "Contoh: Serapah membuka majlis",
+  "tuturAdatFieldCategory": "Kategori",
+  "tuturAdatFieldCategoryPlaceholder": "Pilih kategori",
+  "tuturAdatFieldTags": "Tag (pisahkan koma)",
+  "tuturAdatFieldTagsPlaceholder": "adat, majlis, serapah",
+  "tuturAdatFieldBody": "Isi",
+  "tuturAdatBodyTapHint": "Ketuk untuk menulis isi...",
+  "tuturAdatBodyHasContentHint": "Isi sudah tersimpan di draft lokal",
+  "tuturAdatFieldRequired": "Judul, kategori, dan isi wajib diisi",
+  "tuturAdatCategoryEmpty": "Pilih kategori dulu",
+  "tuturAdatSubmitButton": "Kirim Usulan",
+  "tuturAdatUpdateButton": "Simpan Perubahan",
+  "tuturAdatSubmitFailed": "Gagal mengirim usulan Tutur Adat",
+  "tuturAdatUpdateFailed": "Gagal menyimpan perubahan usulan",
+  "tuturAdatEditEntryMissing": "Data entri belum termuat. Tarik untuk refresh lalu coba lagi.",
+  "tuturAdatMyContributionsTitle": "Usulan Tutur Adat Saya",
+  "tuturAdatMyContributionsEmpty": "Kamu belum pernah mengirim usulan Tutur Adat.",
+  "tuturAdatProposalKindNew": "Entri baru",
+  "tuturAdatProposalKindEdit": "Perbaikan",
+  "tuturAdatStatusApproved": "Disetujui",
+  "tuturAdatStatusRejected": "Ditolak",
+  "tuturAdatStatusNeedsRevision": "Perlu revisi",
+  "tuturAdatStatusPending": "Menunggu",
+  "tuturAdatLoginFirstTitle": "Masuk dulu",
+  "tuturAdatLoginContributeBody": "Masuk dulu untuk mengusulkan Tutur Adat.",
+  "tuturAdatLoginMyContributionsBody": "Masuk dulu untuk melihat usulan Tutur Adat kamu.",
+  "tuturAdatClapLoginBody": "Masuk dulu untuk memberi apresiasi pada entri ini.",
+  "@tuturAdatClapLoginBody": {
+    "description": "Body sheet login sebelum clap Tutur Adat"
+  },
+  "tuturAdatClapSemantics": "Apresiasi Tutur Adat: {total} clap, kamu memberi {mine}",
+  "@tuturAdatClapSemantics": {
+    "description": "Semantics tombol clap Tutur Adat",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "tuturAdatClapYours": "({count} dari kamu)",
+  "@tuturAdatClapYours": {
+    "description": "Label clap yang sudah diberikan user pada Tutur Adat",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tuturAdatReportTitle": "Laporkan Tutur Adat",
+  "tuturAdatReportBody": "Pilih alasan laporan. Kami akan meninjau.",
+  "tuturAdatReportMisinformation": "Informasi keliru",
+  "@tuturAdatReportMisinformation": {
+    "description": "Alasan laporan misinformation khusus Tutur Adat"
+  },
+  "feedKindTuturAdat": "Tutur Adat",
+  "@feedKindTuturAdat": {
+    "description": "Label jenis aktivitas Tutur Adat di feed"
+  },
+  "feedCtaSeeTuturAdat": "Lihat Tutur Adat",
+  "@feedCtaSeeTuturAdat": {
+    "description": "CTA buka detail Tutur Adat dari feed"
+  },
+  "tuturAdatHeroSubtitle": "Catatan adat, peribahasa, dan idiom Melayu Sambas.",
+  "@tuturAdatHeroSubtitle": {
+    "description": "Subtitle glass band hero halaman Tutur Adat"
+  },
+  "tuturAdatChipCatatanBaru": "Tambah\nTuturan",
+  "@tuturAdatChipCatatanBaru": {
+    "description": "Chip aksi usul entri Tutur Adat baru di hub; pecah 2 baris di kolom 48px"
+  },
+  "tuturAdatChipPeribahasa": "Peri-\nBahasa",
+  "@tuturAdatChipPeribahasa": {
+    "description": "Label chip hub: pecah suku kata agar muat 2 baris di kolom 48px"
+  },
+  "tuturAdatChipPantangLarang": "Pantang\nLarang",
+  "@tuturAdatChipPantangLarang": {
+    "description": "Label chip hub Pantang Larang (coming soon)"
+  },
+  "tuturAdatChipPepatah": "Pepatah",
+  "@tuturAdatChipPepatah": {
+    "description": "Label chip hub Pepatah (coming soon)"
+  },
+  "tuturAdatChipSoon": "Soon",
+  "@tuturAdatChipSoon": {
+    "description": "Badge kecil pada chip Tutur Adat yang belum dibuka"
+  },
+  "tuturAdatPhraseSearchPlaceholder": "Cari {type}...",
+  "@tuturAdatPhraseSearchPlaceholder": {
+    "description": "Placeholder search listing phrase",
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "tuturAdatPhraseLoadFailed": "Gagal memuat daftar",
+  "tuturAdatPhraseEmptyTitle": "Belum ada {type}",
+  "@tuturAdatPhraseEmptyTitle": {
+    "description": "Judul empty state listing phrase",
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "tuturAdatPhraseEmptyBody": "Belum ada {type} di sini. Kamu bisa mengusulkan yang pertama.",
+  "@tuturAdatPhraseEmptyBody": {
+    "description": "Body empty state listing phrase",
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "tuturAdatPhraseLoginContributeBody": "Masuk dulu untuk mengusulkan entri ini.",
+  "@tuturAdatPhraseLoginContributeBody": {
+    "description": "Body sheet login sebelum usul peribahasa/idiom"
+  },
+  "tuturAdatPhraseContributeTitle": "Usulkan {type}",
+  "@tuturAdatPhraseContributeTitle": {
+    "description": "Judul form usul phrase generik",
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "tuturAdatPhraseEntryPlaceholder": "Tulis {type} di sini",
+  "@tuturAdatPhraseEntryPlaceholder": {
+    "description": "Hint field teks entri phrase",
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "tuturAdatPhraseMaknaLabel": "Makna",
+  "tuturAdatPhraseMaknaPlaceholder": "Arti atau penjelasan singkat",
+  "tuturAdatPhraseFieldRequired": "Teks entri dan makna wajib diisi",
+  "tuturAdatPhraseSubmitting": "Mengirim...",
+  "tuturAdatPhraseSubmitSuccess": "Usulan terkirim. Menunggu tinjauan.",
+  "tuturAdatPhraseSubmitFailed": "Gagal mengirim usulan. Coba lagi ya."
 }

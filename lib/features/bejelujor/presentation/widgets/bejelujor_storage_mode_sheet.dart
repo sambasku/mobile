@@ -38,6 +38,7 @@ Future<BejelujorStorageMode?> showBejelujorStorageModeSheet(
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   FTile(
+                    prefix: const Icon(FLucideIcons.smartphone),
                     title: Text(l10n.bejelujorStorageModeLocal),
                     subtitle: Text(l10n.bejelujorStorageModeLocalDesc),
                     suffix: const Icon(FLucideIcons.chevronRight),
@@ -46,6 +47,7 @@ Future<BejelujorStorageMode?> showBejelujorStorageModeSheet(
                   ),
                   FTile(
                     enabled: loggedIn,
+                    prefix: const Icon(FLucideIcons.cloud),
                     title: Text(l10n.bejelujorStorageModeOnline),
                     subtitle: Text(
                       loggedIn

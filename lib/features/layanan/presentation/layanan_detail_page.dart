@@ -13,6 +13,7 @@ import '../../../core/widgets/image_preview.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/profile/profile_covers_provider.dart';
 import '../../../shared/widgets/contributor_appreciation.dart';
+import '../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../shared/widgets/profile_hero_shell.dart';
 import '../../../shared/widgets/profile_identity_header.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
@@ -161,6 +162,7 @@ class _LayananDetailBodyState extends ConsumerState<_LayananDetailBody> {
     final hasLogo = logoUrl.isNotEmpty;
     final address = (item.addressText ?? '').trim();
     final note = (item.note ?? '').trim();
+    final description = (item.description ?? '').trim();
     final mapUrl = item.mapsUrl ??
         (item.lat != null && item.lng != null
             ? 'https://maps.google.com/?q=${item.lat},${item.lng}'
@@ -226,9 +228,13 @@ class _LayananDetailBodyState extends ConsumerState<_LayananDetailBody> {
               sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-children: [
-_ContactSection(phones: item.phones),
-const Gap(18),
+                  children: [
+                    _ContactSection(phones: item.phones),
+                    if (description.isNotEmpty) ...[
+                      const Gap(18),
+                      AppMarkdownView(data: description),
+                    ],
+                    const Gap(18),
 if (item.author case final author?)
 ContributorAppreciationSection(
 label: l10n.usahaContributorProposedBy,

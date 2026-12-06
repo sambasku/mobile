@@ -14,7 +14,9 @@ import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../my_contributions/presentation/providers/my_contributions_providers.dart';
 import '../models/bulk_submit_word_state.dart';
@@ -59,14 +61,89 @@ class _RowControllers {
   }
 }
 
-class _BulkContributePageState extends ConsumerState<BulkContributePage> {
+class _BulkContributePageState extends ConsumerState<BulkContributePage>
+    with LocalDraftKeeper<_BulkDraft> {
   final Map<String, _RowControllers> _ctrls = {};
   final Set<String> _listening = {};
+  // Snapshot untuk capture/flush saat dispose (jangan baca ref di situ).
+  List<({String lemma, String translation})> _draftRowsCache = const [];
+
+  @override
+  String get draftKey {
+    final miss = widget.initialSearchMissId?.trim();
+    final lemma = (widget.initialLemma ?? '').trim().toLowerCase();
+    final mode = widget.spellCorrection ? 'spell' : 'new';
+    final scope = (miss != null && miss.isNotEmpty)
+        ? 'miss:$miss'
+        : (lemma.isEmpty ? 'blank' : 'lemma:$lemma');
+    return 'lemma:bulk:$mode:$scope';
+  }
+
+  @override
+  bool get draftHasContent => captureDraft().hasContent;
+
+  @override
+  String get draftToken => [
+    for (final row in _draftRowsCache) '${row.lemma}\u0001${row.translation}',
+  ].join('\u0002');
+
+  void _refreshDraftCache([List<BulkContributeRow>? rows]) {
+    final source = rows ?? ref.read(bulkSubmitWordProvider).rows;
+    _draftRowsCache = [
+      for (final row in source) (lemma: row.lemma, translation: row.translation),
+    ];
+  }
+
+  @override
+  _BulkDraft captureDraft() => _BulkDraft(rows: _draftRowsCache);
+
+  @override
+  void restoreDraft(_BulkDraft draft) {
+    ref.read(bulkSubmitWordProvider.notifier).applyDraftRows(draft.rows);
+    final rows = ref.read(bulkSubmitWordProvider).rows;
+    _syncControllers(rows);
+    for (final row in rows) {
+      final c = _ctrls[row.id];
+      if (c == null) continue;
+      if (c.lemmaCtrl.text != row.lemma) c.lemmaCtrl.text = row.lemma;
+      if (c.translationCtrl.text != row.translation) {
+        c.translationCtrl.text = row.translation;
+      }
+    }
+  }
+
+  @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Map<String, dynamic> encodeDraft(_BulkDraft draft) => {
+    'rows': [
+      for (final row in draft.rows)
+        {'lemma': row.lemma, 'translation': row.translation},
+    ],
+  };
+
+  @override
+  _BulkDraft? decodeDraft(Map<String, dynamic> map) {
+    final raw = map['rows'];
+    if (raw is! List) return null;
+    final rows = <({String lemma, String translation})>[];
+    for (final item in raw) {
+      if (item is! Map) continue;
+      rows.add((
+        lemma: item['lemma']?.toString() ?? '',
+        translation: item['translation']?.toString() ?? '',
+      ));
+    }
+    return _BulkDraft(rows: rows);
+  }
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final guest = !(ref.read(authStatusProvider).value?.isAuth ?? false);
       AnalyticsService.instance.log(
         AnalyticsEvents.contributeStart,
@@ -95,11 +172,14 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage> {
           c.translationCtrl.text = row.translation;
         }
       }
+      // Draft lokal menimpa seed bila ada.
+      await loadLocalDraft();
     });
   }
 
   @override
   void dispose() {
+    disposeLocalDraftBindings();
     for (final c in _ctrls.values) {
       c.dispose();
     }
@@ -108,7 +188,26 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage> {
     super.dispose();
   }
 
+  Future<void> _resetForm() async {
+    if (!draftHasContent) return;
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmFormDraftReset(context, l10n);
+    if (!ok || !mounted) return;
+    ref.read(bulkSubmitWordProvider.notifier).resetToEmptyRows();
+    final rows = ref.read(bulkSubmitWordProvider).rows;
+    _syncControllers(rows);
+    for (final row in rows) {
+      final c = _ctrls[row.id];
+      if (c == null) continue;
+      c.lemmaCtrl.text = row.lemma;
+      c.translationCtrl.text = row.translation;
+    }
+    await abandonLocalDraft();
+    if (mounted) setState(() {});
+  }
+
   void _syncControllers(List<BulkContributeRow> rows) {
+    _refreshDraftCache(rows);
     final ids = rows.map((r) => r.id).toSet();
     var changed = false;
     for (final id in _ctrls.keys.toList(growable: false)) {
@@ -159,8 +258,14 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage> {
       );
     }
 
-    c.lemmaCtrl.addListener(onEdit);
-    c.translationCtrl.addListener(onEdit);
+    void onEditAndDraft() {
+      onEdit();
+      _refreshDraftCache();
+      noteDraftChanged();
+    }
+
+    c.lemmaCtrl.addListener(onEditAndDraft);
+    c.translationCtrl.addListener(onEditAndDraft);
   }
 
   Future<void> _submit() async {
@@ -302,6 +407,11 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage> {
       )) {
         unawaited(invalidateWordDetailCaches(ref, row.wordId!, row.lemma));
       }
+      if (latest.allSendableSucceeded) {
+        unawaited(commitLocalDraft());
+      } else {
+        noteDraftChanged();
+      }
       _showBatchResultDialog(latest);
     });
 
@@ -340,6 +450,16 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage> {
                 context.canPop() ? context.pop() : context.go('/contribute'),
           ),
         ],
+        suffixes: [
+          if (draftHasContent)
+            Tooltip(
+              message: l10n.contributeFormResetTooltip,
+              child: FHeaderAction(
+                icon: const Icon(FLucideIcons.trash),
+                onPress: _resetForm,
+              ),
+            ),
+        ],
       ),
       footer: SafeArea(
         top: false,
@@ -375,13 +495,21 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage> {
             rows: state.rows,
             ctrls: _ctrls,
             isSubmitting: state.isSubmitting,
-            onRemove: notifier.removeRow,
+            onRemove: (id) {
+              notifier.removeRow(id);
+              noteDraftChanged();
+            },
           ),
           const Gap(10),
           if (state.rows.length < BulkSubmitWordState.maxRows)
             FButton(
               variant: FButtonVariant.outline,
-              onPress: state.isSubmitting ? null : notifier.addRow,
+              onPress: state.isSubmitting
+                  ? null
+                  : () {
+                      notifier.addRow();
+                      noteDraftChanged();
+                    },
               prefix: const Icon(FLucideIcons.plus),
               child: Text(l10n.contributeBulkAddRow),
             )
@@ -396,6 +524,16 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage> {
       ),
     );
   }
+}
+
+class _BulkDraft {
+  const _BulkDraft({required this.rows});
+
+  final List<({String lemma, String translation})> rows;
+
+  bool get hasContent => rows.any(
+    (r) => r.lemma.trim().isNotEmpty || r.translation.trim().isNotEmpty,
+  );
 }
 
 const _bulkActionWidth = 36.0;

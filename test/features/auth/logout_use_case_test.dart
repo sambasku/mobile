@@ -25,11 +25,6 @@ class _FakeRepo implements AuthRepository {
     List<({String documentType, String documentVersion})>? consents,
   }) async => Either.left(const AuthFailure('tidak dipakai pada test ini'));
 
-  @override
-  Future<Either<AuthFailure, AuthSession>> loginWithFacebook({
-    required String accessToken,
-    List<({String documentType, String documentVersion})>? consents,
-  }) async => Either.left(const AuthFailure('tidak dipakai pada test ini'));
 
   @override
   Future<Either<AuthFailure, AuthSession>> loginWithGithub({

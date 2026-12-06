@@ -259,6 +259,7 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
   }
 
   Future<void> _showPromoInfoSheet({BalehoSelection? seedSelection}) async {
+    if (!BalehoRouter.bookingAvailable) return;
     final board = ref.read(balehoBoardProvider(1)).asData?.value;
     if (board != null && board.isFullyOccupied) {
       final l10n = AppLocalizations.of(context);
@@ -318,21 +319,22 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
                 ref.invalidate(balehoBoardProvider(2));
               },
             ),
-            FHeaderAction(
-              icon: const Icon(
-                FLucideIcons.clipboardList,
-                size: kHeaderActionIconSize,
+            if (BalehoRouter.bookingAvailable)
+              FHeaderAction(
+                icon: const Icon(
+                  FLucideIcons.clipboardList,
+                  size: kHeaderActionIconSize,
+                ),
+                onPress: () {
+                  final authed =
+                      ref.read(authStatusProvider).value?.isAuth ?? false;
+                  if (!authed) {
+                    context.push(AuthRouter.login.path);
+                    return;
+                  }
+                  context.push(BalehoRouter.history.path);
+                },
               ),
-              onPress: () {
-                final authed =
-                    ref.read(authStatusProvider).value?.isAuth ?? false;
-                if (!authed) {
-                  context.push(AuthRouter.login.path);
-                  return;
-                }
-                context.push(BalehoRouter.history.path);
-              },
-            ),
             const ThemeToggleHeaderAction(),
           ],
         ),
@@ -341,7 +343,9 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
           child: SizedBox(
             // Tinggi caption tetap - ganti mode tidak geser grid.
             height: 20,
-            child: _slideIndex == 0
+            child: _slideIndex == 0 && !BalehoRouter.bookingAvailable
+                ? const SizedBox.shrink()
+                : _slideIndex == 0
                 ? Row(
                     children: [
                       Expanded(

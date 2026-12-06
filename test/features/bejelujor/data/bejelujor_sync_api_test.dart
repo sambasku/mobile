@@ -246,4 +246,22 @@ void main() {
     expect(req.method, 'DELETE');
     expect(req.uri.path, '/api/v1/bejelujor/trees/T1');
   });
+
+  test('forkTree POST /trees/:id/fork dan mengembalikan id+rev', () async {
+    final adapter = _FakeSyncAdapter(
+      (_) => (
+        status: 201,
+        body: {
+          'success': true,
+          'data': {'id': 'T2', 'rev': 1},
+        },
+      ),
+    );
+    final result = await BejelujorSyncApi(_dio(adapter)).forkTree('T1');
+    expect(result.id, 'T2');
+    expect(result.rev, 1);
+    final req = adapter.requests.single;
+    expect(req.method, 'POST');
+    expect(req.uri.path, '/api/v1/bejelujor/trees/T1/fork');
+  });
 }

@@ -43,14 +43,6 @@ abstract final class Env {
   static const String? googleIosClientIdProduction =
       _Env.googleIosClientIdProduction;
 
-  /// Facebook App ID per env (sama dengan API `FACEBOOK_APP_ID`).
-  /// Dipakai untuk menampilkan tombol; App Secret tidak pernah di app.
-  @EnviedField(varName: 'FACEBOOK_APP_ID_STAGING', optional: true)
-  static const String? facebookAppIdStaging = _Env.facebookAppIdStaging;
-
-  @EnviedField(varName: 'FACEBOOK_APP_ID_PRODUCTION', optional: true)
-  static const String? facebookAppIdProduction = _Env.facebookAppIdProduction;
-
   /// GitHub OAuth App Client ID per env (sama dengan API `GITHUB_CLIENT_ID`).
   /// Secret hanya di backend (tukar code).
   @EnviedField(varName: 'GITHUB_CLIENT_ID_STAGING', optional: true)
@@ -124,14 +116,6 @@ abstract final class Env {
     }
     return _nonEmpty(googleIosClientIdProduction) ??
         _nonEmpty(googleIosClientIdStaging);
-  }
-
-  /// App ID Facebook mengikuti backend yang sedang dihubungi (`apiHost`).
-  static String? get facebookAppId {
-    if (F.isStaging || apiHostProduction == null) {
-      return _nonEmpty(facebookAppIdStaging);
-    }
-    return _nonEmpty(facebookAppIdProduction) ?? _nonEmpty(facebookAppIdStaging);
   }
 
   /// Client ID GitHub mengikuti backend yang sedang dihubungi (`apiHost`).

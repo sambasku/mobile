@@ -137,6 +137,15 @@ void main() {
       );
     });
 
+    test('eligible: buang pesan dari user yang diblokir', () {
+      final m = msg('1', ago: Duration.zero, userId: 'spammer');
+      expect(isChatUnreadEligible(m, myUserId: 'me'), isTrue);
+      expect(
+        isChatUnreadEligible(m, myUserId: 'me', blockedUserIds: {'spammer'}),
+        isFalse,
+      );
+    });
+
     test(
       'eligible: buang milik sendiri, terhapus, pending, system selain ping',
       () {

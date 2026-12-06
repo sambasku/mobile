@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart';
 
 import 'bejelujor_database.dart';
 import 'bejelujor_media_storage.dart';
@@ -28,6 +28,8 @@ class BejelujorSyncEngine {
 
   final _notices = StreamController<String>.broadcast();
   final _activity = StreamController<String>.broadcast();
+  final _conflicts =
+      StreamController<({String treeId, List<BejelujorPushConflict> items})>.broadcast();
   final _running = <String, int>{};
   final _timers = <String, Timer>{};
   Future<void> _tail = Future<void>.value();
@@ -37,6 +39,10 @@ class BejelujorSyncEngine {
 
   /// treeId setiap kali pull atau flush mulai dan selesai.
   Stream<String> get activity => _activity.stream;
+
+  /// Konflik LWW dari push (Phase 5C). UI tampilkan banner + diff.
+  Stream<({String treeId, List<BejelujorPushConflict> items})> get conflicts =>
+      _conflicts.stream;
 
   /// True selama pull atau flush untuk [treeId] berjalan.
   bool isSyncing(String treeId) => (_running[treeId] ?? 0) > 0;
@@ -97,6 +103,7 @@ class BejelujorSyncEngine {
     _timers.clear();
     _notices.close();
     _activity.close();
+    _conflicts.close();
   }
 
   Future<T> _serial<T>(Future<T> Function() task) {
@@ -192,6 +199,9 @@ class BejelujorSyncEngine {
             _notices.add(code);
           }
         }
+        if (result.conflicted.isNotEmpty && !_conflicts.isClosed) {
+          _conflicts.add((treeId: treeId, items: result.conflicted));
+        }
       }
       if (repull) {
         // Entity yang ditolak diambil ulang dari server lewat pull penuh.
@@ -250,6 +260,11 @@ class BejelujorSyncEngine {
           ..._pick(r, const [
             'id',
             'name',
+            'given',
+            'surname',
+            'prefix',
+            'suffix',
+            'nickname',
             'sex',
             'is_living',
             'notes',
@@ -272,6 +287,7 @@ class BejelujorSyncEngine {
             'partner1_id',
             'partner2_id',
             'relation_status',
+            'marriage_kind',
             'updated_at',
             'deleted_at',
           ]),
@@ -310,8 +326,94 @@ class BejelujorSyncEngine {
             'person_id',
             'family_id',
             'type',
+            'title',
             'date_text',
+            'date_kind',
+            'date_from',
+            'date_to',
             'place',
+            'updated_at',
+            'deleted_at',
+          ]),
+        },
+      );
+    }
+    for (final r
+        in rows['person_appellations'] ?? const <Map<String, Object?>>[]) {
+      if (pending.contains('appellation|${r['id']}')) continue;
+      await _upsert(
+        txn,
+        'person_appellations',
+        ['id'],
+        {
+          'tree_id': treeId,
+          ..._pick(r, const [
+            'id',
+            'person_id',
+            'value',
+            'sort_order',
+            'updated_at',
+            'deleted_at',
+          ]),
+        },
+      );
+    }
+    for (final r in rows['person_titles'] ?? const <Map<String, Object?>>[]) {
+      if (pending.contains('person_title|${r['id']}')) continue;
+      await _upsert(
+        txn,
+        'person_titles',
+        ['id'],
+        {
+          'tree_id': treeId,
+          ..._pick(r, const [
+            'id',
+            'person_id',
+            'title',
+            'granted_by',
+            'note',
+            'sort_order',
+            'date_text',
+            'date_kind',
+            'date_from',
+            'date_to',
+            'updated_at',
+            'deleted_at',
+          ]),
+        },
+      );
+    }
+    for (final r in rows['clans'] ?? const <Map<String, Object?>>[]) {
+      if (pending.contains('clan|${r['id']}')) continue;
+      await _upsert(
+        txn,
+        'clans',
+        ['id'],
+        {
+          'tree_id': treeId,
+          ..._pick(r, const [
+            'id',
+            'name',
+            'updated_at',
+            'deleted_at',
+          ]),
+        },
+      );
+    }
+    for (final r in rows['person_clans'] ?? const <Map<String, Object?>>[]) {
+      if (pending.contains('person_clan|${r['id']}')) continue;
+      await _upsert(
+        txn,
+        'person_clans',
+        ['id'],
+        {
+          'tree_id': treeId,
+          ..._pick(r, const [
+            'id',
+            'person_id',
+            'clan_id',
+            'acquired_kind',
+            'sort_order',
             'updated_at',
             'deleted_at',
           ]),

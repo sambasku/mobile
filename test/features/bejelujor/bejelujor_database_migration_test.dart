@@ -190,4 +190,333 @@ void main() {
       );
     });
   });
+
+  group('BejelujorDatabase skema v4 (petuturan panggilan)', () {
+    test('instalasi baru punya tabel person_appellations dengan tombstone',
+        () async {
+      final db = await BejelujorDatabase.openInMemoryForTest();
+      addTearDown(() => db.raw.close());
+
+      expect(await _tableExists(db.raw, 'person_appellations'), isTrue);
+      final cols = await _columns(db.raw, 'person_appellations');
+      expect(
+        cols,
+        containsAll([
+          'id',
+          'tree_id',
+          'person_id',
+          'value',
+          'sort_order',
+          'updated_at',
+          'deleted_at',
+        ]),
+      );
+    });
+
+    test('upgrade v3 ke v4 menambah tabel person_appellations', () async {
+      final raw = await openDatabase(
+        inMemoryDatabasePath,
+        version: 3,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+        onCreate: (db, _) async {
+          // Pakai jalur migrasi penuh dari skema kosong ke v3.
+          for (final sql in _v2Statements) {
+            await db.execute(sql);
+          }
+          await BejelujorDatabase.migrateSchema(db, 2, 3);
+        },
+      );
+      addTearDown(() => raw.close());
+
+      expect(await _tableExists(raw, 'person_appellations'), isFalse);
+      await BejelujorDatabase.migrateSchema(raw, 3, 4);
+      expect(await _tableExists(raw, 'person_appellations'), isTrue);
+    });
+  });
+
+  group('BejelujorDatabase skema v5 (nama + tanggal terstruktur)', () {
+    test('instalasi baru punya kolom given/surname dan date_kind/from/to',
+        () async {
+      final db = await BejelujorDatabase.openInMemoryForTest();
+      addTearDown(() => db.raw.close());
+
+      final personCols = await _columns(db.raw, 'persons');
+      expect(
+        personCols,
+        containsAll(['given', 'surname', 'prefix', 'suffix', 'nickname']),
+      );
+      final eventCols = await _columns(db.raw, 'events');
+      expect(
+        eventCols,
+        containsAll(['date_kind', 'date_from', 'date_to', 'date_text']),
+      );
+    });
+
+    test('upgrade v4 ke v5 menambah kolom tanpa hilangkan name/date_text',
+        () async {
+      final raw = await openDatabase(
+        inMemoryDatabasePath,
+        version: 4,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+        onCreate: (db, _) async {
+          for (final sql in _v2Statements) {
+            await db.execute(sql);
+          }
+          await BejelujorDatabase.migrateSchema(db, 2, 4);
+        },
+      );
+      addTearDown(() => raw.close());
+
+      const treeId = 't1';
+      const personId = 'p1';
+      const eventId = 'e1';
+      await raw.insert('trees', {
+        'id': treeId,
+        'title': 'Silsilah uji',
+        'created_at': '2020-01-01T00:00:00.000Z',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+        'storage_mode': 'local',
+      });
+      await raw.insert('persons', {
+        'id': personId,
+        'tree_id': treeId,
+        'name': 'Udin bin Hasan',
+        'sex': 'M',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+      await raw.insert('events', {
+        'id': eventId,
+        'tree_id': treeId,
+        'person_id': personId,
+        'type': 'birth',
+        'date_text': 'sekitar 80an',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+
+      await BejelujorDatabase.migrateSchema(raw, 4, 5);
+
+      final person = (await raw.query(
+        'persons',
+        where: 'id = ?',
+        whereArgs: [personId],
+      )).single;
+      expect(person['name'], 'Udin bin Hasan');
+      expect(person['given'], isNull);
+      expect(person['surname'], isNull);
+
+      final event = (await raw.query(
+        'events',
+        where: 'id = ?',
+        whereArgs: [eventId],
+      )).single;
+      expect(event['date_text'], 'sekitar 80an');
+      expect(event['date_kind'], isNull);
+      expect(event['date_from'], isNull);
+    });
+  });
+
+  group('BejelujorDatabase skema v6 (galeri media)', () {
+    test('instalasi baru punya kolom media kaya + tabel media_tags', () async {
+      final db = await BejelujorDatabase.openInMemoryForTest();
+      addTearDown(() => db.raw.close());
+
+      final mediaCols = await _columns(db.raw, 'media');
+      expect(
+        mediaCols,
+        containsAll([
+          'kind',
+          'caption',
+          'taken_at',
+          'taken_kind',
+          'place_text',
+          'source',
+          'upload_state',
+          'remote_url',
+          'size_bytes',
+          'width',
+          'height',
+          'duration_ms',
+          'deleted_at',
+        ]),
+      );
+      final personIdInfo = await db.raw.rawQuery('PRAGMA table_info(media)');
+      final personIdCol = personIdInfo.firstWhere(
+        (r) => r['name'] == 'person_id',
+      );
+      expect(personIdCol['notnull'], 0);
+
+      expect(await _tableExists(db.raw, 'media_tags'), isTrue);
+      final tagCols = await _columns(db.raw, 'media_tags');
+      expect(
+        tagCols,
+        containsAll([
+          'id',
+          'tree_id',
+          'media_id',
+          'person_id',
+          'bbox_x',
+          'bbox_y',
+          'bbox_w',
+          'bbox_h',
+          'note',
+          'sort_order',
+          'updated_at',
+          'deleted_at',
+        ]),
+      );
+    });
+
+    test('upgrade v5 ke v6 mempertahankan baris media lama', () async {
+      final raw = await openDatabase(
+        inMemoryDatabasePath,
+        version: 5,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+        onCreate: (db, _) async {
+          for (final sql in _v2Statements) {
+            await db.execute(sql);
+          }
+          await BejelujorDatabase.migrateSchema(db, 2, 5);
+        },
+      );
+      addTearDown(() => raw.close());
+
+      const treeId = 't1';
+      const personId = 'p1';
+      const mediaId = 'm1';
+      await raw.insert('trees', {
+        'id': treeId,
+        'title': 'Silsilah uji',
+        'created_at': '2020-01-01T00:00:00.000Z',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+        'storage_mode': 'local',
+      });
+      await raw.insert('persons', {
+        'id': personId,
+        'tree_id': treeId,
+        'name': 'Udin',
+        'sex': 'M',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+      await raw.insert('media', {
+        'id': mediaId,
+        'tree_id': treeId,
+        'person_id': personId,
+        'local_path': '/tmp/m1.webp',
+        'mime': 'image/webp',
+        'sort_order': 0,
+        'is_primary': 1,
+        'created_at': '2020-01-01T00:00:00.000Z',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+
+      expect(await _tableExists(raw, 'media_tags'), isFalse);
+      await BejelujorDatabase.migrateSchema(raw, 5, 6);
+
+      final media = (await raw.query(
+        'media',
+        where: 'id = ?',
+        whereArgs: [mediaId],
+      )).single;
+      expect(media['local_path'], '/tmp/m1.webp');
+      expect(media['person_id'], personId);
+      expect(media['kind'], 'image');
+      expect(media['upload_state'], 'local');
+      expect(media['caption'], isNull);
+      expect(await _tableExists(raw, 'media_tags'), isTrue);
+    });
+  });
+
+  group('BejelujorDatabase skema v7 (tempat Nominatim)', () {
+    test('instalasi baru punya places + events.place_id', () async {
+      final db = await BejelujorDatabase.openInMemoryForTest();
+      addTearDown(() => db.raw.close());
+
+      expect(await _tableExists(db.raw, 'places'), isTrue);
+      final placeCols = await _columns(db.raw, 'places');
+      expect(
+        placeCols,
+        containsAll([
+          'id',
+          'tree_id',
+          'display_name',
+          'short_label',
+          'lat',
+          'lng',
+          'country_code',
+          'admin1',
+          'admin2',
+          'osm_type',
+          'osm_id',
+          'created_at',
+          'updated_at',
+          'deleted_at',
+        ]),
+      );
+      final eventCols = await _columns(db.raw, 'events');
+      expect(eventCols, contains('place_id'));
+      expect(eventCols, contains('place'));
+    });
+
+    test('upgrade v6 ke v7 menambah places tanpa hilangkan place teks',
+        () async {
+      final raw = await openDatabase(
+        inMemoryDatabasePath,
+        version: 6,
+        onConfigure: (db) async {
+          await db.execute('PRAGMA foreign_keys = ON');
+        },
+        onCreate: (db, _) async {
+          for (final sql in _v2Statements) {
+            await db.execute(sql);
+          }
+          await BejelujorDatabase.migrateSchema(db, 2, 6);
+        },
+      );
+      addTearDown(() => raw.close());
+
+      const treeId = 't1';
+      const personId = 'p1';
+      const eventId = 'e1';
+      await raw.insert('trees', {
+        'id': treeId,
+        'title': 'Silsilah uji',
+        'created_at': '2020-01-01T00:00:00.000Z',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+        'storage_mode': 'local',
+      });
+      await raw.insert('persons', {
+        'id': personId,
+        'tree_id': treeId,
+        'name': 'Udin',
+        'sex': 'M',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+      await raw.insert('events', {
+        'id': eventId,
+        'tree_id': treeId,
+        'person_id': personId,
+        'type': 'birth',
+        'place': 'Kampung Sungai Buluh',
+        'updated_at': '2020-01-01T00:00:00.000Z',
+      });
+
+      expect(await _tableExists(raw, 'places'), isFalse);
+      await BejelujorDatabase.migrateSchema(raw, 6, 7);
+
+      expect(await _tableExists(raw, 'places'), isTrue);
+      final event = (await raw.query(
+        'events',
+        where: 'id = ?',
+        whereArgs: [eventId],
+      )).single;
+      expect(event['place'], 'Kampung Sungai Buluh');
+      expect(event['place_id'], isNull);
+    });
+  });
 }

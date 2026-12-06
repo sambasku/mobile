@@ -39,7 +39,7 @@ final class NotificationInboxListControllerProvider
 }
 
 String _$notificationInboxListControllerHash() =>
-    r'b9fcab5647732d740a3e9c54078a4c41337d8c65';
+    r'08de89f4f1e074057da46fe6c50a41aa6d4f43ac';
 
 abstract class _$NotificationInboxListController
     extends $AsyncNotifier<NotificationInboxState> {
@@ -93,7 +93,7 @@ final class UnreadNotificationCountControllerProvider
 }
 
 String _$unreadNotificationCountControllerHash() =>
-    r'860922302ba6611289890e8a8e9e4054e48a6e7e';
+    r'8e59cf4add2f0e3a74180d40a3fd047f23fc8d98';
 
 abstract class _$UnreadNotificationCountController extends $AsyncNotifier<int> {
   FutureOr<int> build();

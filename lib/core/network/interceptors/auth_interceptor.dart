@@ -15,7 +15,7 @@ const kSkipAuthRefreshExtra = 'skipAuthRefresh';
 ///   sesi mati.
 ///
 /// Path yang di-skip (tidak trigger refresh):
-/// - `/auth/login|google|facebook|refresh|register|verify-email|resend-otp`
+/// - `/auth/login|google|refresh|register|verify-email|resend-otp`
 ///   401 di login sosial adalah token penyedia ditolak, bukan sesi kedaluwarsa.
 /// - `/device/revoke` (detach FCM; 401 di sini tidak boleh memicu refresh)
 /// - `/device/register` (FCM best-effort #171; 401 jangan clear sesi login baru)
@@ -220,7 +220,6 @@ class AuthInterceptor extends Interceptor {
     final path = options.path;
     return path.contains('/auth/login') ||
         path.contains('/auth/google') ||
-        path.contains('/auth/facebook') ||
         path.contains('/auth/refresh') ||
         path.contains('/auth/register') ||
         path.contains('/auth/verify-email') ||

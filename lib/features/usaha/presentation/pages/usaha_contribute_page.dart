@@ -16,6 +16,7 @@ import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
+import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../explore/domain/entities/region.dart';
@@ -777,11 +778,17 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
             textCapitalization: TextCapitalization.words,
           ),
           const Gap(10),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _description),
-            label: Text(l10n.usahaFormDescription),
-            hint: l10n.usahaFormDescriptionHint,
-            maxLines: 4,
+          AppMarkdownField(
+            label: l10n.usahaFormDescription,
+            value: _description.text,
+            placeholder: l10n.usahaFormDescriptionHint,
+            imagePurpose: 'usaha',
+            enabled: !_submitting,
+            onChanged: (next) {
+              _description.text = next;
+              setState(() {});
+              noteDraftChanged();
+            },
           ),
           const Gap(16),
           FTileGroup(

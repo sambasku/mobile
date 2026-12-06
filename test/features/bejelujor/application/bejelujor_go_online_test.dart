@@ -35,6 +35,48 @@ class _FakeApi implements BejelujorSyncApi {
 
   @override
   Future<void> deleteTree(String treeId) => throw UnimplementedError();
+
+  @override
+  Future<({String id, int rev})> forkTree(String treeId) =>
+      throw UnimplementedError();
+  @override
+  Future<List<Map<String, dynamic>>> listHistory(
+    String treeId, {
+    String? entity,
+    String? entityId,
+    int limit = 50,
+  }) =>
+      throw UnimplementedError();
+
+
+  @override
+  Future<List<BejelujorTreeMember>> listMembers(String treeId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<BejelujorTreeInvite> createInvite({
+    required String treeId,
+    required String role,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<({String treeId, String role})> acceptInvite(String token) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> revokeMember({
+    required String treeId,
+    required String userId,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<({String slug, String url, bool includeLiving})> createPublicShare({
+    required String treeId,
+    bool includeLiving = false,
+  }) =>
+      throw UnimplementedError();
 }
 
 BejelujorPullResult _emptyPage(int rev) => BejelujorPullResult(

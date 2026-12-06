@@ -23,6 +23,7 @@ class EntityCommentApi {
       EntityCommentTarget.event => '/api/v1/events/$id/comments',
       EntityCommentTarget.karya => '/api/v1/karya/$id/comments',
       EntityCommentTarget.photo => '/api/v1/photos/${_photoPath(entityId)}/comments',
+      EntityCommentTarget.tuturAdat => '/api/v1/tutur-adat/entries/$id/comments',
     };
   }
 
@@ -50,6 +51,7 @@ class EntityCommentApi {
       EntityCommentTarget.event => '/api/v1/events/comments/$cid',
       EntityCommentTarget.karya => '/api/v1/karya/comments/$cid',
       EntityCommentTarget.photo => '/api/v1/photos/comments/$cid',
+      EntityCommentTarget.tuturAdat => '/api/v1/tutur-adat/comments/$cid',
     };
   }
 
@@ -70,6 +72,7 @@ class EntityCommentApi {
         EntityCommentTarget.event => 'event_id',
         EntityCommentTarget.karya => 'karya_id',
         EntityCommentTarget.photo => 'photo_ref',
+        EntityCommentTarget.tuturAdat => 'entry_id',
       };
 
   Future<EntityCommentPage> list(
@@ -159,7 +162,8 @@ class EntityCommentApi {
         'sticker_id': stickerId.trim(),
     };
     if (image != null) {
-      if (target == EntityCommentTarget.article) {
+      if (target == EntityCommentTarget.article ||
+          target == EntityCommentTarget.tuturAdat) {
         payload['image_url'] = image.url;
       } else if (target == EntityCommentTarget.jinye) {
         payload['images'] = [

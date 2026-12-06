@@ -9,6 +9,8 @@ import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/bejelujor_repository.dart';
 import '../../domain/bejelujor_models.dart';
+import 'bejelujor_person_list_compact.dart';
+import 'bejelujor_person_tile.dart';
 
 /// Hasil sheet tambah relasi: orang baru (nama) atau orang yang sudah ada.
 class _AddRelationChoice {
@@ -136,12 +138,16 @@ Future<void> openBejelujorAddRelation(
   final others = allPersons
       .where((p) => p.id != from.id)
       .toList(growable: false);
+  final repoForPick = await ref.read(bejelujorRepositoryProvider.future);
+  final graphForPick = await repoForPick.loadGraph(treeId);
+  if (!context.mounted) return;
   final choice = await showModalBottomSheet<_AddRelationChoice>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     builder: (sheetContext) => _BejelujorNewPersonNameSheet(
       l10n: l10n,
+      graph: graphForPick,
       candidates: others,
       onSave: (name) =>
           Navigator.pop(sheetContext, _AddRelationChoice.newPerson(name)),
@@ -239,12 +245,14 @@ Future<void> openBejelujorAddRelation(
 class _BejelujorNewPersonNameSheet extends StatefulWidget {
   const _BejelujorNewPersonNameSheet({
     required this.l10n,
+    required this.graph,
     required this.candidates,
     required this.onSave,
     required this.onPickExisting,
   });
 
   final AppLocalizations l10n;
+  final BejelujorGraphSnapshot graph;
   final List<BejelujorPerson> candidates;
   final void Function(String name) onSave;
   final void Function(String personId) onPickExisting;
@@ -283,6 +291,7 @@ class _BejelujorNewPersonNameSheetState
       isScrollControlled: true,
       builder: (sheetContext) => _ExistingPersonPicker(
         l10n: widget.l10n,
+        graph: widget.graph,
         candidates: widget.candidates,
       ),
     );
@@ -345,9 +354,14 @@ class _BejelujorNewPersonNameSheetState
 }
 
 class _ExistingPersonPicker extends StatefulWidget {
-  const _ExistingPersonPicker({required this.l10n, required this.candidates});
+  const _ExistingPersonPicker({
+    required this.l10n,
+    required this.graph,
+    required this.candidates,
+  });
 
   final AppLocalizations l10n;
+  final BejelujorGraphSnapshot graph;
   final List<BejelujorPerson> candidates;
 
   @override
@@ -404,8 +418,11 @@ class _ExistingPersonPickerState extends State<_ExistingPersonPicker> {
                         count: filtered.length,
                         tileBuilder: (context, index) {
                           final person = filtered[index];
-                          return FTile(
-                            title: Text(person.displayLabel(unknown)),
+                          return BejelujorPersonTile(
+                            graph: widget.graph,
+                            person: person,
+                            style: BejelujorPersonListCompact
+                                .searchTileStyleDelta(),
                             onPress: () => Navigator.pop(context, person.id),
                           );
                         },

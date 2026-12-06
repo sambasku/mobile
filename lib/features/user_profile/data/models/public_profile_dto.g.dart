@@ -9,6 +9,7 @@ part of 'public_profile_dto.dart';
 _PublicProfileDto _$PublicProfileDtoFromJson(
   Map<String, dynamic> json,
 ) => _PublicProfileDto(
+  userId: json['user_id'] as String?,
   username: json['username'] as String,
   displayName: json['display_name'] as String?,
   bio: json['bio'] as String?,
@@ -32,6 +33,7 @@ _PublicProfileDto _$PublicProfileDtoFromJson(
 
 Map<String, dynamic> _$PublicProfileDtoToJson(_PublicProfileDto instance) =>
     <String, dynamic>{
+      'user_id': instance.userId,
       'username': instance.username,
       'display_name': instance.displayName,
       'bio': instance.bio,

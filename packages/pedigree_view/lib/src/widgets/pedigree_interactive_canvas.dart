@@ -8,15 +8,17 @@ import '../layout/pedigree_graph_topology.dart';
 import '../layout/pedigree_layout_engine.dart';
 import '../layout/pedigree_layout_metrics.dart';
 import '../models/pedigree_graph_data.dart';
+import '../models/pedigree_node_data.dart';
 import '../theme/pedigree_view_theme.dart';
 import 'pedigree_dot_background.dart';
+import 'pedigree_default_node_card.dart';
 import 'pedigree_edges_painter.dart';
 import 'pedigree_node_build_context.dart';
 
 /// Di bawah skala ini, kartu tidak dipasang sebagai widget penuh melainkan
 /// digambar ringan lewat satu [CustomPainter] (LOD) supaya ribuan node tetap
 /// halus saat zoom-out penuh.
-const double kPedigreeLodOverviewScale = 0.35;
+const double kPedigreeLodOverviewScale = 0.2;
 
 /// Kanvas silsilah generik: dot background, pan/zoom, garis, node builder
 /// dengan viewport culling dan LOD zoom-out.
@@ -341,6 +343,7 @@ class _PedigreeInteractiveCanvasState extends State<PedigreeInteractiveCanvas> {
                               child: CustomPaint(
                                 painter: _PedigreeLodNodesPainter(
                                   entries: _sortedEntries,
+                                  nodes: widget.graph.nodes,
                                   focalPersonId: widget.focalPersonId,
                                   selectedPersonId: selectedId,
                                   theme: widget.theme,
@@ -388,12 +391,14 @@ class _PedigreeInteractiveCanvasState extends State<PedigreeInteractiveCanvas> {
 class _PedigreeLodNodesPainter extends CustomPainter {
   _PedigreeLodNodesPainter({
     required this.entries,
+    required this.nodes,
     required this.focalPersonId,
     required this.selectedPersonId,
     required this.theme,
   });
 
   final List<MapEntry<String, Offset>> entries;
+  final Map<String, PedigreeNodeData> nodes;
   final String focalPersonId;
   final String? selectedPersonId;
   final PedigreeViewTheme theme;
@@ -412,20 +417,16 @@ class _PedigreeLodNodesPainter extends CustomPainter {
       ..color = theme.border
       ..strokeWidth = 2.0
       ..style = PaintingStyle.stroke;
-    final highlightBorder = Paint()
-      ..color = theme.primary
-      ..strokeWidth = 4.0
-      ..style = PaintingStyle.stroke;
     final labelFill = Paint()
       ..color = theme.foreground.withValues(alpha: 0.35)
       ..style = PaintingStyle.fill;
 
-    final avatarDx = (kPedigreeNodeWidth - kPedigreeAvatarSize) / 2;
-    final avatarDy = (kPedigreeAvatarBandHeight - kPedigreeAvatarSize) / 2;
-    const labelBarW = kPedigreeNodeWidth * 0.72;
-    const labelBarH = 12.0;
-    const labelBarDx = (kPedigreeNodeWidth - labelBarW) / 2;
-    final labelBarDy = kPedigreeAvatarBandHeight + kPedigreeLabelGap + 6;
+    const labelBarW = kPedigreeNodeWidth - kPedigreeLabelPaddingH * 2;
+    const labelBarH = 8.0;
+    const labelBarDx = kPedigreeLabelPaddingH;
+    final nameBarDy = kPedigreePhotoHeight + kPedigreeContentPaddingV;
+    final factBarDy =
+        nameBarDy + kPedigreePrimaryLabelHeight + kPedigreeLabelGap;
 
     for (final entry in entries) {
       final tl = entry.value;
@@ -436,39 +437,61 @@ class _PedigreeLodNodesPainter extends CustomPainter {
         continue;
       }
       final id = entry.key;
-      final isHighlighted = id == selectedPersonId || id == focalPersonId;
+      final isSelected = id == selectedPersonId;
+      final isFocal = id == focalPersonId;
 
-      final avatarRect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          tl.dx + avatarDx,
-          tl.dy + avatarDy,
-          kPedigreeAvatarSize,
-          kPedigreeAvatarSize,
-        ),
-        const Radius.circular(8),
+      final avatarRect = RRect.fromRectAndCorners(
+        Rect.fromLTWH(tl.dx, tl.dy, kPedigreeNodeWidth, kPedigreePhotoHeight),
+        topLeft: const Radius.circular(kPedigreePersonCardRadius),
+        topRight: const Radius.circular(kPedigreePersonCardRadius),
       );
       canvas.drawRRect(avatarRect, avatarFill);
-      canvas.drawRRect(
-        avatarRect,
-        isHighlighted ? highlightBorder : avatarBorder,
-      );
+      canvas.drawRRect(avatarRect, avatarBorder);
 
-      final labelRect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          tl.dx + labelBarDx,
-          tl.dy + labelBarDy,
-          labelBarW,
-          labelBarH,
-        ),
-        const Radius.circular(4),
-      );
-      canvas.drawRRect(labelRect, labelFill);
+      for (final dy in [nameBarDy, factBarDy]) {
+        final labelRect = RRect.fromRectAndRadius(
+          Rect.fromLTWH(tl.dx + labelBarDx, tl.dy + dy, labelBarW, labelBarH),
+          const Radius.circular(3),
+        );
+        canvas.drawRRect(labelRect, labelFill);
+      }
+      if (isSelected) {
+        paintPedigreeDashedRRect(
+          canvas,
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(
+              tl.dx,
+              tl.dy,
+              kPedigreeNodeWidth,
+              kPedigreeNodeHeight,
+            ),
+            const Radius.circular(kPedigreePersonCardRadius),
+          ),
+          color: nodes[id]?.accentColor ?? theme.primary,
+        );
+      }
+      if (isFocal) {
+        final dot = Offset(
+          tl.dx + kPedigreeNodeWidth - 9,
+          tl.dy + kPedigreePhotoHeight - 9,
+        );
+        canvas.drawCircle(dot, 5, Paint()..color = const Color(0xFF16A34A));
+        canvas.drawCircle(
+          dot,
+          5,
+          Paint()
+            ..color = theme.background
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
+      }
     }
   }
 
   @override
   bool shouldRepaint(covariant _PedigreeLodNodesPainter oldDelegate) {
     return oldDelegate.entries != entries ||
+        !identical(oldDelegate.nodes, nodes) ||
         oldDelegate.focalPersonId != focalPersonId ||
         oldDelegate.selectedPersonId != selectedPersonId ||
         oldDelegate.theme != theme;

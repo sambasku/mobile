@@ -32,15 +32,8 @@ class _FakeAuthRepository implements AuthRepository {
   @override
   Future<Either<AuthFailure, AuthSession>> loginWithGoogle({
     required String idToken,
-      List<({String documentType, String documentVersion})>? consents,
-}) async =>
-      Either.left(const AuthFailure('tidak dipakai pada test ini'));
-
-  @override
-  Future<Either<AuthFailure, AuthSession>> loginWithFacebook({
-    required String accessToken,
-      List<({String documentType, String documentVersion})>? consents,
-}) async =>
+    List<({String documentType, String documentVersion})>? consents,
+  }) async =>
       Either.left(const AuthFailure('tidak dipakai pada test ini'));
 
   @override
@@ -48,10 +41,9 @@ class _FakeAuthRepository implements AuthRepository {
     required String code,
     required String redirectUri,
     String? codeVerifier,
-      List<({String documentType, String documentVersion})>? consents,
-}) async =>
+    List<({String documentType, String documentVersion})>? consents,
+  }) async =>
       Either.left(const AuthFailure('tidak dipakai pada test ini'));
-
 
   @override
   Future<Either<AuthFailure, AuthSession>> loginWithApple({
@@ -59,7 +51,8 @@ class _FakeAuthRepository implements AuthRepository {
     String? givenName,
     String? familyName,
     List<({String documentType, String documentVersion})>? consents,
-  }) async => Either.left(const AuthFailure('tidak dipakai pada test ini'));
+  }) async =>
+      Either.left(const AuthFailure('tidak dipakai pada test ini'));
 
   @override
   Future<Either<AuthFailure, void>> register({

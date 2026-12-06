@@ -76,6 +76,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   }
 
   PublicProfile _mapProfile(PublicProfileDto dto) => PublicProfile(
+    userId: dto.userId,
     username: dto.username,
     displayName: (dto.displayName == null || dto.displayName!.trim().isEmpty)
         ? dto.username

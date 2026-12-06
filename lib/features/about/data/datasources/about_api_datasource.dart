@@ -169,6 +169,7 @@ class AboutSponsorship {
     this.description,
     this.logoUrl,
     this.url,
+    this.kind,
     this.tier,
     this.usahaId,
     this.avatarUrl,
@@ -185,6 +186,8 @@ class AboutSponsorship {
   final String? description;
   final String? logoUrl;
   final String? url;
+  /// perorangan | usaha
+  final String? kind;
   /// perak | emas | intan | mustika
   final String? tier;
   final String? usahaId;
@@ -223,6 +226,7 @@ class AboutSponsorship {
           : null,
       logoUrl: json['logo_url'] is String ? json['logo_url'] as String : null,
       url: _cleanUrl(json['url']),
+      kind: json['kind'] is String ? json['kind'] as String : null,
       tier: json['tier'] is String ? json['tier'] as String : null,
       usahaId: json['usaha_id'] is String ? json['usaha_id'] as String : null,
       avatarUrl:

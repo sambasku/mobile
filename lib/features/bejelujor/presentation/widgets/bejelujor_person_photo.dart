@@ -15,15 +15,23 @@ class BejelujorPersonPhoto extends StatelessWidget {
   const BejelujorPersonPhoto({
     super.key,
     required this.size,
+    this.height,
     this.localPath,
     this.semanticsLabel,
     this.sex,
+    this.showSexAccent = true,
   });
 
   final double size;
+
+  /// Tinggi kotak. `null` = sama dengan [size] (persegi).
+  final double? height;
   final String? localPath;
   final String? semanticsLabel;
   final BejelujorSex? sex;
+
+  /// Border warna jenis kelamin. Kanvas mematikan ini; garis ada di dasar kartu.
+  final bool showSexAccent;
 
   Color? get _sexAccent => switch (sex) {
     BejelujorSex.male => kBejelujorSexMaleAccent,
@@ -48,16 +56,18 @@ class BejelujorPersonPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final boxHeight = height ?? size;
     final path = localPath?.trim();
     final fileExists =
         path != null && path.isNotEmpty && File(path).existsSync();
+    final iconSide = size < boxHeight ? size : boxHeight;
 
     final placeholder = ColoredBox(
       color: theme.colors.muted,
       child: Center(
         child: Icon(
           _placeholderIcon,
-          size: size * 0.42,
+          size: iconSide * 0.42,
           color: _placeholderColor(theme),
         ),
       ),
@@ -67,14 +77,15 @@ class BejelujorPersonPhoto extends StatelessWidget {
     if (fileExists) {
       final dpr = MediaQuery.devicePixelRatioOf(context);
       final cacheWidth = (size * dpr).round();
+      final cacheHeight = (boxHeight * dpr).round();
       photo = Image.file(
         File(path),
         key: ValueKey(path),
         width: size,
-        height: size,
+        height: boxHeight,
         fit: BoxFit.cover,
         cacheWidth: cacheWidth,
-        cacheHeight: cacheWidth,
+        cacheHeight: cacheHeight,
         gaplessPlayback: true,
         errorBuilder: (_, _, _) => placeholder,
       );
@@ -93,14 +104,14 @@ class BejelujorPersonPhoto extends StatelessWidget {
       if (spokenName != null && spokenName.isNotEmpty) spokenName,
       ?sexLabel,
     ].join(', ');
-    final accent = _sexAccent;
-    const radius = 6.0;
+    final accent = showSexAccent ? _sexAccent : null;
+    final radius = showSexAccent ? 6.0 : 0.0;
 
     return Semantics(
       label: label.isEmpty ? null : label,
       child: SizedBox(
         width: size,
-        height: size,
+        height: boxHeight,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -114,7 +125,7 @@ class BejelujorPersonPhoto extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(radius),
-                      border: Border.all(color: accent, width: 2),
+                      border: Border.all(color: accent, width: 1),
                     ),
                   ),
                 ),

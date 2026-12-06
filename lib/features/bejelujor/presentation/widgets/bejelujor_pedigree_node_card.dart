@@ -16,6 +16,7 @@ class BejelujorPedigreeNodeCard extends StatelessWidget {
     required this.snapshot,
     required this.pedigreeTheme,
     required this.onEdit,
+    this.onAddRelation,
     this.onKinSpouseSetFocal,
     this.collapsedParentsLabel,
   });
@@ -26,6 +27,9 @@ class BejelujorPedigreeNodeCard extends StatelessWidget {
   final BejelujorGraphSnapshot snapshot;
   final PedigreeViewTheme pedigreeTheme;
   final VoidCallback onEdit;
+
+  /// Tekan lama: sama dengan tombol tambah relasi di dock.
+  final VoidCallback? onAddRelation;
 
   /// Pindah POV ke pasangan kerabat (shortcut di kartu terpilih).
   final ValueChanged<BejelujorPerson>? onKinSpouseSetFocal;
@@ -48,6 +52,7 @@ class BejelujorPedigreeNodeCard extends StatelessWidget {
     return PedigreeDefaultNodeCard(
       theme: pedigreeTheme,
       node: node,
+      onLongPress: onAddRelation,
       avatarBuilder: (context, personId, size) {
         return Stack(
           clipBehavior: Clip.none,
@@ -55,10 +60,14 @@ class BejelujorPedigreeNodeCard extends StatelessWidget {
           children: [
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: node.onToggle,
+              // Foto terpilih → profil; belum terpilih → pilih dulu.
+              onTap: node.isSelected ? onEdit : node.onToggle,
               onDoubleTap: onEdit,
+              onLongPress: onAddRelation,
               child: BejelujorPersonPhoto(
-                size: size,
+                size: size.width,
+                height: size.height,
+                showSexAccent: false,
                 localPath: snapshot.primaryPhotoByPersonId[personId],
                 semanticsLabel: l10n.bejelujorPrimaryPhoto,
                 sex: person.sex,

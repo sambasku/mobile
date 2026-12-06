@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/route_definer.dart';
@@ -11,6 +12,11 @@ import 'presentation/pages/baleho_weekly_leaderboard_page.dart';
 
 class BalehoRouter {
   BalehoRouter._();
+
+  /// Pemesanan slot berbayar di luar IAP: iOS hanya tampilkan papan (App
+  /// Store 3.1.1). Android tetap bisa memesan.
+  static bool get bookingAvailable =>
+      defaultTargetPlatform != TargetPlatform.iOS;
 
   static const book = RouteDefiner(
     path: '/baleho/pesan',
@@ -46,6 +52,7 @@ class BalehoRouter {
     GoRoute(
       path: book.path,
       name: book.name,
+      redirect: (_, _) => bookingAvailable ? null : '/baleho',
       builder: (context, state) {
         final q = state.uri.queryParameters;
         final sel = BalehoSelection(
@@ -60,6 +67,7 @@ class BalehoRouter {
     GoRoute(
       path: history.path,
       name: history.name,
+      redirect: (_, _) => bookingAvailable ? null : '/baleho',
       builder: (context, state) => const BalehoHistoryPage(),
       routes: [
         GoRoute(

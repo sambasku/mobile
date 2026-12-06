@@ -6,7 +6,7 @@ const _cuisine = CulinaryEditTarget.cuisine(
   id: 'c1',
   name: 'Bubur Pedas',
   description: 'Bubur khas Sambas',
-  ingredients: ['beras', 'santan'],
+  ingredients: '- beras\n- santan',
 );
 
 const _place = CulinaryEditTarget.place(
@@ -22,7 +22,7 @@ void main() {
       target: _cuisine,
       name: 'Bubur Pedas',
       description: 'Bubur khas Sambas',
-      ingredients: 'beras, santan',
+      ingredients: '- beras\n- santan',
     );
     expect(d.fields, isEmpty);
     expect(d.payload, isEmpty);
@@ -33,31 +33,31 @@ void main() {
       target: _cuisine,
       name: 'Bubur Pedas Sambas',
       description: 'Bubur khas Sambas',
-      ingredients: 'beras, santan',
+      ingredients: '- beras\n- santan',
     );
     expect(d.fields, ['name']);
     expect(d.payload, {'name': 'Bubur Pedas Sambas'});
   });
 
-  test('bahan: spasi & urutan sama tidak dianggap berubah', () {
+  test('bahan: spasi tepi sama tidak dianggap berubah', () {
     final d = culinaryEditDiff(
       target: _cuisine,
       name: 'Bubur Pedas',
       description: 'Bubur khas Sambas',
-      ingredients: '  beras ,santan  ',
+      ingredients: '  - beras\n- santan  ',
     );
     expect(d.fields, isEmpty);
   });
 
-  test('bahan diubah: dikirim sebagai list bersih', () {
+  test('bahan diubah: dikirim sebagai string Markdown bersih', () {
     final d = culinaryEditDiff(
       target: _cuisine,
       name: 'Bubur Pedas',
       description: 'Bubur khas Sambas',
-      ingredients: 'beras, santan, terubuk',
+      ingredients: '- beras\n- santan\n- terubuk',
     );
     expect(d.fields, ['ingredients']);
-    expect(d.payload['ingredients'], ['beras', 'santan', 'terubuk']);
+    expect(d.payload['ingredients'], '- beras\n- santan\n- terubuk');
   });
 
   test('tempat: alamat berubah, bahan diabaikan', () {

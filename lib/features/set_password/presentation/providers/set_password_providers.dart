@@ -1,6 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../../core/constants/env.dart';
 import '../../../auth/data/providers/auth_data_providers.dart';
 import '../../domain/providers/set_password_domain_providers.dart';
 import '../../domain/usecases/set_password_use_case.dart';
@@ -75,21 +74,8 @@ class SetPasswordNotifier extends _$SetPasswordNotifier {
           idToken: idToken,
         );
       case 'facebook':
-        final appId = Env.facebookAppId?.trim();
-        if (appId == null || appId.isEmpty) {
-          throw StateError(
-            'Masuk dengan Facebook belum siap di perangkat ini.',
-          );
-        }
-        final accessToken = await ref
-            .read(facebookSignInPortProvider)
-            .authenticate();
-        if (accessToken == null || accessToken.trim().isEmpty) return null;
-        return SetPasswordParams(
-          provider: provider,
-          newPassword: newPassword,
-          confirmPassword: confirmPassword,
-          accessToken: accessToken,
+        throw StateError(
+          'Masuk dengan Facebook sudah tidak tersedia.',
         );
       case 'github':
         final auth = await ref.read(githubSignInPortProvider).authenticate();

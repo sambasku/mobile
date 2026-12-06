@@ -30,8 +30,8 @@ void main() {
       expect(usul.dy, cari.dy);
       expect(usul.dx, greaterThan(cari.dx));
 
-      // Scroll > 39px (0.5 × jarak 78) → snap tertutup saat jari lepas.
-      // Drag bertahap: satu moveBy besar sering tidak mengisi offset scroll.
+      // Drag ~40px (< distance 78) supaya masih parsial saat jari tahan.
+      // 8×10px dulu sering full-collapse (height 0) karena scroll 1:1.
       // Feed = CustomScrollView dengan controller (yang lain shrink-wrap).
       final feedList = find
           .byWidgetPredicate(
@@ -39,7 +39,7 @@ void main() {
           )
           .first;
       final gesture = await tester.startGesture(tester.getCenter(feedList));
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 4; i++) {
         await gesture.moveBy(const Offset(0, -10));
         await tester.pump(const Duration(milliseconds: 16));
       }

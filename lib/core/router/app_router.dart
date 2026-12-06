@@ -25,6 +25,7 @@ import '../../features/edit_profile/edit_profile_router.dart';
 import '../../features/linked_accounts/linked_accounts_router.dart';
 import '../../features/contribution/contribution_router.dart';
 import '../../features/encyclopedia/encyclopedia_router.dart';
+import '../../features/tutur_adat/tutur_adat_router.dart';
 import '../../features/dictionary/dictionary_router.dart';
 import '../../features/hot_topics/hot_topics_router.dart';
 import '../../features/share/domain/public_web_link.dart';
@@ -95,6 +96,7 @@ class AppRouter {
       ...DictionaryRouter.routes,
       ...HotTopicsRouter.routes,
         ...EncyclopediaRouter.routes,
+      ...TuturAdatRouter.routes,
       ...ContributionRouter.routes,
       ...MyContributionsRouter.routes,
       ...NotificationRouter.routes,

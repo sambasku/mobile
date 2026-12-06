@@ -6,9 +6,11 @@ class PedigreeNodeTapTarget extends StatelessWidget {
     super.key,
     required this.onToggle,
     required this.child,
+    this.onLongPress,
   });
 
   final VoidCallback onToggle;
+  final VoidCallback? onLongPress;
   final Widget child;
 
   @override
@@ -16,6 +18,7 @@ class PedigreeNodeTapTarget extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onToggle,
+      onLongPress: onLongPress,
       child: child,
     );
   }

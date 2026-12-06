@@ -28,12 +28,17 @@ class SplashSponsorLogo {
     required this.imageUrl,
     this.name,
     this.aspect = SplashSponsorLogoAspect.landscape,
+    this.pixelAspect,
   });
 
   final SplashSponsorTier tier;
   final String imageUrl;
   final String? name;
   final SplashSponsorLogoAspect aspect;
+
+  /// Lebar/tinggi piksel asli. Null = pakai rasio default [aspect].
+  /// Dipakai supaya border holder tidak melebihi rasio foto.
+  final double? pixelAspect;
 }
 
 /// Ukuran box: hierarki Mustika > Intan > Emas; rasio ikut [SplashSponsorLogoAspect].
@@ -182,6 +187,7 @@ class _SponsorRow extends StatelessWidget {
           tier: tier,
           imageUrl: logo.imageUrl,
           aspect: logo.aspect,
+          pixelAspect: logo.pixelAspect,
           holderColor: holderColor,
           dark: dark,
         ),
@@ -213,12 +219,15 @@ class _SponsorRow extends StatelessWidget {
   }
 }
 
-/// Kotak holder + logo; tinggi seragam; stroke tipis.
+/// Holder + logo: ukuran kotak = rasio foto dalam batas max tier.
+///
+/// Hindari letterbox: border tidak melebihi rasio gambar di kiri/kanan.
 class _SponsorLogoTile extends StatelessWidget {
   const _SponsorLogoTile({
     required this.tier,
     required this.imageUrl,
     required this.aspect,
+    required this.pixelAspect,
     required this.holderColor,
     required this.dark,
   });
@@ -226,18 +235,37 @@ class _SponsorLogoTile extends StatelessWidget {
   final SplashSponsorTier tier;
   final String imageUrl;
   final SplashSponsorLogoAspect aspect;
+  final double? pixelAspect;
   final Color holderColor;
   final bool dark;
 
   static const _radius = 4.0;
   static const _stroke = 1.5;
 
+  /// Ukuran holder yang pas dengan rasio gambar, muat di [maxSize].
+  static Size fittedSize(Size maxSize, double widthOverHeight) {
+    final ratio = widthOverHeight <= 0 ? 1.0 : widthOverHeight;
+    var w = maxSize.width;
+    var h = w / ratio;
+    if (h > maxSize.height) {
+      h = maxSize.height;
+      w = h * ratio;
+    }
+    return Size(w, h);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final size = tier.boxSizeFor(aspect);
+    final maxSize = tier.boxSizeFor(aspect);
     final pad = tier.boxPadding;
-    final innerW = size.width - pad * 2;
-    final innerH = size.height - pad * 2;
+    final ratio =
+        pixelAspect ??
+        (aspect == SplashSponsorLogoAspect.square
+            ? 1.0
+            : maxSize.width / maxSize.height);
+    final size = fittedSize(maxSize, ratio);
+    final innerW = (size.width - pad * 2).clamp(1.0, size.width);
+    final innerH = (size.height - pad * 2).clamp(1.0, size.height);
     final strokeColor = dark
         ? const Color(0xFF44403C)
         : const Color(0xFFE7E5E4);
@@ -254,7 +282,9 @@ class _SponsorLogoTile extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(pad),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular((_radius - pad).clamp(0, _radius)),
+            borderRadius: BorderRadius.circular(
+              (_radius - pad).clamp(0, _radius),
+            ),
             child: _SponsorLogoImage(
               imageUrl: imageUrl,
               width: innerW,
@@ -286,6 +316,8 @@ class _SponsorLogoImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // contain: tampilkan logo utuh (tanpa crop). Holder boleh letterbox tipis
+    // bila rasio deteksi miss; lebih aman daripada cover yang potong logo.
     if (_isAsset) {
       return Image.asset(
         imageUrl,
@@ -396,7 +428,7 @@ List<SplashSponsorLogo> buildMockSplashSponsors({
   var s = seed;
   var iGlobal = 0;
 
-  (String url, SplashSponsorLogoAspect aspect) assetFor(
+  (String url, SplashSponsorLogoAspect aspect, double pixelAspect) assetFor(
     int seedVal,
     int index,
   ) {
@@ -415,30 +447,34 @@ List<SplashSponsorLogo> buildMockSplashSponsors({
       return (
         'assets/dev/splash_sponsors/${name}_$suffix.png',
         aspect,
+        useSquare ? 1.0 : 320 / 192,
       );
     }
     if (useSquare) {
       return (
         'https://picsum.photos/seed/sk-splash-$seedVal/128/128',
         aspect,
+        1.0,
       );
     }
     return (
       'https://picsum.photos/seed/sk-splash-$seedVal/192/112',
       aspect,
+      192 / 112,
     );
   }
 
   void add(SplashSponsorTier tier, int count) {
     final n = count.clamp(0, tier.maxCount);
     for (var i = 0; i < n; i++) {
-      final (url, aspect) = assetFor(s, iGlobal);
+      final (url, aspect, pixelAspect) = assetFor(s, iGlobal);
       out.add(
         SplashSponsorLogo(
           tier: tier,
           imageUrl: url,
           name: '${tier.name}-$i',
           aspect: aspect,
+          pixelAspect: pixelAspect,
         ),
       );
       s++;

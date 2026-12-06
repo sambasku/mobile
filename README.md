@@ -59,7 +59,7 @@ ter-commit dipakai CI.
 | Modul | Peran |
 | --- | --- |
 | `dictionary` | Cari / detail kata, WOTD |
-| `auth` | Login, OTP email, Google, Facebook, lupa password |
+| `auth` | Login, OTP email, Google, lupa password |
 | `contribution` / `suggest_edit` | Kirim kata / usulan edit |
 | `bookmark` / `vote` / `comment` | Interaksi pengguna login |
 | `profile` / `user_profile` | Profil saya + profil publik |

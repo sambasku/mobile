@@ -32,9 +32,15 @@ class KaryaProposalsPage extends ConsumerWidget {
                 children: [
                   for (final item in items)
                     FTile(
-                      title: Text(item.title),
+                      title: Text(
+                        _previewTitle(item.title),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       subtitle: Text(
-                        '${_kindLabel(l10n, item.kind)}\n${_status(l10n, item.status)}${item.revisionNote == null ? '' : '\n${item.revisionNote}'}',
+                        '${_kindLabel(l10n, item.kind)}\n${_status(l10n, item.status)}${item.revisionNote == null || item.revisionNote!.trim().isEmpty ? '' : '\n${_previewTitle(item.revisionNote!)}'}',
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                 ],
@@ -44,6 +50,15 @@ class KaryaProposalsPage extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  /// Cuplikan lirik/dialog bisa sangat panjang - potong di list.
+  static const _previewMaxChars = 120;
+
+  String _previewTitle(String raw) {
+    final text = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (text.length <= _previewMaxChars) return text;
+    return '${text.substring(0, _previewMaxChars)}...';
   }
 
   String _status(AppLocalizations l10n, String status) => switch (status) {

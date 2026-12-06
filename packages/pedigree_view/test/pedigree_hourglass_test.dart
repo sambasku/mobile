@@ -122,7 +122,9 @@ void main() {
 
   test('pasangan rapat dan kartu tidak bertumpuk', () {
     for (final s in layout.segments.where((s) => s.spouseIds.isNotEmpty)) {
-      final photoGap = kPedigreeNodeWidth - kPedigreeAvatarOuterSize + 2;
+      // Foto selebar kartu, jadi konektor pasangan = celah antar pasangan.
+      final photoGap =
+          kPedigreeNodeWidth - kPedigreeAvatarOuterSize + kPedigreeSpouseGap;
       expect(
         (s.b.dx - s.a.dx).abs(),
         closeTo(photoGap, 0.5),

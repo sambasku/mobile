@@ -9,6 +9,9 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/report/content_report_api.dart';
+import '../../../../shared/report/content_report_sheet.dart';
+import '../../../../shared/report/user_block_sheet.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/public_account_name.dart';
 import '../../../../shared/widgets/record_thread_audio_sheet.dart';
@@ -976,6 +979,32 @@ class ChatPage extends HookConsumerWidget {
                                         !message.pending &&
                                         message.kind != ChatMessageKind.system
                                     ? () => confirmDelete(message)
+                                    : null,
+                                onReport: !mine &&
+                                        !message.isDeleted &&
+                                        !message.pending &&
+                                        message.kind != ChatMessageKind.system
+                                    ? () => reportContentFromUi(
+                                          context,
+                                          ref,
+                                          targetType:
+                                              ContentReportTargetType
+                                                  .chatMessage,
+                                          targetId: message.id,
+                                        )
+                                    : null,
+                                onBlockAuthor: !mine &&
+                                        !message.isDeleted &&
+                                        !message.pending &&
+                                        message.kind != ChatMessageKind.system &&
+                                        message.userId.isNotEmpty
+                                    ? () => blockUserFromUi(
+                                          context,
+                                          ref,
+                                          userId: message.userId,
+                                          username: message.username,
+                                          displayName: message.displayName,
+                                        )
                                     : null,
                               ),
                             );

@@ -25,6 +25,9 @@ import '../stickers/sticker_providers.dart';
 import '../stickers/sticker_sheet.dart';
 import '../stickers/sticker_view.dart';
 import '../ugc_comment_lemma/ugc_comment_lemma_interaction.dart';
+import '../report/blocked_users_provider.dart';
+import '../report/content_report_sheet.dart';
+import '../report/user_block_sheet.dart';
 import '../utils/error_bottom_sheet.dart';
 import '../utils/image_sheet_drawer.dart';
 import '../utils/photo_pick_constants.dart';
@@ -37,6 +40,8 @@ import '../widgets/thread_audio_player.dart';
 import '../widgets/thread_comment_image.dart';
 import '../widgets/thread_edit_sheets.dart';
 import '../widgets/thread_message.dart';
+import '../../features/jinye/presentation/widgets/jinye_report_sheet.dart';
+import '../../features/tutur_adat/presentation/widgets/tutur_adat_report_sheet.dart';
 import 'entity_comment.dart';
 import 'entity_comment_providers.dart';
 
@@ -95,6 +100,11 @@ EntityCommentCopy entityCommentCopy(
         title: (c) => l10n.photoCommentsTitle,
         empty: l10n.photoCommentsEmpty,
         hint: l10n.photoCommentHint,
+      ),
+    EntityCommentTarget.tuturAdat => (
+        title: (c) => l10n.tuturAdatCommentsTitle,
+        empty: l10n.tuturAdatCommentEmpty,
+        hint: l10n.tuturAdatCommentPlaceholder,
       ),
   };
 }
@@ -680,6 +690,35 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     }
   }
 
+  Future<void> _reportComment(EntityComment comment) async {
+    if (widget.target == EntityCommentTarget.jinye) {
+      await reportJinyeFromUi(
+        context,
+        ref,
+        targetType: 'jinye_comment',
+        targetId: comment.id,
+      );
+      return;
+    }
+    if (widget.target == EntityCommentTarget.tuturAdat) {
+      await reportTuturAdatFromUi(
+        context,
+        ref,
+        targetType: 'comment',
+        targetId: comment.id,
+      );
+      return;
+    }
+    final targetType = widget.target.contentReportTargetType;
+    if (targetType == null) return;
+    await reportContentFromUi(
+      context,
+      ref,
+      targetType: targetType,
+      targetId: comment.id,
+    );
+  }
+
   Future<void> _edit(EntityComment comment) async {
     final l10n = AppLocalizations.of(context);
     final saved = await showThreadTextEditSheet(
@@ -766,7 +805,8 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
       type: widget.target.voteTargetType,
       id: comment.id,
     );
-    final hasVotes = widget.target != EntityCommentTarget.photo;
+    final hasVotes = widget.target != EntityCommentTarget.photo &&
+        widget.target != EntityCommentTarget.tuturAdat;
     final voteAsync =
         hasVotes ? ref.watch(voteControllerProvider(voteTarget)) : null;
 
@@ -841,6 +881,20 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
           : null,
       onEdit: canManage ? () => _edit(comment) : null,
       onDelete: canManage ? () => _confirmDelete(comment) : null,
+      onReport: !canManage && published
+          ? () => _reportComment(comment)
+          : null,
+      onBlockAuthor: !canManage &&
+              published &&
+              comment.userId.isNotEmpty
+          ? () => blockUserFromUi(
+                context,
+                ref,
+                userId: comment.userId,
+                username: comment.username,
+                displayName: comment.displayName,
+              )
+          : null,
       onUsernameTap: isLinkablePublicUsername(comment.username)
           ? () => UserProfileRouter.open(
                 context,
@@ -892,7 +946,22 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     required EntityComment comment,
     required String? myUserId,
     required bool isAuth,
+    required Set<String> blockedIds,
   }) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    if (blockedIds.contains(comment.userId)) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          l10n.blockedAuthorPlaceholder,
+          style: theme.typography.body.sm.copyWith(
+            color: theme.colors.mutedForeground,
+            fontStyle: FontStyle.italic,
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -910,14 +979,26 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final reply in comment.replies)
-                  _buildSingleCommentRow(
-                    context,
-                    comment: reply,
-                    // 1 tingkat: balas ke balasan tetap menempel ke root comment.
-                    rootParentId: comment.id,
-                    myUserId: myUserId,
-                    isAuth: isAuth,
-                  ),
+                  if (blockedIds.contains(reply.userId))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Text(
+                        l10n.blockedAuthorPlaceholder,
+                        style: theme.typography.body.sm.copyWith(
+                          color: theme.colors.mutedForeground,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    )
+                  else
+                    _buildSingleCommentRow(
+                      context,
+                      comment: reply,
+                      // 1 tingkat: balas ke balasan tetap menempel ke root comment.
+                      rootParentId: comment.id,
+                      myUserId: myUserId,
+                      isAuth: isAuth,
+                    ),
               ],
             ),
           ),
@@ -935,6 +1016,8 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     final auth = ref.watch(authStatusProvider).value;
     final myUserId = auth?.userId;
     final isAuth = auth?.isAuth ?? false;
+    final blockedIds =
+        ref.watch(blockedUserIdsProvider).asData?.value ?? const <String>{};
     final totalCount = listState?.totalLoadedCount ?? 0;
 
     return Column(
@@ -1005,6 +1088,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                             comment: comment,
                             myUserId: myUserId,
                             isAuth: isAuth,
+                            blockedIds: blockedIds,
                           ),
                         ),
                       );
@@ -1074,15 +1158,19 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                         isSubmitting: (listState?.isSubmitting ?? false) ||
                             _uploadingImage,
                         onSubmit: _submit,
-                        onRecordAudio: widget.target == EntityCommentTarget.photo
-                            ? null
-                            : _recordAudioComment,
+                        onRecordAudio:
+                            widget.target == EntityCommentTarget.photo ||
+                                    widget.target == EntityCommentTarget.tuturAdat
+                                ? null
+                                : _recordAudioComment,
                         onPickImage: widget.target == EntityCommentTarget.photo
                             ? null
                             : _pickCommentPhoto,
-                        onPickSticker: widget.target == EntityCommentTarget.photo
-                            ? null
-                            : _pickCommentSticker,
+                        onPickSticker:
+                            widget.target == EntityCommentTarget.photo ||
+                                    widget.target == EntityCommentTarget.tuturAdat
+                                ? null
+                                : _pickCommentSticker,
                         attachmentPreview: _buildAttachmentPreview(context),
                         hint: copy.hint,
                       ),

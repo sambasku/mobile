@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
 import '../../domain/bejelujor_models.dart';
+import 'bejelujor_select_chips.dart';
 
 /// Batas nama orang sama dengan API (`name` maksimal 200).
 const bejelujorFirstPersonNameMaxLength = 200;
@@ -113,13 +114,15 @@ class _CreateTreeSheetState extends State<_CreateTreeSheet> {
                   ),
                 ),
                 const Gap(4),
-                Row(
-                  children: [
-                    for (final option in _createSexOptions) ...[
-                      if (option != _createSexOptions.first) const Gap(4),
-                      Expanded(child: _sexChip(context, l10n, option)),
-                    ],
-                  ],
+                BejelujorSelectChips<BejelujorSex>(
+                  options: _createSexOptions,
+                  selected: _sex,
+                  labelOf: (option) => switch (option) {
+                    BejelujorSex.male => l10n.bejelujorSexMale,
+                    BejelujorSex.female => l10n.bejelujorSexFemale,
+                    BejelujorSex.unknown => l10n.bejelujorSexUnknown,
+                  },
+                  onChanged: (option) => setState(() => _sex = option),
                 ),
                 const Gap(12),
                 FButton(
@@ -136,43 +139,6 @@ class _CreateTreeSheetState extends State<_CreateTreeSheet> {
                   child: Text(l10n.bejelujorCreateTree),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _sexChip(
-    BuildContext context,
-    AppLocalizations l10n,
-    BejelujorSex option,
-  ) {
-    final selected = _sex == option;
-    final theme = context.theme;
-    final label = switch (option) {
-      BejelujorSex.male => l10n.bejelujorSexMale,
-      BejelujorSex.female => l10n.bejelujorSexFemale,
-      BejelujorSex.unknown => l10n.bejelujorSexUnknown,
-    };
-    return GestureDetector(
-      onTap: () => setState(() => _sex = option),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected ? theme.colors.primary : theme.colors.border,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: theme.typography.body.xs.copyWith(
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? theme.colors.primary : theme.colors.foreground,
             ),
           ),
         ),

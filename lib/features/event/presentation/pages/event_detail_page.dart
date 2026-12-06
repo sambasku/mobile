@@ -14,6 +14,7 @@ import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/contributor_appreciation.dart';
+import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../auth/auth_router.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -182,13 +183,10 @@ class _BodyState extends ConsumerState<_Body> {
             ),
             const Gap(12),
             _PhotoGrid(slug: event.slug),
-            if (event.description.isNotEmpty) ...[
+            if (event.description.trim().isNotEmpty) ...[
               const Gap(16),
-              Text(
-                  event.description,
-                  style: theme.typography.body.sm.copyWith(height: 1.5),
-                ),
-              ],
+              AppMarkdownView(data: event.description),
+            ],
               if (event.author case final author?)
                 ContributorAppreciationSection(
                   label: l10n.usahaContributorProposedBy,

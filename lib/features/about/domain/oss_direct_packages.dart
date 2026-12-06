@@ -19,7 +19,6 @@ const Set<String> kDirectOssPackages = {
   'firebase_messaging',
   'fl_chart',
   'flutter_appauth',
-  'flutter_facebook_auth',
   'flutter_hooks',
   'flutter_image_compress',
   'flutter_markdown_plus',

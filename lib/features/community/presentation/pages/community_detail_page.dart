@@ -3,11 +3,13 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_markdown/sambasku_markdown.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../../shared/widgets/back_to_top_button.dart'
     show ScrollWithBackToTop;
+import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
@@ -167,7 +169,7 @@ class _OrgDetailBody extends ConsumerWidget {
                               .watch(profileCoversProvider)
                               .value
                               ?.publicUrl,
-                          bio: org.description,
+                          bio: stripMarkdownToPlainText(org.description),
                           footer: org.featuredKind == null
                               ? null
                               : Column(
@@ -190,38 +192,48 @@ class _OrgDetailBody extends ConsumerWidget {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 32),
                   sliver: SliverToBoxAdapter(
-                    child: FTileGroup(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        FTile(
-                          prefix: const Icon(FLucideIcons.tag, size: 18),
-                          title: Text(l10n.communityDetailCategory),
-                          subtitle: Text(_categoryLabel(l10n)),
-                        ),
-                        if (org.location != null && org.location!.isNotEmpty)
-                          FTile(
-                            prefix: const Icon(
-                              FLucideIcons.mapPinned,
-                              size: 18,
+                        if (org.description.trim().isNotEmpty) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
+                            child: AppMarkdownView(data: org.description),
+                          ),
+                        ],
+                        FTileGroup(
+                          children: [
+                            FTile(
+                              prefix: const Icon(FLucideIcons.tag, size: 18),
+                              title: Text(l10n.communityDetailCategory),
+                              subtitle: Text(_categoryLabel(l10n)),
                             ),
-                            title: Text(l10n.communityDetailDistrict),
-                            subtitle: Text(org.location!),
-                          ),
-                        FTile(
-                          prefix: const Icon(FLucideIcons.alignLeft, size: 18),
-                          title: Text(l10n.communityContributeDesc),
-                          subtitle: Text(org.description),
-                        ),
-                        FTile(
-                          prefix: const Icon(FLucideIcons.history, size: 18),
-                          title: Text(l10n.historyTitle),
-                          subtitle: Text(l10n.communityHistoryBody),
-                          suffix: const Icon(
-                            FLucideIcons.chevronRight,
-                            size: 16,
-                          ),
-                          onPress: () => context.push(
-                            ExploreRouter.communityHistoryPath(org.slug),
-                          ),
+                            if (org.location != null &&
+                                org.location!.isNotEmpty)
+                              FTile(
+                                prefix: const Icon(
+                                  FLucideIcons.mapPinned,
+                                  size: 18,
+                                ),
+                                title: Text(l10n.communityDetailDistrict),
+                                subtitle: Text(org.location!),
+                              ),
+                            FTile(
+                              prefix: const Icon(
+                                FLucideIcons.history,
+                                size: 18,
+                              ),
+                              title: Text(l10n.historyTitle),
+                              subtitle: Text(l10n.communityHistoryBody),
+                              suffix: const Icon(
+                                FLucideIcons.chevronRight,
+                                size: 16,
+                              ),
+                              onPress: () => context.push(
+                                ExploreRouter.communityHistoryPath(org.slug),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

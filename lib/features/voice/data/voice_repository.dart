@@ -176,6 +176,11 @@ class VoiceRepository {
           ? (data['error_code'] ?? data['error'])?.toString()
           : null;
       final status = e.response?.statusCode;
+      if (code == 'VOICE_KICKED') {
+        return Either.left(
+          VoiceFailure(l10n.voiceKickedDenied, errorCode: 'VOICE_KICKED'),
+        );
+      }
       if (status == 403) {
         return Either.left(
           VoiceFailure(l10n.voiceRoomDisabled, errorCode: code),
@@ -250,6 +255,92 @@ class VoiceRepository {
       return await fetchTurnCredentials(force: true);
     } catch (_) {
       return null;
+    }
+  }
+
+  /// Kick peserta (verifikator). [identity] = LiveKit identity = user id.
+  Future<Either<VoiceFailure, void>> moderateKick(String identity) =>
+      _moderate(path: 'kick', identity: identity);
+
+  /// Mute mic peserta (verifikator).
+  Future<Either<VoiceFailure, void>> moderateMute(String identity) =>
+      _moderate(path: 'mute', identity: identity);
+
+  Future<Either<VoiceFailure, void>> _moderate({
+    required String path,
+    required String identity,
+  }) async {
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        '/api/v1/voice/moderate/$path',
+        data: {'identity': identity},
+      );
+      return Either.right(null);
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      final code = data is Map
+          ? (data['error_code'] ?? data['error'])?.toString()
+          : null;
+      final msg = data is Map ? data['message'] : null;
+      final fromServer = msg is String && msg.isNotEmpty ? msg : null;
+      final status = e.response?.statusCode;
+
+      if (code == 'CANNOT_MODERATE_SELF') {
+        return Either.left(
+          VoiceFailure(
+            fromServer ?? l10n.voiceModSelfDenied,
+            errorCode: code,
+          ),
+        );
+      }
+      if (code == 'CANNOT_MODERATE_MODERATOR') {
+        return Either.left(
+          VoiceFailure(
+            fromServer ?? l10n.voiceModModeratorDenied,
+            errorCode: code,
+          ),
+        );
+      }
+      if (code == 'VOICE_NO_AUDIO_TRACK' || status == 409) {
+        return Either.left(
+          VoiceFailure(
+            fromServer ?? l10n.voiceModNoAudio,
+            errorCode: code ?? 'VOICE_NO_AUDIO_TRACK',
+          ),
+        );
+      }
+      if (status == 403 || code == 'VOICE_MOD_FORBIDDEN') {
+        return Either.left(
+          VoiceFailure(
+            fromServer ?? l10n.voiceModForbidden,
+            errorCode: code ?? 'VOICE_MOD_FORBIDDEN',
+          ),
+        );
+      }
+      if (status == 404) {
+        return Either.left(
+          VoiceFailure(
+            fromServer ?? l10n.voiceModUserMissing,
+            errorCode: code,
+          ),
+        );
+      }
+      if (status == 503 ||
+          status == 502 ||
+          code == 'VOICE_UNAVAILABLE' ||
+          code == 'BAD_GATEWAY') {
+        return Either.left(
+          VoiceFailure(l10n.voiceUnavailable, errorCode: code),
+        );
+      }
+      return Either.left(
+        VoiceFailure(
+          fromServer ?? l10n.voiceModFailed,
+          errorCode: code,
+        ),
+      );
+    } catch (e) {
+      return Either.left(VoiceFailure(e.toString()));
     }
   }
 }

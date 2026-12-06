@@ -129,7 +129,7 @@ void main() {
               theme: PedigreeViewTheme.material(ThemeData.light()),
               node: node,
               avatarBuilder: (_, _, size) =>
-                  SizedBox(width: size, height: size),
+                  SizedBox(width: size.width, height: size.height),
             );
           },
         ),
@@ -443,6 +443,48 @@ void main() {
       layout.nodeTopLeft['jokol']!.dy < layout.nodeTopLeft['badol']!.dy,
       isTrue,
     );
+  });
+
+  test('siblings with sortKey sit older-left then unknown', () {
+    final graph = PedigreeGraphData(
+      nodes: {
+        'ayah': const PedigreeNodeData(id: 'ayah', primaryLabel: 'Ayah'),
+        'muda': const PedigreeNodeData(
+          id: 'muda',
+          primaryLabel: 'Muda',
+          sortKey: '0\u00011980-01-01\u0001muda\u0001muda',
+        ),
+        'tua': const PedigreeNodeData(
+          id: 'tua',
+          primaryLabel: 'Tua',
+          sortKey: '0\u00011950-01-01\u0001tua\u0001tua',
+        ),
+        'tanpa': const PedigreeNodeData(
+          id: 'tanpa',
+          primaryLabel: 'Tanpa',
+          sortKey: '1\u0001tanpa\u0001tanpa',
+        ),
+      },
+      families: const [
+        PedigreeFamilyData(id: 'f', partner1Id: 'ayah', partner2Id: null),
+      ],
+      childLinks: const [
+        PedigreeChildLinkData(familyId: 'f', personId: 'muda'),
+        PedigreeChildLinkData(familyId: 'f', personId: 'tanpa'),
+        PedigreeChildLinkData(familyId: 'f', personId: 'tua'),
+      ],
+    );
+
+    final layout = PedigreeLayoutEngine.build(
+      graph: graph,
+      focalPersonId: 'tua',
+    );
+    expect(layout, isNotNull);
+    final xTua = layout!.nodeTopLeft['tua']!.dx;
+    final xMuda = layout.nodeTopLeft['muda']!.dx;
+    final xTanpa = layout.nodeTopLeft['tanpa']!.dx;
+    expect(xTua < xMuda, isTrue);
+    expect(xMuda < xTanpa, isTrue);
   });
 
   test('child with known parent is not orphaned to extra row', () {
@@ -883,15 +925,18 @@ void main() {
     }
   });
 
-  test('card is wider than the photo and height matches the content', () {
+  test('photo fills the card width and height matches the content', () {
     expect(kPedigreeNodeWidth, 104);
-    expect(kPedigreeNodeWidth, greaterThan(kPedigreeAvatarOuterSize));
+    expect(kPedigreeAvatarOuterSize, kPedigreeNodeWidth);
     expect(
       kPedigreeNodeHeight,
       kPedigreeAvatarBandHeight +
-          kPedigreeLabelGap +
+          kPedigreeContentPaddingV +
           kPedigreePrimaryLabelHeight +
-          kPedigreeSecondaryLabelHeight,
+          kPedigreeLabelGap +
+          kPedigreeMetaRowHeight +
+          kPedigreeContentPaddingV +
+          kPedigreeAccentStripeHeight,
     );
   });
 }

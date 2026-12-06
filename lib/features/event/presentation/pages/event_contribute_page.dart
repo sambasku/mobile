@@ -16,6 +16,7 @@ import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
+import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../explore/domain/sambas_map_config.dart';
@@ -563,11 +564,18 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
             hint: AppLocalizations.of(context).eventFormNameLabel,
           ),
           const Gap(12),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _description),
-            label: Text(AppLocalizations.of(context).eventFormDescLabel),
-            hint: AppLocalizations.of(context).eventFormDescHint,
-            maxLines: 4,
+          AppMarkdownField(
+            label: AppLocalizations.of(context).eventFormDescLabel,
+            value: _description.text,
+            placeholder: AppLocalizations.of(context).eventFormDescHint,
+            imagePurpose: 'event',
+            imageUploadPath: '/api/v1/event-contributions/images',
+            enabled: !_busy,
+            onChanged: (next) {
+              _description.text = next;
+              setState(() {});
+              noteDraftChanged();
+            },
           ),
           const Gap(12),
           _CategoryField(

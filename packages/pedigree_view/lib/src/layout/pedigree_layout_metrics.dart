@@ -1,40 +1,52 @@
-/// Foto orang di kartu node.
-const double kPedigreeAvatarSize = 44;
-
-/// Ring seleksi di luar foto.
-const double kPedigreeAvatarSelectionRing = 2;
-
-/// Foto plus ring. Kartu lebih lebar dari ini; foto duduk di tengah.
-const double kPedigreeAvatarOuterSize =
-    kPedigreeAvatarSize + kPedigreeAvatarSelectionRing * 2;
-
-/// Lebar kartu. Lebih lebar dari foto supaya nama dua baris dan tahun
-/// lahir-mati terbaca. Foto tetap di tengah.
+/// Lebar kartu. Foto memenuhi lebar ini.
 const double kPedigreeNodeWidth = 104;
 
-/// Jarak antara tepi foto dan ring supaya konten tidak menempel border.
-const double kPedigreeAvatarSelectionGap = 3;
+/// Tinggi foto. Rasio 1:1 dengan lebar kartu.
+const double kPedigreePhotoHeight = kPedigreeNodeWidth;
 
-const double kPedigreeAvatarBandHeight = kPedigreeAvatarOuterSize;
+/// Lebar foto = lebar kartu, supaya garis pasangan menempel tepi kartu.
+const double kPedigreeAvatarOuterSize = kPedigreeNodeWidth;
 
+/// Celah antar dua orang dalam satu perkawinan. Cukup untuk garis nikah
+/// dan garis cerai kelihatan. Saudara tetap lebih rapat.
+const double kPedigreeSpouseGap = 16;
+
+/// Sisi foto yang dipakai placeholder LOD (zoom jauh).
+const double kPedigreeAvatarSize = kPedigreePhotoHeight;
+
+const double kPedigreeAvatarBandHeight = kPedigreePhotoHeight;
+
+/// Padding kiri-kanan isi kartu supaya teks tidak menempel tepi.
+const double kPedigreeLabelPaddingH = 8;
+
+/// Padding atas (di bawah foto) dan bawah (di atas garis aksen) isi kartu.
+const double kPedigreeContentPaddingV = 4;
+
+/// Sudut kartu.
+const double kPedigreePersonCardRadius = 8;
+
+/// Satu baris nama.
+const double kPedigreePrimaryLabelHeight = 16;
+
+/// Jarak antara nama dan baris usia/tanggal.
 const double kPedigreeLabelGap = 2;
 
-/// Sudut container nama, tanggal lahir, dan umur.
-const double kPedigreePersonCardRadius = 6;
+/// Satu baris: usia di kiri, tanggal lahir di kanan.
+const double kPedigreeMetaRowHeight = 16;
 
-/// Dua baris nama, sekitar 12px.
-const double kPedigreePrimaryLabelHeight = 28;
+/// Garis warna di dasar kartu.
+const double kPedigreeAccentStripeHeight = 3;
 
-/// Satu baris tahun lahir-mati.
-const double kPedigreeSecondaryLabelHeight = 16;
-
-/// Tinggi blok konten (avatar + label) dari [PedigreeDefaultNodeCard].
+/// Tinggi blok konten dari [PedigreeDefaultNodeCard].
 /// Harus selaras dengan widget supaya ujung garis menempel kartu.
 const double kPedigreeNodeContentHeight =
     kPedigreeAvatarBandHeight +
-    kPedigreeLabelGap +
+    kPedigreeContentPaddingV +
     kPedigreePrimaryLabelHeight +
-    kPedigreeSecondaryLabelHeight;
+    kPedigreeLabelGap +
+    kPedigreeMetaRowHeight +
+    kPedigreeContentPaddingV +
+    kPedigreeAccentStripeHeight;
 
 const double kPedigreeNodeHeight = kPedigreeNodeContentHeight;
 

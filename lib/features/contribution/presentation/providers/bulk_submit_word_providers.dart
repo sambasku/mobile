@@ -105,6 +105,27 @@ class BulkSubmitWordNotifier extends _$BulkSubmitWordNotifier {
     state = state.copyWith(rows: rows, clearBatchFinished: true);
   }
 
+  /// Restore / reset draft lokal: ganti seluruh baris (status idle).
+  void applyDraftRows(List<({String lemma, String translation})> rows) {
+    if (state.isSubmitting) return;
+    final next = rows.isEmpty
+        ? _initialRows()
+        : [
+            for (final row in rows.take(BulkSubmitWordState.maxRows))
+              BulkContributeRow(
+                id: _newId(),
+                lemma: row.lemma,
+                translation: row.translation,
+              ),
+          ];
+    state = BulkSubmitWordState(rows: next);
+  }
+
+  void resetToEmptyRows() {
+    if (state.isSubmitting) return;
+    state = BulkSubmitWordState(rows: _initialRows());
+  }
+
   /// Kirim berurutan semua baris lengkap yang belum `sent`.
   Future<void> submitPending({
     required String languageId,

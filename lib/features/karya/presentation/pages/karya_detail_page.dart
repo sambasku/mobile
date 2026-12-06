@@ -12,7 +12,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comment_providers.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
+import '../../../../shared/span_lemma/span_lemma_exports.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../../encyclopedia/encyclopedia_router.dart';
@@ -170,10 +172,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
             ),
             if (description.isNotEmpty) ...[
               const Gap(16),
-              Text(
-                description,
-                style: theme.typography.body.sm.copyWith(height: 1.45),
-              ),
+              AppMarkdownView(data: description),
             ],
           ] else if (item.isFilm) ...[
             KaryaFilmStage(
@@ -192,10 +191,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
             ),
             if (description.isNotEmpty) ...[
               const Gap(16),
-              Text(
-                description,
-                style: theme.typography.body.sm.copyWith(height: 1.45),
-              ),
+              AppMarkdownView(data: description),
             ],
           ] else ...[
             Wrap(
@@ -215,10 +211,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
             ),
             if (description.isNotEmpty) ...[
               const Gap(12),
-              Text(
-                description,
-                style: theme.typography.body.sm.copyWith(height: 1.45),
-              ),
+              AppMarkdownView(data: description),
             ],
           ],
           const Gap(18),
@@ -383,10 +376,24 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
                                 ),
                               ),
                               const Gap(8),
-                              Text(
-                                excerpt.text,
+                              JinyeLemmaBody(
+                                body: excerpt.text,
+                                links: excerpt.lemmaLinks
+                                    .where(
+                                      (l) =>
+                                          l.status == 'active' ||
+                                          l.status == 'pending_correction',
+                                    )
+                                    .map(_asJinyeLemmaLink)
+                                    .toList(),
                                 style: theme.typography.body.sm.copyWith(
                                   height: 1.5,
+                                ),
+                                onWordTap: (span, link) => _showWordMeaning(
+                                  context,
+                                  excerpt: excerpt,
+                                  span: span,
+                                  link: link,
                                 ),
                               ),
                             ],
@@ -403,31 +410,6 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
                           ),
                         ],
                       ),
-                    if (excerpt.activeLemmaLinks.isNotEmpty) ...[
-                      const Gap(8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final link in excerpt.activeLemmaLinks)
-                            GestureDetector(
-                              onTap: () => context.push(
-                                DictionaryRouter.detail.path.replaceFirst(
-                                  ':id',
-                                  Uri.encodeComponent(link.wordId),
-                                ),
-                              ),
-                              child: FBadge(
-                                child: Text(
-                                  (link.lemma ?? '').trim().isNotEmpty
-                                      ? link.lemma!
-                                      : '-',
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
                     const Gap(8),
                     FTileGroup(
                       children: [
@@ -499,6 +481,39 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
       ),
       ),
     );
+  }
+
+  /// Tap kata di cuplikan → sheet makna (lookup API hanya saat dibuka).
+  Future<void> _showWordMeaning(
+    BuildContext context, {
+    required KaryaExcerpt excerpt,
+    required JinyeSpanSelection span,
+    JinyeLemmaLink? link,
+  }) async {
+    if (jinyeTokenLooksLikeMention(span.text)) return;
+    final isAuth = ref.read(authStatusProvider).value?.isAuth ?? false;
+    final result = await showJinyeWordMeaningSheet(
+      context,
+      jinyeId: item.id,
+      span: span,
+      link: link,
+      isAuth: isAuth,
+      onLinked: () => ref.invalidate(karyaBySlugProvider(widget.slug)),
+      onCreateLink: ({
+        required int start,
+        required int end,
+        required String wordId,
+      }) {
+        return ref.read(karyaApiProvider).createLemmaLink(
+              excerptId: excerpt.id,
+              start: start,
+              end: end,
+              wordId: wordId,
+            );
+      },
+    );
+    if (!context.mounted) return;
+    handleJinyeWordMeaningSheetResult(context, result);
   }
 
   Future<void> _linkLemma(BuildContext context, KaryaExcerpt excerpt) async {
@@ -686,6 +701,21 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
       _ => role,
     };
   }
+}
+
+JinyeLemmaLink _asJinyeLemmaLink(KaryaLemmaLink link) {
+  return JinyeLemmaLink(
+    id: link.id,
+    start: link.start,
+    end: link.end,
+    wordId: link.wordId,
+    lemma: link.lemma,
+    status: link.status,
+    source: link.source,
+    proposedWordId: link.proposedWordId,
+    proposedLemma: link.proposedLemma,
+    proposedBy: link.proposedBy,
+  );
 }
 
 (int, int)? _firstLemmaSpan(String haystack, String lemma) {

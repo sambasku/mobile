@@ -18,6 +18,7 @@ import '../../../discussion/discussion_router.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../../encyclopedia/encyclopedia_router.dart';
 import '../../../karya/karya_router.dart';
+import '../../../tutur_adat/tutur_adat_router.dart';
 import '../../../entertainment/entertainment_router.dart';
 import '../../../explore/explore_router.dart';
 import '../../../event/event_router.dart';
@@ -100,7 +101,7 @@ class ActivityFeedTile extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(
-          behavior: HitTestBehavior.opaque,
+          behavior: HitTestBehavior.deferToChild,
           onTap: canOpenProfile
               ? () => UserProfileRouter.open(context, item.actor!.username!)
               : null,
@@ -120,24 +121,28 @@ class ActivityFeedTile extends ConsumerWidget {
               Row(
                 children: [
                   Flexible(
-                    child: PublicAccountName(
-                      label: actorLabel,
-                      isVerifier: item.actor?.isVerifier ?? false,
-                      isSponsor: item.actor?.isSponsor ?? false,
-                      sponsorTier: item.actor?.sponsorTier,
-                      displayedRoleBadge: item.actor?.displayedRoleBadge,
-                      onTap: canOpenProfile
-                          ? () => UserProfileRouter.open(
-                              context,
-                              item.actor!.username!,
-                            )
-                          : null,
-                      style: theme.typography.body.sm.copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.25,
-                        color: canOpenProfile
-                            ? theme.colors.primary
-                            : theme.colors.foreground,
+                    // Align longgar: hit nama = teks+badge, bukan full Flexible.
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: PublicAccountName(
+                        label: actorLabel,
+                        isVerifier: item.actor?.isVerifier ?? false,
+                        isSponsor: item.actor?.isSponsor ?? false,
+                        sponsorTier: item.actor?.sponsorTier,
+                        displayedRoleBadge: item.actor?.displayedRoleBadge,
+                        onTap: canOpenProfile
+                            ? () => UserProfileRouter.open(
+                                context,
+                                item.actor!.username!,
+                              )
+                            : null,
+                        style: theme.typography.body.sm.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                          color: canOpenProfile
+                              ? theme.colors.primary
+                              : theme.colors.foreground,
+                        ),
                       ),
                     ),
                   ),
@@ -154,18 +159,21 @@ class ActivityFeedTile extends ConsumerWidget {
                 ],
               ),
               if (canOpenProfile)
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () =>
-                      UserProfileRouter.open(context, item.actor!.username!),
-                  child: Text(
-                    '@${item.actor!.username}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.xs.copyWith(
-                      color: theme.colors.mutedForeground,
-                      fontWeight: FontWeight.w500,
-                      height: 1.25,
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.deferToChild,
+                    onTap: () =>
+                        UserProfileRouter.open(context, item.actor!.username!),
+                    child: Text(
+                      '@${item.actor!.username}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.xs.copyWith(
+                        color: theme.colors.mutedForeground,
+                        fontWeight: FontWeight.w500,
+                        height: 1.25,
+                      ),
                     ),
                   ),
                 ),
@@ -337,9 +345,11 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.layanan => l10n.feedKindLayanan,
       FeedActivityKind.culinary => l10n.feedKindCulinary,
       FeedActivityKind.article => l10n.feedKindArticle,
+      FeedActivityKind.tuturAdat => l10n.feedKindTuturAdat,
       FeedActivityKind.karya => l10n.feedKindKarya,
       FeedActivityKind.leaderboardRank => l10n.feedKindLeaderboard,
       FeedActivityKind.avatarUpdate => l10n.feedKindAvatarUpdate,
+      FeedActivityKind.bejelujor => l10n.feedKindBejelujor,
     };
   }
 
@@ -381,8 +391,10 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.layanan => l10n.feedCtaSeeLayanan,
       FeedActivityKind.culinary => l10n.feedCtaSeeCulinary,
       FeedActivityKind.article => l10n.feedCtaSeeArticle,
+      FeedActivityKind.tuturAdat => l10n.feedCtaSeeTuturAdat,
       FeedActivityKind.karya => l10n.feedCtaSeeKarya,
       FeedActivityKind.leaderboardRank => l10n.feedCtaSeeLeaderboard,
+      FeedActivityKind.bejelujor => l10n.feedCtaSeeBejelujor,
     };
   }
 
@@ -443,6 +455,8 @@ class ActivityFeedTile extends ConsumerWidget {
         return UsahaRouter.detailPath(target.id);
       case 'article':
         return EncyclopediaRouter.detailPath(target.id);
+      case 'tutur_adat':
+        return TuturAdatRouter.detailPath(target.id);
       case 'karya':
         return KaryaRouter.detailPath(target.id);
       case 'user':

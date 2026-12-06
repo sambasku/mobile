@@ -3,7 +3,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../data/providers/auth_data_providers.dart';
 import '../usecases/forgot_password_use_case.dart';
 import '../usecases/login_use_case.dart';
-import '../usecases/login_with_facebook_use_case.dart';
 import '../usecases/login_with_github_use_case.dart';
 import '../usecases/login_with_google_use_case.dart';
 import '../usecases/login_with_apple_use_case.dart';
@@ -36,12 +35,6 @@ LoginWithAppleUseCase authLoginWithAppleUseCase(Ref ref) =>
       ref.watch(appleSignInPortProvider),
     );
 
-@riverpod
-LoginWithFacebookUseCase authLoginWithFacebookUseCase(Ref ref) =>
-    LoginWithFacebookUseCase(
-      ref.watch(authRepositoryProvider),
-      ref.watch(facebookSignInPortProvider),
-    );
 
 @riverpod
 LoginWithGithubUseCase authLoginWithGithubUseCase(Ref ref) =>

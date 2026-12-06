@@ -143,6 +143,8 @@ class _SplashPageState extends ConsumerState<SplashPage>
   }
 
   Future<SplashSponsorLogo?> _toLogo(AboutSponsorship s) async {
+    // Server sudah filter kind=usaha + logo; client skip perorangan / tanpa logo.
+    if (s.kind == 'perorangan') return null;
     final url = s.logoUrl?.trim();
     if (url == null || url.isEmpty) return null;
     final tier = switch (s.tier) {
@@ -152,21 +154,30 @@ class _SplashPageState extends ConsumerState<SplashPage>
       _ => null,
     };
     if (tier == null) return null;
-    final aspect = await _detectLogoAspect(url);
+    final detected = await _detectLogoAspect(url);
     return SplashSponsorLogo(
       tier: tier,
       imageUrl: url,
       name: s.name,
-      aspect: aspect,
+      aspect: detected.aspect,
+      pixelAspect: detected.pixelAspect,
     );
   }
 
   /// Square bila rasio dekat 1:1; selain itu landscape. Timeout → landscape.
-  Future<SplashSponsorLogoAspect> _detectLogoAspect(String url) async {
+  Future<({SplashSponsorLogoAspect aspect, double pixelAspect})>
+  _detectLogoAspect(String url) async {
+    const fallback = (
+      aspect: SplashSponsorLogoAspect.landscape,
+      pixelAspect: 5 / 3,
+    );
     try {
-      final provider = NetworkImage(url);
+      final ImageProvider provider = url.startsWith('assets/')
+          ? AssetImage(url)
+          : NetworkImage(url);
       final stream = provider.resolve(ImageConfiguration.empty);
-      final completer = Completer<SplashSponsorLogoAspect>();
+      final completer =
+          Completer<({SplashSponsorLogoAspect aspect, double pixelAspect})>();
       late final ImageStreamListener listener;
       listener = ImageStreamListener(
         (info, _) {
@@ -176,23 +187,23 @@ class _SplashPageState extends ConsumerState<SplashPage>
           final aspect = (ratio >= 0.85 && ratio <= 1.15)
               ? SplashSponsorLogoAspect.square
               : SplashSponsorLogoAspect.landscape;
-          if (!completer.isCompleted) completer.complete(aspect);
+          if (!completer.isCompleted) {
+            completer.complete((aspect: aspect, pixelAspect: ratio));
+          }
           stream.removeListener(listener);
         },
         onError: (_, _) {
-          if (!completer.isCompleted) {
-            completer.complete(SplashSponsorLogoAspect.landscape);
-          }
+          if (!completer.isCompleted) completer.complete(fallback);
           stream.removeListener(listener);
         },
       );
       stream.addListener(listener);
       return await completer.future.timeout(
         const Duration(milliseconds: 800),
-        onTimeout: () => SplashSponsorLogoAspect.landscape,
+        onTimeout: () => fallback,
       );
     } catch (_) {
-      return SplashSponsorLogoAspect.landscape;
+      return fallback;
     }
   }
 
@@ -277,14 +288,19 @@ class _SplashPageState extends ConsumerState<SplashPage>
                             ),
                             const Gap(10),
                             Flexible(
-                              child: Text(
-                                tagline,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: ink.withValues(alpha: 0.85),
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.3,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  tagline,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: ink.withValues(alpha: 0.85),
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.2,
+                                  ),
                                 ),
                               ),
                             ),

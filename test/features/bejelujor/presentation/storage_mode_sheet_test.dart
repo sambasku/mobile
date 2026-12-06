@@ -47,7 +47,7 @@ Future<void> _openSheet(
 }
 
 void main() {
-  testWidgets('memilih Di HP mengembalikan local', (tester) async {
+  testWidgets('memilih Mode Lokal mengembalikan local', (tester) async {
     var called = false;
     BejelujorStorageMode? result;
     await _openSheet(tester, (mode) {
@@ -55,29 +55,29 @@ void main() {
       result = mode;
     });
 
-    await tester.tap(find.text('Di HP'));
+    await tester.tap(find.text('Mode Lokal'));
     await tester.pumpAndSettle();
 
     expect(called, isTrue);
     expect(result, BejelujorStorageMode.local);
   });
 
-  testWidgets('Online untuk tamu tidak bisa dipilih', (tester) async {
+  testWidgets('Mode Cloud untuk tamu tidak bisa dipilih', (tester) async {
     var called = false;
     await _openSheet(tester, (_) => called = true);
 
-    await tester.tap(find.text('Online'));
+    await tester.tap(find.text('Mode Cloud'));
     await tester.pumpAndSettle();
 
     expect(called, isFalse);
     expect(find.text('Simpan silsilah di mana?'), findsOneWidget);
   });
 
-  testWidgets('Online untuk akun login mengembalikan online', (tester) async {
+  testWidgets('Mode Cloud untuk akun login mengembalikan online', (tester) async {
     BejelujorStorageMode? result;
     await _openSheet(tester, (mode) => result = mode, loggedIn: true);
 
-    await tester.tap(find.text('Online'));
+    await tester.tap(find.text('Mode Cloud'));
     await tester.pumpAndSettle();
 
     expect(result, BejelujorStorageMode.online);

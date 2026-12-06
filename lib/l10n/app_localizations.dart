@@ -2364,13 +2364,13 @@ abstract class AppLocalizations {
   /// Tagline kaki splash dengan versi app
   ///
   /// In id, this message translates to:
-  /// **'Kamus, Bahasa & Budaya (v{version})'**
+  /// **'Rumah Digital Bahasa & Budaya Sambas (v{version})'**
   String splashTagline(String version);
 
   /// Tagline kaki splash sebelum PackageInfo siap
   ///
   /// In id, this message translates to:
-  /// **'Kamus, Bahasa & Budaya'**
+  /// **'Rumah Digital Bahasa & Budaya Sambas'**
   String get splashTaglinePending;
 
   /// Label Area sponsor di splash (isi strip = plan follow-up)
@@ -10141,12 +10141,6 @@ abstract class AppLocalizations {
   /// **'Masuk'**
   String get authLoginAction;
 
-  /// Label tombol masuk lewat Facebook
-  ///
-  /// In id, this message translates to:
-  /// **'Masuk dengan Facebook'**
-  String get authFacebookLogin;
-
   /// Awalan kalimat menuju halaman daftar
   ///
   /// In id, this message translates to:
@@ -10302,12 +10296,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Daftar dengan Google'**
   String get authRegisterWithGoogle;
-
-  /// Label tombol daftar lewat Facebook
-  ///
-  /// In id, this message translates to:
-  /// **'Daftar dengan Facebook'**
-  String get authRegisterWithFacebook;
 
   /// Label tombol daftar lewat GitHub
   ///
@@ -10561,12 +10549,6 @@ abstract class AppLocalizations {
   /// **'Tidak bisa masuk dengan Google. Coba lagi.'**
   String get authGoogleFailed;
 
-  /// Kegagalan umum Facebook Sign-In
-  ///
-  /// In id, this message translates to:
-  /// **'Tidak bisa masuk dengan Facebook. Coba lagi.'**
-  String get authFacebookFailed;
-
   /// Konfigurasi GitHub OAuth belum lengkap
   ///
   /// In id, this message translates to:
@@ -10644,12 +10626,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal terhubung ke server. Coba lagi dalam beberapa saat.'**
   String get authServerUnreachable;
-
-  /// Konfigurasi Facebook Sign-In belum lengkap
-  ///
-  /// In id, this message translates to:
-  /// **'Masuk dengan Facebook belum siap di perangkat ini.'**
-  String get authFacebookUnavailable;
 
   /// Chip kategori feed: semua aktivitas
   ///
@@ -11802,6 +11778,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Akun dihapus'**
   String get deleteAccountDone;
+
+  /// Error bila hapus akun Apple tanpa authorization_code
+  ///
+  /// In id, this message translates to:
+  /// **'Konfirmasi Sign in with Apple dulu sebelum menghapus akun.'**
+  String get deleteAccountAppleReauthRequired;
+
+  /// User batal sheet Apple saat hapus akun
+  ///
+  /// In id, this message translates to:
+  /// **'Penghapusan dibatalkan. Sign in with Apple dibutuhkan untuk akun ini.'**
+  String get deleteAccountAppleReauthCanceled;
 
   /// Judul halaman akun terhubung
   ///
@@ -14980,13 +14968,13 @@ abstract class AppLocalizations {
   /// No description provided for @karyaExcerptRightsNote.
   ///
   /// In id, this message translates to:
-  /// **'Catatan hak'**
+  /// **'Catatan hak (opsional)'**
   String get karyaExcerptRightsNote;
 
   /// No description provided for @karyaExcerptRightsNoteHint.
   ///
   /// In id, this message translates to:
-  /// **'Jelaskan izin atau sumber lisensinya'**
+  /// **'Opsional - jelaskan izin atau sumber lisensinya'**
   String get karyaExcerptRightsNoteHint;
 
   /// No description provided for @karyaExcerptRightsNoteRequired.
@@ -16897,6 +16885,12 @@ abstract class AppLocalizations {
   /// **'Hapus'**
   String get bejelujorDeleteTreeConfirm;
 
+  /// No description provided for @bejelujorDeleteTreeDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah dihapus.'**
+  String get bejelujorDeleteTreeDone;
+
   /// No description provided for @bejelujorCancel.
   ///
   /// In id, this message translates to:
@@ -17004,6 +16998,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'File GEDCOM sudah siap dibagikan'**
   String get bejelujorExportSuccess;
+
+  /// Judul sheet pilihan living mask saat ekspor silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor dan privasi'**
+  String get bejelujorExportLivingTitle;
+
+  /// Opsi default: skip orang living di ekspor GEDCOM/PDF.
+  ///
+  /// In id, this message translates to:
+  /// **'Jangan sertakan orang yang masih hidup'**
+  String get bejelujorExportLivingSkip;
+
+  /// Opsi konfirmasi: ikutkan orang living di ekspor.
+  ///
+  /// In id, this message translates to:
+  /// **'Sertakan orang yang masih hidup'**
+  String get bejelujorExportLivingInclude;
+
+  /// Penjelasan singkat di sheet living mask ekspor.
+  ///
+  /// In id, this message translates to:
+  /// **'Default aman: orang yang masih hidup tidak ikut diekspor.'**
+  String get bejelujorExportLivingHint;
+
+  /// Toast/sheet saat living mask mengosongkan fokus ekspor multi-orang.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada orang yang bisa diekspor dengan filter ini. Coba sertakan orang yang masih hidup.'**
+  String get bejelujorExportLivingEmpty;
 
   /// No description provided for @bejelujorImportGedcom.
   ///
@@ -17143,11 +17167,23 @@ abstract class AppLocalizations {
   /// **'Pilih format ekspor'**
   String get bejelujorTransferFormatExportTitle;
 
-  /// No description provided for @bejelujorTransferFormatNote.
+  /// Legacy/fallback note transfer format; prefer import/export note.
   ///
   /// In id, this message translates to:
-  /// **'Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.'**
+  /// **'Pilih format. Tidak ada pilihan bawaan.'**
   String get bejelujorTransferFormatNote;
+
+  /// Hint sheet format saat impor silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih format impor. GEDCOM 5.5.1 dan 7.0 tersedia; GEDCOM-X segera hadir.'**
+  String get bejelujorTransferFormatImportNote;
+
+  /// Hint sheet format saat ekspor silsilah (tanpa default).
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih format ekspor. Tidak ada pilihan bawaan - kamu wajib pilih salah satu.'**
+  String get bejelujorTransferFormatExportNote;
 
   /// No description provided for @bejelujorTransferFormatGedcom551.
   ///
@@ -17167,11 +17203,23 @@ abstract class AppLocalizations {
   /// **'GEDCOM 7.0 (.ged)'**
   String get bejelujorTransferFormatGedcom7;
 
+  /// Subtitle opsi ekspor GEDCOM 7.0.
+  ///
+  /// In id, this message translates to:
+  /// **'GEDCOM 7 + gelar, marga, dan media terunggah'**
+  String get bejelujorTransferFormatGedcom7Desc;
+
   /// No description provided for @bejelujorTransferFormatGedjson.
   ///
   /// In id, this message translates to:
   /// **'GEDCOM X (.json)'**
   String get bejelujorTransferFormatGedjson;
+
+  /// Subtitle opsi ekspor GEDCOM-X JSON.
+  ///
+  /// In id, this message translates to:
+  /// **'JSON GEDCOM-X + ekstensi SambasKu'**
+  String get bejelujorTransferFormatGedjsonDesc;
 
   /// No description provided for @bejelujorTransferFormatSoon.
   ///
@@ -17188,7 +17236,7 @@ abstract class AppLocalizations {
   /// No description provided for @bejelujorStorageModeLocal.
   ///
   /// In id, this message translates to:
-  /// **'Di HP'**
+  /// **'Mode Lokal'**
   String get bejelujorStorageModeLocal;
 
   /// No description provided for @bejelujorStorageModeLocalDesc.
@@ -17200,7 +17248,7 @@ abstract class AppLocalizations {
   /// No description provided for @bejelujorStorageModeOnline.
   ///
   /// In id, this message translates to:
-  /// **'Online'**
+  /// **'Mode Cloud'**
   String get bejelujorStorageModeOnline;
 
   /// No description provided for @bejelujorStorageModeSoon.
@@ -17268,6 +17316,444 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.'**
   String get bejelujorGoOnlineErrorGeneric;
+
+  /// Tooltip tombol Cloud ke Mode Lokal.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan lokal'**
+  String get bejelujorGoOfflineTooltip;
+
+  /// Judul konfirmasi putus sync cloud.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan lokal?'**
+  String get bejelujorGoOfflineTitle;
+
+  /// Isi konsekuensi Cloud ke Lokal.
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.'**
+  String get bejelujorGoOfflineBody;
+
+  /// No description provided for @bejelujorGoOfflineConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan lokal'**
+  String get bejelujorGoOfflineConfirm;
+
+  /// No description provided for @bejelujorGoOfflineDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah sekarang Mode Lokal.'**
+  String get bejelujorGoOfflineDone;
+
+  /// No description provided for @bejelujorGoOfflineErrorNetwork.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada koneksi. Mode Cloud belum diubah.'**
+  String get bejelujorGoOfflineErrorNetwork;
+
+  /// No description provided for @bejelujorGoOfflineErrorForbidden.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya pemilik yang bisa menjadikan silsilah lokal.'**
+  String get bejelujorGoOfflineErrorForbidden;
+
+  /// No description provided for @bejelujorGoOfflineErrorGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menjadikan lokal. Mode Cloud belum diubah.'**
+  String get bejelujorGoOfflineErrorGeneric;
+
+  /// Tooltip aksi gandakan silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Gandakan'**
+  String get bejelujorForkTooltip;
+
+  /// Judul konfirmasi fork silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Gandakan silsilah?'**
+  String get bejelujorForkTitle;
+
+  /// Isi konsekuensi fork.
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan mandiri dibuat dengan kamu sebagai pemilik. Relasi dan teks ikut; foto cloud tidak disalin.'**
+  String get bejelujorForkBody;
+
+  /// No description provided for @bejelujorForkConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Gandakan'**
+  String get bejelujorForkConfirm;
+
+  /// No description provided for @bejelujorForkBusy.
+  ///
+  /// In id, this message translates to:
+  /// **'Menggandakan...'**
+  String get bejelujorForkBusy;
+
+  /// No description provided for @bejelujorForkDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan silsilah siap.'**
+  String get bejelujorForkDone;
+
+  /// No description provided for @bejelujorForkErrorNetwork.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada koneksi. Silsilah belum digandakan.'**
+  String get bejelujorForkErrorNetwork;
+
+  /// No description provided for @bejelujorForkErrorGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menggandakan silsilah. Coba lagi nanti.'**
+  String get bejelujorForkErrorGeneric;
+
+  /// Judul sheet riwayat push Bejelujor.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat edit'**
+  String get bejelujorHistoryTitle;
+
+  /// No description provided for @bejelujorHistoryEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada riwayat untuk orang ini.'**
+  String get bejelujorHistoryEmpty;
+
+  /// No description provided for @bejelujorHistoryLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat gagal dimuat. Coba lagi.'**
+  String get bejelujorHistoryLoadFailed;
+
+  /// No description provided for @bejelujorHistoryOpCreate.
+  ///
+  /// In id, this message translates to:
+  /// **'Ditambahkan'**
+  String get bejelujorHistoryOpCreate;
+
+  /// No description provided for @bejelujorHistoryOpUpdate.
+  ///
+  /// In id, this message translates to:
+  /// **'Diubah'**
+  String get bejelujorHistoryOpUpdate;
+
+  /// No description provided for @bejelujorHistoryOpDelete.
+  ///
+  /// In id, this message translates to:
+  /// **'Dihapus'**
+  String get bejelujorHistoryOpDelete;
+
+  /// No description provided for @bejelujorHistoryRestoreAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembalikan'**
+  String get bejelujorHistoryRestoreAction;
+
+  /// No description provided for @bejelujorHistoryRestoreTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembalikan versi ini?'**
+  String get bejelujorHistoryRestoreTitle;
+
+  /// Konfirmasi rollback history Bejelujor.
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan dikirim sebagai edit baru lewat sync. Versi sekarang diganti dengan isi sebelumnya.'**
+  String get bejelujorHistoryRestoreBody;
+
+  /// No description provided for @bejelujorHistoryRestoreConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembalikan'**
+  String get bejelujorHistoryRestoreConfirm;
+
+  /// No description provided for @bejelujorHistoryRestoreDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi sebelumnya dikembalikan.'**
+  String get bejelujorHistoryRestoreDone;
+
+  /// No description provided for @bejelujorHistoryRestoreFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengembalikan versi. Coba lagi.'**
+  String get bejelujorHistoryRestoreFailed;
+
+  /// Banner konflik LWW setelah push.
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =1{1 perubahan bertabrakan dengan edit lain} other{{count} perubahan bertabrakan dengan edit lain}}'**
+  String bejelujorConflictBanner(int count);
+
+  /// No description provided for @bejelujorConflictBannerHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk pilih field. Default tetap versi server menang.'**
+  String get bejelujorConflictBannerHint;
+
+  /// No description provided for @bejelujorConflictDiffTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan bertabrakan'**
+  String get bejelujorConflictDiffTitle;
+
+  /// No description provided for @bejelujorDiffMine.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari HP ini'**
+  String get bejelujorDiffMine;
+
+  /// No description provided for @bejelujorDiffTheirs.
+  ///
+  /// In id, this message translates to:
+  /// **'Di server'**
+  String get bejelujorDiffTheirs;
+
+  /// No description provided for @bejelujorDiffApply.
+  ///
+  /// In id, this message translates to:
+  /// **'Terapkan pilihan'**
+  String get bejelujorDiffApply;
+
+  /// Menu orang: buka kandidat merge skor ≥ 70.
+  ///
+  /// In id, this message translates to:
+  /// **'Gabungkan duplikat'**
+  String get bejelujorMergeAction;
+
+  /// Judul sheet daftar pasangan orang mirip.
+  ///
+  /// In id, this message translates to:
+  /// **'Kemungkinan duplikat'**
+  String get bejelujorMergeCandidatesTitle;
+
+  /// No description provided for @bejelujorMergeCandidatesHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor dari nama, tahun lahir, dan orang tua. Gabungan menempel data ke orang yang dipertahankan.'**
+  String get bejelujorMergeCandidatesHint;
+
+  /// No description provided for @bejelujorMergeCandidatesEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada pasangan mirip (skor ≥ 70) untuk orang ini.'**
+  String get bejelujorMergeCandidatesEmpty;
+
+  /// Subtitle skor kandidat merge.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor {score}'**
+  String bejelujorMergeScore(int score);
+
+  /// No description provided for @bejelujorMergeDiffTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih data yang dipertahankan'**
+  String get bejelujorMergeDiffTitle;
+
+  /// No description provided for @bejelujorMergeConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Gabungkan orang ini?'**
+  String get bejelujorMergeConfirmTitle;
+
+  /// Konfirmasi merge: keep dipertahankan, discard dihapus.
+  ///
+  /// In id, this message translates to:
+  /// **'{keep} tetap ada. {discard} dihapus; keluarga, peristiwa, dan foto dipindahkan ke {keep}.'**
+  String bejelujorMergeConfirmBody(String keep, String discard);
+
+  /// No description provided for @bejelujorMergeConfirmAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Gabungkan'**
+  String get bejelujorMergeConfirmAction;
+
+  /// No description provided for @bejelujorMergeDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang digabung.'**
+  String get bejelujorMergeDone;
+
+  /// No description provided for @bejelujorMergeFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menggabungkan. Coba lagi.'**
+  String get bejelujorMergeFailed;
+
+  /// Owner: buat link web publik (living dimask).
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan tautan publik'**
+  String get bejelujorPublicShareAction;
+
+  /// No description provided for @bejelujorPublicShareCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan publik siap dibagikan'**
+  String get bejelujorPublicShareCreated;
+
+  /// No description provided for @bejelujorPublicShareFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat tautan publik. Coba lagi.'**
+  String get bejelujorPublicShareFailed;
+
+  /// Peringatan hapus silsilah yang Mode Cloud.
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.'**
+  String get bejelujorDeleteTreeOnlineBody;
+
+  /// Judul halaman anggota silsilah online.
+  ///
+  /// In id, this message translates to:
+  /// **'Anggota silsilah'**
+  String get bejelujorMembersTitle;
+
+  /// No description provided for @bejelujorMembersInviteSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Undang keluarga'**
+  String get bejelujorMembersInviteSection;
+
+  /// Buat link undangan peran editor.
+  ///
+  /// In id, this message translates to:
+  /// **'Undang sebagai editor'**
+  String get bejelujorMembersInviteEditor;
+
+  /// Buat link undangan peran penonton.
+  ///
+  /// In id, this message translates to:
+  /// **'Undang sebagai penonton'**
+  String get bejelujorMembersInviteViewer;
+
+  /// No description provided for @bejelujorMembersInviteCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'Link undangan siap dibagikan'**
+  String get bejelujorMembersInviteCreated;
+
+  /// No description provided for @bejelujorMembersListSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Anggota'**
+  String get bejelujorMembersListSection;
+
+  /// No description provided for @bejelujorMembersRoleOwner.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemilik'**
+  String get bejelujorMembersRoleOwner;
+
+  /// No description provided for @bejelujorMembersRoleEditor.
+  ///
+  /// In id, this message translates to:
+  /// **'Editor'**
+  String get bejelujorMembersRoleEditor;
+
+  /// No description provided for @bejelujorMembersRoleViewer.
+  ///
+  /// In id, this message translates to:
+  /// **'Penonton'**
+  String get bejelujorMembersRoleViewer;
+
+  /// No description provided for @bejelujorMembersRevokeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cabut akses?'**
+  String get bejelujorMembersRevokeTitle;
+
+  /// No description provided for @bejelujorMembersRevokeBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang ini tidak bisa sync silsilah lagi dari akunnya.'**
+  String get bejelujorMembersRevokeBody;
+
+  /// No description provided for @bejelujorMembersRevokeConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Cabut'**
+  String get bejelujorMembersRevokeConfirm;
+
+  /// No description provided for @bejelujorMembersOfflineOnly.
+  ///
+  /// In id, this message translates to:
+  /// **'Anggota hanya untuk silsilah Mode Cloud.'**
+  String get bejelujorMembersOfflineOnly;
+
+  /// No description provided for @bejelujorMembersErrorGeneric.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat anggota. Coba lagi nanti ya.'**
+  String get bejelujorMembersErrorGeneric;
+
+  /// No description provided for @bejelujorMembersErrorForbidden.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya pemilik yang bisa mengelola undangan.'**
+  String get bejelujorMembersErrorForbidden;
+
+  /// No description provided for @bejelujorMembersInviteExpired.
+  ///
+  /// In id, this message translates to:
+  /// **'Undangan sudah kedaluwarsa. Minta link baru ya.'**
+  String get bejelujorMembersInviteExpired;
+
+  /// No description provided for @bejelujorMembersInviteMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Undangan tidak ditemukan atau sudah dicabut.'**
+  String get bejelujorMembersInviteMissing;
+
+  /// No description provided for @bejelujorMembersLoginRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Login dulu untuk menerima undangan.'**
+  String get bejelujorMembersLoginRequired;
+
+  /// No description provided for @bejelujorMembersAcceptTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Terima undangan'**
+  String get bejelujorMembersAcceptTitle;
+
+  /// Penjelasan singkat sebelum menerima undangan.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu diundang bergabung ke silsilah keluarga. Setelah diterima, silsilah muncul di daftar kamu.'**
+  String get bejelujorMembersAcceptBody;
+
+  /// No description provided for @bejelujorMembersAcceptAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Terima undangan'**
+  String get bejelujorMembersAcceptAction;
+
+  /// No description provided for @bejelujorMembersAcceptBusy.
+  ///
+  /// In id, this message translates to:
+  /// **'Menerima...'**
+  String get bejelujorMembersAcceptBusy;
+
+  /// No description provided for @bejelujorMembersAcceptDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah bergabung.'**
+  String get bejelujorMembersAcceptDone;
+
+  /// No description provided for @bejelujorMembersAlreadyOwner.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah pemilik silsilah ini.'**
+  String get bejelujorMembersAlreadyOwner;
 
   /// No description provided for @bejelujorSyncSyncing.
   ///
@@ -17413,6 +17899,48 @@ abstract class AppLocalizations {
   /// **'Nama (opsional)'**
   String get bejelujorPersonNameHint;
 
+  /// No description provided for @bejelujorPersonNamePartsShow.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat bagian nama'**
+  String get bejelujorPersonNamePartsShow;
+
+  /// No description provided for @bejelujorPersonNamePartsHide.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan bagian nama'**
+  String get bejelujorPersonNamePartsHide;
+
+  /// No description provided for @bejelujorPersonPrefixHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Awalan (Pak Haji, Datuk)'**
+  String get bejelujorPersonPrefixHint;
+
+  /// No description provided for @bejelujorPersonGivenHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama depan / given'**
+  String get bejelujorPersonGivenHint;
+
+  /// No description provided for @bejelujorPersonSurnameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama belakang / marga'**
+  String get bejelujorPersonSurnameHint;
+
+  /// No description provided for @bejelujorPersonSuffixHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Akhiran (Jr., III)'**
+  String get bejelujorPersonSuffixHint;
+
+  /// Julukan tunggal sehari-hari. Beda dari petuturan Panggilan (Paklong/Maklong).
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan / julukan'**
+  String get bejelujorPersonNicknameHint;
+
   /// Label pilihan jenis kelamin di form edit orang.
   ///
   /// In id, this message translates to:
@@ -17521,6 +18049,144 @@ abstract class AppLocalizations {
   /// **'Lainnya'**
   String get bejelujorContactOther;
 
+  /// Judul bagian petuturan panggilan kekerabatan Sambas (Paklong, Maklong, dsb.) di form edit orang.
+  ///
+  /// In id, this message translates to:
+  /// **'Panggilan'**
+  String get bejelujorAppellationsSection;
+
+  /// Keterangan singkat di atas daftar panggilan
+  ///
+  /// In id, this message translates to:
+  /// **'Petuturan kekerabatan khas Sambas, contoh: Paklong, Maklong, Pakngah. Boleh lebih dari satu.'**
+  String get bejelujorAppellationsHint;
+
+  /// Hint input panggilan satu baris
+  ///
+  /// In id, this message translates to:
+  /// **'Panggilan (mis. Paklong)'**
+  String get bejelujorAppellationsValueHint;
+
+  /// Tombol tambah panggilan baru
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah panggilan'**
+  String get bejelujorAppellationsAdd;
+
+  /// Label semantic hapus satu panggilan
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus panggilan'**
+  String get bejelujorAppellationsRemove;
+
+  /// Judul bagian gelar adat (Phase 6C) di form edit orang
+  ///
+  /// In id, this message translates to:
+  /// **'Gelar adat'**
+  String get bejelujorPersonTitlesSection;
+
+  /// Keterangan singkat di atas daftar gelar adat
+  ///
+  /// In id, this message translates to:
+  /// **'Gelar adat yang pernah kamu terima, misalnya panglima, datuk. Boleh lebih dari satu, boleh isi tanggal.'**
+  String get bejelujorPersonTitlesHint;
+
+  /// Hint input nama gelar adat
+  ///
+  /// In id, this message translates to:
+  /// **'Nama gelar'**
+  String get bejelujorPersonTitlesTitleHint;
+
+  /// Hint input pemberi gelar (teks bebas)
+  ///
+  /// In id, this message translates to:
+  /// **'Diberikan oleh (opsional)'**
+  String get bejelujorPersonTitlesGrantedByHint;
+
+  /// Hint input catatan gelar adat
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan (opsional)'**
+  String get bejelujorPersonTitlesNoteHint;
+
+  /// Tombol tambah baris gelar adat
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah gelar'**
+  String get bejelujorPersonTitlesAdd;
+
+  /// Label semantic hapus satu gelar adat
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus gelar'**
+  String get bejelujorPersonTitlesRemove;
+
+  /// Judul section marga di sheet orang Bejelujor
+  ///
+  /// In id, this message translates to:
+  /// **'Marga / suku'**
+  String get bejelujorClansSection;
+
+  /// Petunjuk singkat di bawah judul section marga
+  ///
+  /// In id, this message translates to:
+  /// **'Marga atau suku yang kamu miliki. Boleh lebih dari satu, misalnya dari lahir dan dari kawin.'**
+  String get bejelujorClansHint;
+
+  /// Tombol menambah link marga di sheet orang
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah marga'**
+  String get bejelujorClansAdd;
+
+  /// Label semantic melepas link marga dari orang (bukan hapus katalog)
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus dari orang ini'**
+  String get bejelujorClansRemove;
+
+  /// Hint field buat marga baru
+  ///
+  /// In id, this message translates to:
+  /// **'Nama marga'**
+  String get bejelujorClanNameHint;
+
+  /// Aksi di sheet pilih: buka form buat marga
+  ///
+  /// In id, this message translates to:
+  /// **'Buat marga baru'**
+  String get bejelujorClanCreate;
+
+  /// Label jenis perolehan marga: lahir
+  ///
+  /// In id, this message translates to:
+  /// **'Dari lahir'**
+  String get bejelujorClanAcquiredBirth;
+
+  /// Label jenis perolehan marga: kawin
+  ///
+  /// In id, this message translates to:
+  /// **'Dari kawin'**
+  String get bejelujorClanAcquiredMarriage;
+
+  /// Label jenis perolehan marga: angkat
+  ///
+  /// In id, this message translates to:
+  /// **'Dari angkat'**
+  String get bejelujorClanAcquiredAdoption;
+
+  /// Judul sheet pilih atau buat marga
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih marga'**
+  String get bejelujorClanPickTitle;
+
+  /// Judul sheet pilih jenis perolehan marga
+  ///
+  /// In id, this message translates to:
+  /// **'Cara memperoleh'**
+  String get bejelujorClanAcquiredTitle;
+
   /// No description provided for @bejelujorSave.
   ///
   /// In id, this message translates to:
@@ -17569,6 +18235,48 @@ abstract class AppLocalizations {
   /// **'Relasi ke orang ini akan dilepas.'**
   String get bejelujorDeletePersonBody;
 
+  /// Judul sheet konfirmasi hapus banyak orang dari daftar
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =1{Hapus 1 orang?} other{Hapus {count} orang?}}'**
+  String bejelujorDeletePersonsTitle(int count);
+
+  /// Isi sheet hapus banyak. Keturunan yang tidak dicentang tidak ikut.
+  ///
+  /// In id, this message translates to:
+  /// **'Relasi mereka dilepas. Orang yang tidak dipilih tetap ada.'**
+  String get bejelujorDeletePersonsBody;
+
+  /// Tombol hapus di bar pilihan daftar
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =1{Hapus 1 orang} other{Hapus {count} orang}}'**
+  String bejelujorDeletePersonsAction(int count);
+
+  /// Label tombol hapus saat proses berjalan
+  ///
+  /// In id, this message translates to:
+  /// **'Menghapus...'**
+  String get bejelujorDeletePersonsBusy;
+
+  /// Toast setelah hapus banyak berhasil
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =1{1 orang dihapus.} other{{count} orang dihapus.}}'**
+  String bejelujorDeletePersonsDone(int count);
+
+  /// Sheet error bila hapus banyak gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Orang belum terhapus. Coba lagi.'**
+  String get bejelujorDeletePersonsFailed;
+
+  /// Tombol centang semua orang yang sedang tampil di daftar
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih semua'**
+  String get bejelujorListSelectAll;
+
   /// No description provided for @bejelujorDataLocalNotice.
   ///
   /// In id, this message translates to:
@@ -17593,11 +18301,65 @@ abstract class AppLocalizations {
   /// **'Masih hidup'**
   String get bejelujorLivingStatus;
 
-  /// Switch status bercerai untuk pasangan di form edit orang.
+  /// Opsi status perkawinan: bercerai.
   ///
   /// In id, this message translates to:
   /// **'Bercerai'**
   String get bejelujorDivorced;
+
+  /// Judul bottomsheet pilih status perkawinan pasangan.
+  ///
+  /// In id, this message translates to:
+  /// **'Status perkawinan'**
+  String get bejelujorSpouseStatusTitle;
+
+  /// Opsi status perkawinan: masih menikah.
+  ///
+  /// In id, this message translates to:
+  /// **'Menikah'**
+  String get bejelujorSpouseStatusMarried;
+
+  /// Judul picker cara perkawinan pasangan (Phase 6B).
+  ///
+  /// In id, this message translates to:
+  /// **'Cara kawin'**
+  String get bejelujorMarriageKindTitle;
+
+  /// Opsi kosong untuk cara kawin.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum diisi'**
+  String get bejelujorMarriageKindUnset;
+
+  /// Cara kawin: resmi/catat negara.
+  ///
+  /// In id, this message translates to:
+  /// **'Resmi'**
+  String get bejelujorMarriageKindResmi;
+
+  /// Cara kawin: adat.
+  ///
+  /// In id, this message translates to:
+  /// **'Adat'**
+  String get bejelujorMarriageKindAdat;
+
+  /// Cara kawin: siri.
+  ///
+  /// In id, this message translates to:
+  /// **'Siri'**
+  String get bejelujorMarriageKindSiri;
+
+  /// Cara kawin: kawin lari.
+  ///
+  /// In id, this message translates to:
+  /// **'Kawin lari'**
+  String get bejelujorMarriageKindKawinLari;
+
+  /// Cara kawin: tidak tercatat.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak tercatat'**
+  String get bejelujorMarriageKindTidakTercatat;
 
   /// No description provided for @bejelujorEventMarriage.
   ///
@@ -17647,6 +18409,348 @@ abstract class AppLocalizations {
   /// **'Hapus'**
   String get bejelujorAlbumDeleteConfirm;
 
+  /// Aksi album: buka sheet caption/sumber/tempat/tanggal ambil.
+  ///
+  /// In id, this message translates to:
+  /// **'Edit info foto'**
+  String get bejelujorMediaMetaAction;
+
+  /// No description provided for @bejelujorMediaMetaTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Info foto'**
+  String get bejelujorMediaMetaTitle;
+
+  /// No description provided for @bejelujorMediaMetaSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan info'**
+  String get bejelujorMediaMetaSave;
+
+  /// No description provided for @bejelujorMediaCaptionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Keterangan'**
+  String get bejelujorMediaCaptionLabel;
+
+  /// No description provided for @bejelujorMediaCaptionHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Misal: resepsi di rumah nenek'**
+  String get bejelujorMediaCaptionHint;
+
+  /// No description provided for @bejelujorMediaSourceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber'**
+  String get bejelujorMediaSourceLabel;
+
+  /// No description provided for @bejelujorMediaSourceHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Misal: koleksi keluarga, studio Udin'**
+  String get bejelujorMediaSourceHint;
+
+  /// No description provided for @bejelujorMediaPlaceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempat ambil'**
+  String get bejelujorMediaPlaceLabel;
+
+  /// No description provided for @bejelujorMediaPlaceHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kota atau desa (teks bebas)'**
+  String get bejelujorMediaPlaceHint;
+
+  /// No description provided for @bejelujorMediaTakenHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal ambil (opsional)'**
+  String get bejelujorMediaTakenHint;
+
+  /// Aksi album: pilih siapa yang muncul di foto.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag orang di foto'**
+  String get bejelujorMediaTagsAction;
+
+  /// No description provided for @bejelujorMediaTagsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Siapa di foto ini?'**
+  String get bejelujorMediaTagsTitle;
+
+  /// No description provided for @bejelujorMediaTagsSave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan tag'**
+  String get bejelujorMediaTagsSave;
+
+  /// Judul halaman galeri silsilah + tooltip tombol overlay.
+  ///
+  /// In id, this message translates to:
+  /// **'Galeri foto'**
+  String get bejelujorGalleryTitle;
+
+  /// Empty state grid galeri tree.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada foto di silsilah ini. Tambah dari album orang dulu ya.'**
+  String get bejelujorGalleryEmpty;
+
+  /// Semantics tile galeri tanpa nama orang.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto silsilah'**
+  String get bejelujorGalleryPhotoSemantics;
+
+  /// Tombol menu orang: buka kalkulator relasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Hubungan dengan…'**
+  String get bejelujorKinshipAction;
+
+  /// Judul sheet pilih orang untuk bandingkan hubungan.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih orang kedua'**
+  String get bejelujorKinshipPickTitle;
+
+  /// No description provided for @bejelujorKinshipResultTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hubungan'**
+  String get bejelujorKinshipResultTitle;
+
+  /// No description provided for @bejelujorKinshipSelf.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang yang sama'**
+  String get bejelujorKinshipSelf;
+
+  /// A adalah leluhur B.
+  ///
+  /// In id, this message translates to:
+  /// **'{nameA} leluhur {nameB} ({count, plural, =1{1 generasi} other{{count} generasi}} ke atas)'**
+  String bejelujorKinshipAncestor(String nameA, String nameB, int count);
+
+  /// A adalah keturunan B.
+  ///
+  /// In id, this message translates to:
+  /// **'{nameA} keturunan {nameB} ({count, plural, =1{1 generasi} other{{count} generasi}} ke bawah)'**
+  String bejelujorKinshipDescendant(String nameA, String nameB, int count);
+
+  /// No description provided for @bejelujorKinshipSibling.
+  ///
+  /// In id, this message translates to:
+  /// **'Saudara kandung'**
+  String get bejelujorKinshipSibling;
+
+  /// No description provided for @bejelujorKinshipHalfSibling.
+  ///
+  /// In id, this message translates to:
+  /// **'Saudara seayah atau seibu'**
+  String get bejelujorKinshipHalfSibling;
+
+  /// degree 1=misan, 2=mindoan; removed teks tambahan atau kosong.
+  ///
+  /// In id, this message translates to:
+  /// **'Sepupu {degree}x{removed}'**
+  String bejelujorKinshipCousin(int degree, String removed);
+
+  /// Sisipan removed untuk sepupu.
+  ///
+  /// In id, this message translates to:
+  /// **', {count}x dihilangkan'**
+  String bejelujorKinshipCousinRemoved(int count);
+
+  /// No description provided for @bejelujorKinshipCousinMisanHint.
+  ///
+  /// In id, this message translates to:
+  /// **' (misan)'**
+  String get bejelujorKinshipCousinMisanHint;
+
+  /// No description provided for @bejelujorKinshipCousinMindoanHint.
+  ///
+  /// In id, this message translates to:
+  /// **' (mindoan)'**
+  String get bejelujorKinshipCousinMindoanHint;
+
+  /// No description provided for @bejelujorKinshipUnrelated.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada hubungan di silsilah ini'**
+  String get bejelujorKinshipUnrelated;
+
+  /// Menu orang: buat markdown Modified Register lalu share.
+  ///
+  /// In id, this message translates to:
+  /// **'Buku keturunan'**
+  String get bejelujorDescendantBookAction;
+
+  /// No description provided for @bejelujorDescendantBookShareFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat buku keturunan'**
+  String get bejelujorDescendantBookShareFailed;
+
+  /// Menu orang: buka bagan leluhur (ancestor fan chart).
+  ///
+  /// In id, this message translates to:
+  /// **'Bagan leluhur'**
+  String get bejelujorFanChartAction;
+
+  /// No description provided for @bejelujorFanChartTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagan leluhur'**
+  String get bejelujorFanChartTitle;
+
+  /// Chip kedalaman leluhur di bagan leluhur.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} gen'**
+  String bejelujorFanChartGenerations(int count);
+
+  /// No description provided for @bejelujorFanChartMissingFocal.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang fokus tidak ada di silsilah ini'**
+  String get bejelujorFanChartMissingFocal;
+
+  /// No description provided for @bejelujorFanChartEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data untuk digambar'**
+  String get bejelujorFanChartEmpty;
+
+  /// Judul section kronologi di person sheet.
+  ///
+  /// In id, this message translates to:
+  /// **'Linimasa'**
+  String get bejelujorTimelineSection;
+
+  /// No description provided for @bejelujorTimelineEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada peristiwa bertanggal'**
+  String get bejelujorTimelineEmpty;
+
+  /// No description provided for @bejelujorTimelinePhoto.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto'**
+  String get bejelujorTimelinePhoto;
+
+  /// Usia saat peristiwa di linimasa.
+  ///
+  /// In id, this message translates to:
+  /// **'usia {years} tahun'**
+  String bejelujorTimelineAgeAt(int years);
+
+  /// Aksi share PDF buku keturunan / bagan leluhur.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan PDF'**
+  String get bejelujorPdfShareAction;
+
+  /// No description provided for @bejelujorPdfShareFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuat PDF'**
+  String get bejelujorPdfShareFailed;
+
+  /// Tagline footer dokumen PDF Bejelujor.
+  ///
+  /// In id, this message translates to:
+  /// **'Rumah Digital untuk Bahasa dan Budaya Sambas'**
+  String get bejelujorPdfBrandTagline;
+
+  /// Menu orang: buat PDF profil (identitas, pasangan, anak, event, galeri).
+  ///
+  /// In id, this message translates to:
+  /// **'Cetak data personal'**
+  String get bejelujorPersonProfilePdfAction;
+
+  /// No description provided for @bejelujorPdfSectionIdentity.
+  ///
+  /// In id, this message translates to:
+  /// **'Identitas'**
+  String get bejelujorPdfSectionIdentity;
+
+  /// No description provided for @bejelujorPdfSectionParents.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang tua'**
+  String get bejelujorPdfSectionParents;
+
+  /// No description provided for @bejelujorPdfSectionSpouses.
+  ///
+  /// In id, this message translates to:
+  /// **'Pasangan'**
+  String get bejelujorPdfSectionSpouses;
+
+  /// No description provided for @bejelujorPdfSectionChildren.
+  ///
+  /// In id, this message translates to:
+  /// **'Anak'**
+  String get bejelujorPdfSectionChildren;
+
+  /// No description provided for @bejelujorPdfSectionEvents.
+  ///
+  /// In id, this message translates to:
+  /// **'Peristiwa'**
+  String get bejelujorPdfSectionEvents;
+
+  /// No description provided for @bejelujorPdfSectionContacts.
+  ///
+  /// In id, this message translates to:
+  /// **'Kontak'**
+  String get bejelujorPdfSectionContacts;
+
+  /// No description provided for @bejelujorPdfSectionAppellations.
+  ///
+  /// In id, this message translates to:
+  /// **'Panggilan'**
+  String get bejelujorPdfSectionAppellations;
+
+  /// No description provided for @bejelujorPdfSectionGallery.
+  ///
+  /// In id, this message translates to:
+  /// **'Galeri'**
+  String get bejelujorPdfSectionGallery;
+
+  /// No description provided for @bejelujorPdfFieldSex.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis kelamin'**
+  String get bejelujorPdfFieldSex;
+
+  /// No description provided for @bejelujorPdfFieldLiving.
+  ///
+  /// In id, this message translates to:
+  /// **'Status hidup'**
+  String get bejelujorPdfFieldLiving;
+
+  /// No description provided for @bejelujorPdfEmptySection.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada data'**
+  String get bejelujorPdfEmptySection;
+
+  /// No description provided for @bejelujorPdfDeceased.
+  ///
+  /// In id, this message translates to:
+  /// **'Meninggal dunia'**
+  String get bejelujorPdfDeceased;
+
+  /// Baris pasangan di PDF profil.
+  ///
+  /// In id, this message translates to:
+  /// **'Menikah dengan {name}'**
+  String bejelujorPdfMarriageWith(String name);
+
   /// Tanda perkawinan kerabat di kartu. Cabang tidak disatukan.
   ///
   /// In id, this message translates to:
@@ -17671,11 +18775,227 @@ abstract class AppLocalizations {
   /// **'Meninggal'**
   String get bejelujorEventDeath;
 
+  /// Section peristiwa hidup GEDCOM (GRAD/OCCU/EVEN) di person sheet.
+  ///
+  /// In id, this message translates to:
+  /// **'Peristiwa'**
+  String get bejelujorLifeEventsSection;
+
+  /// No description provided for @bejelujorLifeEventsHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat lulus, kerja, penghargaan, atau peristiwa lain.'**
+  String get bejelujorLifeEventsHint;
+
+  /// No description provided for @bejelujorEventGraduation.
+  ///
+  /// In id, this message translates to:
+  /// **'Lulus sekolah / kuliah'**
+  String get bejelujorEventGraduation;
+
+  /// No description provided for @bejelujorEventOccupation.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai kerja'**
+  String get bejelujorEventOccupation;
+
+  /// No description provided for @bejelujorEventAward.
+  ///
+  /// In id, this message translates to:
+  /// **'Mendapat penghargaan'**
+  String get bejelujorEventAward;
+
+  /// No description provided for @bejelujorEventOther.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get bejelujorEventOther;
+
+  /// No description provided for @bejelujorLifeEventTitleHintGrad.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama sekolah / kampus (opsional)'**
+  String get bejelujorLifeEventTitleHintGrad;
+
+  /// No description provided for @bejelujorLifeEventTitleHintOccu.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama pekerjaan (opsional)'**
+  String get bejelujorLifeEventTitleHintOccu;
+
+  /// No description provided for @bejelujorLifeEventTitleHintEven.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis peristiwa (wajib)'**
+  String get bejelujorLifeEventTitleHintEven;
+
+  /// No description provided for @bejelujorLifeEventTitleRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi judul peristiwa dulu.'**
+  String get bejelujorLifeEventTitleRequired;
+
+  /// No description provided for @bejelujorLifeEventsAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah peristiwa'**
+  String get bejelujorLifeEventsAdd;
+
+  /// No description provided for @bejelujorLifeEventsRemove.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get bejelujorLifeEventsRemove;
+
+  /// No description provided for @bejelujorLifeEventsPickType.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jenis peristiwa'**
+  String get bejelujorLifeEventsPickType;
+
   /// No description provided for @bejelujorEventDateHint.
   ///
   /// In id, this message translates to:
   /// **'Tanggal (opsional)'**
   String get bejelujorEventDateHint;
+
+  /// Tombol buka pencarian Nominatim untuk tempat event.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari di peta'**
+  String get bejelujorPlaceSearchAction;
+
+  /// No description provided for @bejelujorPlaceSearchTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari tempat'**
+  String get bejelujorPlaceSearchTitle;
+
+  /// No description provided for @bejelujorPlaceSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kota, desa, atau daerah'**
+  String get bejelujorPlaceSearchHint;
+
+  /// No description provided for @bejelujorPlaceSearchEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik minimal 3 huruf untuk mencari.'**
+  String get bejelujorPlaceSearchEmpty;
+
+  /// No description provided for @bejelujorPlaceSearchFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Pencarian gagal. Coba lagi atau ketik manual.'**
+  String get bejelujorPlaceSearchFailed;
+
+  /// No description provided for @bejelujorPlaceOsmAttribution.
+  ///
+  /// In id, this message translates to:
+  /// **'Data peta © OpenStreetMap contributors'**
+  String get bejelujorPlaceOsmAttribution;
+
+  /// No description provided for @bejelujorPlaceGeocoded.
+  ///
+  /// In id, this message translates to:
+  /// **'Terhubung ke peta'**
+  String get bejelujorPlaceGeocoded;
+
+  /// No description provided for @bejelujorPlaceClearGeocode.
+  ///
+  /// In id, this message translates to:
+  /// **'Lepas tautan peta'**
+  String get bejelujorPlaceClearGeocode;
+
+  /// No description provided for @bejelujorPlaceSaveFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempat tidak tersimpan. Coba lagi.'**
+  String get bejelujorPlaceSaveFailed;
+
+  /// No description provided for @bejelujorDateKindLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara tulis tanggal'**
+  String get bejelujorDateKindLabel;
+
+  /// No description provided for @bejelujorDateKindExact.
+  ///
+  /// In id, this message translates to:
+  /// **'Tepat'**
+  String get bejelujorDateKindExact;
+
+  /// No description provided for @bejelujorDateKindAbout.
+  ///
+  /// In id, this message translates to:
+  /// **'Sekitar'**
+  String get bejelujorDateKindAbout;
+
+  /// No description provided for @bejelujorDateKindBefore.
+  ///
+  /// In id, this message translates to:
+  /// **'Sebelum'**
+  String get bejelujorDateKindBefore;
+
+  /// No description provided for @bejelujorDateKindAfter.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesudah'**
+  String get bejelujorDateKindAfter;
+
+  /// No description provided for @bejelujorDateKindBetween.
+  ///
+  /// In id, this message translates to:
+  /// **'Antara'**
+  String get bejelujorDateKindBetween;
+
+  /// No description provided for @bejelujorDateKindRange.
+  ///
+  /// In id, this message translates to:
+  /// **'Rentang'**
+  String get bejelujorDateKindRange;
+
+  /// No description provided for @bejelujorDateKindEstimated.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan'**
+  String get bejelujorDateKindEstimated;
+
+  /// No description provided for @bejelujorDateKindCalculated.
+  ///
+  /// In id, this message translates to:
+  /// **'Dihitung'**
+  String get bejelujorDateKindCalculated;
+
+  /// No description provided for @bejelujorDateFromHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Dari tanggal'**
+  String get bejelujorDateFromHint;
+
+  /// No description provided for @bejelujorDateToHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Sampai tanggal'**
+  String get bejelujorDateToHint;
+
+  /// No description provided for @bejelujorDateNoteShow.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan tanggal mentah'**
+  String get bejelujorDateNoteShow;
+
+  /// No description provided for @bejelujorDateNoteHide.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan catatan'**
+  String get bejelujorDateNoteHide;
+
+  /// No description provided for @bejelujorDateNoteHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Mis. sebelum perang Jepang'**
+  String get bejelujorDateNoteHint;
 
   /// No description provided for @bejelujorEventDateFromFile.
   ///
@@ -17707,6 +19027,102 @@ abstract class AppLocalizations {
   /// **'Hapus orang'**
   String get bejelujorDeletePerson;
 
+  /// Tombol dock kanvas: buka menu kipas, PDF, merge, dsb.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get bejelujorPersonMoreActions;
+
+  /// Tombol overflow di overlay bar silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get bejelujorTreeMoreActions;
+
+  /// Label chip skor kesehatan data di header silsilah.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor {score}'**
+  String bejelujorDataHealthChip(int score);
+
+  /// Judul bottom sheet breakdown skor data health.
+  ///
+  /// In id, this message translates to:
+  /// **'Kesehatan data silsilah'**
+  String get bejelujorDataHealthTitle;
+
+  /// Ringkasan skor total di sheet data health.
+  ///
+  /// In id, this message translates to:
+  /// **'Skor keseluruhan: {score} dari 100'**
+  String bejelujorDataHealthTotal(int score);
+
+  /// No description provided for @bejelujorDataHealthDimName.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelengkapan nama'**
+  String get bejelujorDataHealthDimName;
+
+  /// No description provided for @bejelujorDataHealthDimNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang dengan nama depan dan nama keluarga'**
+  String get bejelujorDataHealthDimNameHint;
+
+  /// No description provided for @bejelujorDataHealthDimDates.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelengkapan tanggal'**
+  String get bejelujorDataHealthDimDates;
+
+  /// No description provided for @bejelujorDataHealthDimDatesHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Event lahir/wafat/nikah yang punya tanggal'**
+  String get bejelujorDataHealthDimDatesHint;
+
+  /// No description provided for @bejelujorDataHealthDimAge.
+  ///
+  /// In id, this message translates to:
+  /// **'Konsistensi usia'**
+  String get bejelujorDataHealthDimAge;
+
+  /// No description provided for @bejelujorDataHealthDimAgeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada tanggal bentrok atau umur tidak masuk akal'**
+  String get bejelujorDataHealthDimAgeHint;
+
+  /// No description provided for @bejelujorDataHealthDimConnectivity.
+  ///
+  /// In id, this message translates to:
+  /// **'Keterhubungan'**
+  String get bejelujorDataHealthDimConnectivity;
+
+  /// No description provided for @bejelujorDataHealthDimConnectivityHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang yang terhubung ke keluarga'**
+  String get bejelujorDataHealthDimConnectivityHint;
+
+  /// No description provided for @bejelujorDataHealthDimPrivacy.
+  ///
+  /// In id, this message translates to:
+  /// **'Status hidup jelas'**
+  String get bejelujorDataHealthDimPrivacy;
+
+  /// No description provided for @bejelujorDataHealthDimPrivacyHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Masih hidup atau meninggal dunia sudah terdeteksi'**
+  String get bejelujorDataHealthDimPrivacyHint;
+
+  /// CTA dari lightbox galeri ke sheet profil orang.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat profil'**
+  String get bejelujorOpenPersonProfile;
+
   /// Tombol menu sheet orang sebelum form edit
   ///
   /// In id, this message translates to:
@@ -17718,6 +19134,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count, plural, =1{Keturunan 1 orang di bawahnya ikut terhapus dari perangkat.} other{Keturunan {count} orang di bawahnya ikut terhapus dari perangkat.}}'**
   String bejelujorDeletePersonWithDescendantsBody(int count);
+
+  /// Label baris lahir di kartu kanvas silsilah
+  ///
+  /// In id, this message translates to:
+  /// **'Lahir'**
+  String get bejelujorCanvasBirthLabel;
+
+  /// Label baris wafat di kartu kanvas silsilah
+  ///
+  /// In id, this message translates to:
+  /// **'Wafat'**
+  String get bejelujorCanvasDeathLabel;
+
+  /// Usia singkat di kartu kanvas, di kiri tanggal lahir
+  ///
+  /// In id, this message translates to:
+  /// **'{age} th'**
+  String bejelujorCanvasAgeShort(int age);
+
+  /// Chip di sheet orang bila isi belum habis di-scroll
+  ///
+  /// In id, this message translates to:
+  /// **'Gulir ke bawah'**
+  String get bejelujorSheetMoreBelow;
 
   /// Baris kanvas: tanggal lahir + usia
   ///
@@ -19032,6 +20472,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Opsional'**
   String get placeFormHoursHint;
+
+  /// Label picker jam mulai operasional wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Buka'**
+  String get placeFormHoursOpen;
+
+  /// Label picker jam selesai operasional wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup'**
+  String get placeFormHoursClose;
+
+  /// Placeholder dan tombol sheet picker jam buka wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jam'**
+  String get placeFormHoursPick;
+
+  /// Tombol mengosongkan jam buka wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus jam buka'**
+  String get placeFormHoursClear;
+
+  /// Jam buka lama yang bukan hasil picker, ditampilkan sampai diganti
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan lama: {hours}. Pilih jam baru kalau mau menggantinya.'**
+  String placeFormHoursLegacy(String hours);
 
   /// No description provided for @placeFormLoginGate.
   ///
@@ -27879,6 +29349,18 @@ abstract class AppLocalizations {
   /// **'Terima kasih, masukan kamu sudah kami terima'**
   String get feedbackThanks;
 
+  /// Chip/label jenis aktivitas Bejelujor di feed
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah'**
+  String get feedKindBejelujor;
+
+  /// CTA tile feed untuk event Bejelujor
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat silsilah'**
+  String get feedCtaSeeBejelujor;
+
   /// Label jenis aktivitas ubah foto profil di feed
   ///
   /// In id, this message translates to:
@@ -27950,6 +29432,738 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal mengubah visibilitas. Coba lagi ya.'**
   String get profileAvatarVisibilityUpdateFailed;
+
+  /// Label field deskripsi Markdown pada form layanan publik
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi lengkap (opsional)'**
+  String get layananFormDescription;
+
+  /// Hint field deskripsi Markdown pada form layanan publik
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis informasi lengkap layanan, jam operasional, atau syarat layanan'**
+  String get layananFormDescriptionHint;
+
+  /// Label field deskripsi Markdown pada form karya
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi (opsional)'**
+  String get karyaFormDescription;
+
+  /// Hint field deskripsi Markdown pada form karya
+  ///
+  /// In id, this message translates to:
+  /// **'Ceritakan latar belakang, sinopsis, atau catatan karya ini'**
+  String get karyaFormDescriptionHint;
+
+  /// Hint field bahan kuliner dalam format Markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis daftar bahan dalam format Markdown (mis. - Ketan)'**
+  String get culinaryFormIngredientsMdHint;
+
+  /// Judul sheet laporan UGC generik
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan konten'**
+  String get contentReportTitle;
+
+  /// Subjudul sheet laporan UGC generik
+  ///
+  /// In id, this message translates to:
+  /// **'Laporanmu ditinjau tim Sambasku. Konten tetap tayang sampai diputuskan.'**
+  String get contentReportSubtitle;
+
+  /// Alasan laporan UGC: tidak pantas
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak pantas'**
+  String get contentReportInappropriate;
+
+  /// Alasan laporan UGC: seksual
+  ///
+  /// In id, this message translates to:
+  /// **'Konten seksual'**
+  String get contentReportSexual;
+
+  /// Alasan laporan UGC: pelecehan
+  ///
+  /// In id, this message translates to:
+  /// **'Pelecehan atau perundungan'**
+  String get contentReportHarassment;
+
+  /// Alasan laporan UGC: ujaran kebencian
+  ///
+  /// In id, this message translates to:
+  /// **'Ujaran kebencian'**
+  String get contentReportHateSpeech;
+
+  /// Alasan laporan UGC: spam
+  ///
+  /// In id, this message translates to:
+  /// **'Spam'**
+  String get contentReportSpam;
+
+  /// Alasan laporan UGC: lainnya
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get contentReportOther;
+
+  /// Toast sukses kirim laporan UGC
+  ///
+  /// In id, this message translates to:
+  /// **'Terima kasih, laporanmu sudah kami terima'**
+  String get contentReportSent;
+
+  /// Toast wajib login sebelum lapor UGC
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu ya untuk melaporkan konten'**
+  String get contentReportLoginFirst;
+
+  /// Error generik submit laporan UGC
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengirim laporan'**
+  String get contentReportFailed;
+
+  /// Semantics/label aksi laporkan di thread
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan'**
+  String get contentReportAction;
+
+  /// Judul sheet konfirmasi blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Blokir pengguna?'**
+  String get userBlockConfirmTitle;
+
+  /// Isi sheet konfirmasi blokir
+  ///
+  /// In id, this message translates to:
+  /// **'{name} tidak lagi muncul di feed dan notifikasi kamu. Mereka tidak diberi tahu.'**
+  String userBlockConfirmBody(String name);
+
+  /// Tombol konfirmasi blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Blokir'**
+  String get userBlockConfirmAction;
+
+  /// Toast sukses blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna diblokir'**
+  String get userBlockSent;
+
+  /// Toast wajib login sebelum blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu ya untuk memblokir pengguna'**
+  String get userBlockLoginFirst;
+
+  /// Toast tolak blokir diri sendiri
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu tidak bisa memblokir akun sendiri'**
+  String get userBlockSelfDenied;
+
+  /// Error generik blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memblokir pengguna'**
+  String get userBlockFailed;
+
+  /// Error generik unblock
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuka blokir'**
+  String get userUnblockFailed;
+
+  /// Error muat daftar pengguna diblokir
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat daftar blokir'**
+  String get userBlockListFailed;
+
+  /// Semantics/label aksi blokir di thread/profil
+  ///
+  /// In id, this message translates to:
+  /// **'Blokir'**
+  String get userBlockAction;
+
+  /// Tile pengaturan daftar blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna diblokir'**
+  String get settingsBlockedUsers;
+
+  /// Judul halaman daftar blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna diblokir'**
+  String get settingsBlockedUsersTitle;
+
+  /// Empty state daftar blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada pengguna yang kamu blokir'**
+  String get settingsBlockedUsersEmpty;
+
+  /// Tombol unblock di daftar
+  ///
+  /// In id, this message translates to:
+  /// **'Buka blokir'**
+  String get settingsBlockedUsersUnblock;
+
+  /// Toast sukses unblock
+  ///
+  /// In id, this message translates to:
+  /// **'Blokir dibuka'**
+  String get settingsBlockedUsersUnblocked;
+
+  /// Label grup pengaturan keamanan/blokir
+  ///
+  /// In id, this message translates to:
+  /// **'Keamanan'**
+  String get settingsGroupSafety;
+
+  /// Placeholder baris thread/feed penulis diblokir
+  ///
+  /// In id, this message translates to:
+  /// **'Konten dari pengguna yang kamu blokir'**
+  String get blockedAuthorPlaceholder;
+
+  /// Gagal join karena deny remint setelah kick (~15 menit)
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu baru saja dikeluarkan dari voice. Coba lagi nanti ya.'**
+  String get voiceKickedDenied;
+
+  /// Aksi verifikator mute mic peserta voice
+  ///
+  /// In id, this message translates to:
+  /// **'Bisukan mic'**
+  String get voiceModMuteAction;
+
+  /// Aksi verifikator kick peserta voice
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarkan'**
+  String get voiceModKickAction;
+
+  /// Judul sheet konfirmasi kick voice
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarkan dari voice?'**
+  String get voiceModKickConfirmTitle;
+
+  /// Isi sheet konfirmasi kick voice
+  ///
+  /// In id, this message translates to:
+  /// **'{name} keluar dari room dan tidak bisa gabung lagi sekitar 15 menit.'**
+  String voiceModKickConfirmBody(String name);
+
+  /// Tombol konfirmasi kick
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarkan'**
+  String get voiceModKickConfirm;
+
+  /// Toast sukses kick
+  ///
+  /// In id, this message translates to:
+  /// **'Peserta dikeluarkan'**
+  String get voiceModKickSent;
+
+  /// Toast sukses mute remote
+  ///
+  /// In id, this message translates to:
+  /// **'Mic peserta dibisukan'**
+  String get voiceModMuteSent;
+
+  /// Error moderasi self
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu tidak bisa memoderasi diri sendiri'**
+  String get voiceModSelfDenied;
+
+  /// Error moderasi sesama verifikator
+  ///
+  /// In id, this message translates to:
+  /// **'Sesama moderator tidak bisa di-kick atau di-mute'**
+  String get voiceModModeratorDenied;
+
+  /// Error mute tanpa track audio
+  ///
+  /// In id, this message translates to:
+  /// **'Peserta belum menyalakan mic, atau sudah keluar'**
+  String get voiceModNoAudio;
+
+  /// Error 403 bukan verifikator
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya verifikator yang bisa memoderasi voice'**
+  String get voiceModForbidden;
+
+  /// Error 404 target moderasi
+  ///
+  /// In id, this message translates to:
+  /// **'Pengguna tidak ditemukan'**
+  String get voiceModUserMissing;
+
+  /// Error generik moderasi voice
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memoderasi peserta voice'**
+  String get voiceModFailed;
+
+  /// Label saat request kick/mute jalan
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang memproses...'**
+  String get voiceModBusy;
+
+  /// Judul sheet aksi peserta voice
+  ///
+  /// In id, this message translates to:
+  /// **'Peserta'**
+  String get voiceParticipantActionsTitle;
+
+  /// Label chip Tutur Adat di ActionChipsRow (Home/Kontribusi)
+  ///
+  /// In id, this message translates to:
+  /// **'Tutur Adat'**
+  String get tuturAdatChip;
+
+  /// No description provided for @tuturAdatTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutur Adat'**
+  String get tuturAdatTitle;
+
+  /// No description provided for @tuturAdatSearchPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari tutur adat...'**
+  String get tuturAdatSearchPlaceholder;
+
+  /// No description provided for @tuturAdatFilterAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get tuturAdatFilterAll;
+
+  /// No description provided for @tuturAdatEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada entri'**
+  String get tuturAdatEmptyTitle;
+
+  /// No description provided for @tuturAdatEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada Tutur Adat di kategori ini. Kamu bisa mengusulkan yang pertama.'**
+  String get tuturAdatEmptyBody;
+
+  /// No description provided for @tuturAdatLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat Tutur Adat'**
+  String get tuturAdatLoadFailed;
+
+  /// No description provided for @tuturAdatRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get tuturAdatRetry;
+
+  /// No description provided for @tuturAdatDetailTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail Tutur Adat'**
+  String get tuturAdatDetailTitle;
+
+  /// No description provided for @tuturAdatDetailActions.
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi'**
+  String get tuturAdatDetailActions;
+
+  /// CTA usul perbaikan di detail Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Usulkan perbaikan'**
+  String get tuturAdatProposeEdit;
+
+  /// No description provided for @tuturAdatBodyEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi belum tersedia'**
+  String get tuturAdatBodyEmpty;
+
+  /// No description provided for @tuturAdatCommentsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar'**
+  String get tuturAdatCommentsTitle;
+
+  /// No description provided for @tuturAdatCommentPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis komentar kamu...'**
+  String get tuturAdatCommentPlaceholder;
+
+  /// No description provided for @tuturAdatCommentEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada komentar. Jadilah yang pertama berkomentar!'**
+  String get tuturAdatCommentEmpty;
+
+  /// No description provided for @tuturAdatContributeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulkan Tutur Adat'**
+  String get tuturAdatContributeTitle;
+
+  /// No description provided for @tuturAdatContributeEditTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Usul Perbaikan Tutur Adat'**
+  String get tuturAdatContributeEditTitle;
+
+  /// No description provided for @tuturAdatContributeUpdateTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Usulan'**
+  String get tuturAdatContributeUpdateTitle;
+
+  /// No description provided for @tuturAdatFieldTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul'**
+  String get tuturAdatFieldTitle;
+
+  /// No description provided for @tuturAdatFieldTitlePlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Serapah membuka majlis'**
+  String get tuturAdatFieldTitlePlaceholder;
+
+  /// No description provided for @tuturAdatFieldCategory.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get tuturAdatFieldCategory;
+
+  /// No description provided for @tuturAdatFieldCategoryPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori'**
+  String get tuturAdatFieldCategoryPlaceholder;
+
+  /// No description provided for @tuturAdatFieldTags.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag (pisahkan koma)'**
+  String get tuturAdatFieldTags;
+
+  /// No description provided for @tuturAdatFieldTagsPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'adat, majlis, serapah'**
+  String get tuturAdatFieldTagsPlaceholder;
+
+  /// No description provided for @tuturAdatFieldBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi'**
+  String get tuturAdatFieldBody;
+
+  /// No description provided for @tuturAdatBodyTapHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk menulis isi...'**
+  String get tuturAdatBodyTapHint;
+
+  /// No description provided for @tuturAdatBodyHasContentHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi sudah tersimpan di draft lokal'**
+  String get tuturAdatBodyHasContentHint;
+
+  /// No description provided for @tuturAdatFieldRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul, kategori, dan isi wajib diisi'**
+  String get tuturAdatFieldRequired;
+
+  /// No description provided for @tuturAdatCategoryEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori dulu'**
+  String get tuturAdatCategoryEmpty;
+
+  /// No description provided for @tuturAdatSubmitButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim Usulan'**
+  String get tuturAdatSubmitButton;
+
+  /// No description provided for @tuturAdatUpdateButton.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Perubahan'**
+  String get tuturAdatUpdateButton;
+
+  /// No description provided for @tuturAdatSubmitFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengirim usulan Tutur Adat'**
+  String get tuturAdatSubmitFailed;
+
+  /// No description provided for @tuturAdatUpdateFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyimpan perubahan usulan'**
+  String get tuturAdatUpdateFailed;
+
+  /// No description provided for @tuturAdatEditEntryMissing.
+  ///
+  /// In id, this message translates to:
+  /// **'Data entri belum termuat. Tarik untuk refresh lalu coba lagi.'**
+  String get tuturAdatEditEntryMissing;
+
+  /// No description provided for @tuturAdatMyContributionsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulan Tutur Adat Saya'**
+  String get tuturAdatMyContributionsTitle;
+
+  /// No description provided for @tuturAdatMyContributionsEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu belum pernah mengirim usulan Tutur Adat.'**
+  String get tuturAdatMyContributionsEmpty;
+
+  /// No description provided for @tuturAdatProposalKindNew.
+  ///
+  /// In id, this message translates to:
+  /// **'Entri baru'**
+  String get tuturAdatProposalKindNew;
+
+  /// No description provided for @tuturAdatProposalKindEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbaikan'**
+  String get tuturAdatProposalKindEdit;
+
+  /// No description provided for @tuturAdatStatusApproved.
+  ///
+  /// In id, this message translates to:
+  /// **'Disetujui'**
+  String get tuturAdatStatusApproved;
+
+  /// No description provided for @tuturAdatStatusRejected.
+  ///
+  /// In id, this message translates to:
+  /// **'Ditolak'**
+  String get tuturAdatStatusRejected;
+
+  /// No description provided for @tuturAdatStatusNeedsRevision.
+  ///
+  /// In id, this message translates to:
+  /// **'Perlu revisi'**
+  String get tuturAdatStatusNeedsRevision;
+
+  /// No description provided for @tuturAdatStatusPending.
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu'**
+  String get tuturAdatStatusPending;
+
+  /// No description provided for @tuturAdatLoginFirstTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu'**
+  String get tuturAdatLoginFirstTitle;
+
+  /// No description provided for @tuturAdatLoginContributeBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk mengusulkan Tutur Adat.'**
+  String get tuturAdatLoginContributeBody;
+
+  /// No description provided for @tuturAdatLoginMyContributionsBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk melihat usulan Tutur Adat kamu.'**
+  String get tuturAdatLoginMyContributionsBody;
+
+  /// Body sheet login sebelum clap Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk memberi apresiasi pada entri ini.'**
+  String get tuturAdatClapLoginBody;
+
+  /// Semantics tombol clap Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Apresiasi Tutur Adat: {total} clap, kamu memberi {mine}'**
+  String tuturAdatClapSemantics(String total, String mine);
+
+  /// Label clap yang sudah diberikan user pada Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'({count} dari kamu)'**
+  String tuturAdatClapYours(String count);
+
+  /// No description provided for @tuturAdatReportTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan Tutur Adat'**
+  String get tuturAdatReportTitle;
+
+  /// No description provided for @tuturAdatReportBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih alasan laporan. Kami akan meninjau.'**
+  String get tuturAdatReportBody;
+
+  /// Alasan laporan misinformation khusus Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi keliru'**
+  String get tuturAdatReportMisinformation;
+
+  /// Label jenis aktivitas Tutur Adat di feed
+  ///
+  /// In id, this message translates to:
+  /// **'Tutur Adat'**
+  String get feedKindTuturAdat;
+
+  /// CTA buka detail Tutur Adat dari feed
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Tutur Adat'**
+  String get feedCtaSeeTuturAdat;
+
+  /// Subtitle glass band hero halaman Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan adat, peribahasa, dan idiom Melayu Sambas.'**
+  String get tuturAdatHeroSubtitle;
+
+  /// Chip aksi usul entri Tutur Adat baru di hub; pecah 2 baris di kolom 48px
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah\nTuturan'**
+  String get tuturAdatChipCatatanBaru;
+
+  /// Label chip hub: pecah suku kata agar muat 2 baris di kolom 48px
+  ///
+  /// In id, this message translates to:
+  /// **'Peri-\nBahasa'**
+  String get tuturAdatChipPeribahasa;
+
+  /// Label chip hub Pantang Larang (coming soon)
+  ///
+  /// In id, this message translates to:
+  /// **'Pantang\nLarang'**
+  String get tuturAdatChipPantangLarang;
+
+  /// Label chip hub Pepatah (coming soon)
+  ///
+  /// In id, this message translates to:
+  /// **'Pepatah'**
+  String get tuturAdatChipPepatah;
+
+  /// Badge kecil pada chip Tutur Adat yang belum dibuka
+  ///
+  /// In id, this message translates to:
+  /// **'Soon'**
+  String get tuturAdatChipSoon;
+
+  /// Placeholder search listing phrase
+  ///
+  /// In id, this message translates to:
+  /// **'Cari {type}...'**
+  String tuturAdatPhraseSearchPlaceholder(String type);
+
+  /// No description provided for @tuturAdatPhraseLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat daftar'**
+  String get tuturAdatPhraseLoadFailed;
+
+  /// Judul empty state listing phrase
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada {type}'**
+  String tuturAdatPhraseEmptyTitle(String type);
+
+  /// Body empty state listing phrase
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada {type} di sini. Kamu bisa mengusulkan yang pertama.'**
+  String tuturAdatPhraseEmptyBody(String type);
+
+  /// Body sheet login sebelum usul peribahasa/idiom
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk mengusulkan entri ini.'**
+  String get tuturAdatPhraseLoginContributeBody;
+
+  /// Judul form usul phrase generik
+  ///
+  /// In id, this message translates to:
+  /// **'Usulkan {type}'**
+  String tuturAdatPhraseContributeTitle(String type);
+
+  /// Hint field teks entri phrase
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis {type} di sini'**
+  String tuturAdatPhraseEntryPlaceholder(String type);
+
+  /// No description provided for @tuturAdatPhraseMaknaLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Makna'**
+  String get tuturAdatPhraseMaknaLabel;
+
+  /// No description provided for @tuturAdatPhraseMaknaPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Arti atau penjelasan singkat'**
+  String get tuturAdatPhraseMaknaPlaceholder;
+
+  /// No description provided for @tuturAdatPhraseFieldRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Teks entri dan makna wajib diisi'**
+  String get tuturAdatPhraseFieldRequired;
+
+  /// No description provided for @tuturAdatPhraseSubmitting.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim...'**
+  String get tuturAdatPhraseSubmitting;
+
+  /// No description provided for @tuturAdatPhraseSubmitSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulan terkirim. Menunggu tinjauan.'**
+  String get tuturAdatPhraseSubmitSuccess;
+
+  /// No description provided for @tuturAdatPhraseSubmitFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengirim usulan. Coba lagi ya.'**
+  String get tuturAdatPhraseSubmitFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -117,6 +117,51 @@ void main() {
     });
   });
 
+  group('cara kawin (marriage_kind)', () {
+    test('simpan lalu baca lewat spousesOf', () async {
+      await repo.setCoupleMarriageKind(
+        treeId: treeId,
+        personA: husbandId,
+        personB: wifeId,
+        kind: BejelujorMarriageKind.adat,
+      );
+
+      final graph = await repo.loadGraph(treeId);
+      final spouses = graph.spousesOf(husbandId);
+      expect(spouses, hasLength(1));
+      expect(spouses.single.marriageKind, BejelujorMarriageKind.adat);
+      expect(
+        graph.coupleFamilyOf(husbandId, wifeId)!.marriageKind,
+        BejelujorMarriageKind.adat,
+      );
+    });
+
+    test('null mengosongkan kind', () async {
+      await repo.setCoupleMarriageKind(
+        treeId: treeId,
+        personA: husbandId,
+        personB: wifeId,
+        kind: BejelujorMarriageKind.siri,
+      );
+      await repo.setCoupleMarriageKind(
+        treeId: treeId,
+        personA: husbandId,
+        personB: wifeId,
+        kind: null,
+      );
+
+      final graph = await repo.loadGraph(treeId);
+      expect(graph.coupleFamilyOf(husbandId, wifeId)!.marriageKind, isNull);
+    });
+
+    test('wire parse menolak nilai asing', () {
+      expect(BejelujorMarriageKindWire.tryParse('adat'), BejelujorMarriageKind.adat);
+      expect(BejelujorMarriageKindWire.tryParse('kawin_lari'), BejelujorMarriageKind.kawinLari);
+      expect(BejelujorMarriageKindWire.tryParse('xyz'), isNull);
+      expect(BejelujorMarriageKindWire.tryParse(null), isNull);
+    });
+  });
+
   group('album foto', () {
     late Directory tmp;
 

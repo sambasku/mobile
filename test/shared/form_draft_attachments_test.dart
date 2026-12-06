@@ -96,4 +96,37 @@ void main() {
     final root = await formDraftsRootDir();
     expect(await root.exists(), isFalse);
   });
+
+  test('persistDraftAttachmentMaps menjaga file field_*.txt dan prune teks basi', () async {
+    const key = 'wisata:create:new';
+    final src = File(p.join(tempRoot.path, 'photo.jpg'));
+    await src.writeAsBytes([9, 8, 7]);
+    final bigMd = '# Judul\n\n${'a' * (formDraftLargeTextThreshold + 50)}';
+
+    final offloaded = await offloadLargeStringFields({
+      'desc': bigMd,
+      'images': [
+        {
+          'id': 'img1',
+          'localPath': src.path,
+          'error': false,
+          'contentWarnings': <String>[],
+        },
+      ],
+    }, key);
+
+    // Menyimpan gambar tidak boleh menghapus file field_desc.txt yang sudah ada.
+    await persistDraftAttachmentMaps(
+      offloaded['images'] as List<dynamic>,
+      key,
+    );
+    final hydrated = await hydrateLargeStringFields(offloaded, key);
+    expect(hydrated['desc'], bigMd);
+
+    // Jika teks menyusut di bawah ambang, file field_desc.txt lama dibersihkan.
+    final shrunk = await offloadLargeStringFields({'desc': 'pendek'}, key);
+    expect(shrunk['desc'], 'pendek');
+    final dir = await formDraftImagesDir(key);
+    expect(File(p.join(dir.path, 'field_desc.txt')).existsSync(), isFalse);
+  });
 }

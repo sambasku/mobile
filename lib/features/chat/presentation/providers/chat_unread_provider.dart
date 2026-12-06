@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../shared/report/blocked_users_provider.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/chat_providers.dart';
 import '../../data/chat_read_cursor_store.dart';
@@ -71,6 +72,8 @@ class ChatUnreadController extends Notifier<ChatUnreadState> {
       realtime.addMessageListener(_onRealtime);
       ref.onDispose(() => realtime.removeMessageListener(_onRealtime));
     }
+    // Muat daftar blokir lebih awal supaya event realtime pertama sudah tersaring.
+    ref.listen(blockedUserIdsProvider, (_, _) {});
 
     scheduleMicrotask(() {
       if (ref.mounted) unawaited(refresh(force: true));
@@ -173,7 +176,12 @@ class ChatUnreadController extends Notifier<ChatUnreadState> {
     if (!isChatMessageNewer(m, cursor: _cursor, fallbackCutoff: _cutoff)) {
       return;
     }
-    if (!isChatUnreadEligible(m, myUserId: _userId)) {
+    if (!isChatUnreadEligible(
+      m,
+      myUserId: _userId,
+      blockedUserIds:
+          ref.read(blockedUserIdsProvider).asData?.value ?? const {},
+    )) {
       if (_tracked.remove(m.id) != null) _publish();
       return;
     }

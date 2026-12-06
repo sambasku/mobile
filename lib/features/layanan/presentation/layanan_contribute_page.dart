@@ -13,6 +13,7 @@ import '../../../shared/utils/error_bottom_sheet.dart';
 import '../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../shared/widgets/attachment_images_field.dart';
 import '../../../shared/widgets/image_crop_page.dart';
+import '../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../shared/widgets/option_picker_sheet.dart';
 import '../../explore/domain/entities/region.dart';
 import '../../explore/presentation/providers/regions_providers.dart';
@@ -59,6 +60,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
   final _name = TextEditingController();
   final _address = TextEditingController();
   final _note = TextEditingController();
+  final _description = TextEditingController();
   final _phones = <_PhoneDraft>[_PhoneDraft()];
   List<AttachmentImageSlot> _logo = const [];
   /// Null sampai user memilih (kecuali edit lewat query `category`).
@@ -77,6 +79,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     _name.text,
     _address.text,
     _note.text,
+    _description.text,
     _category,
     _regionId,
     for (final row in _phones) '${row.phone.text}\u0001${row.note.text}',
@@ -89,6 +92,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     name: _name.text,
     address: _address.text,
     note: _note.text,
+    description: _description.text,
     category: _category,
     regionId: _regionId,
     phones: [
@@ -106,6 +110,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     _name.text = draft.name;
     _address.text = draft.address;
     _note.text = draft.note;
+    _description.text = draft.description;
     _category = draft.category;
     _regionId = draft.regionId;
     _logo = draft.logo;
@@ -141,6 +146,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     'name': draft.name,
     'address': draft.address,
     'note': draft.note,
+    'description': draft.description,
     'category': draft.category,
     'regionId': draft.regionId,
     'phones': [
@@ -169,6 +175,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       name: map['name']?.toString() ?? '',
       address: map['address']?.toString() ?? '',
       note: map['note']?.toString() ?? '',
+      description: map['description']?.toString() ?? '',
       category: map['category']?.toString(),
       regionId: map['regionId']?.toString(),
       phones: phones,
@@ -187,6 +194,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     _name.clear();
     _address.clear();
     _note.clear();
+    _description.clear();
     _logo = const [];
     for (final row in _phones) {
       unwatchDraftControllers([row.phone, row.note]);
@@ -215,7 +223,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
   void initState() {
     super.initState();
     _applyRouteDefaults();
-    watchDraftControllers([_name, _address, _note]);
+    watchDraftControllers([_name, _address, _note, _description]);
     for (final row in _phones) {
       watchDraftControllers([row.phone, row.note]);
     }
@@ -228,6 +236,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     _name.dispose();
     _address.dispose();
     _note.dispose();
+    _description.dispose();
     for (final row in _phones) {
       row.dispose();
     }
@@ -299,6 +308,8 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
         if (logoUrl != null && logoUrl.isNotEmpty) 'logo_url': logoUrl,
         if (_address.text.trim().isNotEmpty) 'address_text': _address.text.trim(),
         if (_note.text.trim().isNotEmpty) 'note': _note.text.trim(),
+        if (_description.text.trim().isNotEmpty)
+          'description': _description.text.trim(),
       });
       await commitLocalDraft();
       if (!mounted) return;
@@ -524,6 +535,19 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
             label: Text(l10n.layananNote),
             maxLines: 3,
           ),
+          const SizedBox(height: 12),
+          AppMarkdownField(
+            label: l10n.layananFormDescription,
+            value: _description.text,
+            placeholder: l10n.layananFormDescriptionHint,
+            imagePurpose: 'layanan',
+            enabled: !_busy,
+            onChanged: (next) {
+              _description.text = next;
+              setState(() {});
+              noteDraftChanged();
+            },
+          ),
         ],
       ),
     );
@@ -542,6 +566,7 @@ class _LayananDraft {
     required this.name,
     required this.address,
     required this.note,
+    required this.description,
     required this.category,
     required this.regionId,
     required this.phones,
@@ -551,6 +576,7 @@ class _LayananDraft {
   final String name;
   final String address;
   final String note;
+  final String description;
   final String? category;
   final String? regionId;
   final List<_LayananPhoneDraft> phones;
@@ -563,6 +589,7 @@ class _LayananDraft {
     return name.trim().isNotEmpty ||
         address.trim().isNotEmpty ||
         note.trim().isNotEmpty ||
+        description.trim().isNotEmpty ||
         logo.isNotEmpty ||
         category != null ||
         phoneFilled ||

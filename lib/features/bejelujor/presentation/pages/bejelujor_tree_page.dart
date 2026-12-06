@@ -13,16 +13,24 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../bejelujor_router.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/gedcom_share_filename.dart';
+import '../../domain/bejelujor_data_health.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_storage_mode.dart';
+import '../bejelujor_data_health_sheet.dart';
+import '../bejelujor_export_living_sheet.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
 import '../widgets/bejelujor_add_relation_flow.dart';
 import '../widgets/bejelujor_delete_person_flow.dart';
+import '../widgets/bejelujor_field_diff_sheet.dart';
+import '../widgets/bejelujor_fork_flow.dart';
+import '../widgets/bejelujor_go_offline_flow.dart';
 import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_person_list_tab.dart';
+import '../widgets/bejelujor_person_menu_sheet.dart';
 import '../widgets/bejelujor_person_sheet.dart';
 import '../widgets/bejelujor_tree_canvas_tab.dart';
 import '../widgets/bejelujor_person_search.dart';
@@ -30,6 +38,8 @@ import '../widgets/bejelujor_rename_tree_sheet.dart';
 import '../widgets/bejelujor_sync_indicator.dart';
 import '../widgets/bejelujor_tree_overlay_bar.dart';
 import '../widgets/bejelujor_tree_view_switcher.dart';
+import '../../data/bejelujor_sync_api.dart';
+import 'package:ulid/ulid.dart';
 
 class BejelujorTreePage extends HookConsumerWidget {
   const BejelujorTreePage({super.key, required this.treeId});
@@ -44,6 +54,7 @@ class BejelujorTreePage extends HookConsumerWidget {
     final listSearchFocus = useFocusNode();
     final focusPersonRequest = useMemoized(() => ValueNotifier<String?>(null));
     final canvasSelectedPersonId = useState<String?>(null);
+    final conflictItems = useState<List<BejelujorPushConflict>?>(null);
     final graphAsync = ref.watch(bejelujorGraphProvider(treeId));
     final syncStatus = ref.watch(bejelujorSyncStatusProvider(treeId));
     final isOnline =
@@ -61,6 +72,21 @@ class BejelujorTreePage extends HookConsumerWidget {
             .then((engine) => engine.syncNow(treeId)),
       );
       return null;
+    }, [treeId, isOnline]);
+
+    useEffect(() {
+      if (!isOnline) return null;
+      StreamSubscription<({String treeId, List<BejelujorPushConflict> items})>?
+      sub;
+      unawaited(
+        ref.read(bejelujorSyncEngineProvider.future).then((engine) {
+          sub = engine.conflicts.listen((event) {
+            if (event.treeId != treeId) return;
+            conflictItems.value = event.items;
+          });
+        }),
+      );
+      return () => sub?.cancel();
     }, [treeId, isOnline]);
 
     final overlayDark = Theme.of(context).brightness == Brightness.dark;
@@ -105,6 +131,7 @@ class BejelujorTreePage extends HookConsumerWidget {
           data: (graph) {
             final canvasSelected = tab.value == 0;
             final listTop = BejelujorTreeOverlayBar.totalHeight(context);
+            final health = scoreBejelujorDataHealth(graph);
 
             return Stack(
               fit: StackFit.expand,
@@ -137,6 +164,13 @@ class BejelujorTreePage extends HookConsumerWidget {
                           p,
                           focusPersonRequest: focusPersonRequest,
                         ),
+                        onPersonMore: (p) => _openPersonMoreFromCanvas(
+                          context,
+                          ref,
+                          graph,
+                          p,
+                          focusPersonRequest: focusPersonRequest,
+                        ),
                       ),
                     ),
                     IgnorePointer(
@@ -144,9 +178,11 @@ class BejelujorTreePage extends HookConsumerWidget {
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(12, listTop + 6, 12, 72),
                         child: BejelujorPersonListTab(
+                          treeId: treeId,
                           graph: graph,
                           searchController: searchController,
                           searchFocusNode: listSearchFocus,
+                          onDeleted: () => _onGraphChanged(ref),
                           onPersonPress: (person) {
                             tab.value = 0;
                             unawaited(
@@ -188,9 +224,26 @@ class BejelujorTreePage extends HookConsumerWidget {
                   onDelete: () => _confirmDeleteTree(context, ref),
                   onShare: () => _exportGedcom(context, ref),
                   onImport: () => _importGedcom(context, ref),
+                  onGallery: () =>
+                      context.push(BejelujorRouter.galleryPath(treeId)),
                   onGoOnline: _canGoOnline(graph, ref)
                       ? () => startGoOnlineFlow(context, ref, graph.tree.id)
                       : null,
+                  onGoOffline: _canGoOffline(graph, ref)
+                      ? () => startGoOfflineFlow(context, ref, graph.tree.id)
+                      : null,
+                  onFork: () => startForkTreeFlow(context, ref, graph.tree),
+                  onMembers:
+                      graph.tree.storageMode == BejelujorStorageMode.online
+                      ? () => context.push(
+                          BejelujorRouter.membersPath(graph.tree.id),
+                        )
+                      : null,
+                  healthScore: health.total,
+                  onPressHealth: () => showBejelujorDataHealthSheet(
+                    context: context,
+                    report: health,
+                  ),
                 ),
                 if (syncStatus.asData?.value case final status?)
                   Positioned(
@@ -199,6 +252,73 @@ class BejelujorTreePage extends HookConsumerWidget {
                     right: 0,
                     child: Center(
                       child: BejelujorSyncIndicator(status: status),
+                    ),
+                  ),
+                if (conflictItems.value case final conflicts?)
+                  Positioned(
+                    top: listTop + 36,
+                    left: 12,
+                    right: 12,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: FTile(
+                        title: Text(
+                          l10n.bejelujorConflictBanner(conflicts.length),
+                        ),
+                        subtitle: Text(l10n.bejelujorConflictBannerHint),
+                        onPress: () async {
+                          final first = conflicts.first;
+                          final picked = await showBejelujorFieldDiffSheet(
+                            context: context,
+                            title: l10n.bejelujorConflictDiffTitle,
+                            mine: first.mine,
+                            theirs: first.theirs,
+                            mineLabel: l10n.bejelujorDiffMine,
+                            theirsLabel: l10n.bejelujorDiffTheirs,
+                          );
+                          if (picked == null || !context.mounted) return;
+                          try {
+                            final api = ref.read(bejelujorSyncApiProvider);
+                            final engine = await ref.read(
+                              bejelujorSyncEngineProvider.future,
+                            );
+                            final isLink = first.entity == 'family_child';
+                            final parts = isLink
+                                ? first.id.split('|')
+                                : const <String>[];
+                            await api.push(treeId, [
+                              BejelujorSyncOp(
+                                opId: Ulid().toString(),
+                                entity: first.entity,
+                                action: 'upsert',
+                                id: isLink ? null : first.id,
+                                familyId: isLink && parts.length == 2
+                                    ? parts[0]
+                                    : null,
+                                personId: isLink && parts.length == 2
+                                    ? parts[1]
+                                    : null,
+                                baseRev: 0,
+                                fields: picked,
+                              ),
+                            ]);
+                            await engine.pull(treeId);
+                            conflictItems.value = null;
+                            _onGraphChanged(ref);
+                          } catch (e) {
+                            if (context.mounted) {
+                              await showAppErrorSheet(
+                                context,
+                                message: e.toString(),
+                              );
+                            }
+                          }
+                        },
+                        suffix: IconButton(
+                          onPressed: () => conflictItems.value = null,
+                          icon: const Icon(FLucideIcons.x, size: 16),
+                        ),
+                      ),
                     ),
                   ),
                 Positioned(
@@ -264,17 +384,58 @@ class BejelujorTreePage extends HookConsumerWidget {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      builder: (ctx) => BejelujorPersonSheet(
-        treeId: treeId,
-        person: person,
-        allPersons: graph.persons,
-        primaryPhotoPath: graph.primaryPhotoByPersonId[person.id],
-        birthEvent: graph.personEvent(person.id, BejelujorEventType.birth),
-        deathEvent: graph.personEvent(person.id, BejelujorEventType.death),
-        spouses: graph.spousesOf(person.id),
-        marriages: graph.marriagesOf(person.id),
-        contacts: graph.contactsOf(person.id),
-        onChanged: () => _onGraphChanged(ref),
+      enableDrag: true,
+      builder: (ctx) {
+        final height = MediaQuery.sizeOf(ctx).height;
+        final topLimit = BejelujorTreeOverlayBar.totalHeight(ctx);
+        final maxFraction = ((height - topLimit) / height).clamp(0.5, 0.95);
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: maxFraction,
+          minChildSize: 0.35,
+          maxChildSize: maxFraction,
+          builder: (sheetCtx, scrollController) => BejelujorPersonSheet(
+            treeId: treeId,
+            person: person,
+            graph: graph,
+            allPersons: graph.persons,
+            primaryPhotoPath: graph.primaryPhotoByPersonId[person.id],
+            birthEvent: graph.personEvent(person.id, BejelujorEventType.birth),
+            deathEvent: graph.personEvent(person.id, BejelujorEventType.death),
+            spouses: graph.spousesOf(person.id),
+            marriages: graph.marriagesOf(person.id),
+            contacts: graph.contactsOf(person.id),
+            appellations: graph.appellationsOf(person.id),
+            personTitles: graph.personTitlesOf(person.id),
+            personClans: graph.personClansOf(person.id),
+            onChanged: () => _onGraphChanged(ref),
+            scrollController: scrollController,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openPersonMoreFromCanvas(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorGraphSnapshot graph,
+    BejelujorPerson person, {
+    required ValueNotifier<String?> focusPersonRequest,
+  }) async {
+    await showBejelujorPersonMenu(
+      context,
+      ref,
+      treeId: treeId,
+      graph: graph,
+      person: person,
+      onGraphChanged: () => _onGraphChanged(ref),
+      focalPersonId: graph.tree.focalPersonId,
+      onShiftFocal: (p) => _setFocalFromCanvas(
+        context,
+        ref,
+        p,
+        focusPersonRequest: focusPersonRequest,
       ),
     );
   }
@@ -392,6 +553,8 @@ class BejelujorTreePage extends HookConsumerWidget {
 
   Future<void> _confirmDeleteTree(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
+    final graph = ref.read(bejelujorGraphProvider(treeId)).asData?.value;
+    final online = graph?.tree.storageMode == BejelujorStorageMode.online;
     final ok = await showModalBottomSheet<bool>(
       context: context,
       useRootNavigator: true,
@@ -408,7 +571,11 @@ class BejelujorTreePage extends HookConsumerWidget {
                   children: [
                     FTile(
                       title: Text(l10n.bejelujorDeleteTreeTitle),
-                      subtitle: Text(l10n.bejelujorDeleteTreeBody),
+                      subtitle: Text(
+                        online
+                            ? l10n.bejelujorDeleteTreeOnlineBody
+                            : l10n.bejelujorDeleteTreeBody,
+                      ),
                     ),
                     FTile(
                       title: const SizedBox.shrink(),
@@ -434,12 +601,31 @@ class BejelujorTreePage extends HookConsumerWidget {
       },
     );
     if (ok != true || !context.mounted) return;
-    final repo = await ref.read(bejelujorRepositoryProvider.future);
-    final auth = await ref.read(authStatusProvider.future);
-    await repo.deleteTree(treeId, ownerUserId: bejelujorOwnerUserId(auth));
-    ref.invalidate(bejelujorTreesProvider);
-    if (context.mounted) {
-      context.go('/bejelujor');
+    try {
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final auth = await ref.read(authStatusProvider.future);
+      if (online) {
+        try {
+          await ref.read(bejelujorSyncApiProvider).deleteTree(treeId);
+        } on BejelujorSyncException catch (e) {
+          if (e.code != 'TREE_NOT_FOUND') rethrow;
+        }
+      }
+      await repo.deleteTree(treeId, ownerUserId: bejelujorOwnerUserId(auth));
+      ref.invalidate(bejelujorTreesProvider);
+      if (context.mounted) {
+        context.go('/bejelujor');
+      }
+    } catch (e) {
+      if (context.mounted) {
+        final message = e is BejelujorSyncException
+            ? switch (e.code) {
+                'NETWORK' => l10n.bejelujorGoOnlineErrorNetwork,
+                _ => e.toString(),
+              }
+            : e.toString();
+        await showAppErrorSheet(context, message: message);
+      }
     }
   }
 
@@ -467,6 +653,15 @@ class BejelujorTreePage extends HookConsumerWidget {
   bool _canGoOnline(BejelujorGraphSnapshot graph, WidgetRef ref) {
     final isAuth = ref.watch(authStatusProvider).asData?.value.isAuth ?? false;
     return isAuth && graph.tree.storageMode == BejelujorStorageMode.local;
+  }
+
+  /// Cloud → lokal: hanya owner Mode Cloud.
+  bool _canGoOffline(BejelujorGraphSnapshot graph, WidgetRef ref) {
+    final isAuth = ref.watch(authStatusProvider).asData?.value.isAuth ?? false;
+    if (!isAuth || graph.tree.storageMode != BejelujorStorageMode.online) {
+      return false;
+    }
+    return graph.tree.myRole == 'owner';
   }
 
   Future<void> _importGedcom(BuildContext context, WidgetRef ref) async {
@@ -497,6 +692,10 @@ class BejelujorTreePage extends HookConsumerWidget {
   }
 
   Future<void> _exportGedcom(BuildContext context, WidgetRef ref) async {
+    final includeLiving = await showBejelujorExportLivingSheet(
+      context: context,
+    );
+    if (includeLiving == null || !context.mounted) return;
     final format = await showBejelujorTransferFormatSheet(
       context: context,
       isImport: false,
@@ -510,18 +709,21 @@ class BejelujorTreePage extends HookConsumerWidget {
       final fileName = bejelujorGedcomShareFileName(
         treeTitle: tree?.title ?? '',
         username: auth.username,
+        format: format,
       );
-      final ged = await repo.exportGedcom(
+      final exported = await repo.exportTransfer(
         treeId,
         ownerUserId: bejelujorOwnerUserId(auth),
+        format: format,
+        includeLiving: includeLiving,
         fileName: fileName,
       );
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/$fileName');
-      await file.writeAsString(ged);
+      final file = File('${dir.path}/${exported.fileName}');
+      await file.writeAsString(exported.body);
       await SharePlus.instance.share(
         ShareParams(
-          files: [XFile(file.path, mimeType: 'text/gedcom')],
+          files: [XFile(file.path, mimeType: exported.mimeType)],
           subject: l10n.bejelujorExportGedcom,
         ),
       );

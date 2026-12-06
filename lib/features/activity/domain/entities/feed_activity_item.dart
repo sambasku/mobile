@@ -27,9 +27,11 @@ enum FeedActivityKind {
   jinye,
   article,
   karya,
+  tuturAdat,
   chat,
   leaderboardRank,
   avatarUpdate,
+  bejelujor,
 }
 
 FeedActivityKind? parseFeedActivityKind(String raw) {
@@ -91,12 +93,16 @@ FeedActivityKind? parseFeedActivityKind(String raw) {
       return FeedActivityKind.article;
     case 'karya':
       return FeedActivityKind.karya;
+    case 'tutur_adat':
+      return FeedActivityKind.tuturAdat;
     case 'chat':
       return FeedActivityKind.chat;
     case 'leaderboard_rank':
       return FeedActivityKind.leaderboardRank;
     case 'avatar_update':
       return FeedActivityKind.avatarUpdate;
+    case 'bejelujor':
+      return FeedActivityKind.bejelujor;
     default:
       return null;
   }

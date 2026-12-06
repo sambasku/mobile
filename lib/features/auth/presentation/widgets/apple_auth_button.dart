@@ -16,12 +16,15 @@ class AppleAuthButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPress != null && !isLoading;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Stack(
       alignment: Alignment.center,
       children: [
         SignInWithAppleButton(
           onPressed: enabled ? onPress : null,
-          style: SignInWithAppleButtonStyle.black,
+          style: isDark
+              ? SignInWithAppleButtonStyle.white
+              : SignInWithAppleButtonStyle.black,
           borderRadius: const BorderRadius.all(Radius.circular(12)),
           height: 44,
         ),

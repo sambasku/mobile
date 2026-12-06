@@ -54,6 +54,9 @@ Future<void> deleteAllFormDraftImages() async {
   } catch (_) {}
 }
 
+bool _isOffloadedTextFileName(String name) =>
+    name.startsWith('field_') && name.endsWith('.txt');
+
 /// String top-level ≥ [formDraftLargeTextThreshold] → file di folder draft.
 Future<Map<String, dynamic>> offloadLargeStringFields(
   Map<String, dynamic> payload,
@@ -61,14 +64,31 @@ Future<Map<String, dynamic>> offloadLargeStringFields(
   int threshold = formDraftLargeTextThreshold,
 }) async {
   final dir = await formDraftImagesDir(draftKey);
-  await dir.create(recursive: true);
+  final keptTextFiles = <String>{};
   final out = Map<String, dynamic>.from(payload);
+  var dirCreated = false;
   for (final entry in out.entries.toList(growable: false)) {
     final value = entry.value;
     if (value is! String || value.length < threshold) continue;
+    if (!dirCreated) {
+      await dir.create(recursive: true);
+      dirCreated = true;
+    }
     final fileName = 'field_${entry.key}.txt';
+    keptTextFiles.add(fileName);
     await File(p.join(dir.path, fileName)).writeAsString(value);
     out[entry.key] = {'_draftFile': fileName};
+  }
+  if (dirCreated || await dir.exists()) {
+    try {
+      await for (final entity in dir.list()) {
+        if (entity is! File) continue;
+        final name = p.basename(entity.path);
+        if (_isOffloadedTextFileName(name) && !keptTextFiles.contains(name)) {
+          await entity.delete();
+        }
+      }
+    } catch (_) {}
   }
   return out;
 }
@@ -258,7 +278,9 @@ Future<List<Map<String, dynamic>>> persistDraftAttachmentMaps(
   try {
     await for (final entity in dir.list()) {
       if (entity is! File) continue;
-      if (!keptNames.contains(p.basename(entity.path))) {
+      final name = p.basename(entity.path);
+      if (_isOffloadedTextFileName(name)) continue;
+      if (!keptNames.contains(name)) {
         await entity.delete();
       }
     }

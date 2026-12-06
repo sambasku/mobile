@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
@@ -11,15 +13,23 @@ import '../../../../shared/widgets/image_crop_page.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/bejelujor_repository.dart';
 import '../../domain/bejelujor_models.dart';
+import '../../domain/bejelujor_storage_mode.dart';
+import '../../domain/bejelujor_person_timeline.dart';
 import 'bejelujor_event_date_field.dart';
+import 'bejelujor_history_sheet.dart';
+import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_photo.dart';
-import 'bejelujor_tree_overlay_bar.dart';
+import 'bejelujor_person_tile.dart';
+import 'bejelujor_person_timeline_section.dart';
+import 'bejelujor_place_field.dart';
+import 'bejelujor_select_chips.dart';
 
 class BejelujorPersonSheet extends HookConsumerWidget {
   const BejelujorPersonSheet({
     super.key,
     required this.treeId,
     required this.person,
+    required this.graph,
     required this.allPersons,
     this.primaryPhotoPath,
     this.birthEvent,
@@ -27,41 +37,79 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     required this.spouses,
     this.marriages = const {},
     this.contacts = const [],
+    this.appellations = const [],
+    this.personTitles = const [],
+    this.personClans = const [],
     required this.onChanged,
+    this.scrollController,
   });
 
   final String treeId;
   final BejelujorPerson person;
+  final BejelujorGraphSnapshot graph;
   final List<BejelujorPerson> allPersons;
   final String? primaryPhotoPath;
   final BejelujorEvent? birthEvent;
   final BejelujorEvent? deathEvent;
 
-  /// Pasangan orang ini dan status bercerai family-nya.
-  final List<({BejelujorPerson person, bool divorced})> spouses;
+  /// Pasangan orang ini: status cerai + cara kawin family-nya.
+  final List<
+    ({
+      BejelujorPerson person,
+      bool divorced,
+      BejelujorMarriageKind? marriageKind,
+    })
+  >
+  spouses;
 
   /// Event nikah per pasangan. Kunci = id pasangan.
   final Map<String, BejelujorEvent> marriages;
 
   /// Kontak yang sudah tersimpan. Diedit sebagai teks, bukan buku telepon.
   final List<BejelujorContact> contacts;
+
+  /// Petuturan panggilan kekerabatan (free text, detail-only).
+  final List<BejelujorAppellation> appellations;
+
+  /// Gelar adat (Phase 6C). Multi-baris; tanpa chip kartu.
+  final List<BejelujorPersonTitle> personTitles;
+
+  /// Link marga orang ini (Phase 6D). Katalog dari [graph.clans].
+  final List<BejelujorPersonClan> personClans;
   final VoidCallback onChanged;
+
+  /// Dari [DraggableScrollableSheet] supaya swipe-turun di seluruh isi menutup sheet.
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final nameCtrl = useTextEditingController(text: person.name ?? '');
-    final birthDateRead = useRef<String Function()>(
-      () => birthEvent?.dateText ?? '',
+    final nameCtrl = useTextEditingController(
+      text: person.structuredName.formatDisplay(unknown: ''),
     );
-    final birthPlaceCtrl = useTextEditingController(
-      text: birthEvent?.place ?? '',
+    final givenCtrl = useTextEditingController(text: person.given ?? '');
+    final surnameCtrl = useTextEditingController(text: person.surname ?? '');
+    final prefixCtrl = useTextEditingController(text: person.prefix ?? '');
+    final suffixCtrl = useTextEditingController(text: person.suffix ?? '');
+    final nicknameCtrl = useTextEditingController(text: person.nickname ?? '');
+    final namePartsOpen = useState(person.structuredName.hasStructuredParts);
+    final birthDateRead = useRef<BejelujorEventDate Function()>(
+      () => birthEvent?.structuredDate ?? const BejelujorEventDate(),
     );
-    final deathDateRead = useRef<String Function()>(
-      () => deathEvent?.dateText ?? '',
+    final birthPlace = useState(
+      BejelujorPlaceValue(
+        text: birthEvent?.place ?? '',
+        placeId: birthEvent?.placeId,
+      ),
     );
-    final deathPlaceCtrl = useTextEditingController(
-      text: deathEvent?.place ?? '',
+    final deathDateRead = useRef<BejelujorEventDate Function()>(
+      () => deathEvent?.structuredDate ?? const BejelujorEventDate(),
+    );
+    final deathPlace = useState(
+      BejelujorPlaceValue(
+        text: deathEvent?.place ?? '',
+        placeId: deathEvent?.placeId,
+      ),
     );
     final busy = useState(false);
     final photoPath = useState<String?>(primaryPhotoPath);
@@ -70,15 +118,70 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     final divorced = useState<Map<String, bool>>({
       for (final s in spouses) s.person.id: s.divorced,
     });
+    final marriageKinds = useState<Map<String, BejelujorMarriageKind?>>({
+      for (final s in spouses) s.person.id: s.marriageKind,
+    });
     final readContacts =
         useRef<List<({BejelujorContactKind kind, String value})> Function()?>(
           null,
         );
+    final readAppellations = useRef<List<String> Function()?>(null);
+    final readPersonTitles =
+        useRef<
+          List<
+            ({
+              String? id,
+              String title,
+              String? grantedBy,
+              String? note,
+              String? dateText,
+              String? dateKind,
+              String? dateFrom,
+              String? dateTo,
+            })
+          >
+          Function()?
+        >(null);
+    final readPersonClans =
+        useRef<
+          List<
+            ({
+              String? id,
+              String clanId,
+              BejelujorClanAcquiredKind acquiredKind,
+            })
+          >
+          Function()?
+        >(null);
+    final readLifeEvents =
+        useRef<
+          List<
+            ({
+              String? id,
+              BejelujorEventType type,
+              String? title,
+              String? dateText,
+              String? dateKind,
+              String? dateFrom,
+              String? dateTo,
+              String? place,
+              String? placeId,
+            })
+          >
+          Function()?
+        >(null);
 
     final album = useState<List<BejelujorMedia>>(const []);
     final marriageReaders = useRef(
-      <String, ({String Function() date, String Function() place})>{},
+      <
+        String,
+        ({
+          BejelujorEventDate Function() date,
+          BejelujorPlaceValue Function() place,
+        })
+      >{},
     );
+    final showMore = useState(false);
 
     Future<void> reloadAlbum() async {
       final repo = await ref.read(bejelujorRepositoryProvider.future);
@@ -130,12 +233,38 @@ class BejelujorPersonSheet extends HookConsumerWidget {
         onPicked: (file) async {
           if (!context.mounted) return;
           await runPhotoAction((repo) async {
-            await repo.addPersonPhoto(
+            final mediaId = await repo.addPersonPhoto(
               treeId: treeId,
               personId: person.id,
               source: file,
               setPrimary: setPrimary,
             );
+            final tree = await repo.getTree(treeId);
+            if (tree?.storageMode != BejelujorStorageMode.online) return;
+            final media = await repo.getMedia(treeId: treeId, mediaId: mediaId);
+            if (media == null) return;
+            await repo.markMediaUploading(treeId: treeId, mediaId: mediaId);
+            try {
+              final api = ref.read(bejelujorMediaUploadApiProvider);
+              final uploaded = await api.upload(
+                treeId: treeId,
+                mediaId: mediaId,
+                file: File(media.localPath),
+              );
+              await repo.markMediaUploaded(
+                treeId: treeId,
+                mediaId: mediaId,
+                publicId: uploaded.publicId,
+                width: uploaded.width,
+                height: uploaded.height,
+                sizeBytes: uploaded.bytes,
+              );
+            } catch (_) {
+              await repo.markMediaUploadFailed(
+                treeId: treeId,
+                mediaId: mediaId,
+              );
+            }
           });
         },
       );
@@ -180,6 +309,165 @@ class BejelujorPersonSheet extends HookConsumerWidget {
       );
     }
 
+    Future<void> deleteOpenPhoto() async {
+      BejelujorMedia? current;
+      for (final media in album.value) {
+        if (media.localPath == photoPath.value) {
+          current = media;
+          if (media.isPrimary) break;
+        }
+      }
+      if (current == null) {
+        for (final media in album.value) {
+          if (media.isPrimary) {
+            current = media;
+            break;
+          }
+        }
+      }
+      if (current == null || !context.mounted) return;
+      final mediaId = current.id;
+      final confirmed = await confirmDeletePhoto();
+      if (!context.mounted || confirmed != true) return;
+      await runPhotoAction((repo) async {
+        await repo.deletePersonPhoto(
+          treeId: treeId,
+          personId: person.id,
+          mediaId: mediaId,
+        );
+      });
+    }
+
+    Future<void> editMediaMeta(BejelujorMedia media) async {
+      final captionCtrl = TextEditingController(text: media.caption ?? '');
+      final sourceCtrl = TextEditingController(text: media.source ?? '');
+      final placeCtrl = TextEditingController(text: media.placeText ?? '');
+      BejelujorEventDate Function() readTaken = () => media.takenDate;
+      final saved = await showModalBottomSheet<bool>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          final keyboard = MediaQuery.viewInsetsOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom + keyboard),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.bejelujorMediaMetaTitle,
+                    style: context.theme.typography.body.sm.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Gap(12),
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: captionCtrl,
+                      onChange: (_) {},
+                    ),
+                    label: Text(l10n.bejelujorMediaCaptionLabel),
+                    hint: l10n.bejelujorMediaCaptionHint,
+                  ),
+                  const Gap(8),
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: sourceCtrl,
+                      onChange: (_) {},
+                    ),
+                    label: Text(l10n.bejelujorMediaSourceLabel),
+                    hint: l10n.bejelujorMediaSourceHint,
+                  ),
+                  const Gap(8),
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: placeCtrl,
+                      onChange: (_) {},
+                    ),
+                    label: Text(l10n.bejelujorMediaPlaceLabel),
+                    hint: l10n.bejelujorMediaPlaceHint,
+                  ),
+                  const Gap(8),
+                  BejelujorEventDateField(
+                    initial: media.takenDate,
+                    enabled: true,
+                    hint: l10n.bejelujorMediaTakenHint,
+                    bind: (read) => readTaken = read,
+                  ),
+                  const Gap(12),
+                  FButton(
+                    onPress: () => Navigator.pop(sheetContext, true),
+                    child: Text(l10n.bejelujorMediaMetaSave),
+                  ),
+                  const Gap(8),
+                  FButton(
+                    variant: FButtonVariant.ghost,
+                    onPress: () => Navigator.pop(sheetContext, false),
+                    child: Text(l10n.bejelujorCancel),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+      final caption = captionCtrl.text;
+      final source = sourceCtrl.text;
+      final place = placeCtrl.text;
+      final taken = readTaken();
+      captionCtrl.dispose();
+      sourceCtrl.dispose();
+      placeCtrl.dispose();
+      if (!context.mounted || saved != true) return;
+      await runPhotoAction((repo) async {
+        await repo.updateMediaMeta(
+          treeId: treeId,
+          mediaId: media.id,
+          caption: caption,
+          source: source,
+          placeText: place,
+          takenAt: taken.from ?? taken.primaryIso(),
+          takenKind: taken.kind,
+        );
+      });
+    }
+
+    Future<void> editMediaTags(BejelujorMedia media) async {
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final existing = await repo.listMediaTags(
+        treeId: treeId,
+        mediaId: media.id,
+      );
+      if (!context.mounted) return;
+      final selected = {for (final t in existing) t.personId};
+      final saved = await showModalBottomSheet<Set<String>>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          return _MediaTagPickerSheet(
+            title: l10n.bejelujorMediaTagsTitle,
+            saveLabel: l10n.bejelujorMediaTagsSave,
+            cancelLabel: l10n.bejelujorCancel,
+            graph: graph,
+            persons: allPersons,
+            initialSelected: selected,
+          );
+        },
+      );
+      if (!context.mounted || saved == null) return;
+      await runPhotoAction((r) async {
+        await r.replaceMediaTags(
+          treeId: treeId,
+          mediaId: media.id,
+          personIds: saved.toList(),
+        );
+      });
+    }
+
     Future<void> openAlbumPhotoActions(BejelujorMedia media) async {
       final action = await showModalBottomSheet<_AlbumPhotoAction>(
         context: context,
@@ -198,6 +486,20 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                       _AlbumPhotoAction.setPrimary,
                     ),
                   ),
+                FTile(
+                  title: Text(l10n.bejelujorMediaMetaAction),
+                  onPress: () => Navigator.pop(
+                    sheetContext,
+                    _AlbumPhotoAction.editMeta,
+                  ),
+                ),
+                FTile(
+                  title: Text(l10n.bejelujorMediaTagsAction),
+                  onPress: () => Navigator.pop(
+                    sheetContext,
+                    _AlbumPhotoAction.editTags,
+                  ),
+                ),
                 FTile(
                   title: Text(l10n.bejelujorAlbumDelete),
                   onPress: () =>
@@ -218,6 +520,10 @@ class BejelujorPersonSheet extends HookConsumerWidget {
               mediaId: media.id,
             );
           });
+        case _AlbumPhotoAction.editMeta:
+          await editMediaMeta(media);
+        case _AlbumPhotoAction.editTags:
+          await editMediaTags(media);
         case _AlbumPhotoAction.delete:
           final confirmed = await confirmDeletePhoto();
           if (!context.mounted || confirmed != true) return;
@@ -238,11 +544,32 @@ class BejelujorPersonSheet extends HookConsumerWidget {
         final next = person.copyWithUpdated(
           DateTime.now().toUtc().toIso8601String(),
         );
+        final given = _trimOrNull(givenCtrl.text);
+        final surname = _trimOrNull(surnameCtrl.text);
+        final prefix = _trimOrNull(prefixCtrl.text);
+        final suffix = _trimOrNull(suffixCtrl.text);
+        final nickname = _trimOrNull(nicknameCtrl.text);
+        final structured = BejelujorPersonName(
+          given: given,
+          surname: surname,
+          prefix: prefix,
+          suffix: suffix,
+          nickname: nickname,
+          displayFallback: _trimOrNull(nameCtrl.text),
+        );
+        final displayName = structured.hasStructuredParts
+            ? structured.formatDisplay(unknown: '')
+            : _trimOrNull(nameCtrl.text);
         await repo.upsertPerson(
           BejelujorPerson(
             id: next.id,
             treeId: next.treeId,
-            name: nameCtrl.text.trim().isEmpty ? null : nameCtrl.text.trim(),
+            name: displayName?.isEmpty ?? true ? null : displayName,
+            given: given,
+            surname: surname,
+            prefix: prefix,
+            suffix: suffix,
+            nickname: nickname,
             sex: sex.value,
             isLiving: living.value,
             notes: next.notes,
@@ -251,19 +578,31 @@ class BejelujorPersonSheet extends HookConsumerWidget {
             updatedAt: next.updatedAt,
           ),
         );
+        final birth = birthDateRead.value();
         await repo.upsertPersonEvent(
           treeId: treeId,
           personId: person.id,
           type: BejelujorEventType.birth,
-          dateText: birthDateRead.value(),
-          place: birthPlaceCtrl.text,
+          dateText: birth.dateText,
+          dateKind: birth.kind?.wire,
+          dateFrom: birth.from,
+          dateTo: birth.to,
+          place: birthPlace.value.text,
+          placeId: birthPlace.value.placeId,
         );
+        final death = living.value
+            ? const BejelujorEventDate()
+            : deathDateRead.value();
         await repo.upsertPersonEvent(
           treeId: treeId,
           personId: person.id,
           type: BejelujorEventType.death,
-          dateText: living.value ? '' : deathDateRead.value(),
-          place: living.value ? '' : deathPlaceCtrl.text,
+          dateText: living.value ? '' : death.dateText,
+          dateKind: living.value ? null : death.kind?.wire,
+          dateFrom: living.value ? null : death.from,
+          dateTo: living.value ? null : death.to,
+          place: living.value ? '' : deathPlace.value.text,
+          placeId: living.value ? null : deathPlace.value.placeId,
         );
         for (final s in spouses) {
           final next = divorced.value[s.person.id] ?? s.divorced;
@@ -276,20 +615,68 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           );
         }
         for (final s in spouses) {
+          final nextKind = marriageKinds.value[s.person.id];
+          if (nextKind == s.marriageKind) continue;
+          await repo.setCoupleMarriageKind(
+            treeId: treeId,
+            personA: person.id,
+            personB: s.person.id,
+            kind: nextKind,
+          );
+        }
+        for (final s in spouses) {
           final reader = marriageReaders.value[s.person.id];
           if (reader == null) continue;
+          final marr = reader.date();
+          final marrPlace = reader.place();
           await repo.setCoupleMarriage(
             treeId: treeId,
             personA: person.id,
             personB: s.person.id,
-            dateText: reader.date(),
-            place: reader.place(),
+            dateText: marr.dateText,
+            dateKind: marr.kind?.wire,
+            dateFrom: marr.from,
+            dateTo: marr.to,
+            place: marrPlace.text,
+            placeId: marrPlace.placeId,
           );
         }
         await repo.replacePersonContacts(
           treeId: treeId,
           personId: person.id,
           contacts: readContacts.value?.call() ?? const [],
+        );
+        await repo.replacePersonAppellations(
+          treeId: treeId,
+          personId: person.id,
+          values: readAppellations.value?.call() ?? const [],
+        );
+        await repo.replacePersonTitles(
+          treeId: treeId,
+          personId: person.id,
+          titles: readPersonTitles.value?.call() ?? const [],
+        );
+        await repo.replacePersonClans(
+          treeId: treeId,
+          personId: person.id,
+          links: readPersonClans.value?.call() ?? const [],
+        );
+        final lifeItems = readLifeEvents.value?.call() ?? const [];
+        for (final item in lifeItems) {
+          if (item.type == BejelujorEventType.even &&
+              (item.title == null || item.title!.trim().isEmpty)) {
+            if (!context.mounted) return;
+            await showAppErrorSheet(
+              context,
+              message: l10n.bejelujorLifeEventTitleRequired,
+            );
+            return;
+          }
+        }
+        await repo.replacePersonLifeEvents(
+          treeId: treeId,
+          personId: person.id,
+          items: lifeItems,
         );
         onChanged();
         if (context.mounted) Navigator.pop(context);
@@ -300,313 +687,565 @@ class BejelujorPersonSheet extends HookConsumerWidget {
 
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
-    final topLimit = BejelujorTreeOverlayBar.totalHeight(context);
-    final maxHeight = (media.size.height - topLimit - keyboard).clamp(
-      160.0,
-      media.size.height,
-    );
 
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + media.padding.bottom),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Column(
+        children: [
+          const SizedBox(height: 8),
+          Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.theme.colors.border,
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: const SizedBox(width: 36, height: 4),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: Stack(
               children: [
-                Center(
-                  child: Semantics(
-                    button: true,
-                    label: l10n.bejelujorChangePrimaryPhoto,
-                    child: GestureDetector(
-                      onTap: busy.value
-                          ? null
-                          : () => pickPhoto(setPrimary: true),
-                      child: SizedBox(
-                        width: 120,
-                        height: 120,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            BejelujorPersonPhoto(
-                              size: 120,
-                              localPath: photoPath.value,
-                              sex: sex.value,
-                            ),
-                            Positioned(
-                              top: 4,
-                              right: 4,
-                              child: IgnorePointer(
-                                child: Opacity(
-                                  opacity: 0.45,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: context.theme.colors.background,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(3),
-                                      child: Icon(
-                                        FLucideIcons.pencil,
-                                        size: 12,
-                                        color: context.theme.colors.foreground,
+                NotificationListener<ScrollNotification>(
+                  onNotification: (notice) {
+                    final more =
+                        notice.metrics.maxScrollExtent > 8 &&
+                        notice.metrics.pixels <
+                            notice.metrics.maxScrollExtent - 8;
+                    if (showMore.value != more) showMore.value = more;
+                    return false;
+                  },
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Center(
+                            child: Semantics(
+                              button: true,
+                              label: l10n.bejelujorChangePrimaryPhoto,
+                              child: GestureDetector(
+                                onTap: busy.value
+                                    ? null
+                                    : () => pickPhoto(setPrimary: true),
+                                child: SizedBox(
+                                  width: 120,
+                                  height: 120,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      BejelujorPersonPhoto(
+                                        size: 120,
+                                        localPath: photoPath.value,
+                                        sex: sex.value,
                                       ),
-                                    ),
+                                      Positioned(
+                                        top: 4,
+                                        left: 4,
+                                        child: photoPath.value == null
+                                            ? const SizedBox.shrink()
+                                            : Semantics(
+                                                button: true,
+                                                label:
+                                                    l10n.bejelujorAlbumDelete,
+                                                child: GestureDetector(
+                                                  onTap: busy.value
+                                                      ? null
+                                                      : deleteOpenPhoto,
+                                                  child: DecoratedBox(
+                                                    decoration: BoxDecoration(
+                                                      color: context
+                                                          .theme
+                                                          .colors
+                                                          .background,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            6,
+                                                          ),
+                                                    ),
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                            3,
+                                                          ),
+                                                      child: Icon(
+                                                        FLucideIcons.trash2,
+                                                        size: 12,
+                                                        color: context
+                                                            .theme
+                                                            .colors
+                                                            .destructive,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                      ),
+                                      Positioned(
+                                        top: 4,
+                                        right: 4,
+                                        child: IgnorePointer(
+                                          child: Opacity(
+                                            opacity: 0.45,
+                                            child: DecoratedBox(
+                                              decoration: BoxDecoration(
+                                                color: context
+                                                    .theme
+                                                    .colors
+                                                    .background,
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                              ),
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(
+                                                  3,
+                                                ),
+                                                child: Icon(
+                                                  FLucideIcons.pencil,
+                                                  size: 12,
+                                                  color: context
+                                                      .theme
+                                                      .colors
+                                                      .foreground,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const Gap(8),
-                Text(
-                  l10n.bejelujorAlbumSection,
-                  style: context.theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const Gap(4),
-                SizedBox(
-                  height: 56,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final media in album.value)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: GestureDetector(
+                          ),
+                          const Gap(8),
+                          Text(
+                            l10n.bejelujorAlbumSection,
+                            style: context.theme.typography.body.sm.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Gap(4),
+                          SizedBox(
+                            height: 56,
+                            child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              children: [
+                                for (final media in album.value)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: GestureDetector(
+                                      onTap: busy.value
+                                          ? null
+                                          : () => openAlbumPhotoActions(media),
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: media.isPrimary
+                                              ? Border.all(
+                                                  color: context
+                                                      .theme
+                                                      .colors
+                                                      .primary,
+                                                  width: 2,
+                                                )
+                                              : null,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(2),
+                                          child: BejelujorPersonPhoto(
+                                            size: 48,
+                                            localPath: media.localPath,
+                                            sex: sex.value,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                Semantics(
+                                  button: true,
+                                  label: l10n.bejelujorAlbumAdd,
+                                  child: GestureDetector(
+                                    onTap: busy.value
+                                        ? null
+                                        : () => pickPhoto(setPrimary: false),
+                                    child: SizedBox(
+                                      width: 52,
+                                      height: 52,
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
+                                            color: context.theme.colors.border,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          FLucideIcons.plus,
+                                          size: 20,
+                                          color: context.theme.colors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Gap(12),
+                          BejelujorPersonTimelineSection(
+                            items: bejelujorPersonTimeline(
+                              personId: person.id,
+                              graph: graph,
+                              media: album.value,
+                            ),
+                            personLabelOf: (id) {
+                              for (final p in allPersons) {
+                                if (p.id == id) {
+                                  return p.displayLabel(
+                                    l10n.bejelujorPersonUnknown,
+                                  );
+                                }
+                              }
+                              return l10n.bejelujorPersonUnknown;
+                            },
+                          ),
+                          const Gap(8),
+                          FTextField(
+                            control: FTextFieldControl.managed(
+                              controller: nameCtrl,
+                              onChange: (_) {},
+                            ),
+                            hint: l10n.bejelujorPersonNameHint,
+                          ),
+                          const Gap(4),
+                          GestureDetector(
                             onTap: busy.value
                                 ? null
-                                : () => openAlbumPhotoActions(media),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                border: media.isPrimary
-                                    ? Border.all(
-                                        color: context.theme.colors.primary,
-                                        width: 2,
-                                      )
-                                    : null,
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(2),
-                                child: BejelujorPersonPhoto(
-                                  size: 48,
-                                  localPath: media.localPath,
-                                  sex: sex.value,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      Semantics(
-                        button: true,
-                        label: l10n.bejelujorAlbumAdd,
-                        child: GestureDetector(
-                          onTap: busy.value
-                              ? null
-                              : () => pickPhoto(setPrimary: false),
-                          child: SizedBox(
-                            width: 52,
-                            height: 52,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: context.theme.colors.border,
-                                ),
-                              ),
-                              child: Icon(
-                                FLucideIcons.plus,
-                                size: 20,
+                                : () =>
+                                      namePartsOpen.value = !namePartsOpen.value,
+                            child: Text(
+                              namePartsOpen.value
+                                  ? l10n.bejelujorPersonNamePartsHide
+                                  : l10n.bejelujorPersonNamePartsShow,
+                              style: context.theme.typography.body.xs.copyWith(
                                 color: context.theme.colors.primary,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                        ),
+                          if (namePartsOpen.value) ...[
+                            const Gap(8),
+                            FTextField(
+                              control: FTextFieldControl.managed(
+                                controller: prefixCtrl,
+                                onChange: (_) {},
+                              ),
+                              hint: l10n.bejelujorPersonPrefixHint,
+                            ),
+                            const Gap(8),
+                            FTextField(
+                              control: FTextFieldControl.managed(
+                                controller: givenCtrl,
+                                onChange: (_) {},
+                              ),
+                              hint: l10n.bejelujorPersonGivenHint,
+                            ),
+                            const Gap(8),
+                            FTextField(
+                              control: FTextFieldControl.managed(
+                                controller: surnameCtrl,
+                                onChange: (_) {},
+                              ),
+                              hint: l10n.bejelujorPersonSurnameHint,
+                            ),
+                            const Gap(8),
+                            FTextField(
+                              control: FTextFieldControl.managed(
+                                controller: suffixCtrl,
+                                onChange: (_) {},
+                              ),
+                              hint: l10n.bejelujorPersonSuffixHint,
+                            ),
+                            const Gap(8),
+                            FTextField(
+                              control: FTextFieldControl.managed(
+                                controller: nicknameCtrl,
+                                onChange: (_) {},
+                              ),
+                              hint: l10n.bejelujorPersonNicknameHint,
+                            ),
+                          ],
+                          const Gap(8),
+                          Text(
+                            l10n.bejelujorSexLabel,
+                            style: context.theme.typography.body.sm.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Gap(4),
+                          BejelujorSelectChips<BejelujorSex>(
+                            options: BejelujorSex.values,
+                            selected: sex.value,
+                            enabled: !busy.value,
+                            labelOf: (option) => _sexLabel(l10n, option),
+                            onChanged: (option) => sex.value = option,
+                          ),
+                          const Gap(8),
+                          Text(
+                            l10n.bejelujorEventBirth,
+                            style: context.theme.typography.body.sm.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const Gap(4),
+                          BejelujorEventDateField(
+                            initial:
+                                birthEvent?.structuredDate ??
+                                const BejelujorEventDate(),
+                            enabled: !busy.value,
+                            hint: l10n.bejelujorEventDateHint,
+                            showTodayAge: living.value,
+                            bind: (read) => birthDateRead.value = read,
+                          ),
+                          const Gap(4),
+                          BejelujorPlaceField(
+                            treeId: treeId,
+                            initial: birthPlace.value,
+                            enabled: !busy.value,
+                            hint: l10n.bejelujorEventPlaceHint,
+                            onChanged: (v) => birthPlace.value = v,
+                          ),
+                          const Gap(8),
+                          Row(
+                            children: [
+                              FCheckbox(
+                                value: living.value,
+                                enabled: !busy.value,
+                                onChange: (value) => living.value = value,
+                              ),
+                              const Gap(8),
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: busy.value
+                                      ? null
+                                      : () => living.value = !living.value,
+                                  child: Text(
+                                    l10n.bejelujorLivingStatus,
+                                    style: context.theme.typography.body.sm
+                                        .copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (!living.value) ...[
+                            const Gap(4),
+                            Text(
+                              l10n.bejelujorEventDeath,
+                              style: context.theme.typography.body.sm.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const Gap(4),
+                            BejelujorEventDateField(
+                              initial:
+                                  deathEvent?.structuredDate ??
+                                  const BejelujorEventDate(),
+                              enabled: !busy.value,
+                              hint: l10n.bejelujorEventDateHint,
+                              bind: (read) => deathDateRead.value = read,
+                            ),
+                            const Gap(4),
+                            BejelujorPlaceField(
+                              treeId: treeId,
+                              initial: deathPlace.value,
+                              enabled: !busy.value,
+                              hint: l10n.bejelujorEventPlaceHint,
+                              onChanged: (v) => deathPlace.value = v,
+                            ),
+                          ],
+                          if (spouses.isNotEmpty) ...[
+                            const Gap(8),
+                            Text(
+                              l10n.bejelujorRelationSpouse,
+                              style: context.theme.typography.body.sm.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const Gap(4),
+                            for (final s in spouses)
+                              _SpouseRow(
+                                key: ValueKey('spouse-${s.person.id}'),
+                                l10n: l10n,
+                                name: s.person.displayLabel(
+                                  l10n.bejelujorPersonUnknown,
+                                ),
+                                divorced:
+                                    divorced.value[s.person.id] ?? s.divorced,
+                                marriageKind:
+                                    marriageKinds.value[s.person.id],
+                                enabled: !busy.value,
+                                marriage: marriages[s.person.id],
+                                onDivorcedChanged: (v) => divorced.value = {
+                                  ...divorced.value,
+                                  s.person.id: v,
+                                },
+                                onMarriageKindChanged: (v) =>
+                                    marriageKinds.value = {
+                                      ...marriageKinds.value,
+                                      s.person.id: v,
+                                    },
+                                bind: (date, place) =>
+                                    marriageReaders.value[s.person.id] = (
+                                      date: date,
+                                      place: place,
+                                    ),
+                                treeId: treeId,
+                              ),
+                          ],
+                          const Gap(8),
+                          _LifeEventEditor(
+                            l10n: l10n,
+                            treeId: treeId,
+                            initial: graph.lifeEventsOf(person.id),
+                            enabled: !busy.value,
+                            bind: (reader) => readLifeEvents.value = reader,
+                          ),
+                          const Gap(8),
+                          _AppellationEditor(
+                            l10n: l10n,
+                            initial: appellations,
+                            enabled: !busy.value,
+                            bind: (reader) => readAppellations.value = reader,
+                          ),
+                          const Gap(8),
+                          _PersonTitleEditor(
+                            l10n: l10n,
+                            initial: personTitles,
+                            enabled: !busy.value,
+                            bind: (reader) => readPersonTitles.value = reader,
+                          ),
+                          const Gap(8),
+                          _PersonClanEditor(
+                            l10n: l10n,
+                            treeId: treeId,
+                            initial: personClans,
+                            availableClans: graph.clans,
+                            enabled: !busy.value,
+                            bind: (reader) => readPersonClans.value = reader,
+                          ),
+                          const Gap(8),
+                          _ContactEditor(
+                            l10n: l10n,
+                            initial: contacts,
+                            enabled: !busy.value,
+                            bind: (reader) => readContacts.value = reader,
+                          ),
+                          const Gap(8),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-                const Gap(8),
-                FTextField(
-                  control: FTextFieldControl.managed(
-                    controller: nameCtrl,
-                    onChange: (_) {},
-                  ),
-                  hint: l10n.bejelujorPersonNameHint,
-                ),
-                const Gap(8),
-                Text(
-                  l10n.bejelujorSexLabel,
-                  style: context.theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const Gap(4),
-                Row(
-                  children: [
-                    for (final option in BejelujorSex.values) ...[
-                      if (option != BejelujorSex.values.first) const Gap(4),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: busy.value ? null : () => sex.value = option,
+                  if (showMore.value)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 4,
+                      child: IgnorePointer(
+                        child: Center(
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: sex.value == option
-                                    ? context.theme.colors.primary
-                                    : context.theme.colors.border,
-                              ),
+                              color: context.theme.colors.background,
+                              borderRadius: BorderRadius.circular(999),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: context.theme.colors.foreground
+                                      .withValues(alpha: 0.14),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Text(
-                                _sexLabel(l10n, option),
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                style: context.theme.typography.body.xs
-                                    .copyWith(
-                                      fontWeight: sex.value == option
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: sex.value == option
-                                          ? context.theme.colors.primary
-                                          : context.theme.colors.foreground,
-                                    ),
+                              padding: const EdgeInsets.fromLTRB(10, 4, 8, 4),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    l10n.bejelujorSheetMoreBelow,
+                                    style: context.theme.typography.body.xs
+                                        .copyWith(
+                                          color: context
+                                              .theme
+                                              .colors
+                                              .mutedForeground,
+                                        ),
+                                  ),
+                                  const Gap(4),
+                                  Icon(
+                                    FLucideIcons.arrowDown,
+                                    size: 14,
+                                    color:
+                                        context.theme.colors.mutedForeground,
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ],
-                  ],
-                ),
-                const Gap(8),
-                Text(
-                  l10n.bejelujorEventBirth,
-                  style: context.theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const Gap(4),
-                BejelujorEventDateField(
-                  initialText: birthEvent?.dateText,
-                  enabled: !busy.value,
-                  hint: l10n.bejelujorEventDateHint,
-                  showTodayAge: living.value,
-                  bind: (read) => birthDateRead.value = read,
-                ),
-                const Gap(4),
-                FTextField(
-                  control: FTextFieldControl.managed(
-                    controller: birthPlaceCtrl,
-                    onChange: (_) {},
-                  ),
-                  hint: l10n.bejelujorEventPlaceHint,
-                ),
-                const Gap(8),
-                Row(
-                  children: [
-                    FCheckbox(
-                      value: living.value,
-                      enabled: !busy.value,
-                      onChange: (value) => living.value = value,
-                    ),
-                    const Gap(8),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: busy.value
-                            ? null
-                            : () => living.value = !living.value,
-                        child: Text(
-                          l10n.bejelujorLivingStatus,
-                          style: context.theme.typography.body.sm.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                if (!living.value) ...[
-                  const Gap(4),
-                  Text(
-                    l10n.bejelujorEventDeath,
-                    style: context.theme.typography.body.sm.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Gap(4),
-                  BejelujorEventDateField(
-                    initialText: deathEvent?.dateText,
-                    enabled: !busy.value,
-                    hint: l10n.bejelujorEventDateHint,
-                    bind: (read) => deathDateRead.value = read,
-                  ),
-                  const Gap(4),
-                  FTextField(
-                    control: FTextFieldControl.managed(
-                      controller: deathPlaceCtrl,
-                      onChange: (_) {},
-                    ),
-                    hint: l10n.bejelujorEventPlaceHint,
-                  ),
-                ],
-                if (spouses.isNotEmpty) ...[
-                  const Gap(8),
-                  Text(
-                    l10n.bejelujorRelationSpouse,
-                    style: context.theme.typography.body.sm.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Gap(4),
-                  for (final s in spouses)
-                    _SpouseRow(
-                      key: ValueKey('spouse-${s.person.id}'),
-                      l10n: l10n,
-                      name: s.person.displayLabel(l10n.bejelujorPersonUnknown),
-                      divorced: divorced.value[s.person.id] ?? s.divorced,
-                      enabled: !busy.value,
-                      marriage: marriages[s.person.id],
-                      onDivorcedChanged: (v) =>
-                          divorced.value = {...divorced.value, s.person.id: v},
-                      bind: (date, place) =>
-                          marriageReaders.value[s.person.id] = (
-                            date: date,
-                            place: place,
-                          ),
                     ),
                 ],
-                const Gap(8),
-                _ContactEditor(
-                  l10n: l10n,
-                  initial: contacts,
-                  enabled: !busy.value,
-                  bind: (reader) => readContacts.value = reader,
-                ),
-                const Gap(8),
-                FButton(
-                  onPress: busy.value ? null : save,
-                  prefix: busy.value
-                      ? const FCircularProgress(size: .sm)
-                      : null,
-                  child: Text(l10n.bejelujorSave),
-                ),
-              ],
+              ),
             ),
-          ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (graph.tree.storageMode == BejelujorStorageMode.online)
+                      FButton(
+                        variant: FButtonVariant.ghost,
+                        onPress: busy.value
+                            ? null
+                            : () => showBejelujorHistorySheet(
+                                context: context,
+                                ref: ref,
+                                treeId: treeId,
+                                entity: 'person',
+                                entityId: person.id,
+                                onRestored: onChanged,
+                              ),
+                        child: Text(l10n.bejelujorHistoryTitle),
+                      ),
+                    if (graph.tree.storageMode == BejelujorStorageMode.online)
+                      const Gap(8),
+                    FButton(
+                      onPress: busy.value ? null : save,
+                      prefix: busy.value
+                          ? const FCircularProgress()
+                          : null,
+                      child: Text(l10n.bejelujorSave),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-      ),
     );
   }
 }
@@ -616,6 +1255,11 @@ extension _PersonCopy on BejelujorPerson {
     id: id,
     treeId: treeId,
     name: name,
+    given: given,
+    surname: surname,
+    prefix: prefix,
+    suffix: suffix,
+    nickname: nickname,
     sex: sex,
     isLiving: isLiving,
     notes: notes,
@@ -623,6 +1267,11 @@ extension _PersonCopy on BejelujorPerson {
     layoutDy: layoutDy,
     updatedAt: updatedAt,
   );
+}
+
+String? _trimOrNull(String raw) {
+  final text = raw.trim();
+  return text.isEmpty ? null : text;
 }
 
 String _sexLabel(AppLocalizations l10n, BejelujorSex sex) {
@@ -635,57 +1284,293 @@ String _sexLabel(AppLocalizations l10n, BejelujorSex sex) {
 
 bool _startsLiving(BejelujorPerson person, BejelujorEvent? death) {
   if (person.isLiving != null) return person.isLiving!;
-  final date = death?.dateText?.trim() ?? '';
+  final date =
+      death?.structuredDate.primaryIso()?.trim() ??
+      death?.dateText?.trim() ??
+      '';
   final place = death?.place?.trim() ?? '';
   return date.isEmpty && place.isEmpty;
 }
 
-enum _AlbumPhotoAction { setPrimary, delete }
+enum _AlbumPhotoAction { setPrimary, editMeta, editTags, delete }
 
-/// Satu pasangan: switch bercerai, lalu tanggal dan tempat nikah.
+/// Pilih orang yang ada di foto (tanpa bbox; bbox menyusul di lightbox).
+class _MediaTagPickerSheet extends HookWidget {
+  const _MediaTagPickerSheet({
+    required this.title,
+    required this.saveLabel,
+    required this.cancelLabel,
+    required this.graph,
+    required this.persons,
+    required this.initialSelected,
+  });
+
+  final String title;
+  final String saveLabel;
+  final String cancelLabel;
+  final BejelujorGraphSnapshot graph;
+  final List<BejelujorPerson> persons;
+  final Set<String> initialSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = useState<Set<String>>({...initialSelected});
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.7;
+    final scroll = useScrollController();
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom + keyboard),
+      child: SizedBox(
+        height: maxHeight,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: context.theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const Gap(8),
+            Expanded(
+              child: FTileGroup.builder(
+                scrollController: scroll,
+                count: persons.length,
+                tileBuilder: (context, index) {
+                  final p = persons[index];
+                  final on = selected.value.contains(p.id);
+                  return BejelujorPersonTile(
+                    graph: graph,
+                    person: p,
+                    selected: on,
+                    style: BejelujorPersonListCompact.searchTileStyleDelta(),
+                    onPress: () {
+                      final next = {...selected.value};
+                      if (on) {
+                        next.remove(p.id);
+                      } else {
+                        next.add(p.id);
+                      }
+                      selected.value = next;
+                    },
+                  );
+                },
+              ),
+            ),
+            const Gap(8),
+            FButton(
+              onPress: () => Navigator.pop(context, selected.value),
+              child: Text(saveLabel),
+            ),
+            const Gap(8),
+            FButton(
+              variant: FButtonVariant.ghost,
+              onPress: () => Navigator.pop(context),
+              child: Text(cancelLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu pasangan: status kawin + cara kawin via bottomsheet, lalu tanggal/tempat.
 class _SpouseRow extends HookWidget {
   const _SpouseRow({
     super.key,
     required this.l10n,
     required this.name,
     required this.divorced,
+    required this.marriageKind,
     required this.enabled,
     required this.marriage,
     required this.onDivorcedChanged,
+    required this.onMarriageKindChanged,
     required this.bind,
+    required this.treeId,
   });
 
   final AppLocalizations l10n;
   final String name;
   final bool divorced;
+  final BejelujorMarriageKind? marriageKind;
   final bool enabled;
   final BejelujorEvent? marriage;
   final ValueChanged<bool> onDivorcedChanged;
-  final void Function(String Function() date, String Function() place) bind;
+  final ValueChanged<BejelujorMarriageKind?> onMarriageKindChanged;
+  final void Function(
+    BejelujorEventDate Function() date,
+    BejelujorPlaceValue Function() place,
+  )
+  bind;
+  final String treeId;
+
+  String _kindLabel(BejelujorMarriageKind? kind) => switch (kind) {
+    BejelujorMarriageKind.resmi => l10n.bejelujorMarriageKindResmi,
+    BejelujorMarriageKind.adat => l10n.bejelujorMarriageKindAdat,
+    BejelujorMarriageKind.siri => l10n.bejelujorMarriageKindSiri,
+    BejelujorMarriageKind.kawinLari => l10n.bejelujorMarriageKindKawinLari,
+    BejelujorMarriageKind.tidakTercatat =>
+      l10n.bejelujorMarriageKindTidakTercatat,
+    null => l10n.bejelujorMarriageKindUnset,
+  };
+
+  Future<void> _pickStatus(BuildContext context) async {
+    if (!enabled) return;
+    final picked = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.bejelujorSpouseStatusTitle),
+                    subtitle: Text(name),
+                  ),
+                  FTile(
+                    title: Text(l10n.bejelujorSpouseStatusMarried),
+                    suffix: divorced
+                        ? null
+                        : Icon(
+                            FLucideIcons.check,
+                            size: 18,
+                            color: sheetContext.theme.colors.primary,
+                          ),
+                    onPress: () => Navigator.pop(sheetContext, false),
+                  ),
+                  FTile(
+                    title: Text(l10n.bejelujorDivorced),
+                    suffix: divorced
+                        ? Icon(
+                            FLucideIcons.check,
+                            size: 18,
+                            color: sheetContext.theme.colors.primary,
+                          )
+                        : null,
+                    onPress: () => Navigator.pop(sheetContext, true),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (picked == null || picked == divorced) return;
+    onDivorcedChanged(picked);
+  }
+
+  Future<void> _pickMarriageKind(BuildContext context) async {
+    if (!enabled) return;
+    // Sentinel: bottomsheet tidak bisa bedakan null (batal) vs unset.
+    const unsetSentinel = Object();
+    final picked = await showModalBottomSheet<Object?>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+        Widget check(bool selected) => selected
+            ? Icon(
+                FLucideIcons.check,
+                size: 18,
+                color: sheetContext.theme.colors.primary,
+              )
+            : const SizedBox.shrink();
+        return Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.bejelujorMarriageKindTitle),
+                    subtitle: Text(name),
+                  ),
+                  FTile(
+                    title: Text(l10n.bejelujorMarriageKindUnset),
+                    suffix: check(marriageKind == null),
+                    onPress: () => Navigator.pop(sheetContext, unsetSentinel),
+                  ),
+                  for (final kind in BejelujorMarriageKind.values)
+                    FTile(
+                      title: Text(_kindLabel(kind)),
+                      suffix: check(marriageKind == kind),
+                      onPress: () => Navigator.pop(sheetContext, kind),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (picked == null) return;
+    final next = identical(picked, unsetSentinel)
+        ? null
+        : picked as BejelujorMarriageKind;
+    if (next == marriageKind) return;
+    onMarriageKindChanged(next);
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final dateRead = useRef<String Function()>(() => marriage?.dateText ?? '');
-    final placeCtrl = useTextEditingController(text: marriage?.place ?? '');
-    bind(() => dateRead.value(), () => placeCtrl.text);
+    final dateRead = useRef<BejelujorEventDate Function()>(
+      () => marriage?.structuredDate ?? const BejelujorEventDate(),
+    );
+    final place = useState(
+      BejelujorPlaceValue(
+        text: marriage?.place ?? '',
+        placeId: marriage?.placeId,
+      ),
+    );
+    bind(() => dateRead.value(), () => place.value);
+    final statusLabel = divorced
+        ? l10n.bejelujorDivorced
+        : l10n.bejelujorSpouseStatusMarried;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Text(name, style: theme.typography.body.sm),
+          const Gap(4),
+          FTileGroup(
             children: [
-              Expanded(child: Text(name, style: theme.typography.body.sm)),
-              const Gap(8),
-              Text(l10n.bejelujorDivorced, style: theme.typography.body.sm),
-              const Gap(8),
-              FSwitch(
-                semanticsLabel: l10n.bejelujorDivorced,
-                value: divorced,
+              FTile(
+                title: Text(l10n.bejelujorSpouseStatusTitle),
+                subtitle: Text(statusLabel),
                 enabled: enabled,
-                onChange: onDivorcedChanged,
+                suffix: Icon(
+                  FLucideIcons.chevronRight,
+                  size: 16,
+                  color: theme.colors.mutedForeground,
+                ),
+                onPress: enabled ? () => _pickStatus(context) : null,
+              ),
+              FTile(
+                title: Text(l10n.bejelujorMarriageKindTitle),
+                subtitle: Text(_kindLabel(marriageKind)),
+                enabled: enabled,
+                suffix: Icon(
+                  FLucideIcons.chevronRight,
+                  size: 16,
+                  color: theme.colors.mutedForeground,
+                ),
+                onPress: enabled ? () => _pickMarriageKind(context) : null,
               ),
             ],
           ),
@@ -699,18 +1584,19 @@ class _SpouseRow extends HookWidget {
           ),
           const Gap(4),
           BejelujorEventDateField(
-            initialText: marriage?.dateText,
+            initial:
+                marriage?.structuredDate ?? const BejelujorEventDate(),
             enabled: enabled,
             hint: l10n.bejelujorEventDateHint,
             bind: (read) => dateRead.value = read,
           ),
           const Gap(4),
-          FTextField(
-            control: FTextFieldControl.managed(
-              controller: placeCtrl,
-              onChange: (_) {},
-            ),
+          BejelujorPlaceField(
+            treeId: treeId,
+            initial: place.value,
+            enabled: enabled,
             hint: l10n.bejelujorEventPlaceHint,
+            onChanged: (v) => place.value = v,
           ),
         ],
       ),
@@ -888,4 +1774,839 @@ String _contactKindLabel(AppLocalizations l10n, BejelujorContactKind kind) {
     BejelujorContactKind.website => l10n.bejelujorContactWebsite,
     BejelujorContactKind.other => l10n.bejelujorContactOther,
   };
+}
+
+/// Editor petuturan panggilan kekerabatan Sambas (Paklong, Maklong, dsb.).
+/// Multi-baris free text. Hanya tampil di detail orang; tidak pernah di
+/// kartu kanvas (tree node card). Pola identik `_ContactEditor` tapi tanpa
+/// jenis - hanya nilai teks, tanpa cap panjang (server cap 60).
+class _AppellationEditor extends HookWidget {
+  const _AppellationEditor({
+    required this.l10n,
+    required this.initial,
+    required this.enabled,
+    required this.bind,
+  });
+
+  final AppLocalizations l10n;
+  final List<BejelujorAppellation> initial;
+  final bool enabled;
+  final void Function(List<String> Function() read) bind;
+
+  @override
+  Widget build(BuildContext context) {
+    final controllers = useRef<List<TextEditingController>?>(null);
+    final tick = useState(0);
+    controllers.value ??= [
+      for (final a in initial) TextEditingController(text: a.value),
+    ];
+    useEffect(() {
+      return () {
+        for (final c in controllers.value ?? const <TextEditingController>[]) {
+          c.dispose();
+        }
+      };
+    }, const []);
+
+    bind(() => [for (final c in controllers.value!) c.text]);
+
+    final theme = context.theme;
+    final rows = controllers.value!;
+    final generation = tick.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          key: ValueKey('bejelujor-appellations-$generation'),
+          l10n.bejelujorAppellationsSection,
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        Text(
+          l10n.bejelujorAppellationsHint,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        for (final controller in rows) ...[
+          const Gap(8),
+          Row(
+            children: [
+              Expanded(
+                child: FTextField(
+                  enabled: enabled,
+                  control: FTextFieldControl.managed(
+                    controller: controller,
+                    onChange: (_) {},
+                  ),
+                  hint: l10n.bejelujorAppellationsValueHint,
+                ),
+              ),
+              const Gap(8),
+              Semantics(
+                button: true,
+                label: l10n.bejelujorAppellationsRemove,
+                child: GestureDetector(
+                  onTap: enabled
+                      ? () {
+                          controller.dispose();
+                          controllers.value = [
+                            for (final row in rows)
+                              if (!identical(row, controller)) row,
+                          ];
+                          tick.value++;
+                        }
+                      : null,
+                  child: Icon(
+                    FLucideIcons.trash2,
+                    size: 18,
+                    color: theme.colors.destructive,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+        const Gap(8),
+        FButton(
+          variant: FButtonVariant.ghost,
+          onPress: enabled
+              ? () {
+                  controllers.value = [...rows, TextEditingController()];
+                  tick.value++;
+                }
+              : null,
+          child: Text(l10n.bejelujorAppellationsAdd),
+        ),
+      ],
+    );
+  }
+}
+
+class _TitleDraft {
+  _TitleDraft({
+    this.id,
+    required String title,
+    String? grantedBy,
+    String? note,
+    BejelujorEventDate? date,
+  }) : titleCtrl = TextEditingController(text: title),
+       grantedByCtrl = TextEditingController(text: grantedBy ?? ''),
+       noteCtrl = TextEditingController(text: note ?? ''),
+       date = date ?? const BejelujorEventDate();
+
+  final String? id;
+  final TextEditingController titleCtrl;
+  final TextEditingController grantedByCtrl;
+  final TextEditingController noteCtrl;
+  BejelujorEventDate date;
+  BejelujorEventDate Function()? dateRead;
+
+  void dispose() {
+    titleCtrl.dispose();
+    grantedByCtrl.dispose();
+    noteCtrl.dispose();
+  }
+}
+
+/// Editor gelar adat multi-baris (Phase 6C). Tanpa chip kartu kanvas.
+class _PersonTitleEditor extends HookWidget {
+  const _PersonTitleEditor({
+    required this.l10n,
+    required this.initial,
+    required this.enabled,
+    required this.bind,
+  });
+
+  final AppLocalizations l10n;
+  final List<BejelujorPersonTitle> initial;
+  final bool enabled;
+  final void Function(
+    List<
+      ({
+        String? id,
+        String title,
+        String? grantedBy,
+        String? note,
+        String? dateText,
+        String? dateKind,
+        String? dateFrom,
+        String? dateTo,
+      })
+    >
+    Function()
+    read,
+  )
+  bind;
+
+  @override
+  Widget build(BuildContext context) {
+    final drafts = useRef<List<_TitleDraft>?>(null);
+    final tick = useState(0);
+    drafts.value ??= [
+      for (final t in initial)
+        _TitleDraft(
+          id: t.id,
+          title: t.title,
+          grantedBy: t.grantedBy,
+          note: t.note,
+          date: t.structuredDate,
+        ),
+    ];
+    useEffect(() {
+      return () {
+        for (final d in drafts.value ?? const <_TitleDraft>[]) {
+          d.dispose();
+        }
+      };
+    }, const []);
+
+    bind(() {
+      final rows = drafts.value ?? const <_TitleDraft>[];
+      return [
+        for (final d in rows)
+          () {
+            final date = d.dateRead?.call() ?? d.date;
+            return (
+              id: d.id,
+              title: d.titleCtrl.text,
+              grantedBy: d.grantedByCtrl.text,
+              note: d.noteCtrl.text,
+              dateText: date.dateText,
+              dateKind: date.kind?.wire,
+              dateFrom: date.from,
+              dateTo: date.to,
+            );
+          }(),
+      ];
+    });
+
+    final theme = context.theme;
+    final rows = drafts.value!;
+    final generation = tick.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          key: ValueKey('bejelujor-person-titles-$generation'),
+          l10n.bejelujorPersonTitlesSection,
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        Text(
+          l10n.bejelujorPersonTitlesHint,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        for (final d in rows) ...[
+          const Gap(8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: FTextField(
+                  enabled: enabled,
+                  control: FTextFieldControl.managed(
+                    controller: d.titleCtrl,
+                    onChange: (_) {},
+                  ),
+                  hint: l10n.bejelujorPersonTitlesTitleHint,
+                ),
+              ),
+              const Gap(8),
+              Semantics(
+                button: true,
+                label: l10n.bejelujorPersonTitlesRemove,
+                child: GestureDetector(
+                  onTap: enabled
+                      ? () {
+                          d.dispose();
+                          drafts.value = [
+                            for (final row in rows)
+                              if (!identical(row, d)) row,
+                          ];
+                          tick.value++;
+                        }
+                      : null,
+                  child: Icon(
+                    FLucideIcons.trash2,
+                    size: 18,
+                    color: theme.colors.destructive,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Gap(4),
+          FTextField(
+            enabled: enabled,
+            control: FTextFieldControl.managed(
+              controller: d.grantedByCtrl,
+              onChange: (_) {},
+            ),
+            hint: l10n.bejelujorPersonTitlesGrantedByHint,
+          ),
+          const Gap(4),
+          FTextField(
+            enabled: enabled,
+            control: FTextFieldControl.managed(
+              controller: d.noteCtrl,
+              onChange: (_) {},
+            ),
+            hint: l10n.bejelujorPersonTitlesNoteHint,
+          ),
+          const Gap(4),
+          BejelujorEventDateField(
+            initial: d.date,
+            enabled: enabled,
+            hint: l10n.bejelujorEventDateHint,
+            bind: (read) => d.dateRead = read,
+          ),
+        ],
+        const Gap(8),
+        FButton(
+          variant: FButtonVariant.ghost,
+          onPress: enabled
+              ? () {
+                  drafts.value = [...rows, _TitleDraft(title: '')];
+                  tick.value++;
+                }
+              : null,
+          child: Text(l10n.bejelujorPersonTitlesAdd),
+        ),
+      ],
+    );
+  }
+}
+
+class _ClanLinkDraft {
+  _ClanLinkDraft({
+    this.id,
+    required this.clanId,
+    required this.clanName,
+    required this.acquiredKind,
+  });
+
+  final String? id;
+  final String clanId;
+  final String clanName;
+  BejelujorClanAcquiredKind acquiredKind;
+}
+
+/// Editor link marga (Phase 6D): pilih/buat katalog + jenis perolehan.
+class _PersonClanEditor extends HookConsumerWidget {
+  const _PersonClanEditor({
+    required this.l10n,
+    required this.treeId,
+    required this.initial,
+    required this.availableClans,
+    required this.enabled,
+    required this.bind,
+  });
+
+  final AppLocalizations l10n;
+  final String treeId;
+  final List<BejelujorPersonClan> initial;
+  final List<BejelujorClan> availableClans;
+  final bool enabled;
+  final void Function(
+    List<
+      ({
+        String? id,
+        String clanId,
+        BejelujorClanAcquiredKind acquiredKind,
+      })
+    >
+    Function()
+    read,
+  )
+  bind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final drafts = useRef<List<_ClanLinkDraft>?>(null);
+    final catalog = useRef<List<BejelujorClan>?>(null);
+    final tick = useState(0);
+    catalog.value ??= [...availableClans];
+    drafts.value ??= [
+      for (final link in initial)
+        _ClanLinkDraft(
+          id: link.id,
+          clanId: link.clanId,
+          clanName: _clanNameOf(catalog.value!, link.clanId),
+          acquiredKind: link.acquiredKind,
+        ),
+    ];
+
+    bind(() {
+      final rows = drafts.value ?? const <_ClanLinkDraft>[];
+      return [
+        for (final d in rows)
+          (id: d.id, clanId: d.clanId, acquiredKind: d.acquiredKind),
+      ];
+    });
+
+    Future<BejelujorClan?> pickOrCreateClan() async {
+      final clans = catalog.value!;
+      final choice = await showModalBottomSheet<Object>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+            child: FTileGroup(
+              children: [
+                FTile(title: Text(l10n.bejelujorClanPickTitle)),
+                for (final clan in clans)
+                  FTile(
+                    title: Text(clan.name),
+                    onPress: () => Navigator.pop(sheetContext, clan),
+                  ),
+                FTile(
+                  title: Text(l10n.bejelujorClanCreate),
+                  onPress: () => Navigator.pop(sheetContext, 'create'),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      if (choice == null) return null;
+      if (choice is BejelujorClan) return choice;
+      if (choice != 'create') return null;
+
+      if (!context.mounted) return null;
+      final nameCtrl = TextEditingController();
+      try {
+        final created = await showModalBottomSheet<bool>(
+          context: context,
+          useRootNavigator: true,
+          isScrollControlled: true,
+          builder: (sheetContext) {
+            final insets = MediaQuery.of(sheetContext).viewInsets;
+            final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                12,
+                8,
+                12,
+                8 + bottom + insets.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FTileGroup(
+                    children: [
+                      FTile(title: Text(l10n.bejelujorClanCreate)),
+                    ],
+                  ),
+                  const Gap(8),
+                  FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: nameCtrl,
+                      onChange: (_) {},
+                    ),
+                    hint: l10n.bejelujorClanNameHint,
+                  ),
+                  const Gap(8),
+                  FButton(
+                    onPress: () => Navigator.pop(sheetContext, true),
+                    child: Text(l10n.bejelujorSave),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+        if (created != true) return null;
+        final name = nameCtrl.text.trim();
+        if (name.isEmpty) return null;
+        final repo = await ref.read(bejelujorRepositoryProvider.future);
+        final clan = await repo.createClan(treeId: treeId, name: name);
+        catalog.value = [...catalog.value!, clan];
+        return clan;
+      } finally {
+        nameCtrl.dispose();
+      }
+    }
+
+    Future<BejelujorClanAcquiredKind?> pickAcquiredKind() async {
+      return showModalBottomSheet<BejelujorClanAcquiredKind>(
+        context: context,
+        useRootNavigator: true,
+        builder: (sheetContext) {
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+            child: FTileGroup(
+              children: [
+                FTile(title: Text(l10n.bejelujorClanAcquiredTitle)),
+                for (final kind in BejelujorClanAcquiredKind.values)
+                  FTile(
+                    title: Text(_clanAcquiredLabel(l10n, kind)),
+                    onPress: () => Navigator.pop(sheetContext, kind),
+                  ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+
+    Future<void> addLink() async {
+      final clan = await pickOrCreateClan();
+      if (clan == null || !context.mounted) return;
+      final kind = await pickAcquiredKind();
+      if (kind == null || !context.mounted) return;
+      drafts.value = [
+        ...drafts.value!,
+        _ClanLinkDraft(
+          clanId: clan.id,
+          clanName: clan.name,
+          acquiredKind: kind,
+        ),
+      ];
+      tick.value++;
+    }
+
+    final theme = context.theme;
+    final rows = drafts.value!;
+    final generation = tick.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          key: ValueKey('bejelujor-person-clans-$generation'),
+          l10n.bejelujorClansSection,
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        Text(
+          l10n.bejelujorClansHint,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        for (var i = 0; i < rows.length; i++) ...[
+          const Gap(8),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      rows[i].clanName,
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      _clanAcquiredLabel(l10n, rows[i].acquiredKind),
+                      style: theme.typography.body.xs.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              FButton(
+                variant: FButtonVariant.ghost,
+                onPress: enabled
+                    ? () {
+                        drafts.value = [
+                          for (var j = 0; j < rows.length; j++)
+                            if (j != i) rows[j],
+                        ];
+                        tick.value++;
+                      }
+                    : null,
+                child: Text(l10n.bejelujorClansRemove),
+              ),
+            ],
+          ),
+        ],
+        const Gap(8),
+        FButton(
+          variant: FButtonVariant.ghost,
+          onPress: enabled ? addLink : null,
+          child: Text(l10n.bejelujorClansAdd),
+        ),
+      ],
+    );
+  }
+}
+
+String _clanNameOf(List<BejelujorClan> clans, String clanId) {
+  for (final c in clans) {
+    if (c.id == clanId) return c.name;
+  }
+  return clanId;
+}
+
+String _clanAcquiredLabel(
+  AppLocalizations l10n,
+  BejelujorClanAcquiredKind kind,
+) => switch (kind) {
+  BejelujorClanAcquiredKind.birth => l10n.bejelujorClanAcquiredBirth,
+  BejelujorClanAcquiredKind.marriage => l10n.bejelujorClanAcquiredMarriage,
+  BejelujorClanAcquiredKind.adoption => l10n.bejelujorClanAcquiredAdoption,
+};
+
+enum _LifePreset { graduation, occupation, award, other }
+
+class _LifeDraft {
+  _LifeDraft({
+    this.id,
+    required this.type,
+    required this.preset,
+    required String title,
+    BejelujorEventDate? date,
+    BejelujorPlaceValue? place,
+  }) : titleCtrl = TextEditingController(text: title),
+       date = date ?? const BejelujorEventDate(),
+       place = place ?? const BejelujorPlaceValue(text: '');
+
+  final String? id;
+  BejelujorEventType type;
+  _LifePreset preset;
+  final TextEditingController titleCtrl;
+  BejelujorEventDate date;
+  BejelujorPlaceValue place;
+  BejelujorEventDate Function()? dateRead;
+
+  void dispose() => titleCtrl.dispose();
+}
+
+/// Peristiwa hidup multi-baris (GEDCOM GRAD / OCCU / EVEN).
+class _LifeEventEditor extends HookWidget {
+  const _LifeEventEditor({
+    required this.l10n,
+    required this.treeId,
+    required this.initial,
+    required this.enabled,
+    required this.bind,
+  });
+
+  final AppLocalizations l10n;
+  final String treeId;
+  final List<BejelujorEvent> initial;
+  final bool enabled;
+  final void Function(
+    List<
+      ({
+        String? id,
+        BejelujorEventType type,
+        String? title,
+        String? dateText,
+        String? dateKind,
+        String? dateFrom,
+        String? dateTo,
+        String? place,
+        String? placeId,
+      })
+    >
+    Function(),
+  )
+  bind;
+
+  static _LifePreset _presetOf(BejelujorEvent e) {
+    if (e.type == BejelujorEventType.graduation) {
+      return _LifePreset.graduation;
+    }
+    if (e.type == BejelujorEventType.occupation) {
+      return _LifePreset.occupation;
+    }
+    final t = e.title?.trim().toLowerCase() ?? '';
+    if (t == 'award' || t == 'penghargaan') return _LifePreset.award;
+    return _LifePreset.other;
+  }
+
+  static String _label(AppLocalizations l10n, _LifePreset p) => switch (p) {
+    _LifePreset.graduation => l10n.bejelujorEventGraduation,
+    _LifePreset.occupation => l10n.bejelujorEventOccupation,
+    _LifePreset.award => l10n.bejelujorEventAward,
+    _LifePreset.other => l10n.bejelujorEventOther,
+  };
+
+  static String _titleHint(AppLocalizations l10n, _LifePreset p) => switch (p) {
+    _LifePreset.graduation => l10n.bejelujorLifeEventTitleHintGrad,
+    _LifePreset.occupation => l10n.bejelujorLifeEventTitleHintOccu,
+    _LifePreset.award || _LifePreset.other =>
+      l10n.bejelujorLifeEventTitleHintEven,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final tick = useState(0);
+    final drafts = useRef<List<_LifeDraft>?>(null);
+    drafts.value ??= [
+      for (final e in initial)
+        _LifeDraft(
+          id: e.id,
+          type: e.type,
+          preset: _presetOf(e),
+          title: e.title ?? '',
+          date: e.structuredDate,
+          place: BejelujorPlaceValue(text: e.place ?? '', placeId: e.placeId),
+        ),
+    ];
+    useEffect(() {
+      return () {
+        for (final d in drafts.value ?? const <_LifeDraft>[]) {
+          d.dispose();
+        }
+      };
+    }, const []);
+
+    bind(() {
+      return [
+        for (final d in drafts.value ?? const <_LifeDraft>[])
+          (
+            id: d.id,
+            type: d.type,
+            title: d.titleCtrl.text.trim().isEmpty
+                ? null
+                : d.titleCtrl.text.trim(),
+            dateText: (d.dateRead?.call() ?? d.date).dateText,
+            dateKind: (d.dateRead?.call() ?? d.date).kind?.wire,
+            dateFrom: (d.dateRead?.call() ?? d.date).from,
+            dateTo: (d.dateRead?.call() ?? d.date).to,
+            place: d.place.text,
+            placeId: d.place.placeId,
+          ),
+      ];
+    });
+
+    Future<void> addRow() async {
+      final picked = await showModalBottomSheet<_LifePreset>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (ctx) => Padding(
+          padding: MediaQuery.of(ctx).viewInsets,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(title: Text(l10n.bejelujorLifeEventsPickType)),
+                  for (final p in _LifePreset.values)
+                    FTile(
+                      title: Text(_label(l10n, p)),
+                      onPress: () => Navigator.pop(ctx, p),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+      if (picked == null) return;
+      final type = switch (picked) {
+        _LifePreset.graduation => BejelujorEventType.graduation,
+        _LifePreset.occupation => BejelujorEventType.occupation,
+        _LifePreset.award || _LifePreset.other => BejelujorEventType.even,
+      };
+      final title = picked == _LifePreset.award ? 'Award' : '';
+      drafts.value = [
+        ...?drafts.value,
+        _LifeDraft(type: type, preset: picked, title: title),
+      ];
+      tick.value++;
+    }
+
+    final rows = drafts.value ?? const <_LifeDraft>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.bejelujorLifeEventsSection,
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const Gap(4),
+        Text(
+          l10n.bejelujorLifeEventsHint,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        for (final d in rows) ...[
+          const Gap(8),
+          Text(
+            _label(l10n, d.preset),
+            style: theme.typography.body.xs.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const Gap(4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: FTextField(
+                  enabled: enabled,
+                  control: FTextFieldControl.managed(
+                    controller: d.titleCtrl,
+                    onChange: (_) {},
+                  ),
+                  hint: _titleHint(l10n, d.preset),
+                ),
+              ),
+              const Gap(8),
+              Semantics(
+                button: true,
+                label: l10n.bejelujorLifeEventsRemove,
+                child: GestureDetector(
+                  onTap: enabled
+                      ? () {
+                          d.dispose();
+                          drafts.value = [
+                            for (final row in rows)
+                              if (!identical(row, d)) row,
+                          ];
+                          tick.value++;
+                        }
+                      : null,
+                  child: Icon(
+                    FLucideIcons.trash2,
+                    size: 18,
+                    color: theme.colors.destructive,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Gap(4),
+          BejelujorEventDateField(
+            initial: d.date,
+            enabled: enabled,
+            hint: l10n.bejelujorEventDateHint,
+            bind: (read) => d.dateRead = read,
+          ),
+          const Gap(4),
+          BejelujorPlaceField(
+            treeId: treeId,
+            initial: d.place,
+            enabled: enabled,
+            hint: l10n.bejelujorEventPlaceHint,
+            onChanged: (v) => d.place = v,
+          ),
+        ],
+        const Gap(8),
+        FButton(
+          variant: FButtonVariant.ghost,
+          onPress: enabled ? addRow : null,
+          child: Text(l10n.bejelujorLifeEventsAdd),
+        ),
+      ],
+    );
+  }
 }

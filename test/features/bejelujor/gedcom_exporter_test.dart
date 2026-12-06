@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/gedcom_exporter.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/gedcom_share_filename.dart';
 import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_models.dart';
+import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_transfer_format.dart';
 
 void main() {
   test('header mengikuti susunan MyFamilyTree', () {
@@ -214,6 +215,15 @@ void main() {
         hash: 'ff00',
       ),
       'A_B_C_ana_ff00.ged',
+    );
+    expect(
+      bejelujorGedcomShareFileName(
+        treeTitle: 'Keluarga',
+        username: 'ibnu',
+        hash: 'ab12cd34',
+        format: BejelujorTransferFormat.gedjson,
+      ),
+      'Keluarga_ibnu_ab12cd34.json',
     );
   });
 }

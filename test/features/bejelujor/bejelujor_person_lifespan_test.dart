@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_models.dart';
 import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_person_lifespan.dart';
 
 void main() {
@@ -22,5 +23,43 @@ void main() {
       ),
       80,
     );
+  });
+
+  test('sibling sort: tua di kiri, tanpa lahir di kanan', () {
+    BejelujorEvent birth(String id, {String? from, String? text}) =>
+        BejelujorEvent(
+          id: id,
+          treeId: 't',
+          personId: id,
+          type: BejelujorEventType.birth,
+          dateFrom: from,
+          dateKind: from == null ? null : BejelujorDateKind.exact,
+          dateText: text,
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        );
+
+    final older = bejelujorCanvasSiblingSortKey(
+      personId: 'a',
+      name: 'Zul',
+      birth: birth('a', from: '1950-01-01'),
+    );
+    final younger = bejelujorCanvasSiblingSortKey(
+      personId: 'b',
+      name: 'Ana',
+      birth: birth('b', from: '1980-06-15'),
+    );
+    final unknown = bejelujorCanvasSiblingSortKey(
+      personId: 'c',
+      name: 'Budi',
+      birth: null,
+    );
+    final yearOnly = bejelujorCanvasSiblingSortKey(
+      personId: 'd',
+      name: 'Cici',
+      birth: birth('d', text: '1970'),
+    );
+
+    final keys = [younger, unknown, older, yearOnly]..sort();
+    expect(keys, [older, yearOnly, younger, unknown]);
   });
 }

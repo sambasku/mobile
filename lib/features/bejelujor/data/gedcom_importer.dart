@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart';
 import 'package:ulid/ulid.dart';
 
 import '../domain/bejelujor_graph_rules.dart';
@@ -90,6 +90,15 @@ class GedcomImporter {
           personsAdded++;
           await _insertPersonFacts(txn, id, personId, person, now);
         }
+        final resolvedPersonId = xrefToId[person.xref]!;
+        await _insertPersonExtensions(
+          txn,
+          treeId: id,
+          personId: resolvedPersonId,
+          person: person,
+          now: now,
+          fillOnly: existingId != null,
+        );
         seenPersons++;
         if (onPersonProgress != null &&
             (seenPersons == totalPersons || seenPersons % 40 == 0)) {
@@ -290,6 +299,144 @@ class GedcomImporter {
     }
   }
 
+  /// Gelar / marga / media metadata dari tag `_SAMBASKU_*` (Phase 7B).
+  Future<void> _insertPersonExtensions(
+    Transaction txn, {
+    required String treeId,
+    required String personId,
+    required GedcomDraftPerson person,
+    required String now,
+    required bool fillOnly,
+  }) async {
+    var titleOrder = 0;
+    if (fillOnly) {
+      final existing = await txn.query(
+        'person_titles',
+        columns: ['title'],
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [personId],
+      );
+      titleOrder = existing.length;
+      final have = {
+        for (final row in existing) row['title']!.toString().toLowerCase(),
+      };
+      for (final title in person.titles) {
+        if (!have.add(title.title.toLowerCase())) continue;
+        await txn.insert('person_titles', {
+          'id': _newId(),
+          'tree_id': treeId,
+          'person_id': personId,
+          'title': title.title,
+          'granted_by': title.grantedBy,
+          'note': title.note,
+          'date_text': title.dateText,
+          'sort_order': titleOrder,
+          'updated_at': now,
+        });
+        titleOrder++;
+      }
+    } else {
+      for (final title in person.titles) {
+        await txn.insert('person_titles', {
+          'id': _newId(),
+          'tree_id': treeId,
+          'person_id': personId,
+          'title': title.title,
+          'granted_by': title.grantedBy,
+          'note': title.note,
+          'date_text': title.dateText,
+          'sort_order': titleOrder,
+          'updated_at': now,
+        });
+        titleOrder++;
+      }
+    }
+
+    final clanNameToId = <String, String>{};
+    final clanRows = await txn.query(
+      'clans',
+      columns: ['id', 'name'],
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+    );
+    for (final row in clanRows) {
+      clanNameToId[row['name']!.toString().toLowerCase()] = row['id']!
+          .toString();
+    }
+
+    final existingClanLinks = fillOnly
+        ? await txn.query(
+            'person_clans',
+            columns: ['clan_id'],
+            where: 'person_id = ? AND deleted_at IS NULL',
+            whereArgs: [personId],
+          )
+        : const <Map<String, Object?>>[];
+    final haveClan = {
+      for (final row in existingClanLinks) row['clan_id']!.toString(),
+    };
+    var clanOrder = haveClan.length;
+    for (final link in person.clans) {
+      final key = link.name.toLowerCase();
+      var clanId = clanNameToId[key];
+      if (clanId == null) {
+        clanId = _newId();
+        await txn.insert('clans', {
+          'id': clanId,
+          'tree_id': treeId,
+          'name': link.name,
+          'updated_at': now,
+        });
+        clanNameToId[key] = clanId;
+      }
+      if (!haveClan.add(clanId)) continue;
+      await txn.insert('person_clans', {
+        'id': _newId(),
+        'tree_id': treeId,
+        'person_id': personId,
+        'clan_id': clanId,
+        'acquired_kind': link.acquiredKind.wire,
+        'sort_order': clanOrder,
+        'updated_at': now,
+      });
+      clanOrder++;
+    }
+
+    final existingRemote = fillOnly
+        ? {
+            for (final row in await txn.query(
+              'media',
+              columns: ['remote_url'],
+              where:
+                  'person_id = ? AND deleted_at IS NULL AND remote_url IS NOT NULL',
+              whereArgs: [personId],
+            ))
+              row['remote_url']!.toString(),
+          }
+        : <String>{};
+    var mediaOrder = existingRemote.length;
+    for (final ref in person.media) {
+      if (!existingRemote.add(ref.remoteUrl)) continue;
+      final mediaId = _newId();
+      await txn.insert('media', {
+        'id': mediaId,
+        'tree_id': treeId,
+        'person_id': personId,
+        // ponytail: sentinel non-file; gallery skips missing paths.
+        'local_path': '__gedcom_remote__/$mediaId',
+        'mime': ref.mime,
+        'sort_order': mediaOrder,
+        'is_primary': mediaOrder == 0 ? 1 : 0,
+        'kind': BejelujorMediaKind.image.wire,
+        'upload_state': BejelujorMediaUploadState.uploaded.wire,
+        'remote_url': ref.remoteUrl,
+        'created_at': now,
+        'updated_at': now,
+      });
+      mediaOrder++;
+    }
+  }
+
   Future<int> _applyFamily(
     Transaction txn, {
     required String treeId,
@@ -329,6 +476,7 @@ class GedcomImporter {
           'partner1_id': partner1,
           'partner2_id': partner2,
           'relation_status': family.divorced ? 'divorced' : null,
+          'marriage_kind': family.marriageKind?.wire,
           'updated_at': now,
         });
         families.add(
@@ -338,6 +486,7 @@ class GedcomImporter {
             partner1Id: partner1,
             partner2Id: partner2,
             relationStatus: family.divorced ? 'divorced' : null,
+            marriageKind: family.marriageKind,
             updatedAt: now,
           ),
         );
@@ -347,6 +496,7 @@ class GedcomImporter {
           'id': familyId,
           'tree_id': treeId,
           'partner1_id': partner1,
+          'marriage_kind': family.marriageKind?.wire,
           'updated_at': now,
         });
         families.add(
@@ -354,16 +504,24 @@ class GedcomImporter {
             id: familyId,
             treeId: treeId,
             partner1Id: partner1,
+            marriageKind: family.marriageKind,
             updatedAt: now,
           ),
         );
-      } else if (family.divorced) {
-        await txn.update(
-          'families',
-          {'relation_status': 'divorced', 'updated_at': now},
-          where: 'id = ?',
-          whereArgs: [familyId],
-        );
+      } else {
+        final patch = <String, Object?>{'updated_at': now};
+        if (family.divorced) patch['relation_status'] = 'divorced';
+        if (family.marriageKind != null) {
+          patch['marriage_kind'] = family.marriageKind!.wire;
+        }
+        if (patch.length > 1) {
+          await txn.update(
+            'families',
+            patch,
+            where: 'id = ?',
+            whereArgs: [familyId],
+          );
+        }
       }
       if (partner2 != null &&
           (family.marriageDate != null || family.marriagePlace != null) &&

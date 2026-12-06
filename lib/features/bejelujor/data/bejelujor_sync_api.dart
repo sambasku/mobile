@@ -19,6 +19,10 @@ class BejelujorSyncSnapshot {
     required this.families,
     required this.familyChildren,
     required this.events,
+    this.appellations = const [],
+    this.personTitles = const [],
+    this.clans = const [],
+    this.personClans = const [],
   });
 
   /// Berisi `id` dan `title`.
@@ -28,12 +32,28 @@ class BejelujorSyncSnapshot {
   final List<Map<String, Object?>> familyChildren;
   final List<Map<String, Object?>> events;
 
+  /// Petuturan panggilan kekerabatan. Opsional di API (default kosong).
+  final List<Map<String, Object?>> appellations;
+
+  /// Gelar adat (Phase 6C). Opsional di API (default kosong).
+  final List<Map<String, Object?>> personTitles;
+
+  /// Katalog marga (Phase 6D). Opsional di API (default kosong).
+  final List<Map<String, Object?>> clans;
+
+  /// Link orang-marga (Phase 6D). Opsional di API (default kosong).
+  final List<Map<String, Object?>> personClans;
+
   Map<String, Object?> toJson() => {
     'tree': tree,
     'persons': persons,
     'families': families,
     'family_children': familyChildren,
     'events': events,
+    'person_appellations': appellations,
+    'person_titles': personTitles,
+    'clans': clans,
+    'person_clans': personClans,
   };
 }
 
@@ -107,16 +127,58 @@ class BejelujorPullResult {
   final Map<String, List<Map<String, Object?>>> rows;
 }
 
+class BejelujorPushConflict {
+  const BejelujorPushConflict({
+    required this.entity,
+    required this.id,
+    required this.mine,
+    required this.theirs,
+  });
+
+  final String entity;
+  final String id;
+  final Map<String, Object?> mine;
+  final Map<String, Object?> theirs;
+}
+
 class BejelujorPushResult {
   const BejelujorPushResult({
     required this.rev,
     required this.applied,
     required this.rejected,
+    this.conflicted = const [],
   });
 
   final int rev;
   final List<String> applied;
   final List<({String opId, String code})> rejected;
+  final List<BejelujorPushConflict> conflicted;
+}
+
+class BejelujorTreeMember {
+  const BejelujorTreeMember({
+    required this.userId,
+    required this.role,
+    required this.joinedAt,
+  });
+
+  final String userId;
+  final String role;
+  final String joinedAt;
+}
+
+class BejelujorTreeInvite {
+  const BejelujorTreeInvite({
+    required this.token,
+    required this.role,
+    required this.expiresAt,
+    required this.url,
+  });
+
+  final String token;
+  final String role;
+  final String expiresAt;
+  final String url;
 }
 
 /// Klien `/api/v1/bejelujor/trees`. Error dipetakan ke [BejelujorSyncException].
@@ -126,7 +188,16 @@ class BejelujorSyncApi {
   final Dio _dio;
 
   static const _base = '/api/v1/bejelujor';
-  static const _tables = ['persons', 'families', 'family_children', 'events'];
+  static const _tables = [
+    'persons',
+    'families',
+    'family_children',
+    'events',
+    'person_appellations',
+    'person_titles',
+    'clans',
+    'person_clans',
+  ];
 
   /// 201 -> rev. 409 `TREE_EXISTS` -> exception (pemilik sama menganggap sukses).
   Future<int> createTree(BejelujorSyncSnapshot snapshot) => _guard(() async {
@@ -163,6 +234,7 @@ class BejelujorSyncApi {
           },
         );
         final data = _data(res);
+        final conflictedRaw = data['conflicted'];
         return BejelujorPushResult(
           rev: (data['rev'] as num).toInt(),
           applied: (data['applied'] as List).cast<String>(),
@@ -170,11 +242,127 @@ class BejelujorSyncApi {
             for (final r in data['rejected'] as List)
               (opId: (r as Map)['op_id'] as String, code: r['code'] as String),
           ],
+          conflicted: [
+            for (final c in (conflictedRaw as List?) ?? const [])
+              BejelujorPushConflict(
+                entity: (c as Map)['entity'] as String,
+                id: c['id'] as String,
+                mine: Map<String, Object?>.from((c['mine'] as Map?) ?? const {}),
+                theirs: Map<String, Object?>.from(
+                  (c['theirs'] as Map?) ?? const {},
+                ),
+              ),
+          ],
         );
       });
 
   Future<void> deleteTree(String treeId) => _guard(() async {
     await _dio.delete<Map<String, dynamic>>('$_base/trees/${_id(treeId)}');
+  });
+
+  Future<List<Map<String, dynamic>>> listHistory(
+    String treeId, {
+    String? entity,
+    String? entityId,
+    int limit = 50,
+  }) => _guard(() async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/history',
+      queryParameters: {
+        'entity': ?entity,
+        'entity_id': ?entityId,
+        'limit': limit,
+      },
+    );
+    final items = _data(res)['items'];
+    if (items is! List) throw BejelujorSyncException('INVALID_RESPONSE');
+    return [
+      for (final raw in items) Map<String, dynamic>.from(raw as Map),
+    ];
+  });
+
+  /// Salinan mandiri di server. Return id + rev pohon baru.
+  Future<({String id, int rev})> forkTree(String treeId) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/fork',
+    );
+    final data = _data(res);
+    return (
+      id: data['id'] as String,
+      rev: (data['rev'] as num).toInt(),
+    );
+  });
+
+  Future<List<BejelujorTreeMember>> listMembers(String treeId) =>
+      _guard(() async {
+        final res = await _dio.get<Map<String, dynamic>>(
+          '$_base/trees/${_id(treeId)}/members',
+        );
+        final members = _data(res)['members'];
+        if (members is! List) throw BejelujorSyncException('INVALID_RESPONSE');
+        return [
+          for (final m in members)
+            BejelujorTreeMember(
+              userId: (m as Map)['user_id'] as String,
+              role: m['role'] as String,
+              joinedAt: m['joined_at'] as String? ?? '',
+            ),
+        ];
+      });
+
+  Future<BejelujorTreeInvite> createInvite({
+    required String treeId,
+    required String role,
+  }) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/invites',
+      data: {'role': role},
+    );
+    final data = _data(res);
+    return BejelujorTreeInvite(
+      token: data['token'] as String,
+      role: data['role'] as String,
+      expiresAt: data['expires_at'] as String,
+      url: data['url'] as String,
+    );
+  });
+
+  Future<({String treeId, String role})> acceptInvite(String token) =>
+      _guard(() async {
+        final res = await _dio.post<Map<String, dynamic>>(
+          '$_base/invites/${_id(token)}/accept',
+        );
+        final data = _data(res);
+        return (
+          treeId: data['tree_id'] as String,
+          role: data['role'] as String,
+        );
+      });
+
+  Future<void> revokeMember({
+    required String treeId,
+    required String userId,
+  }) => _guard(() async {
+    await _dio.delete<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/members/${_id(userId)}',
+    );
+  });
+
+  /// Buat tautan publik (owner). Living dimask kecuali [includeLiving].
+  Future<({String slug, String url, bool includeLiving})> createPublicShare({
+    required String treeId,
+    bool includeLiving = false,
+  }) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/public-shares',
+      data: {'include_living': includeLiving},
+    );
+    final data = _data(res);
+    return (
+      slug: data['slug'] as String,
+      url: data['url'] as String,
+      includeLiving: data['include_living'] == true,
+    );
   });
 
   String _id(String treeId) => Uri.encodeComponent(treeId);

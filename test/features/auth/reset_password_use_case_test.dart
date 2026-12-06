@@ -40,11 +40,6 @@ class _FakeRepo implements AuthRepository {
     List<({String documentType, String documentVersion})>? consents,
   }) async => throw UnimplementedError();
 
-  @override
-  Future<Either<AuthFailure, AuthSession>> loginWithFacebook({
-    required String accessToken,
-    List<({String documentType, String documentVersion})>? consents,
-  }) async => throw UnimplementedError();
 
   @override
   Future<Either<AuthFailure, AuthSession>> loginWithGithub({

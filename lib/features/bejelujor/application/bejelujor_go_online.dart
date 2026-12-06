@@ -60,7 +60,19 @@ class BejelujorGoOnline {
 
     final persons = await raw.query(
       'persons',
-      columns: ['id', 'name', 'sex', 'is_living', 'notes', 'updated_at'],
+      columns: [
+        'id',
+        'name',
+        'given',
+        'surname',
+        'prefix',
+        'suffix',
+        'nickname',
+        'sex',
+        'is_living',
+        'notes',
+        'updated_at',
+      ],
       where: 'tree_id = ? AND deleted_at IS NULL',
       whereArgs: [treeId],
     );
@@ -75,6 +87,7 @@ class BejelujorGoOnline {
         'partner1_id',
         'partner2_id',
         'relation_status',
+        'marriage_kind',
         'updated_at',
       ],
       where: 'tree_id = ? AND deleted_at IS NULL',
@@ -96,8 +109,55 @@ class BejelujorGoOnline {
         'person_id',
         'family_id',
         'type',
+        'title',
         'date_text',
+        'date_kind',
+        'date_from',
+        'date_to',
         'place',
+        'updated_at',
+      ],
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+    );
+    final appellations = await raw.query(
+      'person_appellations',
+      columns: ['id', 'person_id', 'value', 'sort_order', 'updated_at'],
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+    );
+    final personTitles = await raw.query(
+      'person_titles',
+      columns: [
+        'id',
+        'person_id',
+        'title',
+        'granted_by',
+        'note',
+        'sort_order',
+        'date_text',
+        'date_kind',
+        'date_from',
+        'date_to',
+        'updated_at',
+      ],
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+    );
+    final clans = await raw.query(
+      'clans',
+      columns: ['id', 'name', 'updated_at'],
+      where: 'tree_id = ? AND deleted_at IS NULL',
+      whereArgs: [treeId],
+    );
+    final personClans = await raw.query(
+      'person_clans',
+      columns: [
+        'id',
+        'person_id',
+        'clan_id',
+        'acquired_kind',
+        'sort_order',
         'updated_at',
       ],
       where: 'tree_id = ? AND deleted_at IS NULL',
@@ -110,6 +170,10 @@ class BejelujorGoOnline {
       families: families,
       familyChildren: children,
       events: events,
+      appellations: appellations,
+      personTitles: personTitles,
+      clans: clans,
+      personClans: personClans,
     );
   }
 }

@@ -13,6 +13,7 @@ import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
+import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/culinary_contribution_api.dart';
 import '../providers/cuisine_providers.dart';
@@ -215,15 +216,6 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
       _warn(l10n.culinaryFormNameTooLong);
       return;
     }
-    final ingredients = _ingredients.text
-        .split(',')
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .toList(growable: false);
-    if (ingredients.any((item) => item.length > 120)) {
-      _warn(l10n.culinaryFormIngredientTooLong);
-      return;
-    }
 
     // Upload sudah berjalan di AttachmentImagesField (pola form usul kata);
     // submit hanya memakai URL slot siap.
@@ -272,7 +264,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
         await api.submitNewCuisine(
           name: name,
           description: _description.text,
-          ingredients: ingredients,
+          ingredients: _ingredients.text,
           images: images,
         );
       } else {
@@ -441,18 +433,32 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
               textCapitalization: TextCapitalization.words,
             ),
             const Gap(10),
-            FTextField(
-              control: FTextFieldControl.managed(controller: _description),
-              label: Text(l10n.usahaFormDescription),
-              maxLines: 4,
+            AppMarkdownField(
+              label: l10n.usahaFormDescription,
+              value: _description.text,
+              imagePurpose: 'culinary',
+              imageUploadPath: '/api/v1/culinary-contributions/images',
+              enabled: !_submitting,
+              onChanged: (next) {
+                _description.text = next;
+                setState(() {});
+                noteDraftChanged();
+              },
             ),
             const Gap(10),
             if (isCuisine)
-              FTextField(
-                control: FTextFieldControl.managed(controller: _ingredients),
-                label: Text(l10n.culinaryFormIngredientsOptional),
-                hint: l10n.exploreEditIngredientsHint,
-                maxLines: 2,
+              AppMarkdownField(
+                label: l10n.culinaryFormIngredientsOptional,
+                value: _ingredients.text,
+                placeholder: l10n.culinaryFormIngredientsMdHint,
+                imagePurpose: 'culinary',
+                imageUploadPath: '/api/v1/culinary-contributions/images',
+                enabled: !_submitting,
+                onChanged: (next) {
+                  _ingredients.text = next;
+                  setState(() {});
+                  noteDraftChanged();
+                },
               )
             else ...[
               FTextField(

@@ -12,6 +12,7 @@ import '../../../chat/presentation/providers/chat_unread_provider.dart';
 import '../../../contribution/contribution_router.dart';
 import '../../../discussion/discussion_router.dart';
 import '../../../search_miss/search_miss_router.dart';
+import '../../../tutur_adat/tutur_adat_router.dart';
 import '../../../vote/periksa_kata_router.dart';
 import '../../dictionary_router.dart';
 import '../providers/word_list_providers.dart';
@@ -95,6 +96,11 @@ class ActionChipsRow extends ConsumerWidget {
         icon: FLucideIcons.clipboardCheck,
         label: l10n.feedContributePeriksaKata,
         onPress: () => context.push(PeriksaKataRouter.check.path),
+      ),
+      _ActionChip(
+        icon: FLucideIcons.scrollText,
+        label: l10n.tuturAdatChip,
+        onPress: () => context.push(TuturAdatRouter.list.path),
       ),
     ];
 

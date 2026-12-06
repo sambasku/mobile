@@ -1,16 +1,19 @@
 import 'dart:math';
 
-/// Nama file saat membagikan GEDCOM:
-/// `<nama_silsilah>_<username>_<hash>.ged`
+import '../domain/bejelujor_transfer_format.dart';
+
+/// Nama file saat membagikan ekspor:
+/// `<nama_silsilah>_<username>_<hash>.<ext>`
 String bejelujorGedcomShareFileName({
   required String treeTitle,
   required String? username,
   String? hash,
+  BejelujorTransferFormat format = BejelujorTransferFormat.gedcom551,
 }) {
   final title = _slug(treeTitle, fallback: 'silsilah', max: 48);
   final user = _slug(username ?? '', fallback: 'tamu', max: 32);
   final token = _slug(hash ?? _randomHash(), fallback: '00000000', max: 16);
-  return '${title}_${user}_$token.ged';
+  return '${title}_${user}_$token${format.fileExtension}';
 }
 
 String _randomHash() {

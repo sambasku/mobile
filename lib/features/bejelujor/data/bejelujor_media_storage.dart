@@ -7,7 +7,9 @@ import 'package:path_provider/path_provider.dart';
 class BejelujorMediaStorage {
   BejelujorMediaStorage._();
 
-  static const primaryPhotoMaxSide = 512;
+  /// Spesifikasi unggah Cloudinary Bejelujur: sisi max 1024, JPEG q90.
+  static const primaryPhotoMaxSide = 1024;
+  static const uploadJpegQuality = 90;
 
   static Future<Directory> _mediaRoot() async {
     final base = await getApplicationSupportDirectory();

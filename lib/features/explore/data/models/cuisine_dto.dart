@@ -42,7 +42,7 @@ class CuisineDtoItem {
     required this.name,
     required this.description,
     required this.images,
-    required this.ingredients,
+    this.ingredients,
     required this.region,
     required this.tags,
     required this.sources,
@@ -56,7 +56,7 @@ class CuisineDtoItem {
   final String name;
   final String description;
   final List<PlaceImage> images;
-  final List<String> ingredients;
+  final String? ingredients;
   final String region;
   final List<String> tags;
   final String? servingSuggestion;
@@ -135,7 +135,7 @@ class CuisineDtoItem {
       name: name,
       description: description,
       images: images,
-      ingredients: stringList(json['ingredients']),
+      ingredients: parseIngredientsMarkdown(json['ingredients']),
       region: region,
       tags: stringList(json['tags']),
       servingSuggestion: optStr('serving_suggestion', 'servingSuggestion'),
@@ -159,6 +159,25 @@ class CuisineDtoItem {
     usahas: usahas,
     author: author,
   );
+}
+
+/// Parse defensif `ingredients`: terima String Markdown (wire baru) atau
+/// `List<String>` (cache lokal L1 / CDN cuisines.json lama -> bullet list).
+String? parseIngredientsMarkdown(Object? raw) {
+  if (raw is String) {
+    final trimmed = raw.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+  if (raw is List) {
+    final items = raw
+        .whereType<String>()
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (items.isEmpty) return null;
+    return items.map((item) => '- $item').join('\n');
+  }
+  return null;
 }
 
 /// List JSON ke `List<String>`, elemen lain di-skip.

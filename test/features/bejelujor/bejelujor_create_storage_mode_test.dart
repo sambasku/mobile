@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_database.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_repository.dart';
 import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_models.dart';
+import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_storage_mode.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -32,6 +33,20 @@ void main() {
     expect(row['storage_mode'], 'local');
   });
 
+  test('listTrees memuat storage_mode (bukan default local)', () async {
+    final tree = await repo.createTree(title: 'Uji', ownerUserId: 'u1');
+    await db.raw.update(
+      'trees',
+      {'storage_mode': 'online'},
+      where: 'id = ?',
+      whereArgs: [tree.id],
+    );
+
+    final listed = await repo.listTrees(ownerUserId: 'u1');
+    expect(listed.single.tree.id, tree.id);
+    expect(listed.single.tree.storageMode, BejelujorStorageMode.online);
+  });
+
   test('createTree menyimpan jenis kelamin orang pertama', () async {
     final tree = await repo.createTree(
       title: 'Uji',
@@ -48,5 +63,18 @@ void main() {
     )).single;
     expect(row['name'], 'Pak A');
     expect(row['sex'], 'M');
+  });
+
+  test('ensureOnlineStub menyimpan my_role dan mode online', () async {
+    await repo.ensureOnlineStub(
+      treeId: '01BJINVITESTUB000000000001',
+      ownerUserId: 'u2',
+      myRole: 'editor',
+      title: 'Undangan',
+    );
+    final tree = await repo.getTree('01BJINVITESTUB000000000001');
+    expect(tree?.storageMode, BejelujorStorageMode.online);
+    expect(tree?.myRole, 'editor');
+    expect(tree?.ownerUserId, 'u2');
   });
 }

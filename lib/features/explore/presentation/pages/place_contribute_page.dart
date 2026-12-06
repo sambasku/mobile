@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:sambasku_markdown/sambasku_markdown.dart';
 
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
@@ -16,11 +17,13 @@ import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
+import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/place_contribution_api.dart';
 import '../../data/sambas_nominatim.dart';
 import '../../domain/entities/place.dart';
+import '../../domain/place_hours.dart';
 import '../../domain/sambas_map_config.dart';
 import '../../explore_router.dart';
 import '../providers/places_browse_providers.dart';
@@ -385,7 +388,8 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
 
   bool _stepOk() {
     if (_step == 0) {
-      if (_name.text.trim().isEmpty || _desc.text.trim().isEmpty) {
+      if (_name.text.trim().isEmpty ||
+          stripMarkdownToPlainText(_desc.text).isEmpty) {
         _validationError(
           AppLocalizations.of(context).placeFormNameDescRequired,
         );
@@ -764,11 +768,18 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
       _pickCategory,
     ),
     const Gap(12),
-    FTextField(
-      control: FTextFieldControl.managed(controller: _desc),
-      label: Text(l10n.placeFormDescription),
-      hint: l10n.placeFormDescriptionHint,
-      maxLines: 4,
+    AppMarkdownField(
+      label: l10n.placeFormDescription,
+      value: _desc.text,
+      placeholder: l10n.placeFormDescriptionHint,
+      imagePurpose: 'place',
+      imageUploadPath: '/api/v1/place-contributions/images',
+      enabled: !_busy,
+      onChanged: (next) {
+        _desc.text = next;
+        setState(() {});
+        noteDraftChanged();
+      },
     ),
   ];
 
@@ -820,20 +831,140 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     ],
   ];
 
-  List<Widget> _contactFields(AppLocalizations l10n) => [
-    FTextField(
-      control: FTextFieldControl.managed(controller: _hours),
-      label: Text(l10n.placeInfoHours),
-      hint: l10n.placeFormHoursHint,
-    ),
-    const Gap(12),
-    FTextField(
-      control: FTextFieldControl.managed(controller: _contact),
-      label: Text(l10n.placeInfoContactNote),
-      hint: l10n.placeFormContactHint,
-      maxLines: 3,
-    ),
-  ];
+  List<Widget> _contactFields(AppLocalizations l10n) {
+    final hours = PlaceHoursDraft.decode(_hours.text);
+    return [
+      FTileGroup(
+        label: Text(l10n.placeInfoHours),
+        description: Text(
+          hours.isLegacy
+              ? l10n.placeFormHoursLegacy(hours.legacy!)
+              : l10n.placeFormHoursHint,
+        ),
+        children: [
+          _hoursTile(
+            title: l10n.placeFormHoursOpen,
+            value: hours.open?.toString(),
+            placeholder: l10n.placeFormHoursPick,
+            onPress: _busy
+                ? null
+                : () => _pickOpeningHour(
+                    title: l10n.placeFormHoursOpen,
+                    initial: hours.open ?? const FTime(8),
+                    apply: (picked) => hours.withOpen(picked),
+                  ),
+          ),
+          _hoursTile(
+            title: l10n.placeFormHoursClose,
+            value: hours.close?.toString(),
+            placeholder: l10n.placeFormHoursPick,
+            onPress: _busy
+                ? null
+                : () => _pickOpeningHour(
+                    title: l10n.placeFormHoursClose,
+                    initial: hours.close ?? hours.open ?? const FTime(17),
+                    apply: (picked) => hours.withClose(picked),
+                  ),
+          ),
+        ],
+      ),
+      if (!hours.isEmpty) ...[
+        const Gap(8),
+        FButton(
+          variant: .outline,
+          onPress: _busy
+              ? null
+              : () {
+                  _hours.clear();
+                  setState(() {});
+                },
+          child: Text(l10n.placeFormHoursClear),
+        ),
+      ],
+      const Gap(12),
+      FTextField(
+        control: FTextFieldControl.managed(controller: _contact),
+        label: Text(l10n.placeInfoContactNote),
+        hint: l10n.placeFormContactHint,
+        maxLines: 3,
+      ),
+    ];
+  }
+
+  FTile _hoursTile({
+    required String title,
+    required String? value,
+    required String placeholder,
+    required VoidCallback? onPress,
+  }) {
+    return FTile(
+      prefix: const Icon(FLucideIcons.clock, size: 18),
+      title: Text(title),
+      subtitle: Text(value ?? placeholder),
+      suffix: const Icon(FLucideIcons.chevronRight, size: 18),
+      onPress: onPress,
+    );
+  }
+
+  Future<void> _pickOpeningHour({
+    required String title,
+    required FTime initial,
+    required PlaceHoursDraft Function(FTime picked) apply,
+  }) async {
+    final picked = await _pickTime(title: title, initial: initial);
+    if (picked == null || !mounted) return;
+    final next = apply(picked).encode();
+    if (_hours.text != next) _hours.text = next;
+    setState(() {});
+  }
+
+  /// Bottom sheet roda jam, sama dengan form acara.
+  Future<FTime?> _pickTime({required String title, required FTime initial}) {
+    var selected = initial;
+    return showModalBottomSheet<FTime?>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) {
+        final l10n = AppLocalizations.of(sheetContext);
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: sheetContext.theme.typography.body.md.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Gap(12),
+                SizedBox(
+                  height: 200,
+                  child: FTimePicker(
+                    hour24: true,
+                    control: FTimePickerControl.managed(
+                      initial: initial,
+                      onChange: (value) => selected = value,
+                    ),
+                  ),
+                ),
+                const Gap(12),
+                FButton(
+                  onPress: () => Navigator.of(sheetContext).pop(selected),
+                  child: Text(l10n.placeFormHoursPick),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   /// Field foto kanonik (sama dengan form usul kata): sheet kamera/galeri,
   /// upload segera, thumbnail + status + hapus, preview fullscreen.

@@ -16,6 +16,7 @@ class BejelujorPedigreeSelectionDock extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onSetFocal,
+    required this.onMore,
     this.setFocalLabel,
     this.setFocalOpensOtherTree = false,
   });
@@ -27,6 +28,9 @@ class BejelujorPedigreeSelectionDock extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onSetFocal;
+
+  /// Menu kipas, PDF keturunan, merge, dsb.
+  final VoidCallback onMore;
 
   /// Label khusus saat orang tua orang ini ada di sudut pandang lain.
   final String? setFocalLabel;
@@ -75,6 +79,12 @@ class BejelujorPedigreeSelectionDock extends StatelessWidget {
                 onPress: onSetFocal,
               ),
             ],
+            const Gap(2),
+            _DockButton(
+              icon: FLucideIcons.ellipsis,
+              semanticsLabel: l10n.bejelujorPersonMoreActions,
+              onPress: onMore,
+            ),
             const Gap(2),
             _DockButton(
               icon: FLucideIcons.trash2,

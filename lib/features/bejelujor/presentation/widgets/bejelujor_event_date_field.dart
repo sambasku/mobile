@@ -4,7 +4,9 @@ import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/bejelujor_event_date.dart';
 import '../../domain/bejelujor_person_lifespan.dart';
+import 'bejelujor_select_chips.dart';
 
 /// Tahun kalender silsilah: cukup jauh ke belakang untuk leluhur.
 final DateTime kBejelujorDatePickerStart = DateTime.utc(1500, 1, 1);
@@ -38,22 +40,28 @@ String formatBejelujorPickerDate(DateTime date) {
   return '$year-$month-$day';
 }
 
-/// Tanggal event lewat kalender. Teks lama yang bukan tanggal penuh tidak
-/// ditimpa sampai kamu memilih atau mengosongkan tanggal.
+String? _isoYear(String? raw) {
+  final text = raw?.trim();
+  if (text == null || text.isEmpty) return null;
+  final m = RegExp(r'^(\d{4})').firstMatch(text);
+  return m?.group(1);
+}
+
+/// Tanggal event: kind GEDCOM + kalender/tahun. Legacy text tetap aman.
 class BejelujorEventDateField extends HookWidget {
   const BejelujorEventDateField({
     super.key,
-    required this.initialText,
+    required this.initial,
     required this.enabled,
     required this.hint,
     required this.bind,
     this.showTodayAge = false,
   });
 
-  final String? initialText;
+  final BejelujorEventDate initial;
   final bool enabled;
   final String hint;
-  final void Function(String Function() read) bind;
+  final void Function(BejelujorEventDate Function() read) bind;
 
   /// Tampilkan umur utuh sampai hari ini bila tanggalnya penuh.
   final bool showTodayAge;
@@ -61,15 +69,40 @@ class BejelujorEventDateField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final initial = initialText?.trim() ?? '';
-    final parsed = parseBejelujorPickerDate(initial);
-    final selected = useState<DateTime?>(parsed);
+    final initialKind = initial.kind ?? BejelujorDateKind.exact;
+    final kind = useState(initialKind);
+    final fromIso = useState<String?>(initial.from ?? initial.primaryIso());
+    final toIso = useState<String?>(initial.to);
+    final noteCtrl = useTextEditingController(
+      text: initial.dateText?.trim() ?? '',
+    );
+    final showNote = useState(
+      (initial.dateText?.trim().isNotEmpty ?? false) &&
+          initial.kind == null &&
+          parseBejelujorPickerDate(initial.dateText) == null,
+    );
     final changed = useState(false);
 
-    String read() {
-      if (!changed.value) return initial;
-      final date = selected.value;
-      return date == null ? '' : formatBejelujorPickerDate(date);
+    final parsedFrom = parseBejelujorPickerDate(fromIso.value);
+    final parsedTo = parseBejelujorPickerDate(toIso.value);
+
+    BejelujorEventDate read() {
+      if (!changed.value &&
+          kind.value == initialKind &&
+          (fromIso.value ?? '') == (initial.from ?? initial.primaryIso() ?? '') &&
+          (toIso.value ?? '') == (initial.to ?? '') &&
+          noteCtrl.text.trim() == (initial.dateText?.trim() ?? '')) {
+        return initial;
+      }
+      final note = noteCtrl.text.trim();
+      return BejelujorEventDate(
+        kind: kind.value,
+        from: fromIso.value?.trim().isEmpty ?? true
+            ? null
+            : fromIso.value!.trim(),
+        to: toIso.value?.trim().isEmpty ?? true ? null : toIso.value!.trim(),
+        dateText: note.isEmpty ? null : note,
+      );
     }
 
     useEffect(() {
@@ -77,19 +110,49 @@ class BejelujorEventDateField extends HookWidget {
       return null;
     });
 
-    final legacy = parsed == null && initial.isNotEmpty;
-    final picked = changed.value ? selected.value : parsed;
-    final ageToday = showTodayAge && picked != null
-        ? bejelujorCompletedAge(picked, DateTime.now())
+    void markChanged() => changed.value = true;
+
+    final needsTwo = kind.value.needsTwoBounds;
+    final ageToday = showTodayAge && parsedFrom != null
+        ? bejelujorCompletedAge(parsedFrom, DateTime.now())
         : null;
+
+    String kindLabel(BejelujorDateKind k) => switch (k) {
+      BejelujorDateKind.exact => l10n.bejelujorDateKindExact,
+      BejelujorDateKind.about => l10n.bejelujorDateKindAbout,
+      BejelujorDateKind.before => l10n.bejelujorDateKindBefore,
+      BejelujorDateKind.after => l10n.bejelujorDateKindAfter,
+      BejelujorDateKind.between => l10n.bejelujorDateKindBetween,
+      BejelujorDateKind.range => l10n.bejelujorDateKindRange,
+      BejelujorDateKind.estimated => l10n.bejelujorDateKindEstimated,
+      BejelujorDateKind.calculated => l10n.bejelujorDateKindCalculated,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          l10n.bejelujorDateKindLabel,
+          style: context.theme.typography.body.xs.copyWith(
+            color: context.theme.colors.mutedForeground,
+          ),
+        ),
+        const Gap(4),
+        BejelujorSelectChips<BejelujorDateKind>(
+          options: BejelujorDateKind.values,
+          selected: kind.value,
+          enabled: enabled,
+          labelOf: kindLabel,
+          onChanged: (k) {
+            kind.value = k;
+            markChanged();
+          },
+        ),
+        const Gap(8),
         FDateField.calendar(
           enabled: enabled,
           clearable: true,
-          hint: hint,
+          hint: needsTwo ? l10n.bejelujorDateFromHint : hint,
           calendar: FDateFieldGridCalendarProperties(
             control: FGridCalendarControl(
               start: kBejelujorDatePickerStart,
@@ -97,13 +160,38 @@ class BejelujorEventDateField extends HookWidget {
             ),
           ),
           selectionControl: FDateSelectionControl.managedSingle(
-            initial: parsed,
+            initial: parsedFrom,
             onChange: (date) {
-              changed.value = true;
-              selected.value = date;
+              markChanged();
+              fromIso.value = date == null
+                  ? null
+                  : formatBejelujorPickerDate(date);
             },
           ),
         ),
+        if (needsTwo) ...[
+          const Gap(8),
+          FDateField.calendar(
+            enabled: enabled,
+            clearable: true,
+            hint: l10n.bejelujorDateToHint,
+            calendar: FDateFieldGridCalendarProperties(
+              control: FGridCalendarControl(
+                start: kBejelujorDatePickerStart,
+                end: bejelujorDatePickerEnd(),
+              ),
+            ),
+            selectionControl: FDateSelectionControl.managedSingle(
+              initial: parsedTo,
+              onChange: (date) {
+                markChanged();
+                toIso.value = date == null
+                    ? null
+                    : formatBejelujorPickerDate(date);
+              },
+            ),
+          ),
+        ],
         if (ageToday != null) ...[
           const Gap(4),
           Text(
@@ -113,10 +201,37 @@ class BejelujorEventDateField extends HookWidget {
             ),
           ),
         ],
-        if (legacy) ...[
+        const Gap(4),
+        GestureDetector(
+          onTap: enabled ? () => showNote.value = !showNote.value : null,
+          child: Text(
+            showNote.value
+                ? l10n.bejelujorDateNoteHide
+                : l10n.bejelujorDateNoteShow,
+            style: context.theme.typography.body.xs.copyWith(
+              color: context.theme.colors.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        if (showNote.value) ...[
+          const Gap(4),
+          FTextField(
+            enabled: enabled,
+            control: FTextFieldControl.managed(
+              controller: noteCtrl,
+              onChange: (_) => markChanged(),
+            ),
+            hint: l10n.bejelujorDateNoteHint,
+          ),
+        ],
+        if (initial.kind == null &&
+            (initial.dateText?.trim().isNotEmpty ?? false) &&
+            parseBejelujorPickerDate(initial.dateText) == null &&
+            _isoYear(initial.dateText) == null) ...[
           const Gap(4),
           Text(
-            l10n.bejelujorEventDateFromFile(initial),
+            l10n.bejelujorEventDateFromFile(initial.dateText!.trim()),
             style: context.theme.typography.body.xs.copyWith(
               color: context.theme.colors.mutedForeground,
             ),

@@ -28,11 +28,23 @@ Future<void> _pump(WidgetTester tester, FeedActivityItem item) async {
     routes: [
       GoRoute(
         path: '/',
-        builder: (_, _) => Scaffold(body: ActivityFeedTile(item: item)),
+        builder: (_, _) => Scaffold(
+          body: SizedBox(
+            width: 400,
+            child: ActivityFeedTile(item: item),
+          ),
+        ),
       ),
       GoRoute(
         path: '/words/:id',
         builder: (_, _) => const Scaffold(body: Text('kata')),
+      ),
+      GoRoute(
+        path: '/users/:username',
+        name: 'UserProfileRouter.profile',
+        builder: (_, state) => Scaffold(
+          body: Text('profil:${state.pathParameters['username']}'),
+        ),
       ),
     ],
   );
@@ -126,5 +138,65 @@ void main() {
     await _pump(tester, item);
 
     expect(find.byType(FeedAudioThumb), findsOneWidget);
+  });
+
+  testWidgets('tap @username buka profil', (tester) async {
+    const item = FeedActivityItem(
+      id: 'word:tap-user',
+      kind: FeedActivityKind.word,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: '"lawang"',
+      actor: FeedActivityActor(username: 'budi', displayName: 'Budi'),
+      target: FeedActivityTarget(type: 'word', id: 'w1'),
+    );
+
+    await _pump(tester, item);
+    await tester.tap(find.text('@budi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('profil:budi'), findsOneWidget);
+    expect(find.text('kata'), findsNothing);
+  });
+
+  testWidgets('tap body buka target kata', (tester) async {
+    const item = FeedActivityItem(
+      id: 'word:tap-body',
+      kind: FeedActivityKind.word,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: '"lawang"',
+      actor: FeedActivityActor(username: 'budi', displayName: 'Budi'),
+      target: FeedActivityTarget(type: 'word', id: 'w1'),
+    );
+
+    await _pump(tester, item);
+    // InkWell baris = target; hindari finder Text.rich lemma.
+    await tester.tap(find.byType(InkWell));
+    await tester.pumpAndSettle();
+
+    expect(find.text('kata'), findsOneWidget);
+    expect(find.text('profil:budi'), findsNothing);
+  });
+
+  testWidgets('tap kanan strip header buka target bukan profil', (
+    tester,
+  ) async {
+    const item = FeedActivityItem(
+      id: 'word:tap-header-gap',
+      kind: FeedActivityKind.word,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: '"lawang"',
+      actor: FeedActivityActor(username: 'budi', displayName: 'Budi'),
+      target: FeedActivityTarget(type: 'word', id: 'w1'),
+    );
+
+    await _pump(tester, item);
+
+    final userBox = tester.getRect(find.text('@budi'));
+    // Kanan strip header (bukan teks @username) harus jatuh ke InkWell target.
+    await tester.tapAt(Offset(userBox.right + 80, userBox.center.dy));
+    await tester.pumpAndSettle();
+
+    expect(find.text('kata'), findsOneWidget);
+    expect(find.text('profil:budi'), findsNothing);
   });
 }

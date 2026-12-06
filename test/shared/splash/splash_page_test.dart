@@ -58,7 +58,10 @@ void main() {
     );
     expect(find.byType(BrandMark), findsOneWidget);
     expect(find.byType(FCircularProgress), findsOneWidget);
-    expect(find.textContaining('Kamus, Bahasa'), findsOneWidget);
+    expect(
+      find.textContaining('Rumah Digital Bahasa & Budaya Sambas'),
+      findsOneWidget,
+    );
 
     // Slot Area sponsor reserved (tinggi tetap).
     expect(

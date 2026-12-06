@@ -93,7 +93,9 @@ class LocalFormDraftStore {
     _memory.remove(draftKey);
     final prefs = await _prefs();
     await prefs.remove(_prefsKey(draftKey));
-    await deleteFormDraftImages(draftKey);
+    // ponytail: jangan await path_provider - di widget test channel bisa hang
+    // tanpa throw, dan submit sukses tidak boleh nunggu cleanup file.
+    unawaited(deleteFormDraftImages(draftKey));
   }
 
   Future<void> clearAll() async {
@@ -292,7 +294,15 @@ mixin LocalDraftKeeper<T extends Object> {
   }
 
   /// Flush berantai: pause + debounce tidak race remove/save.
+  ///
+  /// Snapshot form dibaca sinkron sebelum [await] agar aman dipanggil dari
+  /// [disposeLocalDraftBindings] tepat sebelum controller di-dispose.
   Future<void> flushLocalDraftAsync() {
+    final shouldRemove =
+        _draftCommitted ||
+        (!_draftRestored && draftToken == _baselineToken) ||
+        !draftHasContent;
+    final encoded = shouldRemove ? null : encodeDraft(captureDraft());
     final previous = _flushChain;
     final current = () async {
       if (previous != null) {
@@ -300,21 +310,16 @@ mixin LocalDraftKeeper<T extends Object> {
           await previous;
         } catch (_) {}
       }
-      await _flushLocalDraftBody();
+      if (_draftCommitted || encoded == null) {
+        await LocalFormDraftStore.instance.remove(draftKey);
+        return;
+      }
+      final persisted = await persistDraftPayload(encoded);
+      if (_draftCommitted) return;
+      await LocalFormDraftStore.instance.save(draftKey, persisted);
     }();
     _flushChain = current;
     return current;
-  }
-
-  Future<void> _flushLocalDraftBody() async {
-    if (_draftCommitted ||
-        (!_draftRestored && draftToken == _baselineToken) ||
-        !draftHasContent) {
-      await LocalFormDraftStore.instance.remove(draftKey);
-      return;
-    }
-    final encoded = await persistDraftPayload(encodeDraft(captureDraft()));
-    await LocalFormDraftStore.instance.save(draftKey, encoded);
   }
 
   /// Panggil di awal [State.dispose] sebelum controller di-dispose.

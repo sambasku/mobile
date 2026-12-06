@@ -16,6 +16,7 @@ import '../../features/encyclopedia/encyclopedia_router.dart';
 import '../../features/jinye/jinye_router.dart';
 import '../../features/usaha/usaha_router.dart';
 import '../../features/baleho/baleho_router.dart';
+import '../../features/bejelujor/bejelujor_router.dart';
 import '../../features/review/review_router.dart';
 import '../../features/verifier_application/verifier_application_router.dart';
 import '../../shared/utils/error_bottom_sheet.dart';
@@ -82,12 +83,17 @@ _go(router, UsahaRouter.saya.path);
 return;
 }
 
-if (actionKind == 'baleho_placement' || type.startsWith('baleho_placement')) {
-_go(router, BalehoRouter.history.path);
-return;
-}
+  if (actionKind == 'baleho_placement' || type.startsWith('baleho_placement')) {
+    _go(router, BalehoRouter.history.path);
+    return;
+  }
 
-if (actionKind == 'usaha' && actionValue != null && actionValue.isNotEmpty) {
+  if (actionKind == 'bejelujor_tree' || type.startsWith('bejelujor_')) {
+    _go(router, BejelujorRouter.hub.path);
+    return;
+  }
+
+  if (actionKind == 'usaha' && actionValue != null && actionValue.isNotEmpty) {
 _go(router, UsahaRouter.detailPath(actionValue));
 return;
 }
@@ -211,6 +217,11 @@ return;
 
   if (targetKind == 'baleho_placement' || type.startsWith('baleho_placement')) {
     _go(router, BalehoRouter.history.path);
+    return;
+  }
+
+  if (targetKind == 'bejelujor_tree' || type.startsWith('bejelujor_')) {
+    _go(router, BejelujorRouter.hub.path);
     return;
   }
 

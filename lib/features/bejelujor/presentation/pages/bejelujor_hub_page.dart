@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -16,9 +17,12 @@ import '../../bejelujor_router.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
 import '../widgets/bejelujor_create_tree_sheet.dart';
+import '../widgets/bejelujor_fork_flow.dart';
+import '../widgets/bejelujor_go_offline_flow.dart';
 import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_storage_mode_sheet.dart';
 import '../../data/bejelujor_providers.dart';
+import '../../data/bejelujor_sync_api.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_storage_mode.dart';
 
@@ -99,39 +103,65 @@ class BejelujorHubPage extends ConsumerWidget {
         ),
         title: l10n.bejelujorHubTitle,
         compactActions: true,
-        scrollView: treesAsync.when(
-          loading: () => scrollBody(
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              sliver: SliverToBoxAdapter(
-                child: _BejelujorTreeListSkeleton(l10n: l10n),
+        scrollView: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(bejelujorTreesProvider);
+            await ref.read(bejelujorTreesProvider.future);
+          },
+          child: treesAsync.when(
+            loading: () => scrollBody(
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                sliver: SliverToBoxAdapter(
+                  child: _BejelujorTreeListSkeleton(l10n: l10n),
+                ),
               ),
             ),
-          ),
-          error: (e, _) => scrollBody(
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: Text(e.toString())),
+            error: (e, _) => scrollBody(
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: Text(e.toString())),
+              ),
             ),
-          ),
-          data: (trees) => scrollBody(
-            trees.isEmpty
-                ? SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(child: Text(l10n.bejelujorEmptyTrees)),
-                  )
-                : SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    sliver: SliverToBoxAdapter(
-                      child: FTileGroup(
-                        physics: const NeverScrollableScrollPhysics(),
-                        children: [
-                          for (final item in trees)
-                            _BejelujorTreeTile(item: item, l10n: l10n),
-                        ],
+            data: (trees) => scrollBody(
+              trees.isEmpty
+                  ? SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: Text(l10n.bejelujorEmptyTrees)),
+                    )
+                  : SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      sliver: SliverToBoxAdapter(
+                        child: FTileGroup(
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            for (final item in trees)
+                              _BejelujorTreeTile(
+                                item: item,
+                                l10n: l10n,
+                                onDelete: () =>
+                                    _confirmDeleteTree(context, ref, item),
+                                onFork: () => startForkTreeFlow(
+                                  context,
+                                  ref,
+                                  item.tree,
+                                ),
+                                onGoOffline:
+                                    item.tree.storageMode ==
+                                            BejelujorStorageMode.online &&
+                                        item.tree.myRole == 'owner'
+                                    ? () => startGoOfflineFlow(
+                                        context,
+                                        ref,
+                                        item.tree.id,
+                                      )
+                                    : null,
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),
@@ -163,6 +193,89 @@ class BejelujorHubPage extends ConsumerWidget {
     }
     if (context.mounted) {
       context.push(BejelujorRouter.treePath(tree.id));
+    }
+  }
+
+  Future<void> _confirmDeleteTree(
+    BuildContext context,
+    WidgetRef ref,
+    BejelujorTreeSummary item,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final online = item.tree.storageMode == BejelujorStorageMode.online;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.bejelujorDeleteTreeTitle),
+                    subtitle: Text(
+                      online
+                          ? l10n.bejelujorDeleteTreeOnlineBody
+                          : l10n.bejelujorDeleteTreeBody,
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(8),
+              FButton(
+                variant: FButtonVariant.destructive,
+                onPress: () => Navigator.pop(sheetContext, true),
+                child: Text(l10n.bejelujorDeleteTreeConfirm),
+              ),
+              const Gap(8),
+              FButton(
+                variant: FButtonVariant.ghost,
+                onPress: () => Navigator.pop(sheetContext, false),
+                child: Text(l10n.bejelujorCancel),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final auth = await ref.read(authStatusProvider.future);
+      if (online) {
+        try {
+          await ref.read(bejelujorSyncApiProvider).deleteTree(item.tree.id);
+        } on BejelujorSyncException catch (e) {
+          if (e.code != 'TREE_NOT_FOUND') rethrow;
+        }
+      }
+      await repo.deleteTree(
+        item.tree.id,
+        ownerUserId: bejelujorOwnerUserId(auth),
+      );
+      ref.invalidate(bejelujorTreesProvider);
+      if (context.mounted) {
+        showFToast(
+          context: context,
+          title: Text(l10n.bejelujorDeleteTreeDone),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        final message = e is BejelujorSyncException
+            ? switch (e.code) {
+                'NETWORK' => l10n.bejelujorGoOnlineErrorNetwork,
+                _ => e.toString(),
+              }
+            : e.toString();
+        showAppErrorSheet(context, message: message);
+      }
     }
   }
 
@@ -237,9 +350,9 @@ class _BejelujorTreeSkeletonTile extends StatelessWidget with FTileMixin {
     return FTile(
       title: Text(l10n.bejelujorTreeSkeletonTitle),
       subtitle: Text(l10n.bejelujorTreeSkeletonMeta),
-      suffix: Icon(
-        FLucideIcons.network,
-        size: 20,
+      prefix: Icon(
+        FLucideIcons.smartphone,
+        size: 18,
         color: theme.colors.mutedForeground,
       ),
     );
@@ -247,29 +360,128 @@ class _BejelujorTreeSkeletonTile extends StatelessWidget with FTileMixin {
 }
 
 class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
-  const _BejelujorTreeTile({required this.item, required this.l10n});
+  const _BejelujorTreeTile({
+    required this.item,
+    required this.l10n,
+    required this.onDelete,
+    required this.onFork,
+    this.onGoOffline,
+  });
 
   final BejelujorTreeSummary item;
   final AppLocalizations l10n;
+  final VoidCallback onDelete;
+  final VoidCallback onFork;
+  final VoidCallback? onGoOffline;
+
+  Future<void> _showActions(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.bejelujorForkTooltip),
+                    prefix: const Icon(FLucideIcons.copy, size: 18),
+                    onPress: () {
+                      Navigator.pop(sheetContext);
+                      onFork();
+                    },
+                  ),
+                  if (onGoOffline != null)
+                    FTile(
+                      title: Text(l10n.bejelujorGoOfflineTooltip),
+                      prefix: const Icon(FLucideIcons.cloudOff, size: 18),
+                      onPress: () {
+                        Navigator.pop(sheetContext);
+                        onGoOffline!();
+                      },
+                    ),
+                  FTile(
+                    title: Text(l10n.bejelujorDeleteTreeConfirm),
+                    prefix: Icon(
+                      FLucideIcons.trash2,
+                      size: 18,
+                      color: context.theme.colors.destructive,
+                    ),
+                    onPress: () {
+                      Navigator.pop(sheetContext);
+                      onDelete();
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final updated = formatDateTimeIso(item.tree.updatedAt);
+    final cloud = item.tree.storageMode == BejelujorStorageMode.online;
+    final modeLabel = cloud
+        ? l10n.bejelujorStorageModeOnline
+        : l10n.bejelujorStorageModeLocal;
     return FTile(
-      title: Text(item.tree.title),
-      subtitle: Text(
-        l10n.bejelujorTreeMeta(
-          updated.isEmpty ? '-' : updated,
-          item.personCount,
+      // End padding default FTile (13) terlalu longgar di kanan tombol hapus.
+      style: FItemStyleDelta.delta(
+        contentStyle: FItemContentStyleDelta.delta(
+          suffixedPadding: EdgeInsetsGeometryDelta.value(
+            const EdgeInsetsDirectional.fromSTEB(15, 14.5, 4, 14.5),
+          ),
         ),
       ),
-      suffix: Icon(
-        FLucideIcons.network,
-        size: 20,
+      title: Text(item.tree.title),
+      subtitle: Text(
+        '$modeLabel\n${l10n.bejelujorTreeMeta(updated.isEmpty ? '-' : updated, item.personCount)}',
+      ),
+      prefix: Icon(
+        cloud ? FLucideIcons.cloud : FLucideIcons.smartphone,
+        size: 18,
         color: theme.colors.mutedForeground,
       ),
+      // Zona kanan khusus hapus: lebar tetap + IconButton agar tidak
+      // bentrok dengan onPress buka detail di sisa baris.
+      suffix: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(color: theme.colors.border.withValues(alpha: 0.7)),
+          ),
+        ),
+        child: Semantics(
+          button: true,
+          label: l10n.bejelujorDeleteTreeConfirm,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: IconButton(
+              tooltip: l10n.bejelujorDeleteTreeConfirm,
+              onPressed: onDelete,
+              style: IconButton.styleFrom(
+                foregroundColor: theme.colors.destructive,
+                minimumSize: const Size(48, 48),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: EdgeInsets.zero,
+              ),
+              icon: const Icon(FLucideIcons.trash2, size: 20),
+            ),
+          ),
+        ),
+      ),
       onPress: () => context.push(BejelujorRouter.treePath(item.tree.id)),
+      onLongPress: () => _showActions(context),
     );
   }
 }

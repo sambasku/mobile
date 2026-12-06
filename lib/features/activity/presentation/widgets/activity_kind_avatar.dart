@@ -225,11 +225,21 @@ class ActivityKindAvatar extends StatelessWidget {
           icon: FLucideIcons.bookOpen,
           foreground: secondary,
         );
+      case FeedActivityKind.tuturAdat:
+        return _KindAvatarStyle(
+          icon: FLucideIcons.scrollText,
+          foreground: secondary,
+        );
       case FeedActivityKind.announcement:
         // #102: pengumuman resmi dari admin - megaphone warna primary.
         return _KindAvatarStyle(
           icon: FLucideIcons.megaphone,
           foreground: primary,
+        );
+      case FeedActivityKind.bejelujor:
+        return _KindAvatarStyle(
+          icon: FLucideIcons.gitFork,
+          foreground: secondary,
         );
     }
   }

@@ -20,7 +20,7 @@ class CulinaryContributionApi {
     String? description,
     String? categoryId,
     String? originRegion,
-    List<String> ingredients = const [],
+    String? ingredients,
     String? servingSuggestion,
     List<String> tags = const [],
     List<Map<String, dynamic>> images = const [],
@@ -37,7 +37,8 @@ class CulinaryContributionApi {
             'category_id': categoryId,
           if (originRegion != null && originRegion.trim().isNotEmpty)
             'origin_region': originRegion.trim(),
-          if (ingredients.isNotEmpty) 'ingredients': ingredients,
+          if (ingredients != null && ingredients.trim().isNotEmpty)
+            'ingredients': ingredients.trim(),
           if (servingSuggestion != null && servingSuggestion.trim().isNotEmpty)
             'serving_suggestion': servingSuggestion.trim(),
           if (tags.isNotEmpty) 'tags': tags,

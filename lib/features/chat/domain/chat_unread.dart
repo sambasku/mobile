@@ -65,11 +65,16 @@ bool isChatMessageNewer(
 
 /// Pesan yang layak dihitung: bukan milik sendiri, belum dihapus, bukan
 /// pesan lokal. Pesan sistem hanya PING (join/leave voice = noise).
-bool isChatUnreadEligible(ChatMessage m, {required String? myUserId}) {
+bool isChatUnreadEligible(
+  ChatMessage m, {
+  required String? myUserId,
+  Set<String> blockedUserIds = const {},
+}) {
   if (m.pending || m.id.isEmpty || m.isDeleted) return false;
   if (myUserId != null && myUserId.isNotEmpty && m.userId == myUserId) {
     return false;
   }
+  if (blockedUserIds.contains(m.userId)) return false;
   if (m.kind == ChatMessageKind.system) return m.body == kChatPingBody;
   return true;
 }

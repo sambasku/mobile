@@ -3,13 +3,13 @@ import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../domain/bejelujor_transfer_format.dart';
 
-/// Format transfer silsilah (ekspor dan impor).
-enum BejelujorTransferFormat { gedcom551, gedcom7, gedjson }
+export '../domain/bejelujor_transfer_format.dart';
 
 /// Bottom sheet pilih format impor/ekspor.
-/// Saat ini hanya [BejelujorTransferFormat.gedcom551] yang aktif; format lain
-/// ditampilkan sebagai segera hadir agar alur siap saat format baru masuk.
+/// Ekspor: 5.5.1 / 7.0 / GEDCOM-X aktif, tanpa default.
+/// Impor: 5.5.1 + 7.0 aktif; GEDCOM-X soon (7B.2+).
 Future<BejelujorTransferFormat?> showBejelujorTransferFormatSheet({
   required BuildContext context,
   required bool isImport,
@@ -40,7 +40,9 @@ Future<BejelujorTransferFormat?> showBejelujorTransferFormatSheet({
               ),
               const Gap(4),
               Text(
-                l10n.bejelujorTransferFormatNote,
+                isImport
+                    ? l10n.bejelujorTransferFormatImportNote
+                    : l10n.bejelujorTransferFormatExportNote,
                 style: theme.typography.body.sm.copyWith(
                   color: theme.colors.mutedForeground,
                 ),
@@ -59,15 +61,30 @@ Future<BejelujorTransferFormat?> showBejelujorTransferFormatSheet({
                     ),
                   ),
                   FTile(
-                    enabled: false,
                     title: Text(l10n.bejelujorTransferFormatGedcom7),
-                    subtitle: Text(l10n.bejelujorTransferFormatSoon),
+                    subtitle: Text(l10n.bejelujorTransferFormatGedcom7Desc),
+                    suffix: const Icon(FLucideIcons.chevronRight),
+                    onPress: () => Navigator.pop(
+                      sheetContext,
+                      BejelujorTransferFormat.gedcom7,
+                    ),
                   ),
-                  FTile(
-                    enabled: false,
-                    title: Text(l10n.bejelujorTransferFormatGedjson),
-                    subtitle: Text(l10n.bejelujorTransferFormatSoon),
-                  ),
+                  if (isImport)
+                    FTile(
+                      enabled: false,
+                      title: Text(l10n.bejelujorTransferFormatGedjson),
+                      subtitle: Text(l10n.bejelujorTransferFormatSoon),
+                    )
+                  else
+                    FTile(
+                      title: Text(l10n.bejelujorTransferFormatGedjson),
+                      subtitle: Text(l10n.bejelujorTransferFormatGedjsonDesc),
+                      suffix: const Icon(FLucideIcons.chevronRight),
+                      onPress: () => Navigator.pop(
+                        sheetContext,
+                        BejelujorTransferFormat.gedjson,
+                      ),
+                    ),
                 ],
               ),
               const Gap(8),

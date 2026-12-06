@@ -1,6 +1,7 @@
 /// Interactive pedigree graph canvas for Flutter.
 library;
 
+export 'src/layout/pedigree_fan_layout.dart';
 export 'src/layout/pedigree_focal_visibility.dart';
 export 'src/layout/pedigree_graph_topology.dart';
 export 'src/layout/pedigree_layout_engine.dart';

@@ -1305,11 +1305,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String splashTagline(String version) {
-    return 'Kamus, Bahasa & Budaya (v$version)';
+    return 'Rumah Digital Bahasa & Budaya Sambas (v$version)';
   }
 
   @override
-  String get splashTaglinePending => 'Kamus, Bahasa & Budaya';
+  String get splashTaglinePending => 'Rumah Digital Bahasa & Budaya Sambas';
 
   @override
   String get splashSupportedBy => 'Didukung oleh';
@@ -5818,9 +5818,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get authLoginAction => 'Masuk';
 
   @override
-  String get authFacebookLogin => 'Masuk dengan Facebook';
-
-  @override
   String get authNoAccountPrefix => 'Belum punya akun? ';
 
   @override
@@ -5900,9 +5897,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authRegisterWithGoogle => 'Daftar dengan Google';
-
-  @override
-  String get authRegisterWithFacebook => 'Daftar dengan Facebook';
 
   @override
   String get authRegisterWithGithub => 'Daftar dengan GitHub';
@@ -6050,10 +6044,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get authGoogleFailed => 'Tidak bisa masuk dengan Google. Coba lagi.';
 
   @override
-  String get authFacebookFailed =>
-      'Tidak bisa masuk dengan Facebook. Coba lagi.';
-
-  @override
   String get authGithubUnavailable =>
       'Masuk dengan GitHub belum siap di perangkat ini. Coba lagi dalam beberapa saat.';
 
@@ -6094,10 +6084,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get authServerUnreachable =>
       'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get authFacebookUnavailable =>
-      'Masuk dengan Facebook belum siap di perangkat ini.';
 
   @override
   String get feedCategoryAll => 'Semua';
@@ -6712,6 +6698,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'Akun dihapus';
+
+  @override
+  String get deleteAccountAppleReauthRequired =>
+      'Konfirmasi Sign in with Apple dulu sebelum menghapus akun.';
+
+  @override
+  String get deleteAccountAppleReauthCanceled =>
+      'Penghapusan dibatalkan. Sign in with Apple dibutuhkan untuk akun ini.';
 
   @override
   String get linkedAccountsTitle => 'Akun Terhubung';
@@ -8387,11 +8381,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaExcerptRightsLicensed => 'Berlisensi';
 
   @override
-  String get karyaExcerptRightsNote => 'Catatan hak';
+  String get karyaExcerptRightsNote => 'Catatan hak (opsional)';
 
   @override
   String get karyaExcerptRightsNoteHint =>
-      'Jelaskan izin atau sumber lisensinya';
+      'Opsional - jelaskan izin atau sumber lisensinya';
 
   @override
   String get karyaExcerptRightsNoteRequired =>
@@ -9435,6 +9429,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorDeleteTreeConfirm => 'Hapus';
 
   @override
+  String get bejelujorDeleteTreeDone => 'Silsilah dihapus.';
+
+  @override
   String get bejelujorCancel => 'Batal';
 
   @override
@@ -9502,6 +9499,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorExportSuccess => 'File GEDCOM sudah siap dibagikan';
+
+  @override
+  String get bejelujorExportLivingTitle => 'Ekspor dan privasi';
+
+  @override
+  String get bejelujorExportLivingSkip =>
+      'Jangan sertakan orang yang masih hidup';
+
+  @override
+  String get bejelujorExportLivingInclude => 'Sertakan orang yang masih hidup';
+
+  @override
+  String get bejelujorExportLivingHint =>
+      'Default aman: orang yang masih hidup tidak ikut diekspor.';
+
+  @override
+  String get bejelujorExportLivingEmpty =>
+      'Tidak ada orang yang bisa diekspor dengan filter ini. Coba sertakan orang yang masih hidup.';
 
   @override
   String get bejelujorImportGedcom => 'Impor GEDCOM';
@@ -9593,7 +9608,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorTransferFormatNote =>
-      'Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.';
+      'Pilih format. Tidak ada pilihan bawaan.';
+
+  @override
+  String get bejelujorTransferFormatImportNote =>
+      'Pilih format impor. GEDCOM 5.5.1 dan 7.0 tersedia; GEDCOM-X segera hadir.';
+
+  @override
+  String get bejelujorTransferFormatExportNote =>
+      'Pilih format ekspor. Tidak ada pilihan bawaan - kamu wajib pilih salah satu.';
 
   @override
   String get bejelujorTransferFormatGedcom551 => 'GEDCOM 5.5.1 (.ged)';
@@ -9606,7 +9629,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorTransferFormatGedcom7 => 'GEDCOM 7.0 (.ged)';
 
   @override
+  String get bejelujorTransferFormatGedcom7Desc =>
+      'GEDCOM 7 + gelar, marga, dan media terunggah';
+
+  @override
   String get bejelujorTransferFormatGedjson => 'GEDCOM X (.json)';
+
+  @override
+  String get bejelujorTransferFormatGedjsonDesc =>
+      'JSON GEDCOM-X + ekstensi SambasKu';
 
   @override
   String get bejelujorTransferFormatSoon => 'Segera hadir';
@@ -9615,14 +9646,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorStorageModeTitle => 'Simpan silsilah di mana?';
 
   @override
-  String get bejelujorStorageModeLocal => 'Di HP';
+  String get bejelujorStorageModeLocal => 'Mode Lokal';
 
   @override
   String get bejelujorStorageModeLocalDesc =>
       'Hanya tersimpan di perangkat ini.';
 
   @override
-  String get bejelujorStorageModeOnline => 'Online';
+  String get bejelujorStorageModeOnline => 'Mode Cloud';
 
   @override
   String get bejelujorStorageModeSoon => 'Segera hadir';
@@ -9662,6 +9693,259 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get bejelujorGoOnlineErrorGeneric =>
       'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
+
+  @override
+  String get bejelujorGoOfflineTooltip => 'Jadikan lokal';
+
+  @override
+  String get bejelujorGoOfflineTitle => 'Jadikan lokal?';
+
+  @override
+  String get bejelujorGoOfflineBody =>
+      'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.';
+
+  @override
+  String get bejelujorGoOfflineConfirm => 'Jadikan lokal';
+
+  @override
+  String get bejelujorGoOfflineDone => 'Silsilah sekarang Mode Lokal.';
+
+  @override
+  String get bejelujorGoOfflineErrorNetwork =>
+      'Tidak ada koneksi. Mode Cloud belum diubah.';
+
+  @override
+  String get bejelujorGoOfflineErrorForbidden =>
+      'Hanya pemilik yang bisa menjadikan silsilah lokal.';
+
+  @override
+  String get bejelujorGoOfflineErrorGeneric =>
+      'Gagal menjadikan lokal. Mode Cloud belum diubah.';
+
+  @override
+  String get bejelujorForkTooltip => 'Gandakan';
+
+  @override
+  String get bejelujorForkTitle => 'Gandakan silsilah?';
+
+  @override
+  String get bejelujorForkBody =>
+      'Salinan mandiri dibuat dengan kamu sebagai pemilik. Relasi dan teks ikut; foto cloud tidak disalin.';
+
+  @override
+  String get bejelujorForkConfirm => 'Gandakan';
+
+  @override
+  String get bejelujorForkBusy => 'Menggandakan...';
+
+  @override
+  String get bejelujorForkDone => 'Salinan silsilah siap.';
+
+  @override
+  String get bejelujorForkErrorNetwork =>
+      'Tidak ada koneksi. Silsilah belum digandakan.';
+
+  @override
+  String get bejelujorForkErrorGeneric =>
+      'Gagal menggandakan silsilah. Coba lagi nanti.';
+
+  @override
+  String get bejelujorHistoryTitle => 'Riwayat edit';
+
+  @override
+  String get bejelujorHistoryEmpty => 'Belum ada riwayat untuk orang ini.';
+
+  @override
+  String get bejelujorHistoryLoadFailed => 'Riwayat gagal dimuat. Coba lagi.';
+
+  @override
+  String get bejelujorHistoryOpCreate => 'Ditambahkan';
+
+  @override
+  String get bejelujorHistoryOpUpdate => 'Diubah';
+
+  @override
+  String get bejelujorHistoryOpDelete => 'Dihapus';
+
+  @override
+  String get bejelujorHistoryRestoreAction => 'Kembalikan';
+
+  @override
+  String get bejelujorHistoryRestoreTitle => 'Kembalikan versi ini?';
+
+  @override
+  String get bejelujorHistoryRestoreBody =>
+      'Perubahan dikirim sebagai edit baru lewat sync. Versi sekarang diganti dengan isi sebelumnya.';
+
+  @override
+  String get bejelujorHistoryRestoreConfirm => 'Kembalikan';
+
+  @override
+  String get bejelujorHistoryRestoreDone => 'Versi sebelumnya dikembalikan.';
+
+  @override
+  String get bejelujorHistoryRestoreFailed =>
+      'Gagal mengembalikan versi. Coba lagi.';
+
+  @override
+  String bejelujorConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perubahan bertabrakan dengan edit lain',
+      one: '1 perubahan bertabrakan dengan edit lain',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorConflictBannerHint =>
+      'Ketuk untuk pilih field. Default tetap versi server menang.';
+
+  @override
+  String get bejelujorConflictDiffTitle => 'Perubahan bertabrakan';
+
+  @override
+  String get bejelujorDiffMine => 'Dari HP ini';
+
+  @override
+  String get bejelujorDiffTheirs => 'Di server';
+
+  @override
+  String get bejelujorDiffApply => 'Terapkan pilihan';
+
+  @override
+  String get bejelujorMergeAction => 'Gabungkan duplikat';
+
+  @override
+  String get bejelujorMergeCandidatesTitle => 'Kemungkinan duplikat';
+
+  @override
+  String get bejelujorMergeCandidatesHint =>
+      'Skor dari nama, tahun lahir, dan orang tua. Gabungan menempel data ke orang yang dipertahankan.';
+
+  @override
+  String get bejelujorMergeCandidatesEmpty =>
+      'Tidak ada pasangan mirip (skor ≥ 70) untuk orang ini.';
+
+  @override
+  String bejelujorMergeScore(int score) {
+    return 'Skor $score';
+  }
+
+  @override
+  String get bejelujorMergeDiffTitle => 'Pilih data yang dipertahankan';
+
+  @override
+  String get bejelujorMergeConfirmTitle => 'Gabungkan orang ini?';
+
+  @override
+  String bejelujorMergeConfirmBody(String keep, String discard) {
+    return '$keep tetap ada. $discard dihapus; keluarga, peristiwa, dan foto dipindahkan ke $keep.';
+  }
+
+  @override
+  String get bejelujorMergeConfirmAction => 'Gabungkan';
+
+  @override
+  String get bejelujorMergeDone => 'Orang digabung.';
+
+  @override
+  String get bejelujorMergeFailed => 'Gagal menggabungkan. Coba lagi.';
+
+  @override
+  String get bejelujorPublicShareAction => 'Bagikan tautan publik';
+
+  @override
+  String get bejelujorPublicShareCreated => 'Tautan publik siap dibagikan';
+
+  @override
+  String get bejelujorPublicShareFailed =>
+      'Gagal membuat tautan publik. Coba lagi.';
+
+  @override
+  String get bejelujorDeleteTreeOnlineBody =>
+      'Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.';
+
+  @override
+  String get bejelujorMembersTitle => 'Anggota silsilah';
+
+  @override
+  String get bejelujorMembersInviteSection => 'Undang keluarga';
+
+  @override
+  String get bejelujorMembersInviteEditor => 'Undang sebagai editor';
+
+  @override
+  String get bejelujorMembersInviteViewer => 'Undang sebagai penonton';
+
+  @override
+  String get bejelujorMembersInviteCreated => 'Link undangan siap dibagikan';
+
+  @override
+  String get bejelujorMembersListSection => 'Anggota';
+
+  @override
+  String get bejelujorMembersRoleOwner => 'Pemilik';
+
+  @override
+  String get bejelujorMembersRoleEditor => 'Editor';
+
+  @override
+  String get bejelujorMembersRoleViewer => 'Penonton';
+
+  @override
+  String get bejelujorMembersRevokeTitle => 'Cabut akses?';
+
+  @override
+  String get bejelujorMembersRevokeBody =>
+      'Orang ini tidak bisa sync silsilah lagi dari akunnya.';
+
+  @override
+  String get bejelujorMembersRevokeConfirm => 'Cabut';
+
+  @override
+  String get bejelujorMembersOfflineOnly =>
+      'Anggota hanya untuk silsilah Mode Cloud.';
+
+  @override
+  String get bejelujorMembersErrorGeneric =>
+      'Gagal memuat anggota. Coba lagi nanti ya.';
+
+  @override
+  String get bejelujorMembersErrorForbidden =>
+      'Hanya pemilik yang bisa mengelola undangan.';
+
+  @override
+  String get bejelujorMembersInviteExpired =>
+      'Undangan sudah kedaluwarsa. Minta link baru ya.';
+
+  @override
+  String get bejelujorMembersInviteMissing =>
+      'Undangan tidak ditemukan atau sudah dicabut.';
+
+  @override
+  String get bejelujorMembersLoginRequired =>
+      'Login dulu untuk menerima undangan.';
+
+  @override
+  String get bejelujorMembersAcceptTitle => 'Terima undangan';
+
+  @override
+  String get bejelujorMembersAcceptBody =>
+      'Kamu diundang bergabung ke silsilah keluarga. Setelah diterima, silsilah muncul di daftar kamu.';
+
+  @override
+  String get bejelujorMembersAcceptAction => 'Terima undangan';
+
+  @override
+  String get bejelujorMembersAcceptBusy => 'Menerima...';
+
+  @override
+  String get bejelujorMembersAcceptDone => 'Kamu sudah bergabung.';
+
+  @override
+  String get bejelujorMembersAlreadyOwner => 'Kamu sudah pemilik silsilah ini.';
 
   @override
   String get bejelujorSyncSyncing => 'Menyinkronkan';
@@ -9740,6 +10024,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorPersonNameHint => 'Nama (opsional)';
 
   @override
+  String get bejelujorPersonNamePartsShow => 'Lihat bagian nama';
+
+  @override
+  String get bejelujorPersonNamePartsHide => 'Sembunyikan bagian nama';
+
+  @override
+  String get bejelujorPersonPrefixHint => 'Awalan (Pak Haji, Datuk)';
+
+  @override
+  String get bejelujorPersonGivenHint => 'Nama depan / given';
+
+  @override
+  String get bejelujorPersonSurnameHint => 'Nama belakang / marga';
+
+  @override
+  String get bejelujorPersonSuffixHint => 'Akhiran (Jr., III)';
+
+  @override
+  String get bejelujorPersonNicknameHint => 'Nama panggilan / julukan';
+
+  @override
   String get bejelujorSexLabel => 'Jenis kelamin';
 
   @override
@@ -9795,6 +10100,78 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorContactOther => 'Lainnya';
 
   @override
+  String get bejelujorAppellationsSection => 'Panggilan';
+
+  @override
+  String get bejelujorAppellationsHint =>
+      'Petuturan kekerabatan khas Sambas, contoh: Paklong, Maklong, Pakngah. Boleh lebih dari satu.';
+
+  @override
+  String get bejelujorAppellationsValueHint => 'Panggilan (mis. Paklong)';
+
+  @override
+  String get bejelujorAppellationsAdd => 'Tambah panggilan';
+
+  @override
+  String get bejelujorAppellationsRemove => 'Hapus panggilan';
+
+  @override
+  String get bejelujorPersonTitlesSection => 'Gelar adat';
+
+  @override
+  String get bejelujorPersonTitlesHint =>
+      'Gelar adat yang pernah kamu terima, misalnya panglima, datuk. Boleh lebih dari satu, boleh isi tanggal.';
+
+  @override
+  String get bejelujorPersonTitlesTitleHint => 'Nama gelar';
+
+  @override
+  String get bejelujorPersonTitlesGrantedByHint => 'Diberikan oleh (opsional)';
+
+  @override
+  String get bejelujorPersonTitlesNoteHint => 'Catatan (opsional)';
+
+  @override
+  String get bejelujorPersonTitlesAdd => 'Tambah gelar';
+
+  @override
+  String get bejelujorPersonTitlesRemove => 'Hapus gelar';
+
+  @override
+  String get bejelujorClansSection => 'Marga / suku';
+
+  @override
+  String get bejelujorClansHint =>
+      'Marga atau suku yang kamu miliki. Boleh lebih dari satu, misalnya dari lahir dan dari kawin.';
+
+  @override
+  String get bejelujorClansAdd => 'Tambah marga';
+
+  @override
+  String get bejelujorClansRemove => 'Hapus dari orang ini';
+
+  @override
+  String get bejelujorClanNameHint => 'Nama marga';
+
+  @override
+  String get bejelujorClanCreate => 'Buat marga baru';
+
+  @override
+  String get bejelujorClanAcquiredBirth => 'Dari lahir';
+
+  @override
+  String get bejelujorClanAcquiredMarriage => 'Dari kawin';
+
+  @override
+  String get bejelujorClanAcquiredAdoption => 'Dari angkat';
+
+  @override
+  String get bejelujorClanPickTitle => 'Pilih marga';
+
+  @override
+  String get bejelujorClanAcquiredTitle => 'Cara memperoleh';
+
+  @override
   String get bejelujorSave => 'Simpan';
 
   @override
@@ -9824,6 +10201,52 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorDeletePersonBody => 'Relasi ke orang ini akan dilepas.';
 
   @override
+  String bejelujorDeletePersonsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count orang?',
+      one: 'Hapus 1 orang?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsBody =>
+      'Relasi mereka dilepas. Orang yang tidak dipilih tetap ada.';
+
+  @override
+  String bejelujorDeletePersonsAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count orang',
+      one: 'Hapus 1 orang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsBusy => 'Menghapus...';
+
+  @override
+  String bejelujorDeletePersonsDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang dihapus.',
+      one: '1 orang dihapus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsFailed => 'Orang belum terhapus. Coba lagi.';
+
+  @override
+  String get bejelujorListSelectAll => 'Pilih semua';
+
+  @override
   String get bejelujorDataLocalNotice =>
       'Data silsilah tersimpan di perangkat ini sampai kamu export atau sync nanti.';
 
@@ -9838,6 +10261,33 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorDivorced => 'Bercerai';
+
+  @override
+  String get bejelujorSpouseStatusTitle => 'Status perkawinan';
+
+  @override
+  String get bejelujorSpouseStatusMarried => 'Menikah';
+
+  @override
+  String get bejelujorMarriageKindTitle => 'Cara kawin';
+
+  @override
+  String get bejelujorMarriageKindUnset => 'Belum diisi';
+
+  @override
+  String get bejelujorMarriageKindResmi => 'Resmi';
+
+  @override
+  String get bejelujorMarriageKindAdat => 'Adat';
+
+  @override
+  String get bejelujorMarriageKindSiri => 'Siri';
+
+  @override
+  String get bejelujorMarriageKindKawinLari => 'Kawin lari';
+
+  @override
+  String get bejelujorMarriageKindTidakTercatat => 'Tidak tercatat';
 
   @override
   String get bejelujorEventMarriage => 'Menikah';
@@ -9865,6 +10315,207 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorAlbumDeleteConfirm => 'Hapus';
 
   @override
+  String get bejelujorMediaMetaAction => 'Edit info foto';
+
+  @override
+  String get bejelujorMediaMetaTitle => 'Info foto';
+
+  @override
+  String get bejelujorMediaMetaSave => 'Simpan info';
+
+  @override
+  String get bejelujorMediaCaptionLabel => 'Keterangan';
+
+  @override
+  String get bejelujorMediaCaptionHint => 'Misal: resepsi di rumah nenek';
+
+  @override
+  String get bejelujorMediaSourceLabel => 'Sumber';
+
+  @override
+  String get bejelujorMediaSourceHint => 'Misal: koleksi keluarga, studio Udin';
+
+  @override
+  String get bejelujorMediaPlaceLabel => 'Tempat ambil';
+
+  @override
+  String get bejelujorMediaPlaceHint => 'Kota atau desa (teks bebas)';
+
+  @override
+  String get bejelujorMediaTakenHint => 'Tanggal ambil (opsional)';
+
+  @override
+  String get bejelujorMediaTagsAction => 'Tag orang di foto';
+
+  @override
+  String get bejelujorMediaTagsTitle => 'Siapa di foto ini?';
+
+  @override
+  String get bejelujorMediaTagsSave => 'Simpan tag';
+
+  @override
+  String get bejelujorGalleryTitle => 'Galeri foto';
+
+  @override
+  String get bejelujorGalleryEmpty =>
+      'Belum ada foto di silsilah ini. Tambah dari album orang dulu ya.';
+
+  @override
+  String get bejelujorGalleryPhotoSemantics => 'Foto silsilah';
+
+  @override
+  String get bejelujorKinshipAction => 'Hubungan dengan…';
+
+  @override
+  String get bejelujorKinshipPickTitle => 'Pilih orang kedua';
+
+  @override
+  String get bejelujorKinshipResultTitle => 'Hubungan';
+
+  @override
+  String get bejelujorKinshipSelf => 'Orang yang sama';
+
+  @override
+  String bejelujorKinshipAncestor(String nameA, String nameB, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count generasi',
+      one: '1 generasi',
+    );
+    return '$nameA leluhur $nameB ($_temp0 ke atas)';
+  }
+
+  @override
+  String bejelujorKinshipDescendant(String nameA, String nameB, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count generasi',
+      one: '1 generasi',
+    );
+    return '$nameA keturunan $nameB ($_temp0 ke bawah)';
+  }
+
+  @override
+  String get bejelujorKinshipSibling => 'Saudara kandung';
+
+  @override
+  String get bejelujorKinshipHalfSibling => 'Saudara seayah atau seibu';
+
+  @override
+  String bejelujorKinshipCousin(int degree, String removed) {
+    return 'Sepupu ${degree}x$removed';
+  }
+
+  @override
+  String bejelujorKinshipCousinRemoved(int count) {
+    return ', ${count}x dihilangkan';
+  }
+
+  @override
+  String get bejelujorKinshipCousinMisanHint => ' (misan)';
+
+  @override
+  String get bejelujorKinshipCousinMindoanHint => ' (mindoan)';
+
+  @override
+  String get bejelujorKinshipUnrelated => 'Belum ada hubungan di silsilah ini';
+
+  @override
+  String get bejelujorDescendantBookAction => 'Buku keturunan';
+
+  @override
+  String get bejelujorDescendantBookShareFailed =>
+      'Gagal membuat buku keturunan';
+
+  @override
+  String get bejelujorFanChartAction => 'Bagan leluhur';
+
+  @override
+  String get bejelujorFanChartTitle => 'Bagan leluhur';
+
+  @override
+  String bejelujorFanChartGenerations(int count) {
+    return '$count gen';
+  }
+
+  @override
+  String get bejelujorFanChartMissingFocal =>
+      'Orang fokus tidak ada di silsilah ini';
+
+  @override
+  String get bejelujorFanChartEmpty => 'Belum ada data untuk digambar';
+
+  @override
+  String get bejelujorTimelineSection => 'Linimasa';
+
+  @override
+  String get bejelujorTimelineEmpty => 'Belum ada peristiwa bertanggal';
+
+  @override
+  String get bejelujorTimelinePhoto => 'Foto';
+
+  @override
+  String bejelujorTimelineAgeAt(int years) {
+    return 'usia $years tahun';
+  }
+
+  @override
+  String get bejelujorPdfShareAction => 'Bagikan PDF';
+
+  @override
+  String get bejelujorPdfShareFailed => 'Gagal membuat PDF';
+
+  @override
+  String get bejelujorPdfBrandTagline =>
+      'Rumah Digital untuk Bahasa dan Budaya Sambas';
+
+  @override
+  String get bejelujorPersonProfilePdfAction => 'Cetak data personal';
+
+  @override
+  String get bejelujorPdfSectionIdentity => 'Identitas';
+
+  @override
+  String get bejelujorPdfSectionParents => 'Orang tua';
+
+  @override
+  String get bejelujorPdfSectionSpouses => 'Pasangan';
+
+  @override
+  String get bejelujorPdfSectionChildren => 'Anak';
+
+  @override
+  String get bejelujorPdfSectionEvents => 'Peristiwa';
+
+  @override
+  String get bejelujorPdfSectionContacts => 'Kontak';
+
+  @override
+  String get bejelujorPdfSectionAppellations => 'Panggilan';
+
+  @override
+  String get bejelujorPdfSectionGallery => 'Galeri';
+
+  @override
+  String get bejelujorPdfFieldSex => 'Jenis kelamin';
+
+  @override
+  String get bejelujorPdfFieldLiving => 'Status hidup';
+
+  @override
+  String get bejelujorPdfEmptySection => 'Tidak ada data';
+
+  @override
+  String get bejelujorPdfDeceased => 'Meninggal dunia';
+
+  @override
+  String bejelujorPdfMarriageWith(String name) {
+    return 'Menikah dengan $name';
+  }
+
+  @override
   String bejelujorKinSpouse(String name) {
     return 'Pasangan: $name';
   }
@@ -9881,7 +10532,120 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorEventDeath => 'Meninggal';
 
   @override
+  String get bejelujorLifeEventsSection => 'Peristiwa';
+
+  @override
+  String get bejelujorLifeEventsHint =>
+      'Catat lulus, kerja, penghargaan, atau peristiwa lain.';
+
+  @override
+  String get bejelujorEventGraduation => 'Lulus sekolah / kuliah';
+
+  @override
+  String get bejelujorEventOccupation => 'Mulai kerja';
+
+  @override
+  String get bejelujorEventAward => 'Mendapat penghargaan';
+
+  @override
+  String get bejelujorEventOther => 'Lainnya';
+
+  @override
+  String get bejelujorLifeEventTitleHintGrad =>
+      'Nama sekolah / kampus (opsional)';
+
+  @override
+  String get bejelujorLifeEventTitleHintOccu => 'Nama pekerjaan (opsional)';
+
+  @override
+  String get bejelujorLifeEventTitleHintEven => 'Jenis peristiwa (wajib)';
+
+  @override
+  String get bejelujorLifeEventTitleRequired => 'Isi judul peristiwa dulu.';
+
+  @override
+  String get bejelujorLifeEventsAdd => 'Tambah peristiwa';
+
+  @override
+  String get bejelujorLifeEventsRemove => 'Hapus';
+
+  @override
+  String get bejelujorLifeEventsPickType => 'Pilih jenis peristiwa';
+
+  @override
   String get bejelujorEventDateHint => 'Tanggal (opsional)';
+
+  @override
+  String get bejelujorPlaceSearchAction => 'Cari di peta';
+
+  @override
+  String get bejelujorPlaceSearchTitle => 'Cari tempat';
+
+  @override
+  String get bejelujorPlaceSearchHint => 'Kota, desa, atau daerah';
+
+  @override
+  String get bejelujorPlaceSearchEmpty =>
+      'Ketik minimal 3 huruf untuk mencari.';
+
+  @override
+  String get bejelujorPlaceSearchFailed =>
+      'Pencarian gagal. Coba lagi atau ketik manual.';
+
+  @override
+  String get bejelujorPlaceOsmAttribution =>
+      'Data peta © OpenStreetMap contributors';
+
+  @override
+  String get bejelujorPlaceGeocoded => 'Terhubung ke peta';
+
+  @override
+  String get bejelujorPlaceClearGeocode => 'Lepas tautan peta';
+
+  @override
+  String get bejelujorPlaceSaveFailed => 'Tempat tidak tersimpan. Coba lagi.';
+
+  @override
+  String get bejelujorDateKindLabel => 'Cara tulis tanggal';
+
+  @override
+  String get bejelujorDateKindExact => 'Tepat';
+
+  @override
+  String get bejelujorDateKindAbout => 'Sekitar';
+
+  @override
+  String get bejelujorDateKindBefore => 'Sebelum';
+
+  @override
+  String get bejelujorDateKindAfter => 'Sesudah';
+
+  @override
+  String get bejelujorDateKindBetween => 'Antara';
+
+  @override
+  String get bejelujorDateKindRange => 'Rentang';
+
+  @override
+  String get bejelujorDateKindEstimated => 'Perkiraan';
+
+  @override
+  String get bejelujorDateKindCalculated => 'Dihitung';
+
+  @override
+  String get bejelujorDateFromHint => 'Dari tanggal';
+
+  @override
+  String get bejelujorDateToHint => 'Sampai tanggal';
+
+  @override
+  String get bejelujorDateNoteShow => 'Catatan tanggal mentah';
+
+  @override
+  String get bejelujorDateNoteHide => 'Sembunyikan catatan';
+
+  @override
+  String get bejelujorDateNoteHint => 'Mis. sebelum perang Jepang';
 
   @override
   String bejelujorEventDateFromFile(String date) {
@@ -9903,6 +10667,63 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorDeletePerson => 'Hapus orang';
 
   @override
+  String get bejelujorPersonMoreActions => 'Lainnya';
+
+  @override
+  String get bejelujorTreeMoreActions => 'Lainnya';
+
+  @override
+  String bejelujorDataHealthChip(int score) {
+    return 'Skor $score';
+  }
+
+  @override
+  String get bejelujorDataHealthTitle => 'Kesehatan data silsilah';
+
+  @override
+  String bejelujorDataHealthTotal(int score) {
+    return 'Skor keseluruhan: $score dari 100';
+  }
+
+  @override
+  String get bejelujorDataHealthDimName => 'Kelengkapan nama';
+
+  @override
+  String get bejelujorDataHealthDimNameHint =>
+      'Orang dengan nama depan dan nama keluarga';
+
+  @override
+  String get bejelujorDataHealthDimDates => 'Kelengkapan tanggal';
+
+  @override
+  String get bejelujorDataHealthDimDatesHint =>
+      'Event lahir/wafat/nikah yang punya tanggal';
+
+  @override
+  String get bejelujorDataHealthDimAge => 'Konsistensi usia';
+
+  @override
+  String get bejelujorDataHealthDimAgeHint =>
+      'Tidak ada tanggal bentrok atau umur tidak masuk akal';
+
+  @override
+  String get bejelujorDataHealthDimConnectivity => 'Keterhubungan';
+
+  @override
+  String get bejelujorDataHealthDimConnectivityHint =>
+      'Orang yang terhubung ke keluarga';
+
+  @override
+  String get bejelujorDataHealthDimPrivacy => 'Status hidup jelas';
+
+  @override
+  String get bejelujorDataHealthDimPrivacyHint =>
+      'Masih hidup atau meninggal dunia sudah terdeteksi';
+
+  @override
+  String get bejelujorOpenPersonProfile => 'Lihat profil';
+
+  @override
   String get bejelujorPersonMenuEdit => 'Edit data personal';
 
   @override
@@ -9915,6 +10736,20 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get bejelujorCanvasBirthLabel => 'Lahir';
+
+  @override
+  String get bejelujorCanvasDeathLabel => 'Wafat';
+
+  @override
+  String bejelujorCanvasAgeShort(int age) {
+    return '$age th';
+  }
+
+  @override
+  String get bejelujorSheetMoreBelow => 'Gulir ke bawah';
 
   @override
   String bejelujorCanvasDobAge(String dob, int age) {
@@ -10647,6 +11482,23 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get placeFormHoursHint => 'Opsional';
+
+  @override
+  String get placeFormHoursOpen => 'Buka';
+
+  @override
+  String get placeFormHoursClose => 'Tutup';
+
+  @override
+  String get placeFormHoursPick => 'Pilih jam';
+
+  @override
+  String get placeFormHoursClear => 'Hapus jam buka';
+
+  @override
+  String placeFormHoursLegacy(String hours) {
+    return 'Catatan lama: $hours. Pilih jam baru kalau mau menggantinya.';
+  }
 
   @override
   String get placeFormLoginGate =>
@@ -15875,6 +16727,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedbackThanks => 'Terima kasih, masukan kamu sudah kami terima';
 
   @override
+  String get feedKindBejelujor => 'Silsilah';
+
+  @override
+  String get feedCtaSeeBejelujor => 'Lihat silsilah';
+
+  @override
   String get feedKindAvatarUpdate => 'Foto profil';
 
   @override
@@ -15914,6 +16772,411 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get profileAvatarVisibilityUpdateFailed =>
       'Gagal mengubah visibilitas. Coba lagi ya.';
+
+  @override
+  String get layananFormDescription => 'Deskripsi lengkap (opsional)';
+
+  @override
+  String get layananFormDescriptionHint =>
+      'Tulis informasi lengkap layanan, jam operasional, atau syarat layanan';
+
+  @override
+  String get karyaFormDescription => 'Deskripsi (opsional)';
+
+  @override
+  String get karyaFormDescriptionHint =>
+      'Ceritakan latar belakang, sinopsis, atau catatan karya ini';
+
+  @override
+  String get culinaryFormIngredientsMdHint =>
+      'Tulis daftar bahan dalam format Markdown (mis. - Ketan)';
+
+  @override
+  String get contentReportTitle => 'Laporkan konten';
+
+  @override
+  String get contentReportSubtitle =>
+      'Laporanmu ditinjau tim Sambasku. Konten tetap tayang sampai diputuskan.';
+
+  @override
+  String get contentReportInappropriate => 'Tidak pantas';
+
+  @override
+  String get contentReportSexual => 'Konten seksual';
+
+  @override
+  String get contentReportHarassment => 'Pelecehan atau perundungan';
+
+  @override
+  String get contentReportHateSpeech => 'Ujaran kebencian';
+
+  @override
+  String get contentReportSpam => 'Spam';
+
+  @override
+  String get contentReportOther => 'Lainnya';
+
+  @override
+  String get contentReportSent => 'Terima kasih, laporanmu sudah kami terima';
+
+  @override
+  String get contentReportLoginFirst => 'Masuk dulu ya untuk melaporkan konten';
+
+  @override
+  String get contentReportFailed => 'Gagal mengirim laporan';
+
+  @override
+  String get contentReportAction => 'Laporkan';
+
+  @override
+  String get userBlockConfirmTitle => 'Blokir pengguna?';
+
+  @override
+  String userBlockConfirmBody(String name) {
+    return '$name tidak lagi muncul di feed dan notifikasi kamu. Mereka tidak diberi tahu.';
+  }
+
+  @override
+  String get userBlockConfirmAction => 'Blokir';
+
+  @override
+  String get userBlockSent => 'Pengguna diblokir';
+
+  @override
+  String get userBlockLoginFirst => 'Masuk dulu ya untuk memblokir pengguna';
+
+  @override
+  String get userBlockSelfDenied => 'Kamu tidak bisa memblokir akun sendiri';
+
+  @override
+  String get userBlockFailed => 'Gagal memblokir pengguna';
+
+  @override
+  String get userUnblockFailed => 'Gagal membuka blokir';
+
+  @override
+  String get userBlockListFailed => 'Gagal memuat daftar blokir';
+
+  @override
+  String get userBlockAction => 'Blokir';
+
+  @override
+  String get settingsBlockedUsers => 'Pengguna diblokir';
+
+  @override
+  String get settingsBlockedUsersTitle => 'Pengguna diblokir';
+
+  @override
+  String get settingsBlockedUsersEmpty => 'Belum ada pengguna yang kamu blokir';
+
+  @override
+  String get settingsBlockedUsersUnblock => 'Buka blokir';
+
+  @override
+  String get settingsBlockedUsersUnblocked => 'Blokir dibuka';
+
+  @override
+  String get settingsGroupSafety => 'Keamanan';
+
+  @override
+  String get blockedAuthorPlaceholder =>
+      'Konten dari pengguna yang kamu blokir';
+
+  @override
+  String get voiceKickedDenied =>
+      'Kamu baru saja dikeluarkan dari voice. Coba lagi nanti ya.';
+
+  @override
+  String get voiceModMuteAction => 'Bisukan mic';
+
+  @override
+  String get voiceModKickAction => 'Keluarkan';
+
+  @override
+  String get voiceModKickConfirmTitle => 'Keluarkan dari voice?';
+
+  @override
+  String voiceModKickConfirmBody(String name) {
+    return '$name keluar dari room dan tidak bisa gabung lagi sekitar 15 menit.';
+  }
+
+  @override
+  String get voiceModKickConfirm => 'Keluarkan';
+
+  @override
+  String get voiceModKickSent => 'Peserta dikeluarkan';
+
+  @override
+  String get voiceModMuteSent => 'Mic peserta dibisukan';
+
+  @override
+  String get voiceModSelfDenied => 'Kamu tidak bisa memoderasi diri sendiri';
+
+  @override
+  String get voiceModModeratorDenied =>
+      'Sesama moderator tidak bisa di-kick atau di-mute';
+
+  @override
+  String get voiceModNoAudio =>
+      'Peserta belum menyalakan mic, atau sudah keluar';
+
+  @override
+  String get voiceModForbidden =>
+      'Hanya verifikator yang bisa memoderasi voice';
+
+  @override
+  String get voiceModUserMissing => 'Pengguna tidak ditemukan';
+
+  @override
+  String get voiceModFailed => 'Gagal memoderasi peserta voice';
+
+  @override
+  String get voiceModBusy => 'Sedang memproses...';
+
+  @override
+  String get voiceParticipantActionsTitle => 'Peserta';
+
+  @override
+  String get tuturAdatChip => 'Tutur Adat';
+
+  @override
+  String get tuturAdatTitle => 'Tutur Adat';
+
+  @override
+  String get tuturAdatSearchPlaceholder => 'Cari tutur adat...';
+
+  @override
+  String get tuturAdatFilterAll => 'Semua';
+
+  @override
+  String get tuturAdatEmptyTitle => 'Belum ada entri';
+
+  @override
+  String get tuturAdatEmptyBody =>
+      'Belum ada Tutur Adat di kategori ini. Kamu bisa mengusulkan yang pertama.';
+
+  @override
+  String get tuturAdatLoadFailed => 'Gagal memuat Tutur Adat';
+
+  @override
+  String get tuturAdatRetry => 'Coba lagi';
+
+  @override
+  String get tuturAdatDetailTitle => 'Detail Tutur Adat';
+
+  @override
+  String get tuturAdatDetailActions => 'Aksi';
+
+  @override
+  String get tuturAdatProposeEdit => 'Usulkan perbaikan';
+
+  @override
+  String get tuturAdatBodyEmpty => 'Isi belum tersedia';
+
+  @override
+  String get tuturAdatCommentsTitle => 'Komentar';
+
+  @override
+  String get tuturAdatCommentPlaceholder => 'Tulis komentar kamu...';
+
+  @override
+  String get tuturAdatCommentEmpty =>
+      'Belum ada komentar. Jadilah yang pertama berkomentar!';
+
+  @override
+  String get tuturAdatContributeTitle => 'Usulkan Tutur Adat';
+
+  @override
+  String get tuturAdatContributeEditTitle => 'Usul Perbaikan Tutur Adat';
+
+  @override
+  String get tuturAdatContributeUpdateTitle => 'Ubah Usulan';
+
+  @override
+  String get tuturAdatFieldTitle => 'Judul';
+
+  @override
+  String get tuturAdatFieldTitlePlaceholder => 'Contoh: Serapah membuka majlis';
+
+  @override
+  String get tuturAdatFieldCategory => 'Kategori';
+
+  @override
+  String get tuturAdatFieldCategoryPlaceholder => 'Pilih kategori';
+
+  @override
+  String get tuturAdatFieldTags => 'Tag (pisahkan koma)';
+
+  @override
+  String get tuturAdatFieldTagsPlaceholder => 'adat, majlis, serapah';
+
+  @override
+  String get tuturAdatFieldBody => 'Isi';
+
+  @override
+  String get tuturAdatBodyTapHint => 'Ketuk untuk menulis isi...';
+
+  @override
+  String get tuturAdatBodyHasContentHint =>
+      'Isi sudah tersimpan di draft lokal';
+
+  @override
+  String get tuturAdatFieldRequired => 'Judul, kategori, dan isi wajib diisi';
+
+  @override
+  String get tuturAdatCategoryEmpty => 'Pilih kategori dulu';
+
+  @override
+  String get tuturAdatSubmitButton => 'Kirim Usulan';
+
+  @override
+  String get tuturAdatUpdateButton => 'Simpan Perubahan';
+
+  @override
+  String get tuturAdatSubmitFailed => 'Gagal mengirim usulan Tutur Adat';
+
+  @override
+  String get tuturAdatUpdateFailed => 'Gagal menyimpan perubahan usulan';
+
+  @override
+  String get tuturAdatEditEntryMissing =>
+      'Data entri belum termuat. Tarik untuk refresh lalu coba lagi.';
+
+  @override
+  String get tuturAdatMyContributionsTitle => 'Usulan Tutur Adat Saya';
+
+  @override
+  String get tuturAdatMyContributionsEmpty =>
+      'Kamu belum pernah mengirim usulan Tutur Adat.';
+
+  @override
+  String get tuturAdatProposalKindNew => 'Entri baru';
+
+  @override
+  String get tuturAdatProposalKindEdit => 'Perbaikan';
+
+  @override
+  String get tuturAdatStatusApproved => 'Disetujui';
+
+  @override
+  String get tuturAdatStatusRejected => 'Ditolak';
+
+  @override
+  String get tuturAdatStatusNeedsRevision => 'Perlu revisi';
+
+  @override
+  String get tuturAdatStatusPending => 'Menunggu';
+
+  @override
+  String get tuturAdatLoginFirstTitle => 'Masuk dulu';
+
+  @override
+  String get tuturAdatLoginContributeBody =>
+      'Masuk dulu untuk mengusulkan Tutur Adat.';
+
+  @override
+  String get tuturAdatLoginMyContributionsBody =>
+      'Masuk dulu untuk melihat usulan Tutur Adat kamu.';
+
+  @override
+  String get tuturAdatClapLoginBody =>
+      'Masuk dulu untuk memberi apresiasi pada entri ini.';
+
+  @override
+  String tuturAdatClapSemantics(String total, String mine) {
+    return 'Apresiasi Tutur Adat: $total clap, kamu memberi $mine';
+  }
+
+  @override
+  String tuturAdatClapYours(String count) {
+    return '($count dari kamu)';
+  }
+
+  @override
+  String get tuturAdatReportTitle => 'Laporkan Tutur Adat';
+
+  @override
+  String get tuturAdatReportBody => 'Pilih alasan laporan. Kami akan meninjau.';
+
+  @override
+  String get tuturAdatReportMisinformation => 'Informasi keliru';
+
+  @override
+  String get feedKindTuturAdat => 'Tutur Adat';
+
+  @override
+  String get feedCtaSeeTuturAdat => 'Lihat Tutur Adat';
+
+  @override
+  String get tuturAdatHeroSubtitle =>
+      'Catatan adat, peribahasa, dan idiom Melayu Sambas.';
+
+  @override
+  String get tuturAdatChipCatatanBaru => 'Tambah\nTuturan';
+
+  @override
+  String get tuturAdatChipPeribahasa => 'Peri-\nBahasa';
+
+  @override
+  String get tuturAdatChipPantangLarang => 'Pantang\nLarang';
+
+  @override
+  String get tuturAdatChipPepatah => 'Pepatah';
+
+  @override
+  String get tuturAdatChipSoon => 'Soon';
+
+  @override
+  String tuturAdatPhraseSearchPlaceholder(String type) {
+    return 'Cari $type...';
+  }
+
+  @override
+  String get tuturAdatPhraseLoadFailed => 'Gagal memuat daftar';
+
+  @override
+  String tuturAdatPhraseEmptyTitle(String type) {
+    return 'Belum ada $type';
+  }
+
+  @override
+  String tuturAdatPhraseEmptyBody(String type) {
+    return 'Belum ada $type di sini. Kamu bisa mengusulkan yang pertama.';
+  }
+
+  @override
+  String get tuturAdatPhraseLoginContributeBody =>
+      'Masuk dulu untuk mengusulkan entri ini.';
+
+  @override
+  String tuturAdatPhraseContributeTitle(String type) {
+    return 'Usulkan $type';
+  }
+
+  @override
+  String tuturAdatPhraseEntryPlaceholder(String type) {
+    return 'Tulis $type di sini';
+  }
+
+  @override
+  String get tuturAdatPhraseMaknaLabel => 'Makna';
+
+  @override
+  String get tuturAdatPhraseMaknaPlaceholder => 'Arti atau penjelasan singkat';
+
+  @override
+  String get tuturAdatPhraseFieldRequired => 'Teks entri dan makna wajib diisi';
+
+  @override
+  String get tuturAdatPhraseSubmitting => 'Mengirim...';
+
+  @override
+  String get tuturAdatPhraseSubmitSuccess =>
+      'Usulan terkirim. Menunggu tinjauan.';
+
+  @override
+  String get tuturAdatPhraseSubmitFailed =>
+      'Gagal mengirim usulan. Coba lagi ya.';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -17216,11 +18479,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String splashTagline(String version) {
-    return 'Kamus, Bahasa & Budaya (v$version)';
+    return 'Rumah Digital Bahasa & Budaya Sambas (v$version)';
   }
 
   @override
-  String get splashTaglinePending => 'Kamus, Bahasa & Budaya';
+  String get splashTaglinePending => 'Rumah Digital Bahasa & Budaya Sambas';
 
   @override
   String get splashSupportedBy => 'Didukung oleh';
@@ -21645,9 +22908,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get authLoginAction => 'Masuk';
 
   @override
-  String get authFacebookLogin => 'Masuk dengan Facebook';
-
-  @override
   String get authNoAccountPrefix => 'Belum punya akun? ';
 
   @override
@@ -21727,9 +22987,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get authRegisterWithGoogle => 'Daftar dengan Google';
-
-  @override
-  String get authRegisterWithFacebook => 'Daftar dengan Facebook';
 
   @override
   String get authRegisterWithGithub => 'Daftar dengan GitHub';
@@ -21877,10 +23134,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get authGoogleFailed => 'Tidak bisa masuk dengan Google. Coba lagi.';
 
   @override
-  String get authFacebookFailed =>
-      'Tidak bisa masuk dengan Facebook. Coba lagi.';
-
-  @override
   String get authGithubUnavailable =>
       'Masuk dengan GitHub belum siap di perangkat ini. Coba lagi dalam beberapa saat.';
 
@@ -21921,10 +23174,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get authServerUnreachable =>
       'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get authFacebookUnavailable =>
-      'Masuk dengan Facebook belum siap di perangkat ini.';
 
   @override
   String get feedCategoryAll => 'Semua';
@@ -22539,6 +23788,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get deleteAccountDone => 'Akun dihapus';
+
+  @override
+  String get deleteAccountAppleReauthRequired =>
+      'Konfirmasi Sign in with Apple dulu sebelum menghapus akun.';
+
+  @override
+  String get deleteAccountAppleReauthCanceled =>
+      'Penghapusan dibatalkan. Sign in with Apple dibutuhkan untuk akun ini.';
 
   @override
   String get linkedAccountsTitle => 'Akun Terhubung';
@@ -24214,11 +25471,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaExcerptRightsLicensed => 'Berlisensi';
 
   @override
-  String get karyaExcerptRightsNote => 'Catatan hak';
+  String get karyaExcerptRightsNote => 'Catatan hak (opsional)';
 
   @override
   String get karyaExcerptRightsNoteHint =>
-      'Jelaskan izin atau sumber lisensinya';
+      'Opsional - jelaskan izin atau sumber lisensinya';
 
   @override
   String get karyaExcerptRightsNoteRequired =>
@@ -25262,6 +26519,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorDeleteTreeConfirm => 'Hapus';
 
   @override
+  String get bejelujorDeleteTreeDone => 'Silsilah dihapus.';
+
+  @override
   String get bejelujorCancel => 'Batal';
 
   @override
@@ -25329,6 +26589,24 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorExportSuccess => 'File GEDCOM sudah siap dibagikan';
+
+  @override
+  String get bejelujorExportLivingTitle => 'Ekspor dan privasi';
+
+  @override
+  String get bejelujorExportLivingSkip =>
+      'Jangan sertakan orang yang masih hidup';
+
+  @override
+  String get bejelujorExportLivingInclude => 'Sertakan orang yang masih hidup';
+
+  @override
+  String get bejelujorExportLivingHint =>
+      'Default aman: orang yang masih hidup tidak ikut diekspor.';
+
+  @override
+  String get bejelujorExportLivingEmpty =>
+      'Tidak ada orang yang bisa diekspor dengan filter ini. Coba sertakan orang yang masih hidup.';
 
   @override
   String get bejelujorImportGedcom => 'Impor GEDCOM';
@@ -25420,7 +26698,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorTransferFormatNote =>
-      'Untuk saat ini hanya GEDCOM 5.5.1 yang tersedia. Format lain akan ditambahkan nanti.';
+      'Pilih format. Tidak ada pilihan bawaan.';
+
+  @override
+  String get bejelujorTransferFormatImportNote =>
+      'Pilih format impor. GEDCOM 5.5.1 dan 7.0 tersedia; GEDCOM-X segera hadir.';
+
+  @override
+  String get bejelujorTransferFormatExportNote =>
+      'Pilih format ekspor. Tidak ada pilihan bawaan - kamu wajib pilih salah satu.';
 
   @override
   String get bejelujorTransferFormatGedcom551 => 'GEDCOM 5.5.1 (.ged)';
@@ -25433,7 +26719,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorTransferFormatGedcom7 => 'GEDCOM 7.0 (.ged)';
 
   @override
+  String get bejelujorTransferFormatGedcom7Desc =>
+      'GEDCOM 7 + gelar, marga, dan media terunggah';
+
+  @override
   String get bejelujorTransferFormatGedjson => 'GEDCOM X (.json)';
+
+  @override
+  String get bejelujorTransferFormatGedjsonDesc =>
+      'JSON GEDCOM-X + ekstensi SambasKu';
 
   @override
   String get bejelujorTransferFormatSoon => 'Segera hadir';
@@ -25442,14 +26736,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorStorageModeTitle => 'Simpan silsilah di mana?';
 
   @override
-  String get bejelujorStorageModeLocal => 'Di HP';
+  String get bejelujorStorageModeLocal => 'Mode Lokal';
 
   @override
   String get bejelujorStorageModeLocalDesc =>
       'Hanya tersimpan di perangkat ini.';
 
   @override
-  String get bejelujorStorageModeOnline => 'Online';
+  String get bejelujorStorageModeOnline => 'Mode Cloud';
 
   @override
   String get bejelujorStorageModeSoon => 'Segera hadir';
@@ -25489,6 +26783,259 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorGoOnlineErrorGeneric =>
       'Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.';
+
+  @override
+  String get bejelujorGoOfflineTooltip => 'Jadikan lokal';
+
+  @override
+  String get bejelujorGoOfflineTitle => 'Jadikan lokal?';
+
+  @override
+  String get bejelujorGoOfflineBody =>
+      'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.';
+
+  @override
+  String get bejelujorGoOfflineConfirm => 'Jadikan lokal';
+
+  @override
+  String get bejelujorGoOfflineDone => 'Silsilah sekarang Mode Lokal.';
+
+  @override
+  String get bejelujorGoOfflineErrorNetwork =>
+      'Tidak ada koneksi. Mode Cloud belum diubah.';
+
+  @override
+  String get bejelujorGoOfflineErrorForbidden =>
+      'Hanya pemilik yang bisa menjadikan silsilah lokal.';
+
+  @override
+  String get bejelujorGoOfflineErrorGeneric =>
+      'Gagal menjadikan lokal. Mode Cloud belum diubah.';
+
+  @override
+  String get bejelujorForkTooltip => 'Gandakan';
+
+  @override
+  String get bejelujorForkTitle => 'Gandakan silsilah?';
+
+  @override
+  String get bejelujorForkBody =>
+      'Salinan mandiri dibuat dengan kamu sebagai pemilik. Relasi dan teks ikut; foto cloud tidak disalin.';
+
+  @override
+  String get bejelujorForkConfirm => 'Gandakan';
+
+  @override
+  String get bejelujorForkBusy => 'Menggandakan...';
+
+  @override
+  String get bejelujorForkDone => 'Salinan silsilah siap.';
+
+  @override
+  String get bejelujorForkErrorNetwork =>
+      'Tidak ada koneksi. Silsilah belum digandakan.';
+
+  @override
+  String get bejelujorForkErrorGeneric =>
+      'Gagal menggandakan silsilah. Coba lagi nanti.';
+
+  @override
+  String get bejelujorHistoryTitle => 'Riwayat edit';
+
+  @override
+  String get bejelujorHistoryEmpty => 'Belum ada riwayat untuk orang ini.';
+
+  @override
+  String get bejelujorHistoryLoadFailed => 'Riwayat gagal dimuat. Coba lagi.';
+
+  @override
+  String get bejelujorHistoryOpCreate => 'Ditambahkan';
+
+  @override
+  String get bejelujorHistoryOpUpdate => 'Diubah';
+
+  @override
+  String get bejelujorHistoryOpDelete => 'Dihapus';
+
+  @override
+  String get bejelujorHistoryRestoreAction => 'Kembalikan';
+
+  @override
+  String get bejelujorHistoryRestoreTitle => 'Kembalikan versi ini?';
+
+  @override
+  String get bejelujorHistoryRestoreBody =>
+      'Perubahan dikirim sebagai edit baru lewat sync. Versi sekarang diganti dengan isi sebelumnya.';
+
+  @override
+  String get bejelujorHistoryRestoreConfirm => 'Kembalikan';
+
+  @override
+  String get bejelujorHistoryRestoreDone => 'Versi sebelumnya dikembalikan.';
+
+  @override
+  String get bejelujorHistoryRestoreFailed =>
+      'Gagal mengembalikan versi. Coba lagi.';
+
+  @override
+  String bejelujorConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perubahan bertabrakan dengan edit lain',
+      one: '1 perubahan bertabrakan dengan edit lain',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorConflictBannerHint =>
+      'Ketuk untuk pilih field. Default tetap versi server menang.';
+
+  @override
+  String get bejelujorConflictDiffTitle => 'Perubahan bertabrakan';
+
+  @override
+  String get bejelujorDiffMine => 'Dari HP ini';
+
+  @override
+  String get bejelujorDiffTheirs => 'Di server';
+
+  @override
+  String get bejelujorDiffApply => 'Terapkan pilihan';
+
+  @override
+  String get bejelujorMergeAction => 'Gabungkan duplikat';
+
+  @override
+  String get bejelujorMergeCandidatesTitle => 'Kemungkinan duplikat';
+
+  @override
+  String get bejelujorMergeCandidatesHint =>
+      'Skor dari nama, tahun lahir, dan orang tua. Gabungan menempel data ke orang yang dipertahankan.';
+
+  @override
+  String get bejelujorMergeCandidatesEmpty =>
+      'Tidak ada pasangan mirip (skor ≥ 70) untuk orang ini.';
+
+  @override
+  String bejelujorMergeScore(int score) {
+    return 'Skor $score';
+  }
+
+  @override
+  String get bejelujorMergeDiffTitle => 'Pilih data yang dipertahankan';
+
+  @override
+  String get bejelujorMergeConfirmTitle => 'Gabungkan orang ini?';
+
+  @override
+  String bejelujorMergeConfirmBody(String keep, String discard) {
+    return '$keep tetap ada. $discard dihapus; keluarga, peristiwa, dan foto dipindahkan ke $keep.';
+  }
+
+  @override
+  String get bejelujorMergeConfirmAction => 'Gabungkan';
+
+  @override
+  String get bejelujorMergeDone => 'Orang digabung.';
+
+  @override
+  String get bejelujorMergeFailed => 'Gagal menggabungkan. Coba lagi.';
+
+  @override
+  String get bejelujorPublicShareAction => 'Bagikan tautan publik';
+
+  @override
+  String get bejelujorPublicShareCreated => 'Tautan publik siap dibagikan';
+
+  @override
+  String get bejelujorPublicShareFailed =>
+      'Gagal membuat tautan publik. Coba lagi.';
+
+  @override
+  String get bejelujorDeleteTreeOnlineBody =>
+      'Salinan cloud ikut dihapus untuk semua anggota. Data di perangkat ini juga ikut terhapus.';
+
+  @override
+  String get bejelujorMembersTitle => 'Anggota silsilah';
+
+  @override
+  String get bejelujorMembersInviteSection => 'Undang keluarga';
+
+  @override
+  String get bejelujorMembersInviteEditor => 'Undang sebagai editor';
+
+  @override
+  String get bejelujorMembersInviteViewer => 'Undang sebagai penonton';
+
+  @override
+  String get bejelujorMembersInviteCreated => 'Link undangan siap dibagikan';
+
+  @override
+  String get bejelujorMembersListSection => 'Anggota';
+
+  @override
+  String get bejelujorMembersRoleOwner => 'Pemilik';
+
+  @override
+  String get bejelujorMembersRoleEditor => 'Editor';
+
+  @override
+  String get bejelujorMembersRoleViewer => 'Penonton';
+
+  @override
+  String get bejelujorMembersRevokeTitle => 'Cabut akses?';
+
+  @override
+  String get bejelujorMembersRevokeBody =>
+      'Orang ini tidak bisa sync silsilah lagi dari akunnya.';
+
+  @override
+  String get bejelujorMembersRevokeConfirm => 'Cabut';
+
+  @override
+  String get bejelujorMembersOfflineOnly =>
+      'Anggota hanya untuk silsilah Mode Cloud.';
+
+  @override
+  String get bejelujorMembersErrorGeneric =>
+      'Gagal memuat anggota. Coba lagi nanti ya.';
+
+  @override
+  String get bejelujorMembersErrorForbidden =>
+      'Hanya pemilik yang bisa mengelola undangan.';
+
+  @override
+  String get bejelujorMembersInviteExpired =>
+      'Undangan sudah kedaluwarsa. Minta link baru ya.';
+
+  @override
+  String get bejelujorMembersInviteMissing =>
+      'Undangan tidak ditemukan atau sudah dicabut.';
+
+  @override
+  String get bejelujorMembersLoginRequired =>
+      'Login dulu untuk menerima undangan.';
+
+  @override
+  String get bejelujorMembersAcceptTitle => 'Terima undangan';
+
+  @override
+  String get bejelujorMembersAcceptBody =>
+      'Kamu diundang bergabung ke silsilah keluarga. Setelah diterima, silsilah muncul di daftar kamu.';
+
+  @override
+  String get bejelujorMembersAcceptAction => 'Terima undangan';
+
+  @override
+  String get bejelujorMembersAcceptBusy => 'Menerima...';
+
+  @override
+  String get bejelujorMembersAcceptDone => 'Kamu sudah bergabung.';
+
+  @override
+  String get bejelujorMembersAlreadyOwner => 'Kamu sudah pemilik silsilah ini.';
 
   @override
   String get bejelujorSyncSyncing => 'Menyinkronkan';
@@ -25567,6 +27114,27 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorPersonNameHint => 'Nama (opsional)';
 
   @override
+  String get bejelujorPersonNamePartsShow => 'Lihat bagian nama';
+
+  @override
+  String get bejelujorPersonNamePartsHide => 'Sembunyikan bagian nama';
+
+  @override
+  String get bejelujorPersonPrefixHint => 'Awalan (Pak Haji, Datuk)';
+
+  @override
+  String get bejelujorPersonGivenHint => 'Nama depan / given';
+
+  @override
+  String get bejelujorPersonSurnameHint => 'Nama belakang / marga';
+
+  @override
+  String get bejelujorPersonSuffixHint => 'Akhiran (Jr., III)';
+
+  @override
+  String get bejelujorPersonNicknameHint => 'Nama panggilan / julukan';
+
+  @override
   String get bejelujorSexLabel => 'Jenis kelamin';
 
   @override
@@ -25622,6 +27190,78 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorContactOther => 'Lainnya';
 
   @override
+  String get bejelujorAppellationsSection => 'Panggilan';
+
+  @override
+  String get bejelujorAppellationsHint =>
+      'Petuturan kekerabatan khas Sambas, contoh: Paklong, Maklong, Pakngah. Boleh lebih darik satu.';
+
+  @override
+  String get bejelujorAppellationsValueHint => 'Panggilan (mis. Paklong)';
+
+  @override
+  String get bejelujorAppellationsAdd => 'Tambah panggilan';
+
+  @override
+  String get bejelujorAppellationsRemove => 'Hapus panggilan';
+
+  @override
+  String get bejelujorPersonTitlesSection => 'Gelar adat';
+
+  @override
+  String get bejelujorPersonTitlesHint =>
+      'Gelar adat yang pernah kamu terima, misalnya panglima, datuk. Boleh lebih dari satu, boleh isi tanggal.';
+
+  @override
+  String get bejelujorPersonTitlesTitleHint => 'Nama gelar';
+
+  @override
+  String get bejelujorPersonTitlesGrantedByHint => 'Diberikan oleh (opsional)';
+
+  @override
+  String get bejelujorPersonTitlesNoteHint => 'Catatan (opsional)';
+
+  @override
+  String get bejelujorPersonTitlesAdd => 'Tambah gelar';
+
+  @override
+  String get bejelujorPersonTitlesRemove => 'Hapus gelar';
+
+  @override
+  String get bejelujorClansSection => 'Marga / suku';
+
+  @override
+  String get bejelujorClansHint =>
+      'Marga atau suku yang kamu miliki. Boleh lebih dari satu, misalnya dari lahir dan dari kawin.';
+
+  @override
+  String get bejelujorClansAdd => 'Tambah marga';
+
+  @override
+  String get bejelujorClansRemove => 'Hapus dari orang ini';
+
+  @override
+  String get bejelujorClanNameHint => 'Nama marga';
+
+  @override
+  String get bejelujorClanCreate => 'Buat marga baru';
+
+  @override
+  String get bejelujorClanAcquiredBirth => 'Dari lahir';
+
+  @override
+  String get bejelujorClanAcquiredMarriage => 'Dari kawin';
+
+  @override
+  String get bejelujorClanAcquiredAdoption => 'Dari angkat';
+
+  @override
+  String get bejelujorClanPickTitle => 'Pilih marga';
+
+  @override
+  String get bejelujorClanAcquiredTitle => 'Cara memperoleh';
+
+  @override
   String get bejelujorSave => 'Simpan';
 
   @override
@@ -25651,6 +27291,52 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorDeletePersonBody => 'Relasi ke orang ini akan dilepas.';
 
   @override
+  String bejelujorDeletePersonsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count orang?',
+      one: 'Hapus 1 orang?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsBody =>
+      'Relasi mereka dilepas. Orang yang tidak dipilih tetap ada.';
+
+  @override
+  String bejelujorDeletePersonsAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hapus $count orang',
+      one: 'Hapus 1 orang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsBusy => 'Menghapus...';
+
+  @override
+  String bejelujorDeletePersonsDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang dihapus.',
+      one: '1 orang dihapus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorDeletePersonsFailed => 'Orang belum terhapus. Coba lagi.';
+
+  @override
+  String get bejelujorListSelectAll => 'Pilih semua';
+
+  @override
   String get bejelujorDataLocalNotice =>
       'Data silsilah tersimpan di perangkat ini sampai kamu export atau sync nanti.';
 
@@ -25665,6 +27351,33 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorDivorced => 'Bercerai';
+
+  @override
+  String get bejelujorSpouseStatusTitle => 'Status perkawinan';
+
+  @override
+  String get bejelujorSpouseStatusMarried => 'Menikah';
+
+  @override
+  String get bejelujorMarriageKindTitle => 'Cara kawin';
+
+  @override
+  String get bejelujorMarriageKindUnset => 'Belum diisi';
+
+  @override
+  String get bejelujorMarriageKindResmi => 'Resmi';
+
+  @override
+  String get bejelujorMarriageKindAdat => 'Adat';
+
+  @override
+  String get bejelujorMarriageKindSiri => 'Siri';
+
+  @override
+  String get bejelujorMarriageKindKawinLari => 'Kawin lari';
+
+  @override
+  String get bejelujorMarriageKindTidakTercatat => 'Tidak tercatat';
 
   @override
   String get bejelujorEventMarriage => 'Menikah';
@@ -25692,6 +27405,207 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorAlbumDeleteConfirm => 'Hapus';
 
   @override
+  String get bejelujorMediaMetaAction => 'Edit info foto';
+
+  @override
+  String get bejelujorMediaMetaTitle => 'Info foto';
+
+  @override
+  String get bejelujorMediaMetaSave => 'Simpan info';
+
+  @override
+  String get bejelujorMediaCaptionLabel => 'Keterangan';
+
+  @override
+  String get bejelujorMediaCaptionHint => 'Misal: resepsi di rumah nenek';
+
+  @override
+  String get bejelujorMediaSourceLabel => 'Sumber';
+
+  @override
+  String get bejelujorMediaSourceHint => 'Misal: koleksi keluarga, studio Udin';
+
+  @override
+  String get bejelujorMediaPlaceLabel => 'Tempat ambil';
+
+  @override
+  String get bejelujorMediaPlaceHint => 'Kota atau desa (teks bebas)';
+
+  @override
+  String get bejelujorMediaTakenHint => 'Tanggal ambil (opsional)';
+
+  @override
+  String get bejelujorMediaTagsAction => 'Tag orang di foto';
+
+  @override
+  String get bejelujorMediaTagsTitle => 'Siapa di foto ini?';
+
+  @override
+  String get bejelujorMediaTagsSave => 'Simpan tag';
+
+  @override
+  String get bejelujorGalleryTitle => 'Galeri foto';
+
+  @override
+  String get bejelujorGalleryEmpty =>
+      'Belum ada foto di silsilah ini. Tambah dari album orang dulu ya.';
+
+  @override
+  String get bejelujorGalleryPhotoSemantics => 'Foto silsilah';
+
+  @override
+  String get bejelujorKinshipAction => 'Hubungan dengan…';
+
+  @override
+  String get bejelujorKinshipPickTitle => 'Pilih orang kedua';
+
+  @override
+  String get bejelujorKinshipResultTitle => 'Hubungan';
+
+  @override
+  String get bejelujorKinshipSelf => 'Orang yang sama';
+
+  @override
+  String bejelujorKinshipAncestor(String nameA, String nameB, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count generasi',
+      one: '1 generasi',
+    );
+    return '$nameA leluhur $nameB ($_temp0 ke atas)';
+  }
+
+  @override
+  String bejelujorKinshipDescendant(String nameA, String nameB, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count generasi',
+      one: '1 generasi',
+    );
+    return '$nameA keturunan $nameB ($_temp0 ke bawah)';
+  }
+
+  @override
+  String get bejelujorKinshipSibling => 'Saudara kandung';
+
+  @override
+  String get bejelujorKinshipHalfSibling => 'Saudara seayah atau seibu';
+
+  @override
+  String bejelujorKinshipCousin(int degree, String removed) {
+    return 'Sepupu ${degree}x$removed';
+  }
+
+  @override
+  String bejelujorKinshipCousinRemoved(int count) {
+    return ', ${count}x dihilangkan';
+  }
+
+  @override
+  String get bejelujorKinshipCousinMisanHint => ' (misan)';
+
+  @override
+  String get bejelujorKinshipCousinMindoanHint => ' (mindoan)';
+
+  @override
+  String get bejelujorKinshipUnrelated => 'Belum ada hubungan di silsilah ini';
+
+  @override
+  String get bejelujorDescendantBookAction => 'Buku keturunan';
+
+  @override
+  String get bejelujorDescendantBookShareFailed =>
+      'Gagal membuat buku keturunan';
+
+  @override
+  String get bejelujorFanChartAction => 'Bagan leluhur';
+
+  @override
+  String get bejelujorFanChartTitle => 'Bagan leluhur';
+
+  @override
+  String bejelujorFanChartGenerations(int count) {
+    return '$count gen';
+  }
+
+  @override
+  String get bejelujorFanChartMissingFocal =>
+      'Orang fokus tidak ada di silsilah ini';
+
+  @override
+  String get bejelujorFanChartEmpty => 'Belum ada data untuk digambar';
+
+  @override
+  String get bejelujorTimelineSection => 'Linimasa';
+
+  @override
+  String get bejelujorTimelineEmpty => 'Belum ada peristiwa bertanggal';
+
+  @override
+  String get bejelujorTimelinePhoto => 'Foto';
+
+  @override
+  String bejelujorTimelineAgeAt(int years) {
+    return 'usia $years tahun';
+  }
+
+  @override
+  String get bejelujorPdfShareAction => 'Bagikan PDF';
+
+  @override
+  String get bejelujorPdfShareFailed => 'Gagal membuat PDF';
+
+  @override
+  String get bejelujorPdfBrandTagline =>
+      'Rumah Digital untuk Bahasa dan Budaya Sambas';
+
+  @override
+  String get bejelujorPersonProfilePdfAction => 'Cetak data personal';
+
+  @override
+  String get bejelujorPdfSectionIdentity => 'Identitas';
+
+  @override
+  String get bejelujorPdfSectionParents => 'Orang tua';
+
+  @override
+  String get bejelujorPdfSectionSpouses => 'Pasangan';
+
+  @override
+  String get bejelujorPdfSectionChildren => 'Anak';
+
+  @override
+  String get bejelujorPdfSectionEvents => 'Peristiwa';
+
+  @override
+  String get bejelujorPdfSectionContacts => 'Kontak';
+
+  @override
+  String get bejelujorPdfSectionAppellations => 'Panggilan';
+
+  @override
+  String get bejelujorPdfSectionGallery => 'Galeri';
+
+  @override
+  String get bejelujorPdfFieldSex => 'Jenis kelamin';
+
+  @override
+  String get bejelujorPdfFieldLiving => 'Status hidup';
+
+  @override
+  String get bejelujorPdfEmptySection => 'Tidak ada data';
+
+  @override
+  String get bejelujorPdfDeceased => 'Meninggal dunia';
+
+  @override
+  String bejelujorPdfMarriageWith(String name) {
+    return 'Menikah dengan $name';
+  }
+
+  @override
   String bejelujorKinSpouse(String name) {
     return 'Pasangan: $name';
   }
@@ -25708,7 +27622,120 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorEventDeath => 'Meninggal';
 
   @override
+  String get bejelujorLifeEventsSection => 'Peristiwa';
+
+  @override
+  String get bejelujorLifeEventsHint =>
+      'Catat lulus, kerja, penghargaan, atau peristiwa lain.';
+
+  @override
+  String get bejelujorEventGraduation => 'Lulus sekolah / kuliah';
+
+  @override
+  String get bejelujorEventOccupation => 'Mulai kerja';
+
+  @override
+  String get bejelujorEventAward => 'Mendapat penghargaan';
+
+  @override
+  String get bejelujorEventOther => 'Lainnya';
+
+  @override
+  String get bejelujorLifeEventTitleHintGrad =>
+      'Nama sekolah / kampus (opsional)';
+
+  @override
+  String get bejelujorLifeEventTitleHintOccu => 'Nama pekerjaan (opsional)';
+
+  @override
+  String get bejelujorLifeEventTitleHintEven => 'Jenis peristiwa (wajib)';
+
+  @override
+  String get bejelujorLifeEventTitleRequired => 'Isi judul peristiwa dulu.';
+
+  @override
+  String get bejelujorLifeEventsAdd => 'Tambah peristiwa';
+
+  @override
+  String get bejelujorLifeEventsRemove => 'Hapus';
+
+  @override
+  String get bejelujorLifeEventsPickType => 'Pilih jenis peristiwa';
+
+  @override
   String get bejelujorEventDateHint => 'Tanggal (opsional)';
+
+  @override
+  String get bejelujorPlaceSearchAction => 'Cari di peta';
+
+  @override
+  String get bejelujorPlaceSearchTitle => 'Cari tempat';
+
+  @override
+  String get bejelujorPlaceSearchHint => 'Kota, desa, atau daerah';
+
+  @override
+  String get bejelujorPlaceSearchEmpty =>
+      'Ketik minimal 3 huruf untuk mencari.';
+
+  @override
+  String get bejelujorPlaceSearchFailed =>
+      'Pencarian gagal. Coba lagi atau ketik manual.';
+
+  @override
+  String get bejelujorPlaceOsmAttribution =>
+      'Data peta © OpenStreetMap contributors';
+
+  @override
+  String get bejelujorPlaceGeocoded => 'Terhubung ke peta';
+
+  @override
+  String get bejelujorPlaceClearGeocode => 'Lepas tautan peta';
+
+  @override
+  String get bejelujorPlaceSaveFailed => 'Tempat tidak tersimpan. Coba lagi.';
+
+  @override
+  String get bejelujorDateKindLabel => 'Cara tulis tanggal';
+
+  @override
+  String get bejelujorDateKindExact => 'Tepat';
+
+  @override
+  String get bejelujorDateKindAbout => 'Sekitar';
+
+  @override
+  String get bejelujorDateKindBefore => 'Sebelum';
+
+  @override
+  String get bejelujorDateKindAfter => 'Sesudah';
+
+  @override
+  String get bejelujorDateKindBetween => 'Antara';
+
+  @override
+  String get bejelujorDateKindRange => 'Rentang';
+
+  @override
+  String get bejelujorDateKindEstimated => 'Perkiraan';
+
+  @override
+  String get bejelujorDateKindCalculated => 'Dihitung';
+
+  @override
+  String get bejelujorDateFromHint => 'Dari tanggal';
+
+  @override
+  String get bejelujorDateToHint => 'Sampai tanggal';
+
+  @override
+  String get bejelujorDateNoteShow => 'Catatan tanggal mentah';
+
+  @override
+  String get bejelujorDateNoteHide => 'Sembunyikan catatan';
+
+  @override
+  String get bejelujorDateNoteHint => 'Mis. sebelum perang Jepang';
 
   @override
   String bejelujorEventDateFromFile(String date) {
@@ -25730,6 +27757,63 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorDeletePerson => 'Hapus orang';
 
   @override
+  String get bejelujorPersonMoreActions => 'Lainnya';
+
+  @override
+  String get bejelujorTreeMoreActions => 'Lainnya';
+
+  @override
+  String bejelujorDataHealthChip(int score) {
+    return 'Skor $score';
+  }
+
+  @override
+  String get bejelujorDataHealthTitle => 'Kesehatan data silsilah';
+
+  @override
+  String bejelujorDataHealthTotal(int score) {
+    return 'Skor keseluruhan: $score dari 100';
+  }
+
+  @override
+  String get bejelujorDataHealthDimName => 'Kelengkapan nama';
+
+  @override
+  String get bejelujorDataHealthDimNameHint =>
+      'Orang dengan nama depan dan nama keluarga';
+
+  @override
+  String get bejelujorDataHealthDimDates => 'Kelengkapan tanggal';
+
+  @override
+  String get bejelujorDataHealthDimDatesHint =>
+      'Event lahir/wafat/nikah yang punya tanggal';
+
+  @override
+  String get bejelujorDataHealthDimAge => 'Konsistensi usia';
+
+  @override
+  String get bejelujorDataHealthDimAgeHint =>
+      'Tidak ada tanggal bentrok atau umur tidak masuk akal';
+
+  @override
+  String get bejelujorDataHealthDimConnectivity => 'Keterhubungan';
+
+  @override
+  String get bejelujorDataHealthDimConnectivityHint =>
+      'Orang yang terhubung ke keluarga';
+
+  @override
+  String get bejelujorDataHealthDimPrivacy => 'Status hidup jelas';
+
+  @override
+  String get bejelujorDataHealthDimPrivacyHint =>
+      'Masih hidup atau meninggal dunia sudah terdeteksi';
+
+  @override
+  String get bejelujorOpenPersonProfile => 'Lihat profil';
+
+  @override
   String get bejelujorPersonMenuEdit => 'Edit data personal';
 
   @override
@@ -25742,6 +27826,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
     );
     return '$_temp0';
   }
+
+  @override
+  String get bejelujorCanvasBirthLabel => 'Lahir';
+
+  @override
+  String get bejelujorCanvasDeathLabel => 'Wafat';
+
+  @override
+  String bejelujorCanvasAgeShort(int age) {
+    return '$age th';
+  }
+
+  @override
+  String get bejelujorSheetMoreBelow => 'Gulir ke bawah';
 
   @override
   String bejelujorCanvasDobAge(String dob, int age) {
@@ -26474,6 +28572,23 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get placeFormHoursHint => 'Opsional';
+
+  @override
+  String get placeFormHoursOpen => 'Buka';
+
+  @override
+  String get placeFormHoursClose => 'Tutup';
+
+  @override
+  String get placeFormHoursPick => 'Pilih jam';
+
+  @override
+  String get placeFormHoursClear => 'Hapus jam buka';
+
+  @override
+  String placeFormHoursLegacy(String hours) {
+    return 'Catatan lama: $hours. Pilih jam baru kalau mau menggantinya.';
+  }
 
   @override
   String get placeFormLoginGate =>
@@ -31702,6 +33817,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedbackThanks => 'Terima kasih, masukan kamu sudah kami terima';
 
   @override
+  String get feedKindBejelujor => 'Silsilah';
+
+  @override
+  String get feedCtaSeeBejelujor => 'Lihat silsilah';
+
+  @override
   String get feedKindAvatarUpdate => 'Foto profil';
 
   @override
@@ -31741,4 +33862,409 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get profileAvatarVisibilityUpdateFailed =>
       'Gagal mengubah visibilitas. Coba lagi ya.';
+
+  @override
+  String get layananFormDescription => 'Deskripsi lengkap (opsional)';
+
+  @override
+  String get layananFormDescriptionHint =>
+      'Tulis informasi lengkap layanan, jam operasional, atau syarat layanan';
+
+  @override
+  String get karyaFormDescription => 'Deskripsi (opsional)';
+
+  @override
+  String get karyaFormDescriptionHint =>
+      'Ceritakan latar belakang, sinopsis, atau catatan karya ini';
+
+  @override
+  String get culinaryFormIngredientsMdHint =>
+      'Tulis daftar bahan dalam format Markdown (mis. - Ketan)';
+
+  @override
+  String get contentReportTitle => 'Laporkan konten';
+
+  @override
+  String get contentReportSubtitle =>
+      'Laporanmu ditinjau tim Sambasku. Konten tetap tayang sampai diputuskan.';
+
+  @override
+  String get contentReportInappropriate => 'Tidak pantas';
+
+  @override
+  String get contentReportSexual => 'Konten seksual';
+
+  @override
+  String get contentReportHarassment => 'Pelecehan atau perundungan';
+
+  @override
+  String get contentReportHateSpeech => 'Ujaran kebencian';
+
+  @override
+  String get contentReportSpam => 'Spam';
+
+  @override
+  String get contentReportOther => 'Lainnya';
+
+  @override
+  String get contentReportSent => 'Terima kasih, laporanmu sudah kami terima';
+
+  @override
+  String get contentReportLoginFirst => 'Masuk dulu ya untuk melaporkan konten';
+
+  @override
+  String get contentReportFailed => 'Gagal mengirim laporan';
+
+  @override
+  String get contentReportAction => 'Laporkan';
+
+  @override
+  String get userBlockConfirmTitle => 'Blokir pengguna?';
+
+  @override
+  String userBlockConfirmBody(String name) {
+    return '$name tidak lagi muncul di feed dan notifikasi kamu. Mereka tidak diberi tahu.';
+  }
+
+  @override
+  String get userBlockConfirmAction => 'Blokir';
+
+  @override
+  String get userBlockSent => 'Pengguna diblokir';
+
+  @override
+  String get userBlockLoginFirst => 'Masuk dulu ya untuk memblokir pengguna';
+
+  @override
+  String get userBlockSelfDenied => 'Kamu tidak bisa memblokir akun sendiri';
+
+  @override
+  String get userBlockFailed => 'Gagal memblokir pengguna';
+
+  @override
+  String get userUnblockFailed => 'Gagal membuka blokir';
+
+  @override
+  String get userBlockListFailed => 'Gagal memuat daftar blokir';
+
+  @override
+  String get userBlockAction => 'Blokir';
+
+  @override
+  String get settingsBlockedUsers => 'Pengguna diblokir';
+
+  @override
+  String get settingsBlockedUsersTitle => 'Pengguna diblokir';
+
+  @override
+  String get settingsBlockedUsersEmpty => 'Belum ada pengguna yang kamu blokir';
+
+  @override
+  String get settingsBlockedUsersUnblock => 'Buka blokir';
+
+  @override
+  String get settingsBlockedUsersUnblocked => 'Blokir dibuka';
+
+  @override
+  String get settingsGroupSafety => 'Keamanan';
+
+  @override
+  String get blockedAuthorPlaceholder =>
+      'Konten dari pengguna yang kamu blokir';
+
+  @override
+  String get voiceKickedDenied =>
+      'Kamu baru saja dikeluarkan dari voice. Coba lagi nanti ya.';
+
+  @override
+  String get voiceModMuteAction => 'Bisukan mic';
+
+  @override
+  String get voiceModKickAction => 'Keluarkan';
+
+  @override
+  String get voiceModKickConfirmTitle => 'Keluarkan dari voice?';
+
+  @override
+  String voiceModKickConfirmBody(String name) {
+    return '$name keluar dari room dan tidak bisa gabung lagi sekitar 15 menit.';
+  }
+
+  @override
+  String get voiceModKickConfirm => 'Keluarkan';
+
+  @override
+  String get voiceModKickSent => 'Peserta dikeluarkan';
+
+  @override
+  String get voiceModMuteSent => 'Mic peserta dibisukan';
+
+  @override
+  String get voiceModSelfDenied => 'Kamu tidak bisa memoderasi diri sendiri';
+
+  @override
+  String get voiceModModeratorDenied =>
+      'Sesama moderator tidak bisa di-kick atau di-mute';
+
+  @override
+  String get voiceModNoAudio =>
+      'Peserta belum menyalakan mic, atau sudah keluar';
+
+  @override
+  String get voiceModForbidden =>
+      'Hanya verifikator yang bisa memoderasi voice';
+
+  @override
+  String get voiceModUserMissing => 'Pengguna tidak ditemukan';
+
+  @override
+  String get voiceModFailed => 'Gagal memoderasi peserta voice';
+
+  @override
+  String get voiceModBusy => 'Sedang memproses...';
+
+  @override
+  String get voiceParticipantActionsTitle => 'Peserta';
+
+  @override
+  String get tuturAdatChip => 'Tutur Adat';
+
+  @override
+  String get tuturAdatTitle => 'Tutur Adat';
+
+  @override
+  String get tuturAdatSearchPlaceholder => 'Cari tutur adat...';
+
+  @override
+  String get tuturAdatFilterAll => 'Semua';
+
+  @override
+  String get tuturAdatEmptyTitle => 'Belum ada entri';
+
+  @override
+  String get tuturAdatEmptyBody =>
+      'Belum ada Tutur Adat di kategori ini. Kamu bisa mengusulkan yang pertama.';
+
+  @override
+  String get tuturAdatLoadFailed => 'Gagal memuat Tutur Adat';
+
+  @override
+  String get tuturAdatRetry => 'Coba lagi';
+
+  @override
+  String get tuturAdatDetailTitle => 'Detail Tutur Adat';
+
+  @override
+  String get tuturAdatDetailActions => 'Aksi';
+
+  @override
+  String get tuturAdatProposeEdit => 'Usulkan perbaikan';
+
+  @override
+  String get tuturAdatBodyEmpty => 'Isi belum tersedia';
+
+  @override
+  String get tuturAdatCommentsTitle => 'Komentar';
+
+  @override
+  String get tuturAdatCommentPlaceholder => 'Tulis komentar kamu...';
+
+  @override
+  String get tuturAdatCommentEmpty =>
+      'Belum ada komentar. Jadilah yang pertama berkomentar!';
+
+  @override
+  String get tuturAdatContributeTitle => 'Usulkan Tutur Adat';
+
+  @override
+  String get tuturAdatContributeEditTitle => 'Usul Perbaikan Tutur Adat';
+
+  @override
+  String get tuturAdatContributeUpdateTitle => 'Ubah Usulan';
+
+  @override
+  String get tuturAdatFieldTitle => 'Judul';
+
+  @override
+  String get tuturAdatFieldTitlePlaceholder => 'Contoh: Serapah membuka majlis';
+
+  @override
+  String get tuturAdatFieldCategory => 'Kategori';
+
+  @override
+  String get tuturAdatFieldCategoryPlaceholder => 'Pilih kategori';
+
+  @override
+  String get tuturAdatFieldTags => 'Tag (pisahkan koma)';
+
+  @override
+  String get tuturAdatFieldTagsPlaceholder => 'adat, majlis, serapah';
+
+  @override
+  String get tuturAdatFieldBody => 'Isi';
+
+  @override
+  String get tuturAdatBodyTapHint => 'Ketuk untuk menulis isi...';
+
+  @override
+  String get tuturAdatBodyHasContentHint =>
+      'Isi sudah tersimpan di draft lokal';
+
+  @override
+  String get tuturAdatFieldRequired => 'Judul, kategori, dan isi wajib diisi';
+
+  @override
+  String get tuturAdatCategoryEmpty => 'Pilih kategori dulu';
+
+  @override
+  String get tuturAdatSubmitButton => 'Kirim Usulan';
+
+  @override
+  String get tuturAdatUpdateButton => 'Simpan Perubahan';
+
+  @override
+  String get tuturAdatSubmitFailed => 'Gagal mengirim usulan Tutur Adat';
+
+  @override
+  String get tuturAdatUpdateFailed => 'Gagal menyimpan perubahan usulan';
+
+  @override
+  String get tuturAdatEditEntryMissing =>
+      'Data entri belum termuat. Tarik untuk refresh lalu coba lagi.';
+
+  @override
+  String get tuturAdatMyContributionsTitle => 'Usulan Tutur Adat Saya';
+
+  @override
+  String get tuturAdatMyContributionsEmpty =>
+      'Kamu belum pernah mengirim usulan Tutur Adat.';
+
+  @override
+  String get tuturAdatProposalKindNew => 'Entri baru';
+
+  @override
+  String get tuturAdatProposalKindEdit => 'Perbaikan';
+
+  @override
+  String get tuturAdatStatusApproved => 'Disetujui';
+
+  @override
+  String get tuturAdatStatusRejected => 'Ditolak';
+
+  @override
+  String get tuturAdatStatusNeedsRevision => 'Perlu revisi';
+
+  @override
+  String get tuturAdatStatusPending => 'Menunggu';
+
+  @override
+  String get tuturAdatLoginFirstTitle => 'Masuk dulu';
+
+  @override
+  String get tuturAdatLoginContributeBody =>
+      'Masuk dulu untuk mengusulkan Tutur Adat.';
+
+  @override
+  String get tuturAdatLoginMyContributionsBody =>
+      'Masuk dulu untuk melihat usulan Tutur Adat kamu.';
+
+  @override
+  String get tuturAdatClapLoginBody =>
+      'Masuk dulu untuk memberi apresiasi pada entri ini.';
+
+  @override
+  String tuturAdatClapSemantics(String total, String mine) {
+    return 'Apresiasi Tutur Adat: $total clap, kamu memberi $mine';
+  }
+
+  @override
+  String tuturAdatClapYours(String count) {
+    return '($count dari kamu)';
+  }
+
+  @override
+  String get tuturAdatReportTitle => 'Laporkan Tutur Adat';
+
+  @override
+  String get tuturAdatReportBody => 'Pilih alasan laporan. Kami akan meninjau.';
+
+  @override
+  String get tuturAdatReportMisinformation => 'Informasi keliru';
+
+  @override
+  String get feedKindTuturAdat => 'Tutur Adat';
+
+  @override
+  String get feedCtaSeeTuturAdat => 'Lihat Tutur Adat';
+
+  @override
+  String get tuturAdatHeroSubtitle =>
+      'Catatan adat, peribahasa, dan idiom Melayu Sambas.';
+
+  @override
+  String get tuturAdatChipCatatanBaru => 'Tambah\nTuturan';
+
+  @override
+  String get tuturAdatChipPeribahasa => 'Peri-\nBahasa';
+
+  @override
+  String get tuturAdatChipPantangLarang => 'Pantang\nLarang';
+
+  @override
+  String get tuturAdatChipPepatah => 'Pepatah';
+
+  @override
+  String get tuturAdatChipSoon => 'Soon';
+
+  @override
+  String tuturAdatPhraseSearchPlaceholder(String type) {
+    return 'Cari $type...';
+  }
+
+  @override
+  String get tuturAdatPhraseLoadFailed => 'Gagal memuat daftar';
+
+  @override
+  String tuturAdatPhraseEmptyTitle(String type) {
+    return 'Belum ada $type';
+  }
+
+  @override
+  String tuturAdatPhraseEmptyBody(String type) {
+    return 'Belum ada $type di sini. Kamu bisa mengusulkan yang pertama.';
+  }
+
+  @override
+  String get tuturAdatPhraseLoginContributeBody =>
+      'Masuk dulu untuk mengusulkan entri ini.';
+
+  @override
+  String tuturAdatPhraseContributeTitle(String type) {
+    return 'Usulkan $type';
+  }
+
+  @override
+  String tuturAdatPhraseEntryPlaceholder(String type) {
+    return 'Tulis $type di sini';
+  }
+
+  @override
+  String get tuturAdatPhraseMaknaLabel => 'Makna';
+
+  @override
+  String get tuturAdatPhraseMaknaPlaceholder => 'Arti atau penjelasan singkat';
+
+  @override
+  String get tuturAdatPhraseFieldRequired => 'Teks entri dan makna wajib diisi';
+
+  @override
+  String get tuturAdatPhraseSubmitting => 'Mengirim...';
+
+  @override
+  String get tuturAdatPhraseSubmitSuccess =>
+      'Usulan terkirim. Menunggu tinjauan.';
+
+  @override
+  String get tuturAdatPhraseSubmitFailed =>
+      'Gagal mengirim usulan. Coba lagi ya.';
 }
