@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,9 +10,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:sambasku_markdown/sambasku_markdown.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/state/form_draft_attachments.dart';
+import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/compress_image_for_upload.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/utils/image_sheet_drawer.dart';
+import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -29,7 +34,8 @@ class CommunityContributePage extends ConsumerStatefulWidget {
 }
 
 class _CommunityContributePageState
-    extends ConsumerState<CommunityContributePage> {
+    extends ConsumerState<CommunityContributePage>
+    with LocalDraftKeeper<_CommunityDraft> {
   final _name = TextEditingController();
   final _description = TextEditingController();
   final _picker = ImagePicker();
@@ -38,10 +44,103 @@ class _CommunityContributePageState
   bool _submitting = false;
 
   @override
+  String get draftKey => 'komunitas:new';
+
+  @override
+  bool get draftHasContent => captureDraft().hasContent;
+
+  @override
+  String get draftToken => [
+    _name.text,
+    _description.text,
+    _categoryId,
+    _logo?.path ?? '',
+  ].join('\u0001');
+
+  List<AttachmentImageSlot> _logoSlots() {
+    final logo = _logo;
+    if (logo == null) return const [];
+    return [
+      AttachmentImageSlot(id: 'community_logo', localPath: logo.path),
+    ];
+  }
+
+  @override
+  _CommunityDraft captureDraft() => _CommunityDraft(
+    name: _name.text,
+    description: _description.text,
+    categoryId: _categoryId,
+    logo: draftAttachmentSlots(_logoSlots()),
+  );
+
+  @override
+  void restoreDraft(_CommunityDraft draft) {
+    _name.text = draft.name;
+    _description.text = draft.description;
+    _categoryId = draft.categoryId;
+    final slot = draft.logo.isEmpty ? null : draft.logo.first;
+    if (slot != null &&
+        slot.localPath.isNotEmpty &&
+        File(slot.localPath).existsSync()) {
+      _logo = File(slot.localPath);
+    } else {
+      _logo = null;
+    }
+  }
+
+  @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Map<String, dynamic> encodeDraft(_CommunityDraft draft) => {
+    'name': draft.name,
+    'description': draft.description,
+    'categoryId': draft.categoryId,
+    'logo': encodeAttachmentSlotsForDraft(draft.logo),
+  };
+
+  @override
+  _CommunityDraft? decodeDraft(Map<String, dynamic> map) {
+    return _CommunityDraft(
+      name: map['name']?.toString() ?? '',
+      description: map['description']?.toString() ?? '',
+      categoryId: map['categoryId']?.toString() ?? CommunityCategory.lain.id,
+      logo: decodeAttachmentSlotsFromDraft(map['logo']),
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    watchDraftControllers([_name, _description]);
+    unawaited(loadLocalDraft());
+  }
+
+  @override
   void dispose() {
+    disposeLocalDraftBindings();
     _name.dispose();
     _description.dispose();
     super.dispose();
+  }
+
+  void _clearFormEmpty() {
+    _name.clear();
+    _description.clear();
+    _logo = null;
+    _categoryId = CommunityCategory.lain.id;
+  }
+
+  Future<void> _resetForm() async {
+    if (!draftHasContent) return;
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmFormDraftReset(context, l10n);
+    if (!ok || !mounted) return;
+    _clearFormEmpty();
+    await abandonLocalDraft();
+    if (mounted) setState(() {});
   }
 
   void _pickLogo() {
@@ -51,7 +150,9 @@ class _CommunityContributePageState
       filePicker: false,
       lockedAspectRatio: const CropAspectRatio(label: '1:1', ratio: 1),
       onPicked: (file) {
-        if (mounted) setState(() => _logo = file);
+        if (!mounted) return;
+        setState(() => _logo = file);
+        noteDraftChanged();
       },
     );
   }
@@ -98,6 +199,7 @@ class _CommunityContributePageState
         category: _categoryId,
         logoUrl: logoUrl,
       );
+      await commitLocalDraft();
       if (!mounted) return;
       showFToast(
         context: context,
@@ -141,6 +243,16 @@ class _CommunityContributePageState
                 : context.go('/explore/komunitas'),
           ),
         ],
+        suffixes: [
+          if (draftHasContent)
+            Tooltip(
+              message: l10n.contributeFormResetTooltip,
+              child: FHeaderAction(
+                icon: const Icon(FLucideIcons.trash),
+                onPress: _resetForm,
+              ),
+            ),
+        ],
       ),
       footer: authed
           ? SafeArea(
@@ -179,7 +291,10 @@ class _CommunityContributePageState
                           name: _fallbackCategoryLabel(l10n, c),
                         ),
                     ],
-                onCategory: (id) => setState(() => _categoryId = id),
+                onCategory: (id) {
+                  setState(() => _categoryId = id);
+                  noteDraftChanged();
+                },
                 onPickLogo: _pickLogo,
                 submitting: _submitting,
                 onDescriptionChanged: (next) {
@@ -191,6 +306,26 @@ class _CommunityContributePageState
       ),
     );
   }
+}
+
+class _CommunityDraft {
+  const _CommunityDraft({
+    required this.name,
+    required this.description,
+    required this.categoryId,
+    required this.logo,
+  });
+
+  final String name;
+  final String description;
+  final String categoryId;
+  final List<AttachmentImageSlot> logo;
+
+  bool get hasContent =>
+      name.trim().isNotEmpty ||
+      description.trim().isNotEmpty ||
+      categoryId != CommunityCategory.lain.id ||
+      logo.isNotEmpty;
 }
 
 String _fallbackCategoryLabel(AppLocalizations l10n, CommunityCategory c) =>

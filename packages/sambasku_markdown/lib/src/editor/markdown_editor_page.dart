@@ -52,6 +52,7 @@ class MarkdownEditorPage extends StatefulWidget {
     this.editorWrapper,
     this.title,
     this.hintText,
+    this.formattingEnabled = true,
     this.strings = const SambaskuMarkdownStrings(),
   });
 
@@ -65,6 +66,10 @@ class MarkdownEditorPage extends StatefulWidget {
   final MarkdownEditorWrapper? editorWrapper;
   final String? title;
   final String? hintText;
+
+  /// Kalau false: editor teks penuh tanpa tombol format/gambar/bar inline.
+  /// Undo/redo + preview tetap. Cocok untuk cuplikan lirik/dialog.
+  final bool formattingEnabled;
   final SambaskuMarkdownStrings strings;
 
   @override
@@ -712,13 +717,17 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                       ),
                     ),
             ),
-            if (!_previewing && _inlineTarget != null) _buildInlineEditBar(),
+            if (widget.formattingEnabled &&
+                !_previewing &&
+                _inlineTarget != null)
+              _buildInlineEditBar(),
             MarkdownToolbar(
               previewing: _previewing,
               uploading: _uploading,
               canUndo: undoValue.canUndo,
               canRedo: undoValue.canRedo,
               imageEnabled: widget.onPickAndUploadImage != null,
+              formattingEnabled: widget.formattingEnabled,
               strings: _s,
               onPreserveSelection: _preserveSelection,
               onUndo: _onUndo,

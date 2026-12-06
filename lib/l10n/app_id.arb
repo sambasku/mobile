@@ -1277,7 +1277,7 @@
       }
     }
   },
-  "splashTagline": "Rumah Digital untuk Bahasa dan Budaya Sambas (v{version})",
+  "splashTagline": "Rumah Digital Bahasa & Budaya Sambas (v{version})",
   "@splashTagline": {
     "description": "Tagline kaki splash dengan versi app",
     "placeholders": {
@@ -1286,7 +1286,7 @@
       }
     }
   },
-  "splashTaglinePending": "Rumah Digital untuk Bahasa dan Budaya Sambas",
+  "splashTaglinePending": "Rumah Digital Bahasa & Budaya Sambas",
   "@splashTaglinePending": {
     "description": "Tagline kaki splash sebelum PackageInfo siap"
   },
@@ -13878,7 +13878,7 @@
   "tuturAdatFieldCategoryPlaceholder": "Pilih kategori",
   "tuturAdatFieldTags": "Tag (pisahkan koma)",
   "tuturAdatFieldTagsPlaceholder": "adat, majlis, serapah",
-  "tuturAdatFieldBody": "Isi (Markdown)",
+  "tuturAdatFieldBody": "Isi",
   "tuturAdatBodyTapHint": "Ketuk untuk menulis isi...",
   "tuturAdatBodyHasContentHint": "Isi sudah tersimpan di draft lokal",
   "tuturAdatFieldRequired": "Judul, kategori, dan isi wajib diisi",
@@ -13937,5 +13937,75 @@
   "feedCtaSeeTuturAdat": "Lihat Tutur Adat",
   "@feedCtaSeeTuturAdat": {
     "description": "CTA buka detail Tutur Adat dari feed"
-  }
+  },
+  "tuturAdatHeroSubtitle": "Catatan adat, peribahasa, dan idiom Melayu Sambas.",
+  "@tuturAdatHeroSubtitle": {
+    "description": "Subtitle glass band hero halaman Tutur Adat"
+  },
+  "tuturAdatChipCatatanBaru": "Tambah\nTuturan",
+  "@tuturAdatChipCatatanBaru": {
+    "description": "Chip aksi usul entri Tutur Adat baru di hub; pecah 2 baris di kolom 48px"
+  },
+  "tuturAdatChipPeribahasa": "Peri-\nBahasa",
+  "@tuturAdatChipPeribahasa": {
+    "description": "Label chip hub: pecah suku kata agar muat 2 baris di kolom 48px"
+  },
+  "tuturAdatChipPantangLarang": "Pantang\nLarang",
+  "@tuturAdatChipPantangLarang": {
+    "description": "Label chip hub Pantang Larang (coming soon)"
+  },
+  "tuturAdatChipPepatah": "Pepatah",
+  "@tuturAdatChipPepatah": {
+    "description": "Label chip hub Pepatah (coming soon)"
+  },
+  "tuturAdatChipSoon": "Soon",
+  "@tuturAdatChipSoon": {
+    "description": "Badge kecil pada chip Tutur Adat yang belum dibuka"
+  },
+  "tuturAdatPhraseSearchPlaceholder": "Cari {type}...",
+  "@tuturAdatPhraseSearchPlaceholder": {
+    "description": "Placeholder search listing phrase",
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "tuturAdatPhraseLoadFailed": "Gagal memuat daftar",
+  "tuturAdatPhraseEmptyTitle": "Belum ada {type}",
+  "@tuturAdatPhraseEmptyTitle": {
+    "description": "Judul empty state listing phrase",
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "tuturAdatPhraseEmptyBody": "Belum ada {type} di sini. Kamu bisa mengusulkan yang pertama.",
+  "@tuturAdatPhraseEmptyBody": {
+    "description": "Body empty state listing phrase",
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "tuturAdatPhraseLoginContributeBody": "Masuk dulu untuk mengusulkan entri ini.",
+  "@tuturAdatPhraseLoginContributeBody": {
+    "description": "Body sheet login sebelum usul peribahasa/idiom"
+  },
+  "tuturAdatPhraseContributeTitle": "Usulkan {type}",
+  "@tuturAdatPhraseContributeTitle": {
+    "description": "Judul form usul phrase generik",
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "tuturAdatPhraseEntryPlaceholder": "Tulis {type} di sini",
+  "@tuturAdatPhraseEntryPlaceholder": {
+    "description": "Hint field teks entri phrase",
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "tuturAdatPhraseMaknaLabel": "Makna",
+  "tuturAdatPhraseMaknaPlaceholder": "Arti atau penjelasan singkat",
+  "tuturAdatPhraseFieldRequired": "Teks entri dan makna wajib diisi",
+  "tuturAdatPhraseSubmitting": "Mengirim...",
+  "tuturAdatPhraseSubmitSuccess": "Usulan terkirim. Menunggu tinjauan.",
+  "tuturAdatPhraseSubmitFailed": "Gagal mengirim usulan. Coba lagi ya."
 }

@@ -297,7 +297,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: ink.withValues(alpha: 0.85),
-                                    fontSize: 11,
+                                    fontSize: 9,
                                     fontWeight: FontWeight.w600,
                                     height: 1.2,
                                   ),

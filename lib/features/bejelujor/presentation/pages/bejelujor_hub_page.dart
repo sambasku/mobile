@@ -435,6 +435,14 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
         ? l10n.bejelujorStorageModeOnline
         : l10n.bejelujorStorageModeLocal;
     return FTile(
+      // End padding default FTile (13) terlalu longgar di kanan tombol hapus.
+      style: FItemStyleDelta.delta(
+        contentStyle: FItemContentStyleDelta.delta(
+          suffixedPadding: EdgeInsetsGeometryDelta.value(
+            const EdgeInsetsDirectional.fromSTEB(15, 14.5, 4, 14.5),
+          ),
+        ),
+      ),
       title: Text(item.tree.title),
       subtitle: Text(
         '$modeLabel\n${l10n.bejelujorTreeMeta(updated.isEmpty ? '-' : updated, item.personCount)}',
@@ -456,7 +464,7 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
           button: true,
           label: l10n.bejelujorDeleteTreeConfirm,
           child: SizedBox(
-            width: 56,
+            width: 48,
             height: 48,
             child: IconButton(
               tooltip: l10n.bejelujorDeleteTreeConfirm,

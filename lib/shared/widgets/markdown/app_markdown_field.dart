@@ -25,12 +25,14 @@ Future<String?> openAppMarkdownEditor(
   String? imagePurpose,
   String? imageUploadPath,
   Future<String> Function(File file)? customUpload,
+  bool formattingEnabled = true,
 }) {
   final l10n = AppLocalizations.of(context);
   final strings = appMarkdownStrings(l10n);
 
+  // Tanpa format: jangan pasang uploader gambar (tombol ikut hilang).
   MarkdownPickAndUploadImage? pickAndUpload;
-  if (customUpload != null) {
+  if (formattingEnabled && customUpload != null) {
     pickAndUpload = (
       ctx, {
       required onUploadingChanged,
@@ -57,7 +59,7 @@ Future<String?> openAppMarkdownEditor(
         },
       );
     };
-  } else if (imagePurpose != null) {
+  } else if (formattingEnabled && imagePurpose != null) {
     final uploader = ref.read(appMarkdownImageUploaderProvider(l10n));
     pickAndUpload = uploader.buildPickAndUpload(
       purpose: imagePurpose,
@@ -73,6 +75,7 @@ Future<String?> openAppMarkdownEditor(
         title: title ?? strings.editorTitle,
         hintText: hintText,
         strings: strings,
+        formattingEnabled: formattingEnabled,
         onPickAndUploadImage: pickAndUpload,
         previewBuilder: (_, md) => AppMarkdownView(data: md),
         editorWrapper: (_, child) => KeyboardDismissExclusion(child: child),
@@ -97,6 +100,7 @@ class AppMarkdownField extends ConsumerWidget {
     this.imagePurpose,
     this.imageUploadPath,
     this.enabled = true,
+    this.formattingEnabled = true,
   });
 
   final String label;
@@ -110,6 +114,9 @@ class AppMarkdownField extends ConsumerWidget {
   final String? imagePurpose;
   final String? imageUploadPath;
   final bool enabled;
+
+  /// False = layar editor sama, tanpa tombol format/gambar (teks polos).
+  final bool formattingEnabled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,6 +141,7 @@ class AppMarkdownField extends ConsumerWidget {
           hintText: editorHint ?? placeholder,
           imagePurpose: imagePurpose,
           imageUploadPath: imageUploadPath,
+          formattingEnabled: formattingEnabled,
           onChanged: (draftText) {
             if (!context.mounted) return;
             liveChanged = true;

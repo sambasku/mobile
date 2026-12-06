@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -5,7 +7,10 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/utils/form_draft_reset_sheet.dart';
+import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -33,7 +38,8 @@ class KaryaExcerptPage extends ConsumerStatefulWidget {
   ConsumerState<KaryaExcerptPage> createState() => _KaryaExcerptPageState();
 }
 
-class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage> {
+class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage>
+    with LocalDraftKeeper<_KaryaExcerptDraft> {
   final _text = TextEditingController();
   final _rightsNote = TextEditingController();
   final _sourceUrl = TextEditingController();
@@ -43,11 +49,94 @@ class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage> {
   String _rightsStatus = 'fair_quote';
   var _busy = false;
 
+  String get _defaultExcerptKind =>
+      widget.karyaKind == 'film' ? 'dialogue' : 'lyrics';
+
+  @override
+  String get draftKey => 'karya_excerpt:${widget.karyaId}';
+
+  @override
+  bool get draftHasContent => captureDraft().hasContent(_defaultExcerptKind);
+
+  @override
+  String get draftToken => [
+    _text.text,
+    _rightsNote.text,
+    _sourceUrl.text,
+    _startLabel.text,
+    _endLabel.text,
+    _excerptKind,
+    _rightsStatus,
+  ].join('\u0001');
+
+  @override
+  _KaryaExcerptDraft captureDraft() => _KaryaExcerptDraft(
+    text: _text.text,
+    rightsNote: _rightsNote.text,
+    sourceUrl: _sourceUrl.text,
+    startLabel: _startLabel.text,
+    endLabel: _endLabel.text,
+    excerptKind: _excerptKind,
+    rightsStatus: _rightsStatus,
+  );
+
+  @override
+  void restoreDraft(_KaryaExcerptDraft draft) {
+    _text.text = draft.text;
+    _rightsNote.text = draft.rightsNote;
+    _sourceUrl.text = draft.sourceUrl;
+    _startLabel.text = draft.startLabel;
+    _endLabel.text = draft.endLabel;
+    _excerptKind = draft.excerptKind;
+    _rightsStatus = draft.rightsStatus;
+  }
+
+  @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Map<String, dynamic> encodeDraft(_KaryaExcerptDraft draft) => {
+    'text': draft.text,
+    'rightsNote': draft.rightsNote,
+    'sourceUrl': draft.sourceUrl,
+    'startLabel': draft.startLabel,
+    'endLabel': draft.endLabel,
+    'excerptKind': draft.excerptKind,
+    'rightsStatus': draft.rightsStatus,
+  };
+
+  @override
+  _KaryaExcerptDraft? decodeDraft(Map<String, dynamic> map) {
+    final kind = map['excerptKind']?.toString();
+    final rights = map['rightsStatus']?.toString();
+    if (kind == null || kind.isEmpty || rights == null || rights.isEmpty) {
+      return null;
+    }
+    return _KaryaExcerptDraft(
+      text: map['text']?.toString() ?? '',
+      rightsNote: map['rightsNote']?.toString() ?? '',
+      sourceUrl: map['sourceUrl']?.toString() ?? '',
+      startLabel: map['startLabel']?.toString() ?? '',
+      endLabel: map['endLabel']?.toString() ?? '',
+      excerptKind: kind,
+      rightsStatus: rights,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
-    _excerptKind =
-        widget.karyaKind == 'film' ? 'dialogue' : 'lyrics';
+    _excerptKind = _defaultExcerptKind;
+    watchDraftControllers([
+      _text,
+      _rightsNote,
+      _sourceUrl,
+      _startLabel,
+      _endLabel,
+    ]);
+    unawaited(loadLocalDraft());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       final authed = ref.read(authStatusProvider).value?.isAuth ?? false;
@@ -62,12 +151,33 @@ class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage> {
 
   @override
   void dispose() {
+    disposeLocalDraftBindings();
     _text.dispose();
     _rightsNote.dispose();
     _sourceUrl.dispose();
     _startLabel.dispose();
     _endLabel.dispose();
     super.dispose();
+  }
+
+  void _clearFormEmpty() {
+    _text.clear();
+    _rightsNote.clear();
+    _sourceUrl.clear();
+    _startLabel.clear();
+    _endLabel.clear();
+    _excerptKind = _defaultExcerptKind;
+    _rightsStatus = 'fair_quote';
+  }
+
+  Future<void> _resetForm() async {
+    if (!draftHasContent) return;
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmFormDraftReset(context, l10n);
+    if (!ok || !mounted) return;
+    _clearFormEmpty();
+    await abandonLocalDraft();
+    if (mounted) setState(() {});
   }
 
   bool _exceedsFairQuote(String text) {
@@ -96,10 +206,8 @@ class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage> {
     if (over && !_isFullTextRights(_rightsStatus)) {
       return l10n.karyaExcerptFullRequiresA2;
     }
-    if (_isFullTextRights(_rightsStatus) &&
-        _rightsNote.text.trim().isEmpty) {
-      return l10n.karyaExcerptRightsNoteRequired;
-    }
+    // Catatan hak opsional di UI; backend full-text tetap butuh non-empty
+    // → submit mengisi '-' bila kosong.
     final url = _sourceUrl.text.trim();
     if (url.isNotEmpty) {
       final uri = Uri.tryParse(url);
@@ -122,7 +230,10 @@ class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage> {
       final source = _sourceUrl.text.trim();
       final start = _startLabel.text.trim();
       final end = _endLabel.text.trim();
-      final note = _rightsNote.text.trim();
+      final noteRaw = _rightsNote.text.trim();
+      final note = noteRaw.isNotEmpty
+          ? noteRaw
+          : (_isFullTextRights(_rightsStatus) ? '-' : '');
       await ref.read(karyaApiProvider).submit({
         'kind': 'excerpt',
         'karya_id': widget.karyaId,
@@ -136,6 +247,7 @@ class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage> {
           if (end.isNotEmpty) 'end_label': end,
         },
       });
+      await commitLocalDraft();
       if (!mounted) return;
       context.pushReplacement(KaryaRouter.proposals.path);
     } catch (error) {
@@ -217,6 +329,16 @@ class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage> {
       header: FHeader.nested(
         title: Text(l10n.karyaProposeExcerpt),
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
+        suffixes: [
+          if (draftHasContent)
+            Tooltip(
+              message: l10n.contributeFormResetTooltip,
+              child: FHeaderAction(
+                icon: const Icon(FLucideIcons.trash),
+                onPress: _resetForm,
+              ),
+            ),
+        ],
       ),
       footer: SafeArea(
         top: false,
@@ -260,6 +382,7 @@ class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage> {
                   );
                   if (picked == null || !mounted) return;
                   setState(() => _excerptKind = picked);
+                  noteDraftChanged();
                 },
               ),
               FTile(
@@ -278,17 +401,25 @@ class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage> {
                   );
                   if (picked == null || !mounted) return;
                   setState(() => _rightsStatus = picked);
+                  noteDraftChanged();
                 },
               ),
             ],
           ),
           const Gap(12),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _text),
-            label: Text(l10n.karyaExcerptText),
-            description: Text(l10n.karyaExcerptTextHint),
-            maxLines: 8,
-            minLines: 4,
+          AppMarkdownField(
+            label: l10n.karyaExcerptText,
+            value: _text.text,
+            placeholder: l10n.karyaExcerptTextHint,
+            description: l10n.karyaExcerptTextHint,
+            editorTitle: l10n.karyaExcerptText,
+            editorHint: l10n.karyaExcerptTextHint,
+            formattingEnabled: false,
+            enabled: !_busy,
+            onChanged: (next) {
+              _text.text = next;
+              setState(() {});
+            },
           ),
           if (showRightsNote) ...[
             const Gap(12),
@@ -322,4 +453,33 @@ class _KaryaExcerptPageState extends ConsumerState<KaryaExcerptPage> {
       ),
     );
   }
+}
+
+class _KaryaExcerptDraft {
+  const _KaryaExcerptDraft({
+    required this.text,
+    required this.rightsNote,
+    required this.sourceUrl,
+    required this.startLabel,
+    required this.endLabel,
+    required this.excerptKind,
+    required this.rightsStatus,
+  });
+
+  final String text;
+  final String rightsNote;
+  final String sourceUrl;
+  final String startLabel;
+  final String endLabel;
+  final String excerptKind;
+  final String rightsStatus;
+
+  bool hasContent(String defaultKind) =>
+      text.trim().isNotEmpty ||
+      rightsNote.trim().isNotEmpty ||
+      sourceUrl.trim().isNotEmpty ||
+      startLabel.trim().isNotEmpty ||
+      endLabel.trim().isNotEmpty ||
+      excerptKind != defaultKind ||
+      rightsStatus != 'fair_quote';
 }

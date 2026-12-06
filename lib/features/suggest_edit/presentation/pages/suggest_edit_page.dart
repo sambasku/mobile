@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
@@ -8,7 +10,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../shared/domain/word_type_options.dart';
+import '../../../../shared/state/form_draft_attachments.dart';
+import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/utils/form_draft_reset_sheet.dart';
+import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/kbbi_source_notice.dart';
 import '../../../../shared/widgets/word_type_picker_sheet.dart';
@@ -77,7 +83,8 @@ class SuggestEditPage extends ConsumerStatefulWidget {
   ConsumerState<SuggestEditPage> createState() => _SuggestEditPageState();
 }
 
-class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
+class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
+    with LocalDraftKeeper<_SuggestDraft> {
   static const _formPageKey = ValueKey<String>('suggest-edit-form');
 
   AppLocalizations get _l10n => AppLocalizations.of(context);
@@ -88,6 +95,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
   bool _reviewSeeded = false;
   bool _autoPickPhoto = false;
   bool _submitting = false;
+  bool _draftLoadStarted = false;
   Map<String, String> _fieldErrors = const {};
 
   /// #425: form kategori adalah route navigator ini, bukan layar yang
@@ -158,31 +166,334 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
 
   final _reasonTextCtrl = TextEditingController();
 
+  List<TextEditingController> get _staticDraftControllers => [
+    _addDefinitionCtrl,
+    _addPadananCtrl,
+    _sentenceCtrl,
+    _sentenceTranslationCtrl,
+    _pronunciationCtrl,
+    _synonymCtrl,
+    _antonymCtrl,
+    _relationCtrl,
+    _variantCtrl,
+    _groupNameCtrl,
+    _groupMembersCtrl,
+    _lemmaCtrl,
+    _notesCtrl,
+    _reasonTextCtrl,
+  ];
+
+  @override
+  String get draftKey {
+    final review = widget.reviewSuggestionId?.trim();
+    final scope = (review != null && review.isNotEmpty) ? 'review:$review' : 'user';
+    return 'lemma:suggest_edit:${widget.wordId}:$scope';
+  }
+
+  @override
+  bool get draftHasContent => captureDraft().hasContent;
+
+  @override
+  String get draftToken => [
+    _category?.code,
+    _meaningId,
+    _wordClassId,
+    _wordType,
+    for (final c in _staticDraftControllers) c.text,
+    for (final e in _meaningDrafts.entries)
+      '${e.key}\u0001${e.value.def.text}\u0001${e.value.pad.text}',
+    _topicCategoryIds.join(','),
+    _usageLabels.join(','),
+    _removeImageIds.join(','),
+    _setPrimaryImageId,
+    _removeRelationIds.join(','),
+    _removeVariants.entries.map((e) => '${e.key}=${e.value}').join(','),
+    _leaveGroupIds.join(','),
+    for (final image in _addImages)
+      'a:${image.id}|${image.localPath}|${image.uploaded?.url}',
+    for (final image in _replacementImages)
+      'r:${image.id}|${image.localPath}|${image.uploaded?.url}',
+  ].join('\u0001');
+
+  @override
+  _SuggestDraft captureDraft() => _SuggestDraft(
+    categoryCode: _category?.code,
+    meaningId: _meaningId,
+    wordClassId: _wordClassId,
+    wordType: _wordType,
+    addDefinition: _addDefinitionCtrl.text,
+    addPadanan: _addPadananCtrl.text,
+    addWordClassId: _addWordClassId,
+    sentence: _sentenceCtrl.text,
+    sentenceTranslation: _sentenceTranslationCtrl.text,
+    exampleId: _exampleId,
+    pronunciation: _pronunciationCtrl.text,
+    pronunciationId: _pronunciationId,
+    synonym: _synonymCtrl.text,
+    antonym: _antonymCtrl.text,
+    relation: _relationCtrl.text,
+    variant: _variantCtrl.text,
+    groupName: _groupNameCtrl.text,
+    groupMembers: _groupMembersCtrl.text,
+    lemma: _lemmaCtrl.text,
+    notes: _notesCtrl.text,
+    reasonText: _reasonTextCtrl.text,
+    topicCategoryIds: _topicCategoryIds.toList(growable: false),
+    usageLabels: _usageLabels.toList(growable: false),
+    removeImageIds: _removeImageIds.toList(growable: false),
+    setPrimaryImageId: _setPrimaryImageId,
+    removeRelationIds: _removeRelationIds.toList(growable: false),
+    removeVariants: Map<String, String>.from(_removeVariants),
+    leaveGroupIds: _leaveGroupIds.toList(growable: false),
+    addImages: draftAttachmentSlots(_addImages),
+    replacementImages: draftAttachmentSlots(_replacementImages),
+    meaningDrafts: {
+      for (final e in _meaningDrafts.entries)
+        e.key: (
+          definition: e.value.def.text,
+          padanan: e.value.pad.text,
+        ),
+    },
+  );
+
+  @override
+  void restoreDraft(_SuggestDraft draft) {
+    _category = SuggestCategory.values
+        .where((c) => c.code == draft.categoryCode)
+        .firstOrNull;
+    _meaningId = draft.meaningId;
+    _wordClassId = draft.wordClassId;
+    _wordType = draft.wordType;
+    _addDefinitionCtrl.text = draft.addDefinition;
+    _addPadananCtrl.text = draft.addPadanan;
+    _addWordClassId = draft.addWordClassId;
+    _sentenceCtrl.text = draft.sentence;
+    _sentenceTranslationCtrl.text = draft.sentenceTranslation;
+    _exampleId = draft.exampleId;
+    _pronunciationCtrl.text = draft.pronunciation;
+    _pronunciationId = draft.pronunciationId;
+    _synonymCtrl.text = draft.synonym;
+    _antonymCtrl.text = draft.antonym;
+    _relationCtrl.text = draft.relation;
+    _variantCtrl.text = draft.variant;
+    _groupNameCtrl.text = draft.groupName;
+    _groupMembersCtrl.text = draft.groupMembers;
+    _lemmaCtrl.text = draft.lemma;
+    _notesCtrl.text = draft.notes;
+    _reasonTextCtrl.text = draft.reasonText;
+    _topicCategoryIds
+      ..clear()
+      ..addAll(draft.topicCategoryIds);
+    _usageLabels
+      ..clear()
+      ..addAll(draft.usageLabels);
+    _removeImageIds
+      ..clear()
+      ..addAll(draft.removeImageIds);
+    _setPrimaryImageId = draft.setPrimaryImageId;
+    _removeRelationIds
+      ..clear()
+      ..addAll(draft.removeRelationIds);
+    _removeVariants
+      ..clear()
+      ..addAll(draft.removeVariants);
+    _leaveGroupIds
+      ..clear()
+      ..addAll(draft.leaveGroupIds);
+    _addImages = draft.addImages;
+    _replacementImages = draft.replacementImages;
+    for (final d in _meaningDrafts.values) {
+      unwatchDraftControllers([d.def, d.pad]);
+      d.def.dispose();
+      d.pad.dispose();
+    }
+    _meaningDrafts.clear();
+    for (final e in draft.meaningDrafts.entries) {
+      final pair = (
+        def: TextEditingController(text: e.value.definition),
+        pad: TextEditingController(text: e.value.padanan),
+      );
+      _meaningDrafts[e.key] = pair;
+      watchDraftControllers([pair.def, pair.pad]);
+    }
+  }
+
+  @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Map<String, dynamic> encodeDraft(_SuggestDraft draft) => {
+    'categoryCode': draft.categoryCode,
+    'meaningId': draft.meaningId,
+    'wordClassId': draft.wordClassId,
+    'wordType': draft.wordType,
+    'addDefinition': draft.addDefinition,
+    'addPadanan': draft.addPadanan,
+    'addWordClassId': draft.addWordClassId,
+    'sentence': draft.sentence,
+    'sentenceTranslation': draft.sentenceTranslation,
+    'exampleId': draft.exampleId,
+    'pronunciation': draft.pronunciation,
+    'pronunciationId': draft.pronunciationId,
+    'synonym': draft.synonym,
+    'antonym': draft.antonym,
+    'relation': draft.relation,
+    'variant': draft.variant,
+    'groupName': draft.groupName,
+    'groupMembers': draft.groupMembers,
+    'lemma': draft.lemma,
+    'notes': draft.notes,
+    'reasonText': draft.reasonText,
+    'topicCategoryIds': draft.topicCategoryIds,
+    'usageLabels': draft.usageLabels,
+    'removeImageIds': draft.removeImageIds,
+    'setPrimaryImageId': draft.setPrimaryImageId,
+    'removeRelationIds': draft.removeRelationIds,
+    'removeVariants': draft.removeVariants,
+    'leaveGroupIds': draft.leaveGroupIds,
+    'addImages': encodeAttachmentSlotsForDraft(draft.addImages),
+    'replacementImages': encodeAttachmentSlotsForDraft(draft.replacementImages),
+    'meaningDrafts': {
+      for (final e in draft.meaningDrafts.entries)
+        e.key: {
+          'definition': e.value.definition,
+          'padanan': e.value.padanan,
+        },
+    },
+  };
+
+  @override
+  _SuggestDraft? decodeDraft(Map<String, dynamic> map) {
+    List<String> strList(Object? raw) {
+      if (raw is! List) return const [];
+      return [
+        for (final item in raw)
+          if (item is String && item.isNotEmpty) item,
+      ];
+    }
+
+    final meaningDrafts = <String, ({String definition, String padanan})>{};
+    final mdRaw = map['meaningDrafts'];
+    if (mdRaw is Map) {
+      for (final e in mdRaw.entries) {
+        final v = e.value;
+        if (v is! Map) continue;
+        meaningDrafts['${e.key}'] = (
+          definition: v['definition']?.toString() ?? '',
+          padanan: v['padanan']?.toString() ?? '',
+        );
+      }
+    }
+    final removeVariants = <String, String>{};
+    final rvRaw = map['removeVariants'];
+    if (rvRaw is Map) {
+      for (final e in rvRaw.entries) {
+        removeVariants['${e.key}'] = '${e.value}';
+      }
+    }
+    return _SuggestDraft(
+      categoryCode: map['categoryCode']?.toString(),
+      meaningId: map['meaningId']?.toString(),
+      wordClassId: map['wordClassId']?.toString(),
+      wordType: map['wordType']?.toString() ?? 'word',
+      addDefinition: map['addDefinition']?.toString() ?? '',
+      addPadanan: map['addPadanan']?.toString() ?? '',
+      addWordClassId: map['addWordClassId']?.toString(),
+      sentence: map['sentence']?.toString() ?? '',
+      sentenceTranslation: map['sentenceTranslation']?.toString() ?? '',
+      exampleId: map['exampleId']?.toString(),
+      pronunciation: map['pronunciation']?.toString() ?? '',
+      pronunciationId: map['pronunciationId']?.toString(),
+      synonym: map['synonym']?.toString() ?? '',
+      antonym: map['antonym']?.toString() ?? '',
+      relation: map['relation']?.toString() ?? '',
+      variant: map['variant']?.toString() ?? '',
+      groupName: map['groupName']?.toString() ?? '',
+      groupMembers: map['groupMembers']?.toString() ?? '',
+      lemma: map['lemma']?.toString() ?? '',
+      notes: map['notes']?.toString() ?? '',
+      reasonText: map['reasonText']?.toString() ?? '',
+      topicCategoryIds: strList(map['topicCategoryIds']),
+      usageLabels: strList(map['usageLabels']),
+      removeImageIds: strList(map['removeImageIds']),
+      setPrimaryImageId: map['setPrimaryImageId']?.toString(),
+      removeRelationIds: strList(map['removeRelationIds']),
+      removeVariants: removeVariants,
+      leaveGroupIds: strList(map['leaveGroupIds']),
+      addImages: decodeAttachmentSlotsFromDraft(map['addImages']),
+      replacementImages: decodeAttachmentSlotsFromDraft(map['replacementImages']),
+      meaningDrafts: meaningDrafts,
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    watchDraftControllers(_staticDraftControllers);
+  }
+
   @override
   void dispose() {
+    disposeLocalDraftBindings();
     for (final d in _meaningDrafts.values) {
       d.def.dispose();
       d.pad.dispose();
     }
-    for (final c in [
-      _addDefinitionCtrl,
-      _addPadananCtrl,
-      _sentenceCtrl,
-      _sentenceTranslationCtrl,
-      _pronunciationCtrl,
-      _synonymCtrl,
-      _antonymCtrl,
-      _relationCtrl,
-      _variantCtrl,
-      _groupNameCtrl,
-      _groupMembersCtrl,
-      _lemmaCtrl,
-      _notesCtrl,
-      _reasonTextCtrl,
-    ]) {
+    for (final c in _staticDraftControllers) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _resetForm() async {
+    if (!draftHasContent) return;
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmFormDraftReset(context, l10n);
+    if (!ok || !mounted) return;
+    _category = null;
+    _meaningId = null;
+    _wordClassId = null;
+    _wordType = _originalWordType;
+    _addDefinitionCtrl.clear();
+    _addPadananCtrl.clear();
+    _addWordClassId = null;
+    _sentenceCtrl.clear();
+    _sentenceTranslationCtrl.clear();
+    _exampleId = null;
+    _pronunciationCtrl.clear();
+    _pronunciationId = null;
+    _synonymCtrl.clear();
+    _antonymCtrl.clear();
+    _relationCtrl.clear();
+    _variantCtrl.clear();
+    _groupNameCtrl.clear();
+    _groupMembersCtrl.clear();
+    _reasonTextCtrl.clear();
+    _topicCategoryIds
+      ..clear()
+      ..addAll(_originalTopicCategoryIds);
+    _usageLabels
+      ..clear()
+      ..addAll(_originalUsageLabels);
+    _removeImageIds.clear();
+    _setPrimaryImageId = null;
+    _removeRelationIds.clear();
+    _removeVariants.clear();
+    _leaveGroupIds.clear();
+    _addImages = [];
+    _replacementImages = [];
+    for (final d in _meaningDrafts.values) {
+      unwatchDraftControllers([d.def, d.pad]);
+      d.def.dispose();
+      d.pad.dispose();
+    }
+    _meaningDrafts.clear();
+    _prefilled = false;
+    _draftLoadStarted = false;
+    await abandonLocalDraft();
+    if (mounted) setState(() {});
   }
 
   WordMeaning? _meaningOf(WordDetail detail) =>
@@ -235,13 +546,14 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
   /// Lazy: makna baru setelah detail di-refetch tetap dapat draft.
   ({TextEditingController def, TextEditingController pad}) _draftFor(
     WordMeaning m,
-  ) => _meaningDrafts.putIfAbsent(
-    m.id,
-    () => (
+  ) => _meaningDrafts.putIfAbsent(m.id, () {
+    final pair = (
       def: TextEditingController(text: m.definition ?? ''),
       pad: TextEditingController(text: _padananOf(m)),
-    ),
-  );
+    );
+    watchDraftControllers([pair.def, pair.pad]);
+    return pair;
+  });
 
   void _prefillOnce(WordDetail detail) {
     if (_prefilled) return;
@@ -257,6 +569,10 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
     ).firstOrNull;
     if (preferred != null) _selectMeaning(preferred);
     _applyInitialCategory(detail);
+    if (!_draftLoadStarted) {
+      _draftLoadStarted = true;
+      unawaited(loadLocalDraft());
+    }
   }
 
   void _applyInitialCategory(WordDetail detail) {
@@ -774,6 +1090,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
     invalidateReviewSuggestions(ref);
     ref.invalidate(reviewSuggestionDetailProvider(suggestionId));
     await invalidateWordDetailCaches(ref, widget.wordId, detail.lemma);
+    await commitLocalDraft();
     if (!mounted) return;
     showFToast(
       context: context,
@@ -840,6 +1157,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
       );
       // Issue #159: flush L1 + Riverpod, kalau tidak detail refetch data basi.
       await invalidateWordDetailCaches(ref, widget.wordId, detail.lemma);
+      await commitLocalDraft();
       if (!mounted) return;
       ref.invalidate(
         changeHistoryControllerProvider(wordChangeHistoryPath(widget.wordId)),
@@ -894,6 +1212,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
       ),
     );
     await invalidateWordDetailCaches(ref, widget.wordId, detail.lemma);
+    await commitLocalDraft();
     if (!mounted) return;
     GoRouter.of(context).pop();
   }
@@ -986,6 +1305,16 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
       header: FHeader.nested(
         title: Text(title),
         prefixes: [FHeaderAction.back(onPress: _onBack)],
+        suffixes: [
+          if (draftHasContent)
+            Tooltip(
+              message: _l10n.contributeFormResetTooltip,
+              child: FHeaderAction(
+                icon: const Icon(FLucideIcons.trash),
+                onPress: _resetForm,
+              ),
+            ),
+        ],
       ),
       footer: footer,
       child: child,
@@ -1164,7 +1493,8 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
                   size: 16,
                   color: theme.colors.mutedForeground,
                 ),
-                onPress: () => setState(() {
+                onPress: () {
+                  setState(() {
                   _category = c;
                   _autoPickPhoto = false;
                   _fieldErrors = const {};
@@ -1187,7 +1517,9 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
                   if (c == SuggestCategory.changeUsageLabels) {
                     _initUsageLabels(detail);
                   }
-                }),
+                  });
+                  noteDraftChanged();
+                },
               ),
           ],
         ),
@@ -1864,8 +2196,115 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage> {
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: FCheckbox(value: value, label: Text(label), onChange: onChange),
+      child: FCheckbox(
+        value: value,
+        label: Text(label),
+        onChange: (v) {
+          onChange(v);
+          noteDraftChanged();
+        },
+      ),
     );
+  }
+}
+
+class _SuggestDraft {
+  const _SuggestDraft({
+    required this.categoryCode,
+    required this.meaningId,
+    required this.wordClassId,
+    required this.wordType,
+    required this.addDefinition,
+    required this.addPadanan,
+    required this.addWordClassId,
+    required this.sentence,
+    required this.sentenceTranslation,
+    required this.exampleId,
+    required this.pronunciation,
+    required this.pronunciationId,
+    required this.synonym,
+    required this.antonym,
+    required this.relation,
+    required this.variant,
+    required this.groupName,
+    required this.groupMembers,
+    required this.lemma,
+    required this.notes,
+    required this.reasonText,
+    required this.topicCategoryIds,
+    required this.usageLabels,
+    required this.removeImageIds,
+    required this.setPrimaryImageId,
+    required this.removeRelationIds,
+    required this.removeVariants,
+    required this.leaveGroupIds,
+    required this.addImages,
+    required this.replacementImages,
+    required this.meaningDrafts,
+  });
+
+  final String? categoryCode;
+  final String? meaningId;
+  final String? wordClassId;
+  final String wordType;
+  final String addDefinition;
+  final String addPadanan;
+  final String? addWordClassId;
+  final String sentence;
+  final String sentenceTranslation;
+  final String? exampleId;
+  final String pronunciation;
+  final String? pronunciationId;
+  final String synonym;
+  final String antonym;
+  final String relation;
+  final String variant;
+  final String groupName;
+  final String groupMembers;
+  final String lemma;
+  final String notes;
+  final String reasonText;
+  final List<String> topicCategoryIds;
+  final List<String> usageLabels;
+  final List<String> removeImageIds;
+  final String? setPrimaryImageId;
+  final List<String> removeRelationIds;
+  final Map<String, String> removeVariants;
+  final List<String> leaveGroupIds;
+  final List<AttachmentImageSlot> addImages;
+  final List<AttachmentImageSlot> replacementImages;
+  final Map<String, ({String definition, String padanan})> meaningDrafts;
+
+  bool get hasContent {
+    // lemma/notes selalu terisi dari detail - bukan sinyal draft.
+    if (categoryCode != null ||
+        reasonText.trim().isNotEmpty ||
+        addDefinition.trim().isNotEmpty ||
+        addPadanan.trim().isNotEmpty ||
+        sentence.trim().isNotEmpty ||
+        sentenceTranslation.trim().isNotEmpty ||
+        pronunciation.trim().isNotEmpty ||
+        synonym.trim().isNotEmpty ||
+        antonym.trim().isNotEmpty ||
+        relation.trim().isNotEmpty ||
+        variant.trim().isNotEmpty ||
+        groupName.trim().isNotEmpty ||
+        groupMembers.trim().isNotEmpty ||
+        removeImageIds.isNotEmpty ||
+        removeRelationIds.isNotEmpty ||
+        removeVariants.isNotEmpty ||
+        leaveGroupIds.isNotEmpty ||
+        addImages.isNotEmpty ||
+        replacementImages.isNotEmpty ||
+        setPrimaryImageId != null) {
+      return true;
+    }
+    for (final m in meaningDrafts.values) {
+      if (m.definition.trim().isNotEmpty || m.padanan.trim().isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
   }
 }
 

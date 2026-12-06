@@ -316,13 +316,14 @@ class _SponsorLogoImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // cover aman: kotak luar sudah = rasio foto, tidak crop berarti.
+    // contain: tampilkan logo utuh (tanpa crop). Holder boleh letterbox tipis
+    // bila rasio deteksi miss; lebih aman daripada cover yang potong logo.
     if (_isAsset) {
       return Image.asset(
         imageUrl,
         width: width,
         height: height,
-        fit: BoxFit.cover,
+        fit: BoxFit.contain,
         filterQuality: FilterQuality.medium,
         errorBuilder: (_, _, _) => _LogoSkeleton(
           width: width,
@@ -334,7 +335,7 @@ class _SponsorLogoImage extends StatelessWidget {
     }
     return CachedNetworkImage(
       imageUrl: imageUrl,
-      fit: BoxFit.cover,
+      fit: BoxFit.contain,
       width: width,
       height: height,
       placeholder: (_, _) => _LogoSkeleton(

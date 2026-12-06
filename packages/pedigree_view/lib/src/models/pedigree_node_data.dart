@@ -33,7 +33,8 @@ class PedigreeNodeData {
   final String primaryLabel;
   final String? secondaryLabel;
 
-  /// Urutan baris generasi; default [primaryLabel] huruf kecil.
+  /// Urutan dalam kelompok orangtua yang sama (kiri = lebih kecil).
+  /// Default [primaryLabel] huruf kecil. App isi dari tanggal lahir.
   final String? sortKey;
 
   /// Baris fakta lama. Kartu kanvas sekarang memakai [ageLabel] dan [birthDateLabel].

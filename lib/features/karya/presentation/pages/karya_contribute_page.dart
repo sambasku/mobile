@@ -1182,12 +1182,22 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         ),
       ),
       const Gap(8),
-      FTileGroup(
-        children: [
-          for (var i = 0; i < _sambas.length; i++) ...[
+      for (var i = 0; i < _sambas.length; i++) ...[
+        if (i > 0) const Gap(8),
+        FTileGroup(
+          children: [
             FTile(
               title: Text(_sambasLabel(l10n, _sambas[i].type)),
               subtitle: Text(l10n.karyaSambasType),
+              suffix: _sambas.length > 1
+                  ? FButton.icon(
+                      onPress: () => _removeSambas(i),
+                      child: Icon(
+                        FLucideIcons.trash,
+                        semanticLabel: l10n.karyaFormRemoveSambas,
+                      ),
+                    )
+                  : null,
               onPress: () async {
                 final picked = await showOptionPickerSheet<String>(
                   context,
@@ -1199,28 +1209,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
               },
             ),
           ],
-          FTile(
-            title: Text(l10n.karyaFormAddSambas),
-            prefix: const Icon(FLucideIcons.plus, size: 18),
-            onPress: _addSambas,
-          ),
-        ],
-      ),
-      for (var i = 0; i < _sambas.length; i++) ...[
+        ),
         const Gap(8),
-        if (_sambas.length > 1) ...[
-          Align(
-            alignment: Alignment.centerRight,
-            child: FButton.icon(
-              onPress: () => _removeSambas(i),
-              child: Icon(
-                FLucideIcons.trash,
-                semanticLabel: l10n.karyaFormRemoveSambas,
-              ),
-            ),
-          ),
-          const Gap(4),
-        ],
         FTextField(
           control: FTextFieldControl.managed(controller: _sambas[i].note),
           label: Text(l10n.karyaSambasNote),
@@ -1228,6 +1218,16 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           maxLines: 3,
         ),
       ],
+      const Gap(8),
+      FTileGroup(
+        children: [
+          FTile(
+            title: Text(l10n.karyaFormAddSambas),
+            prefix: const Icon(FLucideIcons.plus, size: 18),
+            onPress: _addSambas,
+          ),
+        ],
+      ),
       const Gap(12),
       Text(
         l10n.karyaCredits,
@@ -1245,12 +1245,22 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         ),
       ),
       const Gap(8),
-      FTileGroup(
-        children: [
-          for (var i = 0; i < _credits.length; i++) ...[
+      for (var i = 0; i < _credits.length; i++) ...[
+        if (i > 0) const Gap(8),
+        FTileGroup(
+          children: [
             FTile(
               title: Text(_roleLabel(l10n, _credits[i].role)),
               subtitle: Text(l10n.karyaFormCreditRole),
+              suffix: _credits.length > 1
+                  ? FButton.icon(
+                      onPress: () => _removeCredit(i),
+                      child: Icon(
+                        FLucideIcons.trash,
+                        semanticLabel: l10n.karyaFormRemoveCredit,
+                      ),
+                    )
+                  : null,
               onPress: () async {
                 final picked = await showOptionPickerSheet<String>(
                   context,
@@ -1262,6 +1272,17 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
               },
             ),
           ],
+        ),
+        const Gap(8),
+        FTextField(
+          control: FTextFieldControl.managed(controller: _credits[i].name),
+          label: Text(l10n.karyaFormCreditName),
+          description: Text(l10n.karyaFormCreditNameHint),
+        ),
+      ],
+      const Gap(8),
+      FTileGroup(
+        children: [
           FTile(
             title: Text(l10n.karyaFormAddCredit),
             prefix: const Icon(FLucideIcons.plus, size: 18),
@@ -1269,27 +1290,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           ),
         ],
       ),
-      for (var i = 0; i < _credits.length; i++) ...[
-        const Gap(8),
-        if (_credits.length > 1) ...[
-          Align(
-            alignment: Alignment.centerRight,
-            child: FButton.icon(
-              onPress: () => _removeCredit(i),
-              child: Icon(
-                FLucideIcons.trash,
-                semanticLabel: l10n.karyaFormRemoveCredit,
-              ),
-            ),
-          ),
-          const Gap(4),
-        ],
-        FTextField(
-          control: FTextFieldControl.managed(controller: _credits[i].name),
-          label: Text(l10n.karyaFormCreditName),
-          description: Text(l10n.karyaFormCreditNameHint),
-        ),
-      ],
       const Gap(12),
       Text(
         l10n.karyaAccess,
@@ -1298,12 +1298,20 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         ),
       ),
       const Gap(8),
-      FTileGroup(
-        children: [
-          for (var i = 0; i < _access.length; i++) ...[
+      for (var i = 0; i < _access.length; i++) ...[
+        if (i > 0) const Gap(8),
+        FTileGroup(
+          children: [
             FTile(
               title: Text(_accessLabel(l10n, _access[i].kind)),
               subtitle: Text(l10n.karyaFormAccessKind),
+              suffix: FButton.icon(
+                onPress: () => _removeAccess(i),
+                child: Icon(
+                  FLucideIcons.trash,
+                  semanticLabel: l10n.karyaFormRemoveAccess,
+                ),
+              ),
               onPress: () async {
                 final picked = await showOptionPickerSheet<String>(
                   context,
@@ -1315,26 +1323,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
               },
             ),
           ],
-          FTile(
-            title: Text(l10n.karyaFormAddAccess),
-            prefix: const Icon(FLucideIcons.plus, size: 18),
-            onPress: _addAccess,
-          ),
-        ],
-      ),
-      for (var i = 0; i < _access.length; i++) ...[
-        const Gap(8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: FButton.icon(
-            onPress: () => _removeAccess(i),
-            child: Icon(
-              FLucideIcons.trash,
-              semanticLabel: l10n.karyaFormRemoveAccess,
-            ),
-          ),
         ),
-        const Gap(4),
+        const Gap(8),
         FTextField(
           control: FTextFieldControl.managed(controller: _access[i].label),
           label: Text(l10n.karyaFormAccessLabel),
@@ -1347,6 +1337,16 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           description: Text(l10n.karyaFormAccessUrlHint),
         ),
       ],
+      const Gap(8),
+      FTileGroup(
+        children: [
+          FTile(
+            title: Text(l10n.karyaFormAddAccess),
+            prefix: const Icon(FLucideIcons.plus, size: 18),
+            onPress: _addAccess,
+          ),
+        ],
+      ),
     ];
   }
 }

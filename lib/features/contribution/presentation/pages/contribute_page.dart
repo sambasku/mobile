@@ -48,8 +48,12 @@ import '../widgets/knowledge_toggles.dart';
 import '../widgets/word_class_picker_sheet.dart';
 import '../../data/providers/contribution_data_providers.dart';
 import '../../../dictionary/presentation/providers/categories_provider.dart';
+import '../../../../shared/state/form_draft_attachments.dart';
+import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/utils/message_dialog.dart';
+import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/kbbi_source_notice.dart';
 
 /// Tab Beranda (`from=beranda`) saja yang memakai aksi **Ke beranda** setelah sukses.
@@ -107,7 +111,8 @@ class _MeaningDraft {
   }
 }
 
-class _ContributePageState extends ConsumerState<ContributePage> {
+class _ContributePageState extends ConsumerState<ContributePage>
+    with LocalDraftKeeper<_ContributeDraft> {
   late final TextEditingController _lemmaCtrl;
   late final FocusNode _lemmaFocus;
   late final TextEditingController _pronunciationCtrl;
@@ -141,6 +146,221 @@ class _ContributePageState extends ConsumerState<ContributePage> {
   List<ContributeImageSlot> _images = const [];
 
   @override
+  String get draftKey {
+    final miss = widget.initialSearchMissId?.trim();
+    final lemma = (widget.initialLemma ?? '').trim().toLowerCase();
+    final mode = widget.spellCorrection ? 'spell' : 'new';
+    final scope = (miss != null && miss.isNotEmpty)
+        ? 'miss:$miss'
+        : (lemma.isEmpty ? 'blank' : 'lemma:$lemma');
+    return 'lemma:contribute:$mode:$scope';
+  }
+
+  @override
+  bool get draftHasContent => captureDraft().hasContent;
+
+  @override
+  String get draftToken => [
+    _lemmaCtrl.text,
+    _pronunciationCtrl.text,
+    _standardTranslationCtrl.text,
+    _advanced,
+    _dialectId,
+    _standardDefinition,
+    _standardWordClassId,
+    _wordType,
+    _usageLabels.join(','),
+    _categoryIds.join(','),
+    _relations.variantsText,
+    _relations.synonymsText,
+    _relations.antonymsText,
+    _relations.notesText,
+    for (final m in _meanings)
+      '${m.defCtrl.text}\u0001${m.trCtrl.text}\u0001${m.wordClassId}\u0001'
+      '${m.wantDefinition}\u0001${m.wantPadanan}',
+    for (final image in _images)
+      '${image.id}|${image.localPath}|${image.uploaded?.url}',
+  ].join('\u0001');
+
+  @override
+  _ContributeDraft captureDraft() => _ContributeDraft(
+    lemma: _lemmaCtrl.text,
+    pronunciation: _pronunciationCtrl.text,
+    standardTranslation: _standardTranslationCtrl.text,
+    advanced: _advanced,
+    dialectId: _dialectId,
+    standardDefinition: _standardDefinition,
+    standardWordClassId: _standardWordClassId,
+    wordType: _wordType,
+    usageLabels: _usageLabels.toList(growable: false),
+    categoryIds: _categoryIds.toList(growable: false),
+    relations: _relations,
+    images: draftAttachmentSlots(_images),
+    meanings: [
+      for (final m in _meanings)
+        _ContributeMeaningDraft(
+          definition: m.defCtrl.text,
+          translation: m.trCtrl.text,
+          wordClassId: m.wordClassId,
+          wantDefinition: m.wantDefinition,
+          wantPadanan: m.wantPadanan,
+          savedDefinition: m.savedDefinition,
+          savedTranslation: m.savedTranslation,
+        ),
+    ],
+  );
+
+  @override
+  void restoreDraft(_ContributeDraft draft) {
+    _lemmaCtrl.text = draft.lemma;
+    _pronunciationCtrl.text = draft.pronunciation;
+    _standardTranslationCtrl.text = draft.standardTranslation;
+    _advanced = draft.advanced;
+    _dialectId = draft.dialectId;
+    _standardDefinition = draft.standardDefinition;
+    _standardWordClassId = draft.standardWordClassId;
+    _standardKbbiSnapshot = null;
+    _wordType = draft.wordType;
+    _usageLabels
+      ..clear()
+      ..addAll(draft.usageLabels);
+    _categoryIds
+      ..clear()
+      ..addAll(draft.categoryIds);
+    _relations = draft.relations;
+    _images = draft.images;
+    for (final m in _meanings) {
+      unwatchDraftControllers([m.defCtrl, m.trCtrl]);
+      m.dispose();
+    }
+    _meanings
+      ..clear()
+      ..addAll(
+        draft.meanings.map((row) {
+          final m = _MeaningDraft();
+          m.defCtrl.text = row.definition;
+          m.trCtrl.text = row.translation;
+          m.wordClassId = row.wordClassId;
+          m.wantDefinition = row.wantDefinition;
+          m.wantPadanan = row.wantPadanan;
+          m.savedDefinition = row.savedDefinition;
+          m.savedTranslation = row.savedTranslation;
+          m.defCtrl.addListener(_onFieldEdited);
+          m.trCtrl.addListener(() => _onDraftTranslationEdited(m));
+          return m;
+        }),
+      );
+    if (_meanings.isEmpty) {
+      final m = _MeaningDraft();
+      m.wordClassId = _umumWordClassId;
+      m.defCtrl.addListener(_onFieldEdited);
+      m.trCtrl.addListener(() => _onDraftTranslationEdited(m));
+      _meanings.add(m);
+    }
+    for (final m in _meanings) {
+      watchDraftControllers([m.defCtrl, m.trCtrl]);
+    }
+  }
+
+  @override
+  void onLocalDraftRestored() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Map<String, dynamic> encodeDraft(_ContributeDraft draft) => {
+    'lemma': draft.lemma,
+    'pronunciation': draft.pronunciation,
+    'standardTranslation': draft.standardTranslation,
+    'advanced': draft.advanced,
+    'dialectId': draft.dialectId,
+    'standardDefinition': draft.standardDefinition,
+    'standardWordClassId': draft.standardWordClassId,
+    'wordType': draft.wordType,
+    'usageLabels': draft.usageLabels,
+    'categoryIds': draft.categoryIds,
+    'relations': {
+      'variantsText': draft.relations.variantsText,
+      'synonymsText': draft.relations.synonymsText,
+      'antonymsText': draft.relations.antonymsText,
+      'notesText': draft.relations.notesText,
+    },
+    'images': encodeAttachmentSlotsForDraft(draft.images),
+    'meanings': [
+      for (final m in draft.meanings)
+        {
+          'definition': m.definition,
+          'translation': m.translation,
+          'wordClassId': m.wordClassId,
+          'wantDefinition': m.wantDefinition,
+          'wantPadanan': m.wantPadanan,
+          'savedDefinition': m.savedDefinition,
+          'savedTranslation': m.savedTranslation,
+        },
+    ],
+  };
+
+  @override
+  _ContributeDraft? decodeDraft(Map<String, dynamic> map) {
+    final relationsRaw = map['relations'];
+    final relations = relationsRaw is Map
+        ? ContributeRelationsDraft(
+            variantsText: relationsRaw['variantsText']?.toString() ?? '',
+            synonymsText: relationsRaw['synonymsText']?.toString() ?? '',
+            antonymsText: relationsRaw['antonymsText']?.toString() ?? '',
+            notesText: relationsRaw['notesText']?.toString() ?? '',
+          )
+        : const ContributeRelationsDraft();
+    final meanings = <_ContributeMeaningDraft>[];
+    final meaningsRaw = map['meanings'];
+    if (meaningsRaw is List) {
+      for (final item in meaningsRaw) {
+        if (item is! Map) continue;
+        meanings.add(
+          _ContributeMeaningDraft(
+            definition: item['definition']?.toString() ?? '',
+            translation: item['translation']?.toString() ?? '',
+            wordClassId: item['wordClassId']?.toString(),
+            wantDefinition: item['wantDefinition'] == true,
+            wantPadanan: item['wantPadanan'] == true,
+            savedDefinition: item['savedDefinition']?.toString() ?? '',
+            savedTranslation: item['savedTranslation']?.toString() ?? '',
+          ),
+        );
+      }
+    }
+    final usage = <String>[];
+    final usageRaw = map['usageLabels'];
+    if (usageRaw is List) {
+      for (final item in usageRaw) {
+        if (item is String && item.isNotEmpty) usage.add(item);
+      }
+    }
+    final categories = <String>[];
+    final catRaw = map['categoryIds'];
+    if (catRaw is List) {
+      for (final item in catRaw) {
+        if (item is String && item.isNotEmpty) categories.add(item);
+      }
+    }
+    return _ContributeDraft(
+      lemma: map['lemma']?.toString() ?? '',
+      pronunciation: map['pronunciation']?.toString() ?? '',
+      standardTranslation: map['standardTranslation']?.toString() ?? '',
+      advanced: map['advanced'] == true,
+      dialectId: map['dialectId']?.toString(),
+      standardDefinition: map['standardDefinition']?.toString() ?? '',
+      standardWordClassId: map['standardWordClassId']?.toString(),
+      wordType: map['wordType']?.toString() ?? 'word',
+      usageLabels: usage,
+      categoryIds: categories,
+      relations: relations,
+      images: decodeAttachmentSlotsFromDraft(map['images']),
+      meanings: meanings,
+    );
+  }
+
+  @override
   void initState() {
     super.initState();
     final isTranslationMiss = widget.initialSearchIn == 'translation';
@@ -165,6 +385,13 @@ class _ContributePageState extends ConsumerState<ContributePage> {
             : (isTranslationMiss ? (widget.initialLemma ?? '') : null),
       ),
     ];
+    watchDraftControllers([
+      _lemmaCtrl,
+      _pronunciationCtrl,
+      _standardTranslationCtrl,
+      for (final m in _meanings) ...[m.defCtrl, m.trCtrl],
+    ]);
+    unawaited(loadLocalDraft());
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final guest = !(ref.read(authStatusProvider).value?.isAuth ?? false);
@@ -288,6 +515,7 @@ class _ContributePageState extends ConsumerState<ContributePage> {
 
   @override
   void dispose() {
+    disposeLocalDraftBindings();
     _lemmaCtrl.dispose();
     _lemmaFocus.dispose();
     _pronunciationCtrl.dispose();
@@ -323,8 +551,10 @@ class _ContributePageState extends ConsumerState<ContributePage> {
       draft.wordClassId = _umumWordClassId;
       draft.defCtrl.addListener(_onFieldEdited);
       draft.trCtrl.addListener(() => _onDraftTranslationEdited(draft));
+      watchDraftControllers([draft.defCtrl, draft.trCtrl]);
       _meanings.add(draft);
     });
+    noteDraftChanged();
   }
 
   void _removeMeaning(int index) {
@@ -332,13 +562,16 @@ class _ContributePageState extends ConsumerState<ContributePage> {
     _onFieldEdited();
     setState(() {
       final removed = _meanings.removeAt(index);
+      unwatchDraftControllers([removed.defCtrl, removed.trCtrl]);
       removed.dispose();
     });
+    noteDraftChanged();
   }
 
   /// Form kosong di halaman yang sama setelah "Tambah lagi".
   void _resetFormForAnother() {
     for (final m in _meanings) {
+      unwatchDraftControllers([m.defCtrl, m.trCtrl]);
       m.dispose();
     }
     _meanings.clear();
@@ -346,6 +579,7 @@ class _ContributePageState extends ConsumerState<ContributePage> {
     draft.wordClassId = _umumWordClassId;
     draft.defCtrl.addListener(_onFieldEdited);
     draft.trCtrl.addListener(() => _onDraftTranslationEdited(draft));
+    watchDraftControllers([draft.defCtrl, draft.trCtrl]);
     _meanings.add(draft);
 
     _lemmaCtrl.clear();
@@ -363,10 +597,44 @@ class _ContributePageState extends ConsumerState<ContributePage> {
       _relations = const ContributeRelationsDraft();
       _images = const [];
     });
+    unawaited(abandonLocalDraft());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _lemmaFocus.requestFocus();
     });
+  }
+
+  Future<void> _resetFormFromHeader() async {
+    if (!draftHasContent) return;
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmFormDraftReset(context, l10n);
+    if (!ok || !mounted) return;
+    for (final m in _meanings) {
+      unwatchDraftControllers([m.defCtrl, m.trCtrl]);
+      m.dispose();
+    }
+    _meanings.clear();
+    final draft = _MeaningDraft();
+    draft.wordClassId = _umumWordClassId;
+    draft.defCtrl.addListener(_onFieldEdited);
+    draft.trCtrl.addListener(() => _onDraftTranslationEdited(draft));
+    watchDraftControllers([draft.defCtrl, draft.trCtrl]);
+    _meanings.add(draft);
+    _lemmaCtrl.clear();
+    _pronunciationCtrl.clear();
+    _standardTranslationCtrl.clear();
+    _advanced = false;
+    _standardDefinition = '';
+    _standardWordClassId = null;
+    _standardKbbiSnapshot = null;
+    _applyingKbbiPick = false;
+    _wordType = 'word';
+    _usageLabels.clear();
+    _categoryIds.clear();
+    _relations = const ContributeRelationsDraft();
+    _images = const [];
+    await abandonLocalDraft();
+    if (mounted) setState(() {});
   }
 
   @override
@@ -461,10 +729,13 @@ class _ContributePageState extends ConsumerState<ContributePage> {
         for (final category in FeedCategory.values) {
           ref.invalidate(activityFeedProvider(category));
         }
-        // ponytail: show lemma user typed, not server ULID (useless to contributors)
-        _showSuccessDialog(context, _lemmaCtrl.text.trim());
-        // Momen sukses: kandidat prompt rating (service cek count+cooldown).
-        unawaited(InAppReviewService.maybePrompt());
+        unawaited(() async {
+          await commitLocalDraft();
+          if (!context.mounted) return;
+          // ponytail: show lemma user typed, not server ULID
+          await _showSuccessDialog(context, _lemmaCtrl.text.trim());
+          unawaited(InAppReviewService.maybePrompt());
+        }());
         return;
       }
 
@@ -517,6 +788,16 @@ class _ContributePageState extends ConsumerState<ContributePage> {
           FHeaderAction.back(
             onPress: () => context.canPop() ? context.pop() : context.go('/'),
           ),
+        ],
+        suffixes: [
+          if (draftHasContent)
+            Tooltip(
+              message: l10n.contributeFormResetTooltip,
+              child: FHeaderAction(
+                icon: const Icon(FLucideIcons.trash),
+                onPress: _resetFormFromHeader,
+              ),
+            ),
         ],
       ),
       footer: SafeArea(
@@ -633,6 +914,7 @@ class _ContributePageState extends ConsumerState<ContributePage> {
                     first.wordClassId = _standardWordClassId;
                   }
                 });
+                noteDraftChanged();
               });
             },
           ),
@@ -730,7 +1012,10 @@ class _ContributePageState extends ConsumerState<ContributePage> {
               value: _wordType,
               onChanged: (v) {
                 _onFieldEdited();
-                setState(() => _wordType = v);
+                setState(() {
+                  _wordType = v;
+                  noteDraftChanged();
+                });
               },
             ),
             const Gap(16),
@@ -768,7 +1053,10 @@ class _ContributePageState extends ConsumerState<ContributePage> {
               value: _wordType,
               onChanged: (v) {
                 _onFieldEdited();
-                setState(() => _wordType = v);
+                setState(() {
+                  _wordType = v;
+                  noteDraftChanged();
+                });
               },
             ),
             _inlineError(notifier.errorFor('word_type')),
@@ -889,7 +1177,10 @@ class _ContributePageState extends ConsumerState<ContributePage> {
               enabled: true,
               allowLocalPick: isAuth,
               images: _images,
-              onChanged: (next) => setState(() => _images = next),
+              onChanged: (next) {
+                setState(() => _images = next);
+                noteDraftChanged();
+              },
             ),
           ],
         ],
@@ -949,9 +1240,11 @@ class _ContributePageState extends ConsumerState<ContributePage> {
         return;
       }
       setState(() => _usageLabels.add(code));
+      noteDraftChanged();
       return;
     }
     setState(() => _usageLabels.remove(code));
+    noteDraftChanged();
   }
 
   Widget _categorySelectField(AppLocalizations l10n) {
@@ -993,6 +1286,7 @@ class _ContributePageState extends ConsumerState<ContributePage> {
         ..clear()
         ..addAll(picked);
     });
+    noteDraftChanged();
   }
 
   Future<void> _openDialectSheet(List<_OptionItem> items) async {
@@ -1010,6 +1304,7 @@ class _ContributePageState extends ConsumerState<ContributePage> {
       _dialectId = picked.id;
       _dialectSeeded = true;
     });
+    noteDraftChanged();
   }
 
   Future<void> _openWordClassSheet(int index, List<_OptionItem> items) async {
@@ -1025,6 +1320,7 @@ class _ContributePageState extends ConsumerState<ContributePage> {
     if (!mounted || picked == null) return;
     _onFieldEdited();
     setState(() => draft.wordClassId = picked.id);
+    noteDraftChanged();
   }
 
   Future<void> _openRelationsSheet() async {
@@ -1036,6 +1332,7 @@ class _ContributePageState extends ConsumerState<ContributePage> {
     if (!mounted || result == null) return;
     _onFieldEdited();
     setState(() => _relations = result);
+    noteDraftChanged();
   }
 
   Future<void> _openStandardKbbiSheet() async {
@@ -1431,6 +1728,84 @@ class _ContributePageState extends ConsumerState<ContributePage> {
           context.go('/');
         }
     }
+  }
+}
+
+class _ContributeMeaningDraft {
+  const _ContributeMeaningDraft({
+    required this.definition,
+    required this.translation,
+    required this.wordClassId,
+    required this.wantDefinition,
+    required this.wantPadanan,
+    required this.savedDefinition,
+    required this.savedTranslation,
+  });
+
+  final String definition;
+  final String translation;
+  final String? wordClassId;
+  final bool wantDefinition;
+  final bool wantPadanan;
+  final String savedDefinition;
+  final String savedTranslation;
+}
+
+class _ContributeDraft {
+  const _ContributeDraft({
+    required this.lemma,
+    required this.pronunciation,
+    required this.standardTranslation,
+    required this.advanced,
+    required this.dialectId,
+    required this.standardDefinition,
+    required this.standardWordClassId,
+    required this.wordType,
+    required this.usageLabels,
+    required this.categoryIds,
+    required this.relations,
+    required this.images,
+    required this.meanings,
+  });
+
+  final String lemma;
+  final String pronunciation;
+  final String standardTranslation;
+  final bool advanced;
+  final String? dialectId;
+  final String standardDefinition;
+  final String? standardWordClassId;
+  final String wordType;
+  final List<String> usageLabels;
+  final List<String> categoryIds;
+  final ContributeRelationsDraft relations;
+  final List<AttachmentImageSlot> images;
+  final List<_ContributeMeaningDraft> meanings;
+
+  bool get hasContent {
+    if (lemma.trim().isNotEmpty ||
+        pronunciation.trim().isNotEmpty ||
+        standardTranslation.trim().isNotEmpty ||
+        standardDefinition.trim().isNotEmpty ||
+        advanced ||
+        (dialectId != null && dialectId!.isNotEmpty) ||
+        wordType != 'word' ||
+        usageLabels.isNotEmpty ||
+        categoryIds.isNotEmpty ||
+        !relations.isEmpty ||
+        images.isNotEmpty) {
+      return true;
+    }
+    for (final m in meanings) {
+      if (m.definition.trim().isNotEmpty ||
+          m.translation.trim().isNotEmpty ||
+          m.wantDefinition ||
+          m.wantPadanan ||
+          (m.wordClassId != null && m.wordClassId!.isNotEmpty)) {
+        return true;
+      }
+    }
+    return meanings.length > 1;
   }
 }
 

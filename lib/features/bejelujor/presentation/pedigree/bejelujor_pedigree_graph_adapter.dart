@@ -31,7 +31,12 @@ PedigreeGraphData bejelujorToPedigreeGraphData(
     nodes[person.id] = PedigreeNodeData(
       id: person.id,
       primaryLabel: person.displayLabel(l10n.bejelujorPersonUnknown),
-      sortKey: (person.name ?? person.id).trim().toLowerCase(),
+      // Sibling se-orangtua: tua di kiri; tanpa tanggal lahir di kanan.
+      sortKey: bejelujorCanvasSiblingSortKey(
+        personId: person.id,
+        name: person.name,
+        birth: birth,
+      ),
       ageLabel: _canvasAgeLabel(l10n, person, birth, death),
       birthDateLabel: (born == null || born.isEmpty) ? null : born,
       accentColor: switch (person.sex) {

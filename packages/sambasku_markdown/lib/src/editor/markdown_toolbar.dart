@@ -28,6 +28,7 @@ class MarkdownToolbar extends StatelessWidget {
     required this.onImage,
     required this.onTogglePreview,
     this.imageEnabled = true,
+    this.formattingEnabled = true,
     this.strings = const SambaskuMarkdownStrings(),
   });
 
@@ -51,6 +52,10 @@ class MarkdownToolbar extends StatelessWidget {
   final VoidCallback onImage;
   final VoidCallback onTogglePreview;
   final bool imageEnabled;
+
+  /// Kalau false: sembunyikan tombol format (bold..link/gambar).
+  /// Undo/redo + preview tetap ada.
+  final bool formattingEnabled;
   final SambaskuMarkdownStrings strings;
 
   @override
@@ -83,63 +88,65 @@ class MarkdownToolbar extends StatelessWidget {
                   label: strings.editorRedo,
                   onPress: writeEnabled && canRedo ? onRedo : null,
                 ),
-                _Tool(
-                  icon: FLucideIcons.bold,
-                  label: strings.editorBold,
-                  onPress: writeEnabled ? onBold : null,
-                ),
-                _Tool(
-                  icon: FLucideIcons.italic,
-                  label: strings.editorItalic,
-                  onPress: writeEnabled ? onItalic : null,
-                ),
-                _Tool(
-                  icon: FLucideIcons.strikethrough,
-                  label: strings.editorStrike,
-                  onPress: writeEnabled ? onStrike : null,
-                ),
-                _Tool(
-                  icon: FLucideIcons.heading,
-                  label: strings.editorHeading,
-                  onPress: writeEnabled ? onHeading : null,
-                ),
-                _Tool(
-                  icon: FLucideIcons.list,
-                  label: strings.editorList,
-                  onPress: writeEnabled ? onList : null,
-                ),
-                _Tool(
-                  icon: FLucideIcons.table,
-                  label: strings.editorTable,
-                  onPress: writeEnabled ? onTable : null,
-                ),
-                _Tool(
-                  icon: FLucideIcons.textQuote,
-                  label: strings.editorQuote,
-                  onPress: writeEnabled ? onQuote : null,
-                ),
-                _Tool(
-                  icon: FLucideIcons.code,
-                  label: strings.editorCode,
-                  onPress: writeEnabled ? onCode : null,
-                ),
-                _Tool(
-                  icon: FLucideIcons.minus,
-                  label: strings.editorHr,
-                  onPress: writeEnabled ? onHr : null,
-                ),
-                _Tool(
-                  icon: FLucideIcons.link,
-                  label: strings.editorLink,
-                  onPress: writeEnabled ? onLink : null,
-                ),
-                if (imageEnabled)
+                if (formattingEnabled) ...[
                   _Tool(
-                    icon: FLucideIcons.image,
-                    label: strings.editorImage,
-                    onPress: writeEnabled ? onImage : null,
-                    busy: uploading,
+                    icon: FLucideIcons.bold,
+                    label: strings.editorBold,
+                    onPress: writeEnabled ? onBold : null,
                   ),
+                  _Tool(
+                    icon: FLucideIcons.italic,
+                    label: strings.editorItalic,
+                    onPress: writeEnabled ? onItalic : null,
+                  ),
+                  _Tool(
+                    icon: FLucideIcons.strikethrough,
+                    label: strings.editorStrike,
+                    onPress: writeEnabled ? onStrike : null,
+                  ),
+                  _Tool(
+                    icon: FLucideIcons.heading,
+                    label: strings.editorHeading,
+                    onPress: writeEnabled ? onHeading : null,
+                  ),
+                  _Tool(
+                    icon: FLucideIcons.list,
+                    label: strings.editorList,
+                    onPress: writeEnabled ? onList : null,
+                  ),
+                  _Tool(
+                    icon: FLucideIcons.table,
+                    label: strings.editorTable,
+                    onPress: writeEnabled ? onTable : null,
+                  ),
+                  _Tool(
+                    icon: FLucideIcons.textQuote,
+                    label: strings.editorQuote,
+                    onPress: writeEnabled ? onQuote : null,
+                  ),
+                  _Tool(
+                    icon: FLucideIcons.code,
+                    label: strings.editorCode,
+                    onPress: writeEnabled ? onCode : null,
+                  ),
+                  _Tool(
+                    icon: FLucideIcons.minus,
+                    label: strings.editorHr,
+                    onPress: writeEnabled ? onHr : null,
+                  ),
+                  _Tool(
+                    icon: FLucideIcons.link,
+                    label: strings.editorLink,
+                    onPress: writeEnabled ? onLink : null,
+                  ),
+                  if (imageEnabled)
+                    _Tool(
+                      icon: FLucideIcons.image,
+                      label: strings.editorImage,
+                      onPress: writeEnabled ? onImage : null,
+                      busy: uploading,
+                    ),
+                ],
                 _Tool(
                   icon: previewing ? FLucideIcons.pencil : FLucideIcons.eye,
                   label: previewing

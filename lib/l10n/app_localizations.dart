@@ -2364,13 +2364,13 @@ abstract class AppLocalizations {
   /// Tagline kaki splash dengan versi app
   ///
   /// In id, this message translates to:
-  /// **'Rumah Digital untuk Bahasa dan Budaya Sambas (v{version})'**
+  /// **'Rumah Digital Bahasa & Budaya Sambas (v{version})'**
   String splashTagline(String version);
 
   /// Tagline kaki splash sebelum PackageInfo siap
   ///
   /// In id, this message translates to:
-  /// **'Rumah Digital untuk Bahasa dan Budaya Sambas'**
+  /// **'Rumah Digital Bahasa & Budaya Sambas'**
   String get splashTaglinePending;
 
   /// Label Area sponsor di splash (isi strip = plan follow-up)
@@ -29880,7 +29880,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuturAdatFieldBody.
   ///
   /// In id, this message translates to:
-  /// **'Isi (Markdown)'**
+  /// **'Isi'**
   String get tuturAdatFieldBody;
 
   /// No description provided for @tuturAdatBodyTapHint.
@@ -30050,6 +30050,120 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lihat Tutur Adat'**
   String get feedCtaSeeTuturAdat;
+
+  /// Subtitle glass band hero halaman Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan adat, peribahasa, dan idiom Melayu Sambas.'**
+  String get tuturAdatHeroSubtitle;
+
+  /// Chip aksi usul entri Tutur Adat baru di hub; pecah 2 baris di kolom 48px
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah\nTuturan'**
+  String get tuturAdatChipCatatanBaru;
+
+  /// Label chip hub: pecah suku kata agar muat 2 baris di kolom 48px
+  ///
+  /// In id, this message translates to:
+  /// **'Peri-\nBahasa'**
+  String get tuturAdatChipPeribahasa;
+
+  /// Label chip hub Pantang Larang (coming soon)
+  ///
+  /// In id, this message translates to:
+  /// **'Pantang\nLarang'**
+  String get tuturAdatChipPantangLarang;
+
+  /// Label chip hub Pepatah (coming soon)
+  ///
+  /// In id, this message translates to:
+  /// **'Pepatah'**
+  String get tuturAdatChipPepatah;
+
+  /// Badge kecil pada chip Tutur Adat yang belum dibuka
+  ///
+  /// In id, this message translates to:
+  /// **'Soon'**
+  String get tuturAdatChipSoon;
+
+  /// Placeholder search listing phrase
+  ///
+  /// In id, this message translates to:
+  /// **'Cari {type}...'**
+  String tuturAdatPhraseSearchPlaceholder(String type);
+
+  /// No description provided for @tuturAdatPhraseLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat daftar'**
+  String get tuturAdatPhraseLoadFailed;
+
+  /// Judul empty state listing phrase
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada {type}'**
+  String tuturAdatPhraseEmptyTitle(String type);
+
+  /// Body empty state listing phrase
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada {type} di sini. Kamu bisa mengusulkan yang pertama.'**
+  String tuturAdatPhraseEmptyBody(String type);
+
+  /// Body sheet login sebelum usul peribahasa/idiom
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk mengusulkan entri ini.'**
+  String get tuturAdatPhraseLoginContributeBody;
+
+  /// Judul form usul phrase generik
+  ///
+  /// In id, this message translates to:
+  /// **'Usulkan {type}'**
+  String tuturAdatPhraseContributeTitle(String type);
+
+  /// Hint field teks entri phrase
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis {type} di sini'**
+  String tuturAdatPhraseEntryPlaceholder(String type);
+
+  /// No description provided for @tuturAdatPhraseMaknaLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Makna'**
+  String get tuturAdatPhraseMaknaLabel;
+
+  /// No description provided for @tuturAdatPhraseMaknaPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Arti atau penjelasan singkat'**
+  String get tuturAdatPhraseMaknaPlaceholder;
+
+  /// No description provided for @tuturAdatPhraseFieldRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Teks entri dan makna wajib diisi'**
+  String get tuturAdatPhraseFieldRequired;
+
+  /// No description provided for @tuturAdatPhraseSubmitting.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim...'**
+  String get tuturAdatPhraseSubmitting;
+
+  /// No description provided for @tuturAdatPhraseSubmitSuccess.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulan terkirim. Menunggu tinjauan.'**
+  String get tuturAdatPhraseSubmitSuccess;
+
+  /// No description provided for @tuturAdatPhraseSubmitFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengirim usulan. Coba lagi ya.'**
+  String get tuturAdatPhraseSubmitFailed;
 }
 
 class _AppLocalizationsDelegate

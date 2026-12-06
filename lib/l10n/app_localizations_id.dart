@@ -1305,12 +1305,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String splashTagline(String version) {
-    return 'Rumah Digital untuk Bahasa dan Budaya Sambas (v$version)';
+    return 'Rumah Digital Bahasa & Budaya Sambas (v$version)';
   }
 
   @override
-  String get splashTaglinePending =>
-      'Rumah Digital untuk Bahasa dan Budaya Sambas';
+  String get splashTaglinePending => 'Rumah Digital Bahasa & Budaya Sambas';
 
   @override
   String get splashSupportedBy => 'Didukung oleh';
@@ -17012,7 +17011,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get tuturAdatFieldTagsPlaceholder => 'adat, majlis, serapah';
 
   @override
-  String get tuturAdatFieldBody => 'Isi (Markdown)';
+  String get tuturAdatFieldBody => 'Isi';
 
   @override
   String get tuturAdatBodyTapHint => 'Ketuk untuk menulis isi...';
@@ -17107,6 +17106,77 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get feedCtaSeeTuturAdat => 'Lihat Tutur Adat';
+
+  @override
+  String get tuturAdatHeroSubtitle =>
+      'Catatan adat, peribahasa, dan idiom Melayu Sambas.';
+
+  @override
+  String get tuturAdatChipCatatanBaru => 'Tambah\nTuturan';
+
+  @override
+  String get tuturAdatChipPeribahasa => 'Peri-\nBahasa';
+
+  @override
+  String get tuturAdatChipPantangLarang => 'Pantang\nLarang';
+
+  @override
+  String get tuturAdatChipPepatah => 'Pepatah';
+
+  @override
+  String get tuturAdatChipSoon => 'Soon';
+
+  @override
+  String tuturAdatPhraseSearchPlaceholder(String type) {
+    return 'Cari $type...';
+  }
+
+  @override
+  String get tuturAdatPhraseLoadFailed => 'Gagal memuat daftar';
+
+  @override
+  String tuturAdatPhraseEmptyTitle(String type) {
+    return 'Belum ada $type';
+  }
+
+  @override
+  String tuturAdatPhraseEmptyBody(String type) {
+    return 'Belum ada $type di sini. Kamu bisa mengusulkan yang pertama.';
+  }
+
+  @override
+  String get tuturAdatPhraseLoginContributeBody =>
+      'Masuk dulu untuk mengusulkan entri ini.';
+
+  @override
+  String tuturAdatPhraseContributeTitle(String type) {
+    return 'Usulkan $type';
+  }
+
+  @override
+  String tuturAdatPhraseEntryPlaceholder(String type) {
+    return 'Tulis $type di sini';
+  }
+
+  @override
+  String get tuturAdatPhraseMaknaLabel => 'Makna';
+
+  @override
+  String get tuturAdatPhraseMaknaPlaceholder => 'Arti atau penjelasan singkat';
+
+  @override
+  String get tuturAdatPhraseFieldRequired => 'Teks entri dan makna wajib diisi';
+
+  @override
+  String get tuturAdatPhraseSubmitting => 'Mengirim...';
+
+  @override
+  String get tuturAdatPhraseSubmitSuccess =>
+      'Usulan terkirim. Menunggu tinjauan.';
+
+  @override
+  String get tuturAdatPhraseSubmitFailed =>
+      'Gagal mengirim usulan. Coba lagi ya.';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -18409,12 +18479,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String splashTagline(String version) {
-    return 'Rumah Digital untuk Bahasa dan Budaya Sambas (v$version)';
+    return 'Rumah Digital Bahasa & Budaya Sambas (v$version)';
   }
 
   @override
-  String get splashTaglinePending =>
-      'Rumah Digital untuk Bahasa dan Budaya Sambas';
+  String get splashTaglinePending => 'Rumah Digital Bahasa & Budaya Sambas';
 
   @override
   String get splashSupportedBy => 'Didukung oleh';
@@ -34032,7 +34101,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get tuturAdatFieldTagsPlaceholder => 'adat, majlis, serapah';
 
   @override
-  String get tuturAdatFieldBody => 'Isi (Markdown)';
+  String get tuturAdatFieldBody => 'Isi';
 
   @override
   String get tuturAdatBodyTapHint => 'Ketuk untuk menulis isi...';
@@ -34127,4 +34196,75 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get feedCtaSeeTuturAdat => 'Lihat Tutur Adat';
+
+  @override
+  String get tuturAdatHeroSubtitle =>
+      'Catatan adat, peribahasa, dan idiom Melayu Sambas.';
+
+  @override
+  String get tuturAdatChipCatatanBaru => 'Tambah\nTuturan';
+
+  @override
+  String get tuturAdatChipPeribahasa => 'Peri-\nBahasa';
+
+  @override
+  String get tuturAdatChipPantangLarang => 'Pantang\nLarang';
+
+  @override
+  String get tuturAdatChipPepatah => 'Pepatah';
+
+  @override
+  String get tuturAdatChipSoon => 'Soon';
+
+  @override
+  String tuturAdatPhraseSearchPlaceholder(String type) {
+    return 'Cari $type...';
+  }
+
+  @override
+  String get tuturAdatPhraseLoadFailed => 'Gagal memuat daftar';
+
+  @override
+  String tuturAdatPhraseEmptyTitle(String type) {
+    return 'Belum ada $type';
+  }
+
+  @override
+  String tuturAdatPhraseEmptyBody(String type) {
+    return 'Belum ada $type di sini. Kamu bisa mengusulkan yang pertama.';
+  }
+
+  @override
+  String get tuturAdatPhraseLoginContributeBody =>
+      'Masuk dulu untuk mengusulkan entri ini.';
+
+  @override
+  String tuturAdatPhraseContributeTitle(String type) {
+    return 'Usulkan $type';
+  }
+
+  @override
+  String tuturAdatPhraseEntryPlaceholder(String type) {
+    return 'Tulis $type di sini';
+  }
+
+  @override
+  String get tuturAdatPhraseMaknaLabel => 'Makna';
+
+  @override
+  String get tuturAdatPhraseMaknaPlaceholder => 'Arti atau penjelasan singkat';
+
+  @override
+  String get tuturAdatPhraseFieldRequired => 'Teks entri dan makna wajib diisi';
+
+  @override
+  String get tuturAdatPhraseSubmitting => 'Mengirim...';
+
+  @override
+  String get tuturAdatPhraseSubmitSuccess =>
+      'Usulan terkirim. Menunggu tinjauan.';
+
+  @override
+  String get tuturAdatPhraseSubmitFailed =>
+      'Gagal mengirim usulan. Coba lagi ya.';
 }

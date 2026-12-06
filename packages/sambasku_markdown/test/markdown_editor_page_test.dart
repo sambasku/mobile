@@ -123,4 +123,26 @@ void main() {
 
     expect(popped, isNull);
   });
+
+  testWidgets('formattingEnabled false hides style tools, keeps undo/preview', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const MarkdownEditorPage(
+          initialMarkdown: 'Cuplikan',
+          formattingEnabled: false,
+        ),
+      ),
+    );
+
+    expect(find.bySemanticsLabel('Tebal'), findsNothing);
+    expect(find.bySemanticsLabel('Miring'), findsNothing);
+    expect(find.bySemanticsLabel('Tabel'), findsNothing);
+    expect(find.bySemanticsLabel('Tautan'), findsNothing);
+    expect(find.bySemanticsLabel('Gambar'), findsNothing);
+    expect(find.bySemanticsLabel('Urungkan'), findsOneWidget);
+    expect(find.bySemanticsLabel('Pratinjau'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+  });
 }

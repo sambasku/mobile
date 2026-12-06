@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/gedcomx_exporter.dart';
-import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_event_date.dart';
 import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_models.dart';
 
 void main() {

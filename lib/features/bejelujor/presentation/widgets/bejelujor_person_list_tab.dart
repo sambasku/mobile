@@ -176,6 +176,9 @@ class BejelujorPersonListTab extends HookConsumerWidget {
                     tileBuilder: (context, person) => BejelujorPersonTile(
                       graph: graph,
                       person: person,
+                      style: person.id == items.first.id
+                          ? BejelujorPersonListCompact.firstTileStyleDelta()
+                          : null,
                       selected: selecting.value
                           ? selected.value.contains(person.id)
                           : null,

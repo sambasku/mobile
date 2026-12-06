@@ -478,9 +478,9 @@ class _SplashSponsorPreviewPageState extends State<_SplashSponsorPreviewPage>
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: ink.withValues(alpha: 0.85),
-                                  fontSize: 13,
+                                  fontSize: 9,
                                   fontWeight: FontWeight.w600,
-                                  height: 1.3,
+                                  height: 1.2,
                                 ),
                               ),
                             ),

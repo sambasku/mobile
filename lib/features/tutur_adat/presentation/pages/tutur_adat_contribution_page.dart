@@ -20,6 +20,7 @@ import '../providers/tutur_adat_detail_providers.dart';
 import '../providers/tutur_adat_list_providers.dart';
 import '../utils/tutur_adat_auth.dart';
 import '../utils/tutur_adat_back.dart';
+import '../utils/tutur_adat_category_order.dart';
 
 class TuturAdatContributionPage extends ConsumerStatefulWidget {
   const TuturAdatContributionPage({
@@ -327,7 +328,9 @@ class _TuturAdatContributionPageState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final categories = ref.watch(tuturAdatCategoriesProvider).value ?? [];
+    final categories = sortTuturAdatCategories(
+      ref.watch(tuturAdatCategoriesProvider).value ?? [],
+    );
     final selectedCategory = _selectedCategoryName(categories);
     final bodyEmpty = _bodyMd.trim().isEmpty;
 

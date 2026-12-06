@@ -9,12 +9,20 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/profile_hero_shell.dart';
+import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show OverlapAboveBox, ProfileBarClearanceHeader;
 import '../../domain/tutur_adat.entity.dart';
 import '../../tutur_adat_router.dart';
 import '../providers/tutur_adat_list_providers.dart';
 import '../utils/tutur_adat_auth.dart';
 import '../utils/tutur_adat_back.dart';
+import '../utils/tutur_adat_category_order.dart';
+import '../widgets/tutur_adat_action_chips.dart';
+
+const _tuturAdatHeroAsset = 'assets/images/tutur_adat/hero.webp';
 
 class TuturAdatListPage extends ConsumerStatefulWidget {
   const TuturAdatListPage({super.key, this.initialCategoryId});
@@ -90,138 +98,284 @@ class _TuturAdatListPageState extends ConsumerState<TuturAdatListPage> {
   Future<void> _reload() =>
       ref.read(tuturAdatListProvider(_queryKey).notifier).reload(keepItems: true);
 
+  Future<void> _openMyContributions() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await ensureTuturAdatAuth(
+      context,
+      ref,
+      body: l10n.tuturAdatLoginMyContributionsBody,
+    );
+    if (!ok || !mounted) return;
+    context.push(TuturAdatRouter.myContributions.path);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final queryKey = _queryKey;
     final listAsync = ref.watch(tuturAdatListProvider(queryKey));
-    final categories = ref.watch(tuturAdatCategoriesProvider).value ?? [];
+    final categories = sortTuturAdatCategories(
+      ref.watch(tuturAdatCategoriesProvider).value ?? [],
+    );
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
     return ExcludeSemanticsOnExit(
       child: FScaffold(
-        childPad: true,
-        header: FHeader.nested(
-          title: Text(l10n.tuturAdatTitle),
-          prefixes: [
-            FHeaderAction.back(
-              onPress: () => tuturAdatPopOrGoExplore(context),
+        childPad: false,
+        child: ProfileHeroShell(
+          showBack: true,
+          onBack: () => tuturAdatPopOrGoExplore(context),
+          backLabel: l10n.commonBack,
+          coverHeight: ProfileIdentityHeader.coverHeightOf(
+            ProfileHeaderVariant.compact,
+            MediaQuery.sizeOf(context).width,
+          ),
+          title: l10n.tuturAdatTitle,
+          compactActions: true,
+          actions: [
+            ProfileHeroAction(
+              icon: FLucideIcons.clipboardList,
+              tooltip: l10n.tuturAdatMyContributionsTitle,
+              onPress: _openMyContributions,
             ),
           ],
-          suffixes: [
-            FHeaderAction(
-              icon: const Icon(FLucideIcons.clipboardList),
-              onPress: () async {
-                final ok = await ensureTuturAdatAuth(
-                  context,
-                  ref,
-                  body: l10n.tuturAdatLoginMyContributionsBody,
-                );
-                if (!ok || !context.mounted) return;
-                context.push(TuturAdatRouter.myContributions.path);
-              },
-            ),
-            FHeaderAction(
-              icon: const Icon(FLucideIcons.plus),
-              onPress: () async {
-                final ok = await ensureTuturAdatAuth(
-                  context,
-                  ref,
-                  body: l10n.tuturAdatLoginContributeBody,
-                );
-                if (!ok || !context.mounted) return;
-                context.push(TuturAdatRouter.contribute.path);
-              },
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FTextField(
-              control: FTextFieldControl.managed(
-                onChange: (value) => _onSearchChanged(value.text),
-              ),
-              hint: l10n.tuturAdatSearchPlaceholder,
-              textInputAction: TextInputAction.search,
-              clearable: (value) => value.text.isNotEmpty,
-              prefixBuilder: (context, style, variants) =>
-                  FTextField.prefixIconBuilder(
-                    context,
-                    style,
-                    variants,
-                    const Icon(FLucideIcons.search),
-                  ),
-            ),
-            const Gap(8),
-            if (categories.isNotEmpty) ...[
-              _CategoryBar(
-                categories: categories,
-                selectedId: _categoryId,
-                allLabel: l10n.tuturAdatFilterAll,
-                onSelect: (id) {
-                  setState(() => _categoryId = id);
-                  if (_scroll.hasClients) _scroll.jumpTo(0);
-                },
-              ),
-              const Gap(8),
-            ],
-            Expanded(
-              child: listAsync.when(
-                loading: () => const _SkeletonList(),
-                error: (_, _) => _ErrorBody(
-                  msg: l10n.tuturAdatLoadFailed,
-                  retryLabel: l10n.tuturAdatRetry,
-                  onRetry: _reload,
+          scrollView: RefreshIndicator(
+            onRefresh: _reload,
+            child: CustomScrollView(
+              controller: _scroll,
+              physics: const AlwaysScrollableScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
-                data: (state) {
-                  if (state.items.isEmpty) {
-                    return _EmptyBody(
-                      title: l10n.tuturAdatEmptyTitle,
-                      body: l10n.tuturAdatEmptyBody,
-                      onRefresh: _reload,
-                    );
-                  }
-                  final fillToken = Object.hash(
-                    queryKey,
-                    state.items.length,
-                    state.hasMore,
-                  );
-                  if (state.hasMore && fillToken != _fillToken) {
-                    _fillToken = fillToken;
-                    _scheduleFillCheck();
-                  }
-                  return RefreshIndicator(
-                    onRefresh: _reload,
-                    child: ListView.separated(
-                      controller: _scroll,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.only(
-                        bottom: MediaQuery.paddingOf(context).bottom,
+                SliverToBoxAdapter(
+                  child: OverlapAboveBox(
+                    overlap: barOffset,
+                    child: _TuturAdatHero(l10n: l10n),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 8, bottom: 4),
+                    child: TuturAdatActionChips(),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: FTextField(
+                      control: FTextFieldControl.managed(
+                        onChange: (value) => _onSearchChanged(value.text),
                       ),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      itemCount:
-                          state.items.length + (state.isLoadingMore ? 1 : 0),
-                      separatorBuilder: (context, _) =>
-                          const PublicBrowseListDivider(),
-                      itemBuilder: (context, i) {
-                        if (i >= state.items.length) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: FCircularProgress(size: .sm),
-                            ),
-                          );
-                        }
-                        return _EntryListTile(item: state.items[i]);
-                      },
+                      hint: l10n.tuturAdatSearchPlaceholder,
+                      textInputAction: TextInputAction.search,
+                      clearable: (value) => value.text.isNotEmpty,
+                      prefixBuilder: (context, style, variants) =>
+                          FTextField.prefixIconBuilder(
+                            context,
+                            style,
+                            variants,
+                            const Icon(FLucideIcons.search),
+                          ),
                     ),
-                  );
-                },
+                  ),
+                ),
+                if (categories.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      // Hanya jarak vertikal; gutter horizontal di dalam scroll
+                      // (pola chip filter beranda - full-bleed).
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _CategoryBar(
+                        categories: categories,
+                        selectedId: _categoryId,
+                        allLabel: l10n.tuturAdatFilterAll,
+                        onSelect: (id) {
+                          setState(() => _categoryId = id);
+                          if (_scroll.hasClients) _scroll.jumpTo(0);
+                        },
+                      ),
+                    ),
+                  ),
+                ...listAsync.when(
+                  loading: () => [
+                    const SliverPadding(
+                      padding: EdgeInsets.fromLTRB(12, 8, 12, 16),
+                      sliver: SliverToBoxAdapter(child: _SkeletonList()),
+                    ),
+                  ],
+                  error: (_, _) => [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _ErrorBody(
+                        msg: l10n.tuturAdatLoadFailed,
+                        retryLabel: l10n.tuturAdatRetry,
+                        onRetry: _reload,
+                      ),
+                    ),
+                  ],
+                  data: (state) {
+                    if (state.items.isEmpty) {
+                      return [
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _EmptyBody(
+                            title: l10n.tuturAdatEmptyTitle,
+                            body: l10n.tuturAdatEmptyBody,
+                          ),
+                        ),
+                      ];
+                    }
+                    final fillToken = Object.hash(
+                      queryKey,
+                      state.items.length,
+                      state.hasMore,
+                    );
+                    if (state.hasMore && fillToken != _fillToken) {
+                      _fillToken = fillToken;
+                      _scheduleFillCheck();
+                    }
+                    final count =
+                        state.items.length + (state.isLoadingMore ? 1 : 0);
+                    return [
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          8,
+                          12,
+                          MediaQuery.paddingOf(context).bottom + 16,
+                        ),
+                        sliver: SliverList.separated(
+                          itemCount: count,
+                          separatorBuilder: (context, _) =>
+                              const PublicBrowseListDivider(),
+                          itemBuilder: (context, i) {
+                            if (i >= state.items.length) {
+                              return const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                                child: Center(
+                                  child: FCircularProgress(size: .sm),
+                                ),
+                              );
+                            }
+                            return _EntryListTile(item: state.items[i]);
+                          },
+                        ),
+                      ),
+                    ];
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TuturAdatHero extends StatelessWidget {
+  const _TuturAdatHero({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final coverHeight = ProfileIdentityHeader.coverHeightOf(
+      ProfileHeaderVariant.compact,
+      MediaQuery.sizeOf(context).width,
+    );
+
+    return SizedBox(
+      height: coverHeight,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(_tuturAdatHeroAsset, fit: BoxFit.cover),
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.0, 0.4, 1.0],
+                  colors: [
+                    Color(0x40000000),
+                    Color(0x14000000),
+                    Color(0x33000000),
+                  ],
+                ),
               ),
             ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: _HeroGlassBand(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.tuturAdatTitle,
+                    style: theme.typography.body.lg.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: theme.colors.foreground,
+                      height: 1.2,
+                    ),
+                  ),
+                  const Gap(4),
+                  Text(
+                    l10n.tuturAdatHeroSubtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.typography.body.xs.copyWith(
+                      color: theme.colors.mutedForeground,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroGlassBand extends StatelessWidget {
+  const _HeroGlassBand({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context).brightness == Brightness.light
+        ? Colors.white
+        : Colors.black;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0.0, 0.4, 0.7, 1.0],
+          colors: [
+            base.withValues(alpha: 0),
+            base.withValues(alpha: 0.78),
+            base.withValues(alpha: 0.92),
+            base.withValues(alpha: 0.96),
           ],
         ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 26, 16, 14),
+        child: child,
       ),
     );
   }
@@ -242,36 +396,37 @@ class _CategoryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => onSelect(null),
+    final items = <({String? id, String label})>[
+      (id: null, label: allLabel),
+      for (final c in categories) (id: c.id, label: c.name),
+    ];
+    return SizedBox(
+      height: 32,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const Gap(6),
+        itemBuilder: (context, i) {
+          final item = items[i];
+          final selected = selectedId == item.id;
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onSelect(item.id),
             child: FBadge(
-              variant: selectedId == null
+              variant: selected
                   ? FBadgeVariant.primary
                   : FBadgeVariant.secondary,
-              child: Text(allLabel),
+              child: Text(item.label),
             ),
-          ),
-          for (final category in categories) ...[
-            const Gap(6),
-            GestureDetector(
-              onTap: () => onSelect(category.id),
-              child: FBadge(
-                variant: selectedId == category.id
-                    ? FBadgeVariant.primary
-                    : FBadgeVariant.secondary,
-                child: Text(category.name),
-              ),
-            ),
-          ],
-        ],
+          );
+        },
       ),
     );
   }
 }
+
+const _kListLeadingSize = 40.0;
 
 class _EntryListTile extends StatelessWidget {
   const _EntryListTile({required this.item});
@@ -286,9 +441,7 @@ class _EntryListTile extends StatelessWidget {
         .where((t) => t.isNotEmpty)
         .toList(growable: false);
     final categoryName = item.category?.name.trim() ?? '';
-    final tagLine = tags.isNotEmpty
-        ? tags.join(', ')
-        : categoryName;
+    final tagLine = tags.isNotEmpty ? tags.join(', ') : categoryName;
 
     return FTappable(
       onPress: () => context.push(TuturAdatRouter.detailPath(item.slug)),
@@ -297,6 +450,25 @@ class _EntryListTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            SizedBox(
+              width: _kListLeadingSize,
+              height: _kListLeadingSize,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.colors.secondary,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: theme.colors.border),
+                ),
+                child: Center(
+                  child: Icon(
+                    FLucideIcons.scrollText,
+                    size: 18,
+                    color: theme.colors.foreground,
+                  ),
+                ),
+              ),
+            ),
+            const Gap(12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,7 +498,7 @@ class _EntryListTile extends StatelessWidget {
             const Gap(8),
             Icon(
               FLucideIcons.chevronRight,
-              size: 16,
+              size: 18,
               color: theme.colors.mutedForeground,
             ),
           ],
@@ -354,58 +526,54 @@ class _SkeletonList extends StatelessWidget {
             : const Color(0xFFF4F4F5),
         duration: const Duration(milliseconds: 1500),
       ),
-      child: ListView.separated(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom,
-        ),
-        itemCount: 8,
-        separatorBuilder: (context, _) => const PublicBrowseListDivider(),
-        itemBuilder: (_, _) => const Padding(
-          padding: EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Bone(width: 220, height: 14),
-              Gap(6),
-              Bone(width: 140, height: 12),
-            ],
-          ),
-        ),
+      child: Column(
+        children: [
+          for (var i = 0; i < 6; i++) ...[
+            if (i > 0) const PublicBrowseListDivider(),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Bone(width: _kListLeadingSize, height: _kListLeadingSize),
+                  Gap(12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Bone(width: 220, height: 14),
+                        Gap(6),
+                        Bone(width: 140, height: 12),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
 class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({
-    required this.title,
-    required this.body,
-    required this.onRefresh,
-  });
+  const _EmptyBody({required this.title, required this.body});
 
   final String title;
   final String body;
-  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom,
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Gap(48),
-          Center(
-            child: Icon(
-              FLucideIcons.scrollText,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
+          Icon(
+            FLucideIcons.scrollText,
+            size: 40,
+            color: theme.colors.mutedForeground,
           ),
           const Gap(10),
           Text(

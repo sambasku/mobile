@@ -10,6 +10,46 @@ int? bejelujorExtractYear(String? text) {
   return int.tryParse(match.group(0)!);
 }
 
+/// Token lahir untuk sort kanvas: `yyyy-MM-dd` (partial dipad). Null = tidak ada.
+String? bejelujorBirthSortToken(BejelujorEvent? birth) {
+  if (birth == null) return null;
+  final iso = birth.structuredDate.primaryIso()?.trim();
+  if (iso != null && iso.isNotEmpty) {
+    return _padIsoPartialForSort(iso);
+  }
+  final text = birth.dateText?.trim();
+  if (text == null || text.isEmpty) return null;
+  if (BejelujorEventDate.isValidIsoPartial(text) &&
+      RegExp(r'^\d{4}(?:-\d{2}(?:-\d{2})?)?$').hasMatch(text)) {
+    return _padIsoPartialForSort(text);
+  }
+  final year = bejelujorExtractYear(text);
+  if (year == null) return null;
+  return _padIsoPartialForSort('$year');
+}
+
+/// Urutan sibling kanvas: lahir lebih awal di kiri; tanpa tanggal di kanan.
+String bejelujorCanvasSiblingSortKey({
+  required String personId,
+  String? name,
+  BejelujorEvent? birth,
+}) {
+  final nameKey = (name ?? personId).trim().toLowerCase();
+  final birthToken = bejelujorBirthSortToken(birth);
+  if (birthToken == null) {
+    return '1\u0001$nameKey\u0001$personId';
+  }
+  return '0\u0001$birthToken\u0001$nameKey\u0001$personId';
+}
+
+String _padIsoPartialForSort(String raw) {
+  final parts = raw.split('-');
+  final year = parts[0].padLeft(4, '0');
+  final month = parts.length > 1 ? parts[1].padLeft(2, '0') : '00';
+  final day = parts.length > 2 ? parts[2].padLeft(2, '0') : '00';
+  return '$year-$month-$day';
+}
+
 /// `yyyy-MM-dd` jadi tanggal. Teks lain tetap null.
 DateTime? bejelujorParseIsoDate(String? raw) {
   final text = raw?.trim();
