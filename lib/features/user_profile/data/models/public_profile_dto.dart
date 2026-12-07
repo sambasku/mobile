@@ -73,6 +73,7 @@ abstract class PublicActivityItemDto with _$PublicActivityItemDto {
     required String kind,
     @JsonKey(name: 'occurred_at') required String occurredAt,
     @JsonKey(name: 'word_id') String? wordId,
+    @JsonKey(name: 'target_type') String? targetType,
     String? lemma,
     required String summary,
     @Default('public') String visibility,

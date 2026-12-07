@@ -8,20 +8,38 @@ import '../../../../core/theme/f_colors_x.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../presence/presentation/online_presence_provider.dart';
 import '../../data/jinye_providers.dart';
 import '../../domain/jinye_models.dart';
 import '../../jinye_router.dart';
 import '../pages/jinye_circle_viewer_page.dart';
+import 'jinye_circle_ring_frame.dart';
 
 /// Lebar satu slot (avatar + gutter) - dipakai hitung dummy pengisi.
 const double _kSlotWidth = 68;
-const double _kAvatarSize = 52;
+const double _kAvatarSize = JinyeCircleRingMetrics.defaultAvatarSize;
 const double _kStripHeight = 84;
-const double _kAddBadgeSize = 19;
 const int _kMinVisibleSlots = 5;
 
 class JinyeCircleStrip extends ConsumerWidget {
   const JinyeCircleStrip({super.key});
+
+  /// Titik presence di garis cincin story.
+  static const onlinePresenceBadgeKey = Key('jinyeCircleOnlinePresenceBadge');
+
+  @visibleForTesting
+  static double frameDiameterForTest(double avatarSize) =>
+      JinyeCircleRingMetrics.frameDiameter(avatarSize: avatarSize);
+
+  @visibleForTesting
+  static Offset onlineDotTopLeftForTest({
+    required double frameDiameter,
+    required double dotLayoutSize,
+  }) =>
+      JinyeCircleRingMetrics.strokeBadgeTopLeft(
+        frameDiameter: frameDiameter,
+        badgeLayoutSize: dotLayoutSize,
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -210,7 +228,7 @@ class JinyeCircleStrip extends ConsumerWidget {
   }
 }
 
-class _CircleTile extends StatelessWidget {
+class _CircleTile extends ConsumerWidget {
   const _CircleTile({
     required this.name,
     required this.avatarUrl,
@@ -234,7 +252,7 @@ class _CircleTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final showAddBadge = isOwn && !hasJinye;
     // Unseen = hijau success. Own tanpa Jinye = muted + badge +.
@@ -257,54 +275,15 @@ class _CircleTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: ringColor, width: 2.5),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(2),
-                      child: UserAvatar(
-                        name: name,
-                        imageUrl: avatarUrl,
-                        size: _kAvatarSize,
-                        // Tile sendiri: tombol + (badge) tetap tampil, tanpa titik.
-                        userId: isOwn ? null : userId,
-                        username: isOwn ? null : username,
-                      ),
-                    ),
-                  ),
-                  if (showAddBadge)
-                    Positioned(
-                      right: -1,
-                      bottom: -1,
-                      child: Semantics(
-                        label: addBadgeSemantics,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: theme.colors.success,
-                            border: Border.all(
-                              color: theme.colors.background,
-                              width: 2,
-                            ),
-                          ),
-                          child: SizedBox(
-                            width: _kAddBadgeSize,
-                            height: _kAddBadgeSize,
-                            child: const Icon(
-                              FLucideIcons.plus,
-                              size: 12,
-                              color: Color(0xFFFAFAFA),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+              _JinyeCircleRingTile(
+                name: name,
+                avatarUrl: avatarUrl,
+                ringColor: ringColor,
+                showAddBadge: showAddBadge,
+                addBadgeSemantics: addBadgeSemantics,
+                isOwn: isOwn,
+                userId: userId,
+                username: username,
               ),
               const SizedBox(height: 4),
               Text(
@@ -322,6 +301,67 @@ class _CircleTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _JinyeCircleRingTile extends ConsumerWidget {
+  const _JinyeCircleRingTile({
+    required this.name,
+    required this.avatarUrl,
+    required this.ringColor,
+    required this.showAddBadge,
+    required this.isOwn,
+    this.addBadgeSemantics,
+    this.userId,
+    this.username,
+  });
+
+  final String name;
+  final String? avatarUrl;
+  final Color ringColor;
+  final bool showAddBadge;
+  final bool isOwn;
+  final String? addBadgeSemantics;
+  final String? userId;
+  final String? username;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final frame = JinyeCircleRingMetrics.frameDiameter(
+      avatarSize: _kAvatarSize,
+    );
+    Widget? onlineDot;
+    if (!isOwn) {
+      final id = userId?.trim() ?? '';
+      final handle = username?.trim() ?? '';
+      if (id.isNotEmpty || handle.isNotEmpty) {
+        final auth = ref.watch(authStatusProvider).value;
+        final online = ref
+            .watch(onlinePresenceProvider)
+            .isOtherOnline(
+              userId: id,
+              username: handle,
+              selfUserId: auth?.userId,
+              selfUsername: auth?.username,
+            );
+        if (online) {
+          onlineDot = JinyeCircleOnlineDot(
+            frameDiameter: frame,
+            avatarSize: _kAvatarSize,
+            badgeKey: JinyeCircleStrip.onlinePresenceBadgeKey,
+          );
+        }
+      }
+    }
+
+    return JinyeCircleRingFrame(
+      name: name,
+      imageUrl: avatarUrl,
+      ringColor: ringColor,
+      showAddBadge: showAddBadge,
+      addBadgeSemantics: addBadgeSemantics,
+      onlineDot: onlineDot,
     );
   }
 }

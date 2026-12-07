@@ -31,7 +31,7 @@ Future<void> showVoiceChatSheet(BuildContext context) {
       final size = MediaQuery.sizeOf(sheetContext);
       final viewInsets = MediaQuery.viewInsetsOf(sheetContext);
       // Route modal root navigator tidak selalu warisi Theme/FTheme/Riverpod.
-      // Material + FTheme + ProviderScope eksplisit (issue #446).
+      // Material + FTheme + ProviderScope eksplisit (issue #446, #452).
       return UncontrolledProviderScope(
         container: container,
         child: Theme(

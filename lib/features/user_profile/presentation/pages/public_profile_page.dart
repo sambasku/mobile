@@ -12,7 +12,6 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/cache/cache_providers.dart';
 import '../../../../core/network/network_providers.dart';
@@ -33,6 +32,7 @@ import '../../../../shared/widgets/profile_leveling_chip.dart';
 import '../../../../shared/widgets/profile_stat_inline.dart';
 import '../../../achievement/presentation/providers/achievement_providers.dart';
 import '../../../achievement/presentation/widgets/border_picker_sheet.dart';
+import '../../../achievement/presentation/widgets/profile_achievement_badge_strip.dart';
 import '../../../achievement/presentation/widgets/profile_achievement_tabs.dart';
 import '../../../activity/presentation/providers/activity_feed_providers.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -422,7 +422,6 @@ class _ProfileBody extends HookConsumerWidget {
                           ProfileAchievementTabs(
                             username: isOwnProfile ? null : profile.username,
                             showTitle: true,
-                            showAllButton: isOwnProfile,
                           ),
                         ],
                       ),
@@ -612,7 +611,9 @@ class _PublicProfileLoadingBody extends StatelessWidget {
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ProfileIdentityHeaderSkeleton(footer: _BadgeGridSkeleton()),
+                  ProfileIdentityHeaderSkeleton(
+                    footer: ProfileAchievementStripSkeleton(),
+                  ),
                   Gap(8),
                 ],
               ),
@@ -640,56 +641,6 @@ class _PublicProfileLoadingBody extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Bone 3 kolom di dalam [ProfileIdentityHeaderSkeleton] (sudah Skeletonizer).
-class _BadgeGridSkeleton extends StatelessWidget {
-  const _BadgeGridSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Bone.text(
-          words: 1,
-          style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const Gap(8),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final cellWidth = (constraints.maxWidth - 24) / 3;
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (var i = 0; i < 3; i++)
-                  SizedBox(
-                    width: cellWidth,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: theme.colors.border),
-                      ),
-                      padding: const EdgeInsets.all(8),
-                      child: const Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AspectRatio(aspectRatio: 1, child: Bone.square()),
-                          Gap(4),
-                          Bone.text(words: 2),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-      ],
     );
   }
 }

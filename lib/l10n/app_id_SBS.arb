@@ -6956,6 +6956,10 @@
   "@achievementSeeMore": {
     "description": "Overlay sel ujung saat lencana profil lebih dari satu baris"
   },
+  "profileAchievementBadgesSection": "Lencana",
+  "@profileAchievementBadgesSection": {
+    "description": "Judul strip lencana di profil publik / profil sendiri"
+  },
   "achievementRepeatCount": "×{count}",
   "@achievementRepeatCount": {
     "description": "Pengulangan lencana peringkat mingguan (juara ×3)",
@@ -7055,6 +7059,59 @@
   "achievementLockedSection": "Belum dibuka",
   "@achievementLockedSection": {
     "description": "Judul section achievement yang belum dimiliki"
+  },
+  "achievementUnlockSummary": "{unlocked} dari {total} dibuka",
+  "@achievementUnlockSummary": {
+    "description": "Ringkasan progres katalog pencapaian di halaman /achievements",
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementShareCta": "Bagikan kartu",
+  "@achievementShareCta": {
+    "description": "CTA detail pencapaian owned ke sheet share kartu"
+  },
+  "achievementShareSheetTitle": "Kartu pencapaian",
+  "@achievementShareSheetTitle": {
+    "description": "Judul bottom sheet preview kartu share kartu pencapaian"
+  },
+  "achievementShareAction": "Bagikan",
+  "@achievementShareAction": {
+    "description": "Tombol utama kirim PNG lewat native share sheet"
+  },
+  "achievementShareCaption": "Aku baru membuka pencapaian \"{title}\" di SambasKu.",
+  "@achievementShareCaption": {
+    "description": "Caption teks share kartu pencapaian (di luar gambar)",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementCategoryKohort": "Kohort",
+  "@achievementCategoryKohort": {
+    "description": "Chip kategori kartu share pencapaian"
+  },
+  "achievementCategoryKontribusi": "Kontribusi",
+  "@achievementCategoryKontribusi": {
+    "description": "Chip kategori kartu share pencapaian"
+  },
+  "achievementCategoryKomunitas": "Komunitas",
+  "@achievementCategoryKomunitas": {
+    "description": "Chip kategori kartu share pencapaian"
+  },
+  "achievementCategoryKualitas": "Kualitas",
+  "@achievementCategoryKualitas": {
+    "description": "Chip kategori kartu share pencapaian"
+  },
+  "achievementCategoryMomen": "Momen",
+  "@achievementCategoryMomen": {
+    "description": "Chip kategori kartu share pencapaian"
   },
   "achievementCatalogEmpty": "Belum ada pencapaian tersedia.",
   "@achievementCatalogEmpty": {
@@ -7627,6 +7684,7 @@
   "jinyeCircleComment": "Komentar",
   "jinyeCircleViewersTitle": "Yang melihat",
   "jinyeCircleViewersEmpty": "Belum ada yang melihat",
+  "jinyeCircleLastReleaseToClose": "Lepas untuk keluar",
   "jinyeDetailLoadFailed": "Gagal memuat Jinye",
   "jinyeProfilePreviewSemantics": "Jinye, ketuk untuk baca lengkap",
   "jinyePreviewVoiceOnly": "Rekaman suara",

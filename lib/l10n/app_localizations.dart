@@ -24985,6 +24985,12 @@ abstract class AppLocalizations {
   /// **'Lihat lainnya'**
   String get achievementSeeMore;
 
+  /// Judul strip lencana di profil publik / profil sendiri
+  ///
+  /// In id, this message translates to:
+  /// **'Lencana'**
+  String get profileAchievementBadgesSection;
+
   /// Pengulangan lencana peringkat mingguan (juara ×3)
   ///
   /// In id, this message translates to:
@@ -25096,6 +25102,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum dibuka'**
   String get achievementLockedSection;
+
+  /// Ringkasan progres katalog pencapaian di halaman /achievements
+  ///
+  /// In id, this message translates to:
+  /// **'{unlocked} dari {total} dibuka'**
+  String achievementUnlockSummary(int unlocked, int total);
+
+  /// CTA detail pencapaian owned ke sheet share kartu
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan kartu'**
+  String get achievementShareCta;
+
+  /// Judul bottom sheet preview kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu pencapaian'**
+  String get achievementShareSheetTitle;
+
+  /// Tombol utama kirim PNG lewat native share sheet
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan'**
+  String get achievementShareAction;
+
+  /// Caption teks share kartu pencapaian (di luar gambar)
+  ///
+  /// In id, this message translates to:
+  /// **'Aku baru membuka pencapaian \"{title}\" di SambasKu.'**
+  String achievementShareCaption(String title);
+
+  /// Chip kategori kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Kohort'**
+  String get achievementCategoryKohort;
+
+  /// Chip kategori kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Kontribusi'**
+  String get achievementCategoryKontribusi;
+
+  /// Chip kategori kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Komunitas'**
+  String get achievementCategoryKomunitas;
+
+  /// Chip kategori kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Kualitas'**
+  String get achievementCategoryKualitas;
+
+  /// Chip kategori kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Momen'**
+  String get achievementCategoryMomen;
 
   /// Empty state halaman daftar pencapaian
   ///
@@ -26266,6 +26332,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada yang melihat'**
   String get jinyeCircleViewersEmpty;
+
+  /// Petunjuk swipe ke kiri di Jinye terakhir circle viewer
+  ///
+  /// In id, this message translates to:
+  /// **'Lepas untuk keluar'**
+  String get jinyeCircleLastReleaseToClose;
 
   /// Error load detail Jinye
   ///

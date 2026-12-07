@@ -479,6 +479,32 @@ class AnalyticsService {
   Future<void> logAchievementBadgeView({required String code}) =>
       log(AnalyticsEvents.achievementBadgeView, params: {'code': code});
 
+  /// Sheet share kartu pencapaian dibuka.
+  Future<void> logAchievementShareStart({
+    required String code,
+    required String rewardType,
+  }) =>
+      log(
+        AnalyticsEvents.shareStart,
+        params: {
+          'achievement_code': code,
+          'reward_type': rewardType,
+        },
+      );
+
+  /// User memilih tujuan share (bukan dismiss).
+  Future<void> logAchievementShareComplete({
+    required String code,
+    required String rewardType,
+  }) =>
+      log(
+        AnalyticsEvents.shareComplete,
+        params: {
+          'achievement_code': code,
+          'reward_type': rewardType,
+        },
+      );
+
   Future<void> logSearchMissListOpen({required String from}) =>
       log(AnalyticsEvents.searchMissListOpen, params: {'from': from});
 

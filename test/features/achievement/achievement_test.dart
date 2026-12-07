@@ -1,7 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
+import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/features/achievement/data/models/achievement_dto.dart';
 import 'package:sambasku_mobile/features/achievement/domain/entities/achievement.dart';
 import 'package:sambasku_mobile/features/achievement/presentation/widgets/achievement_badge_grid.dart';
+import 'package:sambasku_mobile/features/achievement/presentation/share/achievement_share_card_canvas.dart';
+import 'package:sambasku_mobile/features/achievement/presentation/share/achievement_share_card_data.dart';
+import 'package:sambasku_mobile/features/achievement/presentation/share/achievement_share_palette.dart';
+import 'package:sambasku_mobile/features/achievement/presentation/widgets/achievement_reward_visual.dart';
 
 Achievement _badge(String code, {String? family, int? level}) => Achievement(
   id: code,
@@ -66,4 +73,106 @@ void main() {
     expect(dto.userAchievementId, isNull);
     expect(dto.isActiveBorder, isFalse);
   });
+
+  testWidgets('AchievementRewardVisual: locked + badge_url ada overlay gembok', (
+    tester,
+  ) async {
+    const item = Achievement(
+      id: 'x',
+      code: 'beta-tester',
+      title: 'Beta Tester',
+      description: 'd',
+      category: 'kohort',
+      rewardType: 'badge',
+      isActive: true,
+      badgeUrl: 'https://cdn.example/beta.png',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FTheme(
+          data: foruiPalettes['zinc']!.light.touch,
+          child: const Center(
+            child: AchievementRewardVisual(item: item, size: 48),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byIcon(FLucideIcons.lock), findsOneWidget);
+  });
+
+  testWidgets('AchievementShareCardCanvas render judul owned badge', (
+    tester,
+  ) async {
+    const data = AchievementShareCardData(
+      code: 'beta-tester',
+      title: 'Beta Tester',
+      description: 'Fase closed testing',
+      category: 'kohort',
+      rewardType: 'badge',
+      username: 'sambas',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FTheme(
+          data: foruiPalettes['zinc']!.light.touch,
+          child: Center(
+            child: AchievementShareCardCanvas(
+              data: data,
+              categoryLabel: 'Kohort',
+              palette: AchievementSharePalette.of(Brightness.light),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Beta Tester'), findsOneWidget);
+    expect(find.text('@sambas'), findsOneWidget);
+  });
+
+  testWidgets('AchievementRewardVisual: owned tanpa overlay gembok', (
+    tester,
+  ) async {
+    final item = _badge('owned').copyWith(
+      badgeUrl: 'https://cdn.example/owned.png',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FTheme(
+          data: foruiPalettes['zinc']!.light.touch,
+          child: Center(
+            child: AchievementRewardVisual(item: item, size: 48),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byIcon(FLucideIcons.lock), findsNothing);
+  });
+}
+
+extension on Achievement {
+  Achievement copyWith({
+    String? badgeUrl,
+  }) {
+    return Achievement(
+      id: id,
+      code: code,
+      title: title,
+      description: description,
+      category: category,
+      rewardType: rewardType,
+      isActive: isActive,
+      badgeUrl: badgeUrl ?? this.badgeUrl,
+      badgeAssetKind: badgeAssetKind,
+      family: family,
+      level: level,
+      userAchievementId: userAchievementId,
+      awardedAt: awardedAt,
+      isActiveBorder: isActiveBorder,
+      progress: progress,
+      repeatCount: repeatCount,
+    );
+  }
 }

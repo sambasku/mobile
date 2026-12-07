@@ -10,11 +10,11 @@ import 'package:sambasku_mobile/features/auth/presentation/models/auth_status_st
 import 'package:sambasku_mobile/features/auth/presentation/providers/auth_status_providers.dart';
 import 'package:sambasku_mobile/features/jinye/data/jinye_providers.dart';
 import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
+import 'package:sambasku_mobile/features/jinye/presentation/widgets/jinye_circle_ring_frame.dart';
 import 'package:sambasku_mobile/features/jinye/presentation/widgets/jinye_circle_strip.dart';
 import 'package:sambasku_mobile/features/presence/domain/online_presence.dart';
 import 'package:sambasku_mobile/features/presence/presentation/online_presence_provider.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
-import 'package:sambasku_mobile/shared/widgets/avatar_online_ring.dart';
 import 'package:sambasku_mobile/shared/widgets/profile_identity_header.dart';
 import 'package:sambasku_mobile/shared/widgets/user_avatar.dart';
 
@@ -110,7 +110,24 @@ void main() {
     );
   });
 
-  testWidgets('profil publik: cincin online tanpa titik', (tester) async {
+  testWidgets('avatar umum: titik selaras offset badge feed', (tester) async {
+    await _pump(
+      tester,
+      const UserAvatar(name: 'Budi', username: 'budi', size: 40),
+    );
+
+    final avatar = tester.getRect(find.byType(UserAvatar));
+    final dot = tester.getRect(find.byKey(UserAvatar.onlineDotKey));
+    expect(dot.right, closeTo(avatar.right + 1, 1.5));
+    expect(dot.bottom, closeTo(avatar.bottom + 1, 1.5));
+  });
+
+  testWidgets('profil publik: dot berdenyut di kanan bawah cover', (
+    tester,
+  ) async {
+    const width = 400.0;
+    await tester.binding.setSurfaceSize(const Size(width, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await _pump(
       tester,
       const ProfileIdentityHeader(
@@ -123,7 +140,21 @@ void main() {
     );
 
     expect(find.byKey(UserAvatar.onlineDotKey), findsNothing);
-    expect(find.byKey(AvatarOnlineRing.onlineRingKey), findsOneWidget);
+    expect(find.byKey(ProfileIdentityHeader.onlinePresenceKey), findsOneWidget);
+    expect(find.text('Sedang online'), findsNothing);
+    expect(find.bySemanticsLabel('Sedang online'), findsOneWidget);
+
+    const avatarSize = 72.0;
+    final extent = avatarSize;
+    final dot = tester.getRect(find.byKey(ProfileIdentityHeader.onlinePresenceKey));
+    final avatar = tester.getRect(find.byType(UserAvatar));
+    expect(
+      dot.center.dy - avatar.center.dy,
+      closeTo(ProfileIdentityHeader.onlinePresenceBelowCoverGap, 4),
+    );
+    expect(dot.center.dy, greaterThan(avatar.center.dy));
+    expect(dot.right, lessThan(width));
+    expect(dot.right, greaterThan(avatar.right));
   });
 
   testWidgets('cincin Jinye tetap ada saat titik online di kanan bawah', (
@@ -182,8 +213,26 @@ void main() {
     );
     final border = (ring.decoration as BoxDecoration).border! as Border;
     expect(border.top.width, 2.5);
-    final avatar = tester.getRect(find.byType(UserAvatar));
-    final dot = tester.getRect(find.byKey(UserAvatar.onlineDotKey));
-    expect(dot.center.dy, greaterThan(avatar.center.dy));
+    expect(
+      find.byKey(JinyeCircleStrip.onlinePresenceBadgeKey),
+      findsOneWidget,
+    );
+    final frame = JinyeCircleStrip.frameDiameterForTest(52);
+    final dotLayout = JinyeCircleRingFrame.addBadgeSize;
+    final expected = JinyeCircleStrip.onlineDotTopLeftForTest(
+      frameDiameter: frame,
+      dotLayoutSize: dotLayout,
+    );
+    final ringFrame = tester.getRect(
+      find.byKey(JinyeCircleRingFrame.frameKey),
+    );
+    final badge = tester.getRect(
+      find.byKey(JinyeCircleStrip.onlinePresenceBadgeKey),
+    );
+    expect(find.byIcon(FLucideIcons.messageCircle), findsNothing);
+    expect(find.byKey(UserAvatar.onlineDotKey), findsOneWidget);
+    expect(badge.width, closeTo(dotLayout, 1.5));
+    expect(badge.left, closeTo(ringFrame.left + expected.dx, 1.5));
+    expect(badge.top, closeTo(ringFrame.top + expected.dy, 1.5));
   });
 }

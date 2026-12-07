@@ -14225,6 +14225,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get achievementSeeMore => 'Lihat lainnya';
 
   @override
+  String get profileAchievementBadgesSection => 'Lencana';
+
+  @override
   String achievementRepeatCount(int count) {
     return '×$count';
   }
@@ -14307,6 +14310,40 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get achievementLockedSection => 'Belum dibuka';
+
+  @override
+  String achievementUnlockSummary(int unlocked, int total) {
+    return '$unlocked dari $total dibuka';
+  }
+
+  @override
+  String get achievementShareCta => 'Bagikan kartu';
+
+  @override
+  String get achievementShareSheetTitle => 'Kartu pencapaian';
+
+  @override
+  String get achievementShareAction => 'Bagikan';
+
+  @override
+  String achievementShareCaption(String title) {
+    return 'Aku baru membuka pencapaian \"$title\" di SambasKu.';
+  }
+
+  @override
+  String get achievementCategoryKohort => 'Kohort';
+
+  @override
+  String get achievementCategoryKontribusi => 'Kontribusi';
+
+  @override
+  String get achievementCategoryKomunitas => 'Komunitas';
+
+  @override
+  String get achievementCategoryKualitas => 'Kualitas';
+
+  @override
+  String get achievementCategoryMomen => 'Momen';
 
   @override
   String get achievementCatalogEmpty => 'Belum ada pencapaian tersedia.';
@@ -15000,6 +15037,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeCircleViewersEmpty => 'Belum ada yang melihat';
+
+  @override
+  String get jinyeCircleLastReleaseToClose => 'Lepas untuk keluar';
 
   @override
   String get jinyeDetailLoadFailed => 'Gagal memuat Jinye';
@@ -31535,6 +31575,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get achievementSeeMore => 'Lihat lainnya';
 
   @override
+  String get profileAchievementBadgesSection => 'Lencana';
+
+  @override
   String achievementRepeatCount(int count) {
     return '×$count';
   }
@@ -31617,6 +31660,40 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get achievementLockedSection => 'Belum dibuka';
+
+  @override
+  String achievementUnlockSummary(int unlocked, int total) {
+    return '$unlocked dari $total dibuka';
+  }
+
+  @override
+  String get achievementShareCta => 'Bagikan kartu';
+
+  @override
+  String get achievementShareSheetTitle => 'Kartu pencapaian';
+
+  @override
+  String get achievementShareAction => 'Bagikan';
+
+  @override
+  String achievementShareCaption(String title) {
+    return 'Aku baru membuka pencapaian \"$title\" di SambasKu.';
+  }
+
+  @override
+  String get achievementCategoryKohort => 'Kohort';
+
+  @override
+  String get achievementCategoryKontribusi => 'Kontribusi';
+
+  @override
+  String get achievementCategoryKomunitas => 'Komunitas';
+
+  @override
+  String get achievementCategoryKualitas => 'Kualitas';
+
+  @override
+  String get achievementCategoryMomen => 'Momen';
 
   @override
   String get achievementCatalogEmpty => 'Belum ada pencapaian tersedia.';
@@ -32310,6 +32387,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeCircleViewersEmpty => 'Belum ada yang melihat';
+
+  @override
+  String get jinyeCircleLastReleaseToClose => 'Lepas untuk keluar';
 
   @override
   String get jinyeDetailLoadFailed => 'Gagal memuat Jinye';

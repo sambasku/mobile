@@ -162,6 +162,7 @@ class JinyeDetailPage extends HookConsumerWidget {
                         kind: FeedActivityKind.jinye,
                         imageUrl: item.avatarUrl,
                         name: actorLabel,
+                        username: item.username,
                         size: 40,
                       ),
                     ),

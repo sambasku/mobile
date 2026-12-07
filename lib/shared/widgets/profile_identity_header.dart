@@ -1,13 +1,17 @@
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../core/models/speaker_status.dart';
+import '../../core/theme/f_colors_x.dart';
+import '../../features/auth/presentation/providers/auth_status_providers.dart';
+import '../../features/presence/presentation/online_presence_provider.dart';
 import '../../core/utils/display_image_url.dart';
 import '../utils/profile_border_asset.dart';
 import 'avatar_border_overlay.dart';
-import 'avatar_online_ring.dart';
 import 'profile_stat_inline.dart';
 import 'public_account_name.dart';
 import 'speaker_status_chip.dart';
@@ -23,6 +27,8 @@ enum ProfileHeaderVariant { hero, compact }
 
 /// Header identitas bersama untuk tab Profil dan Profil Publik.
 ///
+/// [onlinePresenceKey]: baris status "Sedang online" di profil publik.
+///
 /// Satu sumber kebenaran untuk cover, avatar + bingkai, nama, handle, bio,
 /// stat ringkas (2 angka), dan meta "Bergabung". Dipakai dua halaman supaya
 /// perbaikan visual tidak perlu dikerjakan dua kali.
@@ -30,6 +36,17 @@ enum ProfileHeaderVariant { hero, compact }
 /// Param sengaja primitif (tanpa entitas domain) agar halaman tamu, profil
 /// sendiri, dan profil orang lain bisa memakai widget yang sama.
 class ProfileIdentityHeader extends StatelessWidget {
+  static const onlinePresenceKey = Key('profileIdentityOnlinePresence');
+  static const onlinePresenceDotSize = 10.0;
+  static const onlinePresenceBelowCoverGap = 10.0;
+
+  /// Pusat dot di bawah tepi cover ([onlinePresenceBelowCoverGap] px).
+  static double onlinePresenceCenterYBelowCover({
+    required double coverHeight,
+    required double avatarExtent,
+  }) =>
+      coverHeight + onlinePresenceBelowCoverGap;
+
   const ProfileIdentityHeader({
     super.key,
     required this.variant,
@@ -73,7 +90,8 @@ class ProfileIdentityHeader extends StatelessWidget {
   /// Id akun untuk presence (profil publik).
   final String? userId;
 
-  /// Cincin hijau di tepi foto saat user lain online (#442).
+  /// Dot hijau berdenyut di kanan, di bawah cover (sejajar bagian avatar bawah),
+  /// bila user lain online (#442).
   final bool onlinePresenceRing;
   final String? avatarUrl;
 
@@ -212,6 +230,19 @@ class ProfileIdentityHeader extends StatelessWidget {
                   asset: coverAsset ?? defaultCoverAsset(variant),
                 ),
               ),
+              if (onlinePresenceRing)
+                Positioned(
+                  right: horizontalPadding,
+                  top: ProfileIdentityHeader.onlinePresenceCenterYBelowCover(
+                        coverHeight: coverHeight,
+                        avatarExtent: _avatarExtent,
+                      ) -
+                      ProfileIdentityHeader.onlinePresenceDotSize / 2,
+                  child: _ProfileOnlineHeartbeat(
+                    userId: userId,
+                    username: username,
+                  ),
+                ),
               Positioned(
                 bottom: 0,
                 left: 0,
@@ -254,8 +285,6 @@ class ProfileIdentityHeader extends StatelessWidget {
                                         avatarSize: _avatarSize,
                                         username: username,
                                         userId: userId,
-                                        onlinePresenceRing:
-                                            onlinePresenceRing,
                                       ),
                                     ),
                                   ),
@@ -410,7 +439,6 @@ class _ProfileHeaderAvatar extends StatelessWidget {
     required this.avatarSize,
     this.username,
     this.userId,
-    required this.onlinePresenceRing,
   });
 
   final String displayName;
@@ -418,29 +446,114 @@ class _ProfileHeaderAvatar extends StatelessWidget {
   final double avatarSize;
   final String? username;
   final String? userId;
-  final bool onlinePresenceRing;
 
   @override
   Widget build(BuildContext context) {
-    final presenceOff = onlinePresenceRing;
-    Widget avatar = UserAvatar(
+    return UserAvatar(
       name: displayName,
       imageUrl: avatarUrl,
       size: avatarSize,
       username: username,
       userId: userId,
-      onlineIndicator: presenceOff
-          ? UserAvatarOnlineIndicator.none
-          : UserAvatarOnlineIndicator.dot,
+      onlineIndicator: UserAvatarOnlineIndicator.none,
     );
-    if (onlinePresenceRing) {
-      avatar = AvatarOnlineRing(
-        userId: userId,
-        username: username,
-        child: avatar,
-      );
-    }
-    return avatar;
+  }
+}
+
+/// Dot hijau berdenyut halus — presence publik tanpa menutupi avatar/bingkai.
+class _ProfileOnlineHeartbeat extends ConsumerStatefulWidget {
+  const _ProfileOnlineHeartbeat({
+    required this.userId,
+    required this.username,
+  });
+
+  final String? userId;
+  final String? username;
+
+  @override
+  ConsumerState<_ProfileOnlineHeartbeat> createState() =>
+      _ProfileOnlineHeartbeatState();
+}
+
+class _ProfileOnlineHeartbeatState extends ConsumerState<_ProfileOnlineHeartbeat>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _beat;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _beat = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    )..repeat();
+    const ease = Curves.easeInOut;
+    _scale = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1, end: 1.18)
+            .chain(CurveTween(curve: ease)),
+        weight: 22,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.18, end: 1)
+            .chain(CurveTween(curve: ease)),
+        weight: 22,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1, end: 1.1)
+            .chain(CurveTween(curve: ease)),
+        weight: 18,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.1, end: 1)
+            .chain(CurveTween(curve: ease)),
+        weight: 18,
+      ),
+      TweenSequenceItem(tween: ConstantTween<double>(1), weight: 20),
+    ]).animate(_beat);
+  }
+
+  @override
+  void dispose() {
+    _beat.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.userId?.trim() ?? '';
+    final handle = widget.username?.trim() ?? '';
+    if (id.isEmpty && handle.isEmpty) return const SizedBox.shrink();
+
+    final auth = ref.watch(authStatusProvider).value;
+    final online = ref
+        .watch(onlinePresenceProvider)
+        .isOtherOnline(
+          userId: id,
+          username: handle,
+          selfUserId: auth?.userId,
+          selfUsername: auth?.username,
+        );
+    if (!online) return const SizedBox.shrink();
+
+    final theme = context.theme;
+    final l10n = AppLocalizations.of(context);
+    final dot = ProfileIdentityHeader.onlinePresenceDotSize;
+    return Semantics(
+      label: l10n.presenceOnline,
+      child: ScaleTransition(
+        scale: _scale,
+        child: DecoratedBox(
+          key: ProfileIdentityHeader.onlinePresenceKey,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: theme.colors.success,
+            border: Border.all(color: theme.colors.card, width: 1.5),
+          ),
+          child: SizedBox(width: dot, height: dot),
+        ),
+      ),
+    );
   }
 }
 

@@ -84,6 +84,7 @@ class PublicActivityItem {
     required this.occurredAt,
     required this.summary,
     this.wordId,
+    this.targetType,
     this.lemma,
     this.visibility = 'public',
   });
@@ -92,6 +93,8 @@ class PublicActivityItem {
   final String occurredAt;
   final String summary;
   final String? wordId;
+  /// Selaras `target_type` API profil (navigasi tile aktivitas).
+  final String? targetType;
   final String? lemma;
   final String visibility;
 

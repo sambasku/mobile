@@ -42,7 +42,7 @@ final class BulkSubmitWordNotifierProvider
 }
 
 String _$bulkSubmitWordNotifierHash() =>
-    r'fe6a8eb7faf4a73da9f909523b3fdbd301da1329';
+    r'370a8327c4d57217aa79ee4601fab908fc4bcea5';
 
 abstract class _$BulkSubmitWordNotifier extends $Notifier<BulkSubmitWordState> {
   BulkSubmitWordState build();

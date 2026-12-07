@@ -20,8 +20,9 @@ FeedActivityItem mapPublicActivityToFeed(
     // tile feed menilai kind granular dari summary - cukup fallback word.
     _ => FeedActivityKind.word,
   };
-  // kind=jinye: word_id di wire = id Jinye (navigasi detail).
-  final targetType = item.kind == 'jinye' ? 'jinye' : 'word';
+  // kind=jinye: word_id = id Jinye. Komen Jinye wire kind=comment + target_type=jinye.
+  final targetType =
+      item.targetType ?? (item.kind == 'jinye' ? 'jinye' : 'word');
   return FeedActivityItem(
     id: item.id,
     kind: kind,

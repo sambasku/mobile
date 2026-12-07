@@ -224,6 +224,8 @@ class ZoomableNetworkImage extends StatefulWidget {
     this.fit = BoxFit.contain,
     this.showLoadingSpinner = true,
     this.onZoomActiveChanged,
+    this.onInteractionStart,
+    this.onInteractionEnd,
     this.zoomReportingEnabled = true,
     this.fallback,
   });
@@ -233,6 +235,8 @@ class ZoomableNetworkImage extends StatefulWidget {
   final BoxFit fit;
   final bool showLoadingSpinner;
   final ValueChanged<bool>? onZoomActiveChanged;
+  final VoidCallback? onInteractionStart;
+  final VoidCallback? onInteractionEnd;
   final bool zoomReportingEnabled;
   final Widget? fallback;
 
@@ -245,6 +249,7 @@ class _ZoomableNetworkImageState extends State<ZoomableNetworkImage> {
 
   late final TransformationController _controller;
   bool _zoomed = false;
+  bool _notifiedMultiTouchInteraction = false;
 
   @override
   void initState() {
@@ -261,6 +266,7 @@ class _ZoomableNetworkImageState extends State<ZoomableNetworkImage> {
       _resetZoom(notify: false);
     }
     if (oldWidget.imageUrl != widget.imageUrl) {
+      _notifiedMultiTouchInteraction = false;
       _resetZoom(notify: widget.zoomReportingEnabled);
     }
   }
@@ -273,19 +279,45 @@ class _ZoomableNetworkImageState extends State<ZoomableNetworkImage> {
   }
 
   void _onTransform() {
-    if (!widget.zoomReportingEnabled) return;
     final scale = _controller.value.getMaxScaleOnAxis();
     final next = scale > _zoomEpsilon;
     if (next == _zoomed) return;
-    _zoomed = next;
-    widget.onZoomActiveChanged?.call(next);
+    setState(() => _zoomed = next);
+    if (widget.zoomReportingEnabled) {
+      widget.onZoomActiveChanged?.call(next);
+    }
   }
 
   void _resetZoom({required bool notify}) {
+    _notifiedMultiTouchInteraction = false;
     _controller.value = Matrix4.identity();
     if (!_zoomed) return;
-    _zoomed = false;
+    setState(() => _zoomed = false);
     if (notify) widget.onZoomActiveChanged?.call(false);
+  }
+
+  void _notifyMultiTouchInteraction() {
+    if (_notifiedMultiTouchInteraction) return;
+    _notifiedMultiTouchInteraction = true;
+    widget.onInteractionStart?.call();
+  }
+
+  void _handleInteractionStart(ScaleStartDetails details) {
+    if (!widget.zoomReportingEnabled) return;
+    if (details.pointerCount >= 2) _notifyMultiTouchInteraction();
+  }
+
+  void _handleInteractionUpdate(ScaleUpdateDetails details) {
+    if (!widget.zoomReportingEnabled) return;
+    if (details.pointerCount < 2) return;
+    _notifyMultiTouchInteraction();
+  }
+
+  void _handleInteractionEnd(ScaleEndDetails _) {
+    if (!widget.zoomReportingEnabled) return;
+    if (!_notifiedMultiTouchInteraction) return;
+    _notifiedMultiTouchInteraction = false;
+    widget.onInteractionEnd?.call();
   }
 
   @override
@@ -294,6 +326,10 @@ class _ZoomableNetworkImageState extends State<ZoomableNetworkImage> {
       transformationController: _controller,
       minScale: 1,
       maxScale: 5,
+      panEnabled: _zoomed,
+      onInteractionStart: _handleInteractionStart,
+      onInteractionUpdate: _handleInteractionUpdate,
+      onInteractionEnd: _handleInteractionEnd,
       child: SizedBox.expand(
         child: CachedNetworkImageWithFallback(
           imageUrl: widget.imageUrl,

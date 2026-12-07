@@ -9,7 +9,7 @@ import '../../features/presence/presentation/online_presence_provider.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Cara menampilkan presence online di luar permukaan yang punya pola sendiri
-/// (mis. cincin profil publik, badge feed).
+/// (mis. profil dengan bingkai achievement, badge feed).
 enum UserAvatarOnlineIndicator { dot, none }
 
 /// Avatar lingkaran kanonik (foto jaringan atau ikon user).
@@ -26,9 +26,17 @@ class UserAvatar extends StatelessWidget {
     this.userId,
     this.username,
     this.onlineIndicator = UserAvatarOnlineIndicator.dot,
+    this.onlineDotHalo,
   });
 
   static const onlineDotKey = Key('userAvatarOnlineDot');
+
+  /// Diameter titik presence dari diameter foto avatar.
+  static double onlineDotSize(double avatarSize) =>
+      (avatarSize * 0.28).clamp(7.0, 12.0);
+
+  /// Offset sudut kanan bawah — selaras badge feed [ActivityKindAvatar].
+  static const double onlineDotCornerOffset = -1;
 
   /// Dipakai untuk semantics / aksesibilitas; tidak ditampilkan sebagai inisial.
   final String? name;
@@ -46,6 +54,9 @@ class UserAvatar extends StatelessWidget {
 
   /// [none] = tanpa titik (caller tangani cincin/badge sendiri).
   final UserAvatarOnlineIndicator onlineIndicator;
+
+  /// Pemisa titik dari latar (mis. kartu feed / cincin Jinye). Null = background.
+  final Color? onlineDotHalo;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +138,7 @@ class UserAvatar extends StatelessWidget {
       username: handle,
       size: size,
       photo: photo,
+      onlineDotHalo: onlineDotHalo,
     );
   }
 }
@@ -137,12 +149,14 @@ class _OnlineAvatar extends ConsumerWidget {
     required this.username,
     required this.size,
     required this.photo,
+    this.onlineDotHalo,
   });
 
   final String userId;
   final String username;
   final double size;
   final Widget photo;
+  final Color? onlineDotHalo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -156,32 +170,58 @@ class _OnlineAvatar extends ConsumerWidget {
           selfUsername: auth?.username,
         );
     final theme = context.theme;
-    final dot = (size * 0.28).clamp(7.0, 12.0);
     return Stack(
       clipBehavior: Clip.none,
       children: [
         photo,
         if (online)
           Positioned(
-            right: 0,
-            bottom: 0,
-            child: Semantics(
-              label: AppLocalizations.of(context).presenceOnline,
-              child: DecoratedBox(
-                key: UserAvatar.onlineDotKey,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: theme.colors.success,
-                  border: Border.all(
-                    color: theme.colors.background,
-                    width: 1.5,
-                  ),
-                ),
-                child: SizedBox(width: dot, height: dot),
-              ),
+            right: UserAvatar.onlineDotCornerOffset,
+            bottom: UserAvatar.onlineDotCornerOffset,
+            child: UserAvatarOnlineDot(
+              size: size,
+              haloColor: onlineDotHalo,
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Titik hijau presence di sudut kanan bawah avatar (atau frame lebih besar).
+class UserAvatarOnlineDot extends StatelessWidget {
+  const UserAvatarOnlineDot({
+    super.key,
+    required this.size,
+    this.layoutDiameter,
+    this.haloColor,
+  });
+
+  /// Diameter foto - dipakai hitung ukuran titik.
+  final double size;
+
+  /// Override diameter kotak titik (mis. badge sudut cincin Jinye = 15).
+  final double? layoutDiameter;
+
+  /// Pemisa titik dari latar di belakangnya. Default = [FColors.background].
+  final Color? haloColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final dot = layoutDiameter ?? UserAvatar.onlineDotSize(size);
+    final halo = haloColor ?? theme.colors.background;
+    return Semantics(
+      label: AppLocalizations.of(context).presenceOnline,
+      child: DecoratedBox(
+        key: UserAvatar.onlineDotKey,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: theme.colors.success,
+          border: Border.all(color: halo, width: 1.5),
+        ),
+        child: SizedBox(width: dot, height: dot),
+      ),
     );
   }
 }

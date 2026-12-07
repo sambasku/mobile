@@ -2,14 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/utils/profile_border_asset.dart';
 import '../../domain/entities/achievement.dart';
+import 'achievement_reward_visual.dart';
 
 /// Baris satu pencapaian (semua kategori) untuk sub-tab Pencapaian.
 ///
-/// Locked = siluet abu + progres (bila agregat) / "Belum dibuka";
-/// owned = thumbnail aset + deskripsi. FTileMixin supaya bisa jadi anak
-/// FTileGroup.
+/// Locked + aset: teaser dengan overlay gembok; locked tanpa aset = siluet.
+/// FTileMixin supaya bisa jadi anak FTileGroup.
 ///
 /// [dense] = ringkasan profil: ikon lebih kecil, hanya judul (tanpa
 /// subtitle) supaya baris tidak mepet.
@@ -27,45 +26,25 @@ class AchievementTile extends StatelessWidget with FTileMixin {
   /// true → ikon 28 + title saja (preview profil).
   final bool dense;
 
+  bool get _lockedHasTeaser {
+    final url = item.badgeUrl?.trim();
+    return !item.isOwned && url != null && url.isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
     final owned = item.isOwned;
     final thumbSize = dense ? 28.0 : 40.0;
-    final iconSize = dense ? 14.0 : 20.0;
-    final rawUrl = owned ? item.badgeUrl : null;
-    final assetKind = profileBorderAssetKindFromWire(item.badgeAssetKind);
+    final iconScale = dense ? 0.5 : 0.45;
 
-    Widget fallbackThumb() => Container(
-      width: thumbSize,
-      height: thumbSize,
-      decoration: BoxDecoration(
-        color: theme.colors.muted,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        item.isSticker ? FLucideIcons.stickyNote : FLucideIcons.award,
-        size: iconSize,
-        color: theme.colors.mutedForeground,
-      ),
+    final thumb = AchievementRewardVisual(
+      item: item,
+      size: thumbSize,
+      iconScale: iconScale,
+      resizeWidth: dense ? 64 : 128,
     );
-
-    final Widget thumb;
-    if (rawUrl == null) {
-      thumb = fallbackThumb();
-    } else {
-      thumb = SizedBox(
-        width: thumbSize,
-        height: thumbSize,
-        child: ProfileBorderAssetLayer(
-          url: rawUrl,
-          assetKind: assetKind,
-          resizeWidth: dense ? 64 : 128,
-          fallback: fallbackThumb(),
-        ),
-      );
-    }
 
     final Widget? subtitle;
     if (dense) {
@@ -95,6 +74,15 @@ class AchievementTile extends StatelessWidget with FTileMixin {
       );
     }
 
+    final Widget suffix;
+    if (owned) {
+      suffix = Icon(FLucideIcons.chevronRight, size: dense ? 14 : 16);
+    } else if (_lockedHasTeaser) {
+      suffix = Icon(FLucideIcons.chevronRight, size: dense ? 14 : 16);
+    } else {
+      suffix = Icon(FLucideIcons.lock, size: dense ? 14 : 16);
+    }
+
     return FTile(
       prefix: thumb,
       title: Text(
@@ -104,9 +92,7 @@ class AchievementTile extends StatelessWidget with FTileMixin {
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: subtitle,
-      suffix: owned
-          ? Icon(FLucideIcons.chevronRight, size: dense ? 14 : 16)
-          : Icon(FLucideIcons.lock, size: dense ? 14 : 16),
+      suffix: suffix,
       onPress: onTap,
     );
   }
@@ -125,45 +111,11 @@ class AchievementBadgeArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
-    final rawUrl = item.isOwned ? item.badgeUrl : null;
-    if (rawUrl == null) {
-      return Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: theme.colors.muted,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          item.isSticker ? FLucideIcons.stickyNote : FLucideIcons.award,
-          size: size * 0.45,
-          color: theme.colors.mutedForeground,
-        ),
-      );
-    }
-    final fallback = Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: theme.colors.muted,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        FLucideIcons.award,
-        size: size * 0.45,
-        color: theme.colors.mutedForeground,
-      ),
-    );
-    return SizedBox(
-      width: size,
-      height: size,
-      child: ProfileBorderAssetLayer(
-        url: rawUrl,
-        assetKind: profileBorderAssetKindFromWire(item.badgeAssetKind),
-        resizeWidth: 256,
-        fallback: fallback,
-      ),
+    return AchievementRewardVisual(
+      item: item,
+      size: size,
+      iconScale: 0.45,
+      resizeWidth: 256,
     );
   }
 }
