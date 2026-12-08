@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/permission_helper.dart';
@@ -14,6 +17,8 @@ import '../../../settings/settings_router.dart';
 import '../providers/voice_opt_in_provider.dart';
 import '../providers/voice_room_provider.dart';
 import '../providers/voice_room_summary_provider.dart';
+import '../providers/voice_room_ui_provider.dart';
+import 'voice_participant_avatar_row.dart';
 import 'voice_participants_sheet.dart';
 
 /// Strip 1 baris di atas stream chat - minimal, bukan kartu tebal.
@@ -60,6 +65,7 @@ class _VoiceRoomStripState extends ConsumerState<VoiceRoomStrip> {
     final optIn = ref.watch(voiceRoomOptInProvider);
     final room = ref.watch(voiceRoomProvider);
     final summary = ref.watch(voiceRoomSummaryProvider);
+    final expanded = ref.watch(voiceRoomUiExpandedProvider);
     final auth = ref.watch(authStatusProvider).value;
     final isAuth = auth?.isAuth ?? false;
 
@@ -98,7 +104,8 @@ class _VoiceRoomStripState extends ConsumerState<VoiceRoomStrip> {
               ? _ActiveStrip(
                   l10n: l10n,
                   room: room,
-                  idleParticipantCount: summary.participantCount,
+                  summary: summary,
+                  expanded: expanded,
                   isAuth: isAuth,
                   onLogin: () => context.push('/login'),
                   onJoin: () async {
@@ -111,6 +118,23 @@ class _VoiceRoomStripState extends ConsumerState<VoiceRoomStrip> {
                       ref.read(voiceRoomProvider.notifier).toggleMute(),
                   onShowParticipants: () =>
                       showVoiceParticipantsSheet(context),
+                  onToggleExpand: () {
+                    final next = !expanded;
+                    ref.read(voiceRoomUiExpandedProvider.notifier).toggle();
+                    if (next) {
+                      unawaited(AnalyticsService.instance.logVoiceStripExpand());
+                    } else {
+                      unawaited(
+                        AnalyticsService.instance.logVoiceStripCollapse(),
+                      );
+                    }
+                  },
+                  onExpandFromOverflow: () {
+                    if (!expanded) {
+                      ref.read(voiceRoomUiExpandedProvider.notifier).expand();
+                      unawaited(AnalyticsService.instance.logVoiceStripExpand());
+                    }
+                  },
                 )
               : _OptInHint(
                   l10n: l10n,
@@ -173,24 +197,30 @@ class _ActiveStrip extends StatelessWidget {
   const _ActiveStrip({
     required this.l10n,
     required this.room,
-    required this.idleParticipantCount,
+    required this.summary,
+    required this.expanded,
     required this.isAuth,
     required this.onLogin,
     required this.onJoin,
     required this.onLeave,
     required this.onMute,
     required this.onShowParticipants,
+    required this.onToggleExpand,
+    required this.onExpandFromOverflow,
   });
 
   final AppLocalizations l10n;
   final VoiceRoomState room;
-  final int idleParticipantCount;
+  final VoiceRoomSummaryState summary;
+  final bool expanded;
   final bool isAuth;
   final VoidCallback onLogin;
   final VoidCallback onJoin;
   final VoidCallback onLeave;
   final VoidCallback onMute;
   final VoidCallback onShowParticipants;
+  final VoidCallback onToggleExpand;
+  final VoidCallback onExpandFromOverflow;
 
   @override
   Widget build(BuildContext context) {
@@ -199,105 +229,139 @@ class _ActiveStrip extends StatelessWidget {
     final reconnecting = room.phase == VoiceRoomPhase.reconnecting;
     final theme = FTheme.of(context);
     final mutedFg = theme.colors.mutedForeground;
-    final incoming = inSession && room.hasIncomingVoice;
     final micSending = inSession && room.isMicSending;
-    final speaker = room.incomingSpeakerName;
 
-    final title = reconnecting
+    final tiles = inSession && !busy && !reconnecting
+        ? VoiceParticipantTileData.fromRoomParticipants(
+            room.participants,
+            joinHighlightIds: room.joinHighlightIds,
+          )
+        : VoiceParticipantTileData.fromSummary(
+            summary.participants,
+            joinHighlightIds: summary.joinHighlightIds,
+          );
+
+    final showExpandToggle = !busy && !reconnecting && tiles.isNotEmpty;
+
+    final fallbackTitle = reconnecting
         ? l10n.voiceReconnecting
-        : incoming && speaker != null
-            ? l10n.voiceStripHearing(speaker)
-            : inSession
-                ? l10n.voiceStripInRoom(room.participantCount)
-                : idleParticipantCount > 0
-                    ? l10n.voiceStripWatching(idleParticipantCount)
-                    : l10n.voiceStripTitle;
+        : inSession
+            ? l10n.voiceStripInRoom(room.participantCount)
+            : summary.participantCount > 0
+                ? l10n.voiceStripWatching(summary.participantCount)
+                : l10n.voiceStripTitle;
 
-    // Tinggi tetap: indikator bicara jangan mengubah layout strip.
-    return SizedBox(
-      height: 28,
-      child: Row(
-        children: [
-          Icon(
-            inSession ? FLucideIcons.radio : FLucideIcons.audioLines,
-            size: 14,
-            color: inSession ? theme.colors.primary : mutedFg,
-          ),
-          const Gap(6),
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: inSession ? onShowParticipants : null,
-              child: Text(
-                title,
-                style: theme.typography.body.xs.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: incoming ? theme.colors.primary : null,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+    Widget centerChild;
+    if (busy || reconnecting) {
+      centerChild = Text(
+        fallbackTitle,
+        style: theme.typography.body.xs.copyWith(fontWeight: FontWeight.w600),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    } else if (tiles.isEmpty) {
+      centerChild = Text(
+        fallbackTitle,
+        style: theme.typography.body.xs.copyWith(fontWeight: FontWeight.w600),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    } else if (expanded) {
+      centerChild = Text(
+        inSession
+            ? l10n.voiceStripInRoom(room.participantCount)
+            : l10n.voiceStripWatching(summary.participantCount),
+        style: theme.typography.body.xs.copyWith(fontWeight: FontWeight.w600),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    } else {
+      centerChild = VoiceParticipantAvatarRow(
+        tiles: tiles,
+        compact: true,
+        onOverflowTap: onExpandFromOverflow,
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: 28,
+          child: Row(
+            children: [
+              Icon(
+                inSession ? FLucideIcons.radio : FLucideIcons.audioLines,
+                size: 14,
+                color: inSession ? theme.colors.primary : mutedFg,
               ),
-            ),
-          ),
-          if (inSession) ...[
-            _IconAction(
-              icon: FLucideIcons.users,
-              semanticsLabel: l10n.voiceShowParticipants,
-              onTap: onShowParticipants,
-            ),
-            if (incoming)
-              Semantics(
-                label: l10n.voiceStripIncomingHint,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 2),
-                  child: Icon(
-                    FLucideIcons.volume2,
-                    size: 13,
-                    color: theme.colors.primary,
+              const Gap(6),
+              Expanded(child: centerChild),
+              if (showExpandToggle)
+                _IconAction(
+                  icon: expanded ? FLucideIcons.chevronUp : FLucideIcons.chevronDown,
+                  semanticsLabel: expanded
+                      ? l10n.voiceStripCollapse
+                      : l10n.voiceStripExpand,
+                  onTap: onToggleExpand,
+                ),
+              if (inSession) ...[
+                _IconAction(
+                  icon: FLucideIcons.users,
+                  semanticsLabel: l10n.voiceShowParticipants,
+                  onTap: onShowParticipants,
+                ),
+                _MicAction(
+                  muted: room.muted,
+                  sending: micSending,
+                  muteLabel: l10n.voiceMute,
+                  unmuteLabel: l10n.voiceUnmute,
+                  sendingLabel: l10n.voiceStripMicSending,
+                  onTap: busy || reconnecting ? null : onMute,
+                ),
+                _IconAction(
+                  icon: FLucideIcons.phoneOff,
+                  semanticsLabel: l10n.voiceLeave,
+                  color: theme.colors.destructive,
+                  onTap: busy ? null : onLeave,
+                ),
+              ] else
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: busy
+                      ? null
+                      : () {
+                          if (!isAuth) {
+                            onLogin();
+                            return;
+                          }
+                          onJoin();
+                        },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: busy
+                        ? const FCircularProgress(size: .xs)
+                        : Text(
+                            l10n.voiceJoin,
+                            style: theme.typography.body.xs2.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: theme.colors.primary,
+                            ),
+                          ),
                   ),
                 ),
-              ),
-            _MicAction(
-              muted: room.muted,
-              sending: micSending,
-              muteLabel: l10n.voiceMute,
-              unmuteLabel: l10n.voiceUnmute,
-              sendingLabel: l10n.voiceStripMicSending,
-              onTap: busy || reconnecting ? null : onMute,
-            ),
-            _IconAction(
-              icon: FLucideIcons.phoneOff,
-              semanticsLabel: l10n.voiceLeave,
-              color: theme.colors.destructive,
-              onTap: busy ? null : onLeave,
-            ),
-          ] else
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: busy
-                  ? null
-                  : () {
-                      if (!isAuth) {
-                        onLogin();
-                        return;
-                      }
-                      onJoin();
-                    },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: busy
-                    ? const FCircularProgress(size: .xs)
-                    : Text(
-                        l10n.voiceJoin,
-                        style: theme.typography.body.xs2.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: theme.colors.primary,
-                        ),
-                      ),
-              ),
-            ),
+            ],
+          ),
+        ),
+        if (expanded && tiles.isNotEmpty) ...[
+          const Gap(4),
+          VoiceParticipantAvatarRow(
+            tiles: tiles,
+            compact: false,
+            expanded: true,
+          ),
         ],
-      ),
+      ],
     );
   }
 }

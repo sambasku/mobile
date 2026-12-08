@@ -131,10 +131,15 @@ class _ImagePreviewState extends ConsumerState<ImagePreview> {
             Positioned(
               top: 4,
               right: 4,
-              child: IconButton(
-                tooltip: AppLocalizations.of(context).commonClose,
-                onPressed: _close,
-                icon: const Icon(Icons.close, color: Colors.white),
+              child: Material(
+                color: Colors.black.withValues(alpha: 0.5),
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: IconButton(
+                  tooltip: AppLocalizations.of(context).commonClose,
+                  onPressed: _close,
+                  icon: const Icon(Icons.close, color: Colors.white, size: 20),
+                ),
               ),
             ),
             if (photoKey != null)
@@ -145,7 +150,7 @@ class _ImagePreviewState extends ConsumerState<ImagePreview> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _PhotoLoveButton(photoKey: photoKey),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     _PhotoCommentButton(photoKey: photoKey),
                   ],
                 ),
@@ -440,34 +445,41 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
         formatRibuan(state.count),
         loved ? '1' : '0',
       ),
-      child: GestureDetector(
-        onTap: _busy ? null : _onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+      child: Material(
+        color: Colors.black.withValues(alpha: 0.55),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: _busy ? null : _onTap,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
                 Icon(
                   FLucideIcons.heart,
-                  size: 16,
+                  size: 20,
                   color: loved ? const Color(0xFFFF6B8A) : Colors.white,
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  state.count > 0
-                      ? l10n.photoLoveCount(formatRibuan(state.count))
-                      : l10n.photoLoveAction,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                if (state.count > 0)
+                  Positioned(
+                    right: 2,
+                    bottom: 2,
+                    child: Text(
+                      formatRibuan(state.count),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                        shadows: [
+                          Shadow(color: Color(0xCC000000), blurRadius: 4),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -495,38 +507,45 @@ class _PhotoCommentButton extends ConsumerWidget {
     return Semantics(
       button: true,
       label: l10n.photoCommentsOpen,
-      child: GestureDetector(
-        onTap: () => showEntityCommentsSheet(
-          context,
-          target: EntityCommentTarget.photo,
-          entityId: photoKey,
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(16),
+      child: Material(
+        color: Colors.black.withValues(alpha: 0.55),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => showEntityCommentsSheet(
+            context,
+            target: EntityCommentTarget.photo,
+            entityId: photoKey,
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
                 const Icon(
                   FLucideIcons.messageSquare,
-                  size: 16,
+                  size: 20,
                   color: Colors.white,
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  count > 0
-                      ? l10n.photoCommentsCount(formatRibuan(count))
-                      : l10n.photoCommentsAction,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                if (count > 0)
+                  Positioned(
+                    right: 2,
+                    bottom: 2,
+                    child: Text(
+                      formatRibuan(count),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                        shadows: [
+                          Shadow(color: Color(0xCC000000), blurRadius: 4),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
               ],
             ),
           ),

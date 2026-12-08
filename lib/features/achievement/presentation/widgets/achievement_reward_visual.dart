@@ -64,10 +64,12 @@ class AchievementRewardVisual extends StatelessWidget {
       fallback: fallback(),
     );
 
+    final clipRadius = shape == BoxShape.circle
+        ? BorderRadius.circular(size / 2)
+        : (borderRadius ?? BorderRadius.zero);
+
     final clipped = ClipRRect(
-      borderRadius: shape == BoxShape.circle
-          ? BorderRadius.circular(size / 2)
-          : (borderRadius ?? BorderRadius.zero),
+      borderRadius: clipRadius,
       child: SizedBox(width: size, height: size, child: asset),
     );
 
@@ -75,20 +77,34 @@ class AchievementRewardVisual extends StatelessWidget {
       return clipped;
     }
 
-    final lockSize = (size * 0.38).clamp(14.0, 28.0);
+    final inset = (size * 0.1).clamp(3.0, 8.0);
+    final overlayExtent = size - 2 * inset;
+    final overlayRadius = shape == BoxShape.circle
+        ? BorderRadius.circular(overlayExtent / 2)
+        : (borderRadius ?? BorderRadius.circular(overlayExtent * 0.15));
+    final lockSize = (size * 0.32).clamp(12.0, 22.0);
     return SizedBox(
       width: size,
       height: size,
       child: Stack(
-        fit: StackFit.expand,
+        alignment: Alignment.center,
         children: [
           clipped,
-          const DecoratedBox(decoration: BoxDecoration(color: _lockedOverlay)),
-          Center(
-            child: Icon(
-              FLucideIcons.lock,
-              size: lockSize,
-              color: const Color(0xFFFFFFFF),
+          SizedBox(
+            width: overlayExtent,
+            height: overlayExtent,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: _lockedOverlay,
+                borderRadius: overlayRadius,
+              ),
+              child: Center(
+                child: Icon(
+                  FLucideIcons.lock,
+                  size: lockSize,
+                  color: const Color(0xFFFFFFFF),
+                ),
+              ),
             ),
           ),
         ],

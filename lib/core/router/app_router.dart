@@ -65,6 +65,7 @@ import '../../shared/splash/splash_router.dart';
 import '../network/auth_token_storage.dart';
 import '../services/analytics_route_observer.dart';
 import '../utils/tabfreeze_log.dart';
+import 'router_keyboard_guard.dart';
 
 /// Router utama (pola jnn_mobile):
 /// - redirect onboarding first-install + auth
@@ -205,6 +206,15 @@ class AppRouter {
       ),
     ),
   );
+
+  // Side-effect: pasang listener keyboard sekali saat router dibuat.
+  // ignore: unused_field
+  static final bool _keyboardGuardAttached = _attachKeyboardGuard();
+
+  static bool _attachKeyboardGuard() {
+    attachRouterKeyboardGuard(router);
+    return true;
+  }
 
   /// Tamu BOLEH pakai app (pencarian publik). Redirect:
   /// - onboarding belum selesai → /onboarding (kecuali deep link publik / auth)

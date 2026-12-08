@@ -1304,12 +1304,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String splashTagline(String version) {
-    return 'Rumah Digital Bahasa & Budaya Sambas (v$version)';
-  }
-
-  @override
-  String get splashTaglinePending => 'Rumah Digital Bahasa & Budaya Sambas';
+  String get splashTagline => 'Rumah Digital Bahasa & Budaya Sambas';
 
   @override
   String get splashSupportedBy => 'Didukung oleh';
@@ -13576,6 +13571,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get threadAudioPlaying => 'Sedang diputar';
 
   @override
+  String get threadAudioLoading => 'Memuat rekaman';
+
+  @override
   String get threadAudioIdle => 'Ketuk untuk putar';
 
   @override
@@ -14953,7 +14951,50 @@ class AppLocalizationsId extends AppLocalizations {
   String get discussionStatusWithdrawn => 'Dibatalkan';
 
   @override
-  String get jinyeCreateTitle => 'Buat Jinye';
+  String get jinyeCreateTitle => 'Jiku';
+
+  @override
+  String get jinyeCreateDockPhotoSemantics => 'Tambah atau kelola foto';
+
+  @override
+  String get jinyeCreateDockColorSemantics => 'Ganti warna latar';
+
+  @override
+  String get jinyeCreateColorSheetTitle => 'Warna latar';
+
+  @override
+  String get jinyeCreateColorSheetSubtitle =>
+      'Pilih warna di balik teks. Foto menutupi area atas.';
+
+  @override
+  String get jinyeCreateStyleSheetTitle => 'Warna Jiku';
+
+  @override
+  String get jinyeCreateStyleSheetSubtitle =>
+      'Preset cepat atau pilih warna bebas untuk latar dan teks.';
+
+  @override
+  String get jinyeCreateStyleSheetDone => 'Selesai';
+
+  @override
+  String get jinyeCreateColorTabCanvas => 'Latar';
+
+  @override
+  String get jinyeCreateColorTabText => 'Teks';
+
+  @override
+  String get jinyeCreatePhotoCaptionHint => 'Ketuk untuk menulis teks di foto';
+
+  @override
+  String jinyeCreateColorSwatchSemantics(int index, int total) {
+    return 'Warna $index dari $total';
+  }
+
+  @override
+  String get jinyeCreateDockAudioSemantics => 'Rekam suara';
+
+  @override
+  String get jinyeCreateDockCaptionSemantics => 'Edit caption';
 
   @override
   String get jinyeCreateBodyLabel => 'Status kamu';
@@ -14961,6 +15002,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get jinyeCreateBodyHint =>
       'Tulis sampai 500 karakter, atau rekam suara / tambah foto.';
+
+  @override
+  String get jinyeCreateTapPreviewToEdit =>
+      'Ketuk pratinjau untuk mengedit teks';
 
   @override
   String jinyeCreateBodyCharCount(int current, int max) {
@@ -15033,10 +15078,48 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyeCircleComment => 'Komentar';
 
   @override
+  String get jinyeCircleCommentHint => 'Tulis komentar…';
+
+  @override
   String get jinyeCircleViewersTitle => 'Yang melihat';
 
   @override
   String get jinyeCircleViewersEmpty => 'Belum ada yang melihat';
+
+  @override
+  String get jinyeReactionLoginFirst => 'Masuk dulu untuk bereaksi';
+
+  @override
+  String get jinyeReactionLongPressHint =>
+      'Tahan untuk bereaksi pada Jinye ini';
+
+  @override
+  String get jinyeReactionRowHint =>
+      'Tahan ❤️ atau isi Jinye untuk pilih emoji lain';
+
+  @override
+  String get jinyeReactionLoveSemantics =>
+      'Bereaksi cinta, tahan untuk emoji lain';
+
+  @override
+  String get jinyeReactionReactorsTitle => 'Yang bereaksi';
+
+  @override
+  String get jinyeReactionReactorsEmpty => 'Belum ada reaksi';
+
+  @override
+  String get jinyeReactionFailed => 'Reaksi belum tersimpan, coba lagi';
+
+  @override
+  String jinyeViewerCountSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang melihat',
+      zero: 'Belum ada yang melihat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get jinyeCircleLastReleaseToClose => 'Lepas untuk keluar';
@@ -16048,6 +16131,37 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get voiceShowParticipants => 'Lihat peserta';
+
+  @override
+  String get voiceStripExpand => 'Tampilkan semua peserta voice';
+
+  @override
+  String get voiceStripCollapse => 'Sembunyikan daftar peserta voice';
+
+  @override
+  String voiceAvatarSpeaking(String name) {
+    return '$name sedang bicara';
+  }
+
+  @override
+  String voiceAvatarJoined(String name) {
+    return '$name baru bergabung';
+  }
+
+  @override
+  String voiceAvatarMuted(String name) {
+    return '$name, mikrofon dimatikan';
+  }
+
+  @override
+  String voiceAvatarOpenProfile(String name) {
+    return 'Buka profil $name';
+  }
+
+  @override
+  String voiceAvatarOverflow(int count) {
+    return '$count peserta lain di voice room';
+  }
 
   @override
   String chatPresenceCount(int count) {
@@ -17437,6 +17551,54 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get tuturAdatPhraseSubmitFailed =>
       'Gagal mengirim usulan. Coba lagi ya.';
+
+  @override
+  String get jinyeMuteConfirmTitle => 'Bisukan Jinye?';
+
+  @override
+  String jinyeMuteConfirmBody(String name) {
+    return 'Jinye dari $name tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.';
+  }
+
+  @override
+  String get jinyeMuteConfirmAction => 'Bisukan Jinye';
+
+  @override
+  String get jinyeMuteSent => 'Jinye author dibisukan';
+
+  @override
+  String get jinyeMuteLoginFirst => 'Masuk dulu ya untuk membisukan Jinye';
+
+  @override
+  String get jinyeMuteSelfDenied => 'Kamu tidak bisa membisukan akun sendiri';
+
+  @override
+  String get jinyeMuteFailed => 'Gagal membisukan Jinye';
+
+  @override
+  String get jinyeUnmuteFailed => 'Gagal membuka bisu Jinye';
+
+  @override
+  String get jinyeMuteListFailed => 'Gagal memuat daftar bisu Jinye';
+
+  @override
+  String get jinyeMuteAction => 'Bisukan Jinye';
+
+  @override
+  String get settingsMutedJinyeUsers => 'Jinye dibisukan';
+
+  @override
+  String get settingsMutedJinyeUsersTitle => 'Jinye dibisukan';
+
+  @override
+  String get settingsMutedJinyeUsersEmpty =>
+      'Belum ada author Jinye yang kamu bisukan';
+
+  @override
+  String get settingsMutedJinyeUsersUnmute => 'Buka bisu';
+
+  @override
+  String get settingsMutedJinyeUsersUnmuted => 'Bisu Jinye dibuka';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -18738,12 +18900,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String splashTagline(String version) {
-    return 'Rumah Digital Bahasa & Budaya Sambas (v$version)';
-  }
-
-  @override
-  String get splashTaglinePending => 'Rumah Digital Bahasa & Budaya Sambas';
+  String get splashTagline => 'Rumah Digital Bahasa & Budaya Sambas';
 
   @override
   String get splashSupportedBy => 'Didukung oleh';
@@ -30926,6 +31083,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get threadAudioPlaying => 'Sedang diputar';
 
   @override
+  String get threadAudioLoading => 'Memuat rekaman';
+
+  @override
   String get threadAudioIdle => 'Ketuk untuk putar';
 
   @override
@@ -32303,7 +32463,50 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get discussionStatusWithdrawn => 'Dibatalkan';
 
   @override
-  String get jinyeCreateTitle => 'Buat Jinye';
+  String get jinyeCreateTitle => 'Jiku';
+
+  @override
+  String get jinyeCreateDockPhotoSemantics => 'Tambah atau kelola foto';
+
+  @override
+  String get jinyeCreateDockColorSemantics => 'Ganti warna latar';
+
+  @override
+  String get jinyeCreateColorSheetTitle => 'Warna latar';
+
+  @override
+  String get jinyeCreateColorSheetSubtitle =>
+      'Pilih warna di balik teks. Foto menutupi area atas.';
+
+  @override
+  String get jinyeCreateStyleSheetTitle => 'Warna Jiku';
+
+  @override
+  String get jinyeCreateStyleSheetSubtitle =>
+      'Preset cepat atau pilih warna bebas untuk latar dan teks.';
+
+  @override
+  String get jinyeCreateStyleSheetDone => 'Selesai';
+
+  @override
+  String get jinyeCreateColorTabCanvas => 'Latar';
+
+  @override
+  String get jinyeCreateColorTabText => 'Teks';
+
+  @override
+  String get jinyeCreatePhotoCaptionHint => 'Ketuk untuk menulis teks di foto';
+
+  @override
+  String jinyeCreateColorSwatchSemantics(int index, int total) {
+    return 'Warna $index dari $total';
+  }
+
+  @override
+  String get jinyeCreateDockAudioSemantics => 'Rekam suara';
+
+  @override
+  String get jinyeCreateDockCaptionSemantics => 'Edit caption';
 
   @override
   String get jinyeCreateBodyLabel => 'Status kamu';
@@ -32311,6 +32514,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get jinyeCreateBodyHint =>
       'Tulis sampai 500 karakter, atau rekam suara / tambah foto.';
+
+  @override
+  String get jinyeCreateTapPreviewToEdit =>
+      'Ketuk pratinjau untuk mengedit teks';
 
   @override
   String jinyeCreateBodyCharCount(int current, int max) {
@@ -32383,10 +32590,48 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get jinyeCircleComment => 'Komentar';
 
   @override
+  String get jinyeCircleCommentHint => 'Tulis komentar…';
+
+  @override
   String get jinyeCircleViewersTitle => 'Yang melihat';
 
   @override
   String get jinyeCircleViewersEmpty => 'Belum ada yang melihat';
+
+  @override
+  String get jinyeReactionLoginFirst => 'Masuk dulu untuk bereaksi';
+
+  @override
+  String get jinyeReactionLongPressHint =>
+      'Tahan untuk bereaksi pada Jinye ini';
+
+  @override
+  String get jinyeReactionRowHint =>
+      'Tahan ❤️ atau isi Jinye untuk pilih emoji lain';
+
+  @override
+  String get jinyeReactionLoveSemantics =>
+      'Bereaksi cinta, tahan untuk emoji lain';
+
+  @override
+  String get jinyeReactionReactorsTitle => 'Yang bereaksi';
+
+  @override
+  String get jinyeReactionReactorsEmpty => 'Belum ada reaksi';
+
+  @override
+  String get jinyeReactionFailed => 'Reaksi belum tersimpan, coba lagi';
+
+  @override
+  String jinyeViewerCountSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang melihat',
+      zero: 'Belum ada yang melihat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get jinyeCircleLastReleaseToClose => 'Lepas untuk keluar';
@@ -33398,6 +33643,37 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get voiceShowParticipants => 'Lihat peserta';
+
+  @override
+  String get voiceStripExpand => 'Tampilkan semua peserta voice';
+
+  @override
+  String get voiceStripCollapse => 'Sembunyikan daftar peserta voice';
+
+  @override
+  String voiceAvatarSpeaking(String name) {
+    return '$name sedang bicara';
+  }
+
+  @override
+  String voiceAvatarJoined(String name) {
+    return '$name baru bergabung';
+  }
+
+  @override
+  String voiceAvatarMuted(String name) {
+    return '$name, mikrofon dimatikan';
+  }
+
+  @override
+  String voiceAvatarOpenProfile(String name) {
+    return 'Buka profil $name';
+  }
+
+  @override
+  String voiceAvatarOverflow(int count) {
+    return '$count peserta lain di voice room';
+  }
 
   @override
   String chatPresenceCount(int count) {
@@ -34787,4 +35063,52 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get tuturAdatPhraseSubmitFailed =>
       'Gagal mengirim usulan. Coba lagi ya.';
+
+  @override
+  String get jinyeMuteConfirmTitle => 'Bisukan Jinye?';
+
+  @override
+  String jinyeMuteConfirmBody(String name) {
+    return 'Jinye dari $name tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.';
+  }
+
+  @override
+  String get jinyeMuteConfirmAction => 'Bisukan Jinye';
+
+  @override
+  String get jinyeMuteSent => 'Jinye author dibisukan';
+
+  @override
+  String get jinyeMuteLoginFirst => 'Masuk dulu ya untuk membisukan Jinye';
+
+  @override
+  String get jinyeMuteSelfDenied => 'Kamu tidak bisa membisukan akun sendiri';
+
+  @override
+  String get jinyeMuteFailed => 'Gagal membisukan Jinye';
+
+  @override
+  String get jinyeUnmuteFailed => 'Gagal membuka bisu Jinye';
+
+  @override
+  String get jinyeMuteListFailed => 'Gagal memuat daftar bisu Jinye';
+
+  @override
+  String get jinyeMuteAction => 'Bisukan Jinye';
+
+  @override
+  String get settingsMutedJinyeUsers => 'Jinye dibisukan';
+
+  @override
+  String get settingsMutedJinyeUsersTitle => 'Jinye dibisukan';
+
+  @override
+  String get settingsMutedJinyeUsersEmpty =>
+      'Belum ada author Jinye yang kamu bisukan';
+
+  @override
+  String get settingsMutedJinyeUsersUnmute => 'Buka bisu';
+
+  @override
+  String get settingsMutedJinyeUsersUnmuted => 'Bisu Jinye dibuka';
 }

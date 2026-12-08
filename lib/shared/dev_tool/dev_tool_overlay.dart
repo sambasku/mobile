@@ -154,7 +154,7 @@ class _DevToolOverlayState extends State<DevToolOverlay> {
                     height: _size,
                     decoration: BoxDecoration(
                       color: const Color(0xFFE53E3E),
-                      borderRadius: BorderRadius.circular(10),
+                      shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
                           color: const Color(0xFFE53E3E).withValues(alpha: 0.4),

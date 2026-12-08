@@ -7,13 +7,12 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-
 import '../../../core/network/auth_token_storage.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../features/about/data/datasources/about_api_datasource.dart';
 import '../../../features/about/presentation/providers/about_api_providers.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../widgets/dismiss_keyboard_on_tap.dart';
 import 'splash_sponsor_slot.dart';
 
 /// Splash branded: latar full-bleed, BrandMark di zona atas, slot sponsor
@@ -42,7 +41,6 @@ class SplashPage extends ConsumerStatefulWidget {
 
 class _SplashPageState extends ConsumerState<SplashPage>
     with SingleTickerProviderStateMixin {
-  String? _version;
   List<SplashSponsorLogo> _logos = const [];
   late final AnimationController _logoCtrl;
   late final Animation<double> _logoFade;
@@ -51,6 +49,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
   @override
   void initState() {
     super.initState();
+    unawaited(hideSoftKeyboard());
     _logoCtrl = AnimationController(vsync: this, duration: SplashPage.logoAnim);
     _logoFade = CurvedAnimation(parent: _logoCtrl, curve: Curves.easeOutCubic);
     _logoScale = Tween<double>(
@@ -58,6 +57,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
       end: 1,
     ).animate(CurvedAnimation(parent: _logoCtrl, curve: Curves.easeOutCubic));
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(hideSoftKeyboard());
       FlutterNativeSplash.remove();
       if (!mounted) return;
       final reduceMotion = MediaQuery.disableAnimationsOf(context);
@@ -80,12 +80,14 @@ class _SplashPageState extends ConsumerState<SplashPage>
     final started = DateTime.now();
     // Warm Keystore/gate cache di splash supaya tap Profil setelah home
     // tidak kena fail-closed timeout cold-start (#301).
-    await Future.wait<void>([_loadVersion(), _loadSponsors(), _warmAuthGate()]);
+    await Future.wait<void>([_loadSponsors(), _warmAuthGate()]);
     final elapsed = DateTime.now().difference(started);
     final remaining = SplashPage.minDwell - elapsed;
     if (remaining > Duration.zero) {
       await Future<void>.delayed(remaining);
     }
+    if (!mounted) return;
+    await hideSoftKeyboard();
     if (!mounted) return;
     context.go('/');
   }
@@ -95,15 +97,6 @@ class _SplashPageState extends ConsumerState<SplashPage>
       await AuthTokenStorage.instance.getIsAuthForGate();
     } catch (_) {
       // Fail-soft: gate tetap dicek saat tab Profil / redirect.
-    }
-  }
-
-  Future<void> _loadVersion() async {
-    try {
-      final info = await PackageInfo.fromPlatform();
-      if (mounted) setState(() => _version = info.version);
-    } catch (_) {
-      // Versi gagal = tagline tanpa angka; splash tetap jalan.
     }
   }
 
@@ -216,10 +209,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
         : 'assets/images/splashscreen_white.png';
     final ink = dark ? const Color(0xFFFAFAF9) : const Color(0xFF1C1917);
     final fade = dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
-    final version = _version;
-    final tagline = version == null
-        ? l10n.splashTaglinePending
-        : l10n.splashTagline(version);
+    final tagline = l10n.splashTagline;
 
     return ColoredBox(
       color: fade,
@@ -297,7 +287,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: ink.withValues(alpha: 0.85),
-                                    fontSize: 9,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     height: 1.2,
                                   ),

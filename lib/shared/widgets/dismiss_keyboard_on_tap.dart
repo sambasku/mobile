@@ -1,7 +1,22 @@
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'keyboard_dismiss_exclusion.dart';
+
+/// Lepas fokus + sembunyikan IME. Android sering tetap tampil setelah
+/// [FocusNode.unfocus] saja.
+Future<void> hideSoftKeyboard() async {
+  final focus = FocusManager.instance.primaryFocus;
+  if (focus != null && focus.hasFocus) {
+    focus.unfocus();
+  }
+  try {
+    await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+  } catch (_) {
+    // Fail-soft: platform tidak mendukung atau channel gagal.
+  }
+}
 
 /// Tutup keyboard jika ada fokus, kecuali [globalPosition] ada di dalam subtree
 /// widget yang sedang fokus (tap untuk pindah kursor tetap aman), di zona
@@ -46,6 +61,26 @@ bool _pointerHitsProtectedTarget(Offset globalPosition, {int? viewId}) {
     if (target is RenderTapRegion && target.groupId == EditableText) {
       return true;
     }
+  }
+  return false;
+}
+
+/// True bila pointer di zona [KeyboardDismissExclusion] (footer composer, dll.).
+bool pointerHitsKeyboardDismissExclusion(
+  Offset globalPosition, {
+  int? viewId,
+}) {
+  final targetViewId =
+      viewId ?? WidgetsBinding.instance.platformDispatcher.implicitView?.viewId;
+  if (targetViewId == null) return false;
+  final result = HitTestResult();
+  WidgetsBinding.instance.hitTestInView(
+    result,
+    globalPosition,
+    targetViewId,
+  );
+  for (final entry in result.path) {
+    if (entry.target is RenderKeyboardDismissExclusion) return true;
   }
   return false;
 }

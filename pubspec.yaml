@@ -90,6 +90,7 @@ dependencies:
   ulid: ^2.2.1
   pdf: ^3.13.1
   printing: ^5.15.1
+  flutter_chat_reactions: ^1.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -165,6 +166,8 @@ flutter:
     - assets/data/
     - assets/gif/
     - assets/sounds/
+    # Twemoji reaksi Jinye (hindari emoji Text hitam di OEM Android).
+    - assets/emoji/
     # Sample logo PNG transparan untuk DevTool splash sponsor.
     - assets/dev/splash_sponsors/
   # Font teks stiker (SIL OFL, lisensi di assets/fonts/OFL.txt).

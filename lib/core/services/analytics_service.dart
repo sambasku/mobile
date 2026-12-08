@@ -111,6 +111,8 @@ static const localeChosen = 'locale_chosen';
   static const voiceLeave = 'voice_leave';
   static const voiceDisconnect = 'voice_disconnect';
   static const voiceJoinFail = 'voice_join_fail';
+  static const voiceStripExpand = 'voice_strip_expand';
+  static const voiceStripCollapse = 'voice_strip_collapse';
 
   static const tuturAdatOpen = 'tutur_adat_open';
   static const tuturAdatListOpen = 'tutur_adat_list_open';
@@ -163,6 +165,11 @@ static const localeChosen = 'locale_chosen';
   static const jinyeOpen = 'jinye_open';
   static const jinyeCreateOpen = 'jinye_create_open';
   static const jinyeCreateSubmit = 'jinye_create_submit';
+  static const jinyeReact = 'jinye_react';
+  /// Komentar dikirim dari footer circle viewer (bukan sheet detail).
+  static const jinyeCircleCommentSubmit = 'jinye_circle_comment_submit';
+  static const jinyeMute = 'jinye_mute';
+  static const jinyeUnmute = 'jinye_unmute';
 
   static const discussionView = 'discussion_view';
   static const discussionCreateOpen = 'discussion_create_open';
@@ -466,6 +473,12 @@ class AnalyticsService {
         },
       );
 
+  Future<void> logVoiceStripExpand() =>
+      log(AnalyticsEvents.voiceStripExpand);
+
+  Future<void> logVoiceStripCollapse() =>
+      log(AnalyticsEvents.voiceStripCollapse);
+
   Future<void> logPantunDelete({required bool isReply}) => log(
     AnalyticsEvents.pantunDelete,
     params: {'is_reply': isReply ? 1 : 0},
@@ -638,6 +651,31 @@ class AnalyticsService {
   Future<void> logJinyeCreateOpen() => log(AnalyticsEvents.jinyeCreateOpen);
 
   Future<void> logJinyeCreateSubmit() => log(AnalyticsEvents.jinyeCreateSubmit);
+
+  Future<void> logJinyeReact({
+    required String jinyeId,
+    required String kind,
+  }) =>
+      log(
+        AnalyticsEvents.jinyeReact,
+        params: {'jinye_id': jinyeId, 'kind': kind},
+      );
+
+  Future<void> logJinyeCircleCommentSubmit({required String jinyeId}) =>
+      log(
+        AnalyticsEvents.jinyeCircleCommentSubmit,
+        params: {'jinye_id': jinyeId},
+      );
+
+  Future<void> logJinyeMute({required String userId}) => log(
+        AnalyticsEvents.jinyeMute,
+        params: {'user_id': userId},
+      );
+
+  Future<void> logJinyeUnmute({required String userId}) => log(
+        AnalyticsEvents.jinyeUnmute,
+        params: {'user_id': userId},
+      );
 
   Future<void> logDiscussionView({String? discussionId}) => log(
         AnalyticsEvents.discussionView,

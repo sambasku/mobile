@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../providers/voice_room_provider.dart';
+import '../providers/voice_room_ui_provider.dart';
 import 'voice_chat_sheet.dart';
+import 'voice_participant_avatar_row.dart';
 import 'voice_participants_sheet.dart';
 
 /// Mini bar global di atas bottom nav - gaya sama strip chat (1 baris padat).
@@ -30,18 +35,19 @@ class VoiceRoomMiniBar extends ConsumerWidget {
     final theme = FTheme.of(context);
     final colors = theme.colors;
     final reconnecting = room.phase == VoiceRoomPhase.reconnecting;
-    final incoming = room.hasIncomingVoice;
     final micSending = room.isMicSending;
-    final speaker = room.incomingSpeakerName;
+    final tiles = VoiceParticipantTileData.fromRoomParticipants(
+      room.participants,
+      joinHighlightIds: room.joinHighlightIds,
+    );
 
-    final title = reconnecting
-        ? l10n.voiceReconnecting
-        : incoming && speaker != null
-            ? l10n.voiceStripHearing(speaker)
-            : l10n.voiceStripInRoom(room.participantCount);
-
-    // Capture notifier sebelum aksi async/tap (aman setelah rebuild).
     final voice = ref.read(voiceRoomProvider.notifier);
+
+    void openFullParticipants() {
+      ref.read(voiceRoomUiExpandedProvider.notifier).collapse();
+      showVoiceParticipantsSheet(context);
+      unawaited(AnalyticsService.instance.logVoiceStripExpand());
+    }
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -51,71 +57,78 @@ class VoiceRoomMiniBar extends ConsumerWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 6, 4),
-        child: SizedBox(
-          height: 28,
-          child: Row(
-            children: [
-              Icon(
-                FLucideIcons.radio,
-                size: 14,
-                color: colors.primary,
-              ),
-              const Gap(6),
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.typography.body.xs.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: incoming ? colors.primary : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 28,
+              child: Row(
+                children: [
+                  Icon(
+                    FLucideIcons.radio,
+                    size: 14,
+                    color: colors.primary,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              _MiniIcon(
-                icon: FLucideIcons.messageCircle,
-                semanticsLabel: l10n.voiceMiniBarOpenChat,
-                onTap: () {
-                  // ignore: discarded_futures
-                  showVoiceChatSheet(context);
-                },
-              ),
-              _MiniIcon(
-                icon: FLucideIcons.users,
-                semanticsLabel: l10n.voiceShowParticipants,
-                onTap: () => showVoiceParticipantsSheet(context),
-              ),
-              if (incoming)
-                Semantics(
-                  label: l10n.voiceStripIncomingHint,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 2),
-                    child: Icon(
-                      FLucideIcons.volume2,
-                      size: 13,
-                      color: colors.primary,
-                    ),
+                  const Gap(6),
+                  Expanded(
+                    child: reconnecting
+                        ? Text(
+                            l10n.voiceReconnecting,
+                            style: theme.typography.body.xs.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        : tiles.isEmpty
+                            ? Text(
+                                l10n.voiceStripInRoom(room.participantCount),
+                                style: theme.typography.body.xs.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : VoiceParticipantAvatarRow(
+                                tiles: tiles,
+                                compact: true,
+                                onOverflowTap: openFullParticipants,
+                              ),
                   ),
-                ),
-              _MiniMic(
-                muted: room.muted,
-                sending: micSending,
-                muteLabel: l10n.voiceMute,
-                unmuteLabel: l10n.voiceUnmute,
-                sendingLabel: l10n.voiceStripMicSending,
-                onTap: reconnecting ? null : voice.toggleMute,
+                  _MiniIcon(
+                    icon: FLucideIcons.messageCircle,
+                    semanticsLabel: l10n.voiceMiniBarOpenChat,
+                    onTap: () {
+                      // ignore: discarded_futures
+                      showVoiceChatSheet(context);
+                    },
+                  ),
+                  _MiniIcon(
+                    icon: FLucideIcons.users,
+                    semanticsLabel: l10n.voiceShowParticipants,
+                    onTap: openFullParticipants,
+                  ),
+                  _MiniMic(
+                    muted: room.muted,
+                    sending: micSending,
+                    muteLabel: l10n.voiceMute,
+                    unmuteLabel: l10n.voiceUnmute,
+                    sendingLabel: l10n.voiceStripMicSending,
+                    onTap: reconnecting ? null : voice.toggleMute,
+                  ),
+                  _MiniIcon(
+                    icon: FLucideIcons.phoneOff,
+                    semanticsLabel: l10n.voiceLeave,
+                    color: colors.destructive,
+                    onTap: () {
+                      // ignore: discarded_futures
+                      voice.leave();
+                    },
+                  ),
+                ],
               ),
-              _MiniIcon(
-                icon: FLucideIcons.phoneOff,
-                semanticsLabel: l10n.voiceLeave,
-                color: colors.destructive,
-                onTap: () {
-                  // ignore: discarded_futures
-                  voice.leave();
-                },
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,8 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../l10n/app_localizations.dart';
@@ -332,7 +330,6 @@ class _SplashSponsorPreviewPage extends StatefulWidget {
 
 class _SplashSponsorPreviewPageState extends State<_SplashSponsorPreviewPage>
     with SingleTickerProviderStateMixin {
-  String? _version;
   late final AnimationController _logoCtrl;
   late final Animation<double> _logoFade;
   late final Animation<double> _logoScale;
@@ -355,9 +352,6 @@ class _SplashSponsorPreviewPageState extends State<_SplashSponsorPreviewPage>
       if (!mounted) return;
       _logoCtrl.forward();
     });
-    PackageInfo.fromPlatform().then((info) {
-      if (mounted) setState(() => _version = info.version);
-    }).catchError((_) {});
   }
 
   @override
@@ -375,10 +369,7 @@ class _SplashSponsorPreviewPageState extends State<_SplashSponsorPreviewPage>
         : 'assets/images/splashscreen_white.png';
     final ink = dark ? const Color(0xFFFAFAF9) : const Color(0xFF1C1917);
     final fade = dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
-    final version = _version;
-    final tagline = version == null
-        ? l10n.splashTaglinePending
-        : l10n.splashTagline(version);
+    final tagline = l10n.splashTagline;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -478,7 +469,7 @@ class _SplashSponsorPreviewPageState extends State<_SplashSponsorPreviewPage>
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: ink.withValues(alpha: 0.85),
-                                  fontSize: 9,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   height: 1.2,
                                 ),

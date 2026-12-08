@@ -78,6 +78,13 @@ class SettingsPage extends ConsumerWidget {
                 onPress: () =>
                     context.push(SettingsRouter.blockedUsers.path),
               ),
+              FTile(
+                prefix: const Icon(FLucideIcons.volumeX, size: 18),
+                title: Text(l10n.settingsMutedJinyeUsers),
+                suffix: const Icon(FLucideIcons.chevronRight, size: 16),
+                onPress: () =>
+                    context.push(SettingsRouter.mutedJinyeUsers.path),
+              ),
             ],
           ),
           const Gap(8),

@@ -9,6 +9,7 @@ import '../../../../shared/report/content_report_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../review/domain/review_access.dart';
 import '../providers/voice_room_provider.dart';
+import 'voice_participant_avatar.dart';
 
 Future<void> showVoiceParticipantsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -75,6 +76,7 @@ class _VoiceParticipantsSheet extends ConsumerWidget {
                       (canModerate || (auth?.isAuth ?? false));
                   return _ParticipantRow(
                     participant: p,
+                    highlightJoin: room.joinHighlightIds.contains(p.identity),
                     l10n: l10n,
                     onTap: showActions
                         ? () => _openParticipantActions(
@@ -279,11 +281,13 @@ Future<void> _runModerate(
 class _ParticipantRow extends StatelessWidget {
   const _ParticipantRow({
     required this.participant,
+    required this.highlightJoin,
     required this.l10n,
     this.onTap,
   });
 
   final VoiceRoomParticipant participant;
+  final bool highlightJoin;
   final AppLocalizations l10n;
   final VoidCallback? onTap;
 
@@ -291,23 +295,23 @@ class _ParticipantRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = FTheme.of(context);
     final p = participant;
-    final status = p.speaking
-        ? l10n.voiceParticipantSpeaking
-        : (p.muted
-            ? l10n.voiceParticipantMuted
-            : l10n.voiceParticipantListening);
-    final iconColor = p.speaking
-        ? theme.colors.primary
-        : theme.colors.mutedForeground;
+    final ringMode = p.speaking
+        ? VoiceParticipantRingMode.speaking
+        : highlightJoin
+            ? VoiceParticipantRingMode.joinFlash
+            : VoiceParticipantRingMode.none;
 
     final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
       child: Row(
         children: [
-          Icon(
-            p.muted ? FLucideIcons.micOff : FLucideIcons.mic,
-            size: 14,
-            color: iconColor,
+          VoiceParticipantAvatar(
+            name: p.name,
+            imageUrl: p.avatarUrl,
+            username: p.username,
+            size: VoiceParticipantAvatarMetrics.sheetAvatarSize,
+            muted: p.muted,
+            ringMode: ringMode,
           ),
           const Gap(8),
           Expanded(
@@ -318,15 +322,6 @@ class _ParticipantRow extends StatelessWidget {
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const Gap(8),
-          Text(
-            status,
-            style: theme.typography.body.xs2.copyWith(
-              color: p.speaking
-                  ? theme.colors.primary
-                  : theme.colors.mutedForeground,
             ),
           ),
           if (onTap != null) ...[

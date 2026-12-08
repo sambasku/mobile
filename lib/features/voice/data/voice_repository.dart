@@ -79,17 +79,42 @@ class VoiceFailure {
   final String? errorCode;
 }
 
+class VoiceRoomSummaryParticipant {
+  const VoiceRoomSummaryParticipant({
+    required this.userId,
+    required this.displayName,
+    this.username,
+    this.avatarUrl,
+  });
+
+  final String userId;
+  final String? username;
+  final String displayName;
+  final String? avatarUrl;
+
+  factory VoiceRoomSummaryParticipant.fromJson(Map<String, dynamic> json) {
+    return VoiceRoomSummaryParticipant(
+      userId: json['user_id']?.toString() ?? '',
+      username: json['username']?.toString(),
+      displayName: json['display_name']?.toString().trim() ?? '',
+      avatarUrl: json['avatar_url']?.toString(),
+    );
+  }
+}
+
 /// Ringkasan peserta dari GET /api/v1/voice/room/summary.
 class VoiceRoomSummary {
   const VoiceRoomSummary({
     required this.room,
     required this.participantCount,
     required this.voiceRoomEnabled,
+    this.participants = const [],
   });
 
   final String room;
   final int participantCount;
   final bool voiceRoomEnabled;
+  final List<VoiceRoomSummaryParticipant> participants;
 
   factory VoiceRoomSummary.fromJson(Map<String, dynamic> json) {
     final countRaw = json['participant_count'];
@@ -99,10 +124,23 @@ class VoiceRoomSummary {
       final String s => int.tryParse(s) ?? 0,
       _ => 0,
     };
+    final participantsRaw = json['participants'];
+    final participants = participantsRaw is List
+        ? participantsRaw
+            .whereType<Map>()
+            .map(
+              (e) => VoiceRoomSummaryParticipant.fromJson(
+                Map<String, dynamic>.from(e),
+              ),
+            )
+            .where((p) => p.userId.isNotEmpty)
+            .toList()
+        : <VoiceRoomSummaryParticipant>[];
     return VoiceRoomSummary(
       room: json['room']?.toString() ?? '',
       participantCount: count,
       voiceRoomEnabled: json['voice_room_enabled'] == true,
+      participants: participants,
     );
   }
 }
@@ -243,19 +281,56 @@ class VoiceRepository {
     return creds;
   }
 
-  /// 1 retry lalu null → caller connect tanpa TURN.
-  Future<TurnCredentials?> resolveIceServers() async {
+  /// 1 retry. Homelab wajib TURN — jangan connect tanpa kredensial.
+  Future<Either<VoiceFailure, TurnCredentials>> resolveTurnCredentials() async {
     try {
       final first = await fetchTurnCredentials();
-      if (first != null) return first;
+      if (first != null) return Either.right(first);
+    } on DioException catch (e) {
+      return Either.left(_turnFetchFailure(e));
     } catch (_) {
       // retry below
     }
     try {
-      return await fetchTurnCredentials(force: true);
-    } catch (_) {
-      return null;
+      final second = await fetchTurnCredentials(force: true);
+      if (second != null) return Either.right(second);
+      return Either.left(
+        VoiceFailure(l10n.voiceUnavailable, errorCode: 'TURN_UNAVAILABLE'),
+      );
+    } on DioException catch (e) {
+      return Either.left(_turnFetchFailure(e));
+    } catch (e) {
+      return Either.left(
+        VoiceFailure(l10n.voiceUnavailable, errorCode: 'TURN_UNAVAILABLE'),
+      );
     }
+  }
+
+  VoiceFailure _turnFetchFailure(DioException e) {
+    final data = e.response?.data;
+    final code = data is Map
+        ? (data['error_code'] ?? data['error'])?.toString()
+        : null;
+    final status = e.response?.statusCode;
+    if (status == 503 ||
+        status == 502 ||
+        code == 'TURN_UNAVAILABLE' ||
+        code == 'VOICE_UNAVAILABLE') {
+      return VoiceFailure(l10n.voiceUnavailable, errorCode: code);
+    }
+    if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.receiveTimeout ||
+        e.type == DioExceptionType.sendTimeout ||
+        e.type == DioExceptionType.connectionError) {
+      return VoiceFailure(
+        l10n.voiceUnavailable,
+        errorCode: 'TURN_UNAVAILABLE',
+      );
+    }
+    return VoiceFailure(
+      l10n.voiceUnavailable,
+      errorCode: code ?? 'TURN_UNAVAILABLE',
+    );
   }
 
   /// Kick peserta (verifikator). [identity] = LiveKit identity = user id.

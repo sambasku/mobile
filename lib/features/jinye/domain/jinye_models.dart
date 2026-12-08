@@ -210,6 +210,76 @@ class JinyePromoteResult {
   }
 }
 
+class JinyeReactionSummary {
+  const JinyeReactionSummary({
+    required this.countsByKind,
+    required this.total,
+    this.myKind,
+  });
+
+  final Map<String, int> countsByKind;
+  final int total;
+  final String? myKind;
+
+  factory JinyeReactionSummary.fromJson(Map<String, dynamic> json) {
+    final raw = json['counts_by_kind'];
+    final counts = <String, int>{};
+    if (raw is Map) {
+      for (final entry in raw.entries) {
+        final k = entry.key.toString();
+        final v = entry.value;
+        if (v is num) counts[k] = v.toInt();
+      }
+    }
+    return JinyeReactionSummary(
+      countsByKind: counts,
+      total: (json['total'] as num?)?.toInt() ?? 0,
+      myKind: json['my_kind'] as String?,
+    );
+  }
+}
+
+class JinyeReactor {
+  const JinyeReactor({
+    required this.userId,
+    required this.kind,
+    required this.reactedAt,
+    this.username,
+    this.displayName,
+    this.avatarUrl,
+  });
+
+  final String userId;
+  final String? username;
+  final String? displayName;
+  final String? avatarUrl;
+  final String kind;
+  final DateTime reactedAt;
+
+  factory JinyeReactor.fromJson(Map<String, dynamic> json) {
+    return JinyeReactor(
+      userId: json['user_id'] as String,
+      username: json['username'] as String?,
+      displayName: json['display_name'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      kind: json['kind'] as String,
+      reactedAt: DateTime.parse(json['reacted_at'] as String),
+    );
+  }
+}
+
+class JinyeReactorPage {
+  const JinyeReactorPage({
+    required this.items,
+    this.nextCursor,
+    this.hasMore = false,
+  });
+
+  final List<JinyeReactor> items;
+  final String? nextCursor;
+  final bool hasMore;
+}
+
 class JinyeItem {
   const JinyeItem({
     required this.id,
@@ -233,6 +303,10 @@ class JinyeItem {
     this.isEdited = false,
     this.isPinned = false,
     this.lemmaLinks = const [],
+    this.reactionSummary,
+    this.viewerCount,
+    this.canvasColor,
+    this.textColor,
   });
 
   final String id;
@@ -256,6 +330,10 @@ class JinyeItem {
   final bool isEdited;
   final bool isPinned;
   final List<JinyeLemmaLink> lemmaLinks;
+  final JinyeReactionSummary? reactionSummary;
+  final int? viewerCount;
+  final String? canvasColor;
+  final String? textColor;
 
   bool get hasAudio => audio != null && audio!.url.isNotEmpty;
 
@@ -317,6 +395,14 @@ class JinyeItem {
             .map((e) => JinyeLemmaLink.fromJson(Map<String, dynamic>.from(e)))
             .toList();
       }(),
+      canvasColor: json['canvas_color'] as String?,
+      textColor: json['text_color'] as String?,
+      reactionSummary: () {
+        final raw = json['reaction_summary'];
+        if (raw is! Map<String, dynamic>) return null;
+        return JinyeReactionSummary.fromJson(raw);
+      }(),
+      viewerCount: (json['viewer_count'] as num?)?.toInt(),
     );
   }
 }

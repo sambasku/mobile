@@ -2361,17 +2361,11 @@ abstract class AppLocalizations {
   /// **'Versi {version}'**
   String aboutVersion(String version);
 
-  /// Tagline kaki splash dengan versi app
-  ///
-  /// In id, this message translates to:
-  /// **'Rumah Digital Bahasa & Budaya Sambas (v{version})'**
-  String splashTagline(String version);
-
-  /// Tagline kaki splash sebelum PackageInfo siap
+  /// Tagline kaki splash
   ///
   /// In id, this message translates to:
   /// **'Rumah Digital Bahasa & Budaya Sambas'**
-  String get splashTaglinePending;
+  String get splashTagline;
 
   /// Label Area sponsor di splash (isi strip = plan follow-up)
   ///
@@ -23899,6 +23893,12 @@ abstract class AppLocalizations {
   /// **'Sedang diputar'**
   String get threadAudioPlaying;
 
+  /// Status saat audio thread buffer / setUrl
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat rekaman'**
+  String get threadAudioLoading;
+
   /// Status text saat audio thread idle
   ///
   /// In id, this message translates to:
@@ -26183,11 +26183,89 @@ abstract class AppLocalizations {
   /// **'Dibatalkan'**
   String get discussionStatusWithdrawn;
 
-  /// Judul halaman compose Jinye
+  /// Judul halaman compose (POV pemilik: jiku, bukan Jinye)
   ///
   /// In id, this message translates to:
-  /// **'Buat Jinye'**
+  /// **'Jiku'**
   String get jinyeCreateTitle;
+
+  /// Aksesibilitas tombol foto di dock bawah compose jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah atau kelola foto'**
+  String get jinyeCreateDockPhotoSemantics;
+
+  /// Aksesibilitas tombol warna latar di dock compose jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti warna latar'**
+  String get jinyeCreateDockColorSemantics;
+
+  /// Judul sheet pilih warna latar jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Warna latar'**
+  String get jinyeCreateColorSheetTitle;
+
+  /// Subjudul sheet warna latar jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih warna di balik teks. Foto menutupi area atas.'**
+  String get jinyeCreateColorSheetSubtitle;
+
+  /// Judul sheet gaya warna latar dan teks jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Warna Jiku'**
+  String get jinyeCreateStyleSheetTitle;
+
+  /// Subjudul sheet gaya jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Preset cepat atau pilih warna bebas untuk latar dan teks.'**
+  String get jinyeCreateStyleSheetSubtitle;
+
+  /// Tombol tutup sheet gaya jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get jinyeCreateStyleSheetDone;
+
+  /// Tab sheet gaya: warna latar
+  ///
+  /// In id, this message translates to:
+  /// **'Latar'**
+  String get jinyeCreateColorTabCanvas;
+
+  /// Tab sheet gaya: warna teks
+  ///
+  /// In id, this message translates to:
+  /// **'Teks'**
+  String get jinyeCreateColorTabText;
+
+  /// Hint caption overlay saat ada foto di compose jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk menulis teks di foto'**
+  String get jinyeCreatePhotoCaptionHint;
+
+  /// Aksesibilitas satu swatch palet warna jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Warna {index} dari {total}'**
+  String jinyeCreateColorSwatchSemantics(int index, int total);
+
+  /// Aksesibilitas tombol suara di dock compose jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Rekam suara'**
+  String get jinyeCreateDockAudioSemantics;
+
+  /// Aksesibilitas tombol edit teks caption saat ada foto
+  ///
+  /// In id, this message translates to:
+  /// **'Edit caption'**
+  String get jinyeCreateDockCaptionSemantics;
 
   /// Label field teks Jinye
   ///
@@ -26200,6 +26278,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tulis sampai 500 karakter, atau rekam suara / tambah foto.'**
   String get jinyeCreateBodyHint;
+
+  /// Aksesibilitas: area pratinjau story fokus ke komposer teks
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk pratinjau untuk mengedit teks'**
+  String get jinyeCreateTapPreviewToEdit;
 
   /// Counter karakter field teks Jinye (pola chat publik)
   ///
@@ -26315,11 +26399,17 @@ abstract class AppLocalizations {
   /// **'Baru'**
   String get jinyeCircleCreateNew;
 
-  /// Shortcut di viewer circle: buka sheet komentar/diskusi Jinye
+  /// Label semantik komentar di viewer circle
   ///
   /// In id, this message translates to:
   /// **'Komentar'**
   String get jinyeCircleComment;
+
+  /// Hint field komentar inline di footer circle (pola Stories)
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis komentar…'**
+  String get jinyeCircleCommentHint;
 
   /// Judul bottom sheet daftar viewers Jinye circle (author)
   ///
@@ -26332,6 +26422,54 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada yang melihat'**
   String get jinyeCircleViewersEmpty;
+
+  /// Toast saat guest mencoba reaksi Jinye OP
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk bereaksi'**
+  String get jinyeReactionLoginFirst;
+
+  /// A11y long-press menu reaksi di detail Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan untuk bereaksi pada Jinye ini'**
+  String get jinyeReactionLongPressHint;
+
+  /// Petunjuk singkat di detail Jinye saat belum ada ringkasan reaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan ❤️ atau isi Jinye untuk pilih emoji lain'**
+  String get jinyeReactionRowHint;
+
+  /// Label aksesibilitas tombol reaksi love di detail Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bereaksi cinta, tahan untuk emoji lain'**
+  String get jinyeReactionLoveSemantics;
+
+  /// Judul sheet daftar pengguna yang bereaksi pada Jinye OP
+  ///
+  /// In id, this message translates to:
+  /// **'Yang bereaksi'**
+  String get jinyeReactionReactorsTitle;
+
+  /// Empty state sheet reaksi Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada reaksi'**
+  String get jinyeReactionReactorsEmpty;
+
+  /// Toast error saat API reaksi Jinye gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Reaksi belum tersimpan, coba lagi'**
+  String get jinyeReactionFailed;
+
+  /// A11y indikator jumlah penonton Jinye (author)
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Belum ada yang melihat} other{{count} orang melihat}}'**
+  String jinyeViewerCountSemantics(int count);
 
   /// Petunjuk swipe ke kiri di Jinye terakhir circle viewer
   ///
@@ -28162,6 +28300,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lihat peserta'**
   String get voiceShowParticipants;
+
+  /// Semantics tombol perluas strip avatar voice
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan semua peserta voice'**
+  String get voiceStripExpand;
+
+  /// Semantics tombol ciutkan strip avatar voice
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan daftar peserta voice'**
+  String get voiceStripCollapse;
+
+  /// Semantics avatar peserta yang sedang bicara di voice room
+  ///
+  /// In id, this message translates to:
+  /// **'{name} sedang bicara'**
+  String voiceAvatarSpeaking(String name);
+
+  /// Semantics avatar peserta yang baru masuk voice room
+  ///
+  /// In id, this message translates to:
+  /// **'{name} baru bergabung'**
+  String voiceAvatarJoined(String name);
+
+  /// Semantics avatar peserta dengan mic mute di voice room
+  ///
+  /// In id, this message translates to:
+  /// **'{name}, mikrofon dimatikan'**
+  String voiceAvatarMuted(String name);
+
+  /// Semantics tap avatar untuk profil publik dari voice room
+  ///
+  /// In id, this message translates to:
+  /// **'Buka profil {name}'**
+  String voiceAvatarOpenProfile(String name);
+
+  /// Semantics chip plus N peserta di strip compact voice
+  ///
+  /// In id, this message translates to:
+  /// **'{count} peserta lain di voice room'**
+  String voiceAvatarOverflow(int count);
 
   /// Indikator jumlah orang yang sedang buka layar Chat
   ///
@@ -30584,6 +30764,96 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal mengirim usulan. Coba lagi ya.'**
   String get tuturAdatPhraseSubmitFailed;
+
+  /// Judul sheet konfirmasi mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bisukan Jinye?'**
+  String get jinyeMuteConfirmTitle;
+
+  /// Isi sheet konfirmasi mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye dari {name} tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.'**
+  String jinyeMuteConfirmBody(String name);
+
+  /// CTA konfirmasi mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bisukan Jinye'**
+  String get jinyeMuteConfirmAction;
+
+  /// Toast sukses mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye author dibisukan'**
+  String get jinyeMuteSent;
+
+  /// Toast wajib login sebelum mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu ya untuk membisukan Jinye'**
+  String get jinyeMuteLoginFirst;
+
+  /// Toast self-mute ditolak
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu tidak bisa membisukan akun sendiri'**
+  String get jinyeMuteSelfDenied;
+
+  /// Toast gagal mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membisukan Jinye'**
+  String get jinyeMuteFailed;
+
+  /// Toast gagal unmute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuka bisu Jinye'**
+  String get jinyeUnmuteFailed;
+
+  /// Error muat list mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat daftar bisu Jinye'**
+  String get jinyeMuteListFailed;
+
+  /// Label tombol mute di detail Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bisukan Jinye'**
+  String get jinyeMuteAction;
+
+  /// Tile pengaturan daftar mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye dibisukan'**
+  String get settingsMutedJinyeUsers;
+
+  /// Judul halaman daftar mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye dibisukan'**
+  String get settingsMutedJinyeUsersTitle;
+
+  /// Empty state daftar mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada author Jinye yang kamu bisukan'**
+  String get settingsMutedJinyeUsersEmpty;
+
+  /// Tombol unmute di settings
+  ///
+  /// In id, this message translates to:
+  /// **'Buka bisu'**
+  String get settingsMutedJinyeUsersUnmute;
+
+  /// Toast sukses unmute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bisu Jinye dibuka'**
+  String get settingsMutedJinyeUsersUnmuted;
 }
 
 class _AppLocalizationsDelegate

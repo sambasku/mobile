@@ -9,7 +9,9 @@ import 'package:sambasku_mobile/shared/widgets/smooth_audio_progress_bar.dart';
 import 'package:sambasku_mobile/shared/widgets/thread_audio_player.dart';
 
 double _widthFactorOf(WidgetTester tester) {
-  final box = tester.widget<AnimatedAlign>(find.byType(AnimatedAlign));
+  final box = tester.widget<FractionallySizedBox>(
+    find.byType(FractionallySizedBox),
+  );
   return box.widthFactor ?? 0.0;
 }
 

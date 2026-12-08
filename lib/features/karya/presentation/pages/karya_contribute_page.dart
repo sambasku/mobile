@@ -28,8 +28,12 @@ import '../widgets/karya_cover_upload_field.dart';
 import '../widgets/kreator_search_picker_sheet.dart';
 
 class _CreditDraft {
-  _CreditDraft() : name = TextEditingController(), role = 'vocal';
+  _CreditDraft({String? id})
+    : id = id ?? UniqueKey().toString(),
+      name = TextEditingController(),
+      role = 'vocal';
 
+  final String id;
   final TextEditingController name;
   String role;
   String? kreatorId;
@@ -968,17 +972,14 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final slug = widget.slug;
-    if (slug != null && slug.isNotEmpty) {
-      final entryAsync = ref.watch(karyaBySlugProvider(slug));
-      entryAsync.whenData((entry) {
-        if (entry != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              setState(() => _prefillFrom(entry));
-            }
-          });
-        }
-      });
+    if (slug != null && slug.isNotEmpty && !_prefilled) {
+      final entry = ref.watch(karyaBySlugProvider(slug)).asData?.value;
+      if (entry != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _prefilled) return;
+          setState(() => _prefillFrom(entry));
+        });
+      }
     }
 
     final headerTitle = _isEdit
@@ -1148,6 +1149,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       for (var i = 0; i < _credits.length; i++) ...[
         if (i > 0) const Gap(8),
         FTileGroup(
+          key: ValueKey(_credits[i].id),
           children: [
             FTile(
               title: Text(_roleLabel(l10n, _credits[i].role)),

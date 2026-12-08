@@ -1094,8 +1094,7 @@
   "aboutTitle": "Tentang",
   "aboutTagline": "Platform digital bahasa dan budaya Sambas",
   "aboutVersion": "Versi {version}",
-  "splashTagline": "Rumah Digital Bahasa & Budaya Sambas (v{version})",
-  "splashTaglinePending": "Rumah Digital Bahasa & Budaya Sambas",
+  "splashTagline": "Rumah Digital Bahasa & Budaya Sambas",
   "splashSupportedBy": "Didukung oleh",
   "aboutWhatTitle": "Apa itu SambasKu?",
   "aboutWhatBody": "Platform digital untuk belajar bahasa dan budaya Sambas. Kamu bisa mengenal dan mengeksplorasi Sambas lewat kosakata, tempat, kuliner, acara, komunitas, dan konten yang dirawat bersama warga.",
@@ -6440,6 +6439,10 @@
   "@threadAudioPlaying": {
     "description": "Status text saat audio thread playing"
   },
+  "threadAudioLoading": "Memuat rekaman",
+  "@threadAudioLoading": {
+    "description": "Status saat audio thread buffer / setUrl"
+  },
   "threadAudioIdle": "Ketuk untuk putar",
   "@threadAudioIdle": {
     "description": "Status text saat audio thread idle"
@@ -7659,9 +7662,23 @@
   "usahaSuggestEditSentBody": "Admin akan meninjau dulu. Statusnya bisa kamu pantau di Usulan saya.",
   "usahaSuggestEditFailed": "Usulan gagal",
   "usahaSuggestEditLoginBody": "Usulan perubahan butuh akun, supaya admin bisa hubungi kamu.",
-  "jinyeCreateTitle": "Buat Jinye",
+  "jinyeCreateTitle": "Jiku",
+  "jinyeCreateDockPhotoSemantics": "Tambah atau kelola foto",
+  "jinyeCreateDockColorSemantics": "Ganti warna latar",
+  "jinyeCreateColorSheetTitle": "Warna latar",
+  "jinyeCreateColorSheetSubtitle": "Pilih warna di balik teks. Foto menutupi area atas.",
+  "jinyeCreateStyleSheetTitle": "Warna Jiku",
+  "jinyeCreateStyleSheetSubtitle": "Preset cepat atau pilih warna bebas untuk latar dan teks.",
+  "jinyeCreateStyleSheetDone": "Selesai",
+  "jinyeCreateColorTabCanvas": "Latar",
+  "jinyeCreateColorTabText": "Teks",
+  "jinyeCreatePhotoCaptionHint": "Ketuk untuk menulis teks di foto",
+  "jinyeCreateColorSwatchSemantics": "Warna {index} dari {total}",
+  "jinyeCreateDockAudioSemantics": "Rekam suara",
+  "jinyeCreateDockCaptionSemantics": "Edit caption",
   "jinyeCreateBodyLabel": "Status kamu",
   "jinyeCreateBodyHint": "Tulis sampai 500 karakter, atau rekam suara / tambah foto.",
+  "jinyeCreateTapPreviewToEdit": "Ketuk pratinjau untuk mengedit teks",
   "jinyeCreateBodyCharCount": "{current}/{max}",
   "jinyeCreateSubmit": "Kirim",
   "jinyeCreateSubmitting": "Mengirim…",
@@ -7682,8 +7699,17 @@
   "jinyeCircleViewJinye": "Lihat Jinye",
   "jinyeCircleCreateNew": "Baru",
   "jinyeCircleComment": "Komentar",
+  "jinyeCircleCommentHint": "Tulis komentar…",
   "jinyeCircleViewersTitle": "Yang melihat",
   "jinyeCircleViewersEmpty": "Belum ada yang melihat",
+  "jinyeReactionLoginFirst": "Masuk dulu untuk bereaksi",
+  "jinyeReactionLongPressHint": "Tahan untuk bereaksi pada Jinye ini",
+  "jinyeReactionRowHint": "Tahan ❤️ atau isi Jinye untuk pilih emoji lain",
+  "jinyeReactionLoveSemantics": "Bereaksi cinta, tahan untuk emoji lain",
+  "jinyeReactionReactorsTitle": "Yang bereaksi",
+  "jinyeReactionReactorsEmpty": "Belum ada reaksi",
+  "jinyeReactionFailed": "Reaksi belum tersimpan, coba lagi",
+  "jinyeViewerCountSemantics": "{count, plural, =0{Belum ada yang melihat} other{{count} orang melihat}}",
   "jinyeCircleLastReleaseToClose": "Lepas untuk keluar",
   "jinyeDetailLoadFailed": "Gagal memuat Jinye",
   "jinyeProfilePreviewSemantics": "Jinye, ketuk untuk baca lengkap",
@@ -8280,6 +8306,59 @@
   "voiceShowParticipants": "Lihat peserta",
   "@voiceShowParticipants": {
     "description": "Aksi buka sheet daftar peserta voice"
+  },
+  "voiceStripExpand": "Tampilkan semua peserta voice",
+  "@voiceStripExpand": {
+    "description": "Semantics tombol perluas strip avatar voice"
+  },
+  "voiceStripCollapse": "Sembunyikan daftar peserta voice",
+  "@voiceStripCollapse": {
+    "description": "Semantics tombol ciutkan strip avatar voice"
+  },
+  "voiceAvatarSpeaking": "{name} sedang bicara",
+  "@voiceAvatarSpeaking": {
+    "description": "Semantics avatar peserta yang sedang bicara di voice room",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAvatarJoined": "{name} baru bergabung",
+  "@voiceAvatarJoined": {
+    "description": "Semantics avatar peserta yang baru masuk voice room",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAvatarMuted": "{name}, mikrofon dimatikan",
+  "@voiceAvatarMuted": {
+    "description": "Semantics avatar peserta dengan mic mute di voice room",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAvatarOpenProfile": "Buka profil {name}",
+  "@voiceAvatarOpenProfile": {
+    "description": "Semantics tap avatar untuk profil publik dari voice room",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAvatarOverflow": "{count} peserta lain di voice room",
+  "@voiceAvatarOverflow": {
+    "description": "Semantics chip plus N peserta di strip compact voice",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "chatPresenceCount": "{count} orang di chat",
   "@chatPresenceCount": {
@@ -9347,5 +9426,41 @@
   "tuturAdatPhraseFieldRequired": "Teks entri dan makna wajib diisi",
   "tuturAdatPhraseSubmitting": "Mengirim...",
   "tuturAdatPhraseSubmitSuccess": "Usulan terkirim. Menunggu tinjauan.",
-  "tuturAdatPhraseSubmitFailed": "Gagal mengirim usulan. Coba lagi ya."
+  "tuturAdatPhraseSubmitFailed": "Gagal mengirim usulan. Coba lagi ya.",
+
+  "jinyeMuteConfirmTitle": "Bisukan Jinye?",
+  "@jinyeMuteConfirmTitle": { "description": "Judul sheet konfirmasi mute Jinye" },
+  "jinyeMuteConfirmBody": "Jinye dari {name} tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.",
+  "@jinyeMuteConfirmBody": {
+    "description": "Isi sheet konfirmasi mute Jinye",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "jinyeMuteConfirmAction": "Bisukan Jinye",
+  "@jinyeMuteConfirmAction": { "description": "CTA konfirmasi mute Jinye" },
+  "jinyeMuteSent": "Jinye author dibisukan",
+  "@jinyeMuteSent": { "description": "Toast sukses mute Jinye" },
+  "jinyeMuteLoginFirst": "Masuk dulu ya untuk membisukan Jinye",
+  "@jinyeMuteLoginFirst": { "description": "Toast wajib login sebelum mute Jinye" },
+  "jinyeMuteSelfDenied": "Kamu tidak bisa membisukan akun sendiri",
+  "@jinyeMuteSelfDenied": { "description": "Toast self-mute ditolak" },
+  "jinyeMuteFailed": "Gagal membisukan Jinye",
+  "@jinyeMuteFailed": { "description": "Toast gagal mute Jinye" },
+  "jinyeUnmuteFailed": "Gagal membuka bisu Jinye",
+  "@jinyeUnmuteFailed": { "description": "Toast gagal unmute Jinye" },
+  "jinyeMuteListFailed": "Gagal memuat daftar bisu Jinye",
+  "@jinyeMuteListFailed": { "description": "Error muat list mute Jinye" },
+  "jinyeMuteAction": "Bisukan Jinye",
+  "@jinyeMuteAction": { "description": "Label tombol mute di detail Jinye" },
+  "settingsMutedJinyeUsers": "Jinye dibisukan",
+  "@settingsMutedJinyeUsers": { "description": "Tile pengaturan daftar mute Jinye" },
+  "settingsMutedJinyeUsersTitle": "Jinye dibisukan",
+  "@settingsMutedJinyeUsersTitle": { "description": "Judul halaman daftar mute Jinye" },
+  "settingsMutedJinyeUsersEmpty": "Belum ada author Jinye yang kamu bisukan",
+  "@settingsMutedJinyeUsersEmpty": { "description": "Empty state daftar mute Jinye" },
+  "settingsMutedJinyeUsersUnmute": "Buka bisu",
+  "@settingsMutedJinyeUsersUnmute": { "description": "Tombol unmute di settings" },
+  "settingsMutedJinyeUsersUnmuted": "Bisu Jinye dibuka",
+  "@settingsMutedJinyeUsersUnmuted": { "description": "Toast sukses unmute Jinye" }
 }

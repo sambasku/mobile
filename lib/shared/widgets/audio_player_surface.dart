@@ -22,9 +22,11 @@ class AudioPlayerSurface extends StatelessWidget {
     required this.duration,
     required this.onTap,
     this.timeLabel,
+    this.timeLabelWidget,
     this.trailing,
     this.progressSemanticsLabel,
     this.onSeek,
+    this.progressBarWidget,
   });
 
   final String semanticsLabel;
@@ -38,17 +40,25 @@ class AudioPlayerSurface extends StatelessWidget {
   final Duration duration;
   final VoidCallback onTap;
   final String? timeLabel;
+  final Widget? timeLabelWidget;
   final Widget? trailing;
   final String? progressSemanticsLabel;
   final ValueChanged<double>? onSeek;
+  final Widget? progressBarWidget;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final disableAnim = MediaQuery.disableAnimationsOf(context);
-    final iconColor = isError ? theme.colors.error : theme.colors.primary;
+    final iconColor = isError
+        ? theme.colors.error
+        : isLoading
+        ? theme.colors.mutedForeground.withValues(alpha: 0.45)
+        : theme.colors.primary;
     final icon = isError
         ? FLucideIcons.circleAlert
+        : isLoading
+        ? FLucideIcons.play
         : isPlaying
         ? FLucideIcons.pause
         : FLucideIcons.play;
@@ -88,17 +98,12 @@ class AudioPlayerSurface extends StatelessWidget {
                                   child: child,
                                 ),
                               ),
-                          child: isLoading
-                              ? const FCircularProgress(
-                                  key: ValueKey('loading'),
-                                  size: .xs,
-                                )
-                              : Icon(
-                                  icon,
-                                  key: ValueKey(icon),
-                                  size: 18,
-                                  color: iconColor,
-                                ),
+                          child: Icon(
+                            icon,
+                            key: ValueKey<Object>(icon),
+                            size: 18,
+                            color: iconColor,
+                          ),
                         ),
                       ),
                     ),
@@ -110,10 +115,8 @@ class AudioPlayerSurface extends StatelessWidget {
                             : const Duration(milliseconds: 160),
                         switchInCurve: Curves.easeOut,
                         switchOutCurve: Curves.easeIn,
-                        transitionBuilder: (child, animation) => FadeTransition(
-                          opacity: animation,
-                          child: child,
-                        ),
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(opacity: animation, child: child),
                         child: Text(
                           label,
                           key: ValueKey<String>(label),
@@ -121,15 +124,18 @@ class AudioPlayerSurface extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.typography.body.xs.copyWith(
                             fontWeight: FontWeight.w600,
+                            color: isLoading
+                                ? theme.colors.mutedForeground
+                                : null,
                           ),
                         ),
                       ),
                     ),
-                    if (trailing != null) ...[
-                      const Gap(4),
-                      trailing!,
-                    ],
-                    if (timeLabel != null && timeLabel!.isNotEmpty) ...[
+                    if (trailing != null) ...[const Gap(4), trailing!],
+                    if (timeLabelWidget != null) ...[
+                      const Gap(6),
+                      timeLabelWidget!,
+                    ] else if (timeLabel != null && timeLabel!.isNotEmpty) ...[
                       const Gap(6),
                       AnimatedSwitcher(
                         duration: disableAnim
@@ -170,23 +176,28 @@ class AudioPlayerSurface extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Gap(6),
-                  SmoothAudioProgressBar(
-                    position: position,
-                    duration: duration,
-                    isPlaying: isPlaying,
-                    color: theme.colors.primary,
-                    trackColor:
-                        theme.colors.mutedForeground.withValues(alpha: 0.25),
-                    enabled: seekEnabled,
-                    semanticsLabel: progressSemanticsLabel,
-                    onSeek: onSeek,
+                  RepaintBoundary(
+                    child:
+                        progressBarWidget ??
+                        TickerMode(
+                          enabled: true,
+                          child: SmoothAudioProgressBar(
+                            position: position,
+                            duration: duration,
+                            isPlaying: isPlaying,
+                            color: theme.colors.primary,
+                            trackColor: theme.colors.mutedForeground.withValues(
+                              alpha: 0.25,
+                            ),
+                            enabled: seekEnabled,
+                            semanticsLabel: progressSemanticsLabel,
+                            onSeek: onSeek,
+                          ),
+                        ),
                   ),
                 ],
               ),
-              secondChild: const SizedBox(
-                width: double.infinity,
-                height: 0,
-              ),
+              secondChild: const SizedBox(width: double.infinity, height: 0),
             ),
           ],
         ),
