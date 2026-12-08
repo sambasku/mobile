@@ -158,7 +158,7 @@ class JinyeCircleRingFrame extends StatelessWidget {
               ),
             ),
           ),
-          if (onlineDot != null) onlineDot!,
+          ?onlineDot,
           if (showAddBadge && addTopLeft != null)
             Positioned(
               left: addTopLeft.dx,

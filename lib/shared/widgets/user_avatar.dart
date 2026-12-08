@@ -169,7 +169,6 @@ class _OnlineAvatar extends ConsumerWidget {
           selfUserId: auth?.userId,
           selfUsername: auth?.username,
         );
-    final theme = context.theme;
     return Stack(
       clipBehavior: Clip.none,
       children: [

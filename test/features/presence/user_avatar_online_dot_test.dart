@@ -144,8 +144,6 @@ void main() {
     expect(find.text('Sedang online'), findsNothing);
     expect(find.bySemanticsLabel('Sedang online'), findsOneWidget);
 
-    const avatarSize = 72.0;
-    final extent = avatarSize;
     final dot = tester.getRect(find.byKey(ProfileIdentityHeader.onlinePresenceKey));
     final avatar = tester.getRect(find.byType(UserAvatar));
     expect(

@@ -60,7 +60,7 @@ class VoiceParticipantAvatar extends StatelessWidget {
     }
     if (canOpenProfile) {
       semanticsLabel = [
-        if (semanticsLabel != null) semanticsLabel,
+        ?semanticsLabel,
         l10n.voiceAvatarOpenProfile(name),
       ].join('. ');
     }

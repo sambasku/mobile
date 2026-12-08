@@ -6,7 +6,6 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../presence/presentation/online_presence_provider.dart';
 import '../../data/jinye_providers.dart';

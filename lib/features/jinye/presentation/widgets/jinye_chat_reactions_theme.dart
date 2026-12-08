@@ -1,3 +1,6 @@
+// flutter_chat_reactions baca Theme.of dari package:flutter/material.dart
+// (_InheritedTheme beda dari material_ui). Host wajib SDK Material.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' as material;
 import 'package:flutter_chat_reactions/flutter_chat_reactions.dart';
 import 'package:forui/forui.dart';
