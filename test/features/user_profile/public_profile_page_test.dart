@@ -191,7 +191,9 @@ void main() {
       find.descendant(of: chips, matching: find.text('Semua')),
       findsOneWidget,
     );
-    await tester.pumpAndSettle();
+    // Jangan pumpAndSettle: assert sudah lengkap. Presence heartbeat /
+    // skeleton shimmer bisa berdenyut terus saat online.
+    await tester.pump();
   });
 
   testWidgets('chips full-bleed: tepi kiri viewport, bukan digeser childPad', (

@@ -14,7 +14,6 @@ import '../../../../core/services/rate_limit_device_id.dart';
 import '../../../../shared/providers/thread_audio_player_provider.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/voice_repository.dart';
-import '../../data/voice_rtc_configuration.dart';
 import '../voice_participant_metadata.dart';
 import '../voice_presence_gate.dart';
 import '../voice_room_sfx.dart';
@@ -421,36 +420,9 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
           unawaited(_onUnexpectedDisconnect());
         });
 
-      final turnResolved =
-          await ref.read(voiceRepositoryProvider).resolveTurnCredentials();
-      if (!ref.mounted) return;
-      TurnCredentials? turn;
-      VoiceFailure? turnFailure;
-      turnResolved.match((f) => turnFailure = f, (t) => turn = t);
-      if (turnFailure != null || turn == null) {
-        state = state.copyWith(
-          phase: VoiceRoomPhase.error,
-          errorMessage: turnFailure?.message ?? l10n.voiceJoinFailed,
-          errorCode: turnFailure?.errorCode ?? 'TURN_UNAVAILABLE',
-        );
-        _trackVoiceEvent(
-          VoiceRoomEventKind.joinFailed,
-          errorCode: turnFailure?.errorCode ?? 'TURN_UNAVAILABLE',
-          detail: turnFailure?.message,
-        );
-        return;
-      }
-
-      if (kDebugMode) {
-        debugPrint(
-          'VoiceRoom ICE: TURN urls=${turn!.urls.length} relay-only',
-        );
-      }
-
-      final connectOptions = ConnectOptions(
-        autoSubscribe: true,
-        rtcConfiguration: buildVoiceRtcConfiguration(turn!),
-      );
+      // TURN datang dari LiveKit signaling (embedded coturn). Jangan inject
+      // iceServers manual / panggil /voice/turn-creds.
+      const connectOptions = ConnectOptions(autoSubscribe: true);
 
       await room.prepareConnection(url, jwt);
       await room

@@ -483,10 +483,13 @@ class _ProfileOnlineHeartbeatState extends ConsumerState<_ProfileOnlineHeartbeat
   @override
   void initState() {
     super.initState();
+    // Jangan repeat di sini: widget sering mount saat user offline
+    // (onlinePresenceRing:true) dan return shrink - ticker jalan terus
+    // membuat pumpAndSettle di test hang.
     _beat = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1600),
-    )..repeat();
+    );
     const ease = Curves.easeInOut;
     _scale = TweenSequence<double>([
       TweenSequenceItem(
@@ -523,7 +526,10 @@ class _ProfileOnlineHeartbeatState extends ConsumerState<_ProfileOnlineHeartbeat
   Widget build(BuildContext context) {
     final id = widget.userId?.trim() ?? '';
     final handle = widget.username?.trim() ?? '';
-    if (id.isEmpty && handle.isEmpty) return const SizedBox.shrink();
+    if (id.isEmpty && handle.isEmpty) {
+      if (_beat.isAnimating) _beat.stop();
+      return const SizedBox.shrink();
+    }
 
     final auth = ref.watch(authStatusProvider).value;
     final online = ref
@@ -534,7 +540,11 @@ class _ProfileOnlineHeartbeatState extends ConsumerState<_ProfileOnlineHeartbeat
           selfUserId: auth?.userId,
           selfUsername: auth?.username,
         );
-    if (!online) return const SizedBox.shrink();
+    if (!online) {
+      if (_beat.isAnimating) _beat.stop();
+      return const SizedBox.shrink();
+    }
+    if (!_beat.isAnimating) _beat.repeat();
 
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
