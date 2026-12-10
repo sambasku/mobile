@@ -14527,17 +14527,47 @@ abstract class AppLocalizations {
   /// **'Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.'**
   String get karyaFormEditHint;
 
-  /// CTA unggah cover lagu saat belum ada file
+  /// CTA unggah cover lagu saat belum ada file (legacy key)
   ///
   /// In id, this message translates to:
-  /// **'Upload cover'**
+  /// **'Tambah cover'**
   String get karyaFormUploadCoverMusic;
 
-  /// CTA unggah poster film saat belum ada file
+  /// CTA unggah poster film saat belum ada file (legacy key)
   ///
   /// In id, this message translates to:
-  /// **'Upload poster'**
+  /// **'Tambah poster'**
   String get karyaFormUploadCoverFilm;
+
+  /// CTA dashed di detail/form saat lagu belum punya cover
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah cover'**
+  String get karyaCoverCtaAddMusic;
+
+  /// CTA dashed di detail/form saat film belum punya poster
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah poster'**
+  String get karyaCoverCtaAddFilm;
+
+  /// Judul halaman khusus unggah cover/poster karya
+  ///
+  /// In id, this message translates to:
+  /// **'Usulkan sampul'**
+  String get karyaCoverPageTitle;
+
+  /// Hint body halaman cover-only
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.'**
+  String get karyaCoverPageHint;
+
+  /// Error sheet bila submit cover-only tanpa gambar siap
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih cover atau poster dulu ya'**
+  String get karyaCoverSubmitNeedImage;
 
   /// Hint section tautan akses di form edit
   ///

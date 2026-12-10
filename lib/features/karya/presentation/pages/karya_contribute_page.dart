@@ -73,6 +73,7 @@ class KaryaContributePage extends ConsumerStatefulWidget {
     this.slug,
     this.prefillCreditName,
     this.prefillKind,
+    this.coverOnly = false,
   });
 
   final String? karyaId;
@@ -81,6 +82,9 @@ class KaryaContributePage extends ConsumerStatefulWidget {
   /// Prefill dari profil kreator (usul karya baru).
   final String? prefillCreditName;
   final String? prefillKind;
+
+  /// Halaman khusus sampul: body cover + footer Kirim usulan saja.
+  final bool coverOnly;
 
   @override
   ConsumerState<KaryaContributePage> createState() =>
@@ -104,8 +108,12 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
 
   bool get _isEdit => widget.karyaId != null && widget.karyaId!.isNotEmpty;
 
+  bool get _coverOnly => widget.coverOnly && _isEdit;
+
   @override
-  String get draftKey => 'karya:${widget.karyaId ?? widget.slug ?? 'new'}';
+  String get draftKey => _coverOnly
+      ? 'karya:cover:${widget.karyaId ?? widget.slug}'
+      : 'karya:${widget.karyaId ?? widget.slug ?? 'new'}';
 
   @override
   bool get draftHasContent => captureDraft().hasContent;
@@ -408,7 +416,11 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     unawaited(loadLocalDraft());
     Future<void>.microtask(() {
       if (!mounted) return;
-      unawaited(AnalyticsService.instance.logKaryaContributeOpen());
+      unawaited(
+        AnalyticsService.instance.logKaryaContributeOpen(
+          mode: _coverOnly ? 'cover' : 'full',
+        ),
+      );
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -762,7 +774,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           'kind': 'new',
           'payload': payload,
         });
-        unawaited(AnalyticsService.instance.logKaryaContributeSubmit());
+        unawaited(
+          AnalyticsService.instance.logKaryaContributeSubmit(mode: 'full'),
+        );
         await commitLocalDraft();
         if (!mounted) return;
         // Invalidate sebelum navigate supaya daftar usulan memuat item baru.
@@ -831,6 +845,13 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       return;
     }
     if (_coverBlocksSubmit(l10n)) return;
+    if (_coverOnly && _readyCoverUrl() == null) {
+      await showAppErrorSheet(
+        context,
+        message: l10n.karyaCoverSubmitNeedImage,
+      );
+      return;
+    }
     final trailerRaw = _trailerUrl.text.trim();
     if (kind == 'film' &&
         trailerRaw.isNotEmpty &&
@@ -864,10 +885,18 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         'karya_id': widget.karyaId,
         'payload': payload,
       });
-      unawaited(AnalyticsService.instance.logKaryaContributeSubmit());
+        unawaited(
+          AnalyticsService.instance.logKaryaContributeSubmit(
+            mode: _coverOnly ? 'cover' : 'full',
+          ),
+        );
       await commitLocalDraft();
       if (!mounted) return;
       ref.invalidate(karyaMineProvider);
+      final coverSlug = widget.slug?.trim() ?? '';
+      if (_coverOnly && coverSlug.isNotEmpty) {
+        ref.invalidate(karyaBySlugProvider(coverSlug));
+      }
       context.pop();
       showFToast(context: context, title: Text(l10n.karyaProposeSuccess));
     } catch (error) {
@@ -982,7 +1011,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       }
     }
 
-    final headerTitle = _isEdit
+    final headerTitle = _coverOnly
+        ? l10n.karyaCoverPageTitle
+        : _isEdit
         ? l10n.karyaProposeEdit
         : (_kind == 'film'
               ? l10n.karyaContributeFilm
@@ -994,7 +1025,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         title: Text(headerTitle),
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
         suffixes: [
-          if (draftHasContent)
+          if (!_coverOnly && draftHasContent)
             Tooltip(
               message: l10n.contributeFormResetTooltip,
               child: FHeaderAction(
@@ -1020,10 +1051,28 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       child: ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
-          if (_isEdit) ..._editFields(l10n) else ..._quickFields(l10n),
+          if (_coverOnly)
+            ..._coverOnlyFields(l10n)
+          else if (_isEdit)
+            ..._editFields(l10n)
+          else
+            ..._quickFields(l10n),
         ],
       ),
     );
+  }
+
+  List<Widget> _coverOnlyFields(AppLocalizations l10n) {
+    return [
+      Text(
+        l10n.karyaCoverPageHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+        ),
+      ),
+      const Gap(16),
+      _coverField(l10n),
+    ];
   }
 
   List<Widget> _quickFields(AppLocalizations l10n) {

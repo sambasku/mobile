@@ -6,6 +6,7 @@ import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/empty_image_cta_slot.dart';
 import '../../domain/karya.dart';
 import 'karya_film_format.dart';
 import 'karya_media_frame.dart';
@@ -19,6 +20,7 @@ class KaryaFilmStage extends StatelessWidget {
     this.onWatch,
     this.trailerLabel,
     this.onTrailer,
+    this.onAddCover,
   });
 
   final KaryaEntry item;
@@ -34,6 +36,9 @@ class KaryaFilmStage extends StatelessWidget {
 
   /// Buka tautan trailer. Null = tombol trailer disembunyikan.
   final VoidCallback? onTrailer;
+
+  /// CTA poster kosong (pola lemma). Null = icon clapperboard saja.
+  final VoidCallback? onAddCover;
 
   static const double _posterWidth = 140;
   static const double _posterHeight = 210;
@@ -58,6 +63,8 @@ class KaryaFilmStage extends StatelessWidget {
               coverUrl: item.coverUrl,
               width: _posterWidth,
               height: _posterHeight,
+              addLabel: l10n.karyaCoverCtaAddFilm,
+              onAddCover: onAddCover,
             ),
             const Gap(12),
             Expanded(
@@ -164,41 +171,59 @@ class _PosterArt extends StatelessWidget {
     required this.coverUrl,
     required this.width,
     required this.height,
+    required this.addLabel,
+    this.onAddCover,
   });
 
   final String? coverUrl;
   final double width;
   final double height;
+  final String addLabel;
+  final VoidCallback? onAddCover;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final url = (coverUrl ?? '').trim();
+    if (url.isEmpty) {
+      if (onAddCover != null) {
+        return EmptyImageCtaSlot(
+          width: width,
+          height: height,
+          label: addLabel,
+          onPress: onAddCover!,
+          iconSize: 32,
+          labelFontSize: 12,
+        );
+      }
+      return KaryaMediaFrame(
+        width: width,
+        height: height,
+        child: Center(
+          child: Icon(
+            FLucideIcons.clapperboard,
+            size: 36,
+            color: theme.colors.primary,
+          ),
+        ),
+      );
+    }
     final art = KaryaMediaFrame(
       width: width,
       height: height,
-      child: url.isEmpty
-          ? Center(
-              child: Icon(
-                FLucideIcons.clapperboard,
-                size: 36,
-                color: theme.colors.primary,
-              ),
-            )
-          : CachedNetworkImageWithFallback(
-              imageUrl: displayImageUrl(url, width: 256) ?? url,
-              fallbackUrl: url,
-              fit: BoxFit.cover,
-              fallback: Center(
-                child: Icon(
-                  FLucideIcons.clapperboard,
-                  size: 36,
-                  color: theme.colors.primary,
-                ),
-              ),
-            ),
+      child: CachedNetworkImageWithFallback(
+        imageUrl: displayImageUrl(url, width: 256) ?? url,
+        fallbackUrl: url,
+        fit: BoxFit.cover,
+        fallback: Center(
+          child: Icon(
+            FLucideIcons.clapperboard,
+            size: 36,
+            color: theme.colors.primary,
+          ),
+        ),
+      ),
     );
-    if (url.isEmpty) return art;
     return GestureDetector(
       onTap: () => showImagePreview(context, urls: [url]),
       child: art,

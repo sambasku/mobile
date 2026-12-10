@@ -6416,13 +6416,33 @@
   "@karyaFormEditHint": {
     "description": "Intro form usulan perbaikan karya"
   },
-  "karyaFormUploadCoverMusic": "Upload cover",
+  "karyaFormUploadCoverMusic": "Tambah cover",
   "@karyaFormUploadCoverMusic": {
-    "description": "CTA unggah cover lagu saat belum ada file"
+    "description": "CTA unggah cover lagu saat belum ada file (legacy key)"
   },
-  "karyaFormUploadCoverFilm": "Upload poster",
+  "karyaFormUploadCoverFilm": "Tambah poster",
   "@karyaFormUploadCoverFilm": {
-    "description": "CTA unggah poster film saat belum ada file"
+    "description": "CTA unggah poster film saat belum ada file (legacy key)"
+  },
+  "karyaCoverCtaAddMusic": "Tambah cover",
+  "@karyaCoverCtaAddMusic": {
+    "description": "CTA dashed di detail/form saat lagu belum punya cover"
+  },
+  "karyaCoverCtaAddFilm": "Tambah poster",
+  "@karyaCoverCtaAddFilm": {
+    "description": "CTA dashed di detail/form saat film belum punya poster"
+  },
+  "karyaCoverPageTitle": "Usulkan sampul",
+  "@karyaCoverPageTitle": {
+    "description": "Judul halaman khusus unggah cover/poster karya"
+  },
+  "karyaCoverPageHint": "Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.",
+  "@karyaCoverPageHint": {
+    "description": "Hint body halaman cover-only"
+  },
+  "karyaCoverSubmitNeedImage": "Pilih cover atau poster dulu ya",
+  "@karyaCoverSubmitNeedImage": {
+    "description": "Error sheet bila submit cover-only tanpa gambar siap"
   },
   "karyaFormAccessSectionHint": "Link tempat orang dengar, tonton, atau beli karya ini (https).",
   "@karyaFormAccessSectionHint": {

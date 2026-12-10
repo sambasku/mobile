@@ -126,6 +126,24 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
     launchExternalUrl(uri);
   }
 
+  void _openAddCover() {
+    final authed = ref.read(authStatusProvider).value?.isAuth ?? false;
+    unawaited(
+      AnalyticsService.instance.logKaryaCoverCtaTap(slug: widget.slug),
+    );
+    if (!authed) {
+      context.push('/login');
+      return;
+    }
+    context.push(
+      KaryaRouter.contributePath(
+        karyaId: item.id,
+        slug: widget.slug,
+        coverOnly: true,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -172,6 +190,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
               onListen: primary == null
                   ? null
                   : () => _openAccessLink(Uri.parse(primary.url), 'listen'),
+              onAddCover: _openAddCover,
             ),
             if (description.isNotEmpty) ...[
               const Gap(16),
@@ -186,6 +205,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
               onWatch: watch == null
                   ? null
                   : () => _openAccessLink(Uri.parse(watch.url), 'watch'),
+              onAddCover: _openAddCover,
               trailerLabel:
                   trailer == null ? null : _accessCtaLabel(l10n, trailer),
               onTrailer: trailer == null

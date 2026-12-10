@@ -154,6 +154,7 @@ static const localeChosen = 'locale_chosen';
   static const karyaListOpen = 'karya_list_open';
   static const karyaContributeOpen = 'karya_contribute_open';
   static const karyaContributeSubmit = 'karya_contribute_submit';
+  static const karyaCoverCtaTap = 'karya_cover_cta_tap';
   static const usulanKaryaOpen = 'usulan_karya_open';
 
   static const pantunFeedOpen = 'pantun_feed_open';
@@ -626,11 +627,18 @@ class AnalyticsService {
 
   Future<void> logKaryaListOpen() => log(AnalyticsEvents.karyaListOpen);
 
-  Future<void> logKaryaContributeOpen() =>
-      log(AnalyticsEvents.karyaContributeOpen);
+  Future<void> logKaryaContributeOpen({String mode = 'full'}) => log(
+        AnalyticsEvents.karyaContributeOpen,
+        params: {'mode': mode},
+      );
 
-  Future<void> logKaryaContributeSubmit() =>
-      log(AnalyticsEvents.karyaContributeSubmit);
+  Future<void> logKaryaContributeSubmit({String mode = 'full'}) => log(
+        AnalyticsEvents.karyaContributeSubmit,
+        params: {'mode': mode},
+      );
+
+  Future<void> logKaryaCoverCtaTap({required String slug}) =>
+      log(AnalyticsEvents.karyaCoverCtaTap, params: {'slug': slug});
 
   Future<void> logUsulanKaryaOpen() => log(AnalyticsEvents.usulanKaryaOpen);
 

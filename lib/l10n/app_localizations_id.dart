@@ -8149,10 +8149,26 @@ class AppLocalizationsId extends AppLocalizations {
       'Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.';
 
   @override
-  String get karyaFormUploadCoverMusic => 'Upload cover';
+  String get karyaFormUploadCoverMusic => 'Tambah cover';
 
   @override
-  String get karyaFormUploadCoverFilm => 'Upload poster';
+  String get karyaFormUploadCoverFilm => 'Tambah poster';
+
+  @override
+  String get karyaCoverCtaAddMusic => 'Tambah cover';
+
+  @override
+  String get karyaCoverCtaAddFilm => 'Tambah poster';
+
+  @override
+  String get karyaCoverPageTitle => 'Usulkan sampul';
+
+  @override
+  String get karyaCoverPageHint =>
+      'Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.';
+
+  @override
+  String get karyaCoverSubmitNeedImage => 'Pilih cover atau poster dulu ya';
 
   @override
   String get karyaFormAccessSectionHint =>
@@ -25661,10 +25677,26 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.';
 
   @override
-  String get karyaFormUploadCoverMusic => 'Upload cover';
+  String get karyaFormUploadCoverMusic => 'Tambah cover';
 
   @override
-  String get karyaFormUploadCoverFilm => 'Upload poster';
+  String get karyaFormUploadCoverFilm => 'Tambah poster';
+
+  @override
+  String get karyaCoverCtaAddMusic => 'Tambah cover';
+
+  @override
+  String get karyaCoverCtaAddFilm => 'Tambah poster';
+
+  @override
+  String get karyaCoverPageTitle => 'Usulkan sampul';
+
+  @override
+  String get karyaCoverPageHint =>
+      'Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.';
+
+  @override
+  String get karyaCoverSubmitNeedImage => 'Pilih cover atau poster dulu ya';
 
   @override
   String get karyaFormAccessSectionHint =>
