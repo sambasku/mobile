@@ -53,6 +53,7 @@ void main() {
       primaryUrl: 'https://open.spotify.com/track/abc',
       listenLabel: 'Dengarkan',
       watchLabel: 'Tonton',
+      readLabel: 'Baca',
     );
     expect(links, hasLength(1));
     expect(links!.first['kind'], 'listen');
@@ -66,6 +67,7 @@ void main() {
       primaryUrl: '   ',
       listenLabel: 'Dengarkan',
       watchLabel: 'Tonton',
+      readLabel: 'Baca',
       trailerUrl: 'https://youtube.com/watch?v=nope',
     );
     expect(links, isEmpty);
@@ -86,6 +88,7 @@ void main() {
       primaryUrl: 'https://www.netflix.com/title/1',
       listenLabel: 'Dengarkan',
       watchLabel: 'Tonton',
+      readLabel: 'Baca',
       trailerUrl: 'https://youtube.com/watch?v=abc',
     );
     expect(links, hasLength(2));
@@ -101,10 +104,25 @@ void main() {
       primaryUrl: '',
       listenLabel: 'Dengarkan',
       watchLabel: 'Tonton',
+      readLabel: 'Baca',
       trailerUrl: 'https://youtube.com/watch?v=abc',
     );
     expect(links, hasLength(1));
     expect(links!.single['kind'], 'trailer');
+  });
+
+  test('quickKaryaAccessLinks buku read primary', () {
+    final links = quickKaryaAccessLinks(
+      kind: 'book',
+      primaryUrl: 'https://example.com/baca',
+      listenLabel: 'Dengarkan',
+      watchLabel: 'Tonton',
+      readLabel: 'Baca',
+    );
+    expect(links, hasLength(1));
+    expect(links!.first['kind'], 'read');
+    expect(links.first['is_primary'], isTrue);
+    expect(links.first['label'], 'Baca');
   });
 
   test('quickKaryaAccessLinks null bila URL tidak valid', () {
@@ -114,6 +132,7 @@ void main() {
         primaryUrl: 'bukan-url',
         listenLabel: 'Dengarkan',
         watchLabel: 'Tonton',
+        readLabel: 'Baca',
       ),
       isNull,
     );
@@ -125,6 +144,7 @@ void main() {
       primaryUrl: 'spotify.com/track/1',
       listenLabel: 'Dengarkan',
       watchLabel: 'Tonton',
+      readLabel: 'Baca',
     );
     expect(bare, hasLength(1));
     expect(bare!.single['url'], 'https://spotify.com/track/1');
@@ -134,6 +154,7 @@ void main() {
       primaryUrl: '',
       listenLabel: 'Dengarkan',
       watchLabel: 'Tonton',
+      readLabel: 'Baca',
       trailerUrl: 'http://example.com/trailer',
     );
     expect(httpUpgraded, hasLength(1));
