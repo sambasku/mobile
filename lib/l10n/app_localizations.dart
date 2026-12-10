@@ -15619,6 +15619,18 @@ abstract class AppLocalizations {
   /// **'Belum ada tautan dengar'**
   String get karyaMusicListenEmpty;
 
+  /// Label field pilih tipe film di form usul/edit karya
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis film'**
+  String get karyaFormFilmType;
+
+  /// Placeholder tile jenis film belum dipilih
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jenis film'**
+  String get karyaFormFilmTypePick;
+
   /// Jenis film: feature
   ///
   /// In id, this message translates to:

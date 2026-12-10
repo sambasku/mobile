@@ -405,7 +405,9 @@ Map<String, dynamic> karyaPayloadWire({
   List<Map<String, dynamic>> accessLinks = const [],
   String? description,
   String? coverUrl,
+  String? filmType,
 }) {
+  final filmTypeWire = (filmType ?? '').trim();
   return {
     'title': title,
     'kind': kind,
@@ -426,6 +428,9 @@ Map<String, dynamic> karyaPayloadWire({
         : null),
     'access_links': ?(accessLinks.isNotEmpty ? accessLinks : null),
     'cover_url': ?(coverUrl != null && coverUrl.isNotEmpty ? coverUrl : null),
+    'film_type': ?(kind == 'film' && filmTypeWire.isNotEmpty
+        ? filmTypeWire
+        : null),
   };
 }
 

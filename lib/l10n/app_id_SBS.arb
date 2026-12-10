@@ -3815,6 +3815,14 @@
   "@karyaMusicListenEmpty": {
     "description": "Empty state saat karya musik tanpa tautan akses"
   },
+  "karyaFormFilmType": "Jenis film",
+  "@karyaFormFilmType": {
+    "description": "Label field pilih tipe film di form usul/edit karya"
+  },
+  "karyaFormFilmTypePick": "Pilih jenis film",
+  "@karyaFormFilmTypePick": {
+    "description": "Placeholder tile jenis film belum dipilih"
+  },
   "karyaFilmTypeFeature": "Film panjang",
   "@karyaFilmTypeFeature": {
     "description": "Jenis film: feature"

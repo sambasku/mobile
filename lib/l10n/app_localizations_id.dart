@@ -8732,6 +8732,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaMusicListenEmpty => 'Belum ada tautan dengar';
 
   @override
+  String get karyaFormFilmType => 'Jenis film';
+
+  @override
+  String get karyaFormFilmTypePick => 'Pilih jenis film';
+
+  @override
   String get karyaFilmTypeFeature => 'Film panjang';
 
   @override
@@ -26258,6 +26264,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaMusicListenEmpty => 'Belum ada tautan dengar';
+
+  @override
+  String get karyaFormFilmType => 'Jenis film';
+
+  @override
+  String get karyaFormFilmTypePick => 'Pilih jenis film';
 
   @override
   String get karyaFilmTypeFeature => 'Film panjang';
