@@ -16,6 +16,23 @@ class KaryaCredit {
   final int sortOrder;
 }
 
+/// Groups credits by wire `role`, preserving first-seen role order and
+/// within-group list order.
+List<MapEntry<String, List<KaryaCredit>>> groupKaryaCreditsByRole(
+  List<KaryaCredit> credits,
+) {
+  final order = <String>[];
+  final map = <String, List<KaryaCredit>>{};
+  for (final c in credits) {
+    if (!map.containsKey(c.role)) {
+      order.add(c.role);
+      map[c.role] = [];
+    }
+    map[c.role]!.add(c);
+  }
+  return [for (final role in order) MapEntry(role, map[role]!)];
+}
+
 class KreatorLink {
   const KreatorLink({required this.label, required this.url});
 

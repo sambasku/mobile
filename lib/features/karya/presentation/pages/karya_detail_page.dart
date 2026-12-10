@@ -269,28 +269,31 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
             style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w700),
           ),
           const Gap(8),
-          FTileGroup(
-            children: [
-              for (final credit in item.credits)
-                FTile(
-                  title: Text(credit.nameText),
-                  subtitle: Text(_creditRoleLabel(l10n, item.kind, credit.role)),
-                  suffix: (credit.kreatorSlug ?? '').isEmpty
-                      ? null
-                      : Icon(
-                          FLucideIcons.chevronRight,
-                          size: 16,
-                          color: theme.colors.mutedForeground,
-                        ),
-                  onPress: (credit.kreatorSlug ?? '').isEmpty
-                      ? null
-                      : () => context.push(
-                            KaryaRouter.kreatorPath(credit.kreatorSlug!),
+          for (final entry in groupKaryaCreditsByRole(item.credits)) ...[
+            FTileGroup(
+              label: Text(_creditRoleLabel(l10n, item.kind, entry.key)),
+              children: [
+                for (final credit in entry.value)
+                  FTile(
+                    title: Text(credit.nameText),
+                    suffix: (credit.kreatorSlug ?? '').isEmpty
+                        ? null
+                        : Icon(
+                            FLucideIcons.chevronRight,
+                            size: 16,
+                            color: theme.colors.mutedForeground,
                           ),
-                ),
-            ],
-          ),
-          const Gap(18),
+                    onPress: (credit.kreatorSlug ?? '').isEmpty
+                        ? null
+                        : () => context.push(
+                              KaryaRouter.kreatorPath(credit.kreatorSlug!),
+                            ),
+                  ),
+              ],
+            ),
+            const Gap(8),
+          ],
+          const Gap(10),
           Text(
             l10n.karyaAccess,
             style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w700),
