@@ -8738,7 +8738,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormFilmTypePick => 'Pilih jenis film';
 
   @override
-  String get karyaFilmTypeFeature => 'Film panjang';
+  String get karyaFilmTypeFeature => 'Film';
 
   @override
   String get karyaFilmTypeShort => 'Film pendek';
@@ -26272,7 +26272,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormFilmTypePick => 'Pilih jenis film';
 
   @override
-  String get karyaFilmTypeFeature => 'Film panjang';
+  String get karyaFilmTypeFeature => 'Film';
 
   @override
   String get karyaFilmTypeShort => 'Film pendek';

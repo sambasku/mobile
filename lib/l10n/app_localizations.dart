@@ -15631,10 +15631,10 @@ abstract class AppLocalizations {
   /// **'Pilih jenis film'**
   String get karyaFormFilmTypePick;
 
-  /// Jenis film: feature
+  /// Jenis film: feature (film panjang / feature)
   ///
   /// In id, this message translates to:
-  /// **'Film panjang'**
+  /// **'Film'**
   String get karyaFilmTypeFeature;
 
   /// Jenis film: short

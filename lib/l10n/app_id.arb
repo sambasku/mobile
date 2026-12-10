@@ -6781,9 +6781,9 @@
   "@karyaFormFilmTypePick": {
     "description": "Placeholder tile jenis film belum dipilih"
   },
-  "karyaFilmTypeFeature": "Film panjang",
+  "karyaFilmTypeFeature": "Film",
   "@karyaFilmTypeFeature": {
-    "description": "Jenis film: feature"
+    "description": "Jenis film: feature (film panjang / feature)"
   },
   "karyaFilmTypeShort": "Film pendek",
   "@karyaFilmTypeShort": {
