@@ -15574,8 +15574,26 @@ abstract class AppLocalizations {
   /// Hint field tautan baca form cepat buku
   ///
   /// In id, this message translates to:
-  /// **'Opsional - tautan https tempat membaca (toko, perpustakaan, dll)'**
+  /// **'Opsional - tautan https tempat membaca (perpustakaan digital, dll)'**
   String get karyaFormReadUrlHint;
+
+  /// Label field tautan beli di form usul buku
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan beli'**
+  String get karyaFormBuyUrl;
+
+  /// Hint field tautan beli form cepat buku
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional - tautan https toko atau marketplace'**
+  String get karyaFormBuyUrlHint;
+
+  /// Picker Baca atau Beli untuk tautan primer buku
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis tautan'**
+  String get karyaFormBookAccessKind;
 
   /// Error saat URL dengar, tonton, atau trailer di form karya tidak valid
   ///
@@ -15793,11 +15811,11 @@ abstract class AppLocalizations {
   /// **'Lainnya'**
   String get karyaBookTypeOther;
 
-  /// Empty state saat karya buku tanpa tautan akses
+  /// Empty state saat karya buku tanpa tautan akses stage
   ///
   /// In id, this message translates to:
-  /// **'Belum ada tautan baca'**
-  String get karyaBookReadEmpty;
+  /// **'Belum ada tautan baca atau beli'**
+  String get karyaBookAccessEmpty;
 
   /// No description provided for @exploreCategoryAcara.
   ///

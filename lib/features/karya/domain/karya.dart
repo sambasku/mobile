@@ -265,13 +265,16 @@ class KaryaEntry {
     return null;
   }
 
-  /// Tautan baca buku: primary `read`, else first `read`, else non-trailer.
-  KaryaAccessLink? get readAccess {
+  static bool _isBookStageKind(String kind) =>
+      kind == 'read' || kind == 'buy';
+
+  /// CTA stage buku: primary `read`/`buy`, else first `read`/`buy`, else non-trailer.
+  KaryaAccessLink? get bookStageAccess {
     for (final link in accessLinks) {
-      if (link.isPrimary && link.kind == 'read') return link;
+      if (link.isPrimary && _isBookStageKind(link.kind)) return link;
     }
     for (final link in accessLinks) {
-      if (link.kind == 'read') return link;
+      if (_isBookStageKind(link.kind)) return link;
     }
     for (final link in accessLinks) {
       if (link.isPrimary && link.kind != 'trailer') return link;
@@ -288,15 +291,15 @@ class KaryaEntry {
     return accessLinks.where((l) => !l.isPrimary && l.url != primary.url).toList();
   }
 
-  /// Tautan akses di list bawah stage: selain CTA tonton + trailer (+ baca).
+  /// Tautan akses di list bawah stage: selain CTA tonton + trailer (+ baca/beli).
   List<KaryaAccessLink> get accessLinksBeyondStageCtas {
     final watchUrl = watchAccess?.url;
     final trailerUrl = trailerAccess?.url;
-    final readUrl = readAccess?.url;
+    final bookUrl = bookStageAccess?.url;
     return accessLinks
         .where(
           (l) =>
-              l.url != watchUrl && l.url != trailerUrl && l.url != readUrl,
+              l.url != watchUrl && l.url != trailerUrl && l.url != bookUrl,
         )
         .toList();
   }

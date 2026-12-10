@@ -11,23 +11,27 @@ import '../../domain/karya.dart';
 import 'karya_film_format.dart';
 import 'karya_media_frame.dart';
 
-/// Identitas atas detail karya buku - cover 2:3 + judul, CTA baca.
+/// Identitas atas detail karya buku - cover 2:3 + judul, CTA baca/beli.
 class KaryaBookStage extends StatelessWidget {
   const KaryaBookStage({
     super.key,
     required this.item,
-    this.readLabel,
-    this.onRead,
+    this.ctaLabel,
+    this.ctaKind,
+    this.onCta,
     this.onAddCover,
   });
 
   final KaryaEntry item;
 
-  /// Label CTA baca. Null = belum ada tautan baca.
-  final String? readLabel;
+  /// Label CTA (Baca / Beli / teks tautan). Null = belum ada tautan.
+  final String? ctaLabel;
 
-  /// Buka tautan baca luar app. Null = tombol baca disembunyikan.
-  final VoidCallback? onRead;
+  /// Kind tautan CTA (`read` / `buy` / lain) untuk ikon.
+  final String? ctaKind;
+
+  /// Buka tautan luar app. Null = tombol CTA disembunyikan.
+  final VoidCallback? onCta;
 
   /// CTA cover kosong (pola lemma). Null = icon buku saja.
   final VoidCallback? onAddCover;
@@ -41,7 +45,8 @@ class KaryaBookStage extends StatelessWidget {
     final theme = context.theme;
     final author = karyaPrimaryAuthorName(item.credits);
     final meta = _metaLine(l10n);
-    final canRead = onRead != null && (readLabel ?? '').trim().isNotEmpty;
+    final canOpen = onCta != null && (ctaLabel ?? '').trim().isNotEmpty;
+    final ctaIcon = ctaKind == 'buy' ? FLucideIcons.shoppingBag : FLucideIcons.bookOpen;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -99,16 +104,16 @@ class KaryaBookStage extends StatelessWidget {
           ),
         ],
         const Gap(12),
-        if (canRead)
+        if (canOpen)
           FButton(
             size: .sm,
-            onPress: onRead,
-            prefix: const Icon(FLucideIcons.bookOpen),
-            child: Text(readLabel!.trim()),
+            onPress: onCta,
+            prefix: Icon(ctaIcon),
+            child: Text(ctaLabel!.trim()),
           )
         else
           Text(
-            l10n.karyaBookReadEmpty,
+            l10n.karyaBookAccessEmpty,
             style: theme.typography.body.xs.copyWith(
               color: theme.colors.mutedForeground,
             ),

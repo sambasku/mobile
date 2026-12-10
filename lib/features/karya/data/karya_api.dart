@@ -451,6 +451,9 @@ List<Map<String, dynamic>>? quickKaryaAccessLinks({
   required String listenLabel,
   required String watchLabel,
   required String readLabel,
+  required String buyLabel,
+  /// Buku: `read` (default) atau `buy`. Diabaikan untuk kind lain.
+  String bookAccessKind = 'read',
   String trailerUrl = '',
 }) {
   final links = <Map<String, dynamic>>[];
@@ -458,14 +461,15 @@ List<Map<String, dynamic>>? quickKaryaAccessLinks({
   if (primary.isNotEmpty) {
     final normalized = normalizeHttpsUrl(primary);
     if (normalized == null) return null;
+    final bookKind = bookAccessKind == 'buy' ? 'buy' : 'read';
     final accessKind = switch (kind) {
       'film' => 'watch',
-      'book' => 'read',
+      'book' => bookKind,
       _ => 'listen',
     };
     final label = switch (kind) {
       'film' => watchLabel,
-      'book' => readLabel,
+      'book' => bookKind == 'buy' ? buyLabel : readLabel,
       _ => listenLabel,
     };
     links.add({

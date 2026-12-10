@@ -8710,7 +8710,17 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFormReadUrlHint =>
-      'Opsional - tautan https tempat membaca (toko, perpustakaan, dll)';
+      'Opsional - tautan https tempat membaca (perpustakaan digital, dll)';
+
+  @override
+  String get karyaFormBuyUrl => 'Tautan beli';
+
+  @override
+  String get karyaFormBuyUrlHint =>
+      'Opsional - tautan https toko atau marketplace';
+
+  @override
+  String get karyaFormBookAccessKind => 'Jenis tautan';
 
   @override
   String get karyaFormAccessUrlInvalid =>
@@ -8825,7 +8835,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaBookTypeOther => 'Lainnya';
 
   @override
-  String get karyaBookReadEmpty => 'Belum ada tautan baca';
+  String get karyaBookAccessEmpty => 'Belum ada tautan baca atau beli';
 
   @override
   String get exploreCategoryAcara => 'Acara';
@@ -26314,7 +26324,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFormReadUrlHint =>
-      'Opsional - tautan https tempat membaca (toko, perpustakaan, dll)';
+      'Opsional - tautan https tempat membaca (perpustakaan digital, dll)';
+
+  @override
+  String get karyaFormBuyUrl => 'Tautan beli';
+
+  @override
+  String get karyaFormBuyUrlHint =>
+      'Opsional - tautan https toko atau marketplace';
+
+  @override
+  String get karyaFormBookAccessKind => 'Jenis tautan';
 
   @override
   String get karyaFormAccessUrlInvalid =>
@@ -26429,7 +26449,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaBookTypeOther => 'Lainnya';
 
   @override
-  String get karyaBookReadEmpty => 'Belum ada tautan baca';
+  String get karyaBookAccessEmpty => 'Belum ada tautan baca atau beli';
 
   @override
   String get exploreCategoryAcara => 'Acara';

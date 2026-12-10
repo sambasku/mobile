@@ -101,6 +101,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   String? _kind;
   String? _filmType;
   String? _bookType;
+  /// Buku form cepat: `read` atau `buy` untuk tautan primer.
+  String _bookAccessKind = 'read';
   final _credits = <_CreditDraft>[_CreditDraft()];
   final _sambas = <_SambasDraft>[_SambasDraft()];
   final _access = <_AccessDraft>[];
@@ -148,6 +150,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _kind,
     _filmType,
     _bookType,
+    _bookAccessKind,
     for (final c in _credits) '${c.name.text}|${c.role}|${c.kreatorId}',
     for (final s in _sambas) '${s.note.text}|${s.type}',
     for (final a in _access) '${a.label.text}|${a.url.text}|${a.kind}',
@@ -165,6 +168,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     kind: _kind,
     filmType: _filmType,
     bookType: _bookType,
+    bookAccessKind: _bookAccessKind,
     credits: [
       for (final c in _credits)
         _KaryaCreditRowDraft(
@@ -213,6 +217,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _kind = draft.kind;
     _filmType = draft.filmType;
     _bookType = draft.bookType;
+    _bookAccessKind =
+        draft.bookAccessKind == 'buy' ? 'buy' : 'read';
     _unwatchDynamicRows();
     _disposeDynamicRows();
     _credits.addAll(
@@ -293,6 +299,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     'kind': draft.kind,
     'filmType': draft.filmType,
     'bookType': draft.bookType,
+    'bookAccessKind': draft.bookAccessKind,
     'credits': [
       for (final c in draft.credits)
         {'name': c.name, 'role': c.role, 'kreatorId': c.kreatorId},
@@ -352,6 +359,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     }
     final filmTypeRaw = map['filmType']?.toString().trim();
     final bookTypeRaw = map['bookType']?.toString().trim();
+    final bookAccessRaw = map['bookAccessKind']?.toString().trim();
     return _KaryaDraft(
       title: map['title']?.toString() ?? '',
       year: map['year']?.toString() ?? '',
@@ -361,6 +369,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       kind: map['kind']?.toString(),
       filmType: (filmTypeRaw == null || filmTypeRaw.isEmpty) ? null : filmTypeRaw,
       bookType: (bookTypeRaw == null || bookTypeRaw.isEmpty) ? null : bookTypeRaw,
+      bookAccessKind: bookAccessRaw == 'buy' ? 'buy' : 'read',
       credits: credits,
       sambas: sambas,
       access: access,
@@ -379,6 +388,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _kind = _resolveKind(widget.prefillKind);
     _filmType = null;
     _bookType = null;
+    _bookAccessKind = 'read';
     final credit = _CreditDraft()..role = _defaultQuickCreditRole(_kind!);
     final prefillName = (widget.prefillCreditName ?? '').trim();
     if (prefillName.isNotEmpty) {
@@ -521,6 +531,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _bookType = (entry.bookType ?? '').trim().isEmpty
         ? null
         : entry.bookType!.trim();
+    final bookStage = entry.bookStageAccess;
+    _bookAccessKind = bookStage?.kind == 'buy' ? 'buy' : 'read';
     if ((entry.description ?? '').isNotEmpty) {
       _description.text = entry.description!;
     }
@@ -789,6 +801,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         listenLabel: l10n.karyaAccessKindListen,
         watchLabel: l10n.karyaAccessKindWatch,
         readLabel: l10n.karyaAccessKindRead,
+        buyLabel: l10n.karyaAccessKindBuy,
+        bookAccessKind: _bookAccessKind,
         trailerUrl: _trailerUrl.text,
       );
       if (accessLinks == null) {
@@ -1057,6 +1071,46 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     );
   }
 
+  List<OptionPickerItem<String>> _bookAccessKinds(AppLocalizations l10n) => [
+    OptionPickerItem(value: 'read', label: l10n.karyaAccessKindRead),
+    OptionPickerItem(value: 'buy', label: l10n.karyaAccessKindBuy),
+  ];
+
+  String _bookAccessKindLabel(AppLocalizations l10n) {
+    for (final item in _bookAccessKinds(l10n)) {
+      if (item.value == _bookAccessKind) return item.label;
+    }
+    return l10n.karyaAccessKindRead;
+  }
+
+  Widget _bookAccessKindPicker(AppLocalizations l10n) {
+    return FTileGroup(
+      children: [
+        FTile(
+          title: Text(_bookAccessKindLabel(l10n)),
+          subtitle: Text(l10n.karyaFormBookAccessKind),
+          suffix: Icon(
+            FLucideIcons.chevronRight,
+            size: 16,
+            color: context.theme.colors.mutedForeground,
+          ),
+          onPress: _busy
+              ? null
+              : () async {
+                  final picked = await showOptionPickerSheet<String>(
+                    context,
+                    title: l10n.karyaFormBookAccessKind,
+                    items: _bookAccessKinds(l10n),
+                  );
+                  if (picked == null || !mounted) return;
+                  setState(() => _bookAccessKind = picked);
+                  noteDraftChanged();
+                },
+        ),
+      ],
+    );
+  }
+
   List<OptionPickerItem<String>> _creditRoles(AppLocalizations l10n) {
     if (_kind == 'film') {
       return [
@@ -1256,12 +1310,16 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     };
     final accessLabel = switch (_kind) {
       'film' => l10n.karyaFormWatchUrl,
-      'book' => l10n.karyaFormReadUrl,
+      'book' => _bookAccessKind == 'buy'
+          ? l10n.karyaFormBuyUrl
+          : l10n.karyaFormReadUrl,
       _ => l10n.karyaFormListenUrl,
     };
     final accessHint = switch (_kind) {
       'film' => l10n.karyaFormWatchUrlHint,
-      'book' => l10n.karyaFormReadUrlHint,
+      'book' => _bookAccessKind == 'buy'
+          ? l10n.karyaFormBuyUrlHint
+          : l10n.karyaFormReadUrlHint,
       _ => l10n.karyaFormListenUrlHint,
     };
     final creditName = credit.name.text.trim();
@@ -1305,6 +1363,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           ),
         ],
       ),
+      if (_kind == 'book') ...[
+        const Gap(8),
+        _bookAccessKindPicker(l10n),
+      ],
       const Gap(8),
       PasteableUrlField(
         controller: _primaryAccessUrl,
@@ -1639,6 +1701,7 @@ class _KaryaDraft {
     required this.access,
     this.filmType,
     this.bookType,
+    this.bookAccessKind = 'read',
     this.cover = const [],
   });
 
@@ -1650,6 +1713,7 @@ class _KaryaDraft {
   final String? kind;
   final String? filmType;
   final String? bookType;
+  final String bookAccessKind;
   final List<_KaryaCreditRowDraft> credits;
   final List<_KaryaSambasRowDraft> sambas;
   final List<_KaryaAccessRowDraft> access;

@@ -6780,9 +6780,21 @@
   "@karyaFormReadUrl": {
     "description": "Label field tautan baca di form usul buku"
   },
-  "karyaFormReadUrlHint": "Opsional - tautan https tempat membaca (toko, perpustakaan, dll)",
+  "karyaFormReadUrlHint": "Opsional - tautan https tempat membaca (perpustakaan digital, dll)",
   "@karyaFormReadUrlHint": {
     "description": "Hint field tautan baca form cepat buku"
+  },
+  "karyaFormBuyUrl": "Tautan beli",
+  "@karyaFormBuyUrl": {
+    "description": "Label field tautan beli di form usul buku"
+  },
+  "karyaFormBuyUrlHint": "Opsional - tautan https toko atau marketplace",
+  "@karyaFormBuyUrlHint": {
+    "description": "Hint field tautan beli form cepat buku"
+  },
+  "karyaFormBookAccessKind": "Jenis tautan",
+  "@karyaFormBookAccessKind": {
+    "description": "Picker Baca atau Beli untuk tautan primer buku"
   },
   "karyaFormAccessUrlInvalid": "Tautan tidak valid. Coba domain seperti youtube.com",
   "@karyaFormAccessUrlInvalid": {
@@ -6894,9 +6906,9 @@
   "@karyaBookTypeOther": {
     "description": "Jenis buku selain novel/puisi/cerpen/nonfiksi"
   },
-  "karyaBookReadEmpty": "Belum ada tautan baca",
-  "@karyaBookReadEmpty": {
-    "description": "Empty state saat karya buku tanpa tautan akses"
+  "karyaBookAccessEmpty": "Belum ada tautan baca atau beli",
+  "@karyaBookAccessEmpty": {
+    "description": "Empty state saat karya buku tanpa tautan akses stage"
   },
   "exploreCategoryAcara": "Acara",
   "exploreCategoryAcaraSubtitle": "Festival, pameran, dan kegiatan",

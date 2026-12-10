@@ -157,7 +157,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
     final primary = item.primaryAccess;
     final watch = item.watchAccess;
     final trailer = item.trailerAccess;
-    final read = item.readAccess;
+    final bookLink = item.bookStageAccess;
     final secondaries = item.isFilm || item.isBook
         ? item.accessLinksBeyondStageCtas
         : item.secondaryAccess;
@@ -224,10 +224,15 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
           ] else if (item.isBook) ...[
             KaryaBookStage(
               item: item,
-              readLabel: read == null ? null : _accessCtaLabel(l10n, read),
-              onRead: read == null
+              ctaLabel:
+                  bookLink == null ? null : _accessCtaLabel(l10n, bookLink),
+              ctaKind: bookLink?.kind,
+              onCta: bookLink == null
                   ? null
-                  : () => _openAccessLink(Uri.parse(read.url), 'read'),
+                  : () => _openAccessLink(
+                        Uri.parse(bookLink.url),
+                        bookLink.kind,
+                      ),
               onAddCover: _openAddCover,
             ),
             if (description.isNotEmpty) ...[
