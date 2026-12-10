@@ -627,14 +627,28 @@ class AnalyticsService {
 
   Future<void> logKaryaListOpen() => log(AnalyticsEvents.karyaListOpen);
 
-  Future<void> logKaryaContributeOpen({String mode = 'full'}) => log(
+  Future<void> logKaryaContributeOpen({
+    String mode = 'full',
+    String? kind,
+  }) =>
+      log(
         AnalyticsEvents.karyaContributeOpen,
-        params: {'mode': mode},
+        params: {
+          'mode': mode,
+          if (kind != null && kind.isNotEmpty) 'kind': kind,
+        },
       );
 
-  Future<void> logKaryaContributeSubmit({String mode = 'full'}) => log(
+  Future<void> logKaryaContributeSubmit({
+    String mode = 'full',
+    String? kind,
+  }) =>
+      log(
         AnalyticsEvents.karyaContributeSubmit,
-        params: {'mode': mode},
+        params: {
+          'mode': mode,
+          if (kind != null && kind.isNotEmpty) 'kind': kind,
+        },
       );
 
   Future<void> logKaryaCoverCtaTap({required String slug}) =>

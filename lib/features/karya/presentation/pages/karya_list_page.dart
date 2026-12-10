@@ -14,6 +14,7 @@ import '../../../explore/explore_router.dart';
 import '../../karya_router.dart';
 import '../../domain/karya.dart';
 import '../karya_providers.dart';
+import '../widgets/karya_book_poster_tile.dart';
 import '../widgets/karya_cover_thumb.dart';
 import '../widgets/karya_film_poster_tile.dart';
 import '../widgets/karya_music_track_tile.dart';
@@ -97,6 +98,11 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
                       title: Text(l10n.karyaContributeFilm),
                       prefix: const Icon(FLucideIcons.clapperboard, size: 18),
                       onPress: () => go('film'),
+                    ),
+                    FTile(
+                      title: Text(l10n.karyaContributeBook),
+                      prefix: const Icon(FLucideIcons.book, size: 18),
+                      onPress: () => go('book'),
                     ),
                   ],
                 ),
@@ -204,6 +210,9 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
                       if (_kind == 'film' && item.isFilm) {
                         return KaryaFilmPosterTile(item: item);
                       }
+                      if (_kind == 'book' && item.isBook) {
+                        return KaryaBookPosterTile(item: item);
+                      }
                       return _KaryaListTile(
                         item: item,
                         showKind: _kind == null,
@@ -233,8 +242,11 @@ class _KaryaListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final kindLabel =
-        item.isMusic ? l10n.karyaKindMusic : l10n.karyaKindFilm;
+    final kindLabel = item.isMusic
+        ? l10n.karyaKindMusic
+        : item.isBook
+            ? l10n.karyaKindBook
+            : l10n.karyaKindFilm;
     final yearLabel =
         item.year == null ? null : l10n.karyaYearLabel(item.year!);
     final subtitle = showKind
@@ -255,7 +267,9 @@ class _KaryaListTile extends StatelessWidget {
               borderRadius: 8,
               icon: item.isMusic
                   ? FLucideIcons.disc3
-                  : FLucideIcons.clapperboard,
+                  : item.isBook
+                      ? FLucideIcons.book
+                      : FLucideIcons.clapperboard,
               iconSize: 18,
             ),
             const Gap(12),
@@ -328,6 +342,12 @@ class _KindBar extends StatelessWidget {
             label: l10n.karyaKindFilm,
             active: selected == 'film',
             onTap: () => onSelect('film'),
+          ),
+          const Gap(6),
+          _chip(
+            label: l10n.karyaKindBook,
+            active: selected == 'book',
+            onTap: () => onSelect('book'),
           ),
         ],
       ),

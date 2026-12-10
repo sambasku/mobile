@@ -26,6 +26,7 @@ import '../../data/karya_api.dart';
 import '../../domain/karya.dart';
 import '../../karya_router.dart';
 import '../karya_providers.dart';
+import '../widgets/karya_book_stage.dart';
 import '../widgets/karya_film_stage.dart';
 import '../widgets/karya_music_stage.dart';
 
@@ -148,12 +149,16 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final kindLabel =
-        item.isMusic ? l10n.karyaKindMusic : l10n.karyaKindFilm;
+    final kindLabel = item.isMusic
+        ? l10n.karyaKindMusic
+        : item.isBook
+            ? l10n.karyaKindBook
+            : l10n.karyaKindFilm;
     final primary = item.primaryAccess;
     final watch = item.watchAccess;
     final trailer = item.trailerAccess;
-    final secondaries = item.isFilm
+    final read = item.readAccess;
+    final secondaries = item.isFilm || item.isBook
         ? item.accessLinksBeyondStageCtas
         : item.secondaryAccess;
     final description = (item.description ?? '').trim();
@@ -211,6 +216,19 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
               onTrailer: trailer == null
                   ? null
                   : () => _openAccessLink(Uri.parse(trailer.url), 'trailer'),
+            ),
+            if (description.isNotEmpty) ...[
+              const Gap(16),
+              AppMarkdownView(data: description),
+            ],
+          ] else if (item.isBook) ...[
+            KaryaBookStage(
+              item: item,
+              readLabel: read == null ? null : _accessCtaLabel(l10n, read),
+              onRead: read == null
+                  ? null
+                  : () => _openAccessLink(Uri.parse(read.url), 'read'),
+              onAddCover: _openAddCover,
             ),
             if (description.isNotEmpty) ...[
               const Gap(16),
@@ -714,6 +732,17 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
         'producer' => l10n.karyaCreditRoleProducer,
         'arranger' => l10n.karyaCreditRoleArranger,
         'band_member' => l10n.karyaCreditRoleBandMember,
+        'other' => l10n.karyaCreditRoleOther,
+        _ => role,
+      };
+    }
+    if (kind == 'book') {
+      return switch (role) {
+        'author' => l10n.karyaCreditRoleAuthor,
+        'translator' => l10n.karyaCreditRoleTranslator,
+        'editor' => l10n.karyaCreditRoleEditor,
+        'illustrator' => l10n.karyaCreditRoleIllustrator,
+        'publisher' => l10n.karyaCreditRolePublisher,
         'other' => l10n.karyaCreditRoleOther,
         _ => role,
       };

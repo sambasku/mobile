@@ -8065,7 +8065,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaEmpty => 'Belum ada karya';
 
   @override
-  String get karyaEmptyHint => 'Tahu lagu atau film Sambas? Kamu bisa usulkan.';
+  String get karyaEmptyHint =>
+      'Tahu lagu, film, atau buku Sambas? Kamu bisa usulkan.';
 
   @override
   String get karyaEmptyFilter => 'Belum ada karya yang cocok';
@@ -8082,6 +8083,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaKindFilm => 'Film';
+
+  @override
+  String get karyaKindBook => 'Buku';
 
   @override
   String get karyaYear => 'Tahun';
@@ -8134,15 +8138,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaContributeFilm => 'Usul film';
 
   @override
+  String get karyaContributeBook => 'Usul buku';
+
+  @override
   String get karyaContributePickTitle => 'Usulkan karya apa?';
 
   @override
   String get karyaContributePickSubtitle =>
-      'Pilih musik atau film. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
+      'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
 
   @override
   String get karyaFormQuickHint =>
-      'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar atau tonton kalau kamu punya. Tim melengkapi sisanya sebelum tayang.';
+      'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.';
 
   @override
   String get karyaFormEditHint =>
@@ -8159,6 +8166,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaCoverCtaAddFilm => 'Tambah poster';
+
+  @override
+  String get karyaCoverCtaAddBook => 'Tambah cover';
 
   @override
   String get karyaCoverPageTitle => 'Usulkan sampul';
@@ -8188,10 +8198,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormTitleHintFilm => 'Judul film';
 
   @override
+  String get karyaFormTitleHintBook => 'Judul buku';
+
+  @override
   String get karyaFormCreditNameMusic => 'Nama penyanyi';
 
   @override
   String get karyaFormCreditNameFilm => 'Rumah produksi / channel';
+
+  @override
+  String get karyaFormCreditNameBook => 'Nama penulis';
 
   @override
   String get karyaFormCreditNameHintMusic =>
@@ -8517,6 +8533,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Tambah sutradara, pemain, atau tim produksi yang relevan.';
 
   @override
+  String get karyaFormCreditHintBook =>
+      'Tambah penulis, penerjemah, atau penerbit yang relevan.';
+
+  @override
+  String get karyaCreditRoleAuthor => 'Penulis';
+
+  @override
+  String get karyaCreditRoleTranslator => 'Penerjemah';
+
+  @override
+  String get karyaCreditRoleEditor => 'Editor';
+
+  @override
+  String get karyaCreditRoleIllustrator => 'Ilustrator';
+
+  @override
+  String get karyaCreditRolePublisher => 'Penerbit';
+
+  @override
   String get kreatorTitle => 'Kreator';
 
   @override
@@ -8646,6 +8681,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Opsional - poster 2:3, tampil di daftar dan detail film';
 
   @override
+  String get karyaFormCoverHintBook =>
+      'Opsional - cover 2:3, tampil di daftar dan detail buku';
+
+  @override
   String get karyaFormTrailerUrl => 'URL trailer';
 
   @override
@@ -8665,6 +8704,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get karyaFormWatchUrlHint =>
       'Opsional - tautan https tempat menonton, bukan trailer';
+
+  @override
+  String get karyaFormReadUrl => 'Tautan baca';
+
+  @override
+  String get karyaFormReadUrlHint =>
+      'Opsional - tautan https tempat membaca (toko, perpustakaan, dll)';
 
   @override
   String get karyaFormAccessUrlInvalid =>
@@ -8756,6 +8802,30 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFilmWatchEmpty => 'Belum ada tautan tonton';
+
+  @override
+  String get karyaFormBookType => 'Jenis buku';
+
+  @override
+  String get karyaFormBookTypePick => 'Pilih jenis buku';
+
+  @override
+  String get karyaBookTypeNovel => 'Novel';
+
+  @override
+  String get karyaBookTypePoetry => 'Puisi';
+
+  @override
+  String get karyaBookTypeShortStory => 'Cerpen';
+
+  @override
+  String get karyaBookTypeNonfiction => 'Nonfiksi';
+
+  @override
+  String get karyaBookTypeOther => 'Lainnya';
+
+  @override
+  String get karyaBookReadEmpty => 'Belum ada tautan baca';
 
   @override
   String get exploreCategoryAcara => 'Acara';
@@ -25599,7 +25669,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaEmpty => 'Belum ada karya';
 
   @override
-  String get karyaEmptyHint => 'Tahu lagu atau film Sambas? Kamu bisa usulkan.';
+  String get karyaEmptyHint =>
+      'Tahu lagu, film, atau buku Sambas? Kamu bisa usulkan.';
 
   @override
   String get karyaEmptyFilter => 'Belum ada karya yang cocok';
@@ -25616,6 +25687,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaKindFilm => 'Film';
+
+  @override
+  String get karyaKindBook => 'Buku';
 
   @override
   String get karyaYear => 'Tahun';
@@ -25668,15 +25742,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaContributeFilm => 'Usul film';
 
   @override
+  String get karyaContributeBook => 'Usul buku';
+
+  @override
   String get karyaContributePickTitle => 'Usulkan karya apa?';
 
   @override
   String get karyaContributePickSubtitle =>
-      'Pilih musik atau film. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
+      'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
 
   @override
   String get karyaFormQuickHint =>
-      'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar atau tonton kalau kamu punya. Tim melengkapi sisanya sebelum tayang.';
+      'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.';
 
   @override
   String get karyaFormEditHint =>
@@ -25693,6 +25770,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaCoverCtaAddFilm => 'Tambah poster';
+
+  @override
+  String get karyaCoverCtaAddBook => 'Tambah cover';
 
   @override
   String get karyaCoverPageTitle => 'Usulkan sampul';
@@ -25722,10 +25802,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormTitleHintFilm => 'Judul film';
 
   @override
+  String get karyaFormTitleHintBook => 'Judul buku';
+
+  @override
   String get karyaFormCreditNameMusic => 'Nama penyanyi';
 
   @override
   String get karyaFormCreditNameFilm => 'Rumah produksi / channel';
+
+  @override
+  String get karyaFormCreditNameBook => 'Nama penulis';
 
   @override
   String get karyaFormCreditNameHintMusic =>
@@ -26051,6 +26137,25 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tambah sutradara, pemain, atau tim produksi yang relevan.';
 
   @override
+  String get karyaFormCreditHintBook =>
+      'Tambah penulis, penerjemah, atau penerbit yang relevan.';
+
+  @override
+  String get karyaCreditRoleAuthor => 'Penulis';
+
+  @override
+  String get karyaCreditRoleTranslator => 'Penerjemah';
+
+  @override
+  String get karyaCreditRoleEditor => 'Editor';
+
+  @override
+  String get karyaCreditRoleIllustrator => 'Ilustrator';
+
+  @override
+  String get karyaCreditRolePublisher => 'Penerbit';
+
+  @override
   String get kreatorTitle => 'Kreator';
 
   @override
@@ -26180,6 +26285,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Opsional - poster 2:3, tampil di daftar dan detail film';
 
   @override
+  String get karyaFormCoverHintBook =>
+      'Opsional - cover 2:3, tampil di daftar dan detail buku';
+
+  @override
   String get karyaFormTrailerUrl => 'URL trailer';
 
   @override
@@ -26199,6 +26308,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get karyaFormWatchUrlHint =>
       'Opsional - tautan https tempat menonton, bukan trailer';
+
+  @override
+  String get karyaFormReadUrl => 'Tautan baca';
+
+  @override
+  String get karyaFormReadUrlHint =>
+      'Opsional - tautan https tempat membaca (toko, perpustakaan, dll)';
 
   @override
   String get karyaFormAccessUrlInvalid =>
@@ -26290,6 +26406,30 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFilmWatchEmpty => 'Belum ada tautan tonton';
+
+  @override
+  String get karyaFormBookType => 'Jenis buku';
+
+  @override
+  String get karyaFormBookTypePick => 'Pilih jenis buku';
+
+  @override
+  String get karyaBookTypeNovel => 'Novel';
+
+  @override
+  String get karyaBookTypePoetry => 'Puisi';
+
+  @override
+  String get karyaBookTypeShortStory => 'Cerpen';
+
+  @override
+  String get karyaBookTypeNonfiction => 'Nonfiksi';
+
+  @override
+  String get karyaBookTypeOther => 'Lainnya';
+
+  @override
+  String get karyaBookReadEmpty => 'Belum ada tautan baca';
 
   @override
   String get exploreCategoryAcara => 'Acara';

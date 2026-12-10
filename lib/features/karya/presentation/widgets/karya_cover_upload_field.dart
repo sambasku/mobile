@@ -15,7 +15,7 @@ import '../../../../shared/widgets/image_crop_page.dart';
 class KaryaCoverUploadField extends StatefulWidget {
   const KaryaCoverUploadField({
     super.key,
-    required this.isFilm,
+    required this.kind,
     required this.busy,
     required this.images,
     required this.onChanged,
@@ -23,7 +23,8 @@ class KaryaCoverUploadField extends StatefulWidget {
     this.hint,
   });
 
-  final bool isFilm;
+  /// `music` | `film` | `book` - film/buku portrait 2:3, musik kotak.
+  final String kind;
   final bool busy;
   final List<AttachmentImageSlot> images;
   final ValueChanged<List<AttachmentImageSlot>> onChanged;
@@ -31,8 +32,8 @@ class KaryaCoverUploadField extends StatefulWidget {
   final String? hint;
 
   static const double _musicSize = 200;
-  static const double _filmWidth = 160;
-  static const double _filmHeight = 240;
+  static const double _portraitWidth = 160;
+  static const double _portraitHeight = 240;
 
   @override
   State<KaryaCoverUploadField> createState() => _KaryaCoverUploadFieldState();
@@ -41,15 +42,17 @@ class KaryaCoverUploadField extends StatefulWidget {
 class _KaryaCoverUploadFieldState extends State<KaryaCoverUploadField> {
   final _fieldKey = GlobalKey<AttachmentImagesFieldState>();
 
-  CropAspectRatio get _lockedRatio => widget.isFilm
+  bool get _portrait => widget.kind == 'film' || widget.kind == 'book';
+
+  CropAspectRatio get _lockedRatio => _portrait
       ? const CropAspectRatio(label: '2:3', ratio: 2 / 3)
       : kCropAspectRatioSquare;
 
   double get _width =>
-      widget.isFilm ? KaryaCoverUploadField._filmWidth : KaryaCoverUploadField._musicSize;
+      _portrait ? KaryaCoverUploadField._portraitWidth : KaryaCoverUploadField._musicSize;
 
-  double get _height => widget.isFilm
-      ? KaryaCoverUploadField._filmHeight
+  double get _height => _portrait
+      ? KaryaCoverUploadField._portraitHeight
       : KaryaCoverUploadField._musicSize;
 
   void _openPicker() {
@@ -62,9 +65,11 @@ class _KaryaCoverUploadFieldState extends State<KaryaCoverUploadField> {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final slot = widget.images.isNotEmpty ? widget.images.first : null;
-    final uploadLabel = widget.isFilm
-        ? l10n.karyaCoverCtaAddFilm
-        : l10n.karyaCoverCtaAddMusic;
+    final uploadLabel = switch (widget.kind) {
+      'film' => l10n.karyaCoverCtaAddFilm,
+      'book' => l10n.karyaCoverCtaAddBook,
+      _ => l10n.karyaCoverCtaAddMusic,
+    };
 
     Widget hero;
     if (slot == null) {
@@ -74,7 +79,7 @@ class _KaryaCoverUploadFieldState extends State<KaryaCoverUploadField> {
         label: uploadLabel,
         onPress: _openPicker,
         enabled: !widget.busy,
-        iconSize: widget.isFilm ? 28 : 32,
+        iconSize: _portrait ? 28 : 32,
         labelFontSize: 12,
       );
     } else {

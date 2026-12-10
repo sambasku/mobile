@@ -210,6 +210,7 @@ class KaryaEntry {
     this.musicIsCover = false,
     this.filmType,
     this.filmRuntimeMin,
+    this.bookType,
     this.related = const [],
   });
 
@@ -230,11 +231,13 @@ class KaryaEntry {
   final bool musicIsCover;
   final String? filmType;
   final int? filmRuntimeMin;
+  final String? bookType;
   final List<KaryaRelatedItem> related;
   final DateTime updatedAt;
 
   bool get isMusic => kind == 'music';
   bool get isFilm => kind == 'film';
+  bool get isBook => kind == 'book';
 
   KaryaAccessLink? get primaryAccess {
     for (final link in accessLinks) {
@@ -262,18 +265,39 @@ class KaryaEntry {
     return null;
   }
 
+  /// Tautan baca buku: primary `read`, else first `read`, else non-trailer.
+  KaryaAccessLink? get readAccess {
+    for (final link in accessLinks) {
+      if (link.isPrimary && link.kind == 'read') return link;
+    }
+    for (final link in accessLinks) {
+      if (link.kind == 'read') return link;
+    }
+    for (final link in accessLinks) {
+      if (link.isPrimary && link.kind != 'trailer') return link;
+    }
+    for (final link in accessLinks) {
+      if (link.kind != 'trailer') return link;
+    }
+    return null;
+  }
+
   List<KaryaAccessLink> get secondaryAccess {
     final primary = primaryAccess;
     if (primary == null) return const [];
     return accessLinks.where((l) => !l.isPrimary && l.url != primary.url).toList();
   }
 
-  /// Tautan akses di list bawah stage: selain CTA tonton + trailer.
+  /// Tautan akses di list bawah stage: selain CTA tonton + trailer (+ baca).
   List<KaryaAccessLink> get accessLinksBeyondStageCtas {
     final watchUrl = watchAccess?.url;
     final trailerUrl = trailerAccess?.url;
+    final readUrl = readAccess?.url;
     return accessLinks
-        .where((l) => l.url != watchUrl && l.url != trailerUrl)
+        .where(
+          (l) =>
+              l.url != watchUrl && l.url != trailerUrl && l.url != readUrl,
+        )
         .toList();
   }
 }

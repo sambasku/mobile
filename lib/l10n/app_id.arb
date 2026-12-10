@@ -6362,12 +6362,16 @@
   "karyaLoadFailed": "Gagal memuat karya",
   "karyaNotFound": "Karya tidak ditemukan",
   "karyaEmpty": "Belum ada karya",
-  "karyaEmptyHint": "Tahu lagu atau film Sambas? Kamu bisa usulkan.",
+  "karyaEmptyHint": "Tahu lagu, film, atau buku Sambas? Kamu bisa usulkan.",
   "karyaEmptyFilter": "Belum ada karya yang cocok",
   "karyaEmptyFilterHint": "Coba ubah filter atau cari dengan kata lain ya.",
   "karyaSearchPlaceholder": "Cari judul karya...",
   "karyaKindMusic": "Musik",
   "karyaKindFilm": "Film",
+  "karyaKindBook": "Buku",
+  "@karyaKindBook": {
+    "description": "Label jenis karya buku (filter/list/detail)"
+  },
   "karyaYear": "Tahun",
   "karyaYearLabel": "Tahun {year}",
   "@karyaYearLabel": {
@@ -6400,15 +6404,19 @@
   "@karyaContributeFilm": {
     "description": "CTA / judul form usul karya film (cepat)"
   },
+  "karyaContributeBook": "Usul buku",
+  "@karyaContributeBook": {
+    "description": "CTA / judul form usul karya buku (cepat)"
+  },
   "karyaContributePickTitle": "Usulkan karya apa?",
   "@karyaContributePickTitle": {
     "description": "Judul sheet pilih jenis usulan karya"
   },
-  "karyaContributePickSubtitle": "Pilih musik atau film. Tahun dan kaitan Sambas dilengkapi saat tinjauan.",
+  "karyaContributePickSubtitle": "Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.",
   "@karyaContributePickSubtitle": {
     "description": "Subjudul sheet pilih jenis usulan karya"
   },
-  "karyaFormQuickHint": "Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar atau tonton kalau kamu punya. Tim melengkapi sisanya sebelum tayang.",
+  "karyaFormQuickHint": "Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.",
   "@karyaFormQuickHint": {
     "description": "Petunjuk form usul karya cepat"
   },
@@ -6430,7 +6438,11 @@
   },
   "karyaCoverCtaAddFilm": "Tambah poster",
   "@karyaCoverCtaAddFilm": {
-    "description": "CTA dashed di detail/form saat film belum punya poster"
+    "description": "CTA poster film kosong di detail/form"
+  },
+  "karyaCoverCtaAddBook": "Tambah cover",
+  "@karyaCoverCtaAddBook": {
+    "description": "CTA cover buku kosong di detail/form"
   },
   "karyaCoverPageTitle": "Usulkan sampul",
   "@karyaCoverPageTitle": {
@@ -6458,10 +6470,18 @@
   },
   "karyaFormTitleHintMusic": "Judul lagu",
   "karyaFormTitleHintFilm": "Judul film",
+  "karyaFormTitleHintBook": "Judul buku",
+  "@karyaFormTitleHintBook": {
+    "description": "Hint field judul form usul buku"
+  },
   "karyaFormCreditNameMusic": "Nama penyanyi",
   "karyaFormCreditNameFilm": "Rumah produksi / channel",
   "@karyaFormCreditNameFilm": {
     "description": "Label field rumah produksi / channel form cepat film"
+  },
+  "karyaFormCreditNameBook": "Nama penulis",
+  "@karyaFormCreditNameBook": {
+    "description": "Label field penulis form cepat buku"
   },
   "karyaFormCreditNameHintMusic": "Pilih dari daftar, atau buat nama baru di sheet",
   "karyaFormCreditNameHintFilm": "Channel, rumah produksi, pembuat, atau nama orang - pilih dari daftar atau buat baru",
@@ -6639,6 +6659,30 @@
   "karyaFormCreditFilmRequired": "Untuk film, minimal satu kredit wajib diisi",
   "karyaFormCreditHintMusic": "Pilih penyanyi utama. Kamu bisa tambah musisi lain.",
   "karyaFormCreditHintFilm": "Tambah sutradara, pemain, atau tim produksi yang relevan.",
+  "karyaFormCreditHintBook": "Tambah penulis, penerjemah, atau penerbit yang relevan.",
+  "@karyaFormCreditHintBook": {
+    "description": "Hint kredit di form edit buku"
+  },
+  "karyaCreditRoleAuthor": "Penulis",
+  "@karyaCreditRoleAuthor": {
+    "description": "Label role kredit buku: author"
+  },
+  "karyaCreditRoleTranslator": "Penerjemah",
+  "@karyaCreditRoleTranslator": {
+    "description": "Label role kredit buku: translator"
+  },
+  "karyaCreditRoleEditor": "Editor",
+  "@karyaCreditRoleEditor": {
+    "description": "Label role kredit buku: editor"
+  },
+  "karyaCreditRoleIllustrator": "Ilustrator",
+  "@karyaCreditRoleIllustrator": {
+    "description": "Label role kredit buku: illustrator"
+  },
+  "karyaCreditRolePublisher": "Penerbit",
+  "@karyaCreditRolePublisher": {
+    "description": "Label role kredit buku: publisher"
+  },
   "kreatorTitle": "Kreator",
   "@kreatorTitle": {
     "description": "Judul fallback halaman profil kreator"
@@ -6704,6 +6748,10 @@
   "@karyaFormCoverHintFilm": {
     "description": "Hint upload poster film"
   },
+  "karyaFormCoverHintBook": "Opsional - cover 2:3, tampil di daftar dan detail buku",
+  "@karyaFormCoverHintBook": {
+    "description": "Hint upload cover buku"
+  },
   "karyaFormTrailerUrl": "URL trailer",
   "@karyaFormTrailerUrl": {
     "description": "Label field URL trailer di form usul film"
@@ -6727,6 +6775,14 @@
   "karyaFormWatchUrlHint": "Opsional - tautan https tempat menonton, bukan trailer",
   "@karyaFormWatchUrlHint": {
     "description": "Hint field tautan tonton form cepat film"
+  },
+  "karyaFormReadUrl": "Tautan baca",
+  "@karyaFormReadUrl": {
+    "description": "Label field tautan baca di form usul buku"
+  },
+  "karyaFormReadUrlHint": "Opsional - tautan https tempat membaca (toko, perpustakaan, dll)",
+  "@karyaFormReadUrlHint": {
+    "description": "Hint field tautan baca form cepat buku"
   },
   "karyaFormAccessUrlInvalid": "Tautan tidak valid. Coba domain seperti youtube.com",
   "@karyaFormAccessUrlInvalid": {
@@ -6809,6 +6865,38 @@
   "karyaFilmWatchEmpty": "Belum ada tautan tonton",
   "@karyaFilmWatchEmpty": {
     "description": "Empty state saat karya film tanpa tautan akses"
+  },
+  "karyaFormBookType": "Jenis buku",
+  "@karyaFormBookType": {
+    "description": "Label field pilih tipe buku di form usul/edit karya"
+  },
+  "karyaFormBookTypePick": "Pilih jenis buku",
+  "@karyaFormBookTypePick": {
+    "description": "Placeholder tile jenis buku belum dipilih"
+  },
+  "karyaBookTypeNovel": "Novel",
+  "@karyaBookTypeNovel": {
+    "description": "Jenis buku: novel"
+  },
+  "karyaBookTypePoetry": "Puisi",
+  "@karyaBookTypePoetry": {
+    "description": "Jenis buku: poetry"
+  },
+  "karyaBookTypeShortStory": "Cerpen",
+  "@karyaBookTypeShortStory": {
+    "description": "Jenis buku: short_story"
+  },
+  "karyaBookTypeNonfiction": "Nonfiksi",
+  "@karyaBookTypeNonfiction": {
+    "description": "Jenis buku: nonfiction"
+  },
+  "karyaBookTypeOther": "Lainnya",
+  "@karyaBookTypeOther": {
+    "description": "Jenis buku selain novel/puisi/cerpen/nonfiksi"
+  },
+  "karyaBookReadEmpty": "Belum ada tautan baca",
+  "@karyaBookReadEmpty": {
+    "description": "Empty state saat karya buku tanpa tautan akses"
   },
   "exploreCategoryAcara": "Acara",
   "exploreCategoryAcaraSubtitle": "Festival, pameran, dan kegiatan",

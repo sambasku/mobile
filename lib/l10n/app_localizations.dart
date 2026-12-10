@@ -14374,7 +14374,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaEmptyHint.
   ///
   /// In id, this message translates to:
-  /// **'Tahu lagu atau film Sambas? Kamu bisa usulkan.'**
+  /// **'Tahu lagu, film, atau buku Sambas? Kamu bisa usulkan.'**
   String get karyaEmptyHint;
 
   /// No description provided for @karyaEmptyFilter.
@@ -14406,6 +14406,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Film'**
   String get karyaKindFilm;
+
+  /// Label jenis karya buku (filter/list/detail)
+  ///
+  /// In id, this message translates to:
+  /// **'Buku'**
+  String get karyaKindBook;
 
   /// No description provided for @karyaYear.
   ///
@@ -14503,6 +14509,12 @@ abstract class AppLocalizations {
   /// **'Usul film'**
   String get karyaContributeFilm;
 
+  /// CTA / judul form usul karya buku (cepat)
+  ///
+  /// In id, this message translates to:
+  /// **'Usul buku'**
+  String get karyaContributeBook;
+
   /// Judul sheet pilih jenis usulan karya
   ///
   /// In id, this message translates to:
@@ -14512,13 +14524,13 @@ abstract class AppLocalizations {
   /// Subjudul sheet pilih jenis usulan karya
   ///
   /// In id, this message translates to:
-  /// **'Pilih musik atau film. Tahun dan kaitan Sambas dilengkapi saat tinjauan.'**
+  /// **'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.'**
   String get karyaContributePickSubtitle;
 
   /// Petunjuk form usul karya cepat
   ///
   /// In id, this message translates to:
-  /// **'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar atau tonton kalau kamu punya. Tim melengkapi sisanya sebelum tayang.'**
+  /// **'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.'**
   String get karyaFormQuickHint;
 
   /// Intro form usulan perbaikan karya
@@ -14545,11 +14557,17 @@ abstract class AppLocalizations {
   /// **'Tambah cover'**
   String get karyaCoverCtaAddMusic;
 
-  /// CTA dashed di detail/form saat film belum punya poster
+  /// CTA poster film kosong di detail/form
   ///
   /// In id, this message translates to:
   /// **'Tambah poster'**
   String get karyaCoverCtaAddFilm;
+
+  /// CTA cover buku kosong di detail/form
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah cover'**
+  String get karyaCoverCtaAddBook;
 
   /// Judul halaman khusus unggah cover/poster karya
   ///
@@ -14599,6 +14617,12 @@ abstract class AppLocalizations {
   /// **'Judul film'**
   String get karyaFormTitleHintFilm;
 
+  /// Hint field judul form usul buku
+  ///
+  /// In id, this message translates to:
+  /// **'Judul buku'**
+  String get karyaFormTitleHintBook;
+
   /// No description provided for @karyaFormCreditNameMusic.
   ///
   /// In id, this message translates to:
@@ -14610,6 +14634,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Rumah produksi / channel'**
   String get karyaFormCreditNameFilm;
+
+  /// Label field penulis form cepat buku
+  ///
+  /// In id, this message translates to:
+  /// **'Nama penulis'**
+  String get karyaFormCreditNameBook;
 
   /// No description provided for @karyaFormCreditNameHintMusic.
   ///
@@ -15211,6 +15241,42 @@ abstract class AppLocalizations {
   /// **'Tambah sutradara, pemain, atau tim produksi yang relevan.'**
   String get karyaFormCreditHintFilm;
 
+  /// Hint kredit di form edit buku
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah penulis, penerjemah, atau penerbit yang relevan.'**
+  String get karyaFormCreditHintBook;
+
+  /// Label role kredit buku: author
+  ///
+  /// In id, this message translates to:
+  /// **'Penulis'**
+  String get karyaCreditRoleAuthor;
+
+  /// Label role kredit buku: translator
+  ///
+  /// In id, this message translates to:
+  /// **'Penerjemah'**
+  String get karyaCreditRoleTranslator;
+
+  /// Label role kredit buku: editor
+  ///
+  /// In id, this message translates to:
+  /// **'Editor'**
+  String get karyaCreditRoleEditor;
+
+  /// Label role kredit buku: illustrator
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrator'**
+  String get karyaCreditRoleIllustrator;
+
+  /// Label role kredit buku: publisher
+  ///
+  /// In id, this message translates to:
+  /// **'Penerbit'**
+  String get karyaCreditRolePublisher;
+
   /// Judul fallback halaman profil kreator
   ///
   /// In id, this message translates to:
@@ -15457,6 +15523,12 @@ abstract class AppLocalizations {
   /// **'Opsional - poster 2:3, tampil di daftar dan detail film'**
   String get karyaFormCoverHintFilm;
 
+  /// Hint upload cover buku
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional - cover 2:3, tampil di daftar dan detail buku'**
+  String get karyaFormCoverHintBook;
+
   /// Label field URL trailer di form usul film
   ///
   /// In id, this message translates to:
@@ -15492,6 +15564,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Opsional - tautan https tempat menonton, bukan trailer'**
   String get karyaFormWatchUrlHint;
+
+  /// Label field tautan baca di form usul buku
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan baca'**
+  String get karyaFormReadUrl;
+
+  /// Hint field tautan baca form cepat buku
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional - tautan https tempat membaca (toko, perpustakaan, dll)'**
+  String get karyaFormReadUrlHint;
 
   /// Error saat URL dengar, tonton, atau trailer di form karya tidak valid
   ///
@@ -15666,6 +15750,54 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada tautan tonton'**
   String get karyaFilmWatchEmpty;
+
+  /// Label field pilih tipe buku di form usul/edit karya
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis buku'**
+  String get karyaFormBookType;
+
+  /// Placeholder tile jenis buku belum dipilih
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jenis buku'**
+  String get karyaFormBookTypePick;
+
+  /// Jenis buku: novel
+  ///
+  /// In id, this message translates to:
+  /// **'Novel'**
+  String get karyaBookTypeNovel;
+
+  /// Jenis buku: poetry
+  ///
+  /// In id, this message translates to:
+  /// **'Puisi'**
+  String get karyaBookTypePoetry;
+
+  /// Jenis buku: short_story
+  ///
+  /// In id, this message translates to:
+  /// **'Cerpen'**
+  String get karyaBookTypeShortStory;
+
+  /// Jenis buku: nonfiction
+  ///
+  /// In id, this message translates to:
+  /// **'Nonfiksi'**
+  String get karyaBookTypeNonfiction;
+
+  /// Jenis buku selain novel/puisi/cerpen/nonfiksi
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get karyaBookTypeOther;
+
+  /// Empty state saat karya buku tanpa tautan akses
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada tautan baca'**
+  String get karyaBookReadEmpty;
 
   /// No description provided for @exploreCategoryAcara.
   ///

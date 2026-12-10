@@ -18,3 +18,16 @@ String? karyaPrimaryDirectorName(List<KaryaCredit> credits) {
   }
   return null;
 }
+
+/// Nama utama buku: kredit `author` pertama, fallback kredit pertama.
+String? karyaPrimaryAuthorName(List<KaryaCredit> credits) {
+  for (final credit in credits) {
+    final name = credit.nameText.trim();
+    if (credit.role == 'author' && name.isNotEmpty) return name;
+  }
+  for (final credit in credits) {
+    final name = credit.nameText.trim();
+    if (name.isNotEmpty) return name;
+  }
+  return null;
+}
