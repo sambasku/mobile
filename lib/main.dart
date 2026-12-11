@@ -62,6 +62,15 @@ Future<void> main() async {
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   debugPrint('MILESTONE main-start'); // ignore: avoid_print
 
+  // Play Product Requirements (memory, Feb 2027): batasi image decode
+  // cache Flutter. Default = 1000 entri / 100 MiB - terlalu longgar di
+  // device 4 GB saat feed/foto/peta menumpuk bitmap.
+  if (!kIsWeb) {
+    final imageCache = PaintingBinding.instance.imageCache;
+    imageCache.maximumSize = 200;
+    imageCache.maximumSizeBytes = 48 << 20; // 48 MiB
+  }
+
   // Issue mobile#164: targetSdk 36 -> Android 15+ memaksa edge-to-edge.
   // Aktifkan eksplisit supaya perilaku seragam di semua versi Android;
   // inset ditangani SafeArea internal FHeader/FBottomNavigationBar (Forui).

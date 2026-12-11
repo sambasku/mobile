@@ -20,6 +20,28 @@ bool isSvgNetworkUrl(String url) {
   return uri.path.toLowerCase().endsWith('.svg');
 }
 
+/// Pixel decode/cache untuk [CachedNetworkImage] supaya bitmap tidak
+/// decode full-res di device kecil (Play Product Requirements memory).
+/// Constraint tak terbatas jatuh ke ukuran layar. Cap 2048px per sisi.
+@visibleForTesting
+({int width, int height}) networkImageDecodePixels({
+  required double maxWidth,
+  required double maxHeight,
+  required Size screenSize,
+  required double devicePixelRatio,
+  int maxSidePixels = 2048,
+}) {
+  final logicalW = maxWidth.isFinite && maxWidth > 0
+      ? maxWidth
+      : screenSize.width;
+  final logicalH = maxHeight.isFinite && maxHeight > 0
+      ? maxHeight
+      : screenSize.height;
+  final w = (logicalW * devicePixelRatio).round().clamp(1, maxSidePixels);
+  final h = (logicalH * devicePixelRatio).round().clamp(1, maxSidePixels);
+  return (width: w, height: h);
+}
+
 class CachedNetworkImageWithFallback extends StatefulWidget {
   const CachedNetworkImageWithFallback({
     super.key,
@@ -190,28 +212,42 @@ class _CachedNetworkImageWithFallbackState
       );
     }
 
-    return CachedNetworkImage(
-      imageUrl: _activeUrl,
-      fit: widget.fit,
-      alignment: widget.alignment,
-      width: widget.expand ? double.infinity : null,
-      height: widget.expand ? double.infinity : null,
-      placeholder: (_, _) => _loadingPlaceholder(),
-      // imageBuilder = frame sudah jadi. Batalkan timeout di frame
-      // berikutnya (jangan side-effect langsung di build).
-      imageBuilder: (context, imageProvider) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _onLoaded();
-        });
-        return Image(
-          image: imageProvider,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final decode = networkImageDecodePixels(
+          maxWidth: constraints.maxWidth,
+          maxHeight: constraints.maxHeight,
+          screenSize: MediaQuery.sizeOf(context),
+          devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+        );
+        return CachedNetworkImage(
+          imageUrl: _activeUrl,
           fit: widget.fit,
           alignment: widget.alignment,
           width: widget.expand ? double.infinity : null,
           height: widget.expand ? double.infinity : null,
+          memCacheWidth: decode.width,
+          memCacheHeight: decode.height,
+          maxWidthDiskCache: decode.width,
+          maxHeightDiskCache: decode.height,
+          placeholder: (_, _) => _loadingPlaceholder(),
+          // imageBuilder = frame sudah jadi. Batalkan timeout di frame
+          // berikutnya (jangan side-effect langsung di build).
+          imageBuilder: (context, imageProvider) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _onLoaded();
+            });
+            return Image(
+              image: imageProvider,
+              fit: widget.fit,
+              alignment: widget.alignment,
+              width: widget.expand ? double.infinity : null,
+              height: widget.expand ? double.infinity : null,
+            );
+          },
+          errorBuilder: (_, _, _) => _errorChild(),
         );
       },
-      errorBuilder: (_, _, _) => _errorChild(),
     );
   }
 }
