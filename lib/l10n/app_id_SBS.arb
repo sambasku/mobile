@@ -7029,8 +7029,22 @@
   "@verifierApplicationPhotoFailed": {},
   "verifierApplicationPhotoRemove": "Hapus foto",
   "@verifierApplicationPhotoRemove": {},
-  "verifierApplicationContributionHint": "Pengajuan butuh minimal 3 kontribusi yang sudah disetujui.",
-  "@verifierApplicationContributionHint": {},
+  "verifierApplicationContributionHint": "Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).",
+  "@verifierApplicationContributionHint": {
+    "description": "Hint syarat jumlah pengajuan terkirim di form verifikator"
+  },
+  "verifierApplicationSubmissionsTooLow": "Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.",
+  "@verifierApplicationSubmissionsTooLow": {
+    "description": "Pesan error VERIFIER_SUBMISSIONS_TOO_LOW saat submit"
+  },
+  "verifierApplicationRequirementTitle": "Syarat mengajukan",
+  "@verifierApplicationRequirementTitle": {},
+  "verifierApplicationRequirementBody": "Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.",
+  "@verifierApplicationRequirementBody": {},
+  "verifierApplicationBenefitTitle": "Manfaat jadi verifikator",
+  "@verifierApplicationBenefitTitle": {},
+  "verifierApplicationBenefitBody": "Badge verifikator di profil, akses antrean tinjau usulan warga, dan keputusanmu membuat entri tampil sebagai Terverifikasi. Meninjau juga menambah poin Ketelitian di leveling.",
+  "@verifierApplicationBenefitBody": {},
   "verifierApplicationPrivacyNote": "Nomor HP, alamat, dan foto diri hanya untuk admin, tidak tampil di profil publik.",
   "@verifierApplicationPrivacyNote": {},
   "verifierApplicationPickPlatform": "Pilih platform",

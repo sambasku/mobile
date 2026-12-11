@@ -25051,11 +25051,41 @@ abstract class AppLocalizations {
   /// **'Hapus foto'**
   String get verifierApplicationPhotoRemove;
 
-  /// No description provided for @verifierApplicationContributionHint.
+  /// Hint syarat jumlah pengajuan terkirim di form verifikator
   ///
   /// In id, this message translates to:
-  /// **'Pengajuan butuh minimal 3 kontribusi yang sudah disetujui.'**
+  /// **'Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).'**
   String get verifierApplicationContributionHint;
+
+  /// Pesan error VERIFIER_SUBMISSIONS_TOO_LOW saat submit
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.'**
+  String get verifierApplicationSubmissionsTooLow;
+
+  /// No description provided for @verifierApplicationRequirementTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat mengajukan'**
+  String get verifierApplicationRequirementTitle;
+
+  /// No description provided for @verifierApplicationRequirementBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.'**
+  String get verifierApplicationRequirementBody;
+
+  /// No description provided for @verifierApplicationBenefitTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Manfaat jadi verifikator'**
+  String get verifierApplicationBenefitTitle;
+
+  /// No description provided for @verifierApplicationBenefitBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Badge verifikator di profil, akses antrean tinjau usulan warga, dan keputusanmu membuat entri tampil sebagai Terverifikasi. Meninjau juga menambah poin Ketelitian di leveling.'**
+  String get verifierApplicationBenefitBody;
 
   /// No description provided for @verifierApplicationPrivacyNote.
   ///

@@ -257,7 +257,12 @@ class VerifierApplicationPage extends HookConsumerWidget {
       next,
     ) {
       if (next == null || !context.mounted) return;
-      showAppErrorSheet(context, message: next).whenComplete(() {
+      final code = ref.read(verifierApplicationProvider).errorCode;
+      final l10n = AppLocalizations.of(context);
+      final message = code == 'VERIFIER_SUBMISSIONS_TOO_LOW'
+          ? l10n.verifierApplicationSubmissionsTooLow
+          : next;
+      showAppErrorSheet(context, message: message).whenComplete(() {
         if (context.mounted) {
           ref.read(verifierApplicationProvider.notifier).clearError();
         }

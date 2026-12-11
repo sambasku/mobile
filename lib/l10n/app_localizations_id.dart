@@ -14244,7 +14244,25 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get verifierApplicationContributionHint =>
-      'Pengajuan butuh minimal 3 kontribusi yang sudah disetujui.';
+      'Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).';
+
+  @override
+  String get verifierApplicationSubmissionsTooLow =>
+      'Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.';
+
+  @override
+  String get verifierApplicationRequirementTitle => 'Syarat mengajukan';
+
+  @override
+  String get verifierApplicationRequirementBody =>
+      'Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.';
+
+  @override
+  String get verifierApplicationBenefitTitle => 'Manfaat jadi verifikator';
+
+  @override
+  String get verifierApplicationBenefitBody =>
+      'Badge verifikator di profil, akses antrean tinjau usulan warga, dan keputusanmu membuat entri tampil sebagai Terverifikasi. Meninjau juga menambah poin Ketelitian di leveling.';
 
   @override
   String get verifierApplicationPrivacyNote =>
@@ -31858,7 +31876,25 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get verifierApplicationContributionHint =>
-      'Pengajuan butuh minimal 3 kontribusi yang sudah disetujui.';
+      'Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).';
+
+  @override
+  String get verifierApplicationSubmissionsTooLow =>
+      'Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.';
+
+  @override
+  String get verifierApplicationRequirementTitle => 'Syarat mengajukan';
+
+  @override
+  String get verifierApplicationRequirementBody =>
+      'Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.';
+
+  @override
+  String get verifierApplicationBenefitTitle => 'Manfaat jadi verifikator';
+
+  @override
+  String get verifierApplicationBenefitBody =>
+      'Badge verifikator di profil, akses antrean tinjau usulan warga, dan keputusanmu membuat entri tampil sebagai Terverifikasi. Meninjau juga menambah poin Ketelitian di leveling.';
 
   @override
   String get verifierApplicationPrivacyNote =>

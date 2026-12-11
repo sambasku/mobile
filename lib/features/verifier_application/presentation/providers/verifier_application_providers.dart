@@ -28,6 +28,7 @@ class VerifierApplicationNotifier extends _$VerifierApplicationNotifier {
       (failure) => state = state.copyWith(
         isLoading: false,
         errorMessage: failure.message,
+        errorCode: failure.errorCode,
       ),
       (application) => state = state.copyWith(
         isLoading: false,
@@ -71,6 +72,7 @@ class VerifierApplicationNotifier extends _$VerifierApplicationNotifier {
       (failure) => state = state.copyWith(
         isSubmitting: false,
         errorMessage: failure.message,
+        errorCode: failure.errorCode,
       ),
       (application) {
         state = state.copyWith(
