@@ -140,7 +140,7 @@ class NotificationService {
 
   static bool _handleBadgeSyncMessage(RemoteMessage message) {
     if (message.data['type'] != _fcmDataBadgeSync) return false;
-    final count = int.tryParse(message.data['unread_count']?.toString() ?? '') ?? 0;
+    final count = unreadCountFromFcmData(message.data) ?? 0;
     unawaited(syncAppIconBadge(count));
     _notifyCachesStale();
     return true;
@@ -182,6 +182,11 @@ class NotificationService {
         bigPicture: hasImage ? imageUrl : null,
       ),
     );
+
+    final badgeUnread = unreadCountFromFcmData(message.data);
+    if (badgeUnread != null) {
+      unawaited(syncAppIconBadge(badgeUnread));
+    }
 
     // Banner tampil ≠ cache inbox/unread ikut berubah - invalidate di sini.
     _notifyCachesStale();

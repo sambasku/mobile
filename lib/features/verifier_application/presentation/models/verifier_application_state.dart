@@ -6,6 +6,7 @@ class VerifierApplicationState {
     this.isSubmitting = false,
     this.application,
     this.errorMessage,
+    this.errorCode,
     this.successMessage,
   });
 
@@ -13,6 +14,7 @@ class VerifierApplicationState {
   final bool isSubmitting;
   final VerifierApplication? application;
   final String? errorMessage;
+  final String? errorCode;
   final String? successMessage;
 
   VerifierApplicationState copyWith({
@@ -22,6 +24,8 @@ class VerifierApplicationState {
     bool clearApplication = false,
     String? errorMessage,
     bool clearErrorMessage = false,
+    String? errorCode,
+    bool clearErrorCode = false,
     String? successMessage,
     bool clearSuccessMessage = false,
   }) {
@@ -32,6 +36,9 @@ class VerifierApplicationState {
       errorMessage: clearErrorMessage
           ? null
           : errorMessage ?? this.errorMessage,
+      errorCode: clearErrorCode || clearErrorMessage
+          ? null
+          : errorCode ?? this.errorCode,
       successMessage: clearSuccessMessage
           ? null
           : successMessage ?? this.successMessage,

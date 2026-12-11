@@ -217,27 +217,13 @@ class ChatBubble extends StatelessWidget {
               ],
             ),
           ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: DecoratedBox(
-            decoration: frameBubble
-                ? BoxDecoration(
-                    color: replyingTo
-                        ? theme.colors.primary.withValues(alpha: 0.08)
-                        : null,
-                    border: Border.all(color: theme.colors.primary, width: 1.5),
-                  )
-                : const BoxDecoration(),
-            child: bareContainer
-                ? bubbleBody
-                : DecoratedBox(
-                    decoration: BoxDecoration(color: bubbleColor),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(7, 3, 7, 3),
-                      child: bubbleBody,
-                    ),
-                  ),
-          ),
+        _BubbleShell(
+          frameBubble: frameBubble,
+          replyingTo: replyingTo,
+          bareContainer: bareContainer,
+          bubbleColor: bubbleColor,
+          primaryColor: theme.colors.primary,
+          child: bubbleBody,
         ),
       ],
     );
@@ -383,6 +369,61 @@ class ChatBubble extends StatelessWidget {
     if (action == 'delete') onDelete?.call();
     if (action == 'report') onReport?.call();
     if (action == 'block') onBlockAuthor?.call();
+  }
+}
+
+/// Sudut + border satu layer; hindari [ClipRRect] yang memotong stroke border.
+class _BubbleShell extends StatelessWidget {
+  const _BubbleShell({
+    required this.frameBubble,
+    required this.replyingTo,
+    required this.bareContainer,
+    required this.bubbleColor,
+    required this.primaryColor,
+    required this.child,
+  });
+
+  final bool frameBubble;
+  final bool replyingTo;
+  final bool bareContainer;
+  final Color bubbleColor;
+  final Color primaryColor;
+  final Widget child;
+
+  static const _radius = BorderRadius.all(Radius.circular(8));
+
+  @override
+  Widget build(BuildContext context) {
+    final border = frameBubble
+        ? Border.all(color: primaryColor, width: 1)
+        : null;
+
+    if (bareContainer && !frameBubble) {
+      return child;
+    }
+
+    if (bareContainer) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: _radius,
+          border: border,
+          color: replyingTo ? primaryColor.withValues(alpha: 0.08) : null,
+        ),
+        child: child,
+      );
+    }
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: _radius,
+        color: bubbleColor,
+        border: border,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(7, 3, 7, 3),
+        child: child,
+      ),
+    );
   }
 }
 

@@ -67,11 +67,20 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
   DateTime? _lastPosEmit;
   Duration? _pendingPos;
   Timer? _posThrottle;
+  Timer? _positionPoll;
 
   static const _posThrottleInterval = Duration(milliseconds: 120);
 
+  static Duration _mergeDuration(Duration? a, Duration? b) {
+    final am = a?.inMilliseconds ?? 0;
+    final bm = b?.inMilliseconds ?? 0;
+    final ms = am > bm ? am : bm;
+    return ms > 0 ? Duration(milliseconds: ms) : Duration.zero;
+  }
+
   @override
   ThreadAudioView build() {
+    ref.keepAlive();
     ref.onDispose(_disposePlayer);
     return const ThreadAudioView();
   }
@@ -87,6 +96,38 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
   }
 
   bool _isCurrentOp(int op) => ref.mounted && op == _opId;
+
+  void _pollPlaybackPosition() {
+    if (!ref.mounted ||
+        _endingPlayback ||
+        state.activeAudioId == null ||
+        state.playbackState != ThreadAudioPlaybackState.playing) {
+      return;
+    }
+    final p = _player;
+    if (p == null) return;
+    final pos = p.position;
+    final dur = _mergeDuration(p.duration, state.duration);
+    if (dur > state.duration) {
+      state = state.copyWith(duration: dur);
+    }
+    final delta = (pos - state.position).inMilliseconds.abs();
+    if (delta < 200) return;
+    if (pos < state.position - const Duration(milliseconds: 200)) return;
+    state = state.copyWith(position: pos, duration: dur);
+  }
+
+  void _setPositionPolling(bool enabled) {
+    if (enabled) {
+      if (_positionPoll != null) return;
+      _positionPoll = Timer.periodic(const Duration(milliseconds: 350), (_) {
+        _pollPlaybackPosition();
+      });
+    } else {
+      _positionPoll?.cancel();
+      _positionPoll = null;
+    }
+  }
 
   void _onPosition(Duration pos) {
     if (!ref.mounted || _endingPlayback || state.activeAudioId == null) return;
@@ -114,32 +155,81 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
   }
 
   void _emitPosition(Duration pos) {
+    if (!ref.mounted) return;
     _lastPosEmit = DateTime.now();
     _pendingPos = null;
-    state = state.copyWith(position: pos);
+    final dur = _mergeDuration(_player?.duration, state.duration);
+    if (state.playbackState == ThreadAudioPlaybackState.playing) {
+      if (pos < state.position - const Duration(milliseconds: 200)) return;
+      final delta = (pos - state.position).inMilliseconds.abs();
+      if (delta < 180 && dur == state.duration) return;
+    }
+    if (pos == state.position && dur == state.duration) return;
+    state = state.copyWith(position: pos, duration: dur);
   }
 
   void _onDuration(Duration? d) {
     if (!ref.mounted || d == null || d <= Duration.zero) return;
-    if (d == state.duration) return;
-    state = state.copyWith(duration: d);
+    final merged = _mergeDuration(d, state.duration);
+    if (merged == state.duration) return;
+    state = state.copyWith(duration: merged);
   }
 
   void _onPlayerState(PlayerState ps) {
     if (!ref.mounted || state.activeAudioId == null) return;
+    final id = state.activeAudioId!;
+
     if (ps.processingState == ProcessingState.completed) {
+      final dur = _mergeDuration(_player?.duration, state.duration);
+      final pos = _player?.position ?? state.position;
+      if (dur > Duration.zero &&
+          pos + const Duration(milliseconds: 400) < dur) {
+        return;
+      }
       _endingPlayback = true;
+      _setPositionPolling(false);
+      state = ThreadAudioView(
+        activeAudioId: id,
+        playbackState: ThreadAudioPlaybackState.idle,
+        position: dur,
+        duration: dur,
+      );
       unawaited(_resetAfterCompleted());
       return;
     }
-    if (_endingPlayback) return;
-    final playing = ps.playing;
-    state = state.copyWith(
-      playbackState: playing
-          ? ThreadAudioPlaybackState.playing
-          : ThreadAudioPlaybackState.paused,
-      duration: _player?.duration ?? state.duration,
-    );
+
+    if (_endingPlayback) {
+      if (!ps.playing && ps.processingState == ProcessingState.ready) {
+        _endingPlayback = false;
+      }
+      return;
+    }
+
+    if (ps.processingState == ProcessingState.loading ||
+        ps.processingState == ProcessingState.buffering) {
+      final playing = ps.playing;
+      state = state.copyWith(
+        activeAudioId: id,
+        playbackState: playing
+            ? ThreadAudioPlaybackState.playing
+            : ThreadAudioPlaybackState.loading,
+        duration: _mergeDuration(_player?.duration, state.duration),
+      );
+      _setPositionPolling(playing);
+      return;
+    }
+
+    if (ps.processingState == ProcessingState.ready) {
+      final playing = ps.playing;
+      state = state.copyWith(
+        activeAudioId: id,
+        playbackState: playing
+            ? ThreadAudioPlaybackState.playing
+            : ThreadAudioPlaybackState.paused,
+        duration: _mergeDuration(_player?.duration, state.duration),
+      );
+      _setPositionPolling(playing);
+    }
   }
 
   Future<void> _resetAfterCompleted() async {
@@ -159,6 +249,7 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
       position: Duration.zero,
       duration: state.duration,
     );
+    _setPositionPolling(false);
   }
 
   /// Toggle play/pause. Audio lain yang sedang main dihentikan dulu.
@@ -177,6 +268,7 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
       await _player?.pause();
       if (!_isCurrentOp(op)) return;
       state = current.copyWith(playbackState: ThreadAudioPlaybackState.paused);
+      _setPositionPolling(false);
       return;
     }
 
@@ -202,8 +294,9 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
           state = ThreadAudioView(
             activeAudioId: audioId,
             playbackState: ThreadAudioPlaybackState.playing,
-            duration: _player!.duration ?? seedDuration ?? Duration.zero,
+            duration: _mergeDuration(_player!.duration, seedDuration),
           );
+          _setPositionPolling(true);
         } catch (_) {
           if (!_isCurrentOp(op)) return;
           state = ThreadAudioView(
@@ -211,6 +304,7 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
             playbackState: ThreadAudioPlaybackState.error,
             duration: seedDuration ?? Duration.zero,
           );
+          _setPositionPolling(false);
         }
         return;
       }
@@ -218,8 +312,9 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
       if (!_isCurrentOp(op)) return;
       state = current.copyWith(
         playbackState: ThreadAudioPlaybackState.playing,
-        duration: seedDuration ?? current.duration,
+        duration: _mergeDuration(_player?.duration, seedDuration ?? current.duration),
       );
+      _setPositionPolling(true);
       return;
     }
 
@@ -242,8 +337,9 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
       state = ThreadAudioView(
         activeAudioId: audioId,
         playbackState: ThreadAudioPlaybackState.playing,
-        duration: _player!.duration ?? seedDuration ?? Duration.zero,
+        duration: _mergeDuration(_player!.duration, seedDuration),
       );
+      _setPositionPolling(true);
     } catch (_) {
       if (!_isCurrentOp(op)) return;
       state = ThreadAudioView(
@@ -251,11 +347,18 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
         playbackState: ThreadAudioPlaybackState.error,
         duration: seedDuration ?? Duration.zero,
       );
+      _setPositionPolling(false);
     }
   }
 
+  /// Setelah optimistic chat VN diganti id server, pertahankan playback aktif.
+  void remapActiveAudioId(String fromId, String toId) {
+    if (state.activeAudioId != fromId) return;
+    state = state.copyWith(activeAudioId: toId);
+  }
+
   Future<void> seekRatio(double ratio) async {
-    final total = state.duration;
+    final total = _mergeDuration(_player?.duration, state.duration);
     if (total <= Duration.zero) return;
     final target = total * ratio.clamp(0.0, 1.0);
     try {
@@ -275,6 +378,7 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
     if (state.playbackState == ThreadAudioPlaybackState.playing) {
       state = state.copyWith(playbackState: ThreadAudioPlaybackState.paused);
     }
+    _setPositionPolling(false);
   }
 
   Future<void> stop() async {
@@ -285,10 +389,12 @@ class ThreadAudioPlayerController extends Notifier<ThreadAudioView> {
     } catch (_) {}
     if (!ref.mounted) return;
     state = const ThreadAudioView();
+    _setPositionPolling(false);
   }
 
   Future<void> _disposePlayer() async {
     _posThrottle?.cancel();
+    _setPositionPolling(false);
     try {
       await _sub?.cancel();
     } catch (_) {}

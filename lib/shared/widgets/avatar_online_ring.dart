@@ -7,7 +7,7 @@ import '../../features/auth/presentation/providers/auth_status_providers.dart';
 import '../../features/presence/presentation/online_presence_provider.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Cincin hijau di tepi foto bila user lain sedang online (#442 profil publik).
+/// Cincin hijau di tepi foto bila user lain sedang online (mis. strip Jinye).
 class AvatarOnlineRing extends ConsumerWidget {
   const AvatarOnlineRing({
     super.key,

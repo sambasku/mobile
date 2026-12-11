@@ -10,10 +10,14 @@ import '../../../../core/network/network_providers.dart';
 import '../../../../shared/utils/microphone_permission.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/services/rate_limit_device_id.dart';
 import '../../../../shared/providers/thread_audio_player_provider.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/voice_repository.dart';
+import '../voice_participant_metadata.dart';
 import '../voice_presence_gate.dart';
 import '../voice_room_sfx.dart';
+import 'voice_room_ui_provider.dart';
 
 enum VoiceRoomPhase { idle, connecting, connected, reconnecting, error }
 
@@ -24,6 +28,8 @@ class VoiceRoomParticipant {
     required this.isLocal,
     required this.muted,
     required this.speaking,
+    this.username,
+    this.avatarUrl,
   });
 
   final String identity;
@@ -31,6 +37,8 @@ class VoiceRoomParticipant {
   final bool isLocal;
   final bool muted;
   final bool speaking;
+  final String? username;
+  final String? avatarUrl;
 }
 
 class VoiceRoomState {
@@ -39,6 +47,7 @@ class VoiceRoomState {
     this.muted = false,
     this.participantCount = 0,
     this.participants = const [],
+    this.joinHighlightIds = const {},
     this.errorMessage,
     this.errorCode,
   });
@@ -47,6 +56,7 @@ class VoiceRoomState {
   final bool muted;
   final int participantCount;
   final List<VoiceRoomParticipant> participants;
+  final Set<String> joinHighlightIds;
   final String? errorMessage;
   final String? errorCode;
 
@@ -78,6 +88,7 @@ class VoiceRoomState {
     bool? muted,
     int? participantCount,
     List<VoiceRoomParticipant>? participants,
+    Set<String>? joinHighlightIds,
     String? errorMessage,
     String? errorCode,
     bool clearError = false,
@@ -87,6 +98,7 @@ class VoiceRoomState {
       muted: muted ?? this.muted,
       participantCount: participantCount ?? this.participantCount,
       participants: participants ?? this.participants,
+      joinHighlightIds: joinHighlightIds ?? this.joinHighlightIds,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       errorCode: clearError ? null : (errorCode ?? this.errorCode),
     );
@@ -135,6 +147,8 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
   /// Chat/API `joined` sudah dikirim untuk sesi LiveKit ini.
   var _presenceAnnounced = false;
   var _presenceAnnounceGeneration = 0;
+  Timer? _joinHighlightTimer;
+  static const _joinHighlightDuration = Duration(seconds: 2);
 
   @override
   VoiceRoomState build() {
@@ -151,9 +165,39 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
       }
       _intentionalLeave = true;
       _sessionDesired = false;
+      _joinHighlightTimer?.cancel();
       _disconnectSilent();
     });
     return const VoiceRoomState();
+  }
+
+  void _flashJoinHighlights(Set<String> ids) {
+    if (ids.isEmpty || !ref.mounted) return;
+    final merged = {...state.joinHighlightIds, ...ids};
+    state = state.copyWith(joinHighlightIds: merged);
+    _joinHighlightTimer?.cancel();
+    _joinHighlightTimer = Timer(_joinHighlightDuration, () {
+      if (!ref.mounted) return;
+      state = state.copyWith(joinHighlightIds: {});
+    });
+  }
+
+  Future<void> _publishParticipantMetadata() async {
+    final lp = _room?.localParticipant;
+    if (lp == null || !ref.mounted) return;
+    final auth = ref.read(authStatusProvider).value;
+    try {
+      final deviceId = await RateLimitDeviceIdService().getId();
+      if (!ref.mounted) return;
+      final payload = encodeVoiceParticipantMetadata(
+        deviceId: deviceId,
+        avatarUrl: auth?.avatarUrl,
+        username: auth?.username,
+      );
+      await lp.setMetadata(payload);
+    } catch (e, st) {
+      debugPrint('VoiceRoom setMetadata failed: $e\n$st');
+    }
   }
 
   /// Minimize → buka lagi: remint kalau masih sesi, join ulang kalau putus.
@@ -376,22 +420,9 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
           unawaited(_onUnexpectedDisconnect());
         });
 
-      final turn = await ref.read(voiceRepositoryProvider).resolveIceServers();
-      if (!ref.mounted) return;
-      final connectOptions = ConnectOptions(
-        autoSubscribe: true,
-        rtcConfiguration: RTCConfiguration(
-          iceServers: turn == null
-              ? null
-              : [
-                  RTCIceServer(
-                    urls: turn.urls,
-                    username: turn.username,
-                    credential: turn.credential,
-                  ),
-                ],
-        ),
-      );
+      // TURN datang dari LiveKit signaling (embedded coturn). Jangan inject
+      // iceServers manual / panggil /voice/turn-creds.
+      const connectOptions = ConnectOptions(autoSubscribe: true);
 
       await room.prepareConnection(url, jwt);
       await room
@@ -417,6 +448,7 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
 
       _applySessionToken(jwt);
       _syncParticipants(forceConnected: true, seedPresence: true);
+      unawaited(_publishParticipantMetadata());
       _scheduleTokenRefresh(jwt);
       unawaited(_announcePresenceIfStable());
     } catch (e, st) {
@@ -591,6 +623,8 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
   Future<void> leave() async {
     _intentionalLeave = true;
     _sessionDesired = false;
+    ref.read(voiceRoomUiExpandedProvider.notifier).collapse();
+    _joinHighlightTimer?.cancel();
     _cancelPresenceAnnounce();
     final announced = _presenceAnnounced;
     _trackVoiceEvent(VoiceRoomEventKind.left);
@@ -647,17 +681,34 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
       for (final p in room.activeSpeakers) p.identity,
     };
 
+    final auth = ref.read(authStatusProvider).value;
+
     VoiceRoomParticipant mapParticipant(
       Participant p, {
       required bool isLocal,
     }) {
       final rawName = p.name.trim();
+      final meta = parseVoiceParticipantMetadata(p.metadata);
+      String? username = meta?.username;
+      String? avatarUrl = meta?.avatarUrl;
+      if (isLocal) {
+        username = auth?.username ?? username;
+        avatarUrl = auth?.avatarUrl ?? avatarUrl;
+      }
+      final displayName = rawName.isNotEmpty
+          ? rawName
+          : (isLocal &&
+                  auth?.displayName?.trim().isNotEmpty == true)
+              ? auth!.displayName!.trim()
+              : p.identity;
       return VoiceRoomParticipant(
         identity: p.identity,
-        name: rawName.isEmpty ? p.identity : rawName,
+        name: displayName,
         isLocal: isLocal,
         muted: !p.isMicrophoneEnabled(),
         speaking: speakers.contains(p.identity),
+        username: username,
+        avatarUrl: avatarUrl,
       );
     }
 
@@ -672,10 +723,10 @@ class VoiceRoomController extends Notifier<VoiceRoomState> {
       list.add(mapParticipant(p, isLocal: false));
     }
 
-    if (!seedPresence &&
-        state.isInSession &&
-        remoteIds.difference(_knownRemoteIds).isNotEmpty) {
+    final joinedRemote = remoteIds.difference(_knownRemoteIds);
+    if (!seedPresence && state.isInSession && joinedRemote.isNotEmpty) {
       unawaited(VoiceRoomSfx.joinOther());
+      _flashJoinHighlights(joinedRemote);
     }
     _knownRemoteIds = remoteIds;
 

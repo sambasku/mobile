@@ -88,7 +88,9 @@ class ActivityKindAvatar extends ConsumerWidget {
                   child: Icon(
                     style.icon,
                     size: badge * 0.55,
-                    color: theme.colors.background,
+                    color: online
+                        ? theme.colors.onSuccess
+                        : theme.colors.background,
                   ),
                 ),
               ),

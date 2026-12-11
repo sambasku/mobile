@@ -26,6 +26,7 @@ import '../../data/karya_api.dart';
 import '../../domain/karya.dart';
 import '../../karya_router.dart';
 import '../karya_providers.dart';
+import '../widgets/karya_book_stage.dart';
 import '../widgets/karya_film_stage.dart';
 import '../widgets/karya_music_stage.dart';
 
@@ -126,16 +127,38 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
     launchExternalUrl(uri);
   }
 
+  void _openAddCover() {
+    final authed = ref.read(authStatusProvider).value?.isAuth ?? false;
+    unawaited(
+      AnalyticsService.instance.logKaryaCoverCtaTap(slug: widget.slug),
+    );
+    if (!authed) {
+      context.push('/login');
+      return;
+    }
+    context.push(
+      KaryaRouter.contributePath(
+        karyaId: item.id,
+        slug: widget.slug,
+        coverOnly: true,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final kindLabel =
-        item.isMusic ? l10n.karyaKindMusic : l10n.karyaKindFilm;
+    final kindLabel = item.isMusic
+        ? l10n.karyaKindMusic
+        : item.isBook
+            ? l10n.karyaKindBook
+            : l10n.karyaKindFilm;
     final primary = item.primaryAccess;
     final watch = item.watchAccess;
     final trailer = item.trailerAccess;
-    final secondaries = item.isFilm
+    final bookLink = item.bookStageAccess;
+    final secondaries = item.isFilm || item.isBook
         ? item.accessLinksBeyondStageCtas
         : item.secondaryAccess;
     final description = (item.description ?? '').trim();
@@ -172,6 +195,7 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
               onListen: primary == null
                   ? null
                   : () => _openAccessLink(Uri.parse(primary.url), 'listen'),
+              onAddCover: _openAddCover,
             ),
             if (description.isNotEmpty) ...[
               const Gap(16),
@@ -186,11 +210,30 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
               onWatch: watch == null
                   ? null
                   : () => _openAccessLink(Uri.parse(watch.url), 'watch'),
+              onAddCover: _openAddCover,
               trailerLabel:
                   trailer == null ? null : _accessCtaLabel(l10n, trailer),
               onTrailer: trailer == null
                   ? null
                   : () => _openAccessLink(Uri.parse(trailer.url), 'trailer'),
+            ),
+            if (description.isNotEmpty) ...[
+              const Gap(16),
+              AppMarkdownView(data: description),
+            ],
+          ] else if (item.isBook) ...[
+            KaryaBookStage(
+              item: item,
+              ctaLabel:
+                  bookLink == null ? null : _accessCtaLabel(l10n, bookLink),
+              ctaKind: bookLink?.kind,
+              onCta: bookLink == null
+                  ? null
+                  : () => _openAccessLink(
+                        Uri.parse(bookLink.url),
+                        bookLink.kind,
+                      ),
+              onAddCover: _openAddCover,
             ),
             if (description.isNotEmpty) ...[
               const Gap(16),
@@ -269,28 +312,31 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
             style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w700),
           ),
           const Gap(8),
-          FTileGroup(
-            children: [
-              for (final credit in item.credits)
-                FTile(
-                  title: Text(credit.nameText),
-                  subtitle: Text(_creditRoleLabel(l10n, item.kind, credit.role)),
-                  suffix: (credit.kreatorSlug ?? '').isEmpty
-                      ? null
-                      : Icon(
-                          FLucideIcons.chevronRight,
-                          size: 16,
-                          color: theme.colors.mutedForeground,
-                        ),
-                  onPress: (credit.kreatorSlug ?? '').isEmpty
-                      ? null
-                      : () => context.push(
-                            KaryaRouter.kreatorPath(credit.kreatorSlug!),
+          for (final entry in groupKaryaCreditsByRole(item.credits)) ...[
+            FTileGroup(
+              label: Text(_creditRoleLabel(l10n, item.kind, entry.key)),
+              children: [
+                for (final credit in entry.value)
+                  FTile(
+                    title: Text(credit.nameText),
+                    suffix: (credit.kreatorSlug ?? '').isEmpty
+                        ? null
+                        : Icon(
+                            FLucideIcons.chevronRight,
+                            size: 16,
+                            color: theme.colors.mutedForeground,
                           ),
-                ),
-            ],
-          ),
-          const Gap(18),
+                    onPress: (credit.kreatorSlug ?? '').isEmpty
+                        ? null
+                        : () => context.push(
+                              KaryaRouter.kreatorPath(credit.kreatorSlug!),
+                            ),
+                  ),
+              ],
+            ),
+            const Gap(8),
+          ],
+          const Gap(10),
           Text(
             l10n.karyaAccess,
             style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w700),
@@ -691,6 +737,17 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
         'producer' => l10n.karyaCreditRoleProducer,
         'arranger' => l10n.karyaCreditRoleArranger,
         'band_member' => l10n.karyaCreditRoleBandMember,
+        'other' => l10n.karyaCreditRoleOther,
+        _ => role,
+      };
+    }
+    if (kind == 'book') {
+      return switch (role) {
+        'author' => l10n.karyaCreditRoleAuthor,
+        'translator' => l10n.karyaCreditRoleTranslator,
+        'editor' => l10n.karyaCreditRoleEditor,
+        'illustrator' => l10n.karyaCreditRoleIllustrator,
+        'publisher' => l10n.karyaCreditRolePublisher,
         'other' => l10n.karyaCreditRoleOther,
         _ => role,
       };

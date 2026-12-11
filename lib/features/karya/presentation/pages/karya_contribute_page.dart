@@ -28,8 +28,12 @@ import '../widgets/karya_cover_upload_field.dart';
 import '../widgets/kreator_search_picker_sheet.dart';
 
 class _CreditDraft {
-  _CreditDraft() : name = TextEditingController(), role = 'vocal';
+  _CreditDraft({String? id})
+    : id = id ?? UniqueKey().toString(),
+      name = TextEditingController(),
+      role = 'vocal';
 
+  final String id;
   final TextEditingController name;
   String role;
   String? kreatorId;
@@ -69,6 +73,7 @@ class KaryaContributePage extends ConsumerStatefulWidget {
     this.slug,
     this.prefillCreditName,
     this.prefillKind,
+    this.coverOnly = false,
   });
 
   final String? karyaId;
@@ -77,6 +82,9 @@ class KaryaContributePage extends ConsumerStatefulWidget {
   /// Prefill dari profil kreator (usul karya baru).
   final String? prefillCreditName;
   final String? prefillKind;
+
+  /// Halaman khusus sampul: body cover + footer Kirim usulan saja.
+  final bool coverOnly;
 
   @override
   ConsumerState<KaryaContributePage> createState() =>
@@ -91,6 +99,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   final _trailerUrl = TextEditingController();
   final _primaryAccessUrl = TextEditingController();
   String? _kind;
+  String? _filmType;
+  String? _bookType;
+  /// Buku form cepat: `read` atau `buy` untuk tautan primer.
+  String _bookAccessKind = 'read';
   final _credits = <_CreditDraft>[_CreditDraft()];
   final _sambas = <_SambasDraft>[_SambasDraft()];
   final _access = <_AccessDraft>[];
@@ -100,8 +112,30 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
 
   bool get _isEdit => widget.karyaId != null && widget.karyaId!.isNotEmpty;
 
+  bool get _coverOnly => widget.coverOnly && _isEdit;
+
+  static String _resolveKind(String? raw) => switch (raw) {
+        'film' => 'film',
+        'book' => 'book',
+        _ => 'music',
+      };
+
+  static String _defaultQuickCreditRole(String kind) => switch (kind) {
+        'film' => 'other',
+        'book' => 'author',
+        _ => 'vocal',
+      };
+
+  static String _defaultExtraCreditRole(String kind) => switch (kind) {
+        'film' => 'director',
+        'book' => 'translator',
+        _ => 'vocal',
+      };
+
   @override
-  String get draftKey => 'karya:${widget.karyaId ?? widget.slug ?? 'new'}';
+  String get draftKey => _coverOnly
+      ? 'karya:cover:${widget.karyaId ?? widget.slug}'
+      : 'karya:${widget.karyaId ?? widget.slug ?? 'new'}';
 
   @override
   bool get draftHasContent => captureDraft().hasContent;
@@ -114,6 +148,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _trailerUrl.text,
     _primaryAccessUrl.text,
     _kind,
+    _filmType,
+    _bookType,
+    _bookAccessKind,
     for (final c in _credits) '${c.name.text}|${c.role}|${c.kreatorId}',
     for (final s in _sambas) '${s.note.text}|${s.type}',
     for (final a in _access) '${a.label.text}|${a.url.text}|${a.kind}',
@@ -129,6 +166,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     trailerUrl: _trailerUrl.text,
     primaryAccessUrl: _primaryAccessUrl.text,
     kind: _kind,
+    filmType: _filmType,
+    bookType: _bookType,
+    bookAccessKind: _bookAccessKind,
     credits: [
       for (final c in _credits)
         _KaryaCreditRowDraft(
@@ -175,6 +215,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _trailerUrl.text = draft.trailerUrl;
     _primaryAccessUrl.text = draft.primaryAccessUrl;
     _kind = draft.kind;
+    _filmType = draft.filmType;
+    _bookType = draft.bookType;
+    _bookAccessKind =
+        draft.bookAccessKind == 'buy' ? 'buy' : 'read';
     _unwatchDynamicRows();
     _disposeDynamicRows();
     _credits.addAll(
@@ -253,6 +297,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     'trailerUrl': draft.trailerUrl,
     'primaryAccessUrl': draft.primaryAccessUrl,
     'kind': draft.kind,
+    'filmType': draft.filmType,
+    'bookType': draft.bookType,
+    'bookAccessKind': draft.bookAccessKind,
     'credits': [
       for (final c in draft.credits)
         {'name': c.name, 'role': c.role, 'kreatorId': c.kreatorId},
@@ -310,6 +357,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         );
       }
     }
+    final filmTypeRaw = map['filmType']?.toString().trim();
+    final bookTypeRaw = map['bookType']?.toString().trim();
+    final bookAccessRaw = map['bookAccessKind']?.toString().trim();
     return _KaryaDraft(
       title: map['title']?.toString() ?? '',
       year: map['year']?.toString() ?? '',
@@ -317,6 +367,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       trailerUrl: map['trailerUrl']?.toString() ?? '',
       primaryAccessUrl: map['primaryAccessUrl']?.toString() ?? '',
       kind: map['kind']?.toString(),
+      filmType: (filmTypeRaw == null || filmTypeRaw.isEmpty) ? null : filmTypeRaw,
+      bookType: (bookTypeRaw == null || bookTypeRaw.isEmpty) ? null : bookTypeRaw,
+      bookAccessKind: bookAccessRaw == 'buy' ? 'buy' : 'read',
       credits: credits,
       sambas: sambas,
       access: access,
@@ -332,9 +385,11 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _primaryAccessUrl.clear();
     _unwatchDynamicRows();
     _disposeDynamicRows();
-    final prefillKind = widget.prefillKind;
-    _kind = prefillKind == 'film' ? 'film' : 'music';
-    final credit = _CreditDraft()..role = _kind == 'film' ? 'other' : 'vocal';
+    _kind = _resolveKind(widget.prefillKind);
+    _filmType = null;
+    _bookType = null;
+    _bookAccessKind = 'read';
+    final credit = _CreditDraft()..role = _defaultQuickCreditRole(_kind!);
     final prefillName = (widget.prefillCreditName ?? '').trim();
     if (prefillName.isNotEmpty) {
       credit.name.text = prefillName;
@@ -384,11 +439,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   @override
   void initState() {
     super.initState();
-    final prefillKind = widget.prefillKind;
-    _kind = prefillKind == 'film' ? 'film' : 'music';
+    _kind = _resolveKind(widget.prefillKind);
     final credit = _credits.first;
-    // Film quick form: role generik `other` (channel / rumah produksi / pembuat).
-    credit.role = _kind == 'film' ? 'other' : 'vocal';
+    // Film: `other` (channel/rumah produksi). Buku: `author`. Musik: `vocal`.
+    credit.role = _defaultQuickCreditRole(_kind!);
     final prefillName = (widget.prefillCreditName ?? '').trim();
     if (prefillName.isNotEmpty) {
       credit.name.text = prefillName;
@@ -404,7 +458,12 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     unawaited(loadLocalDraft());
     Future<void>.microtask(() {
       if (!mounted) return;
-      unawaited(AnalyticsService.instance.logKaryaContributeOpen());
+      unawaited(
+        AnalyticsService.instance.logKaryaContributeOpen(
+          mode: _coverOnly ? 'cover' : 'full',
+          kind: _kind,
+        ),
+      );
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -466,6 +525,14 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _title.text = entry.title;
     _year.text = entry.year?.toString() ?? '';
     _kind = entry.kind;
+    _filmType = (entry.filmType ?? '').trim().isEmpty
+        ? null
+        : entry.filmType!.trim();
+    _bookType = (entry.bookType ?? '').trim().isEmpty
+        ? null
+        : entry.bookType!.trim();
+    final bookStage = entry.bookStageAccess;
+    _bookAccessKind = bookStage?.kind == 'buy' ? 'buy' : 'read';
     if ((entry.description ?? '').isNotEmpty) {
       _description.text = entry.description!;
     }
@@ -536,7 +603,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
 
   void _addCredit() {
     final draft = _CreditDraft();
-    draft.role = _kind == 'film' ? 'director' : 'vocal';
+    draft.role = _defaultExtraCreditRole(_kind ?? 'music');
     watchDraftControllers([draft.name]);
     setState(() => _credits.add(draft));
     noteDraftChanged();
@@ -660,12 +727,17 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   }
 
   Widget _coverField(AppLocalizations l10n) {
-    final isFilm = _kind == 'film';
+    final kind = _kind ?? 'music';
+    final hint = switch (kind) {
+      'film' => l10n.karyaFormCoverHintFilm,
+      'book' => l10n.karyaFormCoverHintBook,
+      _ => l10n.karyaFormCoverHintMusic,
+    };
     return KaryaCoverUploadField(
-      isFilm: isFilm,
+      kind: kind,
       busy: _busy,
       images: _cover,
-      hint: isFilm ? l10n.karyaFormCoverHintFilm : l10n.karyaFormCoverHintMusic,
+      hint: hint,
       onChanged: (next) => setState(() {
         _cover = next;
         noteDraftChanged();
@@ -728,6 +800,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         primaryUrl: _primaryAccessUrl.text,
         listenLabel: l10n.karyaAccessKindListen,
         watchLabel: l10n.karyaAccessKindWatch,
+        readLabel: l10n.karyaAccessKindRead,
+        buyLabel: l10n.karyaAccessKindBuy,
+        bookAccessKind: _bookAccessKind,
         trailerUrl: _trailerUrl.text,
       );
       if (accessLinks == null) {
@@ -744,7 +819,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           kind: safeKind,
           credits: [
             {
-              'role': safeKind == 'film' ? 'other' : 'vocal',
+              'role': _defaultQuickCreditRole(safeKind),
               'name_text': creditName,
               if ((credit.kreatorId ?? '').isNotEmpty)
                 'kreator_id': credit.kreatorId!,
@@ -753,12 +828,19 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           coverUrl: _readyCoverUrl(),
           accessLinks: accessLinks,
           description: _description.text.trim(),
+          filmType: safeKind == 'film' ? _filmType : null,
+          bookType: safeKind == 'book' ? _bookType : null,
         );
         await ref.read(karyaApiProvider).submit({
           'kind': 'new',
           'payload': payload,
         });
-        unawaited(AnalyticsService.instance.logKaryaContributeSubmit());
+        unawaited(
+          AnalyticsService.instance.logKaryaContributeSubmit(
+            mode: 'full',
+            kind: safeKind,
+          ),
+        );
         await commitLocalDraft();
         if (!mounted) return;
         // Invalidate sebelum navigate supaya daftar usulan memuat item baru.
@@ -827,6 +909,13 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       return;
     }
     if (_coverBlocksSubmit(l10n)) return;
+    if (_coverOnly && _readyCoverUrl() == null) {
+      await showAppErrorSheet(
+        context,
+        message: l10n.karyaCoverSubmitNeedImage,
+      );
+      return;
+    }
     final trailerRaw = _trailerUrl.text.trim();
     if (kind == 'film' &&
         trailerRaw.isNotEmpty &&
@@ -854,16 +943,27 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
               ],
         description: _description.text.trim(),
         coverUrl: _readyCoverUrl(),
+        filmType: safeKind == 'film' ? _filmType : null,
+        bookType: safeKind == 'book' ? _bookType : null,
       );
       await ref.read(karyaApiProvider).submit({
         'kind': 'edit',
         'karya_id': widget.karyaId,
         'payload': payload,
       });
-      unawaited(AnalyticsService.instance.logKaryaContributeSubmit());
+        unawaited(
+          AnalyticsService.instance.logKaryaContributeSubmit(
+            mode: _coverOnly ? 'cover' : 'full',
+            kind: safeKind,
+          ),
+        );
       await commitLocalDraft();
       if (!mounted) return;
       ref.invalidate(karyaMineProvider);
+      final coverSlug = widget.slug?.trim() ?? '';
+      if (_coverOnly && coverSlug.isNotEmpty) {
+        ref.invalidate(karyaBySlugProvider(coverSlug));
+      }
       context.pop();
       showFToast(context: context, title: Text(l10n.karyaProposeSuccess));
     } catch (error) {
@@ -876,6 +976,139 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  List<OptionPickerItem<String>> _filmTypes(AppLocalizations l10n) => [
+    OptionPickerItem(value: 'feature', label: l10n.karyaFilmTypeFeature),
+    OptionPickerItem(value: 'short', label: l10n.karyaFilmTypeShort),
+    OptionPickerItem(
+      value: 'documentary',
+      label: l10n.karyaFilmTypeDocumentary,
+    ),
+    OptionPickerItem(value: 'other', label: l10n.karyaFilmTypeOther),
+  ];
+
+  List<OptionPickerItem<String>> _bookTypes(AppLocalizations l10n) => [
+    OptionPickerItem(value: 'novel', label: l10n.karyaBookTypeNovel),
+    OptionPickerItem(value: 'poetry', label: l10n.karyaBookTypePoetry),
+    OptionPickerItem(
+      value: 'short_story',
+      label: l10n.karyaBookTypeShortStory,
+    ),
+    OptionPickerItem(value: 'nonfiction', label: l10n.karyaBookTypeNonfiction),
+    OptionPickerItem(value: 'other', label: l10n.karyaBookTypeOther),
+  ];
+
+  String _filmTypeLabel(AppLocalizations l10n, String? type) {
+    if (type == null || type.isEmpty) return l10n.karyaFormFilmTypePick;
+    for (final item in _filmTypes(l10n)) {
+      if (item.value == type) return item.label;
+    }
+    return type;
+  }
+
+  String _bookTypeLabel(AppLocalizations l10n, String? type) {
+    if (type == null || type.isEmpty) return l10n.karyaFormBookTypePick;
+    for (final item in _bookTypes(l10n)) {
+      if (item.value == type) return item.label;
+    }
+    return type;
+  }
+
+  Widget _filmTypePicker(AppLocalizations l10n) {
+    return FTileGroup(
+      children: [
+        FTile(
+          title: Text(_filmTypeLabel(l10n, _filmType)),
+          subtitle: Text(l10n.karyaFormFilmType),
+          suffix: Icon(
+            FLucideIcons.chevronRight,
+            size: 16,
+            color: context.theme.colors.mutedForeground,
+          ),
+          onPress: _busy
+              ? null
+              : () async {
+                  final picked = await showOptionPickerSheet<String>(
+                    context,
+                    title: l10n.karyaFormFilmType,
+                    items: _filmTypes(l10n),
+                  );
+                  if (picked == null || !mounted) return;
+                  setState(() => _filmType = picked);
+                  noteDraftChanged();
+                },
+        ),
+      ],
+    );
+  }
+
+  Widget _bookTypePicker(AppLocalizations l10n) {
+    return FTileGroup(
+      children: [
+        FTile(
+          title: Text(_bookTypeLabel(l10n, _bookType)),
+          subtitle: Text(l10n.karyaFormBookType),
+          suffix: Icon(
+            FLucideIcons.chevronRight,
+            size: 16,
+            color: context.theme.colors.mutedForeground,
+          ),
+          onPress: _busy
+              ? null
+              : () async {
+                  final picked = await showOptionPickerSheet<String>(
+                    context,
+                    title: l10n.karyaFormBookType,
+                    items: _bookTypes(l10n),
+                  );
+                  if (picked == null || !mounted) return;
+                  setState(() => _bookType = picked);
+                  noteDraftChanged();
+                },
+        ),
+      ],
+    );
+  }
+
+  List<OptionPickerItem<String>> _bookAccessKinds(AppLocalizations l10n) => [
+    OptionPickerItem(value: 'read', label: l10n.karyaAccessKindRead),
+    OptionPickerItem(value: 'buy', label: l10n.karyaAccessKindBuy),
+  ];
+
+  String _bookAccessKindLabel(AppLocalizations l10n) {
+    for (final item in _bookAccessKinds(l10n)) {
+      if (item.value == _bookAccessKind) return item.label;
+    }
+    return l10n.karyaAccessKindRead;
+  }
+
+  Widget _bookAccessKindPicker(AppLocalizations l10n) {
+    return FTileGroup(
+      children: [
+        FTile(
+          title: Text(_bookAccessKindLabel(l10n)),
+          subtitle: Text(l10n.karyaFormBookAccessKind),
+          suffix: Icon(
+            FLucideIcons.chevronRight,
+            size: 16,
+            color: context.theme.colors.mutedForeground,
+          ),
+          onPress: _busy
+              ? null
+              : () async {
+                  final picked = await showOptionPickerSheet<String>(
+                    context,
+                    title: l10n.karyaFormBookAccessKind,
+                    items: _bookAccessKinds(l10n),
+                  );
+                  if (picked == null || !mounted) return;
+                  setState(() => _bookAccessKind = picked);
+                  noteDraftChanged();
+                },
+        ),
+      ],
+    );
   }
 
   List<OptionPickerItem<String>> _creditRoles(AppLocalizations l10n) {
@@ -898,6 +1131,25 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         OptionPickerItem(
           value: 'composer',
           label: l10n.karyaCreditRoleComposer,
+        ),
+        OptionPickerItem(value: 'other', label: l10n.karyaCreditRoleOther),
+      ];
+    }
+    if (_kind == 'book') {
+      return [
+        OptionPickerItem(value: 'author', label: l10n.karyaCreditRoleAuthor),
+        OptionPickerItem(
+          value: 'translator',
+          label: l10n.karyaCreditRoleTranslator,
+        ),
+        OptionPickerItem(value: 'editor', label: l10n.karyaCreditRoleEditor),
+        OptionPickerItem(
+          value: 'illustrator',
+          label: l10n.karyaCreditRoleIllustrator,
+        ),
+        OptionPickerItem(
+          value: 'publisher',
+          label: l10n.karyaCreditRolePublisher,
         ),
         OptionPickerItem(value: 'other', label: l10n.karyaCreditRoleOther),
       ];
@@ -968,24 +1220,25 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final slug = widget.slug;
-    if (slug != null && slug.isNotEmpty) {
-      final entryAsync = ref.watch(karyaBySlugProvider(slug));
-      entryAsync.whenData((entry) {
-        if (entry != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              setState(() => _prefillFrom(entry));
-            }
-          });
-        }
-      });
+    if (slug != null && slug.isNotEmpty && !_prefilled) {
+      final entry = ref.watch(karyaBySlugProvider(slug)).asData?.value;
+      if (entry != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _prefilled) return;
+          setState(() => _prefillFrom(entry));
+        });
+      }
     }
 
-    final headerTitle = _isEdit
+    final headerTitle = _coverOnly
+        ? l10n.karyaCoverPageTitle
+        : _isEdit
         ? l10n.karyaProposeEdit
-        : (_kind == 'film'
-              ? l10n.karyaContributeFilm
-              : l10n.karyaContributeMusic);
+        : switch (_kind) {
+            'film' => l10n.karyaContributeFilm,
+            'book' => l10n.karyaContributeBook,
+            _ => l10n.karyaContributeMusic,
+          };
 
     return FScaffold(
       childPad: true,
@@ -993,7 +1246,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         title: Text(headerTitle),
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
         suffixes: [
-          if (draftHasContent)
+          if (!_coverOnly && draftHasContent)
             Tooltip(
               message: l10n.contributeFormResetTooltip,
               child: FHeaderAction(
@@ -1019,17 +1272,56 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       child: ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
-          if (_isEdit) ..._editFields(l10n) else ..._quickFields(l10n),
+          if (_coverOnly)
+            ..._coverOnlyFields(l10n)
+          else if (_isEdit)
+            ..._editFields(l10n)
+          else
+            ..._quickFields(l10n),
         ],
       ),
     );
   }
 
+  List<Widget> _coverOnlyFields(AppLocalizations l10n) {
+    return [
+      Text(
+        l10n.karyaCoverPageHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+        ),
+      ),
+      const Gap(16),
+      _coverField(l10n),
+    ];
+  }
+
   List<Widget> _quickFields(AppLocalizations l10n) {
     final credit = _credits.first;
-    final personLabel = _kind == 'film'
-        ? l10n.karyaFormCreditNameFilm
-        : l10n.karyaFormCreditNameMusic;
+    final personLabel = switch (_kind) {
+      'film' => l10n.karyaFormCreditNameFilm,
+      'book' => l10n.karyaFormCreditNameBook,
+      _ => l10n.karyaFormCreditNameMusic,
+    };
+    final titleHint = switch (_kind) {
+      'film' => l10n.karyaFormTitleHintFilm,
+      'book' => l10n.karyaFormTitleHintBook,
+      _ => l10n.karyaFormTitleHintMusic,
+    };
+    final accessLabel = switch (_kind) {
+      'film' => l10n.karyaFormWatchUrl,
+      'book' => _bookAccessKind == 'buy'
+          ? l10n.karyaFormBuyUrl
+          : l10n.karyaFormReadUrl,
+      _ => l10n.karyaFormListenUrl,
+    };
+    final accessHint = switch (_kind) {
+      'film' => l10n.karyaFormWatchUrlHint,
+      'book' => _bookAccessKind == 'buy'
+          ? l10n.karyaFormBuyUrlHint
+          : l10n.karyaFormReadUrlHint,
+      _ => l10n.karyaFormListenUrlHint,
+    };
     final creditName = credit.name.text.trim();
     return [
       Text(
@@ -1044,12 +1336,16 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       FTextField(
         control: FTextFieldControl.managed(controller: _title),
         label: Text(l10n.karyaFormTitle),
-        description: Text(
-          _kind == 'film'
-              ? l10n.karyaFormTitleHintFilm
-              : l10n.karyaFormTitleHintMusic,
-        ),
+        description: Text(titleHint),
       ),
+      if (_kind == 'film') ...[
+        const Gap(8),
+        _filmTypePicker(l10n),
+      ],
+      if (_kind == 'book') ...[
+        const Gap(8),
+        _bookTypePicker(l10n),
+      ],
       const Gap(8),
       FTileGroup(
         children: [
@@ -1067,17 +1363,15 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           ),
         ],
       ),
+      if (_kind == 'book') ...[
+        const Gap(8),
+        _bookAccessKindPicker(l10n),
+      ],
       const Gap(8),
       PasteableUrlField(
         controller: _primaryAccessUrl,
-        label: Text(
-          _kind == 'film' ? l10n.karyaFormWatchUrl : l10n.karyaFormListenUrl,
-        ),
-        description: Text(
-          _kind == 'film'
-              ? l10n.karyaFormWatchUrlHint
-              : l10n.karyaFormListenUrlHint,
-        ),
+        label: Text(accessLabel),
+        description: Text(accessHint),
       ),
       if (_kind == 'film') ...[
         const Gap(8),
@@ -1120,6 +1414,14 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         label: Text(l10n.karyaFormTitle),
         description: Text(l10n.karyaFormTitleHint),
       ),
+      if (_kind == 'film') ...[
+        const Gap(8),
+        _filmTypePicker(l10n),
+      ],
+      if (_kind == 'book') ...[
+        const Gap(8),
+        _bookTypePicker(l10n),
+      ],
       const Gap(8),
       FTextField(
         control: FTextFieldControl.managed(controller: _year),
@@ -1136,9 +1438,11 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       ),
       const Gap(4),
       Text(
-        _kind == 'film'
-            ? l10n.karyaFormCreditHintFilm
-            : l10n.karyaFormCreditHintMusic,
+        switch (_kind) {
+          'film' => l10n.karyaFormCreditHintFilm,
+          'book' => l10n.karyaFormCreditHintBook,
+          _ => l10n.karyaFormCreditHintMusic,
+        },
         style: context.theme.typography.body.sm.copyWith(
           color: context.theme.colors.mutedForeground,
           fontSize: 12,
@@ -1148,6 +1452,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       for (var i = 0; i < _credits.length; i++) ...[
         if (i > 0) const Gap(8),
         FTileGroup(
+          key: ValueKey(_credits[i].id),
           children: [
             FTile(
               title: Text(_roleLabel(l10n, _credits[i].role)),
@@ -1394,6 +1699,9 @@ class _KaryaDraft {
     required this.credits,
     required this.sambas,
     required this.access,
+    this.filmType,
+    this.bookType,
+    this.bookAccessKind = 'read',
     this.cover = const [],
   });
 
@@ -1403,6 +1711,9 @@ class _KaryaDraft {
   final String trailerUrl;
   final String primaryAccessUrl;
   final String? kind;
+  final String? filmType;
+  final String? bookType;
+  final String bookAccessKind;
   final List<_KaryaCreditRowDraft> credits;
   final List<_KaryaSambasRowDraft> sambas;
   final List<_KaryaAccessRowDraft> access;
@@ -1414,6 +1725,8 @@ class _KaryaDraft {
         description.trim().isNotEmpty ||
         trailerUrl.trim().isNotEmpty ||
         primaryAccessUrl.trim().isNotEmpty ||
+        (filmType ?? '').trim().isNotEmpty ||
+        (bookType ?? '').trim().isNotEmpty ||
         cover.isNotEmpty) {
       return true;
     }

@@ -6,6 +6,7 @@ import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/empty_image_cta_slot.dart';
 import '../../domain/karya.dart';
 import 'karya_media_frame.dart';
 import 'karya_music_format.dart';
@@ -17,6 +18,7 @@ class KaryaMusicStage extends StatelessWidget {
     required this.item,
     this.listenLabel,
     this.onListen,
+    this.onAddCover,
   });
 
   final KaryaEntry item;
@@ -26,6 +28,9 @@ class KaryaMusicStage extends StatelessWidget {
 
   /// Buka tautan dengar luar app. Null = tombol play disembunyikan.
   final VoidCallback? onListen;
+
+  /// CTA cover kosong (pola lemma). Null = icon disc saja.
+  final VoidCallback? onAddCover;
 
   static const double _coverSize = 120;
 
@@ -43,7 +48,12 @@ class KaryaMusicStage extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _CoverArt(coverUrl: item.coverUrl, size: _coverSize),
+            _CoverArt(
+              coverUrl: item.coverUrl,
+              size: _coverSize,
+              addLabel: l10n.karyaCoverCtaAddMusic,
+              onAddCover: onAddCover,
+            ),
             const Gap(12),
             Expanded(
               child: Column(
@@ -127,40 +137,61 @@ class KaryaMusicStage extends StatelessWidget {
 }
 
 class _CoverArt extends StatelessWidget {
-  const _CoverArt({required this.coverUrl, required this.size});
+  const _CoverArt({
+    required this.coverUrl,
+    required this.size,
+    required this.addLabel,
+    this.onAddCover,
+  });
 
   final String? coverUrl;
   final double size;
+  final String addLabel;
+  final VoidCallback? onAddCover;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final url = (coverUrl ?? '').trim();
+    if (url.isEmpty) {
+      if (onAddCover != null) {
+        return EmptyImageCtaSlot(
+          width: size,
+          height: size,
+          label: addLabel,
+          onPress: onAddCover!,
+          iconSize: 28,
+          labelFontSize: 11,
+        );
+      }
+      return KaryaMediaFrame(
+        width: size,
+        height: size,
+        child: Center(
+          child: Icon(
+            FLucideIcons.disc3,
+            size: 32,
+            color: theme.colors.primary,
+          ),
+        ),
+      );
+    }
     final art = KaryaMediaFrame(
       width: size,
       height: size,
-      child: url.isEmpty
-          ? Center(
-              child: Icon(
-                FLucideIcons.disc3,
-                size: 32,
-                color: theme.colors.primary,
-              ),
-            )
-          : CachedNetworkImageWithFallback(
-              imageUrl: displayImageUrl(url, width: 256) ?? url,
-              fallbackUrl: url,
-              fit: BoxFit.cover,
-              fallback: Center(
-                child: Icon(
-                  FLucideIcons.disc3,
-                  size: 32,
-                  color: theme.colors.primary,
-                ),
-              ),
-            ),
+      child: CachedNetworkImageWithFallback(
+        imageUrl: displayImageUrl(url, width: 256) ?? url,
+        fallbackUrl: url,
+        fit: BoxFit.cover,
+        fallback: Center(
+          child: Icon(
+            FLucideIcons.disc3,
+            size: 32,
+            color: theme.colors.primary,
+          ),
+        ),
+      ),
     );
-    if (url.isEmpty) return art;
     return GestureDetector(
       onTap: () => showImagePreview(context, urls: [url]),
       child: art,

@@ -2361,17 +2361,11 @@ abstract class AppLocalizations {
   /// **'Versi {version}'**
   String aboutVersion(String version);
 
-  /// Tagline kaki splash dengan versi app
-  ///
-  /// In id, this message translates to:
-  /// **'Rumah Digital Bahasa & Budaya Sambas (v{version})'**
-  String splashTagline(String version);
-
-  /// Tagline kaki splash sebelum PackageInfo siap
+  /// Tagline kaki splash
   ///
   /// In id, this message translates to:
   /// **'Rumah Digital Bahasa & Budaya Sambas'**
-  String get splashTaglinePending;
+  String get splashTagline;
 
   /// Label Area sponsor di splash (isi strip = plan follow-up)
   ///
@@ -14380,7 +14374,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaEmptyHint.
   ///
   /// In id, this message translates to:
-  /// **'Tahu lagu atau film Sambas? Kamu bisa usulkan.'**
+  /// **'Tahu lagu, film, atau buku Sambas? Kamu bisa usulkan.'**
   String get karyaEmptyHint;
 
   /// No description provided for @karyaEmptyFilter.
@@ -14412,6 +14406,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Film'**
   String get karyaKindFilm;
+
+  /// Label jenis karya buku (filter/list/detail)
+  ///
+  /// In id, this message translates to:
+  /// **'Buku'**
+  String get karyaKindBook;
 
   /// No description provided for @karyaYear.
   ///
@@ -14509,6 +14509,12 @@ abstract class AppLocalizations {
   /// **'Usul film'**
   String get karyaContributeFilm;
 
+  /// CTA / judul form usul karya buku (cepat)
+  ///
+  /// In id, this message translates to:
+  /// **'Usul buku'**
+  String get karyaContributeBook;
+
   /// Judul sheet pilih jenis usulan karya
   ///
   /// In id, this message translates to:
@@ -14518,13 +14524,13 @@ abstract class AppLocalizations {
   /// Subjudul sheet pilih jenis usulan karya
   ///
   /// In id, this message translates to:
-  /// **'Pilih musik atau film. Tahun dan kaitan Sambas dilengkapi saat tinjauan.'**
+  /// **'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.'**
   String get karyaContributePickSubtitle;
 
   /// Petunjuk form usul karya cepat
   ///
   /// In id, this message translates to:
-  /// **'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar atau tonton kalau kamu punya. Tim melengkapi sisanya sebelum tayang.'**
+  /// **'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.'**
   String get karyaFormQuickHint;
 
   /// Intro form usulan perbaikan karya
@@ -14533,17 +14539,53 @@ abstract class AppLocalizations {
   /// **'Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.'**
   String get karyaFormEditHint;
 
-  /// CTA unggah cover lagu saat belum ada file
+  /// CTA unggah cover lagu saat belum ada file (legacy key)
   ///
   /// In id, this message translates to:
-  /// **'Upload cover'**
+  /// **'Tambah cover'**
   String get karyaFormUploadCoverMusic;
 
-  /// CTA unggah poster film saat belum ada file
+  /// CTA unggah poster film saat belum ada file (legacy key)
   ///
   /// In id, this message translates to:
-  /// **'Upload poster'**
+  /// **'Tambah poster'**
   String get karyaFormUploadCoverFilm;
+
+  /// CTA dashed di detail/form saat lagu belum punya cover
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah cover'**
+  String get karyaCoverCtaAddMusic;
+
+  /// CTA poster film kosong di detail/form
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah poster'**
+  String get karyaCoverCtaAddFilm;
+
+  /// CTA cover buku kosong di detail/form
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah cover'**
+  String get karyaCoverCtaAddBook;
+
+  /// Judul halaman khusus unggah cover/poster karya
+  ///
+  /// In id, this message translates to:
+  /// **'Usulkan sampul'**
+  String get karyaCoverPageTitle;
+
+  /// Hint body halaman cover-only
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.'**
+  String get karyaCoverPageHint;
+
+  /// Error sheet bila submit cover-only tanpa gambar siap
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih cover atau poster dulu ya'**
+  String get karyaCoverSubmitNeedImage;
 
   /// Hint section tautan akses di form edit
   ///
@@ -14575,6 +14617,12 @@ abstract class AppLocalizations {
   /// **'Judul film'**
   String get karyaFormTitleHintFilm;
 
+  /// Hint field judul form usul buku
+  ///
+  /// In id, this message translates to:
+  /// **'Judul buku'**
+  String get karyaFormTitleHintBook;
+
   /// No description provided for @karyaFormCreditNameMusic.
   ///
   /// In id, this message translates to:
@@ -14586,6 +14634,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Rumah produksi / channel'**
   String get karyaFormCreditNameFilm;
+
+  /// Label field penulis form cepat buku
+  ///
+  /// In id, this message translates to:
+  /// **'Nama penulis'**
+  String get karyaFormCreditNameBook;
 
   /// No description provided for @karyaFormCreditNameHintMusic.
   ///
@@ -15187,6 +15241,42 @@ abstract class AppLocalizations {
   /// **'Tambah sutradara, pemain, atau tim produksi yang relevan.'**
   String get karyaFormCreditHintFilm;
 
+  /// Hint kredit di form edit buku
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah penulis, penerjemah, atau penerbit yang relevan.'**
+  String get karyaFormCreditHintBook;
+
+  /// Label role kredit buku: author
+  ///
+  /// In id, this message translates to:
+  /// **'Penulis'**
+  String get karyaCreditRoleAuthor;
+
+  /// Label role kredit buku: translator
+  ///
+  /// In id, this message translates to:
+  /// **'Penerjemah'**
+  String get karyaCreditRoleTranslator;
+
+  /// Label role kredit buku: editor
+  ///
+  /// In id, this message translates to:
+  /// **'Editor'**
+  String get karyaCreditRoleEditor;
+
+  /// Label role kredit buku: illustrator
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrator'**
+  String get karyaCreditRoleIllustrator;
+
+  /// Label role kredit buku: publisher
+  ///
+  /// In id, this message translates to:
+  /// **'Penerbit'**
+  String get karyaCreditRolePublisher;
+
   /// Judul fallback halaman profil kreator
   ///
   /// In id, this message translates to:
@@ -15433,6 +15523,12 @@ abstract class AppLocalizations {
   /// **'Opsional - poster 2:3, tampil di daftar dan detail film'**
   String get karyaFormCoverHintFilm;
 
+  /// Hint upload cover buku
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional - cover 2:3, tampil di daftar dan detail buku'**
+  String get karyaFormCoverHintBook;
+
   /// Label field URL trailer di form usul film
   ///
   /// In id, this message translates to:
@@ -15468,6 +15564,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Opsional - tautan https tempat menonton, bukan trailer'**
   String get karyaFormWatchUrlHint;
+
+  /// Label field tautan baca di form usul buku
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan baca'**
+  String get karyaFormReadUrl;
+
+  /// Hint field tautan baca form cepat buku
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional - tautan https tempat membaca (perpustakaan digital, dll)'**
+  String get karyaFormReadUrlHint;
+
+  /// Label field tautan beli di form usul buku
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan beli'**
+  String get karyaFormBuyUrl;
+
+  /// Hint field tautan beli form cepat buku
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional - tautan https toko atau marketplace'**
+  String get karyaFormBuyUrlHint;
+
+  /// Picker Baca atau Beli untuk tautan primer buku
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis tautan'**
+  String get karyaFormBookAccessKind;
 
   /// Error saat URL dengar, tonton, atau trailer di form karya tidak valid
   ///
@@ -15595,10 +15721,22 @@ abstract class AppLocalizations {
   /// **'Belum ada tautan dengar'**
   String get karyaMusicListenEmpty;
 
-  /// Jenis film: feature
+  /// Label field pilih tipe film di form usul/edit karya
   ///
   /// In id, this message translates to:
-  /// **'Film panjang'**
+  /// **'Jenis film'**
+  String get karyaFormFilmType;
+
+  /// Placeholder tile jenis film belum dipilih
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jenis film'**
+  String get karyaFormFilmTypePick;
+
+  /// Jenis film: feature (film panjang / feature)
+  ///
+  /// In id, this message translates to:
+  /// **'Film'**
   String get karyaFilmTypeFeature;
 
   /// Jenis film: short
@@ -15630,6 +15768,54 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada tautan tonton'**
   String get karyaFilmWatchEmpty;
+
+  /// Label field pilih tipe buku di form usul/edit karya
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis buku'**
+  String get karyaFormBookType;
+
+  /// Placeholder tile jenis buku belum dipilih
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jenis buku'**
+  String get karyaFormBookTypePick;
+
+  /// Jenis buku: novel
+  ///
+  /// In id, this message translates to:
+  /// **'Novel'**
+  String get karyaBookTypeNovel;
+
+  /// Jenis buku: poetry
+  ///
+  /// In id, this message translates to:
+  /// **'Puisi'**
+  String get karyaBookTypePoetry;
+
+  /// Jenis buku: short_story
+  ///
+  /// In id, this message translates to:
+  /// **'Cerpen'**
+  String get karyaBookTypeShortStory;
+
+  /// Jenis buku: nonfiction
+  ///
+  /// In id, this message translates to:
+  /// **'Nonfiksi'**
+  String get karyaBookTypeNonfiction;
+
+  /// Jenis buku selain novel/puisi/cerpen/nonfiksi
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get karyaBookTypeOther;
+
+  /// Empty state saat karya buku tanpa tautan akses stage
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada tautan baca atau beli'**
+  String get karyaBookAccessEmpty;
 
   /// No description provided for @exploreCategoryAcara.
   ///
@@ -23899,6 +24085,12 @@ abstract class AppLocalizations {
   /// **'Sedang diputar'**
   String get threadAudioPlaying;
 
+  /// Status saat audio thread buffer / setUrl
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat rekaman'**
+  String get threadAudioLoading;
+
   /// Status text saat audio thread idle
   ///
   /// In id, this message translates to:
@@ -24859,11 +25051,41 @@ abstract class AppLocalizations {
   /// **'Hapus foto'**
   String get verifierApplicationPhotoRemove;
 
-  /// No description provided for @verifierApplicationContributionHint.
+  /// Hint syarat jumlah pengajuan terkirim di form verifikator
   ///
   /// In id, this message translates to:
-  /// **'Pengajuan butuh minimal 3 kontribusi yang sudah disetujui.'**
+  /// **'Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).'**
   String get verifierApplicationContributionHint;
+
+  /// Pesan error VERIFIER_SUBMISSIONS_TOO_LOW saat submit
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.'**
+  String get verifierApplicationSubmissionsTooLow;
+
+  /// No description provided for @verifierApplicationRequirementTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat mengajukan'**
+  String get verifierApplicationRequirementTitle;
+
+  /// No description provided for @verifierApplicationRequirementBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.'**
+  String get verifierApplicationRequirementBody;
+
+  /// No description provided for @verifierApplicationBenefitTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Manfaat jadi verifikator'**
+  String get verifierApplicationBenefitTitle;
+
+  /// No description provided for @verifierApplicationBenefitBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Badge verifikator di profil, akses antrean tinjau usulan warga, dan keputusanmu membuat entri tampil sebagai Terverifikasi. Meninjau juga menambah poin Ketelitian di leveling.'**
+  String get verifierApplicationBenefitBody;
 
   /// No description provided for @verifierApplicationPrivacyNote.
   ///
@@ -24985,6 +25207,12 @@ abstract class AppLocalizations {
   /// **'Lihat lainnya'**
   String get achievementSeeMore;
 
+  /// Judul strip lencana di profil publik / profil sendiri
+  ///
+  /// In id, this message translates to:
+  /// **'Lencana'**
+  String get profileAchievementBadgesSection;
+
   /// Pengulangan lencana peringkat mingguan (juara ×3)
   ///
   /// In id, this message translates to:
@@ -25096,6 +25324,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum dibuka'**
   String get achievementLockedSection;
+
+  /// Ringkasan progres katalog pencapaian di halaman /achievements
+  ///
+  /// In id, this message translates to:
+  /// **'{unlocked} dari {total} dibuka'**
+  String achievementUnlockSummary(int unlocked, int total);
+
+  /// CTA detail pencapaian owned ke sheet share kartu
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan kartu'**
+  String get achievementShareCta;
+
+  /// Judul bottom sheet preview kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Kartu pencapaian'**
+  String get achievementShareSheetTitle;
+
+  /// Tombol utama kirim PNG lewat native share sheet
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan'**
+  String get achievementShareAction;
+
+  /// Caption teks share kartu pencapaian (di luar gambar)
+  ///
+  /// In id, this message translates to:
+  /// **'Aku baru membuka pencapaian \"{title}\" di SambasKu.'**
+  String achievementShareCaption(String title);
+
+  /// Chip kategori kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Kohort'**
+  String get achievementCategoryKohort;
+
+  /// Chip kategori kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Kontribusi'**
+  String get achievementCategoryKontribusi;
+
+  /// Chip kategori kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Komunitas'**
+  String get achievementCategoryKomunitas;
+
+  /// Chip kategori kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Kualitas'**
+  String get achievementCategoryKualitas;
+
+  /// Chip kategori kartu share pencapaian
+  ///
+  /// In id, this message translates to:
+  /// **'Momen'**
+  String get achievementCategoryMomen;
 
   /// Empty state halaman daftar pencapaian
   ///
@@ -26117,11 +26405,89 @@ abstract class AppLocalizations {
   /// **'Dibatalkan'**
   String get discussionStatusWithdrawn;
 
-  /// Judul halaman compose Jinye
+  /// Judul halaman compose (POV pemilik: jiku, bukan Jinye)
   ///
   /// In id, this message translates to:
-  /// **'Buat Jinye'**
+  /// **'Jiku'**
   String get jinyeCreateTitle;
+
+  /// Aksesibilitas tombol foto di dock bawah compose jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah atau kelola foto'**
+  String get jinyeCreateDockPhotoSemantics;
+
+  /// Aksesibilitas tombol warna latar di dock compose jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti warna latar'**
+  String get jinyeCreateDockColorSemantics;
+
+  /// Judul sheet pilih warna latar jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Warna latar'**
+  String get jinyeCreateColorSheetTitle;
+
+  /// Subjudul sheet warna latar jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih warna di balik teks. Foto menutupi area atas.'**
+  String get jinyeCreateColorSheetSubtitle;
+
+  /// Judul sheet gaya warna latar dan teks jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Warna Jiku'**
+  String get jinyeCreateStyleSheetTitle;
+
+  /// Subjudul sheet gaya jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Preset cepat atau pilih warna bebas untuk latar dan teks.'**
+  String get jinyeCreateStyleSheetSubtitle;
+
+  /// Tombol tutup sheet gaya jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get jinyeCreateStyleSheetDone;
+
+  /// Tab sheet gaya: warna latar
+  ///
+  /// In id, this message translates to:
+  /// **'Latar'**
+  String get jinyeCreateColorTabCanvas;
+
+  /// Tab sheet gaya: warna teks
+  ///
+  /// In id, this message translates to:
+  /// **'Teks'**
+  String get jinyeCreateColorTabText;
+
+  /// Hint caption overlay saat ada foto di compose jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk menulis teks di foto'**
+  String get jinyeCreatePhotoCaptionHint;
+
+  /// Aksesibilitas satu swatch palet warna jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Warna {index} dari {total}'**
+  String jinyeCreateColorSwatchSemantics(int index, int total);
+
+  /// Aksesibilitas tombol suara di dock compose jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Rekam suara'**
+  String get jinyeCreateDockAudioSemantics;
+
+  /// Aksesibilitas tombol edit teks caption saat ada foto
+  ///
+  /// In id, this message translates to:
+  /// **'Edit caption'**
+  String get jinyeCreateDockCaptionSemantics;
 
   /// Label field teks Jinye
   ///
@@ -26134,6 +26500,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tulis sampai 500 karakter, atau rekam suara / tambah foto.'**
   String get jinyeCreateBodyHint;
+
+  /// Aksesibilitas: area pratinjau story fokus ke komposer teks
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk pratinjau untuk mengedit teks'**
+  String get jinyeCreateTapPreviewToEdit;
 
   /// Counter karakter field teks Jinye (pola chat publik)
   ///
@@ -26249,11 +26621,17 @@ abstract class AppLocalizations {
   /// **'Baru'**
   String get jinyeCircleCreateNew;
 
-  /// Shortcut di viewer circle: buka sheet komentar/diskusi Jinye
+  /// Label semantik komentar di viewer circle
   ///
   /// In id, this message translates to:
   /// **'Komentar'**
   String get jinyeCircleComment;
+
+  /// Hint field komentar inline di footer circle (pola Stories)
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis komentar…'**
+  String get jinyeCircleCommentHint;
 
   /// Judul bottom sheet daftar viewers Jinye circle (author)
   ///
@@ -26266,6 +26644,60 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada yang melihat'**
   String get jinyeCircleViewersEmpty;
+
+  /// Toast saat guest mencoba reaksi Jinye OP
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk bereaksi'**
+  String get jinyeReactionLoginFirst;
+
+  /// A11y long-press menu reaksi di detail Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan untuk bereaksi pada Jinye ini'**
+  String get jinyeReactionLongPressHint;
+
+  /// Petunjuk singkat di detail Jinye saat belum ada ringkasan reaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan ❤️ atau isi Jinye untuk pilih emoji lain'**
+  String get jinyeReactionRowHint;
+
+  /// Label aksesibilitas tombol reaksi love di detail Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bereaksi cinta, tahan untuk emoji lain'**
+  String get jinyeReactionLoveSemantics;
+
+  /// Judul sheet daftar pengguna yang bereaksi pada Jinye OP
+  ///
+  /// In id, this message translates to:
+  /// **'Yang bereaksi'**
+  String get jinyeReactionReactorsTitle;
+
+  /// Empty state sheet reaksi Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada reaksi'**
+  String get jinyeReactionReactorsEmpty;
+
+  /// Toast error saat API reaksi Jinye gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Reaksi belum tersimpan, coba lagi'**
+  String get jinyeReactionFailed;
+
+  /// A11y indikator jumlah penonton Jinye (author)
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Belum ada yang melihat} other{{count} orang melihat}}'**
+  String jinyeViewerCountSemantics(int count);
+
+  /// Petunjuk swipe ke kiri di Jinye terakhir circle viewer
+  ///
+  /// In id, this message translates to:
+  /// **'Lepas untuk keluar'**
+  String get jinyeCircleLastReleaseToClose;
 
   /// Error load detail Jinye
   ///
@@ -28090,6 +28522,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lihat peserta'**
   String get voiceShowParticipants;
+
+  /// Semantics tombol perluas strip avatar voice
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan semua peserta voice'**
+  String get voiceStripExpand;
+
+  /// Semantics tombol ciutkan strip avatar voice
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan daftar peserta voice'**
+  String get voiceStripCollapse;
+
+  /// Semantics avatar peserta yang sedang bicara di voice room
+  ///
+  /// In id, this message translates to:
+  /// **'{name} sedang bicara'**
+  String voiceAvatarSpeaking(String name);
+
+  /// Semantics avatar peserta yang baru masuk voice room
+  ///
+  /// In id, this message translates to:
+  /// **'{name} baru bergabung'**
+  String voiceAvatarJoined(String name);
+
+  /// Semantics avatar peserta dengan mic mute di voice room
+  ///
+  /// In id, this message translates to:
+  /// **'{name}, mikrofon dimatikan'**
+  String voiceAvatarMuted(String name);
+
+  /// Semantics tap avatar untuk profil publik dari voice room
+  ///
+  /// In id, this message translates to:
+  /// **'Buka profil {name}'**
+  String voiceAvatarOpenProfile(String name);
+
+  /// Semantics chip plus N peserta di strip compact voice
+  ///
+  /// In id, this message translates to:
+  /// **'{count} peserta lain di voice room'**
+  String voiceAvatarOverflow(int count);
 
   /// Indikator jumlah orang yang sedang buka layar Chat
   ///
@@ -30512,6 +30986,96 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal mengirim usulan. Coba lagi ya.'**
   String get tuturAdatPhraseSubmitFailed;
+
+  /// Judul sheet konfirmasi mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bisukan Jinye?'**
+  String get jinyeMuteConfirmTitle;
+
+  /// Isi sheet konfirmasi mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye dari {name} tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.'**
+  String jinyeMuteConfirmBody(String name);
+
+  /// CTA konfirmasi mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bisukan Jinye'**
+  String get jinyeMuteConfirmAction;
+
+  /// Toast sukses mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye author dibisukan'**
+  String get jinyeMuteSent;
+
+  /// Toast wajib login sebelum mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu ya untuk membisukan Jinye'**
+  String get jinyeMuteLoginFirst;
+
+  /// Toast self-mute ditolak
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu tidak bisa membisukan akun sendiri'**
+  String get jinyeMuteSelfDenied;
+
+  /// Toast gagal mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membisukan Jinye'**
+  String get jinyeMuteFailed;
+
+  /// Toast gagal unmute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuka bisu Jinye'**
+  String get jinyeUnmuteFailed;
+
+  /// Error muat list mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat daftar bisu Jinye'**
+  String get jinyeMuteListFailed;
+
+  /// Label tombol mute di detail Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bisukan Jinye'**
+  String get jinyeMuteAction;
+
+  /// Tile pengaturan daftar mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye dibisukan'**
+  String get settingsMutedJinyeUsers;
+
+  /// Judul halaman daftar mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye dibisukan'**
+  String get settingsMutedJinyeUsersTitle;
+
+  /// Empty state daftar mute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada author Jinye yang kamu bisukan'**
+  String get settingsMutedJinyeUsersEmpty;
+
+  /// Tombol unmute di settings
+  ///
+  /// In id, this message translates to:
+  /// **'Buka bisu'**
+  String get settingsMutedJinyeUsersUnmute;
+
+  /// Toast sukses unmute Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bisu Jinye dibuka'**
+  String get settingsMutedJinyeUsersUnmuted;
 }
 
 class _AppLocalizationsDelegate

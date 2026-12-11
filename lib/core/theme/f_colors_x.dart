@@ -13,6 +13,11 @@ extension FColorsX on FColors {
       ? const Color(0xFF4ADE80)
       : const Color(0xFF16A34A);
 
+  /// Glyph di atas fill [success] (badge online, plus buat Jinye).
+  Color get onSuccess => brightness == Brightness.dark
+      ? const Color(0xFF09090B)
+      : const Color(0xFFFAFAFA);
+
   /// Amber warning adaptif - status menunggu pengecekan / perhatian.
   ///
   /// Light: Tailwind amber-500 (`#F59E0B`).

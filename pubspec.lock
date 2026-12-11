@@ -670,6 +670,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "13.1.0"
+  flutter_chat_reactions:
+    dependency: "direct main"
+    description:
+      name: flutter_chat_reactions
+      sha256: "5c2d72ec7cfd639332a3fd5e80a4b2f223f98ba468ade044eba82e80e4e8a2ca"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   flutter_flavorizr:
     dependency: "direct dev"
     description:

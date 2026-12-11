@@ -34,6 +34,7 @@ import '../../../../core/widgets/pending_review_badge_icon.dart';
 import '../../../../core/widgets/verified_badge_icon.dart';
 import '../../../../core/widgets/word_approved_badge_icon.dart';
 import '../../../../shared/widgets/content_related_section.dart';
+import '../../../../shared/widgets/empty_image_cta_slot.dart';
 import '../../../../shared/widgets/image_credit.dart';
 import '../../../../shared/widgets/word_image_view.dart';
 import '../../../vote/presentation/providers/meaning_vote_providers.dart';
@@ -1147,97 +1148,14 @@ class _EmptyLemmaImageSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
     final l10n = AppLocalizations.of(context);
-    return Semantics(
-      button: true,
+    return EmptyImageCtaSlot(
+      width: 72,
+      height: 72,
       label: l10n.suggestCategoryAddPhoto,
-      child: FTappable(
-        onPress: onPress,
-        child: SizedBox(
-          width: 72,
-          height: 72,
-          child: CustomPaint(
-            painter: _DashedRRectBorderPainter(
-              color: theme.colors.mutedForeground.withValues(alpha: 0.45),
-              radius: 12,
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.colors.secondary.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      FLucideIcons.imagePlus,
-                      size: 20,
-                      color: theme.colors.mutedForeground,
-                    ),
-                    const Gap(4),
-                    Text(
-                      l10n.suggestCategoryAddPhoto,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.xs.copyWith(
-                        fontSize: 10,
-                        height: 1.15,
-                        color: theme.colors.mutedForeground,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      onPress: onPress,
     );
   }
-}
-
-class _DashedRRectBorderPainter extends CustomPainter {
-  const _DashedRRectBorderPainter({
-    required this.color,
-    required this.radius,
-  });
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          Radius.circular(radius),
-        ),
-      );
-    const dashLength = 4.0;
-    const gapLength = 3.0;
-    for (final metric in path.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final next = (distance + dashLength).clamp(0.0, metric.length);
-        canvas.drawPath(metric.extractPath(distance, next), paint);
-        distance += dashLength + gapLength;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedRRectBorderPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.radius != radius;
 }
 
 class _LemmaImageThumb extends StatelessWidget {

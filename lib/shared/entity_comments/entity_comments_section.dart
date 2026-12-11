@@ -174,12 +174,25 @@ class EntityCommentEntryBar extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Row(
               children: [
-                Icon(
-                  FLucideIcons.messageSquare,
-                  size: 18,
-                  color: theme.colors.foreground,
+                Material(
+                  color: theme.colors.secondary,
+                  shape: CircleBorder(
+                    side: BorderSide(color: theme.colors.border),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Center(
+                      child: Icon(
+                        FLucideIcons.messageSquare,
+                        size: 16,
+                        color: theme.colors.foreground,
+                      ),
+                    ),
+                  ),
                 ),
-                const Gap(8),
+                const Gap(10),
                 Expanded(
                   child: Text(
                     '${copy.title(count)} ($count)',

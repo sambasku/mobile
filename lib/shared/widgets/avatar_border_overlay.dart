@@ -39,8 +39,9 @@ class AvatarBorderOverlay extends StatelessWidget {
     ProfileBorderAssetKind borderAssetKind = ProfileBorderAssetKind.image,
   }) {
     final raw = borderUrl?.trim();
+    if (raw == null || raw.isEmpty) return avatarSize;
     final isLottie = borderAssetKind == ProfileBorderAssetKind.lottie ||
-        (raw != null && raw.isNotEmpty && profileBorderUrlIsLottie(raw));
+        profileBorderUrlIsLottie(raw);
     return avatarSize * (isLottie ? lottieScale : scale);
   }
 

@@ -29,7 +29,10 @@ class AchievementRepositoryImpl implements AchievementRepository {
   @override
   Future<Either<AchievementFailure, List<Achievement>>> listByUsername(
     String username,
-  ) => _guard(() => _remote.listByUsername(username));
+  ) => _guard(
+    () => _remote.listByUsername(username),
+    treatListedAsOwned: true,
+  );
 
   @override
   Future<Either<AchievementFailure, List<Achievement>>> listMine({
@@ -63,8 +66,9 @@ class AchievementRepositoryImpl implements AchievementRepository {
   }
 
   Future<Either<AchievementFailure, List<Achievement>>> _guard(
-    Future<ApiResponse<AchievementListDto>> Function() call,
-  ) async {
+    Future<ApiResponse<AchievementListDto>> Function() call, {
+    bool treatListedAsOwned = false,
+  }) async {
     try {
       final response = await call();
       if (response.success == false || response.data == null) {
@@ -76,7 +80,14 @@ class AchievementRepositoryImpl implements AchievementRepository {
         );
       }
       return Either.right(
-        response.data!.items.map(_mapAchievement).toList(growable: false),
+        response.data!.items
+            .map(
+              (dto) => _mapAchievement(
+                dto,
+                treatListedAsOwned: treatListedAsOwned,
+              ),
+            )
+            .toList(growable: false),
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
@@ -85,7 +96,11 @@ class AchievementRepositoryImpl implements AchievementRepository {
     }
   }
 
-  Achievement _mapAchievement(AchievementDto dto) => Achievement(
+  Achievement _mapAchievement(
+    AchievementDto dto, {
+    bool treatListedAsOwned = false,
+  }) =>
+      Achievement(
     id: dto.id,
     code: dto.code,
     title: dto.title,
@@ -97,7 +112,8 @@ class AchievementRepositoryImpl implements AchievementRepository {
     family: dto.family,
     level: dto.level,
     isActive: dto.isActive,
-    userAchievementId: dto.userAchievementId,
+    userAchievementId: dto.userAchievementId ??
+        (treatListedAsOwned ? dto.id : null),
     awardedAt: dto.awardedAt == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(dto.awardedAt! * 1000),

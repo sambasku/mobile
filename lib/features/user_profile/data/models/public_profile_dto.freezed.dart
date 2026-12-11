@@ -952,7 +952,7 @@ as int,
 /// @nodoc
 mixin _$PublicActivityItemDto {
 
- String get id; String get kind;@JsonKey(name: 'occurred_at') String get occurredAt;@JsonKey(name: 'word_id') String? get wordId; String? get lemma; String get summary; String get visibility;
+ String get id; String get kind;@JsonKey(name: 'occurred_at') String get occurredAt;@JsonKey(name: 'word_id') String? get wordId;@JsonKey(name: 'target_type') String? get targetType; String? get lemma; String get summary; String get visibility;
 /// Create a copy of PublicActivityItemDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -966,20 +966,20 @@ $PublicActivityItemDtoCopyWith<PublicActivityItemDto> get copyWith => _$PublicAc
 @override
 bool operator ==(Object other) {
   final _this = this as PublicActivityItemDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicActivityItemDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.occurredAt, _this.occurredAt) || other.occurredAt == _this.occurredAt)&&(identical(other.wordId, _this.wordId) || other.wordId == _this.wordId)&&(identical(other.lemma, _this.lemma) || other.lemma == _this.lemma)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicActivityItemDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.occurredAt, _this.occurredAt) || other.occurredAt == _this.occurredAt)&&(identical(other.wordId, _this.wordId) || other.wordId == _this.wordId)&&(identical(other.targetType, _this.targetType) || other.targetType == _this.targetType)&&(identical(other.lemma, _this.lemma) || other.lemma == _this.lemma)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PublicActivityItemDto;
-  return Object.hash(runtimeType,_this.id,_this.kind,_this.occurredAt,_this.wordId,_this.lemma,_this.summary,_this.visibility);
+  return Object.hash(runtimeType,_this.id,_this.kind,_this.occurredAt,_this.wordId,_this.targetType,_this.lemma,_this.summary,_this.visibility);
 }
 
 @override
 String toString() {
   final _this = this as PublicActivityItemDto;
-  return 'PublicActivityItemDto(id: ${_this.id}, kind: ${_this.kind}, occurredAt: ${_this.occurredAt}, wordId: ${_this.wordId}, lemma: ${_this.lemma}, summary: ${_this.summary}, visibility: ${_this.visibility})';
+  return 'PublicActivityItemDto(id: ${_this.id}, kind: ${_this.kind}, occurredAt: ${_this.occurredAt}, wordId: ${_this.wordId}, targetType: ${_this.targetType}, lemma: ${_this.lemma}, summary: ${_this.summary}, visibility: ${_this.visibility})';
 }
 
 
@@ -990,7 +990,7 @@ abstract mixin class $PublicActivityItemDtoCopyWith<$Res>  {
   factory $PublicActivityItemDtoCopyWith(PublicActivityItemDto value, $Res Function(PublicActivityItemDto) _then) = _$PublicActivityItemDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String kind,@JsonKey(name: 'occurred_at') String occurredAt,@JsonKey(name: 'word_id') String? wordId, String? lemma, String summary, String visibility
+ String id, String kind,@JsonKey(name: 'occurred_at') String occurredAt,@JsonKey(name: 'word_id') String? wordId,@JsonKey(name: 'target_type') String? targetType, String? lemma, String summary, String visibility
 });
 
 
@@ -1007,12 +1007,13 @@ class _$PublicActivityItemDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicActivityItemDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? occurredAt = null,Object? wordId = freezed,Object? lemma = freezed,Object? summary = null,Object? visibility = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? occurredAt = null,Object? wordId = freezed,Object? targetType = freezed,Object? lemma = freezed,Object? summary = null,Object? visibility = null,}) {
   return _then(PublicActivityItemDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as String,occurredAt: null == occurredAt ? _self.occurredAt : occurredAt // ignore: cast_nullable_to_non_nullable
 as String,wordId: freezed == wordId ? _self.wordId : wordId // ignore: cast_nullable_to_non_nullable
+as String?,targetType: freezed == targetType ? _self.targetType : targetType // ignore: cast_nullable_to_non_nullable
 as String?,lemma: freezed == lemma ? _self.lemma : lemma // ignore: cast_nullable_to_non_nullable
 as String?,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as String,visibility: null == visibility ? _self.visibility : visibility // ignore: cast_nullable_to_non_nullable
@@ -1101,10 +1102,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId,  String? lemma,  String summary,  String visibility)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId, @JsonKey(name: 'target_type')  String? targetType,  String? lemma,  String summary,  String visibility)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PublicActivityItemDto() when $default != null:
-return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.lemma,_that.summary,_that.visibility);case _:
+return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetType,_that.lemma,_that.summary,_that.visibility);case _:
   return orElse();
 
 }
@@ -1122,10 +1123,10 @@ return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.lemma,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId,  String? lemma,  String summary,  String visibility)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId, @JsonKey(name: 'target_type')  String? targetType,  String? lemma,  String summary,  String visibility)  $default,) {final _that = this;
 switch (_that) {
 case _PublicActivityItemDto():
-return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.lemma,_that.summary,_that.visibility);case _:
+return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetType,_that.lemma,_that.summary,_that.visibility);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1142,10 +1143,10 @@ return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.lemma,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId,  String? lemma,  String summary,  String visibility)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId, @JsonKey(name: 'target_type')  String? targetType,  String? lemma,  String summary,  String visibility)?  $default,) {final _that = this;
 switch (_that) {
 case _PublicActivityItemDto() when $default != null:
-return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.lemma,_that.summary,_that.visibility);case _:
+return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetType,_that.lemma,_that.summary,_that.visibility);case _:
   return null;
 
 }
@@ -1157,13 +1158,14 @@ return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.lemma,_t
 @JsonSerializable()
 
 class _PublicActivityItemDto implements PublicActivityItemDto {
-  const _PublicActivityItemDto({required this.id, required this.kind, @JsonKey(name: 'occurred_at') required this.occurredAt, @JsonKey(name: 'word_id') this.wordId, this.lemma, required this.summary, this.visibility = 'public'});
+  const _PublicActivityItemDto({required this.id, required this.kind, @JsonKey(name: 'occurred_at') required this.occurredAt, @JsonKey(name: 'word_id') this.wordId, @JsonKey(name: 'target_type') this.targetType, this.lemma, required this.summary, this.visibility = 'public'});
   factory _PublicActivityItemDto.fromJson(Map<String, dynamic> json) => _$PublicActivityItemDtoFromJson(json);
 
 @override final  String id;
 @override final  String kind;
 @override@JsonKey(name: 'occurred_at') final  String occurredAt;
 @override@JsonKey(name: 'word_id') final  String? wordId;
+@override@JsonKey(name: 'target_type') final  String? targetType;
 @override final  String? lemma;
 @override final  String summary;
 @override@JsonKey() final  String visibility;
@@ -1181,18 +1183,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicActivityItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.occurredAt, occurredAt) || other.occurredAt == occurredAt)&&(identical(other.wordId, wordId) || other.wordId == wordId)&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.visibility, visibility) || other.visibility == visibility));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicActivityItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.occurredAt, occurredAt) || other.occurredAt == occurredAt)&&(identical(other.wordId, wordId) || other.wordId == wordId)&&(identical(other.targetType, targetType) || other.targetType == targetType)&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.visibility, visibility) || other.visibility == visibility));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,kind,occurredAt,wordId,lemma,summary,visibility);
+    return Object.hash(runtimeType,id,kind,occurredAt,wordId,targetType,lemma,summary,visibility);
 }
 
 @override
 String toString() {
-    return 'PublicActivityItemDto(id: $id, kind: $kind, occurredAt: $occurredAt, wordId: $wordId, lemma: $lemma, summary: $summary, visibility: $visibility)';
+    return 'PublicActivityItemDto(id: $id, kind: $kind, occurredAt: $occurredAt, wordId: $wordId, targetType: $targetType, lemma: $lemma, summary: $summary, visibility: $visibility)';
 }
 
 
@@ -1203,7 +1205,7 @@ abstract mixin class _$PublicActivityItemDtoCopyWith<$Res> implements $PublicAct
   factory _$PublicActivityItemDtoCopyWith(_PublicActivityItemDto value, $Res Function(_PublicActivityItemDto) _then) = __$PublicActivityItemDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String kind,@JsonKey(name: 'occurred_at') String occurredAt,@JsonKey(name: 'word_id') String? wordId, String? lemma, String summary, String visibility
+ String id, String kind,@JsonKey(name: 'occurred_at') String occurredAt,@JsonKey(name: 'word_id') String? wordId,@JsonKey(name: 'target_type') String? targetType, String? lemma, String summary, String visibility
 });
 
 
@@ -1220,12 +1222,13 @@ class __$PublicActivityItemDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicActivityItemDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? occurredAt = null,Object? wordId = freezed,Object? lemma = freezed,Object? summary = null,Object? visibility = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? occurredAt = null,Object? wordId = freezed,Object? targetType = freezed,Object? lemma = freezed,Object? summary = null,Object? visibility = null,}) {
   return _then(_PublicActivityItemDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as String,occurredAt: null == occurredAt ? _self.occurredAt : occurredAt // ignore: cast_nullable_to_non_nullable
 as String,wordId: freezed == wordId ? _self.wordId : wordId // ignore: cast_nullable_to_non_nullable
+as String?,targetType: freezed == targetType ? _self.targetType : targetType // ignore: cast_nullable_to_non_nullable
 as String?,lemma: freezed == lemma ? _self.lemma : lemma // ignore: cast_nullable_to_non_nullable
 as String?,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as String,visibility: null == visibility ? _self.visibility : visibility // ignore: cast_nullable_to_non_nullable

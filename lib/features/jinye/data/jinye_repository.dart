@@ -64,6 +64,8 @@ class JinyeRepository {
     String body = '',
     List<JinyeImageRef> images = const [],
     bool hasPendingAudio = false,
+    String? canvasColor,
+    String? textColor,
   }) async {
     final res = await _dio.post<Map<String, dynamic>>(
       _base,
@@ -72,6 +74,10 @@ class JinyeRepository {
         if (images.isNotEmpty)
           'images': [for (final i in images) i.toJson()],
         if (hasPendingAudio) 'has_pending_audio': true,
+        if (canvasColor != null && canvasColor.isNotEmpty)
+          'canvas_color': canvasColor,
+        if (textColor != null && textColor.isNotEmpty)
+          'text_color': textColor,
       },
     );
     final data = res.data?['data'];
@@ -698,5 +704,79 @@ class JinyeRepository {
       );
     }
     return JinyeItem.fromJson(data);
+  }
+
+  Future<JinyeReactionSummary> getReactionSummary(String id) async {
+    final res = await _dio.get<Map<String, dynamic>>('$_base/$id/reactions');
+    final data = res.data?['data'];
+    if (data is! Map<String, dynamic>) {
+      throw DioException(
+        requestOptions: res.requestOptions,
+        message: l10n.jinyeResponseIncomplete,
+      );
+    }
+    return JinyeReactionSummary.fromJson(data);
+  }
+
+  Future<JinyeReactionSummary> setReaction({
+    required String id,
+    required String kind,
+  }) async {
+    final res = await _dio.put<Map<String, dynamic>>(
+      '$_base/$id/reactions',
+      data: {'kind': kind},
+    );
+    final data = res.data?['data'];
+    if (data is! Map<String, dynamic>) {
+      throw DioException(
+        requestOptions: res.requestOptions,
+        message: l10n.jinyeResponseIncomplete,
+      );
+    }
+    return JinyeReactionSummary.fromJson(data);
+  }
+
+  Future<JinyeReactionSummary> clearReaction(String id) async {
+    final res = await _dio.delete<Map<String, dynamic>>('$_base/$id/reactions');
+    final data = res.data?['data'];
+    if (data is! Map<String, dynamic>) {
+      throw DioException(
+        requestOptions: res.requestOptions,
+        message: l10n.jinyeResponseIncomplete,
+      );
+    }
+    return JinyeReactionSummary.fromJson(data);
+  }
+
+  Future<JinyeReactorPage> listReactors(
+    String id, {
+    String? kind,
+    int limit = 20,
+    String? cursor,
+  }) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '$_base/$id/reactions/reactors',
+      queryParameters: {
+        'limit': limit,
+        if (kind != null && kind.isNotEmpty) 'kind': kind,
+        if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+      },
+    );
+    final raw = res.data?['data'];
+    final meta = res.data?['meta'];
+    if (raw is! List || meta is! Map) {
+      throw DioException(
+        requestOptions: res.requestOptions,
+        message: l10n.jinyeResponseIncomplete,
+      );
+    }
+    return JinyeReactorPage(
+      items: raw
+          .whereType<Map<String, dynamic>>()
+          .map(JinyeReactor.fromJson)
+          .toList(),
+      nextCursor: meta['next_cursor'] as String?,
+      hasMore: meta['has_more'] == true,
+    );
   }
 }

@@ -1,8 +1,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// Progress bar audio 60fps berbasis [Ticker] yang menginterpolasi posisi
-/// di antara tick `just_audio` tanpa memicu rebuild Riverpod per frame.
+/// Progress bar audio 60fps: interpolasi [Ticker] di antara tick `just_audio`.
 class SmoothAudioProgressBar extends StatefulWidget {
   const SmoothAudioProgressBar({
     super.key,
@@ -31,10 +30,13 @@ class SmoothAudioProgressBar extends StatefulWidget {
 
 class _SmoothAudioProgressBarState extends State<SmoothAudioProgressBar>
     with SingleTickerProviderStateMixin {
+  static const _leadMs = 220.0;
+
   late final Ticker _ticker;
   Duration _lastTickElapsed = Duration.zero;
   double _displayMs = 0;
   double? _draggingRatio;
+  DateTime? _lastPositionChangeAt;
 
   double get _totalMs => widget.duration.inMilliseconds.toDouble();
 
@@ -55,15 +57,31 @@ class _SmoothAudioProgressBarState extends State<SmoothAudioProgressBar>
   void didUpdateWidget(covariant SmoothAudioProgressBar oldWidget) {
     super.didUpdateWidget(oldWidget);
 
+    if (widget.isPlaying && !oldWidget.isPlaying && _draggingRatio == null) {
+      _displayMs = widget.position.inMilliseconds.toDouble();
+      _lastTickElapsed = Duration.zero;
+      _lastPositionChangeAt = DateTime.now();
+    }
+
+    if (widget.position != oldWidget.position) {
+      _lastPositionChangeAt = DateTime.now();
+    }
+
     if (widget.position != oldWidget.position && _draggingRatio == null) {
       final incomingMs = widget.position.inMilliseconds.toDouble();
       final drift = incomingMs - _displayMs;
-      // Snap langsung saat tidak sedang play, mundur jauh (seek/reset), atau drift > 250ms.
-      if (!widget.isPlaying || drift.abs() > 250 || drift < -80) {
+      if (!widget.isPlaying) {
         _displayMs = incomingMs;
-      } else {
-        // Koreksi halus agar tidak mundur patah-patah di antara tick stream.
-        _displayMs = (_displayMs + drift * 0.35).clamp(
+      } else if (drift < -150) {
+        // Poll/stream VN chat kadang kirim posisi lama: jangan tarik bar mundur.
+        if (incomingMs < 300 || drift < -800) {
+          _displayMs = incomingMs;
+          _lastTickElapsed = Duration.zero;
+        }
+      } else if (drift.abs() > 300) {
+        _displayMs = incomingMs;
+      } else if (drift > 0) {
+        _displayMs = (_displayMs + drift * 0.4).clamp(
           0.0,
           _totalMs > 0 ? _totalMs : incomingMs,
         );
@@ -78,12 +96,8 @@ class _SmoothAudioProgressBarState extends State<SmoothAudioProgressBar>
   }
 
   void _syncTicker() {
-    final disableAnim = MediaQuery.disableAnimationsOf(context);
     final shouldRun =
-        widget.isPlaying &&
-        !disableAnim &&
-        _totalMs > 0 &&
-        _draggingRatio == null;
+        widget.isPlaying && _totalMs > 0 && _draggingRatio == null;
     if (shouldRun && !_ticker.isActive) {
       _lastTickElapsed = Duration.zero;
       _ticker.start();
@@ -93,11 +107,27 @@ class _SmoothAudioProgressBarState extends State<SmoothAudioProgressBar>
     }
   }
 
+  double _ceilingMs(double total) {
+    if (total <= 0) return 0;
+    final reported = widget.position.inMilliseconds.toDouble();
+    final lastChange = _lastPositionChangeAt;
+    final stale = lastChange == null ||
+        DateTime.now().difference(lastChange) >
+            const Duration(milliseconds: 350);
+    if (stale) return total;
+    if (reported > 0) {
+      return (reported + _leadMs).clamp(0.0, total);
+    }
+    return total * 0.92;
+  }
+
   void _onTick(Duration elapsed) {
     final dtMs = (elapsed - _lastTickElapsed).inMicroseconds / 1000.0;
     _lastTickElapsed = elapsed;
-    if (dtMs <= 0 || _totalMs <= 0 || _draggingRatio != null) return;
-    final next = (_displayMs + dtMs).clamp(0.0, _totalMs);
+    final total = _totalMs;
+    if (dtMs <= 0 || total <= 0 || _draggingRatio != null) return;
+    final ceiling = _ceilingMs(total);
+    final next = (_displayMs + dtMs).clamp(0.0, ceiling);
     if ((next - _displayMs).abs() < 0.01) return;
     setState(() {
       _displayMs = next;
@@ -170,11 +200,7 @@ class _SmoothAudioProgressBarState extends State<SmoothAudioProgressBar>
                     fit: StackFit.expand,
                     children: [
                       ColoredBox(color: widget.trackColor),
-                      AnimatedAlign(
-                        duration: widget.isPlaying
-                            ? Duration.zero
-                            : const Duration(milliseconds: 180),
-                        curve: Curves.easeOutCubic,
+                      FractionallySizedBox(
                         alignment: Alignment.centerLeft,
                         widthFactor: ratio.clamp(0.0, 1.0),
                         child: ColoredBox(color: widget.color),

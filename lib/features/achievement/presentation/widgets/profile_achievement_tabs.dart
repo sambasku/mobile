@@ -1,112 +1,137 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/services/analytics_service.dart';
-import '../../../../shared/utils/info_bottom_sheet.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/achievement.dart';
 import '../../domain/failures/achievement_failure.dart';
 import '../providers/achievement_providers.dart';
-import '../../../achievement/achievement_router.dart';
+import '../share/achievement_detail_sheet.dart';
 import 'achievement_badge_grid.dart';
 import 'achievement_tile.dart';
+import 'profile_achievement_badge_strip.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Ringkasan lencana profil: max 3 baris [AchievementTile] (pola inbox notif).
-///
-/// Dipakai tab Profil (profil sendiri, data `/me/achievements`) dan profil
-/// publik. Pengganti grid kartu compact. Border tetap diatur via
-/// `showBorderPickerSheet`.
-///
-/// Lebih dari 3 lencana: tombol "Lihat lainnya". Profil sendiri membuka
-/// halaman Pencapaian. Profil orang lain membuka sheet daftar penuh.
+/// Strip lencana di profil: judul + satu baris ikon + chevron.
 class ProfileAchievementTabs extends ConsumerWidget {
   const ProfileAchievementTabs({
     super.key,
     this.username,
-    this.title = 'Lencana',
-    this.showAllButton = true,
     this.showTitle = true,
   });
 
   /// Null = lencana milik user yang sedang login.
   final String? username;
-  final String title;
-  final bool showAllButton;
   final bool showTitle;
 
-  static const int previewLimit = 3;
-
-  void _openAll(BuildContext context) {
-    AnalyticsService.instance.logAchievementsView(tab: 'all');
-    context.push(AchievementRouter.list.path);
-  }
-
-  void _openDetail(BuildContext context, Achievement item) {
-    final l10n = AppLocalizations.of(context);
-    AnalyticsService.instance.logAchievementBadgeView(code: item.code);
-    final String message;
-    if (item.isOwned) {
-      message = l10n.achievementDetailOwned(item.description);
-    } else if (item.progress != null) {
-      message = l10n.achievementDetailLockedProgress(
-        item.description,
-        item.progress!.current,
-        item.progress!.target,
-      );
-    } else {
-      message = l10n.achievementDetailLocked(item.description);
-    }
-    showAppInfoSheet(
+  void _openDetail(BuildContext context, WidgetRef ref, Achievement item) {
+    final isSelf = username == null;
+    final auth = isSelf ? ref.read(authStatusProvider).value : null;
+    showAchievementDetailSheet(
       context,
-      title: item.title,
-      message: message,
-      leading: AchievementBadgeArt(item: item),
+      item: item,
+      enableShare: isSelf && item.isOwned,
+      username: auth?.username?.trim() ?? '',
+      avatarUrl: auth?.avatarUrl,
     );
   }
 
-  void _showAllBadges(BuildContext context, List<Achievement> badges) {
+  /// Profil sendiri: semua baris `/me/achievements` (owned + locked). Orang lain:
+  /// seluruh badge dari `GET /users/:username/achievements` (sudah owned di wire).
+  List<Achievement> _sheetAchievements(List<Achievement> items) {
+    if (username != null) {
+      final badges = items.where((e) => e.isBadge).toList(growable: false);
+      badges.sort((a, b) {
+        final at = a.awardedAt?.millisecondsSinceEpoch ?? 0;
+        final bt = b.awardedAt?.millisecondsSinceEpoch ?? 0;
+        return bt.compareTo(at);
+      });
+      return badges;
+    }
+    final owned = items.where((e) => e.isOwned).toList(growable: false);
+    final locked = items.where((e) => !e.isOwned).toList(growable: false);
+    return [...owned, ...locked];
+  }
+
+  void _openBadgeList(
+    BuildContext context,
+    WidgetRef ref,
+    List<Achievement> items,
+  ) {
+    AnalyticsService.instance.logAchievementsView(tab: 'all');
+    _showAchievementListSheet(context, ref, _sheetAchievements(items));
+  }
+
+  void _showAchievementListSheet(
+    BuildContext context,
+    WidgetRef ref,
+    List<Achievement> list,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final sheetTitle = username == null
+        ? l10n.achievementTitle
+        : l10n.profileAchievementBadgesSection;
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
+      enableDrag: true,
+      backgroundColor: context.theme.colors.background,
       builder: (sheetContext) {
         final theme = sheetContext.theme;
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                title,
-                style: theme.typography.body.md.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Gap(8),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.6,
-                ),
-                child: SingleChildScrollView(
-                  child: FTileGroup(
-                    children: [
-                      for (final item in badges)
-                        AchievementTile(
-                          item: item,
-                          onTap: () => _openDetail(sheetContext, item),
-                        ),
-                    ],
+        return DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.55,
+          minChildSize: 0.35,
+          maxChildSize: 0.9,
+          builder: (context, scrollController) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: theme.colors.border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                      child: const SizedBox(width: 36, height: 4),
+                    ),
                   ),
-                ),
+                  const Gap(12),
+                  Text(
+                    sheetTitle,
+                    style: theme.typography.body.md.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Gap(8),
+                  Expanded(
+                    child: ListView(
+                      controller: scrollController,
+                      children: [
+                        FTileGroup(
+                          children: [
+                            for (final item in list)
+                              AchievementTile(
+                                item: item,
+                                onTap: () =>
+                                    _openDetail(sheetContext, ref, item),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -119,8 +144,7 @@ class ProfileAchievementTabs extends ConsumerWidget {
         : ref.watch(userAchievementsProvider(username!));
 
     return async.when(
-      loading: () =>
-          _AchievementTabsSkeleton(showTitle: showTitle, title: title),
+      loading: () => _AchievementTabsSkeleton(showTitle: showTitle),
       error: (err, _) => Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Column(
@@ -150,19 +174,14 @@ class ProfileAchievementTabs extends ConsumerWidget {
       data: (items) {
         final l10n = AppLocalizations.of(context);
         final badges = AchievementBadgeGrid.topTierPerFamily(
-          items.where((e) => e.isOwned && e.isBadge).toList(growable: false),
+          items.where((e) => e.isBadge).toList(growable: false),
         );
-        final overflow = badges.length > previewLimit;
-        final visible = overflow
-            ? badges.sublist(0, previewLimit)
-            : badges;
-
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (showTitle) ...[
               Text(
-                title,
+                l10n.profileAchievementBadgesSection,
                 style: context.theme.typography.body.md.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -181,39 +200,10 @@ class ProfileAchievementTabs extends ConsumerWidget {
                 ),
               )
             else
-              FTileGroup(
-                children: [
-                  for (final item in visible)
-                    AchievementTile(
-                      item: item,
-                      dense: true,
-                      onTap: () => _openDetail(context, item),
-                    ),
-                ],
+              ProfileAchievementBadgeStrip(
+                badges: badges,
+                onOpenAll: () => _openBadgeList(context, ref, items),
               ),
-            if (overflow || (showAllButton && badges.isNotEmpty)) ...[
-              const Gap(8),
-              Align(
-                alignment: Alignment.center,
-                child: FButton(
-                  size: FButtonSizeVariant.xs,
-                  variant: FButtonVariant.outline,
-                  mainAxisSize: MainAxisSize.min,
-                  onPress: () {
-                    if (username == null) {
-                      _openAll(context);
-                    } else {
-                      _showAllBadges(context, badges);
-                    }
-                  },
-                  child: Text(
-                    overflow
-                        ? l10n.achievementSeeMore
-                        : l10n.achievementSeeAll,
-                  ),
-                ),
-              ),
-            ],
           ],
         );
       },
@@ -221,15 +211,10 @@ class ProfileAchievementTabs extends ConsumerWidget {
   }
 }
 
-/// Placeholder shimmer: 3 baris tile padat (ikon kecil + judul).
 class _AchievementTabsSkeleton extends StatelessWidget {
-  const _AchievementTabsSkeleton({
-    required this.showTitle,
-    required this.title,
-  });
+  const _AchievementTabsSkeleton({required this.showTitle});
 
   final bool showTitle;
-  final String title;
 
   @override
   Widget build(BuildContext context) {
@@ -249,29 +234,7 @@ class _AchievementTabsSkeleton extends StatelessWidget {
         duration: const Duration(milliseconds: 1500),
       ),
       child: IgnorePointer(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (showTitle) ...[
-              Text(
-                title,
-                style: theme.typography.body.md.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Gap(8),
-            ],
-            FTileGroup(
-              children: [
-                for (var i = 0; i < ProfileAchievementTabs.previewLimit; i++)
-                  FTile(
-                    prefix: const Bone.circle(size: 28),
-                    title: const Bone.text(words: 2),
-                  ),
-              ],
-            ),
-          ],
-        ),
+        child: ProfileAchievementStripSkeleton(showTitle: showTitle),
       ),
     );
   }

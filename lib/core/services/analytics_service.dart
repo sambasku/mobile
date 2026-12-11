@@ -111,6 +111,8 @@ static const localeChosen = 'locale_chosen';
   static const voiceLeave = 'voice_leave';
   static const voiceDisconnect = 'voice_disconnect';
   static const voiceJoinFail = 'voice_join_fail';
+  static const voiceStripExpand = 'voice_strip_expand';
+  static const voiceStripCollapse = 'voice_strip_collapse';
 
   static const tuturAdatOpen = 'tutur_adat_open';
   static const tuturAdatListOpen = 'tutur_adat_list_open';
@@ -152,6 +154,7 @@ static const localeChosen = 'locale_chosen';
   static const karyaListOpen = 'karya_list_open';
   static const karyaContributeOpen = 'karya_contribute_open';
   static const karyaContributeSubmit = 'karya_contribute_submit';
+  static const karyaCoverCtaTap = 'karya_cover_cta_tap';
   static const usulanKaryaOpen = 'usulan_karya_open';
 
   static const pantunFeedOpen = 'pantun_feed_open';
@@ -163,6 +166,11 @@ static const localeChosen = 'locale_chosen';
   static const jinyeOpen = 'jinye_open';
   static const jinyeCreateOpen = 'jinye_create_open';
   static const jinyeCreateSubmit = 'jinye_create_submit';
+  static const jinyeReact = 'jinye_react';
+  /// Komentar dikirim dari footer circle viewer (bukan sheet detail).
+  static const jinyeCircleCommentSubmit = 'jinye_circle_comment_submit';
+  static const jinyeMute = 'jinye_mute';
+  static const jinyeUnmute = 'jinye_unmute';
 
   static const discussionView = 'discussion_view';
   static const discussionCreateOpen = 'discussion_create_open';
@@ -466,6 +474,12 @@ class AnalyticsService {
         },
       );
 
+  Future<void> logVoiceStripExpand() =>
+      log(AnalyticsEvents.voiceStripExpand);
+
+  Future<void> logVoiceStripCollapse() =>
+      log(AnalyticsEvents.voiceStripCollapse);
+
   Future<void> logPantunDelete({required bool isReply}) => log(
     AnalyticsEvents.pantunDelete,
     params: {'is_reply': isReply ? 1 : 0},
@@ -478,6 +492,32 @@ class AnalyticsService {
   /// Satu lencana dilihat/diketuk. Param identitas: code.
   Future<void> logAchievementBadgeView({required String code}) =>
       log(AnalyticsEvents.achievementBadgeView, params: {'code': code});
+
+  /// Sheet share kartu pencapaian dibuka.
+  Future<void> logAchievementShareStart({
+    required String code,
+    required String rewardType,
+  }) =>
+      log(
+        AnalyticsEvents.shareStart,
+        params: {
+          'achievement_code': code,
+          'reward_type': rewardType,
+        },
+      );
+
+  /// User memilih tujuan share (bukan dismiss).
+  Future<void> logAchievementShareComplete({
+    required String code,
+    required String rewardType,
+  }) =>
+      log(
+        AnalyticsEvents.shareComplete,
+        params: {
+          'achievement_code': code,
+          'reward_type': rewardType,
+        },
+      );
 
   Future<void> logSearchMissListOpen({required String from}) =>
       log(AnalyticsEvents.searchMissListOpen, params: {'from': from});
@@ -587,11 +627,32 @@ class AnalyticsService {
 
   Future<void> logKaryaListOpen() => log(AnalyticsEvents.karyaListOpen);
 
-  Future<void> logKaryaContributeOpen() =>
-      log(AnalyticsEvents.karyaContributeOpen);
+  Future<void> logKaryaContributeOpen({
+    String mode = 'full',
+    String? kind,
+  }) =>
+      log(
+        AnalyticsEvents.karyaContributeOpen,
+        params: {
+          'mode': mode,
+          if (kind != null && kind.isNotEmpty) 'kind': kind,
+        },
+      );
 
-  Future<void> logKaryaContributeSubmit() =>
-      log(AnalyticsEvents.karyaContributeSubmit);
+  Future<void> logKaryaContributeSubmit({
+    String mode = 'full',
+    String? kind,
+  }) =>
+      log(
+        AnalyticsEvents.karyaContributeSubmit,
+        params: {
+          'mode': mode,
+          if (kind != null && kind.isNotEmpty) 'kind': kind,
+        },
+      );
+
+  Future<void> logKaryaCoverCtaTap({required String slug}) =>
+      log(AnalyticsEvents.karyaCoverCtaTap, params: {'slug': slug});
 
   Future<void> logUsulanKaryaOpen() => log(AnalyticsEvents.usulanKaryaOpen);
 
@@ -612,6 +673,31 @@ class AnalyticsService {
   Future<void> logJinyeCreateOpen() => log(AnalyticsEvents.jinyeCreateOpen);
 
   Future<void> logJinyeCreateSubmit() => log(AnalyticsEvents.jinyeCreateSubmit);
+
+  Future<void> logJinyeReact({
+    required String jinyeId,
+    required String kind,
+  }) =>
+      log(
+        AnalyticsEvents.jinyeReact,
+        params: {'jinye_id': jinyeId, 'kind': kind},
+      );
+
+  Future<void> logJinyeCircleCommentSubmit({required String jinyeId}) =>
+      log(
+        AnalyticsEvents.jinyeCircleCommentSubmit,
+        params: {'jinye_id': jinyeId},
+      );
+
+  Future<void> logJinyeMute({required String userId}) => log(
+        AnalyticsEvents.jinyeMute,
+        params: {'user_id': userId},
+      );
+
+  Future<void> logJinyeUnmute({required String userId}) => log(
+        AnalyticsEvents.jinyeUnmute,
+        params: {'user_id': userId},
+      );
 
   Future<void> logDiscussionView({String? discussionId}) => log(
         AnalyticsEvents.discussionView,

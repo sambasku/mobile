@@ -81,7 +81,6 @@ void main() {
 
     expect(find.text('Film Tes Panjang Sekali Judulnya'), findsOneWidget);
     expect(find.text('Sutradara Sambas'), findsOneWidget);
-    expect(find.textContaining('95 mnt'), findsOneWidget);
     expect(find.text('Tonton di YouTube'), findsOneWidget);
     expect(find.byIcon(FLucideIcons.play), findsOneWidget);
     expect(find.byType(FButton), findsOneWidget);
@@ -89,7 +88,13 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(KaryaFilmStage)),
     );
-    expect(find.textContaining(l10n.karyaFilmTypeFeature), findsOneWidget);
+    // Meta penuh: hindari textContaining('Film') yang juga kena judul.
+    expect(
+      find.text(
+        '${l10n.karyaYearLabel(2021)} · ${l10n.karyaFilmTypeFeature} · ${l10n.karyaFilmRuntimeMinutes(95)}',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('film stage shows empty watch copy without link', (tester) async {

@@ -126,3 +126,23 @@ final jinyeViewersProvider =
     FutureProvider.autoDispose.family<JinyeViewerPage, String>((ref, id) async {
   return ref.watch(jinyeRepositoryProvider).listViewers(id);
 });
+
+/// Ringkasan reaksi OP - seed dari detail bila ada, else GET `/reactions`.
+final jinyeReactionSummaryProvider = FutureProvider.autoDispose
+    .family<JinyeReactionSummary, String>((ref, id) async {
+  final detail = ref.watch(jinyeDetailProvider(id));
+  if (detail.hasValue && detail.requireValue.reactionSummary != null) {
+    return detail.requireValue.reactionSummary!;
+  }
+  return ref.watch(jinyeRepositoryProvider).getReactionSummary(id);
+});
+
+typedef JinyeReactorsQuery = ({String jinyeId, String? kind});
+
+final jinyeReactorsProvider = FutureProvider.autoDispose
+    .family<JinyeReactorPage, JinyeReactorsQuery>((ref, query) async {
+  return ref.watch(jinyeRepositoryProvider).listReactors(
+        query.jinyeId,
+        kind: query.kind,
+      );
+});

@@ -1,0 +1,240 @@
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
+
+
+/// Toolbar bawah ala circle: foto (dengan badge), warna latar, suara.
+class JinyeCreateStoryDock extends StatelessWidget {
+  const JinyeCreateStoryDock({
+    super.key,
+    required this.photoCount,
+    required this.canvasColor,
+    required this.audioSelected,
+    required this.onPhotoTap,
+    required this.onColorTap,
+    required this.onAudioTap,
+    required this.photoSemanticsLabel,
+    required this.colorSemanticsLabel,
+    required this.audioSemanticsLabel,
+    this.onCaptionTap,
+    this.captionSemanticsLabel,
+    this.captionActive = false,
+    this.enabled = true,
+  });
+
+  final int photoCount;
+  final Color canvasColor;
+  final bool audioSelected;
+  final VoidCallback? onPhotoTap;
+  final VoidCallback? onColorTap;
+  final VoidCallback? onAudioTap;
+  final String photoSemanticsLabel;
+  final String colorSemanticsLabel;
+  final String audioSemanticsLabel;
+  final VoidCallback? onCaptionTap;
+  final String? captionSemanticsLabel;
+  final bool captionActive;
+  final bool enabled;
+
+  static const _size = 44.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final inactive = !enabled;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _DockIcon(
+            size: _size,
+            selected: audioSelected,
+            semanticsLabel: audioSemanticsLabel,
+            onTap: inactive ? null : onAudioTap,
+            child: Icon(
+              FLucideIcons.mic,
+              size: 20,
+              color: Colors.white.withValues(alpha: inactive ? 0.35 : 1),
+            ),
+          ),
+          const SizedBox(width: 16),
+          _DockIcon(
+            size: _size,
+            selected: photoCount > 0,
+            semanticsLabel: photoSemanticsLabel,
+            onTap: inactive ? null : onPhotoTap,
+            badge: photoCount > 0 ? '$photoCount' : null,
+            child: Icon(
+              FLucideIcons.image,
+              size: 20,
+              color: Colors.white.withValues(alpha: inactive ? 0.35 : 1),
+            ),
+          ),
+          if (photoCount > 0 && onCaptionTap != null) ...[
+            const SizedBox(width: 16),
+            _DockIcon(
+              size: _size,
+              selected: captionActive,
+              semanticsLabel: captionSemanticsLabel ?? '',
+              onTap: inactive ? null : onCaptionTap,
+              child: Icon(
+                FLucideIcons.type,
+                size: 20,
+                color: Colors.white.withValues(alpha: inactive ? 0.35 : 1),
+              ),
+            ),
+          ],
+          const SizedBox(width: 16),
+          _CanvasColorDockButton(
+            size: _size,
+            color: canvasColor,
+            semanticsLabel: colorSemanticsLabel,
+            onTap: inactive ? null : onColorTap,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Swatch warna saja - tanpa kotak frosted supaya warna terbaca jelas.
+class _CanvasColorDockButton extends StatelessWidget {
+  const _CanvasColorDockButton({
+    required this.size,
+    required this.color,
+    required this.semanticsLabel,
+    this.onTap,
+  });
+
+  final double size;
+  final Color color;
+  final String semanticsLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final inactive = onTap == null;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: inactive ? 0.35 : 0.9),
+                  width: 2.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: SizedBox(
+                width: size - 14,
+                height: size - 14,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DockIcon extends StatelessWidget {
+  const _DockIcon({
+    required this.size,
+    required this.child,
+    required this.semanticsLabel,
+    this.onTap,
+    this.selected = false,
+    this.badge,
+  });
+
+  final double size;
+  final Widget child;
+  final String semanticsLabel;
+  final VoidCallback? onTap;
+  final bool selected;
+  final String? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = selected
+        ? Colors.white.withValues(alpha: 0.24)
+        : Colors.white.withValues(alpha: 0.12);
+    final border = selected
+        ? Colors.white.withValues(alpha: 0.5)
+        : Colors.white.withValues(alpha: 0.22);
+
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: border),
+                ),
+                child: SizedBox(
+                  width: size,
+                  height: size,
+                  child: Center(child: child),
+                ),
+              ),
+              if (badge != null)
+                Positioned(
+                  top: -4,
+                  right: -4,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0A84FF),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: Colors.black.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1,
+                      ),
+                      child: Text(
+                        badge!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

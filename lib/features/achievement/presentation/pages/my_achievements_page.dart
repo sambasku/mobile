@@ -4,18 +4,16 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../../../core/services/analytics_service.dart';
-import '../../../../shared/utils/info_bottom_sheet.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/achievement.dart';
 import '../../domain/failures/achievement_failure.dart';
 import '../providers/achievement_providers.dart';
-import '../widgets/achievement_badge_grid.dart';
+import '../share/achievement_detail_sheet.dart';
 import '../widgets/achievement_tile.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Semua pencapaian milik user login: lencana terbuka (grid) + katalog
-/// lengkap (dimiliki / belum dibuka). Pengganti sub-tab FTabs di profil
-/// yang pecah karena label multiline.
+/// Semua pencapaian milik user login: ringkasan progres + katalog
+/// (dimiliki / belum dibuka).
 class MyAchievementsPage extends ConsumerWidget {
   const MyAchievementsPage({super.key});
 
@@ -43,56 +41,45 @@ class MyAchievementsPage extends ConsumerWidget {
   }
 }
 
-class _Body extends StatelessWidget {
+class _Body extends ConsumerWidget {
   const _Body({required this.items});
 
   final List<Achievement> items;
 
-  void _openDetail(BuildContext context, Achievement item) {
-    final l10n = AppLocalizations.of(context);
-    AnalyticsService.instance.logAchievementBadgeView(code: item.code);
-    final String message;
-    if (item.isOwned) {
-      message = l10n.achievementDetailOwned(item.description);
-    } else if (item.progress != null) {
-      message = l10n.achievementDetailLockedProgress(
-        item.description,
-        item.progress!.current,
-        item.progress!.target,
-      );
-    } else {
-      message = l10n.achievementDetailLocked(item.description);
-    }
-    showAppInfoSheet(
+  void _openDetail(BuildContext context, WidgetRef ref, Achievement item) {
+    final auth = ref.read(authStatusProvider).value;
+    final username = auth?.username?.trim() ?? '';
+    showAchievementDetailSheet(
       context,
-      title: item.title,
-      message: message,
-      leading: AchievementBadgeArt(item: item),
+      item: item,
+      enableShare: item.isOwned,
+      username: username,
+      avatarUrl: auth?.avatarUrl,
     );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
     final owned = items.where((e) => e.isOwned).toList(growable: false);
     final locked = items.where((e) => !e.isOwned).toList(growable: false);
-    final badges = AchievementBadgeGrid.topTierPerFamily(
-      owned.where((e) => e.isBadge).toList(growable: false),
-    );
+    final total = items.length;
+    final unlocked = owned.length;
+    final progress = total == 0 ? 0.0 : unlocked / total;
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
-        if (badges.isNotEmpty) ...[
+        if (total > 0) ...[
           Text(
-            l10n.achievementOpenBadges,
+            l10n.achievementUnlockSummary(unlocked, total),
             style: theme.typography.body.md.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const Gap(8),
-          AchievementBadgeGrid(items: badges),
+          _UnlockProgressBar(value: progress),
           const Gap(16),
         ],
         if (owned.isNotEmpty) ...[
@@ -108,7 +95,8 @@ class _Body extends StatelessWidget {
               for (final item in owned)
                 AchievementTile(
                   item: item,
-                  onTap: () => _openDetail(context, item),
+                  dense: true,
+                  onTap: () => _openDetail(context, ref, item),
                 ),
             ],
           ),
@@ -127,7 +115,8 @@ class _Body extends StatelessWidget {
               for (final item in locked)
                 AchievementTile(
                   item: item,
-                  onTap: () => _openDetail(context, item),
+                  dense: true,
+                  onTap: () => _openDetail(context, ref, item),
                 ),
             ],
           ),
@@ -144,6 +133,35 @@ class _Body extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _UnlockProgressBar extends StatelessWidget {
+  const _UnlockProgressBar({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final clamped = value.clamp(0.0, 1.0);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: SizedBox(
+        height: 6,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: theme.colors.muted),
+            FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: clamped,
+              child: ColoredBox(color: theme.colors.primary),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

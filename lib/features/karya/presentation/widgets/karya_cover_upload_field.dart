@@ -8,13 +8,14 @@ import '../../../../core/utils/display_image_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/empty_image_cta_slot.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
 
 /// Sampul/poster karya di form usul: hero centered, tap untuk unggah atau ganti.
 class KaryaCoverUploadField extends StatefulWidget {
   const KaryaCoverUploadField({
     super.key,
-    required this.isFilm,
+    required this.kind,
     required this.busy,
     required this.images,
     required this.onChanged,
@@ -22,7 +23,8 @@ class KaryaCoverUploadField extends StatefulWidget {
     this.hint,
   });
 
-  final bool isFilm;
+  /// `music` | `film` | `book` - film/buku portrait 2:3, musik kotak.
+  final String kind;
   final bool busy;
   final List<AttachmentImageSlot> images;
   final ValueChanged<List<AttachmentImageSlot>> onChanged;
@@ -30,8 +32,8 @@ class KaryaCoverUploadField extends StatefulWidget {
   final String? hint;
 
   static const double _musicSize = 200;
-  static const double _filmWidth = 160;
-  static const double _filmHeight = 240;
+  static const double _portraitWidth = 160;
+  static const double _portraitHeight = 240;
 
   @override
   State<KaryaCoverUploadField> createState() => _KaryaCoverUploadFieldState();
@@ -40,15 +42,17 @@ class KaryaCoverUploadField extends StatefulWidget {
 class _KaryaCoverUploadFieldState extends State<KaryaCoverUploadField> {
   final _fieldKey = GlobalKey<AttachmentImagesFieldState>();
 
-  CropAspectRatio get _lockedRatio => widget.isFilm
+  bool get _portrait => widget.kind == 'film' || widget.kind == 'book';
+
+  CropAspectRatio get _lockedRatio => _portrait
       ? const CropAspectRatio(label: '2:3', ratio: 2 / 3)
       : kCropAspectRatioSquare;
 
   double get _width =>
-      widget.isFilm ? KaryaCoverUploadField._filmWidth : KaryaCoverUploadField._musicSize;
+      _portrait ? KaryaCoverUploadField._portraitWidth : KaryaCoverUploadField._musicSize;
 
-  double get _height => widget.isFilm
-      ? KaryaCoverUploadField._filmHeight
+  double get _height => _portrait
+      ? KaryaCoverUploadField._portraitHeight
       : KaryaCoverUploadField._musicSize;
 
   void _openPicker() {
@@ -61,18 +65,22 @@ class _KaryaCoverUploadFieldState extends State<KaryaCoverUploadField> {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final slot = widget.images.isNotEmpty ? widget.images.first : null;
-    final uploadLabel = widget.isFilm
-        ? l10n.karyaFormUploadCoverFilm
-        : l10n.karyaFormUploadCoverMusic;
+    final uploadLabel = switch (widget.kind) {
+      'film' => l10n.karyaCoverCtaAddFilm,
+      'book' => l10n.karyaCoverCtaAddBook,
+      _ => l10n.karyaCoverCtaAddMusic,
+    };
 
     Widget hero;
     if (slot == null) {
-      hero = _EmptyPlaceholder(
+      hero = EmptyImageCtaSlot(
         width: _width,
         height: _height,
         label: uploadLabel,
-        onTap: _openPicker,
+        onPress: _openPicker,
         enabled: !widget.busy,
+        iconSize: _portrait ? 28 : 32,
+        labelFontSize: 12,
       );
     } else {
       hero = _CoverPreview(
@@ -112,67 +120,6 @@ class _KaryaCoverUploadFieldState extends State<KaryaCoverUploadField> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _EmptyPlaceholder extends StatelessWidget {
-  const _EmptyPlaceholder({
-    required this.width,
-    required this.height,
-    required this.label,
-    required this.onTap,
-    required this.enabled,
-  });
-
-  final double width;
-  final double height;
-  final String label;
-  final VoidCallback onTap;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(12),
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: theme.colors.border),
-              color: theme.colors.secondary,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  FLucideIcons.imagePlus,
-                  size: 28,
-                  color: theme.colors.mutedForeground,
-                ),
-                const Gap(8),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: theme.typography.body.sm.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colors.foreground,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

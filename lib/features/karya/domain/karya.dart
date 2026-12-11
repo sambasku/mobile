@@ -16,6 +16,23 @@ class KaryaCredit {
   final int sortOrder;
 }
 
+/// Groups credits by wire `role`, preserving first-seen role order and
+/// within-group list order.
+List<MapEntry<String, List<KaryaCredit>>> groupKaryaCreditsByRole(
+  List<KaryaCredit> credits,
+) {
+  final order = <String>[];
+  final map = <String, List<KaryaCredit>>{};
+  for (final c in credits) {
+    if (!map.containsKey(c.role)) {
+      order.add(c.role);
+      map[c.role] = [];
+    }
+    map[c.role]!.add(c);
+  }
+  return [for (final role in order) MapEntry(role, map[role]!)];
+}
+
 class KreatorLink {
   const KreatorLink({required this.label, required this.url});
 
@@ -193,6 +210,7 @@ class KaryaEntry {
     this.musicIsCover = false,
     this.filmType,
     this.filmRuntimeMin,
+    this.bookType,
     this.related = const [],
   });
 
@@ -213,11 +231,13 @@ class KaryaEntry {
   final bool musicIsCover;
   final String? filmType;
   final int? filmRuntimeMin;
+  final String? bookType;
   final List<KaryaRelatedItem> related;
   final DateTime updatedAt;
 
   bool get isMusic => kind == 'music';
   bool get isFilm => kind == 'film';
+  bool get isBook => kind == 'book';
 
   KaryaAccessLink? get primaryAccess {
     for (final link in accessLinks) {
@@ -245,18 +265,42 @@ class KaryaEntry {
     return null;
   }
 
+  static bool _isBookStageKind(String kind) =>
+      kind == 'read' || kind == 'buy';
+
+  /// CTA stage buku: primary `read`/`buy`, else first `read`/`buy`, else non-trailer.
+  KaryaAccessLink? get bookStageAccess {
+    for (final link in accessLinks) {
+      if (link.isPrimary && _isBookStageKind(link.kind)) return link;
+    }
+    for (final link in accessLinks) {
+      if (_isBookStageKind(link.kind)) return link;
+    }
+    for (final link in accessLinks) {
+      if (link.isPrimary && link.kind != 'trailer') return link;
+    }
+    for (final link in accessLinks) {
+      if (link.kind != 'trailer') return link;
+    }
+    return null;
+  }
+
   List<KaryaAccessLink> get secondaryAccess {
     final primary = primaryAccess;
     if (primary == null) return const [];
     return accessLinks.where((l) => !l.isPrimary && l.url != primary.url).toList();
   }
 
-  /// Tautan akses di list bawah stage: selain CTA tonton + trailer.
+  /// Tautan akses di list bawah stage: selain CTA tonton + trailer (+ baca/beli).
   List<KaryaAccessLink> get accessLinksBeyondStageCtas {
     final watchUrl = watchAccess?.url;
     final trailerUrl = trailerAccess?.url;
+    final bookUrl = bookStageAccess?.url;
     return accessLinks
-        .where((l) => l.url != watchUrl && l.url != trailerUrl)
+        .where(
+          (l) =>
+              l.url != watchUrl && l.url != trailerUrl && l.url != bookUrl,
+        )
         .toList();
   }
 }

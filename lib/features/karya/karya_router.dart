@@ -57,12 +57,14 @@ class KaryaRouter {
     String? slug,
     String? creditName,
     String? kind,
+    bool coverOnly = false,
   }) {
     final q = <String, String>{
       if (karyaId != null && karyaId.isNotEmpty) 'id': karyaId,
       if (slug != null && slug.isNotEmpty) 'slug': slug,
       if (creditName != null && creditName.isNotEmpty) 'credit': creditName,
       if (kind != null && kind.isNotEmpty) 'kind': kind,
+      if (coverOnly) 'cover': '1',
     };
     if (q.isEmpty) return contribute.path;
     return '${contribute.path}?${Uri(queryParameters: q).query}';
@@ -90,6 +92,7 @@ class KaryaRouter {
         slug: state.uri.queryParameters['slug'],
         prefillCreditName: state.uri.queryParameters['credit'],
         prefillKind: state.uri.queryParameters['kind'],
+        coverOnly: state.uri.queryParameters['cover'] == '1',
       ),
     ),
     GoRoute(

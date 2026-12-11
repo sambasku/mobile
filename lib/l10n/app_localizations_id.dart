@@ -1304,12 +1304,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String splashTagline(String version) {
-    return 'Rumah Digital Bahasa & Budaya Sambas (v$version)';
-  }
-
-  @override
-  String get splashTaglinePending => 'Rumah Digital Bahasa & Budaya Sambas';
+  String get splashTagline => 'Rumah Digital Bahasa & Budaya Sambas';
 
   @override
   String get splashSupportedBy => 'Didukung oleh';
@@ -8070,7 +8065,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaEmpty => 'Belum ada karya';
 
   @override
-  String get karyaEmptyHint => 'Tahu lagu atau film Sambas? Kamu bisa usulkan.';
+  String get karyaEmptyHint =>
+      'Tahu lagu, film, atau buku Sambas? Kamu bisa usulkan.';
 
   @override
   String get karyaEmptyFilter => 'Belum ada karya yang cocok';
@@ -8087,6 +8083,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaKindFilm => 'Film';
+
+  @override
+  String get karyaKindBook => 'Buku';
 
   @override
   String get karyaYear => 'Tahun';
@@ -8139,25 +8138,47 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaContributeFilm => 'Usul film';
 
   @override
+  String get karyaContributeBook => 'Usul buku';
+
+  @override
   String get karyaContributePickTitle => 'Usulkan karya apa?';
 
   @override
   String get karyaContributePickSubtitle =>
-      'Pilih musik atau film. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
+      'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
 
   @override
   String get karyaFormQuickHint =>
-      'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar atau tonton kalau kamu punya. Tim melengkapi sisanya sebelum tayang.';
+      'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.';
 
   @override
   String get karyaFormEditHint =>
       'Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.';
 
   @override
-  String get karyaFormUploadCoverMusic => 'Upload cover';
+  String get karyaFormUploadCoverMusic => 'Tambah cover';
 
   @override
-  String get karyaFormUploadCoverFilm => 'Upload poster';
+  String get karyaFormUploadCoverFilm => 'Tambah poster';
+
+  @override
+  String get karyaCoverCtaAddMusic => 'Tambah cover';
+
+  @override
+  String get karyaCoverCtaAddFilm => 'Tambah poster';
+
+  @override
+  String get karyaCoverCtaAddBook => 'Tambah cover';
+
+  @override
+  String get karyaCoverPageTitle => 'Usulkan sampul';
+
+  @override
+  String get karyaCoverPageHint =>
+      'Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.';
+
+  @override
+  String get karyaCoverSubmitNeedImage => 'Pilih cover atau poster dulu ya';
 
   @override
   String get karyaFormAccessSectionHint =>
@@ -8177,10 +8198,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormTitleHintFilm => 'Judul film';
 
   @override
+  String get karyaFormTitleHintBook => 'Judul buku';
+
+  @override
   String get karyaFormCreditNameMusic => 'Nama penyanyi';
 
   @override
   String get karyaFormCreditNameFilm => 'Rumah produksi / channel';
+
+  @override
+  String get karyaFormCreditNameBook => 'Nama penulis';
 
   @override
   String get karyaFormCreditNameHintMusic =>
@@ -8506,6 +8533,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Tambah sutradara, pemain, atau tim produksi yang relevan.';
 
   @override
+  String get karyaFormCreditHintBook =>
+      'Tambah penulis, penerjemah, atau penerbit yang relevan.';
+
+  @override
+  String get karyaCreditRoleAuthor => 'Penulis';
+
+  @override
+  String get karyaCreditRoleTranslator => 'Penerjemah';
+
+  @override
+  String get karyaCreditRoleEditor => 'Editor';
+
+  @override
+  String get karyaCreditRoleIllustrator => 'Ilustrator';
+
+  @override
+  String get karyaCreditRolePublisher => 'Penerbit';
+
+  @override
   String get kreatorTitle => 'Kreator';
 
   @override
@@ -8635,6 +8681,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Opsional - poster 2:3, tampil di daftar dan detail film';
 
   @override
+  String get karyaFormCoverHintBook =>
+      'Opsional - cover 2:3, tampil di daftar dan detail buku';
+
+  @override
   String get karyaFormTrailerUrl => 'URL trailer';
 
   @override
@@ -8654,6 +8704,23 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get karyaFormWatchUrlHint =>
       'Opsional - tautan https tempat menonton, bukan trailer';
+
+  @override
+  String get karyaFormReadUrl => 'Tautan baca';
+
+  @override
+  String get karyaFormReadUrlHint =>
+      'Opsional - tautan https tempat membaca (perpustakaan digital, dll)';
+
+  @override
+  String get karyaFormBuyUrl => 'Tautan beli';
+
+  @override
+  String get karyaFormBuyUrlHint =>
+      'Opsional - tautan https toko atau marketplace';
+
+  @override
+  String get karyaFormBookAccessKind => 'Jenis tautan';
 
   @override
   String get karyaFormAccessUrlInvalid =>
@@ -8721,7 +8788,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaMusicListenEmpty => 'Belum ada tautan dengar';
 
   @override
-  String get karyaFilmTypeFeature => 'Film panjang';
+  String get karyaFormFilmType => 'Jenis film';
+
+  @override
+  String get karyaFormFilmTypePick => 'Pilih jenis film';
+
+  @override
+  String get karyaFilmTypeFeature => 'Film';
 
   @override
   String get karyaFilmTypeShort => 'Film pendek';
@@ -8739,6 +8812,30 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFilmWatchEmpty => 'Belum ada tautan tonton';
+
+  @override
+  String get karyaFormBookType => 'Jenis buku';
+
+  @override
+  String get karyaFormBookTypePick => 'Pilih jenis buku';
+
+  @override
+  String get karyaBookTypeNovel => 'Novel';
+
+  @override
+  String get karyaBookTypePoetry => 'Puisi';
+
+  @override
+  String get karyaBookTypeShortStory => 'Cerpen';
+
+  @override
+  String get karyaBookTypeNonfiction => 'Nonfiksi';
+
+  @override
+  String get karyaBookTypeOther => 'Lainnya';
+
+  @override
+  String get karyaBookAccessEmpty => 'Belum ada tautan baca atau beli';
 
   @override
   String get exploreCategoryAcara => 'Acara';
@@ -13576,6 +13673,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get threadAudioPlaying => 'Sedang diputar';
 
   @override
+  String get threadAudioLoading => 'Memuat rekaman';
+
+  @override
   String get threadAudioIdle => 'Ketuk untuk putar';
 
   @override
@@ -14144,7 +14244,25 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get verifierApplicationContributionHint =>
-      'Pengajuan butuh minimal 3 kontribusi yang sudah disetujui.';
+      'Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).';
+
+  @override
+  String get verifierApplicationSubmissionsTooLow =>
+      'Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.';
+
+  @override
+  String get verifierApplicationRequirementTitle => 'Syarat mengajukan';
+
+  @override
+  String get verifierApplicationRequirementBody =>
+      'Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.';
+
+  @override
+  String get verifierApplicationBenefitTitle => 'Manfaat jadi verifikator';
+
+  @override
+  String get verifierApplicationBenefitBody =>
+      'Badge verifikator di profil, akses antrean tinjau usulan warga, dan keputusanmu membuat entri tampil sebagai Terverifikasi. Meninjau juga menambah poin Ketelitian di leveling.';
 
   @override
   String get verifierApplicationPrivacyNote =>
@@ -14223,6 +14341,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get achievementSeeMore => 'Lihat lainnya';
+
+  @override
+  String get profileAchievementBadgesSection => 'Lencana';
 
   @override
   String achievementRepeatCount(int count) {
@@ -14307,6 +14428,40 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get achievementLockedSection => 'Belum dibuka';
+
+  @override
+  String achievementUnlockSummary(int unlocked, int total) {
+    return '$unlocked dari $total dibuka';
+  }
+
+  @override
+  String get achievementShareCta => 'Bagikan kartu';
+
+  @override
+  String get achievementShareSheetTitle => 'Kartu pencapaian';
+
+  @override
+  String get achievementShareAction => 'Bagikan';
+
+  @override
+  String achievementShareCaption(String title) {
+    return 'Aku baru membuka pencapaian \"$title\" di SambasKu.';
+  }
+
+  @override
+  String get achievementCategoryKohort => 'Kohort';
+
+  @override
+  String get achievementCategoryKontribusi => 'Kontribusi';
+
+  @override
+  String get achievementCategoryKomunitas => 'Komunitas';
+
+  @override
+  String get achievementCategoryKualitas => 'Kualitas';
+
+  @override
+  String get achievementCategoryMomen => 'Momen';
 
   @override
   String get achievementCatalogEmpty => 'Belum ada pencapaian tersedia.';
@@ -14916,7 +15071,50 @@ class AppLocalizationsId extends AppLocalizations {
   String get discussionStatusWithdrawn => 'Dibatalkan';
 
   @override
-  String get jinyeCreateTitle => 'Buat Jinye';
+  String get jinyeCreateTitle => 'Jiku';
+
+  @override
+  String get jinyeCreateDockPhotoSemantics => 'Tambah atau kelola foto';
+
+  @override
+  String get jinyeCreateDockColorSemantics => 'Ganti warna latar';
+
+  @override
+  String get jinyeCreateColorSheetTitle => 'Warna latar';
+
+  @override
+  String get jinyeCreateColorSheetSubtitle =>
+      'Pilih warna di balik teks. Foto menutupi area atas.';
+
+  @override
+  String get jinyeCreateStyleSheetTitle => 'Warna Jiku';
+
+  @override
+  String get jinyeCreateStyleSheetSubtitle =>
+      'Preset cepat atau pilih warna bebas untuk latar dan teks.';
+
+  @override
+  String get jinyeCreateStyleSheetDone => 'Selesai';
+
+  @override
+  String get jinyeCreateColorTabCanvas => 'Latar';
+
+  @override
+  String get jinyeCreateColorTabText => 'Teks';
+
+  @override
+  String get jinyeCreatePhotoCaptionHint => 'Ketuk untuk menulis teks di foto';
+
+  @override
+  String jinyeCreateColorSwatchSemantics(int index, int total) {
+    return 'Warna $index dari $total';
+  }
+
+  @override
+  String get jinyeCreateDockAudioSemantics => 'Rekam suara';
+
+  @override
+  String get jinyeCreateDockCaptionSemantics => 'Edit caption';
 
   @override
   String get jinyeCreateBodyLabel => 'Status kamu';
@@ -14924,6 +15122,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get jinyeCreateBodyHint =>
       'Tulis sampai 500 karakter, atau rekam suara / tambah foto.';
+
+  @override
+  String get jinyeCreateTapPreviewToEdit =>
+      'Ketuk pratinjau untuk mengedit teks';
 
   @override
   String jinyeCreateBodyCharCount(int current, int max) {
@@ -14996,10 +15198,51 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyeCircleComment => 'Komentar';
 
   @override
+  String get jinyeCircleCommentHint => 'Tulis komentar…';
+
+  @override
   String get jinyeCircleViewersTitle => 'Yang melihat';
 
   @override
   String get jinyeCircleViewersEmpty => 'Belum ada yang melihat';
+
+  @override
+  String get jinyeReactionLoginFirst => 'Masuk dulu untuk bereaksi';
+
+  @override
+  String get jinyeReactionLongPressHint =>
+      'Tahan untuk bereaksi pada Jinye ini';
+
+  @override
+  String get jinyeReactionRowHint =>
+      'Tahan ❤️ atau isi Jinye untuk pilih emoji lain';
+
+  @override
+  String get jinyeReactionLoveSemantics =>
+      'Bereaksi cinta, tahan untuk emoji lain';
+
+  @override
+  String get jinyeReactionReactorsTitle => 'Yang bereaksi';
+
+  @override
+  String get jinyeReactionReactorsEmpty => 'Belum ada reaksi';
+
+  @override
+  String get jinyeReactionFailed => 'Reaksi belum tersimpan, coba lagi';
+
+  @override
+  String jinyeViewerCountSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang melihat',
+      zero: 'Belum ada yang melihat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jinyeCircleLastReleaseToClose => 'Lepas untuk keluar';
 
   @override
   String get jinyeDetailLoadFailed => 'Gagal memuat Jinye';
@@ -16008,6 +16251,37 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get voiceShowParticipants => 'Lihat peserta';
+
+  @override
+  String get voiceStripExpand => 'Tampilkan semua peserta voice';
+
+  @override
+  String get voiceStripCollapse => 'Sembunyikan daftar peserta voice';
+
+  @override
+  String voiceAvatarSpeaking(String name) {
+    return '$name sedang bicara';
+  }
+
+  @override
+  String voiceAvatarJoined(String name) {
+    return '$name baru bergabung';
+  }
+
+  @override
+  String voiceAvatarMuted(String name) {
+    return '$name, mikrofon dimatikan';
+  }
+
+  @override
+  String voiceAvatarOpenProfile(String name) {
+    return 'Buka profil $name';
+  }
+
+  @override
+  String voiceAvatarOverflow(int count) {
+    return '$count peserta lain di voice room';
+  }
 
   @override
   String chatPresenceCount(int count) {
@@ -17397,6 +17671,54 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get tuturAdatPhraseSubmitFailed =>
       'Gagal mengirim usulan. Coba lagi ya.';
+
+  @override
+  String get jinyeMuteConfirmTitle => 'Bisukan Jinye?';
+
+  @override
+  String jinyeMuteConfirmBody(String name) {
+    return 'Jinye dari $name tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.';
+  }
+
+  @override
+  String get jinyeMuteConfirmAction => 'Bisukan Jinye';
+
+  @override
+  String get jinyeMuteSent => 'Jinye author dibisukan';
+
+  @override
+  String get jinyeMuteLoginFirst => 'Masuk dulu ya untuk membisukan Jinye';
+
+  @override
+  String get jinyeMuteSelfDenied => 'Kamu tidak bisa membisukan akun sendiri';
+
+  @override
+  String get jinyeMuteFailed => 'Gagal membisukan Jinye';
+
+  @override
+  String get jinyeUnmuteFailed => 'Gagal membuka bisu Jinye';
+
+  @override
+  String get jinyeMuteListFailed => 'Gagal memuat daftar bisu Jinye';
+
+  @override
+  String get jinyeMuteAction => 'Bisukan Jinye';
+
+  @override
+  String get settingsMutedJinyeUsers => 'Jinye dibisukan';
+
+  @override
+  String get settingsMutedJinyeUsersTitle => 'Jinye dibisukan';
+
+  @override
+  String get settingsMutedJinyeUsersEmpty =>
+      'Belum ada author Jinye yang kamu bisukan';
+
+  @override
+  String get settingsMutedJinyeUsersUnmute => 'Buka bisu';
+
+  @override
+  String get settingsMutedJinyeUsersUnmuted => 'Bisu Jinye dibuka';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -18698,12 +19020,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String splashTagline(String version) {
-    return 'Rumah Digital Bahasa & Budaya Sambas (v$version)';
-  }
-
-  @override
-  String get splashTaglinePending => 'Rumah Digital Bahasa & Budaya Sambas';
+  String get splashTagline => 'Rumah Digital Bahasa & Budaya Sambas';
 
   @override
   String get splashSupportedBy => 'Didukung oleh';
@@ -25380,7 +25697,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaEmpty => 'Belum ada karya';
 
   @override
-  String get karyaEmptyHint => 'Tahu lagu atau film Sambas? Kamu bisa usulkan.';
+  String get karyaEmptyHint =>
+      'Tahu lagu, film, atau buku Sambas? Kamu bisa usulkan.';
 
   @override
   String get karyaEmptyFilter => 'Belum ada karya yang cocok';
@@ -25397,6 +25715,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaKindFilm => 'Film';
+
+  @override
+  String get karyaKindBook => 'Buku';
 
   @override
   String get karyaYear => 'Tahun';
@@ -25449,25 +25770,47 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaContributeFilm => 'Usul film';
 
   @override
+  String get karyaContributeBook => 'Usul buku';
+
+  @override
   String get karyaContributePickTitle => 'Usulkan karya apa?';
 
   @override
   String get karyaContributePickSubtitle =>
-      'Pilih musik atau film. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
+      'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
 
   @override
   String get karyaFormQuickHint =>
-      'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar atau tonton kalau kamu punya. Tim melengkapi sisanya sebelum tayang.';
+      'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.';
 
   @override
   String get karyaFormEditHint =>
       'Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.';
 
   @override
-  String get karyaFormUploadCoverMusic => 'Upload cover';
+  String get karyaFormUploadCoverMusic => 'Tambah cover';
 
   @override
-  String get karyaFormUploadCoverFilm => 'Upload poster';
+  String get karyaFormUploadCoverFilm => 'Tambah poster';
+
+  @override
+  String get karyaCoverCtaAddMusic => 'Tambah cover';
+
+  @override
+  String get karyaCoverCtaAddFilm => 'Tambah poster';
+
+  @override
+  String get karyaCoverCtaAddBook => 'Tambah cover';
+
+  @override
+  String get karyaCoverPageTitle => 'Usulkan sampul';
+
+  @override
+  String get karyaCoverPageHint =>
+      'Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.';
+
+  @override
+  String get karyaCoverSubmitNeedImage => 'Pilih cover atau poster dulu ya';
 
   @override
   String get karyaFormAccessSectionHint =>
@@ -25487,10 +25830,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormTitleHintFilm => 'Judul film';
 
   @override
+  String get karyaFormTitleHintBook => 'Judul buku';
+
+  @override
   String get karyaFormCreditNameMusic => 'Nama penyanyi';
 
   @override
   String get karyaFormCreditNameFilm => 'Rumah produksi / channel';
+
+  @override
+  String get karyaFormCreditNameBook => 'Nama penulis';
 
   @override
   String get karyaFormCreditNameHintMusic =>
@@ -25816,6 +26165,25 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tambah sutradara, pemain, atau tim produksi yang relevan.';
 
   @override
+  String get karyaFormCreditHintBook =>
+      'Tambah penulis, penerjemah, atau penerbit yang relevan.';
+
+  @override
+  String get karyaCreditRoleAuthor => 'Penulis';
+
+  @override
+  String get karyaCreditRoleTranslator => 'Penerjemah';
+
+  @override
+  String get karyaCreditRoleEditor => 'Editor';
+
+  @override
+  String get karyaCreditRoleIllustrator => 'Ilustrator';
+
+  @override
+  String get karyaCreditRolePublisher => 'Penerbit';
+
+  @override
   String get kreatorTitle => 'Kreator';
 
   @override
@@ -25945,6 +26313,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Opsional - poster 2:3, tampil di daftar dan detail film';
 
   @override
+  String get karyaFormCoverHintBook =>
+      'Opsional - cover 2:3, tampil di daftar dan detail buku';
+
+  @override
   String get karyaFormTrailerUrl => 'URL trailer';
 
   @override
@@ -25964,6 +26336,23 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get karyaFormWatchUrlHint =>
       'Opsional - tautan https tempat menonton, bukan trailer';
+
+  @override
+  String get karyaFormReadUrl => 'Tautan baca';
+
+  @override
+  String get karyaFormReadUrlHint =>
+      'Opsional - tautan https tempat membaca (perpustakaan digital, dll)';
+
+  @override
+  String get karyaFormBuyUrl => 'Tautan beli';
+
+  @override
+  String get karyaFormBuyUrlHint =>
+      'Opsional - tautan https toko atau marketplace';
+
+  @override
+  String get karyaFormBookAccessKind => 'Jenis tautan';
 
   @override
   String get karyaFormAccessUrlInvalid =>
@@ -26031,7 +26420,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaMusicListenEmpty => 'Belum ada tautan dengar';
 
   @override
-  String get karyaFilmTypeFeature => 'Film panjang';
+  String get karyaFormFilmType => 'Jenis film';
+
+  @override
+  String get karyaFormFilmTypePick => 'Pilih jenis film';
+
+  @override
+  String get karyaFilmTypeFeature => 'Film';
 
   @override
   String get karyaFilmTypeShort => 'Film pendek';
@@ -26049,6 +26444,30 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFilmWatchEmpty => 'Belum ada tautan tonton';
+
+  @override
+  String get karyaFormBookType => 'Jenis buku';
+
+  @override
+  String get karyaFormBookTypePick => 'Pilih jenis buku';
+
+  @override
+  String get karyaBookTypeNovel => 'Novel';
+
+  @override
+  String get karyaBookTypePoetry => 'Puisi';
+
+  @override
+  String get karyaBookTypeShortStory => 'Cerpen';
+
+  @override
+  String get karyaBookTypeNonfiction => 'Nonfiksi';
+
+  @override
+  String get karyaBookTypeOther => 'Lainnya';
+
+  @override
+  String get karyaBookAccessEmpty => 'Belum ada tautan baca atau beli';
 
   @override
   String get exploreCategoryAcara => 'Acara';
@@ -30886,6 +31305,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get threadAudioPlaying => 'Sedang diputar';
 
   @override
+  String get threadAudioLoading => 'Memuat rekaman';
+
+  @override
   String get threadAudioIdle => 'Ketuk untuk putar';
 
   @override
@@ -31454,7 +31876,25 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get verifierApplicationContributionHint =>
-      'Pengajuan butuh minimal 3 kontribusi yang sudah disetujui.';
+      'Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).';
+
+  @override
+  String get verifierApplicationSubmissionsTooLow =>
+      'Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.';
+
+  @override
+  String get verifierApplicationRequirementTitle => 'Syarat mengajukan';
+
+  @override
+  String get verifierApplicationRequirementBody =>
+      'Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.';
+
+  @override
+  String get verifierApplicationBenefitTitle => 'Manfaat jadi verifikator';
+
+  @override
+  String get verifierApplicationBenefitBody =>
+      'Badge verifikator di profil, akses antrean tinjau usulan warga, dan keputusanmu membuat entri tampil sebagai Terverifikasi. Meninjau juga menambah poin Ketelitian di leveling.';
 
   @override
   String get verifierApplicationPrivacyNote =>
@@ -31533,6 +31973,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get achievementSeeMore => 'Lihat lainnya';
+
+  @override
+  String get profileAchievementBadgesSection => 'Lencana';
 
   @override
   String achievementRepeatCount(int count) {
@@ -31617,6 +32060,40 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get achievementLockedSection => 'Belum dibuka';
+
+  @override
+  String achievementUnlockSummary(int unlocked, int total) {
+    return '$unlocked dari $total dibuka';
+  }
+
+  @override
+  String get achievementShareCta => 'Bagikan kartu';
+
+  @override
+  String get achievementShareSheetTitle => 'Kartu pencapaian';
+
+  @override
+  String get achievementShareAction => 'Bagikan';
+
+  @override
+  String achievementShareCaption(String title) {
+    return 'Aku baru membuka pencapaian \"$title\" di SambasKu.';
+  }
+
+  @override
+  String get achievementCategoryKohort => 'Kohort';
+
+  @override
+  String get achievementCategoryKontribusi => 'Kontribusi';
+
+  @override
+  String get achievementCategoryKomunitas => 'Komunitas';
+
+  @override
+  String get achievementCategoryKualitas => 'Kualitas';
+
+  @override
+  String get achievementCategoryMomen => 'Momen';
 
   @override
   String get achievementCatalogEmpty => 'Belum ada pencapaian tersedia.';
@@ -32226,7 +32703,50 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get discussionStatusWithdrawn => 'Dibatalkan';
 
   @override
-  String get jinyeCreateTitle => 'Buat Jinye';
+  String get jinyeCreateTitle => 'Jiku';
+
+  @override
+  String get jinyeCreateDockPhotoSemantics => 'Tambah atau kelola foto';
+
+  @override
+  String get jinyeCreateDockColorSemantics => 'Ganti warna latar';
+
+  @override
+  String get jinyeCreateColorSheetTitle => 'Warna latar';
+
+  @override
+  String get jinyeCreateColorSheetSubtitle =>
+      'Pilih warna di balik teks. Foto menutupi area atas.';
+
+  @override
+  String get jinyeCreateStyleSheetTitle => 'Warna Jiku';
+
+  @override
+  String get jinyeCreateStyleSheetSubtitle =>
+      'Preset cepat atau pilih warna bebas untuk latar dan teks.';
+
+  @override
+  String get jinyeCreateStyleSheetDone => 'Selesai';
+
+  @override
+  String get jinyeCreateColorTabCanvas => 'Latar';
+
+  @override
+  String get jinyeCreateColorTabText => 'Teks';
+
+  @override
+  String get jinyeCreatePhotoCaptionHint => 'Ketuk untuk menulis teks di foto';
+
+  @override
+  String jinyeCreateColorSwatchSemantics(int index, int total) {
+    return 'Warna $index dari $total';
+  }
+
+  @override
+  String get jinyeCreateDockAudioSemantics => 'Rekam suara';
+
+  @override
+  String get jinyeCreateDockCaptionSemantics => 'Edit caption';
 
   @override
   String get jinyeCreateBodyLabel => 'Status kamu';
@@ -32234,6 +32754,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get jinyeCreateBodyHint =>
       'Tulis sampai 500 karakter, atau rekam suara / tambah foto.';
+
+  @override
+  String get jinyeCreateTapPreviewToEdit =>
+      'Ketuk pratinjau untuk mengedit teks';
 
   @override
   String jinyeCreateBodyCharCount(int current, int max) {
@@ -32306,10 +32830,51 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get jinyeCircleComment => 'Komentar';
 
   @override
+  String get jinyeCircleCommentHint => 'Tulis komentar…';
+
+  @override
   String get jinyeCircleViewersTitle => 'Yang melihat';
 
   @override
   String get jinyeCircleViewersEmpty => 'Belum ada yang melihat';
+
+  @override
+  String get jinyeReactionLoginFirst => 'Masuk dulu untuk bereaksi';
+
+  @override
+  String get jinyeReactionLongPressHint =>
+      'Tahan untuk bereaksi pada Jinye ini';
+
+  @override
+  String get jinyeReactionRowHint =>
+      'Tahan ❤️ atau isi Jinye untuk pilih emoji lain';
+
+  @override
+  String get jinyeReactionLoveSemantics =>
+      'Bereaksi cinta, tahan untuk emoji lain';
+
+  @override
+  String get jinyeReactionReactorsTitle => 'Yang bereaksi';
+
+  @override
+  String get jinyeReactionReactorsEmpty => 'Belum ada reaksi';
+
+  @override
+  String get jinyeReactionFailed => 'Reaksi belum tersimpan, coba lagi';
+
+  @override
+  String jinyeViewerCountSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang melihat',
+      zero: 'Belum ada yang melihat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jinyeCircleLastReleaseToClose => 'Lepas untuk keluar';
 
   @override
   String get jinyeDetailLoadFailed => 'Gagal memuat Jinye';
@@ -33318,6 +33883,37 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get voiceShowParticipants => 'Lihat peserta';
+
+  @override
+  String get voiceStripExpand => 'Tampilkan semua peserta voice';
+
+  @override
+  String get voiceStripCollapse => 'Sembunyikan daftar peserta voice';
+
+  @override
+  String voiceAvatarSpeaking(String name) {
+    return '$name sedang bicara';
+  }
+
+  @override
+  String voiceAvatarJoined(String name) {
+    return '$name baru bergabung';
+  }
+
+  @override
+  String voiceAvatarMuted(String name) {
+    return '$name, mikrofon dimatikan';
+  }
+
+  @override
+  String voiceAvatarOpenProfile(String name) {
+    return 'Buka profil $name';
+  }
+
+  @override
+  String voiceAvatarOverflow(int count) {
+    return '$count peserta lain di voice room';
+  }
 
   @override
   String chatPresenceCount(int count) {
@@ -34707,4 +35303,52 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get tuturAdatPhraseSubmitFailed =>
       'Gagal mengirim usulan. Coba lagi ya.';
+
+  @override
+  String get jinyeMuteConfirmTitle => 'Bisukan Jinye?';
+
+  @override
+  String jinyeMuteConfirmBody(String name) {
+    return 'Jinye dari $name tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.';
+  }
+
+  @override
+  String get jinyeMuteConfirmAction => 'Bisukan Jinye';
+
+  @override
+  String get jinyeMuteSent => 'Jinye author dibisukan';
+
+  @override
+  String get jinyeMuteLoginFirst => 'Masuk dulu ya untuk membisukan Jinye';
+
+  @override
+  String get jinyeMuteSelfDenied => 'Kamu tidak bisa membisukan akun sendiri';
+
+  @override
+  String get jinyeMuteFailed => 'Gagal membisukan Jinye';
+
+  @override
+  String get jinyeUnmuteFailed => 'Gagal membuka bisu Jinye';
+
+  @override
+  String get jinyeMuteListFailed => 'Gagal memuat daftar bisu Jinye';
+
+  @override
+  String get jinyeMuteAction => 'Bisukan Jinye';
+
+  @override
+  String get settingsMutedJinyeUsers => 'Jinye dibisukan';
+
+  @override
+  String get settingsMutedJinyeUsersTitle => 'Jinye dibisukan';
+
+  @override
+  String get settingsMutedJinyeUsersEmpty =>
+      'Belum ada author Jinye yang kamu bisukan';
+
+  @override
+  String get settingsMutedJinyeUsersUnmute => 'Buka bisu';
+
+  @override
+  String get settingsMutedJinyeUsersUnmuted => 'Bisu Jinye dibuka';
 }

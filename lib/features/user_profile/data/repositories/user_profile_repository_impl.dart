@@ -118,6 +118,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
         occurredAt: dto.occurredAt,
         summary: dto.summary,
         wordId: dto.wordId,
+        targetType: dto.targetType,
         lemma: dto.lemma,
         visibility: dto.visibility,
       );

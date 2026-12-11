@@ -155,6 +155,7 @@ class KaryaApi {
       musicIsCover: raw['music_is_cover'] == true,
       filmType: raw['film_type'] as String?,
       filmRuntimeMin: (raw['film_runtime_min'] as num?)?.toInt(),
+      bookType: raw['book_type'] as String?,
       related: _related(raw['related']),
       updatedAt: updated.toLocal(),
     );
@@ -405,7 +406,11 @@ Map<String, dynamic> karyaPayloadWire({
   List<Map<String, dynamic>> accessLinks = const [],
   String? description,
   String? coverUrl,
+  String? filmType,
+  String? bookType,
 }) {
+  final filmTypeWire = (filmType ?? '').trim();
+  final bookTypeWire = (bookType ?? '').trim();
   return {
     'title': title,
     'kind': kind,
@@ -426,6 +431,12 @@ Map<String, dynamic> karyaPayloadWire({
         : null),
     'access_links': ?(accessLinks.isNotEmpty ? accessLinks : null),
     'cover_url': ?(coverUrl != null && coverUrl.isNotEmpty ? coverUrl : null),
+    'film_type': ?(kind == 'film' && filmTypeWire.isNotEmpty
+        ? filmTypeWire
+        : null),
+    'book_type': ?(kind == 'book' && bookTypeWire.isNotEmpty
+        ? bookTypeWire
+        : null),
   };
 }
 
@@ -439,6 +450,10 @@ List<Map<String, dynamic>>? quickKaryaAccessLinks({
   required String primaryUrl,
   required String listenLabel,
   required String watchLabel,
+  required String readLabel,
+  required String buyLabel,
+  /// Buku: `read` (default) atau `buy`. Diabaikan untuk kind lain.
+  String bookAccessKind = 'read',
   String trailerUrl = '',
 }) {
   final links = <Map<String, dynamic>>[];
@@ -446,10 +461,20 @@ List<Map<String, dynamic>>? quickKaryaAccessLinks({
   if (primary.isNotEmpty) {
     final normalized = normalizeHttpsUrl(primary);
     if (normalized == null) return null;
-    final film = kind == 'film';
+    final bookKind = bookAccessKind == 'buy' ? 'buy' : 'read';
+    final accessKind = switch (kind) {
+      'film' => 'watch',
+      'book' => bookKind,
+      _ => 'listen',
+    };
+    final label = switch (kind) {
+      'film' => watchLabel,
+      'book' => bookKind == 'buy' ? buyLabel : readLabel,
+      _ => listenLabel,
+    };
     links.add({
-      'kind': film ? 'watch' : 'listen',
-      'label': film ? watchLabel : listenLabel,
+      'kind': accessKind,
+      'label': label,
       'url': normalized,
       'is_primary': true,
     });

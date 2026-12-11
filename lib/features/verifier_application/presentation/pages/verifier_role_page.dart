@@ -47,6 +47,16 @@ class VerifierRolePage extends StatelessWidget {
           ),
           const Gap(16),
           _RoleBlock(
+            title: l10n.verifierApplicationBenefitTitle,
+            body: l10n.verifierApplicationBenefitBody,
+          ),
+          const Gap(16),
+          _RoleBlock(
+            title: l10n.verifierApplicationRequirementTitle,
+            body: l10n.verifierApplicationRequirementBody,
+          ),
+          const Gap(16),
+          _RoleBlock(
             title: l10n.verifierApplicationUnchangedTitle,
             body: l10n.verifierApplicationUnchangedBody,
           ),

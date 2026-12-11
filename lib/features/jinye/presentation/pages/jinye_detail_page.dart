@@ -16,6 +16,7 @@ import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/thread_audio_player_provider.dart';
+import '../../../../shared/report/jinye_mute_sheet.dart';
 import '../../../../shared/report/user_block_sheet.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/public_account_name.dart';
@@ -27,9 +28,6 @@ import '../../../activity/domain/entities/feed_activity_item.dart';
 import '../../../activity/presentation/widgets/activity_kind_avatar.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../user_profile/user_profile_router.dart';
-import '../../../vote/domain/entities/vote_target.dart';
-import '../../../vote/presentation/providers/vote_providers.dart';
-import '../../../vote/presentation/widgets/vote_buttons.dart';
 import '../../data/jinye_providers.dart';
 import '../../domain/jinye_models.dart';
 import '../../jinye_router.dart';
@@ -43,8 +41,10 @@ import '../widgets/jinye_report_sheet.dart';
 import '../widgets/jinye_translation_sheet.dart';
 import '../widgets/jinye_word_meaning_sheet.dart';
 import '../widgets/jinye_word_picker_sheet.dart';
+import '../widgets/jinye_op_reactions.dart';
+import '../widgets/jinye_viewer_count_control.dart';
 
-/// Detail Jinye: media + vote OP; komentar lewat bottom sheet (pola lemma).
+/// Detail Jinye: media + reaksi OP; komentar lewat bottom sheet (pola lemma).
 class JinyeDetailPage extends HookConsumerWidget {
   const JinyeDetailPage({super.key, required this.id});
 
@@ -64,6 +64,20 @@ class JinyeDetailPage extends HookConsumerWidget {
     final isAuth = auth?.isAuth ?? false;
     final isOwner =
         isAuth && async.hasValue && auth?.userId == async.requireValue.userId;
+    final loadedItem = async.asData?.value;
+
+    useEffect(() {
+      if (loadedItem == null || !isAuth) return null;
+      final uid = auth?.userId;
+      if (uid == null || uid == loadedItem.userId) return null;
+      unawaited(
+        ref
+            .read(jinyeRepositoryProvider)
+            .recordView(id)
+            .catchError((_) {}),
+      );
+      return null;
+    }, [id, isAuth, auth?.userId, loadedItem?.userId]);
 
     return StopThreadAudioOnLeave(
       child: FScaffold(
@@ -142,9 +156,6 @@ class JinyeDetailPage extends HookConsumerWidget {
             );
             final canOpenProfile = isLinkablePublicUsername(item.username);
             final dateLabel = formatRelativeCompact(item.createdAt);
-            final voteTarget = VoteTarget(type: 'jinye', id: item.id);
-            final voteAsync = ref.watch(voteControllerProvider(voteTarget));
-
             return ListView(
               // Horizontal ketat; top sedikit lebih longgar supaya tidak menempel header.
               padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
@@ -162,6 +173,7 @@ class JinyeDetailPage extends HookConsumerWidget {
                         kind: FeedActivityKind.jinye,
                         imageUrl: item.avatarUrl,
                         name: actorLabel,
+                        username: item.username,
                         size: 40,
                       ),
                     ),
@@ -245,119 +257,125 @@ class JinyeDetailPage extends HookConsumerWidget {
                   const Gap(8),
                   if (item.repostOfId != null)
                     _JinyeQuotedOriginalCard(originalId: item.repostOfId!),
-                ] else if (item.body.trim().isNotEmpty) ...[
-                  JinyeLemmaBody(
-                    body: item.body,
-                    links: item.lemmaLinks
-                        .where((l) => l.commentId == null)
-                        .toList(),
-                    style: theme.typography.body.sm,
-                    onMentionTap: (mentionedUsername) =>
-                        UserProfileRouter.open(context, mentionedUsername),
-                    onLinkLongPress: (link) => _showLemmaLinkActions(
-                      context,
-                      ref,
-                      item: item,
-                      link: link,
-                      isAuth: isAuth,
-                      isOwner: isAuth && auth?.userId == item.userId,
-                      isVerifier: _isVerifierRole(auth?.role),
-                    ),
-                    onWordTap: item.status == 'published'
-                        ? (span, link) => _showWordMeaningFromUi(
-                            context,
-                            ref,
-                            item: item,
-                            span: span,
-                            link: link,
-                            isAuth: isAuth,
-                          )
-                        : null,
-                  ),
-                  if (item.isEdited) ...[
-                    const Gap(4),
-                    GestureDetector(
-                      onTap: () => _showJinyeEditHistory(context, ref, item),
-                      child: Text(
-                        l10n.commentEdited,
-                        style: theme.typography.body.sm.copyWith(
-                          color: theme.colors.mutedForeground,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ),
-                  ],
-                  ref
-                      .watch(jinyeTranslationsProvider(id))
-                      .when(
-                        data: (rows) => _JinyeTranslationsBlock(
-                          jinyeId: id,
-                          rows: rows,
-                          isVerifier: _isVerifierRole(auth?.role),
-                        ),
-                        loading: () => const SizedBox.shrink(),
-                        error: (_, _) => const SizedBox.shrink(),
-                      ),
-                ] else if (!item.hasAudio && !item.hasDisplayableImages)
-                  Text('-', style: theme.typography.body.md),
-                if (item.hasAudio) ...[
-                  const Gap(12),
-                  ThreadAudioPlayer(
-                    url: item.audio!.url,
-                    audioId: 'jinye:${item.id}',
-                    durationMs: item.audio!.durationMs,
-                  ),
                 ],
-                if (item.hasDisplayableImages) ...[
-                  const Gap(12),
-                  _JinyeImageRow(images: item.images),
-                ] else if (item.images.isNotEmpty) ...[
-                  const Gap(12),
-                  _JinyePendingPhotosBanner(
-                    label: l10n.jinyePhotosPendingReview,
+                if (!item.isPlainRepost)
+                  JinyeOpReactionsWrap(
+                    jinyeId: item.id,
+                    isAuth: isAuth,
+                    initialSummary: item.reactionSummary,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (item.body.trim().isNotEmpty) ...[
+                          JinyeLemmaBody(
+                            body: item.body,
+                            links: item.lemmaLinks
+                                .where((l) => l.commentId == null)
+                                .toList(),
+                            style: theme.typography.body.sm,
+                            onMentionTap: (mentionedUsername) =>
+                                UserProfileRouter.open(
+                                  context,
+                                  mentionedUsername,
+                                ),
+                            onLinkLongPress: (link) => _showLemmaLinkActions(
+                              context,
+                              ref,
+                              item: item,
+                              link: link,
+                              isAuth: isAuth,
+                              isOwner: isAuth && auth?.userId == item.userId,
+                              isVerifier: _isVerifierRole(auth?.role),
+                            ),
+                            onWordTap: item.status == 'published'
+                                ? (span, link) => _showWordMeaningFromUi(
+                                    context,
+                                    ref,
+                                    item: item,
+                                    span: span,
+                                    link: link,
+                                    isAuth: isAuth,
+                                  )
+                                : null,
+                          ),
+                          if (item.isEdited) ...[
+                            const Gap(4),
+                            GestureDetector(
+                              onTap: () =>
+                                  _showJinyeEditHistory(context, ref, item),
+                              child: Text(
+                                l10n.commentEdited,
+                                style: theme.typography.body.sm.copyWith(
+                                  color: theme.colors.mutedForeground,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ],
+                          ref.watch(jinyeTranslationsProvider(id)).when(
+                                data: (rows) => _JinyeTranslationsBlock(
+                                  jinyeId: id,
+                                  rows: rows,
+                                  isVerifier: _isVerifierRole(auth?.role),
+                                ),
+                                loading: () => const SizedBox.shrink(),
+                                error: (_, _) => const SizedBox.shrink(),
+                              ),
+                        ] else if (!item.hasAudio &&
+                            !item.hasDisplayableImages &&
+                            !item.isQuote)
+                          Text('-', style: theme.typography.body.md),
+                        if (item.hasAudio) ...[
+                          const Gap(12),
+                          ThreadAudioPlayer(
+                            url: item.audio!.url,
+                            audioId: 'jinye:${item.id}',
+                            durationMs: item.audio!.durationMs,
+                          ),
+                        ],
+                        if (item.hasDisplayableImages) ...[
+                          const Gap(12),
+                          _JinyeImageRow(images: item.images),
+                        ] else if (item.images.isNotEmpty) ...[
+                          const Gap(12),
+                          _JinyePendingPhotosBanner(
+                            label: l10n.jinyePhotosPendingReview,
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                ],
                 const Gap(12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    voteAsync.when(
-                      loading: () => const VoteButtonsSkeleton(compact: true),
-                      error: (_, _) => const SizedBox.shrink(),
-                      data: (view) => VoteButtons(
-                        upvotes: view.upvotes,
-                        downvotes: 0,
-                        myVote: view.myVote,
-                        upvoteOnly: true,
-                        compact: true,
-                        target: voteTarget,
-                        onVote: (value) async {
-                          if (!isAuth) {
-                            showFToast(
-                              context: context,
-                              title: Text(l10n.jinyeLoginFirst),
-                            );
-                            context.push('/login');
-                            return;
-                          }
-                          final failure = await ref
-                              .read(voteControllerProvider(voteTarget).notifier)
-                              .toggle(value);
-                          if (failure != null && context.mounted) {
-                            showFToast(
-                              context: context,
-                              title: Text(failure.message),
-                              variant: FToastVariant.destructive,
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                    const Gap(8),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        if (isOwner)
+                          JinyeViewerCountControl(
+                            jinyeId: item.id,
+                            count: item.viewerCount ?? 0,
+                          )
+                        else
+                          const SizedBox.shrink(),
+                        Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        if (!(isAuth && auth?.userId == item.userId))
+                        if (!(isAuth && auth?.userId == item.userId)) ...[
+                          FButton(
+                            size: .xs,
+                            variant: FButtonVariant.ghost,
+                            prefix: const Icon(FLucideIcons.volumeX, size: 14),
+                            onPress: () => muteJinyeAuthorFromUi(
+                              context,
+                              ref,
+                              userId: item.userId,
+                              username: item.username,
+                              displayName: item.displayName,
+                            ),
+                            child: Text(l10n.jinyeMuteAction),
+                          ),
                           FButton(
                             size: .xs,
                             variant: FButtonVariant.ghost,
@@ -371,6 +389,7 @@ class JinyeDetailPage extends HookConsumerWidget {
                             ),
                             child: Text(l10n.userBlockAction),
                           ),
+                        ],
                         FButton(
                           size: .xs,
                           variant: FButtonVariant.ghost,
@@ -384,6 +403,8 @@ class JinyeDetailPage extends HookConsumerWidget {
                           ),
                           child: Text(l10n.reportJinyeAction),
                         ),
+                      ],
+                    ),
                       ],
                     ),
                   ],

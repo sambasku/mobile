@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
-
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:fpdart/fpdart.dart';
@@ -14,6 +14,8 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
+import '../../../../shared/widgets/dismiss_keyboard_on_tap.dart';
+import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
 import '../../../../shared/widgets/record_thread_audio_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/jinye_providers.dart';
@@ -22,6 +24,12 @@ import '../../jinye_router.dart';
 import '../providers/jinye_create_quota_provider.dart';
 import '../utils/jinye_quota_message.dart';
 import '../widgets/jinye_create_quota_gate.dart';
+import '../widgets/jinye_create_photo_caption_layer.dart';
+import '../widgets/jinye_create_style_sheet.dart';
+import '../widgets/jinye_create_photo_sheet.dart';
+import '../widgets/jinye_create_story_dock.dart';
+import '../../domain/jinye_canvas_colors.dart';
+import '../../domain/jinye_hex_color.dart';
 
 /// Form kirim Jinye (teks / suara / foto). CTA di [FScaffold.footer].
 class CreateJinyePage extends HookConsumerWidget {
@@ -42,6 +50,9 @@ class CreateJinyePage extends HookConsumerWidget {
     final body = useTextEditingController();
     final bodyFocus = useFocusNode();
     useListenable(body);
+    useListenable(bodyFocus);
+    final images = useState<List<AttachmentImageSlot>>(const []);
+    final photoPickerKey = useMemoized(GlobalKey<AttachmentImagesFieldState>.new);
 
     useEffect(() {
       if (!isAuth) return null;
@@ -54,23 +65,49 @@ class CreateJinyePage extends HookConsumerWidget {
     useEffect(() {
       if (!isAuth || quota.loading || !quota.isReady) return null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (bodyFocus.canRequestFocus) bodyFocus.requestFocus();
+        if (!context.mounted) return;
+        final routeCurrent = ModalRoute.of(context)?.isCurrent ?? false;
+        if (!routeCurrent) return;
+        final hasPhoto = images.value.any(
+          (s) => s.localPath.isNotEmpty || s.uploaded != null,
+        );
+        if (hasPhoto || !bodyFocus.canRequestFocus) return;
+        bodyFocus.requestFocus();
       });
       return null;
     }, [isAuth, quota.loading, quota.isReady]);
+
+    final prevPhotoCount = useRef(0);
+    useEffect(() {
+      final count = images.value
+          .where((s) => s.localPath.isNotEmpty || s.uploaded != null)
+          .length;
+      if (prevPhotoCount.value == 0 && count > 0 && isAuth) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
+          final routeCurrent = ModalRoute.of(context)?.isCurrent ?? false;
+          if (!routeCurrent || !bodyFocus.canRequestFocus) return;
+          bodyFocus.requestFocus();
+          final end = body.text.length;
+          body.selection = TextSelection.collapsed(offset: end);
+        });
+      }
+      prevPhotoCount.value = count;
+      return null;
+    }, [images.value, isAuth]);
+
     final bodyLength = body.text.characters.length;
     final countStyle = theme.typography.body.xs3.copyWith(
       color: bodyLength >= _bodyCountWarnAt
           ? theme.colors.destructive
-          : theme.colors.mutedForeground,
+          : Colors.white.withValues(alpha: 0.55),
     );
-    final images = useState<List<AttachmentImageSlot>>(const []);
     final attachmentsEnabled = useState(true);
     final pendingAudio = useState<RecordedThreadAudio?>(null);
     final submitting = useState(false);
-    // Opsi 2: panel media collapsible - chip buka on-demand.
     final showAudioPanel = useState(false);
-    final showPhotoPanel = useState(false);
+    final canvasColorHex = useState<String>(JinyeCanvasColors.defaultHex);
+    final textColorHex = useState<String>('#FFFFFF');
 
     useEffect(() {
       unawaited(AnalyticsService.instance.logJinyeCreateOpen());
@@ -143,13 +180,72 @@ class CreateJinyePage extends HookConsumerWidget {
       }
     }
 
-    void togglePhotoChip() {
+    Future<Either<AttachmentUploadFailure, AttachmentUploadedImage>>
+        uploadJinyeImage(File file, {required bool isPrimary}) async {
+      final uploader = ref.read(jinyeImageUploadServiceProvider);
+      try {
+        final refImg = await uploader.upload(file);
+        return Either.right(
+          AttachmentUploadedImage(
+            url: refImg.url,
+            providerFileId: refImg.providerFileId,
+            isPrimary: isPrimary,
+          ),
+        );
+      } on JinyeImageUploadUnavailable {
+        return Either.left(
+          AttachmentUploadFailure(
+            l10n.jinyeStorageUnavailable,
+            errorCode: 'IMAGE_UPLOAD_UNAVAILABLE',
+          ),
+        );
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 503) {
+          return Either.left(
+            AttachmentUploadFailure(
+              l10n.jinyeStorageUnavailable,
+              errorCode: 'IMAGE_UPLOAD_UNAVAILABLE',
+            ),
+          );
+        }
+        return Either.left(
+          AttachmentUploadFailure(l10n.jinyeImageUploadFailed),
+        );
+      } catch (_) {
+        return Either.left(
+          AttachmentUploadFailure(l10n.jinyeImageUploadFailed),
+        );
+      }
+    }
+
+    Future<void> openPhotoSheet() async {
       if (!isAuth) {
         promptLogin();
         return;
       }
       if (!attachmentsEnabled.value || submitting.value) return;
-      showPhotoPanel.value = !showPhotoPanel.value;
+      if (images.value.isEmpty) {
+        photoPickerKey.currentState?.openPicker();
+        return;
+      }
+      await showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) => JinyeCreatePhotoSheet(
+          initialImages: images.value,
+          enabled: isAuth,
+          busy: submitting.value,
+          upload: uploadJinyeImage,
+          onImagesChanged: (next) => images.value = next,
+          onLoginRequired: promptLogin,
+          onUnavailable: () {
+            attachmentsEnabled.value = false;
+            images.value = const [];
+            Navigator.of(sheetContext).pop();
+          },
+        ),
+      );
     }
 
     Future<void> submit({bool skipImages = false}) async {
@@ -244,7 +340,6 @@ class CreateJinyePage extends HookConsumerWidget {
         final audio = pendingAudio.value;
         final voiceOnly =
             trimmed.isEmpty && ready.isEmpty && audio != null;
-
         final item = await repo.create(
           body: trimmed,
           images: [
@@ -252,6 +347,8 @@ class CreateJinyePage extends HookConsumerWidget {
               JinyeImageRef(url: u.url, providerFileId: u.providerFileId),
           ],
           hasPendingAudio: voiceOnly,
+          canvasColor: canvasColorHex.value,
+          textColor: textColorHex.value,
         );
         unawaited(AnalyticsService.instance.logJinyeCreateSubmit());
 
@@ -339,209 +436,546 @@ class CreateJinyePage extends HookConsumerWidget {
         ? 0
         : (audio.durationMs / 1000).round().clamp(1, 60);
 
-    // childPad Forui sudah kasih gutter horizontal - jangan dobel di ListView.
-    return FScaffold(
-      childPad: true,
-      header: FHeader.nested(
-        title: Text(l10n.jinyeCreateTitle),
-        prefixes: [
-          FHeaderAction.back(
-            onPress: () =>
-                context.canPop() ? context.pop() : context.go('/'),
-          ),
-        ],
-      ),
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: canSubmit
-                ? () => submit()
-                : (!isAuth ? promptLogin : null),
-            prefix: submitting.value ? const FCircularProgress() : null,
-            child: Text(
-              submitting.value
-                  ? l10n.jinyeCreateSubmitting
-                  : l10n.jinyeCreateSubmit,
+    final showBodyOnPreview = !bodyFocus.hasFocus;
+    final hasStoryPhoto = images.value.any(
+      (s) => s.localPath.isNotEmpty || s.uploaded != null,
+    );
+    final canvasColor = JinyeCanvasColors.toColor(canvasColorHex.value);
+    final textColor = JinyeHexColor.toColor(textColorHex.value);
+    final bodyFieldStyle = theme.typography.body.md.copyWith(
+      color: textColor,
+      height: 1.35,
+    );
+    final photoCount = images.value.length;
+
+    void focusComposerForEdit() {
+      if (!isAuth || submitting.value) return;
+      if (!bodyFocus.canRequestFocus) return;
+      bodyFocus.requestFocus();
+      final end = body.text.length;
+      body.selection = TextSelection.collapsed(offset: end);
+    }
+
+    void dismissComposerKeyboard() {
+      if (!bodyFocus.hasFocus) return;
+      bodyFocus.unfocus();
+      unawaited(hideSoftKeyboard());
+    }
+
+    /// Tap canvas: edit (IME terbuka) → sembunyi; preview → fokus + IME.
+    void onCanvasTapForKeyboard() {
+      if (bodyFocus.hasFocus) {
+        dismissComposerKeyboard();
+        return;
+      }
+      focusComposerForEdit();
+    }
+
+    Future<void> openColorPicker() async {
+      if (!isAuth || submitting.value) return;
+      final picked = await showJinyeCreateStyleSheet(
+        context,
+        canvasHex: canvasColorHex.value,
+        textHex: textColorHex.value,
+      );
+      if (picked != null) {
+        canvasColorHex.value = picked.canvasHex;
+        textColorHex.value = picked.textHex;
+      }
+    }
+
+    final storyBodyStyle = bodyFieldStyle.copyWith(
+      fontWeight: FontWeight.w600,
+      shadows: hasStoryPhoto
+          ? const [
+              Shadow(color: Color(0x8C000000), blurRadius: 10),
+              Shadow(color: Color(0x59000000), blurRadius: 4),
+            ]
+          : null,
+    );
+
+    final footerBar = SafeArea(
+      top: false,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: JinyeCanvasColors.footerBackground(canvasColor),
+          border: Border(
+            top: BorderSide(
+              color: Colors.white.withValues(alpha: 0.14),
             ),
           ),
         ),
-      ),
-      child: isAuth && quota.loading
-          ? const Center(child: FCircularProgress())
-          : ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          if (isAuth && !quota.isReady) const JinyeCreateQuotaGate(),
-          if (!isAuth || quota.isReady) ...[
-          if (!isAuth) ...[
-            FAlert(title: Text(l10n.jinyeLoginFirst)),
-            const Gap(8),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: promptLogin,
-              child: Text(l10n.commonLoginRequiredShort),
-            ),
-            const Gap(12),
-          ],
-          FTextField(
-            control: FTextFieldControl.managed(controller: body),
-            focusNode: bodyFocus,
-            maxLines: 6,
-            maxLength: _maxBody,
-            label: Text(l10n.jinyeCreateBodyLabel),
-            hint: l10n.jinyeCreateBodyHint,
-            enabled: !submitting.value && isAuth,
-            keyboardType: TextInputType.multiline,
-            textInputAction: TextInputAction.newline,
-            minLines: 3,
-            style: FTextFieldStyleDelta.delta(
-              contentPadding: EdgeInsetsGeometryDelta.value(
-                const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 22),
-              ),
-            ),
-            builder: (context, style, _, field) => Stack(
-              clipBehavior: Clip.none,
-              children: [
-                field,
-                PositionedDirectional(
-                  end: 8,
-                  bottom: 4,
-                  child: IgnorePointer(
-                    child: Semantics(
-                      label: l10n.jinyeCreateBodyCharCount(
-                        bodyLength,
-                        _maxBody,
-                      ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (showAudioPanel.value && audio != null) ...[
+                Row(
+                  children: [
+                    Expanded(
                       child: Text(
-                        l10n.jinyeCreateBodyCharCount(bodyLength, _maxBody),
-                        style: countStyle,
+                        l10n.jinyeCreateAudioReady(audioSec),
+                        style: theme.typography.body.sm.copyWith(
+                          color: Colors.white.withValues(alpha: 0.88),
+                        ),
                       ),
                     ),
-                  ),
+                    FButton(
+                      variant: FButtonVariant.ghost,
+                      onPress: submitting.value ? null : clearAudio,
+                      child: Text(l10n.commonDelete),
+                    ),
+                    const Gap(4),
+                    FButton(
+                      variant: FButtonVariant.outline,
+                      onPress: submitting.value || !isAuth ? null : pickAudio,
+                      prefix: const Icon(FLucideIcons.mic, size: 14),
+                      child: Text(l10n.jinyeCreateRerecord),
+                    ),
+                  ],
                 ),
+                const Gap(6),
               ],
-            ),
-          ),
-          const Gap(12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              FButton(
-                variant: (showAudioPanel.value || audio != null)
-                    ? FButtonVariant.primary
-                    : FButtonVariant.outline,
-                onPress: submitting.value ? null : toggleAudioChip,
-                prefix: const Icon(FLucideIcons.mic, size: 14),
-                child: Text(
-                  audio != null
+              if (attachmentsEnabled.value)
+                JinyeCreateStoryDock(
+                  enabled: isAuth && !submitting.value,
+                  photoCount: photoCount,
+                  canvasColor: canvasColor,
+                  audioSelected:
+                      showAudioPanel.value || audio != null,
+                  photoSemanticsLabel: photoCount == 0
+                      ? l10n.jinyeCreateDockPhotoSemantics
+                      : l10n.jinyeCreateChipPhotoCount(photoCount),
+                  colorSemanticsLabel: l10n.jinyeCreateDockColorSemantics,
+                  audioSemanticsLabel: audio != null
                       ? l10n.jinyeCreateChipAudioReady(audioSec)
-                      : l10n.jinyeCreateChipAudio,
+                      : l10n.jinyeCreateDockAudioSemantics,
+                  onPhotoTap: openPhotoSheet,
+                  onColorTap: openColorPicker,
+                  onAudioTap: toggleAudioChip,
+                  onCaptionTap:
+                      photoCount > 0 ? focusComposerForEdit : null,
+                  captionActive: bodyFocus.hasFocus,
+                  captionSemanticsLabel: l10n.jinyeCreateDockCaptionSemantics,
+                ),
+              const Gap(8),
+              FButton(
+                onPress: canSubmit
+                    ? () => submit()
+                    : (!isAuth ? promptLogin : null),
+                prefix: submitting.value ? const FCircularProgress() : null,
+                child: Text(
+                  submitting.value
+                      ? l10n.jinyeCreateSubmitting
+                      : l10n.jinyeCreateSubmit,
                 ),
               ),
-              if (attachmentsEnabled.value)
-                FButton(
-                  variant: (showPhotoPanel.value || images.value.isNotEmpty)
-                      ? FButtonVariant.primary
-                      : FButtonVariant.outline,
-                  onPress: submitting.value ? null : togglePhotoChip,
-                  prefix: const Icon(FLucideIcons.image, size: 14),
-                  child: Text(
-                    images.value.isEmpty
-                        ? l10n.jinyeCreateChipPhoto
-                        : l10n.jinyeCreateChipPhotoCount(images.value.length),
-                  ),
-                ),
             ],
           ),
-          if (showAudioPanel.value && audio != null) ...[
-            const Gap(8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.jinyeCreateAudioReady(audioSec),
-                    style: context.theme.typography.body.sm,
+        ),
+      ),
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: FScaffold(
+        childPad: false,
+        resizeToAvoidBottomInset: true,
+        footer: (isAuth && quota.loading) || (isAuth && !quota.isReady)
+            ? null
+            : footerBar,
+        child: ColoredBox(
+          color: canvasColor,
+          child: isAuth && quota.loading
+              ? const Center(child: FCircularProgress())
+              : isAuth && !quota.isReady
+                  ? const SafeArea(child: JinyeCreateQuotaGate())
+                  : Stack(
+                      children: [
+                        Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SafeArea(
+                          bottom: false,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Row(
+                              children: [
+                                Semantics(
+                                  button: true,
+                                  label: l10n.commonBack,
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => context.canPop()
+                                        ? context.pop()
+                                        : context.go('/'),
+                                    child: const Padding(
+                                      padding: EdgeInsets.all(6),
+                                      child: Icon(
+                                        FLucideIcons.chevronLeft,
+                                        size: 22,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    l10n.jinyeCreateTitle,
+                                    textAlign: TextAlign.center,
+                                    style: theme.typography.body.md.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 34),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: KeyboardDismissExclusion(
+                            child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              if (hasStoryPhoto)
+                                GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: onCanvasTapForKeyboard,
+                                  child: _JinyeCreateStoryPreview(
+                                    bodyText: '',
+                                    images: images.value,
+                                    hasAudio: audio != null,
+                                    audioSeconds: audioSec,
+                                    emptyLabel: '',
+                                    topPad: 8,
+                                    canvasColor: canvasColor,
+                                    textColor: textColor,
+                                  ),
+                                )
+                              else
+                                Semantics(
+                                  button: trimmed.isNotEmpty,
+                                  label: trimmed.isNotEmpty
+                                      ? l10n.jinyeCreateTapPreviewToEdit
+                                      : l10n.jinyeCreateBodyHint,
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: onCanvasTapForKeyboard,
+                                    child: IgnorePointer(
+                                      child: _JinyeCreateStoryPreview(
+                                        bodyText: showBodyOnPreview
+                                            ? trimmed
+                                            : '',
+                                        images: images.value,
+                                        hasAudio: audio != null,
+                                        audioSeconds: audioSec,
+                                        emptyLabel: '',
+                                        topPad: 8,
+                                        canvasColor: canvasColor,
+                                        textColor: textColor,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              if (!isAuth)
+                                SafeArea(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        FAlert(title: Text(l10n.jinyeLoginFirst)),
+                                        const Gap(8),
+                                        FButton(
+                                          variant: FButtonVariant.outline,
+                                          onPress: promptLogin,
+                                          child: Text(
+                                            l10n.commonLoginRequiredShort,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                              else if (hasStoryPhoto)
+                                ListenableBuilder(
+                                  listenable: bodyFocus,
+                                  builder: (context, _) {
+                                    return JinyeCreatePhotoCaptionLayer(
+                                      controller: body,
+                                      focusNode: bodyFocus,
+                                      textColorHex: textColorHex.value,
+                                      maxLength: _maxBody,
+                                      enabled: !submitting.value,
+                                      bodyLength: bodyLength,
+                                      countStyle: countStyle,
+                                    );
+                                  },
+                                )
+                              else
+                                Align(
+                                  alignment: Alignment.center,
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      24,
+                                      16,
+                                      24,
+                                      8,
+                                    ),
+                                    child: Material(
+                                      type: MaterialType.transparency,
+                                      child: Stack(
+                                        clipBehavior: Clip.none,
+                                        children: [
+                                          TextField(
+                                            controller: body,
+                                            focusNode: bodyFocus,
+                                            maxLines: 8,
+                                            minLines: 1,
+                                            maxLength: _maxBody,
+                                            textAlign: TextAlign.center,
+                                            enabled:
+                                                !submitting.value && isAuth,
+                                            // Preview: field di atas, teks
+                                            // disembunyikan; tap field/canvas
+                                            // buka IME. Saat fokus, field
+                                            // tampil penuh (preview kosong).
+                                            style: storyBodyStyle.copyWith(
+                                              color: bodyFocus.hasFocus
+                                                  ? textColor
+                                                  : textColor.withValues(
+                                                      alpha: 0,
+                                                    ),
+                                            ),
+                                            cursorColor: textColor,
+                                            showCursor: bodyFocus.hasFocus,
+                                            keyboardType:
+                                                TextInputType.multiline,
+                                            textInputAction:
+                                                TextInputAction.newline,
+                                            decoration: InputDecoration(
+                                              isDense: true,
+                                              counterText: '',
+                                              border: InputBorder.none,
+                                              filled: false,
+                                              hintText: bodyFocus.hasFocus
+                                                  ? l10n.jinyeCreateBodyHint
+                                                  : null,
+                                              hintStyle:
+                                                  storyBodyStyle.copyWith(
+                                                color: textColor.withValues(
+                                                  alpha: 0.45,
+                                                ),
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                              contentPadding:
+                                                  const EdgeInsets.fromLTRB(
+                                                4,
+                                                8,
+                                                4,
+                                                22,
+                                              ),
+                                            ),
+                                          ),
+                                          if (bodyFocus.hasFocus)
+                                            PositionedDirectional(
+                                              end: 0,
+                                              bottom: 0,
+                                              child: IgnorePointer(
+                                                child: Semantics(
+                                                  label: l10n
+                                                      .jinyeCreateBodyCharCount(
+                                                    bodyLength,
+                                                    _maxBody,
+                                                  ),
+                                                  child: Text(
+                                                    l10n.jinyeCreateBodyCharCount(
+                                                      bodyLength,
+                                                      _maxBody,
+                                                    ),
+                                                    style: countStyle,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          ),
+                        ),
+                      ],
+                    ),
+                        if (attachmentsEnabled.value)
+                          Offstage(
+                            child: AttachmentImagesField(
+                              key: photoPickerKey,
+                              openPickerOnMount: false,
+                              enabled: isAuth,
+                              busy: submitting.value,
+                              maxImages: 4,
+                              maxSizeMb: 5,
+                              images: images.value,
+                              onChanged: (next) => images.value = next,
+                              disabledHint: l10n.jinyeCreatePhotoLoginHint,
+                              disabledActionLabel: l10n.commonLoginRequiredShort,
+                              onDisabledAction: promptLogin,
+                              onUnavailable: () {
+                                attachmentsEnabled.value = false;
+                                images.value = const [];
+                              },
+                              upload: uploadJinyeImage,
+                            ),
+                          ),
+                      ],
+                    ),
+        ),
+      ),
+    );
+  }
+}
+
+class _JinyeCreateStoryPreview extends StatelessWidget {
+  const _JinyeCreateStoryPreview({
+    required this.bodyText,
+    required this.images,
+    required this.hasAudio,
+    required this.audioSeconds,
+    required this.emptyLabel,
+    required this.topPad,
+    required this.canvasColor,
+    required this.textColor,
+  });
+
+  final String bodyText;
+  final List<AttachmentImageSlot> images;
+  final bool hasAudio;
+  final int audioSeconds;
+  final String emptyLabel;
+  final double topPad;
+  final Color canvasColor;
+  final Color textColor;
+
+  AttachmentImageSlot? get _previewSlot {
+    for (final slot in images) {
+      if (slot.localPath.isNotEmpty || slot.uploaded != null) return slot;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final slot = _previewSlot;
+
+    if (slot == null) {
+      final display = bodyText.isNotEmpty ? bodyText : emptyLabel;
+      return Padding(
+        padding: EdgeInsets.fromLTRB(24, topPad, 24, 16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (hasAudio) ...[
+              Icon(
+                FLucideIcons.mic,
+                size: 32,
+                color: Colors.white.withValues(alpha: 0.9),
+              ),
+              const Gap(8),
+              Text(
+                '$audioSeconds dtk',
+                style: theme.typography.body.sm.copyWith(
+                  color: Colors.white.withValues(alpha: 0.72),
+                ),
+              ),
+              if (bodyText.isNotEmpty) const Gap(16),
+            ],
+            if (display.trim().isNotEmpty)
+              Text(
+                display,
+                textAlign: TextAlign.center,
+                style: theme.typography.body.sm.copyWith(
+                  height: 1.35,
+                  fontWeight: FontWeight.w600,
+                  color: bodyText.isEmpty
+                      ? textColor.withValues(alpha: 0.55)
+                      : textColor,
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    final Widget photoLayer = slot.localPath.isNotEmpty
+        ? Image.file(
+            File(slot.localPath),
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+          )
+        : Image.network(
+            slot.uploaded!.url,
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+          );
+
+    return ColoredBox(
+      color: canvasColor,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(child: photoLayer),
+        if (slot.uploading)
+          Positioned.fill(
+            child: ColoredBox(
+              color: Colors.black.withValues(alpha: 0.45),
+              child: const Center(child: FCircularProgress()),
+            ),
+          ),
+        if (bodyText.isNotEmpty)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0),
+                    Colors.black.withValues(alpha: 0.65),
+                  ],
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
+                child: Text(
+                  bodyText,
+                  textAlign: TextAlign.center,
+                  maxLines: 6,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.sm.copyWith(
+                    height: 1.35,
+                    fontWeight: FontWeight.w600,
+                    color: textColor,
+                    shadows: const [
+                      Shadow(color: Color(0x99000000), blurRadius: 8),
+                    ],
                   ),
                 ),
-                FButton(
-                  variant: FButtonVariant.ghost,
-                  onPress: submitting.value ? null : clearAudio,
-                  child: Text(l10n.commonDelete),
-                ),
-                const Gap(4),
-                FButton(
-                  variant: FButtonVariant.outline,
-                  onPress: submitting.value || !isAuth ? null : pickAudio,
-                  prefix: const Icon(FLucideIcons.mic, size: 14),
-                  child: Text(l10n.jinyeCreateRerecord),
-                ),
-              ],
+              ),
             ),
-          ],
-          if (attachmentsEnabled.value && showPhotoPanel.value) ...[
-            const Gap(8),
-            AttachmentImagesField(
-              // Foto pertama: chip → langsung sheet Kamera/Galeri.
-              openPickerOnMount: images.value.isEmpty,
-              enabled: isAuth,
-              busy: submitting.value,
-              maxImages: 4,
-              maxSizeMb: 5,
-              images: images.value,
-              onChanged: (next) {
-                images.value = next;
-                if (next.isNotEmpty) showPhotoPanel.value = true;
-              },
-              disabledHint: l10n.jinyeCreatePhotoLoginHint,
-              disabledActionLabel: l10n.commonLoginRequiredShort,
-              onDisabledAction: promptLogin,
-              onUnavailable: () {
-                attachmentsEnabled.value = false;
-                images.value = const [];
-                showPhotoPanel.value = false;
-              },
-              upload: (File file, {required bool isPrimary}) async {
-                final uploader = ref.read(jinyeImageUploadServiceProvider);
-                try {
-                  final refImg = await uploader.upload(file);
-                  return Either.right(
-                    AttachmentUploadedImage(
-                      url: refImg.url,
-                      providerFileId: refImg.providerFileId,
-                      isPrimary: isPrimary,
-                    ),
-                  );
-                } on JinyeImageUploadUnavailable {
-                  return Either.left(
-                    AttachmentUploadFailure(
-                      l10n.jinyeStorageUnavailable,
-                      errorCode: 'IMAGE_UPLOAD_UNAVAILABLE',
-                    ),
-                  );
-                } on DioException catch (e) {
-                  if (e.response?.statusCode == 503) {
-                    return Either.left(
-                      AttachmentUploadFailure(
-                        l10n.jinyeStorageUnavailable,
-                        errorCode: 'IMAGE_UPLOAD_UNAVAILABLE',
-                      ),
-                    );
-                  }
-                  return Either.left(
-                    AttachmentUploadFailure(l10n.jinyeImageUploadFailed),
-                  );
-                } catch (_) {
-                  return Either.left(
-                    AttachmentUploadFailure(l10n.jinyeImageUploadFailed),
-                  );
-                }
-              },
-            ),
-          ],
-          ],
+          ),
         ],
       ),
     );

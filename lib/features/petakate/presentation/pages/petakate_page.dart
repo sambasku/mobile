@@ -17,6 +17,7 @@ import '../../domain/petakate_share.dart';
 import '../../petakate_router.dart';
 import '../providers/petakate_session_provider.dart';
 import '../widgets/petakate_board.dart';
+import '../widgets/petakate_clue_card.dart';
 import '../widgets/petakate_tile_row.dart';
 
 class PetakatePage extends HookConsumerWidget {
@@ -146,7 +147,6 @@ class PetakatePage extends HookConsumerWidget {
               ? _EmptyToday(l10n: l10n, onRetry: notifier.reload)
               : ListView(
                   // Footer (Kirim / aksi hasil) sudah SafeArea - jangan dobel inset.
-                  // Blind wajib: jangan render puzzle.clue / clueKind di UI main.
                   padding: const EdgeInsets.only(bottom: 8),
                   children: [
                     Text(
@@ -162,6 +162,13 @@ class PetakatePage extends HookConsumerWidget {
                         style: context.theme.typography.body.sm.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
+                      ),
+                    ],
+                    if (puzzle.clue.trim().isNotEmpty) ...[
+                      const Gap(12),
+                      PetakateClueCard(
+                        label: l10n.petakateClueLabel,
+                        clue: puzzle.clue,
                       ),
                     ],
                     const Gap(12),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../shared/providers/thread_audio_player_provider.dart';
 import '../../../../shared/report/blocked_users_provider.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/chat_providers.dart';
@@ -453,6 +454,12 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
   void _replaceLocal(String localId, ChatMessage message) {
     final current = state.value;
     if (current == null) return;
+    if (message.kind == ChatMessageKind.voiceNote) {
+      ref.read(threadAudioPlayerProvider.notifier).remapActiveAudioId(
+        'chat-$localId',
+        'chat-${message.id}',
+      );
+    }
     final next = current.items
         .map((m) => m.id == localId ? message : m)
         .toList();

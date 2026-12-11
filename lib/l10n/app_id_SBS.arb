@@ -1094,8 +1094,7 @@
   "aboutTitle": "Tentang",
   "aboutTagline": "Platform digital bahasa dan budaya Sambas",
   "aboutVersion": "Versi {version}",
-  "splashTagline": "Rumah Digital Bahasa & Budaya Sambas (v{version})",
-  "splashTaglinePending": "Rumah Digital Bahasa & Budaya Sambas",
+  "splashTagline": "Rumah Digital Bahasa & Budaya Sambas",
   "splashSupportedBy": "Didukung oleh",
   "aboutWhatTitle": "Apa itu SambasKu?",
   "aboutWhatBody": "Platform digital untuk belajar bahasa dan budaya Sambas. Kamu bisa mengenal dan mengeksplorasi Sambas lewat kosakata, tempat, kuliner, acara, komunitas, dan konten yang dirawat bersama warga.",
@@ -3448,12 +3447,16 @@
   "karyaLoadFailed": "Gagal memuat karya",
   "karyaNotFound": "Karya tidak ditemukan",
   "karyaEmpty": "Belum ada karya",
-  "karyaEmptyHint": "Tahu lagu atau film Sambas? Kamu bisa usulkan.",
+  "karyaEmptyHint": "Tahu lagu, film, atau buku Sambas? Kamu bisa usulkan.",
   "karyaEmptyFilter": "Belum ada karya yang cocok",
   "karyaEmptyFilterHint": "Coba ubah filter atau cari dengan kata lain ya.",
   "karyaSearchPlaceholder": "Cari judul karya...",
   "karyaKindMusic": "Musik",
   "karyaKindFilm": "Film",
+  "karyaKindBook": "Buku",
+  "@karyaKindBook": {
+    "description": "Label jenis karya buku (filter/list/detail)"
+  },
   "karyaYear": "Tahun",
   "karyaYearLabel": "Tahun {year}",
   "karyaCredits": "Kredit",
@@ -3479,15 +3482,19 @@
   "@karyaContributeFilm": {
     "description": "CTA / judul form usul karya film (cepat)"
   },
+  "karyaContributeBook": "Usul buku",
+  "@karyaContributeBook": {
+    "description": "CTA / judul form usul karya buku (cepat)"
+  },
   "karyaContributePickTitle": "Usulkan karya apa?",
   "@karyaContributePickTitle": {
     "description": "Judul sheet pilih jenis usulan karya"
   },
-  "karyaContributePickSubtitle": "Pilih musik atau film. Tahun dan kaitan Sambas dilengkapi saat tinjauan.",
+  "karyaContributePickSubtitle": "Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.",
   "@karyaContributePickSubtitle": {
     "description": "Subjudul sheet pilih jenis usulan karya"
   },
-  "karyaFormQuickHint": "Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar atau tonton kalau kamu punya. Tim melengkapi sisanya sebelum tayang.",
+  "karyaFormQuickHint": "Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.",
   "@karyaFormQuickHint": {
     "description": "Petunjuk form usul karya cepat"
   },
@@ -3495,13 +3502,37 @@
   "@karyaFormEditHint": {
     "description": "Intro form usulan perbaikan karya"
   },
-  "karyaFormUploadCoverMusic": "Upload cover",
+  "karyaFormUploadCoverMusic": "Tambah cover",
   "@karyaFormUploadCoverMusic": {
-    "description": "CTA unggah cover lagu saat belum ada file"
+    "description": "CTA unggah cover lagu saat belum ada file (legacy key)"
   },
-  "karyaFormUploadCoverFilm": "Upload poster",
+  "karyaFormUploadCoverFilm": "Tambah poster",
   "@karyaFormUploadCoverFilm": {
-    "description": "CTA unggah poster film saat belum ada file"
+    "description": "CTA unggah poster film saat belum ada file (legacy key)"
+  },
+  "karyaCoverCtaAddMusic": "Tambah cover",
+  "@karyaCoverCtaAddMusic": {
+    "description": "CTA dashed di detail/form saat lagu belum punya cover"
+  },
+  "karyaCoverCtaAddFilm": "Tambah poster",
+  "@karyaCoverCtaAddFilm": {
+    "description": "CTA dashed di detail/form saat film belum punya poster"
+  },
+  "karyaCoverCtaAddBook": "Tambah cover",
+  "@karyaCoverCtaAddBook": {
+    "description": "CTA cover buku kosong di detail/form"
+  },
+  "karyaCoverPageTitle": "Usulkan sampul",
+  "@karyaCoverPageTitle": {
+    "description": "Judul halaman khusus unggah cover/poster karya"
+  },
+  "karyaCoverPageHint": "Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.",
+  "@karyaCoverPageHint": {
+    "description": "Hint body halaman cover-only"
+  },
+  "karyaCoverSubmitNeedImage": "Pilih cover atau poster dulu ya",
+  "@karyaCoverSubmitNeedImage": {
+    "description": "Error sheet bila submit cover-only tanpa gambar siap"
   },
   "karyaFormAccessSectionHint": "Link tempat orang dengar, tonton, atau beli karya ini (https).",
   "@karyaFormAccessSectionHint": {
@@ -3517,10 +3548,18 @@
   },
   "karyaFormTitleHintMusic": "Judul lagu",
   "karyaFormTitleHintFilm": "Judul film",
+  "karyaFormTitleHintBook": "Judul buku",
+  "@karyaFormTitleHintBook": {
+    "description": "Hint field judul form usul buku"
+  },
   "karyaFormCreditNameMusic": "Nama penyanyi",
   "karyaFormCreditNameFilm": "Rumah produksi / channel",
   "@karyaFormCreditNameFilm": {
     "description": "Label field rumah produksi / channel form cepat film"
+  },
+  "karyaFormCreditNameBook": "Nama penulis",
+  "@karyaFormCreditNameBook": {
+    "description": "Label field penulis form cepat buku"
   },
   "karyaFormCreditNameHintMusic": "Pilih dari daftar, atau buat nama baru di sheet",
   "karyaFormCreditNameHintFilm": "Channel, rumah produksi, pembuat, atau nama orang - pilih dari daftar atau buat baru",
@@ -3665,6 +3704,30 @@
   "karyaFormCreditFilmRequired": "Untuk film, minimal satu kredit wajib diisi",
   "karyaFormCreditHintMusic": "Pilih penyanyi utama. Kamu bisa tambah musisi lain.",
   "karyaFormCreditHintFilm": "Tambah sutradara, pemain, atau tim produksi yang relevan.",
+  "karyaFormCreditHintBook": "Tambah penulis, penerjemah, atau penerbit yang relevan.",
+  "@karyaFormCreditHintBook": {
+    "description": "Hint kredit di form edit buku"
+  },
+  "karyaCreditRoleAuthor": "Penulis",
+  "@karyaCreditRoleAuthor": {
+    "description": "Label role kredit buku: author"
+  },
+  "karyaCreditRoleTranslator": "Penerjemah",
+  "@karyaCreditRoleTranslator": {
+    "description": "Label role kredit buku: translator"
+  },
+  "karyaCreditRoleEditor": "Editor",
+  "@karyaCreditRoleEditor": {
+    "description": "Label role kredit buku: editor"
+  },
+  "karyaCreditRoleIllustrator": "Ilustrator",
+  "@karyaCreditRoleIllustrator": {
+    "description": "Label role kredit buku: illustrator"
+  },
+  "karyaCreditRolePublisher": "Penerbit",
+  "@karyaCreditRolePublisher": {
+    "description": "Label role kredit buku: publisher"
+  },
   "kreatorTitle": "Kreator",
   "kreatorLoadFailed": "Gagal memuat profil kreator",
   "kreatorNotFound": "Profil kreator tidak ditemukan",
@@ -3727,6 +3790,10 @@
   "@karyaFormCoverHintFilm": {
     "description": "Hint upload poster film"
   },
+  "karyaFormCoverHintBook": "Opsional - cover 2:3, tampil di daftar dan detail buku",
+  "@karyaFormCoverHintBook": {
+    "description": "Hint upload cover buku"
+  },
   "karyaFormTrailerUrl": "URL trailer",
   "@karyaFormTrailerUrl": {
     "description": "Label field URL trailer di form usul film"
@@ -3750,6 +3817,26 @@
   "karyaFormWatchUrlHint": "Opsional - tautan https tempat menonton, bukan trailer",
   "@karyaFormWatchUrlHint": {
     "description": "Hint field tautan tonton form cepat film"
+  },
+  "karyaFormReadUrl": "Tautan baca",
+  "@karyaFormReadUrl": {
+    "description": "Label field tautan baca di form usul buku"
+  },
+  "karyaFormReadUrlHint": "Opsional - tautan https tempat membaca (perpustakaan digital, dll)",
+  "@karyaFormReadUrlHint": {
+    "description": "Hint field tautan baca form cepat buku"
+  },
+  "karyaFormBuyUrl": "Tautan beli",
+  "@karyaFormBuyUrl": {
+    "description": "Label field tautan beli di form usul buku"
+  },
+  "karyaFormBuyUrlHint": "Opsional - tautan https toko atau marketplace",
+  "@karyaFormBuyUrlHint": {
+    "description": "Hint field tautan beli form cepat buku"
+  },
+  "karyaFormBookAccessKind": "Jenis tautan",
+  "@karyaFormBookAccessKind": {
+    "description": "Picker Baca atau Beli untuk tautan primer buku"
   },
   "karyaFormAccessUrlInvalid": "Tautan tidak valid. Coba domain seperti youtube.com",
   "@karyaFormAccessUrlInvalid": {
@@ -3796,9 +3883,17 @@
   "@karyaMusicListenEmpty": {
     "description": "Empty state saat karya musik tanpa tautan akses"
   },
-  "karyaFilmTypeFeature": "Film panjang",
+  "karyaFormFilmType": "Jenis film",
+  "@karyaFormFilmType": {
+    "description": "Label field pilih tipe film di form usul/edit karya"
+  },
+  "karyaFormFilmTypePick": "Pilih jenis film",
+  "@karyaFormFilmTypePick": {
+    "description": "Placeholder tile jenis film belum dipilih"
+  },
+  "karyaFilmTypeFeature": "Film",
   "@karyaFilmTypeFeature": {
-    "description": "Jenis film: feature"
+    "description": "Jenis film: feature (film panjang / feature)"
   },
   "karyaFilmTypeShort": "Film pendek",
   "@karyaFilmTypeShort": {
@@ -3824,6 +3919,38 @@
   "karyaFilmWatchEmpty": "Belum ada tautan tonton",
   "@karyaFilmWatchEmpty": {
     "description": "Empty state saat karya film tanpa tautan akses"
+  },
+  "karyaFormBookType": "Jenis buku",
+  "@karyaFormBookType": {
+    "description": "Label field pilih tipe buku di form usul/edit karya"
+  },
+  "karyaFormBookTypePick": "Pilih jenis buku",
+  "@karyaFormBookTypePick": {
+    "description": "Placeholder tile jenis buku belum dipilih"
+  },
+  "karyaBookTypeNovel": "Novel",
+  "@karyaBookTypeNovel": {
+    "description": "Jenis buku: novel"
+  },
+  "karyaBookTypePoetry": "Puisi",
+  "@karyaBookTypePoetry": {
+    "description": "Jenis buku: poetry"
+  },
+  "karyaBookTypeShortStory": "Cerpen",
+  "@karyaBookTypeShortStory": {
+    "description": "Jenis buku: short_story"
+  },
+  "karyaBookTypeNonfiction": "Nonfiksi",
+  "@karyaBookTypeNonfiction": {
+    "description": "Jenis buku: nonfiction"
+  },
+  "karyaBookTypeOther": "Lainnya",
+  "@karyaBookTypeOther": {
+    "description": "Jenis buku selain novel/puisi/cerpen/nonfiksi"
+  },
+  "karyaBookAccessEmpty": "Belum ada tautan baca atau beli",
+  "@karyaBookAccessEmpty": {
+    "description": "Empty state saat karya buku tanpa tautan akses stage"
   },
   "exploreCategoryAcara": "Acara",
   "exploreCategoryAcaraSubtitle": "Festival, pameran, dan kegiatan",
@@ -6440,6 +6567,10 @@
   "@threadAudioPlaying": {
     "description": "Status text saat audio thread playing"
   },
+  "threadAudioLoading": "Memuat rekaman",
+  "@threadAudioLoading": {
+    "description": "Status saat audio thread buffer / setUrl"
+  },
   "threadAudioIdle": "Ketuk untuk putar",
   "@threadAudioIdle": {
     "description": "Status text saat audio thread idle"
@@ -6898,8 +7029,22 @@
   "@verifierApplicationPhotoFailed": {},
   "verifierApplicationPhotoRemove": "Hapus foto",
   "@verifierApplicationPhotoRemove": {},
-  "verifierApplicationContributionHint": "Pengajuan butuh minimal 3 kontribusi yang sudah disetujui.",
-  "@verifierApplicationContributionHint": {},
+  "verifierApplicationContributionHint": "Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).",
+  "@verifierApplicationContributionHint": {
+    "description": "Hint syarat jumlah pengajuan terkirim di form verifikator"
+  },
+  "verifierApplicationSubmissionsTooLow": "Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.",
+  "@verifierApplicationSubmissionsTooLow": {
+    "description": "Pesan error VERIFIER_SUBMISSIONS_TOO_LOW saat submit"
+  },
+  "verifierApplicationRequirementTitle": "Syarat mengajukan",
+  "@verifierApplicationRequirementTitle": {},
+  "verifierApplicationRequirementBody": "Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.",
+  "@verifierApplicationRequirementBody": {},
+  "verifierApplicationBenefitTitle": "Manfaat jadi verifikator",
+  "@verifierApplicationBenefitTitle": {},
+  "verifierApplicationBenefitBody": "Badge verifikator di profil, akses antrean tinjau usulan warga, dan keputusanmu membuat entri tampil sebagai Terverifikasi. Meninjau juga menambah poin Ketelitian di leveling.",
+  "@verifierApplicationBenefitBody": {},
   "verifierApplicationPrivacyNote": "Nomor HP, alamat, dan foto diri hanya untuk admin, tidak tampil di profil publik.",
   "@verifierApplicationPrivacyNote": {},
   "verifierApplicationPickPlatform": "Pilih platform",
@@ -6955,6 +7100,10 @@
   "achievementSeeMore": "Lihat lainnya",
   "@achievementSeeMore": {
     "description": "Overlay sel ujung saat lencana profil lebih dari satu baris"
+  },
+  "profileAchievementBadgesSection": "Lencana",
+  "@profileAchievementBadgesSection": {
+    "description": "Judul strip lencana di profil publik / profil sendiri"
   },
   "achievementRepeatCount": "×{count}",
   "@achievementRepeatCount": {
@@ -7055,6 +7204,59 @@
   "achievementLockedSection": "Belum dibuka",
   "@achievementLockedSection": {
     "description": "Judul section achievement yang belum dimiliki"
+  },
+  "achievementUnlockSummary": "{unlocked} dari {total} dibuka",
+  "@achievementUnlockSummary": {
+    "description": "Ringkasan progres katalog pencapaian di halaman /achievements",
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementShareCta": "Bagikan kartu",
+  "@achievementShareCta": {
+    "description": "CTA detail pencapaian owned ke sheet share kartu"
+  },
+  "achievementShareSheetTitle": "Kartu pencapaian",
+  "@achievementShareSheetTitle": {
+    "description": "Judul bottom sheet preview kartu share kartu pencapaian"
+  },
+  "achievementShareAction": "Bagikan",
+  "@achievementShareAction": {
+    "description": "Tombol utama kirim PNG lewat native share sheet"
+  },
+  "achievementShareCaption": "Aku baru membuka pencapaian \"{title}\" di SambasKu.",
+  "@achievementShareCaption": {
+    "description": "Caption teks share kartu pencapaian (di luar gambar)",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementCategoryKohort": "Kohort",
+  "@achievementCategoryKohort": {
+    "description": "Chip kategori kartu share pencapaian"
+  },
+  "achievementCategoryKontribusi": "Kontribusi",
+  "@achievementCategoryKontribusi": {
+    "description": "Chip kategori kartu share pencapaian"
+  },
+  "achievementCategoryKomunitas": "Komunitas",
+  "@achievementCategoryKomunitas": {
+    "description": "Chip kategori kartu share pencapaian"
+  },
+  "achievementCategoryKualitas": "Kualitas",
+  "@achievementCategoryKualitas": {
+    "description": "Chip kategori kartu share pencapaian"
+  },
+  "achievementCategoryMomen": "Momen",
+  "@achievementCategoryMomen": {
+    "description": "Chip kategori kartu share pencapaian"
   },
   "achievementCatalogEmpty": "Belum ada pencapaian tersedia.",
   "@achievementCatalogEmpty": {
@@ -7602,9 +7804,23 @@
   "usahaSuggestEditSentBody": "Admin akan meninjau dulu. Statusnya bisa kamu pantau di Usulan saya.",
   "usahaSuggestEditFailed": "Usulan gagal",
   "usahaSuggestEditLoginBody": "Usulan perubahan butuh akun, supaya admin bisa hubungi kamu.",
-  "jinyeCreateTitle": "Buat Jinye",
+  "jinyeCreateTitle": "Jiku",
+  "jinyeCreateDockPhotoSemantics": "Tambah atau kelola foto",
+  "jinyeCreateDockColorSemantics": "Ganti warna latar",
+  "jinyeCreateColorSheetTitle": "Warna latar",
+  "jinyeCreateColorSheetSubtitle": "Pilih warna di balik teks. Foto menutupi area atas.",
+  "jinyeCreateStyleSheetTitle": "Warna Jiku",
+  "jinyeCreateStyleSheetSubtitle": "Preset cepat atau pilih warna bebas untuk latar dan teks.",
+  "jinyeCreateStyleSheetDone": "Selesai",
+  "jinyeCreateColorTabCanvas": "Latar",
+  "jinyeCreateColorTabText": "Teks",
+  "jinyeCreatePhotoCaptionHint": "Ketuk untuk menulis teks di foto",
+  "jinyeCreateColorSwatchSemantics": "Warna {index} dari {total}",
+  "jinyeCreateDockAudioSemantics": "Rekam suara",
+  "jinyeCreateDockCaptionSemantics": "Edit caption",
   "jinyeCreateBodyLabel": "Status kamu",
   "jinyeCreateBodyHint": "Tulis sampai 500 karakter, atau rekam suara / tambah foto.",
+  "jinyeCreateTapPreviewToEdit": "Ketuk pratinjau untuk mengedit teks",
   "jinyeCreateBodyCharCount": "{current}/{max}",
   "jinyeCreateSubmit": "Kirim",
   "jinyeCreateSubmitting": "Mengirim…",
@@ -7625,8 +7841,18 @@
   "jinyeCircleViewJinye": "Lihat Jinye",
   "jinyeCircleCreateNew": "Baru",
   "jinyeCircleComment": "Komentar",
+  "jinyeCircleCommentHint": "Tulis komentar…",
   "jinyeCircleViewersTitle": "Yang melihat",
   "jinyeCircleViewersEmpty": "Belum ada yang melihat",
+  "jinyeReactionLoginFirst": "Masuk dulu untuk bereaksi",
+  "jinyeReactionLongPressHint": "Tahan untuk bereaksi pada Jinye ini",
+  "jinyeReactionRowHint": "Tahan ❤️ atau isi Jinye untuk pilih emoji lain",
+  "jinyeReactionLoveSemantics": "Bereaksi cinta, tahan untuk emoji lain",
+  "jinyeReactionReactorsTitle": "Yang bereaksi",
+  "jinyeReactionReactorsEmpty": "Belum ada reaksi",
+  "jinyeReactionFailed": "Reaksi belum tersimpan, coba lagi",
+  "jinyeViewerCountSemantics": "{count, plural, =0{Belum ada yang melihat} other{{count} orang melihat}}",
+  "jinyeCircleLastReleaseToClose": "Lepas untuk keluar",
   "jinyeDetailLoadFailed": "Gagal memuat Jinye",
   "jinyeProfilePreviewSemantics": "Jinye, ketuk untuk baca lengkap",
   "jinyePreviewVoiceOnly": "Rekaman suara",
@@ -8222,6 +8448,59 @@
   "voiceShowParticipants": "Lihat peserta",
   "@voiceShowParticipants": {
     "description": "Aksi buka sheet daftar peserta voice"
+  },
+  "voiceStripExpand": "Tampilkan semua peserta voice",
+  "@voiceStripExpand": {
+    "description": "Semantics tombol perluas strip avatar voice"
+  },
+  "voiceStripCollapse": "Sembunyikan daftar peserta voice",
+  "@voiceStripCollapse": {
+    "description": "Semantics tombol ciutkan strip avatar voice"
+  },
+  "voiceAvatarSpeaking": "{name} sedang bicara",
+  "@voiceAvatarSpeaking": {
+    "description": "Semantics avatar peserta yang sedang bicara di voice room",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAvatarJoined": "{name} baru bergabung",
+  "@voiceAvatarJoined": {
+    "description": "Semantics avatar peserta yang baru masuk voice room",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAvatarMuted": "{name}, mikrofon dimatikan",
+  "@voiceAvatarMuted": {
+    "description": "Semantics avatar peserta dengan mic mute di voice room",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAvatarOpenProfile": "Buka profil {name}",
+  "@voiceAvatarOpenProfile": {
+    "description": "Semantics tap avatar untuk profil publik dari voice room",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceAvatarOverflow": "{count} peserta lain di voice room",
+  "@voiceAvatarOverflow": {
+    "description": "Semantics chip plus N peserta di strip compact voice",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "chatPresenceCount": "{count} orang di chat",
   "@chatPresenceCount": {
@@ -9289,5 +9568,41 @@
   "tuturAdatPhraseFieldRequired": "Teks entri dan makna wajib diisi",
   "tuturAdatPhraseSubmitting": "Mengirim...",
   "tuturAdatPhraseSubmitSuccess": "Usulan terkirim. Menunggu tinjauan.",
-  "tuturAdatPhraseSubmitFailed": "Gagal mengirim usulan. Coba lagi ya."
+  "tuturAdatPhraseSubmitFailed": "Gagal mengirim usulan. Coba lagi ya.",
+
+  "jinyeMuteConfirmTitle": "Bisukan Jinye?",
+  "@jinyeMuteConfirmTitle": { "description": "Judul sheet konfirmasi mute Jinye" },
+  "jinyeMuteConfirmBody": "Jinye dari {name} tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.",
+  "@jinyeMuteConfirmBody": {
+    "description": "Isi sheet konfirmasi mute Jinye",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "jinyeMuteConfirmAction": "Bisukan Jinye",
+  "@jinyeMuteConfirmAction": { "description": "CTA konfirmasi mute Jinye" },
+  "jinyeMuteSent": "Jinye author dibisukan",
+  "@jinyeMuteSent": { "description": "Toast sukses mute Jinye" },
+  "jinyeMuteLoginFirst": "Masuk dulu ya untuk membisukan Jinye",
+  "@jinyeMuteLoginFirst": { "description": "Toast wajib login sebelum mute Jinye" },
+  "jinyeMuteSelfDenied": "Kamu tidak bisa membisukan akun sendiri",
+  "@jinyeMuteSelfDenied": { "description": "Toast self-mute ditolak" },
+  "jinyeMuteFailed": "Gagal membisukan Jinye",
+  "@jinyeMuteFailed": { "description": "Toast gagal mute Jinye" },
+  "jinyeUnmuteFailed": "Gagal membuka bisu Jinye",
+  "@jinyeUnmuteFailed": { "description": "Toast gagal unmute Jinye" },
+  "jinyeMuteListFailed": "Gagal memuat daftar bisu Jinye",
+  "@jinyeMuteListFailed": { "description": "Error muat list mute Jinye" },
+  "jinyeMuteAction": "Bisukan Jinye",
+  "@jinyeMuteAction": { "description": "Label tombol mute di detail Jinye" },
+  "settingsMutedJinyeUsers": "Jinye dibisukan",
+  "@settingsMutedJinyeUsers": { "description": "Tile pengaturan daftar mute Jinye" },
+  "settingsMutedJinyeUsersTitle": "Jinye dibisukan",
+  "@settingsMutedJinyeUsersTitle": { "description": "Judul halaman daftar mute Jinye" },
+  "settingsMutedJinyeUsersEmpty": "Belum ada author Jinye yang kamu bisukan",
+  "@settingsMutedJinyeUsersEmpty": { "description": "Empty state daftar mute Jinye" },
+  "settingsMutedJinyeUsersUnmute": "Buka bisu",
+  "@settingsMutedJinyeUsersUnmute": { "description": "Tombol unmute di settings" },
+  "settingsMutedJinyeUsersUnmuted": "Bisu Jinye dibuka",
+  "@settingsMutedJinyeUsersUnmuted": { "description": "Toast sukses unmute Jinye" }
 }

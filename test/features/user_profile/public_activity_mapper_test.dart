@@ -20,14 +20,21 @@ void main() {
   );
 
   var seq = 0;
-  PublicActivityItem item(String kind, {String? wordId}) => PublicActivityItem(
-    id: '01ACT${(seq++).toString().padLeft(20, '0')}',
-    kind: kind,
-    occurredAt: '2026-09-30T10:00:00.000Z',
-    summary: 'ringkasan',
-    wordId: wordId,
-    lemma: 'kumis',
-  );
+  PublicActivityItem item(
+    String kind, {
+    String? wordId,
+    String? targetType,
+    String? lemma = 'kumis',
+  }) =>
+      PublicActivityItem(
+        id: '01ACT${(seq++).toString().padLeft(20, '0')}',
+        kind: kind,
+        occurredAt: '2026-09-30T10:00:00.000Z',
+        summary: 'ringkasan',
+        wordId: wordId,
+        targetType: targetType,
+        lemma: lemma,
+      );
 
   test('kind dipetakan ke enum feed terdekat', () {
     expect(
@@ -128,5 +135,57 @@ void main() {
     expect(mapped.kind, FeedActivityKind.jinye);
     expect(mapped.target?.type, 'jinye');
     expect(mapped.target?.id, '01JINYE00000000000000001');
+  });
+
+  test('komen wisata profil: kind comment + target_type place + slug', () {
+    final mapped = mapPublicActivityToFeed(
+      PublicActivityItem(
+        id: '01ACTPLACECOMMENT00001',
+        kind: 'comment',
+        occurredAt: '2026-09-30T10:00:00.000Z',
+        summary: 'Pemandangannya bagus.',
+        wordId: 'pulau-tikus',
+        targetType: 'place',
+        lemma: null,
+      ),
+      profile,
+    );
+    expect(mapped.target?.type, 'place');
+    expect(mapped.target?.id, 'pulau-tikus');
+  });
+
+  test('terbit acara profil: target_type event + slug', () {
+    final mapped = mapPublicActivityToFeed(
+      PublicActivityItem(
+        id: '01ACTEVENTPUB00000001',
+        kind: 'contribution',
+        occurredAt: '2026-09-30T10:00:00.000Z',
+        summary: 'Menambahkan acara',
+        wordId: 'festival-sambas-2026',
+        targetType: 'event',
+        lemma: null,
+      ),
+      profile,
+    );
+    expect(mapped.target?.type, 'event');
+    expect(mapped.target?.id, 'festival-sambas-2026');
+  });
+
+  test('komen Jinye profil: kind comment + target_type jinye', () {
+    final mapped = mapPublicActivityToFeed(
+      PublicActivityItem(
+        id: '01ACTJINYECOMMENT000001',
+        kind: 'comment',
+        occurredAt: '2026-09-30T10:00:00.000Z',
+        summary: 'wah menarik',
+        wordId: '01JINYE00000000000000099',
+        targetType: 'jinye',
+        lemma: null,
+      ),
+      profile,
+    );
+    expect(mapped.kind, FeedActivityKind.comment);
+    expect(mapped.target?.type, 'jinye');
+    expect(mapped.target?.id, '01JINYE00000000000000099');
   });
 }

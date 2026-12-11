@@ -45,11 +45,10 @@ import 'shared/dev_tool/exception_log/exception_log.dart';
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  if (message.data['type'] == 'badge_sync') {
-    final count =
-        int.tryParse(message.data['unread_count']?.toString() ?? '') ?? 0;
-    await syncAppIconBadge(count);
-    return;
+  final unread = unreadCountFromFcmData(message.data);
+  if (unread != null) {
+    await syncAppIconBadge(unread);
+    if (message.data['type'] == 'badge_sync') return;
   }
   debugPrint('Background message: ${message.messageId}');
 }
