@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/providers/thread_audio_player_provider.dart';
 import '../../../../shared/report/blocked_users_provider.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../jinye/domain/jinye_models.dart';
 import '../../data/chat_providers.dart';
 import '../../data/chat_realtime.dart';
 import '../../domain/chat_models.dart';
@@ -98,6 +99,17 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
     }
   }
 
+  /// Update ringkasan reaksi lokal setelah PUT/DELETE sukses.
+  void patchReactionSummary(String messageId, JinyeReactionSummary summary) {
+    final current = state.value;
+    if (current == null) return;
+    final idx = current.items.indexWhere((m) => m.id == messageId);
+    if (idx < 0) return;
+    final next = [...current.items];
+    next[idx] = next[idx].copyWith(reactionSummary: summary);
+    state = AsyncData(current.copyWith(items: next));
+  }
+
   /// Merge INSERT/UPDATE dari Supabase Realtime ke list lokal.
   void applyRealtimeUpsert(ChatMessage message) {
     final current = state.value;
@@ -105,8 +117,18 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
 
     final idx = current.items.indexWhere((m) => m.id == message.id);
     if (idx >= 0) {
+      final prev = current.items[idx];
+      // Realtime mirror reaction_summary tanpa my_kind - jaga pilihan lokal.
+      final incoming = message.reactionSummary;
+      final mergedSummary = incoming == null
+          ? prev.reactionSummary
+          : JinyeReactionSummary(
+              countsByKind: incoming.countsByKind,
+              total: incoming.total,
+              myKind: incoming.myKind ?? prev.reactionSummary?.myKind,
+            );
       final next = [...current.items];
-      next[idx] = message;
+      next[idx] = message.copyWith(reactionSummary: mergedSummary);
       state = AsyncData(current.copyWith(items: next));
       return;
     }

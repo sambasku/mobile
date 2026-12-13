@@ -105,6 +105,23 @@ void main() {
     );
   });
 
+  group('fetchRev', () {
+    test('GET rev mengembalikan angka', () async {
+      final adapter = _FakeSyncAdapter(
+        (_) => (
+          status: 200,
+          body: {
+            'success': true,
+            'data': {'rev': 12},
+          },
+        ),
+      );
+      final rev = await BejelujorSyncApi(_dio(adapter)).fetchRev('T1');
+      expect(adapter.requests.single.uri.path, '/api/v1/bejelujor/trees/T1/rev');
+      expect(rev, 12);
+    });
+  });
+
   group('pull', () {
     test('GET changes dengan since dan memetakan semua tabel', () async {
       final adapter = _FakeSyncAdapter(

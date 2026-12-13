@@ -325,9 +325,9 @@ class PantunDetailPage extends HookConsumerWidget {
                         detail.pantun.username!,
                       )
                     : null,
-                onVoteToggle: (pantun, value) => ref
+                onReactionChanged: (summary) => ref
                     .read(pantunDetailProvider(id).notifier)
-                    .toggleVote(pantun, value),
+                    .applyReaction(detail.pantun.id, summary),
                 footer: detail.pantun.userId == myUserId
                     ? PantunActionRow.delete(
                         label: l10n.pantunDelete,
@@ -384,10 +384,11 @@ class PantunDetailPage extends HookConsumerWidget {
                                 reply.username!,
                               )
                             : null,
-                        onVoteToggle: reply.status == 'published'
-                            ? (pantun, value) => ref
-                                  .read(pantunDetailProvider(id).notifier)
-                                  .toggleVote(pantun, value)
+                        showReactions: reply.status == 'published',
+                        onReactionChanged: reply.status == 'published'
+                            ? (summary) => ref
+                                .read(pantunDetailProvider(id).notifier)
+                                .applyReaction(reply.id, summary)
                             : null,
                         footer: reply.status == 'published'
                             ? Row(

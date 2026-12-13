@@ -5,18 +5,22 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../l10n/app_localizations.dart';
-import 'package:skeletonizer/skeletonizer.dart';
-
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/profile_hero_shell.dart';
+import '../../../../shared/widgets/profile_identity_header.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show OverlapAboveBox, ProfileBarClearanceHeader;
+import '../../../usaha/usaha_router.dart';
 import '../../domain/entities/cuisine.dart';
 import '../../explore_router.dart';
 import '../providers/cuisine_providers.dart';
-import '../../../usaha/usaha_router.dart';
 
 /// Grid 3 kolom: foto kotak 1:1, nama selalu 2 baris - seragam dengan
 /// halaman wisata (`place_list_page.dart`).
@@ -29,6 +33,9 @@ const _cuisineGridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
 
 /// Daftar kuliner dari API `/api/v1/culinary/cuisines`. Data soft-fail:
 /// gagal = tombol coba lagi.
+///
+/// Struktur ala komunitas: hero cover full-bleed (appbar transparan) +
+/// search pinned di bawah bar melayang + grid.
 class CuisineListPage extends ConsumerStatefulWidget {
   const CuisineListPage({super.key});
 
@@ -39,6 +46,7 @@ class CuisineListPage extends ConsumerStatefulWidget {
 class _CuisineListPageState extends ConsumerState<CuisineListPage> {
   String _query = '';
   Timer? _debounce;
+  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -52,6 +60,7 @@ class _CuisineListPageState extends ConsumerState<CuisineListPage> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -74,110 +83,193 @@ class _CuisineListPageState extends ConsumerState<CuisineListPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
     final cuisineAsync = ref.watch(cuisineProvider);
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
     return ExcludeSemanticsOnExit(
       child: FScaffold(
-        childPad: true,
-        header: FHeader.nested(
-          title: Text(l10n.cuisineListTitle),
-          prefixes: [
-            FHeaderAction.back(
-              onPress: () =>
-                  context.canPop() ? context.pop() : context.go('/explore'),
+        childPad: false,
+        child: ProfileHeroShell(
+          showBack: true,
+          onBack: () =>
+              context.canPop() ? context.pop() : context.go('/explore'),
+          backLabel: l10n.commonBack,
+          coverHeight: ProfileIdentityHeader.coverHeightOf(
+            ProfileHeaderVariant.compact,
+            MediaQuery.sizeOf(context).width,
+          ),
+          title: l10n.cuisineListTitle,
+          actions: [
+            ProfileHeroAction(
+              icon: FLucideIcons.store,
+              tooltip: l10n.usahaTitle,
+              onPress: () => context.push(UsahaRouter.list.path),
+            ),
+            ProfileHeroAction(
+              icon: FLucideIcons.clipboardList,
+              tooltip: l10n.culinaryProposalsTitle,
+              onPress: () => context.push(ExploreRouter.cuisineProposals.path),
+            ),
+            ProfileHeroAction(
+              icon: FLucideIcons.plus,
+              tooltip: l10n.cuisinePropose,
+              onPress: () => context.push(ExploreRouter.cuisineContribute.path),
             ),
           ],
-suffixes: [
-      FHeaderAction(
-        icon: const Icon(FLucideIcons.store),
-        onPress: () => context.push(UsahaRouter.list.path),
-      ),
-      FHeaderAction(
-          icon: const Icon(FLucideIcons.clipboardList),
-          onPress: () => context.push(ExploreRouter.cuisineProposals.path),
-      ),
-      FHeaderAction(
-        icon: const Icon(FLucideIcons.plus),
-        onPress: () => context.push(ExploreRouter.cuisineContribute.path),
-      ),
-    ],
-        ),
-        child: cuisineAsync.when(
-          // Pull-to-refresh: jangan unmount grid (RefreshIndicator hilang).
-          skipLoadingOnReload: true,
-          loading: () => const _SkeletonGrid(),
-          error: (_, _) => _ErrorBody(onRetry: _reload),
-          data: (items) {
-            if (items == null) return _ErrorBody(onRetry: _reload);
-            if (items.isEmpty) return _EmptyBody(onRefresh: _reload);
-            final q = _query.trim().toLowerCase();
-            final filtered = q.isEmpty
-                ? items
-                : items.where((k) => k.name.toLowerCase().contains(q)).toList();
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FTextField(
-                  control: FTextFieldControl.managed(
-                    onChange: _onSearchChanged,
-                  ),
-                  hint: l10n.cuisineListSearchHint,
-                  textInputAction: TextInputAction.search,
-                  clearable: (value) => value.text.isNotEmpty,
-                  prefixBuilder: (context, style, variants) =>
-                      FTextField.prefixIconBuilder(
-                        context,
-                        style,
-                        variants,
-                        const Icon(FLucideIcons.search),
-                      ),
+          compactActions: true,
+          scrollView: RefreshIndicator(
+            onRefresh: _reload,
+            child: CustomScrollView(
+              controller: _scroll,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
-                const Gap(8),
-                if (filtered.isEmpty)
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: _reload,
-                      child: ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          const Gap(48),
-                          Center(
-                            child: Text(
-                              l10n.cuisineListNoMatch,
-                              textAlign: TextAlign.center,
-                              style: theme.typography.body.sm.copyWith(
-                                color: theme.colors.mutedForeground,
+                SliverToBoxAdapter(
+                  child: OverlapAboveBox(
+                    overlap: barOffset,
+                    child: CoverHero(
+                      asset: 'assets/images/cuisine/hero.webp',
+                      title: l10n.cuisineListTitle,
+                      subtitle: l10n.cuisineListSubtitle,
+                      semanticLabel: l10n.cuisineHeroSemantics,
+                    ),
+                  ),
+                ),
+                // Search pinned: menempel di bawah bar melayang saat scroll.
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _SearchHeader(searchField: _buildSearchField(l10n)),
+                ),
+                ...cuisineAsync.when(
+                  skipLoadingOnReload: true,
+                  loading: () => [
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: _SkeletonGrid(),
+                      ),
+                    ),
+                  ],
+                  error: (_, _) => [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _ErrorBody(onRetry: _reload),
+                    ),
+                  ],
+                  data: (items) {
+                    if (items == null) {
+                      return [
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _ErrorBody(onRetry: _reload),
+                        ),
+                      ];
+                    }
+                    if (items.isEmpty) {
+                      return [
+                        const SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _EmptyBody(),
+                        ),
+                      ];
+                    }
+                    final q = _query.trim().toLowerCase();
+                    final filtered = q.isEmpty
+                        ? items
+                        : items
+                              .where((k) => k.name.toLowerCase().contains(q))
+                              .toList();
+                    if (filtered.isEmpty) {
+                      return [
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Text(
+                                l10n.cuisineListNoMatch,
+                                textAlign: TextAlign.center,
+                                style: context.theme.typography.body.sm
+                                    .copyWith(
+                                      color: context
+                                          .theme
+                                          .colors
+                                          .mutedForeground,
+                                    ),
                               ),
                             ),
                           ),
-                        ],
+                        ),
+                      ];
+                    }
+                    return [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        sliver: SliverGrid(
+                          gridDelegate: _cuisineGridDelegate,
+                          delegate: SliverChildBuilderDelegate(
+                            (context, i) =>
+                                _CuisineGridTile(cuisine: filtered[i]),
+                            childCount: filtered.length,
+                          ),
+                        ),
                       ),
-                    ),
-                  )
-                else
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: _reload,
-                      child: GridView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.zero,
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        gridDelegate: _cuisineGridDelegate,
-                        itemCount: filtered.length,
-                        itemBuilder: (context, i) =>
-                            _CuisineGridTile(cuisine: filtered[i]),
-                      ),
-                    ),
-                  ),
+                    ];
+                  },
+                ),
               ],
-            );
-          },
+            ),
+          ),
         ),
       ),
     );
   }
+
+  Widget _buildSearchField(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+    child: FTextField(
+      control: FTextFieldControl.managed(onChange: _onSearchChanged),
+      hint: l10n.cuisineListSearchHint,
+      textInputAction: TextInputAction.search,
+      clearable: (value) => value.text.isNotEmpty,
+      prefixBuilder: (context, style, variants) => FTextField.prefixIconBuilder(
+        context,
+        style,
+        variants,
+        const Icon(FLucideIcons.search),
+      ),
+    ),
+  );
+}
+
+/// Delegate pinned: search field menempel di bawah bar melayang.
+class _SearchHeader extends SliverPersistentHeaderDelegate {
+  const _SearchHeader({required this.searchField});
+
+  final Widget searchField;
+
+  static const double _height = 60;
+
+  @override
+  double get minExtent => _height;
+
+  @override
+  double get maxExtent => _height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    return ColoredBox(
+      color: context.theme.colors.background,
+      child: searchField,
+    );
+  }
+
+  @override
+  bool shouldRebuild(_SearchHeader oldDelegate) => true;
 }
 
 /// Tile grid kuliner - bentuk sama dengan `_PlaceGridTile` di wisata.
@@ -290,6 +382,7 @@ class _SkeletonGrid extends StatelessWidget {
         duration: const Duration(milliseconds: 1500),
       ),
       child: GridView.builder(
+        shrinkWrap: true,
         padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: _cuisineGridDelegate,
@@ -317,27 +410,21 @@ class _SkeletonGrid extends StatelessWidget {
 }
 
 class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.onRefresh});
-
-  final Future<void> Function() onRefresh;
+  const _EmptyBody();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24),
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Gap(48),
-          Center(
-            child: Icon(
-              FLucideIcons.utensilsCrossed,
-              size: 48,
-              color: theme.colors.primary,
-            ),
+          Icon(
+            FLucideIcons.utensilsCrossed,
+            size: 48,
+            color: theme.colors.primary,
           ),
           const Gap(16),
           Text(

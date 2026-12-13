@@ -9,9 +9,13 @@ import '../../core/theme/icon_button_shapes.dart';
 /// `background`, `elevation: 2`, `shadowColor: black26`, padding IconButton
 /// default (8). [fill] 1 = penuh (di atas media); 0 = tanpa isi/shadow
 /// (bar solid sudah jadi latar).
+///
+/// [circle] true untuk back-to-top / map picker (#461) - FAB familiar;
+/// default rounded square untuk overlay profil/pins yang belum diubah.
 ButtonStyle floatingOverlayIconButtonStyle(
   BuildContext context, {
   double fill = 1,
+  bool circle = false,
 }) {
   final theme = context.theme;
   final t = fill.clamp(0.0, 1.0);
@@ -20,6 +24,8 @@ ButtonStyle floatingOverlayIconButtonStyle(
     foregroundColor: theme.colors.foreground,
     elevation: 2 * t,
     shadowColor: Colors.black26,
-    shape: iconButtonRoundedShape(kIconButtonOverlayRadius),
+    shape: circle
+        ? const CircleBorder()
+        : iconButtonRoundedShape(kIconButtonOverlayRadius),
   );
 }

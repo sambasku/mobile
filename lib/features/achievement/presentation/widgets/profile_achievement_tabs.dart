@@ -173,7 +173,7 @@ class ProfileAchievementTabs extends ConsumerWidget {
       ),
       data: (items) {
         final l10n = AppLocalizations.of(context);
-        final badges = AchievementBadgeGrid.topTierPerFamily(
+        final badges = AchievementBadgeGrid.ownedFirstTopTiers(
           items.where((e) => e.isBadge).toList(growable: false),
         );
         return Column(

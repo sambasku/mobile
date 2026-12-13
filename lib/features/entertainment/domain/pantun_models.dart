@@ -1,5 +1,7 @@
 import 'rhyme_check.dart' show RhymeScheme;
-import '../../vote/domain/entities/vote_target.dart';
+import '../../jinye/domain/jinye_models.dart' show JinyeReactionSummary;
+
+typedef PantunReactionSummary = JinyeReactionSummary;
 
 class Pantun {
   const Pantun({
@@ -21,9 +23,7 @@ class Pantun {
     this.audioDurationMs,
     this.isVerifier = false,
     this.isEdited = false,
-    this.upvotes = 0,
-    this.downvotes = 0,
-    this.myVote,
+    this.reactionSummary,
   });
 
   final String id;
@@ -49,12 +49,8 @@ class Pantun {
   final DateTime createdAt;
   final DateTime? updatedAt;
 
-  /// Counts vote (wire `upvotes`/`downvotes`); 0 untuk API lama.
-  final int upvotes;
-  final int downvotes;
-
-  /// 1 | -1 | null - di-seed dari GET /votes/my, bukan wire list.
-  final int? myVote;
+  /// Wire `reaction_summary` (list/detail); null = belum ada / API lama.
+  final PantunReactionSummary? reactionSummary;
 
   bool get hasAudio => audioUrl != null && audioUrl!.isNotEmpty;
 
@@ -77,8 +73,11 @@ class Pantun {
     audioMimeType: json['audio_mime_type'] as String?,
     audioDurationMs: json['audio_duration_ms'] as int?,
     status: json['status'] as String? ?? 'published',
-    upvotes: json['upvotes'] as int? ?? 0,
-    downvotes: json['downvotes'] as int? ?? 0,
+    reactionSummary: () {
+      final raw = json['reaction_summary'];
+      if (raw is! Map<String, dynamic>) return null;
+      return JinyeReactionSummary.fromJson(raw);
+    }(),
     createdAt: DateTime.parse(json['created_at'] as String),
     updatedAt: json['updated_at'] == null
         ? null
@@ -87,22 +86,15 @@ class Pantun {
 
   String get authorLabel => displayName ?? username ?? 'Seseorang';
 
-  /// Target vote polymorphic: pantun pembuka vs balasan.
-  VoteTarget get voteTarget =>
-      VoteTarget(type: parentId == null ? 'pantun' : 'pantun_reply', id: id);
-
   Pantun copyWith({
     List<String>? lines,
     RhymeScheme? rhymeScheme,
     String? audioUrl,
     String? audioMimeType,
     int? audioDurationMs,
-    int? upvotes,
-    int? downvotes,
-    int? myVote,
+    PantunReactionSummary? reactionSummary,
     bool? isEdited,
     DateTime? updatedAt,
-    bool clearMyVote = false,
     bool clearAudio = false,
   }) {
     return Pantun(
@@ -126,9 +118,7 @@ class Pantun {
       updatedAt: updatedAt ?? this.updatedAt,
       isVerifier: isVerifier,
       isEdited: isEdited ?? this.isEdited,
-      upvotes: upvotes ?? this.upvotes,
-      downvotes: downvotes ?? this.downvotes,
-      myVote: clearMyVote ? null : (myVote ?? this.myVote),
+      reactionSummary: reactionSummary ?? this.reactionSummary,
     );
   }
 }

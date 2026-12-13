@@ -12241,6 +12241,12 @@ abstract class AppLocalizations {
   /// **'Balasan Jinye'**
   String get notificationTypeJinyeComment;
 
+  /// Label jenis notifikasi reaksi (love/haha/…) pada Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Reaksi Jinye'**
+  String get notificationTypeJinyeReact;
+
   /// Label jenis notifikasi disebut (@mention) di chat
   ///
   /// In id, this message translates to:
@@ -12804,6 +12810,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Usaha'**
   String get usahaTitle;
+
+  /// Subtitle overlay hero daftar usaha
+  ///
+  /// In id, this message translates to:
+  /// **'UMKM dan jasa lokal di Sambas'**
+  String get usahaListSubtitle;
+
+  /// Label aksesibilitas gambar hero daftar usaha
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi warga berbelanja di pasar kuliner desa tropis'**
+  String get usahaHeroSemantics;
 
   /// No description provided for @usahaSearchHint.
   ///
@@ -14041,6 +14059,18 @@ abstract class AppLocalizations {
   /// **'Destinasi di Sambas'**
   String get exploreCategoryWisataSubtitle;
 
+  /// Subtitle overlay hero daftar wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Destinasi dan tempat menarik di Sambas'**
+  String get placeListSubtitle;
+
+  /// Label aksesibilitas gambar hero daftar wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai'**
+  String get placeHeroSemantics;
+
   /// No description provided for @exploreCategoryKuliner.
   ///
   /// In id, this message translates to:
@@ -14076,6 +14106,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Layanan Publik'**
   String get layananTitle;
+
+  /// Subtitle CoverHero daftar layanan publik
+  ///
+  /// In id, this message translates to:
+  /// **'Nomor darurat dan layanan publik di Sambas'**
+  String get layananListSubtitle;
+
+  /// Semantics label CoverHero daftar layanan publik
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi petugas ambulans dan pemadam membantu warga'**
+  String get layananHeroSemantics;
 
   /// Judul drawer filter daftar layanan publik
   ///
@@ -14352,6 +14394,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Karya'**
   String get karyaTitle;
+
+  /// Subtitle CoverHero daftar karya
+  ///
+  /// In id, this message translates to:
+  /// **'Musik, film, dan buku dari Sambas'**
+  String get karyaListSubtitle;
+
+  /// Semantics label CoverHero daftar karya
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi warga berkarya musik, film, dan digital di rumah tradisional'**
+  String get karyaHeroSemantics;
 
   /// No description provided for @karyaLoadFailed.
   ///
@@ -16050,6 +16104,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Artikel sejarah, budaya, tokoh, dan tradisi Sambas'**
   String get encyclopediaSubtitle;
+
+  /// Semantics label CoverHero daftar ensiklopedia
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi anak-anak belajar budaya di perpustakaan'**
+  String get encyclopediaHeroSemantics;
 
   /// No description provided for @encyclopediaSearchPlaceholder.
   ///
@@ -20413,6 +20473,18 @@ abstract class AppLocalizations {
   /// **'Kuliner'**
   String get cuisineListTitle;
 
+  /// Subtitle overlay hero daftar kuliner
+  ///
+  /// In id, this message translates to:
+  /// **'Makanan khas Sambas untuk dicoba bersama'**
+  String get cuisineListSubtitle;
+
+  /// Label aksesibilitas gambar hero daftar kuliner
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi keluarga menyantap makanan khas di tepi sungai'**
+  String get cuisineHeroSemantics;
+
   /// No description provided for @cuisineListSearchHint.
   ///
   /// In id, this message translates to:
@@ -23406,6 +23478,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Acara'**
   String get eventListTitle;
+
+  /// Subtitle overlay hero daftar acara
+  ///
+  /// In id, this message translates to:
+  /// **'Festival, pameran, dan kegiatan di Sambas'**
+  String get eventListSubtitle;
+
+  /// Label aksesibilitas gambar hero daftar acara
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi keluarga menonton festival budaya di tepi sungai'**
+  String get eventHeroSemantics;
 
   /// No description provided for @eventListSearch.
   ///
@@ -28319,6 +28403,18 @@ abstract class AppLocalizations {
   /// **'Pesan disalin'**
   String get chatMessageCopied;
 
+  /// Toast guest saat react di chat publik
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk bereaksi'**
+  String get chatReactionLoginFirst;
+
+  /// Toast gagal PUT/DELETE reaksi chat
+  ///
+  /// In id, this message translates to:
+  /// **'Reaksi belum tersimpan, coba lagi'**
+  String get chatReactionFailed;
+
   /// No description provided for @chatConnectionFailed.
   ///
   /// In id, this message translates to:
@@ -29108,6 +29204,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Komunitas, organisasi, dan perkumpulan di Sambas'**
   String get communityListSubtitle;
+
+  /// Label aksesibilitas gambar hero daftar komunitas
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi warga berkumpul di komunitas Sambas'**
+  String get communityHeroSemantics;
 
   /// Label kecil baris top 2 komunitas
   ///
@@ -30873,11 +30975,17 @@ abstract class AppLocalizations {
   /// **'Lihat Tutur Adat'**
   String get feedCtaSeeTuturAdat;
 
-  /// Subtitle glass band hero halaman Tutur Adat
+  /// Subtitle CoverHero halaman Tutur Adat
   ///
   /// In id, this message translates to:
   /// **'Catatan adat, peribahasa, dan idiom Melayu Sambas.'**
   String get tuturAdatHeroSubtitle;
+
+  /// Label aksesibilitas gambar hero daftar Tutur Adat
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi warga menjaga tutur adat Melayu Sambas'**
+  String get tuturAdatHeroSemantics;
 
   /// Chip aksi usul entri Tutur Adat baru di hub; pecah 2 baris di kolom 48px
   ///
@@ -31076,6 +31184,72 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Bisu Jinye dibuka'**
   String get settingsMutedJinyeUsersUnmuted;
+
+  /// Toast saat bereaksi pantun tanpa login
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk bereaksi'**
+  String get pantunReactionLoginFirst;
+
+  /// Semantics long-press reaksi pantun
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan untuk bereaksi pada pantun ini'**
+  String get pantunReactionLongPressHint;
+
+  /// Hint bar reaksi pantun kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan ❤️ untuk pilih emoji lain'**
+  String get pantunReactionRowHint;
+
+  /// Semantics tombol love pantun
+  ///
+  /// In id, this message translates to:
+  /// **'Bereaksi cinta, tahan untuk emoji lain'**
+  String get pantunReactionLoveSemantics;
+
+  /// Toast gagal simpan reaksi pantun
+  ///
+  /// In id, this message translates to:
+  /// **'Reaksi belum tersimpan, coba lagi'**
+  String get pantunReactionFailed;
+
+  /// Toast guest sebelum react komentar
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk bereaksi'**
+  String get commentReactionLoginFirst;
+
+  /// Semantics tombol love reaksi komentar
+  ///
+  /// In id, this message translates to:
+  /// **'Bereaksi cinta, tahan untuk emoji lain'**
+  String get commentReactionLoveSemantics;
+
+  /// Toast gagal simpan reaksi komentar
+  ///
+  /// In id, this message translates to:
+  /// **'Reaksi belum tersimpan, coba lagi'**
+  String get commentReactionFailed;
+
+  /// Banner saat poll rev server lebih baru dari cache lokal.
+  ///
+  /// In id, this message translates to:
+  /// **'Ada perubahan dari anggota lain'**
+  String get bejelujorRemoteChangesBanner;
+
+  /// Subtitle banner remote changes.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk Muat ulang untuk menarik perubahan terbaru.'**
+  String get bejelujorRemoteChangesHint;
+
+  /// CTA banner remote changes: pull+flush.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat ulang'**
+  String get bejelujorRemoteChangesReload;
 }
 
 class _AppLocalizationsDelegate

@@ -7,11 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'profile_identity_header.dart';
 
 /// Cover hero full-bleed: gambar + scrim ringan + kartu kaca melayang di
-/// dasar (judul & subjudul). Sengaja beda komposisi dari hero Komunitas
-/// (band penuh lebar): kartu inset, sudut membulat, aksen vertikal.
+/// dasar (judul & subjudul). Kartu inset, sudut membulat, aksen vertikal.
+/// Dipakai pantun, komunitas, wisata, kuliner, acara, usaha, tutur adat,
+/// karya, layanan publik, ensiklopedia.
 ///
-/// Kartu gelap translusen di KEDUA tema (teks putih) supaya tidak ada
-/// pembatas putih di tema light.
+/// Kartu kaca ikut brightness. Fade bawah tipis di tepi saja supaya
+/// [BackdropFilter] tetap blur foto (bukan solid background halaman).
 class CoverHero extends StatelessWidget {
   const CoverHero({
     super.key,
@@ -29,10 +30,27 @@ class CoverHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final isLight = Theme.of(context).brightness == Brightness.light;
     final coverHeight = ProfileIdentityHeader.coverHeightOf(
       ProfileHeaderVariant.compact,
       MediaQuery.sizeOf(context).width,
     );
+
+    // Tipis: hanya rapiin tepi ke halaman. Fade tebal dulu menutup foto di
+    // belakang kartu → blur jadi "kaca palsu" (solid bg).
+    final bottomFadeHeight = (coverHeight * 0.14).clamp(28.0, 40.0);
+
+    // Alpha rendah + blur kuat = frosted glass; 0.7+ terasa kartu solid.
+    final glassFill = isLight
+        ? Colors.white.withValues(alpha: 0.36)
+        : Colors.black.withValues(alpha: 0.42);
+    final glassBorder = isLight
+        ? Colors.white.withValues(alpha: 0.55)
+        : Colors.white.withValues(alpha: 0.14);
+    final titleColor = isLight ? theme.colors.foreground : Colors.white;
+    final subtitleColor = isLight
+        ? theme.colors.mutedForeground
+        : Colors.white.withValues(alpha: 0.92);
 
     return SizedBox(
       height: coverHeight,
@@ -40,32 +58,58 @@ class CoverHero extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(asset, fit: BoxFit.cover, semanticLabel: semanticLabel),
+          // Scrim atas: ikon bar melayang tetap terbaca.
           const IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: [0.0, 0.4, 1.0],
+                  stops: [0.0, 0.35, 0.55],
                   colors: [
-                    Color(0x40000000),
+                    Color(0x59000000),
                     Color(0x14000000),
-                    Color(0x33000000),
+                    Color(0x00000000),
                   ],
                 ),
               ),
             ),
           ),
           Positioned(
-            left: 16,
-            right: 16,
-            bottom: 14,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: bottomFadeHeight,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      theme.colors.background.withValues(alpha: 0),
+                      theme.colors.background,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Inset 12: sejajar search/chip di bawah hero (bukan 16 vs 12).
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 12,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(14),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                 child: DecoratedBox(
-                  decoration: const BoxDecoration(color: Color(0x6B0B1517)),
+                  decoration: BoxDecoration(
+                    color: glassFill,
+                    border: Border.all(color: glassBorder),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   child: IntrinsicHeight(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,7 +131,7 @@ class CoverHero extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.typography.body.lg.copyWith(
                                     fontWeight: FontWeight.w700,
-                                    color: Colors.white,
+                                    color: titleColor,
                                     height: 1.2,
                                   ),
                                 ),
@@ -97,7 +141,7 @@ class CoverHero extends StatelessWidget {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.typography.body.xs.copyWith(
-                                    color: Colors.white.withValues(alpha: 0.92),
+                                    color: subtitleColor,
                                     height: 1.35,
                                   ),
                                 ),

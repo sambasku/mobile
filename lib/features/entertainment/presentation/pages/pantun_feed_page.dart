@@ -263,25 +263,22 @@ List<Widget> _searchSlivers(
           sliver: SliverList.list(
             children: [
               for (final p in items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: PantunCard(
-                    pantun: p,
-                    footer: p.parentId == null
-                        ? null
-                        : Text(
-                            l10n.pantunReplies,
-                            style: context.theme.typography.body.sm.copyWith(
-                              fontSize: 11,
-                              color: context.theme.colors.mutedForeground,
-                            ),
+                PantunCard(
+                  pantun: p,
+                  footer: p.parentId == null
+                      ? null
+                      : Text(
+                          l10n.pantunReplies,
+                          style: context.theme.typography.body.sm.copyWith(
+                            fontSize: 11,
+                            color: context.theme.colors.mutedForeground,
                           ),
-                    onTap: () => context.push(
-                      p.parentId == null
-                          ? '/entertainment/pantun/${p.id}'
-                          // Balasan: buka thread induk, lalu auto-scroll ke sini.
-                          : '/entertainment/pantun/${p.parentId}?reply=${p.id}',
-                    ),
+                        ),
+                  onTap: () => context.push(
+                    p.parentId == null
+                        ? '/entertainment/pantun/${p.id}'
+                        // Balasan: buka thread induk, lalu auto-scroll ke sini.
+                        : '/entertainment/pantun/${p.parentId}?reply=${p.id}',
                   ),
                 ),
             ],
@@ -333,25 +330,22 @@ List<Widget> _feedSlivers(
           sliver: SliverList.list(
             children: [
               for (final p in state.items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: PantunCard(
-                    pantun: p,
-                    onTap: () => context.push('/entertainment/pantun/${p.id}'),
-                    onVoteToggle: (pantun, value) => ref
-                        .read(pantunFeedProvider.notifier)
-                        .toggleVote(pantun, value),
-                    footer: p.userId == myUserId
-                        ? PantunActionRow.delete(onDelete: () => onDelete(p))
-                        : PantunActionRow.report(
-                            onReport: () => reportPantunFromUi(
-                              context,
-                              ref,
-                              targetType: 'pantun',
-                              targetId: p.id,
-                            ),
+                PantunCard(
+                  pantun: p,
+                  onTap: () => context.push('/entertainment/pantun/${p.id}'),
+                  onReactionChanged: (summary) => ref
+                      .read(pantunFeedProvider.notifier)
+                      .applyReaction(p.id, summary),
+                  footer: p.userId == myUserId
+                      ? PantunActionRow.delete(onDelete: () => onDelete(p))
+                      : PantunActionRow.report(
+                          onReport: () => reportPantunFromUi(
+                            context,
+                            ref,
+                            targetType: 'pantun',
+                            targetId: p.id,
                           ),
-                  ),
+                        ),
                 ),
               if (state.isLoadingMore)
                 const Padding(
@@ -440,10 +434,7 @@ class _FeedSkeleton extends StatelessWidget {
         child: Column(
           children: List.generate(
             4,
-            (_) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: PantunCard(pantun: _sample),
-            ),
+            (_) => PantunCard(pantun: _sample),
           ),
         ),
       ),

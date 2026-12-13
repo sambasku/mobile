@@ -48,8 +48,8 @@ class ScrollWithBackToTop extends StatelessWidget {
 
 /// Tombol mengambang "kembali ke atas" - wajib di dalam [Stack].
 ///
-/// Muncul hanya jika [controller.offset] > [threshold]. Style sama tombol
-/// overlay peta/profil ([floatingOverlayIconButtonStyle]).
+/// Muncul hanya jika [controller.offset] > [threshold]. Style overlay
+/// mengambang, bentuk **circle** (#461) supaya familiar sebagai scroll-FAB.
 class BackToTopButton extends HookWidget {
   const BackToTopButton({
     super.key,
@@ -93,7 +93,7 @@ class BackToTopButton extends HookWidget {
         },
         child: IconButton(
           tooltip: l10n.commonBackToTop,
-          style: floatingOverlayIconButtonStyle(context),
+          style: floatingOverlayIconButtonStyle(context, circle: true),
           onPressed: () {
             if (!controller.hasClients) return;
             controller.animateTo(

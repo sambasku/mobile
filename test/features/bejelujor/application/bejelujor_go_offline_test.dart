@@ -26,6 +26,9 @@ class _FakeApi implements BejelujorSyncApi {
       throw UnimplementedError();
 
   @override
+  Future<int> fetchRev(String treeId) => throw UnimplementedError();
+
+  @override
   Future<BejelujorPushResult> push(String treeId, List<BejelujorSyncOp> ops) =>
       throw UnimplementedError();
 

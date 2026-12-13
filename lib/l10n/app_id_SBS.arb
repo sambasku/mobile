@@ -3045,6 +3045,7 @@
   "notificationTypeDiscussionReply": "Balasan diskusi",
   "notificationTypeDiscussionMention": "Sebutan diskusi",
   "notificationTypeJinyeComment": "Balasan Jinye",
+  "notificationTypeJinyeReact": "Reaksi Jinye",
   "notificationTypeChatMention": "Sebutan di chat",
   "notificationTypePantunReply": "Balasan pantun",
   "notificationTypePantunMention": "Sebutan pantun",
@@ -3139,6 +3140,8 @@
   "usahaUploadImageFailed": "Unggah foto gagal",
   "usahaSaveFailed": "Gagal menyimpan. Coba lagi ya.",
   "usahaTitle": "Usaha",
+  "usahaListSubtitle": "UMKM dan jasa lokal di Sambas",
+  "usahaHeroSemantics": "Ilustrasi warga berbelanja di pasar kuliner desa tropis",
   "usahaSearchHint": "Cari usaha atau jasa",
   "usahaFilterAll": "Semua",
   "usahaFilterOpen": "Filter",
@@ -3351,12 +3354,22 @@
   "exploreCategoryWilayahSubtitle": "Kecamatan dan desa di Sambas",
   "exploreCategoryWisata": "Wisata",
   "exploreCategoryWisataSubtitle": "Destinasi di Sambas",
+  "placeListSubtitle": "Destinasi dan tempat menarik di Sambas",
+  "placeHeroSemantics": "Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai",
   "exploreCategoryKuliner": "Kuliner",
   "exploreCategoryKulinerSubtitle": "Makanan khas Sambas",
   "exploreCategoryUsahaSubtitle": "UMKM dan jasa lokal",
   "exploreCategoryLayanan": "Layanan Publik",
   "exploreCategoryLayananSubtitle": "Nomor ambulans dan pemadam per kecamatan",
   "layananTitle": "Layanan Publik",
+  "layananListSubtitle": "Nomor darurat dan layanan publik di Sambas",
+  "@layananListSubtitle": {
+    "description": "Subtitle CoverHero daftar layanan publik"
+  },
+  "layananHeroSemantics": "Ilustrasi petugas ambulans dan pemadam membantu warga",
+  "@layananHeroSemantics": {
+    "description": "Semantics label CoverHero daftar layanan publik"
+  },
   "layananFilterTitle": "Filter layanan",
   "@layananFilterTitle": {
     "description": "Judul drawer filter daftar layanan publik"
@@ -3444,6 +3457,14 @@
   "exploreCategoryKarya": "Karya",
   "exploreCategoryKaryaSubtitle": "Musik dan film berbau Sambas",
   "karyaTitle": "Karya",
+  "karyaListSubtitle": "Musik, film, dan buku dari Sambas",
+  "@karyaListSubtitle": {
+    "description": "Subtitle CoverHero daftar karya"
+  },
+  "karyaHeroSemantics": "Ilustrasi warga berkarya musik, film, dan digital di rumah tradisional",
+  "@karyaHeroSemantics": {
+    "description": "Semantics label CoverHero daftar karya"
+  },
   "karyaLoadFailed": "Gagal memuat karya",
   "karyaNotFound": "Karya tidak ditemukan",
   "karyaEmpty": "Belum ada karya",
@@ -4107,6 +4128,10 @@
     "description": "Label chip ensiklopedia di beranda (pendek)"
   },
   "encyclopediaSubtitle": "Artikel sejarah, budaya, tokoh, dan tradisi Sambas",
+  "encyclopediaHeroSemantics": "Ilustrasi anak-anak belajar budaya di perpustakaan",
+  "@encyclopediaHeroSemantics": {
+    "description": "Semantics label CoverHero daftar ensiklopedia"
+  },
   "encyclopediaSearchPlaceholder": "Cari artikel ensiklopedia...",
   "encyclopediaFilterAll": "Semua",
   "encyclopediaEmptyTitle": "Belum ada artikel",
@@ -4295,8 +4320,12 @@
   "mdEditorTableSize": "{rows} × {cols}",
   "@mdEditorTableSize": {
     "placeholders": {
-      "rows": {"type": "int"},
-      "cols": {"type": "int"}
+      "rows": {
+        "type": "int"
+      },
+      "cols": {
+        "type": "int"
+      }
     }
   },
   "mdEditorQuote": "Kutipan",
@@ -4476,7 +4505,6 @@
   "bejelujorGoOnlineErrorNetwork": "Tidak ada koneksi. Silsilah tetap lokal, coba lagi saat online.",
   "bejelujorGoOnlineErrorTooLarge": "Silsilah terlalu besar untuk diunggah (maks 2.000 orang). Silsilah tetap lokal.",
   "bejelujorGoOnlineErrorGeneric": "Gagal menjadikan online. Silsilah tetap lokal dan utuh. Coba lagi nanti.",
-
   "bejelujorGoOfflineTooltip": "Jadikan lokal",
   "@bejelujorGoOfflineTooltip": {
     "description": "Tooltip tombol Cloud ke Mode Lokal."
@@ -4533,7 +4561,9 @@
   "@bejelujorConflictBanner": {
     "description": "Banner konflik LWW setelah push.",
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bejelujorConflictBannerHint": "Ketuk untuk pilih field. Default tetap versi server menang.",
@@ -4555,7 +4585,9 @@
   "@bejelujorMergeScore": {
     "description": "Subtitle skor kandidat merge.",
     "placeholders": {
-      "score": { "type": "int" }
+      "score": {
+        "type": "int"
+      }
     }
   },
   "bejelujorMergeDiffTitle": "Pilih data yang dipertahankan",
@@ -4564,8 +4596,12 @@
   "@bejelujorMergeConfirmBody": {
     "description": "Konfirmasi merge: keep dipertahankan, discard dihapus.",
     "placeholders": {
-      "keep": { "type": "String" },
-      "discard": { "type": "String" }
+      "keep": {
+        "type": "String"
+      },
+      "discard": {
+        "type": "String"
+      }
     }
   },
   "bejelujorMergeConfirmAction": "Gabungkan",
@@ -4920,18 +4956,30 @@
   "@bejelujorKinshipAncestor": {
     "description": "A adalah leluhur B.",
     "placeholders": {
-      "nameA": { "type": "String" },
-      "nameB": { "type": "String" },
-      "count": { "type": "int" }
+      "nameA": {
+        "type": "String"
+      },
+      "nameB": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bejelujorKinshipDescendant": "{nameA} keturunan {nameB} ({count, plural, =1{1 generasi} other{{count} generasi}} ke bawah)",
   "@bejelujorKinshipDescendant": {
     "description": "A adalah keturunan B.",
     "placeholders": {
-      "nameA": { "type": "String" },
-      "nameB": { "type": "String" },
-      "count": { "type": "int" }
+      "nameA": {
+        "type": "String"
+      },
+      "nameB": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bejelujorKinshipSibling": "Saudara kandung",
@@ -4940,15 +4988,21 @@
   "@bejelujorKinshipCousin": {
     "description": "degree 1=misan, 2=mindoan; removed teks tambahan atau kosong.",
     "placeholders": {
-      "degree": { "type": "int" },
-      "removed": { "type": "String" }
+      "degree": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "String"
+      }
     }
   },
   "bejelujorKinshipCousinRemoved": ", {count}x dihilangkan",
   "@bejelujorKinshipCousinRemoved": {
     "description": "Sisipan removed untuk sepupu.",
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bejelujorKinshipCousinMisanHint": " (misan)",
@@ -4968,7 +5022,9 @@
   "@bejelujorFanChartGenerations": {
     "description": "Chip kedalaman leluhur di bagan leluhur.",
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bejelujorFanChartMissingFocal": "Orang fokus tidak ada di silsilah ini",
@@ -4983,7 +5039,9 @@
   "@bejelujorTimelineAgeAt": {
     "description": "Usia saat peristiwa di linimasa.",
     "placeholders": {
-      "years": { "type": "int" }
+      "years": {
+        "type": "int"
+      }
     }
   },
   "bejelujorPdfShareAction": "Bagikan PDF",
@@ -5008,7 +5066,9 @@
   "bejelujorPdfMarriageWith": "Menikah dengan {name}",
   "@bejelujorPdfMarriageWith": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bejelujorKinSpouse": "Pasangan: {name}",
@@ -5227,6 +5287,8 @@
   "placeEmptyTitle": "Belum ada destinasi",
   "placeEmptyBody": "Konten wisata dan kuliner sedang disiapkan. Balik lagi nanti ya.",
   "cuisineListTitle": "Kuliner",
+  "cuisineListSubtitle": "Makanan khas Sambas untuk dicoba bersama",
+  "cuisineHeroSemantics": "Ilustrasi keluarga menyantap makanan khas di tepi sungai",
   "cuisineListSearchHint": "Cari kuliner...",
   "cuisineListNoMatch": "Belum ada kuliner yang cocok.",
   "cuisineListEmptyTitle": "Belum ada kuliner",
@@ -6248,6 +6310,8 @@
   },
   "eventListTitle": "Acara",
   "@eventListTitle": {},
+  "eventListSubtitle": "Festival, pameran, dan kegiatan di Sambas",
+  "eventHeroSemantics": "Ilustrasi keluarga menonton festival budaya di tepi sungai",
   "eventListSearch": "Cari acara",
   "@eventListSearch": {},
   "eventListRetry": "Coba lagi",
@@ -8348,7 +8412,15 @@
   "@chatMessageCopied": {
     "description": "Toast setelah teks pesan chat disalin"
   },
-  "chatConnectionFailed": "Koneksi terputus. Coba lagi ya.",
+
+  "chatReactionLoginFirst": "Masuk dulu untuk bereaksi",
+  "@chatReactionLoginFirst": {
+    "description": "Toast guest saat react di chat publik"
+  },
+  "chatReactionFailed": "Reaksi belum tersimpan, coba lagi",
+  "@chatReactionFailed": {
+    "description": "Toast gagal PUT/DELETE reaksi chat"
+  },  "chatConnectionFailed": "Koneksi terputus. Coba lagi ya.",
   "chatServerTimeout": "Server lambat merespons. Coba lagi ya.",
   "settingsGroupExperiments": "Eksperimen",
   "settingsVoiceRoomOptIn": "Voice room",
@@ -8881,6 +8953,7 @@
   "@communityListSubtitle": {
     "description": "Subtitle hero halaman listing komunitas"
   },
+  "communityHeroSemantics": "Ilustrasi warga berkumpul di komunitas Sambas",
   "communityFeaturedSection": "Sorotan",
   "@communityFeaturedSection": {
     "description": "Label kecil baris top 2 komunitas"
@@ -9282,66 +9355,126 @@
   "karyaFormDescriptionHint": "Ceritakan latar belakang, sinopsis, atau catatan karya ini",
   "culinaryFormIngredientsMdHint": "Tulis daftar bahan dalam format Markdown (mis. - Ketan)",
   "contentReportTitle": "Laporkan konten",
-  "@contentReportTitle": { "description": "Judul sheet laporan UGC generik" },
+  "@contentReportTitle": {
+    "description": "Judul sheet laporan UGC generik"
+  },
   "contentReportSubtitle": "Laporanmu ditinjau tim Sambasku. Konten tetap tayang sampai diputuskan.",
-  "@contentReportSubtitle": { "description": "Subjudul sheet laporan UGC generik" },
+  "@contentReportSubtitle": {
+    "description": "Subjudul sheet laporan UGC generik"
+  },
   "contentReportInappropriate": "Tidak pantas",
-  "@contentReportInappropriate": { "description": "Alasan laporan UGC: tidak pantas" },
+  "@contentReportInappropriate": {
+    "description": "Alasan laporan UGC: tidak pantas"
+  },
   "contentReportSexual": "Konten seksual",
-  "@contentReportSexual": { "description": "Alasan laporan UGC: seksual" },
+  "@contentReportSexual": {
+    "description": "Alasan laporan UGC: seksual"
+  },
   "contentReportHarassment": "Pelecehan atau perundungan",
-  "@contentReportHarassment": { "description": "Alasan laporan UGC: pelecehan" },
+  "@contentReportHarassment": {
+    "description": "Alasan laporan UGC: pelecehan"
+  },
   "contentReportHateSpeech": "Ujaran kebencian",
-  "@contentReportHateSpeech": { "description": "Alasan laporan UGC: ujaran kebencian" },
+  "@contentReportHateSpeech": {
+    "description": "Alasan laporan UGC: ujaran kebencian"
+  },
   "contentReportSpam": "Spam",
-  "@contentReportSpam": { "description": "Alasan laporan UGC: spam" },
+  "@contentReportSpam": {
+    "description": "Alasan laporan UGC: spam"
+  },
   "contentReportOther": "Lainnya",
-  "@contentReportOther": { "description": "Alasan laporan UGC: lainnya" },
+  "@contentReportOther": {
+    "description": "Alasan laporan UGC: lainnya"
+  },
   "contentReportSent": "Terima kasih, laporanmu sudah kami terima",
-  "@contentReportSent": { "description": "Toast sukses kirim laporan UGC" },
+  "@contentReportSent": {
+    "description": "Toast sukses kirim laporan UGC"
+  },
   "contentReportLoginFirst": "Masuk dulu ya untuk melaporkan konten",
-  "@contentReportLoginFirst": { "description": "Toast wajib login sebelum lapor UGC" },
+  "@contentReportLoginFirst": {
+    "description": "Toast wajib login sebelum lapor UGC"
+  },
   "contentReportFailed": "Gagal mengirim laporan",
-  "@contentReportFailed": { "description": "Error generik submit laporan UGC" },
+  "@contentReportFailed": {
+    "description": "Error generik submit laporan UGC"
+  },
   "contentReportAction": "Laporkan",
-  "@contentReportAction": { "description": "Semantics/label aksi laporkan di thread" },
+  "@contentReportAction": {
+    "description": "Semantics/label aksi laporkan di thread"
+  },
   "userBlockConfirmTitle": "Blokir pengguna?",
-  "@userBlockConfirmTitle": { "description": "Judul sheet konfirmasi blokir" },
+  "@userBlockConfirmTitle": {
+    "description": "Judul sheet konfirmasi blokir"
+  },
   "userBlockConfirmBody": "{name} tidak lagi muncul di feed dan notifikasi kamu. Mereka tidak diberi tahu.",
   "@userBlockConfirmBody": {
     "description": "Isi sheet konfirmasi blokir",
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "userBlockConfirmAction": "Blokir",
-  "@userBlockConfirmAction": { "description": "Tombol konfirmasi blokir" },
+  "@userBlockConfirmAction": {
+    "description": "Tombol konfirmasi blokir"
+  },
   "userBlockSent": "Pengguna diblokir",
-  "@userBlockSent": { "description": "Toast sukses blokir" },
+  "@userBlockSent": {
+    "description": "Toast sukses blokir"
+  },
   "userBlockLoginFirst": "Masuk dulu ya untuk memblokir pengguna",
-  "@userBlockLoginFirst": { "description": "Toast wajib login sebelum blokir" },
+  "@userBlockLoginFirst": {
+    "description": "Toast wajib login sebelum blokir"
+  },
   "userBlockSelfDenied": "Kamu tidak bisa memblokir akun sendiri",
-  "@userBlockSelfDenied": { "description": "Toast tolak blokir diri sendiri" },
+  "@userBlockSelfDenied": {
+    "description": "Toast tolak blokir diri sendiri"
+  },
   "userBlockFailed": "Gagal memblokir pengguna",
-  "@userBlockFailed": { "description": "Error generik blokir" },
+  "@userBlockFailed": {
+    "description": "Error generik blokir"
+  },
   "userUnblockFailed": "Gagal membuka blokir",
-  "@userUnblockFailed": { "description": "Error generik unblock" },
+  "@userUnblockFailed": {
+    "description": "Error generik unblock"
+  },
   "userBlockListFailed": "Gagal memuat daftar blokir",
-  "@userBlockListFailed": { "description": "Error muat daftar pengguna diblokir" },
+  "@userBlockListFailed": {
+    "description": "Error muat daftar pengguna diblokir"
+  },
   "userBlockAction": "Blokir",
-  "@userBlockAction": { "description": "Semantics/label aksi blokir di thread/profil" },
+  "@userBlockAction": {
+    "description": "Semantics/label aksi blokir di thread/profil"
+  },
   "settingsBlockedUsers": "Pengguna diblokir",
-  "@settingsBlockedUsers": { "description": "Tile pengaturan daftar blokir" },
+  "@settingsBlockedUsers": {
+    "description": "Tile pengaturan daftar blokir"
+  },
   "settingsBlockedUsersTitle": "Pengguna diblokir",
-  "@settingsBlockedUsersTitle": { "description": "Judul halaman daftar blokir" },
+  "@settingsBlockedUsersTitle": {
+    "description": "Judul halaman daftar blokir"
+  },
   "settingsBlockedUsersEmpty": "Belum ada pengguna yang kamu blokir",
-  "@settingsBlockedUsersEmpty": { "description": "Empty state daftar blokir" },
+  "@settingsBlockedUsersEmpty": {
+    "description": "Empty state daftar blokir"
+  },
   "settingsBlockedUsersUnblock": "Buka blokir",
-  "@settingsBlockedUsersUnblock": { "description": "Tombol unblock di daftar" },
+  "@settingsBlockedUsersUnblock": {
+    "description": "Tombol unblock di daftar"
+  },
   "settingsBlockedUsersUnblocked": "Blokir dibuka",
-  "@settingsBlockedUsersUnblocked": { "description": "Toast sukses unblock" },
+  "@settingsBlockedUsersUnblocked": {
+    "description": "Toast sukses unblock"
+  },
   "settingsGroupSafety": "Keamanan",
-  "@settingsGroupSafety": { "description": "Label grup pengaturan keamanan/blokir" },
+  "@settingsGroupSafety": {
+    "description": "Label grup pengaturan keamanan/blokir"
+  },
   "blockedAuthorPlaceholder": "Konten dari pengguna yang kamu blokir",
-  "@blockedAuthorPlaceholder": { "description": "Placeholder baris thread/feed penulis diblokir" },
+  "@blockedAuthorPlaceholder": {
+    "description": "Placeholder baris thread/feed penulis diblokir"
+  },
   "voiceKickedDenied": "Kamu baru saja dikeluarkan dari voice. Coba lagi nanti ya.",
   "@voiceKickedDenied": {
     "description": "Gagal join karena deny remint setelah kick (~15 menit)"
@@ -9362,7 +9495,9 @@
   "@voiceModKickConfirmBody": {
     "description": "Isi sheet konfirmasi kick voice",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "voiceModKickConfirm": "Keluarkan",
@@ -9409,7 +9544,7 @@
   "@voiceParticipantActionsTitle": {
     "description": "Judul sheet aksi peserta voice"
   },
-"tuturAdatChip": "Tutur Adat",
+  "tuturAdatChip": "Tutur Adat",
   "@tuturAdatChip": {
     "description": "Label chip Tutur Adat di ActionChipsRow (Home/Kontribusi)"
   },
@@ -9501,8 +9636,9 @@
   },
   "tuturAdatHeroSubtitle": "Catatan adat, peribahasa, dan idiom Melayu Sambas.",
   "@tuturAdatHeroSubtitle": {
-    "description": "Subtitle glass band hero halaman Tutur Adat"
+    "description": "Subtitle CoverHero halaman Tutur Adat"
   },
+  "tuturAdatHeroSemantics": "Ilustrasi warga menjaga tutur adat Melayu Sambas",
   "tuturAdatChipCatatanBaru": "Tambah\nTuturan",
   "@tuturAdatChipCatatanBaru": {
     "description": "Chip aksi usul entri Tutur Adat baru di hub; pecah 2 baris di kolom 48px"
@@ -9527,7 +9663,9 @@
   "@tuturAdatPhraseSearchPlaceholder": {
     "description": "Placeholder search listing phrase",
     "placeholders": {
-      "type": { "type": "String" }
+      "type": {
+        "type": "String"
+      }
     }
   },
   "tuturAdatPhraseLoadFailed": "Gagal memuat daftar",
@@ -9535,14 +9673,18 @@
   "@tuturAdatPhraseEmptyTitle": {
     "description": "Judul empty state listing phrase",
     "placeholders": {
-      "type": { "type": "String" }
+      "type": {
+        "type": "String"
+      }
     }
   },
   "tuturAdatPhraseEmptyBody": "Belum ada {type} di sini. Kamu bisa mengusulkan yang pertama.",
   "@tuturAdatPhraseEmptyBody": {
     "description": "Body empty state listing phrase",
     "placeholders": {
-      "type": { "type": "String" }
+      "type": {
+        "type": "String"
+      }
     }
   },
   "tuturAdatPhraseLoginContributeBody": "Masuk dulu untuk mengusulkan entri ini.",
@@ -9553,14 +9695,18 @@
   "@tuturAdatPhraseContributeTitle": {
     "description": "Judul form usul phrase generik",
     "placeholders": {
-      "type": { "type": "String" }
+      "type": {
+        "type": "String"
+      }
     }
   },
   "tuturAdatPhraseEntryPlaceholder": "Tulis {type} di sini",
   "@tuturAdatPhraseEntryPlaceholder": {
     "description": "Hint field teks entri phrase",
     "placeholders": {
-      "type": { "type": "String" }
+      "type": {
+        "type": "String"
+      }
     }
   },
   "tuturAdatPhraseMaknaLabel": "Makna",
@@ -9569,40 +9715,113 @@
   "tuturAdatPhraseSubmitting": "Mengirim...",
   "tuturAdatPhraseSubmitSuccess": "Usulan terkirim. Menunggu tinjauan.",
   "tuturAdatPhraseSubmitFailed": "Gagal mengirim usulan. Coba lagi ya.",
-
   "jinyeMuteConfirmTitle": "Bisukan Jinye?",
-  "@jinyeMuteConfirmTitle": { "description": "Judul sheet konfirmasi mute Jinye" },
+  "@jinyeMuteConfirmTitle": {
+    "description": "Judul sheet konfirmasi mute Jinye"
+  },
   "jinyeMuteConfirmBody": "Jinye dari {name} tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.",
   "@jinyeMuteConfirmBody": {
     "description": "Isi sheet konfirmasi mute Jinye",
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "jinyeMuteConfirmAction": "Bisukan Jinye",
-  "@jinyeMuteConfirmAction": { "description": "CTA konfirmasi mute Jinye" },
+  "@jinyeMuteConfirmAction": {
+    "description": "CTA konfirmasi mute Jinye"
+  },
   "jinyeMuteSent": "Jinye author dibisukan",
-  "@jinyeMuteSent": { "description": "Toast sukses mute Jinye" },
+  "@jinyeMuteSent": {
+    "description": "Toast sukses mute Jinye"
+  },
   "jinyeMuteLoginFirst": "Masuk dulu ya untuk membisukan Jinye",
-  "@jinyeMuteLoginFirst": { "description": "Toast wajib login sebelum mute Jinye" },
+  "@jinyeMuteLoginFirst": {
+    "description": "Toast wajib login sebelum mute Jinye"
+  },
   "jinyeMuteSelfDenied": "Kamu tidak bisa membisukan akun sendiri",
-  "@jinyeMuteSelfDenied": { "description": "Toast self-mute ditolak" },
+  "@jinyeMuteSelfDenied": {
+    "description": "Toast self-mute ditolak"
+  },
   "jinyeMuteFailed": "Gagal membisukan Jinye",
-  "@jinyeMuteFailed": { "description": "Toast gagal mute Jinye" },
+  "@jinyeMuteFailed": {
+    "description": "Toast gagal mute Jinye"
+  },
   "jinyeUnmuteFailed": "Gagal membuka bisu Jinye",
-  "@jinyeUnmuteFailed": { "description": "Toast gagal unmute Jinye" },
+  "@jinyeUnmuteFailed": {
+    "description": "Toast gagal unmute Jinye"
+  },
   "jinyeMuteListFailed": "Gagal memuat daftar bisu Jinye",
-  "@jinyeMuteListFailed": { "description": "Error muat list mute Jinye" },
+  "@jinyeMuteListFailed": {
+    "description": "Error muat list mute Jinye"
+  },
   "jinyeMuteAction": "Bisukan Jinye",
-  "@jinyeMuteAction": { "description": "Label tombol mute di detail Jinye" },
+  "@jinyeMuteAction": {
+    "description": "Label tombol mute di detail Jinye"
+  },
   "settingsMutedJinyeUsers": "Jinye dibisukan",
-  "@settingsMutedJinyeUsers": { "description": "Tile pengaturan daftar mute Jinye" },
+  "@settingsMutedJinyeUsers": {
+    "description": "Tile pengaturan daftar mute Jinye"
+  },
   "settingsMutedJinyeUsersTitle": "Jinye dibisukan",
-  "@settingsMutedJinyeUsersTitle": { "description": "Judul halaman daftar mute Jinye" },
+  "@settingsMutedJinyeUsersTitle": {
+    "description": "Judul halaman daftar mute Jinye"
+  },
   "settingsMutedJinyeUsersEmpty": "Belum ada author Jinye yang kamu bisukan",
-  "@settingsMutedJinyeUsersEmpty": { "description": "Empty state daftar mute Jinye" },
+  "@settingsMutedJinyeUsersEmpty": {
+    "description": "Empty state daftar mute Jinye"
+  },
   "settingsMutedJinyeUsersUnmute": "Buka bisu",
-  "@settingsMutedJinyeUsersUnmute": { "description": "Tombol unmute di settings" },
+  "@settingsMutedJinyeUsersUnmute": {
+    "description": "Tombol unmute di settings"
+  },
   "settingsMutedJinyeUsersUnmuted": "Bisu Jinye dibuka",
-  "@settingsMutedJinyeUsersUnmuted": { "description": "Toast sukses unmute Jinye" }
+  "@settingsMutedJinyeUsersUnmuted": {
+    "description": "Toast sukses unmute Jinye"
+  },
+  "pantunReactionLoginFirst": "Masuk dulu untuk bereaksi",
+  "@pantunReactionLoginFirst": {
+    "description": "Toast saat bereaksi pantun tanpa login"
+  },
+  "pantunReactionLongPressHint": "Tahan untuk bereaksi pada pantun ini",
+  "@pantunReactionLongPressHint": {
+    "description": "Semantics long-press reaksi pantun"
+  },
+  "pantunReactionRowHint": "Tahan ❤️ untuk pilih emoji lain",
+  "@pantunReactionRowHint": {
+    "description": "Hint bar reaksi pantun kosong"
+  },
+  "pantunReactionLoveSemantics": "Bereaksi cinta, tahan untuk emoji lain",
+  "@pantunReactionLoveSemantics": {
+    "description": "Semantics tombol love pantun"
+  },
+  "pantunReactionFailed": "Reaksi belum tersimpan, coba lagi",
+  "@pantunReactionFailed": {
+    "description": "Toast gagal simpan reaksi pantun"
+  },
+  "commentReactionLoginFirst": "Masuk dulu untuk bereaksi",
+  "@commentReactionLoginFirst": {
+    "description": "Toast guest sebelum react komentar"
+  },
+  "commentReactionLoveSemantics": "Bereaksi cinta, tahan untuk emoji lain",
+  "@commentReactionLoveSemantics": {
+    "description": "Semantics tombol love reaksi komentar"
+  },
+  "commentReactionFailed": "Reaksi belum tersimpan, coba lagi",
+  "@commentReactionFailed": {
+    "description": "Toast gagal simpan reaksi komentar"
+  },
+  "bejelujorRemoteChangesBanner": "Ada perubahan dari anggota lain",
+  "@bejelujorRemoteChangesBanner": {
+    "description": "Banner saat poll rev server lebih baru dari cache lokal."
+  },
+  "bejelujorRemoteChangesHint": "Ketuk Muat ulang untuk menarik perubahan terbaru.",
+  "@bejelujorRemoteChangesHint": {
+    "description": "Subtitle banner remote changes."
+  },
+  "bejelujorRemoteChangesReload": "Muat ulang",
+  "@bejelujorRemoteChangesReload": {
+    "description": "CTA banner remote changes: pull+flush."
+  }
 }

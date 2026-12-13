@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../core/network/network_providers.dart';
+import '../../jinye/domain/jinye_models.dart' show JinyeReactionSummary;
 import '../domain/pantun_models.dart';
 
 class PantunApi {
@@ -257,6 +258,49 @@ class PantunApi {
   Future<void> deletePantun(String id) async {
     try {
       await _dio.delete('$_base/$id');
+    } on DioException catch (e) {
+      throw PantunFailure(_messageFrom(e));
+    }
+  }
+
+  String _reactionPath({required String id, String? parentPantunId}) {
+    if (parentPantunId == null) return '$_base/$id/reactions';
+    return '$_base/$parentPantunId/replies/$id/reactions';
+  }
+
+  Future<JinyeReactionSummary> setReaction({
+    required String id,
+    required String kind,
+    String? parentPantunId,
+  }) async {
+    try {
+      final res = await _dio.put<Map<String, dynamic>>(
+        _reactionPath(id: id, parentPantunId: parentPantunId),
+        data: {'kind': kind},
+      );
+      final data = res.data?['data'];
+      if (data is! Map<String, dynamic>) {
+        throw const PantunFailure('Data reaksi tidak lengkap');
+      }
+      return JinyeReactionSummary.fromJson(data);
+    } on DioException catch (e) {
+      throw PantunFailure(_messageFrom(e));
+    }
+  }
+
+  Future<JinyeReactionSummary> clearReaction({
+    required String id,
+    String? parentPantunId,
+  }) async {
+    try {
+      final res = await _dio.delete<Map<String, dynamic>>(
+        _reactionPath(id: id, parentPantunId: parentPantunId),
+      );
+      final data = res.data?['data'];
+      if (data is! Map<String, dynamic>) {
+        throw const PantunFailure('Data reaksi tidak lengkap');
+      }
+      return JinyeReactionSummary.fromJson(data);
     } on DioException catch (e) {
       throw PantunFailure(_messageFrom(e));
     }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/bejelujor/application/bejelujor_go_online.dart';
@@ -12,6 +14,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 class _FakeApi implements BejelujorSyncApi {
   BejelujorSyncException? createError;
   int createRev = 1;
+  bool hangPull = false;
   final List<BejelujorSyncSnapshot> createCalls = [];
   final List<BejelujorPullResult> pullPages = [];
   final List<int> pullSince = [];
@@ -26,8 +29,14 @@ class _FakeApi implements BejelujorSyncApi {
   @override
   Future<BejelujorPullResult> pull(String treeId, {required int since}) async {
     pullSince.add(since);
+    if (hangPull) {
+      return Completer<BejelujorPullResult>().future;
+    }
     return pullPages.removeAt(0);
   }
+
+  @override
+  Future<int> fetchRev(String treeId) => throw UnimplementedError();
 
   @override
   Future<BejelujorPushResult> push(String treeId, List<BejelujorSyncOp> ops) =>
@@ -170,6 +179,7 @@ void main() {
       api.pullPages.add(_emptyPage(1));
 
       await goOnline.run(treeId);
+      await _waitFor(() => api.pullSince.length == 1);
 
       expect(api.createCalls.single.tree['id'], treeId);
       expect(api.createCalls.single.persons, hasLength(1));
@@ -210,6 +220,7 @@ void main() {
       api.pullPages.add(_emptyPage(4));
 
       await goOnline.run(treeId);
+      await _waitFor(() => api.pullSince.length == 1);
 
       expect(await storageModeOf(treeId), 'online');
       expect(api.pullSince, [0]);
@@ -247,4 +258,30 @@ void main() {
       expect(await storageModeOf(treeId), 'local');
     },
   );
+
+  test(
+    'pull macet: mode tetap online dan run selesai tanpa menunggu pull',
+    () async {
+      api.hangPull = true;
+      final timed = BejelujorGoOnline(
+        db: db,
+        api: api,
+        engine: BejelujorSyncEngine(db: db, api: api),
+        pullTimeout: const Duration(milliseconds: 40),
+      );
+
+      await timed.run(treeId).timeout(const Duration(milliseconds: 200));
+
+      expect(await storageModeOf(treeId), 'online');
+      expect(api.createCalls, hasLength(1));
+    },
+  );
+}
+
+Future<void> _waitFor(bool Function() ready) async {
+  for (var i = 0; i < 50; i++) {
+    if (ready()) return;
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+  fail('kondisi tidak terpenuhi');
 }

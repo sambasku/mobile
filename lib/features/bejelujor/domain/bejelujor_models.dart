@@ -8,6 +8,10 @@ import 'bejelujor_storage_mode.dart';
 export 'bejelujor_event_date.dart';
 export 'bejelujor_person_name.dart';
 
+/// Nama placeholder ortu saat tambah saudara tanpa ortu (mobile#467).
+/// Selaras [bejelujorPersonUnknown] di ARB.
+const bejelujorUnknownPersonName = 'Tidak diketahui';
+
 enum BejelujorSex { male, female, unknown }
 
 extension BejelujorSexWire on BejelujorSex {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../data/bejelujor_database.dart';
 import '../data/bejelujor_sync_api.dart';
 import '../data/bejelujor_sync_engine.dart';
@@ -10,6 +12,7 @@ class BejelujorGoOnline {
     required this.api,
     required this.engine,
     this.maxPersons = 2000,
+    this.pullTimeout = const Duration(seconds: 45),
   });
 
   final BejelujorDatabase db;
@@ -18,6 +21,10 @@ class BejelujorGoOnline {
 
   /// Batas orang per snapshot (lihat docs/api/73-api-bejelujor-sync.md).
   final int maxPersons;
+
+  /// Batas tunggu pull awal. Antrean sync / jaringan jelek tidak boleh
+  /// mengunci sheet "Jadikan online" tanpa batas.
+  final Duration pullTimeout;
 
   /// Lempar [BejelujorSyncException] kalau gagal. Caller menampilkan pesannya.
   Future<void> run(String treeId) async {
@@ -39,12 +46,21 @@ class BejelujorGoOnline {
       whereArgs: [treeId],
     );
 
-    // Silsilah sudah online di server. Pull gagal (mis. jaringan) tidak
-    // membatalkan itu; sinkronisasi berikutnya mengulang pull.
+    // Silsilah sudah online di server. Pull di belakang supaya sheet
+    // "Jadikan online" tidak menggantung kalau antrean sync / jaringan macet.
+    // Gagal / timeout tidak membatalkan online; sync berikutnya mengulang.
+    unawaited(_pullBestEffort(treeId));
+  }
+
+  Future<void> _pullBestEffort(String treeId) async {
     try {
-      await engine.pull(treeId);
+      await engine.pull(treeId).timeout(pullTimeout);
     } on BejelujorSyncException {
-      // Sengaja diabaikan, lihat komentar di atas.
+      // Sengaja diabaikan.
+    } on TimeoutException {
+      // Sengaja diabaikan.
+    } catch (_) {
+      // Sengaja diabaikan.
     }
   }
 

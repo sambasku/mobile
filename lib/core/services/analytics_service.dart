@@ -148,7 +148,10 @@ static const localeChosen = 'locale_chosen';
   static const bejelujorPersonProfileOpen = 'bejelujor_person_profile_open';
   static const bejelujorChildReassignCouple =
       'bejelujor_child_reassign_couple';
+  static const bejelujorSiblingAutoParent = 'bejelujor_sibling_auto_parent';
   static const bejelujorSyncManual = 'bejelujor_sync_manual';
+  static const bejelujorRemoteChangesSeen = 'bejelujor_remote_changes_seen';
+  static const bejelujorRemoteReload = 'bejelujor_remote_reload';
 
   static const karyaOpen = 'karya_open';
   static const karyaListOpen = 'karya_list_open';
@@ -167,6 +170,9 @@ static const localeChosen = 'locale_chosen';
   static const jinyeCreateOpen = 'jinye_create_open';
   static const jinyeCreateSubmit = 'jinye_create_submit';
   static const jinyeReact = 'jinye_react';
+  static const pantunReact = 'pantun_react';
+  static const commentReact = 'comment_react';
+  static const commentUnreact = 'comment_unreact';
   /// Komentar dikirim dari footer circle viewer (bukan sheet detail).
   static const jinyeCircleCommentSubmit = 'jinye_circle_comment_submit';
   static const jinyeMute = 'jinye_mute';
@@ -186,6 +192,8 @@ static const localeChosen = 'locale_chosen';
 
   static const chatOpen = 'chat_open';
   static const chatSend = 'chat_send';
+  static const chatReact = 'chat_react';
+  static const chatUnreact = 'chat_unreact';
 }
 
 /// Abstraksi Firebase Analytics. Page/notifier memanggil ini, bukan
@@ -617,6 +625,21 @@ class AnalyticsService {
         params: {'tree_id': treeId},
       );
 
+  Future<void> logBejelujorSiblingAutoParent({required String treeId}) => log(
+        AnalyticsEvents.bejelujorSiblingAutoParent,
+        params: {'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorRemoteChangesSeen({required String treeId}) => log(
+        AnalyticsEvents.bejelujorRemoteChangesSeen,
+        params: {'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorRemoteReload({required String treeId}) => log(
+        AnalyticsEvents.bejelujorRemoteReload,
+        params: {'tree_id': treeId},
+      );
+
   Future<void> logBejelujorSyncManual({required String treeId}) => log(
         AnalyticsEvents.bejelujorSyncManual,
         params: {'tree_id': treeId},
@@ -683,6 +706,29 @@ class AnalyticsService {
         params: {'jinye_id': jinyeId, 'kind': kind},
       );
 
+  Future<void> logPantunReact({
+    required String pantunId,
+    required String kind,
+  }) =>
+      log(
+        AnalyticsEvents.pantunReact,
+        params: {'pantun_id': pantunId, 'kind': kind},
+      );
+
+  Future<void> logCommentReact({
+    required String targetType,
+    required String kind,
+  }) =>
+      log(
+        AnalyticsEvents.commentReact,
+        params: {'target_type': targetType, 'kind': kind},
+      );
+
+  Future<void> logCommentUnreact({required String targetType}) => log(
+        AnalyticsEvents.commentUnreact,
+        params: {'target_type': targetType},
+      );
+
   Future<void> logJinyeCircleCommentSubmit({required String jinyeId}) =>
       log(
         AnalyticsEvents.jinyeCircleCommentSubmit,
@@ -733,4 +779,15 @@ class AnalyticsService {
   Future<void> logChatOpen() => log(AnalyticsEvents.chatOpen);
 
   Future<void> logChatSend() => log(AnalyticsEvents.chatSend);
+
+  Future<void> logChatReact({
+    required String messageId,
+    required String kind,
+  }) =>
+      log(
+        AnalyticsEvents.chatReact,
+        params: {'message_id': messageId, 'kind': kind},
+      );
+
+  Future<void> logChatUnreact() => log(AnalyticsEvents.chatUnreact);
 }

@@ -28,6 +28,7 @@ import '../../../bejelujor/data/bejelujor_providers.dart';
 import '../../../bejelujor/presentation/widgets/bejelujor_logout_pending_sheet.dart';
 import '../../../../core/network/failover/api_host_resolver.dart';
 import '../../../../core/widgets/app_version_label.dart';
+import '../../../../core/widgets/notification_header_action.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
@@ -80,8 +81,6 @@ class ProfilePage extends HookConsumerWidget {
       await ref.read(authStatusProvider.notifier).ensureUsernameForProfile();
     }
 
-    final unread = ref.watch(unreadNotificationCountControllerProvider).value;
-
     // Cover full-bleed + bar aksi melayang: tombol tidak lagi di FHeader
     // terpisah supaya cover bisa tembus ke belakang status bar.
     return ProfileHeroShell(
@@ -91,15 +90,8 @@ class ProfilePage extends HookConsumerWidget {
         ProfileHeaderVariant.hero,
         MediaQuery.sizeOf(context).width,
       ),
-      actions: [
-        if (isAuth)
-          ProfileHeroAction(
-            icon: FLucideIcons.bell,
-            tooltip: l10n.profileNotifications,
-            badgeCount: unread ?? 0,
-            onPress: () => context.push(NotificationRouter.list.path),
-          ),
-      ],
+      // Widget lonceng sama persis tab lain (FHeaderAction + inset 24).
+      headerTrailing: const NotificationHeaderAction(),
       scrollView: authStatus.when(
         loading: () => const ProfileIdentityHeaderSkeleton(
           variant: ProfileHeaderVariant.hero,

@@ -27,10 +27,16 @@ class ExploreMapHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tinggi 0 / negatif: jangan bangun Stack + Positioned.fill (constraints
+    // MISSING → ANR/tombstone di perangkat).
+    if (height <= 0) return const SizedBox.shrink();
+
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    // Gradient/overlay mengecil ikut tinggi hero (landscape pendek).
-    final gradientHeight = (height * 0.45).clamp(64.0, 112.0);
+    // Gradient tidak boleh lebih tinggi dari hero (dulu clamp min 64
+    // padahal minHero explore 48/56 → overflow layout).
+    final gradientHeight = (height * 0.45).clamp(0.0, height);
+    final bottomPad = height < 64 ? 8.0 : 14.0;
 
     return SizedBox(
       height: height,
@@ -46,28 +52,29 @@ class ExploreMapHero extends StatelessWidget {
               onFallbackTap: () => _openPetaAkses(context, mode: 'poster'),
             ),
             // Gradient agar teks overlay terbaca di atas tiles.
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: gradientHeight,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      theme.colors.background.withValues(alpha: 0),
-                      theme.colors.background.withValues(alpha: 0.88),
-                    ],
+            if (gradientHeight > 0)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: gradientHeight,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        theme.colors.background.withValues(alpha: 0),
+                        theme.colors.background.withValues(alpha: 0.88),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
             Positioned(
               left: 16,
               right: 16,
-              bottom: 14,
+              bottom: bottomPad,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,

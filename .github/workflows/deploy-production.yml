@@ -64,6 +64,9 @@ jobs:
       - name: Test Huawei AppGallery uploader
         run: node --test scripts/upload-huawei-appgallery.test.mjs
 
+      - name: Test Play DEX size gate
+        run: node --test scripts/assert-dex-under-limit.test.mjs
+
       - name: Set up JDK 21
         uses: actions/setup-java@v5
         with:
@@ -150,6 +153,11 @@ jobs:
       # Rollout tetap manual di Play Console.
       - name: Assert AAB has no advertising ID permission
         run: node scripts/assert-no-ad-id.mjs
+
+      # Play Product Requirements (Feb 2027): app DEX >10 MB wajib coverage R8 25%.
+      # Gagal di sini sebelum upload draft.
+      - name: Assert AAB DEX under 10 MB
+        run: node scripts/assert-dex-under-limit.mjs build/app/outputs/bundle/productionRelease/app-production-release.aab
 
       - name: Upload draft ke Google Play production
         uses: r0adkll/upload-google-play@v1

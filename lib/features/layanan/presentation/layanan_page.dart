@@ -9,19 +9,26 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/services/analytics_service.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/cover_hero.dart';
+import '../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../shared/widgets/profile_hero_shell.dart';
+import '../../../shared/widgets/profile_identity_header.dart';
+import '../../../shared/widgets/public_browse_list_divider.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
 import '../../explore/domain/entities/region.dart';
 import '../../explore/explore_router.dart';
 import '../../explore/presentation/providers/regions_providers.dart';
+import '../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show OverlapAboveBox, ProfileBarClearanceHeader;
 import '../domain/layanan.dart';
 import '../layanan_router.dart';
 import 'layanan_logo.dart';
 import 'layanan_providers.dart';
-import '../../../shared/widgets/public_browse_list_divider.dart';
 import 'widgets/layanan_filter_sheet.dart';
 
 /// Thumb list, sama dengan baris karya (40, sudut 8).
 const _kCoverSize = 40.0;
+const _layananHeroAsset = 'assets/images/layanan/hero.webp';
 
 class LayananPage extends ConsumerStatefulWidget {
   const LayananPage({super.key});
@@ -35,6 +42,7 @@ class _LayananPageState extends ConsumerState<LayananPage> {
   String? _category;
   String _q = '';
   Timer? _debounce;
+  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -62,6 +70,7 @@ class _LayananPageState extends ConsumerState<LayananPage> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -109,130 +118,186 @@ class _LayananPageState extends ConsumerState<LayananPage> {
     final listAsync = ref.watch(layananBrowseProvider(_query));
     final categoriesAsync = ref.watch(layananCategoriesProvider);
     final regionName = _regionName(kecamatan);
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
-    return FScaffold(
-      childPad: true,
-      header: FHeader.nested(
-        title: Text(l10n.layananTitle),
-        prefixes: [
-          FHeaderAction.back(
-            onPress: () => context.canPop()
-                ? context.pop()
-                : context.go(ExploreRouter.hub.path),
+    return ExcludeSemanticsOnExit(
+      child: FScaffold(
+        childPad: false,
+        child: ProfileHeroShell(
+          showBack: true,
+          onBack: () => context.canPop()
+              ? context.pop()
+              : context.go(ExploreRouter.hub.path),
+          backLabel: l10n.commonBack,
+          coverHeight: ProfileIdentityHeader.coverHeightOf(
+            ProfileHeaderVariant.compact,
+            MediaQuery.sizeOf(context).width,
           ),
-        ],
-        suffixes: [
-          FHeaderAction(
-            icon: Icon(
-              FLucideIcons.listFilter,
-              color: _regionId != null ? theme.colors.primary : null,
+          title: l10n.layananTitle,
+          compactActions: true,
+          actions: [
+            ProfileHeroAction(
+              icon: FLucideIcons.listFilter,
+              tooltip: l10n.layananFilterTitle,
+              onPress: _openFilter,
+              badgeCount: _regionId != null ? 1 : 0,
             ),
-            onPress: _openFilter,
-          ),
-          FHeaderAction(
-            icon: const Icon(FLucideIcons.clipboardList),
-            onPress: () async {
-              final authed =
-                  ref.read(authStatusProvider).value?.isAuth ?? false;
-              if (!authed) {
-                context.push('/login');
-                return;
-              }
-              context.push(LayananRouter.proposals.path);
-            },
-          ),
-          FHeaderAction(icon: const Icon(FLucideIcons.plus), onPress: _propose),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FTextField(
-            control: FTextFieldControl.managed(
-              onChange: (value) => _onSearchChanged(value.text),
+            ProfileHeroAction(
+              icon: FLucideIcons.clipboardList,
+              tooltip: l10n.layananMyProposals,
+              onPress: () async {
+                final authed =
+                    ref.read(authStatusProvider).value?.isAuth ?? false;
+                if (!authed) {
+                  context.push('/login');
+                  return;
+                }
+                context.push(LayananRouter.proposals.path);
+              },
             ),
-            hint: l10n.layananSearchPlaceholder,
-            textInputAction: TextInputAction.search,
-            clearable: (value) => value.text.isNotEmpty,
-            prefixBuilder: (context, style, variants) =>
-                FTextField.prefixIconBuilder(
-                  context,
-                  style,
-                  variants,
-                  const Icon(FLucideIcons.search),
+            ProfileHeroAction(
+              icon: FLucideIcons.plus,
+              tooltip: l10n.layananPropose,
+              onPress: _propose,
+            ),
+          ],
+          scrollView: RefreshIndicator(
+            onRefresh: _reload,
+            child: CustomScrollView(
+              controller: _scroll,
+              physics: const AlwaysScrollableScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
-          ),
-          const Gap(8),
-          if (_regionId != null && regionName != null) ...[
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                FBadge(
-                  variant: FBadgeVariant.secondary,
-                  child: Text(l10n.usahaFilterRegionChip(regionName)),
-                ),
-                GestureDetector(
-                  onTap: _clearRegionFilter,
-                  child: Text(
-                    l10n.usahaFilterClear,
-                    style: theme.typography.body.sm.copyWith(
-                      color: theme.colors.primary,
-                      fontWeight: FontWeight.w600,
+                SliverToBoxAdapter(
+                  child: OverlapAboveBox(
+                    overlap: barOffset,
+                    child: CoverHero(
+                      asset: _layananHeroAsset,
+                      title: l10n.layananTitle,
+                      subtitle: l10n.layananListSubtitle,
+                      semanticLabel: l10n.layananHeroSemantics,
                     ),
                   ),
+                ),
+                if (_regionId != null && regionName != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          FBadge(
+                            variant: FBadgeVariant.secondary,
+                            child: Text(l10n.usahaFilterRegionChip(regionName)),
+                          ),
+                          GestureDetector(
+                            onTap: _clearRegionFilter,
+                            child: Text(
+                              l10n.usahaFilterClear,
+                              style: theme.typography.body.sm.copyWith(
+                                color: theme.colors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: FTextField(
+                      control: FTextFieldControl.managed(
+                        onChange: (value) => _onSearchChanged(value.text),
+                      ),
+                      hint: l10n.layananSearchPlaceholder,
+                      textInputAction: TextInputAction.search,
+                      clearable: (value) => value.text.isNotEmpty,
+                      prefixBuilder: (context, style, variants) =>
+                          FTextField.prefixIconBuilder(
+                            context,
+                            style,
+                            variants,
+                            const Icon(FLucideIcons.search),
+                          ),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    child: _CategoryBar(
+                      categories: categoriesAsync,
+                      selected: _category,
+                      onSelect: (value) => setState(() => _category = value),
+                    ),
+                  ),
+                ),
+                ...listAsync.when(
+                  loading: () => [
+                    const SliverPadding(
+                      padding: EdgeInsets.fromLTRB(12, 8, 12, 16),
+                      sliver: SliverToBoxAdapter(child: _LayananListSkeleton()),
+                    ),
+                  ],
+                  error: (_, _) => [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: Text(l10n.layananLoadFailed)),
+                    ),
+                  ],
+                  data: (items) {
+                    final visible = _category == null
+                        ? items
+                        : items.where((e) => e.category == _category).toList();
+                    final categories = categoriesAsync.value;
+                    if (visible.isEmpty) {
+                      return [
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _EmptyBody(
+                            hasFilter: _regionId != null ||
+                                _category != null ||
+                                _q.trim().isNotEmpty,
+                            onPropose: _propose,
+                          ),
+                        ),
+                      ];
+                    }
+                    return [
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          8,
+                          12,
+                          MediaQuery.paddingOf(context).bottom + 16,
+                        ),
+                        sliver: SliverList.separated(
+                          itemCount: visible.length,
+                          separatorBuilder: (context, _) =>
+                              const PublicBrowseListDivider(),
+                          itemBuilder: (context, i) => _LayananListTile(
+                            item: visible[i],
+                            showCategory: _category == null,
+                            categories: categories,
+                          ),
+                        ),
+                      ),
+                    ];
+                  },
                 ),
               ],
             ),
-            const Gap(8),
-          ],
-          _CategoryBar(
-            categories: categoriesAsync,
-            selected: _category,
-            onSelect: (value) => setState(() => _category = value),
           ),
-          const Gap(8),
-          Expanded(
-            child: listAsync.when(
-              loading: () => const _LayananListSkeleton(),
-              error: (_, _) => Center(child: Text(l10n.layananLoadFailed)),
-              data: (items) {
-                final visible = _category == null
-                    ? items
-                    : items.where((e) => e.category == _category).toList();
-                final categories = categoriesAsync.value;
-                if (visible.isEmpty) {
-                  return _EmptyBody(
-                    hasFilter:
-                        _regionId != null ||
-                        _category != null ||
-                        _q.trim().isNotEmpty,
-                    onPropose: _propose,
-                    onRefresh: _reload,
-                  );
-                }
-                return RefreshIndicator(
-                  onRefresh: _reload,
-                  child: ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.paddingOf(context).bottom,
-                    ),
-                    itemCount: visible.length,
-                    separatorBuilder: (context, _) =>
-                        const PublicBrowseListDivider(),
-                    itemBuilder: (context, i) => _LayananListTile(
-                      item: visible[i],
-                      showCategory: _category == null,
-                      categories: categories,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -408,29 +473,24 @@ class _EmptyBody extends StatelessWidget {
   const _EmptyBody({
     required this.hasFilter,
     required this.onPropose,
-    required this.onRefresh,
   });
 
   final bool hasFilter;
   final VoidCallback onPropose;
-  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Gap(48),
-          Center(
-            child: Icon(
-              FLucideIcons.phone,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
+          Icon(
+            FLucideIcons.phone,
+            size: 40,
+            color: theme.colors.mutedForeground,
           ),
           const Gap(10),
           Text(
@@ -449,12 +509,10 @@ class _EmptyBody extends StatelessWidget {
             ),
           ),
           const Gap(16),
-          Center(
-            child: FButton(
-              variant: FButtonVariant.outline,
-              onPress: onPropose,
-              child: Text(l10n.layananPropose),
-            ),
+          FButton(
+            variant: FButtonVariant.outline,
+            onPress: onPropose,
+            child: Text(l10n.layananPropose),
           ),
         ],
       ),
@@ -469,48 +527,50 @@ class _LayananListSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     return Skeletonizer(
-      child: ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: 6,
-        separatorBuilder: (context, _) => const PublicBrowseListDivider(),
-        itemBuilder: (context, i) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            children: [
-              Bone.square(
-                size: _kCoverSize,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              const Gap(12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Bone.text(
-                      words: i.isEven ? 2 : 3,
-                      style: theme.typography.body.sm.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < 6; i++) ...[
+            if (i > 0) const PublicBrowseListDivider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Bone.square(
+                    size: _kCoverSize,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  const Gap(12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Bone.text(
+                          words: i.isEven ? 2 : 3,
+                          style: theme.typography.body.sm.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const Gap(4),
+                        Bone.text(
+                          words: 2,
+                          style: theme.typography.body.xs.copyWith(
+                            color: theme.colors.mutedForeground,
+                          ),
+                        ),
+                      ],
                     ),
-                    const Gap(4),
-                    Bone.text(
-                      words: 2,
-                      style: theme.typography.body.xs.copyWith(
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  const Gap(8),
+                  Icon(
+                    FLucideIcons.chevronRight,
+                    size: 16,
+                    color: theme.colors.mutedForeground,
+                  ),
+                ],
               ),
-              const Gap(8),
-              Icon(
-                FLucideIcons.chevronRight,
-                size: 16,
-                color: theme.colors.mutedForeground,
-              ),
-            ],
-          ),
-        ),
+            ),
+          ],
+        ],
       ),
     );
   }

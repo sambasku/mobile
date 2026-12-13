@@ -11,8 +11,13 @@ import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/profile_hero_shell.dart';
+import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show OverlapAboveBox, ProfileBarClearanceHeader;
 import '../../domain/encyclopedia.entity.dart';
 import '../../encyclopedia_router.dart';
 import '../providers/encyclopedia_list_providers.dart';
@@ -20,6 +25,7 @@ import '../utils/encyclopedia_auth.dart';
 import '../utils/encyclopedia_back.dart';
 
 const _kCoverSize = 64.0;
+const _encyclopediaHeroAsset = 'assets/images/encyclopedia/hero.webp';
 
 class EncyclopediaArticleListPage extends ConsumerStatefulWidget {
   const EncyclopediaArticleListPage({super.key, this.initialCategoryId});
@@ -108,20 +114,26 @@ class _EncyclopediaArticleListPageState
     final queryKey = _queryKey;
     final listAsync = ref.watch(encyclopediaListProvider(queryKey));
     final categories = ref.watch(encyclopediaCategoriesProvider).value ?? [];
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
     return ExcludeSemanticsOnExit(
       child: FScaffold(
-        childPad: true,
-        header: FHeader.nested(
-          title: Text(l10n.encyclopediaTitle),
-          prefixes: [
-            FHeaderAction.back(
-              onPress: () => encyclopediaPopOrGoExplore(context),
-            ),
-          ],
-          suffixes: [
-            FHeaderAction(
-              icon: const Icon(FLucideIcons.clipboardList),
+        childPad: false,
+        child: ProfileHeroShell(
+          showBack: true,
+          onBack: () => encyclopediaPopOrGoExplore(context),
+          backLabel: l10n.commonBack,
+          coverHeight: ProfileIdentityHeader.coverHeightOf(
+            ProfileHeaderVariant.compact,
+            MediaQuery.sizeOf(context).width,
+          ),
+          title: l10n.encyclopediaTitle,
+          compactActions: true,
+          actions: [
+            ProfileHeroAction(
+              icon: FLucideIcons.clipboardList,
+              tooltip: l10n.encyclopediaMyContributionsTitle,
               onPress: () async {
                 final ok = await ensureEncyclopediaAuth(
                   context,
@@ -132,8 +144,9 @@ class _EncyclopediaArticleListPageState
                 context.push(EncyclopediaRouter.myContributions.path);
               },
             ),
-            FHeaderAction(
-              icon: const Icon(FLucideIcons.plus),
+            ProfileHeroAction(
+              icon: FLucideIcons.plus,
+              tooltip: l10n.encyclopediaContributeTitle,
               onPress: () async {
                 final ok = await ensureEncyclopediaAuth(
                   context,
@@ -145,96 +158,134 @@ class _EncyclopediaArticleListPageState
               },
             ),
           ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FTextField(
-              control: FTextFieldControl.managed(
-                onChange: (value) => _onSearchChanged(value.text),
-              ),
-              hint: l10n.encyclopediaSearchPlaceholder,
-              textInputAction: TextInputAction.search,
-              clearable: (value) => value.text.isNotEmpty,
-              prefixBuilder: (context, style, variants) =>
-                  FTextField.prefixIconBuilder(
-                    context,
-                    style,
-                    variants,
-                    const Icon(FLucideIcons.search),
-                  ),
-            ),
-            const Gap(8),
-            if (categories.isNotEmpty) ...[
-              _CategoryBar(
-                categories: categories,
-                selectedId: _categoryId,
-                allLabel: l10n.encyclopediaFilterAll,
-                onSelect: (id) {
-                  setState(() => _categoryId = id);
-                  if (_scroll.hasClients) _scroll.jumpTo(0);
-                },
-              ),
-              const Gap(8),
-            ],
-            Expanded(
-              child: listAsync.when(
-                loading: () => const _SkeletonList(),
-                error: (_, _) => _ErrorBody(
-                  msg: l10n.encyclopediaLoadFailed,
-                  retryLabel: l10n.encyclopediaRetry,
-                  onRetry: _reload,
+          scrollView: RefreshIndicator(
+            onRefresh: _reload,
+            child: CustomScrollView(
+              controller: _scroll,
+              physics: const AlwaysScrollableScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
-                data: (state) {
-                  if (state.items.isEmpty) {
-                    return _EmptyBody(
-                      title: l10n.encyclopediaEmptyTitle,
-                      body: l10n.encyclopediaEmptyBody,
-                      onRefresh: _reload,
-                    );
-                  }
-                  final fillToken = Object.hash(
-                    queryKey,
-                    state.items.length,
-                    state.hasMore,
-                  );
-                  if (state.hasMore && fillToken != _fillToken) {
-                    _fillToken = fillToken;
-                    _scheduleFillCheck();
-                  }
-                  return RefreshIndicator(
-                    onRefresh: _reload,
-                    child: ListView.separated(
-                      controller: _scroll,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      // Tanpa top: FHeader sudah SafeArea; default MediaQuery.top
-                      // bikin celah kosong tinggi di atas scroll.
-                      padding: EdgeInsets.only(
-                        bottom: MediaQuery.paddingOf(context).bottom,
-                      ),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      itemCount:
-                          state.items.length + (state.isLoadingMore ? 1 : 0),
-                      separatorBuilder: (context, _) =>
-                          const PublicBrowseListDivider(),
-                      itemBuilder: (context, i) {
-                        if (i >= state.items.length) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: FCircularProgress(size: .sm),
-                            ),
-                          );
-                        }
-                        return _ArticleListTile(item: state.items[i]);
-                      },
+                SliverToBoxAdapter(
+                  child: OverlapAboveBox(
+                    overlap: barOffset,
+                    child: CoverHero(
+                      asset: _encyclopediaHeroAsset,
+                      title: l10n.encyclopediaTitle,
+                      subtitle: l10n.encyclopediaSubtitle,
+                      semanticLabel: l10n.encyclopediaHeroSemantics,
                     ),
-                  );
-                },
-              ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: FTextField(
+                      control: FTextFieldControl.managed(
+                        onChange: (value) => _onSearchChanged(value.text),
+                      ),
+                      hint: l10n.encyclopediaSearchPlaceholder,
+                      textInputAction: TextInputAction.search,
+                      clearable: (value) => value.text.isNotEmpty,
+                      prefixBuilder: (context, style, variants) =>
+                          FTextField.prefixIconBuilder(
+                            context,
+                            style,
+                            variants,
+                            const Icon(FLucideIcons.search),
+                          ),
+                    ),
+                  ),
+                ),
+                if (categories.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _CategoryBar(
+                        categories: categories,
+                        selectedId: _categoryId,
+                        allLabel: l10n.encyclopediaFilterAll,
+                        onSelect: (id) {
+                          setState(() => _categoryId = id);
+                          if (_scroll.hasClients) _scroll.jumpTo(0);
+                        },
+                      ),
+                    ),
+                  ),
+                ...listAsync.when(
+                  loading: () => [
+                    const SliverPadding(
+                      padding: EdgeInsets.fromLTRB(12, 8, 12, 16),
+                      sliver: SliverToBoxAdapter(child: _SkeletonList()),
+                    ),
+                  ],
+                  error: (_, _) => [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _ErrorBody(
+                        msg: l10n.encyclopediaLoadFailed,
+                        retryLabel: l10n.encyclopediaRetry,
+                        onRetry: _reload,
+                      ),
+                    ),
+                  ],
+                  data: (state) {
+                    if (state.items.isEmpty) {
+                      return [
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _EmptyBody(
+                            title: l10n.encyclopediaEmptyTitle,
+                            body: l10n.encyclopediaEmptyBody,
+                          ),
+                        ),
+                      ];
+                    }
+                    final fillToken = Object.hash(
+                      queryKey,
+                      state.items.length,
+                      state.hasMore,
+                    );
+                    if (state.hasMore && fillToken != _fillToken) {
+                      _fillToken = fillToken;
+                      _scheduleFillCheck();
+                    }
+                    final count =
+                        state.items.length + (state.isLoadingMore ? 1 : 0);
+                    return [
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          8,
+                          12,
+                          MediaQuery.paddingOf(context).bottom + 16,
+                        ),
+                        sliver: SliverList.separated(
+                          itemCount: count,
+                          separatorBuilder: (context, _) =>
+                              const PublicBrowseListDivider(),
+                          itemBuilder: (context, i) {
+                            if (i >= state.items.length) {
+                              return const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                                child: Center(
+                                  child: FCircularProgress(size: .sm),
+                                ),
+                              );
+                            }
+                            return _ArticleListTile(item: state.items[i]);
+                          },
+                        ),
+                      ),
+                    ];
+                  },
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -394,37 +445,36 @@ class _SkeletonList extends StatelessWidget {
             : const Color(0xFFF4F4F5),
         duration: const Duration(milliseconds: 1500),
       ),
-      child: ListView.separated(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom,
-        ),
-        itemCount: 8,
-        separatorBuilder: (context, _) => const PublicBrowseListDivider(),
-        itemBuilder: (_, _) => const Padding(
-          padding: EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Bone(
-                width: _kCoverSize,
-                height: _kCoverSize,
-                borderRadius: BorderRadius.all(Radius.circular(10)),
+      child: Column(
+        children: [
+          for (var i = 0; i < 8; i++) ...[
+            if (i > 0) const PublicBrowseListDivider(),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Bone(
+                    width: _kCoverSize,
+                    height: _kCoverSize,
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                  ),
+                  Gap(12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Bone(width: 200, height: 14),
+                        Gap(6),
+                        Bone(width: 140, height: 12),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              Gap(12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Bone(width: 200, height: 14),
-                    Gap(6),
-                    Bone(width: 140, height: 12),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -434,31 +484,23 @@ class _EmptyBody extends StatelessWidget {
   const _EmptyBody({
     required this.title,
     required this.body,
-    required this.onRefresh,
   });
 
   final String title;
   final String body;
-  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom,
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Gap(48),
-          Center(
-            child: Icon(
-              FLucideIcons.bookOpen,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
+          Icon(
+            FLucideIcons.bookOpen,
+            size: 40,
+            color: theme.colors.mutedForeground,
           ),
           const Gap(10),
           Text(

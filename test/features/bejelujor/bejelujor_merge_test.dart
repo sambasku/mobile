@@ -114,12 +114,12 @@ void main() {
       );
       discardId = discard.id;
 
-      final child = await repo.addRelation(
+      final child = (await repo.addRelation(
         treeId: treeId,
         fromPersonId: discardId,
         role: BejelujorRelationRole.son,
         newPersonName: 'Anak',
-      );
+      )).person;
       childId = child.id;
 
       await repo.upsertPersonEvent(

@@ -8,8 +8,13 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/profile_hero_shell.dart';
+import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../explore/presentation/providers/regions_providers.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show OverlapAboveBox, ProfileBarClearanceHeader;
 import '../../domain/entities/usaha.dart';
 import '../../usaha_router.dart';
 import '../providers/usaha_browse_providers.dart';
@@ -132,167 +137,245 @@ class _UsahaListPageState extends ConsumerState<UsahaListPage> {
     final hasActiveFilter =
         _query.trim().isNotEmpty || _regionId != null || _categoryId != null;
 
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
+
     return ExcludeSemanticsOnExit(
       child: FScaffold(
-        childPad: true,
-        header: FHeader.nested(
-          title: Text(l10n.usahaTitle),
-          prefixes: [
-            FHeaderAction.back(
-              onPress: () =>
-                  context.canPop() ? context.pop() : context.go('/explore'),
-            ),
-          ],
-          suffixes: [
-            FHeaderAction(
-              icon: Icon(
-                FLucideIcons.listFilter,
-                color: _regionId != null
-                    ? context.theme.colors.primary
-                    : null,
-              ),
+        childPad: false,
+        child: ProfileHeroShell(
+          showBack: true,
+          onBack: () =>
+              context.canPop() ? context.pop() : context.go('/explore'),
+          backLabel: l10n.commonBack,
+          coverHeight: ProfileIdentityHeader.coverHeightOf(
+            ProfileHeaderVariant.compact,
+            MediaQuery.sizeOf(context).width,
+          ),
+          title: l10n.usahaTitle,
+          actions: [
+            ProfileHeroAction(
+              icon: FLucideIcons.listFilter,
+              tooltip: l10n.usahaFilterOpen,
               onPress: _openFilter,
+              badgeCount: _regionId != null ? 1 : 0,
             ),
-            FHeaderAction(
-              icon: const Icon(FLucideIcons.clipboardList),
+            ProfileHeroAction(
+              icon: FLucideIcons.clipboardList,
+              tooltip: l10n.usahaProposalsTitle,
               onPress: () => context.push(UsahaRouter.proposals.path),
             ),
-            FHeaderAction(
-              icon: const Icon(FLucideIcons.plus),
+            ProfileHeroAction(
+              icon: FLucideIcons.plus,
+              tooltip: l10n.usahaContributeAction,
               onPress: () => context.push(UsahaRouter.contribute.path),
             ),
           ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FTextField(
-              control: FTextFieldControl.managed(
-                onChange: (value) => _onSearchChanged(value.text),
-              ),
-              hint: l10n.usahaSearchHint,
-              textInputAction: TextInputAction.search,
-              clearable: (value) => value.text.isNotEmpty,
-              prefixBuilder: (context, style, variants) =>
-                  FTextField.prefixIconBuilder(
-                    context,
-                    style,
-                    variants,
-                    const Icon(FLucideIcons.search),
+          compactActions: true,
+          scrollView: RefreshIndicator(
+            onRefresh: _reload,
+            child: CustomScrollView(
+              controller: _scroll,
+              physics: const AlwaysScrollableScrollPhysics(),
+              keyboardDismissBehavior:
+                  ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: ProfileBarClearanceHeader(height: barOffset),
+                ),
+                SliverToBoxAdapter(
+                  child: OverlapAboveBox(
+                    overlap: barOffset,
+                    child: CoverHero(
+                      asset: 'assets/images/usaha/hero.webp',
+                      title: l10n.usahaTitle,
+                      subtitle: l10n.usahaListSubtitle,
+                      semanticLabel: l10n.usahaHeroSemantics,
+                    ),
                   ),
-            ),
-            if (_regionId != null && regionName != null) ...[
-              const Gap(8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  FBadge(
-                    variant: FBadgeVariant.secondary,
-                    child: Text(l10n.usahaFilterRegionChip(regionName)),
-                  ),
-                  GestureDetector(
-                    onTap: _clearRegionFilter,
-                    child: Text(
-                      l10n.usahaFilterClear,
-                      style: context.theme.typography.body.sm.copyWith(
-                        color: context.theme.colors.primary,
-                        fontWeight: FontWeight.w600,
+                ),
+                if (_regionId != null && regionName != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          FBadge(
+                            variant: FBadgeVariant.secondary,
+                            child: Text(
+                              l10n.usahaFilterRegionChip(regionName),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: _clearRegionFilter,
+                            child: Text(
+                              l10n.usahaFilterClear,
+                              style: context.theme.typography.body.sm.copyWith(
+                                color: context.theme.colors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ],
-              ),
-            ],
-            const Gap(8),
-            if (categories.isNotEmpty) ...[
-              _CategoryBar(
-                categories: categories,
-                selectedId: _categoryId,
-                onSelect: (id) {
-                  setState(() => _categoryId = id);
-                  if (_scroll.hasClients) _scroll.jumpTo(0);
-                },
-              ),
-              // Jarak chips -> grid: 4 terlalu mepet (chip punya tinggi
-              // sendiri, grid langsung menempel di bawahnya).
-              const Gap(8),
-            ],
-            Expanded(
-              child: browseAsync.when(
-                loading: () => const _SkeletonGrid(),
-                error: (_, _) => _ErrorBody(onRetry: _reload),
-                data: (page) {
-                  if (page.items.isEmpty) {
-                    return _EmptyBody(
-                      hasQuery: hasActiveFilter,
-                      onRefresh: _reload,
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _UsahaSearchChipsHeader(
+                    searchField: _buildSearchField(l10n),
+                    chips: categories.isEmpty
+                        ? null
+                        : _CategoryBar(
+                            categories: categories,
+                            selectedId: _categoryId,
+                            onSelect: (id) {
+                              setState(() => _categoryId = id);
+                              if (_scroll.hasClients) _scroll.jumpTo(0);
+                            },
+                          ),
+                  ),
+                ),
+                ...browseAsync.when(
+                  loading: () => [
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: _SkeletonGrid(),
+                      ),
+                    ),
+                  ],
+                  error: (_, _) => [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _ErrorBody(onRetry: _reload),
+                    ),
+                  ],
+                  data: (page) {
+                    if (page.items.isEmpty) {
+                      return [
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _EmptyBody(hasQuery: hasActiveFilter),
+                        ),
+                      ];
+                    }
+                    final fillToken = Object.hash(
+                      browseQuery,
+                      page.items.length,
+                      page.hasMore,
                     );
-                  }
-                  final fillToken = Object.hash(
-                    browseQuery,
-                    page.items.length,
-                    page.hasMore,
-                  );
-                  if (page.hasMore && fillToken != _fillToken) {
-                    _fillToken = fillToken;
-                    _scheduleFillCheck();
-                  }
-                  return RefreshIndicator(
-                    onRefresh: _reload,
-                    child: CustomScrollView(
-                      controller: _scroll,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      slivers: [
-                        SliverGrid(
+                    if (page.hasMore && fillToken != _fillToken) {
+                      _fillToken = fillToken;
+                      _scheduleFillCheck();
+                    }
+                    return [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        sliver: SliverGrid(
                           gridDelegate: _usahaGridDelegate,
                           delegate: SliverChildBuilderDelegate(
                             (context, i) => UsahaCard(usaha: page.items[i]),
                             childCount: page.items.length,
                           ),
                         ),
-                        if (page.isLoadingMore)
-                          const SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 16),
-                              child: Center(
-                                child: FCircularProgress(size: .sm),
+                      ),
+                      if (page.isLoadingMore)
+                        const SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Center(
+                              child: FCircularProgress(size: .sm),
+                            ),
+                          ),
+                        ),
+                      if (page.loadMoreFailed)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Center(
+                              child: FButton(
+                                variant: FButtonVariant.outline,
+                                onPress: () => ref
+                                    .read(
+                                      usahaBrowseProvider(
+                                        browseQuery,
+                                      ).notifier,
+                                    )
+                                    .loadMore(),
+                                child: Text(l10n.commonRetry),
                               ),
                             ),
                           ),
-                        if (page.loadMoreFailed)
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Center(
-                                child: FButton(
-                                  variant: FButtonVariant.outline,
-                                  onPress: () => ref
-                                      .read(
-                                        usahaBrowseProvider(
-                                          browseQuery,
-                                        ).notifier,
-                                      )
-                                      .loadMore(),
-                                  child: Text(l10n.commonRetry),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                        ),
+                    ];
+                  },
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _buildSearchField(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+    child: FTextField(
+      control: FTextFieldControl.managed(
+        onChange: (value) => _onSearchChanged(value.text),
+      ),
+      hint: l10n.usahaSearchHint,
+      textInputAction: TextInputAction.search,
+      clearable: (value) => value.text.isNotEmpty,
+      prefixBuilder: (context, style, variants) => FTextField.prefixIconBuilder(
+        context,
+        style,
+        variants,
+        const Icon(FLucideIcons.search),
+      ),
+    ),
+  );
+}
+
+class _UsahaSearchChipsHeader extends SliverPersistentHeaderDelegate {
+  const _UsahaSearchChipsHeader({required this.searchField, this.chips});
+
+  final Widget searchField;
+  final Widget? chips;
+
+  static const double _searchOnly = 60;
+  static const double _withChips = 100;
+
+  @override
+  double get minExtent => chips == null ? _searchOnly : _withChips;
+
+  @override
+  double get maxExtent => minExtent;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    return ColoredBox(
+      color: context.theme.colors.background,
+      child: Column(
+        children: [
+          searchField,
+          if (chips != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: chips!,
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_UsahaSearchChipsHeader oldDelegate) => true;
 }
 
 /// Chip kategori horizontal. "Semua" = tanpa filter.
@@ -360,6 +443,7 @@ class _SkeletonGrid extends StatelessWidget {
         duration: const Duration(milliseconds: 1500),
       ),
       child: GridView.builder(
+        shrinkWrap: true,
         padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: _usahaGridDelegate,
@@ -387,27 +471,23 @@ class _SkeletonGrid extends StatelessWidget {
 }
 
 class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.hasQuery, required this.onRefresh});
+  const _EmptyBody({required this.hasQuery});
 
   final bool hasQuery;
-  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Gap(48),
-          Center(
-            child: Icon(
-              FLucideIcons.store,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
+          Icon(
+            FLucideIcons.store,
+            size: 40,
+            color: theme.colors.mutedForeground,
           ),
           const Gap(10),
           Text(
@@ -426,12 +506,10 @@ class _EmptyBody extends StatelessWidget {
             ),
           ),
           const Gap(16),
-          Center(
-            child: FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push(UsahaRouter.contribute.path),
-              child: Text(l10n.usahaContributeAction),
-            ),
+          FButton(
+            variant: FButtonVariant.outline,
+            onPress: () => context.push(UsahaRouter.contribute.path),
+            child: Text(l10n.usahaContributeAction),
           ),
         ],
       ),

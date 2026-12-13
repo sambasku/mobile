@@ -1,0 +1,83 @@
+name: Play memory vitals (weekly)
+
+# Quality gate Play Product Requirements (memory / bitmap P90).
+# Cron Senin 01:00 UTC (= 08:00 WIB). Juga bisa dijalankan manual.
+# Secret: PLAY_STORE_SERVICE_ACCOUNT_JSON (org atau repo) dengan izin
+# View app information + API Google Play Developer Reporting enabled.
+#
+# Exit script:
+#   0 PASS, 2 FAIL (P90 di atas ambang), 3 NO_DATA
+# Job merah pada FAIL / NO_DATA supaya kontrol kualitas terlihat.
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PLAY_PACKAGE_NAME: com.iamutaki.sambasku
+  PLAY_VITALS_DAYS: "28"
+
+jobs:
+  memory-vitals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Test vitals fetch helpers
+        run: node --test scripts/fetch-play-memory-vitals.test.mjs
+
+      - name: Fetch anon RSS+swap + bitmap P90
+        id: vitals
+        env:
+          PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          PLAY_PACKAGE_NAME: ${{ env.PLAY_PACKAGE_NAME }}
+          PLAY_VITALS_DAYS: ${{ env.PLAY_VITALS_DAYS }}
+        run: |
+          set -uo pipefail
+          if [ -z "${PLAY_STORE_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "PLAY_STORE_SERVICE_ACCOUNT_JSON empty (cek org/repo secret + akses ke repo mobile)" >&2
+            exit 1
+          fi
+          set +e
+          node scripts/fetch-play-memory-vitals.mjs | tee vitals-report.json
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ -f vitals-report.json ]; then
+            echo "### Play memory vitals" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            node -e '
+              const fs = require("fs");
+              const j = JSON.parse(fs.readFileSync("vitals-report.json", "utf8"));
+              const s = j.summary || {};
+              console.log("| Field | Value |");
+              console.log("| --- | --- |");
+              console.log(`| Package | ${j.packageName} |`);
+              console.log(`| Window days | ${j.days} |`);
+              console.log(`| Anon P90 max (MiB) | ${s.anonP90MaxMb ?? "-"} |`);
+              console.log(`| Anon P90 latest (MiB) | ${s.anonP90LatestMb ?? "-"} |`);
+              console.log(`| Bitmap P90 max (MiB) | ${s.bitmapP90MaxMb ?? "-"} |`);
+              console.log(`| vs 4GB FG (2048 MiB) | **${s.overallVs4gFg ?? "-"}** |`);
+            ' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
+      - name: Upload vitals JSON artifact
+        if: always() && hashFiles('vitals-report.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: play-memory-vitals
+          path: vitals-report.json
+          if-no-files-found: ignore
+          retention-days: 90

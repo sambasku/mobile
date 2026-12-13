@@ -11,7 +11,7 @@ import '../../../../core/models/external_link.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/header_action_icon.dart';
-import '../../../../core/widgets/theme_toggle_header_action.dart';
+import '../../../../core/widgets/notification_header_action.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/auth_router.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -314,37 +314,32 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
 
     return Column(
       children: [
-        FHeader(
-          title: const BrandWordmark(),
-          suffixes: [
-            FHeaderAction(
-              icon: const Icon(
-                FLucideIcons.refreshCw,
-                size: kHeaderActionIconSize,
-              ),
-              onPress: () {
-                ref.invalidate(balehoBoardProvider(1));
-                ref.invalidate(balehoBoardProvider(2));
-              },
-            ),
-            if (BalehoRouter.bookingAvailable)
-              FHeaderAction(
-                icon: const Icon(
-                  FLucideIcons.clipboardList,
-                  size: kHeaderActionIconSize,
+        // Horizontal 12 sama Home/Explore/Activity: FHeader tema juga pad 12,
+        // tanpa ini lonceng Baleho lebih ke tepi (loncat saat ganti tab).
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: FHeader(
+            title: const BrandWordmark(),
+            suffixes: [
+              if (BalehoRouter.bookingAvailable)
+                FHeaderAction(
+                  icon: const Icon(
+                    FLucideIcons.clipboardList,
+                    size: kHeaderActionIconSize,
+                  ),
+                  onPress: () {
+                    final authed =
+                        ref.read(authStatusProvider).value?.isAuth ?? false;
+                    if (!authed) {
+                      context.push(AuthRouter.login.path);
+                      return;
+                    }
+                    context.push(BalehoRouter.history.path);
+                  },
                 ),
-                onPress: () {
-                  final authed =
-                      ref.read(authStatusProvider).value?.isAuth ?? false;
-                  if (!authed) {
-                    context.push(AuthRouter.login.path);
-                    return;
-                  }
-                  context.push(BalehoRouter.history.path);
-                },
-              ),
-            const ThemeToggleHeaderAction(),
-          ],
+              const NotificationHeaderAction(),
+            ],
+          ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),

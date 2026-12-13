@@ -22,10 +22,14 @@ class _FakeSyncApi implements BejelujorSyncApi {
   final List<List<BejelujorSyncOp>> pushCalls = [];
   BejelujorPushResult Function(List<BejelujorSyncOp> ops) onPush = (ops) =>
       BejelujorPushResult(
-        rev: 99,
+        // rev 0 = tidak naik (tes flush sederhana tanpa pull lanjutan).
+        rev: 0,
         applied: [for (final o in ops) o.opId],
         rejected: const [],
       );
+
+  int? fetchRevValue;
+  BejelujorSyncException? fetchRevError;
 
   @override
   Future<BejelujorPullResult> pull(String treeId, {required int since}) async {
@@ -33,6 +37,12 @@ class _FakeSyncApi implements BejelujorSyncApi {
     if (pullGate != null) await pullGate;
     if (pullError != null) throw pullError!;
     return pullPages.removeAt(0);
+  }
+
+  @override
+  Future<int> fetchRev(String treeId) async {
+    if (fetchRevError != null) throw fetchRevError!;
+    return fetchRevValue ?? 0;
   }
 
   @override
@@ -304,6 +314,36 @@ void main() {
     );
   });
 
+  group('hasRemoteChanges', () {
+    test('true kalau fetchRev lebih besar dari remote_rev lokal', () async {
+      await seedOnlineTree();
+      await db.raw.update(
+        'trees',
+        {'remote_rev': 3},
+        where: 'id = ?',
+        whereArgs: [treeId],
+      );
+      api.fetchRevValue = 5;
+
+      expect(await engine.hasRemoteChanges(treeId), isTrue);
+    });
+
+    test('false kalau fetchRev sama atau error jaringan', () async {
+      await seedOnlineTree();
+      await db.raw.update(
+        'trees',
+        {'remote_rev': 4},
+        where: 'id = ?',
+        whereArgs: [treeId],
+      );
+      api.fetchRevValue = 4;
+      expect(await engine.hasRemoteChanges(treeId), isFalse);
+
+      api.fetchRevError = BejelujorSyncException('NETWORK');
+      expect(await engine.hasRemoteChanges(treeId), isFalse);
+    });
+  });
+
   group('flush', () {
     test('op ditolak hilang dari outbox dan tree di-pull ulang', () async {
       await seedOnlineTree();
@@ -349,6 +389,28 @@ void main() {
 
       expect(api.pushCalls.map((ops) => ops.length), [200, 1]);
       expect(await outbox(), isEmpty);
+    });
+
+    test('flush yang naikkan rev lalu pull supaya remote_rev ikut', () async {
+      await seedOnlineTree();
+      await renamePakA('Pak B');
+      api.onPush = (ops) => BejelujorPushResult(
+        rev: 4,
+        applied: [for (final o in ops) o.opId],
+        rejected: const [],
+      );
+      api.pullPages.add(_page(rev: 4, persons: [_person(pakA, 'Pak B')]));
+
+      await engine.flush(treeId);
+
+      expect(await outbox(), isEmpty);
+      expect(api.pullCalls, isNotEmpty);
+      final tree = (await db.raw.query(
+        'trees',
+        where: 'id = ?',
+        whereArgs: [treeId],
+      )).single;
+      expect(tree['remote_rev'], 4);
     });
   });
 

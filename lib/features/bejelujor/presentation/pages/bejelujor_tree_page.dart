@@ -63,6 +63,7 @@ class BejelujorTreePage extends HookConsumerWidget {
     final focusPersonRequest = useMemoized(() => ValueNotifier<String?>(null));
     final canvasSelectedPersonId = useState<String?>(null);
     final conflictItems = useState<List<BejelujorPushConflict>?>(null);
+    final remoteChanges = useState(false);
     final graphAsync = ref.watch(bejelujorGraphProvider(treeId));
     final syncStatus = ref.watch(bejelujorSyncStatusProvider(treeId));
     final isOnline =
@@ -95,6 +96,41 @@ class BejelujorTreePage extends HookConsumerWidget {
         }),
       );
       return () => sub?.cancel();
+    }, [treeId, isOnline]);
+
+    // Poll rev server (bukan realtime): banner bila peer sudah push.
+    useEffect(() {
+      if (!isOnline) {
+        remoteChanges.value = false;
+        return null;
+      }
+      var cancelled = false;
+      var seenLogged = false;
+
+      Future<void> check() async {
+        final engine = await ref.read(bejelujorSyncEngineProvider.future);
+        if (cancelled || engine.isSyncing(treeId)) return;
+        final ahead = await engine.hasRemoteChanges(treeId);
+        if (cancelled) return;
+        if (ahead && !remoteChanges.value && !seenLogged) {
+          seenLogged = true;
+          unawaited(
+            AnalyticsService.instance.logBejelujorRemoteChangesSeen(
+              treeId: treeId,
+            ),
+          );
+        }
+        remoteChanges.value = ahead;
+      }
+
+      unawaited(check());
+      final timer = Timer.periodic(const Duration(seconds: 20), (_) {
+        unawaited(check());
+      });
+      return () {
+        cancelled = true;
+        timer.cancel();
+      };
     }, [treeId, isOnline]);
 
     final overlayDark = Theme.of(context).brightness == Brightness.dark;
@@ -269,9 +305,40 @@ class BejelujorTreePage extends HookConsumerWidget {
                       ),
                     ),
                   ),
-                if (conflictItems.value case final conflicts?)
+                if (remoteChanges.value)
                   Positioned(
                     top: listTop + 36,
+                    left: 12,
+                    right: 12,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: FTile(
+                        title: Text(l10n.bejelujorRemoteChangesBanner),
+                        subtitle: Text(l10n.bejelujorRemoteChangesHint),
+                        onPress: () => unawaited(
+                          _reloadRemoteChanges(
+                            context,
+                            ref,
+                            remoteChanges,
+                          ),
+                        ),
+                        suffix: FButton(
+                          variant: FButtonVariant.outline,
+                          onPress: () => unawaited(
+                            _reloadRemoteChanges(
+                              context,
+                              ref,
+                              remoteChanges,
+                            ),
+                          ),
+                          child: Text(l10n.bejelujorRemoteChangesReload),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (conflictItems.value case final conflicts?)
+                  Positioned(
+                    top: listTop + (remoteChanges.value ? 108 : 36),
                     left: 12,
                     right: 12,
                     child: Material(
@@ -404,6 +471,29 @@ class BejelujorTreePage extends HookConsumerWidget {
       );
       return;
     }
+    ref.invalidate(bejelujorGraphProvider(treeId));
+  }
+
+  Future<void> _reloadRemoteChanges(
+    BuildContext context,
+    WidgetRef ref,
+    ValueNotifier<bool> remoteChanges,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    unawaited(
+      AnalyticsService.instance.logBejelujorRemoteReload(treeId: treeId),
+    );
+    final engine = await ref.read(bejelujorSyncEngineProvider.future);
+    final code = await engine.syncNowForUi(treeId);
+    if (code != null) {
+      if (!context.mounted) return;
+      await showAppErrorSheet(
+        context,
+        message: bejelujorSyncErrorMessage(l10n, code),
+      );
+      return;
+    }
+    remoteChanges.value = false;
     ref.invalidate(bejelujorGraphProvider(treeId));
   }
 

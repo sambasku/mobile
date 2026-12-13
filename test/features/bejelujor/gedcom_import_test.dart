@@ -172,13 +172,13 @@ void main() {
         dateText: '2 FEB 1980',
         place: 'Sambas',
       );
-      final wife = await repo.addRelation(
+      final wife = (await repo.addRelation(
         treeId: source.id,
         fromPersonId: husband.id,
         role: BejelujorRelationRole.wife,
         newPersonName: 'Ani',
         newPersonSex: BejelujorSex.female,
-      );
+      )).person;
       await repo.setCoupleMarriage(
         treeId: source.id,
         personA: husband.id,
@@ -374,13 +374,13 @@ void main() {
         firstPersonSex: BejelujorSex.male,
       );
       final husband = (await repo.loadGraph(source.id)).persons.single;
-      final wife = await repo.addRelation(
+      final wife = (await repo.addRelation(
         treeId: source.id,
         fromPersonId: husband.id,
         role: BejelujorRelationRole.wife,
         newPersonName: 'Ani',
         newPersonSex: BejelujorSex.female,
-      );
+      )).person;
       await repo.setCoupleDivorced(
         treeId: source.id,
         personA: husband.id,

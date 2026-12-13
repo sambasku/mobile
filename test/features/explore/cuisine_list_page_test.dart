@@ -48,8 +48,9 @@ void main() {
   ) async {
     await _pump(tester);
 
-    expect(find.byType(GridView), findsOneWidget);
-    final grid = tester.widget<GridView>(find.byType(GridView));
+    // Konten pakai SliverGrid di CustomScrollView (GridView hanya skeleton).
+    expect(find.byType(SliverGrid), findsOneWidget);
+    final grid = tester.widget<SliverGrid>(find.byType(SliverGrid));
     expect(
       (grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
           .crossAxisCount,

@@ -8,9 +8,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/cover_hero.dart';
+import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/profile_hero_shell.dart';
+import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../explore/explore_router.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show OverlapAboveBox, ProfileBarClearanceHeader;
 import '../../karya_router.dart';
 import '../../domain/karya.dart';
 import '../karya_providers.dart';
@@ -18,6 +24,8 @@ import '../widgets/karya_book_poster_tile.dart';
 import '../widgets/karya_cover_thumb.dart';
 import '../widgets/karya_film_poster_tile.dart';
 import '../widgets/karya_music_track_tile.dart';
+
+const _karyaHeroAsset = 'assets/images/karya/hero.webp';
 
 class KaryaListPage extends ConsumerStatefulWidget {
   const KaryaListPage({super.key});
@@ -30,6 +38,7 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
   String? _kind;
   String _q = '';
   Timer? _debounce;
+  final _scroll = ScrollController();
 
   KaryaBrowseQuery get _query => KaryaBrowseQuery(
         kind: _kind,
@@ -48,6 +57,7 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -125,105 +135,157 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final listAsync = ref.watch(karyaBrowseProvider(_query));
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
-    return FScaffold(
-      childPad: true,
-      header: FHeader.nested(
-        title: Text(l10n.karyaTitle),
-        prefixes: [
-          FHeaderAction.back(
-            onPress: () => context.canPop()
-                ? context.pop()
-                : context.go(ExploreRouter.hub.path),
+    return ExcludeSemanticsOnExit(
+      child: FScaffold(
+        childPad: false,
+        child: ProfileHeroShell(
+          showBack: true,
+          onBack: () => context.canPop()
+              ? context.pop()
+              : context.go(ExploreRouter.hub.path),
+          backLabel: l10n.commonBack,
+          coverHeight: ProfileIdentityHeader.coverHeightOf(
+            ProfileHeaderVariant.compact,
+            MediaQuery.sizeOf(context).width,
           ),
-        ],
-          suffixes: [
-            FHeaderAction(
-              icon: const Icon(FLucideIcons.clipboardList),
-            onPress: () async {
-              final authed =
-                  ref.read(authStatusProvider).value?.isAuth ?? false;
-              if (!authed) {
-                context.push('/login');
-                return;
-              }
-              context.push(KaryaRouter.proposals.path);
-            },
-          ),
-          FHeaderAction(
-            icon: const Icon(FLucideIcons.plus),
-            onPress: _propose,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FTextField(
-            control: FTextFieldControl.managed(
-              onChange: (value) => _onSearchChanged(value.text),
-            ),
-            hint: l10n.karyaSearchPlaceholder,
-            textInputAction: TextInputAction.search,
-            clearable: (value) => value.text.isNotEmpty,
-            prefixBuilder: (context, style, variants) =>
-                FTextField.prefixIconBuilder(
-                  context,
-                  style,
-                  variants,
-                  const Icon(FLucideIcons.search),
-                ),
-          ),
-          const Gap(8),
-          _KindBar(
-            selected: _kind,
-            onSelect: (value) => setState(() => _kind = value),
-          ),
-          const Gap(8),
-          Expanded(
-            child: listAsync.when(
-              loading: () => const Center(child: FCircularProgress()),
-              error: (_, _) => Center(child: Text(l10n.karyaLoadFailed)),
-              data: (items) {
-                if (items.isEmpty) {
-                  return _EmptyBody(
-                    hasFilter: _kind != null || _q.trim().isNotEmpty,
-                    onPropose: _propose,
-                    onRefresh: _reload,
-                  );
+          title: l10n.karyaTitle,
+          compactActions: true,
+          actions: [
+            ProfileHeroAction(
+              icon: FLucideIcons.clipboardList,
+              tooltip: l10n.karyaProposalsTitle,
+              onPress: () async {
+                final authed =
+                    ref.read(authStatusProvider).value?.isAuth ?? false;
+                if (!authed) {
+                  context.push('/login');
+                  return;
                 }
-                return RefreshIndicator(
-                  onRefresh: _reload,
-                  child: ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.paddingOf(context).bottom,
-                    ),
-                    itemCount: items.length,
-                    separatorBuilder: (context, _) =>
-                        const PublicBrowseListDivider(),
-                    itemBuilder: (context, i) {
-                      final item = items[i];
-                      if (_kind == 'music' && item.isMusic) {
-                        return KaryaMusicTrackTile(item: item);
-                      }
-                      if (_kind == 'film' && item.isFilm) {
-                        return KaryaFilmPosterTile(item: item);
-                      }
-                      if (_kind == 'book' && item.isBook) {
-                        return KaryaBookPosterTile(item: item);
-                      }
-                      return _KaryaListTile(
-                        item: item,
-                        showKind: _kind == null,
-                      );
-                    },
-                  ),
-                );
+                context.push(KaryaRouter.proposals.path);
               },
             ),
+            ProfileHeroAction(
+              icon: FLucideIcons.plus,
+              tooltip: l10n.karyaContribute,
+              onPress: _propose,
+            ),
+          ],
+          scrollView: RefreshIndicator(
+            onRefresh: _reload,
+            child: CustomScrollView(
+              controller: _scroll,
+              physics: const AlwaysScrollableScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: ProfileBarClearanceHeader(height: barOffset),
+                ),
+                SliverToBoxAdapter(
+                  child: OverlapAboveBox(
+                    overlap: barOffset,
+                    child: CoverHero(
+                      asset: _karyaHeroAsset,
+                      title: l10n.karyaTitle,
+                      subtitle: l10n.karyaListSubtitle,
+                      semanticLabel: l10n.karyaHeroSemantics,
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: FTextField(
+                      control: FTextFieldControl.managed(
+                        onChange: (value) => _onSearchChanged(value.text),
+                      ),
+                      hint: l10n.karyaSearchPlaceholder,
+                      textInputAction: TextInputAction.search,
+                      clearable: (value) => value.text.isNotEmpty,
+                      prefixBuilder: (context, style, variants) =>
+                          FTextField.prefixIconBuilder(
+                            context,
+                            style,
+                            variants,
+                            const Icon(FLucideIcons.search),
+                          ),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    child: _KindBar(
+                      selected: _kind,
+                      onSelect: (value) => setState(() => _kind = value),
+                    ),
+                  ),
+                ),
+                ...listAsync.when(
+                  loading: () => [
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: FCircularProgress()),
+                    ),
+                  ],
+                  error: (_, _) => [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: Text(l10n.karyaLoadFailed)),
+                    ),
+                  ],
+                  data: (items) {
+                    if (items.isEmpty) {
+                      return [
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _EmptyBody(
+                            hasFilter: _kind != null || _q.trim().isNotEmpty,
+                            onPropose: _propose,
+                          ),
+                        ),
+                      ];
+                    }
+                    return [
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          8,
+                          12,
+                          MediaQuery.paddingOf(context).bottom + 16,
+                        ),
+                        sliver: SliverList.separated(
+                          itemCount: items.length,
+                          separatorBuilder: (context, _) =>
+                              const PublicBrowseListDivider(),
+                          itemBuilder: (context, i) {
+                            final item = items[i];
+                            if (_kind == 'music' && item.isMusic) {
+                              return KaryaMusicTrackTile(item: item);
+                            }
+                            if (_kind == 'film' && item.isFilm) {
+                              return KaryaFilmPosterTile(item: item);
+                            }
+                            if (_kind == 'book' && item.isBook) {
+                              return KaryaBookPosterTile(item: item);
+                            }
+                            return _KaryaListTile(
+                              item: item,
+                              showKind: _kind == null,
+                            );
+                          },
+                        ),
+                      ),
+                    ];
+                  },
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -373,29 +435,24 @@ class _EmptyBody extends StatelessWidget {
   const _EmptyBody({
     required this.hasFilter,
     required this.onPropose,
-    required this.onRefresh,
   });
 
   final bool hasFilter;
   final VoidCallback onPropose;
-  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Gap(48),
-          Center(
-            child: Icon(
-              FLucideIcons.clapperboard,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
+          Icon(
+            FLucideIcons.clapperboard,
+            size: 40,
+            color: theme.colors.mutedForeground,
           ),
           const Gap(10),
           Text(
@@ -414,12 +471,10 @@ class _EmptyBody extends StatelessWidget {
             ),
           ),
           const Gap(16),
-          Center(
-            child: FButton(
-              variant: FButtonVariant.outline,
-              onPress: onPropose,
-              child: Text(l10n.karyaContribute),
-            ),
+          FButton(
+            variant: FButtonVariant.outline,
+            onPress: onPropose,
+            child: Text(l10n.karyaContribute),
           ),
         ],
       ),

@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart'
-    show FontWeight, Icon, Locale, MaterialApp, Scaffold, Text, Widget;
+    show FontWeight, Locale, MaterialApp, Scaffold, Text, Widget;
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/core/widgets/verified_badge_icon.dart';
 import 'package:sambasku_mobile/features/entertainment/domain/pantun_models.dart';
 import 'package:sambasku_mobile/features/entertainment/presentation/widgets/pantun_card.dart';
-import 'package:sambasku_mobile/features/entertainment/presentation/widgets/pantun_vote_bar.dart';
-
-Future<String?> _noop(Pantun pantun, int value) async => null;
+import 'package:sambasku_mobile/features/entertainment/presentation/widgets/pantun_reactions_wrap.dart';
+import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
 
 Pantun _pantun({
   String? displayName = 'Bujang Sambas',
@@ -17,6 +17,7 @@ Pantun _pantun({
   bool isVerifier = false,
   String? parentId,
   String scheme = 'ABAB',
+  PantunReactionSummary? reactionSummary,
 }) => Pantun(
   id: 'p1',
   userId: 'u1',
@@ -37,11 +38,16 @@ Pantun _pantun({
   createdAt: DateTime(2026, 10, 25),
   updatedAt: null,
   isVerifier: isVerifier,
+  reactionSummary: reactionSummary,
 );
 
 void main() {
-  Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-    FTheme(
+  Future<void> pump(
+    WidgetTester tester,
+    Widget child, {
+    bool withProviderScope = false,
+  }) {
+    final themed = FTheme(
       data: foruiPalettes['zinc']!.light.touch,
       child: MaterialApp(
         localizationsDelegates: [
@@ -52,11 +58,14 @@ void main() {
         locale: const Locale('id'),
         home: Scaffold(body: child),
       ),
-    ),
-  );
+    );
+    return tester.pumpWidget(
+      withProviderScope ? ProviderScope(child: themed) : themed,
+    );
+  }
 
   testWidgets('handle @username tampil di baris bawah nama', (tester) async {
-    await pump(tester, PantunCard(pantun: _pantun()));
+    await pump(tester, PantunCard(pantun: _pantun(), showReactions: false));
 
     expect(find.text('Bujang Sambas'), findsOneWidget);
     expect(find.text('@bujang_sambas'), findsOneWidget);
@@ -69,45 +78,60 @@ void main() {
   testWidgets('tanpa display name: label = username, handle disembunyikan', (
     tester,
   ) async {
-    await pump(tester, PantunCard(pantun: _pantun(displayName: null)));
+    await pump(
+      tester,
+      PantunCard(pantun: _pantun(displayName: null), showReactions: false),
+    );
 
     expect(find.text('bujang_sambas'), findsOneWidget);
     expect(find.text('@bujang_sambas'), findsNothing);
   });
 
   testWidgets('penulis verifikator: centang tampil', (tester) async {
-    await pump(tester, PantunCard(pantun: _pantun(isVerifier: true)));
+    await pump(
+      tester,
+      PantunCard(pantun: _pantun(isVerifier: true), showReactions: false),
+    );
 
     expect(find.byType(VerifiedBadgeIcon), findsOneWidget);
   });
 
-  testWidgets('tanpa onVoteToggle: bar vote tidak dirender', (tester) async {
-    await pump(tester, PantunCard(pantun: _pantun()));
+  testWidgets('showReactions false: wrap reaksi tidak dirender', (tester) async {
+    await pump(tester, PantunCard(pantun: _pantun(), showReactions: false));
 
-    expect(find.text('0'), findsNothing);
+    expect(find.byType(PantunReactionsWrap), findsNothing);
   });
 
-  testWidgets('dengan onVoteToggle: count vote dirender', (tester) async {
+  testWidgets('dengan reactionSummary: count love dirender', (tester) async {
     await pump(
       tester,
       PantunCard(
-        pantun: _pantun().copyWith(upvotes: 3, downvotes: 1),
-        onVoteToggle: _noop,
+        pantun: _pantun(
+          reactionSummary: const JinyeReactionSummary(
+            countsByKind: {'love': 3, 'haha': 1},
+            total: 4,
+          ),
+        ),
       ),
+      withProviderScope: true,
     );
 
+    expect(find.byType(PantunReactionsWrap), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
   });
 
   testWidgets('badge pola rima tidak ditampilkan', (tester) async {
-    await pump(tester, PantunCard(pantun: _pantun(scheme: 'ABAB')));
+    await pump(
+      tester,
+      PantunCard(pantun: _pantun(scheme: 'ABAB'), showReactions: false),
+    );
 
     expect(find.text('ABAB'), findsNothing);
   });
 
   testWidgets('baris pembayang redup, baris isi tegas', (tester) async {
-    await pump(tester, PantunCard(pantun: _pantun()));
+    await pump(tester, PantunCard(pantun: _pantun(), showReactions: false));
 
     final pembayang = tester.widget<Text>(
       find.text('Pagi hari ke pasar sambas'),
@@ -119,29 +143,24 @@ void main() {
     expect(pembayang.style?.color, isNot(isi.style?.color));
   });
 
-  testWidgets('panah vote tidak menyusut walau kartu punya footer hapus', (
-    tester,
-  ) async {
-    Future<double> voteWidth({required bool withFooter}) async {
-      await pump(
-        tester,
-        PantunCard(
-          pantun: _pantun().copyWith(upvotes: 3, downvotes: 1),
-          onVoteToggle: _noop,
-          footer: withFooter ? PantunActionRow.delete(onDelete: () {}) : null,
+  testWidgets('footer hapus + reaksi: keduanya tetap dirender', (tester) async {
+    await pump(
+      tester,
+      PantunCard(
+        pantun: _pantun(
+          reactionSummary: const JinyeReactionSummary(
+            countsByKind: {'love': 3},
+            total: 3,
+          ),
         ),
-      );
-      return tester.getSize(find.byType(PantunVoteBar)).width;
-    }
+        footer: PantunActionRow.delete(onDelete: () {}),
+      ),
+      withProviderScope: true,
+    );
 
-    final without = await voteWidth(withFooter: false);
-    final withFooter = await voteWidth(withFooter: true);
-
-    // Vote dan footer berbagi satu baris (gaya ThreadMessageRow), tapi
-    // Align memberi constraint longgar - lebar vote tetap natural,
-    // tidak disusutkan Spacer/Flexible seperti versi lama.
-    expect(withFooter, without);
-    expect(tester.widget<Icon>(find.byIcon(FLucideIcons.arrowBigUp)).size, 14);
+    expect(find.byType(PantunReactionsWrap), findsOneWidget);
+    expect(find.byIcon(FLucideIcons.trash), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
   });
 
   testWidgets('footer hapus: ikon trash saja, label lewat Semantics', (
@@ -151,6 +170,7 @@ void main() {
       tester,
       PantunCard(
         pantun: _pantun(),
+        showReactions: false,
         footer: PantunActionRow.delete(onDelete: () {}),
       ),
     );
@@ -176,6 +196,7 @@ void main() {
       tester,
       PantunCard(
         pantun: _pantun(),
+        showReactions: false,
         footer: PantunActionRow.report(onReport: () {}),
       ),
     );

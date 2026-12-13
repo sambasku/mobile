@@ -11,6 +11,7 @@ import '../../../../core/models/external_link.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/floating_overlay_icon_button.dart';
 import '../../data/maps_url_resolve.dart';
 import '../../data/sambas_nominatim.dart';
 import '../../domain/sambas_map_config.dart';
@@ -399,14 +400,16 @@ class _PlacePinPickerPageState extends ConsumerState<PlacePinPickerPage> {
                       ),
                       const Gap(6),
                       // Tombol tempel kecil - clipboard OS (lebih enak di HP
-                      // daripada long-press field).
-                      FButton(
-                        variant: .outline,
-                        onPress: _resolvingUrl ? null : _pasteClipboard,
-                        child: Semantics(
-                          label: l10n.placePinPickerPaste,
-                          child: const Icon(FLucideIcons.clipboardPaste),
+                      // daripada long-press field). Circle (#461) supaya
+                      // familiar sebagai aksi ikon di atas peta.
+                      IconButton(
+                        tooltip: l10n.placePinPickerPaste,
+                        onPressed: _resolvingUrl ? null : _pasteClipboard,
+                        style: floatingOverlayIconButtonStyle(
+                          context,
+                          circle: true,
                         ),
+                        icon: const Icon(FLucideIcons.clipboardPaste, size: 20),
                       ),
                     ],
                   ),

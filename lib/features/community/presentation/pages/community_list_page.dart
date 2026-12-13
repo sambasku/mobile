@@ -13,6 +13,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
     show OverlapAboveBox, ProfileBarClearanceHeader;
+import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../data/community_org_list.dart';
@@ -21,8 +22,7 @@ import '../providers/community_providers.dart';
 
 /// Direktori komunitas / organisasi / perkumpulan di Kabupaten Sambas.
 ///
-/// Struktur ala artikel: hero cover full-bleed (appbar transparan) + search
-/// & chip pinned di bawah bar melayang + top 2 featured di atas grid.
+/// Hero CoverHero (pola pantun) + search & chip pinned + top 2 featured.
 class CommunityListPage extends ConsumerStatefulWidget {
   const CommunityListPage({super.key});
 
@@ -117,8 +117,13 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Hero cover full-bleed di bawah bar melayang.
-                    _Hero(l10n: l10n),
+                    // Hero pola pantun (CoverHero kartu inset).
+                    CoverHero(
+                      asset: 'assets/images/community/hero.webp',
+                      title: l10n.exploreCategoryKomunitas,
+                      subtitle: l10n.communityListSubtitle,
+                      semanticLabel: l10n.communityHeroSemantics,
+                    ),
                     // Top 2 static: Tim Kami + Sponsor Kami. Selalu tampil,
                     // tanpa API / seed.
                     _FeaturedRow(
@@ -221,85 +226,6 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
       ),
     ),
   );
-}
-
-/// Hero cover listing: gambar + gradient gelap + judul & subtitle overlay.
-class _Hero extends StatelessWidget {
-  const _Hero({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final coverHeight = ProfileIdentityHeader.coverHeightOf(
-      ProfileHeaderVariant.compact,
-      MediaQuery.sizeOf(context).width,
-    );
-
-    return SizedBox(
-      height: coverHeight,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset('assets/images/community/hero.webp', fit: BoxFit.cover),
-          // Scrim ringan menyeluruh: cukup untuk ikon bar di atas cover;
-          // kontras teks ditangani band kaca di bawah.
-          const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0.0, 0.4, 1.0],
-                  colors: [
-                    Color(0x40000000),
-                    Color(0x14000000),
-                    Color(0x33000000),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Band kaca full-bleed di dasar hero (radius 0: menyatu cover).
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _GlassBand(
-              bottomRadius: 0,
-              padding: const EdgeInsets.fromLTRB(16, 26, 16, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.exploreCategoryKomunitas,
-                    style: theme.typography.body.lg.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: _GlassBand.foregroundOf(context),
-                      height: 1.2,
-                    ),
-                  ),
-                  const Gap(4),
-                  Text(
-                    l10n.communityListSubtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.xs.copyWith(
-                      color: _GlassBand.foregroundOf(context)
-                          .withValues(alpha: 0.95),
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// Delegate pinned: search field + chip kategori menempel di bawah bar
@@ -459,15 +385,11 @@ class _FeaturedCard extends StatelessWidget {
 class _GlassBand extends StatelessWidget {
   const _GlassBand({
     required this.child,
-    this.bottomRadius = 10,
     this.padding = const EdgeInsets.fromLTRB(8, 18, 8, 6),
     this.alphas = const [0.0, 0.78, 0.92, 0.96],
   });
 
   final Widget child;
-
-  /// Radius sudut bawah (0 = menempel tepi, mis. hero full-bleed).
-  final double bottomRadius;
   final EdgeInsets padding;
 
   /// Alpha 4-stop gradient (atas → bawah). Kartu featured pakai nilai
@@ -492,9 +414,7 @@ class _GlassBand extends StatelessWidget {
           stops: const [0.0, 0.4, 0.7, 1.0],
           colors: [for (final a in alphas) base.withValues(alpha: a)],
         ),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(bottomRadius),
-        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(10)),
       ),
       child: Padding(padding: padding, child: child),
     );

@@ -12,12 +12,17 @@ import '../../../../l10n/app_localizations.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/profile_hero_shell.dart';
+import '../../../../shared/widgets/profile_identity_header.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show OverlapAboveBox, ProfileBarClearanceHeader;
 import '../../domain/entities/place.dart';
 import '../../explore_router.dart';
 import '../place_ui.dart';
-import '../utils/explore_back.dart';
 import '../providers/places_browse_providers.dart';
+import '../utils/explore_back.dart';
 
 /// Filter list satu baris. Publik karena dipakai juga dari
 /// ExploreCategoryPage (kartu Wisata / Kuliner di tab Eksplorasi).
@@ -144,186 +149,339 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
     final browseQuery = _browseQuery;
     final placesAsync = ref.watch(placesBrowseProvider(browseQuery));
 
+    // Wisata: hero full-bleed (pola komunitas). Mode kuliner tetap FHeader
+    // lama - daftar kuliner utama sudah di CuisineListPage.
+    if (_mode == PlacePageMode.wisata) {
+      return ExcludeSemanticsOnExit(
+        child: PopScope(
+          canPop: exploreCanPop(context),
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) popOrGoExplore(context);
+          },
+          child: _buildWisataShell(context, l10n, browseQuery, placesAsync),
+        ),
+      );
+    }
+
     return ExcludeSemanticsOnExit(
-      // Back sistem: jangan tutup app saat halaman dibuka dari deep link
-      // (tanpa stack) - kembali ke tab Eksplorasi.
       child: PopScope(
         canPop: exploreCanPop(context),
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) popOrGoExplore(context);
         },
-        child: FScaffold(
-        childPad: true,
-        header: FHeader.nested(
-          title: Text(
-            _mode == PlacePageMode.kuliner
-                ? l10n.placeCategoryKuliner
-                : l10n.exploreCategoryWisata,
-          ),
-          prefixes: [
-            FHeaderAction.back(onPress: () => popOrGoExplore(context)),
-          ],
-          suffixes: _mode == PlacePageMode.wisata
-              ? [
-                  FHeaderAction(
-                    icon: const Icon(FLucideIcons.clipboardList),
-                    onPress: () =>
-                        context.push(ExploreRouter.placeProposals.path),
-                  ),
-                  FHeaderAction(
-                    icon: const Icon(FLucideIcons.plus),
-                    onPress: () =>
-                        context.push(ExploreRouter.placeContribute.path),
-                  ),
-                ]
-              : const [],
+        child: _buildKulinerShell(context, l10n, browseQuery, placesAsync),
+      ),
+    );
+  }
+
+  Widget _buildWisataShell(
+    BuildContext context,
+    AppLocalizations l10n,
+    PlacesBrowseQuery browseQuery,
+    AsyncValue<PlacesBrowseState> placesAsync,
+  ) {
+    final theme = context.theme;
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
+
+    return FScaffold(
+      childPad: false,
+      child: ProfileHeroShell(
+        showBack: true,
+        onBack: () => popOrGoExplore(context),
+        backLabel: l10n.commonBack,
+        coverHeight: ProfileIdentityHeader.coverHeightOf(
+          ProfileHeaderVariant.compact,
+          MediaQuery.sizeOf(context).width,
         ),
-        child: placesAsync.when(
-          // Skeleton tetap DI BAWAH search + filter: query berubah = state
-          // loading baru, kalau seluruh body diganti skeleton, search bar
-          // ikut hilang/timpa - UX buruk saat ngetik.
-          loading: () => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _SearchField(onChanged: _onSearchChanged),
-              const Gap(8),
-              if (_mode == PlacePageMode.wisata) ...[
-                _PlaceFilterBar(
-                  selected: _filter,
-                  onSelect: (f) => setState(() => _filter = f),
-                ),
-                // Jarak chips -> grid: 4 terlalu mepet (chip punya tinggi
-                // sendiri, grid langsung menempel di bawahnya).
-                const Gap(8),
-              ],
-              Expanded(
-                child: _SkeletonList(
-                  refreshing: _refreshing,
-                  grid: _mode == PlacePageMode.wisata,
+        title: l10n.exploreCategoryWisata,
+        actions: [
+          ProfileHeroAction(
+            icon: FLucideIcons.clipboardList,
+            tooltip: l10n.placeProposalsTitle,
+            onPress: () => context.push(ExploreRouter.placeProposals.path),
+          ),
+          ProfileHeroAction(
+            icon: FLucideIcons.plus,
+            tooltip: l10n.placeFormTitleCreate,
+            onPress: () => context.push(ExploreRouter.placeContribute.path),
+          ),
+        ],
+        compactActions: true,
+        scrollView: RefreshIndicator(
+          onRefresh: () => _reload(keepItems: true),
+          child: CustomScrollView(
+            controller: _scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: ProfileBarClearanceHeader(height: barOffset),
+              ),
+              SliverToBoxAdapter(
+                child: OverlapAboveBox(
+                  overlap: barOffset,
+                  child: CoverHero(
+                    asset: 'assets/images/place/hero.webp',
+                    title: l10n.exploreCategoryWisata,
+                    subtitle: l10n.placeListSubtitle,
+                    semanticLabel: l10n.placeHeroSemantics,
+                  ),
                 ),
               ),
-            ],
-          ),
-          error: (_, _) => _ErrorBody(onRetry: () => _reload()),
-          data: (page) {
-            if (page.items.isEmpty &&
-                _query.trim().isEmpty &&
-                (_mode == PlacePageMode.kuliner ||
-                    _filter == PlaceListFilter.semua)) {
-              return _EmptyWithSearch(
-                search: _SearchField(onChanged: _onSearchChanged),
-                filterBar: _mode == PlacePageMode.wisata
-                    ? _PlaceFilterBar(
-                        selected: _filter,
-                        onSelect: (f) => setState(() => _filter = f),
-                      )
-                    : null,
-              );
-            }
-            final fillToken = Object.hash(
-              browseQuery,
-              page.items.length,
-              page.hasMore,
-            );
-            if (page.hasMore && fillToken != _fillToken) {
-              _fillToken = fillToken;
-              _scheduleFillCheck();
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _SearchField(onChanged: _onSearchChanged),
-                const Gap(8),
-                if (_mode == PlacePageMode.wisata) ...[
-                  _PlaceFilterBar(
-                    selected: _filter,
-                    onSelect: (f) {
-                      setState(() => _filter = f);
-                      if (_scroll.hasClients) _scroll.jumpTo(0);
-                    },
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _PlaceSearchFilterHeader(
+                  searchField: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                    child: _SearchField(onChanged: _onSearchChanged),
                   ),
-                  const Gap(8),
+                  filterBar: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    child: _PlaceFilterBar(
+                      selected: _filter,
+                      onSelect: (f) {
+                        setState(() => _filter = f);
+                        if (_scroll.hasClients) _scroll.jumpTo(0);
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              ...placesAsync.when(
+                loading: () => [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: _SkeletonList(
+                        refreshing: _refreshing,
+                        grid: true,
+                        shrinkWrap: true,
+                      ),
+                    ),
+                  ),
                 ],
-                if (page.items.isEmpty)
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        l10n.exploreEmptyDestinations,
-                        textAlign: TextAlign.center,
-                        style: theme.typography.body.sm.copyWith(
-                          color: theme.colors.mutedForeground,
+                error: (_, _) => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _ErrorBody(onRetry: () => _reload()),
+                  ),
+                ],
+                data: (page) {
+                  if (page.items.isEmpty) {
+                    return [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              l10n.exploreEmptyDestinations,
+                              textAlign: TextAlign.center,
+                              style: theme.typography.body.sm.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ];
+                  }
+                  final fillToken = Object.hash(
+                    browseQuery,
+                    page.items.length,
+                    page.hasMore,
+                  );
+                  if (page.hasMore && fillToken != _fillToken) {
+                    _fillToken = fillToken;
+                    _scheduleFillCheck();
+                  }
+                  return [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      sliver: SliverGrid(
+                        gridDelegate: _placeGridDelegate,
+                        delegate: SliverChildBuilderDelegate(
+                          (context, i) =>
+                              _PlaceGridTile(place: page.items[i]),
+                          childCount: page.items.length,
                         ),
                       ),
                     ),
-                  )
-                else
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: () => _reload(keepItems: true),
-                      child: CustomScrollView(
-                        controller: _scroll,
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        slivers: [
-                          if (_mode == PlacePageMode.wisata)
-                            SliverGrid(
-                              gridDelegate: _placeGridDelegate,
-                              delegate: SliverChildBuilderDelegate(
-                                (context, i) =>
-                                    _PlaceGridTile(place: page.items[i]),
-                                childCount: page.items.length,
-                              ),
-                            )
-                          else
-                            SliverList.separated(
-                              itemCount: page.items.length,
-                              separatorBuilder: (_, _) =>
-                                  const Divider(height: 1),
-                              itemBuilder: (context, i) =>
-                                  _PlaceCard(place: page.items[i]),
-                            ),
-                          if (page.isLoadingMore)
-                            const SliverToBoxAdapter(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(vertical: 16),
-                                child: Center(child: FCircularProgress()),
-                              ),
-                            ),
-                          if (page.loadMoreFailed)
-                            SliverToBoxAdapter(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                                child: FButton(
-                                  onPress: () => ref
-                                      .read(
-                                        placesBrowseProvider(
-                                          browseQuery,
-                                        ).notifier,
-                                      )
-                                      .loadMore(),
-                                  child: Text(l10n.commonRetry),
-                                ),
-                              ),
-                            ),
-                        ],
+                    if (page.isLoadingMore)
+                      const SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Center(child: FCircularProgress()),
+                        ),
                       ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
+                    if (page.loadMoreFailed)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: FButton(
+                            onPress: () => ref
+                                .read(
+                                  placesBrowseProvider(browseQuery).notifier,
+                                )
+                                .loadMore(),
+                            child: Text(l10n.commonRetry),
+                          ),
+                        ),
+                      ),
+                  ];
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _buildKulinerShell(
+    BuildContext context,
+    AppLocalizations l10n,
+    PlacesBrowseQuery browseQuery,
+    AsyncValue<PlacesBrowseState> placesAsync,
+  ) {
+    final theme = context.theme;
+    return FScaffold(
+      childPad: true,
+      header: FHeader.nested(
+        title: Text(l10n.placeCategoryKuliner),
+        prefixes: [
+          FHeaderAction.back(onPress: () => popOrGoExplore(context)),
+        ],
+      ),
+      child: placesAsync.when(
+        loading: () => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _SearchField(onChanged: _onSearchChanged),
+            const Gap(8),
+            Expanded(
+              child: _SkeletonList(refreshing: _refreshing, grid: false),
+            ),
+          ],
+        ),
+        error: (_, _) => _ErrorBody(onRetry: () => _reload()),
+        data: (page) {
+          if (page.items.isEmpty && _query.trim().isEmpty) {
+            return _EmptyWithSearch(
+              search: _SearchField(onChanged: _onSearchChanged),
+            );
+          }
+          final fillToken = Object.hash(
+            browseQuery,
+            page.items.length,
+            page.hasMore,
+          );
+          if (page.hasMore && fillToken != _fillToken) {
+            _fillToken = fillToken;
+            _scheduleFillCheck();
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SearchField(onChanged: _onSearchChanged),
+              const Gap(8),
+              if (page.items.isEmpty)
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      l10n.exploreEmptyDestinations,
+                      textAlign: TextAlign.center,
+                      style: theme.typography.body.sm.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: () => _reload(keepItems: true),
+                    child: CustomScrollView(
+                      controller: _scroll,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      slivers: [
+                        SliverList.separated(
+                          itemCount: page.items.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, i) =>
+                              _PlaceCard(place: page.items[i]),
+                        ),
+                        if (page.isLoadingMore)
+                          const SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Center(child: FCircularProgress()),
+                            ),
+                          ),
+                        if (page.loadMoreFailed)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 12,
+                              ),
+                              child: FButton(
+                                onPress: () => ref
+                                    .read(
+                                      placesBrowseProvider(
+                                        browseQuery,
+                                      ).notifier,
+                                    )
+                                    .loadMore(),
+                                child: Text(l10n.commonRetry),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PlaceSearchFilterHeader extends SliverPersistentHeaderDelegate {
+  const _PlaceSearchFilterHeader({
+    required this.searchField,
+    required this.filterBar,
+  });
+
+  final Widget searchField;
+  final Widget filterBar;
+
+  static const double _height = 100;
+
+  @override
+  double get minExtent => _height;
+
+  @override
+  double get maxExtent => _height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    return ColoredBox(
+      color: context.theme.colors.background,
+      child: Column(children: [searchField, filterBar]),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_PlaceSearchFilterHeader oldDelegate) => true;
 }
 
 class _PlaceFilterBar extends StatelessWidget {
@@ -382,10 +540,9 @@ class _SearchField extends StatelessWidget {
 /// Body kosong (belum ada konten sama sekali) TAPI search + filter tetap
 /// tampil supaya user bisa mencoba kata lain tanpa kehilangan field.
 class _EmptyWithSearch extends StatelessWidget {
-  const _EmptyWithSearch({required this.search, this.filterBar});
+  const _EmptyWithSearch({required this.search});
 
   final Widget search;
-  final Widget? filterBar;
 
   @override
   Widget build(BuildContext context) {
@@ -394,7 +551,6 @@ class _EmptyWithSearch extends StatelessWidget {
       children: [
         search,
         const Gap(8),
-        if (filterBar != null) ...[filterBar!, const Gap(8)],
         const Expanded(child: _EmptyBody()),
       ],
     );
@@ -640,10 +796,15 @@ class _ErrorBody extends StatelessWidget {
 class _SkeletonList extends StatelessWidget {
   /// #104: true saat pull-to-refresh (muat ulang dari CDN) - label
   /// semantics membedakan "menyegarkan" dari loading awal.
-  const _SkeletonList({this.refreshing = false, this.grid = false});
+  const _SkeletonList({
+    this.refreshing = false,
+    this.grid = false,
+    this.shrinkWrap = false,
+  });
 
   final bool refreshing;
   final bool grid;
+  final bool shrinkWrap;
 
   @override
   Widget build(BuildContext context) {
@@ -662,6 +823,7 @@ class _SkeletonList extends StatelessWidget {
       ),
       child: grid
           ? GridView.builder(
+              shrinkWrap: shrinkWrap,
               padding: EdgeInsets.zero,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: _placeGridDelegate,

@@ -170,7 +170,9 @@ class ProfileIdentityHeader extends StatelessWidget {
       width / coverAspectOf(variant);
 
   /// Tinggi bar aksi melayang (di luar status bar).
-  static const double actionBarHeight = 52;
+  /// Sama FHeader root (app.dart minHeight 48) supaya aksi/lonceng sejajar
+  /// vertikal dengan tab ber-FHeader.
+  static const double actionBarHeight = 48;
 
   double get _avatarSize => _isHero ? 104 : 72;
   // AvatarBorderOverlay menggambar cincin di dalam kotak frame yang lebih
@@ -622,29 +624,59 @@ class _ProfileCover extends StatelessWidget {
       );
     }
 
-    // Scrim atas: ikon status bar putih dan tombol melayang tetap terbaca di
-    // atas foto apa pun. Bagian cover, jadi ikut tergulir.
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        art,
-        IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  const Color(0xFF000000).withValues(alpha: 0.45),
-                  const Color(0xFF000000).withValues(alpha: 0.12),
-                  const Color(0x00000000),
-                ],
-                stops: const [0, 0.45, 1],
+    // Tengah: lebih ringan dari scrim lama (setengah cover gelap), lebih
+    // lembut dari strip CoverHero 28–40px yang terasa potong tiba-tiba.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final h = constraints.maxHeight;
+        final bottomFadeHeight = h.isFinite && h > 0
+            ? (h * 0.28).clamp(48.0, 88.0)
+            : 64.0;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            art,
+            const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.0, 0.22, 0.42],
+                    colors: [
+                      Color(0x4D000000),
+                      Color(0x14000000),
+                      Color(0x00000000),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ],
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: bottomFadeHeight,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.45, 1.0],
+                      colors: [
+                        theme.colors.background.withValues(alpha: 0),
+                        theme.colors.background.withValues(alpha: 0.45),
+                        theme.colors.background,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

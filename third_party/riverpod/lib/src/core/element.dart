@@ -35,6 +35,47 @@ void Function()? debugCanModifyProviders;
 @publicInCodegen
 typedef WhenComplete = void Function(void Function() cb)?;
 
+/// Thrown when a [FutureProvider] or [StreamProvider] is disposed before it
+/// has emitted its first value.
+///
+/// This is a normal lifecycle event — it occurs when an `autoDispose` provider
+/// is no longer listened to (e.g. due to navigation) while it is still loading.
+/// It is **not** a programming error.
+///
+/// [ProviderObserver.providerDidFail] will not be called for this exception.
+///
+/// If a downstream provider awaits a disposed provider's [FutureProvider.future],
+/// it will receive this exception. You can catch it to treat disposal as
+/// a no-op rather than an error:
+///
+/// ```dart
+/// final dependentProvider = FutureProvider.autoDispose<String>((ref) async {
+///   try {
+///     final value = await ref.watch(myProvider.future);
+///     return 'Got $value';
+///   } on ProviderDisposedException {
+///     // Upstream disposed before completing — this is expected.
+///     return '';
+///   }
+/// });
+/// ```
+@publicInMisc
+final class ProviderDisposedException implements Exception {
+  /// Creates a [ProviderDisposedException] for [provider].
+  ProviderDisposedException(this.provider);
+
+  /// The provider that was disposed before emitting a value.
+  final ProviderBase<Object?> provider;
+
+  @override
+  String toString() {
+    return 'ProviderDisposedException: The provider $provider was disposed '
+        'during loading state, before it could emit a value.\n'
+        'This is a normal lifecycle event caused by the provider being '
+        'no longer listened to while still loading.';
+  }
+}
+
 /// Mixin to help implement logic for listening to [Future]s/[Stream]s and setup
 /// `provider.future` + convert the object into an [AsyncValue].
 @internal
@@ -57,6 +98,7 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
   /// - seamless:true => import previous state and skip loading
   /// - seamless:false => import previous state and prefer loading
   bool asyncTransition(AsyncValue<ValueT> newState, {required bool seamless}) {
+    assert(!_disposed, 'Cannot update the state of $origin after its disposal');
     final previous = value;
 
     if (newState._isMultiState) {
@@ -105,10 +147,11 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
   /// has yet to complete.
   @internal
   bool onError(AsyncError<ValueT> value, {bool seamless = false}) {
-    final notified = asyncTransition(value, seamless: seamless);
+    // Once disposed, the error is only sent to `provider.future`.
+    final notified = !_disposed && asyncTransition(value, seamless: seamless);
 
     final result = resultForValue(value);
-    if (result is! $ResultError<StateT> && !origin._isSynthetic) {
+    if (result is! $ResultError<StateT> && !origin._isSynthetic && !_disposed) {
       // Hard error states are already reported to the observers
       for (final observer in container.observers) {
         container.runTernaryGuarded(
@@ -142,7 +185,8 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
   /// has yet to complete.
   @internal
   bool onData(AsyncData<ValueT> value, {bool seamless = false}) {
-    final notified = asyncTransition(value, seamless: seamless);
+    // Once disposed, the value is only sent to `provider.future`.
+    final notified = !_disposed && asyncTransition(value, seamless: seamless);
 
     final completer = _futureCompleter;
     if (completer != null) {
@@ -198,11 +242,8 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
     _cancelSubscription?.resume?.call();
   }
 
-  StateError _missingLastValueError() {
-    return StateError(
-      'The provider $origin was disposed during loading state, '
-      'yet no value could be emitted.',
-    );
+  ProviderDisposedException _missingLastValueError() {
+    return ProviderDisposedException(origin);
   }
 
   /// Listens to a [Future] and convert it into an [AsyncValue].
@@ -271,17 +312,24 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
     })
     listen,
   ) {
-    void callOnError(Object error, StackTrace stackTrace) {
-      onValue(triggerRetry(error, stackTrace), seamless: !ref.isReload);
+    void Function()? onInitialized;
+    var isInitialized = false;
+    // Streams may never close, so their first event completes initialization.
+    void markInitialized() {
+      isInitialized = true;
+      onInitialized?.call();
     }
 
-    void Function()? onDone;
-    var isDone = false;
+    void callOnError(Object error, StackTrace stackTrace) {
+      onValue(triggerRetry(error, stackTrace), seamless: !ref.isReload);
+      markInitialized();
+    }
 
     try {
       _cancelSubscription = listen(
         data: (value) {
           onData(AsyncData(value), seamless: !ref.isReload);
+          markInitialized();
         },
         error: callOnError,
         last: (last) {
@@ -290,8 +338,7 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
         },
         done: () {
           _lastFuture = null;
-          isDone = true;
-          onDone?.call();
+          markInitialized();
         },
       );
     } on AsyncValueIsLoadingException {
@@ -303,10 +350,10 @@ mixin ElementWithFuture<StateT, ValueT> on ProviderElement<StateT, ValueT> {
       callOnError(error, stackTrace);
     }
 
-    return (onDoneCb) {
-      onDone = onDoneCb;
+    return (onInitializedCb) {
+      onInitialized = onInitializedCb;
       // Handle synchronous completion
-      if (isDone) onDoneCb();
+      if (isInitialized) onInitializedCb();
     };
   }
 
@@ -831,7 +878,7 @@ The provider ${_debugCurrentlyBuildingElement!.origin} modified $origin while bu
     // It is redundant to request for a refresh during flushing as the rebuild
     // will happen immediately
     !_isFlushing
-        // Don't schedule refresh for paused providers. Those are paused afterall!
+        // Don't schedule refresh for paused providers. Those are paused after-all!
         &&
         isActive) {
       container.scheduler.scheduleProviderRefresh(this);
@@ -907,22 +954,26 @@ The provider ${_debugCurrentlyBuildingElement!.origin} modified $origin while bu
           final listener = listeners[i];
           if (listener.closed) continue;
 
-          container.runBinaryGuarded(
-            listener.providerSub._notifyData,
-            previousState,
-            newState.value,
-          );
+          if (listener.providerSub case final sub?) {
+            container.runBinaryGuarded(
+              sub._notifyData,
+              previousState,
+              newState.value,
+            );
+          }
         }
       case final $ResultError<StateT> newState:
         for (var i = 0; i < listeners.length; i++) {
           final listener = listeners[i];
           if (listener.closed) continue;
 
-          container.runBinaryGuarded(
-            listener.providerSub._notifyError,
-            newState.error,
-            newState.stackTrace,
-          );
+          if (listener.providerSub case final sub?) {
+            container.runBinaryGuarded(
+              sub._notifyError,
+              newState.error,
+              newState.stackTrace,
+            );
+          }
         }
     }
 
@@ -998,9 +1049,17 @@ The provider ${_debugCurrentlyBuildingElement!.origin} modified $origin while bu
 
     _handleFireImmediately(container, sub, fireImmediately: fireImmediately);
 
-    sub.impl._listenedElement.addDependentSubscription(sub.impl);
+    sub.impl._listenedElement?.addDependentSubscription(sub.impl);
+    sub.impl._attachToProviderElement(this);
 
-    if (kDebugMode) ref._debugAssertCanDependOn(listenable);
+    if (kDebugMode) {
+      try {
+        ref._debugAssertCanDependOn(listenable);
+      } catch (_) {
+        sub.close();
+        rethrow;
+      }
+    }
 
     return sub;
   }
@@ -1418,14 +1477,14 @@ $this''',
       for (var i = 0; i < subscriptions.length; i++) {
         final sub = subscriptions[i];
 
-        visitor(sub.impl._listenedElement);
+        if (sub.impl._listenedElement case final element?) visitor(element);
       }
     }
     if (_inactiveSubscriptions case final inactiveSubscriptions?) {
       for (var i = 0; i < inactiveSubscriptions.length; i++) {
         final sub = inactiveSubscriptions[i];
 
-        visitor(sub.impl._listenedElement);
+        if (sub.impl._listenedElement case final element?) visitor(element);
       }
     }
   }

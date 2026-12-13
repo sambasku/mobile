@@ -46,7 +46,7 @@ final class VerifierApplicationNotifierProvider
 }
 
 String _$verifierApplicationNotifierHash() =>
-    r'9515fd5399b22eb5cb418e43f22b76d0a1d62919';
+    r'0204ecce7e19c0f93d4638acd314f4ccf83438dc';
 
 abstract class _$VerifierApplicationNotifier
     extends $Notifier<VerifierApplicationState> {

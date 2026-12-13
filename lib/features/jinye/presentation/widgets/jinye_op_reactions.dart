@@ -490,8 +490,9 @@ class _JinyeLoveReactionButton extends StatelessWidget {
         : (selected
             ? theme.colors.primary
             : theme.colors.mutedForeground);
-    // Sama visual panel react (ReactionBar): defaultEmojiBuilder + size bar.
-    final emojiSize = compact ? 22.0 : 26.0;
+    // Detail & pantun: hit 34 / emoji 18. Circle bar: lebih kecil (compact).
+    final emojiSize = compact ? 16.0 : 18.0;
+    final hit = compact ? 32.0 : 34.0;
     final loveEmoji = JinyeReactionKinds.emojiFor(JinyeReactionKinds.ordered.first);
 
     // Love selalu lingkaran; angka di luar (detail + circle footer).
@@ -509,20 +510,13 @@ class _JinyeLoveReactionButton extends StatelessWidget {
               onTap: onTap,
               customBorder: const CircleBorder(),
               child: SizedBox(
-                width: 40,
-                height: 40,
+                width: hit,
+                height: hit,
                 child: Center(
-                  child: AnimatedScale(
-                    scale: selected ? 1.18 : 1,
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutBack,
-                    // Identik reaction_bar.dart → defaultEmojiBuilder.
-                    // Jangan bungkus DefaultTextStyle(inherit:false) tanpa
-                    // color: itu default hitam → emoji Android monokrom.
-                    child: _JinyePanelStyleEmoji(
-                      emoji: loveEmoji,
-                      size: emojiSize,
-                    ),
+                  // Tanpa AnimatedScale di detail - ukuran tetap = pantun (#457).
+                  child: _JinyePanelStyleEmoji(
+                    emoji: loveEmoji,
+                    size: emojiSize,
                   ),
                 ),
               ),
@@ -535,10 +529,7 @@ class _JinyeLoveReactionButton extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               child: Text(
                 '$loveCount',
-                style: (compact
-                        ? theme.typography.body.xs
-                        : theme.typography.body.sm)
-                    .copyWith(
+                style: theme.typography.body.xs.copyWith(
                   color: countColor,
                   fontWeight: FontWeight.w600,
                 ),

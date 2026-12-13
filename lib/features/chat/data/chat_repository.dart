@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../core/i18n/l10n.dart';
+import '../../jinye/domain/jinye_models.dart';
 import '../domain/chat_models.dart';
 
 /// API chat publik.
@@ -203,6 +204,46 @@ class ChatRepository {
     }
   }
 
+
+  Future<Either<ChatFailure, JinyeReactionSummary>> setReaction({
+    required String messageId,
+    required String kind,
+  }) async {
+    try {
+      final res = await _dio.put<Map<String, dynamic>>(
+        '$_base/messages/$messageId/reactions',
+        data: {'kind': kind},
+      );
+      return Either.right(_parseReactionSummary(res.data));
+    } on DioException catch (e) {
+      return Either.left(_mapDio(e, l10n.chatReactionFailed));
+    } catch (e) {
+      return Either.left(ChatFailure(e.toString()));
+    }
+  }
+
+  Future<Either<ChatFailure, JinyeReactionSummary>> clearReaction({
+    required String messageId,
+  }) async {
+    try {
+      final res = await _dio.delete<Map<String, dynamic>>(
+        '$_base/messages/$messageId/reactions',
+      );
+      return Either.right(_parseReactionSummary(res.data));
+    } on DioException catch (e) {
+      return Either.left(_mapDio(e, l10n.chatReactionFailed));
+    } catch (e) {
+      return Either.left(ChatFailure(e.toString()));
+    }
+  }
+
+  JinyeReactionSummary _parseReactionSummary(Map<String, dynamic>? body) {
+    final data = body?['data'];
+    if (data is! Map) {
+      return const JinyeReactionSummary(countsByKind: {}, total: 0);
+    }
+    return JinyeReactionSummary.fromJson(Map<String, dynamic>.from(data));
+  }
 
   Future<Either<ChatFailure, ChatPingStatus>> getPingStatus() async {
     try {
