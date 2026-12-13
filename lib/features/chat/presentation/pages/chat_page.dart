@@ -1100,39 +1100,17 @@ class _ChatSheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 4, 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const ChatPingAction(),
-          Semantics(
-            button: true,
-            label: closeLabel,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onClose,
-              child: SizedBox(
-                width: 36,
-                height: 36,
-                child: Icon(
-                  FLucideIcons.x,
-                  size: 18,
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    // FHeader.nested menyediakan FHeaderData - wajib untuk ChatPingAction
+    // (FHeaderAction). Row polos = null-check crash saat user login (#462).
+    return FHeader.nested(
+      title: Text(title),
+      suffixes: [
+        const ChatPingAction(),
+        FHeaderAction.x(
+          semanticsLabel: closeLabel,
+          onPress: onClose,
+        ),
+      ],
     );
   }
 }

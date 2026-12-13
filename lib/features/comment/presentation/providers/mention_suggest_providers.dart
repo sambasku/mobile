@@ -91,6 +91,8 @@ class MentionSuggestController extends _$MentionSuggestController {
   void dismiss() {
     _debounce?.cancel();
     _abortController.cancel();
+    // Sheet/chat dispose provider sebelum post-frame cleanup jalan (#462).
+    if (!ref.mounted) return;
     state = const MentionSuggestState();
   }
 }

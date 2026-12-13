@@ -210,7 +210,7 @@ class BejelujorHubPage extends HookConsumerWidget {
                           physics: const NeverScrollableScrollPhysics(),
                           children: [
                             for (final item in trees)
-                              _BejelujorTreeTile(
+                              BejelujorTreeListTile(
                                 item: item,
                                 l10n: l10n,
                                 onDelete: () =>
@@ -433,13 +433,17 @@ class _BejelujorTreeSkeletonTile extends StatelessWidget with FTileMixin {
   }
 }
 
-class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
-  const _BejelujorTreeTile({
+/// Baris daftar silsilah: zona hapus sibling di luar [FTile] supaya tidak
+/// collision dengan tap buka detail. Hit hapus = seluruh kolom kanan.
+@visibleForTesting
+class BejelujorTreeListTile extends StatelessWidget with FTileMixin {
+  const BejelujorTreeListTile({
     required this.item,
     required this.l10n,
     required this.onDelete,
     required this.onFork,
     this.onGoOffline,
+    super.key,
   });
 
   final BejelujorTreeSummary item;
@@ -448,12 +452,23 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
   final VoidCallback onFork;
   final VoidCallback? onGoOffline;
 
+  static const deleteColumnWidth = 56.0;
+  static const deleteColumnKey = Key('bejelujor-tree-delete-column');
+
   Future<void> _showActions(BuildContext context) async {
-    await showModalBottomSheet<void>(
+    // Pop dulu, baru aksi setelah sheet tertutup (hindari barrier hang).
+    var handled = false;
+    final action = await showModalBottomSheet<_HubTreeAction>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (sheetContext) {
+        void choose(_HubTreeAction next) {
+          if (handled) return;
+          handled = true;
+          Navigator.pop(sheetContext, next);
+        }
+
         final bottom = MediaQuery.paddingOf(sheetContext).bottom;
         return Padding(
           padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
@@ -465,19 +480,13 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
                   FTile(
                     title: Text(l10n.bejelujorForkTooltip),
                     prefix: const Icon(FLucideIcons.copy, size: 18),
-                    onPress: () {
-                      Navigator.pop(sheetContext);
-                      onFork();
-                    },
+                    onPress: () => choose(_HubTreeAction.fork),
                   ),
                   if (onGoOffline != null)
                     FTile(
                       title: Text(l10n.bejelujorGoOfflineTooltip),
                       prefix: const Icon(FLucideIcons.cloudOff, size: 18),
-                      onPress: () {
-                        Navigator.pop(sheetContext);
-                        onGoOffline!();
-                      },
+                      onPress: () => choose(_HubTreeAction.goOffline),
                     ),
                   FTile(
                     title: Text(l10n.bejelujorDeleteTreeConfirm),
@@ -486,10 +495,7 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
                       size: 18,
                       color: context.theme.colors.destructive,
                     ),
-                    onPress: () {
-                      Navigator.pop(sheetContext);
-                      onDelete();
-                    },
+                    onPress: () => choose(_HubTreeAction.delete),
                   ),
                 ],
               ),
@@ -498,6 +504,15 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
         );
       },
     );
+    if (!context.mounted || action == null) return;
+    switch (action) {
+      case _HubTreeAction.fork:
+        onFork();
+      case _HubTreeAction.goOffline:
+        onGoOffline?.call();
+      case _HubTreeAction.delete:
+        onDelete();
+    }
   }
 
   @override
@@ -508,54 +523,56 @@ class _BejelujorTreeTile extends StatelessWidget with FTileMixin {
     final modeLabel = cloud
         ? l10n.bejelujorStorageModeOnline
         : l10n.bejelujorStorageModeLocal;
-    return FTile(
-      // End padding default FTile (13) terlalu longgar di kanan tombol hapus.
-      style: FItemStyleDelta.delta(
-        contentStyle: FItemContentStyleDelta.delta(
-          suffixedPadding: EdgeInsetsGeometryDelta.value(
-            const EdgeInsetsDirectional.fromSTEB(15, 14.5, 4, 14.5),
+    // Stack: FTile dipangkas di kanan supaya hit box detail tidak
+    // menutupi kolom hapus. Kolom hapus Positioned penuh tinggi baris.
+    return Stack(
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: deleteColumnWidth),
+          child: FTile(
+            title: Text(item.tree.title),
+            subtitle: Text(
+              '$modeLabel\n${l10n.bejelujorTreeMeta(updated.isEmpty ? '-' : updated, item.personCount)}',
+            ),
+            prefix: Icon(
+              cloud ? FLucideIcons.cloud : FLucideIcons.smartphone,
+              size: 18,
+              color: theme.colors.mutedForeground,
+            ),
+            onPress: () =>
+                context.push(BejelujorRouter.treePath(item.tree.id)),
+            onLongPress: () => _showActions(context),
           ),
         ),
-      ),
-      title: Text(item.tree.title),
-      subtitle: Text(
-        '$modeLabel\n${l10n.bejelujorTreeMeta(updated.isEmpty ? '-' : updated, item.personCount)}',
-      ),
-      prefix: Icon(
-        cloud ? FLucideIcons.cloud : FLucideIcons.smartphone,
-        size: 18,
-        color: theme.colors.mutedForeground,
-      ),
-      // Zona kanan khusus hapus: lebar tetap + IconButton agar tidak
-      // bentrok dengan onPress buka detail di sisa baris.
-      suffix: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            left: BorderSide(color: theme.colors.border.withValues(alpha: 0.7)),
-          ),
-        ),
-        child: Semantics(
-          button: true,
-          label: l10n.bejelujorDeleteTreeConfirm,
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: IconButton(
-              tooltip: l10n.bejelujorDeleteTreeConfirm,
-              onPressed: onDelete,
-              style: IconButton.styleFrom(
-                foregroundColor: theme.colors.destructive,
-                minimumSize: const Size(48, 48),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: EdgeInsets.zero,
+        PositionedDirectional(
+          end: 0,
+          top: 0,
+          bottom: 0,
+          width: deleteColumnWidth,
+          child: DecoratedBox(
+            key: deleteColumnKey,
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(
+                  color: theme.colors.border.withValues(alpha: 0.7),
+                ),
               ),
-              icon: const Icon(FLucideIcons.trash2, size: 20),
+            ),
+            child: FTappable(
+              behavior: HitTestBehavior.opaque,
+              semanticsLabel: l10n.bejelujorDeleteTreeConfirm,
+              onPress: onDelete,
+              child: Center(
+                child: Icon(
+                  FLucideIcons.trash2,
+                  size: 20,
+                  color: theme.colors.destructive,
+                ),
+              ),
             ),
           ),
         ),
-      ),
-      onPress: () => context.push(BejelujorRouter.treePath(item.tree.id)),
-      onLongPress: () => _showActions(context),
+      ],
     );
   }
 }
@@ -663,3 +680,5 @@ class _BejelujorHeroGlassBand extends StatelessWidget {
     );
   }
 }
+
+enum _HubTreeAction { fork, goOffline, delete }

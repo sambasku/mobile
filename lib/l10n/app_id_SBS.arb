@@ -3045,6 +3045,7 @@
   "notificationTypeDiscussionReply": "Balasan diskusi",
   "notificationTypeDiscussionMention": "Sebutan diskusi",
   "notificationTypeJinyeComment": "Balasan Jinye",
+  "notificationTypeJinyeReact": "Reaksi Jinye",
   "notificationTypeChatMention": "Sebutan di chat",
   "notificationTypePantunReply": "Balasan pantun",
   "notificationTypePantunMention": "Sebutan pantun",
@@ -3139,6 +3140,8 @@
   "usahaUploadImageFailed": "Unggah foto gagal",
   "usahaSaveFailed": "Gagal menyimpan. Coba lagi ya.",
   "usahaTitle": "Usaha",
+  "usahaListSubtitle": "UMKM dan jasa lokal di Sambas",
+  "usahaHeroSemantics": "Ilustrasi warga berbelanja di pasar kuliner desa tropis",
   "usahaSearchHint": "Cari usaha atau jasa",
   "usahaFilterAll": "Semua",
   "usahaFilterOpen": "Filter",
@@ -3351,6 +3354,8 @@
   "exploreCategoryWilayahSubtitle": "Kecamatan dan desa di Sambas",
   "exploreCategoryWisata": "Wisata",
   "exploreCategoryWisataSubtitle": "Destinasi di Sambas",
+  "placeListSubtitle": "Destinasi dan tempat menarik di Sambas",
+  "placeHeroSemantics": "Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai",
   "exploreCategoryKuliner": "Kuliner",
   "exploreCategoryKulinerSubtitle": "Makanan khas Sambas",
   "exploreCategoryUsahaSubtitle": "UMKM dan jasa lokal",
@@ -5227,6 +5232,8 @@
   "placeEmptyTitle": "Belum ada destinasi",
   "placeEmptyBody": "Konten wisata dan kuliner sedang disiapkan. Balik lagi nanti ya.",
   "cuisineListTitle": "Kuliner",
+  "cuisineListSubtitle": "Makanan khas Sambas untuk dicoba bersama",
+  "cuisineHeroSemantics": "Ilustrasi keluarga menyantap makanan khas di tepi sungai",
   "cuisineListSearchHint": "Cari kuliner...",
   "cuisineListNoMatch": "Belum ada kuliner yang cocok.",
   "cuisineListEmptyTitle": "Belum ada kuliner",
@@ -6248,6 +6255,8 @@
   },
   "eventListTitle": "Acara",
   "@eventListTitle": {},
+  "eventListSubtitle": "Festival, pameran, dan kegiatan di Sambas",
+  "eventHeroSemantics": "Ilustrasi keluarga menonton festival budaya di tepi sungai",
   "eventListSearch": "Cari acara",
   "@eventListSearch": {},
   "eventListRetry": "Coba lagi",
@@ -8881,6 +8890,7 @@
   "@communityListSubtitle": {
     "description": "Subtitle hero halaman listing komunitas"
   },
+  "communityHeroSemantics": "Ilustrasi warga berkumpul di komunitas Sambas",
   "communityFeaturedSection": "Sorotan",
   "@communityFeaturedSection": {
     "description": "Label kecil baris top 2 komunitas"
@@ -9501,8 +9511,9 @@
   },
   "tuturAdatHeroSubtitle": "Catatan adat, peribahasa, dan idiom Melayu Sambas.",
   "@tuturAdatHeroSubtitle": {
-    "description": "Subtitle glass band hero halaman Tutur Adat"
+    "description": "Subtitle CoverHero halaman Tutur Adat"
   },
+  "tuturAdatHeroSemantics": "Ilustrasi warga menjaga tutur adat Melayu Sambas",
   "tuturAdatChipCatatanBaru": "Tambah\nTuturan",
   "@tuturAdatChipCatatanBaru": {
     "description": "Chip aksi usul entri Tutur Adat baru di hub; pecah 2 baris di kolom 48px"
@@ -9604,5 +9615,26 @@
   "settingsMutedJinyeUsersUnmute": "Buka bisu",
   "@settingsMutedJinyeUsersUnmute": { "description": "Tombol unmute di settings" },
   "settingsMutedJinyeUsersUnmuted": "Bisu Jinye dibuka",
-  "@settingsMutedJinyeUsersUnmuted": { "description": "Toast sukses unmute Jinye" }
+  "@settingsMutedJinyeUsersUnmuted": { "description": "Toast sukses unmute Jinye" },
+
+  "pantunReactionLoginFirst": "Masuk dulu untuk bereaksi",
+  "@pantunReactionLoginFirst": {
+    "description": "Toast saat bereaksi pantun tanpa login"
+  },
+  "pantunReactionLongPressHint": "Tahan untuk bereaksi pada pantun ini",
+  "@pantunReactionLongPressHint": {
+    "description": "Semantics long-press reaksi pantun"
+  },
+  "pantunReactionRowHint": "Tahan ❤️ untuk pilih emoji lain",
+  "@pantunReactionRowHint": {
+    "description": "Hint bar reaksi pantun kosong"
+  },
+  "pantunReactionLoveSemantics": "Bereaksi cinta, tahan untuk emoji lain",
+  "@pantunReactionLoveSemantics": {
+    "description": "Semantics tombol love pantun"
+  },
+  "pantunReactionFailed": "Reaksi belum tersimpan, coba lagi",
+  "@pantunReactionFailed": {
+    "description": "Toast gagal simpan reaksi pantun"
+  }
 }

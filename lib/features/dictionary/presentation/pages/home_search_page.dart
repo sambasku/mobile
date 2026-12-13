@@ -14,6 +14,7 @@ import '../../../../core/cache/cache_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/use_scroll_collapse.dart';
 import '../../../../core/widgets/brand_logo.dart';
+import '../../../../core/widgets/notification_header_action.dart';
 import '../../../../core/widgets/theme_toggle_header_action.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
 import '../../../activity/domain/entities/feed_activity_item.dart';
@@ -116,7 +117,10 @@ class HomeSearchPage extends HookConsumerWidget {
           padding: _hPad,
           child: const FHeader(
             title: BrandWordmark(),
-            suffixes: [ThemeToggleHeaderAction()],
+            suffixes: [
+              ThemeToggleHeaderAction(),
+              NotificationHeaderAction(),
+            ],
           ),
         ),
         AnimatedBuilder(

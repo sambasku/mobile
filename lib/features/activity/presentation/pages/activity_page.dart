@@ -6,7 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/header_action_icon.dart';
-import '../../../../core/widgets/theme_toggle_header_action.dart';
+import '../../../../core/widgets/notification_header_action.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../contribution/presentation/utils/open_verifier_contribute.dart';
 import '../../../dictionary/presentation/widgets/action_chips_row.dart';
@@ -82,7 +82,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
                 ),
                 onPress: _refresh,
               ),
-              const ThemeToggleHeaderAction(),
+              const NotificationHeaderAction(),
             ],
           ),
         ),

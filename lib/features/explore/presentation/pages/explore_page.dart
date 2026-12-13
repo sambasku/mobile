@@ -12,7 +12,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/use_scroll_collapse.dart';
 import '../../../../core/widgets/brand_logo.dart';
-import '../../../../core/widgets/theme_toggle_header_action.dart';
+import '../../../../core/widgets/notification_header_action.dart';
 import '../../../encyclopedia/encyclopedia_router.dart';
 import '../../../report_bug/report_bug_router.dart';
 import '../../domain/explore_category.dart';
@@ -80,7 +80,10 @@ class ExplorePage extends HookConsumerWidget {
           animation: collapse,
           builder: (context, _) {
             final t = collapse.value;
-            final heroHeight = maxHero - t * collapseDistance;
+            // Clamp ke minHero: nilai collapse bisa overshoot → tinggi 0
+            // memicu Stack constraints MISSING di ExploreMapHero.
+            final heroHeight =
+                (maxHero - t * collapseDistance).clamp(minHero, maxHero);
             // Tanpa padding atas: header sudah pad bawah 6px (app.dart).
             // Padding lama 8 + SizedBox sama tinggi = overflow 8px.
             return ExploreMapHero(height: heroHeight);
@@ -100,7 +103,7 @@ class ExplorePage extends HookConsumerWidget {
       children: [
         const FHeader(
           title: BrandWordmark(),
-          suffixes: [ThemeToggleHeaderAction()],
+          suffixes: [NotificationHeaderAction()],
         ),
         // Hero map yang mengecil saat scroll; di luar CustomScrollView
         // agar platform view MapLibre tidak ikut di-scroll. Tanpa

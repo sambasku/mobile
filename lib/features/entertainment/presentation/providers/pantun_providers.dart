@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/i18n/l10n.dart';
-import '../../../auth/presentation/providers/auth_status_providers.dart';
-import '../../../vote/domain/entities/vote_view.dart';
-import '../../../vote/domain/providers/vote_domain_providers.dart';
+import '../../../jinye/domain/jinye_models.dart' show JinyeReactionSummary;
 import '../../data/pantun_api.dart';
 import '../../domain/pantun_models.dart';
 
@@ -33,35 +31,10 @@ class PantunFeedController extends AsyncNotifier<PantunFeedState> {
     final page = await ref
         .watch(pantunApiProvider)
         .listPublished(limit: _pageSize);
-    final items = await _attachMyVotes(page.items);
     return PantunFeedState(
-      items: items,
+      items: page.items,
       nextCursor: page.nextCursor,
       hasMore: page.hasMore,
-    );
-  }
-
-  /// Seed myVote per pantun (batch) saat login; gagal = bukan blocker
-  /// (tombol tampil tanpa state aktif, toggle tetap jalan).
-  Future<List<Pantun>> _attachMyVotes(List<Pantun> items) async {
-    if (items.isEmpty) return items;
-
-    final auth = await ref.watch(authStatusProvider.future);
-    if (!auth.isAuth) return items;
-
-    final mine = await ref.watch(getMyVotesUseCaseProvider)(
-      items.map((p) => p.voteTarget).toList(growable: false),
-    );
-    if (!ref.mounted) return items;
-    return mine.match(
-      (failure) => items,
-      (map) => items
-          .map(
-            (p) => map.containsKey(p.voteTarget.key)
-                ? p.copyWith(myVote: map[p.voteTarget.key])
-                : p,
-          )
-          .toList(growable: false),
     );
   }
 
@@ -76,7 +49,7 @@ class PantunFeedController extends AsyncNotifier<PantunFeedState> {
       if (!ref.mounted) return;
       state = AsyncData(
         PantunFeedState(
-          items: [...current.items, ...await _attachMyVotes(page.items)],
+          items: [...current.items, ...page.items],
           nextCursor: page.nextCursor,
           hasMore: page.hasMore,
         ),
@@ -88,42 +61,15 @@ class PantunFeedController extends AsyncNotifier<PantunFeedState> {
     }
   }
 
-  /// Toggle vote pantun di feed. Return pesan error (null = sukses).
-  Future<String?> toggleVote(Pantun pantun, int value) async {
-    final current = state.value;
-    if (current == null) return l10n.pantunLoadFailedShort;
-
-    final result = await ref.watch(toggleVoteUseCaseProvider)(
-      target: pantun.voteTarget,
-      value: value,
-    );
-    if (!ref.mounted) return null;
-    return result.match((failure) => failure.message, (view) {
-      _applyVote(current, pantun.voteTarget.key, view);
-      return null;
-    });
-  }
-
-  /// Sinkron vote dari halaman detail ke feed (tanpa refetch).
-  void syncVote(String key, VoteView view) {
+  /// Sinkron reaction summary dari kartu/detail ke feed.
+  void applyReaction(String pantunId, JinyeReactionSummary summary) {
     final current = state.value;
     if (current == null) return;
-    _applyVote(current, key, view);
-  }
-
-  void _applyVote(PantunFeedState current, String key, VoteView view) {
     state = AsyncData(
       current.copyWith(
         items: [
           for (final p in current.items)
-            p.voteTarget.key == key
-                ? p.copyWith(
-                    upvotes: view.upvotes,
-                    downvotes: view.downvotes,
-                    myVote: view.myVote,
-                    clearMyVote: view.myVote == null,
-                  )
-                : p,
+            p.id == pantunId ? p.copyWith(reactionSummary: summary) : p,
         ],
       ),
     );
@@ -193,74 +139,27 @@ class PantunDetailController extends AsyncNotifier<PantunDetail> {
 
   @override
   Future<PantunDetail> build() async {
-    final detail = await ref.watch(pantunApiProvider).getDetail(id);
-    final pantun = await _attachMyVotes([detail.pantun]);
-    final replies = await _attachMyVotes(detail.replies);
-    return PantunDetail(pantun.first, replies);
+    return ref.watch(pantunApiProvider).getDetail(id);
   }
 
-  Future<List<Pantun>> _attachMyVotes(List<Pantun> items) async {
-    final published = items
-        .where((p) => p.status == 'published')
-        .toList(growable: false);
-    if (published.isEmpty) return items;
-
-    final auth = await ref.watch(authStatusProvider.future);
-    if (!auth.isAuth) return items;
-
-    final mine = await ref.watch(getMyVotesUseCaseProvider)(
-      published.map((p) => p.voteTarget).toList(growable: false),
-    );
-    if (!ref.mounted) return items;
-    return mine.match(
-      (failure) => items,
-      (map) => items
-          .map(
-            (p) => map.containsKey(p.voteTarget.key)
-                ? p.copyWith(myVote: map[p.voteTarget.key])
-                : p,
-          )
-          .toList(growable: false),
-    );
-  }
-
-  /// Toggle vote pantun/balasan di halaman detail. Return pesan error.
-  Future<String?> toggleVote(Pantun target, int value) async {
+  void applyReaction(String targetId, JinyeReactionSummary summary) {
     final current = state.value;
-    if (current == null) return l10n.pantunLoadFailedShort;
-
-    final result = await ref.watch(toggleVoteUseCaseProvider)(
-      target: target.voteTarget,
-      value: value,
+    if (current == null) return;
+    state = AsyncData(
+      PantunDetail(
+        current.pantun.id == targetId
+            ? current.pantun.copyWith(reactionSummary: summary)
+            : current.pantun,
+        [
+          for (final r in current.replies)
+            r.id == targetId ? r.copyWith(reactionSummary: summary) : r,
+        ],
+      ),
     );
-    if (!ref.mounted) return null;
-    return result.match((failure) => failure.message, (view) {
-      final key = target.voteTarget.key;
-      state = AsyncData(
-        PantunDetail(
-          current.pantun.voteTarget.key == key
-              ? _voted(current.pantun, view)
-              : current.pantun,
-          [
-            for (final r in current.replies)
-              r.voteTarget.key == key ? _voted(r, view) : r,
-          ],
-        ),
-      );
-      // Feed yang masih hidup di bawah stack ikut diperbarui (tanpa refetch).
-      if (ref.exists(pantunFeedProvider)) {
-        ref.read(pantunFeedProvider.notifier).syncVote(key, view);
-      }
-      return null;
-    });
+    if (ref.exists(pantunFeedProvider) && current.pantun.id == targetId) {
+      ref.read(pantunFeedProvider.notifier).applyReaction(targetId, summary);
+    }
   }
-
-  Pantun _voted(Pantun p, VoteView view) => p.copyWith(
-    upvotes: view.upvotes,
-    downvotes: view.downvotes,
-    myVote: view.myVote,
-    clearMyVote: view.myVote == null,
-  );
 
   void replaceReply(Pantun updated) {
     final current = state.value;

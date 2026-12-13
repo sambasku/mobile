@@ -40,6 +40,7 @@ class ProfileHeroShell extends StatefulWidget {
     required this.scrollView,
     required this.title,
     this.actions = const [],
+    this.headerTrailing,
     this.showBack = false,
     this.onBack,
     this.backLabel = '',
@@ -54,6 +55,11 @@ class ProfileHeroShell extends StatefulWidget {
   final String title;
 
   final List<ProfileHeroAction> actions;
+
+  /// Widget kanan pola [FHeader] suffixes (mis. [NotificationHeaderAction]).
+  /// Dibungkus [FHeaderData] + inset kanan 24 supaya sejajar tab Home/Explore.
+  final Widget? headerTrailing;
+
   final bool showBack;
   final VoidCallback? onBack;
 
@@ -143,11 +149,18 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
   Widget _buildBar(BuildContext context, double t) {
     final theme = context.theme;
     final topInset = MediaQuery.paddingOf(context).top;
-    // Inset kiri 12: sama Positioned di pins/wilayah (top = status + 8
-    // lewat tinggi bar + alignment Row).
+    // Kanan: 12 + FHeader pad 12 = 24 dari tepi layar (sama Home/Explore).
+    // Vertikal: pad atas 4 / bawah 6 sama FHeader (app.dart) supaya pusat
+    // ikon lonceng sejajar tab Home - dulu bar 52 tanpa pad = lonceng turun.
+    final rightPad = widget.headerTrailing != null ? 24.0 : 12.0;
     return Container(
       height: topInset + ProfileHeroShell.barHeight,
-      padding: EdgeInsets.only(top: topInset, left: 12, right: 12),
+      padding: EdgeInsets.only(
+        top: topInset + 4,
+        left: 12,
+        right: rightPad,
+        bottom: 6,
+      ),
       alignment: Alignment.centerLeft,
       // Tanpa border bawah: saat chip filter pin di bawah bar (profil
       // publik), garis di sini menempel di atas chip dan terlihat seperti
@@ -166,24 +179,26 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
               onPress: widget.onBack ?? () {},
             ),
           Expanded(
-            // Judul hanya dibangun setelah cover mulai tergulir: saat cover
-            // penuh, nama sudah tampil besar di header identitas - teks judul
-            // ganda membingungkan pembaca layar.
-            child: t == 0
-                ? const SizedBox.shrink()
-                : Opacity(
-                    opacity: t,
-                    child: Text(
-                      widget.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: theme.typography.body.md.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+            // Selalu Opacity (bukan swap shrink): ganti widget di t==0
+            // bikin bar/aksi loncat 1 frame. Semantik off saat cover penuh
+            // (nama sudah di header identitas).
+            child: ExcludeSemantics(
+              excluding: t < 0.05,
+              child: Opacity(
+                opacity: t,
+                child: Text(
+                  widget.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.typography.body.md.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
+                ),
+              ),
+            ),
           ),
+          if (widget.headerTrailing != null) _headerTrailing(context),
           if (widget.actions.isNotEmpty)
             widget.compactActions
                 ? _ActionGroup(t: t, actions: widget.actions)
@@ -206,6 +221,18 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
     );
   }
 
+  /// [FHeaderAction] butuh ancestor [FHeaderData] (sama ChatPingAction).
+  Widget _headerTrailing(BuildContext context) {
+    final style = context.theme.headerStyles.resolve({
+      FHeaderVariant.root,
+      context.platformVariant,
+    });
+    return FHeaderData(
+      actionStyle: style.actionStyle,
+      child: widget.headerTrailing!,
+    );
+  }
+
   Widget _button(
     BuildContext context,
     double t, {
@@ -215,6 +242,33 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
     int badgeCount = 0,
   }) {
     final theme = context.theme;
+    final iconSize = widget.compactActions ? 22.0 : 20.0;
+    final showBadge = badgeCount > 0;
+    final iconChild = SizedBox(
+      width: iconSize,
+      height: iconSize,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Icon(icon, size: iconSize),
+          if (showBadge)
+            Positioned(
+              top: -1,
+              right: -1,
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: theme.colors.destructive,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
     // IconButton + style shared dengan peta: padding 8, elevation 2,
     // shadow Material - bukan BoxShadow manual / ukuran 40 tetap.
     // Peak fill dibatasi supaya cover tembus (pins/wilayah tetap fill: 1).
@@ -242,27 +296,7 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
                 ? MaterialTapTargetSize.shrinkWrap
                 : MaterialTapTargetSize.padded,
           ),
-      icon: badgeCount > 0
-          ? Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                Icon(icon, size: widget.compactActions ? 22 : 20),
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: theme.colors.destructive,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              ],
-            )
-          : Icon(icon, size: widget.compactActions ? 22 : 20),
+      icon: iconChild,
     );
   }
 }

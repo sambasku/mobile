@@ -6941,6 +6941,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get notificationTypeJinyeComment => 'Balasan Jinye';
 
   @override
+  String get notificationTypeJinyeReact => 'Reaksi Jinye';
+
+  @override
   String get notificationTypeChatMention => 'Sebutan di chat';
 
   @override
@@ -7224,6 +7227,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get usahaTitle => 'Usaha';
+
+  @override
+  String get usahaListSubtitle => 'UMKM dan jasa lokal di Sambas';
+
+  @override
+  String get usahaHeroSemantics =>
+      'Ilustrasi warga berbelanja di pasar kuliner desa tropis';
 
   @override
   String get usahaSearchHint => 'Cari usaha atau jasa';
@@ -7889,6 +7899,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get exploreCategoryWisataSubtitle => 'Destinasi di Sambas';
+
+  @override
+  String get placeListSubtitle => 'Destinasi dan tempat menarik di Sambas';
+
+  @override
+  String get placeHeroSemantics =>
+      'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai';
 
   @override
   String get exploreCategoryKuliner => 'Kuliner';
@@ -11466,6 +11483,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get cuisineListTitle => 'Kuliner';
 
   @override
+  String get cuisineListSubtitle => 'Makanan khas Sambas untuk dicoba bersama';
+
+  @override
+  String get cuisineHeroSemantics =>
+      'Ilustrasi keluarga menyantap makanan khas di tepi sungai';
+
+  @override
   String get cuisineListSearchHint => 'Cari kuliner...';
 
   @override
@@ -13286,6 +13310,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get eventListTitle => 'Acara';
+
+  @override
+  String get eventListSubtitle => 'Festival, pameran, dan kegiatan di Sambas';
+
+  @override
+  String get eventHeroSemantics =>
+      'Ilustrasi keluarga menonton festival budaya di tepi sungai';
 
   @override
   String get eventListSearch => 'Cari acara';
@@ -16619,6 +16650,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Komunitas, organisasi, dan perkumpulan di Sambas';
 
   @override
+  String get communityHeroSemantics =>
+      'Ilustrasi warga berkumpul di komunitas Sambas';
+
+  @override
   String get communityFeaturedSection => 'Sorotan';
 
   @override
@@ -17606,6 +17641,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Catatan adat, peribahasa, dan idiom Melayu Sambas.';
 
   @override
+  String get tuturAdatHeroSemantics =>
+      'Ilustrasi warga menjaga tutur adat Melayu Sambas';
+
+  @override
   String get tuturAdatChipCatatanBaru => 'Tambah\nTuturan';
 
   @override
@@ -17719,6 +17758,23 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsMutedJinyeUsersUnmuted => 'Bisu Jinye dibuka';
+
+  @override
+  String get pantunReactionLoginFirst => 'Masuk dulu untuk bereaksi';
+
+  @override
+  String get pantunReactionLongPressHint =>
+      'Tahan untuk bereaksi pada pantun ini';
+
+  @override
+  String get pantunReactionRowHint => 'Tahan ❤️ untuk pilih emoji lain';
+
+  @override
+  String get pantunReactionLoveSemantics =>
+      'Bereaksi cinta, tahan untuk emoji lain';
+
+  @override
+  String get pantunReactionFailed => 'Reaksi belum tersimpan, coba lagi';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -24573,6 +24629,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get notificationTypeJinyeComment => 'Balasan Jinye';
 
   @override
+  String get notificationTypeJinyeReact => 'Reaksi Jinye';
+
+  @override
   String get notificationTypeChatMention => 'Sebutan di chat';
 
   @override
@@ -24856,6 +24915,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get usahaTitle => 'Usaha';
+
+  @override
+  String get usahaListSubtitle => 'UMKM dan jasa lokal di Sambas';
+
+  @override
+  String get usahaHeroSemantics =>
+      'Ilustrasi warga berbelanja di pasar kuliner desa tropis';
 
   @override
   String get usahaSearchHint => 'Cari usaha atau jasa';
@@ -25521,6 +25587,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get exploreCategoryWisataSubtitle => 'Destinasi di Sambas';
+
+  @override
+  String get placeListSubtitle => 'Destinasi dan tempat menarik di Sambas';
+
+  @override
+  String get placeHeroSemantics =>
+      'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai';
 
   @override
   String get exploreCategoryKuliner => 'Kuliner';
@@ -29098,6 +29171,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get cuisineListTitle => 'Kuliner';
 
   @override
+  String get cuisineListSubtitle => 'Makanan khas Sambas untuk dicoba bersama';
+
+  @override
+  String get cuisineHeroSemantics =>
+      'Ilustrasi keluarga menyantap makanan khas di tepi sungai';
+
+  @override
   String get cuisineListSearchHint => 'Cari kuliner...';
 
   @override
@@ -30918,6 +30998,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get eventListTitle => 'Acara';
+
+  @override
+  String get eventListSubtitle => 'Festival, pameran, dan kegiatan di Sambas';
+
+  @override
+  String get eventHeroSemantics =>
+      'Ilustrasi keluarga menonton festival budaya di tepi sungai';
 
   @override
   String get eventListSearch => 'Cari acara';
@@ -34251,6 +34338,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Komunitas, organisasi, dan perkumpulan di Sambas';
 
   @override
+  String get communityHeroSemantics =>
+      'Ilustrasi warga berkumpul di komunitas Sambas';
+
+  @override
   String get communityFeaturedSection => 'Sorotan';
 
   @override
@@ -35238,6 +35329,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Catatan adat, peribahasa, dan idiom Melayu Sambas.';
 
   @override
+  String get tuturAdatHeroSemantics =>
+      'Ilustrasi warga menjaga tutur adat Melayu Sambas';
+
+  @override
   String get tuturAdatChipCatatanBaru => 'Tambah\nTuturan';
 
   @override
@@ -35351,4 +35446,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get settingsMutedJinyeUsersUnmuted => 'Bisu Jinye dibuka';
+
+  @override
+  String get pantunReactionLoginFirst => 'Masuk dulu untuk bereaksi';
+
+  @override
+  String get pantunReactionLongPressHint =>
+      'Tahan untuk bereaksi pada pantun ini';
+
+  @override
+  String get pantunReactionRowHint => 'Tahan ❤️ untuk pilih emoji lain';
+
+  @override
+  String get pantunReactionLoveSemantics =>
+      'Bereaksi cinta, tahan untuk emoji lain';
+
+  @override
+  String get pantunReactionFailed => 'Reaksi belum tersimpan, coba lagi';
 }

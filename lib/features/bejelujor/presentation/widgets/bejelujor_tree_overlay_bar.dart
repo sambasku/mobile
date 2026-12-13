@@ -104,11 +104,20 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
   Future<void> _showMoreActions(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    await showModalBottomSheet<void>(
+    // Pop dulu, baru jalankan aksi setelah sheet tertutup. Pop+show sheet/
+    // push berurutan di root navigator = barrier desync (UI seperti hang).
+    var handled = false;
+    final action = await showModalBottomSheet<_OverlayMoreAction>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (sheetContext) {
+        void choose(_OverlayMoreAction next) {
+          if (handled) return;
+          handled = true;
+          Navigator.pop(sheetContext, next);
+        }
+
         final bottom = MediaQuery.paddingOf(sheetContext).bottom;
         return Padding(
           padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
@@ -121,63 +130,42 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
                     FTile(
                       title: Text(l10n.bejelujorGalleryTitle),
                       prefix: const Icon(FLucideIcons.images, size: 18),
-                      onPress: () {
-                        Navigator.pop(sheetContext);
-                        onGallery!();
-                      },
+                      onPress: () => choose(_OverlayMoreAction.gallery),
                     ),
                   if (onMembers != null)
                     FTile(
                       title: Text(l10n.bejelujorMembersTitle),
                       prefix: const Icon(FLucideIcons.users, size: 18),
-                      onPress: () {
-                        Navigator.pop(sheetContext);
-                        onMembers!();
-                      },
+                      onPress: () => choose(_OverlayMoreAction.members),
                     ),
                   if (onImport != null)
                     FTile(
                       title: Text(l10n.bejelujorImportGedcom),
                       prefix: const Icon(FLucideIcons.download, size: 18),
-                      onPress: () {
-                        Navigator.pop(sheetContext);
-                        onImport!();
-                      },
+                      onPress: () => choose(_OverlayMoreAction.importGedcom),
                     ),
                   if (onGoOnline != null)
                     FTile(
                       title: Text(l10n.bejelujorGoOnlineTooltip),
                       prefix: const Icon(FLucideIcons.cloudUpload, size: 18),
-                      onPress: () {
-                        Navigator.pop(sheetContext);
-                        onGoOnline!();
-                      },
+                      onPress: () => choose(_OverlayMoreAction.goOnline),
                     ),
                   if (onGoOffline != null)
                     FTile(
                       title: Text(l10n.bejelujorGoOfflineTooltip),
                       prefix: const Icon(FLucideIcons.cloudOff, size: 18),
-                      onPress: () {
-                        Navigator.pop(sheetContext);
-                        onGoOffline!();
-                      },
+                      onPress: () => choose(_OverlayMoreAction.goOffline),
                     ),
                   if (onFork != null)
                     FTile(
                       title: Text(l10n.bejelujorForkTooltip),
                       prefix: const Icon(FLucideIcons.copy, size: 18),
-                      onPress: () {
-                        Navigator.pop(sheetContext);
-                        onFork!();
-                      },
+                      onPress: () => choose(_OverlayMoreAction.fork),
                     ),
                   FTile(
                     title: Text(l10n.bejelujorExportGedcom),
                     prefix: const Icon(FLucideIcons.share2, size: 18),
-                    onPress: () {
-                      Navigator.pop(sheetContext);
-                      onShare();
-                    },
+                    onPress: () => choose(_OverlayMoreAction.share),
                   ),
                   FTile(
                     title: Text(l10n.bejelujorDeleteTreeConfirm),
@@ -186,10 +174,7 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
                       size: 18,
                       color: theme.colors.destructive,
                     ),
-                    onPress: () {
-                      Navigator.pop(sheetContext);
-                      onDelete();
-                    },
+                    onPress: () => choose(_OverlayMoreAction.delete),
                   ),
                 ],
               ),
@@ -198,6 +183,25 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
         );
       },
     );
+    if (!context.mounted || action == null) return;
+    switch (action) {
+      case _OverlayMoreAction.gallery:
+        onGallery?.call();
+      case _OverlayMoreAction.members:
+        onMembers?.call();
+      case _OverlayMoreAction.importGedcom:
+        onImport?.call();
+      case _OverlayMoreAction.goOnline:
+        onGoOnline?.call();
+      case _OverlayMoreAction.goOffline:
+        onGoOffline?.call();
+      case _OverlayMoreAction.fork:
+        onFork?.call();
+      case _OverlayMoreAction.share:
+        onShare();
+      case _OverlayMoreAction.delete:
+        onDelete();
+    }
   }
 
   @override
@@ -278,4 +282,15 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
       ),
     );
   }
+}
+
+enum _OverlayMoreAction {
+  gallery,
+  members,
+  importGedcom,
+  goOnline,
+  goOffline,
+  fork,
+  share,
+  delete,
 }

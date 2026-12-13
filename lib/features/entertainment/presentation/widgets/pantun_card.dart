@@ -10,8 +10,9 @@ import '../../../../shared/widgets/thread_audio_player.dart';
 import '../../../../shared/widgets/thread_message.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../../shared/utils/public_account_name.dart';
+import '../../../jinye/domain/jinye_models.dart' show JinyeReactionSummary;
 import '../../domain/pantun_models.dart';
-import 'pantun_vote_bar.dart';
+import 'pantun_reactions_wrap.dart';
 
 /// Kartu pantun bergaya thread (konsisten dengan [ThreadMessageRow] di
 /// Ruang Diskusi): avatar + nama ✓ + handle + tanggal, isi 4 baris, footer.
@@ -25,7 +26,8 @@ class PantunCard extends StatelessWidget {
     this.onTap,
     this.footer,
     this.onUsernameTap,
-    this.onVoteToggle,
+    this.showReactions = true,
+    this.onReactionChanged,
     this.highlighted = false,
     this.isEdited = false,
     this.editedLabel,
@@ -40,9 +42,11 @@ class PantunCard extends StatelessWidget {
   final Widget? footer;
   final VoidCallback? onUsernameTap;
 
-  /// Non-null = tampilkan bar vote. Caller menyediakan toggle dari
-  /// controller feed/detail; null = kartu tanpa vote (skeleton/preview).
-  final Future<String?> Function(Pantun pantun, int value)? onVoteToggle;
+  /// Tampilkan bar reaksi (pola Jinye). False untuk skeleton/preview.
+  final bool showReactions;
+
+  /// Sinkron summary ke feed/detail setelah PUT/DELETE sukses.
+  final ValueChanged<JinyeReactionSummary>? onReactionChanged;
 
   /// Latar lembut untuk balasan yang dituju deep-link (`?reply=`).
   final bool highlighted;
@@ -128,7 +132,7 @@ class PantunCard extends StatelessWidget {
                   ),
                 ),
               ],
-              const Gap(6),
+              const Gap(4),
               // Bait diberi aksen garis kiri supaya beda dari meta header,
               // tapi tetap satu blok padat (bukan 4 kartu terpisah).
               Container(
@@ -146,11 +150,11 @@ class PantunCard extends StatelessWidget {
                   children: [
                     for (var i = 0; i < pantun.lines.length; i++) ...[
                       // Jeda antar kelompok: pembayang (1-2) vs isi (3-4).
-                      if (i == 2) const Gap(6),
+                      if (i == 2) const Gap(4),
                       Text(
                         pantun.lines[i],
                         style: theme.typography.body.sm.copyWith(
-                          height: 1.5,
+                          height: 1.35,
                           color: i < 2
                               ? theme.colors.mutedForeground
                               : theme.colors.foreground,
@@ -169,13 +173,24 @@ class PantunCard extends StatelessWidget {
                   durationMs: pantun.audioDurationMs,
                 ),
               ],
-              // Vote satu baris penuh. Aksi (hapus/lapor) di baris bawah.
-              if (onVoteToggle != null || footer != null) const Gap(6),
-              if (onVoteToggle != null)
-                PantunVoteBar(pantun: pantun, onToggle: onVoteToggle!),
-              if (footer != null) ...[
-                const Gap(6),
-                Align(alignment: Alignment.centerRight, child: footer!),
+              // Reaksi kiri + aksi (hapus/lapor) kanan - satu baris (pola thread).
+              if (showReactions || footer != null) ...[
+                const Gap(4),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (showReactions)
+                      Flexible(
+                        child: PantunReactionsWrap(
+                          pantun: pantun,
+                          onSummaryChanged: onReactionChanged,
+                        ),
+                      )
+                    else
+                      const Spacer(),
+                    ?footer,
+                  ],
+                ),
               ],
             ],
           ),
@@ -184,7 +199,7 @@ class PantunCard extends StatelessWidget {
     );
 
     final padded = Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 6),
       child: onTap == null
           ? content
           : GestureDetector(
@@ -272,6 +287,8 @@ class PantunActionRow extends StatelessWidget {
     final theme = context.theme;
     // Ikon saja (gaya _ThreadDeleteButton di ThreadMessageRow). Label tetap
     // dipakai untuk Semantics: screen reader butuh nama aksi, mata tidak.
+    // Padding 8 + ikon 16 ≈ tinggi vote compact; target sentuh cukup tanpa
+    // kotak 44x44 yang memaksa baris kedua kosong di bawah vote.
     return Semantics(
       button: true,
       label: label,
@@ -282,9 +299,8 @@ class PantunActionRow extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(6),
             onTap: onTap,
-            // Target sentuh 44px walau ikonnya kecil (a11y).
-            child: ConstrainedBox(
-              constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
               child: Icon(icon, size: 16, color: theme.colors.mutedForeground),
             ),
           ),

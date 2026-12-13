@@ -170,7 +170,9 @@ class ProfileIdentityHeader extends StatelessWidget {
       width / coverAspectOf(variant);
 
   /// Tinggi bar aksi melayang (di luar status bar).
-  static const double actionBarHeight = 52;
+  /// Sama FHeader root (app.dart minHeight 48) supaya aksi/lonceng sejajar
+  /// vertikal dengan tab ber-FHeader.
+  static const double actionBarHeight = 48;
 
   double get _avatarSize => _isHero ? 104 : 72;
   // AvatarBorderOverlay menggambar cincin di dalam kotak frame yang lebih
@@ -622,8 +624,9 @@ class _ProfileCover extends StatelessWidget {
       );
     }
 
-    // Scrim atas: ikon status bar putih dan tombol melayang tetap terbaca di
-    // atas foto apa pun. Bagian cover, jadi ikut tergulir.
+    // Scrim atas: ikon status bar putih dan tombol melayang tetap terbaca.
+    // Fade bawah ke background: tepi cover lembut ke blok identitas (profil,
+    // publik, layanan - semua lewat widget ini).
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -640,6 +643,22 @@ class _ProfileCover extends StatelessWidget {
                   const Color(0x00000000),
                 ],
                 stops: const [0, 0.45, 1],
+              ),
+            ),
+          ),
+        ),
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.45, 0.72, 1.0],
+                colors: [
+                  theme.colors.background.withValues(alpha: 0),
+                  theme.colors.background.withValues(alpha: 0.55),
+                  theme.colors.background,
+                ],
               ),
             ),
           ),

@@ -5603,6 +5603,10 @@
   "@notificationTypeJinyeComment": {
     "description": "Label jenis notifikasi balasan Jinye"
   },
+  "notificationTypeJinyeReact": "Reaksi Jinye",
+  "@notificationTypeJinyeReact": {
+    "description": "Label jenis notifikasi reaksi (love/haha/…) pada Jinye"
+  },
   "notificationTypeChatMention": "Sebutan di chat",
   "@notificationTypeChatMention": {
     "description": "Label jenis notifikasi disebut (@mention) di chat"
@@ -5894,6 +5898,14 @@
   "usahaTitle": "Usaha",
   "@usahaTitle": {
     "description": "Judul halaman katalog usaha"
+  },
+  "usahaListSubtitle": "UMKM dan jasa lokal di Sambas",
+  "@usahaListSubtitle": {
+    "description": "Subtitle overlay hero daftar usaha"
+  },
+  "usahaHeroSemantics": "Ilustrasi warga berbelanja di pasar kuliner desa tropis",
+  "@usahaHeroSemantics": {
+    "description": "Label aksesibilitas gambar hero daftar usaha"
   },
   "usahaSearchHint": "Cari usaha atau jasa",
   "usahaFilterAll": "Semua",
@@ -6251,6 +6263,14 @@
   "exploreCategoryWilayahSubtitle": "Kecamatan dan desa di Sambas",
   "exploreCategoryWisata": "Wisata",
   "exploreCategoryWisataSubtitle": "Destinasi di Sambas",
+  "placeListSubtitle": "Destinasi dan tempat menarik di Sambas",
+  "@placeListSubtitle": {
+    "description": "Subtitle overlay hero daftar wisata"
+  },
+  "placeHeroSemantics": "Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai",
+  "@placeHeroSemantics": {
+    "description": "Label aksesibilitas gambar hero daftar wisata"
+  },
   "exploreCategoryKuliner": "Kuliner",
   "exploreCategoryKulinerSubtitle": "Makanan khas Sambas",
   "exploreCategoryUsahaSubtitle": "UMKM dan jasa lokal",
@@ -8897,6 +8917,14 @@
   "placeEmptyTitle": "Belum ada destinasi",
   "placeEmptyBody": "Konten wisata dan kuliner sedang disiapkan. Balik lagi nanti ya.",
   "cuisineListTitle": "Kuliner",
+  "cuisineListSubtitle": "Makanan khas Sambas untuk dicoba bersama",
+  "@cuisineListSubtitle": {
+    "description": "Subtitle overlay hero daftar kuliner"
+  },
+  "cuisineHeroSemantics": "Ilustrasi keluarga menyantap makanan khas di tepi sungai",
+  "@cuisineHeroSemantics": {
+    "description": "Label aksesibilitas gambar hero daftar kuliner"
+  },
   "cuisineListSearchHint": "Cari kuliner...",
   "cuisineListNoMatch": "Belum ada kuliner yang cocok.",
   "cuisineListEmptyTitle": "Belum ada kuliner",
@@ -10025,6 +10053,14 @@
   },
   "eventListTitle": "Acara",
   "@eventListTitle": {},
+  "eventListSubtitle": "Festival, pameran, dan kegiatan di Sambas",
+  "@eventListSubtitle": {
+    "description": "Subtitle overlay hero daftar acara"
+  },
+  "eventHeroSemantics": "Ilustrasi keluarga menonton festival budaya di tepi sungai",
+  "@eventHeroSemantics": {
+    "description": "Label aksesibilitas gambar hero daftar acara"
+  },
   "eventListSearch": "Cari acara",
   "@eventListSearch": {},
   "eventListRetry": "Coba lagi",
@@ -13484,6 +13520,10 @@
   "@communityListSubtitle": {
     "description": "Subtitle hero halaman listing komunitas"
   },
+  "communityHeroSemantics": "Ilustrasi warga berkumpul di komunitas Sambas",
+  "@communityHeroSemantics": {
+    "description": "Label aksesibilitas gambar hero daftar komunitas"
+  },
   "communityFeaturedSection": "Sorotan",
   "@communityFeaturedSection": {
     "description": "Label kecil baris top 2 komunitas"
@@ -14506,7 +14546,11 @@
   },
   "tuturAdatHeroSubtitle": "Catatan adat, peribahasa, dan idiom Melayu Sambas.",
   "@tuturAdatHeroSubtitle": {
-    "description": "Subtitle glass band hero halaman Tutur Adat"
+    "description": "Subtitle CoverHero halaman Tutur Adat"
+  },
+  "tuturAdatHeroSemantics": "Ilustrasi warga menjaga tutur adat Melayu Sambas",
+  "@tuturAdatHeroSemantics": {
+    "description": "Label aksesibilitas gambar hero daftar Tutur Adat"
   },
   "tuturAdatChipCatatanBaru": "Tambah\nTuturan",
   "@tuturAdatChipCatatanBaru": {
@@ -14609,5 +14653,26 @@
   "settingsMutedJinyeUsersUnmute": "Buka bisu",
   "@settingsMutedJinyeUsersUnmute": { "description": "Tombol unmute di settings" },
   "settingsMutedJinyeUsersUnmuted": "Bisu Jinye dibuka",
-  "@settingsMutedJinyeUsersUnmuted": { "description": "Toast sukses unmute Jinye" }
+  "@settingsMutedJinyeUsersUnmuted": { "description": "Toast sukses unmute Jinye" },
+
+  "pantunReactionLoginFirst": "Masuk dulu untuk bereaksi",
+  "@pantunReactionLoginFirst": {
+    "description": "Toast saat bereaksi pantun tanpa login"
+  },
+  "pantunReactionLongPressHint": "Tahan untuk bereaksi pada pantun ini",
+  "@pantunReactionLongPressHint": {
+    "description": "Semantics long-press reaksi pantun"
+  },
+  "pantunReactionRowHint": "Tahan ❤️ untuk pilih emoji lain",
+  "@pantunReactionRowHint": {
+    "description": "Hint bar reaksi pantun kosong"
+  },
+  "pantunReactionLoveSemantics": "Bereaksi cinta, tahan untuk emoji lain",
+  "@pantunReactionLoveSemantics": {
+    "description": "Semantics tombol love pantun"
+  },
+  "pantunReactionFailed": "Reaksi belum tersimpan, coba lagi",
+  "@pantunReactionFailed": {
+    "description": "Toast gagal simpan reaksi pantun"
+  }
 }

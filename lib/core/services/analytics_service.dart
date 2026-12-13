@@ -167,6 +167,7 @@ static const localeChosen = 'locale_chosen';
   static const jinyeCreateOpen = 'jinye_create_open';
   static const jinyeCreateSubmit = 'jinye_create_submit';
   static const jinyeReact = 'jinye_react';
+  static const pantunReact = 'pantun_react';
   /// Komentar dikirim dari footer circle viewer (bukan sheet detail).
   static const jinyeCircleCommentSubmit = 'jinye_circle_comment_submit';
   static const jinyeMute = 'jinye_mute';
@@ -681,6 +682,15 @@ class AnalyticsService {
       log(
         AnalyticsEvents.jinyeReact,
         params: {'jinye_id': jinyeId, 'kind': kind},
+      );
+
+  Future<void> logPantunReact({
+    required String pantunId,
+    required String kind,
+  }) =>
+      log(
+        AnalyticsEvents.pantunReact,
+        params: {'pantun_id': pantunId, 'kind': kind},
       );
 
   Future<void> logJinyeCircleCommentSubmit({required String jinyeId}) =>
