@@ -31172,6 +31172,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Reaksi belum tersimpan, coba lagi'**
   String get pantunReactionFailed;
+
+  /// Toast guest sebelum react komentar
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk bereaksi'**
+  String get commentReactionLoginFirst;
+
+  /// Semantics tombol love reaksi komentar
+  ///
+  /// In id, this message translates to:
+  /// **'Bereaksi cinta, tahan untuk emoji lain'**
+  String get commentReactionLoveSemantics;
+
+  /// Toast gagal simpan reaksi komentar
+  ///
+  /// In id, this message translates to:
+  /// **'Reaksi belum tersimpan, coba lagi'**
+  String get commentReactionFailed;
+
+  /// Banner saat poll rev server lebih baru dari cache lokal.
+  ///
+  /// In id, this message translates to:
+  /// **'Ada perubahan dari anggota lain'**
+  String get bejelujorRemoteChangesBanner;
+
+  /// Subtitle banner remote changes.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk Muat ulang untuk menarik perubahan terbaru.'**
+  String get bejelujorRemoteChangesHint;
+
+  /// CTA banner remote changes: pull+flush.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat ulang'**
+  String get bejelujorRemoteChangesReload;
 }
 
 class _AppLocalizationsDelegate

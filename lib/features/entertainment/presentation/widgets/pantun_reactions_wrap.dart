@@ -279,9 +279,12 @@ class _PantunLoveButton extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               customBorder: const CircleBorder(),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: jinyeReactionEmojiBuilder(context, loveEmoji, 26),
+              child: SizedBox(
+                width: 34,
+                height: 34,
+                child: Center(
+                  child: jinyeReactionEmojiBuilder(context, loveEmoji, 18),
+                ),
               ),
             ),
           ),
@@ -289,7 +292,10 @@ class _PantunLoveButton extends StatelessWidget {
             const Gap(4),
             Text(
               '$loveCount',
-              style: theme.typography.body.sm.copyWith(color: countColor),
+              style: theme.typography.body.xs.copyWith(
+                color: countColor,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ],

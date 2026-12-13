@@ -16,9 +16,6 @@ import '../../features/comment/presentation/providers/mention_suggest_providers.
 import '../../features/comment/presentation/widgets/mention_suggest_overlay.dart';
 import '../../features/jinye/data/jinye_providers.dart';
 import '../../features/user_profile/user_profile_router.dart';
-import '../../features/vote/domain/entities/vote_target.dart';
-import '../../features/vote/presentation/providers/vote_providers.dart';
-import '../../features/vote/presentation/widgets/vote_buttons.dart';
 import '../../l10n/app_localizations.dart';
 import '../span_lemma/span_lemma_exports.dart';
 import '../stickers/sticker_providers.dart';
@@ -42,6 +39,8 @@ import '../widgets/thread_edit_sheets.dart';
 import '../widgets/thread_message.dart';
 import '../../features/jinye/presentation/widgets/jinye_report_sheet.dart';
 import '../../features/tutur_adat/presentation/widgets/tutur_adat_report_sheet.dart';
+import 'comment_reaction_api.dart';
+import 'comment_reactions_wrap.dart';
 import 'entity_comment.dart';
 import 'entity_comment_providers.dart';
 
@@ -814,14 +813,6 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     }
 
     final anchor = anchorForEntityCommentTarget(widget.target);
-    final voteTarget = VoteTarget(
-      type: widget.target.voteTargetType,
-      id: comment.id,
-    );
-    final hasVotes = widget.target != EntityCommentTarget.photo &&
-        widget.target != EntityCommentTarget.tuturAdat;
-    final voteAsync =
-        hasVotes ? ref.watch(voteControllerProvider(voteTarget)) : null;
 
     return ThreadMessageRow(
       username: comment.username,
@@ -918,38 +909,11 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
       onMentionTap: (mentionedUsername) =>
           UserProfileRouter.open(context, mentionedUsername),
       media: _commentMedia(comment),
-      footer: !published || voteAsync == null
+      footer: !published
           ? null
-          : voteAsync.when(
-              loading: () => const VoteButtonsSkeleton(compact: true),
-              error: (_, _) => const SizedBox.shrink(),
-              data: (view) => VoteButtons(
-                upvotes: view.upvotes,
-                downvotes: view.downvotes,
-                myVote: view.myVote,
-                compact: true,
-                target: voteTarget,
-                onVote: (value) async {
-                  if (!isAuth) {
-                    showFToast(
-                      context: context,
-                      title: Text(l10n.commentLoginPrompt),
-                    );
-                    _promptLogin();
-                    return;
-                  }
-                  final failure = await ref
-                      .read(voteControllerProvider(voteTarget).notifier)
-                      .toggle(value);
-                  if (failure != null && context.mounted) {
-                    showFToast(
-                      context: context,
-                      title: Text(failure.message),
-                      variant: FToastVariant.destructive,
-                    );
-                  }
-                },
-              ),
+          : CommentReactionsWrap(
+              targetType: widget.target.reactionTargetType,
+              commentId: comment.id,
             ),
     );
   }

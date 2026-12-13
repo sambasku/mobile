@@ -63,6 +63,20 @@ class AchievementBadgeGrid extends StatelessWidget {
     return [...best.values, ...others];
   }
 
+  /// Urutan strip profil: owned dulu (tier tertinggi per family), lalu locked.
+  ///
+  /// API `/me/achievements` urut `id DESC` - tanpa ini locked bisa di depan,
+  /// dan tier locked tinggi bisa menimpa owned di family yang sama.
+  static List<Achievement> ownedFirstTopTiers(List<Achievement> badges) {
+    final owned = topTierPerFamily(
+      badges.where((e) => e.isOwned).toList(growable: false),
+    );
+    final locked = topTierPerFamily(
+      badges.where((e) => !e.isOwned).toList(growable: false),
+    );
+    return [...owned, ...locked];
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;

@@ -263,6 +263,14 @@ class BejelujorSyncApi {
         );
       });
 
+  /// Rev tree di server (poll indikator remote). Tidak mengunduh baris.
+  Future<int> fetchRev(String treeId) => _guard(() async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/rev',
+    );
+    return (_data(res)['rev'] as num).toInt();
+  });
+
   Future<BejelujorPushResult> push(String treeId, List<BejelujorSyncOp> ops) =>
       _guard(() async {
         final res = await _dio.post<Map<String, dynamic>>(

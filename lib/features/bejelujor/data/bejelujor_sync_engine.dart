@@ -55,6 +55,18 @@ class BejelujorSyncEngine {
   Future<void> flush(String treeId) =>
       _track(treeId, () => _serial(() => _flush(treeId)));
 
+  /// True kalau rev server lebih baru dari `remote_rev` lokal (ada perubahan
+  /// peer yang belum di-pull). Error jaringan / 404 = false (diam).
+  Future<bool> hasRemoteChanges(String treeId) async {
+    try {
+      final local = (await _treeRow(treeId))?['remote_rev'] as int? ?? 0;
+      final remote = await api.fetchRev(treeId);
+      return remote > local;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Tarik perubahan server, lalu kirim perubahan lokal. `null` = sukses;
   /// selain itu kode error untuk UI. Tetap [notices] lewat [_report].
   Future<String?> syncNowForUi(String treeId) async {
@@ -170,6 +182,7 @@ class BejelujorSyncEngine {
   Future<void> _flush(String treeId) async {
     try {
       var repull = false;
+      var wroteAhead = false;
       while (true) {
         final rows = await _raw.query(
           'sync_outbox',
@@ -183,6 +196,7 @@ class BejelujorSyncEngine {
         final result = await api.push(treeId, [
           for (final row in rows) _toWire(row, baseRev),
         ]);
+        if (result.rev > baseRev) wroteAhead = true;
 
         final answered = {
           ...result.applied,
@@ -222,6 +236,10 @@ class BejelujorSyncEngine {
           where: 'id = ?',
           whereArgs: [treeId],
         );
+        await _pull(treeId);
+      } else if (wroteAhead) {
+        // Ambil baris peer yang masuk sebelum/saat push kita, supaya
+        // remote_rev ikut naik dan indikator remote tidak palsu.
         await _pull(treeId);
       }
     } on BejelujorSyncException catch (e) {

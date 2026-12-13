@@ -17775,6 +17775,26 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pantunReactionFailed => 'Reaksi belum tersimpan, coba lagi';
+
+  @override
+  String get commentReactionLoginFirst => 'Masuk dulu untuk bereaksi';
+
+  @override
+  String get commentReactionLoveSemantics =>
+      'Bereaksi cinta, tahan untuk emoji lain';
+
+  @override
+  String get commentReactionFailed => 'Reaksi belum tersimpan, coba lagi';
+
+  @override
+  String get bejelujorRemoteChangesBanner => 'Ada perubahan dari anggota lain';
+
+  @override
+  String get bejelujorRemoteChangesHint =>
+      'Ketuk Muat ulang untuk menarik perubahan terbaru.';
+
+  @override
+  String get bejelujorRemoteChangesReload => 'Muat ulang';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -35463,4 +35483,24 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get pantunReactionFailed => 'Reaksi belum tersimpan, coba lagi';
+
+  @override
+  String get commentReactionLoginFirst => 'Masuk dulu untuk bereaksi';
+
+  @override
+  String get commentReactionLoveSemantics =>
+      'Bereaksi cinta, tahan untuk emoji lain';
+
+  @override
+  String get commentReactionFailed => 'Reaksi belum tersimpan, coba lagi';
+
+  @override
+  String get bejelujorRemoteChangesBanner => 'Ada perubahan dari anggota lain';
+
+  @override
+  String get bejelujorRemoteChangesHint =>
+      'Ketuk Muat ulang untuk menarik perubahan terbaru.';
+
+  @override
+  String get bejelujorRemoteChangesReload => 'Muat ulang';
 }

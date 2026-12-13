@@ -149,6 +149,8 @@ static const localeChosen = 'locale_chosen';
   static const bejelujorChildReassignCouple =
       'bejelujor_child_reassign_couple';
   static const bejelujorSyncManual = 'bejelujor_sync_manual';
+  static const bejelujorRemoteChangesSeen = 'bejelujor_remote_changes_seen';
+  static const bejelujorRemoteReload = 'bejelujor_remote_reload';
 
   static const karyaOpen = 'karya_open';
   static const karyaListOpen = 'karya_list_open';
@@ -168,6 +170,8 @@ static const localeChosen = 'locale_chosen';
   static const jinyeCreateSubmit = 'jinye_create_submit';
   static const jinyeReact = 'jinye_react';
   static const pantunReact = 'pantun_react';
+  static const commentReact = 'comment_react';
+  static const commentUnreact = 'comment_unreact';
   /// Komentar dikirim dari footer circle viewer (bukan sheet detail).
   static const jinyeCircleCommentSubmit = 'jinye_circle_comment_submit';
   static const jinyeMute = 'jinye_mute';
@@ -618,6 +622,16 @@ class AnalyticsService {
         params: {'tree_id': treeId},
       );
 
+  Future<void> logBejelujorRemoteChangesSeen({required String treeId}) => log(
+        AnalyticsEvents.bejelujorRemoteChangesSeen,
+        params: {'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorRemoteReload({required String treeId}) => log(
+        AnalyticsEvents.bejelujorRemoteReload,
+        params: {'tree_id': treeId},
+      );
+
   Future<void> logBejelujorSyncManual({required String treeId}) => log(
         AnalyticsEvents.bejelujorSyncManual,
         params: {'tree_id': treeId},
@@ -691,6 +705,20 @@ class AnalyticsService {
       log(
         AnalyticsEvents.pantunReact,
         params: {'pantun_id': pantunId, 'kind': kind},
+      );
+
+  Future<void> logCommentReact({
+    required String targetType,
+    required String kind,
+  }) =>
+      log(
+        AnalyticsEvents.commentReact,
+        params: {'target_type': targetType, 'kind': kind},
+      );
+
+  Future<void> logCommentUnreact({required String targetType}) => log(
+        AnalyticsEvents.commentUnreact,
+        params: {'target_type': targetType},
       );
 
   Future<void> logJinyeCircleCommentSubmit({required String jinyeId}) =>

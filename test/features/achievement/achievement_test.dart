@@ -10,18 +10,24 @@ import 'package:sambasku_mobile/features/achievement/presentation/share/achievem
 import 'package:sambasku_mobile/features/achievement/presentation/share/achievement_share_palette.dart';
 import 'package:sambasku_mobile/features/achievement/presentation/widgets/achievement_reward_visual.dart';
 
-Achievement _badge(String code, {String? family, int? level}) => Achievement(
-  id: code,
-  code: code,
-  title: code,
-  description: '',
-  category: 'kontribusi',
-  rewardType: 'badge',
-  isActive: true,
-  family: family,
-  level: level,
-  userAchievementId: 'award-$code',
-);
+Achievement _badge(
+  String code, {
+  String? family,
+  int? level,
+  bool owned = true,
+}) =>
+    Achievement(
+      id: code,
+      code: code,
+      title: code,
+      description: '',
+      category: 'kontribusi',
+      rewardType: 'badge',
+      isActive: true,
+      family: family,
+      level: level,
+      userAchievementId: owned ? 'award-$code' : null,
+    );
 
 void main() {
   test('topTierPerFamily: hanya level tertinggi per family yang tampil', () {
@@ -34,6 +40,23 @@ void main() {
 
     expect(result.map((e) => e.code), containsAll(['kata-3', 'beta-tester']));
     expect(result.length, 2);
+  });
+
+  test('ownedFirstTopTiers: owned di depan; tier locked tidak menimpa owned', () {
+    final result = AchievementBadgeGrid.ownedFirstTopTiers([
+      _badge('locked-new', owned: false),
+      _badge('kata-3', family: 'kata-disetujui', level: 3, owned: false),
+      _badge('kata-1', family: 'kata-disetujui', level: 1),
+      _badge('owned-a'),
+    ]);
+
+    // Owned block first (family best + others), then locked block.
+    expect(result.map((e) => e.code).toList(), [
+      'kata-1',
+      'owned-a',
+      'kata-3',
+      'locked-new',
+    ]);
   });
 
   test('AchievementDto memetakan award id + border aktif', () {
