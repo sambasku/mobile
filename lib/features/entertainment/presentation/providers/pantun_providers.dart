@@ -156,7 +156,8 @@ class PantunDetailController extends AsyncNotifier<PantunDetail> {
         ],
       ),
     );
-    if (ref.exists(pantunFeedProvider) && current.pantun.id == targetId) {
+    if (ref.read(pantunFeedProvider.exists) &&
+        current.pantun.id == targetId) {
       ref.read(pantunFeedProvider.notifier).applyReaction(targetId, summary);
     }
   }

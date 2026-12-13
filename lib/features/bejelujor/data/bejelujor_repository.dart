@@ -2542,7 +2542,9 @@ ORDER BY t.updated_at DESC
     );
   }
 
-  Future<BejelujorPerson> addRelation({
+  /// [createdUnknownParent] true bila saudara tanpa ortu memicu parent
+  /// placeholder "Tidak diketahui" (mobile#467).
+  Future<({BejelujorPerson person, bool createdUnknownParent})> addRelation({
     required String treeId,
     required String fromPersonId,
     required BejelujorRelationRole role,
@@ -2585,6 +2587,7 @@ ORDER BY t.updated_at DESC
 
     final targetId = existingPersonId ?? _newId();
     final now = _nowIso();
+    var createdUnknownParent = false;
 
     await _raw.transaction((txn) async {
       if (existingPersonId == null) {
@@ -2655,13 +2658,43 @@ ORDER BY t.updated_at DESC
           graph: graph,
         );
       } else if (isSiblingRole) {
-        final parentIds = parentIdsForChild(
+        var parentIds = parentIdsForChild(
           fromPersonId,
           graph.children,
           graph.families,
         );
         if (parentIds.isEmpty) {
-          throw BejelujorGraphException.noParentsForSibling();
+          // Seamless parent: saudara butuh family ortu bersama (#467).
+          final unknownParentId = _newId();
+          await txn.insert('persons', {
+            'id': unknownParentId,
+            'tree_id': treeId,
+            'name': bejelujorUnknownPersonName,
+            'sex': BejelujorSex.unknown.wire,
+            'updated_at': now,
+          });
+          await _enqueue(
+            txn,
+            treeId: treeId,
+            entity: 'person',
+            entityKey: unknownParentId,
+            action: 'upsert',
+            fields: {
+              'name': bejelujorUnknownPersonName,
+              'sex': BejelujorSex.unknown.wire,
+            },
+          );
+          await _linkChild(
+            txn: txn,
+            treeId: treeId,
+            parentId: unknownParentId,
+            childId: fromPersonId,
+            pedigree: BejelujorPedigree.birth,
+            now: now,
+            graph: graph,
+          );
+          parentIds = [unknownParentId];
+          createdUnknownParent = true;
         }
         await _linkChild(
           txn: txn,
@@ -2695,7 +2728,10 @@ ORDER BY t.updated_at DESC
     });
 
     await _touchTree(treeId);
-    return (await _getPerson(targetId))!;
+    return (
+      person: (await _getPerson(targetId))!,
+      createdUnknownParent: createdUnknownParent,
+    );
   }
 
   /// Pindahkan anak ke family pasangan ortu lain (poligami).

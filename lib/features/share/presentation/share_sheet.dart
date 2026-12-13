@@ -592,7 +592,7 @@ class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
         );
     } on GalException catch (e) {
       if (!mounted) return;
-      if (e.type == GalExceptionType.accessDenied) {
+      if (e.type == GalExceptionType.permissionDenied) {
         showPermissionDeniedDialog(context);
         return;
       }

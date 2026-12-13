@@ -30,13 +30,13 @@ void main() {
     treeId = tree.id;
     final graph = await repo.loadGraph(treeId);
     husbandId = graph.persons.single.id;
-    final wife = await repo.addRelation(
+    final wife = (await repo.addRelation(
       treeId: treeId,
       fromPersonId: husbandId,
       role: BejelujorRelationRole.wife,
       newPersonName: 'Ani',
       newPersonSex: BejelujorSex.female,
-    );
+    )).person;
     wifeId = wife.id;
   });
 

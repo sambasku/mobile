@@ -7927,6 +7927,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get layananTitle => 'Layanan Publik';
 
   @override
+  String get layananListSubtitle =>
+      'Nomor darurat dan layanan publik di Sambas';
+
+  @override
+  String get layananHeroSemantics =>
+      'Ilustrasi petugas ambulans dan pemadam membantu warga';
+
+  @override
   String get layananFilterTitle => 'Filter layanan';
 
   @override
@@ -8071,6 +8079,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaTitle => 'Karya';
+
+  @override
+  String get karyaListSubtitle => 'Musik, film, dan buku dari Sambas';
+
+  @override
+  String get karyaHeroSemantics =>
+      'Ilustrasi warga berkarya musik, film, dan digital di rumah tradisional';
 
   @override
   String get karyaLoadFailed => 'Gagal memuat karya';
@@ -8986,6 +9001,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get encyclopediaSubtitle =>
       'Artikel sejarah, budaya, tokoh, dan tradisi Sambas';
+
+  @override
+  String get encyclopediaHeroSemantics =>
+      'Ilustrasi anak-anak belajar budaya di perpustakaan';
 
   @override
   String get encyclopediaSearchPlaceholder => 'Cari artikel ensiklopedia...';
@@ -25641,6 +25660,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get layananTitle => 'Layanan Publik';
 
   @override
+  String get layananListSubtitle =>
+      'Nomor darurat dan layanan publik di Sambas';
+
+  @override
+  String get layananHeroSemantics =>
+      'Ilustrasi petugas ambulans dan pemadam membantu warga';
+
+  @override
   String get layananFilterTitle => 'Filter layanan';
 
   @override
@@ -25785,6 +25812,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaTitle => 'Karya';
+
+  @override
+  String get karyaListSubtitle => 'Musik, film, dan buku dari Sambas';
+
+  @override
+  String get karyaHeroSemantics =>
+      'Ilustrasi warga berkarya musik, film, dan digital di rumah tradisional';
 
   @override
   String get karyaLoadFailed => 'Gagal memuat karya';
@@ -26700,6 +26734,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get encyclopediaSubtitle =>
       'Artikel sejarah, budaya, tokoh, dan tradisi Sambas';
+
+  @override
+  String get encyclopediaHeroSemantics =>
+      'Ilustrasi anak-anak belajar budaya di perpustakaan';
 
   @override
   String get encyclopediaSearchPlaceholder => 'Cari artikel ensiklopedia...';

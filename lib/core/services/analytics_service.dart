@@ -148,6 +148,7 @@ static const localeChosen = 'locale_chosen';
   static const bejelujorPersonProfileOpen = 'bejelujor_person_profile_open';
   static const bejelujorChildReassignCouple =
       'bejelujor_child_reassign_couple';
+  static const bejelujorSiblingAutoParent = 'bejelujor_sibling_auto_parent';
   static const bejelujorSyncManual = 'bejelujor_sync_manual';
   static const bejelujorRemoteChangesSeen = 'bejelujor_remote_changes_seen';
   static const bejelujorRemoteReload = 'bejelujor_remote_reload';
@@ -621,6 +622,11 @@ class AnalyticsService {
   Future<void> logBejelujorChildReassignCouple({required String treeId}) =>
       log(
         AnalyticsEvents.bejelujorChildReassignCouple,
+        params: {'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorSiblingAutoParent({required String treeId}) => log(
+        AnalyticsEvents.bejelujorSiblingAutoParent,
         params: {'tree_id': treeId},
       );
 

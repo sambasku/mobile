@@ -14107,6 +14107,18 @@ abstract class AppLocalizations {
   /// **'Layanan Publik'**
   String get layananTitle;
 
+  /// Subtitle CoverHero daftar layanan publik
+  ///
+  /// In id, this message translates to:
+  /// **'Nomor darurat dan layanan publik di Sambas'**
+  String get layananListSubtitle;
+
+  /// Semantics label CoverHero daftar layanan publik
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi petugas ambulans dan pemadam membantu warga'**
+  String get layananHeroSemantics;
+
   /// Judul drawer filter daftar layanan publik
   ///
   /// In id, this message translates to:
@@ -14382,6 +14394,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Karya'**
   String get karyaTitle;
+
+  /// Subtitle CoverHero daftar karya
+  ///
+  /// In id, this message translates to:
+  /// **'Musik, film, dan buku dari Sambas'**
+  String get karyaListSubtitle;
+
+  /// Semantics label CoverHero daftar karya
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi warga berkarya musik, film, dan digital di rumah tradisional'**
+  String get karyaHeroSemantics;
 
   /// No description provided for @karyaLoadFailed.
   ///
@@ -16080,6 +16104,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Artikel sejarah, budaya, tokoh, dan tradisi Sambas'**
   String get encyclopediaSubtitle;
+
+  /// Semantics label CoverHero daftar ensiklopedia
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi anak-anak belajar budaya di perpustakaan'**
+  String get encyclopediaHeroSemantics;
 
   /// No description provided for @encyclopediaSearchPlaceholder.
   ///

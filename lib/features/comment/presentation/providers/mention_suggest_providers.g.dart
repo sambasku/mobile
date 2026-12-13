@@ -51,7 +51,7 @@ final class MentionSuggestControllerProvider
 }
 
 String _$mentionSuggestControllerHash() =>
-    r'04c7a5804eea780b34b6bf46221d9ac019df4a0a';
+    r'de713071d2bf080b9478e9a65510075c648fac14';
 
 /// Autocomplete mention @username: debounce 300ms, hanya query >= 2 char.
 /// Gagal fetch = diam (suggestion disembunyikan), bukan error block.

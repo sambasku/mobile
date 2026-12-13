@@ -6277,6 +6277,14 @@
   "exploreCategoryLayanan": "Layanan Publik",
   "exploreCategoryLayananSubtitle": "Nomor ambulans dan pemadam per kecamatan",
   "layananTitle": "Layanan Publik",
+  "layananListSubtitle": "Nomor darurat dan layanan publik di Sambas",
+  "@layananListSubtitle": {
+    "description": "Subtitle CoverHero daftar layanan publik"
+  },
+  "layananHeroSemantics": "Ilustrasi petugas ambulans dan pemadam membantu warga",
+  "@layananHeroSemantics": {
+    "description": "Semantics label CoverHero daftar layanan publik"
+  },
   "layananFilterTitle": "Filter layanan",
   "@layananFilterTitle": {
     "description": "Judul drawer filter daftar layanan publik"
@@ -6379,6 +6387,14 @@
     "description": "Subjudul kategori Karya di hub Eksplorasi"
   },
   "karyaTitle": "Karya",
+  "karyaListSubtitle": "Musik, film, dan buku dari Sambas",
+  "@karyaListSubtitle": {
+    "description": "Subtitle CoverHero daftar karya"
+  },
+  "karyaHeroSemantics": "Ilustrasi warga berkarya musik, film, dan digital di rumah tradisional",
+  "@karyaHeroSemantics": {
+    "description": "Semantics label CoverHero daftar karya"
+  },
   "karyaLoadFailed": "Gagal memuat karya",
   "karyaNotFound": "Karya tidak ditemukan",
   "karyaEmpty": "Belum ada karya",
@@ -7085,6 +7101,10 @@
     "description": "Label chip ensiklopedia di beranda (pendek)"
   },
   "encyclopediaSubtitle": "Artikel sejarah, budaya, tokoh, dan tradisi Sambas",
+  "encyclopediaHeroSemantics": "Ilustrasi anak-anak belajar budaya di perpustakaan",
+  "@encyclopediaHeroSemantics": {
+    "description": "Semantics label CoverHero daftar ensiklopedia"
+  },
   "encyclopediaSearchPlaceholder": "Cari artikel ensiklopedia...",
   "encyclopediaFilterAll": "Semua",
   "encyclopediaEmptyTitle": "Belum ada artikel",

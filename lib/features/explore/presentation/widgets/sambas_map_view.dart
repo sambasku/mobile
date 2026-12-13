@@ -188,6 +188,8 @@ class _SambasMapViewState extends State<SambasMapView> {
       attributionButtonMargins: const math.Point(8, 8),
       annotationOrder: widget.annotationOrder,
       foregroundLoadColor: ExploreMapPoster.baseColor(brightness),
+      // TextureView di Android - lebih andal saat map berdampingan dengan scroll.
+      androidView: const AndroidMapView(surface: AndroidMapSurface.textureView),
     );
   }
 }

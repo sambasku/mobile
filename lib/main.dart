@@ -81,9 +81,8 @@ Future<void> main() async {
   // (tetap tanpa READ_MEDIA_*).
   await configureAndroidPhotoPicker();
 
-  // TextureView di Android - lebih andal saat map berdampingan dengan scroll.
-  MapLibreMap.useHybridComposition = true;
   // Abaikan hasil; preWarm fire-and-forget untuk cold start map lebih cepat.
+  // TextureView di Android diset per-widget lewat androidView di SambasMapView.
   MapLibreMap.preWarm();
 
   const flutterFlavor = String.fromEnvironment('FLUTTER_APP_FLAVOR');

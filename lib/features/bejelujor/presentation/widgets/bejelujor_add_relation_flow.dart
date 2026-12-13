@@ -211,7 +211,7 @@ Future<void> openBejelujorAddRelation(
       return;
     }
 
-    await repo.addRelation(
+    final added = await repo.addRelation(
       treeId: treeId,
       fromPersonId: from.id,
       role: picked,
@@ -220,6 +220,13 @@ Future<void> openBejelujorAddRelation(
       existingPersonId: choice.existingPersonId,
       coParentId: coParentId,
     );
+    if (added.createdUnknownParent) {
+      unawaited(
+        AnalyticsService.instance.logBejelujorSiblingAutoParent(
+          treeId: treeId,
+        ),
+      );
+    }
     onChanged();
 
     final isParentRole =

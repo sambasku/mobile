@@ -37,6 +37,8 @@ target 'Runner' do
   use_frameworks!
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  # awesome_notifications 1.0: IosAwnCore no longer on CocoaPods trunk.
+  pod 'IosAwnCore', :path => '.symlinks/plugins/awesome_notifications/ios'
   target 'RunnerTests' do
     inherit! :search_paths
   end
