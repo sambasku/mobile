@@ -238,7 +238,9 @@ class ChatBubble extends ConsumerWidget {
           primaryColor: theme.colors.primary,
           child: bubbleBody,
         ),
-        if (message.isReactable) ...[
+        // Chip strip butuh ProviderScope (auth). Jangan mount saat kosong —
+        // long-press sheet tetap pakai showChatBubbleActionsSheet.
+        if (_hasVisibleReactionChips(message)) ...[
           const Gap(4),
           ChatMessageReactions(message: message, alignEnd: mine),
         ],
@@ -296,6 +298,14 @@ class ChatBubble extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Ada chip yang harus digambar (bukan strip kosong / SizedBox.shrink).
+  static bool _hasVisibleReactionChips(ChatMessage message) {
+    if (!message.isReactable) return false;
+    final summary = message.reactionSummary;
+    if (summary == null) return false;
+    return summary.total > 0 || summary.myKind != null;
   }
 
   String? _textToCopy(AppLocalizations l10n) {
