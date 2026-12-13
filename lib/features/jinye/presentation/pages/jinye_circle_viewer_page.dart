@@ -842,6 +842,15 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                                 lightOnDark: true,
                                 onBeforeOpen: _stopAudio,
                               ),
+                            if (isOwn)
+                              _ChromeIcon(
+                                icon: FLucideIcons.plus,
+                                semanticsLabel: l10n.jinyeCircleCreateNew,
+                                onTap: () {
+                                  _stopAudio();
+                                  context.push(JinyeRouter.create.path);
+                                },
+                              ),
                             _ChromeIcon(
                               icon: FLucideIcons.maximize2,
                               semanticsLabel: l10n.jinyeCircleViewJinye,

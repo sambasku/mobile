@@ -191,6 +191,8 @@ static const localeChosen = 'locale_chosen';
 
   static const chatOpen = 'chat_open';
   static const chatSend = 'chat_send';
+  static const chatReact = 'chat_react';
+  static const chatUnreact = 'chat_unreact';
 }
 
 /// Abstraksi Firebase Analytics. Page/notifier memanggil ini, bukan
@@ -771,4 +773,15 @@ class AnalyticsService {
   Future<void> logChatOpen() => log(AnalyticsEvents.chatOpen);
 
   Future<void> logChatSend() => log(AnalyticsEvents.chatSend);
+
+  Future<void> logChatReact({
+    required String messageId,
+    required String kind,
+  }) =>
+      log(
+        AnalyticsEvents.chatReact,
+        params: {'message_id': messageId, 'kind': kind},
+      );
+
+  Future<void> logChatUnreact() => log(AnalyticsEvents.chatUnreact);
 }

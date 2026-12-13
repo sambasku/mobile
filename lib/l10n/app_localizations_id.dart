@@ -16169,6 +16169,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get chatMessageCopied => 'Pesan disalin';
 
   @override
+  String get chatReactionLoginFirst => 'Masuk dulu untuk bereaksi';
+
+  @override
+  String get chatReactionFailed => 'Reaksi belum tersimpan, coba lagi';
+
+  @override
   String get chatConnectionFailed => 'Koneksi terputus. Coba lagi ya.';
 
   @override
@@ -33875,6 +33881,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get chatMessageCopied => 'Pesan disalin';
+
+  @override
+  String get chatReactionLoginFirst => 'Masuk dulu untuk bereaksi';
+
+  @override
+  String get chatReactionFailed => 'Reaksi belum tersimpan, coba lagi';
 
   @override
   String get chatConnectionFailed => 'Koneksi terputus. Coba lagi ya.';

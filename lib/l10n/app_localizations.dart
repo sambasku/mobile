@@ -28373,6 +28373,18 @@ abstract class AppLocalizations {
   /// **'Pesan disalin'**
   String get chatMessageCopied;
 
+  /// Toast guest saat react di chat publik
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk bereaksi'**
+  String get chatReactionLoginFirst;
+
+  /// Toast gagal PUT/DELETE reaksi chat
+  ///
+  /// In id, this message translates to:
+  /// **'Reaksi belum tersimpan, coba lagi'**
+  String get chatReactionFailed;
+
   /// No description provided for @chatConnectionFailed.
   ///
   /// In id, this message translates to:

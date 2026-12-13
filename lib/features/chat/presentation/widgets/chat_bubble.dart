@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/public_account_name.dart';
@@ -10,15 +15,23 @@ import '../../../../shared/widgets/public_account_name.dart';
 import '../../../../shared/widgets/thread_audio_player.dart';
 import '../../../../shared/widgets/thread_message.dart';
 import '../../../../shared/widgets/user_avatar.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../jinye/domain/jinye_models.dart';
+import '../../../jinye/domain/jinye_reaction_kinds.dart';
+import '../../../jinye/presentation/widgets/jinye_op_reactions.dart'
+    show jinyeReactionOptimistic;
 import '../../../user_profile/user_profile_router.dart';
+import '../../data/chat_providers.dart';
 import '../../domain/chat_models.dart';
+import '../providers/chat_messages_provider.dart';
+import 'chat_message_reactions.dart';
 import 'chat_sticker_view.dart';
 import 'chat_swipe_reply.dart';
 
 /// Diameter avatar kiri bubble lawan (run pertama / spacer cluster).
 const double _kChatBubbleAvatarSize = 22;
 
-class ChatBubble extends StatelessWidget {
+class ChatBubble extends ConsumerWidget {
   const ChatBubble({
     super.key,
     required this.message,
@@ -71,7 +84,7 @@ class ChatBubble extends StatelessWidget {
   final VoidCallback? onViewHistory;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
     final created = DateTime.tryParse(message.createdAt);
@@ -225,6 +238,10 @@ class ChatBubble extends StatelessWidget {
           primaryColor: theme.colors.primary,
           child: bubbleBody,
         ),
+        if (message.isReactable) ...[
+          const Gap(4),
+          ChatMessageReactions(message: message, alignEnd: mine),
+        ],
       ],
     );
 
@@ -273,7 +290,7 @@ class ChatBubble extends StatelessWidget {
           enabled: swipeReply,
           onReply: onReply,
           child: GestureDetector(
-            onLongPress: () => _showActions(context),
+            onLongPress: () => unawaited(_showActions(context, ref)),
             child: paddedBody,
           ),
         ),
@@ -293,69 +310,74 @@ class ChatBubble extends StatelessWidget {
     };
   }
 
-  Future<void> _showActions(BuildContext context) async {
+  Future<void> _applyReaction(
+    BuildContext context,
+    WidgetRef ref,
+    String emoji,
+  ) async {
+    if (!message.isReactable) return;
+    final l10n = AppLocalizations.of(context);
+    final isAuth = ref.read(authStatusProvider).value?.isAuth ?? false;
+    if (!isAuth) {
+      showFToast(context: context, title: Text(l10n.chatReactionLoginFirst));
+      context.push('/login');
+      return;
+    }
+    final kind = JinyeReactionKinds.kindForEmoji(emoji);
+    if (kind == null) return;
+    final current = message.reactionSummary ??
+        const JinyeReactionSummary(countsByKind: {}, total: 0);
+    final unreact = current.myKind == kind;
+    final notifier = ref.read(chatMessagesProvider.notifier);
+    notifier.patchReactionSummary(
+      message.id,
+      jinyeReactionOptimistic(current, nextKind: unreact ? null : kind),
+    );
+    final repo = ref.read(chatRepositoryProvider);
+    final result = unreact
+        ? await repo.clearReaction(messageId: message.id)
+        : await repo.setReaction(messageId: message.id, kind: kind);
+    if (!context.mounted) return;
+    result.match(
+      (failure) {
+        notifier.patchReactionSummary(message.id, current);
+        showFToast(
+          context: context,
+          title: Text(failure.message),
+          variant: FToastVariant.destructive,
+        );
+      },
+      (next) {
+        if (!unreact) {
+          unawaited(
+            AnalyticsService.instance.logChatReact(
+              messageId: message.id,
+              kind: kind,
+            ),
+          );
+        } else {
+          unawaited(AnalyticsService.instance.logChatUnreact());
+        }
+        notifier.patchReactionSummary(message.id, next);
+      },
+    );
+  }
+
+  Future<void> _showActions(BuildContext context, WidgetRef ref) async {
     if (message.pending || message.isDeleted) return;
     final l10n = AppLocalizations.of(context);
     final copyText = _textToCopy(l10n);
-    final action = await showModalBottomSheet<String>(
+    final action = await showChatBubbleActionsSheet(
       context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (sheetContext) {
-        return SafeArea(
-          top: false,
-          child: Padding(
-            padding: MediaQuery.of(sheetContext).viewInsets,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FTileGroup(
-                  children: [
-                    FTile(
-                      title: Text(l10n.chatLongPressReply),
-                      onPress: () => Navigator.pop(sheetContext, 'reply'),
-                    ),
-                    if (copyText != null)
-                      FTile(
-                        title: Text(l10n.chatLongPressCopy),
-                        onPress: () => Navigator.pop(sheetContext, 'copy'),
-                      ),
-                    if (onEdit != null)
-                      FTile(
-                        title: Text(l10n.chatLongPressEdit),
-                        onPress: () => Navigator.pop(sheetContext, 'edit'),
-                      ),
-                    if (onViewHistory != null)
-                      FTile(
-                        title: Text(l10n.chatLongPressEditHistory),
-                        onPress: () => Navigator.pop(sheetContext, 'history'),
-                      ),
-                    if (onDelete != null)
-                      FTile(
-                        title: Text(l10n.chatLongPressDelete),
-                        onPress: () => Navigator.pop(sheetContext, 'delete'),
-                      ),
-                    if (onReport != null)
-                      FTile(
-                        title: Text(l10n.contentReportAction),
-                        onPress: () => Navigator.pop(sheetContext, 'report'),
-                      ),
-                    if (onBlockAuthor != null)
-                      FTile(
-                        title: Text(l10n.userBlockAction),
-                        onPress: () => Navigator.pop(sheetContext, 'block'),
-                      ),
-                    FTile(
-                      title: Text(l10n.commonCancel),
-                      onPress: () => Navigator.pop(sheetContext),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      l10n: l10n,
+      showReactions: message.isReactable,
+      onEmoji: (emoji) => _applyReaction(context, ref, emoji),
+      copyText: copyText,
+      onEdit: onEdit,
+      onViewHistory: onViewHistory,
+      onDelete: onDelete,
+      onReport: onReport,
+      onBlockAuthor: onBlockAuthor,
     );
     if (!context.mounted) return;
     if (action == 'reply') onReply();

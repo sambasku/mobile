@@ -1,6 +1,8 @@
 /// Model domain + wire mapping untuk chat publik (channel tunggal).
 library;
 
+import '../../jinye/domain/jinye_models.dart' show JinyeReactionSummary;
+
 /// Body system untuk jejak ping (wire). UI: ikon radio + nama : PING!!!
 const kChatPingBody = 'PING!!!';
 
@@ -59,6 +61,7 @@ class ChatMessage {
     this.editedAt,
     this.deletedAt,
     this.pending = false,
+    this.reactionSummary,
   });
 
   final String id;
@@ -86,8 +89,18 @@ class ChatMessage {
   /// Bubble lokal sebelum response API (optimistic).
   final bool pending;
 
+  /// Ringkasan reaksi (#456). Realtime mirror tanpa `my_kind`.
+  final JinyeReactionSummary? reactionSummary;
+
   bool get isDeleted => (deletedAt ?? '').isNotEmpty;
   bool get isEdited => (editedAt ?? '').isNotEmpty;
+
+  bool get isReactable =>
+      !pending &&
+      !isDeleted &&
+      (kind == ChatMessageKind.text ||
+          kind == ChatMessageKind.sticker ||
+          kind == ChatMessageKind.voiceNote);
 
   ChatMessage copyWith({
     String? id,
@@ -112,7 +125,9 @@ class ChatMessage {
     String? deletedAt,
     String? createdAt,
     bool? pending,
+    JinyeReactionSummary? reactionSummary,
     bool clearDeletedAt = false,
+    bool clearReactionSummary = false,
   }) {
     return ChatMessage(
       id: id ?? this.id,
@@ -137,10 +152,20 @@ class ChatMessage {
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
       createdAt: createdAt ?? this.createdAt,
       pending: pending ?? this.pending,
+      reactionSummary: clearReactionSummary
+          ? null
+          : (reactionSummary ?? this.reactionSummary),
     );
   }
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
+    JinyeReactionSummary? summary;
+    final rawSummary = json['reaction_summary'];
+    if (rawSummary is Map) {
+      summary = JinyeReactionSummary.fromJson(
+        Map<String, dynamic>.from(rawSummary),
+      );
+    }
     return ChatMessage(
       id: json['id']?.toString() ?? '',
       channel: json['channel']?.toString() ?? 'public',
@@ -163,6 +188,7 @@ class ChatMessage {
       editedAt: json['edited_at']?.toString(),
       deletedAt: json['deleted_at']?.toString(),
       createdAt: json['created_at']?.toString() ?? '',
+      reactionSummary: summary,
     );
   }
 

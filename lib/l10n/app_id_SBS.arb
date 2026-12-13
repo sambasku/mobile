@@ -8392,7 +8392,15 @@
   "@chatMessageCopied": {
     "description": "Toast setelah teks pesan chat disalin"
   },
-  "chatConnectionFailed": "Koneksi terputus. Coba lagi ya.",
+
+  "chatReactionLoginFirst": "Masuk dulu untuk bereaksi",
+  "@chatReactionLoginFirst": {
+    "description": "Toast guest saat react di chat publik"
+  },
+  "chatReactionFailed": "Reaksi belum tersimpan, coba lagi",
+  "@chatReactionFailed": {
+    "description": "Toast gagal PUT/DELETE reaksi chat"
+  },  "chatConnectionFailed": "Koneksi terputus. Coba lagi ya.",
   "chatServerTimeout": "Server lambat merespons. Coba lagi ya.",
   "settingsGroupExperiments": "Eksperimen",
   "settingsVoiceRoomOptIn": "Voice room",
