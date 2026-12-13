@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/entertainment/domain/pantun_models.dart';
+import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
 
-// #367: un-vote harus menghapus myVote (bukan mempertahankan nilai lama).
-Pantun _pantun({int? myVote}) => Pantun(
+// Pantun memakai reactionSummary (bukan myVote +/-) sejak migrate ke react.
+Pantun _pantun({PantunReactionSummary? reactionSummary}) => Pantun(
   id: 'p1',
   userId: 'u1',
   username: null,
@@ -16,22 +17,55 @@ Pantun _pantun({int? myVote}) => Pantun(
   status: 'published',
   createdAt: DateTime(2026, 11, 1),
   updatedAt: null,
-  myVote: myVote,
+  reactionSummary: reactionSummary,
 );
 
 void main() {
-  test('copyWith clearMyVote menghapus myVote menjadi null', () {
-    final voted = _pantun(myVote: 1);
-    final unvoted = voted.copyWith(myVote: null, clearMyVote: true);
-    expect(unvoted.myVote, isNull);
+  test('copyWith reactionSummary mengganti ringkasan', () {
+    final withLove = _pantun(
+      reactionSummary: const JinyeReactionSummary(
+        countsByKind: {'love': 1},
+        total: 1,
+        myKind: 'love',
+      ),
+    );
+    final cleared = withLove.copyWith(
+      reactionSummary: const JinyeReactionSummary(
+        countsByKind: {},
+        total: 0,
+      ),
+    );
+    expect(cleared.reactionSummary?.total, 0);
+    expect(cleared.reactionSummary?.myKind, isNull);
   });
 
-  test('copyWith tanpa clearMyVote tetap mempertahankan myVote lama', () {
-    final voted = _pantun(myVote: -1);
-    expect(voted.copyWith(upvotes: 5).myVote, -1);
+  test('copyWith tanpa reactionSummary mempertahankan ringkasan lama', () {
+    final withLove = _pantun(
+      reactionSummary: const JinyeReactionSummary(
+        countsByKind: {'love': 2},
+        total: 2,
+        myKind: 'love',
+      ),
+    );
+    expect(withLove.copyWith(isEdited: true).reactionSummary?.myKind, 'love');
+    expect(withLove.copyWith(isEdited: true).reactionSummary?.total, 2);
   });
 
-  test('copyWith myVote baru tanpa clear mengganti nilai', () {
-    expect(_pantun(myVote: -1).copyWith(myVote: 1).myVote, 1);
+  test('copyWith reactionSummary baru mengganti myKind', () {
+    final sad = _pantun(
+      reactionSummary: const JinyeReactionSummary(
+        countsByKind: {'sad': 1},
+        total: 1,
+        myKind: 'sad',
+      ),
+    );
+    final love = sad.copyWith(
+      reactionSummary: const JinyeReactionSummary(
+        countsByKind: {'love': 1},
+        total: 1,
+        myKind: 'love',
+      ),
+    );
+    expect(love.reactionSummary?.myKind, 'love');
   });
 }
