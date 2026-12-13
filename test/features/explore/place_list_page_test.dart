@@ -222,7 +222,9 @@ void main() {
     expect(find.text('Semua'), findsNothing);
   });
 
-  testWidgets('scroll pendek memuat halaman cursor berikutnya', (tester) async {
+  testWidgets('scroll dekat bawah memuat halaman cursor berikutnya', (
+    tester,
+  ) async {
     var loads = 0;
     await tester.pumpWidget(
       ProviderScope(
@@ -246,6 +248,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Halaman 1 = item pertama; loadMore menambah Istana.
+    expect(find.text('Pantai Temajuk'), findsOneWidget);
+    expect(loads, 0);
+    // CoverHero membuat konten tinggi: autoload hanya dekat bawah scroll
+    // (sisa < 200), bukan saat cover sendiri mengisi viewport.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+    await tester.pumpAndSettle();
     expect(loads, 1);
     expect(find.text('Istana Alwatzikoebillah'), findsOneWidget);
   });

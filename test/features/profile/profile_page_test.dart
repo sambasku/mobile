@@ -28,6 +28,7 @@ import 'package:sambasku_mobile/features/profile/presentation/pages/profile_page
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:sambasku_mobile/features/user_profile/domain/entities/public_profile.dart';
 import 'package:sambasku_mobile/features/user_profile/presentation/providers/user_profile_providers.dart';
+import 'package:sambasku_mobile/shared/widgets/profile_identity_header.dart';
 import 'package:sambasku_mobile/shared/widgets/user_avatar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
@@ -285,7 +286,13 @@ void main() {
         ],
       );
 
-      expect(find.text('budi'), findsOneWidget);
+      // Nama di header identitas + judul bar ProfileHeroShell (Opacity).
+      final name = find.descendant(
+        of: find.byType(ProfileIdentityHeader),
+        matching: find.text('budi'),
+      );
+      expect(name, findsOneWidget);
+      expect(find.text('budi'), findsNWidgets(2));
       expect(find.text('@budi'), findsNothing);
       expect(find.text('Bio percobaan'), findsNothing);
       expect(find.textContaining('usul kata'), findsNothing);
@@ -302,13 +309,13 @@ void main() {
       final screenCenter = tester.view.physicalSize.width / 2;
       expect(tester.getCenter(avatar).dx, closeTo(screenCenter, 1));
       expect(
-        tester.getTopLeft(find.text('budi')).dy,
+        tester.getTopLeft(name).dy,
         greaterThan(tester.getBottomLeft(avatar).dy),
         reason: 'nama ada di bawah avatar, bukan di sampingnya',
       );
 
       // Tap nama -> buka halaman profil publik.
-      await tester.tap(find.text('budi'));
+      await tester.tap(name);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('profil publik budi'), findsOneWidget);
@@ -329,7 +336,13 @@ void main() {
       secure: {'accessToken': 'test-access', 'refreshToken': 'test-refresh'},
     );
 
-    expect(find.text('budi'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ProfileIdentityHeader),
+        matching: find.text('budi'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Area Verifikator'), findsNothing);
     expect(find.text('Masuk / Login'), findsNothing);
     expect(find.text('Daftar'), findsNothing);

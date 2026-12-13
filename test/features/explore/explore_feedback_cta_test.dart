@@ -76,7 +76,8 @@ void main() {
       await tester.tap(ctaTitle);
       await tester.pumpAndSettle();
 
-      expect(find.text('Kritik & Saran'), findsOneWidget);
+      // CoverHero + judul bar ProfileHeroShell (Opacity) sama string.
+      expect(find.text('Kritik & Saran'), findsNWidgets(2));
       expect(
         find.bySemanticsLabel('Ilustrasi kirim kritik dan saran untuk SambasKu'),
         findsOneWidget,

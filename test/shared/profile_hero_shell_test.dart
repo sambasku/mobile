@@ -44,7 +44,13 @@ void main() {
       ),
     );
 
-    expect(find.text('Budi'), findsNothing);
+    // Judul tetap di tree (Opacity 0) supaya bar/aksi tidak loncat saat
+    // cover mulai tergulir - bukan SizedBox.shrink.
+    expect(find.text('Budi'), findsOneWidget);
+    final title = tester.widget<Opacity>(
+      find.ancestor(of: find.text('Budi'), matching: find.byType(Opacity)),
+    );
+    expect(title.opacity, 0.0);
     expect(find.byTooltip('Kembali'), findsOneWidget);
   });
 
