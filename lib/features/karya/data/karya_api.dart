@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error_text.dart';
 import '../../../core/utils/https_url.dart';
+import '../../../shared/models/content_related_link.dart';
 import '../domain/karya.dart';
 
 class KaryaException implements Exception {
@@ -156,28 +157,9 @@ class KaryaApi {
       filmType: raw['film_type'] as String?,
       filmRuntimeMin: (raw['film_runtime_min'] as num?)?.toInt(),
       bookType: raw['book_type'] as String?,
-      related: _related(raw['related']),
+      related: ContentRelatedLink.listFromJson(raw['related']),
       updatedAt: updated.toLocal(),
     );
-  }
-
-  List<KaryaRelatedItem> _related(Object? raw) {
-    if (raw is! List) return const [];
-    return raw
-        .whereType<Map>()
-        .map(
-          (row) => KaryaRelatedItem(
-            kind: '${row['kind'] ?? ''}',
-            slug: row['slug'] as String?,
-            id: '${row['id'] ?? ''}',
-            title: '${row['title'] ?? ''}',
-            hrefKind: row['href_kind'] as String?,
-          ),
-        )
-        .where(
-          (r) => r.kind.isNotEmpty && r.id.isNotEmpty && r.title.isNotEmpty,
-        )
-        .toList();
   }
 
   List<KaryaSambasConnection> _sambas(Object? raw) {
@@ -266,6 +248,7 @@ class KaryaApi {
                 .where((l) => l.url.isNotEmpty)
                 .toList()
           : const <KreatorLink>[];
+      final relatedRaw = data['related'] ?? kreator['related'];
       return KreatorProfile(
         id: '${kreator['id']}',
         slug: '${kreator['slug']}',
@@ -275,6 +258,7 @@ class KaryaApi {
         originRegion: kreator['origin_region'] as String?,
         links: links,
         karyas: karyas,
+        related: ContentRelatedLink.listFromJson(relatedRaw),
       );
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) return null;

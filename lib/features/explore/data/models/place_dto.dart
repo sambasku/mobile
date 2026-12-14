@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../../../core/models/image_attribution.dart';
 import '../../../../core/models/public_author_ref.dart';
+import '../../../../shared/models/content_related_link.dart';
 import '../../domain/entities/place.dart';
 
 /// DTO satu Place di `places.json` (CDN repo `data`).
@@ -29,6 +30,7 @@ class PlaceDto {
     required this.hours,
     required this.contact,
     required this.related,
+    this.contentRelated = const [],
     required this.sources,
     this.visitCount = 0,
     this.viewerVisited = false,
@@ -50,6 +52,7 @@ class PlaceDto {
   final String? hours;
   final PlaceContact? contact;
   final List<PlaceRelated> related;
+  final List<ContentRelatedLink> contentRelated;
   final List<PlaceSource> sources;
   final int visitCount;
   final bool viewerVisited;
@@ -122,8 +125,9 @@ class PlaceDto {
       }
     }
 
-    final related = <PlaceRelated>[];
     final rawRelated = json['related'];
+    final contentRelated = ContentRelatedLink.listFromJson(rawRelated);
+    final related = <PlaceRelated>[];
     if (rawRelated is List) {
       for (final raw in rawRelated.whereType<Map>()) {
         final kind = PlaceRelatedKind.values
@@ -161,6 +165,7 @@ class PlaceDto {
       hours: str('hours'),
       contact: parsePlaceContact(json['contact']),
       related: related,
+      contentRelated: contentRelated,
       sources: sources,
       visitCount: (json['visitCount'] as num?)?.toInt() ?? 0,
       viewerVisited: json['viewerVisited'] == true,
@@ -219,6 +224,7 @@ class PlaceDto {
     hours: hours,
     contact: contact,
     related: related,
+    contentRelated: contentRelated,
     sources: sources,
     visitCount: visitCount,
     viewerVisited: viewerVisited,

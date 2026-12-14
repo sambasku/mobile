@@ -1,4 +1,5 @@
 import '../../../../core/models/public_author_ref.dart';
+import '../../../../shared/models/content_related_link.dart';
 import 'place.dart';
 
 /// Satu hidangan cuisine dari API `/api/v1/culinary/cuisines`.
@@ -40,6 +41,7 @@ class Cuisine {
     this.servingSuggestion,
     this.usahas = const [],
     this.author,
+    this.related = const [],
   });
 
   final String id;
@@ -68,6 +70,7 @@ class Cuisine {
 
   /// Pengusul live dari API.
   final PublicAuthorRef? author;
+  final List<ContentRelatedLink> related;
 
   /// Cover list. List kosong → null (placeholder).
   PlaceImage? get cover {

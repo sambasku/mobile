@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/models/external_link.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/content_related_section.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/karya_api.dart';
 import '../../domain/karya.dart';
@@ -245,6 +246,10 @@ class _KreatorProfileBodyState extends ConsumerState<_KreatorProfileBody> {
               ],
             ),
           ],
+          ContentRelatedSection(
+            items: profile.related,
+            fromKind: 'kreator',
+          ),
           const Gap(18),
           Text(
             l10n.kreatorKaryaSection,

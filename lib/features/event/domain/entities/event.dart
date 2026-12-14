@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+
+import '../../../../shared/models/content_related_link.dart';
 import '../../../../core/models/public_author_ref.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -86,6 +88,7 @@ class Event {
     this.author,
     this.goingCount = 0,
     this.viewerGoing = false,
+    this.related = const [],
   });
 
   final String id;
@@ -134,6 +137,7 @@ class Event {
   final PublicAuthorRef? author;
   final int goingCount;
   final bool viewerGoing;
+  final List<ContentRelatedLink> related;
 
   bool get hasCoordinates => lat != null && lng != null;
 

@@ -1,3 +1,4 @@
+import '../../../../shared/models/content_related_link.dart';
 import '../../domain/entities/usaha.dart';
 
 /// Parser wire API usaha (snake_case) -> domain.
@@ -44,6 +45,7 @@ manager: _authorRef(json['manager']),
       visitCount: _int(json['visit_count']) ?? 0,
       viewerVisited: json['viewer_visited'] == true,
       sponsorTier: _str(json['sponsor_tier']),
+      related: ContentRelatedLink.listFromJson(json['related']),
     );
   }
 

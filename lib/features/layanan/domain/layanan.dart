@@ -1,4 +1,5 @@
 import '../../../core/models/public_author_ref.dart';
+import '../../../shared/models/content_related_link.dart';
 
 class LayananPhone {
   const LayananPhone({
@@ -32,6 +33,7 @@ class LayananEntry {
     this.note,
     this.description,
     this.author,
+    this.related = const [],
   });
 
   final String id;
@@ -54,6 +56,7 @@ class LayananEntry {
 
   /// Pengusul live dari API detail (null bila anonim / admin).
   final PublicAuthorRef? author;
+  final List<ContentRelatedLink> related;
 
   LayananPhone? get primaryPhone => phones.isEmpty ? null : phones.first;
 }

@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/network/api_error_text.dart';
 import '../../../core/models/public_author_ref.dart';
+import '../../../shared/models/content_related_link.dart';
 import '../domain/layanan.dart';
 
 class LayananException implements Exception {
@@ -167,6 +168,7 @@ Future<List<LayananEntry>> list({
       description: raw['description'] as String?,
       author: PublicAuthorRef.fromJson(raw['author']),
       updatedAt: updated.toLocal(),
+      related: ContentRelatedLink.listFromJson(raw['related']),
     );
   }
 

@@ -18,6 +18,7 @@ import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/contributor_appreciation.dart';
+import '../../../../shared/widgets/content_related_section.dart';
 import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../auth/auth_router.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -274,6 +275,10 @@ class _BodyState extends ConsumerState<_Body> {
                           ),
                         ),
                     ],
+                    ContentRelatedSection(
+                      items: item.related,
+                      fromKind: 'cuisine',
+                    ),
                     const Gap(20),
                     FTileGroup(
                       label: Text(l10n.cuisineDetailHelpTitle),

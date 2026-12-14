@@ -1,5 +1,6 @@
 import '../../../../core/models/image_attribution.dart';
 import '../../../../core/models/public_author_ref.dart';
+import '../../../../shared/models/content_related_link.dart';
 
 /// Kategori Place. Satu koleksi, dibedakan category (WISATA_START.md).
 enum PlaceCategory { wisata, kuliner, budaya }
@@ -85,6 +86,7 @@ class Place {
     required this.hours,
     required this.contact,
     required this.related,
+    this.contentRelated = const [],
     required this.sources,
     this.visitCount = 0,
     this.viewerVisited = false,
@@ -129,6 +131,10 @@ class Place {
   final String? hours;
   final PlaceContact? contact;
   final List<PlaceRelated> related;
+
+  /// Tautan lintas fitur (`content_links` wire) dari API detail.
+  final List<ContentRelatedLink> contentRelated;
+
   final List<PlaceSource> sources;
 
   /// Jumlah user yang menandai pernah singgah (dari API detail/list).

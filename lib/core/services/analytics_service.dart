@@ -67,6 +67,9 @@ static const localeChosen = 'locale_chosen';
   static const poiOpen = 'poi_open';
   static const cuisineOpen = 'cuisine_open';
 
+  /// Tap kartu tautan lintas fitur (`content_links` / Terkait).
+  static const contentRelatedOpen = 'content_related_open';
+
   /// Detail usaha / acara / pantun dibuka.
   static const usahaOpen = 'usaha_open';
   static const eventOpen = 'event_open';
@@ -564,6 +567,22 @@ class AnalyticsService {
 
   Future<void> logTuturAdatReportSubmit() =>
       log(AnalyticsEvents.tuturAdatReportSubmit);
+
+  Future<void> logContentRelatedOpen({
+    String? fromKind,
+    required String toKind,
+    required String toId,
+    String? toSlug,
+  }) =>
+      log(
+        AnalyticsEvents.contentRelatedOpen,
+        params: {
+          if (fromKind != null && fromKind.isNotEmpty) 'from_kind': fromKind,
+          'to_kind': toKind,
+          'to_id': toId,
+          if (toSlug != null && toSlug.isNotEmpty) 'to_slug': toSlug,
+        },
+      );
 
   Future<void> logEncyclopediaOpen({required String slug}) =>
       log(AnalyticsEvents.encyclopediaOpen, params: {'slug': slug});

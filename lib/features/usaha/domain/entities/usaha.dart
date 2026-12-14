@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../shared/models/content_related_link.dart';
+
 /// Error fitur usaha - pesan siap tampil ke user.
 class UsahaException implements Exception {
   const UsahaException(this.message, {this.code});
@@ -134,6 +136,7 @@ this.manager,
     this.visitCount = 0,
     this.viewerVisited = false,
     this.sponsorTier,
+    this.related = const [],
   });
 
   final String id;
@@ -181,6 +184,7 @@ final UsahaAuthorRef? manager;
 
   /// Tier sponsorship aktif (perak|emas|intan|mustika); null = bukan sponsor.
   final String? sponsorTier;
+  final List<ContentRelatedLink> related;
 
   bool get hasCoordinates => lat != null && lng != null;
 

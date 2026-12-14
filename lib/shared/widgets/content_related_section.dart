@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/services/analytics_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../models/content_related_link.dart';
 import '../utils/content_related_nav.dart';
@@ -13,10 +16,14 @@ class ContentRelatedSection extends StatelessWidget {
     required this.items,
     this.title,
     this.filterKinds,
+    this.fromKind,
   });
 
   final List<ContentRelatedLink> items;
   final String? title;
+
+  /// Kind halaman asal (mis. `place`, `karya`) untuk analytics.
+  final String? fromKind;
 
   /// Kalau diisi, hanya tampilkan kind ini (mis. artikel di detail lemma).
   final Set<String>? filterKinds;
@@ -52,7 +59,17 @@ class ContentRelatedSection extends StatelessWidget {
                   size: 16,
                   color: theme.colors.mutedForeground,
                 ),
-                onPress: () => openContentRelatedLink(context, row),
+                onPress: () {
+                  unawaited(
+                    AnalyticsService.instance.logContentRelatedOpen(
+                      fromKind: fromKind,
+                      toKind: row.kind,
+                      toId: row.id,
+                      toSlug: row.slug,
+                    ),
+                  );
+                  openContentRelatedLink(context, row);
+                },
               ),
           ],
         ),
