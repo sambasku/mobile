@@ -12,7 +12,11 @@ enum PetakateRowKind { empty, draft, evaluated }
 Color _tileColor(FThemeData theme, PetakateTileState state) => switch (state) {
       PetakateTileState.correct => const Color(0xFF6AAA64),
       PetakateTileState.present => const Color(0xFFC9B458),
-      PetakateTileState.absent => theme.colors.muted,
+      // Jangan pakai colors.muted: di light itu #F4F4F5 + huruf putih = hilang.
+      // Pakai abu Wordle supaya kontras putih tetap aman di kedua tema.
+      PetakateTileState.absent => theme.colors.brightness == Brightness.dark
+          ? const Color(0xFF3A3A3C)
+          : const Color(0xFF787C7E),
     };
 
 class PetakateTileRow extends StatelessWidget {

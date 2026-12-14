@@ -91,4 +91,76 @@ void main() {
     expect(find.text('K'), findsOneWidget);
     expect(find.byType(PetakateTileRow), findsNWidgets(kPetakateMaxGuesses));
   });
+
+  testWidgets('tile mengecil saat tinggi terbatas', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      FTheme(
+        data: foruiPalettes['zinc']!.light.touch,
+        child: MaterialApp(
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...FLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: const [Locale('id')],
+          locale: const Locale('id'),
+          home: Scaffold(
+            body: SizedBox(
+              width: 400,
+              height: 180,
+              child: PetakateBoard(
+                letterCount: 5,
+                guesses: const [],
+                controller: controller,
+                semanticsLabel: 'Tebak',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final rowSize = tester.getSize(find.byType(PetakateTileRow).first);
+    // gap 6 → tinggi tile ≤ (180 - 5*6) / 6 = 25
+    expect(rowSize.height, lessThanOrEqualTo(25.1));
+    expect(rowSize.height, lessThan(52));
+  });
+
+  testWidgets('tile mengecil saat lebar ketat (N besar)', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      FTheme(
+        data: foruiPalettes['zinc']!.light.touch,
+        child: MaterialApp(
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...FLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: const [Locale('id')],
+          locale: const Locale('id'),
+          home: Scaffold(
+            body: SizedBox(
+              width: 200,
+              height: 600,
+              child: PetakateBoard(
+                letterCount: 8,
+                guesses: const [],
+                controller: controller,
+                semanticsLabel: 'Tebak',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final rowSize = tester.getSize(find.byType(PetakateTileRow).first);
+    // gap 4 (N≥7) → lebar tile ≤ (200 - 7*4) / 8 = 21.5
+    expect(rowSize.height, lessThanOrEqualTo(21.6));
+    expect(rowSize.width, lessThanOrEqualTo(200));
+  });
 }
