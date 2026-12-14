@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../chat/data/chat_providers.dart';
 import '../../../voice/presentation/providers/voice_opt_in_provider.dart';
@@ -36,6 +37,7 @@ class VoiceOptInSection extends ConsumerWidget {
               suffix: FSwitch(
                 value: optIn,
                 onChange: (v) async {
+                  AppHaptics.selection();
                   await ref.read(voiceRoomOptInProvider.notifier).setOptIn(v);
                   if (!v) {
                     await ref.read(voiceRoomProvider.notifier).leave();

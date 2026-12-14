@@ -16,6 +16,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../domain/petakate_models.dart';
 import '../../domain/petakate_share.dart';
 import '../../petakate_router.dart';
+import '../petakate_letter_pad_states.dart';
 import '../providers/petakate_session_provider.dart';
 import '../widgets/petakate_board.dart';
 import '../widgets/petakate_clue_card.dart';
@@ -174,16 +175,24 @@ class PetakatePage extends HookConsumerWidget {
                   top: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-                    child: SambaskuLetterPad(
-                      enabled: !state.submitting && !finished,
-                      onLetter: appendLetter,
-                      onBackspace: backspace,
-                      onSubmit: state.submitting ? null : submit,
-                      submitLabel: state.submitting
-                          ? l10n.petakateSubmitting
-                          : l10n.petakateSubmitCta,
-                      backspaceSemanticsLabel:
-                          l10n.petakatePadBackspaceSemantics,
+                    child: ListenableBuilder(
+                      listenable: guessController,
+                      builder: (context, _) {
+                        final guesses = puzzle.play.guesses;
+                        return SambaskuLetterPad(
+                          enabled: !state.submitting && !finished,
+                          canBackspace: guessController.text.isNotEmpty,
+                          keyStates: petakateLetterPadKeyStates(guesses),
+                          onLetter: appendLetter,
+                          onBackspace: backspace,
+                          onSubmit: state.submitting ? null : submit,
+                          submitLabel: state.submitting
+                              ? l10n.petakateSubmitting
+                              : l10n.petakateSubmitCta,
+                          backspaceSemanticsLabel:
+                              l10n.petakatePadBackspaceSemantics,
+                        );
+                      },
                     ),
                   ),
                 ),

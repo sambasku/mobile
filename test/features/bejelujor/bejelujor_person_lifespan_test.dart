@@ -62,4 +62,20 @@ void main() {
     final keys = [younger, unknown, older, yearOnly]..sort();
     expect(keys, [older, yearOnly, younger, unknown]);
   });
+
+  test('birth raw: primaryIso menang atas dateText kosong', () {
+    final birth = BejelujorEvent(
+      id: 'e1',
+      treeId: 't',
+      personId: 'p1',
+      type: BejelujorEventType.birth,
+      dateFrom: '1990-06-15',
+      dateKind: BejelujorDateKind.exact,
+      dateText: null,
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    );
+    expect(bejelujorBirthRawForCanvas(birth), '1990-06-15');
+    expect(bejelujorFormatCanvasDob('1990-06-15'), '15 Jun 1990');
+    expect(bejelujorFormatCanvasDob('1990'), '1990');
+  });
 }

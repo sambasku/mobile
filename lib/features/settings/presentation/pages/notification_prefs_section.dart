@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -120,7 +121,10 @@ class _NotificationPrefsSectionState
               suffix: FSwitch(
                 value: _streak!,
                 enabled: !_saving,
-                onChange: (v) => _save(streak: v),
+                onChange: (v) {
+                  AppHaptics.selection();
+                  _save(streak: v);
+                },
               ),
             ),
             FTile(
@@ -129,7 +133,10 @@ class _NotificationPrefsSectionState
               suffix: FSwitch(
                 value: _levelUp!,
                 enabled: !_saving,
-                onChange: (v) => _save(levelUp: v),
+                onChange: (v) {
+                  AppHaptics.selection();
+                  _save(levelUp: v);
+                },
               ),
             ),
           ],

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../haptics/app_haptics.dart';
 import '../../features/about/about_router.dart';
 import '../../features/achievement/achievement_router.dart';
 import '../../features/activity/presentation/pages/activity_page.dart';
@@ -452,6 +453,9 @@ class _HomeShell extends ConsumerWidget {
           footer: FBottomNavigationBar(
             index: navigationShell.currentIndex,
             onChange: (index) {
+              if (index != navigationShell.currentIndex) {
+                AppHaptics.selection();
+              }
               // IndexedStack menyimpan fokus search → keyboard ikut "nempel"
               // saat ganti tab / setelah hot reload. Unfocus dulu.
               FocusManager.instance.primaryFocus?.unfocus();

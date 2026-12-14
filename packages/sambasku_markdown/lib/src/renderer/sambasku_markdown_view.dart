@@ -115,12 +115,13 @@ MarkdownStyleSheet sambaskuMarkdownStyleSheet(BuildContext context) {
   final typo = theme.typography.body;
   final colors = theme.colors;
   const bold = FontWeight.w700;
+  // Tangga sedang (body seksi, bukan judul hero): h1 xl > h2 lg > h3 md > p sm.
   return MarkdownStyleSheet(
     p: typo.sm.copyWith(height: 1.45),
     pPadding: EdgeInsets.zero,
     h1: typo.xl.copyWith(fontWeight: bold, height: 1.25),
-    h2: typo.md.copyWith(fontWeight: bold, height: 1.25),
-    h3: typo.sm.copyWith(fontWeight: bold, height: 1.25),
+    h2: typo.lg.copyWith(fontWeight: bold, height: 1.25),
+    h3: typo.md.copyWith(fontWeight: bold, height: 1.25),
     h4: typo.sm.copyWith(fontWeight: bold, height: 1.25),
     h5: typo.xs.copyWith(fontWeight: bold, height: 1.25),
     h6: typo.xs.copyWith(
@@ -128,22 +129,25 @@ MarkdownStyleSheet sambaskuMarkdownStyleSheet(BuildContext context) {
       height: 1.25,
       color: colors.mutedForeground,
     ),
-    h1Padding: const EdgeInsets.only(top: 10, bottom: 2),
-    h2Padding: const EdgeInsets.only(top: 8, bottom: 2),
-    h3Padding: const EdgeInsets.only(top: 6, bottom: 2),
-    h4Padding: const EdgeInsets.only(top: 4, bottom: 0),
-    a: typo.sm.copyWith(
+    h1Padding: const EdgeInsets.only(top: 12, bottom: 3),
+    h2Padding: const EdgeInsets.only(top: 10, bottom: 2),
+    h3Padding: const EdgeInsets.only(top: 8, bottom: 2),
+    h4Padding: const EdgeInsets.only(top: 6, bottom: 2),
+    // Tanpa fontSize: inherit ukuran parent (heading tetap besar saat styled).
+    a: TextStyle(
       color: colors.primary,
       decoration: TextDecoration.underline,
       decorationColor: colors.primary,
     ),
-    em: typo.sm.copyWith(fontStyle: FontStyle.italic),
-    strong: typo.sm.copyWith(fontWeight: bold),
-    del: typo.sm.copyWith(
+    em: const TextStyle(fontStyle: FontStyle.italic),
+    strong: const TextStyle(fontWeight: bold),
+    del: TextStyle(
       decoration: TextDecoration.lineThrough,
+      decorationColor: colors.foreground,
+      decorationThickness: 1.5,
       color: colors.mutedForeground,
     ),
-    code: typo.sm.copyWith(
+    code: TextStyle(
       fontFamily: 'monospace',
       backgroundColor: colors.muted,
     ),

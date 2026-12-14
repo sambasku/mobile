@@ -13,6 +13,7 @@ import '../../shared/entity_comments/photo_love_providers.dart';
 import '../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../shared/widgets/image_placeholder_256.dart';
 import '../../shared/widgets/image_credit.dart';
+import '../haptics/app_haptics.dart';
 import '../models/image_attribution.dart';
 import '../utils/format_number.dart';
 import '../utils/display_image_url.dart';
@@ -408,6 +409,8 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
     }
     final current = ref.read(photoLoveCacheProvider)[widget.photoKey] ??
         const PhotoLoveState(count: 0, lovedByMe: false);
+    // Samakan reaksi: getar hanya saat love, diam saat unreact.
+    if (!current.lovedByMe) AppHaptics.light();
     final optimistic = PhotoLoveState(
       count: current.lovedByMe
           ? (current.count > 0 ? current.count - 1 : 0)

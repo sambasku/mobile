@@ -7673,6 +7673,15 @@
     "description": "Label aksesibilitas gambar hero halaman Bejelujor"
   },
   "bejelujorEmptyTrees": "Belum ada silsilah. Buat yang pertama ya.",
+  "bejelujorHubRehydratedCount": "{count, plural, =1{1 silsilah online dipulihkan ke perangkat ini} other{{count} silsilah online dipulihkan ke perangkat ini}}",
+  "@bejelujorHubRehydratedCount": {
+    "description": "Toast setelah hub rehydrate tree online yang hilang dari cache lokal",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bejelujorTreeMeta": "Diperbarui {date} · {count, plural, =0{belum ada orang} =1{1 orang} other{{count} orang}}",
   "@bejelujorTreeMeta": {
     "description": "Subjudul item daftar silsilah: waktu update dan jumlah orang.",
@@ -7740,27 +7749,6 @@
         "type": "String"
       }
     }
-  },
-  "bejelujorShiftFocalAfterParentTitle": "Pindah fokus silsilah?",
-  "@bejelujorShiftFocalAfterParentTitle": {
-    "description": "Judul sheet setelah menambah orang tua ke anggota non-fokus"
-  },
-  "bejelujorShiftFocalAfterParentBody": "Kamu menambah orang tua untuk {person}. Pindah fokus ke {person} supaya cabang keluarganya tidak tumpuk di kanvas.",
-  "@bejelujorShiftFocalAfterParentBody": {
-    "description": "Isi sheet ajakan geser focal setelah tambah orang tua",
-    "placeholders": {
-      "person": {
-        "type": "String"
-      }
-    }
-  },
-  "bejelujorShiftFocalConfirm": "Pindah fokus",
-  "@bejelujorShiftFocalConfirm": {
-    "description": "Tombol konfirmasi geser focal ke anggota terkait"
-  },
-  "bejelujorKeepCurrentFocal": "Tetap di fokus sekarang",
-  "@bejelujorKeepCurrentFocal": {
-    "description": "Tombol tolak geser focal setelah tambah orang tua"
   },
   "bejelujorPedigreeCollapsedParents": "{count, plural, one{Ada 1 orang tua di fokus silsilah lain.} other{Ada {count} orang tua di fokus silsilah lain.}}",
   "@bejelujorPedigreeCollapsedParents": {
@@ -8853,6 +8841,10 @@
   "bejelujorCanvasDeathLabel": "Wafat",
   "@bejelujorCanvasDeathLabel": {
     "description": "Label baris wafat di kartu kanvas silsilah"
+  },
+  "bejelujorCanvasLongPressHint": "Tekan lama kartu untuk menambah kerabat.",
+  "@bejelujorCanvasLongPressHint": {
+    "description": "Toast sekali di kanvas: long press menambah relasi"
   },
   "bejelujorCanvasAgeShort": "{age} th",
   "@bejelujorCanvasAgeShort": {

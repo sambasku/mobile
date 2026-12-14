@@ -259,22 +259,31 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     }
     _related = List<ContentRelatedLink>.from(usaha.related);
     _relatedTouched = false;
-    _baseline = {
-      'name': _name.text.trim(),
-      'description': _description.text.trim().isEmpty
+    _baseline = _baselineFromUsaha(usaha);
+  }
+
+  /// Snapshot field published untuk deteksi `fields` - tanpa timpa form.
+  Map<String, String?> _baselineFromUsaha(Usaha usaha) {
+    final phone = (usaha.phone ?? usaha.whatsapp)?.trim();
+    final description = usaha.description?.trim();
+    final address = usaha.addressText?.trim();
+    final website = usaha.website?.trim();
+    final social = usaha.socialUrl?.trim();
+    return {
+      'name': usaha.name.trim(),
+      'description': (description == null || description.isEmpty)
           ? null
-          : _description.text.trim(),
-      'categoryId': _categoryId,
-      'kind': _kind.name,
-      'addressText': _address.text.trim().isEmpty ? null : _address.text.trim(),
-      'phone': _phone.text.trim().isEmpty ? null : _phone.text.trim(),
-      'website': _website.text.trim().isEmpty ? null : _website.text.trim(),
-      'socialUrl': _social.text.trim().isEmpty ? null : _social.text.trim(),
+          : description,
+      'categoryId': usaha.categoryId ?? usaha.category?.id,
+      'kind': usaha.kind.name,
+      'addressText': (address == null || address.isEmpty) ? null : address,
+      'phone': (phone == null || phone.isEmpty) ? null : phone,
+      'website': (website == null || website.isEmpty) ? null : website,
+      'socialUrl': (social == null || social.isEmpty) ? null : social,
       'coverUrl': usaha.coverUrl,
       'regionId': usaha.regionId,
       'villageId': usaha.villageId,
-      'lat': usaha.lat?.toString(),
-      'lng': usaha.lng?.toString(),
+      ...usahaSuggestEditCoordBaseline(lat: usaha.lat, lng: usaha.lng),
     };
   }
 
@@ -546,8 +555,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
       'regionId': regionId,
       'villageId': villageId,
       'addressText': norm(addressText),
-      'lat': lat?.toString(),
-      'lng': lng?.toString(),
+      ...usahaSuggestEditCoordBaseline(lat: lat, lng: lng),
       'phone': norm(phone),
       'whatsapp': norm(phone),
       'website': norm(website),
@@ -564,6 +572,8 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     if (changed.contains('phone') && !changed.contains('whatsapp')) {
       changed.add('whatsapp');
     }
+    // lat/lng wajib berpasangan di wire API (LATLNG_PAIR).
+    coupleUsahaSuggestEditLatLngFields(changed);
     return changed;
   }
 
@@ -704,8 +714,11 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
             if (fields.contains('villageId')) 'village_id': _desa?.id,
             if (fields.contains('addressText'))
               'address_text': address.isEmpty ? null : address,
-            if (fields.contains('lat')) 'lat': _point?.latitude,
-            if (fields.contains('lng')) 'lng': _point?.longitude,
+            ...usahaSuggestEditCoordWire(
+              fields: fields,
+              lat: _point?.latitude,
+              lng: _point?.longitude,
+            ),
             if (fields.contains('phone')) 'phone': phone.isEmpty ? null : phone,
             if (fields.contains('whatsapp'))
               'whatsapp': phone.isEmpty ? null : phone,
@@ -806,9 +819,18 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
       final slug = widget.slug ?? '';
       final usahaAsync = ref.watch(usahaBySlugProvider(slug));
       usahaAsync.whenData((usaha) {
-        if (usaha == null || _prefilled) return;
+        if (usaha == null) return;
         WidgetsBinding.instance.addPostFrameCallback((_) async {
-          if (!mounted || _prefilled) return;
+          if (!mounted) return;
+          // Draft restore set _prefilled tanpa baseline - isi snapshot
+          // dari usaha published supaya field-diff tetap akurat.
+          if (_prefilled) {
+            if (_baseline.isEmpty) {
+              _baseline = _baselineFromUsaha(usaha);
+              if (mounted) setState(() {});
+            }
+            return;
+          }
           _applyUsaha(usaha);
           await _resolveRegionsForEdit(usaha);
           sealDraftBaseline();

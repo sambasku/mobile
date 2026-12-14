@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Bottom sheet pilihan visibilitas sebelum mengunggah foto profil (mobile#402).
@@ -63,7 +64,10 @@ class _AvatarUploadVisibilitySheetState
                     title: Text(l10n.profileAvatarVisibilityPublicSwitch),
                     suffix: FSwitch(
                       value: _isPublic,
-                      onChange: (value) => setState(() => _isPublic = value),
+                      onChange: (value) {
+                        AppHaptics.selection();
+                        setState(() => _isPublic = value);
+                      },
                     ),
                   ),
                 ],

@@ -364,3 +364,34 @@ Map<String, dynamic> usahaContributionRelatedWire(
     'related': [for (final e in related) e.toRefJson()],
   };
 }
+
+/// Snapshot lat/lng untuk field-diff usulan perubahan - hanya berpasangan.
+Map<String, String?> usahaSuggestEditCoordBaseline({
+  required double? lat,
+  required double? lng,
+}) {
+  if (lat != null && lng != null) {
+    return {'lat': lat.toString(), 'lng': lng.toString()};
+  }
+  return const {'lat': null, 'lng': null};
+}
+
+/// lat berubah → lng ikut (dan sebaliknya), pola phone/whatsapp.
+void coupleUsahaSuggestEditLatLngFields(List<String> changed) {
+  final hasLat = changed.contains('lat');
+  final hasLng = changed.contains('lng');
+  if (hasLat && !hasLng) changed.add('lng');
+  if (hasLng && !hasLat) changed.add('lat');
+}
+
+/// Wire lat/lng usulan perubahan - selalu keduanya atau tidak sama sekali.
+Map<String, dynamic> usahaSuggestEditCoordWire({
+  required List<String> fields,
+  required double? lat,
+  required double? lng,
+}) {
+  if (!fields.contains('lat') && !fields.contains('lng')) {
+    return const {};
+  }
+  return {'lat': lat, 'lng': lng};
+}

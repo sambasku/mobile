@@ -17185,6 +17185,12 @@ abstract class AppLocalizations {
   /// **'Belum ada silsilah. Buat yang pertama ya.'**
   String get bejelujorEmptyTrees;
 
+  /// Toast setelah hub rehydrate tree online yang hilang dari cache lokal
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =1{1 silsilah online dipulihkan ke perangkat ini} other{{count} silsilah online dipulihkan ke perangkat ini}}'**
+  String bejelujorHubRehydratedCount(int count);
+
   /// Subjudul item daftar silsilah: waktu update dan jumlah orang.
   ///
   /// In id, this message translates to:
@@ -17316,30 +17322,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Fokus: {name}'**
   String bejelujorFocalPersonChip(String name);
-
-  /// Judul sheet setelah menambah orang tua ke anggota non-fokus
-  ///
-  /// In id, this message translates to:
-  /// **'Pindah fokus silsilah?'**
-  String get bejelujorShiftFocalAfterParentTitle;
-
-  /// Isi sheet ajakan geser focal setelah tambah orang tua
-  ///
-  /// In id, this message translates to:
-  /// **'Kamu menambah orang tua untuk {person}. Pindah fokus ke {person} supaya cabang keluarganya tidak tumpuk di kanvas.'**
-  String bejelujorShiftFocalAfterParentBody(String person);
-
-  /// Tombol konfirmasi geser focal ke anggota terkait
-  ///
-  /// In id, this message translates to:
-  /// **'Pindah fokus'**
-  String get bejelujorShiftFocalConfirm;
-
-  /// Tombol tolak geser focal setelah tambah orang tua
-  ///
-  /// In id, this message translates to:
-  /// **'Tetap di fokus sekarang'**
-  String get bejelujorKeepCurrentFocal;
 
   /// Hint cabang tersembunyi di kartu pasangan/keluarga saat focal bukan dia
   ///
@@ -19818,6 +19800,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Wafat'**
   String get bejelujorCanvasDeathLabel;
+
+  /// Toast sekali di kanvas: long press menambah relasi
+  ///
+  /// In id, this message translates to:
+  /// **'Tekan lama kartu untuk menambah kerabat.'**
+  String get bejelujorCanvasLongPressHint;
 
   /// Usia singkat di kartu kanvas, di kiri tanggal lahir
   ///

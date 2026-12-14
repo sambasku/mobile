@@ -570,11 +570,31 @@ class MarkdownSyntax {
     return '![$safeAlt]($url)';
   }
 
+  static final RegExp _thematicBreakLine = RegExp(
+    r'^(-{3,}|\*{3,}|_{3,})$',
+  );
+
+  /// Garis horizontal GFM (`---`, `***`, `___`) - jangan diubah jadi bullet.
+  static bool _isThematicBreakLine(String line) =>
+      _thematicBreakLine.hasMatch(line.trim());
+
+  /// Emphasis `*teks*` / bold `**teks**` - jangan diubah jadi bullet ketat.
+  static bool _isAsteriskEmphasisContent(String marker, String content) {
+    if (marker != '*') return false;
+    if (content.startsWith('*')) return true;
+    return content.endsWith('*');
+  }
+
   /// Normalisasi bullet hasil copy-paste (Word/WA/Docs) menjadi markdown `- `.
   static String normalizePastedBulletList(String input) {
     final lines = input.split('\n');
     final out = <String>[];
     for (final line in lines) {
+      if (_isThematicBreakLine(line)) {
+        out.add(line);
+        continue;
+      }
+
       final match = _unicodeBulletLine.firstMatch(line);
       if (match != null) {
         final indent = match.group(1) ?? '';
@@ -590,7 +610,8 @@ class MarkdownSyntax {
         final indent = tightBullet.group(1) ?? '';
         final marker = tightBullet.group(2) ?? '-';
         final content = (tightBullet.group(3) ?? '').trim();
-        if (content.isNotEmpty) {
+        if (content.isNotEmpty &&
+            !_isAsteriskEmphasisContent(marker, content)) {
           out.add('$indent$marker $content');
           continue;
         }

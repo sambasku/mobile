@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../data/bejelujor_canvas_hint_prefs.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../domain/bejelujor_models.dart';
 import '../pedigree/bejelujor_pedigree_layout_facade.dart';
@@ -51,6 +54,7 @@ class _BejelujorTreeCanvasTabState
   Timer? _persistTimer;
   var _restoredViewport = false;
   var _pendingInitialFocus = false;
+  var _longPressHintChecked = false;
   int? _focusedForLayoutRevision;
 
   BejelujorGraphSnapshot? _cachedGraph;
@@ -197,6 +201,19 @@ class _BejelujorTreeCanvasTabState
     await repo.saveTreeViewport(widget.treeId, scale: scale, dx: t.x, dy: t.y);
   }
 
+  Future<void> _maybeShowLongPressHint() async {
+    if (_longPressHintChecked || !mounted) return;
+    _longPressHintChecked = true;
+    if (await BejelujorCanvasHintPrefs.isLongPressHintSeen()) return;
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    showFToast(
+      context: context,
+      title: Text(l10n.bejelujorCanvasLongPressHint),
+    );
+    await BejelujorCanvasHintPrefs.markLongPressHintSeen();
+  }
+
   int _layoutRevision() {
     return Object.hash(
       widget.graph.tree.updatedAt,
@@ -250,7 +267,12 @@ class _BejelujorTreeCanvasTabState
           transform: _transform,
           selectionListenable: _selectedPersonId,
           onTogglePersonSelected: (id) {
-            _selectedPersonId.value = _selectedPersonId.value == id ? null : id;
+            final selecting = _selectedPersonId.value != id;
+            if (selecting) {
+              HapticFeedback.selectionClick();
+              unawaited(_maybeShowLongPressHint());
+            }
+            _selectedPersonId.value = selecting ? id : null;
           },
           onClearSelection: () => _selectedPersonId.value = null,
           onPersonAddRelation: widget.onPersonAddRelation,

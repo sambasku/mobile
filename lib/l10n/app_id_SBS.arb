@@ -4411,6 +4411,15 @@
   "bejelujorHubTitle": "Bejelujor",
   "bejelujorHeroSemantics": "Ilustrasi keluarga mencatat silsilah di rumah Melayu",
   "bejelujorEmptyTrees": "Belum ada silsilah. Buat yang pertama ya.",
+  "bejelujorHubRehydratedCount": "{count, plural, =1{1 silsilah online dipulihkan ke perangkat ini} other{{count} silsilah online dipulihkan ke perangkat ini}}",
+  "@bejelujorHubRehydratedCount": {
+    "description": "Toast setelah hub rehydrate tree online yang hilang dari cache lokal",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bejelujorTreeMeta": "Diperbarui {date} · {count, plural, =0{belum ada orang} =1{1 orang} other{{count} orang}}",
   "bejelujorTreeSkeletonTitle": "Nama silsilah",
   "bejelujorTreeSkeletonMeta": "Diperbarui 1 Jan 2026 · 8 orang",
@@ -4432,10 +4441,6 @@
   "bejelujorSearchPersonEmpty": "Tidak ada anggota yang cocok.",
   "bejelujorSetFocalPerson": "Jadikan fokus silsilah",
   "bejelujorFocalPersonChip": "Fokus: {name}",
-  "bejelujorShiftFocalAfterParentTitle": "Pindah fokus silsilah?",
-  "bejelujorShiftFocalAfterParentBody": "Kamu menambah orang tua untuk {person}. Pindah fokus ke {person} supaya cabang keluarganya tidak tumpuk di kanvas.",
-  "bejelujorShiftFocalConfirm": "Pindah fokus",
-  "bejelujorKeepCurrentFocal": "Tetap di fokus sekarang",
   "bejelujorPedigreeCollapsedParents": "{count, plural, one{Ada 1 orang tua di fokus silsilah lain.} other{Ada {count} orang tua di fokus silsilah lain.}}",
   "bejelujorPedigreeHiddenRelatives": "{count} kerabat lain dilipat. Ketuk untuk buka cabangnya.",
   "@bejelujorPedigreeHiddenRelatives": {
@@ -5217,6 +5222,7 @@
   "bejelujorDeletePersonWithDescendantsBody": "{count, plural, =1{Keturunan 1 orang di bawahnya ikut terhapus dari perangkat.} other{Keturunan {count} orang di bawahnya ikut terhapus dari perangkat.}}",
   "bejelujorCanvasBirthLabel": "Lahir",
   "bejelujorCanvasDeathLabel": "Wafat",
+  "bejelujorCanvasLongPressHint": "Tekan lama kartu untuk menambah kerabat.",
   "bejelujorCanvasAgeShort": "{age} th",
   "bejelujorSheetMoreBelow": "Gulir ke bawah",
   "bejelujorCanvasDobAge": "{dob} · {age} th",

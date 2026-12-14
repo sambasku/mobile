@@ -69,6 +69,121 @@ void main() {
     expect(find.byType(MarkdownBody), findsNothing);
   });
 
+  testWidgets('SambaskuMarkdownView keeps leading bold as paragraph not list', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const SambaskuMarkdownView(selectable: false, data: '**test**'),
+      ),
+    );
+    expect(find.text('test'), findsOneWidget);
+    expect(find.text('•'), findsNothing);
+  });
+
+  testWidgets('SambaskuMarkdownView renders strikethrough with lineThrough', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const SambaskuMarkdownView(selectable: false, data: '~~hapus~~'),
+      ),
+    );
+    expect(find.text('hapus'), findsOneWidget);
+    final rich = tester.widget<RichText>(find.byType(RichText));
+    var sawStrike = false;
+    rich.text.visitChildren((span) {
+      if (span is TextSpan &&
+          span.text == 'hapus' &&
+          span.style?.decoration == TextDecoration.lineThrough) {
+        sawStrike = true;
+        expect(span.style?.decorationColor, isNotNull);
+        expect(span.style?.decorationThickness, 1.5);
+      }
+      return true;
+    });
+    expect(sawStrike, isTrue);
+  });
+
+  testWidgets('sambaskuMarkdownStyleSheet inline styles omit fontSize', (
+    tester,
+  ) async {
+    late MarkdownStyleSheet sheet;
+    await tester.pumpWidget(
+      _host(
+        Builder(
+          builder: (context) {
+            sheet = sambaskuMarkdownStyleSheet(context);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    expect(sheet.strong?.fontSize, isNull);
+    expect(sheet.em?.fontSize, isNull);
+    expect(sheet.del?.fontSize, isNull);
+    expect(sheet.a?.fontSize, isNull);
+    expect(sheet.code?.fontSize, isNull);
+    expect(sheet.strong?.fontWeight, FontWeight.w700);
+    expect(sheet.em?.fontStyle, FontStyle.italic);
+    expect(sheet.del?.decoration, TextDecoration.lineThrough);
+    expect(sheet.del?.decorationColor, isNotNull);
+    expect(sheet.del?.decorationThickness, 1.5);
+  });
+
+  testWidgets('sambaskuMarkdownStyleSheet heading scale steps above body', (
+    tester,
+  ) async {
+    late MarkdownStyleSheet sheet;
+    await tester.pumpWidget(
+      _host(
+        Builder(
+          builder: (context) {
+            sheet = sambaskuMarkdownStyleSheet(context);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    final h1 = sheet.h1!.fontSize!;
+    final h2 = sheet.h2!.fontSize!;
+    final h3 = sheet.h3!.fontSize!;
+    final h4 = sheet.h4!.fontSize!;
+    final p = sheet.p!.fontSize!;
+    expect(h1, greaterThan(h2));
+    expect(h2, greaterThan(h3));
+    expect(h3, greaterThan(h4));
+    expect(h3, greaterThan(p));
+  });
+
+  testWidgets('SambaskuMarkdownView keeps HR without turning into list', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const SambaskuMarkdownView(
+          selectable: false,
+          data: 'atas\n\n---\n\nbawah',
+        ),
+      ),
+    );
+    expect(find.text('atas'), findsOneWidget);
+    expect(find.text('bawah'), findsOneWidget);
+    expect(find.text('•'), findsNothing);
+  });
+
+  testWidgets('SambaskuMarkdownView keeps italic line as emphasis not list', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const SambaskuMarkdownView(selectable: false, data: '*miring*'),
+      ),
+    );
+    expect(find.text('miring'), findsOneWidget);
+    expect(find.text('•'), findsNothing);
+  });
+
   testWidgets('MarkdownFieldTile shows stripped preview and placeholder', (
     tester,
   ) async {

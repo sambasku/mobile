@@ -158,6 +158,7 @@ static const localeChosen = 'locale_chosen';
   static const bejelujorSyncManual = 'bejelujor_sync_manual';
   static const bejelujorRemoteChangesSeen = 'bejelujor_remote_changes_seen';
   static const bejelujorRemoteReload = 'bejelujor_remote_reload';
+  static const bejelujorTreesRehydrate = 'bejelujor_trees_rehydrate';
 
   static const karyaOpen = 'karya_open';
   static const karyaListOpen = 'karya_list_open';
@@ -679,6 +680,11 @@ class AnalyticsService {
   Future<void> logBejelujorRemoteReload({required String treeId}) => log(
         AnalyticsEvents.bejelujorRemoteReload,
         params: {'tree_id': treeId},
+      );
+
+  Future<void> logBejelujorTreesRehydrate({required int restoredCount}) => log(
+        AnalyticsEvents.bejelujorTreesRehydrate,
+        params: {'restored_count': restoredCount},
       );
 
   Future<void> logBejelujorSyncManual({required String treeId}) => log(

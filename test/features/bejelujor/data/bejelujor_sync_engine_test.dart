@@ -59,6 +59,10 @@ class _FakeSyncApi implements BejelujorSyncApi {
       throw UnimplementedError();
 
   @override
+  Future<List<BejelujorRemoteTreeSummary>> listMyTrees() =>
+      throw UnimplementedError();
+
+  @override
   Future<void> deleteTree(String treeId) => throw UnimplementedError();
 
   @override

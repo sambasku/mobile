@@ -9585,6 +9585,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorEmptyTrees => 'Belum ada silsilah. Buat yang pertama ya.';
 
   @override
+  String bejelujorHubRehydratedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count silsilah online dipulihkan ke perangkat ini',
+      one: '1 silsilah online dipulihkan ke perangkat ini',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String bejelujorTreeMeta(String date, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -9662,20 +9673,6 @@ class AppLocalizationsId extends AppLocalizations {
   String bejelujorFocalPersonChip(String name) {
     return 'Fokus: $name';
   }
-
-  @override
-  String get bejelujorShiftFocalAfterParentTitle => 'Pindah fokus silsilah?';
-
-  @override
-  String bejelujorShiftFocalAfterParentBody(String person) {
-    return 'Kamu menambah orang tua untuk $person. Pindah fokus ke $person supaya cabang keluarganya tidak tumpuk di kanvas.';
-  }
-
-  @override
-  String get bejelujorShiftFocalConfirm => 'Pindah fokus';
-
-  @override
-  String get bejelujorKeepCurrentFocal => 'Tetap di fokus sekarang';
 
   @override
   String bejelujorPedigreeCollapsedParents(int count) {
@@ -11136,6 +11133,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorCanvasDeathLabel => 'Wafat';
+
+  @override
+  String get bejelujorCanvasLongPressHint =>
+      'Tekan lama kartu untuk menambah kerabat.';
 
   @override
   String bejelujorCanvasAgeShort(int age) {
@@ -27374,6 +27375,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get bejelujorEmptyTrees => 'Belum ada silsilah. Buat yang pertama ya.';
 
   @override
+  String bejelujorHubRehydratedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count silsilah online dipulihkan ke perangkat ini',
+      one: '1 silsilah online dipulihkan ke perangkat ini',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String bejelujorTreeMeta(String date, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -27451,20 +27463,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String bejelujorFocalPersonChip(String name) {
     return 'Fokus: $name';
   }
-
-  @override
-  String get bejelujorShiftFocalAfterParentTitle => 'Pindah fokus silsilah?';
-
-  @override
-  String bejelujorShiftFocalAfterParentBody(String person) {
-    return 'Kamu menambah orang tua untuk $person. Pindah fokus ke $person supaya cabang keluarganya tidak tumpuk di kanvas.';
-  }
-
-  @override
-  String get bejelujorShiftFocalConfirm => 'Pindah fokus';
-
-  @override
-  String get bejelujorKeepCurrentFocal => 'Tetap di fokus sekarang';
 
   @override
   String bejelujorPedigreeCollapsedParents(int count) {
@@ -28925,6 +28923,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorCanvasDeathLabel => 'Wafat';
+
+  @override
+  String get bejelujorCanvasLongPressHint =>
+      'Tekan lama kartu untuk menambah kerabat.';
 
   @override
   String bejelujorCanvasAgeShort(int age) {
