@@ -1,0 +1,31 @@
+{
+  "SchemaVersion": 1,
+  "DocumentId": {
+    "Value": "4b161ba9-55f7-6842-cd5a-01c1b92a1684"
+  },
+  "Entries": [
+    {
+      "EntryId": {
+        "Value": "9b4d636e-6e15-47be-6097-09d38fdc902d"
+      },
+      "Language": "id-SBS",
+      "Comment": "",
+      "Approved": false,
+      "Modified": "2026-12-14T03:29:10.811528Z",
+      "ApprovedAt": null,
+      "ChangeType": 0
+    },
+    {
+      "EntryId": {
+        "Value": "c07caa57-d55c-1135-1697-ec361c91ae23"
+      },
+      "Language": "id-SBS",
+      "Comment": "",
+      "Approved": true,
+      "Modified": null,
+      "ApprovedAt": "2026-12-14T03:28:01.921952Z",
+      "ChangeType": 0,
+      "ReviewedSourceHash": "ee31d7501b73473c"
+    }
+  ]
+}

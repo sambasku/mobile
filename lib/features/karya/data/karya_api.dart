@@ -392,6 +392,7 @@ Map<String, dynamic> karyaPayloadWire({
   String? coverUrl,
   String? filmType,
   String? bookType,
+  List<ContentRelatedLink>? related,
 }) {
   final filmTypeWire = (filmType ?? '').trim();
   final bookTypeWire = (bookType ?? '').trim();
@@ -421,6 +422,7 @@ Map<String, dynamic> karyaPayloadWire({
     'book_type': ?(kind == 'book' && bookTypeWire.isNotEmpty
         ? bookTypeWire
         : null),
+    'related': ?(related?.map((e) => e.toRefJson()).toList()),
   };
 }
 

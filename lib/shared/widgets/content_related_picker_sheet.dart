@@ -52,6 +52,18 @@ Future<ContentRelatedLink?> showContentRelatedPickerSheet(
         value: 'karya',
         label: l10n.karyaRelatedKindKarya,
       ),
+      OptionPickerItem(
+        value: 'kreator',
+        label: l10n.karyaRelatedKindKreator,
+      ),
+      OptionPickerItem(
+        value: 'cuisine',
+        label: l10n.contentRelatedKindCuisine,
+      ),
+      OptionPickerItem(
+        value: 'layanan',
+        label: l10n.contentRelatedKindLayanan,
+      ),
     ],
   );
   if (kind == null || !context.mounted) return null;
@@ -255,13 +267,70 @@ class _ContentRelatedSearchBodyState
           items: page,
           nextCursor: nextOffset < all.length ? '$nextOffset' : null,
         );
+      case 'cuisine':
+        final cuisineRes = await dio.get<Map<String, dynamic>>(
+          '/api/v1/culinary/cuisines',
+          queryParameters: {
+            if (q.isNotEmpty) 'q': q,
+            'limit': _kPageLimit,
+            if (cursor != null && cursor.isNotEmpty) 'before': cursor,
+          },
+        );
+        return _mapResponse(
+          cuisineRes.data,
+          kind: 'cuisine',
+          exclude: exclude,
+          titleKeys: const ['name', 'title'],
+        );
+      case 'layanan':
+        // List layanan publik tanpa cursor; paginasi client (maks 200).
+        final layananRes = await dio.get<Map<String, dynamic>>(
+          '/api/v1/layanan',
+          queryParameters: {if (q.isNotEmpty) 'q': q},
+        );
+        final layananAll = _mapResponse(
+          layananRes.data,
+          kind: 'layanan',
+          exclude: exclude,
+          titleKeys: const ['name', 'title'],
+        ).items;
+        final layananOffset = int.tryParse(cursor ?? '0') ?? 0;
+        final layananPage =
+            layananAll.skip(layananOffset).take(_kPageLimit).toList();
+        final layananNext = layananOffset + layananPage.length;
+        return (
+          items: layananPage,
+          nextCursor:
+              layananNext < layananAll.length ? '$layananNext' : null,
+        );
+      case 'kreator':
+        // API kreator maks ~50; paginasi client dari batch.
+        final kreatorRes = await dio.get<Map<String, dynamic>>(
+          '/api/v1/kreators',
+          queryParameters: {if (q.isNotEmpty) 'q': q},
+        );
+        final kreatorAll = _mapResponse(
+          kreatorRes.data,
+          kind: 'kreator',
+          exclude: exclude,
+          titleKeys: const ['display_name', 'name', 'title'],
+        ).items;
+        final kreatorOffset = int.tryParse(cursor ?? '0') ?? 0;
+        final kreatorPage =
+            kreatorAll.skip(kreatorOffset).take(_kPageLimit).toList();
+        final kreatorNext = kreatorOffset + kreatorPage.length;
+        return (
+          items: kreatorPage,
+          nextCursor:
+              kreatorNext < kreatorAll.length ? '$kreatorNext' : null,
+        );
       default:
         return (items: const <ContentRelatedLink>[], nextCursor: null);
     }
   }
 
   /// Wire: `data: []` + `meta.next_cursor` (words) ATAU
-  /// `data: { items, next_cursor }` (artikel/tempat/acara/usaha/karya).
+  /// `data: { items, next_cursor }` (artikel/tempat/acara/usaha/kuliner/karya).
   ({List<ContentRelatedLink> items, String? nextCursor}) _mapResponse(
     Map<String, dynamic>? body, {
     required String kind,

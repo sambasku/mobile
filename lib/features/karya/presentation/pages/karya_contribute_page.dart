@@ -13,8 +13,11 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
+import '../../../../shared/models/content_related_link.dart';
+import '../../../../shared/utils/content_related_nav.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
+import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
@@ -109,6 +112,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   var _busy = false;
   var _prefilled = false;
   List<AttachmentImageSlot> _cover = const [];
+  List<ContentRelatedLink> _related = const [];
+  bool _relatedTouched = false;
 
   bool get _isEdit => widget.karyaId != null && widget.karyaId!.isNotEmpty;
 
@@ -156,6 +161,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     for (final a in _access) '${a.label.text}|${a.url.text}|${a.kind}',
     for (final image in _cover)
       '${image.id}|${image.localPath}|${image.uploaded?.url}',
+    if (_relatedTouched)
+      for (final r in _related) '${r.kind}|${r.id}|${r.title}',
   ].join('\u0001');
 
   @override
@@ -190,6 +197,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         ),
     ],
     cover: draftAttachmentSlots(_cover),
+    related: List<ContentRelatedLink>.from(_related),
+    relatedTouched: _relatedTouched,
   );
 
   void _disposeDynamicRows() {
@@ -253,6 +262,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       }),
     );
     _cover = draft.cover;
+    _related = List<ContentRelatedLink>.from(draft.related);
+    _relatedTouched = draft.relatedTouched;
     _watchDynamicRows();
     // Draft ada = jangan biarkan prefill server/route menimpa.
     if (draft.hasContent) {
@@ -312,6 +323,18 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         {'label': a.label, 'url': a.url, 'kind': a.kind},
     ],
     'cover': encodeAttachmentSlotsForDraft(draft.cover),
+    'related': [
+      for (final r in draft.related)
+        {
+          'kind': r.kind,
+          'id': r.id,
+          'title': r.title,
+          if (r.slug != null && r.slug!.isNotEmpty) 'slug': r.slug,
+          if (r.coverUrl != null && r.coverUrl!.isNotEmpty)
+            'cover_url': r.coverUrl,
+        },
+    ],
+    if (draft.relatedTouched) 'relatedTouched': true,
   };
 
   @override
@@ -374,6 +397,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       sambas: sambas,
       access: access,
       cover: decodeAttachmentSlotsFromDraft(map['cover']),
+      related: ContentRelatedLink.listFromJson(map['related']),
+      relatedTouched: map['relatedTouched'] == true,
     );
   }
 
@@ -397,6 +422,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _credits.add(credit);
     _sambas.add(_SambasDraft());
     _cover = const [];
+    _related = const [];
+    _relatedTouched = false;
     _prefilled = false;
     _watchDynamicRows();
   }
@@ -597,8 +624,78 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
               ),
             ),
           ];
+    _related = List<ContentRelatedLink>.from(entry.related);
+    _relatedTouched = false;
     _watchDynamicRows();
     sealDraftBaseline();
+  }
+
+  Future<void> _addRelated() async {
+    if (_busy) return;
+    final picked = await showContentRelatedPickerSheet(
+      context,
+      selected: _related,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _related = [..._related, picked];
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
+  }
+
+  void _removeRelated(ContentRelatedLink row) {
+    if (_busy) return;
+    setState(() {
+      _related = _related.where((e) => e.id != row.id).toList();
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
+  }
+
+  List<Widget> _relatedFields(AppLocalizations l10n) {
+    return [
+      const Gap(12),
+      Text(
+        l10n.contentRelatedSection,
+        style: context.theme.typography.body.sm.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const Gap(4),
+      Text(
+        l10n.contentRelatedFormHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+          fontSize: 12,
+        ),
+      ),
+      const Gap(6),
+      if (_related.isNotEmpty)
+        FTileGroup(
+          children: [
+            for (final row in _related)
+              FTile(
+                title: Text(row.title),
+                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
+                suffix: FButton.icon(
+                  onPress: _busy ? null : () => _removeRelated(row),
+                  child: Icon(
+                    FLucideIcons.x,
+                    size: 16,
+                    semanticLabel: l10n.mdEditorLinkRemove,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      const Gap(6),
+      FButton(
+        variant: FButtonVariant.outline,
+        onPress: _busy || _related.length >= 12 ? null : _addRelated,
+        child: Text(l10n.contentRelatedAdd),
+      ),
+    ];
   }
 
   void _addCredit() {
@@ -830,6 +927,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           description: _description.text.trim(),
           filmType: safeKind == 'film' ? _filmType : null,
           bookType: safeKind == 'book' ? _bookType : null,
+          related: _relatedTouched ? _related : null,
         );
         await ref.read(karyaApiProvider).submit({
           'kind': 'new',
@@ -945,6 +1043,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         coverUrl: _readyCoverUrl(),
         filmType: safeKind == 'film' ? _filmType : null,
         bookType: safeKind == 'book' ? _bookType : null,
+        related: _relatedTouched ? _related : null,
       );
       await ref.read(karyaApiProvider).submit({
         'kind': 'edit',
@@ -1395,6 +1494,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           noteDraftChanged();
         },
       ),
+      ..._relatedFields(l10n),
     ];
   }
 
@@ -1653,6 +1753,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           ),
         ],
       ),
+      ..._relatedFields(l10n),
     ];
   }
 }
@@ -1703,6 +1804,8 @@ class _KaryaDraft {
     this.bookType,
     this.bookAccessKind = 'read',
     this.cover = const [],
+    this.related = const [],
+    this.relatedTouched = false,
   });
 
   final String title;
@@ -1718,8 +1821,11 @@ class _KaryaDraft {
   final List<_KaryaSambasRowDraft> sambas;
   final List<_KaryaAccessRowDraft> access;
   final List<AttachmentImageSlot> cover;
+  final List<ContentRelatedLink> related;
+  final bool relatedTouched;
 
   bool get hasContent {
+    if (relatedTouched) return true;
     if (title.trim().isNotEmpty ||
         year.trim().isNotEmpty ||
         description.trim().isNotEmpty ||

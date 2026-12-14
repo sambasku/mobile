@@ -19384,7 +19384,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get aboutContributeSectorCommunityBody =>
-      'Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.';
+      'Fasilitasi warga, acare, kemitraan, dan penyebaran SambasKu.';
 
   @override
   String get aboutContributeSectorMapTitle => 'Pemetaan & tempat';
