@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,10 +59,15 @@ class PetakateClueCard extends StatelessWidget {
       children: [
         FTile(
           semanticsLabel: l10n.petakateClueOpenSemantics,
+          style: FItemStyleDelta.delta(
+            contentStyle: FItemContentStyleDelta.delta(
+              subtitleMaxLines: () => 2,
+            ),
+          ),
           title: Text(label),
           subtitle: Text(
             clue,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           suffix: Icon(

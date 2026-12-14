@@ -19,7 +19,6 @@ import '../../petakate_router.dart';
 import '../providers/petakate_session_provider.dart';
 import '../widgets/petakate_board.dart';
 import '../widgets/petakate_clue_card.dart';
-import '../widgets/petakate_tile_row.dart';
 
 class PetakatePage extends HookConsumerWidget {
   const PetakatePage({super.key, required this.mode});
@@ -126,6 +125,32 @@ class PetakatePage extends HookConsumerWidget {
                 context.canPop() ? context.pop() : context.go('/entertainment'),
           ),
         ],
+        suffixes: [
+          if (puzzle != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: Semantics(
+                label: l10n.petakateLivesRemaining(puzzle.play.remaining),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      FLucideIcons.heart,
+                      size: 16,
+                      color: context.theme.colors.destructive,
+                    ),
+                    const Gap(4),
+                    Text(
+                      '${puzzle.play.remaining}',
+                      style: context.theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
       footer: state.loading || puzzle == null
           ? null
@@ -167,26 +192,19 @@ class PetakatePage extends HookConsumerWidget {
           : puzzle == null
               ? _EmptyToday(l10n: l10n, onRetry: notifier.reload)
               : ListView(
-                  // Footer (Kirim / aksi hasil) sudah SafeArea - jangan dobel inset.
+                  // Footer (pad / aksi hasil) sudah SafeArea - jangan dobel inset.
                   padding: const EdgeInsets.only(bottom: 8),
                   children: [
-                    Text(
-                      l10n.petakateTagline,
-                      style: context.theme.typography.body.sm.copyWith(
-                        color: context.theme.colors.mutedForeground,
-                      ),
-                    ),
                     if (mode == PetakateMode.daily && state.streak > 0) ...[
-                      const Gap(8),
                       Text(
                         l10n.petakateStreakLabel(state.streak),
                         style: context.theme.typography.body.sm.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                      const Gap(8),
                     ],
                     if (puzzle.clue.trim().isNotEmpty) ...[
-                      const Gap(12),
                       PetakateClueCard(
                         label: l10n.petakateClueLabel,
                         sheetTitle: l10n.petakateClueSheetTitle,
@@ -204,19 +222,8 @@ class PetakatePage extends HookConsumerWidget {
                           );
                         },
                       ),
+                      const Gap(12),
                     ],
-                    const Gap(12),
-                    PetakateLivesRow(
-                      remaining: puzzle.play.remaining,
-                      total: 6,
-                    ),
-                    const Gap(8),
-                    Text(
-                      l10n.petakateLivesRemaining(puzzle.play.remaining),
-                      textAlign: TextAlign.center,
-                      style: context.theme.typography.body.sm,
-                    ),
-                    const Gap(16),
                     PetakateBoard(
                       letterCount: puzzle.letterCount,
                       guesses: puzzle.play.guesses,
