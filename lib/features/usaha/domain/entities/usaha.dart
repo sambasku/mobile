@@ -316,6 +316,7 @@ class UsahaContributionDraft {
     this.socialUrl,
     this.coverUrl,
     this.wantsClaim = false,
+    this.related,
   });
 
   final String name;
@@ -333,6 +334,8 @@ class UsahaContributionDraft {
   final String? socialUrl;
   final String? coverUrl;
   final bool wantsClaim;
+  /// `null` = key `related` tidak dikirim (belum disentuh di form).
+  final List<ContentRelatedLink>? related;
 
   Map<String, dynamic> toBody() => {
     'name': name,
@@ -349,5 +352,15 @@ class UsahaContributionDraft {
     if (_filled(socialUrl)) 'social_url': socialUrl,
     if (_filled(coverUrl)) 'cover_url': coverUrl,
     'wants_claim': wantsClaim,
+  }..addAll(usahaContributionRelatedWire(related));
+}
+
+/// Key `related` hanya dikirim bila [related] non-null (belum disentuh = omit).
+Map<String, dynamic> usahaContributionRelatedWire(
+  List<ContentRelatedLink>? related,
+) {
+  if (related == null) return const {};
+  return {
+    'related': [for (final e in related) e.toRefJson()],
   };
 }

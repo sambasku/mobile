@@ -13,9 +13,12 @@ import '../../../../core/utils/https_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
+import '../../../../shared/models/content_related_link.dart';
+import '../../../../shared/utils/content_related_nav.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
+import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
@@ -62,6 +65,8 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
   Region? _desa;
   LatLng? _point;
   List<AttachmentImageSlot> _cover = const [];
+  List<ContentRelatedLink> _related = const [];
+  bool _relatedTouched = false;
   bool _wantsClaim = false;
   bool _submitting = false;
   bool _prefilled = false;
@@ -94,6 +99,8 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     _wantsClaim,
     for (final image in _cover)
       '${image.id}|${image.localPath}|${image.uploaded?.url}',
+    if (_relatedTouched)
+      for (final r in _related) '${r.kind}|${r.id}|${r.title}',
   ].join('\u0001');
 
   @override
@@ -113,6 +120,8 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     lng: _point?.longitude,
     cover: draftAttachmentSlots(_cover),
     wantsClaim: _wantsClaim,
+    related: List<ContentRelatedLink>.from(_related),
+    relatedTouched: _relatedTouched,
   );
 
   @override
@@ -134,6 +143,8 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     if (draft.lat != null && draft.lng != null) {
       _point = LatLng(draft.lat!, draft.lng!);
     }
+    _related = List<ContentRelatedLink>.from(draft.related);
+    _relatedTouched = draft.relatedTouched;
   }
 
   @override
@@ -158,6 +169,18 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     'lng': draft.lng,
     'cover': encodeAttachmentSlotsForDraft(draft.cover),
     'wantsClaim': draft.wantsClaim,
+    'related': [
+      for (final r in draft.related)
+        {
+          'kind': r.kind,
+          'id': r.id,
+          'title': r.title,
+          if (r.slug != null && r.slug!.isNotEmpty) 'slug': r.slug,
+          if (r.coverUrl != null && r.coverUrl!.isNotEmpty)
+            'cover_url': r.coverUrl,
+        },
+    ],
+    if (draft.relatedTouched) 'relatedTouched': true,
   };
 
   @override
@@ -186,6 +209,8 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
       lng: (map['lng'] as num?)?.toDouble(),
       cover: decodeAttachmentSlotsFromDraft(map['cover']),
       wantsClaim: map['wantsClaim'] == true,
+      related: ContentRelatedLink.listFromJson(map['related']),
+      relatedTouched: map['relatedTouched'] == true,
     );
   }
 
@@ -232,6 +257,8 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
         ),
       ];
     }
+    _related = List<ContentRelatedLink>.from(usaha.related);
+    _relatedTouched = false;
     _baseline = {
       'name': _name.text.trim(),
       'description': _description.text.trim().isEmpty
@@ -408,6 +435,74 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     setState(() => _desa = picked);
   }
 
+  Future<void> _addRelated() async {
+    if (_submitting) return;
+    final picked = await showContentRelatedPickerSheet(
+      context,
+      selected: _related,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _related = [..._related, picked];
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
+  }
+
+  void _removeRelated(ContentRelatedLink row) {
+    if (_submitting) return;
+    setState(() {
+      _related = _related.where((e) => e.id != row.id).toList();
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
+  }
+
+  List<Widget> _relatedFields(AppLocalizations l10n) {
+    return [
+      const Gap(12),
+      Text(
+        l10n.contentRelatedSection,
+        style: context.theme.typography.body.sm.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const Gap(4),
+      Text(
+        l10n.contentRelatedFormHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+          fontSize: 12,
+        ),
+      ),
+      const Gap(6),
+      if (_related.isNotEmpty)
+        FTileGroup(
+          children: [
+            for (final row in _related)
+              FTile(
+                title: Text(row.title),
+                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
+                suffix: FButton.icon(
+                  onPress: _submitting ? null : () => _removeRelated(row),
+                  child: Icon(
+                    FLucideIcons.x,
+                    size: 16,
+                    semanticLabel: l10n.mdEditorLinkRemove,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      const Gap(6),
+      FButton(
+        variant: FButtonVariant.outline,
+        onPress: _submitting || _related.length >= 12 ? null : _addRelated,
+        child: Text(l10n.contentRelatedAdd),
+      ),
+    ];
+  }
+
   Future<void> _openMap() async {
     final result = await Navigator.of(context, rootNavigator: true)
         .push<PlacePinPick>(
@@ -486,6 +581,8 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     _desa = null;
     _point = null;
     _cover = const [];
+    _related = const [];
+    _relatedTouched = false;
     _wantsClaim = false;
     _baseline = const {};
   }
@@ -591,7 +688,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
           socialUrl: social,
           coverUrl: coverUrl,
         );
-        if (fields.isEmpty) {
+        if (fields.isEmpty && !_relatedTouched) {
           _warn(l10n.usahaFormIncompleteTitle);
           return;
         }
@@ -617,7 +714,10 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
             if (fields.contains('socialUrl'))
               'social_url': social.isEmpty ? null : social,
             if (fields.contains('coverUrl')) 'cover_url': coverUrl,
-            'fields': fields,
+            if (fields.isNotEmpty) 'fields': fields,
+            ...usahaContributionRelatedWire(
+              _relatedTouched ? _related : null,
+            ),
           },
         );
       } else {
@@ -637,6 +737,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
             socialUrl: social,
             coverUrl: coverUrl,
             wantsClaim: _wantsClaim,
+            related: _relatedTouched ? _related : null,
           ),
         );
       }
@@ -918,6 +1019,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
               }
             },
           ),
+          ..._relatedFields(l10n),
         ],
       ),
     );
@@ -991,6 +1093,8 @@ class _UsahaDraft {
     required this.lng,
     required this.cover,
     required this.wantsClaim,
+    this.related = const [],
+    this.relatedTouched = false,
   });
 
   final String name;
@@ -1008,8 +1112,11 @@ class _UsahaDraft {
   final double? lng;
   final List<AttachmentImageSlot> cover;
   final bool wantsClaim;
+  final List<ContentRelatedLink> related;
+  final bool relatedTouched;
 
   bool get hasContent =>
+      relatedTouched ||
       name.trim().isNotEmpty ||
       description.trim().isNotEmpty ||
       address.trim().isNotEmpty ||
@@ -1023,5 +1130,6 @@ class _UsahaDraft {
       lat != null ||
       lng != null ||
       cover.isNotEmpty ||
-      wantsClaim;
+      wantsClaim ||
+      related.isNotEmpty;
 }

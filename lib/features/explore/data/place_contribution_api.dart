@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/network/api_error_text.dart';
+import '../../../../shared/models/content_related_link.dart';
 
 class PlaceContributionException implements Exception {
   const PlaceContributionException(this.message, {this.code});
@@ -173,4 +174,14 @@ Map<String, dynamic> _dataMap(Object? body) {
     return Map<String, dynamic>.from(body['data'] as Map);
   }
   return const {};
+}
+
+/// Key `related` hanya dikirim bila [related] non-null (belum disentuh = omit).
+Map<String, dynamic> placeContributionRelatedWire(
+  List<ContentRelatedLink>? related,
+) {
+  if (related == null) return const {};
+  return {
+    'related': [for (final e in related) e.toRefJson()],
+  };
 }
