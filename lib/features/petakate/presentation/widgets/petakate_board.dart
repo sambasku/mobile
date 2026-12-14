@@ -31,12 +31,20 @@ class PetakateBoard extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final gap = letterCount >= 7 ? 4.0 : 6.0;
-        final usable = constraints.maxWidth.isFinite
+        final usableW = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width - 24;
-        // Jangan clamp min: tile harus selalu muat di lebar tersedia.
-        final rawTile = (usable - gap * (letterCount - 1)) / letterCount;
-        final tile = rawTile > 52 ? 52.0 : rawTile;
+        // Dari lebar: N tile + (N-1) gap harus muat.
+        final fromW = (usableW - gap * (letterCount - 1)) / letterCount;
+        // Dari tinggi (bila bounded): 6 baris + 5 gap harus muat.
+        final fromH = constraints.maxHeight.isFinite
+            ? (constraints.maxHeight - gap * (kPetakateMaxGuesses - 1)) /
+                kPetakateMaxGuesses
+            : double.infinity;
+        // Ambil yang paling ketat; cap 52 supaya tidak membengkak di tablet.
+        var tile = fromW < fromH ? fromW : fromH;
+        if (tile > 52) tile = 52;
+        if (tile < 1) tile = 1;
 
         return Semantics(
           label: semanticsLabel,

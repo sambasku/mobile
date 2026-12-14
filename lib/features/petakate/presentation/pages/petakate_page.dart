@@ -191,9 +191,8 @@ class PetakatePage extends HookConsumerWidget {
           ? const Center(child: FCircularProgress())
           : puzzle == null
               ? _EmptyToday(l10n: l10n, onRetry: notifier.reload)
-              : ListView(
-                  // Footer (pad / aksi hasil) sudah SafeArea - jangan dobel inset.
-                  padding: const EdgeInsets.only(bottom: 8),
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (mode == PetakateMode.daily && state.streak > 0) ...[
                       Text(
@@ -224,13 +223,19 @@ class PetakatePage extends HookConsumerWidget {
                       ),
                       const Gap(12),
                     ],
-                    PetakateBoard(
-                      letterCount: puzzle.letterCount,
-                      guesses: puzzle.play.guesses,
-                      controller: guessController,
-                      semanticsLabel: l10n.petakateGuessHint,
-                      finished: finished,
-                      shake: state.shakeInput,
+                    // Expanded = tinggi bounded → board bisa shrink vertikal.
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: PetakateBoard(
+                          letterCount: puzzle.letterCount,
+                          guesses: puzzle.play.guesses,
+                          controller: guessController,
+                          semanticsLabel: l10n.petakateGuessHint,
+                          finished: finished,
+                          shake: state.shakeInput,
+                        ),
+                      ),
                     ),
                     if (state.shakeInput)
                       KeyedSubtree(
