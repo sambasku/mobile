@@ -8175,6 +8175,10 @@
   "@bejelujorMembersInviteNotForYou": {
     "description": "Accept directed invite as wrong user"
   },
+  "bejelujorMembersInviteLocalCollision": "Silsilah ini sudah ada di HP untuk akun lain. Login akun itu, atau terima undangan di perangkat lain.",
+  "@bejelujorMembersInviteLocalCollision": {
+    "description": "Accept invite when same tree id already cached under another local account"
+  },
   "bejelujorMembersLoginRequired": "Login dulu untuk menerima undangan.",
   "bejelujorMembersAcceptTitle": "Terima undangan",
   "bejelujorMembersAcceptBody": "Kamu diundang bergabung ke silsilah keluarga. Setelah diterima, silsilah muncul di daftar kamu.",

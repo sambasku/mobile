@@ -18313,6 +18313,12 @@ abstract class AppLocalizations {
   /// **'Undangan ini ditujukan ke akun lain.'**
   String get bejelujorMembersInviteNotForYou;
 
+  /// Accept invite when same tree id already cached under another local account
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah ini sudah ada di HP untuk akun lain. Login akun itu, atau terima undangan di perangkat lain.'**
+  String get bejelujorMembersInviteLocalCollision;
+
   /// No description provided for @bejelujorMembersLoginRequired.
   ///
   /// In id, this message translates to:

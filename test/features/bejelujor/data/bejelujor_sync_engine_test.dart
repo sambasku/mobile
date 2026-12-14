@@ -293,9 +293,15 @@ void main() {
     });
 
     test(
-      '403/404 menghapus cache tree lokal dan memberi kode ke notices',
+      '403/404 menghapus cache tree lokal non-owner dan memberi kode ke notices',
       () async {
         await seedOnlineTree();
+        await db.raw.update(
+          'trees',
+          {'my_role': 'editor'},
+          where: 'id = ?',
+          whereArgs: [treeId],
+        );
         api.pullError = BejelujorSyncException('TREE_NOT_FOUND');
         final codes = <String>[];
         final sub = engine.notices.listen(codes.add);
@@ -308,6 +314,32 @@ void main() {
         expect(
           await db.raw.query('trees', where: 'id = ?', whereArgs: [treeId]),
           isEmpty,
+        );
+        expect(codes, ['TREE_NOT_FOUND']);
+      },
+    );
+
+    test(
+      'TREE_NOT_FOUND pada owner tidak menghapus cache lokal',
+      () async {
+        await seedOnlineTree();
+        await db.raw.update(
+          'trees',
+          {'my_role': 'owner'},
+          where: 'id = ?',
+          whereArgs: [treeId],
+        );
+        api.pullError = BejelujorSyncException('TREE_NOT_FOUND');
+        final codes = <String>[];
+        final sub = engine.notices.listen(codes.add);
+
+        await engine.pull(treeId);
+        await Future<void>.delayed(Duration.zero);
+        await sub.cancel();
+
+        expect(
+          await db.raw.query('trees', where: 'id = ?', whereArgs: [treeId]),
+          isNotEmpty,
         );
         expect(codes, ['TREE_NOT_FOUND']);
       },

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_database.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_repository.dart';
+import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_sync_api.dart';
 import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_models.dart';
 import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_storage_mode.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -77,4 +78,56 @@ void main() {
     expect(tree?.myRole, 'editor');
     expect(tree?.ownerUserId, 'u2');
   });
+
+  test(
+    'ensureOnlineStub menolak overwrite tree milik akun lokal lain',
+    () async {
+      const treeId = '01BJINVITESTUB000000000002';
+      await repo.ensureOnlineStub(
+        treeId: treeId,
+        ownerUserId: 'owner-a',
+        myRole: 'owner',
+        title: 'Milik A',
+      );
+
+      expect(
+        () => repo.ensureOnlineStub(
+          treeId: treeId,
+          ownerUserId: 'invitee-b',
+          myRole: 'editor',
+        ),
+        throwsA(
+          isA<BejelujorSyncException>().having(
+            (e) => e.code,
+            'code',
+            'TREE_LOCAL_ACCOUNT_COLLISION',
+          ),
+        ),
+      );
+
+      final tree = await repo.getTree(treeId);
+      expect(tree?.ownerUserId, 'owner-a');
+      expect(tree?.myRole, 'owner');
+    },
+  );
+
+  test(
+    'ensureOnlineStub akun sama boleh update my_role tanpa ganti partition',
+    () async {
+      const treeId = '01BJINVITESTUB000000000003';
+      await repo.ensureOnlineStub(
+        treeId: treeId,
+        ownerUserId: 'u1',
+        myRole: 'viewer',
+      );
+      await repo.ensureOnlineStub(
+        treeId: treeId,
+        ownerUserId: 'u1',
+        myRole: 'editor',
+      );
+      final tree = await repo.getTree(treeId);
+      expect(tree?.ownerUserId, 'u1');
+      expect(tree?.myRole, 'editor');
+    },
+  );
 }

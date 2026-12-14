@@ -173,9 +173,7 @@ class BejelujorSyncEngine {
         since = next;
       }
     } on BejelujorSyncException catch (e) {
-      if (!_purgeCodes.contains(e.code)) rethrow;
-      await _purgeTree(treeId);
-      _notices.add(e.code);
+      await _handleAccessError(treeId, e);
     }
   }
 
@@ -243,16 +241,28 @@ class BejelujorSyncEngine {
         await _pull(treeId);
       }
     } on BejelujorSyncException catch (e) {
-      if (!_purgeCodes.contains(e.code)) rethrow;
-      await _purgeTree(treeId);
-      _notices.add(e.code);
+      await _handleAccessError(treeId, e);
     }
+  }
+
+  /// Revoke editor/viewer: hapus cache lokal. Owner: jangan hapus (satu-satunya
+  /// salinan di HP) - cukup notice supaya hub tidak kosong palsu.
+  Future<void> _handleAccessError(
+    String treeId,
+    BejelujorSyncException e,
+  ) async {
+    if (!_purgeCodes.contains(e.code)) throw e;
+    final role = (await _treeRow(treeId))?['my_role']?.toString();
+    if (role != 'owner') {
+      await _purgeTree(treeId);
+    }
+    _notices.add(e.code);
   }
 
   Future<Map<String, Object?>?> _treeRow(String treeId) async {
     final rows = await _raw.query(
       'trees',
-      columns: ['remote_rev'],
+      columns: ['remote_rev', 'my_role'],
       where: 'id = ?',
       whereArgs: [treeId],
     );

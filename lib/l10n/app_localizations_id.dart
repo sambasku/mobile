@@ -10275,6 +10275,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Undangan ini ditujukan ke akun lain.';
 
   @override
+  String get bejelujorMembersInviteLocalCollision =>
+      'Silsilah ini sudah ada di HP untuk akun lain. Login akun itu, atau terima undangan di perangkat lain.';
+
+  @override
   String get bejelujorMembersLoginRequired =>
       'Login dulu untuk menerima undangan.';
 
@@ -28058,6 +28062,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorMembersInviteNotForYou =>
       'Undangan ini ditujukan ke akun lain.';
+
+  @override
+  String get bejelujorMembersInviteLocalCollision =>
+      'Silsilah ini sudah ada di HP untuk akun lain. Login akun itu, atau terima undangan di perangkat lain.';
 
   @override
   String get bejelujorMembersLoginRequired =>
