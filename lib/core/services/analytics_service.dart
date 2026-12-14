@@ -108,6 +108,7 @@ static const localeChosen = 'locale_chosen';
   static const petakateWin = 'petakate_win';
   static const petakateLose = 'petakate_lose';
   static const petakateShare = 'petakate_share';
+  static const petakateClueOpen = 'petakate_clue_open';
 
   static const pantunDelete = 'pantun_delete';
 

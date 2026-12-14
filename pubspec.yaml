@@ -12,6 +12,8 @@ dependencies:
     path: packages/pedigree_view
   sambasku_markdown:
     path: packages/sambasku_markdown
+  sambasku_letter_pad:
+    path: packages/sambasku_letter_pad
   flutter:
     sdk: flutter
   flutter_localizations:

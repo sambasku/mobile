@@ -1,0 +1,24 @@
+name: sambasku_letter_pad
+description: >-
+  On-screen A-Z letter pad for SambasKu games (Petakate, Tujum). No system IME.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  forui: ^0.28.0
+  forui_lucide: ^0.28.0
+  gap: ^3.0.1
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

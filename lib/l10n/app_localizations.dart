@@ -16009,6 +16009,24 @@ abstract class AppLocalizations {
   /// **'Petunjuk'**
   String get petakateClueLabel;
 
+  /// Judul bottom sheet isi petunjuk Petakate
+  ///
+  /// In id, this message translates to:
+  /// **'Petunjuk'**
+  String get petakateClueSheetTitle;
+
+  /// Semantics tap kartu petunjuk Petakate
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat petunjuk lengkap'**
+  String get petakateClueOpenSemantics;
+
+  /// Semantics tombol backspace letter pad Petakate
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus huruf'**
+  String get petakatePadBackspaceSemantics;
+
   /// Placeholder input tebakan
   ///
   /// In id, this message translates to:

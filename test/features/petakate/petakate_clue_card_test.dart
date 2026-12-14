@@ -17,10 +17,12 @@ void main() {
           ],
           supportedLocales: const [Locale('id')],
           locale: const Locale('id'),
-          home: const Scaffold(
+          home: Scaffold(
             body: PetakateClueCard(
               label: 'Petunjuk',
+              sheetTitle: 'Petunjuk',
               clue: 'tempat menyimpan uang',
+              onOpen: () {},
             ),
           ),
         ),
@@ -29,5 +31,40 @@ void main() {
 
     expect(find.text('Petunjuk'), findsOneWidget);
     expect(find.text('tempat menyimpan uang'), findsOneWidget);
+  });
+
+  testWidgets('tap kartu membuka sheet dengan clue penuh', (tester) async {
+    var opened = 0;
+    const longClue =
+        'frasa panjang yang biasanya terpotong di subtitle tile supaya '
+        'pemain tidak bisa baca penuh tanpa membuka sheet';
+
+    await tester.pumpWidget(
+      FTheme(
+        data: foruiPalettes['zinc']!.light.touch,
+        child: MaterialApp(
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...FLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: const [Locale('id')],
+          locale: const Locale('id'),
+          home: Scaffold(
+            body: PetakateClueCard(
+              label: 'Petunjuk',
+              sheetTitle: 'Petunjuk',
+              clue: longClue,
+              onOpen: () => opened++,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Petunjuk').first);
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+    expect(find.text(longClue), findsWidgets);
   });
 }

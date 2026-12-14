@@ -8944,6 +8944,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get petakateClueLabel => 'Petunjuk';
 
   @override
+  String get petakateClueSheetTitle => 'Petunjuk';
+
+  @override
+  String get petakateClueOpenSemantics => 'Lihat petunjuk lengkap';
+
+  @override
+  String get petakatePadBackspaceSemantics => 'Hapus huruf';
+
+  @override
   String get petakateGuessHint => 'Tebak kata kamus';
 
   @override
@@ -26714,6 +26723,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get petakateClueLabel => 'Petunjuk';
+
+  @override
+  String get petakateClueSheetTitle => 'Petunjuk';
+
+  @override
+  String get petakateClueOpenSemantics => 'Lihat petunjuk lengkap';
+
+  @override
+  String get petakatePadBackspaceSemantics => 'Hapus huruf';
 
   @override
   String get petakateGuessHint => 'Tebak kata kamus';

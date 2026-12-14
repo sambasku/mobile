@@ -7026,6 +7026,18 @@
   "@petakateClueLabel": {
     "description": "Label kartu petunjuk arti"
   },
+  "petakateClueSheetTitle": "Petunjuk",
+  "@petakateClueSheetTitle": {
+    "description": "Judul bottom sheet isi petunjuk Petakate"
+  },
+  "petakateClueOpenSemantics": "Lihat petunjuk lengkap",
+  "@petakateClueOpenSemantics": {
+    "description": "Semantics tap kartu petunjuk Petakate"
+  },
+  "petakatePadBackspaceSemantics": "Hapus huruf",
+  "@petakatePadBackspaceSemantics": {
+    "description": "Semantics tombol backspace letter pad Petakate"
+  },
   "petakateGuessHint": "Tebak kata kamus",
   "@petakateGuessHint": {
     "description": "Placeholder input tebakan"
