@@ -4,15 +4,19 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/analytics_service.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/models/content_related_link.dart';
 import '../../../shared/state/form_draft_attachments.dart';
 import '../../../shared/state/local_form_draft_store.dart';
+import '../../../shared/utils/content_related_nav.dart';
 import '../../../shared/utils/error_bottom_sheet.dart';
 import '../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../shared/widgets/attachment_images_field.dart';
+import '../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../shared/widgets/image_crop_page.dart';
 import '../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../shared/widgets/option_picker_sheet.dart';
@@ -43,11 +47,15 @@ class LayananContributePage extends ConsumerStatefulWidget {
     this.regionId,
     this.layananId,
     this.category,
+    this.layananSlug,
   });
 
   final String? regionId;
   final String? layananId;
   final String? category;
+
+  /// Prefill `related` dari detail published saat usul perbaikan.
+  final String? layananSlug;
 
   @override
   ConsumerState<LayananContributePage> createState() =>
@@ -64,10 +72,15 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
   final _description = TextEditingController();
   final _phones = <_PhoneDraft>[_PhoneDraft()];
   List<AttachmentImageSlot> _logo = const [];
+  List<ContentRelatedLink> _related = const [];
+  bool _relatedTouched = false;
+  var _prefillApplied = false;
   /// Null sampai user memilih (kecuali edit lewat query `category`).
   String? _category;
   String? _regionId;
   var _busy = false;
+
+  bool get _isEdit => widget.layananId != null && widget.layananId!.isNotEmpty;
 
   @override
   String get draftKey => 'layanan:${widget.layananId ?? 'new'}';
@@ -86,6 +99,8 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     for (final row in _phones) '${row.phone.text}\u0001${row.note.text}',
     for (final image in _logo)
       '${image.id}|${image.localPath}|${image.uploaded?.url}',
+    if (_relatedTouched)
+      for (final r in _related) '${r.kind}|${r.id}|${r.title}',
   ].join('\u0001');
 
   @override
@@ -104,6 +119,8 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
         ),
     ],
     logo: draftAttachmentSlots(_logo),
+    related: List<ContentRelatedLink>.from(_related),
+    relatedTouched: _relatedTouched,
   );
 
   @override
@@ -135,6 +152,8 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     for (final row in _phones) {
       watchDraftControllers([row.phone, row.note]);
     }
+    _related = List<ContentRelatedLink>.from(draft.related);
+    _relatedTouched = draft.relatedTouched;
   }
 
   @override
@@ -155,6 +174,18 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
         {'phone': phone.phone, 'note': phone.note},
     ],
     'logo': encodeAttachmentSlotsForDraft(draft.logo),
+    'related': [
+      for (final r in draft.related)
+        {
+          'kind': r.kind,
+          'id': r.id,
+          'title': r.title,
+          if (r.slug != null && r.slug!.isNotEmpty) 'slug': r.slug,
+          if (r.coverUrl != null && r.coverUrl!.isNotEmpty)
+            'cover_url': r.coverUrl,
+        },
+    ],
+    if (draft.relatedTouched) 'relatedTouched': true,
   };
 
   @override
@@ -181,6 +212,8 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       regionId: map['regionId']?.toString(),
       phones: phones,
       logo: decodeAttachmentSlotsFromDraft(map['logo']),
+      related: ContentRelatedLink.listFromJson(map['related']),
+      relatedTouched: map['relatedTouched'] == true,
     );
   }
 
@@ -208,6 +241,97 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       watchDraftControllers([row.phone, row.note]);
     }
     _applyRouteDefaults();
+    _related = const [];
+    _relatedTouched = false;
+  }
+
+  Future<void> _loadPrefill() async {
+    if (_prefillApplied || !mounted) return;
+    if (_relatedTouched || _related.isNotEmpty) {
+      _prefillApplied = true;
+      return;
+    }
+    final slug = widget.layananSlug?.trim();
+    if (slug == null || slug.isEmpty) return;
+    try {
+      final entry = await ref.read(layananApiProvider).bySlug(slug);
+      if (!mounted || entry == null) return;
+      _prefillApplied = true;
+      setState(() {
+        _related = List<ContentRelatedLink>.from(entry.related);
+        _relatedTouched = false;
+      });
+    } catch (_) {
+      if (mounted) _prefillApplied = true;
+    }
+  }
+
+  Future<void> _addRelated() async {
+    if (_busy) return;
+    final picked = await showContentRelatedPickerSheet(
+      context,
+      selected: _related,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _related = [..._related, picked];
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
+  }
+
+  void _removeRelated(ContentRelatedLink row) {
+    if (_busy) return;
+    setState(() {
+      _related = _related.where((e) => e.id != row.id).toList();
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
+  }
+
+  List<Widget> _relatedFields(AppLocalizations l10n) {
+    return [
+      const Gap(12),
+      Text(
+        l10n.contentRelatedSection,
+        style: context.theme.typography.body.sm.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const Gap(4),
+      Text(
+        l10n.contentRelatedFormHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+          fontSize: 12,
+        ),
+      ),
+      const Gap(6),
+      if (_related.isNotEmpty)
+        FTileGroup(
+          children: [
+            for (final row in _related)
+              FTile(
+                title: Text(row.title),
+                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
+                suffix: FButton.icon(
+                  onPress: _busy ? null : () => _removeRelated(row),
+                  child: Icon(
+                    FLucideIcons.x,
+                    size: 16,
+                    semanticLabel: l10n.mdEditorLinkRemove,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      const Gap(6),
+      FButton(
+        variant: FButtonVariant.outline,
+        onPress: _busy || _related.length >= 12 ? null : _addRelated,
+        child: Text(l10n.contentRelatedAdd),
+      ),
+    ];
   }
 
   Future<void> _resetForm() async {
@@ -233,6 +357,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       if (!mounted) return;
       unawaited(AnalyticsService.instance.logLayananContributeOpen());
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_loadPrefill()));
   }
 
   @override
@@ -304,8 +429,8 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     setState(() => _busy = true);
     try {
       await ref.read(layananApiProvider).submit({
-        'kind': widget.layananId == null ? 'new' : 'edit',
-        if (widget.layananId != null) 'layanan_id': widget.layananId,
+        'kind': _isEdit ? 'edit' : 'new',
+        if (_isEdit) 'layanan_id': widget.layananId,
         'category': category,
         'name': _name.text.trim(),
         'phones': phones,
@@ -315,6 +440,9 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
         if (_note.text.trim().isNotEmpty) 'note': _note.text.trim(),
         if (_description.text.trim().isNotEmpty)
           'description': _description.text.trim(),
+        ...layananContributionRelatedWire(
+          _relatedTouched ? _related : null,
+        ),
       });
       unawaited(AnalyticsService.instance.logLayananContributeSubmit());
       await commitLocalDraft();
@@ -346,7 +474,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(l10n.layananPropose),
+        title: Text(_isEdit ? l10n.layananProposeEdit : l10n.layananPropose),
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
         suffixes: [
           if (draftHasContent)
@@ -554,6 +682,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
               noteDraftChanged();
             },
           ),
+          ..._relatedFields(l10n),
         ],
       ),
     );
@@ -577,6 +706,8 @@ class _LayananDraft {
     required this.regionId,
     required this.phones,
     required this.logo,
+    this.related = const [],
+    this.relatedTouched = false,
   });
 
   final String name;
@@ -587,6 +718,8 @@ class _LayananDraft {
   final String? regionId;
   final List<_LayananPhoneDraft> phones;
   final List<AttachmentImageSlot> logo;
+  final List<ContentRelatedLink> related;
+  final bool relatedTouched;
 
   bool get hasContent {
     final phoneFilled = phones.any(
@@ -599,6 +732,8 @@ class _LayananDraft {
         logo.isNotEmpty ||
         category != null ||
         phoneFilled ||
-        phones.length > 1;
+        phones.length > 1 ||
+        relatedTouched ||
+        related.isNotEmpty;
   }
 }

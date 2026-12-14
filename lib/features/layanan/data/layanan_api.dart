@@ -188,6 +188,16 @@ Future<List<LayananEntry>> list({
   }
 }
 
+/// Key `related` hanya dikirim bila [related] non-null (belum disentuh = omit).
+Map<String, dynamic> layananContributionRelatedWire(
+  List<ContentRelatedLink>? related,
+) {
+  if (related == null) return const {};
+  return {
+    'related': [for (final e in related) e.toRefJson()],
+  };
+}
+
 String layananErrorMessage(Object error) {
   if (error is LayananException) return error.message;
   if (error is DioException) {

@@ -72,7 +72,13 @@ class EventRouter {
     GoRoute(
       path: contribute.path,
       name: contribute.name,
-      builder: (context, state) => const EventContributePage(),
+      builder: (context, state) {
+        final qp = state.uri.queryParameters;
+        return EventContributePage(
+          eventSlug: qp['slug'],
+          contributionId: qp['contributionId'],
+        );
+      },
     ),
     GoRoute(
       path: proposals.path,

@@ -300,6 +300,7 @@ FTileGroup(
                                 regionId: item.regionId,
                                 layananId: item.id,
                                 category: item.category,
+                                slug: item.slug,
                               ),
                             );
                           },

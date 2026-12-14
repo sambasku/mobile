@@ -157,6 +157,16 @@ class EventContributionApi {
     );
   }
 
+  /// Kirim ulang usulan `needs_revision` (login, milik sendiri).
+  Future<void> resubmit(String id, EventContributionDraft draft) async {
+    await _send(
+      () => _dio.put<dynamic>(
+        '/api/v1/event-contributions/${Uri.encodeComponent(id)}',
+        data: draft.toBody(),
+      ),
+    );
+  }
+
   /// Usulan milik user yang login.
   Future<List<EventContribution>> mine() async {
     final res = await _send(

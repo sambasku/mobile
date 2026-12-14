@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../domain/entities/culinary_proposal.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/network/api_error_text.dart';
+import '../../../../shared/models/content_related_link.dart';
 
 /// Klien usulan/klaim/laporan kuliner (`/api/v1/culinary*`).
 ///
@@ -24,6 +25,7 @@ class CulinaryContributionApi {
     String? servingSuggestion,
     List<String> tags = const [],
     List<Map<String, dynamic>> images = const [],
+    List<ContentRelatedLink>? related,
   }) => _send(
     () => _dio.post<dynamic>(
       '/api/v1/culinary/contributions',
@@ -43,6 +45,7 @@ class CulinaryContributionApi {
             'serving_suggestion': servingSuggestion.trim(),
           if (tags.isNotEmpty) 'tags': tags,
           if (images.isNotEmpty) 'images': images,
+          ...culinaryContributionRelatedWire(related),
         },
       },
     ),
@@ -270,6 +273,16 @@ class CulinaryContributionApi {
       throw CulinaryException(l10n.exploreSubmitFailed);
     }
   }
+}
+
+/// Key `related` hanya dikirim bila [related] non-null (belum disentuh = omit).
+Map<String, dynamic> culinaryContributionRelatedWire(
+  List<ContentRelatedLink>? related,
+) {
+  if (related == null) return const {};
+  return {
+    'related': [for (final e in related) e.toRefJson()],
+  };
 }
 
 /// Error usulan/klaim kuliner - `code` untuk bedakan rate limit / field lock.

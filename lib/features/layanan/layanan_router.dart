@@ -37,11 +37,17 @@ class LayananRouter {
   static String detailPath(String slug) =>
       detail.path.replaceFirst(':slug', Uri.encodeComponent(slug));
 
-  static String contributePath({String? regionId, String? layananId, String? category}) {
+  static String contributePath({
+    String? regionId,
+    String? layananId,
+    String? category,
+    String? slug,
+  }) {
     final q = <String, String>{
       if (regionId != null && regionId.isNotEmpty) 'region': regionId,
       if (layananId != null && layananId.isNotEmpty) 'id': layananId,
       if (category != null && category.isNotEmpty) 'category': category,
+      if (slug != null && slug.isNotEmpty) 'slug': slug,
     };
     if (q.isEmpty) return contribute.path;
     return '${contribute.path}?${Uri(queryParameters: q).query}';
@@ -56,6 +62,7 @@ class LayananRouter {
         regionId: state.uri.queryParameters['region'],
         layananId: state.uri.queryParameters['id'],
         category: state.uri.queryParameters['category'],
+        layananSlug: state.uri.queryParameters['slug'],
       ),
     ),
     GoRoute(
