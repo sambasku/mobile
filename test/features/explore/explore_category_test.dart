@@ -81,10 +81,10 @@ void main() {
     );
   });
 
-  test('cover karya ada di assets explore_covers', () {
+  test('icon karya ada di assets explore_icons', () {
     final karya = ExploreCategory.byId('karya');
     expect(karya, isNotNull);
-    expect(karya!.coverAsset, 'assets/images/explore_covers/karya.webp');
+    expect(karya!.iconAsset, 'assets/images/explore_icons/karya.webp');
     expect(karya.comingSoon, isFalse);
   });
 }

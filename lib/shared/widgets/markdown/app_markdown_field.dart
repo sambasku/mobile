@@ -13,8 +13,11 @@ import 'app_markdown_uploader.dart';
 import 'app_markdown_view.dart';
 
 /// Buka halaman [MarkdownEditorPage] dengan konfigurasi standar SambasKu
-/// (l10n ARB, [AppMarkdownView] preview, [KeyboardDismissExclusion], dan
-/// upload gambar sesuai [imagePurpose] / [imageUploadPath]).
+/// (l10n ARB, preview sesuai [formattingEnabled], [KeyboardDismissExclusion],
+/// dan upload gambar sesuai [imagePurpose] / [imageUploadPath]).
+///
+/// [formattingEnabled] false → [MarkdownPlainTextPreview] (preserve Enter);
+/// true → [AppMarkdownView] (Markdown GFM).
 Future<String?> openAppMarkdownEditor(
   BuildContext context, {
   required WidgetRef ref,
@@ -77,7 +80,9 @@ Future<String?> openAppMarkdownEditor(
         strings: strings,
         formattingEnabled: formattingEnabled,
         onPickAndUploadImage: pickAndUpload,
-        previewBuilder: (_, md) => AppMarkdownView(data: md),
+        previewBuilder: formattingEnabled
+            ? (_, md) => AppMarkdownView(data: md)
+            : (_, md) => MarkdownPlainTextPreview(data: md),
         editorWrapper: (_, child) => KeyboardDismissExclusion(child: child),
       ),
     ),

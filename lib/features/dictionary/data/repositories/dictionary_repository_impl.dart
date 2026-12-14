@@ -9,6 +9,7 @@ import '../../../../core/models/image_attribution.dart';
 import '../../../../shared/models/content_related_link.dart';
 import '../../domain/entities/word_detail.dart';
 import '../../domain/entities/meaning_visibility.dart';
+import '../../domain/entities/word_enrichment_filters.dart';
 import '../../domain/entities/word_of_day.dart';
 import '../../domain/entities/word_summary.dart';
 import '../../domain/failures/dictionary_failure.dart';
@@ -55,6 +56,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     String? cursor,
     String searchIn = 'lemma',
     bool recordMiss = true,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) {
     return _gate.read(
@@ -67,6 +69,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
         cursor: cursor,
         searchIn: searchIn,
         recordMiss: recordMiss,
+        filters: filters,
         cancelToken: cancelToken,
       ),
       local: () async {
@@ -77,6 +80,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           limit: limit,
           cursor: cursor,
           searchIn: searchIn,
+          filters: filters,
         );
       },
       localUnavailableMessage:
@@ -90,6 +94,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     String? cursor,
     String searchIn = 'lemma',
     bool recordMiss = true,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) async {
     try {
@@ -100,6 +105,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           'cursor': ?cursor,
           'search_in': searchIn,
           'record_miss': recordMiss ? '1' : '0',
+          ...filters.toQueryParams(),
         },
         cancelToken: cancelToken,
       );
@@ -170,7 +176,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     String? cursor,
     String? letter,
     bool? isVerified,
-    String? category,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) {
     return _gate.read(
@@ -181,7 +187,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
         cursor: cursor,
         letter: letter,
         isVerified: isVerified,
-        category: category,
+        filters: filters,
         cancelToken: cancelToken,
       ),
       local: () async {
@@ -193,7 +199,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           cursor: cursor,
           letter: letter,
           isVerified: isVerified,
-          category: category,
+          filters: filters,
         );
       },
       localUnavailableMessage:
@@ -207,7 +213,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     String? cursor,
     String? letter,
     bool? isVerified,
-    String? category,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) async {
     try {
@@ -218,7 +224,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           'cursor': ?cursor,
           'letter': ?letter,
           'is_verified': ?isVerified,
-          'category': ?category,
+          ...filters.toQueryParams(),
         },
         cancelToken: cancelToken,
       );

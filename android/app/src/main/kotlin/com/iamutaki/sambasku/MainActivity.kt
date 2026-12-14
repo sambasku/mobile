@@ -28,6 +28,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.FileInputStream
 
 class MainActivity : FlutterActivity() {
     private val channelName = "sambasku/share_video"
@@ -56,19 +57,39 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
-                if (call.method != "compose") {
-                    result.notImplemented()
-                    return@setMethodCallHandler
+                when (call.method) {
+                    "compose" -> {
+                        val videoPath = call.argument<String>("videoPath")
+                        val overlayPath = call.argument<String>("overlayPngPath")
+                        val outputPath = call.argument<String>("outputPath")
+                        val maxSeconds = call.argument<Int>("maxSeconds") ?: 15
+                        if (videoPath == null || overlayPath == null || outputPath == null) {
+                            result.error("bad_args", "argumen compose tidak lengkap", null)
+                            return@setMethodCallHandler
+                        }
+                        compose(videoPath, overlayPath, outputPath, maxSeconds, result)
+                    }
+                    // Issue mobile#471: simpan dengan DATE_TAKEN = sekarang, jangan
+                    // biarkan Gal/MediaStore ambil creation_time stok (~2020).
+                    "saveToGallery" -> {
+                        val path = call.argument<String>("path")
+                        if (path.isNullOrEmpty()) {
+                            result.error("bad_args", "path video kosong", null)
+                            return@setMethodCallHandler
+                        }
+                        Thread {
+                            try {
+                                saveVideoToGallery(path)
+                                Handler(Looper.getMainLooper()).post { result.success(null) }
+                            } catch (e: Exception) {
+                                Handler(Looper.getMainLooper()).post {
+                                    result.error("save", e.message, null)
+                                }
+                            }
+                        }.start()
+                    }
+                    else -> result.notImplemented()
                 }
-                val videoPath = call.argument<String>("videoPath")
-                val overlayPath = call.argument<String>("overlayPngPath")
-                val outputPath = call.argument<String>("outputPath")
-                val maxSeconds = call.argument<Int>("maxSeconds") ?: 15
-                if (videoPath == null || overlayPath == null || outputPath == null) {
-                    result.error("bad_args", "argumen compose tidak lengkap", null)
-                    return@setMethodCallHandler
-                }
-                compose(videoPath, overlayPath, outputPath, maxSeconds, result)
             }
     }
 
@@ -123,6 +144,9 @@ class MainActivity : FlutterActivity() {
                     object : Transformer.Listener {
                         override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                             transformer = null
+                            // #471: mtime = sekarang supaya share sheet / Gal tidak
+                            // mewarisi waktu file stok.
+                            outFile.setLastModified(System.currentTimeMillis())
                             main.post { result.success(outputPath) }
                         }
 
@@ -141,6 +165,32 @@ class MainActivity : FlutterActivity() {
                 .build()
         transformer = active
         active.start(edited, outputPath)
+    }
+
+    /** Issue #471: insert MediaStore dengan DATE_* = waktu generate. */
+    private fun saveVideoToGallery(path: String) {
+        val file = File(path)
+        if (!file.isFile || file.length() <= 0L) {
+            throw IllegalArgumentException("file video tidak ada")
+        }
+        val nowMs = System.currentTimeMillis()
+        val displayName = file.name.ifBlank { "sambasku-share-$nowMs.mp4" }
+        val values = ShareVideoGalleryDates.insertValues(displayName, nowMs)
+        val resolver = contentResolver
+        val uri =
+            resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+                ?: throw IllegalStateException("MediaStore insert gagal")
+        try {
+            resolver.openOutputStream(uri)?.use { out ->
+                FileInputStream(file).use { input -> input.copyTo(out) }
+            } ?: throw IllegalStateException("gagal buka output MediaStore")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                resolver.update(uri, ShareVideoGalleryDates.clearPendingValues(nowMs), null, null)
+            }
+        } catch (e: Exception) {
+            resolver.delete(uri, null, null)
+            throw e
+        }
     }
 
     private fun evenDimension(value: Int): Int = maxOf(2, value - (value % 2))

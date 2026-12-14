@@ -37,6 +37,7 @@ import '../providers/places_providers.dart';
 import '../providers/regions_providers.dart';
 import '../utils/explore_back.dart';
 import '../../../../shared/entity_comments/photo_comment_key.dart';
+import '../../../../shared/widgets/content_related_section.dart';
 
 const _heroAspect = 16 / 10;
 
@@ -414,6 +415,10 @@ class _BodyState extends ConsumerState<_Body> {
                             ),
                           ),
                         ],
+                      ),
+                      ContentRelatedSection(
+                        items: place.contentRelated,
+                        fromKind: 'place',
                       ),
                     ],
                   ),

@@ -1185,7 +1185,7 @@
   "aboutContributeSectorMediaTitle": "Foto, audio & dokumentasi",
   "aboutContributeSectorMediaBody": "Foto lapangan, rekaman ucapan, video singkat, dan arsip visual.",
   "aboutContributeSectorCommunityTitle": "Komunitas & relawan",
-  "aboutContributeSectorCommunityBody": "Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.",
+  "aboutContributeSectorCommunityBody": "Fasilitasi warga, acare, kemitraan, dan penyebaran SambasKu.",
   "aboutContributeSectorMapTitle": "Pemetaan & tempat",
   "aboutContributeSectorMapBody": "Peta wisata, usaha, kuliner, dan data wilayah Sambas.",
   "aboutContributeWhoEntryAction": "Lihat peluang",
@@ -2473,19 +2473,62 @@
   },
   "dictCategoryDrawerTitle": "Kategori",
   "@dictCategoryDrawerTitle": {
-    "description": "Judul drawer filter kategori di halaman cari kata"
+    "description": "Judul drawer filter kategori di halaman cari kata (legacy)"
+  },
+  "dictFilterDrawerTitle": "Filter",
+  "@dictFilterDrawerTitle": {
+    "description": "Judul drawer filter cari kata (kategori + kelengkapan)"
+  },
+  "dictFilterCategorySheetTitle": "Pilih kategori",
+  "@dictFilterCategorySheetTitle": {
+    "description": "Judul bottomsheet multi-check kategori"
+  },
+  "dictFilterCategoryAll": "Semua kategori",
+  "@dictFilterCategoryAll": {
+    "description": "Subtitle baris kategori saat tidak ada yang dipilih"
+  },
+  "dictFilterCategoryCount": "{count} dipilih",
+  "@dictFilterCategoryCount": {
+    "description": "Subtitle jumlah kategori terpilih",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dictFilterEnrichmentSection": "Kelengkapan",
+  "@dictFilterEnrichmentSection": {
+    "description": "Judul grup checkbox media di drawer filter"
+  },
+  "dictFilterHasAudio": "Ada rekaman suara",
+  "@dictFilterHasAudio": {
+    "description": "Filter lemma yang punya audio pelafalan"
+  },
+  "dictFilterHasImage": "Ada gambar",
+  "@dictFilterHasImage": {
+    "description": "Filter lemma yang punya gambar"
+  },
+  "dictFilterHasExample": "Ada contoh",
+  "@dictFilterHasExample": {
+    "description": "Filter lemma yang punya contoh kalimat"
+  },
+  "dictFilterHasPronunciation": "Ada pelafalan (teks)",
+  "@dictFilterHasPronunciation": {
+    "description": "Filter lemma yang punya notasi pelafalan teks"
+  },
+  "dictFilterReset": "Reset",
+  "@dictFilterReset": {
+    "description": "Tombol reset draft filter di drawer"
   },
   "dictCategoryDrawerAll": "Semua kategori",
   "@dictCategoryDrawerAll": {
     "description": "Opsi hapus filter kategori di drawer"
   },
-  "dictCategoryFilterOpen": "Filter kategori",
+  "dictCategoryFilterOpen": "Filter kata",
   "@dictCategoryFilterOpen": {
-    "description": "Semantics tombol buka drawer kategori di app bar"
+    "description": "Semantics tombol buka drawer filter di app bar cari kata"
   },
   "dictCategoryDrawerApply": "Terapkan",
   "@dictCategoryDrawerApply": {
-    "description": "Tombol terapkan filter kategori di drawer kanan"
+    "description": "Tombol terapkan filter di drawer / sheet kategori"
   },
   "dictSearchIndonesianEmpty": "Ketik kata Indonesia untuk mencari terjemahannya di Sambas.",
   "dictNoPublishedWord": "Belum ada kata terbit.",
@@ -4010,6 +4053,18 @@
   "@petakateClueLabel": {
     "description": "Label kartu petunjuk arti"
   },
+  "petakateClueSheetTitle": "Petunjuk",
+  "@petakateClueSheetTitle": {
+    "description": "Judul bottom sheet isi petunjuk Petakate"
+  },
+  "petakateClueOpenSemantics": "Lihat petunjuk lengkap",
+  "@petakateClueOpenSemantics": {
+    "description": "Semantics tap kartu petunjuk Petakate"
+  },
+  "petakatePadBackspaceSemantics": "Hapus huruf",
+  "@petakatePadBackspaceSemantics": {
+    "description": "Semantics tombol backspace letter pad Petakate"
+  },
   "petakateGuessHint": "Tebak kata kamus",
   "@petakateGuessHint": {
     "description": "Placeholder input tebakan"
@@ -4354,6 +4409,7 @@
   "exploreCategoryBejelujor": "Bejelujor",
   "exploreCategoryBejelujorSubtitle": "Catat silsilah keluarga di perangkatmu",
   "bejelujorHubTitle": "Bejelujor",
+  "bejelujorHeroSemantics": "Ilustrasi keluarga mencatat silsilah di rumah Melayu",
   "bejelujorEmptyTrees": "Belum ada silsilah. Buat yang pertama ya.",
   "bejelujorTreeMeta": "Diperbarui {date} · {count, plural, =0{belum ada orang} =1{1 orang} other{{count} orang}}",
   "bejelujorTreeSkeletonTitle": "Nama silsilah",
@@ -7555,6 +7611,10 @@
   "@imageSheetCameraOpenFailed": {},
   "imageSheetGalleryPickFailed": "Gagal memilih dari galeri",
   "@imageSheetGalleryPickFailed": {},
+  "imageSheetGalleryMultiFallback": "Pilih banyak gagal - coba satu foto dulu ya",
+  "@imageSheetGalleryMultiFallback": {
+    "description": "Toast saat pickMultiImage gagal lalu degrade ke single pick"
+  },
   "imageSheetFilePickFailed": "Gagal memilih file",
   "@imageSheetFilePickFailed": {},
   "permissionMicRequiredTitle": "Izin mikrofon diperlukan",
@@ -7869,7 +7929,8 @@
   "usahaSuggestEditFailed": "Usulan gagal",
   "usahaSuggestEditLoginBody": "Usulan perubahan butuh akun, supaya admin bisa hubungi kamu.",
   "jinyeCreateTitle": "Jiku",
-  "jinyeCreateDockPhotoSemantics": "Tambah atau kelola foto",
+  "jinyeCreateDockPhotoSemantics": "Tambah foto",
+  "jinyeCreatePhotoStripRemove": "Hapus foto",
   "jinyeCreateDockColorSemantics": "Ganti warna latar",
   "jinyeCreateColorSheetTitle": "Warna latar",
   "jinyeCreateColorSheetSubtitle": "Pilih warna di balik teks. Foto menutupi area atas.",

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
+import 'package:sambasku_letter_pad/sambasku_letter_pad.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -18,7 +19,6 @@ import '../../petakate_router.dart';
 import '../providers/petakate_session_provider.dart';
 import '../widgets/petakate_board.dart';
 import '../widgets/petakate_clue_card.dart';
-import '../widgets/petakate_tile_row.dart';
 
 class PetakatePage extends HookConsumerWidget {
   const PetakatePage({super.key, required this.mode});
@@ -32,7 +32,6 @@ class PetakatePage extends HookConsumerWidget {
     final state = ref.watch(session);
     final notifier = ref.read(session.notifier);
     final guessController = useTextEditingController();
-    final guessFocus = useFocusNode();
     final shakeToken = useState(0);
 
     useEffect(() {
@@ -57,6 +56,29 @@ class PetakatePage extends HookConsumerWidget {
         });
       },
     );
+
+    final puzzle = state.puzzle;
+    final finished = puzzle?.play.finished ?? false;
+
+    void appendLetter(String ch) {
+      if (state.submitting || finished) return;
+      final n = puzzle?.letterCount ?? 0;
+      if (guessController.text.length >= n) return;
+      final up = ch.toUpperCase();
+      if (up.length != 1 || !RegExp(r'^[A-Z]$').hasMatch(up)) return;
+      guessController.text = '${guessController.text}$up';
+      guessController.selection =
+          TextSelection.collapsed(offset: guessController.text.length);
+    }
+
+    void backspace() {
+      if (state.submitting || finished) return;
+      final t = guessController.text;
+      if (t.isEmpty) return;
+      guessController.text = t.substring(0, t.length - 1);
+      guessController.selection =
+          TextSelection.collapsed(offset: guessController.text.length);
+    }
 
     Future<void> submit() async {
       final raw = guessController.text;
@@ -89,8 +111,6 @@ class PetakatePage extends HookConsumerWidget {
       }
     }
 
-    final puzzle = state.puzzle;
-    final finished = puzzle?.play.finished ?? false;
     final title = mode == PetakateMode.daily
         ? l10n.petakateTitle
         : l10n.petakatePracticeTitle;
@@ -104,6 +124,32 @@ class PetakatePage extends HookConsumerWidget {
             onPress: () =>
                 context.canPop() ? context.pop() : context.go('/entertainment'),
           ),
+        ],
+        suffixes: [
+          if (puzzle != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: Semantics(
+                label: l10n.petakateLivesRemaining(puzzle.play.remaining),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      FLucideIcons.heart,
+                      size: 16,
+                      color: context.theme.colors.destructive,
+                    ),
+                    const Gap(4),
+                    Text(
+                      '${puzzle.play.remaining}',
+                      style: context.theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
       footer: state.loading || puzzle == null
@@ -127,17 +173,17 @@ class PetakatePage extends HookConsumerWidget {
               : SafeArea(
                   top: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                    child: FButton(
-                      onPress: state.submitting ? null : submit,
-                      prefix: state.submitting
-                          ? const FCircularProgress(size: .sm)
-                          : null,
-                      child: Text(
-                        state.submitting
-                            ? l10n.petakateSubmitting
-                            : l10n.petakateSubmitCta,
-                      ),
+                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                    child: SambaskuLetterPad(
+                      enabled: !state.submitting && !finished,
+                      onLetter: appendLetter,
+                      onBackspace: backspace,
+                      onSubmit: state.submitting ? null : submit,
+                      submitLabel: state.submitting
+                          ? l10n.petakateSubmitting
+                          : l10n.petakateSubmitCta,
+                      backspaceSemanticsLabel:
+                          l10n.petakatePadBackspaceSemantics,
                     ),
                   ),
                 ),
@@ -146,53 +192,45 @@ class PetakatePage extends HookConsumerWidget {
           : puzzle == null
               ? _EmptyToday(l10n: l10n, onRetry: notifier.reload)
               : ListView(
-                  // Footer (Kirim / aksi hasil) sudah SafeArea - jangan dobel inset.
+                  // Footer (pad / aksi hasil) sudah SafeArea - jangan dobel inset.
                   padding: const EdgeInsets.only(bottom: 8),
                   children: [
-                    Text(
-                      l10n.petakateTagline,
-                      style: context.theme.typography.body.sm.copyWith(
-                        color: context.theme.colors.mutedForeground,
-                      ),
-                    ),
                     if (mode == PetakateMode.daily && state.streak > 0) ...[
-                      const Gap(8),
                       Text(
                         l10n.petakateStreakLabel(state.streak),
                         style: context.theme.typography.body.sm.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                      const Gap(8),
                     ],
                     if (puzzle.clue.trim().isNotEmpty) ...[
-                      const Gap(12),
                       PetakateClueCard(
                         label: l10n.petakateClueLabel,
+                        sheetTitle: l10n.petakateClueSheetTitle,
                         clue: puzzle.clue,
+                        onOpen: () {
+                          unawaited(
+                            AnalyticsService.instance.log(
+                              AnalyticsEvents.petakateClueOpen,
+                              params: {
+                                'mode': mode == PetakateMode.daily
+                                    ? 'daily'
+                                    : 'practice',
+                              },
+                            ),
+                          );
+                        },
                       ),
+                      const Gap(12),
                     ],
-                    const Gap(12),
-                    PetakateLivesRow(
-                      remaining: puzzle.play.remaining,
-                      total: 6,
-                    ),
-                    const Gap(8),
-                    Text(
-                      l10n.petakateLivesRemaining(puzzle.play.remaining),
-                      textAlign: TextAlign.center,
-                      style: context.theme.typography.body.sm,
-                    ),
-                    const Gap(16),
                     PetakateBoard(
                       letterCount: puzzle.letterCount,
                       guesses: puzzle.play.guesses,
                       controller: guessController,
-                      focusNode: guessFocus,
                       semanticsLabel: l10n.petakateGuessHint,
                       finished: finished,
                       shake: state.shakeInput,
-                      enabled: !state.submitting && !finished,
-                      onSubmit: submit,
                     ),
                     if (state.shakeInput)
                       KeyedSubtree(

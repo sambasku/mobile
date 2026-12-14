@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/word_detail.dart';
+import '../entities/word_enrichment_filters.dart';
 import '../entities/word_of_day.dart';
 import '../entities/word_summary.dart';
 import '../failures/dictionary_failure.dart';
@@ -16,6 +17,7 @@ abstract interface class DictionaryRepository {
     String searchIn = 'lemma',
     /// false = ketikan/explore (jangan rekam miss). true = commit.
     bool recordMiss = true,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   });
 
@@ -54,7 +56,7 @@ abstract interface class DictionaryRepository {
     String? cursor,
     String? letter,
     bool? isVerified,
-    String? category,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   });
 

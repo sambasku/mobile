@@ -1,0 +1,20 @@
+﻿{
+  "Entries": [
+    {
+      "Path": "app_id_SBS.arb",
+      "Backup": "0000.bak",
+      "OriginalVersion": "6AD3BE2887ACA49ED11438DE8EC1730FA6F3D961B0C0AA41AE6294C4993902A1",
+      "WrittenVersion": "E08D1E8C7E65FB19F9A33BB8B4494D640DC10F22E8D694C73EF847C61B1E6B97"
+    },
+    {
+      "Path": ".toucan/entries/4b161ba955f76842cd5a01c1b92a1684.json",
+      "Backup": null,
+      "OriginalVersion": "",
+      "WrittenVersion": "4EB2E1ADA43DCC7A5EABFFA8548179F2B0F7C5A7071B22E7D4AD5469AEE69418"
+    }
+  ],
+  "Known": [],
+  "Extensions": [],
+  "DeclaredTargetsOnly": true,
+  "Version": 2
+}

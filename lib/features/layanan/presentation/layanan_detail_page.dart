@@ -14,6 +14,7 @@ import '../../../core/widgets/image_preview.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/profile/profile_covers_provider.dart';
 import '../../../shared/widgets/contributor_appreciation.dart';
+import '../../../shared/widgets/content_related_section.dart';
 import '../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../shared/widgets/profile_hero_shell.dart';
 import '../../../shared/widgets/profile_identity_header.dart';
@@ -249,6 +250,10 @@ displayName: author.displayName,
 ),
 ],
 ),
+ContentRelatedSection(
+                      items: item.related,
+                      fromKind: 'layanan',
+                    ),
 const Gap(18),
 FTileGroup(
                       children: [
@@ -295,6 +300,7 @@ FTileGroup(
                                 regionId: item.regionId,
                                 layananId: item.id,
                                 category: item.category,
+                                slug: item.slug,
                               ),
                             );
                           },

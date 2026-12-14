@@ -11,7 +11,9 @@ class EventContributionDto {
     if (id is! String || id.isEmpty) return null;
 
     final payload = json['payload'];
-    final map = payload is Map ? payload : const {};
+    final map = payload is Map
+        ? Map<String, dynamic>.from(payload)
+        : <String, dynamic>{};
     final status = eventContributionStatusFromWire(
       json['status'] is String ? json['status'] as String : null,
     );
@@ -30,6 +32,7 @@ class EventContributionDto {
       rejectReason: _str(json['reject_reason_display']),
       createdAt:
           DateTime.tryParse('${json['created_at'] ?? ''}') ?? DateTime.now(),
+      payload: map.isEmpty ? null : map,
     );
   }
 

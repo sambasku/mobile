@@ -196,6 +196,9 @@ class AttachmentImagesFieldState extends State<AttachmentImagesField> {
   /// Buka sheet pilih gambar (dipakai UI hero cover dll.).
   void openPicker() => _openPicker();
 
+  /// Hapus slot dari luar (strip Jinye). Hormati dismiss saat upload masih jalan.
+  void removeById(String id) => _remove(id);
+
   @override
   void initState() {
     super.initState();
@@ -230,12 +233,18 @@ class AttachmentImagesFieldState extends State<AttachmentImagesField> {
       return;
     }
 
+    final remaining = widget.maxImages - widget.images.length;
+    // Rasio terkunci (logo/sampul) tetap single + crop pasangan.
+    final multiLimit =
+        widget.lockedAspectRatio == null && remaining > 1 ? remaining : null;
+
     showImageSheetDrawer(
       context,
       picker: _picker,
       filePicker: false,
       mediaExplorerPicker: widget.onPickStockImage != null,
       lockedAspectRatio: widget.lockedAspectRatio,
+      maxPickCount: multiLimit,
       onMediaExplorer: widget.onPickStockImage == null
           ? null
           : () {
@@ -243,6 +252,7 @@ class AttachmentImagesFieldState extends State<AttachmentImagesField> {
             },
       // Sampul dengan rasio terkunci: unggah cropped + asli (cover_url / cover_ori).
       onPicked: widget.lockedAspectRatio == null ? _handlePicked : null,
+      onPickedMany: widget.lockedAspectRatio == null ? _handlePickedMany : null,
       onPickedWithOriginal: widget.lockedAspectRatio == null
           ? null
           : (cropped, original) {
@@ -256,6 +266,62 @@ class AttachmentImagesFieldState extends State<AttachmentImagesField> {
         Navigator.of(context).pop();
       },
     );
+  }
+
+  Future<void> _handlePickedMany(List<File> files) async {
+    if (!mounted || widget.busy || !widget.enabled || files.isEmpty) return;
+    final room = widget.maxImages - widget.images.length;
+    if (room <= 0) {
+      _toast(
+        AppLocalizations.of(context).attachmentMaxImages(widget.maxImages),
+      );
+      return;
+    }
+
+    final accepted = <File>[];
+    for (final file in files.take(room)) {
+      try {
+        final size = await file.length();
+        if (size > widget.maxSizeMb * 1024 * 1024) {
+          if (mounted) {
+            _toast(
+              AppLocalizations.of(
+                context,
+              ).attachmentImageTooLarge(widget.maxSizeMb),
+            );
+          }
+          continue;
+        }
+        accepted.add(file);
+      } catch (e) {
+        debugPrint('[AttachmentImages] multi size $e');
+      }
+    }
+    if (!mounted || accepted.isEmpty) return;
+
+    final baseEmpty = widget.images.isEmpty;
+    final newSlots = <AttachmentImageSlot>[];
+    for (var i = 0; i < accepted.length; i++) {
+      newSlots.add(
+        AttachmentImageSlot(
+          id: '${DateTime.now().microsecondsSinceEpoch}_$i',
+          localPath: accepted[i].path,
+          uploading: true,
+        ),
+      );
+    }
+    final afterAdd = [...widget.images, ...newSlots];
+    widget.onChanged(afterAdd);
+
+    // Sequential: paralel _patch bisa saling timpa state slot.
+    for (var i = 0; i < newSlots.length; i++) {
+      await _upload(
+        newSlots[i].id,
+        accepted[i],
+        isPrimary: baseEmpty && i == 0,
+        afterAdd: afterAdd,
+      );
+    }
   }
 
   Future<void> _handleStockPick() async {

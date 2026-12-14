@@ -64,6 +64,7 @@ class _EncyclopediaContributionPageState
   String? _categoryId;
   List<AttachmentImageSlot> _cover = const [];
   List<ContentRelatedLink> _related = const [];
+  bool _relatedTouched = false;
 
   /// ULID artikel target (mode edit artikel published).
   String? _articleId;
@@ -92,7 +93,8 @@ class _EncyclopediaContributionPageState
     _categoryId,
     for (final image in _cover)
       '${image.id}|${image.localPath}|${image.uploaded?.url}',
-    for (final r in _related) '${r.kind}:${r.id}',
+    if (_relatedTouched)
+      for (final r in _related) '${r.kind}:${r.id}',
   ].join('\u0001');
 
   @override
@@ -105,6 +107,7 @@ class _EncyclopediaContributionPageState
     categoryId: _categoryId,
     cover: draftAttachmentSlots(_cover),
     related: _related,
+    relatedTouched: _relatedTouched,
   );
 
   @override
@@ -113,6 +116,7 @@ class _EncyclopediaContributionPageState
     _titleController.text = draft.title;
     _tagsController.text = draft.tags;
     _related = draft.related;
+    _relatedTouched = draft.relatedTouched;
     _sourceUrlController.text = draft.sourceUrl;
     _bodyMd = draft.bodyMd;
     _categoryId = draft.categoryId;
@@ -136,6 +140,7 @@ class _EncyclopediaContributionPageState
     'bodyMd': draft.bodyMd,
     'categoryId': draft.categoryId,
     'cover': encodeAttachmentSlotsForDraft(draft.cover),
+    'relatedTouched': draft.relatedTouched,
     'related': [
       for (final r in draft.related)
         {
@@ -159,6 +164,7 @@ class _EncyclopediaContributionPageState
       categoryId: map['categoryId']?.toString(),
       cover: decodeAttachmentSlotsFromDraft(map['cover']),
       related: ContentRelatedLink.listFromJson(map['related']),
+      relatedTouched: map['relatedTouched'] == true,
     );
   }
 
@@ -310,7 +316,8 @@ class _EncyclopediaContributionPageState
       'cover_url': coverUrl,
       'cover_ori': coverOri,
       if (source.isNotEmpty) 'source_url': source,
-      'related': _related.map((e) => e.toRefJson()).toList(),
+      if (_relatedTouched)
+        'related': _related.map((e) => e.toRefJson()).toList(),
     };
   }
 
@@ -320,11 +327,19 @@ class _EncyclopediaContributionPageState
       selected: _related,
     );
     if (picked == null || !mounted) return;
-    setState(() => _related = [..._related, picked]);
+    setState(() {
+      _related = [..._related, picked];
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
   }
 
   void _removeRelated(ContentRelatedLink row) {
-    setState(() => _related = _related.where((e) => e.id != row.id).toList());
+    setState(() {
+      _related = _related.where((e) => e.id != row.id).toList();
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
   }
 
   Future<void> _submit() async {
@@ -421,7 +436,7 @@ class _EncyclopediaContributionPageState
       coverUrl: _readyCoverUrl,
       coverOri: _readyCoverOri,
       sourceUrl: source.isEmpty ? null : source,
-      related: _related,
+      related: _relatedTouched ? _related : null,
     );
     setState(() => _submitting = true);
     try {
@@ -463,6 +478,7 @@ class _EncyclopediaContributionPageState
     _categoryId = null;
     _cover = const [];
     _related = const [];
+    _relatedTouched = false;
     _articleId = null;
     _prefilled = false;
   }
@@ -766,6 +782,7 @@ class _EncyclopediaDraft {
     required this.categoryId,
     this.cover = const [],
     this.related = const [],
+    this.relatedTouched = false,
   });
 
   final String? articleId;
@@ -776,6 +793,7 @@ class _EncyclopediaDraft {
   final String? categoryId;
   final List<AttachmentImageSlot> cover;
   final List<ContentRelatedLink> related;
+  final bool relatedTouched;
 
   bool get hasContent =>
       (articleId != null && articleId!.isNotEmpty) ||

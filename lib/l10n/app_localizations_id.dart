@@ -5287,10 +5287,42 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictCategoryDrawerTitle => 'Kategori';
 
   @override
+  String get dictFilterDrawerTitle => 'Filter';
+
+  @override
+  String get dictFilterCategorySheetTitle => 'Pilih kategori';
+
+  @override
+  String get dictFilterCategoryAll => 'Semua kategori';
+
+  @override
+  String dictFilterCategoryCount(int count) {
+    return '$count dipilih';
+  }
+
+  @override
+  String get dictFilterEnrichmentSection => 'Kelengkapan';
+
+  @override
+  String get dictFilterHasAudio => 'Ada rekaman suara';
+
+  @override
+  String get dictFilterHasImage => 'Ada gambar';
+
+  @override
+  String get dictFilterHasExample => 'Ada contoh';
+
+  @override
+  String get dictFilterHasPronunciation => 'Ada pelafalan (teks)';
+
+  @override
+  String get dictFilterReset => 'Reset';
+
+  @override
   String get dictCategoryDrawerAll => 'Semua kategori';
 
   @override
-  String get dictCategoryFilterOpen => 'Filter kategori';
+  String get dictCategoryFilterOpen => 'Filter kata';
 
   @override
   String get dictCategoryDrawerApply => 'Terapkan';
@@ -8912,6 +8944,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get petakateClueLabel => 'Petunjuk';
 
   @override
+  String get petakateClueSheetTitle => 'Petunjuk';
+
+  @override
+  String get petakateClueOpenSemantics => 'Lihat petunjuk lengkap';
+
+  @override
+  String get petakatePadBackspaceSemantics => 'Hapus huruf';
+
+  @override
   String get petakateGuessHint => 'Tebak kata kamus';
 
   @override
@@ -9535,6 +9576,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bejelujorHubTitle => 'Bejelujor';
+
+  @override
+  String get bejelujorHeroSemantics =>
+      'Ilustrasi keluarga mencatat silsilah di rumah Melayu';
 
   @override
   String get bejelujorEmptyTrees => 'Belum ada silsilah. Buat yang pertama ya.';
@@ -14837,6 +14882,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get imageSheetGalleryPickFailed => 'Gagal memilih dari galeri';
 
   @override
+  String get imageSheetGalleryMultiFallback =>
+      'Pilih banyak gagal - coba satu foto dulu ya';
+
+  @override
   String get imageSheetFilePickFailed => 'Gagal memilih file';
 
   @override
@@ -15124,7 +15173,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyeCreateTitle => 'Jiku';
 
   @override
-  String get jinyeCreateDockPhotoSemantics => 'Tambah atau kelola foto';
+  String get jinyeCreateDockPhotoSemantics => 'Tambah foto';
+
+  @override
+  String get jinyeCreatePhotoStripRemove => 'Hapus foto';
 
   @override
   String get jinyeCreateDockColorSemantics => 'Ganti warna latar';
@@ -19345,7 +19397,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get aboutContributeSectorCommunityBody =>
-      'Fasilitasi warga, acara, kemitraan, dan penyebaran SambasKu.';
+      'Fasilitasi warga, acare, kemitraan, dan penyebaran SambasKu.';
 
   @override
   String get aboutContributeSectorMapTitle => 'Pemetaan & tempat';
@@ -23104,10 +23156,42 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get dictCategoryDrawerTitle => 'Kategori';
 
   @override
+  String get dictFilterDrawerTitle => 'Filter';
+
+  @override
+  String get dictFilterCategorySheetTitle => 'Pilih kategori';
+
+  @override
+  String get dictFilterCategoryAll => 'Semua kategori';
+
+  @override
+  String dictFilterCategoryCount(int count) {
+    return '$count dipilih';
+  }
+
+  @override
+  String get dictFilterEnrichmentSection => 'Kelengkapan';
+
+  @override
+  String get dictFilterHasAudio => 'Ada rekaman suara';
+
+  @override
+  String get dictFilterHasImage => 'Ada gambar';
+
+  @override
+  String get dictFilterHasExample => 'Ada contoh';
+
+  @override
+  String get dictFilterHasPronunciation => 'Ada pelafalan (teks)';
+
+  @override
+  String get dictFilterReset => 'Reset';
+
+  @override
   String get dictCategoryDrawerAll => 'Semua kategori';
 
   @override
-  String get dictCategoryFilterOpen => 'Filter kategori';
+  String get dictCategoryFilterOpen => 'Filter kata';
 
   @override
   String get dictCategoryDrawerApply => 'Terapkan';
@@ -26645,6 +26729,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get petakateClueLabel => 'Petunjuk';
 
   @override
+  String get petakateClueSheetTitle => 'Petunjuk';
+
+  @override
+  String get petakateClueOpenSemantics => 'Lihat petunjuk lengkap';
+
+  @override
+  String get petakatePadBackspaceSemantics => 'Hapus huruf';
+
+  @override
   String get petakateGuessHint => 'Tebak kata kamus';
 
   @override
@@ -27268,6 +27361,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorHubTitle => 'Bejelujor';
+
+  @override
+  String get bejelujorHeroSemantics =>
+      'Ilustrasi keluarga mencatat silsilah di rumah Melayu';
 
   @override
   String get bejelujorEmptyTrees => 'Belum ada silsilah. Buat yang pertama ya.';
@@ -32570,6 +32667,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get imageSheetGalleryPickFailed => 'Gagal memilih dari galeri';
 
   @override
+  String get imageSheetGalleryMultiFallback =>
+      'Pilih banyak gagal - coba satu foto dulu ya';
+
+  @override
   String get imageSheetFilePickFailed => 'Gagal memilih file';
 
   @override
@@ -32857,7 +32958,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get jinyeCreateTitle => 'Jiku';
 
   @override
-  String get jinyeCreateDockPhotoSemantics => 'Tambah atau kelola foto';
+  String get jinyeCreateDockPhotoSemantics => 'Tambah foto';
+
+  @override
+  String get jinyeCreatePhotoStripRemove => 'Hapus foto';
 
   @override
   String get jinyeCreateDockColorSemantics => 'Ganti warna latar';

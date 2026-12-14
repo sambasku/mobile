@@ -1,4 +1,5 @@
 import '../../../../core/models/public_author_ref.dart';
+import '../../../../shared/models/content_related_link.dart';
 import '../../domain/entities/cuisine.dart';
 import '../../domain/entities/place.dart';
 import 'place_dto.dart';
@@ -49,6 +50,7 @@ class CuisineDtoItem {
     this.servingSuggestion,
     this.usahas = const [],
     this.author,
+    this.related = const [],
   });
 
   final String id;
@@ -63,6 +65,7 @@ class CuisineDtoItem {
   final List<PlaceSource> sources;
   final List<CuisineUsahaRef> usahas;
   final PublicAuthorRef? author;
+  final List<ContentRelatedLink> related;
 
   /// Null = field wajib absen → item di-skip.
   static CuisineDtoItem? fromJson(Map<String, dynamic> json) {
@@ -142,6 +145,7 @@ class CuisineDtoItem {
       sources: parseSources(json['sources']),
       usahas: usahas,
       author: PublicAuthorRef.fromJson(json['author']),
+      related: ContentRelatedLink.listFromJson(json['related']),
     );
   }
 
@@ -158,6 +162,7 @@ class CuisineDtoItem {
     sources: sources,
     usahas: usahas,
     author: author,
+    related: related,
   );
 }
 

@@ -1,4 +1,5 @@
 import '../../../../core/models/public_author_ref.dart';
+import '../../../../shared/models/content_related_link.dart';
 import '../../domain/entities/event.dart';
 
 /// Parser event dari wire API (snake_case) ke domain (camelCase).
@@ -53,6 +54,7 @@ class EventDto {
       author: PublicAuthorRef.fromJson(json['author']),
       goingCount: (json['going_count'] as num?)?.toInt() ?? 0,
       viewerGoing: json['viewer_going'] == true,
+      related: ContentRelatedLink.listFromJson(json['related']),
     );
   }
 

@@ -1,36 +1,51 @@
 import AVFoundation
 import Flutter
+import Photos
 import UIKit
 
 enum ShareVideoComposer {
   static func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-    guard call.method == "compose" else {
-      result(FlutterMethodNotImplemented)
-      return
-    }
-    guard
-      let args = call.arguments as? [String: Any],
-      let videoPath = args["videoPath"] as? String,
-      let overlayPath = args["overlayPngPath"] as? String,
-      let outputPath = args["outputPath"] as? String
-    else {
-      result(
-        FlutterError(
-          code: "bad_args",
-          message: "argumen compose tidak lengkap",
-          details: nil
+    switch call.method {
+    case "compose":
+      guard
+        let args = call.arguments as? [String: Any],
+        let videoPath = args["videoPath"] as? String,
+        let overlayPath = args["overlayPngPath"] as? String,
+        let outputPath = args["outputPath"] as? String
+      else {
+        result(
+          FlutterError(
+            code: "bad_args",
+            message: "argumen compose tidak lengkap",
+            details: nil
+          )
         )
+        return
+      }
+      let maxSeconds = (args["maxSeconds"] as? NSNumber)?.doubleValue ?? 15
+      compose(
+        videoPath: videoPath,
+        overlayPath: overlayPath,
+        outputPath: outputPath,
+        maxSeconds: maxSeconds,
+        result: result
       )
-      return
+    case "saveToGallery":
+      // Issue mobile#471: creationDate = sekarang, bukan metadata stok.
+      guard
+        let path = ShareVideoGalleryDates.parseSavePath(
+          from: call.arguments as? [String: Any]
+        )
+      else {
+        result(
+          FlutterError(code: "bad_args", message: "path video kosong", details: nil)
+        )
+        return
+      }
+      saveToGallery(path: path, result: result)
+    default:
+      result(FlutterMethodNotImplemented)
     }
-    let maxSeconds = (args["maxSeconds"] as? NSNumber)?.doubleValue ?? 15
-    compose(
-      videoPath: videoPath,
-      overlayPath: overlayPath,
-      outputPath: outputPath,
-      maxSeconds: maxSeconds,
-      result: result
-    )
   }
 
   private static func compose(
@@ -125,6 +140,9 @@ enum ShareVideoComposer {
       DispatchQueue.main.async {
         switch export.status {
         case .completed:
+          // #471: creation/modification = sekarang.
+          let attrs = ShareVideoGalleryDates.fileDateAttributes()
+          try? FileManager.default.setAttributes(attrs, ofItemAtPath: outputURL.path)
           result(outputURL.path)
         default:
           result(
@@ -137,6 +155,36 @@ enum ShareVideoComposer {
         }
       }
     }
+  }
+
+  private static func saveToGallery(path: String, result: @escaping FlutterResult) {
+    let url = URL(fileURLWithPath: path)
+    guard FileManager.default.fileExists(atPath: url.path) else {
+      result(FlutterError(code: "save", message: "file video tidak ada", details: nil))
+      return
+    }
+    PHPhotoLibrary.shared().performChanges({
+      guard
+        let request = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
+      else {
+        return
+      }
+      ShareVideoGalleryDates.applyCreationDate(to: request)
+    }, completionHandler: { success, error in
+      DispatchQueue.main.async {
+        if success {
+          result(nil)
+        } else {
+          result(
+            FlutterError(
+              code: "save",
+              message: error?.localizedDescription ?? "gagal simpan ke Photos",
+              details: nil
+            )
+          )
+        }
+      }
+    })
   }
 
   /// Aspect-fill video ke frame overlay (sama BoxFit.cover di preview).

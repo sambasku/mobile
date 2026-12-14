@@ -145,4 +145,62 @@ void main() {
     expect(find.bySemanticsLabel('Pratinjau'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
   });
+
+  testWidgets(
+    'formattingEnabled false preview keeps single Enter as line breaks',
+    (tester) async {
+      const lyrics = 'line1\nline2\n\nline3';
+
+      await tester.pumpWidget(
+        _host(
+          const MarkdownEditorPage(
+            initialMarkdown: lyrics,
+            formattingEnabled: false,
+          ),
+        ),
+      );
+
+      // Header eye toggles inline preview (not the toolbar sheet).
+      await tester.tap(find.byType(FHeaderAction).last);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byType(MarkdownPlainTextPreview), findsOneWidget);
+      expect(find.byType(SambaskuMarkdownView), findsNothing);
+
+      final preview = tester.widget<MarkdownPlainTextPreview>(
+        find.byType(MarkdownPlainTextPreview),
+      );
+      expect(preview.data, lyrics);
+      // Collapsed-by-GFM form must not appear as the sole text.
+      expect(find.text('line1 line2  line3'), findsNothing);
+      expect(find.text(lyrics), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'formattingEnabled false quick preview sheet uses plain text',
+    (tester) async {
+      const lyrics = 'bait A\nbait B';
+
+      await tester.pumpWidget(
+        _host(
+          const MarkdownEditorPage(
+            initialMarkdown: lyrics,
+            formattingEnabled: false,
+          ),
+        ),
+      );
+
+      await tester.tap(find.bySemanticsLabel('Pratinjau'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MarkdownPlainTextPreview), findsOneWidget);
+      final preview = tester.widget<MarkdownPlainTextPreview>(
+        find.byType(MarkdownPlainTextPreview),
+      );
+      expect(preview.data, lyrics);
+      expect(find.text('bait A bait B'), findsNothing);
+    },
+  );
 }

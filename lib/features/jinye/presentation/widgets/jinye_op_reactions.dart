@@ -490,9 +490,9 @@ class _JinyeLoveReactionButton extends StatelessWidget {
         : (selected
             ? theme.colors.primary
             : theme.colors.mutedForeground);
-    // Detail & pantun: hit 34 / emoji 18. Circle bar: lebih kecil (compact).
-    final emojiSize = compact ? 16.0 : 18.0;
-    final hit = compact ? 32.0 : 34.0;
+    // Circle bar: sama diameter send footer (40). Detail: skala chip non-love.
+    final emojiSize = compact ? 18.0 : 15.0;
+    final hit = compact ? 40.0 : 24.0;
     final loveEmoji = JinyeReactionKinds.emojiFor(JinyeReactionKinds.ordered.first);
 
     // Love selalu lingkaran; angka di luar (detail + circle footer).

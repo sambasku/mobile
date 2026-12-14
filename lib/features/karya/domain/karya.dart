@@ -1,3 +1,5 @@
+import '../../../shared/models/content_related_link.dart';
+
 class KaryaCredit {
   const KaryaCredit({
     required this.role,
@@ -50,6 +52,7 @@ class KreatorProfile {
     this.bio,
     this.originRegion,
     this.links = const [],
+    this.related = const [],
   });
 
   final String id;
@@ -60,6 +63,7 @@ class KreatorProfile {
   final String? originRegion;
   final List<KreatorLink> links;
   final List<KreatorKaryaSummary> karyas;
+  final List<ContentRelatedLink> related;
 }
 
 /// Hasil list/suggest `GET /kreators` (opsional `?q=`) untuk form usul.
@@ -105,22 +109,6 @@ class KaryaAccessLink {
   final String label;
   final String url;
   final bool isPrimary;
-}
-
-class KaryaRelatedItem {
-  const KaryaRelatedItem({
-    required this.kind,
-    required this.id,
-    required this.title,
-    this.slug,
-    this.hrefKind,
-  });
-
-  final String kind;
-  final String? slug;
-  final String id;
-  final String title;
-  final String? hrefKind;
 }
 
 class KaryaSambasConnection {
@@ -232,7 +220,7 @@ class KaryaEntry {
   final String? filmType;
   final int? filmRuntimeMin;
   final String? bookType;
-  final List<KaryaRelatedItem> related;
+  final List<ContentRelatedLink> related;
   final DateTime updatedAt;
 
   bool get isMusic => kind == 'music';

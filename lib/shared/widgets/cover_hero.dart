@@ -9,7 +9,7 @@ import 'profile_identity_header.dart';
 /// Cover hero full-bleed: gambar + scrim ringan + kartu kaca melayang di
 /// dasar (judul & subjudul). Kartu inset, sudut membulat, aksen vertikal.
 /// Dipakai pantun, komunitas, wisata, kuliner, acara, usaha, tutur adat,
-/// karya, layanan publik, ensiklopedia.
+/// karya, layanan publik, ensiklopedia, bejelujor.
 ///
 /// Kartu kaca ikut brightness. Fade bawah tipis di tepi saja supaya
 /// [BackdropFilter] tetap blur foto (bukan solid background halaman).

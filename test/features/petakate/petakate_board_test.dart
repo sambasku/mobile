@@ -11,7 +11,6 @@ void main() {
   Future<void> pumpBoard(
     WidgetTester tester, {
     required TextEditingController controller,
-    required FocusNode focus,
     List<PetakateGuess> guesses = const [],
     bool finished = false,
     int letterCount = 4,
@@ -31,10 +30,8 @@ void main() {
               letterCount: letterCount,
               guesses: guesses,
               controller: controller,
-              focusNode: focus,
               semanticsLabel: 'Tebak',
               finished: finished,
-              onSubmit: () {},
             ),
           ),
         ),
@@ -42,28 +39,27 @@ void main() {
     );
   }
 
+  testWidgets('tidak memuat TextField', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await pumpBoard(tester, controller: controller);
+    expect(find.byType(TextField), findsNothing);
+  });
+
   testWidgets('tampil 6 baris dari awal', (tester) async {
     final controller = TextEditingController();
-    final focus = FocusNode();
-    addTearDown(() {
-      controller.dispose();
-      focus.dispose();
-    });
+    addTearDown(controller.dispose);
 
-    await pumpBoard(tester, controller: controller, focus: focus);
+    await pumpBoard(tester, controller: controller);
 
     expect(find.byType(PetakateTileRow), findsNWidgets(kPetakateMaxGuesses));
   });
 
   testWidgets('draft mirror teks controller', (tester) async {
     final controller = TextEditingController(text: 'AB');
-    final focus = FocusNode();
-    addTearDown(() {
-      controller.dispose();
-      focus.dispose();
-    });
+    addTearDown(controller.dispose);
 
-    await pumpBoard(tester, controller: controller, focus: focus);
+    await pumpBoard(tester, controller: controller);
     await tester.pump();
 
     expect(find.text('A'), findsOneWidget);
@@ -72,16 +68,11 @@ void main() {
 
   testWidgets('history tampil huruf tebakan', (tester) async {
     final controller = TextEditingController();
-    final focus = FocusNode();
-    addTearDown(() {
-      controller.dispose();
-      focus.dispose();
-    });
+    addTearDown(controller.dispose);
 
     await pumpBoard(
       tester,
       controller: controller,
-      focus: focus,
       guesses: const [
         PetakateGuess(
           guess: 'BUKU',

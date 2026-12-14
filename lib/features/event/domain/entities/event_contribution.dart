@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../shared/models/content_related_link.dart';
 import 'event.dart';
 
 /// Error usulan acara - pesan siap tampil ke user.
@@ -38,6 +39,7 @@ class EventContribution {
     this.locationText,
     this.revisionNote,
     this.rejectReason,
+    this.payload,
   });
 
   final String id;
@@ -59,6 +61,9 @@ class EventContribution {
   final String? rejectReason;
 
   final DateTime createdAt;
+
+  /// Payload mentah dari API (prefill form kirim ulang).
+  final Map<String, dynamic>? payload;
 
   bool get isPending => status == EventContributionStatus.pending;
 
@@ -88,6 +93,7 @@ class EventContributionDraft {
     this.villageId,
     this.placeIds = const [],
     this.posterUrls = const [],
+    this.related,
   });
 
   final String name;
@@ -113,6 +119,9 @@ class EventContributionDraft {
   /// Urutan = urutan unggah; [0] dipakai sebagai sampul.
   final List<String> posterUrls;
 
+  /// `null` = key `related` tidak dikirim (belum disentuh di form).
+  final List<ContentRelatedLink>? related;
+
   /// Body wire untuk `POST /api/v1/event-contributions`.
   Map<String, dynamic> toBody() => {
     'name': name,
@@ -132,5 +141,15 @@ class EventContributionDraft {
     if (villageId != null) 'village_id': villageId,
     if (placeIds.isNotEmpty) 'place_ids': placeIds,
     if (posterUrls.isNotEmpty) 'poster_urls': posterUrls,
+  }..addAll(eventContributionRelatedWire(related));
+}
+
+/// Key `related` hanya dikirim bila [related] non-null (belum disentuh = omit).
+Map<String, dynamic> eventContributionRelatedWire(
+  List<ContentRelatedLink>? related,
+) {
+  if (related == null) return const {};
+  return {
+    'related': [for (final e in related) e.toRefJson()],
   };
 }

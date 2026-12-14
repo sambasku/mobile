@@ -24,6 +24,7 @@ import '../providers/event_providers.dart';
 import '../../domain/event_schedule_format.dart';
 import '../widgets/event_ui.dart';
 import '../../../../shared/entity_comments/photo_comment_key.dart';
+import '../../../../shared/widgets/content_related_section.dart';
 
 /// Rasio poster hero detail acara (sama dengan hero wisata).
 const _heroAspect = 16 / 10;
@@ -250,6 +251,10 @@ class _BodyState extends ConsumerState<_Body> {
                   ),
                 ],
               ],
+              ContentRelatedSection(
+                items: event.related,
+                fromKind: 'event',
+              ),
             ],
           ),
         ),

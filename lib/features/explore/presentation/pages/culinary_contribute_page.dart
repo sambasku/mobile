@@ -14,6 +14,9 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
+import '../../../../shared/models/content_related_link.dart';
+import '../../../../shared/utils/content_related_nav.dart';
+import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/culinary_contribution_api.dart';
 import '../providers/cuisine_providers.dart';
@@ -52,6 +55,8 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
   String? _cuisineSlug;
   String? _placeSlug;
   List<AttachmentImageSlot> _images = const [];
+  List<ContentRelatedLink> _related = const [];
+  bool _relatedTouched = false;
   bool _submitting = false;
 
   @override
@@ -71,6 +76,8 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
     _placeSlug,
     for (final image in _images)
       '${image.id}|${image.localPath}|${image.uploaded?.url}',
+    if (_relatedTouched)
+      for (final r in _related) '${r.kind}|${r.id}|${r.title}',
   ].join('\u0001');
 
   @override
@@ -83,6 +90,8 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
     cuisineSlug: _cuisineSlug,
     placeSlug: _placeSlug,
     images: draftAttachmentSlots(_images),
+    related: List<ContentRelatedLink>.from(_related),
+    relatedTouched: _relatedTouched,
   );
 
   @override
@@ -95,6 +104,8 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
     _cuisineSlug = draft.cuisineSlug;
     _placeSlug = draft.placeSlug;
     _images = draft.images;
+    _related = List<ContentRelatedLink>.from(draft.related);
+    _relatedTouched = draft.relatedTouched;
   }
 
   @override
@@ -112,6 +123,11 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
     'cuisineSlug': draft.cuisineSlug,
     'placeSlug': draft.placeSlug,
     'images': encodeAttachmentSlotsForDraft(draft.images),
+    'related': [
+      for (final r in draft.related)
+        {'kind': r.kind, 'id': r.id, 'title': r.title, 'slug': r.slug},
+    ],
+    if (draft.relatedTouched) 'relatedTouched': true,
   };
 
   @override
@@ -125,6 +141,8 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
       cuisineSlug: map['cuisineSlug']?.toString(),
       placeSlug: map['placeSlug']?.toString(),
       images: decodeAttachmentSlotsFromDraft(map['images']),
+      related: ContentRelatedLink.listFromJson(map['related']),
+      relatedTouched: map['relatedTouched'] == true,
     );
   }
 
@@ -266,6 +284,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
           description: _description.text,
           ingredients: _ingredients.text,
           images: images,
+          related: _relatedTouched ? _related : null,
         );
       } else {
         await api.submitNewPlace(
@@ -317,6 +336,76 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
     _cuisineSlug = null;
     _placeSlug = null;
     _images = const [];
+    _related = const [];
+    _relatedTouched = false;
+  }
+
+  Future<void> _addRelated() async {
+    if (_submitting) return;
+    final picked = await showContentRelatedPickerSheet(
+      context,
+      selected: _related,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _related = [..._related, picked];
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
+  }
+
+  void _removeRelated(ContentRelatedLink row) {
+    if (_submitting) return;
+    setState(() {
+      _related = _related.where((e) => e.id != row.id).toList();
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
+  }
+
+  List<Widget> _relatedFields(AppLocalizations l10n) {
+    return [
+      const Gap(12),
+      Text(
+        l10n.contentRelatedSection,
+        style: context.theme.typography.body.sm.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const Gap(4),
+      Text(
+        l10n.contentRelatedFormHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+          fontSize: 12,
+        ),
+      ),
+      const Gap(6),
+      if (_related.isNotEmpty)
+        FTileGroup(
+          children: [
+            for (final row in _related)
+              FTile(
+                title: Text(row.title),
+                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
+                suffix: FButton.icon(
+                  onPress: _submitting ? null : () => _removeRelated(row),
+                  child: Icon(
+                    FLucideIcons.x,
+                    size: 16,
+                    semanticLabel: l10n.mdEditorLinkRemove,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      const Gap(6),
+      FButton(
+        variant: FButtonVariant.outline,
+        onPress: _submitting || _related.length >= 12 ? null : _addRelated,
+        child: Text(l10n.contentRelatedAdd),
+      ),
+    ];
   }
 
   Future<void> _resetForm() async {
@@ -517,6 +606,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
                   ),
                 ),
               ],
+              ..._relatedFields(l10n),
             ],
           ],
         ],
@@ -535,6 +625,8 @@ class _CulinaryDraft {
     required this.cuisineSlug,
     required this.placeSlug,
     required this.images,
+    this.related = const [],
+    this.relatedTouched = false,
   });
 
   final String name;
@@ -545,8 +637,11 @@ class _CulinaryDraft {
   final String? cuisineSlug;
   final String? placeSlug;
   final List<AttachmentImageSlot> images;
+  final List<ContentRelatedLink> related;
+  final bool relatedTouched;
 
   bool get hasContent =>
+      relatedTouched ||
       name.trim().isNotEmpty ||
       description.trim().isNotEmpty ||
       ingredients.trim().isNotEmpty ||
@@ -554,5 +649,6 @@ class _CulinaryDraft {
       locationHint.trim().isNotEmpty ||
       (cuisineSlug != null && cuisineSlug!.isNotEmpty) ||
       (placeSlug != null && placeSlug!.isNotEmpty) ||
-      images.isNotEmpty;
+      images.isNotEmpty ||
+      related.isNotEmpty;
 }

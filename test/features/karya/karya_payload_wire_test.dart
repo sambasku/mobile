@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/karya/data/karya_api.dart';
+import 'package:sambasku_mobile/shared/models/content_related_link.dart';
 
 void main() {
   test('karyaPayloadWire menyertakan cover_url bila diisi', () {
@@ -12,6 +13,52 @@ void main() {
       coverUrl: 'https://cdn.example.com/assets/karyas/abc.jpg',
     );
     expect(wire['cover_url'], 'https://cdn.example.com/assets/karyas/abc.jpg');
+  });
+
+  test('karyaPayloadWire omit related bila null', () {
+    final wire = karyaPayloadWire(
+      title: 'Lagu Tes',
+      kind: 'music',
+      credits: const [
+        {'role': 'vocal', 'name_text': 'Penyanyi'},
+      ],
+      related: null,
+    );
+    expect(wire.containsKey('related'), isFalse);
+  });
+
+  test('karyaPayloadWire menyertakan related bila list diberikan', () {
+    final wire = karyaPayloadWire(
+      title: 'Lagu Tes',
+      kind: 'music',
+      credits: const [
+        {'role': 'vocal', 'name_text': 'Penyanyi'},
+      ],
+      related: const [
+        ContentRelatedLink(
+          kind: 'place',
+          id: '01',
+          title: 'X',
+          slug: 'x',
+        ),
+      ],
+    );
+    expect(wire['related'], isA<List<dynamic>>());
+    final related = wire['related'] as List<dynamic>;
+    expect(related, hasLength(1));
+    expect(related.first, {'kind': 'place', 'id': '01', 'slug': 'x'});
+  });
+
+  test('karyaPayloadWire menyertakan related kosong bila array kosong', () {
+    final wire = karyaPayloadWire(
+      title: 'Lagu Tes',
+      kind: 'music',
+      credits: const [
+        {'role': 'vocal', 'name_text': 'Penyanyi'},
+      ],
+      related: const [],
+    );
+    expect(wire['related'], isEmpty);
   });
 
   test('karyaPayloadWire menghilangkan cover_url kosong', () {

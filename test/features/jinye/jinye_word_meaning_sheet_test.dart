@@ -10,6 +10,7 @@ import 'package:sambasku_mobile/features/dictionary/data/providers/dictionary_da
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_detail.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_of_day.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_summary.dart';
+import 'package:sambasku_mobile/features/dictionary/domain/entities/word_enrichment_filters.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/failures/dictionary_failure.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/repositories/dictionary_repository.dart';
 import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
@@ -70,6 +71,7 @@ class _StubDictionaryRepo implements DictionaryRepository {
     String? cursor,
     String searchIn = 'lemma',
     bool recordMiss = true,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) async => Either.right(
     const WordSearchPage(

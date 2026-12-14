@@ -9,6 +9,7 @@ import 'package:sambasku_mobile/features/dictionary/data/providers/dictionary_da
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_detail.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_of_day.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_summary.dart';
+import 'package:sambasku_mobile/features/dictionary/domain/entities/word_enrichment_filters.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/failures/dictionary_failure.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/repositories/dictionary_repository.dart';
 import 'package:sambasku_mobile/features/dictionary/presentation/pages/word_list_page.dart';
@@ -33,10 +34,10 @@ class _RelatedGroupStub extends _StubDictionaryRepository {
   Future<Either<DictionaryFailure, WordSearchPage>> listWords({
     required String q,
     required int limit,
-    String? category,
     String? cursor,
     String? letter,
     bool? isVerified,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) async => Either.right(
     WordSearchPage(
@@ -56,10 +57,10 @@ class _StubDictionaryRepository implements DictionaryRepository {
   Future<Either<DictionaryFailure, WordSearchPage>> listWords({
     required String q,
     required int limit,
-    String? category,
     String? cursor,
     String? letter,
     bool? isVerified,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) async => Either.right(
     WordSearchPage(
@@ -101,6 +102,7 @@ class _StubDictionaryRepository implements DictionaryRepository {
     String? cursor,
     String searchIn = 'lemma',
     bool recordMiss = true,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) async => throw UnimplementedError();
 

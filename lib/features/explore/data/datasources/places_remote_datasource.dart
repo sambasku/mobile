@@ -256,11 +256,7 @@ Map<String, dynamic> _wirePlaceToCamel(Map<String, dynamic> w) {
   final rawRelated = w['related'];
   if (rawRelated is List) {
     for (final r in rawRelated.whereType<Map>()) {
-      final kind = r['kind'];
-      // Detail API: slug; katalog lama: id.
-      final id = r['id'] ?? r['slug'];
-      if (kind is! String || id is! String || id.isEmpty) continue;
-      related.add({'kind': kind, 'id': id});
+      related.add(Map<String, dynamic>.from(r));
     }
   }
 

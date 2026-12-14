@@ -1,3 +1,4 @@
+import '../../domain/entities/word_enrichment_filters.dart';
 import '../../domain/entities/word_summary.dart';
 
 /// State halaman Daftar Kata. q kosong + Sambas = browsing A-Z.
@@ -6,7 +7,7 @@ import '../../domain/entities/word_summary.dart';
 class WordListState {
   const WordListState({
     this.q = '',
-    this.category,
+    this.filters = WordEnrichmentFilters.empty,
     this.letter,
     this.searchIn = 'lemma',
     this.viaSearch = false,
@@ -21,8 +22,8 @@ class WordListState {
 
   final String q;
 
-  /// Filter kategori/glosarium (#50). Null = semua.
-  final String? category;
+  /// Filter kategori multi + kelengkapan media.
+  final WordEnrichmentFilters filters;
 
   /// Huruf awal lemma (a-z) saat browse A-Z. Null = semua huruf.
   final String? letter;
@@ -45,7 +46,7 @@ class WordListState {
 
   WordListState copyWith({
     String? q,
-    String? category,
+    WordEnrichmentFilters? filters,
     String? letter,
     bool clearLetter = false,
     String? searchIn,
@@ -63,7 +64,7 @@ class WordListState {
   }) {
     return WordListState(
       q: q ?? this.q,
-      category: category ?? this.category,
+      filters: filters ?? this.filters,
       letter: clearLetter ? null : letter ?? this.letter,
       searchIn: searchIn ?? this.searchIn,
       viaSearch: viaSearch ?? this.viaSearch,

@@ -11,9 +11,12 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/utils/https_url.dart';
+import '../../../../shared/models/content_related_link.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
+import '../../../../shared/utils/content_related_nav.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
@@ -33,7 +36,17 @@ import '../../../../l10n/app_localizations.dart';
 /// Form usulan acara. Boleh anonim - server yang mensyaratkan login
 /// hanya untuk daftar usulan pribadi.
 class EventContributePage extends ConsumerStatefulWidget {
-  const EventContributePage({super.key});
+  const EventContributePage({
+    super.key,
+    this.eventSlug,
+    this.contributionId,
+  });
+
+  /// Prefill usulan perbaikan dari acara published (related + field lain).
+  final String? eventSlug;
+
+  /// Kirim ulang usulan `needs_revision` (PUT, bukan POST baru).
+  final String? contributionId;
 
   @override
   ConsumerState<EventContributePage> createState() =>
@@ -61,15 +74,32 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
 
   /// Slot poster (upload segera via AttachmentImagesField, pola form usul kata).
   List<AttachmentImageSlot> _posters = const [];
+  List<ContentRelatedLink> _related = const [];
+  bool _relatedTouched = false;
 
   /// Batas poster per usulan - samakan dengan validator API (max 10).
   static const _maxPosters = 10;
 
   var _busy = false;
   var _done = false;
+  var _prefillApplied = false;
+
+  bool get _isResubmit =>
+      widget.contributionId != null && widget.contributionId!.isNotEmpty;
+
+  bool get _isEditPrefill =>
+      widget.eventSlug != null && widget.eventSlug!.trim().isNotEmpty;
 
   @override
-  String get draftKey => 'acara:create';
+  String get draftKey {
+    if (_isResubmit) {
+      return 'acara:resubmit:${widget.contributionId}';
+    }
+    if (_isEditPrefill) {
+      return 'acara:edit:${widget.eventSlug!.trim()}';
+    }
+    return 'acara:create';
+  }
 
   @override
   bool get draftHasContent => captureDraft().hasContent;
@@ -94,6 +124,8 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
     _endTime?.minute,
     for (final image in _posters)
       '${image.id}|${image.localPath}|${image.uploaded?.url}',
+    if (_relatedTouched)
+      for (final r in _related) '${r.kind}|${r.id}|${r.title}',
   ].join('\u0001');
 
   @override
@@ -113,6 +145,8 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
     endDate: _endDate,
     endTime: _endTime,
     posters: draftAttachmentSlots(_posters),
+    related: List<ContentRelatedLink>.from(_related),
+    relatedTouched: _relatedTouched,
   );
 
   @override
@@ -133,6 +167,8 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
     if (draft.lat != null && draft.lng != null) {
       _point = LatLng(draft.lat!, draft.lng!);
     }
+    _related = List<ContentRelatedLink>.from(draft.related);
+    _relatedTouched = draft.relatedTouched;
   }
 
   @override
@@ -157,6 +193,18 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
     'endDate': draft.endDate?.toUtc().toIso8601String(),
     'endTime': _ftimeToDraftJson(draft.endTime),
     'posters': encodeAttachmentSlotsForDraft(draft.posters),
+    'related': [
+      for (final r in draft.related)
+        {
+          'kind': r.kind,
+          'id': r.id,
+          'title': r.title,
+          if (r.slug != null && r.slug!.isNotEmpty) 'slug': r.slug,
+          if (r.coverUrl != null && r.coverUrl!.isNotEmpty)
+            'cover_url': r.coverUrl,
+        },
+    ],
+    if (draft.relatedTouched) 'relatedTouched': true,
   };
 
   @override
@@ -192,6 +240,8 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
       endDate: parseDate(map['endDate']),
       endTime: _ftimeFromDraftJson(map['endTime']),
       posters: decodeAttachmentSlotsFromDraft(map['posters']),
+      related: ContentRelatedLink.listFromJson(map['related']),
+      relatedTouched: map['relatedTouched'] == true,
     );
   }
 
@@ -208,6 +258,200 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
     ]);
     unawaited(loadLocalDraft());
     unawaited(AnalyticsService.instance.logAcaraContributeOpen());
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_loadPrefill()));
+  }
+
+  Future<void> _loadPrefill() async {
+    if (_prefillApplied || !mounted) return;
+    if (draftHasContent) return;
+    if (_isEditPrefill) {
+      final slug = widget.eventSlug!.trim();
+      final event = await ref.read(eventRepositoryProvider).getBySlug(slug);
+      if (!mounted || event == null) return;
+      _applyEventPrefill(event);
+      return;
+    }
+    if (_isResubmit) {
+      final id = widget.contributionId!.trim();
+      try {
+        final items = await ref.read(eventContributionApiProvider).mine();
+        if (!mounted) return;
+        final row = items.where((e) => e.id == id).firstOrNull;
+        if (row?.payload case final map?) {
+          _applyPayloadPrefill(map);
+        }
+      } catch (_) {}
+    }
+  }
+
+  void _applyEventPrefill(Event event) {
+    _prefillApplied = true;
+    _name.text = event.name;
+    _description.text = event.description;
+    _location.text = event.locationText;
+    _organizer.text = event.organizer ?? '';
+    _sourceUrl.text = event.sourceUrl ?? '';
+    _sourceAttribution.text = event.sourceAttribution ?? '';
+    _categoryId = event.category?.id ?? event.categoryId;
+    _sourceType = event.sourceType;
+    if (event.hasCoordinates) {
+      _point = LatLng(event.lat!, event.lng!);
+    }
+    final starts = event.startsAt;
+    if (starts != null) {
+      _startDate = DateTime.utc(starts.year, starts.month, starts.day);
+      _startTime = FTime(starts.hour, starts.minute);
+    }
+    final ends = event.endsAt;
+    if (ends != null) {
+      _endDate = DateTime.utc(ends.year, ends.month, ends.day);
+      _endTime = FTime(ends.hour, ends.minute);
+    }
+    if (event.posterUrls.isNotEmpty) {
+      _posters = [
+        for (var i = 0; i < event.posterUrls.length; i++)
+          AttachmentImageSlot(
+            id: 'prefill-event-poster-$i',
+            localPath: '',
+            uploaded: AttachmentUploadedImage(
+              url: event.posterUrls[i],
+              providerFileId: event.posterUrls[i],
+              isPrimary: i == 0,
+            ),
+          ),
+      ];
+    }
+    _related = List<ContentRelatedLink>.from(event.related);
+    _relatedTouched = false;
+    sealDraftBaseline();
+    if (mounted) setState(() {});
+  }
+
+  void _applyPayloadPrefill(Map<String, dynamic> map) {
+    _prefillApplied = true;
+    _name.text = map['name']?.toString() ?? '';
+    _description.text = map['description']?.toString() ?? '';
+    _location.text = map['location_text']?.toString() ?? '';
+    _organizer.text = map['organizer']?.toString() ?? '';
+    _sourceUrl.text = map['source_url']?.toString() ?? '';
+    _sourceAttribution.text = map['source_attribution']?.toString() ?? '';
+    _categoryId = map['category_id']?.toString();
+    final sourceName = map['source_type']?.toString();
+    if (sourceName != null) {
+      for (final value in EventSourceType.values) {
+        if (value.name == sourceName) {
+          _sourceType = value;
+          break;
+        }
+      }
+    }
+    final lat = (map['lat'] as num?)?.toDouble();
+    final lng = (map['lng'] as num?)?.toDouble();
+    if (lat != null && lng != null) {
+      _point = LatLng(lat, lng);
+    }
+    final startsAt = DateTime.tryParse('${map['starts_at'] ?? ''}');
+    if (startsAt != null) {
+      _startDate = DateTime.utc(startsAt.year, startsAt.month, startsAt.day);
+      _startTime = FTime(startsAt.hour, startsAt.minute);
+    }
+    final endsAt = DateTime.tryParse('${map['ends_at'] ?? ''}');
+    if (endsAt != null) {
+      _endDate = DateTime.utc(endsAt.year, endsAt.month, endsAt.day);
+      _endTime = FTime(endsAt.hour, endsAt.minute);
+    }
+    final posterUrls = map['poster_urls'];
+    if (posterUrls is List) {
+      final slots = <AttachmentImageSlot>[];
+      for (var i = 0; i < posterUrls.length; i++) {
+        final url = posterUrls[i];
+        if (url is! String || url.isEmpty) continue;
+        slots.add(
+          AttachmentImageSlot(
+            id: 'prefill-poster-$i',
+            localPath: '',
+            uploaded: AttachmentUploadedImage(
+              url: url,
+              providerFileId: url,
+              isPrimary: i == 0,
+            ),
+          ),
+        );
+      }
+      _posters = slots;
+    }
+    _related = ContentRelatedLink.listFromJson(map['related']);
+    _relatedTouched = false;
+    sealDraftBaseline();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _addRelated() async {
+    if (_busy) return;
+    final picked = await showContentRelatedPickerSheet(
+      context,
+      selected: _related,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _related = [..._related, picked];
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
+  }
+
+  void _removeRelated(ContentRelatedLink row) {
+    if (_busy) return;
+    setState(() {
+      _related = _related.where((e) => e.id != row.id).toList();
+      _relatedTouched = true;
+    });
+    noteDraftChanged();
+  }
+
+  List<Widget> _relatedFields(AppLocalizations l10n) {
+    return [
+      const Gap(12),
+      Text(
+        l10n.contentRelatedSection,
+        style: context.theme.typography.body.sm.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const Gap(4),
+      Text(
+        l10n.contentRelatedFormHint,
+        style: context.theme.typography.body.sm.copyWith(
+          color: context.theme.colors.mutedForeground,
+          fontSize: 12,
+        ),
+      ),
+      const Gap(6),
+      if (_related.isNotEmpty)
+        FTileGroup(
+          children: [
+            for (final row in _related)
+              FTile(
+                title: Text(row.title),
+                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
+                suffix: FButton.icon(
+                  onPress: _busy ? null : () => _removeRelated(row),
+                  child: Icon(
+                    FLucideIcons.x,
+                    size: 16,
+                    semanticLabel: l10n.mdEditorLinkRemove,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      const Gap(6),
+      FButton(
+        variant: FButtonVariant.outline,
+        onPress: _busy || _related.length >= 12 ? null : _addRelated,
+        child: Text(l10n.contentRelatedAdd),
+      ),
+    ];
   }
 
   @override
@@ -435,25 +679,28 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
       _busy = true;
     });
     try {
-      await ref
-          .read(eventContributionApiProvider)
-          .submit(
-            EventContributionDraft(
-              name: _name.text.trim(),
-              description: _description.text.trim(),
-              categoryId: _categoryId!,
-              startsAt: startsAt,
-              endsAt: endsAt,
-              locationText: _location.text.trim(),
-              lat: _point?.latitude,
-              lng: _point?.longitude,
-              organizer: _organizer.text.trim(),
-              sourceUrl: sourceUrl,
-              sourceType: _sourceType,
-              sourceAttribution: _sourceAttribution.text.trim(),
-              posterUrls: posterUrls,
-            ),
-          );
+      final draft = EventContributionDraft(
+        name: _name.text.trim(),
+        description: _description.text.trim(),
+        categoryId: _categoryId!,
+        startsAt: startsAt,
+        endsAt: endsAt,
+        locationText: _location.text.trim(),
+        lat: _point?.latitude,
+        lng: _point?.longitude,
+        organizer: _organizer.text.trim(),
+        sourceUrl: sourceUrl,
+        sourceType: _sourceType,
+        sourceAttribution: _sourceAttribution.text.trim(),
+        posterUrls: posterUrls,
+        related: _relatedTouched ? _related : null,
+      );
+      final api = ref.read(eventContributionApiProvider);
+      if (_isResubmit) {
+        await api.resubmit(widget.contributionId!.trim(), draft);
+      } else {
+        await api.submit(draft);
+      }
       unawaited(AnalyticsService.instance.logAcaraContributeSubmit());
       await commitLocalDraft();
       if (!mounted) return;
@@ -487,6 +734,8 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
     _endDate = null;
     _endTime = null;
     _posters = const [];
+    _related = const [];
+    _relatedTouched = false;
   }
 
   Future<void> _resetForm() async {
@@ -777,6 +1026,7 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
             label: Text(AppLocalizations.of(context).eventFormOrganizerLabel),
             hint: AppLocalizations.of(context).eventFormOrganizerHint,
           ),
+          ..._relatedFields(AppLocalizations.of(context)),
           const Gap(20),
           Text(
             AppLocalizations.of(context).eventFormSourceLabel,
@@ -1055,6 +1305,8 @@ class _EventDraft {
     required this.endDate,
     required this.endTime,
     required this.posters,
+    this.related = const [],
+    this.relatedTouched = false,
   });
 
   final String name;
@@ -1072,6 +1324,8 @@ class _EventDraft {
   final DateTime? endDate;
   final FTime? endTime;
   final List<AttachmentImageSlot> posters;
+  final List<ContentRelatedLink> related;
+  final bool relatedTouched;
 
   bool get hasContent =>
       name.trim().isNotEmpty ||
@@ -1088,5 +1342,7 @@ class _EventDraft {
       startTime != null ||
       endDate != null ||
       endTime != null ||
-      posters.isNotEmpty;
+      posters.isNotEmpty ||
+      relatedTouched ||
+      related.isNotEmpty;
 }

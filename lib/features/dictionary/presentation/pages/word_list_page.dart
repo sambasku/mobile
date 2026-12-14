@@ -167,17 +167,17 @@ class WordListPage extends HookConsumerWidget {
               FHeaderAction(
                 icon: Icon(
                   FLucideIcons.listFilter,
-                  color: state.category != null
+                  color: state.filters.isActive
                       ? theme.colors.primary
                       : theme.colors.foreground,
                 ),
                 onPress: () {
                   FocusManager.instance.primaryFocus?.unfocus();
-                  showDictCategoryDrawer(
+                  showDictFilterDrawer(
                     context,
                     categories: categoryItems,
-                    selectedCategoryId: state.category,
-                    onApply: notifier.onCategoryChanged,
+                    filters: state.filters,
+                    onApply: notifier.onFiltersChanged,
                   );
                 },
                 semanticsLabel:

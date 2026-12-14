@@ -280,10 +280,10 @@ class _PantunLoveButton extends StatelessWidget {
               onTap: onTap,
               customBorder: const CircleBorder(),
               child: SizedBox(
-                width: 34,
-                height: 34,
+                width: 24,
+                height: 24,
                 child: Center(
-                  child: jinyeReactionEmojiBuilder(context, loveEmoji, 18),
+                  child: jinyeReactionEmojiBuilder(context, loveEmoji, 15),
                 ),
               ),
             ),

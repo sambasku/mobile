@@ -50,6 +50,13 @@ void showImageSheetDrawer(
 
   /// Kunci rasio crop (mis. logo 1:1). Null = user pilih Bebas/1:1/….
   CropAspectRatio? lockedAspectRatio,
+
+  /// Batas pilih galeri multi. Null / ≤1 = [pickImage] tunggal (lama).
+  /// >1 = [pickMultiImage] dengan limit ini. Crop hanya bila hasil 1 file.
+  int? maxPickCount,
+
+  /// Hasil batch galeri (>1 file, tanpa crop). Null = loop [onPicked] per file.
+  void Function(List<File> files)? onPickedMany,
 }) {
   final imagePicker = picker ?? ImagePicker();
   var picking = false;
@@ -90,6 +97,31 @@ void showImageSheetDrawer(
       emit(persisted);
     });
   }
+
+  void emitGalleryFile(File file) {
+    onImagePicked?.call(XFile(file.path));
+    onPickedWithSource?.call(file, PhotoPickSource.gallery);
+    onPicked?.call(file);
+  }
+
+  void deliverGalleryBatch(List<File> files) {
+    if (files.isEmpty) return;
+    if (files.length == 1) {
+      deliver(files.first, emitGalleryFile);
+      return;
+    }
+    // Batch multi: tanpa crop.
+    final many = onPickedMany;
+    if (many != null) {
+      many(files);
+      return;
+    }
+    for (final file in files) {
+      emitGalleryFile(file);
+    }
+  }
+
+  final galleryMultiLimit = maxPickCount;
 
   // Issue mobile#385: pop sheet dulu (pola Media Explorer), lalu buka picker
   // dengan parent [context]. FunTouch/Vivo sering dispose sheetContext saat
@@ -188,22 +220,32 @@ void showImageSheetDrawer(
                           onTap: () => runSingleFlight(
                             () => runAfterSheetClosed(
                               sc,
-                              () => pickImageFromGallery(
-                                context,
-                                imagePicker,
-                                (xfile) => deliver(File(xfile.path), (file) {
-                                  onImagePicked?.call(XFile(file.path));
-                                  onPickedWithSource?.call(
-                                    file,
-                                    PhotoPickSource.gallery,
+                              () async {
+                                if (galleryMultiLimit != null &&
+                                    galleryMultiLimit > 1) {
+                                  await pickImagesFromGallery(
+                                    context,
+                                    imagePicker,
+                                    deliverGalleryBatch,
+                                    maxWidth: maxWidth,
+                                    maxHeight: maxHeight,
+                                    imageQuality: imageQuality,
+                                    limit: galleryMultiLimit,
+                                    closeHostOnSuccess: false,
                                   );
-                                  onPicked?.call(file);
-                                }),
-                                maxWidth: maxWidth,
-                                maxHeight: maxHeight,
-                                imageQuality: imageQuality,
-                                closeHostOnSuccess: false,
-                              ),
+                                  return;
+                                }
+                                await pickImageFromGallery(
+                                  context,
+                                  imagePicker,
+                                  (xfile) =>
+                                      deliver(File(xfile.path), emitGalleryFile),
+                                  maxWidth: maxWidth,
+                                  maxHeight: maxHeight,
+                                  imageQuality: imageQuality,
+                                  closeHostOnSuccess: false,
+                                );
+                              },
                             ),
                           ),
                         ),
@@ -423,6 +465,134 @@ Future<void> _finalizeGalleryFile(
   onSuccess(XFile(processed.path));
   if (navigatorToClose != null && navigatorToClose.mounted) {
     navigatorToClose.pop();
+  }
+}
+
+/// Hasil [pickImagesFromGalleryRaw]: daftar file + apakah multi gagal lalu
+/// degrade ke single.
+class GalleryMultiPickResult {
+  const GalleryMultiPickResult(this.files, {this.degradedFromMulti = false});
+
+  final List<File> files;
+  final bool degradedFromMulti;
+}
+
+/// Pilih beberapa gambar dari galeri (`pickMultiImage`).
+///
+/// [limit] ≥2 memakai multi. Gagal multi (`PlatformException` selain
+/// `already_active`) → degrade ke single pick (`degradedFromMulti: true`).
+/// Kosong = batal / sudah aktif.
+Future<GalleryMultiPickResult> pickImagesFromGalleryRaw(
+  ImagePicker picker, {
+  required int limit,
+  double? maxWidth,
+  double? maxHeight,
+  int? imageQuality,
+  Future<File?> Function()? fallbackFilePicker,
+}) async {
+  if (limit < 2) {
+    final one = await pickImageFromGalleryRaw(
+      picker,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      imageQuality: imageQuality,
+      fallbackFilePicker: fallbackFilePicker,
+    );
+    return GalleryMultiPickResult(
+      one == null ? const [] : [one],
+    );
+  }
+  try {
+    final picked = await picker.pickMultiImage(
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      imageQuality: imageQuality,
+      limit: limit,
+    );
+    return GalleryMultiPickResult([for (final x in picked) File(x.path)]);
+  } on PlatformException catch (e, st) {
+    if (e.code == 'already_active') {
+      debugPrint('[GalleryMulti] picker sudah aktif, abaikan tap ganda: $e');
+      return const GalleryMultiPickResult([]);
+    }
+    debugPrint(
+      '[GalleryMulti] PlatformException, degrade ke single: $e\n$st',
+    );
+    final one = await pickImageFromGalleryRaw(
+      picker,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      imageQuality: imageQuality,
+      fallbackFilePicker: fallbackFilePicker,
+    );
+    return GalleryMultiPickResult(
+      one == null ? const [] : [one],
+      degradedFromMulti: true,
+    );
+  }
+}
+
+/// Multi-pick galeri + compress WebP per file. [onSuccess] dapat 0..N file.
+Future<void> pickImagesFromGallery(
+  BuildContext context,
+  ImagePicker picker,
+  void Function(List<File> files) onSuccess, {
+  required int limit,
+  double maxWidth = kPhotoPickMaxWidth,
+  double maxHeight = kPhotoPickMaxHeight,
+  int imageQuality = kPhotoPickQuality,
+  Future<File?> Function()? fallbackFilePicker,
+  Future<File> Function(File file)? processFile,
+  bool closeHostOnSuccess = true,
+}) async {
+  try {
+    final result = await pickImagesFromGalleryRaw(
+      picker,
+      limit: limit,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      imageQuality: 100,
+      fallbackFilePicker: fallbackFilePicker,
+    );
+    if (result.files.isEmpty) return;
+
+    if (result.degradedFromMulti && context.mounted) {
+      showFToast(
+        context: context,
+        title: Text(
+          AppLocalizations.of(context).imageSheetGalleryMultiFallback,
+        ),
+      );
+    }
+
+    final navigatorToClose = (closeHostOnSuccess && context.mounted)
+        ? Navigator.of(context)
+        : null;
+
+    final out = <File>[];
+    for (final file in result.files) {
+      final processed = processFile != null
+          ? await processFile(file)
+          : await compressImageForUpload(
+              await copyToUniqueTempPath(file),
+              maxWidth: maxWidth,
+              maxHeight: maxHeight,
+              quality: imageQuality,
+            );
+      out.add(processed);
+    }
+    onSuccess(out);
+    if (navigatorToClose != null && navigatorToClose.mounted) {
+      navigatorToClose.pop();
+    }
+  } catch (e, st) {
+    debugPrint('[GalleryMulti] $e\n$st');
+    if (context.mounted) {
+      showFToast(
+        context: context,
+        title: Text(AppLocalizations.of(context).imageSheetGalleryPickFailed),
+      );
+    }
   }
 }
 

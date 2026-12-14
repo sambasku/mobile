@@ -26,7 +26,7 @@ import '../utils/jinye_quota_message.dart';
 import '../widgets/jinye_create_quota_gate.dart';
 import '../widgets/jinye_create_photo_caption_layer.dart';
 import '../widgets/jinye_create_style_sheet.dart';
-import '../widgets/jinye_create_photo_sheet.dart';
+import '../widgets/jinye_create_photo_strip.dart';
 import '../widgets/jinye_create_story_dock.dart';
 import '../../domain/jinye_canvas_colors.dart';
 import '../../domain/jinye_hex_color.dart';
@@ -218,34 +218,25 @@ class CreateJinyePage extends HookConsumerWidget {
       }
     }
 
-    Future<void> openPhotoSheet() async {
+    void openPhotoSheet() {
       if (!isAuth) {
         promptLogin();
         return;
       }
       if (!attachmentsEnabled.value || submitting.value) return;
-      if (images.value.isEmpty) {
-        photoPickerKey.currentState?.openPicker();
-        return;
+      photoPickerKey.currentState?.openPicker();
+    }
+
+    void removePhoto(String id) {
+      if (submitting.value) return;
+      photoPickerKey.currentState?.removeById(id);
+      // Sinkron bila Offstage belum mount / state null.
+      if (photoPickerKey.currentState == null) {
+        images.value = [
+          for (final s in images.value)
+            if (s.id != id) s,
+        ];
       }
-      await showModalBottomSheet<void>(
-        context: context,
-        useRootNavigator: true,
-        isScrollControlled: true,
-        builder: (sheetContext) => JinyeCreatePhotoSheet(
-          initialImages: images.value,
-          enabled: isAuth,
-          busy: submitting.value,
-          upload: uploadJinyeImage,
-          onImagesChanged: (next) => images.value = next,
-          onLoginRequired: promptLogin,
-          onUnavailable: () {
-            attachmentsEnabled.value = false;
-            images.value = const [];
-            Navigator.of(sheetContext).pop();
-          },
-        ),
-      );
     }
 
     Future<void> submit({bool skipImages = false}) async {
@@ -538,7 +529,13 @@ class CreateJinyePage extends HookConsumerWidget {
                 ),
                 const Gap(6),
               ],
-              if (attachmentsEnabled.value)
+              if (attachmentsEnabled.value) ...[
+                if (images.value.isNotEmpty)
+                  JinyeCreatePhotoStrip(
+                    images: images.value,
+                    enabled: isAuth && !submitting.value,
+                    onRemove: removePhoto,
+                  ),
                 JinyeCreateStoryDock(
                   enabled: isAuth && !submitting.value,
                   photoCount: photoCount,
@@ -560,6 +557,7 @@ class CreateJinyePage extends HookConsumerWidget {
                   captionActive: bodyFocus.hasFocus,
                   captionSemanticsLabel: l10n.jinyeCreateDockCaptionSemantics,
                 ),
+              ],
               const Gap(8),
               FButton(
                 onPress: canSubmit
@@ -823,7 +821,17 @@ class CreateJinyePage extends HookConsumerWidget {
                               maxImages: 4,
                               maxSizeMb: 5,
                               images: images.value,
-                              onChanged: (next) => images.value = next,
+                              onChanged: (next) {
+                                final added =
+                                    next.length - images.value.length;
+                                images.value = next;
+                                if (added > 0) {
+                                  unawaited(
+                                    AnalyticsService.instance
+                                        .logJinyeCreatePhotoAdd(count: added),
+                                  );
+                                }
+                              },
                               disabledHint: l10n.jinyeCreatePhotoLoginHint,
                               disabledActionLabel: l10n.commonLoginRequiredShort,
                               onDisabledAction: promptLogin,

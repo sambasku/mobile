@@ -145,34 +145,3 @@ class _Tile extends StatelessWidget {
     );
   }
 }
-
-class PetakateLivesRow extends StatelessWidget {
-  const PetakateLivesRow({
-    super.key,
-    required this.remaining,
-    required this.total,
-  });
-
-  final int remaining;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (var i = 0; i < total; i++) ...[
-          if (i > 0) const Gap(6),
-          Icon(
-            FLucideIcons.heart,
-            size: 18,
-            color: i < remaining
-                ? theme.colors.destructive
-                : theme.colors.mutedForeground.withValues(alpha: 0.35),
-          ),
-        ],
-      ],
-    );
-  }
-}

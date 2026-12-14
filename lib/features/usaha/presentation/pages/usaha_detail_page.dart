@@ -19,6 +19,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/contributor_appreciation.dart';
+import '../../../../shared/widgets/content_related_section.dart';
 import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -476,6 +477,10 @@ class _BodyState extends ConsumerState<_Body> {
               onPress: () => context.push(UsahaRouter.historyPath(usaha.slug)),
             ),
           ],
+        ),
+        ContentRelatedSection(
+          items: usaha.related,
+          fromKind: 'usaha',
         ),
         if (usaha.items.isNotEmpty) ...[
           const Gap(20),

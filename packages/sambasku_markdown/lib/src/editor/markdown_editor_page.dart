@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart'
         showModalBottomSheet;
 
 import '../config/markdown_editor_strings.dart';
+import '../renderer/markdown_plain_text_preview.dart';
 import '../renderer/sambasku_markdown_view.dart';
 import '../syntax/markdown_syntax.dart';
 import 'markdown_image_sheet.dart';
@@ -635,10 +636,12 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     final md = _controller.text;
     final previewBuilder =
         widget.previewBuilder ??
-        (BuildContext ctx, String data) => SambaskuMarkdownView(
-          data: data,
-          strings: _s,
-        );
+        (BuildContext ctx, String data) => widget.formattingEnabled
+            ? SambaskuMarkdownView(
+                data: data,
+                strings: _s,
+              )
+            : MarkdownPlainTextPreview(data: data);
     final undoValue = _undoController.value;
 
     final body = PopScope(
