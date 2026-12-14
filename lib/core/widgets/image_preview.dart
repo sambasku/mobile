@@ -436,6 +436,7 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
     final state = ref.watch(photoLoveCacheProvider)[widget.photoKey] ??
         const PhotoLoveState(count: 0, lovedByMe: false);
     final loved = state.lovedByMe;
@@ -446,7 +447,9 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
         loved ? '1' : '0',
       ),
       child: Material(
-        color: Colors.black.withValues(alpha: 0.55),
+        color: theme.colors.background.withValues(alpha: 0.92),
+        elevation: 2,
+        shadowColor: Colors.black26,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -461,7 +464,9 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
                 Icon(
                   FLucideIcons.heart,
                   size: 20,
-                  color: loved ? const Color(0xFFFF6B8A) : Colors.white,
+                  color: loved
+                      ? theme.colors.destructive
+                      : theme.colors.mutedForeground,
                 ),
                 if (state.count > 0)
                   Positioned(
@@ -469,14 +474,11 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
                     bottom: 2,
                     child: Text(
                       formatRibuan(state.count),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: theme.colors.foreground,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                         height: 1,
-                        shadows: [
-                          Shadow(color: Color(0xCC000000), blurRadius: 4),
-                        ],
                       ),
                     ),
                   ),

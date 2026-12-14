@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../../core/models/image_attribution.dart';
 import '../../domain/entities/word_detail.dart';
+import '../../domain/entities/word_enrichment_filters.dart';
 import '../../domain/entities/word_summary.dart';
 import '../dataset/lemma_fts_sanitize.dart';
 
@@ -18,6 +19,7 @@ class DictionaryLocalDatasource {
     required int limit,
     String? cursor,
     String searchIn = 'lemma',
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
   }) async {
     final tokens = sanitizeFtsMatchQuery(query);
     if (tokens.isEmpty) {
@@ -29,6 +31,7 @@ class DictionaryLocalDatasource {
         ? 'translations : $tokens'
         : '{lemma variants} : $tokens';
 
+    final extra = _enrichmentSql(filters);
     final rows = await _db.rawQuery(
       '''
       SELECT w.id, w.lemma, w.word_type, w.status, w.is_verified, w.usage_labels,
@@ -39,12 +42,14 @@ class DictionaryLocalDatasource {
       WHERE words_fts MATCH ?
         AND w.status = 'published'
         ${cursor != null && cursor.isNotEmpty ? 'AND w.id > ?' : ''}
+        ${extra.sql}
       ORDER BY w.id ASC
       LIMIT ?
       ''',
       [
         match,
         if (cursor != null && cursor.isNotEmpty) cursor,
+        ...extra.args,
         limit + 1,
       ],
     );
@@ -80,7 +85,7 @@ class DictionaryLocalDatasource {
     String? cursor,
     String? letter,
     bool? isVerified,
-    String? category,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
   }) async {
     final where = <String>["w.status = 'published'"];
     final args = <Object?>[];
@@ -98,14 +103,10 @@ class DictionaryLocalDatasource {
       where.add('w.is_verified = ?');
       args.add(isVerified ? 1 : 0);
     }
-    if (category != null && category.isNotEmpty) {
-      where.add('''
-        EXISTS (
-          SELECT 1 FROM word_categories wc
-          WHERE wc.word_id = w.id AND wc.category_id = ?
-        )
-      ''');
-      args.add(category);
+    final enrichment = _enrichmentSql(filters);
+    if (enrichment.sql.isNotEmpty) {
+      where.add(enrichment.sql.replaceFirst(RegExp(r'^\s*AND\s+'), ''));
+      args.addAll(enrichment.args);
     }
     if (cursor != null && cursor.isNotEmpty) {
       where.add(
@@ -363,6 +364,76 @@ class DictionaryLocalDatasource {
       );
     }
     return out;
+  }
+
+  /// SQL fragment `AND ...` + args untuk kategori OR + media OR.
+  ({String sql, List<Object?> args}) _enrichmentSql(
+    WordEnrichmentFilters filters,
+  ) {
+    final parts = <String>[];
+    final args = <Object?>[];
+
+    if (filters.categories.isNotEmpty) {
+      final placeholders = List.filled(
+        filters.categories.length,
+        '?',
+      ).join(', ');
+      parts.add('''
+        EXISTS (
+          SELECT 1 FROM word_categories wc
+          WHERE wc.word_id = w.id AND wc.category_id IN ($placeholders)
+        )
+      ''');
+      args.addAll(filters.categories);
+    }
+
+    final media = <String>[];
+    // Lokal: kolom soft-delete sering tidak ada di snapshot dataset;
+    // mirror pola _loadAudios / _loadImages (status published saja).
+    if (filters.hasAudio) {
+      media.add('''
+        EXISTS (
+          SELECT 1 FROM word_audios wa
+          WHERE wa.word_id = w.id
+            AND wa.status = 'published'
+            AND wa.example_id IS NULL
+        )
+      ''');
+    }
+    if (filters.hasImage) {
+      media.add('''
+        EXISTS (
+          SELECT 1 FROM word_images wi
+          WHERE wi.word_id = w.id
+            AND wi.status = 'published'
+        )
+      ''');
+    }
+    if (filters.hasExample) {
+      media.add('''
+        EXISTS (
+          SELECT 1 FROM meanings m
+          INNER JOIN examples e ON e.meaning_id = m.id
+          WHERE m.word_id = w.id
+            AND e.status = 'published'
+        )
+      ''');
+    }
+    if (filters.hasPronunciation) {
+      media.add('''
+        EXISTS (
+          SELECT 1 FROM pronunciations p
+          WHERE p.word_id = w.id
+            AND p.status = 'published'
+        )
+      ''');
+    }
+    if (media.isNotEmpty) {
+      parts.add('(${media.join(' OR ')})');
+    }
+
+    if (parts.isEmpty) return (sql: '', args: const <Object?>[]);
+    return (sql: ' AND ${parts.join(' AND ')}', args: args);
   }
 
   Future<List<WordCategory>> _loadCategories(String wordId) async {

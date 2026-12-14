@@ -4,21 +4,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/word_detail.dart';
+import '../../domain/entities/word_enrichment_filters.dart';
+import 'dict_category_picker_sheet.dart';
 
 const _kDrawerAnim = Duration(milliseconds: 250);
 
-/// Drawer kanan: pilih kategori glosarium (mode Sambas), terapkan lewat CTA.
-Future<void> showDictCategoryDrawer(
+/// Drawer kanan: filter kategori (via sheet) + kelengkapan media.
+Future<void> showDictFilterDrawer(
   BuildContext context, {
   required List<WordCategory> categories,
-  required String? selectedCategoryId,
-  required ValueChanged<String?> onApply,
+  required WordEnrichmentFilters filters,
+  required ValueChanged<WordEnrichmentFilters> onApply,
 }) {
   final l10n = AppLocalizations.of(context);
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: l10n.dictCategoryDrawerTitle,
+    barrierLabel: l10n.dictFilterDrawerTitle,
     transitionDuration: _kDrawerAnim,
     pageBuilder: (context, animation, secondaryAnimation) {
       final width = MediaQuery.sizeOf(context).width;
@@ -32,9 +34,9 @@ Future<void> showDictCategoryDrawer(
             child: SizedBox(
               width: panelWidth,
               height: double.infinity,
-              child: _DictCategoryDrawerPanel(
+              child: _DictFilterDrawerPanel(
                 categories: categories,
-                selectedCategoryId: selectedCategoryId,
+                initialFilters: filters,
                 onApply: onApply,
               ),
             ),
@@ -59,35 +61,63 @@ Future<void> showDictCategoryDrawer(
   );
 }
 
-class _DictCategoryDrawerPanel extends StatefulWidget {
-  const _DictCategoryDrawerPanel({
+class _DictFilterDrawerPanel extends StatefulWidget {
+  const _DictFilterDrawerPanel({
     required this.categories,
-    required this.selectedCategoryId,
+    required this.initialFilters,
     required this.onApply,
   });
 
   final List<WordCategory> categories;
-  final String? selectedCategoryId;
-  final ValueChanged<String?> onApply;
+  final WordEnrichmentFilters initialFilters;
+  final ValueChanged<WordEnrichmentFilters> onApply;
 
   @override
-  State<_DictCategoryDrawerPanel> createState() =>
-      _DictCategoryDrawerPanelState();
+  State<_DictFilterDrawerPanel> createState() => _DictFilterDrawerPanelState();
 }
 
-class _DictCategoryDrawerPanelState extends State<_DictCategoryDrawerPanel> {
-  String? _draftCategoryId;
+class _DictFilterDrawerPanelState extends State<_DictFilterDrawerPanel> {
+  late WordEnrichmentFilters _draft;
 
   @override
   void initState() {
     super.initState();
-    _draftCategoryId = widget.selectedCategoryId;
+    _draft = widget.initialFilters;
+  }
+
+  bool get _draftDirty => _draft.isActive;
+
+  String _categorySubtitle(AppLocalizations l10n) {
+    if (_draft.categories.isEmpty) return l10n.dictFilterCategoryAll;
+    if (_draft.categories.length == 1) {
+      final id = _draft.categories.first;
+      for (final c in widget.categories) {
+        if (c.id == id) return c.name;
+      }
+      return l10n.dictFilterCategoryCount(_draft.categories.length);
+    }
+    return l10n.dictFilterCategoryCount(_draft.categories.length);
+  }
+
+  Future<void> _openCategorySheet() async {
+    final picked = await showDictCategoryPickerSheet(
+      context,
+      categories: widget.categories,
+      selectedIds: _draft.categories,
+    );
+    if (!mounted || picked == null) return;
+    setState(() {
+      _draft = _draft.copyWith(categories: List<String>.from(picked));
+    });
+  }
+
+  void _reset() {
+    setState(() => _draft = WordEnrichmentFilters.empty);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,7 +125,7 @@ class _DictCategoryDrawerPanelState extends State<_DictCategoryDrawerPanel> {
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
           child: FHeader.nested(
-            title: Text(l10n.dictCategoryDrawerTitle),
+            title: Text(l10n.dictFilterDrawerTitle),
             suffixes: [
               FHeaderAction(
                 icon: const Icon(FLucideIcons.x),
@@ -112,28 +142,51 @@ class _DictCategoryDrawerPanelState extends State<_DictCategoryDrawerPanel> {
               FTileGroup(
                 children: [
                   FTile(
-                    title: Text(l10n.dictCategoryDrawerAll),
-                    suffix: _draftCategoryId == null
-                        ? Icon(
-                            FLucideIcons.check,
-                            size: 18,
-                            color: theme.colors.primary,
-                          )
-                        : null,
-                    onPress: () => setState(() => _draftCategoryId = null),
+                    title: Text(l10n.dictCategory),
+                    subtitle: Text(_categorySubtitle(l10n)),
+                    suffix: const Icon(FLucideIcons.chevronRight, size: 18),
+                    onPress: _openCategorySheet,
                   ),
-                  for (final c in widget.categories)
-                    FTile(
-                      title: Text(c.name),
-                      suffix: _draftCategoryId == c.id
-                          ? Icon(
-                              FLucideIcons.check,
-                              size: 18,
-                              color: theme.colors.primary,
-                            )
-                          : null,
-                      onPress: () => setState(() => _draftCategoryId = c.id),
+                ],
+              ),
+              const Gap(16),
+              Text(
+                l10n.dictFilterEnrichmentSection,
+                style: context.theme.typography.body.sm.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Gap(8),
+              FTileGroup(
+                children: [
+                  _mediaTile(
+                    title: l10n.dictFilterHasAudio,
+                    value: _draft.hasAudio,
+                    onChange: (v) => setState(
+                      () => _draft = _draft.copyWith(hasAudio: v),
                     ),
+                  ),
+                  _mediaTile(
+                    title: l10n.dictFilterHasImage,
+                    value: _draft.hasImage,
+                    onChange: (v) => setState(
+                      () => _draft = _draft.copyWith(hasImage: v),
+                    ),
+                  ),
+                  _mediaTile(
+                    title: l10n.dictFilterHasExample,
+                    value: _draft.hasExample,
+                    onChange: (v) => setState(
+                      () => _draft = _draft.copyWith(hasExample: v),
+                    ),
+                  ),
+                  _mediaTile(
+                    title: l10n.dictFilterHasPronunciation,
+                    value: _draft.hasPronunciation,
+                    onChange: (v) => setState(
+                      () => _draft = _draft.copyWith(hasPronunciation: v),
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -143,16 +196,39 @@ class _DictCategoryDrawerPanelState extends State<_DictCategoryDrawerPanel> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child: FButton(
-              onPress: () {
-                widget.onApply(_draftCategoryId);
-                Navigator.of(context).pop();
-              },
-              child: Text(l10n.dictCategoryDrawerApply),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FButton(
+                  variant: FButtonVariant.outline,
+                  onPress: _draftDirty ? _reset : null,
+                  child: Text(l10n.dictFilterReset),
+                ),
+                const Gap(8),
+                FButton(
+                  onPress: () {
+                    widget.onApply(_draft);
+                    Navigator.of(context).pop();
+                  },
+                  child: Text(l10n.dictCategoryDrawerApply),
+                ),
+              ],
             ),
           ),
         ),
       ],
+    );
+  }
+
+  FTile _mediaTile({
+    required String title,
+    required bool value,
+    required ValueChanged<bool> onChange,
+  }) {
+    return FTile(
+      title: Text(title),
+      suffix: FCheckbox(value: value, onChange: onChange),
+      onPress: () => onChange(!value),
     );
   }
 }

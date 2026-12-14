@@ -9265,11 +9265,71 @@ abstract class AppLocalizations {
   /// **'Cari kata'**
   String get dictWordListHeaderTitle;
 
-  /// Judul drawer filter kategori di halaman cari kata
+  /// Judul drawer filter kategori di halaman cari kata (legacy)
   ///
   /// In id, this message translates to:
   /// **'Kategori'**
   String get dictCategoryDrawerTitle;
+
+  /// Judul drawer filter cari kata (kategori + kelengkapan)
+  ///
+  /// In id, this message translates to:
+  /// **'Filter'**
+  String get dictFilterDrawerTitle;
+
+  /// Judul bottomsheet multi-check kategori
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori'**
+  String get dictFilterCategorySheetTitle;
+
+  /// Subtitle baris kategori saat tidak ada yang dipilih
+  ///
+  /// In id, this message translates to:
+  /// **'Semua kategori'**
+  String get dictFilterCategoryAll;
+
+  /// Subtitle jumlah kategori terpilih
+  ///
+  /// In id, this message translates to:
+  /// **'{count} dipilih'**
+  String dictFilterCategoryCount(int count);
+
+  /// Judul grup checkbox media di drawer filter
+  ///
+  /// In id, this message translates to:
+  /// **'Kelengkapan'**
+  String get dictFilterEnrichmentSection;
+
+  /// Filter lemma yang punya audio pelafalan
+  ///
+  /// In id, this message translates to:
+  /// **'Ada rekaman suara'**
+  String get dictFilterHasAudio;
+
+  /// Filter lemma yang punya gambar
+  ///
+  /// In id, this message translates to:
+  /// **'Ada gambar'**
+  String get dictFilterHasImage;
+
+  /// Filter lemma yang punya contoh kalimat
+  ///
+  /// In id, this message translates to:
+  /// **'Ada contoh'**
+  String get dictFilterHasExample;
+
+  /// Filter lemma yang punya notasi pelafalan teks
+  ///
+  /// In id, this message translates to:
+  /// **'Ada pelafalan (teks)'**
+  String get dictFilterHasPronunciation;
+
+  /// Tombol reset draft filter di drawer
+  ///
+  /// In id, this message translates to:
+  /// **'Reset'**
+  String get dictFilterReset;
 
   /// Opsi hapus filter kategori di drawer
   ///
@@ -9277,13 +9337,13 @@ abstract class AppLocalizations {
   /// **'Semua kategori'**
   String get dictCategoryDrawerAll;
 
-  /// Semantics tombol buka drawer kategori di app bar
+  /// Semantics tombol buka drawer filter di app bar cari kata
   ///
   /// In id, this message translates to:
-  /// **'Filter kategori'**
+  /// **'Filter kata'**
   String get dictCategoryFilterOpen;
 
-  /// Tombol terapkan filter kategori di drawer kanan
+  /// Tombol terapkan filter di drawer / sheet kategori
   ///
   /// In id, this message translates to:
   /// **'Terapkan'**
@@ -26051,6 +26111,12 @@ abstract class AppLocalizations {
   /// **'Gagal memilih dari galeri'**
   String get imageSheetGalleryPickFailed;
 
+  /// Toast saat pickMultiImage gagal lalu degrade ke single pick
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih banyak gagal - coba satu foto dulu ya'**
+  String get imageSheetGalleryMultiFallback;
+
   /// No description provided for @imageSheetFilePickFailed.
   ///
   /// In id, this message translates to:
@@ -26498,8 +26564,14 @@ abstract class AppLocalizations {
   /// Aksesibilitas tombol foto di dock bawah compose jiku
   ///
   /// In id, this message translates to:
-  /// **'Tambah atau kelola foto'**
+  /// **'Tambah foto'**
   String get jinyeCreateDockPhotoSemantics;
+
+  /// Aksesibilitas tombol X di strip thumbnail foto compose jiku
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus foto'**
+  String get jinyeCreatePhotoStripRemove;
 
   /// Aksesibilitas tombol warna latar di dock compose jiku
   ///

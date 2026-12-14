@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../entities/word_enrichment_filters.dart';
 import '../entities/word_summary.dart';
 import '../failures/dictionary_failure.dart';
 import '../repositories/dictionary_repository.dart';
@@ -22,7 +23,7 @@ class ListWordsUseCase {
       cursor: params.cursor,
       letter: params.letter,
       isVerified: true,
-      category: params.category,
+      filters: params.filters,
       cancelToken: params.cancelToken,
     );
   }
@@ -35,7 +36,7 @@ class ListWordsParams {
     this.cursor,
     this.letter,
     this.isVerified,
-    this.category,
+    this.filters = WordEnrichmentFilters.empty,
     this.cancelToken,
   });
 
@@ -49,7 +50,6 @@ class ListWordsParams {
   /// Bila true, hanya kata terverifikasi (selaras web browse huruf).
   final bool? isVerified;
 
-  /// Filter kategori (fitur #50): id ULID atau nama case-insensitive.
-  final String? category;
+  final WordEnrichmentFilters filters;
   final CancelToken? cancelToken;
 }

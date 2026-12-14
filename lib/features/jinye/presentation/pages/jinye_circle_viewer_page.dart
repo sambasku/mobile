@@ -842,15 +842,6 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                                 lightOnDark: true,
                                 onBeforeOpen: _stopAudio,
                               ),
-                            if (isOwn)
-                              _ChromeIcon(
-                                icon: FLucideIcons.plus,
-                                semanticsLabel: l10n.jinyeCircleCreateNew,
-                                onTap: () {
-                                  _stopAudio();
-                                  context.push(JinyeRouter.create.path);
-                                },
-                              ),
                             _ChromeIcon(
                               icon: FLucideIcons.maximize2,
                               semanticsLabel: l10n.jinyeCircleViewJinye,
@@ -879,11 +870,16 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                       data: (detail) => _JinyeCircleBottomChrome(
                         detail: detail,
                         isAuth: isAuth,
+                        isOwn: isOwn,
                         jinyeId: entry.jinyeId,
                         commentController: _commentController,
                         commentFocus: _commentFocus,
                         commentSending: _commentSending,
                         onPromptLogin: _promptCommentLogin,
+                        onCreateJinye: () {
+                          _stopAudio();
+                          context.push(JinyeRouter.create.path);
+                        },
                         onSendComment: () => unawaited(
                           _sendCircleComment(
                             jinyeId: entry.jinyeId,
@@ -894,11 +890,16 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                       loading: () => _JinyeCircleBottomChrome(
                         detail: null,
                         isAuth: isAuth,
+                        isOwn: isOwn,
                         jinyeId: entry.jinyeId,
                         commentController: _commentController,
                         commentFocus: _commentFocus,
                         commentSending: _commentSending,
                         onPromptLogin: _promptCommentLogin,
+                        onCreateJinye: () {
+                          _stopAudio();
+                          context.push(JinyeRouter.create.path);
+                        },
                         onSendComment: () => unawaited(
                           _sendCircleComment(
                             jinyeId: entry.jinyeId,
@@ -1194,21 +1195,25 @@ class _JinyeCircleBottomChrome extends StatelessWidget {
   const _JinyeCircleBottomChrome({
     required this.detail,
     required this.isAuth,
+    required this.isOwn,
     required this.jinyeId,
     required this.commentController,
     required this.commentFocus,
     required this.commentSending,
     required this.onPromptLogin,
+    required this.onCreateJinye,
     required this.onSendComment,
   });
 
   final JinyeItem? detail;
   final bool isAuth;
+  final bool isOwn;
   final String jinyeId;
   final TextEditingController commentController;
   final FocusNode commentFocus;
   final bool commentSending;
   final VoidCallback onPromptLogin;
+  final VoidCallback onCreateJinye;
   final VoidCallback onSendComment;
 
   @override
@@ -1405,6 +1410,18 @@ class _JinyeCircleBottomChrome extends StatelessWidget {
                       isAuth: isAuth,
                       placement: JinyeOpReactionsPlacement.circleBar,
                       initialSummary: item?.reactionSummary,
+                    ),
+                  ],
+                  if (isOwn) ...[
+                    const Gap(8),
+                    _CircleFooterIconButton(
+                      semanticsLabel: l10n.jinyeCircleCreateNew,
+                      onTap: onCreateJinye,
+                      child: Icon(
+                        FLucideIcons.plus,
+                        size: 18,
+                        color: Colors.white.withValues(alpha: 0.92),
+                      ),
                     ),
                   ],
                   const Gap(8),

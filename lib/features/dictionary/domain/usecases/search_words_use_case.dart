@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../entities/word_enrichment_filters.dart';
 import '../entities/word_summary.dart';
 import '../failures/dictionary_failure.dart';
 import '../repositories/dictionary_repository.dart';
@@ -19,6 +20,7 @@ class SearchWordsUseCase {
       cursor: params.cursor,
       searchIn: params.searchIn,
       recordMiss: params.recordMiss,
+      filters: params.filters,
       cancelToken: params.cancelToken,
     );
   }
@@ -31,6 +33,7 @@ class SearchWordsParams {
     this.cursor,
     this.searchIn = 'lemma',
     this.recordMiss = true,
+    this.filters = WordEnrichmentFilters.empty,
     this.cancelToken,
   });
 
@@ -41,5 +44,6 @@ class SearchWordsParams {
 
   /// false = explore/typeahead; true = Enter / Cari / blur idle.
   final bool recordMiss;
+  final WordEnrichmentFilters filters;
   final CancelToken? cancelToken;
 }

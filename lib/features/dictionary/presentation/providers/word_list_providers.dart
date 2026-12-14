@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/services/analytics_service.dart';
+import '../../domain/entities/word_enrichment_filters.dart';
 import '../../domain/entities/word_summary.dart';
 import '../../domain/failures/dictionary_failure.dart';
 import '../../domain/providers/dictionary_domain_providers.dart';
@@ -199,19 +200,28 @@ class WordListNotifier extends _$WordListNotifier {
     scheduleMicrotask(load);
   }
 
-  /// Filter kategori berubah (#50). Reset + fetch halaman pertama.
-  void onCategoryChanged(String? category) {
-    if (category == state.category) return;
+  /// Filter kategori + kelengkapan berubah. Reset + fetch halaman pertama.
+  void onFiltersChanged(WordEnrichmentFilters filters) {
+    if (filters == state.filters) return;
     _debounce?.cancel();
     _dropInFlight();
     state = state.copyWith(
-      category: category,
+      filters: filters,
       items: const [],
       clearNextCursor: true,
       hasMore: false,
       isLoading: true,
       viaSearch: false,
       clearErrorMessage: true,
+    );
+    unawaited(
+      AnalyticsService.instance.logDictFilterApply(
+        categoryCount: filters.categories.length,
+        hasAudio: filters.hasAudio,
+        hasImage: filters.hasImage,
+        hasExample: filters.hasExample,
+        hasPronunciation: filters.hasPronunciation,
+      ),
     );
     scheduleMicrotask(load);
   }
@@ -272,6 +282,7 @@ class WordListNotifier extends _$WordListNotifier {
                 cursor: state.nextCursor,
                 searchIn: state.searchIn,
                 recordMiss: false,
+                filters: state.filters,
               ),
             )
           : await ref.read(listWordsUseCaseProvider)(
@@ -279,7 +290,7 @@ class WordListNotifier extends _$WordListNotifier {
                 q: state.q,
                 letter: state.letter,
                 cursor: state.nextCursor,
-                category: state.category,
+                filters: state.filters,
               ),
             );
 
@@ -382,6 +393,7 @@ class WordListNotifier extends _$WordListNotifier {
             query: q,
             searchIn: 'translation',
             recordMiss: recordMiss,
+            filters: state.filters,
             cancelToken: token,
           ),
         );
@@ -403,7 +415,7 @@ class WordListNotifier extends _$WordListNotifier {
         ListWordsParams(
           q: q,
           letter: q.trim().isEmpty ? state.letter : null,
-          category: state.category,
+          filters: state.filters,
           cancelToken: token,
         ),
       );
@@ -429,6 +441,7 @@ class WordListNotifier extends _$WordListNotifier {
             query: q,
             searchIn: 'lemma',
             recordMiss: recordMiss,
+            filters: state.filters,
             cancelToken: token,
           ),
         );

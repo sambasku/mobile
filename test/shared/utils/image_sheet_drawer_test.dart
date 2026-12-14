@@ -26,6 +26,68 @@ class _ThrowingImagePicker extends ImagePicker {
   }) async {
     throw error;
   }
+
+  @override
+  Future<List<XFile>> pickMultiImage({
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    int? limit,
+    bool requestFullMetadata = true,
+  }) async {
+    throw error;
+  }
+}
+
+class _MultiThenSinglePicker extends ImagePicker {
+  _MultiThenSinglePicker({
+    required this.multiError,
+    required this.singlePath,
+  });
+
+  final Object multiError;
+  final String singlePath;
+
+  @override
+  Future<XFile?> pickImage({
+    required ImageSource source,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    bool requestFullMetadata = true,
+  }) async {
+    return XFile(singlePath);
+  }
+
+  @override
+  Future<List<XFile>> pickMultiImage({
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    int? limit,
+    bool requestFullMetadata = true,
+  }) async {
+    throw multiError;
+  }
+}
+
+class _MultiOkPicker extends ImagePicker {
+  _MultiOkPicker(this.paths);
+
+  final List<String> paths;
+
+  @override
+  Future<List<XFile>> pickMultiImage({
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    int? limit,
+    bool requestFullMetadata = true,
+  }) async {
+    final capped = limit == null ? paths : paths.take(limit).toList();
+    return [for (final p in capped) XFile(p)];
+  }
 }
 
 /// Meniru OEM (Vivo/FunTouch): sheet dispose dulu, baru pick resolve.
@@ -225,4 +287,73 @@ void main() {
       expect(picked?.path, '/tmp/fake_385.jpg');
     },
   );
+
+  test('pickImagesFromGalleryRaw multi sukses hormati limit', () async {
+    final picker = _MultiOkPicker(const [
+      '/tmp/a.jpg',
+      '/tmp/b.jpg',
+      '/tmp/c.jpg',
+    ]);
+    final result = await pickImagesFromGalleryRaw(picker, limit: 2);
+    expect(result.degradedFromMulti, isFalse);
+    expect(result.files.map((f) => f.path), ['/tmp/a.jpg', '/tmp/b.jpg']);
+  });
+
+  test('pickImagesFromGalleryRaw degrade ke single saat multi gagal', () async {
+    final picker = _MultiThenSinglePicker(
+      multiError: PlatformException(
+        code: 'activity_not_found',
+        message: 'No multi',
+      ),
+      singlePath: '/tmp/one.jpg',
+    );
+    final result = await pickImagesFromGalleryRaw(
+      picker,
+      limit: 3,
+      fallbackFilePicker: () async => null,
+    );
+    expect(result.degradedFromMulti, isTrue);
+    expect(result.files.map((f) => f.path), ['/tmp/one.jpg']);
+  });
+
+  testWidgets('pickImagesFromGallery toast saat degrade multi', (tester) async {
+    final picker = _MultiThenSinglePicker(
+      multiError: PlatformException(
+        code: 'activity_not_found',
+        message: 'No multi',
+      ),
+      singlePath: '/tmp/one.jpg',
+    );
+    List<File>? delivered;
+
+    await tester.pumpWidget(
+      wrapApp(
+        Builder(
+          builder: (context) => Center(
+            child: FButton(
+              onPress: () => pickImagesFromGallery(
+                context,
+                picker,
+                (files) => delivered = files,
+                limit: 3,
+                processFile: (file) async => file,
+                fallbackFilePicker: () async => null,
+              ),
+              child: const Text('Multi'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Multi'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(delivered?.map((f) => f.path), ['/tmp/one.jpg']);
+    expect(
+      find.text('Pilih banyak gagal - coba satu foto dulu ya'),
+      findsOneWidget,
+    );
+  });
 }

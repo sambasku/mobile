@@ -7,6 +7,8 @@ import '../../flavors.dart';
 abstract final class AnalyticsEvents {
   static const screenView = 'screen_view';
   static const searchSubmit = 'search_submit';
+  /// Terapkan filter drawer di Cari Kata (kategori + kelengkapan).
+  static const dictFilterApply = 'dict_filter_apply';
   static const wotdTap = 'wotd_tap';
   static const wordOpen = 'word_open';
   static const audioPlay = 'audio_play';
@@ -169,6 +171,8 @@ static const localeChosen = 'locale_chosen';
   static const jinyeOpen = 'jinye_open';
   static const jinyeCreateOpen = 'jinye_create_open';
   static const jinyeCreateSubmit = 'jinye_create_submit';
+  /// Foto ditambah di compose Jinye (kamera/galeri); param `count`.
+  static const jinyeCreatePhotoAdd = 'jinye_create_photo_add';
   static const jinyeReact = 'jinye_react';
   static const pantunReact = 'pantun_react';
   static const commentReact = 'comment_react';
@@ -271,6 +275,23 @@ class AnalyticsService {
       'query_len': queryLen,
       'search_in': searchIn,
       'has_results': hasResults ? 1 : 0,
+    },
+  );
+
+  Future<void> logDictFilterApply({
+    required int categoryCount,
+    required bool hasAudio,
+    required bool hasImage,
+    required bool hasExample,
+    required bool hasPronunciation,
+  }) => log(
+    AnalyticsEvents.dictFilterApply,
+    params: {
+      'category_count': categoryCount,
+      'has_audio': hasAudio ? 1 : 0,
+      'has_image': hasImage ? 1 : 0,
+      'has_example': hasExample ? 1 : 0,
+      'has_pronunciation': hasPronunciation ? 1 : 0,
     },
   );
 
@@ -696,6 +717,11 @@ class AnalyticsService {
   Future<void> logJinyeCreateOpen() => log(AnalyticsEvents.jinyeCreateOpen);
 
   Future<void> logJinyeCreateSubmit() => log(AnalyticsEvents.jinyeCreateSubmit);
+
+  Future<void> logJinyeCreatePhotoAdd({required int count}) => log(
+        AnalyticsEvents.jinyeCreatePhotoAdd,
+        params: {'count': count},
+      );
 
   Future<void> logJinyeReact({
     required String jinyeId,
