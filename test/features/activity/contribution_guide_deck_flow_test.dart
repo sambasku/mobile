@@ -20,6 +20,7 @@ import 'package:sambasku_mobile/features/search_miss/domain/usecases/list_search
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_detail.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_of_day.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_summary.dart';
+import 'package:sambasku_mobile/features/dictionary/domain/entities/word_enrichment_filters.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/failures/dictionary_failure.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/providers/dictionary_domain_providers.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/repositories/dictionary_repository.dart';
@@ -71,10 +72,10 @@ class _EmptyLatestRepository implements DictionaryRepository {
   Future<Either<DictionaryFailure, WordSearchPage>> listWords({
     required String q,
     required int limit,
-    String? category,
     String? cursor,
     String? letter,
     bool? isVerified,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) async =>
       const Right(WordSearchPage(items: [], nextCursor: null, hasMore: false));
@@ -109,10 +110,9 @@ class _EmptyLatestRepository implements DictionaryRepository {
     required String query,
     required int limit,
     String? cursor,
-    String? letter,
-    bool? isVerified,
     String searchIn = 'lemma',
     bool recordMiss = true,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) async => throw UnimplementedError();
 

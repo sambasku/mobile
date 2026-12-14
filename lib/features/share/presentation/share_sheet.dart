@@ -310,7 +310,7 @@ class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
         q,
         page: page,
         sort: 'relevant',
-        provider: 'pixabay',
+        provider: 'unsplash',
         media: 'photo',
         orientation: orientation,
         limit: 3,

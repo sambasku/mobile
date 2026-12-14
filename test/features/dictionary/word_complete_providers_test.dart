@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_detail.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_of_day.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_summary.dart';
+import 'package:sambasku_mobile/features/dictionary/domain/entities/word_enrichment_filters.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/failures/dictionary_failure.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/providers/dictionary_domain_providers.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/repositories/dictionary_repository.dart';
@@ -157,6 +158,7 @@ class _FakeDictionaryRepository implements DictionaryRepository {
     String? cursor,
     String searchIn = 'lemma',
     bool recordMiss = true,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) async {
     calls.add((query: query, limit: limit, searchIn: searchIn));
@@ -213,10 +215,10 @@ class _FakeDictionaryRepository implements DictionaryRepository {
   Future<Either<DictionaryFailure, WordSearchPage>> listWords({
     required String q,
     required int limit,
-    String? category,
     String? cursor,
     String? letter,
     bool? isVerified,
+    WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
   }) => throw UnimplementedError();
 

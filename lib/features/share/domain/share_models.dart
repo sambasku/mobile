@@ -14,7 +14,7 @@ class ShareBackground {
     required this.photographer,
     required this.username,
     required this.attributionUrl,
-    this.provider = 'pixabay',
+    this.provider = 'unsplash',
     this.kind = ShareMediaKind.photo,
     this.previewUrl,
     this.width = 0,
@@ -68,11 +68,10 @@ class ShareBackground {
     );
   }
 
+  /// Thumbnail grid / strip: prefer `preview_url` (kecil/wsrv), else `url`.
   String get thumbUrl {
-    final preview = previewUrl;
-    if (kind == ShareMediaKind.video && preview != null && preview.isNotEmpty) {
-      return preview;
-    }
+    final preview = previewUrl?.trim() ?? '';
+    if (preview.isNotEmpty) return preview;
     return url;
   }
 
@@ -84,7 +83,7 @@ class ShareBackgroundsResult {
     required this.items,
     required this.page,
     required this.degraded,
-    this.provider = 'pixabay',
+    this.provider = 'unsplash',
   });
 
   final List<ShareBackground> items;

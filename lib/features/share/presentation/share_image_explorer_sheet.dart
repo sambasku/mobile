@@ -9,7 +9,7 @@ import '../data/share_background_repository.dart';
 import '../domain/share_models.dart';
 import '../../../l10n/app_localizations.dart';
 import 'widgets/share_skeleton.dart';
-const _photoProviders = ['pixabay', 'openverse', 'unsplash'];
+const _photoProviders = ['unsplash', 'pixabay', 'openverse'];
 const _videoProviders = ['pixabay'];
 
 /// Jelajah latar / gambar stock: tab Gambar | Video, provider sebagai chip.
@@ -56,7 +56,7 @@ class _MediaExplorerBodyState extends State<_MediaExplorerBody>
   final _scrollCtrl = ScrollController();
   late final TabController _tabs;
 
-  String _photoProvider = 'pixabay';
+  String _photoProvider = 'unsplash';
   String _videoProvider = 'pixabay';
   late String _media;
   late String _provider;
@@ -425,6 +425,7 @@ class _MediaExplorerBodyState extends State<_MediaExplorerBody>
                 children: [
                   CachedNetworkImageWithFallback(
                     imageUrl: item.thumbUrl,
+                    fallbackUrl: item.url,
                     fit: BoxFit.cover,
                   ),
                   if (isUnsplash || isOpenverse)

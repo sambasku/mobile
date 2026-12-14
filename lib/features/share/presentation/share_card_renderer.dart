@@ -147,6 +147,7 @@ Future<bool> saveCardVideoToGallery({
     videoPath: videoPath,
     overlayPngPath: overlay.path,
   );
-  await Gal.putVideo(outPath);
+  // #471: channel native set DATE_TAKEN/creationDate = sekarang.
+  await ShareVideoComposer.saveToGallery(outPath);
   return true;
 }
