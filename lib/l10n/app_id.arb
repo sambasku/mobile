@@ -7668,6 +7668,10 @@
   "@bejelujorHubTitle": {
     "description": "Judul hub daftar family tree"
   },
+  "bejelujorHeroSemantics": "Ilustrasi keluarga mencatat silsilah di rumah Melayu",
+  "@bejelujorHeroSemantics": {
+    "description": "Label aksesibilitas gambar hero halaman Bejelujor"
+  },
   "bejelujorEmptyTrees": "Belum ada silsilah. Buat yang pertama ya.",
   "bejelujorTreeMeta": "Diperbarui {date} · {count, plural, =0{belum ada orang} =1{1 orang} other{{count} orang}}",
   "@bejelujorTreeMeta": {

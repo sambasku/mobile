@@ -9578,6 +9578,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejelujorHubTitle => 'Bejelujor';
 
   @override
+  String get bejelujorHeroSemantics =>
+      'Ilustrasi keluarga mencatat silsilah di rumah Melayu';
+
+  @override
   String get bejelujorEmptyTrees => 'Belum ada silsilah. Buat yang pertama ya.';
 
   @override
@@ -27357,6 +27361,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejelujorHubTitle => 'Bejelujor';
+
+  @override
+  String get bejelujorHeroSemantics =>
+      'Ilustrasi keluarga mencatat silsilah di rumah Melayu';
 
   @override
   String get bejelujorEmptyTrees => 'Belum ada silsilah. Buat yang pertama ya.';

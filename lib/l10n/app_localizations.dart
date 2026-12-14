@@ -17173,6 +17173,12 @@ abstract class AppLocalizations {
   /// **'Bejelujor'**
   String get bejelujorHubTitle;
 
+  /// Label aksesibilitas gambar hero halaman Bejelujor
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi keluarga mencatat silsilah di rumah Melayu'**
+  String get bejelujorHeroSemantics;
+
   /// No description provided for @bejelujorEmptyTrees.
   ///
   /// In id, this message translates to:

@@ -163,6 +163,7 @@ flutter:
     - assets/images/
     # Subdir wajib didaftarkan terpisah - `images/` tidak recursive.
     - assets/images/explore_covers/
+    - assets/images/explore_icons/
     - assets/images/community/
     - assets/images/cuisine/
     - assets/images/event/

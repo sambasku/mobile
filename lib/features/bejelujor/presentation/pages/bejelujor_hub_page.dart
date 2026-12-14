@@ -14,6 +14,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
@@ -81,7 +82,12 @@ class BejelujorHubPage extends HookConsumerWidget {
           SliverToBoxAdapter(
             child: OverlapAboveBox(
               overlap: barOffset,
-              child: _BejelujorHero(l10n: l10n),
+              child: CoverHero(
+                asset: _bejelujorHeroAsset,
+                title: l10n.bejelujorHubTitle,
+                subtitle: l10n.exploreCategoryBejelujorSubtitle,
+                semanticLabel: l10n.bejelujorHeroSemantics,
+              ),
             ),
           ),
           SliverPadding(
@@ -573,110 +579,6 @@ class BejelujorTreeListTile extends StatelessWidget with FTileMixin {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _BejelujorHero extends StatelessWidget {
-  const _BejelujorHero({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final coverHeight = ProfileIdentityHeader.coverHeightOf(
-      ProfileHeaderVariant.compact,
-      MediaQuery.sizeOf(context).width,
-    );
-
-    return SizedBox(
-      height: coverHeight,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(_bejelujorHeroAsset, fit: BoxFit.cover),
-          const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0.0, 0.4, 1.0],
-                  colors: [
-                    Color(0x40000000),
-                    Color(0x14000000),
-                    Color(0x33000000),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _BejelujorHeroGlassBand(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.bejelujorHubTitle,
-                    style: theme.typography.body.lg.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: theme.colors.foreground,
-                      height: 1.2,
-                    ),
-                  ),
-                  const Gap(4),
-                  Text(
-                    l10n.exploreCategoryBejelujorSubtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.xs.copyWith(
-                      color: theme.colors.mutedForeground,
-                      height: 1.25,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BejelujorHeroGlassBand extends StatelessWidget {
-  const _BejelujorHeroGlassBand({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final base = Theme.of(context).brightness == Brightness.light
-        ? Colors.white
-        : Colors.black;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: const [0.0, 0.4, 0.7, 1.0],
-          colors: [
-            base.withValues(alpha: 0),
-            base.withValues(alpha: 0.78),
-            base.withValues(alpha: 0.92),
-            base.withValues(alpha: 0.96),
-          ],
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 26, 16, 14),
-        child: child,
-      ),
     );
   }
 }

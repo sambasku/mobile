@@ -171,7 +171,7 @@ class ExplorePage extends HookConsumerWidget {
                     ),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: 20),
                       child: _ExploreFeedbackCtaCard(
                         title: l10n.exploreFeedbackCtaTitle,
                         subtitle: l10n.exploreFeedbackCtaSubtitle,
@@ -213,7 +213,7 @@ class _ExploreMenuTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final cover = category.coverAsset;
+    final iconPath = category.iconAsset;
 
     return FTappable(
       onPress: onTap,
@@ -226,19 +226,27 @@ class _ExploreMenuTile extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: cover != null
-                      ? Image.asset(
-                          cover,
-                          width: iconSize,
-                          height: iconSize,
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
-                          errorBuilder: (_, _, _) =>
-                              _IconBox(icon: category.icon, size: iconSize),
-                        )
-                      : _IconBox(icon: category.icon, size: iconSize),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.colors.secondary,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: theme.colors.border),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(11),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: iconPath != null
+                          ? Image.asset(
+                              iconPath,
+                              fit: BoxFit.contain,
+                              gaplessPlayback: true,
+                              errorBuilder: (_, _, _) =>
+                                  _IconBox(icon: category.icon, size: iconSize - 8),
+                            )
+                          : _IconBox(icon: category.icon, size: iconSize - 8),
+                    ),
+                  ),
                 ),
                 if (category.comingSoon)
                   Positioned(

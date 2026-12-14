@@ -4409,6 +4409,7 @@
   "exploreCategoryBejelujor": "Bejelujor",
   "exploreCategoryBejelujorSubtitle": "Catat silsilah keluarga di perangkatmu",
   "bejelujorHubTitle": "Bejelujor",
+  "bejelujorHeroSemantics": "Ilustrasi keluarga mencatat silsilah di rumah Melayu",
   "bejelujorEmptyTrees": "Belum ada silsilah. Buat yang pertama ya.",
   "bejelujorTreeMeta": "Diperbarui {date} · {count, plural, =0{belum ada orang} =1{1 orang} other{{count} orang}}",
   "bejelujorTreeSkeletonTitle": "Nama silsilah",

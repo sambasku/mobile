@@ -20,20 +20,20 @@ class ExploreCategory {
   /// Konten API belum ada - kartu tetap tampil sebagai sasaran app.
   final bool comingSoon;
 
-  /// Cover WebP di `assets/images/explore_covers/` (null = tanpa ilustrasi).
-  String? get coverAsset => switch (id) {
-    'wilayah' => 'assets/images/explore_covers/wilayah.webp',
-    'wisata' => 'assets/images/explore_covers/wisata.webp',
-    'kuliner' => 'assets/images/explore_covers/kuliner.webp',
-    'usaha' => 'assets/images/explore_covers/usaha.webp',
-    'acara' => 'assets/images/explore_covers/acara.webp',
-    'pantun' => 'assets/images/explore_covers/pantun.webp',
-    'hiburan' => 'assets/images/explore_covers/permainan.webp',
-    'ensiklopedia' => 'assets/images/explore_covers/ensiklopedia.webp',
-    'layanan' => 'assets/images/explore_covers/layanan.webp',
-    'karya' => 'assets/images/explore_covers/karya.webp',
-    'komunitas' => 'assets/images/explore_covers/komunitas.webp',
-    'bejelujor' => 'assets/images/explore_covers/bejelujor.webp',
+  /// Ikon ilustrasi WebP di `assets/images/explore_icons/` (null = Lucide saja).
+  String? get iconAsset => switch (id) {
+    'wilayah' => 'assets/images/explore_icons/wilayah.webp',
+    'wisata' => 'assets/images/explore_icons/wisata.webp',
+    'kuliner' => 'assets/images/explore_icons/kuliner.webp',
+    'usaha' => 'assets/images/explore_icons/usaha.webp',
+    'acara' => 'assets/images/explore_icons/acara.webp',
+    'pantun' => 'assets/images/explore_icons/pantun.webp',
+    'hiburan' => 'assets/images/explore_icons/hiburan.webp',
+    'ensiklopedia' => 'assets/images/explore_icons/ensiklopedia.webp',
+    'layanan' => 'assets/images/explore_icons/layanan.webp',
+    'karya' => 'assets/images/explore_icons/karya.webp',
+    'komunitas' => 'assets/images/explore_icons/komunitas.webp',
+    'bejelujor' => 'assets/images/explore_icons/bejelujor.webp',
     _ => null,
   };
 
