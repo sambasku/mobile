@@ -1,9 +1,9 @@
 import 'package:pedigree_view/pedigree_view.dart';
 
-import '../../domain/bejelujor_pedigree_graph.dart';
-import '../../domain/bejelujor_models.dart';
-import '../../domain/bejelujor_person_lifespan.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/bejelujor_models.dart';
+import '../../domain/bejelujor_pedigree_graph.dart';
+import '../../domain/bejelujor_person_lifespan.dart';
 import '../widgets/bejelujor_person_photo.dart';
 
 /// Konversi snapshot Bejelujor ke graph generik [PedigreeGraphData].
@@ -27,7 +27,7 @@ PedigreeGraphData bejelujorToPedigreeGraphData(
   for (final person in snapshot.persons) {
     final birth = birthByPerson[person.id];
     final death = deathByPerson[person.id];
-    final born = birth?.dateText?.trim();
+    final bornRaw = bejelujorBirthRawForCanvas(birth);
     nodes[person.id] = PedigreeNodeData(
       id: person.id,
       primaryLabel: person.displayLabel(l10n.bejelujorPersonUnknown),
@@ -38,7 +38,9 @@ PedigreeGraphData bejelujorToPedigreeGraphData(
         birth: birth,
       ),
       ageLabel: _canvasAgeLabel(l10n, person, birth, death),
-      birthDateLabel: (born == null || born.isEmpty) ? null : born,
+      birthDateLabel: bornRaw == null || bornRaw.isEmpty
+          ? null
+          : bejelujorFormatCanvasDob(bornRaw),
       accentColor: switch (person.sex) {
         BejelujorSex.male => kBejelujorSexMaleAccent,
         BejelujorSex.female => kBejelujorSexFemaleAccent,
@@ -56,7 +58,7 @@ String? _canvasAgeLabel(
   BejelujorEvent? birth,
   BejelujorEvent? death,
 ) {
-  final dob = birth?.dateText?.trim();
+  final dob = bejelujorBirthRawForCanvas(birth);
   if (dob == null || dob.isEmpty) return null;
   final birthDate = bejelujorParseIsoDate(dob);
   int? age;
@@ -68,7 +70,7 @@ String? _canvasAgeLabel(
     if (year != null) {
       age = bejelujorAgeFromBirthYear(
         birthYear: year,
-        deathYear: bejelujorExtractYear(death?.dateText),
+        deathYear: bejelujorExtractYear(bejelujorBirthRawForCanvas(death)),
         isLiving: person.isLiving,
       );
     }

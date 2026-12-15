@@ -20,6 +20,7 @@ import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
     show OverlapAboveBox, ProfileBarClearanceHeader;
 import '../../bejelujor_router.dart';
+import '../../application/bejelujor_rehydrate_remote.dart';
 import '../bejelujor_gedcom_import.dart';
 import '../bejelujor_transfer_format_sheet.dart';
 import '../widgets/bejelujor_create_tree_sheet.dart';
@@ -33,6 +34,29 @@ import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_storage_mode.dart';
 
 const _bejelujorHeroAsset = 'assets/images/bejelujor/hero.webp';
+
+/// Restore silsilah online yang hilang dari cache lokal. 0 = tidak ada yang baru.
+Future<int> _rehydrateHubTrees(WidgetRef ref) async {
+  final auth = await ref.read(authStatusProvider.future);
+  if (!auth.isAuth) return 0;
+  final repo = await ref.read(bejelujorRepositoryProvider.future);
+  final engine = await ref.read(bejelujorSyncEngineProvider.future);
+  final api = ref.read(bejelujorSyncApiProvider);
+  final restored = await rehydrateRemoteBejelujorTrees(
+    repo: repo,
+    api: api,
+    engine: engine,
+    ownerUserId: bejelujorOwnerUserId(auth),
+  );
+  if (restored > 0) {
+    unawaited(
+      AnalyticsService.instance.logBejelujorTreesRehydrate(
+        restoredCount: restored,
+      ),
+    );
+  }
+  return restored;
+}
 
 class BejelujorHubPage extends HookConsumerWidget {
   const BejelujorHubPage({super.key});
@@ -61,6 +85,18 @@ class BejelujorHubPage extends HookConsumerWidget {
         } catch (_) {
           // Tetap tampilkan entry; count null = belum diketahui / gagal.
           if (!cancelled) pendingCount.value = null;
+        }
+        if (cancelled || !context.mounted) return;
+        final restored = await _rehydrateHubTrees(ref);
+        if (cancelled || !context.mounted) return;
+        if (restored > 0) {
+          ref.invalidate(bejelujorTreesProvider);
+          showFToast(
+            context: context,
+            title: Text(
+              AppLocalizations.of(context).bejelujorHubRehydratedCount(restored),
+            ),
+          );
         }
       }();
       return () => cancelled = true;
@@ -172,7 +208,6 @@ class BejelujorHubPage extends HookConsumerWidget {
         compactActions: true,
         scrollView: RefreshIndicator(
           onRefresh: () async {
-            ref.invalidate(bejelujorTreesProvider);
             try {
               final auth = await ref.read(authStatusProvider.future);
               if (auth.isAuth) {
@@ -180,12 +215,20 @@ class BejelujorHubPage extends HookConsumerWidget {
                     .read(bejelujorSyncApiProvider)
                     .listPendingInvites();
                 pendingCount.value = list.length;
+                final restored = await _rehydrateHubTrees(ref);
+                if (restored > 0 && context.mounted) {
+                  showFToast(
+                    context: context,
+                    title: Text(l10n.bejelujorHubRehydratedCount(restored)),
+                  );
+                }
               } else {
                 pendingCount.value = 0;
               }
             } catch (_) {
               // Biarkan count sebelumnya; entry tetap tampil.
             }
+            ref.invalidate(bejelujorTreesProvider);
             await ref.read(bejelujorTreesProvider.future);
           },
           child: treesAsync.when(

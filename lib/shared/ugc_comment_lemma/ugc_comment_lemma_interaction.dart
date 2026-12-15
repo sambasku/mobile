@@ -30,6 +30,8 @@ UgcCommentLemmaAnchor? anchorForEntityCommentTarget(
       return UgcCommentLemmaAnchor.photoComment;
     case EntityCommentTarget.tuturAdat:
       return null;
+    case EntityCommentTarget.welcome:
+      return null;
   }
 }
 

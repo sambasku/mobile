@@ -96,6 +96,10 @@ class _FakeReviewRepository implements ReviewRepository {
   @override
   Future<Either<ReviewFailure, Unit>> unverifyWord(String wordId) async =>
       Either.left(ReviewFailure('tidak dipakai'));
+
+  @override
+  Future<Either<ReviewFailure, Unit>> verifyMeaning(String meaningId) async =>
+      Either.left(ReviewFailure('tidak dipakai'));
 }
 
 ReviewDetail _wordDetail({String lemma = 'kalintiak'}) => ReviewDetail(

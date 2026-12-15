@@ -105,6 +105,11 @@ EntityCommentCopy entityCommentCopy(
         empty: l10n.tuturAdatCommentEmpty,
         hint: l10n.tuturAdatCommentPlaceholder,
       ),
+    EntityCommentTarget.welcome => (
+        title: (c) => l10n.welcomeCommentsTitle,
+        empty: l10n.welcomeCommentsEmpty,
+        hint: l10n.welcomeCommentHint,
+      ),
   };
 }
 
@@ -193,6 +198,7 @@ class EntityCommentEntryBar extends ConsumerWidget {
                 ),
                 const Gap(10),
                 Expanded(
+                  // Ask: cukup "Komentar (n)" - lead tanya ada di kartu detail.
                   child: Text(
                     '${copy.title(count)} ($count)',
                     style: theme.typography.body.sm.copyWith(
@@ -587,7 +593,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     );
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({bool asAnswer = false}) async {
     if (!_isAuth()) {
       _promptLogin();
       return;
@@ -603,6 +609,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
           parentId: parentId,
           image: _stagingImage,
           stickerId: _stagingStickerId,
+          asAnswer: asAnswer,
         );
     if (!mounted) return;
     if (code == null) {
@@ -1129,6 +1136,37 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                         ),
                         const Gap(6),
                       ],
+                      if (widget.target == EntityCommentTarget.jinye &&
+                          _replyParentId == null)
+                        Builder(
+                          builder: (context) {
+                            final item = ref
+                                .watch(
+                                  jinyeDetailProvider(widget.entityId),
+                                )
+                                .value;
+                            if (item?.askLemma == null) {
+                              return const SizedBox.shrink();
+                            }
+                            final busy = (listState?.isSubmitting ?? false) ||
+                                _uploadingImage;
+                            final blocked = _stagingImage != null ||
+                                (_stagingStickerId?.trim().isNotEmpty ??
+                                    false);
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: FButton(
+                                onPress: busy || blocked
+                                    ? null
+                                    : () => _submit(asAnswer: true),
+                                prefix: busy
+                                    ? const FCircularProgress(size: .sm)
+                                    : null,
+                                child: Text(l10n.jinyeAskAnswerCta),
+                              ),
+                            );
+                          },
+                        ),
                       ThreadComposer(
                         controller: _bodyCtrl,
                         focusNode: _composerFocus,
@@ -1137,19 +1175,50 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                         onSubmit: _submit,
                         onRecordAudio:
                             widget.target == EntityCommentTarget.photo ||
-                                    widget.target == EntityCommentTarget.tuturAdat
+                                    widget.target ==
+                                        EntityCommentTarget.tuturAdat ||
+                                    widget.target == EntityCommentTarget.welcome
                                 ? null
                                 : _recordAudioComment,
-                        onPickImage: widget.target == EntityCommentTarget.photo
-                            ? null
-                            : _pickCommentPhoto,
+                        onPickImage:
+                            widget.target == EntityCommentTarget.photo ||
+                                    widget.target == EntityCommentTarget.welcome
+                                ? null
+                                : _pickCommentPhoto,
                         onPickSticker:
                             widget.target == EntityCommentTarget.photo ||
-                                    widget.target == EntityCommentTarget.tuturAdat
+                                    widget.target ==
+                                        EntityCommentTarget.tuturAdat
                                 ? null
                                 : _pickCommentSticker,
                         attachmentPreview: _buildAttachmentPreview(context),
-                        hint: copy.hint,
+                        minLines: 1,
+                        maxLines: () {
+                          if (widget.target != EntityCommentTarget.jinye ||
+                              _replyParentId != null) {
+                            return 3;
+                          }
+                          final lemma = ref
+                              .watch(jinyeDetailProvider(widget.entityId))
+                              .value
+                              ?.askLemma;
+                          // Bukan ask: 1 baris. Hint panjang di maxLines>1
+                          // menaikkan field kosong jadi 2 baris.
+                          return lemma == null ? 1 : 8;
+                        }(),
+                        hint: () {
+                          if (widget.target != EntityCommentTarget.jinye ||
+                              _replyParentId != null) {
+                            return copy.hint;
+                          }
+                          final lemma = ref
+                              .watch(jinyeDetailProvider(widget.entityId))
+                              .value
+                              ?.askLemma;
+                          return lemma == null
+                              ? l10n.jinyeCircleCommentHint
+                              : l10n.jinyeAskAnswerHint;
+                        }(),
                       ),
                     ],
                   ),

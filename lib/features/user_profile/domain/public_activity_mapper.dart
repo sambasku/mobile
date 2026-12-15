@@ -9,17 +9,19 @@ FeedActivityItem mapPublicActivityToFeed(
   PublicActivityItem item,
   PublicProfile profile,
 ) {
-  final kind = switch (item.kind) {
-    'comment' => FeedActivityKind.comment,
-    'vote' => FeedActivityKind.vote,
-    // #99: kategori verification profil = event word_verified - check, bukan panah vote
-    'verification' => FeedActivityKind.verification,
-    'jinye' => FeedActivityKind.jinye,
-    'avatar_update' => FeedActivityKind.avatarUpdate,
-    // 'correction' (filter Perbaikan profil, #193) & 'contribution':
-    // tile feed menilai kind granular dari summary - cukup fallback word.
-    _ => FeedActivityKind.word,
-  };
+  final kind = item.targetType == 'tujuman'
+      ? FeedActivityKind.tujuman
+      : switch (item.kind) {
+          'comment' => FeedActivityKind.comment,
+          'vote' => FeedActivityKind.vote,
+          // #99: kategori verification profil = event word_verified - check, bukan panah vote
+          'verification' => FeedActivityKind.verification,
+          'jinye' => FeedActivityKind.jinye,
+          'avatar_update' => FeedActivityKind.avatarUpdate,
+          // 'correction' (filter Perbaikan profil, #193) & 'contribution':
+          // tile feed menilai kind granular dari summary - cukup fallback word.
+          _ => FeedActivityKind.word,
+        };
   // kind=jinye: word_id = id Jinye. Komen Jinye wire kind=comment + target_type=jinye.
   final targetType =
       item.targetType ?? (item.kind == 'jinye' ? 'jinye' : 'word');
@@ -28,6 +30,7 @@ FeedActivityItem mapPublicActivityToFeed(
     kind: kind,
     createdAt: item.occurredAt,
     body: item.summary,
+    previewImageUrl: item.previewImageUrl,
     actor: FeedActivityActor(
       username: profile.username,
       displayName: profile.displayName,

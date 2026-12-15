@@ -10,6 +10,7 @@ import 'package:sambasku_markdown/sambasku_markdown.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/models/external_link.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -196,6 +197,7 @@ class _BodyState extends ConsumerState<_Body> {
     final place = widget.place;
     setState(() => _visitBusy = true);
     final mark = !place.viewerVisited;
+    if (mark) AppHaptics.medium();
     try {
       final repo = ref.read(placesRepositoryProvider);
       await (mark ? repo.markVisit(place.id) : repo.unmarkVisit(place.id));

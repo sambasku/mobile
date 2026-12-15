@@ -30,8 +30,14 @@ abstract final class SambasMapConfig {
   /// tetangga jatuh di bawah label.
   static const double placeZoom = 16.5;
 
-  /// Zoom saat satu kecamatan terpilih di halaman Wilayah.
+  /// Fallback zoom kecamatan (hanya bila ring/bbox belum siap).
   static const double kecamatanZoom = 10.8;
+
+  /// Padding fit-bounds polygon wilayah (logical px) - sisakan UI overlay.
+  static const double wilayahFitPadLeft = 48;
+  static const double wilayahFitPadRight = 48;
+  static const double wilayahFitPadTop = 120;
+  static const double wilayahFitPadBottom = 168;
 
   static const CameraPosition heroCamera = CameraPosition(
     target: center,

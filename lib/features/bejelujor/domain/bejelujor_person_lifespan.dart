@@ -1,5 +1,23 @@
+import '../../../core/utils/format_datetime.dart';
 import '../../../l10n/app_localizations.dart';
 import 'bejelujor_models.dart';
+
+/// ISO/`dateText` terbaik untuk umur dan label lahir di kanvas.
+String? bejelujorBirthRawForCanvas(BejelujorEvent? birth) {
+  if (birth == null) return null;
+  final iso = birth.structuredDate.primaryIso()?.trim();
+  if (iso != null && iso.isNotEmpty) return iso;
+  final text = birth.dateText?.trim();
+  if (text != null && text.isNotEmpty) return text;
+  return null;
+}
+
+/// Label lahir kartu: `YYYY-MM-DD` → `15 Jun 1990`; partial/teks bebas tetap.
+String bejelujorFormatCanvasDob(String raw) {
+  final pretty = formatDateYmd(raw);
+  if (pretty.isNotEmpty) return pretty;
+  return raw;
+}
 
 /// Tahun dari teks tanggal bebas (mis. "1990", "15 Mar 1990").
 int? bejelujorExtractYear(String? text) {
@@ -101,31 +119,26 @@ String? bejelujorCanvasLifespanLine(
   BejelujorEvent? birth,
   BejelujorEvent? death,
 ) {
-  final dobIso = birth?.structuredDate.primaryIso();
-  final dobLegacy = birth?.dateText?.trim();
-  final dob = (dobIso != null && dobIso.isNotEmpty) ? dobIso : dobLegacy;
+  final dob = bejelujorBirthRawForCanvas(birth);
   if (dob == null || dob.isEmpty) return null;
+  final dobLabel = bejelujorFormatCanvasDob(dob);
 
-  final birthDate = bejelujorParseIsoDate(
-    dob.length == 10 ? dob : birth?.structuredDate.primaryIso(),
-  );
+  final birthDate = bejelujorParseIsoDate(dob.length == 10 ? dob : null);
   if (birthDate != null && person.isLiving != false) {
     final age = bejelujorCompletedAge(birthDate, DateTime.now());
-    if (age != null) return l10n.bejelujorCanvasDobAge(dob, age);
+    if (age != null) return l10n.bejelujorCanvasDobAge(dobLabel, age);
   }
 
   final birthYear = bejelujorExtractYear(dob);
-  if (birthYear == null) return dob;
+  if (birthYear == null) return dobLabel;
 
-  final deathYear = bejelujorExtractYear(
-    death?.structuredDate.primaryIso() ?? death?.dateText,
-  );
+  final deathYear = bejelujorExtractYear(bejelujorBirthRawForCanvas(death));
   final age = bejelujorAgeFromBirthYear(
     birthYear: birthYear,
     deathYear: deathYear,
     isLiving: person.isLiving,
   );
-  if (age == null) return dob;
+  if (age == null) return dobLabel;
 
-  return l10n.bejelujorCanvasDobAge(dob, age);
+  return l10n.bejelujorCanvasDobAge(dobLabel, age);
 }

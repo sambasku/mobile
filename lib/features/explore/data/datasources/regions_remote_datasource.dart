@@ -71,5 +71,6 @@ Map<String, dynamic> _wireRegionToCamel(Map<String, dynamic> w) {
     'lat': w['lat'],
     'lng': w['lng'],
     'code': w['code'],
+    'wikipediaUrl': w['wikipedia_url'],
   };
 }

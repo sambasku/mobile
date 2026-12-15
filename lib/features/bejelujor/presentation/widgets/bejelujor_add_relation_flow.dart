@@ -37,8 +37,6 @@ Future<void> openBejelujorAddRelation(
   required BejelujorPerson from,
   required List<BejelujorPerson> allPersons,
   required VoidCallback onChanged,
-  String? focalPersonId,
-  Future<void> Function(BejelujorPerson person)? onShiftFocal,
 }) async {
   final l10n = AppLocalizations.of(context);
   final repoEarly = await ref.read(bejelujorRepositoryProvider.future);
@@ -228,66 +226,6 @@ Future<void> openBejelujorAddRelation(
       );
     }
     onChanged();
-
-    final isParentRole =
-        picked == BejelujorRelationRole.father ||
-        picked == BejelujorRelationRole.mother ||
-        picked == BejelujorRelationRole.parent;
-    final focal = focalPersonId;
-    if (!context.mounted ||
-        onShiftFocal == null ||
-        focal == null ||
-        focal == from.id ||
-        !isParentRole) {
-      return;
-    }
-
-    final shift = await showModalBottomSheet<bool>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (sheetContext) {
-        final personLabel = from.displayLabel(l10n.bejelujorPersonUnknown);
-        return SafeArea(
-          top: false,
-          child: Padding(
-            padding: MediaQuery.of(sheetContext).viewInsets,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FTileGroup(
-                  children: [
-                    FTile(
-                      title: Text(l10n.bejelujorShiftFocalAfterParentTitle),
-                      subtitle: Text(
-                        l10n.bejelujorShiftFocalAfterParentBody(personLabel),
-                      ),
-                    ),
-                    FTile(
-                      title: const SizedBox.shrink(),
-                      suffix: FButton(
-                        onPress: () => Navigator.pop(sheetContext, true),
-                        child: Text(l10n.bejelujorShiftFocalConfirm),
-                      ),
-                    ),
-                    FTile(
-                      title: const SizedBox.shrink(),
-                      suffix: FButton(
-                        onPress: () => Navigator.pop(sheetContext, false),
-                        child: Text(l10n.bejelujorKeepCurrentFocal),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-    if (shift == true && context.mounted) {
-      await onShiftFocal(from);
-    }
   } on BejelujorGraphException catch (e) {
     if (!context.mounted) return;
     if (e.code == 'CHILD_OTHER_MARRIAGE' &&

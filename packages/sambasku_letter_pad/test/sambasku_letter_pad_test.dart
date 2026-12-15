@@ -60,6 +60,128 @@ void main() {
     expect(find.text('P'), findsOneWidget);
   });
 
+  testWidgets('letter and backspace keys share equal box size', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: (_) {},
+              onBackspace: () {},
+              backspaceSemanticsLabel: 'Hapus',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Size slotOf(Finder inner) {
+      final slot = find.ancestor(of: inner, matching: find.byType(SizedBox));
+      return tester.getSize(slot.first);
+    }
+
+    final q = slotOf(find.text('Q'));
+    final a = slotOf(find.text('A'));
+    final z = slotOf(find.text('Z'));
+    final hapus = slotOf(find.bySemanticsLabel('Hapus'));
+
+    expect(q.width, a.width);
+    expect(a.width, z.width);
+    expect(z.width, hapus.width);
+    expect(q.height, a.height);
+    expect(a.height, z.height);
+    expect(z.height, hapus.height);
+  });
+
+  testWidgets('canBackspace false blocks hapus', (tester) async {
+    var backspaces = 0;
+
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: (_) {},
+              onBackspace: () => backspaces++,
+              canBackspace: false,
+              backspaceSemanticsLabel: 'Hapus',
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.bySemanticsLabel('Hapus'));
+    await tester.pumpAndSettle();
+    expect(backspaces, 0);
+  });
+
+  testWidgets('hold hapus repeats backspace', (tester) async {
+    var backspaces = 0;
+
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: (_) {},
+              onBackspace: () => backspaces++,
+              backspaceSemanticsLabel: 'Hapus',
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final hapus = find.bySemanticsLabel('Hapus');
+    final gesture = await tester.startGesture(tester.getCenter(hapus));
+    await tester.pump();
+    expect(backspaces, 1);
+
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 160));
+    expect(backspaces, greaterThan(1));
+
+    await gesture.up();
+    await tester.pump();
+  });
+
+  testWidgets('colored keyStates still tappable', (tester) async {
+    final letters = <String>[];
+
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: letters.add,
+              onBackspace: () {},
+              keyStates: const {
+                'A': LetterPadKeyState.correct,
+                'B': LetterPadKeyState.present,
+                'C': LetterPadKeyState.absent,
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('A'));
+    await tester.tap(find.text('B'));
+    await tester.tap(find.text('C'));
+    await tester.pumpAndSettle();
+    expect(letters, ['A', 'B', 'C']);
+  });
+
   test('package sources never call TextInput.show or FocusNode', () {
     final cwd = Directory.current.path;
     final candidates = [

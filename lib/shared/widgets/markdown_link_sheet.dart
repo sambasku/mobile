@@ -8,6 +8,7 @@ import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../core/models/external_link.dart';
 import '../../features/auth/presentation/pages/legal_webview_policy.dart';
 import '../../l10n/app_localizations.dart';
@@ -83,6 +84,7 @@ class _MarkdownLinkSheetState extends State<_MarkdownLinkSheet> {
 
   Future<void> _copyUrl(AppLocalizations l10n) async {
     await Clipboard.setData(ClipboardData(text: widget.uri.toString()));
+    AppHaptics.selection();
     if (!mounted) return;
     showFToast(
       context: context,

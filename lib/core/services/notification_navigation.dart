@@ -13,6 +13,7 @@ import '../../features/entertainment/entertainment_router.dart';
 import '../../features/explore/explore_router.dart';
 import '../../features/event/event_router.dart';
 import '../../features/encyclopedia/encyclopedia_router.dart';
+import '../../features/activity/activity_router.dart';
 import '../../features/jinye/jinye_router.dart';
 import '../../features/usaha/usaha_router.dart';
 import '../../features/baleho/baleho_router.dart';
@@ -118,6 +119,13 @@ return;
 
   if (actionKind == 'jinye' && actionValue != null && actionValue.isNotEmpty) {
     _go(router, JinyeRouter.detailPath(actionValue));
+    return;
+  }
+
+  if ((actionKind == 'welcome' || type == 'welcome_comment') &&
+      actionValue != null &&
+      actionValue.isNotEmpty) {
+    _go(router, ActivityRouter.welcomeDetailPath(actionValue));
     return;
   }
 

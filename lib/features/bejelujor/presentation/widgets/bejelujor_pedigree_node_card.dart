@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:pedigree_view/pedigree_view.dart';
@@ -5,6 +6,9 @@ import 'package:pedigree_view/pedigree_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/bejelujor_models.dart';
 import 'bejelujor_person_photo.dart';
+
+/// Jarak badge pojok dari tepi foto (hindari nabrak bingkai putus-putus).
+const double kBejelujorNodeCornerBadgeInset = 6;
 
 /// Kartu node Bejelujor. Aksi orang terpilih ada di dock bawah layar.
 class BejelujorPedigreeNodeCard extends StatelessWidget {
@@ -35,6 +39,16 @@ class BejelujorPedigreeNodeCard extends StatelessWidget {
   final ValueChanged<BejelujorPerson>? onKinSpouseSetFocal;
   final String? collapsedParentsLabel;
 
+  void _onLongPressAdd() {
+    HapticFeedback.mediumImpact();
+    onAddRelation?.call();
+  }
+
+  void _onDoubleTapEdit() {
+    HapticFeedback.lightImpact();
+    onEdit();
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasOwnTreePath =
@@ -52,7 +66,7 @@ class BejelujorPedigreeNodeCard extends StatelessWidget {
     return PedigreeDefaultNodeCard(
       theme: pedigreeTheme,
       node: node,
-      onLongPress: onAddRelation,
+      onLongPress: onAddRelation == null ? null : _onLongPressAdd,
       avatarBuilder: (context, personId, size) {
         return Stack(
           clipBehavior: Clip.none,
@@ -62,8 +76,8 @@ class BejelujorPedigreeNodeCard extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               // Foto terpilih → profil; belum terpilih → pilih dulu.
               onTap: node.isSelected ? onEdit : node.onToggle,
-              onDoubleTap: onEdit,
-              onLongPress: onAddRelation,
+              onDoubleTap: _onDoubleTapEdit,
+              onLongPress: onAddRelation == null ? null : _onLongPressAdd,
               child: BejelujorPersonPhoto(
                 size: size.width,
                 height: size.height,
@@ -75,8 +89,8 @@ class BejelujorPedigreeNodeCard extends StatelessWidget {
             ),
             if (hasOwnTreePath)
               Positioned(
-                top: 2,
-                right: 2,
+                top: kBejelujorNodeCornerBadgeInset,
+                right: kBejelujorNodeCornerBadgeInset,
                 child: IgnorePointer(
                   child: Semantics(
                     label: collapsedParentsLabel,
@@ -91,8 +105,8 @@ class BejelujorPedigreeNodeCard extends StatelessWidget {
             if (node.hiddenDescendantCount != null &&
                 node.onHiddenDescendantsPress != null)
               Positioned(
-                top: 0,
-                left: 0,
+                top: kBejelujorNodeCornerBadgeInset,
+                left: kBejelujorNodeCornerBadgeInset,
                 child: Semantics(
                   button: true,
                   label: l10n.bejelujorPedigreeHiddenRelatives(

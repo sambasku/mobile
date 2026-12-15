@@ -10,7 +10,7 @@ import 'presentation/pages/permainan_list_page.dart';
 class EntertainmentRouter {
   EntertainmentRouter._();
 
-  /// Hub permainan (Petakate dll.). Pantun sudah di kategori Eksplorasi.
+  /// Hub permainan (Tujuman dll.). Pantun sudah di kategori Eksplorasi.
   static const hub = RouteDefiner(
     path: '/entertainment',
     name: 'EntertainmentRouter.hub',

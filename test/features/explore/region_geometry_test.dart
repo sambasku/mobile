@@ -19,6 +19,23 @@ void main() {
     expect(RegionGeometry.pointInRing(-1, 109.5, ring), isFalse);
   });
 
+  test('extentOf: bbox dari ring [lng, lat]', () {
+    final extent = RegionGeometry.extentOf([
+      [
+        [109.0, 1.0],
+        [110.0, 1.0],
+        [110.0, 2.0],
+        [109.0, 2.0],
+      ],
+    ]);
+    expect(extent, isNotNull);
+    expect(extent!.minLng, 109.0);
+    expect(extent.maxLng, 110.0);
+    expect(extent.minLat, 1.0);
+    expect(extent.maxLat, 2.0);
+    expect(RegionGeometry.extentOf(const []), isNull);
+  });
+
   test('geojson asset: 19 kecamatan, centroid masing-masing kena polygonnya', () async {
     final rings = await RegionGeometry.load();
     expect(rings, hasLength(19));

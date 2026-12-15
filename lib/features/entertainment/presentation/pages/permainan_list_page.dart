@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
@@ -30,10 +31,10 @@ class _Permainan {
 
 const _items = <_Permainan>[
   _Permainan(
-    id: 'petakate',
+    id: 'tujuman',
     icon: FLucideIcons.grid2x2,
-    path: '/entertainment/petakate',
-    coverAsset: 'assets/images/explore_covers/permainan.webp',
+    path: '/entertainment/tujuman',
+    coverAsset: 'assets/images/explore_covers/permainan_tujuman.svg',
   ),
 ];
 
@@ -44,9 +45,9 @@ const _kCoverSize = 64.0;
   AppLocalizations l10n,
   String id,
 ) => switch (id) {
-  'petakate' => (
-    title: l10n.petakateTitle,
-    subtitle: l10n.petakateListSubtitle,
+  'tujuman' => (
+    title: l10n.tujumanTitle,
+    subtitle: l10n.tujumanListSubtitle,
   ),
   _ => (title: id, subtitle: ''),
 };
@@ -175,19 +176,9 @@ class _PermainanListTile extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: cover != null
-                    ? Image.asset(
-                        cover,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => ColoredBox(
-                          color: theme.colors.muted,
-                          child: Center(
-                            child: Icon(
-                              item.icon,
-                              size: 28,
-                              color: theme.colors.mutedForeground,
-                            ),
-                          ),
-                        ),
+                    ? _PermainanCover(
+                        asset: cover,
+                        fallbackIcon: item.icon,
                       )
                     : ColoredBox(
                         color: theme.colors.muted,
@@ -249,6 +240,40 @@ class _PermainanListTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _PermainanCover extends StatelessWidget {
+  const _PermainanCover({required this.asset, required this.fallbackIcon});
+
+  final String asset;
+  final IconData fallbackIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final fallback = ColoredBox(
+      color: theme.colors.muted,
+      child: Center(
+        child: Icon(
+          fallbackIcon,
+          size: 28,
+          color: theme.colors.mutedForeground,
+        ),
+      ),
+    );
+    if (asset.toLowerCase().endsWith('.svg')) {
+      return SvgPicture.asset(
+        asset,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback,
+      );
+    }
+    return Image.asset(
+      asset,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => fallback,
     );
   }
 }

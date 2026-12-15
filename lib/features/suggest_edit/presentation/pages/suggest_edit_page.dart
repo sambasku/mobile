@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../shared/domain/word_type_options.dart';
@@ -1144,6 +1145,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
         responseStatus: suggestEditStatusFromResponse(response.data),
         actorRole: ref.read(authStatusProvider).value?.role,
       );
+      AppHaptics.success();
       showFToast(
         context: context,
         title: Text(

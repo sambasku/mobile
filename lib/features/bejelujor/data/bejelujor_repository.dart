@@ -15,6 +15,7 @@ import 'bejelujor_database.dart';
 import 'bejelujor_export_file.dart';
 import 'bejelujor_media_storage.dart';
 import 'bejelujor_nominatim.dart';
+import 'bejelujor_sync_api.dart';
 import 'gedcom_exporter.dart';
 import 'gedcom7_exporter.dart';
 import 'gedcom_importer.dart';
@@ -400,6 +401,8 @@ ORDER BY t.updated_at DESC
 
   /// Stub lokal setelah terima undangan (belum ada baris tree di HP ini).
   /// [ownerUserId] = akun yang menyimpan cache (bukan harus owner server).
+  /// Kalau tree id sudah ada milik akun lokal lain, jangan dicuri - lempar
+  /// [BejelujorSyncException] `TREE_LOCAL_ACCOUNT_COLLISION`.
   Future<void> ensureOnlineStub({
     required String treeId,
     required String? ownerUserId,
@@ -408,6 +411,12 @@ ORDER BY t.updated_at DESC
   }) async {
     final existing = await getTree(treeId);
     if (existing != null) {
+      final existingOwner = existing.ownerUserId;
+      if (existingOwner != null &&
+          ownerUserId != null &&
+          existingOwner != ownerUserId) {
+        throw BejelujorSyncException('TREE_LOCAL_ACCOUNT_COLLISION');
+      }
       await _raw.update(
         'trees',
         {

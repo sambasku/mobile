@@ -15,6 +15,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/cache/cache_entry.dart';
 import '../../../../core/cache/cache_key.dart';
 import '../../../../core/cache/cache_providers.dart';
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/services/in_app_review_service.dart';
@@ -732,6 +733,7 @@ class _ContributePageState extends ConsumerState<ContributePage>
         unawaited(() async {
           await commitLocalDraft();
           if (!context.mounted) return;
+          AppHaptics.success();
           // ponytail: show lemma user typed, not server ULID
           await _showSuccessDialog(context, _lemmaCtrl.text.trim());
           unawaited(InAppReviewService.maybePrompt());

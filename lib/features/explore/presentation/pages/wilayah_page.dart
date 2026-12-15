@@ -1,18 +1,23 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle, HapticFeedback;
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/theme_mode_controller.dart';
+import '../../../../core/utils/display_image_url.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/floating_overlay_icon_button.dart';
 import '../../../../shared/widgets/small_button.dart';
 import '../../../event/presentation/providers/event_browse_providers.dart';
@@ -25,9 +30,18 @@ import '../../domain/entities/region.dart';
 import '../../domain/region_geometry.dart';
 import '../../domain/sambas_map_config.dart';
 import '../../explore_router.dart';
+import '../place_ui.dart';
 import '../providers/places_providers.dart';
 import '../providers/regions_providers.dart';
 import '../widgets/sambas_map_view.dart';
+
+/// Aset pin peta (salinan menu wisata, boleh diganti mandiri).
+const _kWisataMapPinAsset = 'assets/images/map_pins/wisata.svg';
+const _kWisataMapPinImageId = 'wilayah-wisata-pin';
+
+/// Warna brand dari logo.png: navy perisai + emas kuda laut.
+const _kBrandNavy = '#102058';
+const _kBrandGold = '#D0B038';
 
 /// Halaman Wilayah: peta polygon 19 kecamatan, tap -> panel nama + jumlah
 /// desa + daftar desa. Polygon dari assets (offline aman), daftar wilayah
@@ -52,6 +66,10 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
   static const _desaFillLayerId = 'desa-fill';
   static const _desaLineLayerId = 'desa-line';
   static const _desaLabelLayerId = 'desa-label';
+  static const _wisataSourceId = 'wisata-pins';
+  static const _wisataClusterLayerId = 'wisata-clusters';
+  static const _wisataClusterCountLayerId = 'wisata-cluster-count';
+  static const _wisataPointsLayerId = 'wisata-points';
   static const _fillColorBase = '#e2b25c';
   static const _fillColorSelected = '#f59e0b';
   static const _desaFillColor = '#3b82f6';
@@ -76,6 +94,14 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
   bool _desaSyncInFlight = false;
   String? _desaSyncedForKec;
   bool _styleReady = false;
+
+  /// Default on: sama perilaku lama (garis batas selalu ada).
+  bool _showKecBorders = true;
+
+  /// Default off: wilayah fokus polygon dulu; user opt-in pin wisata.
+  bool _showWisata = false;
+  bool _wisataPinsAdded = false;
+  bool _wisataPinImageReady = false;
 
   /// Ring luar per id kecamatan, dari geojson (cache setelah parse).
   final Map<String, List<List<List<double>>>> _kecRings = {};
@@ -111,22 +137,8 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
     } else {
       await _applyDesaSelection();
     }
-    // Fokus kamera ke centroid polygon desa (fallback: centroid kecamatan).
-    final rings = _desaRings[desa.slug];
-    if (rings != null && rings.isNotEmpty && rings.first.isNotEmpty) {
-      var latSum = 0.0, lngSum = 0.0;
-      for (final p in rings.first) {
-        lngSum += p[0];
-        latSum += p[1];
-      }
-      final n = rings.first.length.toDouble();
-      await _controller?.animateCamera(
-        CameraUpdate.newLatLngZoom(
-          LatLng(latSum / n, lngSum / n),
-          SambasMapConfig.placeZoom - 3.5,
-        ),
-      );
-    }
+    // Fokus kamera ke bbox polygon desa (bukan zoom tetap).
+    await _fitRings(_desaRings[desa.slug]);
     unawaited(AnalyticsService.instance.logWilayahDesaSelect(desaId: desa.slug));
   }
 
@@ -195,10 +207,386 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
       );
       await _addKecLabelLayer();
       await _applyKecColors();
+      await _applyKecBorderVisibility();
+      // Deep-link / remount: fit bbox setelah ring + style siap.
+      final selected = _selectedKecId;
+      if (selected != null) {
+        unawaited(_focusKecamatan(selected));
+      }
     } catch (e, st) {
       debugPrint('WilayahPage _maybeAddKecLayers error: $e\n$st');
       _kecLayersAdded = false;
     }
+  }
+
+  Future<void> _applyKecBorderVisibility() async {
+    final controller = _controller;
+    if (controller == null || !_kecLayersAdded) return;
+    // Hide/show seluruh overlay kecamatan (fill warna + garis + label),
+    // bukan garis saja. Hit-test tetap pakai _kecRings lokal.
+    try {
+      await controller.setLayersVisibility(
+        [_kecFillLayerId, _kecLineLayerId, _kecLabelLayerId],
+        _showKecBorders,
+      );
+    } catch (_) {
+      // Style remount / layer belum ada: abaikan.
+    }
+  }
+
+  void _toggleKecBorders() {
+    setState(() => _showKecBorders = !_showKecBorders);
+    unawaited(_applyKecBorderVisibility());
+    unawaited(
+      AnalyticsService.instance.logWilayahBordersToggle(show: _showKecBorders),
+    );
+  }
+
+  void _toggleWisata() {
+    setState(() => _showWisata = !_showWisata);
+    unawaited(_syncWisataPins());
+    unawaited(
+      AnalyticsService.instance.logWilayahWisataToggle(show: _showWisata),
+    );
+  }
+
+  List<Place> _mappableWisata(List<Place> all) => all
+      .where((p) => p.category == PlaceCategory.wisata && p.hasCoordinates)
+      .toList();
+
+  /// Raster SVG ke PNG kotak [size]px. Jangan `picture.toImage(size,size)`
+  /// langsung: viewBox wisata ~729px → konten di luar kanvas 128 → ikon kosong.
+  Future<Uint8List?> _rasterMapPinPng({int size = 128}) async {
+    final info = await vg.loadPicture(
+      const SvgAssetLoader(_kWisataMapPinAsset),
+      null,
+    );
+    try {
+      final src = info.size;
+      if (src.width <= 0 || src.height <= 0) return null;
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      final scale = math.min(size / src.width, size / src.height);
+      canvas
+        ..translate(
+          (size - src.width * scale) / 2,
+          (size - src.height * scale) / 2,
+        )
+        ..scale(scale)
+        ..drawPicture(info.picture);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(size, size);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      return bytes?.buffer.asUint8List();
+    } finally {
+      info.picture.dispose();
+    }
+  }
+
+  Future<void> _ensureWisataPinImage(MapLibreMapController controller) async {
+    if (_wisataPinImageReady) return;
+    try {
+      final png = await _rasterMapPinPng();
+      if (png == null || !mounted) return;
+      final dpr = MediaQuery.devicePixelRatioOf(context);
+      await controller.addImage(
+        _kWisataMapPinImageId,
+        png,
+        false,
+        dpr.clamp(1.0, 3.0),
+      );
+      _wisataPinImageReady = true;
+    } catch (e, st) {
+      debugPrint('WilayahPage _ensureWisataPinImage error: $e\n$st');
+    }
+  }
+
+  Future<void> _removeWisataLayers(MapLibreMapController controller) async {
+    for (final id in [
+      _wisataClusterCountLayerId,
+      _wisataClusterLayerId,
+      _wisataPointsLayerId,
+    ]) {
+      try {
+        await controller.removeLayer(id);
+      } catch (_) {}
+    }
+    try {
+      await controller.removeSource(_wisataSourceId);
+    } catch (_) {}
+    _wisataPinsAdded = false;
+  }
+
+  Map<String, dynamic> _wisataFeatureCollection(List<Place> places) => {
+        'type': 'FeatureCollection',
+        'features': [
+          for (final p in places)
+            {
+              'type': 'Feature',
+              'id': p.slug,
+              'geometry': {
+                'type': 'Point',
+                'coordinates': [p.lng!, p.lat!],
+              },
+              'properties': {
+                'slug': p.slug,
+                'name': p.name,
+              },
+            },
+        ],
+      };
+
+  Future<void> _syncWisataPins() async {
+    final controller = _controller;
+    if (controller == null || !_styleReady) return;
+
+    if (!_showWisata || !mounted) {
+      await _removeWisataLayers(controller);
+      return;
+    }
+
+    final places = _mappableWisata(
+      ref.read(placesProvider).value ?? const <Place>[],
+    );
+    if (places.isEmpty) {
+      await _removeWisataLayers(controller);
+      return;
+    }
+
+    await _ensureWisataPinImage(controller);
+    if (!mounted) return;
+
+    final colors = context.theme.colors;
+    String hex(Color c) =>
+        '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    final geojson = _wisataFeatureCollection(places);
+
+    try {
+      // Rebuild tiap sync: cluster source tidak bisa diubah flag-nya in-place.
+      await _removeWisataLayers(controller);
+
+      await controller.addSource(
+        _wisataSourceId,
+        GeojsonSourceProperties(
+          data: geojson,
+          cluster: true,
+          clusterRadius: 50,
+          // 16 = cluster tetap sampai zoom 17. Di 14, cluster pecah
+          // di zoom 15 saat pin ~90 m masih saling menindih.
+          clusterMaxZoom: 16,
+        ),
+      );
+
+      await controller.addCircleLayer(
+        _wisataSourceId,
+        _wisataClusterLayerId,
+        CircleLayerProperties(
+          circleColor: _kBrandNavy,
+          circleRadius: [
+            'step',
+            ['get', 'point_count'],
+            12,
+            10,
+            14,
+            25,
+            16,
+          ],
+          circleOpacity: 0.92,
+          circleStrokeWidth: 1,
+          circleStrokeColor: _kBrandGold,
+        ),
+        filter: ['has', 'point_count'],
+        enableInteraction: false,
+      );
+
+      await controller.addSymbolLayer(
+        _wisataSourceId,
+        _wisataClusterCountLayerId,
+        SymbolLayerProperties(
+          textField: ['get', 'point_count_abbreviated'],
+          textFont: ['Noto Sans Bold'],
+          textSize: 15,
+          textColor: _kBrandGold,
+          textHaloColor: _kBrandNavy,
+          textHaloWidth: 1.2,
+          textAllowOverlap: true,
+        ),
+        filter: ['has', 'point_count'],
+        enableInteraction: false,
+      );
+
+      if (_wisataPinImageReady) {
+        await controller.addSymbolLayer(
+          _wisataSourceId,
+          _wisataPointsLayerId,
+          SymbolLayerProperties(
+            iconImage: _kWisataMapPinImageId,
+            iconSize: 0.9,
+            iconAnchor: 'bottom',
+            textField: ['get', 'name'],
+            textFont: ['Noto Sans Regular'],
+            textSize: 11,
+            // Offset em dari titik pin (bukan dari ujung visual ikon).
+            // 1.35 terlalu longgar; 0.45 menempel di bawah tip.
+            textOffset: const [0, 0.45],
+            textAnchor: 'top',
+            textColor: hex(colors.foreground),
+            textHaloColor: hex(colors.background),
+            textHaloWidth: 1.5,
+            iconAllowOverlap: true,
+            // Label yang tabrakan disembunyikan, ikon tetap. Tanpa ini
+            // MapLibre membuang seluruh pin saat cluster pecah.
+            textOptional: true,
+            textAllowOverlap: false,
+          ),
+          filter: [
+            '!',
+            ['has', 'point_count'],
+          ],
+          enableInteraction: false,
+        );
+      } else {
+        // Fallback: lingkaran jika raster SVG gagal.
+        await controller.addCircleLayer(
+          _wisataSourceId,
+          _wisataPointsLayerId,
+          CircleLayerProperties(
+            circleColor: _kBrandNavy,
+            circleRadius: 7,
+            circleStrokeWidth: 2,
+            circleStrokeColor: _kBrandGold,
+          ),
+          filter: [
+            '!',
+            ['has', 'point_count'],
+          ],
+          enableInteraction: false,
+        );
+      }
+      _wisataPinsAdded = true;
+    } catch (e, st) {
+      debugPrint('WilayahPage _syncWisataPins error: $e\n$st');
+      _wisataPinsAdded = false;
+    }
+  }
+
+  Map<String, dynamic>? _featureMap(Object? raw) {
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    return null;
+  }
+
+  /// true = tap wisata (cluster zoom / preview sheet) sudah ditangani.
+  Future<bool> _handleWisataMapTap(
+    math.Point<double> point,
+    LatLng latLng,
+  ) async {
+    final controller = _controller;
+    if (controller == null || !_showWisata || !_wisataPinsAdded) {
+      return false;
+    }
+
+    List features;
+    try {
+      // Kotak ~44dp: jari lebih gampang ketuk cluster/pin daripada titik 1px.
+      features = await controller.queryRenderedFeaturesInRect(
+        Rect.fromCenter(
+          center: Offset(point.x, point.y),
+          width: 44,
+          height: 44,
+        ),
+        [_wisataClusterLayerId, _wisataPointsLayerId],
+        null,
+      );
+    } catch (e, st) {
+      debugPrint('WilayahPage query wisata features error: $e\n$st');
+      return false;
+    }
+    if (features.isEmpty) return false;
+
+    final feature = _featureMap(features.first);
+    if (feature == null) return false;
+    final props = _featureMap(feature['properties']) ?? const <String, dynamic>{};
+
+    final isCluster =
+        props['cluster'] == true || props.containsKey('point_count');
+    if (isCluster) {
+      final clusterId = (props['cluster_id'] as num?)?.toInt();
+      if (clusterId == null) return true;
+      try {
+        final zoom = await controller.getClusterExpansionZoom(
+          _wisataSourceId,
+          clusterId,
+        );
+        final geom = _featureMap(feature['geometry']);
+        final coords = geom?['coordinates'];
+        final lng = coords is List && coords.length >= 2
+            ? (coords[0] as num).toDouble()
+            : latLng.longitude;
+        final lat = coords is List && coords.length >= 2
+            ? (coords[1] as num).toDouble()
+            : latLng.latitude;
+        await controller.animateCamera(
+          CameraUpdate.newLatLngZoom(LatLng(lat, lng), zoom + 0.5),
+        );
+      } catch (e, st) {
+        debugPrint('WilayahPage cluster expand error: $e\n$st');
+      }
+      return true;
+    }
+
+    final slug = props['slug'] as String? ?? feature['id']?.toString();
+    if (slug == null || slug.isEmpty) return true;
+    final place = _mappableWisata(
+      ref.read(placesProvider).value ?? const <Place>[],
+    ).where((p) => p.slug == slug).firstOrNull;
+    if (place == null || !mounted) return true;
+    _showWisataPreview(place);
+    return true;
+  }
+
+  void _showWisataPreview(Place place) {
+    unawaited(
+      showFSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        side: FLayout.btt,
+        mainAxisMaxRatio: null,
+        builder: (sheetContext) => _WisataPreviewSheet(
+          place: place,
+          onOpenDetail: () {
+            Navigator.of(sheetContext).pop();
+            _openWisataDetail(place);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openWisataDetail(Place place) {
+    unawaited(
+      AnalyticsService.instance.logPoiOpen(
+        slug: place.slug,
+        category: place.category.name,
+        entry: 'wilayah_pin',
+      ),
+    );
+    context.push(
+      ExploreRouter.place.path.replaceFirst(':slug', place.slug),
+      extra: 'pin',
+    );
+  }
+
+  void _clearSelection() {
+    setState(() {
+      _selectedKecId = null;
+      _selectedDesaId = null;
+      _desaShownForKec = null;
+      _desaRings.clear();
+    });
+    unawaited(_clearDesaLayers());
+    unawaited(_applyKecColors());
   }
 
   /// Label nama kecamatan: symbol layer dari point centroid per feature.
@@ -293,20 +681,27 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
     _desaSyncedForKec = null;
   }
 
-  /// Fokus kamera ke centroid ring kecamatan (offline, tanpa katalog API).
+  /// Fokus kamera ke bbox ring kecamatan (offline, tanpa katalog API).
   Future<void> _focusKecamatan(String kecSlug) async {
-    final rings = _kecRings[kecSlug];
-    if (rings == null || rings.isEmpty || rings.first.isEmpty) return;
-    var latSum = 0.0, lngSum = 0.0;
-    for (final p in rings.first) {
-      lngSum += p[0];
-      latSum += p[1];
-    }
-    final n = rings.first.length.toDouble();
-    await _controller?.animateCamera(
-      CameraUpdate.newLatLngZoom(
-        LatLng(latSum / n, lngSum / n),
-        SambasMapConfig.kecamatanZoom,
+    await _fitRings(_kecRings[kecSlug]);
+  }
+
+  /// Fit kamera ke extent polygon. Fallback zoom tetap bila ring kosong.
+  Future<void> _fitRings(List<List<List<double>>>? rings) async {
+    final controller = _controller;
+    if (controller == null || rings == null || rings.isEmpty) return;
+    final extent = RegionGeometry.extentOf(rings);
+    if (extent == null) return;
+    await controller.animateCamera(
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(
+          southwest: LatLng(extent.minLat, extent.minLng),
+          northeast: LatLng(extent.maxLat, extent.maxLng),
+        ),
+        left: SambasMapConfig.wilayahFitPadLeft,
+        top: SambasMapConfig.wilayahFitPadTop,
+        right: SambasMapConfig.wilayahFitPadRight,
+        bottom: SambasMapConfig.wilayahFitPadBottom,
       ),
     );
   }
@@ -521,7 +916,14 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
     } catch (_) {}
   }
 
-  void _onTap(math.Point<double> _, LatLng latLng) {
+  void _onTap(math.Point<double> point, LatLng latLng) {
+    unawaited(_handleMapTap(point, latLng));
+  }
+
+  Future<void> _handleMapTap(math.Point<double> point, LatLng latLng) async {
+    // Pin/cluster wisata di atas hit-test polygon.
+    if (await _handleWisataMapTap(point, latLng)) return;
+
     // Cek desa dulu jika layer desa aktif
     String? hit;
     if (_desaLayersAdded && _desaRings.isNotEmpty) {
@@ -555,14 +957,7 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
       return;
     }
     // Tap di luar semua polygon: lepas seleksi + layer desa.
-    setState(() {
-      _selectedKecId = null;
-      _selectedDesaId = null;
-      _desaShownForKec = null;
-      _desaRings.clear();
-    });
-    unawaited(_clearDesaLayers());
-    unawaited(_applyKecColors());
+    _clearSelection();
   }
 
   /// Buka bottomsheet modal (search + daftar desa + places). Modal menutup
@@ -602,6 +997,12 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
     final l10n = AppLocalizations.of(context);
     final kecamatanAsync = ref.watch(regionsKecamatanProvider);
     final desaAsync = ref.watch(regionsProvider);
+    // Watch supaya pin ikut refresh saat CDN places selesai load.
+    ref.watch(placesProvider);
+    ref.listen(placesProvider, (prev, next) {
+      if (!_showWisata || !next.hasValue) return;
+      unawaited(_syncWisataPins());
+    });
     final kecamatan = kecamatanAsync.value ?? const <Region>[];
     final selected = kecamatan.where((k) => k.slug == _selectedKecId).firstOrNull;
     final desaOfSelected = selected == null
@@ -634,6 +1035,8 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
                 _kecLayersAdded = false;
                 _desaLayersAdded = false;
                 _desaSyncedForKec = null;
+                _wisataPinsAdded = false;
+                _wisataPinImageReady = false;
                 _maybeAddKecLayers();
               },
               onStyleLoaded: () {
@@ -644,20 +1047,23 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
                 if (kec != null) {
                   unawaited(_loadDesaGeoJson(kec));
                 }
+                if (_showWisata) {
+                  unawaited(_syncWisataPins());
+                }
               },
               onMapClick: _onTap,
               analyticsEntry: 'wilayah',
             ),
           ),
-          // Kolom kiri: back + toggle tema (layout sama dengan pins_page -
-          // kompas MapLibre di kanan atas, jadi aksi mengambang di kiri).
+          // Kolom kiri: back + toggle tema + batas + wisata (layout sama
+          // pins_page - kompas MapLibre di kanan atas).
           Positioned(
             top: MediaQuery.paddingOf(context).top + 8,
             left: 12,
             child: Column(
               children: [
                 IconButton(
-                  tooltip: AppLocalizations.of(context).commonBack,
+                  tooltip: l10n.commonBack,
                   onPressed: () =>
                       context.canPop() ? context.pop() : context.go('/explore'),
                   style: floatingOverlayIconButtonStyle(context),
@@ -666,8 +1072,8 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
                 const SizedBox(height: 8),
                 IconButton(
                   tooltip: Theme.of(context).brightness == Brightness.dark
-                      ? AppLocalizations.of(context).exploreMapToggleLight
-                      : AppLocalizations.of(context).exploreMapToggleDark,
+                      ? l10n.exploreMapToggleLight
+                      : l10n.exploreMapToggleDark,
                   onPressed: () => ref
                       .read(themeModeControllerProvider.notifier)
                       .toggle(Theme.of(context).brightness),
@@ -680,8 +1086,41 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                // ponytail: tombol gaya peta disembunyikan sementara (sheet
-                // basemap_picker_sheet.dart siap). Aktifkan lagi nanti.
+                IconButton(
+                  tooltip: _showKecBorders
+                      ? l10n.wilayahToggleBordersHide
+                      : l10n.wilayahToggleBordersShow,
+                  onPressed: _toggleKecBorders,
+                  style: floatingOverlayIconButtonStyle(context),
+                  // Ikon sama menu Eksplorasi (explore_icons/wilayah.svg).
+                  icon: Opacity(
+                    opacity: _showKecBorders ? 1 : 0.4,
+                    child: SvgPicture.asset(
+                      'assets/images/explore_icons/wilayah.svg',
+                      width: 22,
+                      height: 22,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                IconButton(
+                  tooltip: _showWisata
+                      ? l10n.wilayahToggleWisataHide
+                      : l10n.wilayahToggleWisataShow,
+                  onPressed: _toggleWisata,
+                  style: floatingOverlayIconButtonStyle(context),
+                  // Ikon sama menu Eksplorasi (explore_icons/wisata.svg).
+                  icon: Opacity(
+                    opacity: _showWisata ? 1 : 0.4,
+                    child: SvgPicture.asset(
+                      'assets/images/explore_icons/wisata.svg',
+                      width: 22,
+                      height: 22,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -730,6 +1169,7 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
                 ),
               ),
               onOpenSheet: _openDesaSheet,
+              onClearSelection: _clearSelection,
             ),
           ),
         ],
@@ -1189,6 +1629,7 @@ class _CompactPanel extends StatelessWidget {
     required this.selectedDesaId,
     required this.onOpenKecDetail,
     required this.onOpenSheet,
+    required this.onClearSelection,
   });
 
   final Region? selected;
@@ -1197,6 +1638,7 @@ class _CompactPanel extends StatelessWidget {
   final String? selectedDesaId;
   final void Function(Region kec) onOpenKecDetail;
   final VoidCallback onOpenSheet;
+  final VoidCallback onClearSelection;
 
   @override
   Widget build(BuildContext context) {
@@ -1226,29 +1668,49 @@ class _CompactPanel extends StatelessWidget {
                     ),
                   ),
                   const Gap(8),
-                  SmallButton(label: l10n.wilayahSearchVillageCta, onPress: onOpenSheet),
+                  SmallButton(
+                    label: l10n.wilayahSearchVillageCta,
+                    onPress: onOpenSheet,
+                  ),
                 ],
               )
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    selectedDesaId != null
-                        ? l10n.regionDesaTitle(
-                            desaOfSelected
-                                    .where((d) => d.slug == selectedDesaId)
-                                    .firstOrNull
-                                    ?.name ??
-                                selectedDesaId ??
-                                '',
-                          )
-                        : l10n.regionKecamatanTitle(kec.name),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.lg.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          selectedDesaId != null
+                              ? l10n.regionDesaTitle(
+                                  desaOfSelected
+                                          .where((d) => d.slug == selectedDesaId)
+                                          .firstOrNull
+                                          ?.name ??
+                                      selectedDesaId ??
+                                      '',
+                                )
+                              : l10n.regionKecamatanTitle(kec.name),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.lg.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.wilayahClearSelection,
+                        onPressed: onClearSelection,
+                        visualDensity: VisualDensity.compact,
+                        style: IconButton.styleFrom(
+                          foregroundColor: theme.colors.mutedForeground,
+                          minimumSize: const Size(36, 36),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        icon: const Icon(FLucideIcons.x, size: 18),
+                      ),
+                    ],
                   ),
                   const Gap(2),
                   Text(
@@ -1263,14 +1725,14 @@ class _CompactPanel extends StatelessWidget {
                   Row(
                     children: [
                       SmallButton(
-                        label: l10n.wilayahSeeArea,
-                        variant: FButtonVariant.primary,
-                        onPress: onOpenSheet,
+                        label: l10n.wilayahKecamatanProfile,
+                        onPress: () => onOpenKecDetail(kec),
                       ),
                       const Gap(8),
                       SmallButton(
-                        label: l10n.wilayahKecamatanProfile,
-                        onPress: () => onOpenKecDetail(kec),
+                        label: l10n.wilayahSeeArea,
+                        variant: FButtonVariant.primary,
+                        onPress: onOpenSheet,
                       ),
                     ],
                   ),
@@ -1512,6 +1974,119 @@ class _PlacesList extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Preview compact sebelum buka detail (tap pin wisata di peta).
+class _WisataPreviewSheet extends StatelessWidget {
+  const _WisataPreviewSheet({
+    required this.place,
+    required this.onOpenDetail,
+  });
+
+  static const _thumb = 72.0;
+
+  final Place place;
+  final VoidCallback onOpenDetail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    final cover = place.cover;
+    // Sama WilayahSheet: surface tema + radius, bukan transparan di atas peta.
+    final radius = BorderRadius.circular(16);
+
+    return SafeArea(
+      top: false,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: theme.colors.background,
+            borderRadius: radius,
+            border: Border.fromBorderSide(
+              BorderSide(color: theme.colors.border),
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SizedBox.square(
+                      dimension: _thumb,
+                      child: cover == null
+                          ? ColoredBox(
+                              color: theme.colors.muted,
+                              child: Icon(
+                                FLucideIcons.landmark,
+                                color: theme.colors.mutedForeground,
+                              ),
+                            )
+                          : CachedNetworkImageWithFallback(
+                              imageUrl:
+                                  displayImageUrl(cover.url, width: 200) ??
+                                  cover.url,
+                              fallbackUrl: cover.url,
+                              fit: BoxFit.cover,
+                            ),
+                    ),
+                  ),
+                  const Gap(12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          place.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.sm.copyWith(
+                            fontWeight: FontWeight.w600,
+                            height: 1.3,
+                            color: theme.colors.foreground,
+                          ),
+                        ),
+                        const Gap(6),
+                        Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: [
+                            FBadge(
+                              variant: FBadgeVariant.secondary,
+                              child: Text(l10n.placeTypeWisata),
+                            ),
+                            if (placeTypeLabel(l10n, place.type)
+                                case final type?)
+                              FBadge(
+                                variant: FBadgeVariant.secondary,
+                                child: Text(type),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(16),
+              FButton(
+                onPress: onOpenDetail,
+                child: Text(l10n.feedCtaSeePlace),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

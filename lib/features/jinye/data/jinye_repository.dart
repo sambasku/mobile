@@ -66,10 +66,13 @@ class JinyeRepository {
     bool hasPendingAudio = false,
     String? canvasColor,
     String? textColor,
+    String? askLemma,
   }) async {
+    final lemma = askLemma?.trim();
     final res = await _dio.post<Map<String, dynamic>>(
       _base,
       data: {
+        if (lemma != null && lemma.isNotEmpty) 'ask_lemma': lemma,
         'body': body.trim(),
         if (images.isNotEmpty)
           'images': [for (final i in images) i.toJson()],
@@ -88,6 +91,21 @@ class JinyeRepository {
       );
     }
     return JinyeItem.fromJson(data);
+  }
+
+  Future<JinyeAskPreview> previewAsk(String lemma) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '$_base/ask-preview',
+      queryParameters: {'lemma': lemma.trim()},
+    );
+    final data = res.data?['data'];
+    if (data is! Map<String, dynamic>) {
+      throw DioException(
+        requestOptions: res.requestOptions,
+        message: l10n.jinyeResponseIncomplete,
+      );
+    }
+    return JinyeAskPreview.fromJson(data);
   }
 
   Future<JinyeItem> attachAudio({
@@ -545,12 +563,14 @@ class JinyeRepository {
     String? parentId,
     String? stickerId,
     List<JinyeImageRef> images = const [],
+    bool asAnswer = false,
   }) async {
     final sid = stickerId?.trim();
     final res = await _dio.post<Map<String, dynamic>>(
       '$_base/$jinyeId/comments',
       data: {
         'body': body.trim(),
+        if (asAnswer) 'as_answer': true,
         if (parentId != null && parentId.isNotEmpty) 'parent_id': parentId,
         if (sid != null && sid.isNotEmpty) 'sticker_id': sid,
         if (images.isNotEmpty)

@@ -66,3 +66,21 @@ Future<bool> launchExternalUrl(Uri uri) async {
     return false;
   }
 }
+
+/// Buka https di in-app browser (Custom Tabs / SFSafariView).
+/// Gagal → fallback browser eksternal. Tetap sisip UTM.
+Future<bool> launchInAppBrowserUrl(Uri uri) async {
+  if (uri.scheme.toLowerCase() != 'https') return false;
+  final target = withSambaskuUtm(uri);
+  try {
+    final ok = await launchUrl(target, mode: LaunchMode.inAppBrowserView);
+    if (ok) return true;
+  } catch (_) {
+    // Lanjut fallback.
+  }
+  try {
+    return await launchUrl(target, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    return false;
+  }
+}

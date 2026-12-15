@@ -8,6 +8,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/report/content_report_api.dart';
@@ -537,7 +538,10 @@ class ChatPage extends HookConsumerWidget {
                         title: const SizedBox.shrink(),
                         suffix: FButton(
                           variant: FButtonVariant.destructive,
-                          onPress: () => Navigator.pop(sheetContext, true),
+                          onPress: () {
+                            AppHaptics.medium();
+                            Navigator.pop(sheetContext, true);
+                          },
                           child: Text(sheetL10n.chatDeleteAction),
                         ),
                       ),

@@ -8,6 +8,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/models/external_link.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/display_image_url.dart';
@@ -254,6 +255,7 @@ class _BodyState extends ConsumerState<_Body> {
     final usaha = widget.usaha;
     setState(() => _visitBusy = true);
     final mark = !usaha.viewerVisited;
+    if (mark) AppHaptics.medium();
     try {
       final repo = ref.read(usahaRepositoryProvider);
       await (mark ? repo.markVisit(usaha.id) : repo.unmarkVisit(usaha.id));

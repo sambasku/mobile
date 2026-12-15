@@ -8,6 +8,7 @@ import '../../core/router/route_definer.dart';
 import 'domain/entities/feed_activity_item.dart';
 import 'presentation/pages/announcement_detail_page.dart';
 import 'presentation/pages/pinned_announcements_page.dart';
+import 'presentation/pages/welcome_detail_page.dart';
 import 'presentation/providers/announcement_detail_provider.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -28,6 +29,17 @@ class ActivityRouter {
     name: 'ActivityRouter.pinnedAnnouncements',
   );
 
+  static const welcomeDetail = RouteDefiner(
+    path: '/welcome/:username',
+    name: 'ActivityRouter.welcomeDetail',
+  );
+
+  static String welcomeDetailPath(String username) =>
+      welcomeDetail.path.replaceFirst(
+        ':username',
+        Uri.encodeComponent(username),
+      );
+
   static final List<GoRoute> routes = [
     GoRoute(
       path: pinnedAnnouncements.path,
@@ -45,6 +57,15 @@ class ActivityRouter {
           return AnnouncementDetailPage(announcement: extra);
         }
         return AnnouncementDeepLinkPage(id: state.pathParameters['id'] ?? '');
+      },
+    ),
+    GoRoute(
+      path: welcomeDetail.path,
+      name: welcomeDetail.name,
+      parentNavigatorKey: AppRouter.rootNavigatorKey,
+      builder: (context, state) {
+        final username = state.pathParameters['username'] ?? '';
+        return WelcomeDetailPage(username: Uri.decodeComponent(username));
       },
     ),
   ];

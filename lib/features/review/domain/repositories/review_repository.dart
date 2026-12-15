@@ -40,4 +40,7 @@ abstract class ReviewRepository {
   Future<Either<ReviewFailure, Unit>> unskip(String id);
 
   Future<Either<ReviewFailure, Unit>> unverifyWord(String wordId);
+
+  /// Verifikasi satu makna (trust G1) - [POST /api/v1/admin/words/meanings/:id/verify].
+  Future<Either<ReviewFailure, Unit>> verifyMeaning(String meaningId);
 }

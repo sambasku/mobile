@@ -1,3 +1,5 @@
+import 'jinye_my_answer.dart';
+
 /// Wire Jinye (docs/api/56-api-jinye.md).
 class JinyeImageRef {
   const JinyeImageRef({
@@ -305,6 +307,9 @@ class JinyeItem {
     this.lemmaLinks = const [],
     this.reactionSummary,
     this.viewerCount,
+    this.myAnswer,
+    this.askLemma,
+    this.answers = const [],
     this.canvasColor,
     this.textColor,
   });
@@ -332,6 +337,9 @@ class JinyeItem {
   final List<JinyeLemmaLink> lemmaLinks;
   final JinyeReactionSummary? reactionSummary;
   final int? viewerCount;
+  final JinyeMyAnswer? myAnswer;
+  final String? askLemma;
+  final List<JinyeAskAnswer> answers;
   final String? canvasColor;
   final String? textColor;
 
@@ -403,6 +411,91 @@ class JinyeItem {
         return JinyeReactionSummary.fromJson(raw);
       }(),
       viewerCount: (json['viewer_count'] as num?)?.toInt(),
+      myAnswer: () {
+        final raw = json['my_answer'];
+        if (raw is! Map) return null;
+        final answer = JinyeMyAnswer.fromJson(Map<String, dynamic>.from(raw));
+        if (answer.count <= 0) return null;
+        return answer;
+      }(),
+      askLemma: () {
+        final raw = json['ask_lemma'];
+        if (raw is! String) return null;
+        final trimmed = raw.trim();
+        return trimmed.isEmpty ? null : trimmed;
+      }(),
+      answers: () {
+        final raw = json['answers'];
+        if (raw is! List) return const <JinyeAskAnswer>[];
+        return raw
+            .whereType<Map>()
+            .map((e) => JinyeAskAnswer.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+      }(),
+    );
+  }
+}
+
+class JinyeAskAnswer {
+  const JinyeAskAnswer({
+    required this.commentId,
+    required this.body,
+    required this.wordId,
+    required this.meaningId,
+    required this.verified,
+    required this.rejected,
+    this.displayName,
+    this.username,
+  });
+
+  final String commentId;
+  final String? displayName;
+  final String? username;
+  final String body;
+  final String wordId;
+  final String meaningId;
+  final bool verified;
+  final bool rejected;
+
+  String get label =>
+      (displayName != null && displayName!.trim().isNotEmpty)
+          ? displayName!.trim()
+          : (username ?? '');
+
+  factory JinyeAskAnswer.fromJson(Map<String, dynamic> json) {
+    final status = json['status'] as String? ?? '';
+    return JinyeAskAnswer(
+      commentId: json['comment_id'] as String? ?? '',
+      displayName: json['display_name'] as String?,
+      username: json['username'] as String?,
+      body: json['body'] as String? ?? '',
+      wordId: json['word_id'] as String? ?? '',
+      meaningId: json['meaning_id'] as String? ?? '',
+      verified: json['is_verified'] == true,
+      rejected: status == 'rejected',
+    );
+  }
+}
+
+class JinyeAskPreview {
+  const JinyeAskPreview({
+    required this.found,
+    required this.lemma,
+    this.meanings = const [],
+  });
+
+  final bool found;
+  final String lemma;
+  final List<String> meanings;
+
+  factory JinyeAskPreview.fromJson(Map<String, dynamic> json) {
+    final raw = json['meanings'];
+    return JinyeAskPreview(
+      found: json['found'] == true,
+      lemma: json['lemma'] as String? ?? '',
+      meanings: raw is List
+          ? raw.whereType<String>().where((m) => m.trim().isNotEmpty).toList()
+          : const [],
     );
   }
 }
@@ -471,6 +564,47 @@ class JinyePage {
   final String? nextCursor;
 }
 
+class JinyeCircleSlide {
+  const JinyeCircleSlide({
+    required this.jinyeId,
+    required this.createdAt,
+    required this.seen,
+  });
+
+  final String jinyeId;
+  final DateTime createdAt;
+  final bool seen;
+
+  factory JinyeCircleSlide.fromJson(Map<String, dynamic> json) {
+    return JinyeCircleSlide(
+      jinyeId: json['jinye_id'] as String,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      seen: json['seen'] == true,
+    );
+  }
+}
+
+List<JinyeCircleSlide> _circleSlidesFromJson(
+  Object? raw, {
+  required String? jinyeId,
+  required DateTime? createdAt,
+  required bool seen,
+}) {
+  if (raw is List) {
+    final slides = raw
+        .whereType<Map>()
+        .map((e) => JinyeCircleSlide.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    if (slides.isNotEmpty) return slides;
+  }
+  if (jinyeId != null && createdAt != null) {
+    return [
+      JinyeCircleSlide(jinyeId: jinyeId, createdAt: createdAt, seen: seen),
+    ];
+  }
+  return const [];
+}
+
 class JinyeCircleItem {
   const JinyeCircleItem({
     required this.userId,
@@ -481,6 +615,7 @@ class JinyeCircleItem {
     required this.createdAt,
     required this.thumbUrl,
     required this.seen,
+    this.slides = const [],
   });
 
   final String userId;
@@ -491,17 +626,27 @@ class JinyeCircleItem {
   final DateTime createdAt;
   final String? thumbUrl;
   final bool seen;
+  final List<JinyeCircleSlide> slides;
 
   factory JinyeCircleItem.fromJson(Map<String, dynamic> json) {
+    final createdAt = DateTime.parse(json['created_at'] as String);
+    final seen = json['seen'] == true;
+    final jinyeId = json['jinye_id'] as String;
     return JinyeCircleItem(
       userId: json['user_id'] as String,
       username: json['username'] as String?,
       displayName: json['display_name'] as String?,
       avatarUrl: json['avatar_url'] as String?,
-      jinyeId: json['jinye_id'] as String,
-      createdAt: DateTime.parse(json['created_at'] as String),
+      jinyeId: jinyeId,
+      createdAt: createdAt,
       thumbUrl: json['thumb_url'] as String?,
-      seen: json['seen'] == true,
+      seen: seen,
+      slides: _circleSlidesFromJson(
+        json['slides'],
+        jinyeId: jinyeId,
+        createdAt: createdAt,
+        seen: seen,
+      ),
     );
   }
 }
@@ -516,6 +661,7 @@ class JinyeCircleMe {
     required this.createdAt,
     required this.thumbUrl,
     required this.seen,
+    this.slides = const [],
   });
 
   final String userId;
@@ -526,19 +672,29 @@ class JinyeCircleMe {
   final DateTime? createdAt;
   final String? thumbUrl;
   final bool seen;
+  final List<JinyeCircleSlide> slides;
 
   factory JinyeCircleMe.fromJson(Map<String, dynamic> json) {
+    final createdAt = json['created_at'] != null
+        ? DateTime.tryParse(json['created_at'] as String)
+        : null;
+    final seen = json['seen'] == true;
+    final jinyeId = json['jinye_id'] as String?;
     return JinyeCircleMe(
       userId: json['user_id'] as String,
       username: json['username'] as String?,
       displayName: json['display_name'] as String?,
       avatarUrl: json['avatar_url'] as String?,
-      jinyeId: json['jinye_id'] as String?,
-      createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'] as String)
-          : null,
+      jinyeId: jinyeId,
+      createdAt: createdAt,
       thumbUrl: json['thumb_url'] as String?,
-      seen: json['seen'] == true,
+      seen: seen,
+      slides: _circleSlidesFromJson(
+        json['slides'],
+        jinyeId: jinyeId,
+        createdAt: createdAt,
+        seen: seen,
+      ),
     );
   }
 }
@@ -627,6 +783,7 @@ class JinyeComment {
     this.replies = const [],
     this.upvotes = 0,
     this.downvotes = 0,
+    this.answerVerified,
   });
 
   final String id;
@@ -649,6 +806,7 @@ class JinyeComment {
   final List<JinyeComment> replies;
   final int upvotes;
   final int downvotes;
+  final bool? answerVerified;
 
   bool get isPublished => status == 'published';
 
@@ -692,6 +850,9 @@ class JinyeComment {
           : const [],
       upvotes: (json['upvotes'] as num?)?.toInt() ?? 0,
       downvotes: (json['downvotes'] as num?)?.toInt() ?? 0,
+      answerVerified: json['answer_verified'] is bool
+          ? json['answer_verified'] as bool
+          : null,
     );
   }
 }

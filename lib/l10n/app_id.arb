@@ -272,6 +272,14 @@
   "@balehoSlideInternalCaption": {
     "description": "Keterangan singkat di atas grid slide 2 Baleho"
   },
+  "balehoSlideInternalBody": "Ini ruang pengumuman komunitas di SambasKu. Isinya pintasan dan info untuk warga, disusun komunitas atau admin.",
+  "@balehoSlideInternalBody": {
+    "description": "Isi bottom sheet info Ruang komunitas (slide 2 Baleho)"
+  },
+  "balehoSlideInternalInfoSemantics": "Info ruang komunitas",
+  "@balehoSlideInternalInfoSemantics": {
+    "description": "Label aksesibilitas tombol info caption Ruang komunitas"
+  },
   "balehoWeeklyLeaderboardTitle": "Peringkat Mingguan",
   "balehoWeeklyLeaderboardHeroSemantics": "Ilustrasi warga di podium peringkat mingguan",
   "@balehoWeeklyLeaderboardHeroSemantics": {
@@ -821,6 +829,18 @@
     "description": "Hint field body Baleho"
   },
   "balehoCtaLabel": "Teks tombol (opsional)",
+  "balehoFieldCharCount": "{current}/{max}",
+  "@balehoFieldCharCount": {
+    "description": "Counter karakter field form pesan Baleho (judul/body/CTA)",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "balehoActionKindLabel": "Saat diketuk buka",
   "@balehoActionKindLabel": {
     "description": "Caption chip jenis aksi"
@@ -3146,6 +3166,10 @@
   "reviewRepoSkipFailed": "Gagal melewati usulan",
   "reviewRepoRestoreFailed": "Gagal mengembalikan usulan",
   "reviewRepoUnverifyFailed": "Gagal mencabut verifikasi kata",
+  "reviewRepoVerifyMeaningFailed": "Gagal memverifikasi makna",
+  "@reviewRepoVerifyMeaningFailed": {
+    "description": "Fallback error saat POST verify makna dari detail lemma gagal"
+  },
   "reviewRepoDecisionSaveFailed": "Gagal menyimpan keputusan",
   "reviewRepoSearchMissLoadFailed": "Gagal memuat pencarian kosong",
   "reviewRepoSearchMissPublishFailed": "Gagal mengubah tayang",
@@ -4697,6 +4721,34 @@
   "@feedCtaHelpFill": {
     "description": "Ajakan mengisi kata yang belum ada"
   },
+  "feedCtaSeeWelcome": "Sapa",
+  "@feedCtaSeeWelcome": {
+    "description": "CTA tile feed welcome - buka thread sapaan"
+  },
+  "welcomeDetailTitle": "Sapaan",
+  "@welcomeDetailTitle": {
+    "description": "Judul halaman detail sapaan warga baru"
+  },
+  "welcomeDetailHint": "Tulis sapaan singkat buat warga yang baru bergabung.",
+  "@welcomeDetailHint": {
+    "description": "Petunjuk di atas thread sapaan"
+  },
+  "welcomeDetailLoadFailed": "Profil tidak bisa dimuat. Coba lagi ya.",
+  "@welcomeDetailLoadFailed": {
+    "description": "Error load header profil di detail sapaan"
+  },
+  "welcomeCommentsTitle": "Sapaan",
+  "@welcomeCommentsTitle": {
+    "description": "Judul daftar komentar sapaan welcome"
+  },
+  "welcomeCommentsEmpty": "Belum ada sapaan. Jadi yang pertama yuk.",
+  "@welcomeCommentsEmpty": {
+    "description": "Empty state thread sapaan"
+  },
+  "welcomeCommentHint": "Tulis sapaan...",
+  "@welcomeCommentHint": {
+    "description": "Hint composer sapaan welcome"
+  },
   "feedCtaSeeProfile": "Lihat profil",
   "@feedCtaSeeProfile": {
     "description": "Ajakan membuka profil"
@@ -5641,6 +5693,10 @@
   "notificationTypeDiscussionMention": "Sebutan diskusi",
   "@notificationTypeDiscussionMention": {
     "description": "Label UI M3 (notification/komentar/usulan/vote)"
+  },
+  "notificationTypeWelcomeComment": "Sapaan",
+  "@notificationTypeWelcomeComment": {
+    "description": "Label jenis notif sapaan welcome"
   },
   "notificationTypeJinyeComment": "Balasan Jinye",
   "@notificationTypeJinyeComment": {
@@ -7006,52 +7062,52 @@
   },
   "exploreCategoryEnsiklopedia": "Ensiklopedia",
   "exploreCategoryEnsiklopediaSubtitle": "Sejarah, kisah, karya, dan tradisi",
-  "petakateTitle": "Petakate",
-  "@petakateTitle": {
+  "tujumanTitle": "Tujuman",
+  "@tujumanTitle": {
     "description": "Nama game tebak kata harian di hub Permainan"
   },
-  "petakateListSubtitle": "Tebak kata Melayu Sambas hari ini",
-  "@petakateListSubtitle": {
-    "description": "Subtitle baris Petakate di daftar permainan"
+  "tujumanListSubtitle": "Tebak kata Melayu Sambas hari ini",
+  "@tujumanListSubtitle": {
+    "description": "Subtitle baris Tujuman di daftar permainan"
   },
-  "petakateTagline": "Isi petak, tebak kata hari ini.",
-  "@petakateTagline": {
-    "description": "Tagline layar Petakate"
+  "tujumanTagline": "Isi petak, tebak kata hari ini.",
+  "@tujumanTagline": {
+    "description": "Tagline layar Tujuman"
   },
-  "petakatePracticeTitle": "Latihan",
-  "@petakatePracticeTitle": {
-    "description": "Judul header mode latihan Petakate"
+  "tujumanPracticeTitle": "Latihan",
+  "@tujumanPracticeTitle": {
+    "description": "Judul header mode latihan Tujuman"
   },
-  "petakateClueLabel": "Petunjuk",
-  "@petakateClueLabel": {
+  "tujumanClueLabel": "Petunjuk",
+  "@tujumanClueLabel": {
     "description": "Label kartu petunjuk arti"
   },
-  "petakateClueSheetTitle": "Petunjuk",
-  "@petakateClueSheetTitle": {
-    "description": "Judul bottom sheet isi petunjuk Petakate"
+  "tujumanClueSheetTitle": "Petunjuk",
+  "@tujumanClueSheetTitle": {
+    "description": "Judul bottom sheet isi petunjuk Tujuman"
   },
-  "petakateClueOpenSemantics": "Lihat petunjuk lengkap",
-  "@petakateClueOpenSemantics": {
-    "description": "Semantics tap kartu petunjuk Petakate"
+  "tujumanClueOpenSemantics": "Lihat petunjuk lengkap",
+  "@tujumanClueOpenSemantics": {
+    "description": "Semantics tap kartu petunjuk Tujuman"
   },
-  "petakatePadBackspaceSemantics": "Hapus huruf",
-  "@petakatePadBackspaceSemantics": {
-    "description": "Semantics tombol backspace letter pad Petakate"
+  "tujumanPadBackspaceSemantics": "Hapus huruf",
+  "@tujumanPadBackspaceSemantics": {
+    "description": "Semantics tombol backspace letter pad Tujuman"
   },
-  "petakateGuessHint": "Tebak kata kamus",
-  "@petakateGuessHint": {
+  "tujumanGuessHint": "Tebak kata kamus",
+  "@tujumanGuessHint": {
     "description": "Placeholder input tebakan"
   },
-  "petakateSubmitCta": "Kirim tebakan",
-  "@petakateSubmitCta": {
+  "tujumanSubmitCta": "Kirim tebakan",
+  "@tujumanSubmitCta": {
     "description": "Tombol kirim tebakan di footer"
   },
-  "petakateSubmitting": "Mengirim...",
-  "@petakateSubmitting": {
+  "tujumanSubmitting": "Mengirim...",
+  "@tujumanSubmitting": {
     "description": "Label footer saat submit tebakan"
   },
-  "petakateLivesRemaining": "Sisa nyawa: {count}",
-  "@petakateLivesRemaining": {
+  "tujumanLivesRemaining": "Sisa nyawa: {count}",
+  "@tujumanLivesRemaining": {
     "description": "Teks sisa nyawa",
     "placeholders": {
       "count": {
@@ -7059,8 +7115,8 @@
       }
     }
   },
-  "petakateStreakLabel": "Streak: {count} hari",
-  "@petakateStreakLabel": {
+  "tujumanStreakLabel": "Streak: {count} hari",
+  "@tujumanStreakLabel": {
     "description": "Label streak lokal harian",
     "placeholders": {
       "count": {
@@ -7068,20 +7124,20 @@
       }
     }
   },
-  "petakateToastNotInDict": "Kata belum ada di kamus",
-  "@petakateToastNotInDict": {
+  "tujumanToastNotInDict": "Kata belum ada di kamus",
+  "@tujumanToastNotInDict": {
     "description": "Toast tebakan bukan lemma"
   },
-  "petakateToastWrongLength": "Panjang huruf tidak cocok",
-  "@petakateToastWrongLength": {
+  "tujumanToastWrongLength": "Panjang huruf tidak cocok",
+  "@tujumanToastWrongLength": {
     "description": "Toast panjang tebakan salah"
   },
-  "petakateToastAlreadyGuessed": "Kamu sudah pernah menebak kata itu",
-  "@petakateToastAlreadyGuessed": {
+  "tujumanToastAlreadyGuessed": "Kamu sudah pernah menebak kata itu",
+  "@tujumanToastAlreadyGuessed": {
     "description": "Toast duplikat tebakan"
   },
-  "petakateToastVariantOf": "Ini bentuk lain dari kata {lemma}",
-  "@petakateToastVariantOf": {
+  "tujumanToastVariantOf": "Ini bentuk lain dari kata {lemma}",
+  "@tujumanToastVariantOf": {
     "description": "Toast tebakan variant",
     "placeholders": {
       "lemma": {
@@ -7089,20 +7145,20 @@
       }
     }
   },
-  "petakateEmptyToday": "Puzzle hari ini belum tersedia. Coba lagi nanti ya.",
-  "@petakateEmptyToday": {
+  "tujumanEmptyToday": "Puzzle hari ini belum tersedia. Coba lagi nanti ya.",
+  "@tujumanEmptyToday": {
     "description": "Empty state when daily puzzle pool kosong"
   },
-  "petakateLoadFailed": "Gagal memuat Petakate",
-  "@petakateLoadFailed": {
+  "tujumanLoadFailed": "Gagal memuat Tujuman",
+  "@tujumanLoadFailed": {
     "description": "Pesan error muat puzzle"
   },
-  "petakateWinTitle": "Pas. Kata hari ini kebuka.",
-  "@petakateWinTitle": {
+  "tujumanWinTitle": "Pas. Kata hari ini kebuka.",
+  "@tujumanWinTitle": {
     "description": "Judul hasil menang"
   },
-  "petakateWinSubtitle": "Terbuka dalam {tries} tebakan",
-  "@petakateWinSubtitle": {
+  "tujumanWinSubtitle": "Terbuka dalam {tries} tebakan",
+  "@tujumanWinSubtitle": {
     "description": "Subjudul hasil menang",
     "placeholders": {
       "tries": {
@@ -7110,36 +7166,52 @@
       }
     }
   },
-  "petakateLoseTitle": "Nyawa habis",
-  "@petakateLoseTitle": {
+  "tujumanLoseTitle": "Nyawa habis",
+  "@tujumanLoseTitle": {
     "description": "Judul hasil kalah"
   },
-  "petakateLoseSubtitle": "Besok ada puzzle baru. Kamu masih bisa latihan.",
-  "@petakateLoseSubtitle": {
+  "tujumanLoseSubtitle": "Besok ada puzzle baru. Kamu masih bisa latihan.",
+  "@tujumanLoseSubtitle": {
     "description": "Subjudul hasil kalah"
   },
-  "petakateSolutionLabel": "Jawaban",
-  "@petakateSolutionLabel": {
+  "tujumanSolutionLabel": "Jawaban",
+  "@tujumanSolutionLabel": {
     "description": "Label lemma di kartu hasil"
   },
-  "petakateLearnWord": "Pelajari kata",
-  "@petakateLearnWord": {
+  "tujumanLearnWord": "Pelajari kata",
+  "@tujumanLearnWord": {
     "description": "CTA ke detail kata"
   },
-  "petakateLearnShort": "Pelajari",
-  "@petakateLearnShort": {
-    "description": "Label pendek footer hasil Petakate"
+  "tujumanLearnShort": "Pelajari",
+  "@tujumanLearnShort": {
+    "description": "Label pendek footer hasil Tujuman"
   },
-  "petakateShare": "Bagikan",
-  "@petakateShare": {
+  "tujumanShare": "Bagikan",
+  "@tujumanShare": {
     "description": "Tombol share emoji grid"
   },
-  "petakatePractice": "Latihan",
-  "@petakatePractice": {
+  "tujumanShareFeed": "Linimasa",
+  "@tujumanShareFeed": {
+    "description": "CTA bagikan kemenangan Tujuman ke feed dan profil"
+  },
+  "tujumanShareFeedBusy": "Mengirim...",
+  "@tujumanShareFeedBusy": {
+    "description": "Label CTA linimasa saat unggah gambar berjalan"
+  },
+  "tujumanShareFeedDone": "Sudah masuk linimasa",
+  "@tujumanShareFeedDone": {
+    "description": "Toast setelah share kemenangan Tujuman masuk feed"
+  },
+  "tujumanShareFeedFailed": "Gagal membagikan ke linimasa. Coba lagi.",
+  "@tujumanShareFeedFailed": {
+    "description": "Sheet error bila share kemenangan Tujuman gagal tanpa pesan API"
+  },
+  "tujumanPractice": "Latihan",
+  "@tujumanPractice": {
     "description": "Tombol masuk mode latihan dari hasil harian"
   },
-  "petakatePlayAgain": "Main lagi",
-  "@petakatePlayAgain": {
+  "tujumanPlayAgain": "Main lagi",
+  "@tujumanPlayAgain": {
     "description": "Tombol puzzle latihan baru"
   },
   "permainanEmptyTitle": "Belum ada permainan",
@@ -7664,6 +7736,22 @@
   "@exploreCategoryBejelujorSubtitle": {
     "description": "Subjudul kategori Bejelujor"
   },
+  "exploreCategoryDataStatistik": "Data & Statistik",
+  "@exploreCategoryDataStatistik": {
+    "description": "Judul ubin Data & Statistik di Eksplorasi (segera hadir)"
+  },
+  "exploreCategoryDataStatistikSubtitle": "Angka dan data tiap kecamatan",
+  "@exploreCategoryDataStatistikSubtitle": {
+    "description": "Subjudul halaman segera hadir Data & Statistik"
+  },
+  "exploreCategoryBekesah": "Bekesah",
+  "@exploreCategoryBekesah": {
+    "description": "Judul ubin Bekesah di Eksplorasi (segera hadir)"
+  },
+  "exploreCategoryBekesahSubtitle": "Legenda dan kisah di Sambas",
+  "@exploreCategoryBekesahSubtitle": {
+    "description": "Subjudul halaman segera hadir Bekesah"
+  },
   "bejelujorHubTitle": "Bejelujor",
   "@bejelujorHubTitle": {
     "description": "Judul hub daftar family tree"
@@ -7673,6 +7761,15 @@
     "description": "Label aksesibilitas gambar hero halaman Bejelujor"
   },
   "bejelujorEmptyTrees": "Belum ada silsilah. Buat yang pertama ya.",
+  "bejelujorHubRehydratedCount": "{count, plural, =1{1 silsilah online dipulihkan ke perangkat ini} other{{count} silsilah online dipulihkan ke perangkat ini}}",
+  "@bejelujorHubRehydratedCount": {
+    "description": "Toast setelah hub rehydrate tree online yang hilang dari cache lokal",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bejelujorTreeMeta": "Diperbarui {date} · {count, plural, =0{belum ada orang} =1{1 orang} other{{count} orang}}",
   "@bejelujorTreeMeta": {
     "description": "Subjudul item daftar silsilah: waktu update dan jumlah orang.",
@@ -7740,27 +7837,6 @@
         "type": "String"
       }
     }
-  },
-  "bejelujorShiftFocalAfterParentTitle": "Pindah fokus silsilah?",
-  "@bejelujorShiftFocalAfterParentTitle": {
-    "description": "Judul sheet setelah menambah orang tua ke anggota non-fokus"
-  },
-  "bejelujorShiftFocalAfterParentBody": "Kamu menambah orang tua untuk {person}. Pindah fokus ke {person} supaya cabang keluarganya tidak tumpuk di kanvas.",
-  "@bejelujorShiftFocalAfterParentBody": {
-    "description": "Isi sheet ajakan geser focal setelah tambah orang tua",
-    "placeholders": {
-      "person": {
-        "type": "String"
-      }
-    }
-  },
-  "bejelujorShiftFocalConfirm": "Pindah fokus",
-  "@bejelujorShiftFocalConfirm": {
-    "description": "Tombol konfirmasi geser focal ke anggota terkait"
-  },
-  "bejelujorKeepCurrentFocal": "Tetap di fokus sekarang",
-  "@bejelujorKeepCurrentFocal": {
-    "description": "Tombol tolak geser focal setelah tambah orang tua"
   },
   "bejelujorPedigreeCollapsedParents": "{count, plural, one{Ada 1 orang tua di fokus silsilah lain.} other{Ada {count} orang tua di fokus silsilah lain.}}",
   "@bejelujorPedigreeCollapsedParents": {
@@ -8174,6 +8250,10 @@
   "bejelujorMembersInviteNotForYou": "Undangan ini ditujukan ke akun lain.",
   "@bejelujorMembersInviteNotForYou": {
     "description": "Accept directed invite as wrong user"
+  },
+  "bejelujorMembersInviteLocalCollision": "Silsilah ini sudah ada di HP untuk akun lain. Login akun itu, atau terima undangan di perangkat lain.",
+  "@bejelujorMembersInviteLocalCollision": {
+    "description": "Accept invite when same tree id already cached under another local account"
   },
   "bejelujorMembersLoginRequired": "Login dulu untuk menerima undangan.",
   "bejelujorMembersAcceptTitle": "Terima undangan",
@@ -8850,6 +8930,10 @@
   "@bejelujorCanvasDeathLabel": {
     "description": "Label baris wafat di kartu kanvas silsilah"
   },
+  "bejelujorCanvasLongPressHint": "Tekan lama kartu untuk menambah kerabat.",
+  "@bejelujorCanvasLongPressHint": {
+    "description": "Toast sekali di kanvas: long press menambah relasi"
+  },
   "bejelujorCanvasAgeShort": "{age} th",
   "@bejelujorCanvasAgeShort": {
     "description": "Usia singkat di kartu kanvas, di kiri tanggal lahir",
@@ -8876,7 +8960,11 @@
     }
   },
   "exploreMapHeroTitle": "Jelajahi Sambas",
-  "exploreMapHeroBody": "Peta hidup Kabupaten Sambas - ketuk untuk membuka.",
+  "exploreMapHeroBody": "Ketuk untuk buka peta wilayah Kabupaten Sambas.",
+  "exploreMapHeroSemantics": "Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai",
+  "@exploreMapHeroSemantics": {
+    "description": "Semantics label CoverHero hub Eksplorasi (Jelajahi Sambas)"
+  },
   "exploreMapPosterTitle": "Peta Sambas",
   "exploreMapPosterOpen": "Ketuk untuk membuka peta interaktif.",
   "exploreMapPosterFailed": "Peta tidak bisa dimuat. Periksa jaringan lalu coba lagi.",
@@ -8918,12 +9006,252 @@
     }
   },
   "regionDesaComingSoon": "Profil desa ini sedang kami siapkan. Nanti kamu bisa lihat info lengkapnya di sini ya.",
-  "regionKecamatanComingSoon": "Info kecamatan ini sedang kami siapkan. Nanti kamu bisa lihat isinya di sini ya.",
+  "regionKecamatanComingSoon": "Tim kami sedang menyiapkan konten kecamatan agar menjadi sumber info yang lebih lengkap buat kamu.",
   "@regionKecamatanComingSoon": {
-    "description": "Teks halaman detail kecamatan saat konten belum tersedia"
+    "description": "Catatan di profil kecamatan di bawah tombol Wikipedia"
   },
   "regionAgendaDesa": "Agenda di Desa {name}",
   "@regionAgendaDesa": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "regionTabProfil": "Profil",
+  "@regionTabProfil": {
+    "description": "Tab profil di halaman detail kecamatan"
+  },
+  "regionTabStatistik": "Data & statistik",
+  "@regionTabStatistik": {
+    "description": "Tab statistik Open Data di halaman detail kecamatan"
+  },
+  "regionStatisticEmpty": "Belum ada statistik aktif untuk wilayah ini.",
+  "@regionStatisticEmpty": {
+    "description": "Empty state tab Statistik bila master enabled kosong"
+  },
+  "regionStatisticLoadError": "Statistik gagal dimuat. Coba buka lagi nanti ya.",
+  "@regionStatisticLoadError": {
+    "description": "Error load daftar statistik di profil kecamatan"
+  },
+  "regionStatisticLoadErrorTitle": "Gagal memuat statistik",
+  "@regionStatisticLoadErrorTitle": {
+    "description": "Judul panel error HTTP/detail statistik"
+  },
+  "regionStatisticUnavailable": "Statistik ini sedang tidak bisa ditampilkan.",
+  "@regionStatisticUnavailable": {
+    "description": "Fallback generik detail statistik disabled"
+  },
+  "regionStatisticUnavailableTitle": "Statistik tidak tersedia",
+  "@regionStatisticUnavailableTitle": {
+    "description": "Judul panel detail statistik disabled generik"
+  },
+  "regionStatisticUpstreamDownTitle": "Sumber data sedang bermasalah",
+  "@regionStatisticUpstreamDownTitle": {
+    "description": "Judul bila reason UPSTREAM_DOWN"
+  },
+  "regionStatisticUpstreamDownBody": "Penyedia data tidak merespons dengan baik. Coba lagi sebentar ya.",
+  "@regionStatisticUpstreamDownBody": {
+    "description": "Isi bila Open Data / upstream down"
+  },
+  "regionStatisticContractBrokenTitle": "Data sumber belum cocok",
+  "@regionStatisticContractBrokenTitle": {
+    "description": "Judul bila reason CONTRACT_BROKEN / envelope invalid"
+  },
+  "regionStatisticContractBrokenBody": "Isi dari penyedia data tidak sesuai yang diharapkan app. Coba lagi nanti ya.",
+  "@regionStatisticContractBrokenBody": {
+    "description": "Isi bila kontrak/envelope/AST probe gagal"
+  },
+  "regionStatisticRetry": "Coba lagi",
+  "@regionStatisticRetry": {
+    "description": "Tombol retry load detail statistik"
+  },
+  "regionStatisticChartUnsupportedBadge": "Belum didukung",
+  "@regionStatisticChartUnsupportedBadge": {
+    "description": "Badge di halaman detail bila chart_type belum ada renderer"
+  },
+  "regionStatisticChartUnsupportedTitle": "Tampilan chart belum siap",
+  "@regionStatisticChartUnsupportedTitle": {
+    "description": "Judul empty state chart type belum didukung di mobile"
+  },
+  "regionStatisticChartUnsupportedBody": "Jenis chart \"{chartType}\" belum bisa digambar di app. Data sumber tetap ada; coba lagi setelah update ya.",
+  "@regionStatisticChartUnsupportedBody": {
+    "description": "Isi empty state chart type belum didukung",
+    "placeholders": {
+      "chartType": { "type": "String" }
+    }
+  },
+  "regionStatisticChartUnsupportedHint": "Sementara kamu masih bisa buka sumber data lewat kredit di bawah, kalau ada.",
+  "@regionStatisticChartUnsupportedHint": {
+    "description": "Petunjuk tambahan empty state chart unsupported"
+  },
+  "regionStatisticJoinEmptyTitle": "Data untuk kecamatan ini kosong",
+  "@regionStatisticJoinEmptyTitle": {
+    "description": "Judul bila AST join tidak menemukan baris / kontrak gagal"
+  },
+  "regionStatisticJoinEmptyBody": "Chart tidak bisa disusun dari data yang ada. Coba kecamatan lain atau cek lagi nanti ya.",
+  "@regionStatisticJoinEmptyBody": {
+    "description": "Isi bila model chart null meski tipe didukung"
+  },
+  "regionStatisticCredit": "{name}",
+  "@regionStatisticCredit": {
+    "description": "Nama provider di dalam kartu kredit (tanpa prefix Sumber)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "regionStatisticSourceLabel": "Sumber",
+  "@regionStatisticSourceLabel": {
+    "description": "Label di atas kartu provider statistik"
+  },
+  "regionStatisticSourceSheetBody": "Data diambil dari penyedia ini. Kamu bisa buka situsnya di browser dalam aplikasi.",
+  "@regionStatisticSourceSheetBody": {
+    "description": "Isi bottom sheet saat tap chip sumber statistik"
+  },
+  "regionStatisticSelectedAxis": "{xLabel} {value}",
+  "@regionStatisticSelectedAxis": {
+    "description": "Header container nilai yang di-tap di chart statistik",
+    "placeholders": {
+      "xLabel": { "type": "String" },
+      "value": { "type": "String" }
+    }
+  },
+  "regionStatisticTapHint": "Tap chart untuk ganti {xLabel}",
+  "@regionStatisticTapHint": {
+    "description": "Petunjuk tap chart statistik (line / bar)",
+    "placeholders": {
+      "xLabel": { "type": "String" }
+    }
+  },
+  "regionStatisticChartHScrollSemantics": "Chart bisa digeser ke kiri dan kanan. Dibuka di data terbaru.",
+  "@regionStatisticChartHScrollSemantics": {
+    "description": "Semantics H-scroll chart statistik (line / bar vertikal)"
+  },
+  "regionStatisticPieYearHint": "Pilih {xLabel}, lalu tap potongan pie",
+  "@regionStatisticPieYearHint": {
+    "description": "Petunjuk pie multi-tahun di chart statistik",
+    "placeholders": {
+      "xLabel": { "type": "String" }
+    }
+  },
+  "regionStatisticPieTotal": "Total",
+  "@regionStatisticPieTotal": {
+    "description": "Baris total di panel nilai pie statistik"
+  },
+  "regionStatisticChartTypeLine": "Garis",
+  "@regionStatisticChartTypeLine": {
+    "description": "Label manusiawi chart_type line di list / multi-view"
+  },
+  "regionStatisticChartTypeBarVertical": "Vertikal Bar",
+  "@regionStatisticChartTypeBarVertical": {
+    "description": "Label manusiawi chart_type bar_vertical"
+  },
+  "regionStatisticChartTypeBarHorizontal": "Horizontal Bar",
+  "@regionStatisticChartTypeBarHorizontal": {
+    "description": "Label manusiawi chart_type bar_horizontal"
+  },
+  "regionStatisticChartTypePie": "Lingkaran",
+  "@regionStatisticChartTypePie": {
+    "description": "Label manusiawi chart_type pie"
+  },
+  "regionStatisticChartTypeTable": "Tabel",
+  "@regionStatisticChartTypeTable": {
+    "description": "Label multi-view tabel (bukan chart_type API)"
+  },
+  "regionStatisticTableAxisColumn": "{xLabel}",
+  "@regionStatisticTableAxisColumn": {
+    "description": "Header kolom sumbu X di tabel statistik",
+    "placeholders": {
+      "xLabel": { "type": "String" }
+    }
+  },
+  "regionStatisticCompareCta": "Bandingkan dengan kecamatan lain",
+  "@regionStatisticCompareCta": {
+    "description": "CTA buka sheet pilih kecamatan pembanding"
+  },
+  "regionStatisticCompareChangeCount": "Ubah pembanding ({count})",
+  "@regionStatisticCompareChangeCount": {
+    "description": "CTA ubah daftar kecamatan pembanding",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "regionStatisticCompareClear": "Hapus semua pembanding",
+  "@regionStatisticCompareClear": {
+    "description": "Hapus semua kecamatan pembanding"
+  },
+  "regionStatisticCompareSheetTitle": "Pilih kecamatan pembanding",
+  "@regionStatisticCompareSheetTitle": {
+    "description": "Judul bottom sheet pilih kecamatan banding"
+  },
+  "regionStatisticCompareSheetHint": "Bisa pilih sampai {max} kecamatan. Chart digabung dalam satu tampilan.",
+  "@regionStatisticCompareSheetHint": {
+    "description": "Petunjuk multi-select pembanding (overlay)",
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "regionStatisticCompareOverlayHint": "Nilai digabung dalam satu chart. Legend: kecamatan · seri.",
+  "@regionStatisticCompareOverlayHint": {
+    "description": "Petunjuk di bawah CTA saat overlay banding aktif"
+  },
+  "regionStatisticCompareApply": "Terapkan",
+  "@regionStatisticCompareApply": {
+    "description": "Tombol konfirmasi pilihan multi kecamatan"
+  },
+  "regionStatisticCompareHeading": "Pembanding: {name}",
+  "@regionStatisticCompareHeading": {
+    "description": "Judul blok chart kecamatan pembanding",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "regionStatisticCompareEmpty": "Chart pembanding tidak bisa disusun untuk kecamatan ini.",
+  "@regionStatisticCompareEmpty": {
+    "description": "Join kosong saat bandingkan statistik"
+  },
+  "regionStatisticComparePickSemantics": "Pilih {name} sebagai pembanding",
+  "@regionStatisticComparePickSemantics": {
+    "description": "Semantics item kecamatan di sheet banding",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "regionStatisticCompareMaxToast": "Maksimal {max} kecamatan untuk dibanding.",
+  "@regionStatisticCompareMaxToast": {
+    "description": "Toast saat user melewati batas multi-compare",
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "regionStatisticTapPanelCollapse": "Sembunyikan ringkasan nilai",
+  "@regionStatisticTapPanelCollapse": {
+    "description": "Semantics: lipat panel nilai tap chart statistik"
+  },
+  "regionStatisticTapPanelExpand": "Tampilkan ringkasan nilai",
+  "@regionStatisticTapPanelExpand": {
+    "description": "Semantics: buka panel nilai tap chart statistik"
+  },
+  "regionStatisticListItemSemantics": "Buka statistik {title}",
+  "@regionStatisticListItemSemantics": {
+    "description": "Semantics label item list statistik wilayah",
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "regionWikipediaButton": "Baca di Wikipedia",
+  "@regionWikipediaButton": {
+    "description": "Tombol buka Wikipedia langsung di in-app browser (profil kecamatan/desa)"
+  },
+  "regionWikipediaSheetTitle": "Wikipedia",
+  "@regionWikipediaSheetTitle": {
+    "description": "Judul bottom sheet Wikipedia wilayah"
+  },
+  "regionWikipediaSheetBody": "Baca halaman Wikipedia tentang {name}. Dibuka di browser dalam aplikasi.",
+  "@regionWikipediaSheetBody": {
+    "description": "Isi bottom sheet Wikipedia wilayah",
     "placeholders": {
       "name": {
         "type": "String"
@@ -9281,6 +9609,26 @@
   "placeFormSubmitPhoto": "Kirim foto",
   "wilayahTapKecamatan": "Ketuk area kecamatan",
   "wilayahTapKecamatanHint": "Ketuk salah satu area kecamatan untuk melihat desa di dalamnya.",
+  "wilayahClearSelection": "Batalkan pilihan",
+  "@wilayahClearSelection": {
+    "description": "Tooltip/tombol batal seleksi kecamatan di kartu floating Wilayah"
+  },
+  "wilayahToggleBordersHide": "Sembunyikan batas kecamatan",
+  "@wilayahToggleBordersHide": {
+    "description": "Tooltip tombol saat garis batas kecamatan sedang tampil"
+  },
+  "wilayahToggleBordersShow": "Tampilkan batas kecamatan",
+  "@wilayahToggleBordersShow": {
+    "description": "Tooltip tombol saat garis batas kecamatan disembunyikan"
+  },
+  "wilayahToggleWisataHide": "Sembunyikan pin wisata",
+  "@wilayahToggleWisataHide": {
+    "description": "Tooltip tombol saat pin wisata sedang tampil di peta"
+  },
+  "wilayahToggleWisataShow": "Tampilkan pin wisata",
+  "@wilayahToggleWisataShow": {
+    "description": "Tooltip tombol saat pin wisata belum tampil di peta"
+  },
   "wilayahSearchVillageHint": "Cari desa...",
   "wilayahDesaCount": "{count} desa",
   "@wilayahDesaCount": {
@@ -9313,7 +9661,7 @@
   "wilayahLoadingVillageList": "Memuat daftar desa...",
   "wilayahSearchVillageCta": "Cari desa",
   "wilayahSeeArea": "Lihat area",
-  "wilayahKecamatanProfile": "Lihat Kecamatan",
+  "wilayahKecamatanProfile": "Profil Kecamatan",
   "wilayahScrollDown": "Gulir ke bawah",
   "exploreUploadImageFailed": "Unggah foto gagal",
   "exploreSubmitFailed": "Gagal mengirim. Coba lagi ya.",
@@ -11887,7 +12235,7 @@
   "@jinyeCreateSubmitting": {
     "description": "CTA busy kirim Jinye"
   },
-  "jinyeCreateSuccess": "Jinye kamu sudah tayang",
+  "jinyeCreateSuccess": "Jimu sudah tayang",
   "@jinyeCreateSuccess": {
     "description": "Toast sukses create Jinye"
   },
@@ -11956,6 +12304,124 @@
   "jinyeDetailTitle": "Jinye",
   "@jinyeDetailTitle": {
     "description": "Judul halaman detail Jinye"
+  },
+  "jinyeAskAnsweredOnePending": "Kamu sudah menjawab, dan sudah masuk antrian voting warga",
+  "@jinyeAskAnsweredOnePending": {
+    "description": "Banner satu jawaban Jinye yang masih di Periksa Kata"
+  },
+  "jinyeAskAnsweredOneVerified": "Kamu sudah menjawab, dan sudah masuk antrian voting warga",
+  "@jinyeAskAnsweredOneVerified": {
+    "description": "Banner satu jawaban Jinye yang sudah terverifikasi"
+  },
+  "jinyeAskAnsweredOneRejected": "Kamu sudah menjawab, dan sudah masuk antrian voting warga",
+  "@jinyeAskAnsweredOneRejected": {
+    "description": "Banner satu jawaban Jinye yang ditolak"
+  },
+  "jinyeAskAnsweredAllPending": "Kamu sudah menjawab {count} kali. Semuanya menunggu pengecekan.",
+  "@jinyeAskAnsweredAllPending": {
+    "description": "Banner beberapa jawaban Jinye, semua masih dicek",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jinyeAskAnsweredAllVerified": "Kamu sudah menjawab {count} kali. Semuanya sudah terverifikasi.",
+  "@jinyeAskAnsweredAllVerified": {
+    "description": "Banner beberapa jawaban Jinye, semua terverifikasi",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jinyeAskAnsweredAllRejected": "Kamu sudah menjawab {count} kali. Semuanya tidak dipakai.",
+  "@jinyeAskAnsweredAllRejected": {
+    "description": "Banner beberapa jawaban Jinye, semua ditolak",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jinyeAskAnsweredMany": "Kamu sudah menjawab {count} kali. {detail}.",
+  "@jinyeAskAnsweredMany": {
+    "description": "Banner jawaban Jinye dengan status campuran",
+    "placeholders": {
+      "count": { "type": "int" },
+      "detail": { "type": "String" }
+    }
+  },
+  "jinyeAskAnsweredVerifiedPart": "{count} terverifikasi",
+  "@jinyeAskAnsweredVerifiedPart": {
+    "description": "Potongan hitungan jawaban terverifikasi",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jinyeAskAnsweredPendingPart": "{count} menunggu pengecekan",
+  "@jinyeAskAnsweredPendingPart": {
+    "description": "Potongan hitungan jawaban yang masih dicek",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jinyeAskMode": "Tanya arti",
+  "@jinyeAskMode": {
+    "description": "Tombol mode tanya arti satu lemma Sambas"
+  },
+  "jinyeAskModeHint": "Tulis kosakata sambas",
+  "@jinyeAskModeHint": {
+    "description": "Hint field lemma di mode tanya arti"
+  },
+  "jinyeAskModeActiveHint": "Ini akan aktif pada mode bertanya.",
+  "@jinyeAskModeActiveHint": {
+    "description": "Alert di layar buat Jinye saat mode tanya arti menyala"
+  },
+  "jinyeAskQuestion": "Apa artinya?",
+  "@jinyeAskQuestion": {
+    "description": "Pertanyaan di kartu tanya arti bila nama penanya kosong"
+  },
+  "jinyeAskPrompt": "Nak betanyak, ape ratinye",
+  "@jinyeAskPrompt": {
+    "description": "Lead kartu tanya arti, di atas lemma berkutip. Tanpa nama penanya."
+  },
+  "jinyeAskPromptAnon": "Nak betanyak, ape ratinye",
+  "@jinyeAskPromptAnon": {
+    "description": "Lead kartu tanya arti. Sama dengan jinyeAskPrompt, nama tidak ditulis."
+  },
+  "jinyeAskPreviewMissing": "Belum ada di kamus.",
+  "@jinyeAskPreviewMissing": {
+    "description": "Pratinjau lemma SBS yang belum published atau rejected"
+  },
+  "jinyeAskPreviewFound": "Sudah ada di kamus.",
+  "@jinyeAskPreviewFound": {
+    "description": "Pratinjau lemma SBS yang sudah ada"
+  },
+  "jinyeAskAnswerCta": "Jawab arti (Bahasa Indonesia)",
+  "@jinyeAskAnswerCta": {
+    "description": "Tombol kirim jawaban arti, masuk kamus"
+  },
+  "jinyeAskCommentCta": "Komentar",
+  "@jinyeAskCommentCta": {
+    "description": "Tombol kirim komentar tanpa masuk kamus"
+  },
+  "jinyeAskAnswerHint": "Tulis artinya dalam Bahasa Indonesia",
+  "@jinyeAskAnswerHint": {
+    "description": "Hint field jawaban arti"
+  },
+  "jinyeAskAnswerPending": "Menunggu pengecekan",
+  "@jinyeAskAnswerPending": {
+    "description": "Status jawaban yang masih di Periksa Kata"
+  },
+  "jinyeAskAnswerVerified": "Sudah terverifikasi",
+  "@jinyeAskAnswerVerified": {
+    "description": "Status jawaban yang sudah terverifikasi"
+  },
+  "jinyeAskAnswerRejected": "Tidak dipakai",
+  "@jinyeAskAnswerRejected": {
+    "description": "Status jawaban yang ditolak"
+  },
+  "jinyeAskAnsweredRejectedPart": "{count} tidak dipakai",
+  "@jinyeAskAnsweredRejectedPart": {
+    "description": "Potongan hitungan jawaban yang ditolak",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
   },
   "jinyeCircleHeading": "Jinye biak",
   "@jinyeCircleHeading": {
@@ -14415,6 +14881,14 @@
   "feedbackThanks": "Terima kasih, masukan kamu sudah kami terima",
   "@feedbackThanks": {
     "description": "Toast sukses setelah kirim kritik dan saran"
+  },
+  "feedKindTujuman": "Tujuman",
+  "@feedKindTujuman": {
+    "description": "Label jenis aktivitas share kemenangan Tujuman"
+  },
+  "feedCtaPlayTujuman": "Main Tujuman",
+  "@feedCtaPlayTujuman": {
+    "description": "CTA tile feed untuk membuka Tujuman"
   },
   "feedKindBejelujor": "Silsilah",
   "@feedKindBejelujor": {

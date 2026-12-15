@@ -23,6 +23,7 @@ import '../../../entertainment/entertainment_router.dart';
 import '../../../explore/explore_router.dart';
 import '../../../event/event_router.dart';
 import '../../../jinye/jinye_router.dart';
+import '../../../tujuman/tujuman_router.dart';
 import '../../../layanan/layanan_router.dart';
 import '../../../review/domain/review_access.dart';
 import '../../../review/presentation/utils/open_pending_word_review.dart';
@@ -61,15 +62,10 @@ class ActivityFeedTile extends ConsumerWidget {
     final subtitle = item.subtitle?.trim();
     final previewUrl = item.previewImageUrl?.trim();
     final hasImagePreview = previewUrl != null && previewUrl.isNotEmpty;
+    final wideGrid = item.kind == FeedActivityKind.tujuman && hasImagePreview;
     final showInlineAudioChip = feedShowsInlineAudioChip(item);
     final showAudioThumb = feedShowsAudioThumb(item);
     const thumbSize = 72.0;
-    final contextMeta = [
-      ?kindLabel,
-      if (subtitle != null && subtitle.isNotEmpty) subtitle,
-      if (hasImagePreview && (item.previewImageCount ?? 0) > 1)
-        l10n.discussionFeedPhotos(item.previewImageCount!),
-    ].join(' · ');
 
     /// #166 / #179: usulan kata baru pending. Verifikator buka sesi
     /// Setujui/Tolak untuk kontribusi itu (bukan antrean yang sering kosong).
@@ -90,6 +86,25 @@ class ActivityFeedTile extends ConsumerWidget {
         } &&
         showCta &&
         (path != null || opensPendingReview);
+    final ctaText = showCtaLabel
+        ? _ctaLabel(
+            item.kind,
+            l10n,
+            pendingReview: isPendingSubmission && canReview,
+          )
+        : null;
+    // "Jinye" + "Lihat Jinye" dobel. Sembunyikan kind di kiri bila CTA
+    // sudah menyebut jenis yang sama. Profil sendiri (tanpa CTA) tetap.
+    final kindRepeatsCta =
+        kindLabel != null &&
+        ctaText != null &&
+        ctaText.toLowerCase().contains(kindLabel.toLowerCase());
+    final contextMeta = [
+      if (!kindRepeatsCta) ?kindLabel,
+      if (subtitle != null && subtitle.isNotEmpty) subtitle,
+      if (hasImagePreview && (item.previewImageCount ?? 0) > 1)
+        l10n.discussionFeedPhotos(item.previewImageCount!),
+    ].join(' · ');
     final rawBodyText = item.kind == FeedActivityKind.jinye
         ? stripJinyeFeedPrefix(item.body)
         : item.body;
@@ -97,182 +112,211 @@ class ActivityFeedTile extends ConsumerWidget {
         ? l10n.feedBodyAudioOnly
         : rawBodyText;
 
-    final content = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // Avatar 40 + Gap 12: indent meta/CTA supaya sejajar teks, bukan avatar.
+    // Meta+CTA di BAWAH baris thumb supaya lebar penuh - bila di dalam
+    // Expanded sebelah thumb, CTA "Lihat …" menjorok ~84px ke kiri vs item
+    // tanpa foto (thumb 72 + Gap 12).
+    const leadingInset = 40.0 + 12.0;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GestureDetector(
-          behavior: HitTestBehavior.deferToChild,
-          onTap: canOpenProfile
-              ? () => UserProfileRouter.open(context, item.actor!.username!)
-              : null,
-          child: ActivityKindAvatar(
-            kind: item.kind,
-            imageUrl: item.actor?.avatarUrl,
-            name: actorLabel,
-            username: item.actor?.username,
-            size: 40,
-          ),
-        ),
-        const Gap(12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.deferToChild,
+              onTap: canOpenProfile
+                  ? () => UserProfileRouter.open(context, item.actor!.username!)
+                  : null,
+              child: ActivityKindAvatar(
+                kind: item.kind,
+                imageUrl: item.actor?.avatarUrl,
+                name: actorLabel,
+                username: item.actor?.username,
+                size: 40,
+              ),
+            ),
+            const Gap(12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Flexible(
-                    // Align longgar: hit nama = teks+badge, bukan full Flexible.
-                    child: Align(
+                  Row(
+                    children: [
+                      Flexible(
+                        // Align longgar: hit nama = teks+badge, bukan full Flexible.
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: PublicAccountName(
+                            label: actorLabel,
+                            isVerifier: item.actor?.isVerifier ?? false,
+                            isSponsor: item.actor?.isSponsor ?? false,
+                            sponsorTier: item.actor?.sponsorTier,
+                            displayedRoleBadge: item.actor?.displayedRoleBadge,
+                            onTap: canOpenProfile
+                                ? () => UserProfileRouter.open(
+                                    context,
+                                    item.actor!.username!,
+                                  )
+                                : null,
+                            style: theme.typography.body.sm.copyWith(
+                              fontWeight: FontWeight.w700,
+                              height: 1.25,
+                              color: canOpenProfile
+                                  ? theme.colors.primary
+                                  : theme.colors.foreground,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (dateLabel.isNotEmpty) ...[
+                        const Gap(8),
+                        Text(
+                          dateLabel,
+                          style: theme.typography.body.xs.copyWith(
+                            color: theme.colors.mutedForeground,
+                            height: 1.25,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (canOpenProfile)
+                    Align(
                       alignment: Alignment.centerLeft,
-                      child: PublicAccountName(
-                        label: actorLabel,
-                        isVerifier: item.actor?.isVerifier ?? false,
-                        isSponsor: item.actor?.isSponsor ?? false,
-                        sponsorTier: item.actor?.sponsorTier,
-                        displayedRoleBadge: item.actor?.displayedRoleBadge,
-                        onTap: canOpenProfile
-                            ? () => UserProfileRouter.open(
-                                context,
-                                item.actor!.username!,
-                              )
-                            : null,
-                        style: theme.typography.body.sm.copyWith(
-                          fontWeight: FontWeight.w700,
-                          height: 1.25,
-                          color: canOpenProfile
-                              ? theme.colors.primary
-                              : theme.colors.foreground,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.deferToChild,
+                        onTap: () => UserProfileRouter.open(
+                          context,
+                          item.actor!.username!,
+                        ),
+                        child: Text(
+                          '@${item.actor!.username}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.xs.copyWith(
+                            color: theme.colors.mutedForeground,
+                            fontWeight: FontWeight.w500,
+                            height: 1.25,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (dateLabel.isNotEmpty) ...[
-                    const Gap(8),
-                    Text(
-                      dateLabel,
-                      style: theme.typography.body.xs.copyWith(
-                        color: theme.colors.mutedForeground,
-                        height: 1.25,
+                  if (showInlineAudioChip) ...[
+                    const Gap(4),
+                    FeedAudioChip(
+                      label: l10n.feedBodyAudioOnly,
+                      durationMs: item.previewAudioDurationMs,
+                    ),
+                  ] else if (bodyText.isNotEmpty) ...[
+                    const Gap(4),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          // Komentar/diskusi = teks bebas user; kutipannya bukan lemma.
+                          for (final (text, lemma) in switch (item.kind) {
+                            FeedActivityKind.comment ||
+                            FeedActivityKind.discussion ||
+                            FeedActivityKind.pantun ||
+                            FeedActivityKind.jinye ||
+                            FeedActivityKind.karya => [(bodyText, false)],
+                            _ => splitQuotedLemma(bodyText),
+                          })
+                            TextSpan(
+                              text: text,
+                              style: lemma
+                                  ? const TextStyle(fontWeight: FontWeight.w700)
+                                  : null,
+                            ),
+                        ],
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.sm.copyWith(
+                        height: 1.35,
+                        color: theme.colors.foreground,
                       ),
                     ),
                   ],
                 ],
               ),
-              if (canOpenProfile)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.deferToChild,
-                    onTap: () =>
-                        UserProfileRouter.open(context, item.actor!.username!),
-                    child: Text(
-                      '@${item.actor!.username}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.xs.copyWith(
-                        color: theme.colors.mutedForeground,
-                        fontWeight: FontWeight.w500,
-                        height: 1.25,
-                      ),
-                    ),
+            ),
+            if (hasImagePreview && !wideGrid) ...[
+              const Gap(12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(
+                  width: thumbSize,
+                  height: thumbSize,
+                  child: CachedNetworkImageWithFallback(
+                    imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
+                    fit: BoxFit.cover,
+                    expand: false,
                   ),
                 ),
-              if (showInlineAudioChip) ...[
-                const Gap(4),
-                FeedAudioChip(
-                  label: l10n.feedBodyAudioOnly,
-                  durationMs: item.previewAudioDurationMs,
-                ),
-              ] else if (bodyText.isNotEmpty) ...[
-                const Gap(4),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      // Komentar/diskusi = teks bebas user; kutipannya bukan lemma.
-                      for (final (text, lemma) in switch (item.kind) {
-                        FeedActivityKind.comment ||
-                        FeedActivityKind.discussion ||
-                        FeedActivityKind.pantun ||
-                        FeedActivityKind.jinye ||
-                        FeedActivityKind.karya => [(bodyText, false)],
-                        _ => splitQuotedLemma(bodyText),
-                      })
-                        TextSpan(
-                          text: text,
-                          style: lemma
-                              ? const TextStyle(fontWeight: FontWeight.w700)
-                              : null,
-                        ),
-                    ],
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.body.sm.copyWith(
-                    height: 1.35,
-                    color: theme.colors.foreground,
-                  ),
-                ),
-              ],
-              if (contextMeta.isNotEmpty || path != null) ...[
-                const Gap(4),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        contextMeta,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.typography.body.xs.copyWith(
-                          color: theme.colors.mutedForeground,
-                          height: 1.25,
-                        ),
-                      ),
-                    ),
-                    // CTA hanya label; tap ditangani InkWell baris (tujuan sama).
-                    // Sengaja muted: fokus visual tetap di lemma, bukan CTA.
-                    if (showCtaLabel) ...[
-                      const Gap(8),
-                      Text(
-                        _ctaLabel(
-                          item.kind,
-                          l10n,
-                          pendingReview: isPendingSubmission && canReview,
-                        ),
-                        style: theme.typography.body.xs.copyWith(
-                          color: theme.colors.mutedForeground,
-                          fontWeight: FontWeight.w500,
-                          height: 1.25,
-                        ),
-                      ),
-                      Icon(
-                        FLucideIcons.chevronRight,
-                        size: 14,
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ],
-                  ],
-                ),
-              ],
+              ),
+            ] else if (showAudioThumb) ...[
+              const Gap(12),
+              FeedAudioThumb(semanticsLabel: l10n.feedAudioPreviewSemantics),
             ],
-          ),
+          ],
         ),
-        if (hasImagePreview) ...[
-          const Gap(12),
+        if (wideGrid) ...[
+          const Gap(8),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              width: thumbSize,
-              height: thumbSize,
-              child: CachedNetworkImageWithFallback(
-                imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
-                fit: BoxFit.cover,
-                expand: false,
+            child: ColoredBox(
+              color: theme.colors.secondary,
+              child: SizedBox(
+                width: double.infinity,
+                height: 220,
+                child: CachedNetworkImageWithFallback(
+                  imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
+                  fit: BoxFit.contain,
+                  expand: false,
+                ),
               ),
             ),
           ),
-        ] else if (showAudioThumb) ...[
-          const Gap(12),
-          FeedAudioThumb(semanticsLabel: l10n.feedAudioPreviewSemantics),
+        ],
+        if (contextMeta.isNotEmpty || path != null) ...[
+          const Gap(4),
+          Padding(
+            padding: const EdgeInsets.only(left: leadingInset),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    contextMeta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.typography.body.xs.copyWith(
+                      color: theme.colors.mutedForeground,
+                      height: 1.25,
+                    ),
+                  ),
+                ),
+                // CTA hanya label; tap ditangani InkWell baris (tujuan sama).
+                // Sengaja muted: fokus visual tetap di lemma, bukan CTA.
+                if (ctaText != null) ...[
+                  const Gap(8),
+                  Text(
+                    ctaText,
+                    style: theme.typography.body.xs.copyWith(
+                      color: theme.colors.mutedForeground,
+                      fontWeight: FontWeight.w500,
+                      height: 1.25,
+                    ),
+                  ),
+                  Icon(
+                    FLucideIcons.chevronRight,
+                    size: 14,
+                    color: theme.colors.mutedForeground,
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ],
     );
@@ -348,6 +392,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.tuturAdat => l10n.feedKindTuturAdat,
       FeedActivityKind.karya => l10n.feedKindKarya,
       FeedActivityKind.leaderboardRank => l10n.feedKindLeaderboard,
+      FeedActivityKind.tujuman => l10n.feedKindTujuman,
       FeedActivityKind.avatarUpdate => l10n.feedKindAvatarUpdate,
       FeedActivityKind.bejelujor => l10n.feedKindBejelujor,
     };
@@ -377,7 +422,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.pronunciation => l10n.feedCtaSeePronunciation,
       FeedActivityKind.example => l10n.feedCtaSeeExample,
       FeedActivityKind.searchMiss => l10n.feedCtaHelpFill,
-      FeedActivityKind.welcome ||
+      FeedActivityKind.welcome => l10n.feedCtaSeeWelcome,
       FeedActivityKind.avatarUpdate => l10n.feedCtaSeeProfile,
       FeedActivityKind.cardShare => l10n.feedCtaSeeCard,
       FeedActivityKind.suggestion => l10n.feedCtaSeeSuggestion,
@@ -394,6 +439,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.tuturAdat => l10n.feedCtaSeeTuturAdat,
       FeedActivityKind.karya => l10n.feedCtaSeeKarya,
       FeedActivityKind.leaderboardRank => l10n.feedCtaSeeLeaderboard,
+      FeedActivityKind.tujuman => l10n.feedCtaPlayTujuman,
       FeedActivityKind.bejelujor => l10n.feedCtaSeeBejelujor,
     };
   }
@@ -422,6 +468,10 @@ class ActivityFeedTile extends ConsumerWidget {
         return DiscussionRouter.chat.path;
       case 'leaderboard':
         return BalehoBoard.weeklyLeaderboardPath;
+      case 'tujuman':
+        return target.id == 'practice'
+            ? TujumanRouter.practice.path
+            : TujumanRouter.daily.path;
       case 'discussion':
         // Pantun dulu di-wire sebagai discussion (target.type discussion).
         // Response lama / cache L1: bedakan lewat body copy tetap API.
@@ -459,7 +509,23 @@ class ActivityFeedTile extends ConsumerWidget {
         return TuturAdatRouter.detailPath(target.id);
       case 'karya':
         return KaryaRouter.detailPath(target.id);
+      case 'welcome':
+        final welcomeUser = target.id.trim();
+        if (welcomeUser.isEmpty || !isLinkablePublicUsername(welcomeUser)) {
+          return null;
+        }
+        return ActivityRouter.welcomeDetailPath(welcomeUser);
       case 'user':
+        // Tile welcome (`user_joined`): buka thread sapaan, bukan hanya profil.
+        if (item.kind == FeedActivityKind.welcome) {
+          final welcomeActor = item.actor?.username?.trim();
+          if (welcomeActor == null ||
+              welcomeActor.isEmpty ||
+              !isLinkablePublicUsername(welcomeActor)) {
+            return null;
+          }
+          return ActivityRouter.welcomeDetailPath(welcomeActor);
+        }
         final username = item.actor?.username?.trim();
         if (username == null ||
             username.isEmpty ||

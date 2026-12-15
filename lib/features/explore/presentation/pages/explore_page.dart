@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -10,7 +11,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../core/utils/use_scroll_collapse.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/notification_header_action.dart';
 import '../../../encyclopedia/encyclopedia_router.dart';
@@ -30,6 +30,7 @@ class ExplorePage extends HookConsumerWidget {
   static const _menuColumns = 4;
   static const _menuIconSize = 48.0;
   static const _menuSpacing = 8.0;
+  static const _contentPadH = 12.0;
 
   void _openCategory(BuildContext context, ExploreCategory cat) {
     unawaited(
@@ -52,43 +53,10 @@ class ExplorePage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final scroll = useScrollController();
-    final landscape =
-        MediaQuery.widthOf(context) > MediaQuery.heightOf(context);
-    // Hero pendek: grid kategori harus masuk viewport tanpa scroll panjang.
-    // Subtitle overlay butuh height >= 130 (lihat ExploreMapHero).
-    final maxHero = landscape ? 112.0 : 140.0;
-    final minHero = landscape ? 48.0 : 56.0;
-    final collapseDistance = maxHero - minHero;
 
     // Coming-soon disembunyikan default: tab Eksplorasi tampil 100% konten
     // aktif. Toggle sesi-lokal (tidak persist) - kesan pertama yang penting.
     final showComingSoon = useState(false);
-
-    // Animation, bukan double: grid kategori tidak rebuild tiap frame scroll.
-    // Hanya hero (AnimatedBuilder) yang ikut nilai collapse.
-    final collapse = useScrollCollapse(
-      scroll,
-      distance: collapseDistance,
-      duration: const Duration(milliseconds: 200),
-    );
-
-    // ponytail: heightFn di-invoke per frame di AnimatedBuilder, tanpa
-    // AnimatedContainer (restart tween tiap tick scroll = jitter).
-    Widget hero() =>
-        mapHeroOverride ??
-        AnimatedBuilder(
-          animation: collapse,
-          builder: (context, _) {
-            final t = collapse.value;
-            // Clamp ke minHero: nilai collapse bisa overshoot → tinggi 0
-            // memicu Stack constraints MISSING di ExploreMapHero.
-            final heroHeight =
-                (maxHero - t * collapseDistance).clamp(minHero, maxHero);
-            // Tanpa padding atas: header sudah pad bawah 6px (app.dart).
-            // Padding lama 8 + SizedBox sama tinggi = overflow 8px.
-            return ExploreMapHero(height: heroHeight);
-          },
-        );
 
     // Available dulu (urutan tetap), coming-soon di-append setelahnya -
     // toggle tidak pernah menggeser posisi kartu yang sudah aktif
@@ -101,92 +69,112 @@ class ExplorePage extends HookConsumerWidget {
 
     return Column(
       children: [
-        const FHeader(
-          title: BrandWordmark(),
-          suffixes: [NotificationHeaderAction()],
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: _contentPadH),
+          child: FHeader(
+            title: BrandWordmark(),
+            suffixes: [NotificationHeaderAction()],
+          ),
         ),
-        // Hero map yang mengecil saat scroll; di luar CustomScrollView
-        // agar platform view MapLibre tidak ikut di-scroll. Tanpa
-        // AnimatedContainer: nilai sudah scroll-proportional, tween tambahan
-        // hanya bikin gerak mengejar dan platform view resize dobel.
-        hero(),
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
               // Ikon 48 + gap 6 + 2 baris label (~28).
-              // Horizontal sudah dari Padding shell (app_router) - jangan dobel.
+              // Lebar sel dari area ber-padding, hero tetap full-bleed.
               const cellHeight = _menuIconSize + 6 + 28;
+              final contentWidth = constraints.maxWidth - _contentPadH * 2;
               final cellW =
-                  (constraints.maxWidth - _menuSpacing * (_menuColumns - 1)) /
+                  (contentWidth - _menuSpacing * (_menuColumns - 1)) /
                   _menuColumns;
               final childAspectRatio = cellW / cellHeight;
               return CustomScrollView(
                 controller: scroll,
                 slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.only(top: 8),
-                    sliver: SliverGrid(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: _menuColumns,
-                        mainAxisSpacing: _menuSpacing,
-                        crossAxisSpacing: _menuSpacing,
-                        childAspectRatio: childAspectRatio,
-                      ),
-                      delegate: SliverChildBuilderDelegate((context, index) {
-                        final cat = categories[index];
-                        return _ExploreMenuTile(
-                          category: cat,
-                          iconSize: _menuIconSize,
-                          onTap: () => _openCategory(context, cat),
-                        );
-                      }, childCount: categories.length),
-                    ),
+                  SliverToBoxAdapter(
+                    child: mapHeroOverride ?? const ExploreMapHero(),
                   ),
-                  if (soon.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: GestureDetector(
-                            onTap: () {
-                              AnalyticsService.instance.log(
-                                'explore_coming_soon_toggle',
-                                params: {'show': showComingSoon.value ? 0 : 1},
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: _contentPadH,
+                    ),
+                    sliver: SliverMainAxisGroup(
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.only(top: 8),
+                          sliver: SliverGrid(
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: _menuColumns,
+                              mainAxisSpacing: _menuSpacing,
+                              crossAxisSpacing: _menuSpacing,
+                              childAspectRatio: childAspectRatio,
+                            ),
+                            delegate: SliverChildBuilderDelegate((
+                              context,
+                              index,
+                            ) {
+                              final cat = categories[index];
+                              return _ExploreMenuTile(
+                                category: cat,
+                                iconSize: _menuIconSize,
+                                onTap: () => _openCategory(context, cat),
                               );
-                              showComingSoon.value = !showComingSoon.value;
-                            },
-                            child: FBadge(
-                              variant: showComingSoon.value
-                                  ? FBadgeVariant.primary
-                                  : FBadgeVariant.outline,
-                              child: Text(
-                                showComingSoon.value
-                                    ? l10n.exploreHideComingSoon
-                                    : l10n.exploreShowComingSoon,
+                            }, childCount: categories.length),
+                          ),
+                        ),
+                        if (soon.isNotEmpty)
+                          SliverToBoxAdapter(
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    AnalyticsService.instance.log(
+                                      'explore_coming_soon_toggle',
+                                      params: {
+                                        'show': showComingSoon.value ? 0 : 1,
+                                      },
+                                    );
+                                    showComingSoon.value =
+                                        !showComingSoon.value;
+                                  },
+                                  child: FBadge(
+                                    variant: showComingSoon.value
+                                        ? FBadgeVariant.primary
+                                        : FBadgeVariant.outline,
+                                    child: Text(
+                                      showComingSoon.value
+                                          ? l10n.exploreHideComingSoon
+                                          : l10n.exploreShowComingSoon,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 20),
-                      child: _ExploreFeedbackCtaCard(
-                        title: l10n.exploreFeedbackCtaTitle,
-                        subtitle: l10n.exploreFeedbackCtaSubtitle,
-                        onPress: () {
-                          unawaited(
-                            AnalyticsService.instance.log(
-                              'explore_feedback_cta_tap',
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: _ExploreFeedbackCtaCard(
+                              title: l10n.exploreFeedbackCtaTitle,
+                              subtitle: l10n.exploreFeedbackCtaSubtitle,
+                              onPress: () {
+                                unawaited(
+                                  AnalyticsService.instance.log(
+                                    'explore_feedback_cta_tap',
+                                  ),
+                                );
+                                context.push(ReportBugRouter.feedback.path);
+                              },
                             ),
-                          );
-                          context.push(ReportBugRouter.feedback.path);
-                        },
-                      ),
+                          ),
+                        ),
+                        const SliverPadding(
+                          padding: EdgeInsets.only(bottom: 32),
+                        ),
+                      ],
                     ),
                   ),
-                  const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
                 ],
               );
             },
@@ -237,12 +225,13 @@ class _ExploreMenuTile extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(4),
                       child: iconPath != null
-                          ? Image.asset(
+                          ? SvgPicture.asset(
                               iconPath,
                               fit: BoxFit.contain,
-                              gaplessPlayback: true,
-                              errorBuilder: (_, _, _) =>
-                                  _IconBox(icon: category.icon, size: iconSize - 8),
+                              errorBuilder: (_, _, _) => _IconBox(
+                                icon: category.icon,
+                                size: iconSize - 8,
+                              ),
                             )
                           : _IconBox(icon: category.icon, size: iconSize - 8),
                     ),
@@ -250,17 +239,20 @@ class _ExploreMenuTile extends StatelessWidget {
                 ),
                 if (category.comingSoon)
                   Positioned(
-                    top: -4,
-                    right: -4,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: theme.colors.primary,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: theme.colors.background,
-                          width: 1.5,
+                    top: 0,
+                    right: 0,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 6, right: 6),
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: theme.colors.destructive,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: theme.colors.background,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                     ),

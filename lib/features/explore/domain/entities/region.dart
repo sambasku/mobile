@@ -12,6 +12,7 @@ class Region {
     this.lat,
     this.lng,
     this.code,
+    this.wikipediaUrl,
   });
 
   /// ULID SoT (FK ke API: profil, usaha, acara).
@@ -32,6 +33,9 @@ class Region {
 
   /// Kode BPS 10-digit (hanya desa).
   final String? code;
+
+  /// URL Wikipedia ID (desa yang punya halaman; kecamatan biasanya null).
+  final String? wikipediaUrl;
 }
 
 enum RegionType { kecamatan, desa }

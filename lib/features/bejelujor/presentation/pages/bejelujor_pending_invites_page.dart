@@ -142,6 +142,8 @@ class _BejelujorPendingInvitesPageState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return FScaffold(
+      // ListView sudah punya gutter 12. childPad true = dobel inset.
+      childPad: false,
       header: FHeader.nested(
         title: Text(l10n.bejelujorPendingInvitesTitle),
         prefixes: [
@@ -254,5 +256,7 @@ String _errorText(AppLocalizations l10n, String code) => switch (code) {
   'INVITE_NOT_FOUND' => l10n.bejelujorMembersInviteMissing,
   'INVITE_NOT_FOR_YOU' => l10n.bejelujorMembersInviteNotForYou,
   'ALREADY_OWNER' => l10n.bejelujorMembersAlreadyOwner,
+  'TREE_LOCAL_ACCOUNT_COLLISION' =>
+    l10n.bejelujorMembersInviteLocalCollision,
   _ => l10n.bejelujorMembersErrorGeneric,
 };

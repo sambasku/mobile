@@ -101,6 +101,21 @@ class BejelujorSyncOp {
   };
 }
 
+/// Satu baris dari `GET /api/v1/bejelujor/trees`.
+class BejelujorRemoteTreeSummary {
+  const BejelujorRemoteTreeSummary({
+    required this.id,
+    required this.title,
+    required this.myRole,
+    required this.rev,
+  });
+
+  final String id;
+  final String title;
+  final String myRole;
+  final int rev;
+}
+
 class BejelujorPullResult {
   const BejelujorPullResult({
     required this.rev,
@@ -244,6 +259,22 @@ class BejelujorSyncApi {
       data: snapshot.toJson(),
     );
     return (_data(res)['rev'] as num).toInt();
+  });
+
+  /// Silsilah online di mana akun login anggota aktif (rehydrate cache lokal).
+  Future<List<BejelujorRemoteTreeSummary>> listMyTrees() => _guard(() async {
+    final res = await _dio.get<Map<String, dynamic>>('$_base/trees');
+    final trees = _data(res)['trees'];
+    if (trees is! List) throw BejelujorSyncException('INVALID_RESPONSE');
+    return [
+      for (final raw in trees)
+        BejelujorRemoteTreeSummary(
+          id: (raw as Map)['id'] as String,
+          title: raw['title'] as String? ?? 'Silsilah',
+          myRole: raw['my_role'] as String,
+          rev: (raw['rev'] as num?)?.toInt() ?? 0,
+        ),
+    ];
   });
 
   Future<BejelujorPullResult> pull(String treeId, {required int since}) =>

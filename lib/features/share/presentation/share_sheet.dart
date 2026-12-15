@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'share_labels.dart';
@@ -534,7 +535,10 @@ class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
         AnalyticsEvents.shareComplete,
         params: {'word_id': widget.detail.id},
       );
-      if (shared) widget.onShared?.call();
+      if (shared) {
+        AppHaptics.success();
+        widget.onShared?.call();
+      }
     } catch (e) {
       if (!mounted) return;
       showFToast(
@@ -586,6 +590,7 @@ class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
         showPermissionDeniedDialog(context);
         return;
       }
+      AppHaptics.success();
       showFToast(
           context: context,
           title: Text(AppLocalizations.of(context).shareSavedToGallery),

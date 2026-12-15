@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../features/auth/presentation/providers/auth_status_providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/public_account_name.dart';
@@ -50,7 +51,10 @@ Future<bool> showUserBlockConfirmSheet(
             const Gap(16),
             FButton(
               variant: FButtonVariant.destructive,
-              onPress: () => Navigator.of(sheetContext).pop(true),
+              onPress: () {
+                AppHaptics.medium();
+                Navigator.of(sheetContext).pop(true);
+              },
               child: Text(l10n.userBlockConfirmAction),
             ),
             const Gap(8),

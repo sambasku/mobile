@@ -139,6 +139,8 @@ class ActivityKindAvatar extends ConsumerWidget {
         );
       case FeedActivityKind.leaderboardRank:
         return _KindAvatarStyle(icon: FLucideIcons.trophy, foreground: primary);
+      case FeedActivityKind.tujuman:
+        return _KindAvatarStyle(icon: FLucideIcons.grid3x3, foreground: primary);
       case FeedActivityKind.discussion:
         return _KindAvatarStyle(
           icon: FLucideIcons.messagesSquare,

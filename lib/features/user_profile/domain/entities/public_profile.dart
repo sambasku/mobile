@@ -87,6 +87,7 @@ class PublicActivityItem {
     this.targetType,
     this.lemma,
     this.visibility = 'public',
+    this.previewImageUrl,
   });
   final String id;
   final String kind;
@@ -97,6 +98,7 @@ class PublicActivityItem {
   final String? targetType;
   final String? lemma;
   final String visibility;
+  final String? previewImageUrl;
 
   bool get isOwnerOnly => visibility == 'owner_only';
 }

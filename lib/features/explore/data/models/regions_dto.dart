@@ -14,6 +14,7 @@ class RegionDto {
     this.lat,
     this.lng,
     this.code,
+    this.wikipediaUrl,
   });
 
   final String id;
@@ -24,6 +25,7 @@ class RegionDto {
   final double? lat;
   final double? lng;
   final String? code; // BPS 10-digit code (desa only)
+  final String? wikipediaUrl;
 
   /// Null = field wajib absen/tidak valid -> item di-skip (pola place_dto).
   ///
@@ -52,6 +54,7 @@ class RegionDto {
       lat: (json['lat'] as num?)?.toDouble(),
       lng: (json['lng'] as num?)?.toDouble(),
       code: str('code'),
+      wikipediaUrl: str('wikipediaUrl'),
     );
   }
 
@@ -64,6 +67,7 @@ class RegionDto {
     lat: lat,
     lng: lng,
     code: code,
+    wikipediaUrl: wikipediaUrl,
   );
 }
 

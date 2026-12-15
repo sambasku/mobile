@@ -15,4 +15,14 @@ void main() {
   test('locale id_SBS jatuh ke pemisah Indonesia', () {
     expect(NumberFormat.decimalPattern('id_SBS').format(1234), '1.234');
   });
+
+  test('formatCompactId memakai rb/jt', () {
+    expect(formatCompactId(0), '0');
+    expect(formatCompactId(999), '999');
+    expect(formatCompactId(24000), '24rb');
+    expect(formatCompactId(24500), '24,5rb');
+    expect(formatCompactId(1250000), '1,3jt');
+    expect(formatCompactId(2000000), '2jt');
+    expect(formatCompactId(-1500), '-1,5rb');
+  });
 }

@@ -95,6 +95,10 @@ class _FakeReviewRepository implements ReviewRepository {
       Either.left(ReviewFailure('tidak dipakai'));
 
   @override
+  Future<Either<ReviewFailure, Unit>> verifyMeaning(String meaningId) async =>
+      Either.left(ReviewFailure('tidak dipakai'));
+
+  @override
   Future<Either<ReviewFailure, Unit>> skip(String id) async {
     skippedIds.add(id);
     return Either.right(unit);

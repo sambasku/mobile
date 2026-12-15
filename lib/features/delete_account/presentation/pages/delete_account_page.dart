@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../providers/delete_account_providers.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -76,10 +77,13 @@ class DeleteAccountPage extends HookConsumerWidget {
 
     final canSubmit = confirmation.text == 'HAPUS' && !state.isSubmitting;
 
-    void submit() => ref.read(deleteAccountProvider.notifier).submit(
-          password: password.text,
-          confirmation: confirmation.text,
-        );
+    void submit() {
+      AppHaptics.medium();
+      ref.read(deleteAccountProvider.notifier).submit(
+            password: password.text,
+            confirmation: confirmation.text,
+          );
+    }
 
     final l10n = AppLocalizations.of(context);
     return FScaffold(

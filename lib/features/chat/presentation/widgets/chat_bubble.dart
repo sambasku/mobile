@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -375,6 +376,7 @@ class ChatBubble extends ConsumerWidget {
 
   Future<void> _showActions(BuildContext context, WidgetRef ref) async {
     if (message.pending || message.isDeleted) return;
+    AppHaptics.medium();
     final l10n = AppLocalizations.of(context);
     final copyText = _textToCopy(l10n);
     final action = await showChatBubbleActionsSheet(
@@ -395,6 +397,7 @@ class ChatBubble extends ConsumerWidget {
     if (action == 'history') onViewHistory?.call();
     if (action == 'copy' && copyText != null) {
       await Clipboard.setData(ClipboardData(text: copyText));
+      AppHaptics.selection();
       if (!context.mounted) return;
       showFToast(context: context, title: Text(l10n.chatMessageCopied));
     }

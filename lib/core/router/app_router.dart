@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../haptics/app_haptics.dart';
 import '../../features/about/about_router.dart';
 import '../../features/achievement/achievement_router.dart';
 import '../../features/activity/presentation/pages/activity_page.dart';
@@ -55,7 +56,7 @@ import '../../features/activity/activity_router.dart';
 import '../../features/discussion/discussion_router.dart';
 import '../../features/jinye/jinye_router.dart';
 import '../../features/entertainment/entertainment_router.dart';
-import '../../features/petakate/petakate_router.dart';
+import '../../features/tujuman/tujuman_router.dart';
 import '../../features/bejelujor/bejelujor_router.dart';
 import '../../features/user_profile/user_profile_router.dart';
 import '../../features/voice/presentation/providers/voice_room_provider.dart';
@@ -110,7 +111,7 @@ class AppRouter {
       ...DiscussionRouter.routes,
       ...JinyeRouter.routes,
       ...EntertainmentRouter.routes,
-      ...PetakateRouter.routes,
+      ...TujumanRouter.routes,
       ...BejelujorRouter.routes,
       ...ReviewRouter.routes,
       ...AdminAnalyticsRouter.routes,
@@ -143,11 +144,9 @@ class AppRouter {
               GoRoute(
                 path: ExploreRouter.hub.path,
                 name: ExploreRouter.hub.name,
-                // Padding manual: shell childPad sudah dimatikan demi Home.
-                builder: (context, state) => const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: ExplorePage(),
-                ),
+                // Tanpa padding luar: hero full-bleed. Header + grid di-pad
+                // di dalam ExplorePage.
+                builder: (context, state) => const ExplorePage(),
               ),
             ],
           ),
@@ -452,6 +451,9 @@ class _HomeShell extends ConsumerWidget {
           footer: FBottomNavigationBar(
             index: navigationShell.currentIndex,
             onChange: (index) {
+              if (index != navigationShell.currentIndex) {
+                AppHaptics.selection();
+              }
               // IndexedStack menyimpan fokus search → keyboard ikut "nempel"
               // saat ganti tab / setelah hot reload. Unfocus dulu.
               FocusManager.instance.primaryFocus?.unfocus();

@@ -77,6 +77,7 @@ abstract class PublicActivityItemDto with _$PublicActivityItemDto {
     String? lemma,
     required String summary,
     @Default('public') String visibility,
+    @JsonKey(name: 'preview_image_url') String? previewImageUrl,
   }) = _PublicActivityItemDto;
 
   factory PublicActivityItemDto.fromJson(Map<String, dynamic> json) =>

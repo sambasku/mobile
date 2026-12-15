@@ -165,6 +165,9 @@ class RegisterPage extends HookConsumerWidget {
       ];
     }
 
+    final passwordsMismatch =
+        confirmPassword.text.isNotEmpty &&
+        confirmPassword.text != password.text;
     final canSubmit =
         name.text.trim().isNotEmpty &&
         email.text.contains('@') &&
@@ -312,6 +315,11 @@ class RegisterPage extends HookConsumerWidget {
                 label: Text(
                   AppLocalizations.of(context).authConfirmPasswordLabel,
                 ),
+                error: passwordsMismatch
+                    ? Text(
+                        AppLocalizations.of(context).authPasswordMismatch,
+                      )
+                    : null,
                 textInputAction: .done,
                 onSubmit: canSubmit ? (_) => submit() : null,
               ),

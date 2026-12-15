@@ -191,13 +191,8 @@ class BejelujorTreePage extends HookConsumerWidget {
                         onCanvasSelectionChanged: (id) =>
                             canvasSelectedPersonId.value = id,
                         focusPersonRequest: focusPersonRequest,
-                        onPersonAddRelation: (p) => _addRelationFromCanvas(
-                          context,
-                          ref,
-                          graph,
-                          p,
-                          focusPersonRequest: focusPersonRequest,
-                        ),
+                        onPersonAddRelation: (p) =>
+                            _addRelationFromCanvas(context, ref, graph, p),
                         onPersonEdit: (p) =>
                             _editPersonFromCanvas(context, ref, graph, p),
                         onPersonDelete: (p) =>
@@ -208,13 +203,8 @@ class BejelujorTreePage extends HookConsumerWidget {
                           p,
                           focusPersonRequest: focusPersonRequest,
                         ),
-                        onPersonMore: (p) => _openPersonMoreFromCanvas(
-                          context,
-                          ref,
-                          graph,
-                          p,
-                          focusPersonRequest: focusPersonRequest,
-                        ),
+                        onPersonMore: (p) =>
+                            _openPersonMoreFromCanvas(context, ref, graph, p),
                       ),
                     ),
                     IgnorePointer(
@@ -543,9 +533,8 @@ class BejelujorTreePage extends HookConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     BejelujorGraphSnapshot graph,
-    BejelujorPerson person, {
-    required ValueNotifier<String?> focusPersonRequest,
-  }) async {
+    BejelujorPerson person,
+  ) async {
     await showBejelujorPersonMenu(
       context,
       ref,
@@ -553,13 +542,6 @@ class BejelujorTreePage extends HookConsumerWidget {
       graph: graph,
       person: person,
       onGraphChanged: () => _onGraphChanged(ref),
-      focalPersonId: graph.tree.focalPersonId,
-      onShiftFocal: (p) => _setFocalFromCanvas(
-        context,
-        ref,
-        p,
-        focusPersonRequest: focusPersonRequest,
-      ),
     );
   }
 
@@ -567,23 +549,15 @@ class BejelujorTreePage extends HookConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     BejelujorGraphSnapshot graph,
-    BejelujorPerson person, {
-    required ValueNotifier<String?> focusPersonRequest,
-  }) async {
+    BejelujorPerson person,
+  ) async {
     await openBejelujorAddRelation(
       context,
       ref,
       treeId: treeId,
       from: person,
       allPersons: graph.persons,
-      focalPersonId: graph.tree.focalPersonId,
       onChanged: () => _onGraphChanged(ref),
-      onShiftFocal: (p) => _setFocalFromCanvas(
-        context,
-        ref,
-        p,
-        focusPersonRequest: focusPersonRequest,
-      ),
     );
   }
 

@@ -3,6 +3,7 @@ import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../../../core/haptics/app_haptics.dart';
 import '../../../core/utils/format_number.dart';
 import '../domain/entities/word_detail.dart';
 
@@ -85,6 +86,7 @@ Future<void> copyWordDetailToClipboard(
   WordDetail detail,
 ) async {
   await Clipboard.setData(ClipboardData(text: buildWordClipboardText(detail)));
+  AppHaptics.selection();
   if (!context.mounted) return;
   showFToast(
     context: context,
@@ -102,6 +104,7 @@ Future<void> copyWordMeaningToClipboard(
       text: buildWordMeaningClipboardText(lemma: lemma, meaning: meaning),
     ),
   );
+  AppHaptics.selection();
   if (!context.mounted) return;
   showFToast(
     context: context,

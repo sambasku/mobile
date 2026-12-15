@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "logolab": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "logolab"
+      ]
+    }
+  }
+}

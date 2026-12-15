@@ -32,8 +32,6 @@ Future<void> showBejelujorPersonMenu(
   required BejelujorGraphSnapshot graph,
   required BejelujorPerson person,
   required VoidCallback onGraphChanged,
-  String? focalPersonId,
-  Future<void> Function(BejelujorPerson person)? onShiftFocal,
 }) async {
   final l10n = AppLocalizations.of(context);
   final lifespan = bejelujorCanvasLifespanLine(
@@ -135,9 +133,7 @@ Future<void> showBejelujorPersonMenu(
                         treeId: treeId,
                         from: person,
                         allPersons: graph.persons,
-                        focalPersonId: focalPersonId,
                         onChanged: onGraphChanged,
-                        onShiftFocal: onShiftFocal,
                       );
                     },
                   ),

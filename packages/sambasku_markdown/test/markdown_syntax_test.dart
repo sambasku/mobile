@@ -290,6 +290,23 @@ void main() {
       expect(out, '- Dukun\n* Tabib');
     });
 
+    test('normalizePastedBulletList keeps bold and emphasis lines', () {
+      const src = '**test**\n***tebal miring***\n*item';
+      final out = MarkdownSyntax.normalizePastedBulletList(src);
+      expect(out, '**test**\n***tebal miring***\n* item');
+    });
+
+    test('normalizePastedBulletList keeps thematic breaks and paired emphasis',
+        () {
+      const src =
+          '---\n***\n____\n*italic*\n~~s~~\n__b__\n-item\n*item\n+item';
+      final out = MarkdownSyntax.normalizePastedBulletList(src);
+      expect(
+        out,
+        '---\n***\n____\n*italic*\n~~s~~\n__b__\n- item\n* item\n+ item',
+      );
+    });
+
     test('normalizePastedBulletList converts paren or dash numbering', () {
       const src = '1) Dukun\n2- Tabib';
       final out = MarkdownSyntax.normalizePastedBulletList(src);

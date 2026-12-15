@@ -13,7 +13,9 @@ enum EntityCommentTarget {
   event,
   karya,
   photo,
-  tuturAdat;
+  tuturAdat,
+  /// Sapaan di feed welcome; entityId = username pemilik.
+  welcome;
 
   /// Nilai `target_type` untuk API vote polimorfik (`/api/v1/votes`).
   String get voteTargetType => switch (this) {
@@ -25,9 +27,10 @@ enum EntityCommentTarget {
         EntityCommentTarget.cuisine => 'cuisine_comment',
         EntityCommentTarget.event => 'event_comment',
         EntityCommentTarget.karya => 'karya_comment',
-        // Foto / Tutur Adat: UI tidak memanggil API vote.
+        // Foto / Tutur Adat / welcome: UI tidak memanggil API vote.
         EntityCommentTarget.photo => 'photo_comment',
         EntityCommentTarget.tuturAdat => 'tutur_adat_comment',
+        EntityCommentTarget.welcome => 'welcome_comment',
       };
 
   /// Target `POST /api/v1/content-reports`. null = jalur khusus / belum didukung.
@@ -42,6 +45,7 @@ enum EntityCommentTarget {
         EntityCommentTarget.article => 'article_comment',
         EntityCommentTarget.jinye => null,
         EntityCommentTarget.tuturAdat => null,
+        EntityCommentTarget.welcome => 'welcome_comment',
       };
 }
 

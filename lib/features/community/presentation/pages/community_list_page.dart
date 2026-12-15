@@ -16,6 +16,7 @@ import '../../../user_profile/presentation/widgets/profile_activity_section.dart
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/profile_identity_header.dart';
+import '../../../jinye/presentation/widgets/jinye_circle_ring_frame.dart';
 import '../../data/community_org_list.dart';
 import '../../domain/community_org.dart';
 import '../providers/community_providers.dart';
@@ -124,15 +125,27 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
                       subtitle: l10n.communityListSubtitle,
                       semanticLabel: l10n.communityHeroSemantics,
                     ),
-                    // Top 2 static: Tim Kami + Sponsor Kami. Selalu tampil,
-                    // tanpa API / seed.
+                    // Sorotan: slot, gutter, dan pengisi kosong sama strip Jinye.
                     _FeaturedRow(
                       l10n: l10n,
                       items: communityTopList,
                       onTap: (org) {
-                        final tab = org.featuredKind == 'tim'
-                            ? 'team'
-                            : 'sponsors';
+                        final kind = org.featuredKind ?? 'lain';
+                        unawaited(
+                          AnalyticsService.instance.logCommunityFeaturedOpen(
+                            kind: kind,
+                          ),
+                        );
+                        if (kind == 'donatur') {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  _FeaturedComingSoonPage(title: org.name),
+                            ),
+                          );
+                          return;
+                        }
+                        final tab = kind == 'tim' ? 'team' : 'sponsors';
                         context.push(
                           '${AboutRouter.sponsorshipTeam.path}?tab=$tab',
                         );
@@ -257,8 +270,14 @@ class _SearchChipsHeader extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(_SearchChipsHeader oldDelegate) => true;
 }
 
-/// Top 2 featured: Tim Kami, Sponsor Kami. Selalu tampil di atas,
-/// tidak dipengaruhi filter kategori / pencarian.
+/// Lebar slot sama [JinyeCircleStrip]: 68 = lingkaran + gutter kanan 8.
+const double _kFeaturedSlotWidth = 68;
+const double _kFeaturedAvatarSize = JinyeCircleRingMetrics.defaultAvatarSize;
+const double _kFeaturedStripHeight = 84;
+const int _kFeaturedMinSlots = 5;
+
+/// Sorotan di atas listing. Geometri disalin dari strip Jinye
+/// (heading, slot 68, gutter 8, pengisi sampai tepi).
 class _FeaturedRow extends StatelessWidget {
   const _FeaturedRow({
     required this.l10n,
@@ -275,27 +294,42 @@ class _FeaturedRow extends StatelessWidget {
     final theme = context.theme;
     if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      padding: const EdgeInsets.only(top: 2, bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            l10n.communityFeaturedSection,
-            style: theme.typography.body.xs.copyWith(
-              fontWeight: FontWeight.w700,
-              color: theme.colors.mutedForeground,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+            child: Text(
+              l10n.communityFeaturedSection,
+              style: theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w700,
+                color: theme.colors.foreground,
+                height: 1.2,
+              ),
             ),
           ),
-          const Gap(6),
-          Row(
-            children: [
-              for (final (i, org) in items.indexed) ...[
-                if (i > 0) const Gap(6),
-                Expanded(
-                  child: _FeaturedCard(org: org, onTap: () => onTap(org)),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final fitCount =
+                  ((constraints.maxWidth / _kFeaturedSlotWidth).floor() + 1)
+                      .clamp(_kFeaturedMinSlots, 12);
+              final dummyCount = (fitCount - items.length).clamp(0, 12);
+              return SizedBox(
+                height: _kFeaturedStripHeight,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  children: [
+                    for (final org in items)
+                      _FeaturedCircle(org: org, onTap: () => onTap(org)),
+                    for (var i = 0; i < dummyCount; i++)
+                      const _FeaturedDummyCircle(),
+                  ],
                 ),
-              ],
-            ],
+              );
+            },
           ),
         ],
       ),
@@ -309,10 +343,9 @@ String _coverAssetFor(CommunityOrg org) => switch (org.featuredKind) {
   _ => 'assets/images/placeholder_512.png',
 };
 
-/// Kartu featured: cover 2:1 rounded + nama overlay bawah.
-/// Gaya beda dari kartu grid biasa.
-class _FeaturedCard extends StatelessWidget {
-  const _FeaturedCard({required this.org, required this.onTap});
+/// Satu sorotan. Lebar dan jarak antar lingkaran sama tile Jinye.
+class _FeaturedCircle extends StatelessWidget {
+  const _FeaturedCircle({required this.org, required this.onTap});
 
   final CommunityOrg org;
   final VoidCallback onTap;
@@ -320,52 +353,134 @@ class _FeaturedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
+    final frame = JinyeCircleRingMetrics.frameDiameter(
+      avatarSize: _kFeaturedAvatarSize,
+    );
+    final ringColor = theme.colors.mutedForeground.withValues(alpha: 0.45);
+    final showSoonDot = org.featuredKind == 'donatur';
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        child: SizedBox(
+          width: _kFeaturedSlotWidth - 8,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              JinyeCircleRingFrame(
+                name: org.name,
+                imageUrl: org.coverUrl,
+                assetUrl: _coverAssetFor(org),
+                ringColor: ringColor,
+                onlineDot: showSoonDot
+                    ? _ComingSoonDot(frameDiameter: frame)
+                    : null,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                org.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.typography.body.xs.copyWith(
+                  color: theme.colors.mutedForeground,
+                  height: 1.05,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Titik merah di garis cincin. Posisi sama titik presence Jinye.
+class _ComingSoonDot extends StatelessWidget {
+  const _ComingSoonDot({required this.frameDiameter});
+
+  final double frameDiameter;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    const badge = JinyeCircleRingFrame.addBadgeSize;
+    final topLeft = JinyeCircleRingMetrics.strokeBadgeTopLeft(
+      frameDiameter: frameDiameter,
+      badgeLayoutSize: badge,
+    );
+    return Positioned(
+      left: topLeft.dx,
+      top: topLeft.dy,
+      child: Semantics(
+        label: AppLocalizations.of(context).exploreComingSoon,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: theme.colors.destructive,
+            border: Border.all(color: theme.colors.background, width: 1.5),
+          ),
+          child: const SizedBox(width: badge, height: badge),
+        ),
+      ),
+    );
+  }
+}
+
+/// Slot kosong non-interaktif. Mengisi sisi strip supaya rapat seperti Jinye.
+class _FeaturedDummyCircle extends StatelessWidget {
+  const _FeaturedDummyCircle();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final border = theme.colors.mutedForeground.withValues(alpha: 0.22);
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: SizedBox(
+        width: _kFeaturedSlotWidth - 8,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            AspectRatio(
-              // 2:1 - lebih pendek dari 16:10 supaya dua kartu sejajar tak tinggi.
-              aspectRatio: 2,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (org.coverUrl != null && org.coverUrl!.isNotEmpty)
-                      Image.network(
-                        org.coverUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            Image.asset(_coverAssetFor(org), fit: BoxFit.cover),
-                      )
-                    else
-                      Image.asset(_coverAssetFor(org), fit: BoxFit.cover),
-                    // Band tipis di dasar kartu - opacity lebih ringan dari hero.
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: _GlassBand(
-                        padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
-                        alphas: const [0.0, 0.35, 0.55, 0.68],
-                        child: Text(
-                          org.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.typography.body.xs.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: _GlassBand.foregroundOf(context),
-                            height: 1.25,
-                          ),
-                        ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: border, width: 1.5),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(1.5),
+                child: SizedBox(
+                  width: _kFeaturedAvatarSize,
+                  height: _kFeaturedAvatarSize,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: theme.colors.muted.withValues(alpha: 0.55),
+                    ),
+                    child: Icon(
+                      FLucideIcons.userRound,
+                      size: _kFeaturedAvatarSize * 0.38,
+                      color: theme.colors.mutedForeground.withValues(
+                        alpha: 0.35,
                       ),
                     ),
-                  ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            SizedBox(
+              height: 12,
+              child: Center(
+                child: Container(
+                  width: 28,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: theme.colors.muted.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
                 ),
               ),
             ),
@@ -376,47 +491,63 @@ class _FeaturedCard extends StatelessWidget {
   }
 }
 
-/// Band memudar adaptif untuk teks di atas gambar.
-///
-/// Gradient alpha vertical: transparan di atas, pekat di bawah. Tanpa
-/// BackdropFilter (blur tak terlihat jelas, tapi mahal 2 saveLayer per
-/// band). Scrim ikut tema: light = putih + teks gelap, dark = hitam +
-/// teks putih - teks WAJIB pakai [foregroundOf], jangan hardcode putih.
-class _GlassBand extends StatelessWidget {
-  const _GlassBand({
-    required this.child,
-    this.padding = const EdgeInsets.fromLTRB(8, 18, 8, 6),
-    this.alphas = const [0.0, 0.78, 0.92, 0.96],
-  });
+/// Halaman segera hadir untuk sorotan yang belum punya tujuan.
+class _FeaturedComingSoonPage extends StatelessWidget {
+  const _FeaturedComingSoonPage({required this.title});
 
-  final Widget child;
-  final EdgeInsets padding;
-
-  /// Alpha 4-stop gradient (atas → bawah). Kartu featured pakai nilai
-  /// lebih rendah supaya overlay tak pekat.
-  final List<double> alphas;
-
-  /// Warna teks di atas band: kebalikan scrim (gelap di light theme).
-  static Color foregroundOf(BuildContext context) =>
-      context.theme.colors.foreground;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    final base = Theme.of(context).brightness == Brightness.light
-        ? Colors.white
-        : Colors.black;
-    assert(alphas.length == 4, '_GlassBand butuh 4 alpha');
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: const [0.0, 0.4, 0.7, 1.0],
-          colors: [for (final a in alphas) base.withValues(alpha: a)],
-        ),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(10)),
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
+        title: Text(title),
+        prefixes: [
+          FHeaderAction.back(
+            onPress: () =>
+                context.canPop() ? context.pop() : context.go('/explore'),
+          ),
+        ],
       ),
-      child: Padding(padding: padding, child: child),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                FLucideIcons.heart,
+                size: 48,
+                color: theme.colors.primary,
+              ),
+              const Gap(16),
+              FBadge(
+                variant: FBadgeVariant.outline,
+                child: Text(l10n.exploreComingSoon),
+              ),
+              const Gap(12),
+              Text(
+                title,
+                style: theme.typography.body.lg.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const Gap(8),
+              Text(
+                l10n.exploreCategoryUnavailableBody,
+                textAlign: TextAlign.center,
+                style: theme.typography.body.sm.copyWith(
+                  color: theme.colors.mutedForeground,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/theme/icon_button_shapes.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -36,6 +37,7 @@ class _BookmarkButtonState extends State<BookmarkButton> {
 
   Future<void> _handlePress() async {
     if (_inFlight || widget.busy) return;
+    AppHaptics.light();
     setState(() => _inFlight = true);
     try {
       await widget.onPress();

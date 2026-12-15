@@ -27,6 +27,10 @@ class _FakeApi implements BejelujorSyncApi {
   }
 
   @override
+  Future<List<BejelujorRemoteTreeSummary>> listMyTrees() =>
+      throw UnimplementedError();
+
+  @override
   Future<BejelujorPullResult> pull(String treeId, {required int since}) async {
     pullSince.add(since);
     if (hangPull) {
