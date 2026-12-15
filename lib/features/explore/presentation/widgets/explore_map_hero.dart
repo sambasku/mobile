@@ -33,10 +33,24 @@ class ExploreMapHero extends StatelessWidget {
 
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    // Gradient tidak boleh lebih tinggi dari hero (dulu clamp min 64
-    // padahal minHero explore 48/56 → overflow layout).
-    final gradientHeight = (height * 0.45).clamp(0.0, height);
     final bottomPad = height < 64 ? 8.0 : 14.0;
+    final showSubtitle = height >= 130;
+    // Scrim mengikuti blok caption (bukan % tinggi hero). Hero portrait
+    // 140px: 0.45*height = 63px < caption ~74px → judul menimpa label peta.
+    const titleLine = 20.0;
+    const subtitleLines = 36.0;
+    const titleGap = 4.0;
+    const fadePad = 24.0;
+    final captionHeight = showSubtitle
+        ? bottomPad + titleLine + titleGap + subtitleLines
+        : bottomPad + titleLine;
+    final gradientHeight =
+        (captionHeight + fadePad).clamp(0.0, height);
+    // Stop solid mulai tepat di atas judul (setelah fadePad).
+    final solidStart = gradientHeight > 0
+        ? (fadePad / gradientHeight).clamp(0.0, 1.0)
+        : 1.0;
+    final bg = theme.colors.background;
 
     return SizedBox(
       height: height,
@@ -63,9 +77,11 @@ class ExploreMapHero extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
+                      stops: [0, solidStart, 1],
                       colors: [
-                        theme.colors.background.withValues(alpha: 0),
-                        theme.colors.background.withValues(alpha: 0.88),
+                        bg.withValues(alpha: 0),
+                        bg.withValues(alpha: 0.94),
+                        bg.withValues(alpha: 0.94),
                       ],
                     ),
                   ),
@@ -88,8 +104,8 @@ class ExploreMapHero extends StatelessWidget {
                       fontSize: height < 160 ? 16 : null,
                     ),
                   ),
-                  if (height >= 130) ...[
-                    const Gap(4),
+                  if (showSubtitle) ...[
+                    const Gap(titleGap),
                     Text(
                       l10n.exploreMapHeroBody,
                       maxLines: 2,
