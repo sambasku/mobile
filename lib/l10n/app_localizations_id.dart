@@ -12062,7 +12062,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get wilayahSeeArea => 'Lihat area';
 
   @override
-  String get wilayahKecamatanProfile => 'Lihat Kecamatan';
+  String get wilayahKecamatanProfile => 'Profil Kecamatan';
 
   @override
   String get wilayahScrollDown => 'Gulir ke bawah';
@@ -15360,6 +15360,53 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeDetailTitle => 'Jinye';
+
+  @override
+  String get jinyeAskAnsweredOnePending =>
+      'Kamu sudah menjawab. Artinya menunggu pengecekan.';
+
+  @override
+  String get jinyeAskAnsweredOneVerified =>
+      'Kamu sudah menjawab. Artinya sudah terverifikasi.';
+
+  @override
+  String get jinyeAskAnsweredOneRejected =>
+      'Kamu sudah menjawab. Artinya tidak dipakai.';
+
+  @override
+  String jinyeAskAnsweredAllPending(int count) {
+    return 'Kamu sudah menjawab $count kali. Semuanya menunggu pengecekan.';
+  }
+
+  @override
+  String jinyeAskAnsweredAllVerified(int count) {
+    return 'Kamu sudah menjawab $count kali. Semuanya sudah terverifikasi.';
+  }
+
+  @override
+  String jinyeAskAnsweredAllRejected(int count) {
+    return 'Kamu sudah menjawab $count kali. Semuanya tidak dipakai.';
+  }
+
+  @override
+  String jinyeAskAnsweredMany(int count, String detail) {
+    return 'Kamu sudah menjawab $count kali. $detail.';
+  }
+
+  @override
+  String jinyeAskAnsweredVerifiedPart(int count) {
+    return '$count terverifikasi';
+  }
+
+  @override
+  String jinyeAskAnsweredPendingPart(int count) {
+    return '$count menunggu pengecekan';
+  }
+
+  @override
+  String jinyeAskAnsweredRejectedPart(int count) {
+    return '$count tidak dipakai';
+  }
 
   @override
   String get jinyeCircleHeading => 'Jinye biak';
@@ -29930,7 +29977,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get wilayahSeeArea => 'Lihat area';
 
   @override
-  String get wilayahKecamatanProfile => 'Lihat Kecamatan';
+  String get wilayahKecamatanProfile => 'Profil Kecamatan';
 
   @override
   String get wilayahScrollDown => 'Gulir ke bawah';
@@ -33228,6 +33275,53 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeDetailTitle => 'Jinye';
+
+  @override
+  String get jinyeAskAnsweredOnePending =>
+      'Kamu sudah menjawab. Artinya menunggu pengecekan.';
+
+  @override
+  String get jinyeAskAnsweredOneVerified =>
+      'Kamu sudah menjawab. Artinya sudah terverifikasi.';
+
+  @override
+  String get jinyeAskAnsweredOneRejected =>
+      'Kamu sudah menjawab. Artinya tidak dipakai.';
+
+  @override
+  String jinyeAskAnsweredAllPending(int count) {
+    return 'Kamu sudah menjawab $count kali. Semuanya menunggu pengecekan.';
+  }
+
+  @override
+  String jinyeAskAnsweredAllVerified(int count) {
+    return 'Kamu sudah menjawab $count kali. Semuanya sudah terverifikasi.';
+  }
+
+  @override
+  String jinyeAskAnsweredAllRejected(int count) {
+    return 'Kamu sudah menjawab $count kali. Semuanya tidak dipakai.';
+  }
+
+  @override
+  String jinyeAskAnsweredMany(int count, String detail) {
+    return 'Kamu sudah menjawab $count kali. $detail.';
+  }
+
+  @override
+  String jinyeAskAnsweredVerifiedPart(int count) {
+    return '$count terverifikasi';
+  }
+
+  @override
+  String jinyeAskAnsweredPendingPart(int count) {
+    return '$count menunggu pengecekan';
+  }
+
+  @override
+  String jinyeAskAnsweredRejectedPart(int count) {
+    return '$count tidak dipakai';
+  }
 
   @override
   String get jinyeCircleHeading => 'Jinye biak';

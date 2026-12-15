@@ -36,6 +36,7 @@ import '../widgets/jinye_promote_image_sheet.dart';
 import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../widgets/jinye_lemma_body.dart';
+import '../widgets/jinye_my_answer_banner.dart';
 import '../widgets/jinye_link_lemma_sheet.dart';
 import '../widgets/jinye_report_sheet.dart';
 import '../widgets/jinye_translation_sheet.dart';
@@ -266,6 +267,10 @@ class JinyeDetailPage extends HookConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (item.myAnswer != null) ...[
+                          JinyeMyAnswerBanner(answer: item.myAnswer!),
+                          const Gap(8),
+                        ],
                         if (item.body.trim().isNotEmpty) ...[
                           JinyeLemmaBody(
                             body: item.body,

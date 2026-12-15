@@ -14,7 +14,7 @@ enum EntityCommentTarget {
   karya,
   photo,
   tuturAdat,
-  /** Sapaan di feed welcome; entityId = username pemilik. */
+  /// Sapaan di feed welcome; entityId = username pemilik.
   welcome;
 
   /// Nilai `target_type` untuk API vote polimorfik (`/api/v1/votes`).

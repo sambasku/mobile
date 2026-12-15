@@ -381,7 +381,9 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
           data: geojson,
           cluster: true,
           clusterRadius: 50,
-          clusterMaxZoom: 14,
+          // 16 = cluster tetap sampai zoom 17. Di 14, cluster pecah
+          // di zoom 15 saat pin ~90 m masih saling menindih.
+          clusterMaxZoom: 16,
         ),
       );
 
@@ -442,6 +444,9 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
             textHaloColor: hex(colors.background),
             textHaloWidth: 1.5,
             iconAllowOverlap: true,
+            // Label yang tabrakan disembunyikan, ikon tetap. Tanpa ini
+            // MapLibre membuang seluruh pin saat cluster pecah.
+            textOptional: true,
             textAllowOverlap: false,
           ),
           filter: [
@@ -1722,14 +1727,14 @@ class _CompactPanel extends StatelessWidget {
                   Row(
                     children: [
                       SmallButton(
-                        label: l10n.wilayahSeeArea,
-                        variant: FButtonVariant.primary,
-                        onPress: onOpenSheet,
+                        label: l10n.wilayahKecamatanProfile,
+                        onPress: () => onOpenKecDetail(kec),
                       ),
                       const Gap(8),
                       SmallButton(
-                        label: l10n.wilayahKecamatanProfile,
-                        onPress: () => onOpenKecDetail(kec),
+                        label: l10n.wilayahSeeArea,
+                        variant: FButtonVariant.primary,
+                        onPress: onOpenSheet,
                       ),
                     ],
                   ),

@@ -9405,7 +9405,7 @@
   "wilayahLoadingVillageList": "Memuat daftar desa...",
   "wilayahSearchVillageCta": "Cari desa",
   "wilayahSeeArea": "Lihat area",
-  "wilayahKecamatanProfile": "Lihat Kecamatan",
+  "wilayahKecamatanProfile": "Profil Kecamatan",
   "wilayahScrollDown": "Gulir ke bawah",
   "exploreUploadImageFailed": "Unggah foto gagal",
   "exploreSubmitFailed": "Gagal mengirim. Coba lagi ya.",
@@ -12048,6 +12048,68 @@
   "jinyeDetailTitle": "Jinye",
   "@jinyeDetailTitle": {
     "description": "Judul halaman detail Jinye"
+  },
+  "jinyeAskAnsweredOnePending": "Kamu sudah menjawab. Artinya menunggu pengecekan.",
+  "@jinyeAskAnsweredOnePending": {
+    "description": "Banner satu jawaban Jinye yang masih di Periksa Kata"
+  },
+  "jinyeAskAnsweredOneVerified": "Kamu sudah menjawab. Artinya sudah terverifikasi.",
+  "@jinyeAskAnsweredOneVerified": {
+    "description": "Banner satu jawaban Jinye yang sudah terverifikasi"
+  },
+  "jinyeAskAnsweredOneRejected": "Kamu sudah menjawab. Artinya tidak dipakai.",
+  "@jinyeAskAnsweredOneRejected": {
+    "description": "Banner satu jawaban Jinye yang ditolak"
+  },
+  "jinyeAskAnsweredAllPending": "Kamu sudah menjawab {count} kali. Semuanya menunggu pengecekan.",
+  "@jinyeAskAnsweredAllPending": {
+    "description": "Banner beberapa jawaban Jinye, semua masih dicek",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jinyeAskAnsweredAllVerified": "Kamu sudah menjawab {count} kali. Semuanya sudah terverifikasi.",
+  "@jinyeAskAnsweredAllVerified": {
+    "description": "Banner beberapa jawaban Jinye, semua terverifikasi",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jinyeAskAnsweredAllRejected": "Kamu sudah menjawab {count} kali. Semuanya tidak dipakai.",
+  "@jinyeAskAnsweredAllRejected": {
+    "description": "Banner beberapa jawaban Jinye, semua ditolak",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jinyeAskAnsweredMany": "Kamu sudah menjawab {count} kali. {detail}.",
+  "@jinyeAskAnsweredMany": {
+    "description": "Banner jawaban Jinye dengan status campuran",
+    "placeholders": {
+      "count": { "type": "int" },
+      "detail": { "type": "String" }
+    }
+  },
+  "jinyeAskAnsweredVerifiedPart": "{count} terverifikasi",
+  "@jinyeAskAnsweredVerifiedPart": {
+    "description": "Potongan hitungan jawaban terverifikasi",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jinyeAskAnsweredPendingPart": "{count} menunggu pengecekan",
+  "@jinyeAskAnsweredPendingPart": {
+    "description": "Potongan hitungan jawaban yang masih dicek",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jinyeAskAnsweredRejectedPart": "{count} tidak dipakai",
+  "@jinyeAskAnsweredRejectedPart": {
+    "description": "Potongan hitungan jawaban yang ditolak",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
   },
   "jinyeCircleHeading": "Jinye biak",
   "@jinyeCircleHeading": {

@@ -7,8 +7,8 @@ import 'package:sambasku_mobile/shared/ugc_comment_lemma/ugc_comment_lemma_inter
 
 void main() {
   group('Uniform EntityCommentTarget & EntityComment (#375)', () {
-    test('all 10 targets expose valid voteTargetType and lemma anchor mapping', () {
-      expect(EntityCommentTarget.values.length, 10);
+    test('all 11 targets expose valid voteTargetType and lemma anchor mapping', () {
+      expect(EntityCommentTarget.values.length, 11);
       expect(EntityCommentTarget.word.voteTargetType, 'comment');
       expect(EntityCommentTarget.article.voteTargetType, 'article_comment');
       expect(EntityCommentTarget.jinye.voteTargetType, 'jinye_comment');
@@ -19,6 +19,7 @@ void main() {
       expect(EntityCommentTarget.karya.voteTargetType, 'karya_comment');
       expect(EntityCommentTarget.photo.voteTargetType, 'photo_comment');
       expect(EntityCommentTarget.tuturAdat.voteTargetType, 'tutur_adat_comment');
+      expect(EntityCommentTarget.welcome.voteTargetType, 'welcome_comment');
 
       // Jinye + Tutur Adat: lapor lewat jalur khusus / belum didukung.
       for (final t in EntityCommentTarget.values) {
@@ -30,12 +31,14 @@ void main() {
       }
       expect(EntityCommentTarget.article.contentReportTargetType, 'article_comment');
 
-      // Jinye + Tutur Adat: no ugc-comment-lemma anchor; sisanya wajib ada.
+      // Jinye + Tutur Adat + welcome: no ugc-comment-lemma anchor; sisanya wajib ada.
       expect(anchorForEntityCommentTarget(EntityCommentTarget.jinye), isNull);
       expect(anchorForEntityCommentTarget(EntityCommentTarget.tuturAdat), isNull);
+      expect(anchorForEntityCommentTarget(EntityCommentTarget.welcome), isNull);
       for (final t in EntityCommentTarget.values) {
         if (t == EntityCommentTarget.jinye ||
-            t == EntityCommentTarget.tuturAdat) {
+            t == EntityCommentTarget.tuturAdat ||
+            t == EntityCommentTarget.welcome) {
           continue;
         }
         expect(anchorForEntityCommentTarget(t), isNotNull);

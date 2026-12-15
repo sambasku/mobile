@@ -21454,7 +21454,7 @@ abstract class AppLocalizations {
   /// No description provided for @wilayahKecamatanProfile.
   ///
   /// In id, this message translates to:
-  /// **'Lihat Kecamatan'**
+  /// **'Profil Kecamatan'**
   String get wilayahKecamatanProfile;
 
   /// No description provided for @wilayahScrollDown.
@@ -26902,6 +26902,66 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jinye'**
   String get jinyeDetailTitle;
+
+  /// Banner satu jawaban Jinye yang masih di Periksa Kata
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah menjawab. Artinya menunggu pengecekan.'**
+  String get jinyeAskAnsweredOnePending;
+
+  /// Banner satu jawaban Jinye yang sudah terverifikasi
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah menjawab. Artinya sudah terverifikasi.'**
+  String get jinyeAskAnsweredOneVerified;
+
+  /// Banner satu jawaban Jinye yang ditolak
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah menjawab. Artinya tidak dipakai.'**
+  String get jinyeAskAnsweredOneRejected;
+
+  /// Banner beberapa jawaban Jinye, semua masih dicek
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah menjawab {count} kali. Semuanya menunggu pengecekan.'**
+  String jinyeAskAnsweredAllPending(int count);
+
+  /// Banner beberapa jawaban Jinye, semua terverifikasi
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah menjawab {count} kali. Semuanya sudah terverifikasi.'**
+  String jinyeAskAnsweredAllVerified(int count);
+
+  /// Banner beberapa jawaban Jinye, semua ditolak
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah menjawab {count} kali. Semuanya tidak dipakai.'**
+  String jinyeAskAnsweredAllRejected(int count);
+
+  /// Banner jawaban Jinye dengan status campuran
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah menjawab {count} kali. {detail}.'**
+  String jinyeAskAnsweredMany(int count, String detail);
+
+  /// Potongan hitungan jawaban terverifikasi
+  ///
+  /// In id, this message translates to:
+  /// **'{count} terverifikasi'**
+  String jinyeAskAnsweredVerifiedPart(int count);
+
+  /// Potongan hitungan jawaban yang masih dicek
+  ///
+  /// In id, this message translates to:
+  /// **'{count} menunggu pengecekan'**
+  String jinyeAskAnsweredPendingPart(int count);
+
+  /// Potongan hitungan jawaban yang ditolak
+  ///
+  /// In id, this message translates to:
+  /// **'{count} tidak dipakai'**
+  String jinyeAskAnsweredRejectedPart(int count);
 
   /// Judul strip circle Jinye di beranda, di atas Aktivitas terbaru
   ///

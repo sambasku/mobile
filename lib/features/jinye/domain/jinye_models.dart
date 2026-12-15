@@ -1,3 +1,5 @@
+import 'jinye_my_answer.dart';
+
 /// Wire Jinye (docs/api/56-api-jinye.md).
 class JinyeImageRef {
   const JinyeImageRef({
@@ -305,6 +307,7 @@ class JinyeItem {
     this.lemmaLinks = const [],
     this.reactionSummary,
     this.viewerCount,
+    this.myAnswer,
     this.canvasColor,
     this.textColor,
   });
@@ -332,6 +335,7 @@ class JinyeItem {
   final List<JinyeLemmaLink> lemmaLinks;
   final JinyeReactionSummary? reactionSummary;
   final int? viewerCount;
+  final JinyeMyAnswer? myAnswer;
   final String? canvasColor;
   final String? textColor;
 
@@ -403,6 +407,13 @@ class JinyeItem {
         return JinyeReactionSummary.fromJson(raw);
       }(),
       viewerCount: (json['viewer_count'] as num?)?.toInt(),
+      myAnswer: () {
+        final raw = json['my_answer'];
+        if (raw is! Map) return null;
+        final answer = JinyeMyAnswer.fromJson(Map<String, dynamic>.from(raw));
+        if (answer.count <= 0) return null;
+        return answer;
+      }(),
     );
   }
 }

@@ -30,6 +30,7 @@ import '../../domain/jinye_canvas_colors.dart';
 import '../../domain/jinye_hex_color.dart';
 import '../utils/jinye_quota_message.dart';
 import '../widgets/jinye_circle_ring_frame.dart';
+import '../widgets/jinye_my_answer_banner.dart';
 import '../widgets/jinye_op_reactions.dart';
 import '../widgets/jinye_viewer_count_control.dart';
 
@@ -1298,6 +1299,10 @@ class _JinyeCircleBottomChrome extends StatelessWidget {
                   ),
                 ),
               ],
+              const Gap(12),
+            ],
+            if (item?.myAnswer != null) ...[
+              JinyeMyAnswerBanner(answer: item!.myAnswer!, onCanvas: true),
               const Gap(12),
             ],
             // Urutan IG Stories: field | love | kirim (kanan).
