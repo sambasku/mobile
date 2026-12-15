@@ -9628,6 +9628,19 @@ class AppLocalizationsId extends AppLocalizations {
       'Catat silsilah keluarga di perangkatmu';
 
   @override
+  String get exploreCategoryDataStatistik => 'Data & Statistik';
+
+  @override
+  String get exploreCategoryDataStatistikSubtitle =>
+      'Angka dan data tiap kecamatan';
+
+  @override
+  String get exploreCategoryBekesah => 'Bekesah';
+
+  @override
+  String get exploreCategoryBekesahSubtitle => 'Legenda dan kisah di Sambas';
+
+  @override
   String get bejelujorHubTitle => 'Bejelujor';
 
   @override
@@ -11267,11 +11280,197 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get regionKecamatanComingSoon =>
-      'Info kecamatan ini sedang kami siapkan. Nanti kamu bisa lihat isinya di sini ya.';
+      'Tim kami sedang menyiapkan konten kecamatan agar menjadi sumber info yang lebih lengkap buat kamu.';
 
   @override
   String regionAgendaDesa(String name) {
     return 'Agenda di Desa $name';
+  }
+
+  @override
+  String get regionTabProfil => 'Profil';
+
+  @override
+  String get regionTabStatistik => 'Data & statistik';
+
+  @override
+  String get regionStatisticEmpty =>
+      'Belum ada statistik aktif untuk wilayah ini.';
+
+  @override
+  String get regionStatisticLoadError =>
+      'Statistik gagal dimuat. Coba buka lagi nanti ya.';
+
+  @override
+  String get regionStatisticLoadErrorTitle => 'Gagal memuat statistik';
+
+  @override
+  String get regionStatisticUnavailable =>
+      'Statistik ini sedang tidak bisa ditampilkan.';
+
+  @override
+  String get regionStatisticUnavailableTitle => 'Statistik tidak tersedia';
+
+  @override
+  String get regionStatisticUpstreamDownTitle =>
+      'Sumber data sedang bermasalah';
+
+  @override
+  String get regionStatisticUpstreamDownBody =>
+      'Penyedia data tidak merespons dengan baik. Coba lagi sebentar ya.';
+
+  @override
+  String get regionStatisticContractBrokenTitle => 'Data sumber belum cocok';
+
+  @override
+  String get regionStatisticContractBrokenBody =>
+      'Isi dari penyedia data tidak sesuai yang diharapkan app. Coba lagi nanti ya.';
+
+  @override
+  String get regionStatisticRetry => 'Coba lagi';
+
+  @override
+  String get regionStatisticChartUnsupportedBadge => 'Belum didukung';
+
+  @override
+  String get regionStatisticChartUnsupportedTitle =>
+      'Tampilan chart belum siap';
+
+  @override
+  String regionStatisticChartUnsupportedBody(String chartType) {
+    return 'Jenis chart \"$chartType\" belum bisa digambar di app. Data sumber tetap ada; coba lagi setelah update ya.';
+  }
+
+  @override
+  String get regionStatisticChartUnsupportedHint =>
+      'Sementara kamu masih bisa buka sumber data lewat kredit di bawah, kalau ada.';
+
+  @override
+  String get regionStatisticJoinEmptyTitle => 'Data untuk kecamatan ini kosong';
+
+  @override
+  String get regionStatisticJoinEmptyBody =>
+      'Chart tidak bisa disusun dari data yang ada. Coba kecamatan lain atau cek lagi nanti ya.';
+
+  @override
+  String regionStatisticCredit(String name) {
+    return '$name';
+  }
+
+  @override
+  String get regionStatisticSourceLabel => 'Sumber';
+
+  @override
+  String get regionStatisticSourceSheetBody =>
+      'Data diambil dari penyedia ini. Kamu bisa buka situsnya di browser dalam aplikasi.';
+
+  @override
+  String regionStatisticSelectedAxis(String xLabel, String value) {
+    return '$xLabel $value';
+  }
+
+  @override
+  String regionStatisticTapHint(String xLabel) {
+    return 'Tap chart untuk ganti $xLabel';
+  }
+
+  @override
+  String get regionStatisticChartHScrollSemantics =>
+      'Chart bisa digeser ke kiri dan kanan. Dibuka di data terbaru.';
+
+  @override
+  String regionStatisticPieYearHint(String xLabel) {
+    return 'Pilih $xLabel, lalu tap potongan pie';
+  }
+
+  @override
+  String get regionStatisticPieTotal => 'Total';
+
+  @override
+  String get regionStatisticChartTypeLine => 'Garis';
+
+  @override
+  String get regionStatisticChartTypeBarVertical => 'Vertikal Bar';
+
+  @override
+  String get regionStatisticChartTypeBarHorizontal => 'Horizontal Bar';
+
+  @override
+  String get regionStatisticChartTypePie => 'Lingkaran';
+
+  @override
+  String get regionStatisticChartTypeTable => 'Tabel';
+
+  @override
+  String regionStatisticTableAxisColumn(String xLabel) {
+    return '$xLabel';
+  }
+
+  @override
+  String get regionStatisticCompareCta => 'Bandingkan dengan kecamatan lain';
+
+  @override
+  String regionStatisticCompareChangeCount(int count) {
+    return 'Ubah pembanding ($count)';
+  }
+
+  @override
+  String get regionStatisticCompareClear => 'Hapus semua pembanding';
+
+  @override
+  String get regionStatisticCompareSheetTitle => 'Pilih kecamatan pembanding';
+
+  @override
+  String regionStatisticCompareSheetHint(int max) {
+    return 'Bisa pilih sampai $max kecamatan. Chart digabung dalam satu tampilan.';
+  }
+
+  @override
+  String get regionStatisticCompareOverlayHint =>
+      'Nilai digabung dalam satu chart. Legend: kecamatan · seri.';
+
+  @override
+  String get regionStatisticCompareApply => 'Terapkan';
+
+  @override
+  String regionStatisticCompareHeading(String name) {
+    return 'Pembanding: $name';
+  }
+
+  @override
+  String get regionStatisticCompareEmpty =>
+      'Chart pembanding tidak bisa disusun untuk kecamatan ini.';
+
+  @override
+  String regionStatisticComparePickSemantics(String name) {
+    return 'Pilih $name sebagai pembanding';
+  }
+
+  @override
+  String regionStatisticCompareMaxToast(int max) {
+    return 'Maksimal $max kecamatan untuk dibanding.';
+  }
+
+  @override
+  String get regionStatisticTapPanelCollapse => 'Sembunyikan ringkasan nilai';
+
+  @override
+  String get regionStatisticTapPanelExpand => 'Tampilkan ringkasan nilai';
+
+  @override
+  String regionStatisticListItemSemantics(String title) {
+    return 'Buka statistik $title';
+  }
+
+  @override
+  String get regionWikipediaButton => 'Baca di Wikipedia';
+
+  @override
+  String get regionWikipediaSheetTitle => 'Wikipedia';
+
+  @override
+  String regionWikipediaSheetBody(String name) {
+    return 'Baca halaman Wikipedia tentang $name. Dibuka di browser dalam aplikasi.';
   }
 
   @override
@@ -15318,7 +15517,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyeCreateSubmitting => 'Mengirim…';
 
   @override
-  String get jinyeCreateSuccess => 'Jinye kamu sudah tayang';
+  String get jinyeCreateSuccess => 'Jimu sudah tayang';
 
   @override
   String get jinyeCreateFailed => 'Gagal mengirim Jinye';
@@ -15363,15 +15562,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeAskAnsweredOnePending =>
-      'Kamu sudah menjawab. Artinya menunggu pengecekan.';
+      'Kamu sudah menjawab, dan sudah masuk antrian voting warga';
 
   @override
   String get jinyeAskAnsweredOneVerified =>
-      'Kamu sudah menjawab. Artinya sudah terverifikasi.';
+      'Kamu sudah menjawab, dan sudah masuk antrian voting warga';
 
   @override
   String get jinyeAskAnsweredOneRejected =>
-      'Kamu sudah menjawab. Artinya tidak dipakai.';
+      'Kamu sudah menjawab, dan sudah masuk antrian voting warga';
 
   @override
   String jinyeAskAnsweredAllPending(int count) {
@@ -15402,6 +15601,48 @@ class AppLocalizationsId extends AppLocalizations {
   String jinyeAskAnsweredPendingPart(int count) {
     return '$count menunggu pengecekan';
   }
+
+  @override
+  String get jinyeAskMode => 'Tanya arti';
+
+  @override
+  String get jinyeAskModeHint => 'Tulis kosakata sambas';
+
+  @override
+  String get jinyeAskModeActiveHint => 'Ini akan aktif pada mode bertanya.';
+
+  @override
+  String get jinyeAskQuestion => 'Apa artinya?';
+
+  @override
+  String get jinyeAskPrompt => 'Nak betanyak, ape ratinye';
+
+  @override
+  String get jinyeAskPromptAnon => 'Nak betanyak, ape ratinye';
+
+  @override
+  String get jinyeAskPreviewMissing => 'Belum ada di kamus.';
+
+  @override
+  String get jinyeAskPreviewFound => 'Sudah ada di kamus.';
+
+  @override
+  String get jinyeAskAnswerCta => 'Jawab arti (Bahasa Indonesia)';
+
+  @override
+  String get jinyeAskCommentCta => 'Komentar';
+
+  @override
+  String get jinyeAskAnswerHint => 'Tulis artinya dalam Bahasa Indonesia';
+
+  @override
+  String get jinyeAskAnswerPending => 'Menunggu pengecekan';
+
+  @override
+  String get jinyeAskAnswerVerified => 'Sudah terverifikasi';
+
+  @override
+  String get jinyeAskAnswerRejected => 'Tidak dipakai';
 
   @override
   String jinyeAskAnsweredRejectedPart(int count) {
@@ -27543,6 +27784,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Catat silsilah keluarga di perangkatmu';
 
   @override
+  String get exploreCategoryDataStatistik => 'Data & Statistik';
+
+  @override
+  String get exploreCategoryDataStatistikSubtitle =>
+      'Angka dan data tiap kecamatan';
+
+  @override
+  String get exploreCategoryBekesah => 'Bekesah';
+
+  @override
+  String get exploreCategoryBekesahSubtitle => 'Legenda dan kisah di Sambas';
+
+  @override
   String get bejelujorHubTitle => 'Bejelujor';
 
   @override
@@ -29182,11 +29436,197 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get regionKecamatanComingSoon =>
-      'Info kecamatan ini sedang kami siapkan. Nanti kamu bisa lihat isinya di sini ya.';
+      'Tim kami sedang menyiapkan konten kecamatan agar menjadi sumber info yang lebih lengkap buat kamu.';
 
   @override
   String regionAgendaDesa(String name) {
     return 'Agenda di Desa $name';
+  }
+
+  @override
+  String get regionTabProfil => 'Profil';
+
+  @override
+  String get regionTabStatistik => 'Data & statistik';
+
+  @override
+  String get regionStatisticEmpty =>
+      'Belum ada statistik aktif untuk wilayah ini.';
+
+  @override
+  String get regionStatisticLoadError =>
+      'Statistik gagal dimuat. Coba buka lagi nanti ya.';
+
+  @override
+  String get regionStatisticLoadErrorTitle => 'Gagal memuat statistik';
+
+  @override
+  String get regionStatisticUnavailable =>
+      'Statistik ini sedang tidak bisa ditampilkan.';
+
+  @override
+  String get regionStatisticUnavailableTitle => 'Statistik tidak tersedia';
+
+  @override
+  String get regionStatisticUpstreamDownTitle =>
+      'Sumber data sedang bermasalah';
+
+  @override
+  String get regionStatisticUpstreamDownBody =>
+      'Penyedia data tidak merespons dengan baik. Coba lagi sebentar ya.';
+
+  @override
+  String get regionStatisticContractBrokenTitle => 'Data sumber belum cocok';
+
+  @override
+  String get regionStatisticContractBrokenBody =>
+      'Isi dari penyedia data tidak sesuai yang diharapkan app. Coba lagi nanti ya.';
+
+  @override
+  String get regionStatisticRetry => 'Coba lagi';
+
+  @override
+  String get regionStatisticChartUnsupportedBadge => 'Belum didukung';
+
+  @override
+  String get regionStatisticChartUnsupportedTitle =>
+      'Tampilan chart belum siap';
+
+  @override
+  String regionStatisticChartUnsupportedBody(String chartType) {
+    return 'Jenis chart \"$chartType\" belum bisa digambar di app. Data sumber tetap ada; coba lagi setelah update ya.';
+  }
+
+  @override
+  String get regionStatisticChartUnsupportedHint =>
+      'Sementara kamu masih bisa buka sumber data lewat kredit di bawah, kalau ada.';
+
+  @override
+  String get regionStatisticJoinEmptyTitle => 'Data untuk kecamatan ini kosong';
+
+  @override
+  String get regionStatisticJoinEmptyBody =>
+      'Chart tidak bisa disusun dari data yang ada. Coba kecamatan lain atau cek lagi nanti ya.';
+
+  @override
+  String regionStatisticCredit(String name) {
+    return '$name';
+  }
+
+  @override
+  String get regionStatisticSourceLabel => 'Sumber';
+
+  @override
+  String get regionStatisticSourceSheetBody =>
+      'Data diambil dari penyedia ini. Kamu bisa buka situsnya di browser dalam aplikasi.';
+
+  @override
+  String regionStatisticSelectedAxis(String xLabel, String value) {
+    return '$xLabel $value';
+  }
+
+  @override
+  String regionStatisticTapHint(String xLabel) {
+    return 'Tap chart untuk ganti $xLabel';
+  }
+
+  @override
+  String get regionStatisticChartHScrollSemantics =>
+      'Chart bisa digeser ke kiri dan kanan. Dibuka di data terbaru.';
+
+  @override
+  String regionStatisticPieYearHint(String xLabel) {
+    return 'Pilih $xLabel, lalu tap potongan pie';
+  }
+
+  @override
+  String get regionStatisticPieTotal => 'Total';
+
+  @override
+  String get regionStatisticChartTypeLine => 'Garis';
+
+  @override
+  String get regionStatisticChartTypeBarVertical => 'Vertikal Bar';
+
+  @override
+  String get regionStatisticChartTypeBarHorizontal => 'Horizontal Bar';
+
+  @override
+  String get regionStatisticChartTypePie => 'Lingkaran';
+
+  @override
+  String get regionStatisticChartTypeTable => 'Tabel';
+
+  @override
+  String regionStatisticTableAxisColumn(String xLabel) {
+    return '$xLabel';
+  }
+
+  @override
+  String get regionStatisticCompareCta => 'Bandingkan dengan kecamatan lain';
+
+  @override
+  String regionStatisticCompareChangeCount(int count) {
+    return 'Ubah pembanding ($count)';
+  }
+
+  @override
+  String get regionStatisticCompareClear => 'Hapus semua pembanding';
+
+  @override
+  String get regionStatisticCompareSheetTitle => 'Pilih kecamatan pembanding';
+
+  @override
+  String regionStatisticCompareSheetHint(int max) {
+    return 'Bisa pilih sampai $max kecamatan. Chart digabung dalam satu tampilan.';
+  }
+
+  @override
+  String get regionStatisticCompareOverlayHint =>
+      'Nilai digabung dalam satu chart. Legend: kecamatan · seri.';
+
+  @override
+  String get regionStatisticCompareApply => 'Terapkan';
+
+  @override
+  String regionStatisticCompareHeading(String name) {
+    return 'Pembanding: $name';
+  }
+
+  @override
+  String get regionStatisticCompareEmpty =>
+      'Chart pembanding tidak bisa disusun untuk kecamatan ini.';
+
+  @override
+  String regionStatisticComparePickSemantics(String name) {
+    return 'Pilih $name sebagai pembanding';
+  }
+
+  @override
+  String regionStatisticCompareMaxToast(int max) {
+    return 'Maksimal $max kecamatan untuk dibanding.';
+  }
+
+  @override
+  String get regionStatisticTapPanelCollapse => 'Sembunyikan ringkasan nilai';
+
+  @override
+  String get regionStatisticTapPanelExpand => 'Tampilkan ringkasan nilai';
+
+  @override
+  String regionStatisticListItemSemantics(String title) {
+    return 'Buka statistik $title';
+  }
+
+  @override
+  String get regionWikipediaButton => 'Baca di Wikipedia';
+
+  @override
+  String get regionWikipediaSheetTitle => 'Wikipedia';
+
+  @override
+  String regionWikipediaSheetBody(String name) {
+    return 'Baca halaman Wikipedia tentang $name. Dibuka di browser dalam aplikasi.';
   }
 
   @override
@@ -33233,7 +33673,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get jinyeCreateSubmitting => 'Mengirim…';
 
   @override
-  String get jinyeCreateSuccess => 'Jinye kamu sudah tayang';
+  String get jinyeCreateSuccess => 'Jimu sudah tayang';
 
   @override
   String get jinyeCreateFailed => 'Gagal mengirim Jinye';
@@ -33278,15 +33718,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeAskAnsweredOnePending =>
-      'Kamu sudah menjawab. Artinya menunggu pengecekan.';
+      'Kamu sudah menjawab, dan sudah masuk antrian voting warga';
 
   @override
   String get jinyeAskAnsweredOneVerified =>
-      'Kamu sudah menjawab. Artinya sudah terverifikasi.';
+      'Kamu sudah menjawab, dan sudah masuk antrian voting warga';
 
   @override
   String get jinyeAskAnsweredOneRejected =>
-      'Kamu sudah menjawab. Artinya tidak dipakai.';
+      'Kamu sudah menjawab, dan sudah masuk antrian voting warga';
 
   @override
   String jinyeAskAnsweredAllPending(int count) {
@@ -33317,6 +33757,48 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String jinyeAskAnsweredPendingPart(int count) {
     return '$count menunggu pengecekan';
   }
+
+  @override
+  String get jinyeAskMode => 'Tanya arti';
+
+  @override
+  String get jinyeAskModeHint => 'Tulis kosakata sambas';
+
+  @override
+  String get jinyeAskModeActiveHint => 'Ini akan aktif pada mode bertanya.';
+
+  @override
+  String get jinyeAskQuestion => 'Apa artinya?';
+
+  @override
+  String get jinyeAskPrompt => 'Nak betanyak, ape ratinye';
+
+  @override
+  String get jinyeAskPromptAnon => 'Nak betanyak, ape ratinye';
+
+  @override
+  String get jinyeAskPreviewMissing => 'Belum ada di kamus.';
+
+  @override
+  String get jinyeAskPreviewFound => 'Sudah ada di kamus.';
+
+  @override
+  String get jinyeAskAnswerCta => 'Jawab arti (Bahasa Indonesia)';
+
+  @override
+  String get jinyeAskCommentCta => 'Komentar';
+
+  @override
+  String get jinyeAskAnswerHint => 'Tulis artinya dalam Bahasa Indonesia';
+
+  @override
+  String get jinyeAskAnswerPending => 'Menunggu pengecekan';
+
+  @override
+  String get jinyeAskAnswerVerified => 'Sudah terverifikasi';
+
+  @override
+  String get jinyeAskAnswerRejected => 'Tidak dipakai';
 
   @override
   String jinyeAskAnsweredRejectedPart(int count) {

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show rootBundle;
 
@@ -157,6 +158,45 @@ class RegionGeometry {
       out.add(pts);
     }
     return out;
+  }
+
+  /// Extent lat/lng dari ring `[lng, lat]`. Null kalau kosong.
+  /// Dipakai fit kamera ke bbox polygon (bukan zoom tetap).
+  static ({double minLat, double minLng, double maxLat, double maxLng})?
+  extentOf(List<List<List<double>>> rings) {
+    double? minLat, maxLat, minLng, maxLng;
+    for (final ring in rings) {
+      for (final p in ring) {
+        if (p.length < 2) continue;
+        final lng = p[0];
+        final lat = p[1];
+        minLat = minLat == null ? lat : math.min(minLat, lat);
+        maxLat = maxLat == null ? lat : math.max(maxLat, lat);
+        minLng = minLng == null ? lng : math.min(minLng, lng);
+        maxLng = maxLng == null ? lng : math.max(maxLng, lng);
+      }
+    }
+    if (minLat == null ||
+        maxLat == null ||
+        minLng == null ||
+        maxLng == null) {
+      return null;
+    }
+    // Degenerate (titik tunggal): pad kecil supaya MapLibre bounds valid.
+    if (minLat == maxLat) {
+      minLat -= 0.01;
+      maxLat += 0.01;
+    }
+    if (minLng == maxLng) {
+      minLng -= 0.01;
+      maxLng += 0.01;
+    }
+    return (
+      minLat: minLat,
+      minLng: minLng,
+      maxLat: maxLat,
+      maxLng: maxLng,
+    );
   }
 
   /// Muat asset geojson + parse sekali.

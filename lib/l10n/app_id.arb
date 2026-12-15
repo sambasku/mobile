@@ -7736,6 +7736,22 @@
   "@exploreCategoryBejelujorSubtitle": {
     "description": "Subjudul kategori Bejelujor"
   },
+  "exploreCategoryDataStatistik": "Data & Statistik",
+  "@exploreCategoryDataStatistik": {
+    "description": "Judul ubin Data & Statistik di Eksplorasi (segera hadir)"
+  },
+  "exploreCategoryDataStatistikSubtitle": "Angka dan data tiap kecamatan",
+  "@exploreCategoryDataStatistikSubtitle": {
+    "description": "Subjudul halaman segera hadir Data & Statistik"
+  },
+  "exploreCategoryBekesah": "Bekesah",
+  "@exploreCategoryBekesah": {
+    "description": "Judul ubin Bekesah di Eksplorasi (segera hadir)"
+  },
+  "exploreCategoryBekesahSubtitle": "Legenda dan kisah di Sambas",
+  "@exploreCategoryBekesahSubtitle": {
+    "description": "Subjudul halaman segera hadir Bekesah"
+  },
   "bejelujorHubTitle": "Bejelujor",
   "@bejelujorHubTitle": {
     "description": "Judul hub daftar family tree"
@@ -8990,12 +9006,252 @@
     }
   },
   "regionDesaComingSoon": "Profil desa ini sedang kami siapkan. Nanti kamu bisa lihat info lengkapnya di sini ya.",
-  "regionKecamatanComingSoon": "Info kecamatan ini sedang kami siapkan. Nanti kamu bisa lihat isinya di sini ya.",
+  "regionKecamatanComingSoon": "Tim kami sedang menyiapkan konten kecamatan agar menjadi sumber info yang lebih lengkap buat kamu.",
   "@regionKecamatanComingSoon": {
-    "description": "Teks halaman detail kecamatan saat konten belum tersedia"
+    "description": "Catatan di profil kecamatan di bawah tombol Wikipedia"
   },
   "regionAgendaDesa": "Agenda di Desa {name}",
   "@regionAgendaDesa": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "regionTabProfil": "Profil",
+  "@regionTabProfil": {
+    "description": "Tab profil di halaman detail kecamatan"
+  },
+  "regionTabStatistik": "Data & statistik",
+  "@regionTabStatistik": {
+    "description": "Tab statistik Open Data di halaman detail kecamatan"
+  },
+  "regionStatisticEmpty": "Belum ada statistik aktif untuk wilayah ini.",
+  "@regionStatisticEmpty": {
+    "description": "Empty state tab Statistik bila master enabled kosong"
+  },
+  "regionStatisticLoadError": "Statistik gagal dimuat. Coba buka lagi nanti ya.",
+  "@regionStatisticLoadError": {
+    "description": "Error load daftar statistik di profil kecamatan"
+  },
+  "regionStatisticLoadErrorTitle": "Gagal memuat statistik",
+  "@regionStatisticLoadErrorTitle": {
+    "description": "Judul panel error HTTP/detail statistik"
+  },
+  "regionStatisticUnavailable": "Statistik ini sedang tidak bisa ditampilkan.",
+  "@regionStatisticUnavailable": {
+    "description": "Fallback generik detail statistik disabled"
+  },
+  "regionStatisticUnavailableTitle": "Statistik tidak tersedia",
+  "@regionStatisticUnavailableTitle": {
+    "description": "Judul panel detail statistik disabled generik"
+  },
+  "regionStatisticUpstreamDownTitle": "Sumber data sedang bermasalah",
+  "@regionStatisticUpstreamDownTitle": {
+    "description": "Judul bila reason UPSTREAM_DOWN"
+  },
+  "regionStatisticUpstreamDownBody": "Penyedia data tidak merespons dengan baik. Coba lagi sebentar ya.",
+  "@regionStatisticUpstreamDownBody": {
+    "description": "Isi bila Open Data / upstream down"
+  },
+  "regionStatisticContractBrokenTitle": "Data sumber belum cocok",
+  "@regionStatisticContractBrokenTitle": {
+    "description": "Judul bila reason CONTRACT_BROKEN / envelope invalid"
+  },
+  "regionStatisticContractBrokenBody": "Isi dari penyedia data tidak sesuai yang diharapkan app. Coba lagi nanti ya.",
+  "@regionStatisticContractBrokenBody": {
+    "description": "Isi bila kontrak/envelope/AST probe gagal"
+  },
+  "regionStatisticRetry": "Coba lagi",
+  "@regionStatisticRetry": {
+    "description": "Tombol retry load detail statistik"
+  },
+  "regionStatisticChartUnsupportedBadge": "Belum didukung",
+  "@regionStatisticChartUnsupportedBadge": {
+    "description": "Badge di halaman detail bila chart_type belum ada renderer"
+  },
+  "regionStatisticChartUnsupportedTitle": "Tampilan chart belum siap",
+  "@regionStatisticChartUnsupportedTitle": {
+    "description": "Judul empty state chart type belum didukung di mobile"
+  },
+  "regionStatisticChartUnsupportedBody": "Jenis chart \"{chartType}\" belum bisa digambar di app. Data sumber tetap ada; coba lagi setelah update ya.",
+  "@regionStatisticChartUnsupportedBody": {
+    "description": "Isi empty state chart type belum didukung",
+    "placeholders": {
+      "chartType": { "type": "String" }
+    }
+  },
+  "regionStatisticChartUnsupportedHint": "Sementara kamu masih bisa buka sumber data lewat kredit di bawah, kalau ada.",
+  "@regionStatisticChartUnsupportedHint": {
+    "description": "Petunjuk tambahan empty state chart unsupported"
+  },
+  "regionStatisticJoinEmptyTitle": "Data untuk kecamatan ini kosong",
+  "@regionStatisticJoinEmptyTitle": {
+    "description": "Judul bila AST join tidak menemukan baris / kontrak gagal"
+  },
+  "regionStatisticJoinEmptyBody": "Chart tidak bisa disusun dari data yang ada. Coba kecamatan lain atau cek lagi nanti ya.",
+  "@regionStatisticJoinEmptyBody": {
+    "description": "Isi bila model chart null meski tipe didukung"
+  },
+  "regionStatisticCredit": "{name}",
+  "@regionStatisticCredit": {
+    "description": "Nama provider di dalam kartu kredit (tanpa prefix Sumber)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "regionStatisticSourceLabel": "Sumber",
+  "@regionStatisticSourceLabel": {
+    "description": "Label di atas kartu provider statistik"
+  },
+  "regionStatisticSourceSheetBody": "Data diambil dari penyedia ini. Kamu bisa buka situsnya di browser dalam aplikasi.",
+  "@regionStatisticSourceSheetBody": {
+    "description": "Isi bottom sheet saat tap chip sumber statistik"
+  },
+  "regionStatisticSelectedAxis": "{xLabel} {value}",
+  "@regionStatisticSelectedAxis": {
+    "description": "Header container nilai yang di-tap di chart statistik",
+    "placeholders": {
+      "xLabel": { "type": "String" },
+      "value": { "type": "String" }
+    }
+  },
+  "regionStatisticTapHint": "Tap chart untuk ganti {xLabel}",
+  "@regionStatisticTapHint": {
+    "description": "Petunjuk tap chart statistik (line / bar)",
+    "placeholders": {
+      "xLabel": { "type": "String" }
+    }
+  },
+  "regionStatisticChartHScrollSemantics": "Chart bisa digeser ke kiri dan kanan. Dibuka di data terbaru.",
+  "@regionStatisticChartHScrollSemantics": {
+    "description": "Semantics H-scroll chart statistik (line / bar vertikal)"
+  },
+  "regionStatisticPieYearHint": "Pilih {xLabel}, lalu tap potongan pie",
+  "@regionStatisticPieYearHint": {
+    "description": "Petunjuk pie multi-tahun di chart statistik",
+    "placeholders": {
+      "xLabel": { "type": "String" }
+    }
+  },
+  "regionStatisticPieTotal": "Total",
+  "@regionStatisticPieTotal": {
+    "description": "Baris total di panel nilai pie statistik"
+  },
+  "regionStatisticChartTypeLine": "Garis",
+  "@regionStatisticChartTypeLine": {
+    "description": "Label manusiawi chart_type line di list / multi-view"
+  },
+  "regionStatisticChartTypeBarVertical": "Vertikal Bar",
+  "@regionStatisticChartTypeBarVertical": {
+    "description": "Label manusiawi chart_type bar_vertical"
+  },
+  "regionStatisticChartTypeBarHorizontal": "Horizontal Bar",
+  "@regionStatisticChartTypeBarHorizontal": {
+    "description": "Label manusiawi chart_type bar_horizontal"
+  },
+  "regionStatisticChartTypePie": "Lingkaran",
+  "@regionStatisticChartTypePie": {
+    "description": "Label manusiawi chart_type pie"
+  },
+  "regionStatisticChartTypeTable": "Tabel",
+  "@regionStatisticChartTypeTable": {
+    "description": "Label multi-view tabel (bukan chart_type API)"
+  },
+  "regionStatisticTableAxisColumn": "{xLabel}",
+  "@regionStatisticTableAxisColumn": {
+    "description": "Header kolom sumbu X di tabel statistik",
+    "placeholders": {
+      "xLabel": { "type": "String" }
+    }
+  },
+  "regionStatisticCompareCta": "Bandingkan dengan kecamatan lain",
+  "@regionStatisticCompareCta": {
+    "description": "CTA buka sheet pilih kecamatan pembanding"
+  },
+  "regionStatisticCompareChangeCount": "Ubah pembanding ({count})",
+  "@regionStatisticCompareChangeCount": {
+    "description": "CTA ubah daftar kecamatan pembanding",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "regionStatisticCompareClear": "Hapus semua pembanding",
+  "@regionStatisticCompareClear": {
+    "description": "Hapus semua kecamatan pembanding"
+  },
+  "regionStatisticCompareSheetTitle": "Pilih kecamatan pembanding",
+  "@regionStatisticCompareSheetTitle": {
+    "description": "Judul bottom sheet pilih kecamatan banding"
+  },
+  "regionStatisticCompareSheetHint": "Bisa pilih sampai {max} kecamatan. Chart digabung dalam satu tampilan.",
+  "@regionStatisticCompareSheetHint": {
+    "description": "Petunjuk multi-select pembanding (overlay)",
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "regionStatisticCompareOverlayHint": "Nilai digabung dalam satu chart. Legend: kecamatan · seri.",
+  "@regionStatisticCompareOverlayHint": {
+    "description": "Petunjuk di bawah CTA saat overlay banding aktif"
+  },
+  "regionStatisticCompareApply": "Terapkan",
+  "@regionStatisticCompareApply": {
+    "description": "Tombol konfirmasi pilihan multi kecamatan"
+  },
+  "regionStatisticCompareHeading": "Pembanding: {name}",
+  "@regionStatisticCompareHeading": {
+    "description": "Judul blok chart kecamatan pembanding",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "regionStatisticCompareEmpty": "Chart pembanding tidak bisa disusun untuk kecamatan ini.",
+  "@regionStatisticCompareEmpty": {
+    "description": "Join kosong saat bandingkan statistik"
+  },
+  "regionStatisticComparePickSemantics": "Pilih {name} sebagai pembanding",
+  "@regionStatisticComparePickSemantics": {
+    "description": "Semantics item kecamatan di sheet banding",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "regionStatisticCompareMaxToast": "Maksimal {max} kecamatan untuk dibanding.",
+  "@regionStatisticCompareMaxToast": {
+    "description": "Toast saat user melewati batas multi-compare",
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "regionStatisticTapPanelCollapse": "Sembunyikan ringkasan nilai",
+  "@regionStatisticTapPanelCollapse": {
+    "description": "Semantics: lipat panel nilai tap chart statistik"
+  },
+  "regionStatisticTapPanelExpand": "Tampilkan ringkasan nilai",
+  "@regionStatisticTapPanelExpand": {
+    "description": "Semantics: buka panel nilai tap chart statistik"
+  },
+  "regionStatisticListItemSemantics": "Buka statistik {title}",
+  "@regionStatisticListItemSemantics": {
+    "description": "Semantics label item list statistik wilayah",
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "regionWikipediaButton": "Baca di Wikipedia",
+  "@regionWikipediaButton": {
+    "description": "Tombol buka Wikipedia langsung di in-app browser (profil kecamatan/desa)"
+  },
+  "regionWikipediaSheetTitle": "Wikipedia",
+  "@regionWikipediaSheetTitle": {
+    "description": "Judul bottom sheet Wikipedia wilayah"
+  },
+  "regionWikipediaSheetBody": "Baca halaman Wikipedia tentang {name}. Dibuka di browser dalam aplikasi.",
+  "@regionWikipediaSheetBody": {
+    "description": "Isi bottom sheet Wikipedia wilayah",
     "placeholders": {
       "name": {
         "type": "String"
@@ -11979,7 +12235,7 @@
   "@jinyeCreateSubmitting": {
     "description": "CTA busy kirim Jinye"
   },
-  "jinyeCreateSuccess": "Jinye kamu sudah tayang",
+  "jinyeCreateSuccess": "Jimu sudah tayang",
   "@jinyeCreateSuccess": {
     "description": "Toast sukses create Jinye"
   },
@@ -12049,15 +12305,15 @@
   "@jinyeDetailTitle": {
     "description": "Judul halaman detail Jinye"
   },
-  "jinyeAskAnsweredOnePending": "Kamu sudah menjawab. Artinya menunggu pengecekan.",
+  "jinyeAskAnsweredOnePending": "Kamu sudah menjawab, dan sudah masuk antrian voting warga",
   "@jinyeAskAnsweredOnePending": {
     "description": "Banner satu jawaban Jinye yang masih di Periksa Kata"
   },
-  "jinyeAskAnsweredOneVerified": "Kamu sudah menjawab. Artinya sudah terverifikasi.",
+  "jinyeAskAnsweredOneVerified": "Kamu sudah menjawab, dan sudah masuk antrian voting warga",
   "@jinyeAskAnsweredOneVerified": {
     "description": "Banner satu jawaban Jinye yang sudah terverifikasi"
   },
-  "jinyeAskAnsweredOneRejected": "Kamu sudah menjawab. Artinya tidak dipakai.",
+  "jinyeAskAnsweredOneRejected": "Kamu sudah menjawab, dan sudah masuk antrian voting warga",
   "@jinyeAskAnsweredOneRejected": {
     "description": "Banner satu jawaban Jinye yang ditolak"
   },
@@ -12103,6 +12359,62 @@
     "placeholders": {
       "count": { "type": "int" }
     }
+  },
+  "jinyeAskMode": "Tanya arti",
+  "@jinyeAskMode": {
+    "description": "Tombol mode tanya arti satu lemma Sambas"
+  },
+  "jinyeAskModeHint": "Tulis kosakata sambas",
+  "@jinyeAskModeHint": {
+    "description": "Hint field lemma di mode tanya arti"
+  },
+  "jinyeAskModeActiveHint": "Ini akan aktif pada mode bertanya.",
+  "@jinyeAskModeActiveHint": {
+    "description": "Alert di layar buat Jinye saat mode tanya arti menyala"
+  },
+  "jinyeAskQuestion": "Apa artinya?",
+  "@jinyeAskQuestion": {
+    "description": "Pertanyaan di kartu tanya arti bila nama penanya kosong"
+  },
+  "jinyeAskPrompt": "Nak betanyak, ape ratinye",
+  "@jinyeAskPrompt": {
+    "description": "Lead kartu tanya arti, di atas lemma berkutip. Tanpa nama penanya."
+  },
+  "jinyeAskPromptAnon": "Nak betanyak, ape ratinye",
+  "@jinyeAskPromptAnon": {
+    "description": "Lead kartu tanya arti. Sama dengan jinyeAskPrompt, nama tidak ditulis."
+  },
+  "jinyeAskPreviewMissing": "Belum ada di kamus.",
+  "@jinyeAskPreviewMissing": {
+    "description": "Pratinjau lemma SBS yang belum published atau rejected"
+  },
+  "jinyeAskPreviewFound": "Sudah ada di kamus.",
+  "@jinyeAskPreviewFound": {
+    "description": "Pratinjau lemma SBS yang sudah ada"
+  },
+  "jinyeAskAnswerCta": "Jawab arti (Bahasa Indonesia)",
+  "@jinyeAskAnswerCta": {
+    "description": "Tombol kirim jawaban arti, masuk kamus"
+  },
+  "jinyeAskCommentCta": "Komentar",
+  "@jinyeAskCommentCta": {
+    "description": "Tombol kirim komentar tanpa masuk kamus"
+  },
+  "jinyeAskAnswerHint": "Tulis artinya dalam Bahasa Indonesia",
+  "@jinyeAskAnswerHint": {
+    "description": "Hint field jawaban arti"
+  },
+  "jinyeAskAnswerPending": "Menunggu pengecekan",
+  "@jinyeAskAnswerPending": {
+    "description": "Status jawaban yang masih di Periksa Kata"
+  },
+  "jinyeAskAnswerVerified": "Sudah terverifikasi",
+  "@jinyeAskAnswerVerified": {
+    "description": "Status jawaban yang sudah terverifikasi"
+  },
+  "jinyeAskAnswerRejected": "Tidak dipakai",
+  "@jinyeAskAnswerRejected": {
+    "description": "Status jawaban yang ditolak"
   },
   "jinyeAskAnsweredRejectedPart": "{count} tidak dipakai",
   "@jinyeAskAnsweredRejectedPart": {

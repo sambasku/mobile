@@ -137,22 +137,8 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
     } else {
       await _applyDesaSelection();
     }
-    // Fokus kamera ke centroid polygon desa (fallback: centroid kecamatan).
-    final rings = _desaRings[desa.slug];
-    if (rings != null && rings.isNotEmpty && rings.first.isNotEmpty) {
-      var latSum = 0.0, lngSum = 0.0;
-      for (final p in rings.first) {
-        lngSum += p[0];
-        latSum += p[1];
-      }
-      final n = rings.first.length.toDouble();
-      await _controller?.animateCamera(
-        CameraUpdate.newLatLngZoom(
-          LatLng(latSum / n, lngSum / n),
-          SambasMapConfig.placeZoom - 3.5,
-        ),
-      );
-    }
+    // Fokus kamera ke bbox polygon desa (bukan zoom tetap).
+    await _fitRings(_desaRings[desa.slug]);
     unawaited(AnalyticsService.instance.logWilayahDesaSelect(desaId: desa.slug));
   }
 
@@ -222,6 +208,11 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
       await _addKecLabelLayer();
       await _applyKecColors();
       await _applyKecBorderVisibility();
+      // Deep-link / remount: fit bbox setelah ring + style siap.
+      final selected = _selectedKecId;
+      if (selected != null) {
+        unawaited(_focusKecamatan(selected));
+      }
     } catch (e, st) {
       debugPrint('WilayahPage _maybeAddKecLayers error: $e\n$st');
       _kecLayersAdded = false;
@@ -690,20 +681,27 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
     _desaSyncedForKec = null;
   }
 
-  /// Fokus kamera ke centroid ring kecamatan (offline, tanpa katalog API).
+  /// Fokus kamera ke bbox ring kecamatan (offline, tanpa katalog API).
   Future<void> _focusKecamatan(String kecSlug) async {
-    final rings = _kecRings[kecSlug];
-    if (rings == null || rings.isEmpty || rings.first.isEmpty) return;
-    var latSum = 0.0, lngSum = 0.0;
-    for (final p in rings.first) {
-      lngSum += p[0];
-      latSum += p[1];
-    }
-    final n = rings.first.length.toDouble();
-    await _controller?.animateCamera(
-      CameraUpdate.newLatLngZoom(
-        LatLng(latSum / n, lngSum / n),
-        SambasMapConfig.kecamatanZoom,
+    await _fitRings(_kecRings[kecSlug]);
+  }
+
+  /// Fit kamera ke extent polygon. Fallback zoom tetap bila ring kosong.
+  Future<void> _fitRings(List<List<List<double>>>? rings) async {
+    final controller = _controller;
+    if (controller == null || rings == null || rings.isEmpty) return;
+    final extent = RegionGeometry.extentOf(rings);
+    if (extent == null) return;
+    await controller.animateCamera(
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(
+          southwest: LatLng(extent.minLat, extent.minLng),
+          northeast: LatLng(extent.maxLat, extent.maxLng),
+        ),
+        left: SambasMapConfig.wilayahFitPadLeft,
+        top: SambasMapConfig.wilayahFitPadTop,
+        right: SambasMapConfig.wilayahFitPadRight,
+        bottom: SambasMapConfig.wilayahFitPadBottom,
       ),
     );
   }

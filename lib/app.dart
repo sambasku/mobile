@@ -33,6 +33,7 @@ import 'shared/dev_tool/exception_log/exception_log_inspector.dart';
 import 'shared/dev_tool/markdown_editor_spike/markdown_editor_spike_inspector.dart';
 import 'shared/dev_tool/onboarding/onboarding_inspector.dart';
 import 'shared/dev_tool/splash_sponsor/splash_sponsor_inspector.dart';
+import 'shared/dev_tool/statistic_chart/statistic_chart_inspector.dart';
 import 'shared/dev_tool/storage_inspector/response_cache_inspector.dart';
 import 'shared/dev_tool/storage_inspector/secure_storage_inspector.dart';
 import 'shared/dev_tool/storage_inspector/shared_pref_inspector.dart';
@@ -165,6 +166,7 @@ class App extends ConsumerWidget {
                                     OnboardingInspector(),
                                     SplashSponsorInspector(),
                                     MarkdownEditorSpikeInspector(),
+                                    StatisticChartInspector(),
                                   ],
                                 ),
                               ],

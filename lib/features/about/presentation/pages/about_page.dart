@@ -1159,8 +1159,10 @@ class _GlassBand extends StatelessWidget {
   final Widget child;
 
   static const double _bottomRadius = 0;
-  static const EdgeInsets _padding = EdgeInsets.fromLTRB(16, 26, 16, 14);
-  static const List<double> _alphas = [0.0, 0.78, 0.92, 0.96];
+  // Padding atas tinggi supaya fade 0 ke pekat tidak jadi garis.
+  static const EdgeInsets _padding = EdgeInsets.fromLTRB(16, 64, 16, 14);
+  static const List<double> _alphas = [0.0, 0.14, 0.42, 0.74, 0.94];
+  static const List<double> _stops = [0.0, 0.38, 0.62, 0.84, 1.0];
 
   static Color foregroundOf(BuildContext context) =>
       context.theme.colors.foreground;
@@ -1170,13 +1172,16 @@ class _GlassBand extends StatelessWidget {
     final base = Theme.of(context).brightness == Brightness.light
         ? Colors.white
         : Colors.black;
-    assert(_alphas.length == 4, '_GlassBand butuh 4 alpha');
+    assert(
+      _alphas.length == _stops.length,
+      '_GlassBand alpha dan stop harus sama panjang',
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          stops: const [0.0, 0.4, 0.7, 1.0],
+          stops: _stops,
           colors: [for (final a in _alphas) base.withValues(alpha: a)],
         ),
         borderRadius: BorderRadius.vertical(
@@ -1203,6 +1208,7 @@ class _AboutHeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final isLight = Theme.of(context).brightness == Brightness.light;
     final coverHeight = ProfileIdentityHeader.coverHeightOf(
       ProfileHeaderVariant.compact,
       MediaQuery.sizeOf(context).width,
@@ -1215,18 +1221,24 @@ class _AboutHeroBanner extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(asset, fit: BoxFit.cover),
-          const IgnorePointer(
+          IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: [0.0, 0.4, 1.0],
-                  colors: [
-                    Color(0x40000000),
-                    Color(0x14000000),
-                    Color(0x33000000),
-                  ],
+                  stops: const [0.0, 0.45, 1.0],
+                  colors: isLight
+                      ? [
+                          Colors.white.withValues(alpha: 0.5),
+                          Colors.white.withValues(alpha: 0.08),
+                          Colors.white.withValues(alpha: 0),
+                        ]
+                      : const [
+                          Color(0x40000000),
+                          Color(0x14000000),
+                          Color(0x00000000),
+                        ],
                 ),
               ),
             ),

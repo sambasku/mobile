@@ -142,6 +142,8 @@ class _BejelujorPendingInvitesPageState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return FScaffold(
+      // ListView sudah punya gutter 12. childPad true = dobel inset.
+      childPad: false,
       header: FHeader.nested(
         title: Text(l10n.bejelujorPendingInvitesTitle),
         prefixes: [

@@ -5,14 +5,19 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/models/external_link.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../event/presentation/providers/event_providers.dart';
 import '../../../event/presentation/widgets/event_ui.dart';
+import '../../domain/region_wikipedia.dart';
 import '../providers/regions_providers.dart';
+import '../widgets/region_statistics_section.dart';
 
-/// Detail kecamatan/desa. Konten profil belum dikelola CMS, jadi kedua
-/// halaman menampilkan "Segera hadir". Jumlah desa di kecamatan tetap.
+enum _RegionFilter { profil, statistik }
+
+/// Detail kecamatan/desa.
+/// Kecamatan: chip Profil | Statistik. Desa: profil + agenda (Statistik = v2).
 class RegionDetailPage extends ConsumerStatefulWidget {
   const RegionDetailPage.kecamatan({super.key, required this.slug})
     : isKecamatan = true;
@@ -30,10 +35,11 @@ class RegionDetailPage extends ConsumerStatefulWidget {
 }
 
 class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
+  _RegionFilter _filter = _RegionFilter.profil;
+
   @override
   void initState() {
     super.initState();
-    // Log sekali saat halaman tampil (analitik wajib per halaman baru).
     Future<void>.microtask(() {
       if (!mounted) return;
       final a = AnalyticsService.instance;
@@ -52,7 +58,6 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
     final regions = ref.watch(regionsProvider).value ?? const [];
     final isKec = widget.isKecamatan;
 
-    // Slug kecamatan = id; slug desa = kode BPS (id-nya mengandung "/").
     final region = isKec
         ? regions.where((r) => r.slug == widget.slug).firstOrNull
         : regions.where((r) => r.code == widget.slug).firstOrNull;
@@ -62,54 +67,129 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
         ? 0
         : regions.where((r) => r.parentId == region.id).length;
 
-    return FScaffold(
-      header: FHeader.nested(title: Text(name)),
-      childPad: false,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        children: [
-          Icon(FLucideIcons.mapPin, size: 48, color: theme.colors.primary),
-          const Gap(16),
-          FBadge(
-            variant: FBadgeVariant.outline,
-            child: Text(l10n.exploreComingSoon),
+    final wikiUri = region == null ? null : wikipediaUriForRegion(region);
+
+    final profil = ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      children: [
+        Text(
+          isKec
+              ? l10n.regionKecamatanTitle(name)
+              : l10n.regionDesaTitle(name),
+          style: theme.typography.body.lg.copyWith(
+            fontWeight: FontWeight.w700,
           ),
-          const Gap(12),
+        ),
+        if (isKec && desaCount > 0) ...[
+          const Gap(4),
           Text(
-            isKec
-                ? l10n.regionKecamatanTitle(name)
-                : l10n.regionDesaTitle(name),
-            style: theme.typography.body.lg.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (isKec && desaCount > 0) ...[
-            const Gap(4),
-            Text(
-              l10n.regionVillageCount('$desaCount'),
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-          ],
-          const Gap(12),
-          Text(
-            isKec ? l10n.regionKecamatanComingSoon : l10n.regionDesaComingSoon,
+            l10n.regionVillageCount('$desaCount'),
             style: theme.typography.body.sm.copyWith(
               color: theme.colors.mutedForeground,
             ),
           ),
-          // Agenda desa (hanya desa): acara dengan village_id = desa ini.
-          // Slug wilayah (id katalog publik) diterima API sebagai village_id.
-          if (!isKec && region != null)
-            buildEventMiniList(
-                  context,
-                  ref.watch(eventsForVillageProvider(region.id)).value ??
-                      const [],
-                  title: l10n.regionAgendaDesa(name),
-                ) ??
-                const SizedBox.shrink(),
         ],
+        if (wikiUri != null) ...[
+          const Gap(16),
+          FButton(
+            variant: FButtonVariant.outline,
+            prefix: const Icon(FLucideIcons.bookOpen),
+            onPress: () {
+              unawaited(
+                AnalyticsService.instance.logWilayahWikipediaOpen(
+                  slug: widget.slug,
+                  isKecamatan: isKec,
+                ),
+              );
+              unawaited(launchInAppBrowserUrl(wikiUri));
+            },
+            child: Text(l10n.regionWikipediaButton),
+          ),
+        ],
+        if (isKec) ...[
+          const Gap(16),
+          Text(
+            l10n.regionKecamatanComingSoon,
+            style: theme.typography.body.sm.copyWith(
+              color: theme.colors.mutedForeground,
+            ),
+          ),
+        ],
+        if (!isKec && region != null)
+          buildEventMiniList(
+                context,
+                ref.watch(eventsForVillageProvider(region.id)).value ??
+                    const [],
+                title: l10n.regionAgendaDesa(name),
+              ) ??
+              const SizedBox.shrink(),
+      ],
+    );
+
+    if (!isKec || region == null) {
+      return FScaffold(
+        header: FHeader.nested(title: Text(name)),
+        childPad: false,
+        child: profil,
+      );
+    }
+
+    return FScaffold(
+      header: FHeader.nested(title: Text(name)),
+      childPad: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                _FilterChip(
+                  label: l10n.regionTabProfil,
+                  selected: _filter == _RegionFilter.profil,
+                  onTap: () => setState(() => _filter = _RegionFilter.profil),
+                ),
+                _FilterChip(
+                  label: l10n.regionTabStatistik,
+                  selected: _filter == _RegionFilter.statistik,
+                  onTap: () =>
+                      setState(() => _filter = _RegionFilter.statistik),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _filter == _RegionFilter.profil
+                ? profil
+                : RegionStatisticsSection(region: region),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: FBadge(
+        variant: selected ? FBadgeVariant.primary : FBadgeVariant.secondary,
+        child: Text(label),
       ),
     );
   }

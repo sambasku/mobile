@@ -64,6 +64,36 @@ abstract final class JinyeCircleRingMetrics {
     );
   }
 
+  /// Celah antar busur. Satu Jinye = lingkaran utuh.
+  ///
+  /// Celah terlihat ~3.5px, lebih lebar dari tebal garis supaya
+  /// ujung [StrokeCap.round] kebaca bulat, bukan seperti retakan.
+  /// Round cap menambah [strokeWidth] pada celah geometris.
+  static double segmentGapRadians(
+    int count, {
+    double radius = 26.75,
+    double strokeWidth = defaultBorderWidth,
+  }) {
+    if (count <= 1 || radius <= 0) return 0;
+    final wanted = (3.5 + strokeWidth) / radius;
+    final slice = 2 * math.pi / count;
+    return math.min(wanted, slice * 0.22);
+  }
+
+  static double segmentSweepRadians(
+    int count, {
+    double radius = 26.75,
+    double strokeWidth = defaultBorderWidth,
+  }) {
+    if (count <= 1) return 2 * math.pi;
+    final gap = segmentGapRadians(
+      count,
+      radius: radius,
+      strokeWidth: strokeWidth,
+    );
+    return (2 * math.pi - gap * count) / count;
+  }
+
   /// Lebar/tinggi kotak Stack avatar + titik di tepi foto (titik tidak terpotong).
   static double photoBadgeFrameSize({
     required double avatarSize,
@@ -95,6 +125,7 @@ class JinyeCircleRingFrame extends StatelessWidget {
     super.key,
     required this.name,
     required this.imageUrl,
+    this.assetUrl,
     required this.ringColor,
     this.avatarSize = JinyeCircleRingMetrics.defaultAvatarSize,
     this.innerPad = JinyeCircleRingMetrics.defaultInnerPad,
@@ -102,10 +133,16 @@ class JinyeCircleRingFrame extends StatelessWidget {
     this.onlineDot,
     this.addBadgeSemantics,
     this.showAddBadge = false,
+    this.segmentSeen = const [],
+    this.segmentUnseenColor,
+    this.segmentSeenColor,
   });
 
   final String name;
   final String? imageUrl;
+
+  /// Aset lokal bila [imageUrl] kosong (sorotan komunitas).
+  final String? assetUrl;
   final Color ringColor;
   final double avatarSize;
   final double innerPad;
@@ -113,6 +150,11 @@ class JinyeCircleRingFrame extends StatelessWidget {
   final Widget? onlineDot;
   final String? addBadgeSemantics;
   final bool showAddBadge;
+
+  /// Satu bool per Jinye. Kurang dari 2 = cincin utuh [ringColor].
+  final List<bool> segmentSeen;
+  final Color? segmentUnseenColor;
+  final Color? segmentSeenColor;
 
   static const addBadgeSize = 15.0;
 
@@ -142,20 +184,29 @@ class JinyeCircleRingFrame extends StatelessWidget {
           SizedBox(
             width: frame,
             height: frame,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: ringColor, width: borderWidth),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(innerPad),
-                child: UserAvatar(
-                  name: name,
-                  imageUrl: imageUrl,
-                  size: avatarSize,
-                  onlineIndicator: UserAvatarOnlineIndicator.none,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CustomPaint(
+                  painter: JinyeCircleRingPainter(
+                    ringColor: ringColor,
+                    strokeWidth: borderWidth,
+                    segmentSeen: segmentSeen,
+                    unseenColor: segmentUnseenColor ?? ringColor,
+                    seenColor: segmentSeenColor ?? ringColor,
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: EdgeInsets.all(innerPad),
+                  child: UserAvatar(
+                    name: name,
+                    imageUrl: imageUrl,
+                    assetUrl: assetUrl,
+                    size: avatarSize,
+                    onlineIndicator: UserAvatarOnlineIndicator.none,
+                  ),
+                ),
+              ],
             ),
           ),
           ?onlineDot,
@@ -356,5 +407,76 @@ class JinyeStoryOnlineStatusLabel extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Cincin avatar: utuh bila satu Jinye, terbagi bila lebih.
+class JinyeCircleRingPainter extends CustomPainter {
+  const JinyeCircleRingPainter({
+    required this.ringColor,
+    required this.strokeWidth,
+    required this.segmentSeen,
+    required this.unseenColor,
+    required this.seenColor,
+  });
+
+  final Color ringColor;
+  final double strokeWidth;
+  final List<bool> segmentSeen;
+  final Color unseenColor;
+  final Color seenColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final inset = strokeWidth / 2;
+    final rect = Rect.fromLTWH(
+      inset,
+      inset,
+      size.width - strokeWidth,
+      size.height - strokeWidth,
+    );
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+    final n = segmentSeen.length;
+    final radius = rect.width / 2;
+    if (n < 2) {
+      paint.color = ringColor;
+      canvas.drawCircle(rect.center, radius, paint);
+      return;
+    }
+    final gap = JinyeCircleRingMetrics.segmentGapRadians(
+      n,
+      radius: radius,
+      strokeWidth: strokeWidth,
+    );
+    final sweep = JinyeCircleRingMetrics.segmentSweepRadians(
+      n,
+      radius: radius,
+      strokeWidth: strokeWidth,
+    );
+    var start = -math.pi / 2 + gap / 2;
+    for (var i = 0; i < n; i++) {
+      paint.color = segmentSeen[i] ? seenColor : unseenColor;
+      canvas.drawArc(rect, start, sweep, false, paint);
+      start += sweep + gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant JinyeCircleRingPainter oldDelegate) {
+    if (oldDelegate.ringColor != ringColor ||
+        oldDelegate.strokeWidth != strokeWidth ||
+        oldDelegate.unseenColor != unseenColor ||
+        oldDelegate.seenColor != seenColor ||
+        oldDelegate.segmentSeen.length != segmentSeen.length) {
+      return true;
+    }
+    for (var i = 0; i < segmentSeen.length; i++) {
+      if (oldDelegate.segmentSeen[i] != segmentSeen[i]) return true;
+    }
+    return false;
   }
 }

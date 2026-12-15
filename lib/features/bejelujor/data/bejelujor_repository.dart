@@ -422,7 +422,7 @@ ORDER BY t.updated_at DESC
         {
           'storage_mode': 'online',
           'my_role': myRole,
-          '?owner_user_id': ownerUserId,
+          'owner_user_id': ?ownerUserId,
         },
         where: 'id = ?',
         whereArgs: [treeId],

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/l10n_delegates.dart';
+
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -32,9 +33,9 @@ void main() {
           cuisineProvider.overrideWith((ref) async => const [_dummy]),
         ],
         child: MaterialApp(
-      localizationsDelegates: appLocalizationDelegates,
-      locale: appTestLocale,
-      supportedLocales: appTestSupportedLocales,
+          localizationsDelegates: appLocalizationDelegates,
+          locale: appTestLocale,
+          supportedLocales: appTestSupportedLocales,
           home: FTheme(
             data: foruiPalettes['zinc']!.light.touch,
             child: FToaster(child: ExploreCategoryPage(categoryId: categoryId)),
@@ -59,6 +60,15 @@ void main() {
     await pump(tester, 'ngasal');
 
     expect(find.text('Segera hadir'), findsOneWidget);
+  });
+
+  testWidgets('kategori statistik membuka halaman segera hadir', (
+    tester,
+  ) async {
+    await pump(tester, 'statistik');
+
+    expect(find.text('Segera hadir'), findsOneWidget);
+    expect(find.text('Data & Statistik'), findsWidgets);
   });
 
   testWidgets('kategori permainan membuka hub grid, bukan feed pantun', (

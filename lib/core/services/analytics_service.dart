@@ -43,6 +43,23 @@ abstract final class AnalyticsEvents {
   static const wilayahBordersToggle = 'wilayah_borders_toggle';
   /// Toggle pin wisata di peta Wilayah.
   static const wilayahWisataToggle = 'wilayah_wisata_toggle';
+  /// Chip Statistik di profil kecamatan (list master enabled).
+  static const wilayahStatisticTabOpen = 'wilayah_statistic_tab_open';
+  /// Tap item di list statistik → push halaman chart.
+  static const wilayahStatisticItemTap = 'wilayah_statistic_item_tap';
+  /// Chart statistik tampil setelah join ke kecamatan.
+  static const wilayahStatisticChartShow = 'wilayah_statistic_chart_show';
+  /// Ganti tampilan multi-chart cartesian (line / bar_*).
+  static const wilayahStatisticChartView = 'wilayah_statistic_chart_view';
+  /// Tap kredit provider Open Data di chart.
+  static const wilayahStatisticProviderTap = 'wilayah_statistic_provider_tap';
+  /// Buka sheet pilih kecamatan pembanding di chart statistik.
+  static const wilayahStatisticCompareOpen = 'wilayah_statistic_compare_open';
+  /// Pilih kecamatan pembanding (setelah sheet).
+  static const wilayahStatisticCompareSelect =
+      'wilayah_statistic_compare_select';
+  /// Tombol Wikipedia di profil wilayah (langsung in-app browser).
+  static const wilayahWikipediaOpen = 'wilayah_wikipedia_open';
   static const commentSubmit = 'comment_submit';
 
   /// Bukan `notification_open`: nama itu reserved Firebase (otomatis dari FCM).
@@ -147,6 +164,7 @@ static const localeChosen = 'locale_chosen';
 
   static const communityOpen = 'community_open';
   static const communityListOpen = 'community_list_open';
+  static const communityFeaturedOpen = 'community_featured_open';
   static const communityContributeOpen = 'community_contribute_open';
   static const communityContributeSubmit = 'community_contribute_submit';
   static const usulanCommunityOpen = 'usulan_community_open';
@@ -184,6 +202,8 @@ static const localeChosen = 'locale_chosen';
   static const jinyeOpen = 'jinye_open';
   static const jinyeCreateOpen = 'jinye_create_open';
   static const jinyeCreateSubmit = 'jinye_create_submit';
+  static const jinyeAskSubmit = 'jinye_ask_submit';
+  static const jinyeAskAnswerSubmit = 'jinye_ask_answer_submit';
   static const welcomeOpen = 'welcome_open';
   static const welcomeCommentSubmit = 'welcome_comment_submit';
   /// Foto ditambah di compose Jinye (kamera/galeri); param `count`.
@@ -376,6 +396,81 @@ class AnalyticsService {
 
   Future<void> logWilayahWisataToggle({required bool show}) =>
       log(AnalyticsEvents.wilayahWisataToggle, params: {'show': show ? 1 : 0});
+
+  Future<void> logWilayahStatisticTabOpen({
+    required String kecSlug,
+    required int count,
+  }) => log(
+    AnalyticsEvents.wilayahStatisticTabOpen,
+    params: {'kec_slug': kecSlug, 'count': count},
+  );
+
+  Future<void> logWilayahStatisticItemTap({
+    required String slug,
+    required String kecSlug,
+  }) => log(
+    AnalyticsEvents.wilayahStatisticItemTap,
+    params: {'slug': slug, 'kec_slug': kecSlug},
+  );
+
+  Future<void> logWilayahStatisticChartShow({
+    required String slug,
+    required String kecSlug,
+  }) => log(
+    AnalyticsEvents.wilayahStatisticChartShow,
+    params: {'slug': slug, 'kec_slug': kecSlug},
+  );
+
+  Future<void> logWilayahStatisticChartView({
+    required String slug,
+    required String kecSlug,
+    required String view,
+  }) => log(
+    AnalyticsEvents.wilayahStatisticChartView,
+    params: {'slug': slug, 'kec_slug': kecSlug, 'view': view},
+  );
+
+  Future<void> logWilayahStatisticProviderTap({
+    required String slug,
+    required String provider,
+  }) => log(
+    AnalyticsEvents.wilayahStatisticProviderTap,
+    params: {'slug': slug, 'provider': provider},
+  );
+
+  Future<void> logWilayahStatisticCompareOpen({
+    required String slug,
+    required String kecSlug,
+  }) => log(
+    AnalyticsEvents.wilayahStatisticCompareOpen,
+    params: {'slug': slug, 'kec_slug': kecSlug},
+  );
+
+  Future<void> logWilayahStatisticCompareSelect({
+    required String slug,
+    required String kecSlug,
+    required int compareCount,
+    required String compareKecSlugs,
+  }) => log(
+    AnalyticsEvents.wilayahStatisticCompareSelect,
+    params: {
+      'slug': slug,
+      'kec_slug': kecSlug,
+      'compare_count': compareCount,
+      'compare_kec_slugs': compareKecSlugs,
+    },
+  );
+
+  Future<void> logWilayahWikipediaOpen({
+    required String slug,
+    required bool isKecamatan,
+  }) => log(
+    AnalyticsEvents.wilayahWikipediaOpen,
+    params: {
+      'slug': slug,
+      'region_type': isKecamatan ? 'kecamatan' : 'desa',
+    },
+  );
 
   Future<void> logMapOpen({required String entry, required String mode}) =>
       log(AnalyticsEvents.mapOpen, params: {'entry': entry, 'mode': mode});
@@ -649,6 +744,11 @@ class AnalyticsService {
 
   Future<void> logCommunityListOpen() => log(AnalyticsEvents.communityListOpen);
 
+  Future<void> logCommunityFeaturedOpen({required String kind}) => log(
+        AnalyticsEvents.communityFeaturedOpen,
+        params: {'kind': kind},
+      );
+
   Future<void> logCommunityContributeOpen() =>
       log(AnalyticsEvents.communityContributeOpen);
 
@@ -784,6 +884,18 @@ class AnalyticsService {
   Future<void> logJinyeCreateOpen() => log(AnalyticsEvents.jinyeCreateOpen);
 
   Future<void> logJinyeCreateSubmit() => log(AnalyticsEvents.jinyeCreateSubmit);
+
+  Future<void> logJinyeAskSubmit({required String jinyeId}) =>
+      log(AnalyticsEvents.jinyeAskSubmit, params: {'jinye_id': jinyeId});
+
+  Future<void> logJinyeAskAnswerSubmit({
+    required String jinyeId,
+    required bool verified,
+  }) =>
+      log(
+        AnalyticsEvents.jinyeAskAnswerSubmit,
+        params: {'jinye_id': jinyeId, 'verified': verified ? 1 : 0},
+      );
 
   Future<void> logJinyeCreatePhotoAdd({required int count}) => log(
         AnalyticsEvents.jinyeCreatePhotoAdd,

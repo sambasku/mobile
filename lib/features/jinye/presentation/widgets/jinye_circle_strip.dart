@@ -9,9 +9,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../presence/presentation/online_presence_provider.dart';
 import '../../data/jinye_providers.dart';
-import '../../domain/jinye_models.dart';
 import '../../jinye_router.dart';
 import '../pages/jinye_circle_viewer_page.dart';
+import '../utils/jinye_circle_playlist.dart';
 import 'jinye_circle_ring_frame.dart';
 
 /// Lebar satu slot (avatar + gutter) - dipakai hitung dummy pengisi.
@@ -112,9 +112,11 @@ class JinyeCircleStrip extends ConsumerWidget {
                             username: own.username,
                             // API hardcode me.seen=true; pakai localSeen supaya
                             // ring hijau sampai dibuka, lalu muted seperti orang lain.
-                            seen:
-                                own.jinyeId != null &&
-                                localSeen.contains(own.jinyeId!),
+                            seen: jinyeCircleRingSeen(own.slides, localSeen),
+                            segmentSeen: [
+                              for (final slide in own.slides)
+                                slide.seen || localSeen.contains(slide.jinyeId),
+                            ],
                             isOwn: true,
                             hasJinye: own.jinyeId != null,
                             addBadgeSemantics:
@@ -130,12 +132,21 @@ class JinyeCircleStrip extends ConsumerWidget {
                               }
                               // Playlist penuh (own + orang lain) supaya swipe
                               // antar ring jalan; mulai dari ring sendiri.
-                              final playlist = _playlist(
+                              final playlist = buildJinyeCirclePlaylist(
                                 own: own,
                                 others: others,
-                                l10n: l10n,
+                                ownFallbackName: l10n.jinyeDetailTitle,
+                                localSeen: localSeen,
                               );
-                              _openViewer(context, auth?.userId, playlist);
+                              _openViewer(
+                                context,
+                                auth?.userId,
+                                playlist,
+                                initialIndex: jinyeCircleOpenIndex(
+                                  playlist,
+                                  own.userId,
+                                ),
+                              );
                             },
                           ),
                         for (final item in others)
@@ -147,26 +158,31 @@ class JinyeCircleStrip extends ConsumerWidget {
                             avatarUrl: item.avatarUrl,
                             userId: item.userId,
                             username: item.username,
-                            seen: item.seen || localSeen.contains(item.jinyeId),
+                            seen: item.seen ||
+                                jinyeCircleRingSeen(item.slides, localSeen),
+                            segmentSeen: [
+                              for (final slide in item.slides)
+                                slide.seen || localSeen.contains(slide.jinyeId),
+                            ],
                             onTap: () {
                               if (!isAuth) {
                                 context.push('/login');
                                 return;
                               }
-                              final playlist = _playlist(
+                              final playlist = buildJinyeCirclePlaylist(
                                 own: own,
                                 others: others,
-                                l10n: l10n,
-                              );
-                              final startId = item.jinyeId;
-                              final initial = playlist.indexWhere(
-                                (e) => e.jinyeId == startId,
+                                ownFallbackName: l10n.jinyeDetailTitle,
+                                localSeen: localSeen,
                               );
                               _openViewer(
                                 context,
                                 auth?.userId,
                                 playlist,
-                                initialIndex: initial < 0 ? 0 : initial,
+                                initialIndex: jinyeCircleOpenIndex(
+                                  playlist,
+                                  item.userId,
+                                ),
                               );
                             },
                           ),
@@ -182,31 +198,6 @@ class JinyeCircleStrip extends ConsumerWidget {
         );
       },
     );
-  }
-
-  List<JinyeCircleViewerEntry> _playlist({
-    required JinyeCircleMe? own,
-    required List<JinyeCircleItem> others,
-    required AppLocalizations l10n,
-  }) {
-    return [
-      if (own?.jinyeId != null)
-        JinyeCircleViewerEntry(
-          userId: own!.userId,
-          displayName: own.displayName ?? own.username ?? l10n.jinyeDetailTitle,
-          avatarUrl: own.avatarUrl,
-          jinyeId: own.jinyeId!,
-          username: own.username,
-        ),
-      for (final item in others)
-        JinyeCircleViewerEntry(
-          userId: item.userId,
-          displayName: item.displayName ?? item.username,
-          avatarUrl: item.avatarUrl,
-          jinyeId: item.jinyeId,
-          username: item.username,
-        ),
-    ];
   }
 
   void _openViewer(
@@ -233,6 +224,7 @@ class _CircleTile extends ConsumerWidget {
     required this.avatarUrl,
     required this.seen,
     required this.onTap,
+    this.segmentSeen = const [],
     this.userId,
     this.username,
     this.isOwn = false,
@@ -245,6 +237,7 @@ class _CircleTile extends ConsumerWidget {
   final String? userId;
   final String? username;
   final bool seen;
+  final List<bool> segmentSeen;
   final bool isOwn;
   final bool hasJinye;
   final String? addBadgeSemantics;
@@ -278,6 +271,10 @@ class _CircleTile extends ConsumerWidget {
                 name: name,
                 avatarUrl: avatarUrl,
                 ringColor: ringColor,
+                segmentSeen: segmentSeen,
+                segmentUnseenColor: theme.colors.success,
+                segmentSeenColor:
+                    theme.colors.mutedForeground.withValues(alpha: 0.45),
                 showAddBadge: showAddBadge,
                 addBadgeSemantics: addBadgeSemantics,
                 isOwn: isOwn,
@@ -310,6 +307,9 @@ class _JinyeCircleRingTile extends ConsumerWidget {
     required this.avatarUrl,
     required this.ringColor,
     required this.showAddBadge,
+    this.segmentSeen = const [],
+    this.segmentUnseenColor,
+    this.segmentSeenColor,
     required this.isOwn,
     this.addBadgeSemantics,
     this.userId,
@@ -319,6 +319,9 @@ class _JinyeCircleRingTile extends ConsumerWidget {
   final String name;
   final String? avatarUrl;
   final Color ringColor;
+  final List<bool> segmentSeen;
+  final Color? segmentUnseenColor;
+  final Color? segmentSeenColor;
   final bool showAddBadge;
   final bool isOwn;
   final String? addBadgeSemantics;
@@ -358,6 +361,9 @@ class _JinyeCircleRingTile extends ConsumerWidget {
       name: name,
       imageUrl: avatarUrl,
       ringColor: ringColor,
+      segmentSeen: segmentSeen,
+      segmentUnseenColor: segmentUnseenColor,
+      segmentSeenColor: segmentSeenColor,
       showAddBadge: showAddBadge,
       addBadgeSemantics: addBadgeSemantics,
       onlineDot: onlineDot,

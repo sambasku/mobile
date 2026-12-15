@@ -17263,6 +17263,30 @@ abstract class AppLocalizations {
   /// **'Catat silsilah keluarga di perangkatmu'**
   String get exploreCategoryBejelujorSubtitle;
 
+  /// Judul ubin Data & Statistik di Eksplorasi (segera hadir)
+  ///
+  /// In id, this message translates to:
+  /// **'Data & Statistik'**
+  String get exploreCategoryDataStatistik;
+
+  /// Subjudul halaman segera hadir Data & Statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Angka dan data tiap kecamatan'**
+  String get exploreCategoryDataStatistikSubtitle;
+
+  /// Judul ubin Bekesah di Eksplorasi (segera hadir)
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah'**
+  String get exploreCategoryBekesah;
+
+  /// Subjudul halaman segera hadir Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Legenda dan kisah di Sambas'**
+  String get exploreCategoryBekesahSubtitle;
+
   /// Judul hub daftar family tree
   ///
   /// In id, this message translates to:
@@ -20023,10 +20047,10 @@ abstract class AppLocalizations {
   /// **'Profil desa ini sedang kami siapkan. Nanti kamu bisa lihat info lengkapnya di sini ya.'**
   String get regionDesaComingSoon;
 
-  /// Teks halaman detail kecamatan saat konten belum tersedia
+  /// Catatan di profil kecamatan di bawah tombol Wikipedia
   ///
   /// In id, this message translates to:
-  /// **'Info kecamatan ini sedang kami siapkan. Nanti kamu bisa lihat isinya di sini ya.'**
+  /// **'Tim kami sedang menyiapkan konten kecamatan agar menjadi sumber info yang lebih lengkap buat kamu.'**
   String get regionKecamatanComingSoon;
 
   /// No description provided for @regionAgendaDesa.
@@ -20034,6 +20058,300 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Agenda di Desa {name}'**
   String regionAgendaDesa(String name);
+
+  /// Tab profil di halaman detail kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Profil'**
+  String get regionTabProfil;
+
+  /// Tab statistik Open Data di halaman detail kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Data & statistik'**
+  String get regionTabStatistik;
+
+  /// Empty state tab Statistik bila master enabled kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada statistik aktif untuk wilayah ini.'**
+  String get regionStatisticEmpty;
+
+  /// Error load daftar statistik di profil kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Statistik gagal dimuat. Coba buka lagi nanti ya.'**
+  String get regionStatisticLoadError;
+
+  /// Judul panel error HTTP/detail statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat statistik'**
+  String get regionStatisticLoadErrorTitle;
+
+  /// Fallback generik detail statistik disabled
+  ///
+  /// In id, this message translates to:
+  /// **'Statistik ini sedang tidak bisa ditampilkan.'**
+  String get regionStatisticUnavailable;
+
+  /// Judul panel detail statistik disabled generik
+  ///
+  /// In id, this message translates to:
+  /// **'Statistik tidak tersedia'**
+  String get regionStatisticUnavailableTitle;
+
+  /// Judul bila reason UPSTREAM_DOWN
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber data sedang bermasalah'**
+  String get regionStatisticUpstreamDownTitle;
+
+  /// Isi bila Open Data / upstream down
+  ///
+  /// In id, this message translates to:
+  /// **'Penyedia data tidak merespons dengan baik. Coba lagi sebentar ya.'**
+  String get regionStatisticUpstreamDownBody;
+
+  /// Judul bila reason CONTRACT_BROKEN / envelope invalid
+  ///
+  /// In id, this message translates to:
+  /// **'Data sumber belum cocok'**
+  String get regionStatisticContractBrokenTitle;
+
+  /// Isi bila kontrak/envelope/AST probe gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Isi dari penyedia data tidak sesuai yang diharapkan app. Coba lagi nanti ya.'**
+  String get regionStatisticContractBrokenBody;
+
+  /// Tombol retry load detail statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get regionStatisticRetry;
+
+  /// Badge di halaman detail bila chart_type belum ada renderer
+  ///
+  /// In id, this message translates to:
+  /// **'Belum didukung'**
+  String get regionStatisticChartUnsupportedBadge;
+
+  /// Judul empty state chart type belum didukung di mobile
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilan chart belum siap'**
+  String get regionStatisticChartUnsupportedTitle;
+
+  /// Isi empty state chart type belum didukung
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis chart \"{chartType}\" belum bisa digambar di app. Data sumber tetap ada; coba lagi setelah update ya.'**
+  String regionStatisticChartUnsupportedBody(String chartType);
+
+  /// Petunjuk tambahan empty state chart unsupported
+  ///
+  /// In id, this message translates to:
+  /// **'Sementara kamu masih bisa buka sumber data lewat kredit di bawah, kalau ada.'**
+  String get regionStatisticChartUnsupportedHint;
+
+  /// Judul bila AST join tidak menemukan baris / kontrak gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Data untuk kecamatan ini kosong'**
+  String get regionStatisticJoinEmptyTitle;
+
+  /// Isi bila model chart null meski tipe didukung
+  ///
+  /// In id, this message translates to:
+  /// **'Chart tidak bisa disusun dari data yang ada. Coba kecamatan lain atau cek lagi nanti ya.'**
+  String get regionStatisticJoinEmptyBody;
+
+  /// Nama provider di dalam kartu kredit (tanpa prefix Sumber)
+  ///
+  /// In id, this message translates to:
+  /// **'{name}'**
+  String regionStatisticCredit(String name);
+
+  /// Label di atas kartu provider statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber'**
+  String get regionStatisticSourceLabel;
+
+  /// Isi bottom sheet saat tap chip sumber statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Data diambil dari penyedia ini. Kamu bisa buka situsnya di browser dalam aplikasi.'**
+  String get regionStatisticSourceSheetBody;
+
+  /// Header container nilai yang di-tap di chart statistik
+  ///
+  /// In id, this message translates to:
+  /// **'{xLabel} {value}'**
+  String regionStatisticSelectedAxis(String xLabel, String value);
+
+  /// Petunjuk tap chart statistik (line / bar)
+  ///
+  /// In id, this message translates to:
+  /// **'Tap chart untuk ganti {xLabel}'**
+  String regionStatisticTapHint(String xLabel);
+
+  /// Semantics H-scroll chart statistik (line / bar vertikal)
+  ///
+  /// In id, this message translates to:
+  /// **'Chart bisa digeser ke kiri dan kanan. Dibuka di data terbaru.'**
+  String get regionStatisticChartHScrollSemantics;
+
+  /// Petunjuk pie multi-tahun di chart statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih {xLabel}, lalu tap potongan pie'**
+  String regionStatisticPieYearHint(String xLabel);
+
+  /// Baris total di panel nilai pie statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Total'**
+  String get regionStatisticPieTotal;
+
+  /// Label manusiawi chart_type line di list / multi-view
+  ///
+  /// In id, this message translates to:
+  /// **'Garis'**
+  String get regionStatisticChartTypeLine;
+
+  /// Label manusiawi chart_type bar_vertical
+  ///
+  /// In id, this message translates to:
+  /// **'Vertikal Bar'**
+  String get regionStatisticChartTypeBarVertical;
+
+  /// Label manusiawi chart_type bar_horizontal
+  ///
+  /// In id, this message translates to:
+  /// **'Horizontal Bar'**
+  String get regionStatisticChartTypeBarHorizontal;
+
+  /// Label manusiawi chart_type pie
+  ///
+  /// In id, this message translates to:
+  /// **'Lingkaran'**
+  String get regionStatisticChartTypePie;
+
+  /// Label multi-view tabel (bukan chart_type API)
+  ///
+  /// In id, this message translates to:
+  /// **'Tabel'**
+  String get regionStatisticChartTypeTable;
+
+  /// Header kolom sumbu X di tabel statistik
+  ///
+  /// In id, this message translates to:
+  /// **'{xLabel}'**
+  String regionStatisticTableAxisColumn(String xLabel);
+
+  /// CTA buka sheet pilih kecamatan pembanding
+  ///
+  /// In id, this message translates to:
+  /// **'Bandingkan dengan kecamatan lain'**
+  String get regionStatisticCompareCta;
+
+  /// CTA ubah daftar kecamatan pembanding
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah pembanding ({count})'**
+  String regionStatisticCompareChangeCount(int count);
+
+  /// Hapus semua kecamatan pembanding
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus semua pembanding'**
+  String get regionStatisticCompareClear;
+
+  /// Judul bottom sheet pilih kecamatan banding
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kecamatan pembanding'**
+  String get regionStatisticCompareSheetTitle;
+
+  /// Petunjuk multi-select pembanding (overlay)
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa pilih sampai {max} kecamatan. Chart digabung dalam satu tampilan.'**
+  String regionStatisticCompareSheetHint(int max);
+
+  /// Petunjuk di bawah CTA saat overlay banding aktif
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai digabung dalam satu chart. Legend: kecamatan · seri.'**
+  String get regionStatisticCompareOverlayHint;
+
+  /// Tombol konfirmasi pilihan multi kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Terapkan'**
+  String get regionStatisticCompareApply;
+
+  /// Judul blok chart kecamatan pembanding
+  ///
+  /// In id, this message translates to:
+  /// **'Pembanding: {name}'**
+  String regionStatisticCompareHeading(String name);
+
+  /// Join kosong saat bandingkan statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Chart pembanding tidak bisa disusun untuk kecamatan ini.'**
+  String get regionStatisticCompareEmpty;
+
+  /// Semantics item kecamatan di sheet banding
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih {name} sebagai pembanding'**
+  String regionStatisticComparePickSemantics(String name);
+
+  /// Toast saat user melewati batas multi-compare
+  ///
+  /// In id, this message translates to:
+  /// **'Maksimal {max} kecamatan untuk dibanding.'**
+  String regionStatisticCompareMaxToast(int max);
+
+  /// Semantics: lipat panel nilai tap chart statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan ringkasan nilai'**
+  String get regionStatisticTapPanelCollapse;
+
+  /// Semantics: buka panel nilai tap chart statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan ringkasan nilai'**
+  String get regionStatisticTapPanelExpand;
+
+  /// Semantics label item list statistik wilayah
+  ///
+  /// In id, this message translates to:
+  /// **'Buka statistik {title}'**
+  String regionStatisticListItemSemantics(String title);
+
+  /// Tombol buka Wikipedia langsung di in-app browser (profil kecamatan/desa)
+  ///
+  /// In id, this message translates to:
+  /// **'Baca di Wikipedia'**
+  String get regionWikipediaButton;
+
+  /// Judul bottom sheet Wikipedia wilayah
+  ///
+  /// In id, this message translates to:
+  /// **'Wikipedia'**
+  String get regionWikipediaSheetTitle;
+
+  /// Isi bottom sheet Wikipedia wilayah
+  ///
+  /// In id, this message translates to:
+  /// **'Baca halaman Wikipedia tentang {name}. Dibuka di browser dalam aplikasi.'**
+  String regionWikipediaSheetBody(String name);
 
   /// No description provided for @placeNoCoordinatesTitle.
   ///
@@ -26834,7 +27152,7 @@ abstract class AppLocalizations {
   /// Toast sukses create Jinye
   ///
   /// In id, this message translates to:
-  /// **'Jinye kamu sudah tayang'**
+  /// **'Jimu sudah tayang'**
   String get jinyeCreateSuccess;
 
   /// Error create Jinye generik
@@ -26906,19 +27224,19 @@ abstract class AppLocalizations {
   /// Banner satu jawaban Jinye yang masih di Periksa Kata
   ///
   /// In id, this message translates to:
-  /// **'Kamu sudah menjawab. Artinya menunggu pengecekan.'**
+  /// **'Kamu sudah menjawab, dan sudah masuk antrian voting warga'**
   String get jinyeAskAnsweredOnePending;
 
   /// Banner satu jawaban Jinye yang sudah terverifikasi
   ///
   /// In id, this message translates to:
-  /// **'Kamu sudah menjawab. Artinya sudah terverifikasi.'**
+  /// **'Kamu sudah menjawab, dan sudah masuk antrian voting warga'**
   String get jinyeAskAnsweredOneVerified;
 
   /// Banner satu jawaban Jinye yang ditolak
   ///
   /// In id, this message translates to:
-  /// **'Kamu sudah menjawab. Artinya tidak dipakai.'**
+  /// **'Kamu sudah menjawab, dan sudah masuk antrian voting warga'**
   String get jinyeAskAnsweredOneRejected;
 
   /// Banner beberapa jawaban Jinye, semua masih dicek
@@ -26956,6 +27274,90 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} menunggu pengecekan'**
   String jinyeAskAnsweredPendingPart(int count);
+
+  /// Tombol mode tanya arti satu lemma Sambas
+  ///
+  /// In id, this message translates to:
+  /// **'Tanya arti'**
+  String get jinyeAskMode;
+
+  /// Hint field lemma di mode tanya arti
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis kosakata sambas'**
+  String get jinyeAskModeHint;
+
+  /// Alert di layar buat Jinye saat mode tanya arti menyala
+  ///
+  /// In id, this message translates to:
+  /// **'Ini akan aktif pada mode bertanya.'**
+  String get jinyeAskModeActiveHint;
+
+  /// Pertanyaan di kartu tanya arti bila nama penanya kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Apa artinya?'**
+  String get jinyeAskQuestion;
+
+  /// Lead kartu tanya arti, di atas lemma berkutip. Tanpa nama penanya.
+  ///
+  /// In id, this message translates to:
+  /// **'Nak betanyak, ape ratinye'**
+  String get jinyeAskPrompt;
+
+  /// Lead kartu tanya arti. Sama dengan jinyeAskPrompt, nama tidak ditulis.
+  ///
+  /// In id, this message translates to:
+  /// **'Nak betanyak, ape ratinye'**
+  String get jinyeAskPromptAnon;
+
+  /// Pratinjau lemma SBS yang belum published atau rejected
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada di kamus.'**
+  String get jinyeAskPreviewMissing;
+
+  /// Pratinjau lemma SBS yang sudah ada
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah ada di kamus.'**
+  String get jinyeAskPreviewFound;
+
+  /// Tombol kirim jawaban arti, masuk kamus
+  ///
+  /// In id, this message translates to:
+  /// **'Jawab arti (Bahasa Indonesia)'**
+  String get jinyeAskAnswerCta;
+
+  /// Tombol kirim komentar tanpa masuk kamus
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar'**
+  String get jinyeAskCommentCta;
+
+  /// Hint field jawaban arti
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis artinya dalam Bahasa Indonesia'**
+  String get jinyeAskAnswerHint;
+
+  /// Status jawaban yang masih di Periksa Kata
+  ///
+  /// In id, this message translates to:
+  /// **'Menunggu pengecekan'**
+  String get jinyeAskAnswerPending;
+
+  /// Status jawaban yang sudah terverifikasi
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah terverifikasi'**
+  String get jinyeAskAnswerVerified;
+
+  /// Status jawaban yang ditolak
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak dipakai'**
+  String get jinyeAskAnswerRejected;
 
   /// Potongan hitungan jawaban yang ditolak
   ///

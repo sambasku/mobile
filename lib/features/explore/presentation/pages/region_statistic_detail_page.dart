@@ -1,0 +1,847 @@
+import 'dart:async';
+
+import 'package:forui/forui.dart';
+import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/services/analytics_service.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../data/statistics_api.dart';
+import '../../domain/entities/region.dart';
+import '../../domain/statistic_ast.dart';
+import '../providers/regions_providers.dart';
+import '../providers/statistics_providers.dart';
+import '../widgets/region_open_url_sheet.dart';
+import '../widgets/region_statistic_bar_chart.dart';
+import '../widgets/region_statistic_bar_vertical_chart.dart';
+import '../widgets/region_statistic_chart_chrome.dart';
+import '../widgets/region_statistic_line_chart.dart';
+import '../widgets/region_statistic_pie_chart.dart';
+import '../widgets/region_statistic_table_chart.dart';
+
+/// Halaman chart AST satu master statistik untuk satu kecamatan.
+class RegionStatisticDetailPage extends ConsumerStatefulWidget {
+  const RegionStatisticDetailPage({
+    super.key,
+    required this.kecSlug,
+    required this.statSlug,
+  });
+
+  final String kecSlug;
+  final String statSlug;
+
+  @override
+  ConsumerState<RegionStatisticDetailPage> createState() =>
+      _RegionStatisticDetailPageState();
+}
+
+class _RegionStatisticDetailPageState
+    extends ConsumerState<RegionStatisticDetailPage> {
+  var _loggedChart = false;
+  final List<Region> _compareRegions = [];
+
+  /// Batas pembanding untuk overlay (garis/bar/tabel) tetap kebaca.
+  static const _maxCompareRegions = 3;
+
+  /// Tampilan aktif untuk keluarga cartesian (null = ikut master).
+  String? _viewChartType;
+
+  /// Urutan chip multi-view (table = mobile-only, bukan chart_type API).
+  static const _cartesianViews = [
+    'line',
+    'bar_horizontal',
+    'bar_vertical',
+    'table',
+  ];
+
+  /// Pie: hanya pie + tabel (bukan garis/bar).
+  static const _pieViews = [
+    'pie',
+    'table',
+  ];
+
+  @override
+  void didUpdateWidget(covariant RegionStatisticDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.kecSlug != widget.kecSlug ||
+        oldWidget.statSlug != widget.statSlug) {
+      _compareRegions.clear();
+      _loggedChart = false;
+      _viewChartType = null;
+    }
+  }
+
+  String _activeChartType(String master) {
+    final view = _viewChartType;
+    if (kStatisticCartesianChartTypes.contains(master)) {
+      if (view != null &&
+          (kStatisticCartesianChartTypes.contains(view) || view == 'table')) {
+        return view;
+      }
+      return master;
+    }
+    if (master == 'pie') {
+      if (view == 'pie' || view == 'table') return view!;
+      return master;
+    }
+    return master;
+  }
+
+  void _selectChartView({
+    required String view,
+    required String slug,
+  }) {
+    if (_viewChartType == view) return;
+    setState(() => _viewChartType = view);
+    unawaited(
+      AnalyticsService.instance.logWilayahStatisticChartView(
+        slug: slug,
+        kecSlug: widget.kecSlug,
+        view: view,
+      ),
+    );
+  }
+
+  void _retryDetail() {
+    ref.invalidate(statisticDetailProvider(widget.statSlug));
+  }
+
+  ({String title, String body, IconData icon, String? badge}) _disabledUi(
+    AppLocalizations l10n,
+    String reason,
+  ) {
+    return switch (reason) {
+      'UPSTREAM_DOWN' => (
+        title: l10n.regionStatisticUpstreamDownTitle,
+        body: l10n.regionStatisticUpstreamDownBody,
+        icon: FLucideIcons.cloudOff,
+        badge: null,
+      ),
+      'CONTRACT_BROKEN' ||
+      'AST_INVALID' ||
+      'ADAPTER_UNSUPPORTED' ||
+      'MAP_VERSION_UNSUPPORTED' => (
+        title: l10n.regionStatisticContractBrokenTitle,
+        body: l10n.regionStatisticContractBrokenBody,
+        icon: FLucideIcons.fileWarning,
+        badge: null,
+      ),
+      _ => (
+        title: l10n.regionStatisticUnavailableTitle,
+        body: l10n.regionStatisticUnavailable,
+        icon: FLucideIcons.chartNoAxesColumn,
+        badge: null,
+      ),
+    };
+  }
+
+  bool _astJoinsKecamatan(Map<String, dynamic> ast) {
+    final join = ast['join'];
+    if (join is! Map) return false;
+    final local = join['local'];
+    if (local is! Map) return false;
+    return local['entity'] == 'kecamatan';
+  }
+
+  Widget _chartFor({
+    required String chartType,
+    required String keyPrefix,
+    required StatisticChartModel model,
+  }) {
+    return switch (chartType) {
+      'bar_horizontal' => RegionStatisticBarChart(
+        key: ValueKey('${keyPrefix}_bar_h'),
+        model: model,
+      ),
+      'bar_vertical' => RegionStatisticBarVerticalChart(
+        key: ValueKey('${keyPrefix}_bar_v'),
+        model: model,
+      ),
+      'pie' => RegionStatisticPieChart(
+        key: ValueKey('${keyPrefix}_pie'),
+        model: model,
+      ),
+      'table' => RegionStatisticTableChart(
+        key: ValueKey('${keyPrefix}_table'),
+        model: model,
+      ),
+      _ => RegionStatisticLineChart(
+        key: ValueKey('${keyPrefix}_line'),
+        model: model,
+      ),
+    };
+  }
+
+  Future<void> _pickCompareRegions({
+    required List<Region> peers,
+    required String statisticSlug,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    unawaited(
+      AnalyticsService.instance.logWilayahStatisticCompareOpen(
+        slug: statisticSlug,
+        kecSlug: widget.kecSlug,
+      ),
+    );
+    final initialIds = {for (final r in _compareRegions) r.id};
+    final picked = await showModalBottomSheet<List<Region>>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (ctx) {
+        final theme = ctx.theme;
+        final bottom = MediaQuery.paddingOf(ctx).bottom;
+        final selectedIds = Set<String>.from(initialIds);
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            void toggle(Region r) {
+              setSheetState(() {
+                if (selectedIds.contains(r.id)) {
+                  selectedIds.remove(r.id);
+                  return;
+                }
+                if (selectedIds.length >= _maxCompareRegions) return;
+                selectedIds.add(r.id);
+              });
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(bottom: bottom),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                    child: Text(
+                      l10n.regionStatisticCompareSheetTitle,
+                      style: theme.typography.body.md.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(
+                      l10n.regionStatisticCompareSheetHint(
+                        _maxCompareRegions,
+                      ),
+                      style: theme.typography.body.xs.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.sizeOf(ctx).height * 0.5,
+                    ),
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        FTileGroup(
+                          children: [
+                            for (final r in peers)
+                              FTile(
+                                title: Text(r.name),
+                                suffix: FCheckbox(
+                                  value: selectedIds.contains(r.id),
+                                  enabled: selectedIds.contains(r.id) ||
+                                      selectedIds.length <
+                                          _maxCompareRegions,
+                                  onChange: (_) => toggle(r),
+                                ),
+                                onPress: () => toggle(r),
+                                semanticsLabel: l10n
+                                    .regionStatisticComparePickSemantics(
+                                  r.name,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    child: FButton(
+                      onPress: () {
+                        final chosen = peers
+                            .where((r) => selectedIds.contains(r.id))
+                            .toList();
+                        Navigator.pop(ctx, chosen);
+                      },
+                      child: Text(l10n.regionStatisticCompareApply),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (!mounted || picked == null) return;
+    setState(() {
+      _compareRegions
+        ..clear()
+        ..addAll(picked);
+    });
+    unawaited(
+      AnalyticsService.instance.logWilayahStatisticCompareSelect(
+        slug: statisticSlug,
+        kecSlug: widget.kecSlug,
+        compareCount: picked.length,
+        compareKecSlugs: picked.map((r) => r.slug).join(','),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    final regions = ref.watch(regionsProvider).value ?? const [];
+    final region = regions.where((r) => r.slug == widget.kecSlug).firstOrNull;
+    final detailAsync = ref.watch(statisticDetailProvider(widget.statSlug));
+
+    // App bar = nama kecamatan saja. Judul dataset cukup di body chart
+    // (hindari dobel titleTemplate di header + chart).
+    final headerTitle = region?.name ?? l10n.regionTabStatistik;
+
+    return FScaffold(
+      header: FHeader.nested(
+        title: Text(headerTitle),
+        prefixes: [
+          FHeaderAction.back(onPress: () => context.pop()),
+        ],
+      ),
+      childPad: false,
+      child: detailAsync.when(
+        loading: () => const Center(child: FCircularProgress()),
+        error: (_, _) => ListView(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+          children: [
+            _ChartStatusPanel(
+              icon: FLucideIcons.wifiOff,
+              badge: null,
+              title: l10n.regionStatisticLoadErrorTitle,
+              body: l10n.regionStatisticLoadError,
+              hint: null,
+              datasetTitle: headerTitle,
+              onRetry: _retryDetail,
+              retryLabel: l10n.regionStatisticRetry,
+            ),
+          ],
+        ),
+        data: (detail) {
+          if (region == null) {
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+              children: [
+                _ChartStatusPanel(
+                  icon: FLucideIcons.mapPinOff,
+                  badge: null,
+                  title: l10n.regionStatisticUnavailableTitle,
+                  body: l10n.regionStatisticUnavailable,
+                  hint: null,
+                  datasetTitle: headerTitle,
+                  onRetry: null,
+                  retryLabel: l10n.regionStatisticRetry,
+                ),
+              ],
+            );
+          }
+          if (detail is StatisticDetailDisabled) {
+            final ui = _disabledUi(l10n, detail.reason);
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+              children: [
+                _ChartStatusPanel(
+                  icon: ui.icon,
+                  badge: ui.badge,
+                  title: ui.title,
+                  body: ui.body,
+                  hint: null,
+                  datasetTitle: headerTitle,
+                  onRetry: _retryDetail,
+                  retryLabel: l10n.regionStatisticRetry,
+                ),
+              ],
+            );
+          }
+          if (detail is! StatisticDetailEnabled) {
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+              children: [
+                _ChartStatusPanel(
+                  icon: FLucideIcons.chartNoAxesColumn,
+                  badge: null,
+                  title: l10n.regionStatisticUnavailableTitle,
+                  body: l10n.regionStatisticUnavailable,
+                  hint: null,
+                  datasetTitle: headerTitle,
+                  onRetry: _retryDetail,
+                  retryLabel: l10n.regionStatisticRetry,
+                ),
+              ],
+            );
+          }
+
+          final title = detail.titleTemplate.replaceAll(
+            '{name}',
+            region.name,
+          );
+          final unsupportedType =
+              !kStatisticRenderableChartTypes.contains(detail.chartType);
+
+          if (unsupportedType) {
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+              children: [
+                _ChartStatusPanel(
+                  icon: FLucideIcons.chartPie,
+                  badge: l10n.regionStatisticChartUnsupportedBadge,
+                  title: l10n.regionStatisticChartUnsupportedTitle,
+                  body: l10n.regionStatisticChartUnsupportedBody(
+                    detail.chartType,
+                  ),
+                  hint: l10n.regionStatisticChartUnsupportedHint,
+                  datasetTitle: title,
+                  onRetry: null,
+                  retryLabel: l10n.regionStatisticRetry,
+                ),
+                const Gap(16),
+                _ProviderCredit(
+                  provider: detail.provider,
+                  statisticSlug: detail.slug,
+                ),
+              ],
+            );
+          }
+
+          final model = buildChartForRegion(
+            ast: detail.ast,
+            rows: detail.rows,
+            regionId: region.id,
+            regionName: region.name,
+            titleTemplate: detail.titleTemplate,
+            chartType: detail.chartType,
+          );
+          if (model == null) {
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+              children: [
+                _ChartStatusPanel(
+                  icon: FLucideIcons.chartNoAxesColumn,
+                  badge: null,
+                  title: l10n.regionStatisticJoinEmptyTitle,
+                  body: l10n.regionStatisticJoinEmptyBody,
+                  hint: null,
+                  datasetTitle: title,
+                  onRetry: _retryDetail,
+                  retryLabel: l10n.regionStatisticRetry,
+                ),
+                const Gap(16),
+                _ProviderCredit(
+                  provider: detail.provider,
+                  statisticSlug: detail.slug,
+                ),
+              ],
+            );
+          }
+
+          if (!_loggedChart) {
+            _loggedChart = true;
+            unawaited(
+              AnalyticsService.instance.logWilayahStatisticChartShow(
+                slug: detail.slug,
+                kecSlug: widget.kecSlug,
+              ),
+            );
+          }
+
+          final canCompare = _astJoinsKecamatan(detail.ast);
+          final isCartesianMaster =
+              kStatisticCartesianChartTypes.contains(detail.chartType);
+          final isPieMaster = detail.chartType == 'pie';
+          final multiView = isCartesianMaster || isPieMaster;
+          final viewOptions =
+              isPieMaster ? _pieViews : _cartesianViews;
+          final activeType = _activeChartType(detail.chartType);
+          final peers = regions
+              .where(
+                (r) =>
+                    r.type == RegionType.kecamatan && r.id != region.id,
+              )
+              .toList()
+            ..sort((a, b) => a.name.compareTo(b.name));
+
+          final compareList = List<Region>.from(_compareRegions);
+          // Overlay hanya keluarga cartesian. Pie (+ tabel pie) tetap stack.
+          final useOverlay =
+              compareList.isNotEmpty && isCartesianMaster;
+
+          final compareParts =
+              <({String regionLabel, StatisticChartModel model})>[];
+          final compareMissing = <String>[];
+          if (useOverlay) {
+            compareParts.add((regionLabel: region.name, model: model));
+            for (final c in compareList) {
+              final m = buildChartForRegion(
+                ast: detail.ast,
+                rows: detail.rows,
+                regionId: c.id,
+                regionName: c.name,
+                titleTemplate: detail.titleTemplate,
+                chartType: detail.chartType,
+              );
+              if (m == null) {
+                compareMissing.add(c.name);
+              } else {
+                compareParts.add((regionLabel: c.name, model: m));
+              }
+            }
+          }
+          final overlayModel = useOverlay
+              ? mergeStatisticChartModels(
+                  title: model.title,
+                  parts: compareParts,
+                )
+              : null;
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            children: [
+              _ProviderCredit(
+                provider: detail.provider,
+                statisticSlug: detail.slug,
+              ),
+              const Gap(12),
+              if (multiView) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    for (final view in viewOptions)
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _selectChartView(
+                          view: view,
+                          slug: detail.slug,
+                        ),
+                        child: FBadge(
+                          variant: view == activeType
+                              ? FBadgeVariant.primary
+                              : FBadgeVariant.secondary,
+                          child: Text(
+                            regionStatisticChartTypeLabel(l10n, view),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const Gap(12),
+              ],
+              if (canCompare && peers.isNotEmpty) ...[
+                FButton(
+                  variant: FButtonVariant.outline,
+                  prefix: const Icon(FLucideIcons.gitCompareArrows),
+                  onPress: () => _pickCompareRegions(
+                    peers: peers,
+                    statisticSlug: detail.slug,
+                  ),
+                  child: Text(
+                    compareList.isEmpty
+                        ? l10n.regionStatisticCompareCta
+                        : l10n.regionStatisticCompareChangeCount(
+                            compareList.length,
+                          ),
+                  ),
+                ),
+                if (compareList.isNotEmpty) ...[
+                  const Gap(8),
+                  FButton(
+                    variant: FButtonVariant.outline,
+                    onPress: () => setState(() => _compareRegions.clear()),
+                    child: Text(l10n.regionStatisticCompareClear),
+                  ),
+                  if (useOverlay) ...[
+                    const Gap(8),
+                    Text(
+                      l10n.regionStatisticCompareOverlayHint,
+                      style: theme.typography.body.xs.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ],
+                ],
+                const Gap(12),
+              ],
+              if (useOverlay && overlayModel != null)
+                _chartFor(
+                  chartType: activeType,
+                  keyPrefix:
+                      'overlay_${detail.slug}_${compareList.length}_$activeType',
+                  model: overlayModel,
+                )
+              else
+                _chartFor(
+                  chartType: activeType,
+                  keyPrefix: 'main_${detail.slug}_$activeType',
+                  model: model,
+                ),
+              if (useOverlay) ...[
+                for (final name in compareMissing) ...[
+                  const Gap(8),
+                  Text(
+                    '${l10n.regionStatisticCompareHeading(name)} - ${l10n.regionStatisticCompareEmpty}',
+                    style: theme.typography.body.xs.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                ],
+              ],
+              // Pie: tetap satu chart per kecamatan (overlay kurang tepat).
+              if (!useOverlay)
+                for (final compare in compareList) ...[
+                  const Gap(16),
+                  Text(
+                    l10n.regionStatisticCompareHeading(compare.name),
+                    style: theme.typography.body.sm.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Gap(10),
+                  Builder(
+                    builder: (context) {
+                      final compareModel = buildChartForRegion(
+                        ast: detail.ast,
+                        rows: detail.rows,
+                        regionId: compare.id,
+                        regionName: compare.name,
+                        titleTemplate: detail.titleTemplate,
+                        chartType: detail.chartType,
+                      );
+                      if (compareModel == null) {
+                        return Text(
+                          l10n.regionStatisticCompareEmpty,
+                          style: theme.typography.body.sm.copyWith(
+                            color: theme.colors.mutedForeground,
+                          ),
+                        );
+                      }
+                      return _chartFor(
+                        chartType: activeType,
+                        keyPrefix:
+                            'cmp_${compare.slug}_${detail.slug}_$activeType',
+                        model: compareModel,
+                      );
+                    },
+                  ),
+                ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ChartStatusPanel extends StatelessWidget {
+  const _ChartStatusPanel({
+    required this.icon,
+    required this.badge,
+    required this.title,
+    required this.body,
+    required this.hint,
+    required this.datasetTitle,
+    required this.onRetry,
+    required this.retryLabel,
+  });
+
+  final IconData icon;
+  final String? badge;
+  final String title;
+  final String body;
+  final String? hint;
+  final String datasetTitle;
+  final VoidCallback? onRetry;
+  final String retryLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          datasetTitle,
+          style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const Gap(20),
+        Icon(icon, size: 48, color: theme.colors.primary),
+        const Gap(12),
+        if (badge != null) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FBadge(
+              variant: FBadgeVariant.outline,
+              child: Text(badge!),
+            ),
+          ),
+          const Gap(10),
+        ],
+        Text(
+          title,
+          style: theme.typography.body.lg.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const Gap(8),
+        Text(
+          body,
+          style: theme.typography.body.sm.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        if (hint != null && hint!.trim().isNotEmpty) ...[
+          const Gap(8),
+          Text(
+            hint!,
+            style: theme.typography.body.xs.copyWith(
+              color: theme.colors.mutedForeground,
+            ),
+          ),
+        ],
+        if (onRetry != null) ...[
+          const Gap(16),
+          FButton(
+            variant: FButtonVariant.outline,
+            prefix: const Icon(FLucideIcons.refreshCw),
+            onPress: onRetry,
+            child: Text(retryLabel),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ProviderCredit extends StatelessWidget {
+  const _ProviderCredit({
+    required this.provider,
+    required this.statisticSlug,
+  });
+
+  final StatisticProviderCredit provider;
+  final String statisticSlug;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    final uri = Uri.tryParse(provider.url);
+    if (uri == null || !uri.isScheme('https')) {
+      return const SizedBox.shrink();
+    }
+
+    final logo = provider.logoUrl?.trim();
+    final hasLogo = logo != null && logo.isNotEmpty;
+    final desc = provider.description?.trim();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.regionStatisticSourceLabel,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const Gap(6),
+        Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              unawaited(
+                AnalyticsService.instance.logWilayahStatisticProviderTap(
+                  slug: statisticSlug,
+                  provider: provider.name,
+                ),
+              );
+              unawaited(
+                showRegionOpenUrlSheet(
+                  context,
+                  title: provider.name,
+                  body: (desc != null && desc.isNotEmpty)
+                      ? desc
+                      : l10n.regionStatisticSourceSheetBody,
+                  uri: uri,
+                  logoUrl: hasLogo ? logo : null,
+                ),
+              );
+            },
+            child: Ink(
+              decoration: BoxDecoration(
+                color: theme.colors.secondary,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: theme.colors.border),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                child: Row(
+                  children: [
+                    if (hasLogo)
+                      RegionProviderLogo(url: logo, size: 52)
+                    else
+                      Icon(
+                        FLucideIcons.building2,
+                        size: 40,
+                        color: theme.colors.mutedForeground,
+                      ),
+                    const Gap(12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.regionStatisticCredit(provider.name),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.typography.body.sm.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (desc != null && desc.isNotEmpty) ...[
+                            const Gap(2),
+                            Text(
+                              desc,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.typography.body.xs.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const Gap(8),
+                    Icon(
+                      FLucideIcons.chevronRight,
+                      size: 18,
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

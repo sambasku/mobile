@@ -76,94 +76,108 @@ class ExplorePage extends HookConsumerWidget {
             suffixes: [NotificationHeaderAction()],
           ),
         ),
-        // Hero full-bleed (lebar layar). Header + grid tetap pad 12.
-        mapHeroOverride ?? const ExploreMapHero(),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: _contentPadH),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // Ikon 48 + gap 6 + 2 baris label (~28).
-                const cellHeight = _menuIconSize + 6 + 28;
-                final cellW =
-                    (constraints.maxWidth -
-                        _menuSpacing * (_menuColumns - 1)) /
-                    _menuColumns;
-                final childAspectRatio = cellW / cellHeight;
-                return CustomScrollView(
-                  controller: scroll,
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.only(top: 8),
-                      sliver: SliverGrid(
-                        gridDelegate:
-                            SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: _menuColumns,
-                          mainAxisSpacing: _menuSpacing,
-                          crossAxisSpacing: _menuSpacing,
-                          childAspectRatio: childAspectRatio,
-                        ),
-                        delegate: SliverChildBuilderDelegate((context, index) {
-                          final cat = categories[index];
-                          return _ExploreMenuTile(
-                            category: cat,
-                            iconSize: _menuIconSize,
-                            onTap: () => _openCategory(context, cat),
-                          );
-                        }, childCount: categories.length),
-                      ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Ikon 48 + gap 6 + 2 baris label (~28).
+              // Lebar sel dari area ber-padding, hero tetap full-bleed.
+              const cellHeight = _menuIconSize + 6 + 28;
+              final contentWidth = constraints.maxWidth - _contentPadH * 2;
+              final cellW =
+                  (contentWidth - _menuSpacing * (_menuColumns - 1)) /
+                  _menuColumns;
+              final childAspectRatio = cellW / cellHeight;
+              return CustomScrollView(
+                controller: scroll,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: mapHeroOverride ?? const ExploreMapHero(),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: _contentPadH,
                     ),
-                    if (soon.isNotEmpty)
-                      SliverToBoxAdapter(
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: GestureDetector(
-                              onTap: () {
-                                AnalyticsService.instance.log(
-                                  'explore_coming_soon_toggle',
-                                  params: {
-                                    'show': showComingSoon.value ? 0 : 1,
+                    sliver: SliverMainAxisGroup(
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.only(top: 8),
+                          sliver: SliverGrid(
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: _menuColumns,
+                              mainAxisSpacing: _menuSpacing,
+                              crossAxisSpacing: _menuSpacing,
+                              childAspectRatio: childAspectRatio,
+                            ),
+                            delegate: SliverChildBuilderDelegate((
+                              context,
+                              index,
+                            ) {
+                              final cat = categories[index];
+                              return _ExploreMenuTile(
+                                category: cat,
+                                iconSize: _menuIconSize,
+                                onTap: () => _openCategory(context, cat),
+                              );
+                            }, childCount: categories.length),
+                          ),
+                        ),
+                        if (soon.isNotEmpty)
+                          SliverToBoxAdapter(
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    AnalyticsService.instance.log(
+                                      'explore_coming_soon_toggle',
+                                      params: {
+                                        'show': showComingSoon.value ? 0 : 1,
+                                      },
+                                    );
+                                    showComingSoon.value =
+                                        !showComingSoon.value;
                                   },
-                                );
-                                showComingSoon.value = !showComingSoon.value;
-                              },
-                              child: FBadge(
-                                variant: showComingSoon.value
-                                    ? FBadgeVariant.primary
-                                    : FBadgeVariant.outline,
-                                child: Text(
-                                  showComingSoon.value
-                                      ? l10n.exploreHideComingSoon
-                                      : l10n.exploreShowComingSoon,
+                                  child: FBadge(
+                                    variant: showComingSoon.value
+                                        ? FBadgeVariant.primary
+                                        : FBadgeVariant.outline,
+                                    child: Text(
+                                      showComingSoon.value
+                                          ? l10n.exploreHideComingSoon
+                                          : l10n.exploreShowComingSoon,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: _ExploreFeedbackCtaCard(
+                              title: l10n.exploreFeedbackCtaTitle,
+                              subtitle: l10n.exploreFeedbackCtaSubtitle,
+                              onPress: () {
+                                unawaited(
+                                  AnalyticsService.instance.log(
+                                    'explore_feedback_cta_tap',
+                                  ),
+                                );
+                                context.push(ReportBugRouter.feedback.path);
+                              },
+                            ),
+                          ),
                         ),
-                      ),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 20),
-                        child: _ExploreFeedbackCtaCard(
-                          title: l10n.exploreFeedbackCtaTitle,
-                          subtitle: l10n.exploreFeedbackCtaSubtitle,
-                          onPress: () {
-                            unawaited(
-                              AnalyticsService.instance.log(
-                                'explore_feedback_cta_tap',
-                              ),
-                            );
-                            context.push(ReportBugRouter.feedback.path);
-                          },
+                        const SliverPadding(
+                          padding: EdgeInsets.only(bottom: 32),
                         ),
-                      ),
+                      ],
                     ),
-                    const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
-                  ],
-                );
-              },
-            ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ],
@@ -225,17 +239,20 @@ class _ExploreMenuTile extends StatelessWidget {
                 ),
                 if (category.comingSoon)
                   Positioned(
-                    top: -4,
-                    right: -4,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: theme.colors.primary,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: theme.colors.background,
-                          width: 1.5,
+                    top: 0,
+                    right: 0,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 6, right: 6),
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: theme.colors.destructive,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: theme.colors.background,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                     ),

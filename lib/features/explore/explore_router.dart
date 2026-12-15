@@ -15,6 +15,7 @@ import 'presentation/pages/place_detail_page.dart';
 import 'presentation/pages/place_photos_page.dart';
 import 'presentation/pages/place_proposals_page.dart';
 import 'presentation/pages/region_detail_page.dart';
+import 'presentation/pages/region_statistic_detail_page.dart';
 import '../community/presentation/pages/community_contribute_page.dart';
 import '../community/presentation/pages/community_detail_page.dart';
 import '../community/presentation/pages/community_proposals_page.dart';
@@ -168,6 +169,17 @@ class ExploreRouter {
     name: 'ExploreRouter.kecamatan',
   );
 
+  /// Chart AST satu master statistik untuk kecamatan.
+  static const kecamatanStatistic = RouteDefiner(
+    path: '/explore/kecamatan/:slug/statistik/:statSlug',
+    name: 'ExploreRouter.kecamatanStatistic',
+  );
+
+  static String kecamatanStatisticPath(String kecSlug, String statSlug) =>
+      kecamatanStatistic.path
+          .replaceFirst(':slug', kecSlug)
+          .replaceFirst(':statSlug', statSlug);
+
   static const desa = RouteDefiner(
     path: '/explore/desa/:slug',
     name: 'ExploreRouter.desa',
@@ -233,6 +245,14 @@ class ExploreRouter {
       builder: (context, state) => PlaceContributePage(
         mode: PlaceContributeMode.photo,
         slug: state.pathParameters['slug'],
+      ),
+    ),
+    GoRoute(
+      path: kecamatanStatistic.path,
+      name: kecamatanStatistic.name,
+      builder: (context, state) => RegionStatisticDetailPage(
+        kecSlug: state.pathParameters['slug'] ?? '',
+        statSlug: state.pathParameters['statSlug'] ?? '',
       ),
     ),
     GoRoute(

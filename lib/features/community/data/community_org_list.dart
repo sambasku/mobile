@@ -1,7 +1,6 @@
 import '../domain/community_org.dart';
 
-/// Top 2 selalu tampil di atas listing (default, tak ikut filter/search).
-/// Detail tiap item akan dirinci menyusul.
+/// Sorotan di atas listing (tak ikut filter/search). Item baru ditambah di sini.
 const communityTopList = [
   CommunityOrg(
     id: 'top-tim',
@@ -18,6 +17,14 @@ const communityTopList = [
     description: 'Para sponsor yang mendukung SambasKu.',
     isVerified: true,
     featuredKind: 'sponsor',
+  ),
+  CommunityOrg(
+    id: 'top-donatur',
+    name: 'Donasi',
+    category: 'lain',
+    description: 'Para donatur SambasKu. Halaman menyusul.',
+    isVerified: false,
+    featuredKind: 'donatur',
   ),
 ];
 

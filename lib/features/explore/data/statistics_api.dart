@@ -1,0 +1,200 @@
+import 'package:dio/dio.dart';
+
+/// Client publik statistik Open Data (`GET /api/v1/statistics`).
+class StatisticsApi {
+  StatisticsApi(this._dio);
+
+  final Dio _dio;
+
+  static const listPath = '/api/v1/statistics';
+
+  Future<List<StatisticListItem>> listEnabled() async {
+    final res = await _dio.get<dynamic>(
+      listPath,
+      options: Options(receiveTimeout: const Duration(seconds: 15)),
+    );
+    final data = _dataMap(res.data);
+    final items = data['items'];
+    if (items is! List) return const [];
+    return [
+      for (final raw in items.whereType<Map>())
+        ?StatisticListItem.tryParse(Map<String, dynamic>.from(raw)),
+    ];
+  }
+
+  Future<StatisticDetail> getBySlug(String slug) async {
+    final res = await _dio.get<dynamic>(
+      '$listPath/$slug',
+      options: Options(receiveTimeout: const Duration(seconds: 20)),
+    );
+    final data = _dataMap(res.data);
+    return StatisticDetail.parse(data);
+  }
+
+  static Map<String, dynamic> _dataMap(Object? body) {
+    if (body is! Map) {
+      throw StateError('Body statistics API bukan object');
+    }
+    final data = body['data'];
+    if (data is! Map) {
+      throw StateError('Field data statistics API tidak valid');
+    }
+    return Map<String, dynamic>.from(data);
+  }
+}
+
+class StatisticProviderCredit {
+  const StatisticProviderCredit({
+    required this.name,
+    required this.url,
+    this.logoUrl,
+    this.description,
+  });
+
+  final String name;
+  final String url;
+  final String? logoUrl;
+  final String? description;
+
+  static StatisticProviderCredit? tryParse(Map<String, dynamic>? raw) {
+    if (raw == null) return null;
+    final name = raw['name'];
+    final url = raw['url'];
+    if (name is! String || name.isEmpty || url is! String || url.isEmpty) {
+      return null;
+    }
+    return StatisticProviderCredit(
+      name: name,
+      url: url,
+      logoUrl: raw['logo_url'] as String?,
+      description: raw['description'] as String?,
+    );
+  }
+}
+
+class StatisticListItem {
+  const StatisticListItem({
+    required this.slug,
+    required this.chartType,
+    required this.mapVersion,
+    required this.metadataTitle,
+    required this.titleTemplate,
+    required this.provider,
+  });
+
+  final String slug;
+  final String chartType;
+  final int mapVersion;
+  final String metadataTitle;
+  final String titleTemplate;
+  final StatisticProviderCredit provider;
+
+  static StatisticListItem? tryParse(Map<String, dynamic> raw) {
+    final slug = raw['slug'];
+    final chartType = raw['chart_type'];
+    final mapVersion = raw['map_version'];
+    final metadataTitle = raw['metadata_title'];
+    final titleTemplate = raw['title_template'];
+    final provider = StatisticProviderCredit.tryParse(
+      raw['provider'] is Map
+          ? Map<String, dynamic>.from(raw['provider'] as Map)
+          : null,
+    );
+    if (slug is! String ||
+        slug.isEmpty ||
+        chartType is! String ||
+        mapVersion is! num ||
+        metadataTitle is! String ||
+        titleTemplate is! String ||
+        provider == null) {
+      return null;
+    }
+    return StatisticListItem(
+      slug: slug,
+      chartType: chartType,
+      mapVersion: mapVersion.toInt(),
+      metadataTitle: metadataTitle,
+      titleTemplate: titleTemplate,
+      provider: provider,
+    );
+  }
+}
+
+sealed class StatisticDetail {
+  const StatisticDetail({required this.slug});
+
+  final String slug;
+
+  static StatisticDetail parse(Map<String, dynamic> raw) {
+    final slug = raw['slug'];
+    if (slug is! String || slug.isEmpty) {
+      throw StateError('Slug statistik tidak valid');
+    }
+    final enabled = raw['enabled'] == true;
+    if (!enabled) {
+      return StatisticDetailDisabled(
+        slug: slug,
+        reason: (raw['reason'] as String?) ?? 'DISABLED',
+      );
+    }
+    final chartType = raw['chart_type'];
+    final mapVersion = raw['map_version'];
+    final metadataTitle = raw['metadata_title'];
+    final titleTemplate = raw['title_template'];
+    final provider = StatisticProviderCredit.tryParse(
+      raw['provider'] is Map
+          ? Map<String, dynamic>.from(raw['provider'] as Map)
+          : null,
+    );
+    final ast = raw['ast'];
+    final rows = raw['rows'];
+    if (chartType is! String ||
+        mapVersion is! num ||
+        metadataTitle is! String ||
+        titleTemplate is! String ||
+        provider == null ||
+        ast is! Map ||
+        rows is! List) {
+      return StatisticDetailDisabled(slug: slug, reason: 'CONTRACT_BROKEN');
+    }
+    return StatisticDetailEnabled(
+      slug: slug,
+      chartType: chartType,
+      mapVersion: mapVersion.toInt(),
+      metadataTitle: metadataTitle,
+      titleTemplate: titleTemplate,
+      provider: provider,
+      ast: Map<String, dynamic>.from(ast),
+      rows: [
+        for (final r in rows.whereType<Map>()) Map<String, dynamic>.from(r),
+      ],
+    );
+  }
+}
+
+final class StatisticDetailDisabled extends StatisticDetail {
+  const StatisticDetailDisabled({required super.slug, required this.reason});
+
+  final String reason;
+}
+
+final class StatisticDetailEnabled extends StatisticDetail {
+  const StatisticDetailEnabled({
+    required super.slug,
+    required this.chartType,
+    required this.mapVersion,
+    required this.metadataTitle,
+    required this.titleTemplate,
+    required this.provider,
+    required this.ast,
+    required this.rows,
+  });
+
+  final String chartType;
+  final int mapVersion;
+  final String metadataTitle;
+  final String titleTemplate;
+  final StatisticProviderCredit provider;
+  final Map<String, dynamic> ast;
+  final List<Map<String, dynamic>> rows;
+}

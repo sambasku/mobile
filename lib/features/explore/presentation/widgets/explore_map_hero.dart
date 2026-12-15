@@ -40,6 +40,23 @@ class ExploreMapHero extends StatelessWidget {
     if (height <= 0) return const SizedBox.shrink();
 
     final bottomFadeHeight = (height * 0.14).clamp(28.0, 40.0);
+    // Ekor gradien sampai dasar hero. Putus di tengah jadi garis.
+    // Terang lebih putih karena peta Liberty sudah pucat. Gelap tetap hitam tipis.
+    final veilColors = isLight
+        ? [
+            Colors.white.withValues(alpha: 0.94),
+            Colors.white.withValues(alpha: 0.62),
+            Colors.white.withValues(alpha: 0.28),
+            Colors.white.withValues(alpha: 0.08),
+            Colors.white.withValues(alpha: 0),
+          ]
+        : [
+            Colors.black.withValues(alpha: 0.35),
+            Colors.black.withValues(alpha: 0.16),
+            Colors.black.withValues(alpha: 0.06),
+            Colors.black.withValues(alpha: 0.02),
+            Colors.black.withValues(alpha: 0),
+          ];
     final glassFill = isLight
         ? Colors.white.withValues(alpha: 0.36)
         : Colors.black.withValues(alpha: 0.42);
@@ -63,18 +80,14 @@ class ExploreMapHero extends StatelessWidget {
             analyticsEntry: 'hero',
             onFallbackTap: () => _openWilayah(context, mode: 'poster'),
           ),
-          const IgnorePointer(
+          IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: [0.0, 0.35, 0.55],
-                  colors: [
-                    Color(0x59000000),
-                    Color(0x14000000),
-                    Color(0x00000000),
-                  ],
+                  stops: const [0.0, 0.22, 0.5, 0.78, 1.0],
+                  colors: veilColors,
                 ),
               ),
             ),

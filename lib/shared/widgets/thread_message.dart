@@ -492,6 +492,8 @@ class ThreadComposer extends StatelessWidget {
     this.suggestBuilder,
     this.focusNode,
     this.hint = 'Tulis komentar…',
+    this.minLines = 1,
+    this.maxLines = 3,
   });
 
   final TextEditingController controller;
@@ -519,6 +521,10 @@ class ThreadComposer extends StatelessWidget {
   /// Fokus field setelah tap Balas.
   final FocusNode? focusNode;
   final String hint;
+
+  /// Tinggi awal; naik otomatis sampai [maxLines].
+  final int minLines;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -597,8 +603,8 @@ class ThreadComposer extends StatelessWidget {
                 enabled: !isSubmitting,
                 keyboardType: TextInputType.multiline,
                 textInputAction: TextInputAction.newline,
-                maxLines: 3,
-                minLines: 1,
+                maxLines: maxLines,
+                minLines: minLines,
               ),
             ),
             const Gap(6),

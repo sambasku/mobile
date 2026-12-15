@@ -30,6 +30,7 @@ import '../../domain/jinye_canvas_colors.dart';
 import '../../domain/jinye_hex_color.dart';
 import '../utils/jinye_quota_message.dart';
 import '../widgets/jinye_circle_ring_frame.dart';
+import '../widgets/jinye_ask_card.dart';
 import '../widgets/jinye_my_answer_banner.dart';
 import '../widgets/jinye_op_reactions.dart';
 import '../widgets/jinye_viewer_count_control.dart';
@@ -64,6 +65,7 @@ class JinyeCircleViewerEntry {
     required this.avatarUrl,
     required this.jinyeId,
     this.username,
+    this.seen = false,
   });
 
   final String userId;
@@ -71,6 +73,7 @@ class JinyeCircleViewerEntry {
   final String? avatarUrl;
   final String jinyeId;
   final String? username;
+  final bool seen;
 }
 
 class JinyeCircleViewerArgs {
@@ -425,6 +428,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
   Future<void> _sendCircleComment({
     required String jinyeId,
     required bool isAuth,
+    bool asAnswer = false,
   }) async {
     final l10n = AppLocalizations.of(context);
     if (!isAuth) {
@@ -444,9 +448,10 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     setState(() => _commentSending = true);
     _stopAudio();
     try {
-      await ref.read(jinyeRepositoryProvider).createComment(
+      final created = await ref.read(jinyeRepositoryProvider).createComment(
             jinyeId: targetId,
             body: body,
+            asAnswer: asAnswer,
           );
       if (!mounted) return;
       // Story sudah berganti / composer di-reset: jangan toast/clear di sini.
@@ -454,9 +459,14 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
           _entries[_index].jinyeId == targetId &&
           sendGen == _commentSendGen;
       unawaited(
-        AnalyticsService.instance.logJinyeCircleCommentSubmit(
-          jinyeId: targetId,
-        ),
+        asAnswer
+            ? AnalyticsService.instance.logJinyeAskAnswerSubmit(
+                jinyeId: targetId,
+                verified: created.answerVerified == true,
+              )
+            : AnalyticsService.instance.logJinyeCircleCommentSubmit(
+                jinyeId: targetId,
+              ),
       );
       ref.invalidate(jinyeDetailProvider(targetId));
       if (!stillSameStory) return;
@@ -544,6 +554,25 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     if (isOwn) return;
     await _persistSeen(entry.jinyeId);
   }
+
+  int _userSlideStart(String userId) {
+    var start = _index;
+    while (start > 0 && _entries[start - 1].userId == userId) {
+      start--;
+    }
+    return start;
+  }
+
+  int _userSlideCount(String userId) {
+    final start = _userSlideStart(userId);
+    var end = start;
+    while (end + 1 < _entries.length && _entries[end + 1].userId == userId) {
+      end++;
+    }
+    return end - start + 1;
+  }
+
+  int _userSlideIndex(String userId) => _index - _userSlideStart(userId);
 
   void _goTo(int next) {
     if (_entries.isEmpty) return;
@@ -812,8 +841,8 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                     child: Column(
                       children: [
                         _SegmentProgress(
-                          count: frameCount,
-                          activeIndex: imageIndex,
+                          count: _userSlideCount(entry.userId),
+                          activeIndex: _userSlideIndex(entry.userId),
                         ),
                         const Gap(6),
                         Row(
@@ -887,6 +916,13 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                             isAuth: isAuth,
                           ),
                         ),
+                        onSendAnswer: () => unawaited(
+                          _sendCircleComment(
+                            jinyeId: entry.jinyeId,
+                            isAuth: isAuth,
+                            asAnswer: true,
+                          ),
+                        ),
                       ),
                       loading: () => _JinyeCircleBottomChrome(
                         detail: null,
@@ -905,6 +941,13 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                           _sendCircleComment(
                             jinyeId: entry.jinyeId,
                             isAuth: isAuth,
+                          ),
+                        ),
+                        onSendAnswer: () => unawaited(
+                          _sendCircleComment(
+                            jinyeId: entry.jinyeId,
+                            isAuth: isAuth,
+                            asAnswer: true,
                           ),
                         ),
                       ),
@@ -969,7 +1012,10 @@ class _JinyeCirclePageBody extends ConsumerWidget {
     return detailAsync.when(
       data: (detail) {
         final urls = _jinyeDisplayImageUrls(detail);
-        final body = detail.body.trim();
+        final askLemma = detail.askLemma?.trim();
+        final body = askLemma != null && askLemma.isNotEmpty
+            ? ''
+            : detail.body.trim();
         return JinyeOpReactionsWrap(
           jinyeId: jinyeId,
           isAuth: isAuth,
@@ -986,6 +1032,7 @@ class _JinyeCirclePageBody extends ConsumerWidget {
               topPad: topPad,
               canvasColor: JinyeCanvasColors.toColor(detail.canvasColor),
               textColor: JinyeHexColor.toColor(detail.textColor),
+              askLemma: askLemma,
               zoomReportingEnabled: zoomReportingEnabled,
               onPhotoZoomActiveChanged: onPhotoZoomActiveChanged,
               onPhotoInteractionStart: onPhotoInteractionStart,
@@ -1010,6 +1057,7 @@ class _JinyeCirclePhotoStage extends StatelessWidget {
     required this.topPad,
     required this.canvasColor,
     required this.textColor,
+    this.askLemma,
     required this.zoomReportingEnabled,
     required this.onPhotoZoomActiveChanged,
     required this.onPhotoInteractionStart,
@@ -1023,6 +1071,7 @@ class _JinyeCirclePhotoStage extends StatelessWidget {
   final double topPad;
   final Color canvasColor;
   final Color textColor;
+  final String? askLemma;
   final bool zoomReportingEnabled;
   final ValueChanged<bool> onPhotoZoomActiveChanged;
   final VoidCallback onPhotoInteractionStart;
@@ -1032,6 +1081,20 @@ class _JinyeCirclePhotoStage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     if (urls.isEmpty) {
+      final lemma = askLemma?.trim();
+      if (lemma != null && lemma.isNotEmpty) {
+        return Padding(
+          // Sisakan composer bawah supaya quote tidak ketutup footer.
+          padding: EdgeInsets.fromLTRB(16, topPad, 16, 96),
+          child: Center(
+            child: JinyeAskCenterQuote(
+              lemma: lemma,
+              onCanvas: true,
+              textColor: textColor,
+            ),
+          ),
+        );
+      }
       final text = bodyFallback.isNotEmpty ? bodyFallback : emptyLabel;
       return Padding(
         padding: EdgeInsets.fromLTRB(24, topPad, 24, 0),
@@ -1204,6 +1267,7 @@ class _JinyeCircleBottomChrome extends StatelessWidget {
     required this.onPromptLogin,
     required this.onCreateJinye,
     required this.onSendComment,
+    required this.onSendAnswer,
   });
 
   final JinyeItem? detail;
@@ -1216,6 +1280,7 @@ class _JinyeCircleBottomChrome extends StatelessWidget {
   final VoidCallback onPromptLogin;
   final VoidCallback onCreateJinye;
   final VoidCallback onSendComment;
+  final VoidCallback onSendAnswer;
 
   @override
   Widget build(BuildContext context) {
@@ -1301,6 +1366,8 @@ class _JinyeCircleBottomChrome extends StatelessWidget {
               ],
               const Gap(12),
             ],
+            // Jawaban lengkap ada di halaman detail. Footer circle hanya
+            // composer, supaya quote di tengah tidak ketutup.
             if (item?.myAnswer != null) ...[
               JinyeMyAnswerBanner(answer: item!.myAnswer!, onCanvas: true),
               const Gap(12),
@@ -1355,34 +1422,53 @@ class _JinyeCircleBottomChrome extends StatelessWidget {
                                 horizontal: 14,
                               ),
                               child: isAuth
-                                  ? TextField(
-                                      controller: commentController,
-                                      focusNode: commentFocus,
-                                      enabled: !commentSending,
-                                      showCursor: true,
-                                      cursorWidth: 2.5,
-                                      cursorColor: Colors.white,
-                                      enableInteractiveSelection: true,
-                                      minLines: 1,
-                                      maxLines: 4,
-                                      maxLength: _kJinyeCircleCommentMax,
-                                      textInputAction: TextInputAction.send,
-                                      keyboardType: TextInputType.text,
-                                      textCapitalization:
-                                          TextCapitalization.sentences,
-                                      onSubmitted: (_) => onSendComment(),
-                                      style: fieldStyle,
-                                      decoration: InputDecoration(
-                                        isDense: true,
-                                        border: InputBorder.none,
-                                        counterText: '',
-                                        hintText: l10n.jinyeCircleCommentHint,
-                                        hintStyle: hintStyle,
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
-                                          vertical: 10,
-                                        ),
-                                      ),
+                                  ? Builder(
+                                      builder: (context) {
+                                        // Jawab arti: multiline auto-grow
+                                        // (Enter = baris baru). Komentar
+                                        // biasa: Enter kirim.
+                                        final isAsk = item?.askLemma != null;
+                                        return TextField(
+                                          controller: commentController,
+                                          focusNode: commentFocus,
+                                          enabled: !commentSending,
+                                          showCursor: true,
+                                          cursorWidth: 2.5,
+                                          cursorColor: Colors.white,
+                                          enableInteractiveSelection: true,
+                                          minLines: 1,
+                                          maxLines: isAsk ? 8 : 4,
+                                          maxLength: _kJinyeCircleCommentMax,
+                                          textInputAction: isAsk
+                                              ? TextInputAction.newline
+                                              : TextInputAction.send,
+                                          keyboardType: isAsk
+                                              ? TextInputType.multiline
+                                              : TextInputType.text,
+                                          textCapitalization:
+                                              TextCapitalization.sentences,
+                                          onSubmitted: isAsk
+                                              ? null
+                                              : (_) => onSendComment(),
+                                          style: fieldStyle,
+                                          decoration: InputDecoration(
+                                            isDense: true,
+                                            border: InputBorder.none,
+                                            counterText: '',
+                                            hintText: isAsk
+                                                ? l10n.jinyeAskAnswerHint
+                                                : l10n.jinyeCircleCommentHint,
+                                            // Hint panjang jangan menaikkan
+                                            // field kosong jadi 2 baris.
+                                            hintMaxLines: 1,
+                                            hintStyle: hintStyle,
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                              vertical: 10,
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     )
                                   : GestureDetector(
                                       behavior: HitTestBehavior.opaque,
@@ -1437,8 +1523,14 @@ class _JinyeCircleBottomChrome extends StatelessWidget {
                           !commentSending &&
                           commentController.text.trim().isNotEmpty;
                       return _CircleFooterIconButton(
-                        semanticsLabel: l10n.jinyeCommentSend,
-                        onTap: canSend ? onSendComment : null,
+                        semanticsLabel: item?.askLemma != null
+                            ? l10n.jinyeAskCommentCta
+                            : l10n.jinyeCommentSend,
+                        onTap: canSend
+                            ? (item?.askLemma != null
+                                ? onSendAnswer
+                                : onSendComment)
+                            : null,
                         child: commentSending
                             ? const FCircularProgress(size: .sm)
                             : Icon(

@@ -7,11 +7,12 @@ void main() {
     expect(active.map((c) => c.id), containsAll(['wisata', 'kuliner']));
   });
 
-  test('comingSoon: komunitas sudah aktif bersama kategori lainnya', () {
+  test('comingSoon: Data & Statistik dan Bekesah, kategori lain tetap aktif', () {
     final active = ExploreCategory.all.where((c) => !c.comingSoon).toList();
     final coming = ExploreCategory.all.where((c) => c.comingSoon).toList();
-    expect(coming, isEmpty);
-    expect(active, ExploreCategory.all);
+    expect(coming.map((c) => c.id), ['statistik', 'bekesah']);
+    expect(active.map((c) => c.id), isNot(contains('statistik')));
+    expect(active.map((c) => c.id), isNot(contains('bekesah')));
     expect(active.map((c) => c.id), contains('komunitas'));
   });
 
@@ -19,10 +20,7 @@ void main() {
     final active = ExploreCategory.all.where((c) => !c.comingSoon).toList();
     expect(active, isNotEmpty);
     // Anchor urutan = komunitas sebelum bejelujor (bejelujor kartu terakhir).
-    expect(
-      ExploreCategory.byId('bejelujor'),
-      active.last,
-    );
+    expect(ExploreCategory.byId('bejelujor'), active.last);
     expect(
       ExploreCategory.all.indexWhere((c) => c.id == 'karya') <
           ExploreCategory.all.indexWhere((c) => c.id == 'komunitas'),
@@ -86,5 +84,19 @@ void main() {
     expect(karya, isNotNull);
     expect(karya!.iconAsset, 'assets/images/explore_icons/karya.svg');
     expect(karya.comingSoon, isFalse);
+  });
+
+  test('icon statistik ada di assets explore_icons dan segera hadir', () {
+    final statistik = ExploreCategory.byId('statistik');
+    expect(statistik, isNotNull);
+    expect(statistik!.iconAsset, 'assets/images/explore_icons/statistik.svg');
+    expect(statistik.comingSoon, isTrue);
+  });
+
+  test('icon bekesah ada di assets explore_icons dan segera hadir', () {
+    final bekesah = ExploreCategory.byId('bekesah');
+    expect(bekesah, isNotNull);
+    expect(bekesah!.iconAsset, 'assets/images/explore_icons/bekesah.svg');
+    expect(bekesah.comingSoon, isTrue);
   });
 }

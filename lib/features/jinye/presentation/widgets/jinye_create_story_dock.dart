@@ -1,7 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
-
 /// Toolbar bawah ala circle: foto (dengan badge), warna latar, suara.
 class JinyeCreateStoryDock extends StatelessWidget {
   const JinyeCreateStoryDock({
@@ -18,6 +17,9 @@ class JinyeCreateStoryDock extends StatelessWidget {
     this.onCaptionTap,
     this.captionSemanticsLabel,
     this.captionActive = false,
+    this.onAskTap,
+    this.askSemanticsLabel,
+    this.askSelected = false,
     this.enabled = true,
   });
 
@@ -33,6 +35,9 @@ class JinyeCreateStoryDock extends StatelessWidget {
   final VoidCallback? onCaptionTap;
   final String? captionSemanticsLabel;
   final bool captionActive;
+  final VoidCallback? onAskTap;
+  final String? askSemanticsLabel;
+  final bool askSelected;
   final bool enabled;
 
   static const _size = 44.0;
@@ -45,16 +50,25 @@ class JinyeCreateStoryDock extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          if (onAskTap != null) ...[
+            _DockIcon(
+              size: _size,
+              selected: askSelected,
+              semanticsLabel: askSemanticsLabel ?? '',
+              onTap: inactive ? null : onAskTap,
+              child: const Icon(
+                FLucideIcons.messageCircleQuestionMark,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 16),
+          ],
           _DockIcon(
             size: _size,
             selected: audioSelected,
             semanticsLabel: audioSemanticsLabel,
             onTap: inactive ? null : onAudioTap,
-            child: Icon(
-              FLucideIcons.mic,
-              size: 20,
-              color: Colors.white.withValues(alpha: inactive ? 0.35 : 1),
-            ),
+            child: const Icon(FLucideIcons.mic, size: 20),
           ),
           const SizedBox(width: 16),
           _DockIcon(
@@ -63,11 +77,7 @@ class JinyeCreateStoryDock extends StatelessWidget {
             semanticsLabel: photoSemanticsLabel,
             onTap: inactive ? null : onPhotoTap,
             badge: photoCount > 0 ? '$photoCount' : null,
-            child: Icon(
-              FLucideIcons.image,
-              size: 20,
-              color: Colors.white.withValues(alpha: inactive ? 0.35 : 1),
-            ),
+            child: const Icon(FLucideIcons.image, size: 20),
           ),
           if (photoCount > 0 && onCaptionTap != null) ...[
             const SizedBox(width: 16),
@@ -76,11 +86,7 @@ class JinyeCreateStoryDock extends StatelessWidget {
               selected: captionActive,
               semanticsLabel: captionSemanticsLabel ?? '',
               onTap: inactive ? null : onCaptionTap,
-              child: Icon(
-                FLucideIcons.type,
-                size: 20,
-                color: Colors.white.withValues(alpha: inactive ? 0.35 : 1),
-              ),
+              child: const Icon(FLucideIcons.type, size: 20),
             ),
           ],
           const SizedBox(width: 16),
@@ -112,6 +118,7 @@ class _CanvasColorDockButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.theme;
     final inactive = onTap == null;
     return Semantics(
       button: true,
@@ -128,21 +135,13 @@ class _CanvasColorDockButton extends StatelessWidget {
                 color: color,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: inactive ? 0.35 : 0.9),
-                  width: 2.5,
+                  color: inactive
+                      ? theme.colors.border.withValues(alpha: 0.4)
+                      : theme.colors.border,
+                  width: 1.5,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.35),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
               ),
-              child: SizedBox(
-                width: size - 14,
-                height: size - 14,
-              ),
+              child: SizedBox(width: size - 16, height: size - 16),
             ),
           ),
         ),
@@ -170,12 +169,12 @@ class _DockIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected
-        ? Colors.white.withValues(alpha: 0.24)
-        : Colors.white.withValues(alpha: 0.12);
-    final border = selected
-        ? Colors.white.withValues(alpha: 0.5)
-        : Colors.white.withValues(alpha: 0.22);
+    final colors = context.theme.colors;
+    final bg = selected ? colors.primary : colors.secondary;
+    final border = selected ? colors.primary : colors.border;
+    final iconColor = onTap == null
+        ? colors.mutedForeground
+        : (selected ? colors.primaryForeground : colors.foreground);
 
     return Semantics(
       button: true,
@@ -199,7 +198,12 @@ class _DockIcon extends StatelessWidget {
                 child: SizedBox(
                   width: size,
                   height: size,
-                  child: Center(child: child),
+                  child: Center(
+                    child: IconTheme(
+                      data: IconThemeData(color: iconColor, size: 20),
+                      child: child,
+                    ),
+                  ),
                 ),
               ),
               if (badge != null)
@@ -208,10 +212,10 @@ class _DockIcon extends StatelessWidget {
                   right: -4,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0A84FF),
+                      color: selected ? colors.background : colors.primary,
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: Colors.black.withValues(alpha: 0.35),
+                        color: selected ? colors.border : colors.background,
                       ),
                     ),
                     child: Padding(
@@ -221,9 +225,10 @@ class _DockIcon extends StatelessWidget {
                       ),
                       child: Text(
                         badge!,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
+                        style: context.theme.typography.body.xs3.copyWith(
+                          color: selected
+                              ? colors.foreground
+                              : colors.primaryForeground,
                           fontWeight: FontWeight.w700,
                           height: 1.2,
                         ),

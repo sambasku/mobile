@@ -149,13 +149,14 @@ class EntityCommentApi {
     return items;
   }
 
-  Future<EntityComment> create(
+  Future<({EntityComment comment, bool? answerVerified})> create(
     EntityCommentTarget target,
     String entityId, {
     String body = '',
     String? parentId,
     CommentImageStaging? image,
     String? stickerId,
+    bool asAnswer = false,
   }) async {
     final payload = <String, dynamic>{
       'body': body,
@@ -163,6 +164,7 @@ class EntityCommentApi {
         'parent_id': parentId.trim(),
       if (stickerId != null && stickerId.trim().isNotEmpty)
         'sticker_id': stickerId.trim(),
+      if (asAnswer) 'as_answer': true,
     };
     if (image != null) {
       if (target == EntityCommentTarget.article ||
@@ -188,9 +190,15 @@ class EntityCommentApi {
     if (data is! Map || data['data'] is! Map) {
       throw StateError('empty comment create response');
     }
-    return EntityComment.fromJson(
-      Map<String, dynamic>.from(data['data'] as Map),
-      entityIdKey: _entityIdKey(target),
+    final row = Map<String, dynamic>.from(data['data'] as Map);
+    return (
+      comment: EntityComment.fromJson(
+        row,
+        entityIdKey: _entityIdKey(target),
+      ),
+      answerVerified: row['answer_verified'] is bool
+          ? row['answer_verified'] as bool
+          : null,
     );
   }
 

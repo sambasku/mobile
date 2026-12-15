@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/jinye/presentation/widgets/jinye_circle_ring_frame.dart';
 import 'package:sambasku_mobile/shared/widgets/user_avatar.dart';
@@ -46,6 +48,18 @@ void main() {
       JinyeCircleRingMetrics.cornerPresenceBadgeSize(52),
       JinyeCircleRingFrame.addBadgeSize,
     );
+  });
+
+  test('dua Jinye membagi cincin dua busur yang menutup lingkaran', () {
+    expect(JinyeCircleRingMetrics.segmentGapRadians(1), 0);
+    expect(JinyeCircleRingMetrics.segmentSweepRadians(1), 2 * math.pi);
+    final gap = JinyeCircleRingMetrics.segmentGapRadians(2);
+    final sweep = JinyeCircleRingMetrics.segmentSweepRadians(2);
+    expect(gap, greaterThan(0.20));
+    // ~3.5px celah terlihat pada cincin 56px.
+    expect(gap, lessThan(0.26));
+    expect(sweep, greaterThan(gap));
+    expect(sweep * 2 + gap * 2, closeTo(2 * math.pi, 0.001));
   });
 
   test('photo rim badge center on avatar circle at 45°', () {

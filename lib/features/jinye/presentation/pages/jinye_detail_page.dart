@@ -29,6 +29,8 @@ import '../../../activity/presentation/widgets/activity_kind_avatar.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../data/jinye_providers.dart';
+import '../../domain/jinye_canvas_colors.dart';
+import '../../domain/jinye_hex_color.dart';
 import '../../domain/jinye_models.dart';
 import '../../jinye_router.dart';
 import '../utils/jinye_quota_message.dart';
@@ -36,6 +38,7 @@ import '../widgets/jinye_promote_image_sheet.dart';
 import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../widgets/jinye_lemma_body.dart';
+import '../widgets/jinye_ask_card.dart';
 import '../widgets/jinye_my_answer_banner.dart';
 import '../widgets/jinye_link_lemma_sheet.dart';
 import '../widgets/jinye_report_sheet.dart';
@@ -125,7 +128,8 @@ class JinyeDetailPage extends HookConsumerWidget {
           loading: () => Skeletonizer(
             enabled: true,
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              // Horizontal dari childPad FScaffold. Jangan dobel.
+              padding: const EdgeInsets.symmetric(vertical: 16),
               children: [
                 Text('xxxxxxxx', style: theme.typography.body.md),
                 const Gap(8),
@@ -158,9 +162,27 @@ class JinyeDetailPage extends HookConsumerWidget {
             final canOpenProfile = isLinkablePublicUsername(item.username);
             final dateLabel = formatRelativeCompact(item.createdAt);
             return ListView(
-              // Horizontal ketat; top sedikit lebih longgar supaya tidak menempel header.
-              padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
+              // Horizontal dari childPad FScaffold (12). Top longgar dari header.
+              padding: const EdgeInsets.fromLTRB(0, 14, 0, 24),
               children: [
+                if (item.askLemma != null) ...[
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: JinyeCanvasColors.toColor(item.canvasColor),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: JinyeAskCenterQuote(
+                        lemma: item.askLemma!,
+                        onCanvas: true,
+                        textColor: JinyeHexColor.toColor(item.textColor),
+                        horizontalPadding: 16,
+                      ),
+                    ),
+                  ),
+                  const Gap(12),
+                ],
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -271,7 +293,14 @@ class JinyeDetailPage extends HookConsumerWidget {
                           JinyeMyAnswerBanner(answer: item.myAnswer!),
                           const Gap(8),
                         ],
-                        if (item.body.trim().isNotEmpty) ...[
+                        if (item.askLemma != null) ...[
+                          if (item.answers.isNotEmpty)
+                            JinyeAskCard(
+                              lemma: item.askLemma!,
+                              answers: item.answers,
+                              showHero: false,
+                            ),
+                        ] else if (item.body.trim().isNotEmpty) ...[
                           JinyeLemmaBody(
                             body: item.body,
                             links: item.lemmaLinks

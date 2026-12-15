@@ -106,6 +106,7 @@ class EntityCommentListController
     String? parentId,
     CommentImageStaging? image,
     String? stickerId,
+    bool asAnswer = false,
   }) async {
     final current = state.value;
     if (current == null || current.isSubmitting) return null;
@@ -116,14 +117,23 @@ class EntityCommentListController
 
     state = AsyncData(current.copyWith(isSubmitting: true));
     try {
-      await ref.read(entityCommentApiProvider).create(
+      final created = await ref.read(entityCommentApiProvider).create(
             key.target,
             key.entityId,
             body: trimmed,
             parentId: parentId,
             image: image,
             stickerId: hasSticker ? sticker : null,
+            asAnswer: asAnswer,
           );
+      if (asAnswer && key.target == EntityCommentTarget.jinye) {
+        unawaited(
+          AnalyticsService.instance.logJinyeAskAnswerSubmit(
+            jinyeId: key.entityId,
+            verified: created.answerVerified == true,
+          ),
+        );
+      }
       if (key.target == EntityCommentTarget.welcome) {
         unawaited(
           AnalyticsService.instance.logWelcomeCommentSubmit(
