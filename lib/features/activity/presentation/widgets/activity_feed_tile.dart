@@ -23,6 +23,7 @@ import '../../../entertainment/entertainment_router.dart';
 import '../../../explore/explore_router.dart';
 import '../../../event/event_router.dart';
 import '../../../jinye/jinye_router.dart';
+import '../../../tujuman/tujuman_router.dart';
 import '../../../layanan/layanan_router.dart';
 import '../../../review/domain/review_access.dart';
 import '../../../review/presentation/utils/open_pending_word_review.dart';
@@ -61,6 +62,7 @@ class ActivityFeedTile extends ConsumerWidget {
     final subtitle = item.subtitle?.trim();
     final previewUrl = item.previewImageUrl?.trim();
     final hasImagePreview = previewUrl != null && previewUrl.isNotEmpty;
+    final wideGrid = item.kind == FeedActivityKind.tujuman && hasImagePreview;
     final showInlineAudioChip = feedShowsInlineAudioChip(item);
     final showAudioThumb = feedShowsAudioThumb(item);
     const thumbSize = 72.0;
@@ -217,9 +219,7 @@ class ActivityFeedTile extends ConsumerWidget {
                             FeedActivityKind.discussion ||
                             FeedActivityKind.pantun ||
                             FeedActivityKind.jinye ||
-                            FeedActivityKind.karya => [
-                              (bodyText, false),
-                            ],
+                            FeedActivityKind.karya => [(bodyText, false)],
                             _ => splitQuotedLemma(bodyText),
                           })
                             TextSpan(
@@ -241,7 +241,7 @@ class ActivityFeedTile extends ConsumerWidget {
                 ],
               ),
             ),
-            if (hasImagePreview) ...[
+            if (hasImagePreview && !wideGrid) ...[
               const Gap(12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
@@ -261,6 +261,24 @@ class ActivityFeedTile extends ConsumerWidget {
             ],
           ],
         ),
+        if (wideGrid) ...[
+          const Gap(8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: ColoredBox(
+              color: theme.colors.secondary,
+              child: SizedBox(
+                width: double.infinity,
+                height: 220,
+                child: CachedNetworkImageWithFallback(
+                  imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
+                  fit: BoxFit.contain,
+                  expand: false,
+                ),
+              ),
+            ),
+          ),
+        ],
         if (contextMeta.isNotEmpty || path != null) ...[
           const Gap(4),
           Padding(
@@ -374,6 +392,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.tuturAdat => l10n.feedKindTuturAdat,
       FeedActivityKind.karya => l10n.feedKindKarya,
       FeedActivityKind.leaderboardRank => l10n.feedKindLeaderboard,
+      FeedActivityKind.tujuman => l10n.feedKindTujuman,
       FeedActivityKind.avatarUpdate => l10n.feedKindAvatarUpdate,
       FeedActivityKind.bejelujor => l10n.feedKindBejelujor,
     };
@@ -403,7 +422,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.pronunciation => l10n.feedCtaSeePronunciation,
       FeedActivityKind.example => l10n.feedCtaSeeExample,
       FeedActivityKind.searchMiss => l10n.feedCtaHelpFill,
-      FeedActivityKind.welcome ||
+      FeedActivityKind.welcome => l10n.feedCtaSeeWelcome,
       FeedActivityKind.avatarUpdate => l10n.feedCtaSeeProfile,
       FeedActivityKind.cardShare => l10n.feedCtaSeeCard,
       FeedActivityKind.suggestion => l10n.feedCtaSeeSuggestion,
@@ -420,6 +439,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.tuturAdat => l10n.feedCtaSeeTuturAdat,
       FeedActivityKind.karya => l10n.feedCtaSeeKarya,
       FeedActivityKind.leaderboardRank => l10n.feedCtaSeeLeaderboard,
+      FeedActivityKind.tujuman => l10n.feedCtaPlayTujuman,
       FeedActivityKind.bejelujor => l10n.feedCtaSeeBejelujor,
     };
   }
@@ -448,6 +468,10 @@ class ActivityFeedTile extends ConsumerWidget {
         return DiscussionRouter.chat.path;
       case 'leaderboard':
         return BalehoBoard.weeklyLeaderboardPath;
+      case 'tujuman':
+        return target.id == 'practice'
+            ? TujumanRouter.practice.path
+            : TujumanRouter.daily.path;
       case 'discussion':
         // Pantun dulu di-wire sebagai discussion (target.type discussion).
         // Response lama / cache L1: bedakan lewat body copy tetap API.
@@ -485,7 +509,23 @@ class ActivityFeedTile extends ConsumerWidget {
         return TuturAdatRouter.detailPath(target.id);
       case 'karya':
         return KaryaRouter.detailPath(target.id);
+      case 'welcome':
+        final welcomeUser = target.id.trim();
+        if (welcomeUser.isEmpty || !isLinkablePublicUsername(welcomeUser)) {
+          return null;
+        }
+        return ActivityRouter.welcomeDetailPath(welcomeUser);
       case 'user':
+        // Tile welcome (`user_joined`): buka thread sapaan, bukan hanya profil.
+        if (item.kind == FeedActivityKind.welcome) {
+          final welcomeActor = item.actor?.username?.trim();
+          if (welcomeActor == null ||
+              welcomeActor.isEmpty ||
+              !isLinkablePublicUsername(welcomeActor)) {
+            return null;
+          }
+          return ActivityRouter.welcomeDetailPath(welcomeActor);
+        }
         final username = item.actor?.username?.trim();
         if (username == null ||
             username.isEmpty ||

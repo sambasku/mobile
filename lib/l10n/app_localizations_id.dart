@@ -6266,6 +6266,29 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedCtaHelpFill => 'Bantu isi';
 
   @override
+  String get feedCtaSeeWelcome => 'Sapa';
+
+  @override
+  String get welcomeDetailTitle => 'Sapaan';
+
+  @override
+  String get welcomeDetailHint =>
+      'Tulis sapaan singkat buat warga yang baru bergabung.';
+
+  @override
+  String get welcomeDetailLoadFailed =>
+      'Profil tidak bisa dimuat. Coba lagi ya.';
+
+  @override
+  String get welcomeCommentsTitle => 'Sapaan';
+
+  @override
+  String get welcomeCommentsEmpty => 'Belum ada sapaan. Jadi yang pertama yuk.';
+
+  @override
+  String get welcomeCommentHint => 'Tulis sapaan...';
+
+  @override
   String get feedCtaSeeProfile => 'Lihat profil';
 
   @override
@@ -6983,6 +7006,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notificationTypeDiscussionMention => 'Sebutan diskusi';
+
+  @override
+  String get notificationTypeWelcomeComment => 'Sapaan';
 
   @override
   String get notificationTypeJinyeComment => 'Balasan Jinye';
@@ -9033,6 +9059,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tujumanShare => 'Bagikan';
+
+  @override
+  String get tujumanShareFeed => 'Linimasa';
+
+  @override
+  String get tujumanShareFeedBusy => 'Mengirim...';
+
+  @override
+  String get tujumanShareFeedDone => 'Sudah masuk linimasa';
+
+  @override
+  String get tujumanShareFeedFailed =>
+      'Gagal membagikan ke linimasa. Coba lagi.';
 
   @override
   String get tujumanPractice => 'Latihan';
@@ -17371,6 +17410,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedbackThanks => 'Terima kasih, masukan kamu sudah kami terima';
 
   @override
+  String get feedKindTujuman => 'Tujuman';
+
+  @override
+  String get feedCtaPlayTujuman => 'Main Tujuman';
+
+  @override
   String get feedKindBejelujor => 'Silsilah';
 
   @override
@@ -24089,6 +24134,29 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedCtaHelpFill => 'Bantu isi';
 
   @override
+  String get feedCtaSeeWelcome => 'Sapa';
+
+  @override
+  String get welcomeDetailTitle => 'Sapaan';
+
+  @override
+  String get welcomeDetailHint =>
+      'Tulis sapaan singkat buat warga yang baru bergabung.';
+
+  @override
+  String get welcomeDetailLoadFailed =>
+      'Profil tidak bisa dimuat. Coba lagi ya.';
+
+  @override
+  String get welcomeCommentsTitle => 'Sapaan';
+
+  @override
+  String get welcomeCommentsEmpty => 'Belum ada sapaan. Jadi yang pertama yuk.';
+
+  @override
+  String get welcomeCommentHint => 'Tulis sapaan...';
+
+  @override
   String get feedCtaSeeProfile => 'Lihat profil';
 
   @override
@@ -24806,6 +24874,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get notificationTypeDiscussionMention => 'Sebutan diskusi';
+
+  @override
+  String get notificationTypeWelcomeComment => 'Sapaan';
 
   @override
   String get notificationTypeJinyeComment => 'Balasan Jinye';
@@ -26856,6 +26927,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get tujumanShare => 'Bagikan';
+
+  @override
+  String get tujumanShareFeed => 'Linimasa';
+
+  @override
+  String get tujumanShareFeedBusy => 'Mengirim...';
+
+  @override
+  String get tujumanShareFeedDone => 'Sudah masuk linimasa';
+
+  @override
+  String get tujumanShareFeedFailed =>
+      'Gagal membagikan ke linimasa. Coba lagi.';
 
   @override
   String get tujumanPractice => 'Latihan';
@@ -35192,6 +35276,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get feedbackThanks => 'Terima kasih, masukan kamu sudah kami terima';
+
+  @override
+  String get feedKindTujuman => 'Tujuman';
+
+  @override
+  String get feedCtaPlayTujuman => 'Main Tujuman';
 
   @override
   String get feedKindBejelujor => 'Silsilah';

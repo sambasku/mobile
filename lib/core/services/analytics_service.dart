@@ -115,6 +115,7 @@ static const localeChosen = 'locale_chosen';
   static const tujumanWin = 'tujuman_win';
   static const tujumanLose = 'tujuman_lose';
   static const tujumanShare = 'tujuman_share';
+  static const tujumanFeedShare = 'tujuman_feed_share';
   static const tujumanClueOpen = 'tujuman_clue_open';
 
   static const pantunDelete = 'pantun_delete';
@@ -183,6 +184,8 @@ static const localeChosen = 'locale_chosen';
   static const jinyeOpen = 'jinye_open';
   static const jinyeCreateOpen = 'jinye_create_open';
   static const jinyeCreateSubmit = 'jinye_create_submit';
+  static const welcomeOpen = 'welcome_open';
+  static const welcomeCommentSubmit = 'welcome_comment_submit';
   /// Foto ditambah di compose Jinye (kamera/galeri); param `count`.
   static const jinyeCreatePhotoAdd = 'jinye_create_photo_add';
   static const jinyeReact = 'jinye_react';
@@ -769,6 +772,14 @@ class AnalyticsService {
 
   Future<void> logJinyeOpen({required String jinyeId}) =>
       log(AnalyticsEvents.jinyeOpen, params: {'jinye_id': jinyeId});
+
+  Future<void> logWelcomeOpen({required String username}) =>
+      log(AnalyticsEvents.welcomeOpen, params: {'username': username});
+
+  Future<void> logWelcomeCommentSubmit({required String username}) => log(
+        AnalyticsEvents.welcomeCommentSubmit,
+        params: {'username': username},
+      );
 
   Future<void> logJinyeCreateOpen() => log(AnalyticsEvents.jinyeCreateOpen);
 

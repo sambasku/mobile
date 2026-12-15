@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error_text.dart';
@@ -50,6 +52,31 @@ class TujumanApi {
         throw TujumanApiException('Respons tebakan tidak lengkap');
       }
       return TujumanGuessResult.fromJson(data);
+    } on DioException catch (e) {
+      throw _fromDio(e);
+    }
+  }
+
+  Future<void> shareWin({
+    required String puzzleId,
+    required File file,
+  }) async {
+    final form = FormData.fromMap({
+      'puzzle_id': puzzleId,
+      'file': await MultipartFile.fromFile(
+        file.path,
+        filename: 'tujuman-grid.png',
+      ),
+    });
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        '$_base/share',
+        data: form,
+        options: Options(
+          contentType: Headers.multipartFormDataContentType,
+          headers: {Headers.contentTypeHeader: null},
+        ),
+      );
     } on DioException catch (e) {
       throw _fromDio(e);
     }

@@ -23,4 +23,13 @@ abstract final class AppHaptics {
 
   /// Alias sukses ringan (share/save/submit OK).
   static void success() => light();
+
+  /// Menang / celebratory: strong + durasi medium (rangkaian pulse).
+  ///
+  /// Flutter [HapticFeedback] tidak punya param durasi; dua pulse dengan jeda.
+  static Future<void> celebrate() async {
+    await HapticFeedback.heavyImpact();
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    await HapticFeedback.mediumImpact();
+  }
 }

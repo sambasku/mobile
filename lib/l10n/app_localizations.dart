@@ -10981,6 +10981,48 @@ abstract class AppLocalizations {
   /// **'Bantu isi'**
   String get feedCtaHelpFill;
 
+  /// CTA tile feed welcome - buka thread sapaan
+  ///
+  /// In id, this message translates to:
+  /// **'Sapa'**
+  String get feedCtaSeeWelcome;
+
+  /// Judul halaman detail sapaan warga baru
+  ///
+  /// In id, this message translates to:
+  /// **'Sapaan'**
+  String get welcomeDetailTitle;
+
+  /// Petunjuk di atas thread sapaan
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis sapaan singkat buat warga yang baru bergabung.'**
+  String get welcomeDetailHint;
+
+  /// Error load header profil di detail sapaan
+  ///
+  /// In id, this message translates to:
+  /// **'Profil tidak bisa dimuat. Coba lagi ya.'**
+  String get welcomeDetailLoadFailed;
+
+  /// Judul daftar komentar sapaan welcome
+  ///
+  /// In id, this message translates to:
+  /// **'Sapaan'**
+  String get welcomeCommentsTitle;
+
+  /// Empty state thread sapaan
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada sapaan. Jadi yang pertama yuk.'**
+  String get welcomeCommentsEmpty;
+
+  /// Hint composer sapaan welcome
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis sapaan...'**
+  String get welcomeCommentHint;
+
   /// Ajakan membuka profil
   ///
   /// In id, this message translates to:
@@ -12318,6 +12360,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sebutan diskusi'**
   String get notificationTypeDiscussionMention;
+
+  /// Label jenis notif sapaan welcome
+  ///
+  /// In id, this message translates to:
+  /// **'Sapaan'**
+  String get notificationTypeWelcomeComment;
 
   /// Label jenis notifikasi balasan Jinye
   ///
@@ -16164,6 +16212,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Bagikan'**
   String get tujumanShare;
+
+  /// CTA bagikan kemenangan Tujuman ke feed dan profil
+  ///
+  /// In id, this message translates to:
+  /// **'Linimasa'**
+  String get tujumanShareFeed;
+
+  /// Label CTA linimasa saat unggah gambar berjalan
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim...'**
+  String get tujumanShareFeedBusy;
+
+  /// Toast setelah share kemenangan Tujuman masuk feed
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah masuk linimasa'**
+  String get tujumanShareFeedDone;
+
+  /// Sheet error bila share kemenangan Tujuman gagal tanpa pesan API
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membagikan ke linimasa. Coba lagi.'**
+  String get tujumanShareFeedFailed;
 
   /// Tombol masuk mode latihan dari hasil harian
   ///
@@ -30422,6 +30494,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terima kasih, masukan kamu sudah kami terima'**
   String get feedbackThanks;
+
+  /// Label jenis aktivitas share kemenangan Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Tujuman'**
+  String get feedKindTujuman;
+
+  /// CTA tile feed untuk membuka Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Main Tujuman'**
+  String get feedCtaPlayTujuman;
 
   /// Chip/label jenis aktivitas Bejelujor di feed
   ///

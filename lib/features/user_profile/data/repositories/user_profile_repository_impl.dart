@@ -121,6 +121,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
         targetType: dto.targetType,
         lemma: dto.lemma,
         visibility: dto.visibility,
+        previewImageUrl: dto.previewImageUrl,
       );
 
   @override

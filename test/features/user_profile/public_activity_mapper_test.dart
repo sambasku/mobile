@@ -62,6 +62,17 @@ void main() {
       mapPublicActivityToFeed(item('avatar_update'), profile).kind,
       FeedActivityKind.avatarUpdate,
     );
+    final tujuman = mapPublicActivityToFeed(
+      item(
+        'contribution',
+        wordId: 'daily',
+        targetType: 'tujuman',
+      ),
+      profile,
+    );
+    expect(tujuman.kind, FeedActivityKind.tujuman);
+    expect(tujuman.target?.type, 'tujuman');
+    expect(tujuman.target?.id, 'daily');
   });
 
   test('PublicActivityItem.isOwnerOnly mendeteksi visibilitas owner_only', () {

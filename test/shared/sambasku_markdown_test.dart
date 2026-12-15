@@ -51,10 +51,11 @@ void main() {
       ),
     );
     final typo = foruiPalettes['zinc']!.light.touch.typography.body;
+    // Sama dengan sambaskuMarkdownStyleSheet: h1 xl > h2 lg > h3 md > h4 sm > h5 xs > p sm.
     final expected = [
       typo.xl.fontSize,
+      typo.lg.fontSize,
       typo.md.fontSize,
-      typo.sm.fontSize,
       typo.sm.fontSize,
       typo.xs.fontSize,
       typo.sm.fontSize,

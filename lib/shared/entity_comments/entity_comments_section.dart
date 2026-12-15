@@ -105,6 +105,11 @@ EntityCommentCopy entityCommentCopy(
         empty: l10n.tuturAdatCommentEmpty,
         hint: l10n.tuturAdatCommentPlaceholder,
       ),
+    EntityCommentTarget.welcome => (
+        title: (c) => l10n.welcomeCommentsTitle,
+        empty: l10n.welcomeCommentsEmpty,
+        hint: l10n.welcomeCommentHint,
+      ),
   };
 }
 
@@ -1137,15 +1142,20 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                         onSubmit: _submit,
                         onRecordAudio:
                             widget.target == EntityCommentTarget.photo ||
-                                    widget.target == EntityCommentTarget.tuturAdat
+                                    widget.target ==
+                                        EntityCommentTarget.tuturAdat ||
+                                    widget.target == EntityCommentTarget.welcome
                                 ? null
                                 : _recordAudioComment,
-                        onPickImage: widget.target == EntityCommentTarget.photo
-                            ? null
-                            : _pickCommentPhoto,
+                        onPickImage:
+                            widget.target == EntityCommentTarget.photo ||
+                                    widget.target == EntityCommentTarget.welcome
+                                ? null
+                                : _pickCommentPhoto,
                         onPickSticker:
                             widget.target == EntityCommentTarget.photo ||
-                                    widget.target == EntityCommentTarget.tuturAdat
+                                    widget.target ==
+                                        EntityCommentTarget.tuturAdat
                                 ? null
                                 : _pickCommentSticker,
                         attachmentPreview: _buildAttachmentPreview(context),

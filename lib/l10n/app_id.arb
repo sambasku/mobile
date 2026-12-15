@@ -4721,6 +4721,34 @@
   "@feedCtaHelpFill": {
     "description": "Ajakan mengisi kata yang belum ada"
   },
+  "feedCtaSeeWelcome": "Sapa",
+  "@feedCtaSeeWelcome": {
+    "description": "CTA tile feed welcome - buka thread sapaan"
+  },
+  "welcomeDetailTitle": "Sapaan",
+  "@welcomeDetailTitle": {
+    "description": "Judul halaman detail sapaan warga baru"
+  },
+  "welcomeDetailHint": "Tulis sapaan singkat buat warga yang baru bergabung.",
+  "@welcomeDetailHint": {
+    "description": "Petunjuk di atas thread sapaan"
+  },
+  "welcomeDetailLoadFailed": "Profil tidak bisa dimuat. Coba lagi ya.",
+  "@welcomeDetailLoadFailed": {
+    "description": "Error load header profil di detail sapaan"
+  },
+  "welcomeCommentsTitle": "Sapaan",
+  "@welcomeCommentsTitle": {
+    "description": "Judul daftar komentar sapaan welcome"
+  },
+  "welcomeCommentsEmpty": "Belum ada sapaan. Jadi yang pertama yuk.",
+  "@welcomeCommentsEmpty": {
+    "description": "Empty state thread sapaan"
+  },
+  "welcomeCommentHint": "Tulis sapaan...",
+  "@welcomeCommentHint": {
+    "description": "Hint composer sapaan welcome"
+  },
   "feedCtaSeeProfile": "Lihat profil",
   "@feedCtaSeeProfile": {
     "description": "Ajakan membuka profil"
@@ -5665,6 +5693,10 @@
   "notificationTypeDiscussionMention": "Sebutan diskusi",
   "@notificationTypeDiscussionMention": {
     "description": "Label UI M3 (notification/komentar/usulan/vote)"
+  },
+  "notificationTypeWelcomeComment": "Sapaan",
+  "@notificationTypeWelcomeComment": {
+    "description": "Label jenis notif sapaan welcome"
   },
   "notificationTypeJinyeComment": "Balasan Jinye",
   "@notificationTypeJinyeComment": {
@@ -7157,6 +7189,22 @@
   "tujumanShare": "Bagikan",
   "@tujumanShare": {
     "description": "Tombol share emoji grid"
+  },
+  "tujumanShareFeed": "Linimasa",
+  "@tujumanShareFeed": {
+    "description": "CTA bagikan kemenangan Tujuman ke feed dan profil"
+  },
+  "tujumanShareFeedBusy": "Mengirim...",
+  "@tujumanShareFeedBusy": {
+    "description": "Label CTA linimasa saat unggah gambar berjalan"
+  },
+  "tujumanShareFeedDone": "Sudah masuk linimasa",
+  "@tujumanShareFeedDone": {
+    "description": "Toast setelah share kemenangan Tujuman masuk feed"
+  },
+  "tujumanShareFeedFailed": "Gagal membagikan ke linimasa. Coba lagi.",
+  "@tujumanShareFeedFailed": {
+    "description": "Sheet error bila share kemenangan Tujuman gagal tanpa pesan API"
   },
   "tujumanPractice": "Latihan",
   "@tujumanPractice": {
@@ -14459,6 +14507,14 @@
   "feedbackThanks": "Terima kasih, masukan kamu sudah kami terima",
   "@feedbackThanks": {
     "description": "Toast sukses setelah kirim kritik dan saran"
+  },
+  "feedKindTujuman": "Tujuman",
+  "@feedKindTujuman": {
+    "description": "Label jenis aktivitas share kemenangan Tujuman"
+  },
+  "feedCtaPlayTujuman": "Main Tujuman",
+  "@feedCtaPlayTujuman": {
+    "description": "CTA tile feed untuk membuka Tujuman"
   },
   "feedKindBejelujor": "Silsilah",
   "@feedKindBejelujor": {

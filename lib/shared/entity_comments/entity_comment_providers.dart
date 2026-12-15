@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../core/network/network_providers.dart';
+import '../../core/services/analytics_service.dart';
 import '../../features/comment/domain/entities/comment_image.dart';
 import 'entity_comment.dart';
 import 'entity_comment_api.dart';
@@ -122,6 +124,13 @@ class EntityCommentListController
             image: image,
             stickerId: hasSticker ? sticker : null,
           );
+      if (key.target == EntityCommentTarget.welcome) {
+        unawaited(
+          AnalyticsService.instance.logWelcomeCommentSubmit(
+            username: key.entityId,
+          ),
+        );
+      }
       if (!ref.mounted) return null;
       ref.invalidateSelf();
       return null;

@@ -2888,6 +2888,13 @@
   "feedCtaSeePronunciation": "Lihat cara baca",
   "feedCtaSeeExample": "Lihat contoh",
   "feedCtaHelpFill": "Bantu isi",
+  "feedCtaSeeWelcome": "Sapa",
+  "welcomeDetailTitle": "Sapaan",
+  "welcomeDetailHint": "Tulis sapaan singkat buat warga yang baru bergabung.",
+  "welcomeDetailLoadFailed": "Profil tidak bisa dimuat. Coba lagi ya.",
+  "welcomeCommentsTitle": "Sapaan",
+  "welcomeCommentsEmpty": "Belum ada sapaan. Jadi yang pertama yuk.",
+  "welcomeCommentHint": "Tulis sapaan...",
   "feedCtaSeeProfile": "Lihat profil",
   "feedCtaSeeCard": "Lihat kartu",
   "feedKindLeaderboard": "Peringkat",
@@ -3111,6 +3118,7 @@
   "notificationTypeDiscussionTakenDown": "Diskusi diturunkan",
   "notificationTypeDiscussionReply": "Balasan diskusi",
   "notificationTypeDiscussionMention": "Sebutan diskusi",
+  "notificationTypeWelcomeComment": "Sapaan",
   "notificationTypeJinyeComment": "Balasan Jinye",
   "notificationTypeJinyeReact": "Reaksi Jinye",
   "notificationTypeChatMention": "Sebutan di chat",
@@ -4184,6 +4192,22 @@
   "tujumanShare": "Bagikan",
   "@tujumanShare": {
     "description": "Tombol share emoji grid"
+  },
+  "tujumanShareFeed": "Linimasa",
+  "@tujumanShareFeed": {
+    "description": "CTA bagikan kemenangan Tujuman ke feed dan profil"
+  },
+  "tujumanShareFeedBusy": "Mengirim...",
+  "@tujumanShareFeedBusy": {
+    "description": "Label CTA linimasa saat unggah gambar berjalan"
+  },
+  "tujumanShareFeedDone": "Sudah masuk linimasa",
+  "@tujumanShareFeedDone": {
+    "description": "Toast setelah share kemenangan Tujuman masuk feed"
+  },
+  "tujumanShareFeedFailed": "Gagal membagikan ke linimasa. Coba lagi.",
+  "@tujumanShareFeedFailed": {
+    "description": "Sheet error bila share kemenangan Tujuman gagal tanpa pesan API"
   },
   "tujumanPractice": "Latihan",
   "@tujumanPractice": {
@@ -9430,6 +9454,14 @@
   "feedbackSubmit": "Kirim Masukan",
   "feedbackSubmitting": "Mengirim...",
   "feedbackThanks": "Terima kasih, masukan kamu sudah kami terima",
+  "feedKindTujuman": "Tujuman",
+  "@feedKindTujuman": {
+    "description": "Label jenis aktivitas share kemenangan Tujuman"
+  },
+  "feedCtaPlayTujuman": "Main Tujuman",
+  "@feedCtaPlayTujuman": {
+    "description": "CTA tile feed untuk membuka Tujuman"
+  },
   "feedKindBejelujor": "Silsilah",
   "@feedKindBejelujor": {
     "description": "Chip/label jenis aktivitas Bejelujor di feed"

@@ -24,6 +24,7 @@ class EntityCommentApi {
       EntityCommentTarget.karya => '/api/v1/karya/$id/comments',
       EntityCommentTarget.photo => '/api/v1/photos/${_photoPath(entityId)}/comments',
       EntityCommentTarget.tuturAdat => '/api/v1/tutur-adat/entries/$id/comments',
+      EntityCommentTarget.welcome => '/api/v1/users/$id/welcome/comments',
     };
   }
 
@@ -52,6 +53,7 @@ class EntityCommentApi {
       EntityCommentTarget.karya => '/api/v1/karya/comments/$cid',
       EntityCommentTarget.photo => '/api/v1/photos/comments/$cid',
       EntityCommentTarget.tuturAdat => '/api/v1/tutur-adat/comments/$cid',
+      EntityCommentTarget.welcome => '/api/v1/users/welcome/comments/$cid',
     };
   }
 
@@ -73,6 +75,7 @@ class EntityCommentApi {
         EntityCommentTarget.karya => 'karya_id',
         EntityCommentTarget.photo => 'photo_ref',
         EntityCommentTarget.tuturAdat => 'entry_id',
+        EntityCommentTarget.welcome => 'joined_user_id',
       };
 
   Future<EntityCommentPage> list(
