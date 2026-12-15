@@ -73,6 +73,10 @@ class _FakeReviewRepository implements ReviewRepository {
   @override
   Future<Either<ReviewFailure, Unit>> unverifyWord(String wordId) =>
       throw UnimplementedError();
+
+  @override
+  Future<Either<ReviewFailure, Unit>> verifyMeaning(String meaningId) =>
+      throw UnimplementedError();
 }
 
 ReviewDetail _detail(Map<String, dynamic> entity) {

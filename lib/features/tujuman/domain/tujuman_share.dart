@@ -1,23 +1,23 @@
 import '../../../core/constants/env.dart';
 import '../../../core/models/external_link.dart';
-import 'petakate_models.dart';
+import 'tujuman_models.dart';
 
-String petakateTileEmoji(PetakateTileState state) => switch (state) {
-      PetakateTileState.correct => '🟩',
-      PetakateTileState.present => '🟨',
-      PetakateTileState.absent => '⬜',
+String tujumanTileEmoji(TujumanTileState state) => switch (state) {
+      TujumanTileState.correct => '🟩',
+      TujumanTileState.present => '🟨',
+      TujumanTileState.absent => '⬜',
     };
 
-String buildPetakateShareText({
-  required PetakateMode mode,
-  required List<PetakateGuess> guesses,
+String buildTujumanShareText({
+  required TujumanMode mode,
+  required List<TujumanGuess> guesses,
   String? date,
 }) {
-  final header = mode == PetakateMode.practice
-      ? 'Petakate Latihan'
-      : 'Petakate ${date ?? ''}'.trim();
+  final header = mode == TujumanMode.practice
+      ? 'Tujuman Latihan'
+      : 'Tujuman ${date ?? ''}'.trim();
   final rows = guesses
-      .map((g) => g.tiles.map(petakateTileEmoji).join())
+      .map((g) => g.tiles.map(tujumanTileEmoji).join())
       .join('\n');
   final base = Env.webAppUrl ?? 'https://sambasku.com';
   final link = withSambaskuUtm(Uri.parse(base)).toString();

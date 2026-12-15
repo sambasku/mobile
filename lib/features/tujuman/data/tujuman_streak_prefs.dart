@@ -5,7 +5,7 @@ const _kLastWinDate = 'petakate_streak_last_win_wib';
 const _kLastOpenDate = 'petakate_streak_last_open_wib';
 const _wibOffsetMs = 7 * 60 * 60 * 1000;
 
-String petakateWibDateString([DateTime? now]) {
+String tujumanWibDateString([DateTime? now]) {
   final utc = (now ?? DateTime.now()).toUtc();
   final wib = utc.add(const Duration(milliseconds: _wibOffsetMs));
   final y = wib.year.toString().padLeft(4, '0');
@@ -27,9 +27,9 @@ String _shiftWibDate(String ymd, int deltaDays) {
   return '$yy-$mm-$dd';
 }
 
-/// Streak lokal harian Petakate (latihan tidak menyentuh).
-class PetakateStreakPrefs {
-  PetakateStreakPrefs._();
+/// Streak lokal harian Tujuman (latihan tidak menyentuh).
+class TujumanStreakPrefs {
+  TujumanStreakPrefs._();
 
   static Future<int> readStreak([SharedPreferences? prefs]) async {
     final p = prefs ?? await SharedPreferences.getInstance();
@@ -39,7 +39,7 @@ class PetakateStreakPrefs {
   /// Panggil saat buka mode harian: putus streak jika lewat 1 hari tanpa main.
   static Future<int> syncOpenDaily([SharedPreferences? prefs]) async {
     final p = prefs ?? await SharedPreferences.getInstance();
-    final today = petakateWibDateString();
+    final today = tujumanWibDateString();
   final lastOpen = p.getString(_kLastOpenDate);
     var streak = p.getInt(_kStreakCount) ?? 0;
     if (lastOpen != null && lastOpen != today) {
@@ -55,7 +55,7 @@ class PetakateStreakPrefs {
 
   static Future<int> recordDailyWin([SharedPreferences? prefs]) async {
     final p = prefs ?? await SharedPreferences.getInstance();
-    final today = petakateWibDateString();
+    final today = tujumanWibDateString();
     final lastWin = p.getString(_kLastWinDate);
     var streak = p.getInt(_kStreakCount) ?? 0;
     if (lastWin != today) {
@@ -70,7 +70,7 @@ class PetakateStreakPrefs {
   static Future<int> recordDailyLose([SharedPreferences? prefs]) async {
     final p = prefs ?? await SharedPreferences.getInstance();
     await p.setInt(_kStreakCount, 0);
-    await p.setString(_kLastOpenDate, petakateWibDateString());
+    await p.setString(_kLastOpenDate, tujumanWibDateString());
     return 0;
   }
 }

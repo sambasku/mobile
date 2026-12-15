@@ -39,6 +39,10 @@ abstract final class AnalyticsEvents {
   static const feedFilter = 'feed_filter';
   /// Pengguna ganti chip Desa/Wisata/Usaha/Acara di sheet Wilayah.
   static const wilayahSheetTab = 'wilayah_sheet_tab';
+  /// Toggle garis batas kecamatan di peta Wilayah.
+  static const wilayahBordersToggle = 'wilayah_borders_toggle';
+  /// Toggle pin wisata di peta Wilayah.
+  static const wilayahWisataToggle = 'wilayah_wisata_toggle';
   static const commentSubmit = 'comment_submit';
 
   /// Bukan `notification_open`: nama itu reserved Firebase (otomatis dari FCM).
@@ -63,6 +67,9 @@ static const localeChosen = 'locale_chosen';
   static const reviewReject = 'review_reject';
   static const reviewCorrect = 'review_correct';
   static const reviewSkip = 'review_skip';
+
+  /// Verifikator Setujui dari badge makna di detail lemma (#478).
+  static const wordVerifyFromDetail = 'word_verify_from_detail';
   static const verifierApplySubmit = 'verifier_apply_submit';
   static const poiOpen = 'poi_open';
   static const cuisineOpen = 'cuisine_open';
@@ -103,12 +110,12 @@ static const localeChosen = 'locale_chosen';
   static const usahaReportSubmit = 'usaha_report_submit';
   static const placePhotosOpen = 'place_photos_open';
   static const pantunReportSubmit = 'pantun_report_submit';
-  static const petakateStart = 'petakate_start';
-  static const petakateGuess = 'petakate_guess';
-  static const petakateWin = 'petakate_win';
-  static const petakateLose = 'petakate_lose';
-  static const petakateShare = 'petakate_share';
-  static const petakateClueOpen = 'petakate_clue_open';
+  static const tujumanStart = 'tujuman_start';
+  static const tujumanGuess = 'tujuman_guess';
+  static const tujumanWin = 'tujuman_win';
+  static const tujumanLose = 'tujuman_lose';
+  static const tujumanShare = 'tujuman_share';
+  static const tujumanClueOpen = 'tujuman_clue_open';
 
   static const pantunDelete = 'pantun_delete';
 
@@ -198,6 +205,7 @@ static const localeChosen = 'locale_chosen';
   /// `source`: baleho | weekly.
   static const leaderboardView = 'leaderboard_view';
   static const balehoOpen = 'baleho_open';
+  static const balehoCommunityInfoOpen = 'baleho_community_info_open';
 
   static const chatOpen = 'chat_open';
   static const chatSend = 'chat_send';
@@ -306,6 +314,22 @@ class AnalyticsService {
         params: {'word_id': wordId, 'source': source},
       );
 
+  /// Verifikator menyetujui dari badge makna di detail lemma (#478).
+  /// [via]: `contribution` (approve antrean) atau `verify_meaning` (POST verify).
+  Future<void> logWordVerifyFromDetail({
+    required String wordId,
+    required String meaningId,
+    required String via,
+  }) =>
+      log(
+        AnalyticsEvents.wordVerifyFromDetail,
+        params: {
+          'word_id': wordId,
+          'meaning_id': meaningId,
+          'via': via,
+        },
+      );
+
   Future<void> logContributeSubmit({required bool guest}) =>
       log(AnalyticsEvents.contributeSubmit, params: {'guest': guest ? 1 : 0});
 
@@ -343,6 +367,12 @@ class AnalyticsService {
 
   Future<void> logWilayahSheetTab({required String tab}) =>
       log(AnalyticsEvents.wilayahSheetTab, params: {'tab': tab});
+
+  Future<void> logWilayahBordersToggle({required bool show}) =>
+      log(AnalyticsEvents.wilayahBordersToggle, params: {'show': show ? 1 : 0});
+
+  Future<void> logWilayahWisataToggle({required bool show}) =>
+      log(AnalyticsEvents.wilayahWisataToggle, params: {'show': show ? 1 : 0});
 
   Future<void> logMapOpen({required String entry, required String mode}) =>
       log(AnalyticsEvents.mapOpen, params: {'entry': entry, 'mode': mode});
@@ -827,6 +857,9 @@ class AnalyticsService {
       log(AnalyticsEvents.leaderboardView, params: {'source': source});
 
   Future<void> logBalehoOpen() => log(AnalyticsEvents.balehoOpen);
+
+  Future<void> logBalehoCommunityInfoOpen() =>
+      log(AnalyticsEvents.balehoCommunityInfoOpen);
 
   Future<void> logChatOpen() => log(AnalyticsEvents.chatOpen);
 

@@ -27,6 +27,16 @@ const _kDayPresets = [7, 14, 30];
 const _kMinDays = 1;
 const _kMaxDays = 30;
 
+/// Selaras API `baleho.validator.ts` (title/body/cta_label).
+const _kTitleMax = 120;
+const _kBodyMax = 320;
+const _kCtaMax = 40;
+
+/// Highlight counter saat sisa sedikit (pola chat/jinye, ~85%).
+const _kTitleWarnAt = 100;
+const _kBodyWarnAt = 280;
+const _kCtaWarnAt = 34;
+
 /// Form pesan slot Baleho - compact, childPad FScaffold, awam.
 class BalehoBookPage extends ConsumerStatefulWidget {
   const BalehoBookPage({
@@ -120,6 +130,23 @@ class _BalehoBookPageState extends ConsumerState<BalehoBookPage> {
       f.dispose();
     }
     super.dispose();
+  }
+
+  /// Counter `{current}/{max}` + warn mendekati batas (Forui `counterBuilder`).
+  FTextFieldCounterBuilder _charCounter({required int warnAt}) {
+    return (context, current, max, focused) {
+      if (max == null) return null;
+      final theme = context.theme;
+      final l10n = AppLocalizations.of(context);
+      return Text(
+        l10n.balehoFieldCharCount(current, max),
+        style: theme.typography.body.xs3.copyWith(
+          color: current >= warnAt
+              ? theme.colors.destructive
+              : theme.colors.mutedForeground,
+        ),
+      );
+    };
   }
 
   void _syncDaysFromCtrl() {
@@ -769,6 +796,8 @@ class _BalehoBookPageState extends ConsumerState<BalehoBookPage> {
               label: Text(l10n.balehoTitleLabel),
               enabled: !_busy,
               maxLines: 2,
+              maxLength: _kTitleMax,
+              counterBuilder: _charCounter(warnAt: _kTitleWarnAt),
             ),
             const Gap(8),
             FTextField(
@@ -777,7 +806,8 @@ class _BalehoBookPageState extends ConsumerState<BalehoBookPage> {
               description: Text(l10n.balehoBodyHint),
               enabled: !_busy,
               maxLines: 4,
-              maxLength: 320,
+              maxLength: _kBodyMax,
+              counterBuilder: _charCounter(warnAt: _kBodyWarnAt),
             ),
             const Gap(8),
             FTextField(
@@ -785,7 +815,8 @@ class _BalehoBookPageState extends ConsumerState<BalehoBookPage> {
               label: Text(l10n.balehoCtaLabel),
               enabled: !_busy,
               maxLines: 1,
-              maxLength: 40,
+              maxLength: _kCtaMax,
+              counterBuilder: _charCounter(warnAt: _kCtaWarnAt),
             ),
             const Gap(12),
             Text(

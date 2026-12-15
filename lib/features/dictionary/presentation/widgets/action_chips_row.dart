@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -44,6 +45,14 @@ class ActionChipsRow extends ConsumerWidget {
   /// Tinggi total baris (kotak + gap + label).
   static const double height = _tileSize + 6 + _labelSlot;
 
+  static const _iconCariKata = 'assets/images/home_icons/cari_kata.svg';
+  static const _iconTambahKata = 'assets/images/home_icons/tambah_kata.svg';
+  static const _iconRuangDiskusi =
+      'assets/images/home_icons/ruang_diskusi.svg';
+  static const _iconDicariWarga = 'assets/images/home_icons/dicari_warga.svg';
+  static const _iconPeriksaKata = 'assets/images/home_icons/periksa_kata.svg';
+  static const _iconTuturAdat = 'assets/images/home_icons/tutur_adat.svg';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -51,6 +60,7 @@ class ActionChipsRow extends ConsumerWidget {
     final items = <_ActionChip>[
       _ActionChip(
         icon: FLucideIcons.search,
+        iconAsset: _iconCariKata,
         label: l10n.dictSearchChip,
         semanticsLabel: l10n.dictSearchHint,
         onPress: () {
@@ -61,6 +71,7 @@ class ActionChipsRow extends ConsumerWidget {
       ),
       _ActionChip(
         icon: FLucideIcons.plus,
+        iconAsset: _iconTambahKata,
         label: l10n.dictProposeChip,
         semanticsLabel: l10n.dictProposeWord,
         onPress: () {
@@ -73,6 +84,7 @@ class ActionChipsRow extends ConsumerWidget {
       ),
       _ActionChip(
         icon: FLucideIcons.messagesSquare,
+        iconAsset: _iconRuangDiskusi,
         label: l10n.dictDiscussionChip,
         semanticsLabel: unread.personal > 0
             ? l10n.dictDiscussionMentionSemantics(unread.personal)
@@ -89,16 +101,19 @@ class ActionChipsRow extends ConsumerWidget {
       ),
       _ActionChip(
         icon: FLucideIcons.searchX,
+        iconAsset: _iconDicariWarga,
         label: l10n.feedContributeSearchMiss,
         onPress: () => context.push(SearchMissRouter.list.path),
       ),
       _ActionChip(
         icon: FLucideIcons.clipboardCheck,
+        iconAsset: _iconPeriksaKata,
         label: l10n.feedContributePeriksaKata,
         onPress: () => context.push(PeriksaKataRouter.check.path),
       ),
       _ActionChip(
         icon: FLucideIcons.scrollText,
+        iconAsset: _iconTuturAdat,
         label: l10n.tuturAdatChip,
         onPress: () => context.push(TuturAdatRouter.list.path),
       ),
@@ -123,12 +138,18 @@ class _ActionChip {
     required this.icon,
     required this.label,
     required this.onPress,
+    this.iconAsset,
     this.semanticsLabel,
     this.badgeCount = 0,
     this.showDot = false,
   });
 
+  /// Fallback Lucide bila [iconAsset] null / gagal load.
   final IconData icon;
+
+  /// SVG ilustrasi di `assets/images/home_icons/` (null = Lucide saja).
+  final String? iconAsset;
+
   final String label;
   final String? semanticsLabel;
   final VoidCallback onPress;
@@ -172,11 +193,25 @@ class _ActionTile extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: theme.colors.border),
                         ),
-                        child: Center(
-                          child: Icon(
-                            item.icon,
-                            size: 18,
-                            color: theme.colors.foreground,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(9),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: item.iconAsset != null
+                                ? SvgPicture.asset(
+                                    item.iconAsset!,
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (_, _, _) => Icon(
+                                      item.icon,
+                                      size: 18,
+                                      color: theme.colors.foreground,
+                                    ),
+                                  )
+                                : Icon(
+                                    item.icon,
+                                    size: 18,
+                                    color: theme.colors.foreground,
+                                  ),
                           ),
                         ),
                       ),

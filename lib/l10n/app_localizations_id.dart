@@ -249,6 +249,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get balehoSlideInternalCaption => 'Ruang komunitas';
 
   @override
+  String get balehoSlideInternalBody =>
+      'Ini ruang pengumuman komunitas di SambasKu. Isinya pintasan dan info untuk warga, disusun komunitas atau admin.';
+
+  @override
+  String get balehoSlideInternalInfoSemantics => 'Info ruang komunitas';
+
+  @override
   String get balehoWeeklyLeaderboardTitle => 'Peringkat Mingguan';
 
   @override
@@ -693,6 +700,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get balehoCtaLabel => 'Teks tombol (opsional)';
+
+  @override
+  String balehoFieldCharCount(int current, int max) {
+    return '$current/$max';
+  }
 
   @override
   String get balehoActionKindLabel => 'Saat diketuk buka';
@@ -4375,6 +4387,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reviewRepoUnverifyFailed => 'Gagal mencabut verifikasi kata';
+
+  @override
+  String get reviewRepoVerifyMeaningFailed => 'Gagal memverifikasi makna';
 
   @override
   String get reviewRepoDecisionSaveFailed => 'Gagal menyimpan keputusan';
@@ -8929,102 +8944,101 @@ class AppLocalizationsId extends AppLocalizations {
       'Sejarah, kisah, karya, dan tradisi';
 
   @override
-  String get petakateTitle => 'Petakate';
+  String get tujumanTitle => 'Tujuman';
 
   @override
-  String get petakateListSubtitle => 'Tebak kata Melayu Sambas hari ini';
+  String get tujumanListSubtitle => 'Tebak kata Melayu Sambas hari ini';
 
   @override
-  String get petakateTagline => 'Isi petak, tebak kata hari ini.';
+  String get tujumanTagline => 'Isi petak, tebak kata hari ini.';
 
   @override
-  String get petakatePracticeTitle => 'Latihan';
+  String get tujumanPracticeTitle => 'Latihan';
 
   @override
-  String get petakateClueLabel => 'Petunjuk';
+  String get tujumanClueLabel => 'Petunjuk';
 
   @override
-  String get petakateClueSheetTitle => 'Petunjuk';
+  String get tujumanClueSheetTitle => 'Petunjuk';
 
   @override
-  String get petakateClueOpenSemantics => 'Lihat petunjuk lengkap';
+  String get tujumanClueOpenSemantics => 'Lihat petunjuk lengkap';
 
   @override
-  String get petakatePadBackspaceSemantics => 'Hapus huruf';
+  String get tujumanPadBackspaceSemantics => 'Hapus huruf';
 
   @override
-  String get petakateGuessHint => 'Tebak kata kamus';
+  String get tujumanGuessHint => 'Tebak kata kamus';
 
   @override
-  String get petakateSubmitCta => 'Kirim tebakan';
+  String get tujumanSubmitCta => 'Kirim tebakan';
 
   @override
-  String get petakateSubmitting => 'Mengirim...';
+  String get tujumanSubmitting => 'Mengirim...';
 
   @override
-  String petakateLivesRemaining(int count) {
+  String tujumanLivesRemaining(int count) {
     return 'Sisa nyawa: $count';
   }
 
   @override
-  String petakateStreakLabel(int count) {
+  String tujumanStreakLabel(int count) {
     return 'Streak: $count hari';
   }
 
   @override
-  String get petakateToastNotInDict => 'Kata belum ada di kamus';
+  String get tujumanToastNotInDict => 'Kata belum ada di kamus';
 
   @override
-  String get petakateToastWrongLength => 'Panjang huruf tidak cocok';
+  String get tujumanToastWrongLength => 'Panjang huruf tidak cocok';
 
   @override
-  String get petakateToastAlreadyGuessed =>
-      'Kamu sudah pernah menebak kata itu';
+  String get tujumanToastAlreadyGuessed => 'Kamu sudah pernah menebak kata itu';
 
   @override
-  String petakateToastVariantOf(String lemma) {
+  String tujumanToastVariantOf(String lemma) {
     return 'Ini bentuk lain dari kata $lemma';
   }
 
   @override
-  String get petakateEmptyToday =>
+  String get tujumanEmptyToday =>
       'Puzzle hari ini belum tersedia. Coba lagi nanti ya.';
 
   @override
-  String get petakateLoadFailed => 'Gagal memuat Petakate';
+  String get tujumanLoadFailed => 'Gagal memuat Tujuman';
 
   @override
-  String get petakateWinTitle => 'Pas. Kata hari ini kebuka.';
+  String get tujumanWinTitle => 'Pas. Kata hari ini kebuka.';
 
   @override
-  String petakateWinSubtitle(int tries) {
+  String tujumanWinSubtitle(int tries) {
     return 'Terbuka dalam $tries tebakan';
   }
 
   @override
-  String get petakateLoseTitle => 'Nyawa habis';
+  String get tujumanLoseTitle => 'Nyawa habis';
 
   @override
-  String get petakateLoseSubtitle =>
+  String get tujumanLoseSubtitle =>
       'Besok ada puzzle baru. Kamu masih bisa latihan.';
 
   @override
-  String get petakateSolutionLabel => 'Jawaban';
+  String get tujumanSolutionLabel => 'Jawaban';
 
   @override
-  String get petakateLearnWord => 'Pelajari kata';
+  String get tujumanLearnWord => 'Pelajari kata';
 
   @override
-  String get petakateLearnShort => 'Pelajari';
+  String get tujumanLearnShort => 'Pelajari';
 
   @override
-  String get petakateShare => 'Bagikan';
+  String get tujumanShare => 'Bagikan';
 
   @override
-  String get petakatePractice => 'Latihan';
+  String get tujumanPractice => 'Latihan';
 
   @override
-  String get petakatePlayAgain => 'Main lagi';
+  String get tujumanPlayAgain => 'Main lagi';
 
   @override
   String get permainanEmptyTitle => 'Belum ada permainan';
@@ -11156,7 +11170,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get exploreMapHeroBody =>
-      'Peta hidup Kabupaten Sambas - ketuk untuk membuka.';
+      'Ketuk untuk buka peta wilayah Kabupaten Sambas.';
+
+  @override
+  String get exploreMapHeroSemantics =>
+      'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai';
 
   @override
   String get exploreMapPosterTitle => 'Peta Sambas';
@@ -11927,6 +11945,21 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get wilayahTapKecamatanHint =>
       'Ketuk salah satu area kecamatan untuk melihat desa di dalamnya.';
+
+  @override
+  String get wilayahClearSelection => 'Batalkan pilihan';
+
+  @override
+  String get wilayahToggleBordersHide => 'Sembunyikan batas kecamatan';
+
+  @override
+  String get wilayahToggleBordersShow => 'Tampilkan batas kecamatan';
+
+  @override
+  String get wilayahToggleWisataHide => 'Sembunyikan pin wisata';
+
+  @override
+  String get wilayahToggleWisataShow => 'Tampilkan pin wisata';
 
   @override
   String get wilayahSearchVillageHint => 'Cari desa...';
@@ -18123,6 +18156,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get balehoSlideInternalCaption => 'Ruang komunitas';
 
   @override
+  String get balehoSlideInternalBody =>
+      'Ini ruang pengumuman komunitas di SambasKu. Isinya pintasan dan info untuk warga, disusun komunitas atau admin.';
+
+  @override
+  String get balehoSlideInternalInfoSemantics => 'Info ruang komunitas';
+
+  @override
   String get balehoWeeklyLeaderboardTitle => 'Peringkat Mingguan';
 
   @override
@@ -18567,6 +18607,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get balehoCtaLabel => 'Teks tombol (opsional)';
+
+  @override
+  String balehoFieldCharCount(int current, int max) {
+    return '$current/$max';
+  }
 
   @override
   String get balehoActionKindLabel => 'Saat diketuk buka';
@@ -22249,6 +22294,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get reviewRepoUnverifyFailed => 'Gagal mencabut verifikasi kata';
+
+  @override
+  String get reviewRepoVerifyMeaningFailed => 'Gagal memverifikasi makna';
 
   @override
   String get reviewRepoDecisionSaveFailed => 'Gagal menyimpan keputusan';
@@ -26719,102 +26767,101 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Sejarah, kisah, karya, dan tradisi';
 
   @override
-  String get petakateTitle => 'Petakate';
+  String get tujumanTitle => 'Tujuman';
 
   @override
-  String get petakateListSubtitle => 'Tebak kata Melayu Sambas hari ini';
+  String get tujumanListSubtitle => 'Tebak kata Melayu Sambas hari ini';
 
   @override
-  String get petakateTagline => 'Isi petak, tebak kata hari ini.';
+  String get tujumanTagline => 'Isi petak, tebak kata hari ini.';
 
   @override
-  String get petakatePracticeTitle => 'Latihan';
+  String get tujumanPracticeTitle => 'Latihan';
 
   @override
-  String get petakateClueLabel => 'Petunjuk';
+  String get tujumanClueLabel => 'Petunjuk';
 
   @override
-  String get petakateClueSheetTitle => 'Petunjuk';
+  String get tujumanClueSheetTitle => 'Petunjuk';
 
   @override
-  String get petakateClueOpenSemantics => 'Lihat petunjuk lengkap';
+  String get tujumanClueOpenSemantics => 'Lihat petunjuk lengkap';
 
   @override
-  String get petakatePadBackspaceSemantics => 'Hapus huruf';
+  String get tujumanPadBackspaceSemantics => 'Hapus huruf';
 
   @override
-  String get petakateGuessHint => 'Tebak kata kamus';
+  String get tujumanGuessHint => 'Tebak kata kamus';
 
   @override
-  String get petakateSubmitCta => 'Kirim tebakan';
+  String get tujumanSubmitCta => 'Kirim tebakan';
 
   @override
-  String get petakateSubmitting => 'Mengirim...';
+  String get tujumanSubmitting => 'Mengirim...';
 
   @override
-  String petakateLivesRemaining(int count) {
+  String tujumanLivesRemaining(int count) {
     return 'Sisa nyawa: $count';
   }
 
   @override
-  String petakateStreakLabel(int count) {
+  String tujumanStreakLabel(int count) {
     return 'Streak: $count hari';
   }
 
   @override
-  String get petakateToastNotInDict => 'Kata belum ada di kamus';
+  String get tujumanToastNotInDict => 'Kata belum ada di kamus';
 
   @override
-  String get petakateToastWrongLength => 'Panjang huruf tidak cocok';
+  String get tujumanToastWrongLength => 'Panjang huruf tidak cocok';
 
   @override
-  String get petakateToastAlreadyGuessed =>
-      'Kamu sudah pernah menebak kata itu';
+  String get tujumanToastAlreadyGuessed => 'Kamu sudah pernah menebak kata itu';
 
   @override
-  String petakateToastVariantOf(String lemma) {
+  String tujumanToastVariantOf(String lemma) {
     return 'Ini bentuk lain dari kata $lemma';
   }
 
   @override
-  String get petakateEmptyToday =>
+  String get tujumanEmptyToday =>
       'Puzzle hari ini belum tersedia. Coba lagi nanti ya.';
 
   @override
-  String get petakateLoadFailed => 'Gagal memuat Petakate';
+  String get tujumanLoadFailed => 'Gagal memuat Tujuman';
 
   @override
-  String get petakateWinTitle => 'Pas. Kata hari ini kebuka.';
+  String get tujumanWinTitle => 'Pas. Kata hari ini kebuka.';
 
   @override
-  String petakateWinSubtitle(int tries) {
+  String tujumanWinSubtitle(int tries) {
     return 'Terbuka dalam $tries tebakan';
   }
 
   @override
-  String get petakateLoseTitle => 'Nyawa habis';
+  String get tujumanLoseTitle => 'Nyawa habis';
 
   @override
-  String get petakateLoseSubtitle =>
+  String get tujumanLoseSubtitle =>
       'Besok ada puzzle baru. Kamu masih bisa latihan.';
 
   @override
-  String get petakateSolutionLabel => 'Jawaban';
+  String get tujumanSolutionLabel => 'Jawaban';
 
   @override
-  String get petakateLearnWord => 'Pelajari kata';
+  String get tujumanLearnWord => 'Pelajari kata';
 
   @override
-  String get petakateLearnShort => 'Pelajari';
+  String get tujumanLearnShort => 'Pelajari';
 
   @override
-  String get petakateShare => 'Bagikan';
+  String get tujumanShare => 'Bagikan';
 
   @override
-  String get petakatePractice => 'Latihan';
+  String get tujumanPractice => 'Latihan';
 
   @override
-  String get petakatePlayAgain => 'Main lagi';
+  String get tujumanPlayAgain => 'Main lagi';
 
   @override
   String get permainanEmptyTitle => 'Belum ada permainan';
@@ -28946,7 +28993,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get exploreMapHeroBody =>
-      'Peta hidup Kabupaten Sambas - ketuk untuk membuka.';
+      'Ketuk untuk buka peta wilayah Kabupaten Sambas.';
+
+  @override
+  String get exploreMapHeroSemantics =>
+      'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai';
 
   @override
   String get exploreMapPosterTitle => 'Peta Sambas';
@@ -29717,6 +29768,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get wilayahTapKecamatanHint =>
       'Ketuk salah satu area kecamatan untuk melihat desa di dalamnya.';
+
+  @override
+  String get wilayahClearSelection => 'Batalkan pilihan';
+
+  @override
+  String get wilayahToggleBordersHide => 'Sembunyikan batas kecamatan';
+
+  @override
+  String get wilayahToggleBordersShow => 'Tampilkan batas kecamatan';
+
+  @override
+  String get wilayahToggleWisataHide => 'Sembunyikan pin wisata';
+
+  @override
+  String get wilayahToggleWisataShow => 'Tampilkan pin wisata';
 
   @override
   String get wilayahSearchVillageHint => 'Cari desa...';

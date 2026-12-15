@@ -13,23 +13,23 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/services/analytics_service.dart' show AnalyticsEvents, AnalyticsService;
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
-import '../../domain/petakate_models.dart';
-import '../../domain/petakate_share.dart';
-import '../../petakate_router.dart';
-import '../petakate_letter_pad_states.dart';
-import '../providers/petakate_session_provider.dart';
-import '../widgets/petakate_board.dart';
-import '../widgets/petakate_clue_card.dart';
+import '../../domain/tujuman_models.dart';
+import '../../domain/tujuman_share.dart';
+import '../../tujuman_router.dart';
+import '../tujuman_letter_pad_states.dart';
+import '../providers/tujuman_session_provider.dart';
+import '../widgets/tujuman_board.dart';
+import '../widgets/tujuman_clue_card.dart';
 
-class PetakatePage extends HookConsumerWidget {
-  const PetakatePage({super.key, required this.mode});
+class TujumanPage extends HookConsumerWidget {
+  const TujumanPage({super.key, required this.mode});
 
-  final PetakateMode mode;
+  final TujumanMode mode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final session = petakateSessionProvider(mode);
+    final session = tujumanSessionProvider(mode);
     final state = ref.watch(session);
     final notifier = ref.read(session.notifier);
     final guessController = useTextEditingController();
@@ -51,7 +51,7 @@ class PetakatePage extends HookConsumerWidget {
         final (msg, code) = next;
         if (!context.mounted) return;
         if (msg == null && code == null) return;
-        final text = msg ?? l10n.petakateLoadFailed;
+        final text = msg ?? l10n.tujumanLoadFailed;
         showAppErrorSheet(context, message: text).whenComplete(() {
           if (context.mounted) notifier.clearError();
         });
@@ -100,21 +100,21 @@ class PetakatePage extends HookConsumerWidget {
       if (result.notInDict) {
         showFToast(
           context: context,
-          title: Text(l10n.petakateToastNotInDict),
+          title: Text(l10n.tujumanToastNotInDict),
         );
       }
       guessController.clear();
       HapticFeedback.mediumImpact();
-      if (result.playStatus == PetakatePlayStatus.won) {
+      if (result.playStatus == TujumanPlayStatus.won) {
         HapticFeedback.heavyImpact();
-      } else if (result.playStatus == PetakatePlayStatus.lost) {
+      } else if (result.playStatus == TujumanPlayStatus.lost) {
         HapticFeedback.selectionClick();
       }
     }
 
-    final title = mode == PetakateMode.daily
-        ? l10n.petakateTitle
-        : l10n.petakatePracticeTitle;
+    final title = mode == TujumanMode.daily
+        ? l10n.tujumanTitle
+        : l10n.tujumanPracticeTitle;
 
     return FScaffold(
       childPad: true,
@@ -131,7 +131,7 @@ class PetakatePage extends HookConsumerWidget {
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
               child: Semantics(
-                label: l10n.petakateLivesRemaining(puzzle.play.remaining),
+                label: l10n.tujumanLivesRemaining(puzzle.play.remaining),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -164,10 +164,10 @@ class PetakatePage extends HookConsumerWidget {
                     context.push('/words/${Uri.encodeComponent(lemma)}');
                   },
                   onShare: () => _share(context, puzzle),
-                  onPractice: mode == PetakateMode.daily
-                      ? () => context.push(PetakateRouter.practice.path)
+                  onPractice: mode == TujumanMode.daily
+                      ? () => context.push(TujumanRouter.practice.path)
                       : null,
-                  onPlayAgain: mode == PetakateMode.practice
+                  onPlayAgain: mode == TujumanMode.practice
                       ? notifier.reload
                       : null,
                 )
@@ -182,15 +182,15 @@ class PetakatePage extends HookConsumerWidget {
                         return SambaskuLetterPad(
                           enabled: !state.submitting && !finished,
                           canBackspace: guessController.text.isNotEmpty,
-                          keyStates: petakateLetterPadKeyStates(guesses),
+                          keyStates: tujumanLetterPadKeyStates(guesses),
                           onLetter: appendLetter,
                           onBackspace: backspace,
                           onSubmit: state.submitting ? null : submit,
                           submitLabel: state.submitting
-                              ? l10n.petakateSubmitting
-                              : l10n.petakateSubmitCta,
+                              ? l10n.tujumanSubmitting
+                              : l10n.tujumanSubmitCta,
                           backspaceSemanticsLabel:
-                              l10n.petakatePadBackspaceSemantics,
+                              l10n.tujumanPadBackspaceSemantics,
                         );
                       },
                     ),
@@ -203,9 +203,9 @@ class PetakatePage extends HookConsumerWidget {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (mode == PetakateMode.daily && state.streak > 0) ...[
+                    if (mode == TujumanMode.daily && state.streak > 0) ...[
                       Text(
-                        l10n.petakateStreakLabel(state.streak),
+                        l10n.tujumanStreakLabel(state.streak),
                         style: context.theme.typography.body.sm.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -213,16 +213,16 @@ class PetakatePage extends HookConsumerWidget {
                       const Gap(8),
                     ],
                     if (puzzle.clue.trim().isNotEmpty) ...[
-                      PetakateClueCard(
-                        label: l10n.petakateClueLabel,
-                        sheetTitle: l10n.petakateClueSheetTitle,
+                      TujumanClueCard(
+                        label: l10n.tujumanClueLabel,
+                        sheetTitle: l10n.tujumanClueSheetTitle,
                         clue: puzzle.clue,
                         onOpen: () {
                           unawaited(
                             AnalyticsService.instance.log(
-                              AnalyticsEvents.petakateClueOpen,
+                              AnalyticsEvents.tujumanClueOpen,
                               params: {
-                                'mode': mode == PetakateMode.daily
+                                'mode': mode == TujumanMode.daily
                                     ? 'daily'
                                     : 'practice',
                               },
@@ -236,11 +236,11 @@ class PetakatePage extends HookConsumerWidget {
                     Expanded(
                       child: Align(
                         alignment: Alignment.center,
-                        child: PetakateBoard(
+                        child: TujumanBoard(
                           letterCount: puzzle.letterCount,
                           guesses: puzzle.play.guesses,
                           controller: guessController,
-                          semanticsLabel: l10n.petakateGuessHint,
+                          semanticsLabel: l10n.tujumanGuessHint,
                           finished: finished,
                           shake: state.shakeInput,
                         ),
@@ -260,30 +260,30 @@ class PetakatePage extends HookConsumerWidget {
     );
   }
 
-  String? _invalidToast(AppLocalizations l10n, PetakateGuessResult result) {
+  String? _invalidToast(AppLocalizations l10n, TujumanGuessResult result) {
     if (result.message != null && result.message!.trim().isNotEmpty) {
       return result.message;
     }
     return switch (result.reason) {
-      'WRONG_LENGTH' => l10n.petakateToastWrongLength,
-      'ALREADY_GUESSED' => l10n.petakateToastAlreadyGuessed,
+      'WRONG_LENGTH' => l10n.tujumanToastWrongLength,
+      'ALREADY_GUESSED' => l10n.tujumanToastAlreadyGuessed,
       'VARIANT_OF' when result.hint != null =>
-        l10n.petakateToastVariantOf(result.hint!),
+        l10n.tujumanToastVariantOf(result.hint!),
       _ => null,
     };
   }
 
-  Future<void> _share(BuildContext context, PetakatePuzzle puzzle) async {
-    final text = buildPetakateShareText(
+  Future<void> _share(BuildContext context, TujumanPuzzle puzzle) async {
+    final text = buildTujumanShareText(
       mode: puzzle.mode,
       guesses: puzzle.play.guesses,
       date: puzzle.date,
     );
     unawaited(
       AnalyticsService.instance.log(
-        AnalyticsEvents.petakateShare,
+        AnalyticsEvents.tujumanShare,
         params: {
-          'mode': puzzle.mode == PetakateMode.daily ? 'daily' : 'practice',
+          'mode': puzzle.mode == TujumanMode.daily ? 'daily' : 'practice',
         },
       ),
     );
@@ -306,7 +306,7 @@ class _EmptyToday extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              l10n.petakateEmptyToday,
+              l10n.tujumanEmptyToday,
               textAlign: TextAlign.center,
               style: context.theme.typography.body.md,
             ),
@@ -325,27 +325,27 @@ class _EmptyToday extends StatelessWidget {
 class _ResultSummary extends StatelessWidget {
   const _ResultSummary({required this.puzzle, required this.l10n});
 
-  final PetakatePuzzle puzzle;
+  final TujumanPuzzle puzzle;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
-    final won = puzzle.play.status == PetakatePlayStatus.won;
+    final won = puzzle.play.status == TujumanPlayStatus.won;
     final tries = puzzle.play.guesses.length;
     final lemma = puzzle.play.solution;
     return FTileGroup(
       children: [
         FTile(
-          title: Text(won ? l10n.petakateWinTitle : l10n.petakateLoseTitle),
+          title: Text(won ? l10n.tujumanWinTitle : l10n.tujumanLoseTitle),
           subtitle: Text(
             won
-                ? l10n.petakateWinSubtitle(tries)
-                : l10n.petakateLoseSubtitle,
+                ? l10n.tujumanWinSubtitle(tries)
+                : l10n.tujumanLoseSubtitle,
           ),
         ),
         if (lemma != null && lemma.isNotEmpty)
           FTile(
-            title: Text(l10n.petakateSolutionLabel),
+            title: Text(l10n.tujumanSolutionLabel),
             subtitle: Text(lemma),
           ),
       ],
@@ -379,14 +379,14 @@ class _ResultFooter extends StatelessWidget {
             Expanded(
               child: _FooterNavItem(
                 icon: FLucideIcons.bookOpen,
-                label: l10n.petakateLearnShort,
+                label: l10n.tujumanLearnShort,
                 onPress: onLearn,
               ),
             ),
             Expanded(
               child: _FooterNavItem(
                 icon: FLucideIcons.share2,
-                label: l10n.petakateShare,
+                label: l10n.tujumanShare,
                 onPress: onShare,
               ),
             ),
@@ -394,7 +394,7 @@ class _ResultFooter extends StatelessWidget {
               Expanded(
                 child: _FooterNavItem(
                   icon: FLucideIcons.dumbbell,
-                  label: l10n.petakatePractice,
+                  label: l10n.tujumanPractice,
                   onPress: onPractice!,
                 ),
               ),
@@ -402,7 +402,7 @@ class _ResultFooter extends StatelessWidget {
               Expanded(
                 child: _FooterNavItem(
                   icon: FLucideIcons.rotateCcw,
-                  label: l10n.petakatePlayAgain,
+                  label: l10n.tujumanPlayAgain,
                   onPress: () => onPlayAgain!(),
                 ),
               ),

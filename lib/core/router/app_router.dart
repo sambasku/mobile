@@ -56,7 +56,7 @@ import '../../features/activity/activity_router.dart';
 import '../../features/discussion/discussion_router.dart';
 import '../../features/jinye/jinye_router.dart';
 import '../../features/entertainment/entertainment_router.dart';
-import '../../features/petakate/petakate_router.dart';
+import '../../features/tujuman/tujuman_router.dart';
 import '../../features/bejelujor/bejelujor_router.dart';
 import '../../features/user_profile/user_profile_router.dart';
 import '../../features/voice/presentation/providers/voice_room_provider.dart';
@@ -111,7 +111,7 @@ class AppRouter {
       ...DiscussionRouter.routes,
       ...JinyeRouter.routes,
       ...EntertainmentRouter.routes,
-      ...PetakateRouter.routes,
+      ...TujumanRouter.routes,
       ...BejelujorRouter.routes,
       ...ReviewRouter.routes,
       ...AdminAnalyticsRouter.routes,
@@ -144,11 +144,9 @@ class AppRouter {
               GoRoute(
                 path: ExploreRouter.hub.path,
                 name: ExploreRouter.hub.name,
-                // Padding manual: shell childPad sudah dimatikan demi Home.
-                builder: (context, state) => const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: ExplorePage(),
-                ),
+                // Tanpa padding luar: hero full-bleed. Header + grid di-pad
+                // di dalam ExplorePage.
+                builder: (context, state) => const ExplorePage(),
               ),
             ],
           ),

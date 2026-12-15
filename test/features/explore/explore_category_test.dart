@@ -84,7 +84,7 @@ void main() {
   test('icon karya ada di assets explore_icons', () {
     final karya = ExploreCategory.byId('karya');
     expect(karya, isNotNull);
-    expect(karya!.iconAsset, 'assets/images/explore_icons/karya.webp');
+    expect(karya!.iconAsset, 'assets/images/explore_icons/karya.svg');
     expect(karya.comingSoon, isFalse);
   });
 }

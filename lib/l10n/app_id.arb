@@ -272,6 +272,14 @@
   "@balehoSlideInternalCaption": {
     "description": "Keterangan singkat di atas grid slide 2 Baleho"
   },
+  "balehoSlideInternalBody": "Ini ruang pengumuman komunitas di SambasKu. Isinya pintasan dan info untuk warga, disusun komunitas atau admin.",
+  "@balehoSlideInternalBody": {
+    "description": "Isi bottom sheet info Ruang komunitas (slide 2 Baleho)"
+  },
+  "balehoSlideInternalInfoSemantics": "Info ruang komunitas",
+  "@balehoSlideInternalInfoSemantics": {
+    "description": "Label aksesibilitas tombol info caption Ruang komunitas"
+  },
   "balehoWeeklyLeaderboardTitle": "Peringkat Mingguan",
   "balehoWeeklyLeaderboardHeroSemantics": "Ilustrasi warga di podium peringkat mingguan",
   "@balehoWeeklyLeaderboardHeroSemantics": {
@@ -821,6 +829,18 @@
     "description": "Hint field body Baleho"
   },
   "balehoCtaLabel": "Teks tombol (opsional)",
+  "balehoFieldCharCount": "{current}/{max}",
+  "@balehoFieldCharCount": {
+    "description": "Counter karakter field form pesan Baleho (judul/body/CTA)",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "balehoActionKindLabel": "Saat diketuk buka",
   "@balehoActionKindLabel": {
     "description": "Caption chip jenis aksi"
@@ -3146,6 +3166,10 @@
   "reviewRepoSkipFailed": "Gagal melewati usulan",
   "reviewRepoRestoreFailed": "Gagal mengembalikan usulan",
   "reviewRepoUnverifyFailed": "Gagal mencabut verifikasi kata",
+  "reviewRepoVerifyMeaningFailed": "Gagal memverifikasi makna",
+  "@reviewRepoVerifyMeaningFailed": {
+    "description": "Fallback error saat POST verify makna dari detail lemma gagal"
+  },
   "reviewRepoDecisionSaveFailed": "Gagal menyimpan keputusan",
   "reviewRepoSearchMissLoadFailed": "Gagal memuat pencarian kosong",
   "reviewRepoSearchMissPublishFailed": "Gagal mengubah tayang",
@@ -7006,52 +7030,52 @@
   },
   "exploreCategoryEnsiklopedia": "Ensiklopedia",
   "exploreCategoryEnsiklopediaSubtitle": "Sejarah, kisah, karya, dan tradisi",
-  "petakateTitle": "Petakate",
-  "@petakateTitle": {
+  "tujumanTitle": "Tujuman",
+  "@tujumanTitle": {
     "description": "Nama game tebak kata harian di hub Permainan"
   },
-  "petakateListSubtitle": "Tebak kata Melayu Sambas hari ini",
-  "@petakateListSubtitle": {
-    "description": "Subtitle baris Petakate di daftar permainan"
+  "tujumanListSubtitle": "Tebak kata Melayu Sambas hari ini",
+  "@tujumanListSubtitle": {
+    "description": "Subtitle baris Tujuman di daftar permainan"
   },
-  "petakateTagline": "Isi petak, tebak kata hari ini.",
-  "@petakateTagline": {
-    "description": "Tagline layar Petakate"
+  "tujumanTagline": "Isi petak, tebak kata hari ini.",
+  "@tujumanTagline": {
+    "description": "Tagline layar Tujuman"
   },
-  "petakatePracticeTitle": "Latihan",
-  "@petakatePracticeTitle": {
-    "description": "Judul header mode latihan Petakate"
+  "tujumanPracticeTitle": "Latihan",
+  "@tujumanPracticeTitle": {
+    "description": "Judul header mode latihan Tujuman"
   },
-  "petakateClueLabel": "Petunjuk",
-  "@petakateClueLabel": {
+  "tujumanClueLabel": "Petunjuk",
+  "@tujumanClueLabel": {
     "description": "Label kartu petunjuk arti"
   },
-  "petakateClueSheetTitle": "Petunjuk",
-  "@petakateClueSheetTitle": {
-    "description": "Judul bottom sheet isi petunjuk Petakate"
+  "tujumanClueSheetTitle": "Petunjuk",
+  "@tujumanClueSheetTitle": {
+    "description": "Judul bottom sheet isi petunjuk Tujuman"
   },
-  "petakateClueOpenSemantics": "Lihat petunjuk lengkap",
-  "@petakateClueOpenSemantics": {
-    "description": "Semantics tap kartu petunjuk Petakate"
+  "tujumanClueOpenSemantics": "Lihat petunjuk lengkap",
+  "@tujumanClueOpenSemantics": {
+    "description": "Semantics tap kartu petunjuk Tujuman"
   },
-  "petakatePadBackspaceSemantics": "Hapus huruf",
-  "@petakatePadBackspaceSemantics": {
-    "description": "Semantics tombol backspace letter pad Petakate"
+  "tujumanPadBackspaceSemantics": "Hapus huruf",
+  "@tujumanPadBackspaceSemantics": {
+    "description": "Semantics tombol backspace letter pad Tujuman"
   },
-  "petakateGuessHint": "Tebak kata kamus",
-  "@petakateGuessHint": {
+  "tujumanGuessHint": "Tebak kata kamus",
+  "@tujumanGuessHint": {
     "description": "Placeholder input tebakan"
   },
-  "petakateSubmitCta": "Kirim tebakan",
-  "@petakateSubmitCta": {
+  "tujumanSubmitCta": "Kirim tebakan",
+  "@tujumanSubmitCta": {
     "description": "Tombol kirim tebakan di footer"
   },
-  "petakateSubmitting": "Mengirim...",
-  "@petakateSubmitting": {
+  "tujumanSubmitting": "Mengirim...",
+  "@tujumanSubmitting": {
     "description": "Label footer saat submit tebakan"
   },
-  "petakateLivesRemaining": "Sisa nyawa: {count}",
-  "@petakateLivesRemaining": {
+  "tujumanLivesRemaining": "Sisa nyawa: {count}",
+  "@tujumanLivesRemaining": {
     "description": "Teks sisa nyawa",
     "placeholders": {
       "count": {
@@ -7059,8 +7083,8 @@
       }
     }
   },
-  "petakateStreakLabel": "Streak: {count} hari",
-  "@petakateStreakLabel": {
+  "tujumanStreakLabel": "Streak: {count} hari",
+  "@tujumanStreakLabel": {
     "description": "Label streak lokal harian",
     "placeholders": {
       "count": {
@@ -7068,20 +7092,20 @@
       }
     }
   },
-  "petakateToastNotInDict": "Kata belum ada di kamus",
-  "@petakateToastNotInDict": {
+  "tujumanToastNotInDict": "Kata belum ada di kamus",
+  "@tujumanToastNotInDict": {
     "description": "Toast tebakan bukan lemma"
   },
-  "petakateToastWrongLength": "Panjang huruf tidak cocok",
-  "@petakateToastWrongLength": {
+  "tujumanToastWrongLength": "Panjang huruf tidak cocok",
+  "@tujumanToastWrongLength": {
     "description": "Toast panjang tebakan salah"
   },
-  "petakateToastAlreadyGuessed": "Kamu sudah pernah menebak kata itu",
-  "@petakateToastAlreadyGuessed": {
+  "tujumanToastAlreadyGuessed": "Kamu sudah pernah menebak kata itu",
+  "@tujumanToastAlreadyGuessed": {
     "description": "Toast duplikat tebakan"
   },
-  "petakateToastVariantOf": "Ini bentuk lain dari kata {lemma}",
-  "@petakateToastVariantOf": {
+  "tujumanToastVariantOf": "Ini bentuk lain dari kata {lemma}",
+  "@tujumanToastVariantOf": {
     "description": "Toast tebakan variant",
     "placeholders": {
       "lemma": {
@@ -7089,20 +7113,20 @@
       }
     }
   },
-  "petakateEmptyToday": "Puzzle hari ini belum tersedia. Coba lagi nanti ya.",
-  "@petakateEmptyToday": {
+  "tujumanEmptyToday": "Puzzle hari ini belum tersedia. Coba lagi nanti ya.",
+  "@tujumanEmptyToday": {
     "description": "Empty state when daily puzzle pool kosong"
   },
-  "petakateLoadFailed": "Gagal memuat Petakate",
-  "@petakateLoadFailed": {
+  "tujumanLoadFailed": "Gagal memuat Tujuman",
+  "@tujumanLoadFailed": {
     "description": "Pesan error muat puzzle"
   },
-  "petakateWinTitle": "Pas. Kata hari ini kebuka.",
-  "@petakateWinTitle": {
+  "tujumanWinTitle": "Pas. Kata hari ini kebuka.",
+  "@tujumanWinTitle": {
     "description": "Judul hasil menang"
   },
-  "petakateWinSubtitle": "Terbuka dalam {tries} tebakan",
-  "@petakateWinSubtitle": {
+  "tujumanWinSubtitle": "Terbuka dalam {tries} tebakan",
+  "@tujumanWinSubtitle": {
     "description": "Subjudul hasil menang",
     "placeholders": {
       "tries": {
@@ -7110,36 +7134,36 @@
       }
     }
   },
-  "petakateLoseTitle": "Nyawa habis",
-  "@petakateLoseTitle": {
+  "tujumanLoseTitle": "Nyawa habis",
+  "@tujumanLoseTitle": {
     "description": "Judul hasil kalah"
   },
-  "petakateLoseSubtitle": "Besok ada puzzle baru. Kamu masih bisa latihan.",
-  "@petakateLoseSubtitle": {
+  "tujumanLoseSubtitle": "Besok ada puzzle baru. Kamu masih bisa latihan.",
+  "@tujumanLoseSubtitle": {
     "description": "Subjudul hasil kalah"
   },
-  "petakateSolutionLabel": "Jawaban",
-  "@petakateSolutionLabel": {
+  "tujumanSolutionLabel": "Jawaban",
+  "@tujumanSolutionLabel": {
     "description": "Label lemma di kartu hasil"
   },
-  "petakateLearnWord": "Pelajari kata",
-  "@petakateLearnWord": {
+  "tujumanLearnWord": "Pelajari kata",
+  "@tujumanLearnWord": {
     "description": "CTA ke detail kata"
   },
-  "petakateLearnShort": "Pelajari",
-  "@petakateLearnShort": {
-    "description": "Label pendek footer hasil Petakate"
+  "tujumanLearnShort": "Pelajari",
+  "@tujumanLearnShort": {
+    "description": "Label pendek footer hasil Tujuman"
   },
-  "petakateShare": "Bagikan",
-  "@petakateShare": {
+  "tujumanShare": "Bagikan",
+  "@tujumanShare": {
     "description": "Tombol share emoji grid"
   },
-  "petakatePractice": "Latihan",
-  "@petakatePractice": {
+  "tujumanPractice": "Latihan",
+  "@tujumanPractice": {
     "description": "Tombol masuk mode latihan dari hasil harian"
   },
-  "petakatePlayAgain": "Main lagi",
-  "@petakatePlayAgain": {
+  "tujumanPlayAgain": "Main lagi",
+  "@tujumanPlayAgain": {
     "description": "Tombol puzzle latihan baru"
   },
   "permainanEmptyTitle": "Belum ada permainan",
@@ -8872,7 +8896,11 @@
     }
   },
   "exploreMapHeroTitle": "Jelajahi Sambas",
-  "exploreMapHeroBody": "Peta hidup Kabupaten Sambas - ketuk untuk membuka.",
+  "exploreMapHeroBody": "Ketuk untuk buka peta wilayah Kabupaten Sambas.",
+  "exploreMapHeroSemantics": "Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai",
+  "@exploreMapHeroSemantics": {
+    "description": "Semantics label CoverHero hub Eksplorasi (Jelajahi Sambas)"
+  },
   "exploreMapPosterTitle": "Peta Sambas",
   "exploreMapPosterOpen": "Ketuk untuk membuka peta interaktif.",
   "exploreMapPosterFailed": "Peta tidak bisa dimuat. Periksa jaringan lalu coba lagi.",
@@ -9277,6 +9305,26 @@
   "placeFormSubmitPhoto": "Kirim foto",
   "wilayahTapKecamatan": "Ketuk area kecamatan",
   "wilayahTapKecamatanHint": "Ketuk salah satu area kecamatan untuk melihat desa di dalamnya.",
+  "wilayahClearSelection": "Batalkan pilihan",
+  "@wilayahClearSelection": {
+    "description": "Tooltip/tombol batal seleksi kecamatan di kartu floating Wilayah"
+  },
+  "wilayahToggleBordersHide": "Sembunyikan batas kecamatan",
+  "@wilayahToggleBordersHide": {
+    "description": "Tooltip tombol saat garis batas kecamatan sedang tampil"
+  },
+  "wilayahToggleBordersShow": "Tampilkan batas kecamatan",
+  "@wilayahToggleBordersShow": {
+    "description": "Tooltip tombol saat garis batas kecamatan disembunyikan"
+  },
+  "wilayahToggleWisataHide": "Sembunyikan pin wisata",
+  "@wilayahToggleWisataHide": {
+    "description": "Tooltip tombol saat pin wisata sedang tampil di peta"
+  },
+  "wilayahToggleWisataShow": "Tampilkan pin wisata",
+  "@wilayahToggleWisataShow": {
+    "description": "Tooltip tombol saat pin wisata belum tampil di peta"
+  },
   "wilayahSearchVillageHint": "Cari desa...",
   "wilayahDesaCount": "{count} desa",
   "@wilayahDesaCount": {

@@ -214,6 +214,15 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
     );
   }
 
+  Future<void> _showCommunityInfoSheet() {
+    final l10n = AppLocalizations.of(context);
+    unawaited(AnalyticsService.instance.logBalehoCommunityInfoOpen());
+    return _showBalehoInfoSheet(
+      title: l10n.balehoSlideInternalCaption,
+      body: l10n.balehoSlideInternalBody,
+    );
+  }
+
   Future<void> _showBalehoInfoSheet({
     required String title,
     required String body,
@@ -350,8 +359,10 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
                 ? const SizedBox.shrink()
                 : _slideIndex == 0
                 ? Row(
+                    // #477: caption + info/Batal cluster di kanan.
+                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Expanded(
+                      Flexible(
                         child: GestureDetector(
                           onTap: _pickMode ? null : _showPromoInfoSheet,
                           behavior: HitTestBehavior.opaque,
@@ -360,6 +371,7 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
                             maxLines: 1,
                             softWrap: false,
                             overflow: TextOverflow.fade,
+                            textAlign: TextAlign.right,
                             style: theme.typography.body.xs.copyWith(
                               color: theme.colors.foreground.withValues(
                                 alpha: 0.85,
@@ -371,60 +383,85 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
                           ),
                         ),
                       ),
-                      SizedBox(
-                        width: 56,
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: _pickMode
-                              ? GestureDetector(
-                                  onTap: _exitPickMode,
-                                  behavior: HitTestBehavior.opaque,
-                                  child: Text(
-                                    l10n.balehoCancelSelection,
-                                    textAlign: TextAlign.right,
-                                    style: theme.typography.body.sm.copyWith(
-                                      color: theme.colors.foreground,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12,
-                                      height: 1.2,
-                                    ),
+                      // Gap kecil ke ikon; Batal butuh lebar natural (bukan slot 56).
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: _pickMode
+                            ? GestureDetector(
+                                onTap: _exitPickMode,
+                                behavior: HitTestBehavior.opaque,
+                                child: Text(
+                                  l10n.balehoCancelSelection,
+                                  textAlign: TextAlign.right,
+                                  style: theme.typography.body.sm.copyWith(
+                                    color: theme.colors.foreground,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12,
+                                    height: 1.2,
                                   ),
-                                )
-                              : Semantics(
-                                  button: true,
-                                  label: l10n.balehoSlidePromoInfoSemantics,
-                                  child: GestureDetector(
-                                    onTap: _showPromoInfoSheet,
-                                    behavior: HitTestBehavior.opaque,
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(left: 4),
-                                      child: Icon(
-                                        FLucideIcons.info,
-                                        size: 14,
-                                        color: theme.colors.foreground
-                                            .withValues(alpha: 0.7),
-                                      ),
+                                ),
+                              )
+                            : Semantics(
+                                button: true,
+                                label: l10n.balehoSlidePromoInfoSemantics,
+                                child: GestureDetector(
+                                  onTap: _showPromoInfoSheet,
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Icon(
+                                    FLucideIcons.info,
+                                    size: 14,
+                                    color: theme.colors.foreground.withValues(
+                                      alpha: 0.7,
                                     ),
                                   ),
                                 ),
-                        ),
+                              ),
                       ),
                     ],
                   )
-                : Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      l10n.balehoSlideInternalCaption,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.fade,
-                      style: theme.typography.body.xs.copyWith(
-                        color: theme.colors.foreground.withValues(alpha: 0.85),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
-                        height: 1.2,
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Flexible(
+                        child: GestureDetector(
+                          onTap: _showCommunityInfoSheet,
+                          behavior: HitTestBehavior.opaque,
+                          child: Text(
+                            l10n.balehoSlideInternalCaption,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.fade,
+                            textAlign: TextAlign.right,
+                            style: theme.typography.body.xs.copyWith(
+                              color: theme.colors.foreground.withValues(
+                                alpha: 0.85,
+                              ),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                              height: 1.2,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: Semantics(
+                          button: true,
+                          label: l10n.balehoSlideInternalInfoSemantics,
+                          child: GestureDetector(
+                            onTap: _showCommunityInfoSheet,
+                            behavior: HitTestBehavior.opaque,
+                            child: Icon(
+                              FLucideIcons.info,
+                              size: 14,
+                              color: theme.colors.foreground.withValues(
+                                alpha: 0.7,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
           ),
         ),

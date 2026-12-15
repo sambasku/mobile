@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/services/analytics_service.dart';
-import '../../data/petakate_api.dart';
-import '../../data/petakate_providers.dart';
-import '../../data/petakate_streak_prefs.dart';
-import '../../domain/petakate_guess_id.dart';
-import '../../domain/petakate_models.dart';
+import '../../data/tujuman_api.dart';
+import '../../data/tujuman_providers.dart';
+import '../../data/tujuman_streak_prefs.dart';
+import '../../domain/tujuman_guess_id.dart';
+import '../../domain/tujuman_models.dart';
 
-class PetakateSessionState {
-  const PetakateSessionState({
+class TujumanSessionState {
+  const TujumanSessionState({
     required this.mode,
     this.puzzle,
     this.streak = 0,
@@ -21,8 +21,8 @@ class PetakateSessionState {
     this.shakeInput = false,
   });
 
-  final PetakateMode mode;
-  final PetakatePuzzle? puzzle;
+  final TujumanMode mode;
+  final TujumanPuzzle? puzzle;
   final int streak;
   final bool loading;
   final bool submitting;
@@ -30,9 +30,9 @@ class PetakateSessionState {
   final String? errorMessage;
   final bool shakeInput;
 
-  PetakateSessionState copyWith({
-    PetakateMode? mode,
-    PetakatePuzzle? puzzle,
+  TujumanSessionState copyWith({
+    TujumanMode? mode,
+    TujumanPuzzle? puzzle,
     int? streak,
     bool? loading,
     bool? submitting,
@@ -41,7 +41,7 @@ class PetakateSessionState {
     bool clearError = false,
     bool? shakeInput,
   }) {
-    return PetakateSessionState(
+    return TujumanSessionState(
       mode: mode ?? this.mode,
       puzzle: puzzle ?? this.puzzle,
       streak: streak ?? this.streak,
@@ -54,25 +54,25 @@ class PetakateSessionState {
   }
 }
 
-final petakateSessionProvider = NotifierProvider.autoDispose
-    .family<PetakateSessionNotifier, PetakateSessionState, PetakateMode>(
-  PetakateSessionNotifier.new,
+final tujumanSessionProvider = NotifierProvider.autoDispose
+    .family<TujumanSessionNotifier, TujumanSessionState, TujumanMode>(
+  TujumanSessionNotifier.new,
 );
 
-class PetakateSessionNotifier extends Notifier<PetakateSessionState> {
-  PetakateSessionNotifier(this.mode);
+class TujumanSessionNotifier extends Notifier<TujumanSessionState> {
+  TujumanSessionNotifier(this.mode);
 
-  final PetakateMode mode;
-  late final PetakateApi _api = ref.read(petakateApiProvider);
+  final TujumanMode mode;
+  late final TujumanApi _api = ref.read(tujumanApiProvider);
 
   @override
-  PetakateSessionState build() {
+  TujumanSessionState build() {
     // Load setelah build - jangan mutate provider dari widget lifecycle.
     Future.microtask(() {
       if (!ref.mounted) return;
       unawaited(_load());
     });
-    return PetakateSessionState(mode: mode, loading: true);
+    return TujumanSessionState(mode: mode, loading: true);
   }
 
   Future<void> reload() => _load();
@@ -82,10 +82,10 @@ class PetakateSessionNotifier extends Notifier<PetakateSessionState> {
     state = state.copyWith(loading: true, clearError: true, shakeInput: false);
     try {
       var streak = state.streak;
-      if (mode == PetakateMode.daily) {
-        streak = await PetakateStreakPrefs.syncOpenDaily();
+      if (mode == TujumanMode.daily) {
+        streak = await TujumanStreakPrefs.syncOpenDaily();
       }
-      final puzzle = mode == PetakateMode.daily
+      final puzzle = mode == TujumanMode.daily
           ? await _api.fetchToday()
           : await _api.fetchPractice();
       if (!ref.mounted) return;
@@ -97,14 +97,14 @@ class PetakateSessionNotifier extends Notifier<PetakateSessionState> {
       if (puzzle != null) {
         unawaited(
           AnalyticsService.instance.log(
-            AnalyticsEvents.petakateStart,
+            AnalyticsEvents.tujumanStart,
             params: {
-              'mode': mode == PetakateMode.daily ? 'daily' : 'practice',
+              'mode': mode == TujumanMode.daily ? 'daily' : 'practice',
             },
           ),
         );
       }
-    } on PetakateApiException catch (e) {
+    } on TujumanApiException catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(
         loading: false,
@@ -130,14 +130,14 @@ class PetakateSessionNotifier extends Notifier<PetakateSessionState> {
     state = state.copyWith(shakeInput: false);
   }
 
-  Future<PetakateGuessResult?> submitGuess(String rawGuess) async {
+  Future<TujumanGuessResult?> submitGuess(String rawGuess) async {
     final puzzle = state.puzzle;
     if (puzzle == null || puzzle.play.finished) return null;
     final guess = rawGuess.trim();
     if (guess.isEmpty) return null;
 
     state = state.copyWith(submitting: true, clearError: true);
-    final guessId = newPetakateGuessId();
+    final guessId = newTujumanGuessId();
     try {
       final result = await _api.submitGuess(
         puzzleId: puzzle.puzzleId,
@@ -148,9 +148,9 @@ class PetakateSessionNotifier extends Notifier<PetakateSessionState> {
 
       unawaited(
         AnalyticsService.instance.log(
-          AnalyticsEvents.petakateGuess,
+          AnalyticsEvents.tujumanGuess,
           params: {
-            'mode': mode == PetakateMode.daily ? 'daily' : 'practice',
+            'mode': mode == TujumanMode.daily ? 'daily' : 'practice',
           },
         ),
       );
@@ -165,7 +165,7 @@ class PetakateSessionNotifier extends Notifier<PetakateSessionState> {
 
       final nextGuesses = [
         ...puzzle.play.guesses,
-        PetakateGuess(guess: guess.toUpperCase(), tiles: result.tiles ?? []),
+        TujumanGuess(guess: guess.toUpperCase(), tiles: result.tiles ?? []),
       ];
       final play = puzzle.play.copyWith(
         status: result.playStatus,
@@ -175,38 +175,38 @@ class PetakateSessionNotifier extends Notifier<PetakateSessionState> {
       );
 
       var streak = state.streak;
-      if (mode == PetakateMode.daily) {
-        if (result.playStatus == PetakatePlayStatus.won) {
-          streak = await PetakateStreakPrefs.recordDailyWin();
+      if (mode == TujumanMode.daily) {
+        if (result.playStatus == TujumanPlayStatus.won) {
+          streak = await TujumanStreakPrefs.recordDailyWin();
           if (!ref.mounted) return null;
           unawaited(
             AnalyticsService.instance.log(
-              AnalyticsEvents.petakateWin,
+              AnalyticsEvents.tujumanWin,
               params: {'mode': 'daily'},
             ),
           );
-        } else if (result.playStatus == PetakatePlayStatus.lost) {
-          streak = await PetakateStreakPrefs.recordDailyLose();
+        } else if (result.playStatus == TujumanPlayStatus.lost) {
+          streak = await TujumanStreakPrefs.recordDailyLose();
           if (!ref.mounted) return null;
           unawaited(
             AnalyticsService.instance.log(
-              AnalyticsEvents.petakateLose,
+              AnalyticsEvents.tujumanLose,
               params: {'mode': 'daily'},
             ),
           );
         }
       } else {
-        if (result.playStatus == PetakatePlayStatus.won) {
+        if (result.playStatus == TujumanPlayStatus.won) {
           unawaited(
             AnalyticsService.instance.log(
-              AnalyticsEvents.petakateWin,
+              AnalyticsEvents.tujumanWin,
               params: {'mode': 'practice'},
             ),
           );
-        } else if (result.playStatus == PetakatePlayStatus.lost) {
+        } else if (result.playStatus == TujumanPlayStatus.lost) {
           unawaited(
             AnalyticsService.instance.log(
-              AnalyticsEvents.petakateLose,
+              AnalyticsEvents.tujumanLose,
               params: {'mode': 'practice'},
             ),
           );
@@ -220,7 +220,7 @@ class PetakateSessionNotifier extends Notifier<PetakateSessionState> {
         shakeInput: false,
       );
       return result;
-    } on PetakateApiException catch (e) {
+    } on TujumanApiException catch (e) {
       if (!ref.mounted) return null;
       if (e.code == 'ALREADY_FINISHED') {
         await _load();

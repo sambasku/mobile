@@ -2,25 +2,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
-import '../../domain/petakate_models.dart';
+import '../../domain/tujuman_models.dart';
 
 /// Maksimum tebakan / baris grid (Wordle-style).
-const kPetakateMaxGuesses = 6;
+const kTujumanMaxGuesses = 6;
 
-enum PetakateRowKind { empty, draft, evaluated }
+enum TujumanRowKind { empty, draft, evaluated }
 
-Color _tileColor(FThemeData theme, PetakateTileState state) => switch (state) {
-      PetakateTileState.correct => const Color(0xFF6AAA64),
-      PetakateTileState.present => const Color(0xFFC9B458),
+Color _tileColor(FThemeData theme, TujumanTileState state) => switch (state) {
+      TujumanTileState.correct => const Color(0xFF6AAA64),
+      TujumanTileState.present => const Color(0xFFC9B458),
       // Jangan pakai colors.muted: di light itu #F4F4F5 + huruf putih = hilang.
       // Pakai abu Wordle supaya kontras putih tetap aman di kedua tema.
-      PetakateTileState.absent => theme.colors.brightness == Brightness.dark
+      TujumanTileState.absent => theme.colors.brightness == Brightness.dark
           ? const Color(0xFF3A3A3C)
           : const Color(0xFF787C7E),
     };
 
-class PetakateTileRow extends StatelessWidget {
-  const PetakateTileRow({
+class TujumanTileRow extends StatelessWidget {
+  const TujumanTileRow({
     super.key,
     required this.kind,
     required this.letterCount,
@@ -31,10 +31,10 @@ class PetakateTileRow extends StatelessWidget {
     this.spacing = 6,
   });
 
-  final PetakateRowKind kind;
+  final TujumanRowKind kind;
   final int letterCount;
   final String letters;
-  final List<PetakateTileState> tiles;
+  final List<TujumanTileState> tiles;
   final bool shake;
   final double tileSize;
   final double spacing;
@@ -58,7 +58,7 @@ class PetakateTileRow extends StatelessWidget {
             }(),
             state: i < tiles.length ? tiles[i] : null,
             theme: theme,
-            activeSlot: kind == PetakateRowKind.draft && i == letters.length,
+            activeSlot: kind == TujumanRowKind.draft && i == letters.length,
           ),
         ],
       ],
@@ -93,15 +93,15 @@ class _Tile extends StatelessWidget {
   });
 
   final double size;
-  final PetakateRowKind kind;
+  final TujumanRowKind kind;
   final FThemeData theme;
   final String? letter;
-  final PetakateTileState? state;
+  final TujumanTileState? state;
   final bool activeSlot;
 
   @override
   Widget build(BuildContext context) {
-    final evaluated = kind == PetakateRowKind.evaluated && state != null;
+    final evaluated = kind == TujumanRowKind.evaluated && state != null;
     final Color bg;
     final Color borderColor;
     final double borderWidth;
@@ -112,7 +112,7 @@ class _Tile extends StatelessWidget {
       borderColor = bg;
       borderWidth = 0;
       letterColor = Colors.white;
-    } else if (kind == PetakateRowKind.draft) {
+    } else if (kind == TujumanRowKind.draft) {
       bg = theme.colors.background;
       borderColor = activeSlot || letter != null
           ? theme.colors.foreground

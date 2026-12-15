@@ -238,6 +238,20 @@ class ReviewRepositoryImpl implements ReviewRepository {
     }
   }
 
+  @override
+  Future<Either<ReviewFailure, Unit>> verifyMeaning(String meaningId) async {
+    try {
+      await _dio.post<Map<String, dynamic>>(
+        '/api/v1/admin/words/meanings/$meaningId/verify',
+      );
+      return Either.right(unit);
+    } on DioException catch (error) {
+      return Either.left(_mapDio(error, l10n.reviewRepoVerifyMeaningFailed));
+    } catch (error) {
+      return Either.left(ReviewFailure(error.toString()));
+    }
+  }
+
   Future<Either<ReviewFailure, ReviewDecisionResult>> _decide(
     String id,
     String action,

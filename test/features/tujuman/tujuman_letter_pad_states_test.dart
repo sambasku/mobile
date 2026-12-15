@@ -1,27 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sambasku_mobile/features/petakate/domain/petakate_models.dart';
-import 'package:sambasku_mobile/features/petakate/presentation/petakate_letter_pad_states.dart';
+import 'package:sambasku_mobile/features/tujuman/domain/tujuman_models.dart';
+import 'package:sambasku_mobile/features/tujuman/presentation/tujuman_letter_pad_states.dart';
 import 'package:sambasku_letter_pad/sambasku_letter_pad.dart';
 
 void main() {
   test('merges guesses with correct beating present and absent', () {
-    final states = petakateLetterPadKeyStates([
-      const PetakateGuess(
+    final states = tujumanLetterPadKeyStates([
+      const TujumanGuess(
         guess: 'ABAC',
         tiles: [
-          PetakateTileState.absent,
-          PetakateTileState.present,
-          PetakateTileState.correct,
-          PetakateTileState.absent,
+          TujumanTileState.absent,
+          TujumanTileState.present,
+          TujumanTileState.correct,
+          TujumanTileState.absent,
         ],
       ),
-      const PetakateGuess(
+      const TujumanGuess(
         guess: 'BZZZ',
         tiles: [
-          PetakateTileState.absent,
-          PetakateTileState.absent,
-          PetakateTileState.absent,
-          PetakateTileState.absent,
+          TujumanTileState.absent,
+          TujumanTileState.absent,
+          TujumanTileState.absent,
+          TujumanTileState.absent,
         ],
       ),
     ]);

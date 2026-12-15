@@ -20,20 +20,20 @@ class ExploreCategory {
   /// Konten API belum ada - kartu tetap tampil sebagai sasaran app.
   final bool comingSoon;
 
-  /// Ikon ilustrasi WebP di `assets/images/explore_icons/` (null = Lucide saja).
+  /// Ikon ilustrasi SVG di `assets/images/explore_icons/` (null = Lucide saja).
   String? get iconAsset => switch (id) {
-    'wilayah' => 'assets/images/explore_icons/wilayah.webp',
-    'wisata' => 'assets/images/explore_icons/wisata.webp',
-    'kuliner' => 'assets/images/explore_icons/kuliner.webp',
-    'usaha' => 'assets/images/explore_icons/usaha.webp',
-    'acara' => 'assets/images/explore_icons/acara.webp',
-    'pantun' => 'assets/images/explore_icons/pantun.webp',
-    'hiburan' => 'assets/images/explore_icons/hiburan.webp',
-    'ensiklopedia' => 'assets/images/explore_icons/ensiklopedia.webp',
-    'layanan' => 'assets/images/explore_icons/layanan.webp',
-    'karya' => 'assets/images/explore_icons/karya.webp',
-    'komunitas' => 'assets/images/explore_icons/komunitas.webp',
-    'bejelujor' => 'assets/images/explore_icons/bejelujor.webp',
+    'wilayah' => 'assets/images/explore_icons/wilayah.svg',
+    'wisata' => 'assets/images/explore_icons/wisata.svg',
+    'kuliner' => 'assets/images/explore_icons/kuliner.svg',
+    'usaha' => 'assets/images/explore_icons/usaha.svg',
+    'acara' => 'assets/images/explore_icons/acara.svg',
+    'pantun' => 'assets/images/explore_icons/pantun.svg',
+    'hiburan' => 'assets/images/explore_icons/hiburan.svg',
+    'ensiklopedia' => 'assets/images/explore_icons/ensiklopedia.svg',
+    'layanan' => 'assets/images/explore_icons/layanan.svg',
+    'karya' => 'assets/images/explore_icons/karya.svg',
+    'komunitas' => 'assets/images/explore_icons/komunitas.svg',
+    'bejelujor' => 'assets/images/explore_icons/bejelujor.svg',
     _ => null,
   };
 

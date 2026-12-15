@@ -17,7 +17,11 @@ class _FakeAuth extends AuthStatusNotifier {
   Future<AuthStatusState> build() async => const AuthStatusState();
 }
 
-Future<void> _pump(WidgetTester tester, FeedActivityItem item) async {
+Future<void> _pump(
+  WidgetTester tester,
+  FeedActivityItem item, {
+  bool showCta = true,
+}) async {
   final container = ProviderContainer(
     overrides: [authStatusProvider.overrideWith(_FakeAuth.new)],
   );
@@ -31,7 +35,7 @@ Future<void> _pump(WidgetTester tester, FeedActivityItem item) async {
         builder: (_, _) => Scaffold(
           body: SizedBox(
             width: 400,
-            child: ActivityFeedTile(item: item),
+            child: ActivityFeedTile(item: item, showCta: showCta),
           ),
         ),
       ),
@@ -138,6 +142,74 @@ void main() {
     await _pump(tester, item);
 
     expect(find.byType(FeedAudioThumb), findsOneWidget);
+  });
+
+  testWidgets(
+    'CTA Lihat Jinye dengan foto sejajar kanan tile (bukan menjorok)',
+    (tester) async {
+      const withPhoto = FeedActivityItem(
+        id: 'jinye:photo',
+        kind: FeedActivityKind.jinye,
+        createdAt: '2020-01-01T00:00:00.000Z',
+        body: 'Halo dari Sambas',
+        actor: FeedActivityActor(username: 'budi', displayName: 'Budi'),
+        target: FeedActivityTarget(type: 'jinye', id: 'j1'),
+        previewImageUrl: 'https://cdn.example/jinye.jpg',
+      );
+      const withoutPhoto = FeedActivityItem(
+        id: 'jinye:text',
+        kind: FeedActivityKind.jinye,
+        createdAt: '2020-01-01T00:00:00.000Z',
+        body: 'Halo dari Sambas',
+        actor: FeedActivityActor(username: 'budi', displayName: 'Budi'),
+        target: FeedActivityTarget(type: 'jinye', id: 'j1'),
+      );
+
+      await _pump(tester, withPhoto);
+      final ctaPhoto = tester.getRect(find.text('Lihat Jinye'));
+      await _pump(tester, withoutPhoto);
+      final ctaText = tester.getRect(find.text('Lihat Jinye'));
+
+      // Lebar tile uji = 400; CTA harus di tepi kanan yang sama (±2px).
+      expect((ctaPhoto.right - ctaText.right).abs(), lessThan(2.0));
+      expect(find.text('Jinye'), findsNothing);
+    },
+  );
+
+  testWidgets('Karya: judul tetap, label jenis tidak dobel dengan CTA', (
+    tester,
+  ) async {
+    const item = FeedActivityItem(
+      id: 'karya:01',
+      kind: FeedActivityKind.karya,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: 'Menambahkan karya',
+      subtitle: 'Pesta Rakyat',
+      actor: FeedActivityActor(username: 'budi', displayName: 'Budi'),
+      target: FeedActivityTarget(type: 'karya', id: 'lagu-1'),
+    );
+
+    await _pump(tester, item);
+
+    expect(find.text('Pesta Rakyat'), findsOneWidget);
+    expect(find.text('Lihat karya'), findsOneWidget);
+    expect(find.text('Karya'), findsNothing);
+  });
+
+  testWidgets('tanpa CTA, label jenis Jinye tetap', (tester) async {
+    const item = FeedActivityItem(
+      id: 'jinye:own',
+      kind: FeedActivityKind.jinye,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: 'Halo dari Sambas',
+      actor: FeedActivityActor(username: 'budi', displayName: 'Budi'),
+      target: FeedActivityTarget(type: 'jinye', id: 'j1'),
+    );
+
+    await _pump(tester, item, showCta: false);
+
+    expect(find.text('Jinye'), findsOneWidget);
+    expect(find.text('Lihat Jinye'), findsNothing);
   });
 
   testWidgets('tap @username buka profil', (tester) async {

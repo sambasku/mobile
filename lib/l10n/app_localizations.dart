@@ -505,6 +505,18 @@ abstract class AppLocalizations {
   /// **'Ruang komunitas'**
   String get balehoSlideInternalCaption;
 
+  /// Isi bottom sheet info Ruang komunitas (slide 2 Baleho)
+  ///
+  /// In id, this message translates to:
+  /// **'Ini ruang pengumuman komunitas di SambasKu. Isinya pintasan dan info untuk warga, disusun komunitas atau admin.'**
+  String get balehoSlideInternalBody;
+
+  /// Label aksesibilitas tombol info caption Ruang komunitas
+  ///
+  /// In id, this message translates to:
+  /// **'Info ruang komunitas'**
+  String get balehoSlideInternalInfoSemantics;
+
   /// Judul slot tetap 4x1 di slide 2 Baleho
   ///
   /// In id, this message translates to:
@@ -1262,6 +1274,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Teks tombol (opsional)'**
   String get balehoCtaLabel;
+
+  /// Counter karakter field form pesan Baleho (judul/body/CTA)
+  ///
+  /// In id, this message translates to:
+  /// **'{current}/{max}'**
+  String balehoFieldCharCount(int current, int max);
 
   /// Caption chip jenis aksi
   ///
@@ -7646,6 +7664,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal mencabut verifikasi kata'**
   String get reviewRepoUnverifyFailed;
+
+  /// Fallback error saat POST verify makna dari detail lemma gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memverifikasi makna'**
+  String get reviewRepoVerifyMeaningFailed;
 
   /// No description provided for @reviewRepoDecisionSaveFailed.
   ///
@@ -15982,176 +16006,176 @@ abstract class AppLocalizations {
   /// Nama game tebak kata harian di hub Permainan
   ///
   /// In id, this message translates to:
-  /// **'Petakate'**
-  String get petakateTitle;
+  /// **'Tujuman'**
+  String get tujumanTitle;
 
-  /// Subtitle baris Petakate di daftar permainan
+  /// Subtitle baris Tujuman di daftar permainan
   ///
   /// In id, this message translates to:
   /// **'Tebak kata Melayu Sambas hari ini'**
-  String get petakateListSubtitle;
+  String get tujumanListSubtitle;
 
-  /// Tagline layar Petakate
+  /// Tagline layar Tujuman
   ///
   /// In id, this message translates to:
   /// **'Isi petak, tebak kata hari ini.'**
-  String get petakateTagline;
+  String get tujumanTagline;
 
-  /// Judul header mode latihan Petakate
+  /// Judul header mode latihan Tujuman
   ///
   /// In id, this message translates to:
   /// **'Latihan'**
-  String get petakatePracticeTitle;
+  String get tujumanPracticeTitle;
 
   /// Label kartu petunjuk arti
   ///
   /// In id, this message translates to:
   /// **'Petunjuk'**
-  String get petakateClueLabel;
+  String get tujumanClueLabel;
 
-  /// Judul bottom sheet isi petunjuk Petakate
+  /// Judul bottom sheet isi petunjuk Tujuman
   ///
   /// In id, this message translates to:
   /// **'Petunjuk'**
-  String get petakateClueSheetTitle;
+  String get tujumanClueSheetTitle;
 
-  /// Semantics tap kartu petunjuk Petakate
+  /// Semantics tap kartu petunjuk Tujuman
   ///
   /// In id, this message translates to:
   /// **'Lihat petunjuk lengkap'**
-  String get petakateClueOpenSemantics;
+  String get tujumanClueOpenSemantics;
 
-  /// Semantics tombol backspace letter pad Petakate
+  /// Semantics tombol backspace letter pad Tujuman
   ///
   /// In id, this message translates to:
   /// **'Hapus huruf'**
-  String get petakatePadBackspaceSemantics;
+  String get tujumanPadBackspaceSemantics;
 
   /// Placeholder input tebakan
   ///
   /// In id, this message translates to:
   /// **'Tebak kata kamus'**
-  String get petakateGuessHint;
+  String get tujumanGuessHint;
 
   /// Tombol kirim tebakan di footer
   ///
   /// In id, this message translates to:
   /// **'Kirim tebakan'**
-  String get petakateSubmitCta;
+  String get tujumanSubmitCta;
 
   /// Label footer saat submit tebakan
   ///
   /// In id, this message translates to:
   /// **'Mengirim...'**
-  String get petakateSubmitting;
+  String get tujumanSubmitting;
 
   /// Teks sisa nyawa
   ///
   /// In id, this message translates to:
   /// **'Sisa nyawa: {count}'**
-  String petakateLivesRemaining(int count);
+  String tujumanLivesRemaining(int count);
 
   /// Label streak lokal harian
   ///
   /// In id, this message translates to:
   /// **'Streak: {count} hari'**
-  String petakateStreakLabel(int count);
+  String tujumanStreakLabel(int count);
 
   /// Toast tebakan bukan lemma
   ///
   /// In id, this message translates to:
   /// **'Kata belum ada di kamus'**
-  String get petakateToastNotInDict;
+  String get tujumanToastNotInDict;
 
   /// Toast panjang tebakan salah
   ///
   /// In id, this message translates to:
   /// **'Panjang huruf tidak cocok'**
-  String get petakateToastWrongLength;
+  String get tujumanToastWrongLength;
 
   /// Toast duplikat tebakan
   ///
   /// In id, this message translates to:
   /// **'Kamu sudah pernah menebak kata itu'**
-  String get petakateToastAlreadyGuessed;
+  String get tujumanToastAlreadyGuessed;
 
   /// Toast tebakan variant
   ///
   /// In id, this message translates to:
   /// **'Ini bentuk lain dari kata {lemma}'**
-  String petakateToastVariantOf(String lemma);
+  String tujumanToastVariantOf(String lemma);
 
   /// Empty state when daily puzzle pool kosong
   ///
   /// In id, this message translates to:
   /// **'Puzzle hari ini belum tersedia. Coba lagi nanti ya.'**
-  String get petakateEmptyToday;
+  String get tujumanEmptyToday;
 
   /// Pesan error muat puzzle
   ///
   /// In id, this message translates to:
-  /// **'Gagal memuat Petakate'**
-  String get petakateLoadFailed;
+  /// **'Gagal memuat Tujuman'**
+  String get tujumanLoadFailed;
 
   /// Judul hasil menang
   ///
   /// In id, this message translates to:
   /// **'Pas. Kata hari ini kebuka.'**
-  String get petakateWinTitle;
+  String get tujumanWinTitle;
 
   /// Subjudul hasil menang
   ///
   /// In id, this message translates to:
   /// **'Terbuka dalam {tries} tebakan'**
-  String petakateWinSubtitle(int tries);
+  String tujumanWinSubtitle(int tries);
 
   /// Judul hasil kalah
   ///
   /// In id, this message translates to:
   /// **'Nyawa habis'**
-  String get petakateLoseTitle;
+  String get tujumanLoseTitle;
 
   /// Subjudul hasil kalah
   ///
   /// In id, this message translates to:
   /// **'Besok ada puzzle baru. Kamu masih bisa latihan.'**
-  String get petakateLoseSubtitle;
+  String get tujumanLoseSubtitle;
 
   /// Label lemma di kartu hasil
   ///
   /// In id, this message translates to:
   /// **'Jawaban'**
-  String get petakateSolutionLabel;
+  String get tujumanSolutionLabel;
 
   /// CTA ke detail kata
   ///
   /// In id, this message translates to:
   /// **'Pelajari kata'**
-  String get petakateLearnWord;
+  String get tujumanLearnWord;
 
-  /// Label pendek footer hasil Petakate
+  /// Label pendek footer hasil Tujuman
   ///
   /// In id, this message translates to:
   /// **'Pelajari'**
-  String get petakateLearnShort;
+  String get tujumanLearnShort;
 
   /// Tombol share emoji grid
   ///
   /// In id, this message translates to:
   /// **'Bagikan'**
-  String get petakateShare;
+  String get tujumanShare;
 
   /// Tombol masuk mode latihan dari hasil harian
   ///
   /// In id, this message translates to:
   /// **'Latihan'**
-  String get petakatePractice;
+  String get tujumanPractice;
 
   /// Tombol puzzle latihan baru
   ///
   /// In id, this message translates to:
   /// **'Main lagi'**
-  String get petakatePlayAgain;
+  String get tujumanPlayAgain;
 
   /// Judul empty state hub Permainan
   ///
@@ -19834,8 +19858,14 @@ abstract class AppLocalizations {
   /// No description provided for @exploreMapHeroBody.
   ///
   /// In id, this message translates to:
-  /// **'Peta hidup Kabupaten Sambas - ketuk untuk membuka.'**
+  /// **'Ketuk untuk buka peta wilayah Kabupaten Sambas.'**
   String get exploreMapHeroBody;
+
+  /// Semantics label CoverHero hub Eksplorasi (Jelajahi Sambas)
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai'**
+  String get exploreMapHeroSemantics;
 
   /// No description provided for @exploreMapPosterTitle.
   ///
@@ -21222,6 +21252,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ketuk salah satu area kecamatan untuk melihat desa di dalamnya.'**
   String get wilayahTapKecamatanHint;
+
+  /// Tooltip/tombol batal seleksi kecamatan di kartu floating Wilayah
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan pilihan'**
+  String get wilayahClearSelection;
+
+  /// Tooltip tombol saat garis batas kecamatan sedang tampil
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan batas kecamatan'**
+  String get wilayahToggleBordersHide;
+
+  /// Tooltip tombol saat garis batas kecamatan disembunyikan
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan batas kecamatan'**
+  String get wilayahToggleBordersShow;
+
+  /// Tooltip tombol saat pin wisata sedang tampil di peta
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan pin wisata'**
+  String get wilayahToggleWisataHide;
+
+  /// Tooltip tombol saat pin wisata belum tampil di peta
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan pin wisata'**
+  String get wilayahToggleWisataShow;
 
   /// No description provided for @wilayahSearchVillageHint.
   ///

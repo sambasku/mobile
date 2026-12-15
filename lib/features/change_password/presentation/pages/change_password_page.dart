@@ -81,6 +81,9 @@ class ChangePasswordPage extends HookConsumerWidget {
     final newPasswordValid = newPassword.text.length >= 8 &&
         newPassword.text.contains(RegExp(r'[a-zA-Z]')) &&
         newPassword.text.contains(RegExp(r'[0-9]'));
+    final passwordsMismatch =
+        confirmPassword.text.isNotEmpty &&
+        confirmPassword.text != newPassword.text;
     final canSubmit = oldPassword.text.isNotEmpty &&
         newPasswordValid &&
         confirmPassword.text == newPassword.text &&
@@ -126,6 +129,9 @@ class ChangePasswordPage extends HookConsumerWidget {
             controller: confirmPassword,
             enabled: !state.isSubmitting,
             label: Text(l10n.passwordConfirmNewLabel),
+            error: passwordsMismatch
+                ? Text(l10n.authPasswordMismatch)
+                : null,
             textInputAction: .done,
             onSubmit: canSubmit ? (_) => submit() : null,
           ),

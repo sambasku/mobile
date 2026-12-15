@@ -2,16 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
-import 'package:sambasku_mobile/features/petakate/domain/petakate_models.dart';
-import 'package:sambasku_mobile/features/petakate/presentation/widgets/petakate_board.dart';
-import 'package:sambasku_mobile/features/petakate/presentation/widgets/petakate_tile_row.dart';
+import 'package:sambasku_mobile/features/tujuman/domain/tujuman_models.dart';
+import 'package:sambasku_mobile/features/tujuman/presentation/widgets/tujuman_board.dart';
+import 'package:sambasku_mobile/features/tujuman/presentation/widgets/tujuman_tile_row.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
 void main() {
   Future<void> pumpBoard(
     WidgetTester tester, {
     required TextEditingController controller,
-    List<PetakateGuess> guesses = const [],
+    List<TujumanGuess> guesses = const [],
     bool finished = false,
     int letterCount = 4,
   }) {
@@ -26,7 +26,7 @@ void main() {
           supportedLocales: const [Locale('id')],
           locale: const Locale('id'),
           home: Scaffold(
-            body: PetakateBoard(
+            body: TujumanBoard(
               letterCount: letterCount,
               guesses: guesses,
               controller: controller,
@@ -52,7 +52,7 @@ void main() {
 
     await pumpBoard(tester, controller: controller);
 
-    expect(find.byType(PetakateTileRow), findsNWidgets(kPetakateMaxGuesses));
+    expect(find.byType(TujumanTileRow), findsNWidgets(kTujumanMaxGuesses));
   });
 
   testWidgets('draft mirror teks controller', (tester) async {
@@ -74,13 +74,13 @@ void main() {
       tester,
       controller: controller,
       guesses: const [
-        PetakateGuess(
+        TujumanGuess(
           guess: 'BUKU',
           tiles: [
-            PetakateTileState.correct,
-            PetakateTileState.present,
-            PetakateTileState.absent,
-            PetakateTileState.absent,
+            TujumanTileState.correct,
+            TujumanTileState.present,
+            TujumanTileState.absent,
+            TujumanTileState.absent,
           ],
         ),
       ],
@@ -89,7 +89,7 @@ void main() {
     expect(find.text('B'), findsOneWidget);
     expect(find.text('U'), findsNWidgets(2));
     expect(find.text('K'), findsOneWidget);
-    expect(find.byType(PetakateTileRow), findsNWidgets(kPetakateMaxGuesses));
+    expect(find.byType(TujumanTileRow), findsNWidgets(kTujumanMaxGuesses));
   });
 
   testWidgets('tile mengecil saat tinggi terbatas', (tester) async {
@@ -110,7 +110,7 @@ void main() {
             body: SizedBox(
               width: 400,
               height: 180,
-              child: PetakateBoard(
+              child: TujumanBoard(
                 letterCount: 5,
                 guesses: const [],
                 controller: controller,
@@ -122,7 +122,7 @@ void main() {
       ),
     );
 
-    final rowSize = tester.getSize(find.byType(PetakateTileRow).first);
+    final rowSize = tester.getSize(find.byType(TujumanTileRow).first);
     // gap 6 → tinggi tile ≤ (180 - 5*6) / 6 = 25
     expect(rowSize.height, lessThanOrEqualTo(25.1));
     expect(rowSize.height, lessThan(52));
@@ -146,7 +146,7 @@ void main() {
             body: SizedBox(
               width: 200,
               height: 600,
-              child: PetakateBoard(
+              child: TujumanBoard(
                 letterCount: 8,
                 guesses: const [],
                 controller: controller,
@@ -158,7 +158,7 @@ void main() {
       ),
     );
 
-    final rowSize = tester.getSize(find.byType(PetakateTileRow).first);
+    final rowSize = tester.getSize(find.byType(TujumanTileRow).first);
     // gap 4 (N≥7) → lebar tile ≤ (200 - 7*4) / 8 = 21.5
     expect(rowSize.height, lessThanOrEqualTo(21.6));
     expect(rowSize.width, lessThanOrEqualTo(200));

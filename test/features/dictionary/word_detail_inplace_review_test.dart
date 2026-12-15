@@ -22,6 +22,7 @@ import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
 const _wordId = '01AAAAAAAAAAAAAAAAAAAAAAAA';
+const _meaningId = 'm1';
 
 WordDetail _pendingDetail() => WordDetail(
   id: _wordId,
@@ -39,7 +40,7 @@ WordDetail _pendingDetail() => WordDetail(
   images: const [],
   meanings: const [
     WordMeaning(
-      id: 'm1',
+      id: _meaningId,
       definition: 'kue',
       orderIndex: 1,
       isVerified: false,
@@ -64,7 +65,7 @@ WordDetail _verifiedDetail() => WordDetail(
   // Trust chip / WordApprovedBadgeIcon mengikuti makna, bukan flag lemma.
   meanings: const [
     WordMeaning(
-      id: 'm1',
+      id: _meaningId,
       definition: 'kue',
       orderIndex: 1,
       isVerified: true,
@@ -116,11 +117,19 @@ class _StubRepo implements DictionaryRepository {
 }
 
 class _ReviewRepo implements ReviewRepository {
-  _ReviewRepo(this.stub);
+  _ReviewRepo(
+    this.stub, {
+    this.hasPending = true,
+    this.verifyFails = false,
+  });
 
   final _StubRepo stub;
+  final bool hasPending;
+  final bool verifyFails;
   int approved = 0;
   int rejected = 0;
+  int verifyMeaningCalls = 0;
+  String? lastVerifyMeaningId;
   String? lastComment;
 
   @override
@@ -134,6 +143,9 @@ class _ReviewRepo implements ReviewRepository {
     int limit = 20,
     String? cursor,
   }) async {
+    if (!hasPending) {
+      return Either.right(const ReviewListPage(items: []));
+    }
     return Either.right(
       ReviewListPage(
         items: [
@@ -173,6 +185,19 @@ class _ReviewRepo implements ReviewRepository {
     rejected++;
     lastComment = comment;
     return Either.right(ReviewDecisionResult(status: 'approved'));
+  }
+
+  @override
+  Future<Either<ReviewFailure, Unit>> verifyMeaning(String meaningId) async {
+    verifyMeaningCalls++;
+    lastVerifyMeaningId = meaningId;
+    if (verifyFails) {
+      return Either.left(
+        ReviewFailure('Gagal memverifikasi makna', errorCode: 'TEST'),
+      );
+    }
+    stub.approved = true;
+    return Either.right(unit);
   }
 
   @override
@@ -220,6 +245,14 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapApprove(WidgetTester tester) async {
+  await tester.tap(find.byType(PendingReviewBadgeIcon).first);
+  await tester.pumpAndSettle();
+  expect(find.text('Menunggu pengecekan'), findsOneWidget);
+  await tester.tap(find.text('Setujui'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('verifikator bisa approve langsung dari detail kata', (
     tester,
@@ -228,19 +261,11 @@ void main() {
     final reviewRepo = _ReviewRepo(stub);
     await _pump(tester, stub, reviewRepo);
 
-    // Badge pending tampil untuk verifikator
     expect(find.text('apam'), findsWidgets);
 
-    // Tap badge pending lemma (bukan badge makna) → bottom sheet muncul
-    await tester.tap(find.byType(PendingReviewBadgeIcon).first);
-    await tester.pumpAndSettle();
-    expect(find.text('Menunggu pengecekan'), findsOneWidget);
-
-    // Tombol Setujui ditekan → approve jalan → state terbaru (verified) di-refresh
-    await tester.tap(find.text('Setujui'));
-    await tester.pumpAndSettle();
+    await _tapApprove(tester);
     expect(reviewRepo.approved, 1);
-    // Badge verified kini icon + Semantics label (tanpa teks terlihat).
+    expect(reviewRepo.verifyMeaningCalls, 0);
     expect(
       find.bySemanticsLabel(RegExp('terverifikasi', caseSensitive: false)),
       findsWidgets,
@@ -248,4 +273,42 @@ void main() {
     expect(find.byType(WordApprovedBadgeIcon), findsOneWidget);
     expect(find.byType(PendingReviewBadgeIcon), findsNothing);
   });
+
+  testWidgets(
+    'antrean kosong: Setujui memanggil verifyMeaning (#478)',
+    (tester) async {
+      final stub = _StubRepo();
+      final reviewRepo = _ReviewRepo(stub, hasPending: false);
+      await _pump(tester, stub, reviewRepo);
+
+      await _tapApprove(tester);
+
+      expect(reviewRepo.approved, 0);
+      expect(reviewRepo.verifyMeaningCalls, 1);
+      expect(reviewRepo.lastVerifyMeaningId, _meaningId);
+      expect(find.byType(WordApprovedBadgeIcon), findsOneWidget);
+      expect(find.byType(PendingReviewBadgeIcon), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'antrean kosong + verify gagal: toast error, badge tetap pending',
+    (tester) async {
+      final stub = _StubRepo();
+      final reviewRepo = _ReviewRepo(
+        stub,
+        hasPending: false,
+        verifyFails: true,
+      );
+      await _pump(tester, stub, reviewRepo);
+
+      await _tapApprove(tester);
+
+      expect(reviewRepo.verifyMeaningCalls, 1);
+      expect(reviewRepo.approved, 0);
+      expect(find.text('Gagal memverifikasi makna'), findsOneWidget);
+      expect(find.byType(PendingReviewBadgeIcon), findsOneWidget);
+      expect(find.byType(WordApprovedBadgeIcon), findsNothing);
+    },
+  );
 }

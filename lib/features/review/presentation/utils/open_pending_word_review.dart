@@ -38,7 +38,7 @@ Future<void> openPendingWordReview(
       );
     },
     (page) {
-      final item = _pickPendingWord(page.items, trimmed);
+      final item = pickPendingWord(page.items, trimmed);
       if (item == null) {
         showFToast(
           context: context,
@@ -52,7 +52,7 @@ Future<void> openPendingWordReview(
 }
 
 /// Utamakan baris kata itu sendiri. Anak (makna, foto) hanya cadangan.
-ReviewItem? _pickPendingWord(List<ReviewItem> items, String wordId) {
+ReviewItem? pickPendingWord(List<ReviewItem> items, String wordId) {
   for (final item in items) {
     if (item.entityType == 'word' && item.entityId == wordId) return item;
   }

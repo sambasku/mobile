@@ -1,12 +1,12 @@
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/petakate_models.dart';
-import 'petakate_tile_row.dart';
+import '../../domain/tujuman_models.dart';
+import 'tujuman_tile_row.dart';
 
 /// Grid Wordle 6×N: history berwarna, draft di baris aktif, sisa kosong.
-class PetakateBoard extends StatelessWidget {
-  const PetakateBoard({
+class TujumanBoard extends StatelessWidget {
+  const TujumanBoard({
     super.key,
     required this.letterCount,
     required this.guesses,
@@ -17,7 +17,7 @@ class PetakateBoard extends StatelessWidget {
   });
 
   final int letterCount;
-  final List<PetakateGuess> guesses;
+  final List<TujumanGuess> guesses;
   final TextEditingController controller;
   final String semanticsLabel;
   final bool finished;
@@ -26,7 +26,7 @@ class PetakateBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final draftIndex =
-        !finished && guesses.length < kPetakateMaxGuesses ? guesses.length : -1;
+        !finished && guesses.length < kTujumanMaxGuesses ? guesses.length : -1;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -38,8 +38,8 @@ class PetakateBoard extends StatelessWidget {
         final fromW = (usableW - gap * (letterCount - 1)) / letterCount;
         // Dari tinggi (bila bounded): 6 baris + 5 gap harus muat.
         final fromH = constraints.maxHeight.isFinite
-            ? (constraints.maxHeight - gap * (kPetakateMaxGuesses - 1)) /
-                kPetakateMaxGuesses
+            ? (constraints.maxHeight - gap * (kTujumanMaxGuesses - 1)) /
+                kTujumanMaxGuesses
             : double.infinity;
         // Ambil yang paling ketat; cap 52 supaya tidak membengkak di tablet.
         var tile = fromW < fromH ? fromW : fromH;
@@ -55,7 +55,7 @@ class PetakateBoard extends StatelessWidget {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (var i = 0; i < kPetakateMaxGuesses; i++) ...[
+                  for (var i = 0; i < kTujumanMaxGuesses; i++) ...[
                     if (i > 0) Gap(gap),
                     _buildRow(
                       index: i,
@@ -83,8 +83,8 @@ class PetakateBoard extends StatelessWidget {
   }) {
     if (index < guesses.length) {
       final g = guesses[index];
-      return PetakateTileRow(
-        kind: PetakateRowKind.evaluated,
+      return TujumanTileRow(
+        kind: TujumanRowKind.evaluated,
         letterCount: letterCount,
         letters: g.guess,
         tiles: g.tiles,
@@ -93,8 +93,8 @@ class PetakateBoard extends StatelessWidget {
       );
     }
     if (index == draftIndex) {
-      return PetakateTileRow(
-        kind: PetakateRowKind.draft,
+      return TujumanTileRow(
+        kind: TujumanRowKind.draft,
         letterCount: letterCount,
         letters: draft,
         shake: shake,
@@ -102,8 +102,8 @@ class PetakateBoard extends StatelessWidget {
         spacing: spacing,
       );
     }
-    return PetakateTileRow(
-      kind: PetakateRowKind.empty,
+    return TujumanTileRow(
+      kind: TujumanRowKind.empty,
       letterCount: letterCount,
       tileSize: tileSize,
       spacing: spacing,

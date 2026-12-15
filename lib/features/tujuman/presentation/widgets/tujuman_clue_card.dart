@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 
-/// Kartu petunjuk arti/padanan di layar main Petakate.
-class PetakateClueCard extends StatelessWidget {
-  const PetakateClueCard({
+/// Kartu petunjuk arti/padanan di layar main Tujuman.
+class TujumanClueCard extends StatelessWidget {
+  const TujumanClueCard({
     super.key,
     required this.label,
     required this.clue,
@@ -58,7 +58,7 @@ class PetakateClueCard extends StatelessWidget {
     return FTileGroup(
       children: [
         FTile(
-          semanticsLabel: l10n.petakateClueOpenSemantics,
+          semanticsLabel: l10n.tujumanClueOpenSemantics,
           style: FItemStyleDelta.delta(
             contentStyle: FItemContentStyleDelta.delta(
               subtitleMaxLines: () => 2,

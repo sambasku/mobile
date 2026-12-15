@@ -147,6 +147,9 @@ class ResetPasswordPage extends HookConsumerWidget {
         newPassword.text.length >= 8 &&
         newPassword.text.contains(RegExp(r'[a-zA-Z]')) &&
         newPassword.text.contains(RegExp(r'[0-9]'));
+    final passwordsMismatch =
+        confirmPassword.text.isNotEmpty &&
+        confirmPassword.text != newPassword.text;
     final canSubmit =
         newPasswordValid &&
         confirmPassword.text == newPassword.text &&
@@ -232,6 +235,9 @@ class ResetPasswordPage extends HookConsumerWidget {
             controller: confirmPassword,
             enabled: !state.isSubmitting,
             label: Text(AppLocalizations.of(context).authConfirmNewPassword),
+            error: passwordsMismatch
+                ? Text(AppLocalizations.of(context).authPasswordMismatch)
+                : null,
             textInputAction: .done,
             onSubmit: canSubmit ? (_) => submit() : null,
           ),

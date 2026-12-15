@@ -1,37 +1,37 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error_text.dart';
-import '../domain/petakate_models.dart';
+import '../domain/tujuman_models.dart';
 
-class PetakateApi {
-  PetakateApi(this._dio);
+class TujumanApi {
+  TujumanApi(this._dio);
 
   final Dio _dio;
-  static const _base = '/api/v1/petakate';
+  static const _base = '/api/v1/tujuman';
 
-  Future<PetakatePuzzle?> fetchToday() async {
+  Future<TujumanPuzzle?> fetchToday() async {
     try {
       final res = await _dio.get<Map<String, dynamic>>('$_base/today');
       final data = _unwrap(res.data);
       if (data == null) return null;
-      return PetakatePuzzle.fromJson(data);
+      return TujumanPuzzle.fromJson(data);
     } on DioException catch (e) {
       throw _fromDio(e);
     }
   }
 
-  Future<PetakatePuzzle?> fetchPractice() async {
+  Future<TujumanPuzzle?> fetchPractice() async {
     try {
       final res = await _dio.get<Map<String, dynamic>>('$_base/practice');
       final data = _unwrap(res.data);
       if (data == null) return null;
-      return PetakatePuzzle.fromJson(data);
+      return TujumanPuzzle.fromJson(data);
     } on DioException catch (e) {
       throw _fromDio(e);
     }
   }
 
-  Future<PetakateGuessResult> submitGuess({
+  Future<TujumanGuessResult> submitGuess({
     required String puzzleId,
     required String guess,
     required String guessId,
@@ -47,9 +47,9 @@ class PetakateApi {
       );
       final data = _unwrap(res.data);
       if (data == null) {
-        throw PetakateApiException('Respons tebakan tidak lengkap');
+        throw TujumanApiException('Respons tebakan tidak lengkap');
       }
-      return PetakateGuessResult.fromJson(data);
+      return TujumanGuessResult.fromJson(data);
     } on DioException catch (e) {
       throw _fromDio(e);
     }
@@ -63,11 +63,11 @@ class PetakateApi {
     return Map<String, dynamic>.from(data);
   }
 
-  PetakateApiException _fromDio(DioException e) {
+  TujumanApiException _fromDio(DioException e) {
     final data = e.response?.data;
     final code = data is Map ? data['error_code'] as String? : null;
-    final fallback = code ?? 'PETAKATE_REQUEST_FAILED';
+    final fallback = code ?? 'TUJUMAN_REQUEST_FAILED';
     final message = apiErrorText(data, fallback);
-    return PetakateApiException(message, code: code);
+    return TujumanApiException(message, code: code);
   }
 }

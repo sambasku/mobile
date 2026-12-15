@@ -13,6 +13,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/utils/ulid.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../review/domain/entities/review_contribution.dart';
 import '../../../review/domain/review_access.dart';
 import '../../../review/presentation/providers/review_providers.dart';
 import '../../../review/presentation/utils/open_pending_word_review.dart';
@@ -356,31 +357,101 @@ Future<void> _openWordReview(
 Future<void> _approveInPlace(
   BuildContext context,
   WidgetRef ref,
-  String wordId,
-) async {
+  String wordId, {
+  required String meaningId,
+}) async {
+  final l10n = AppLocalizations.of(context);
   final connection = await ref
       .read(reviewRepositoryProvider)
       .list(status: 'pending', wordId: wordId, limit: 20);
   if (!context.mounted) return;
-  final pendingId = connection.match((failure) {
+
+  ReviewItem? wordPending;
+  final listError = connection.fold(
+    (failure) => failure.message,
+    (page) {
+      final picked = pickPendingWord(page.items, wordId);
+      if (picked != null &&
+          picked.entityType == 'word' &&
+          picked.entityId == wordId) {
+        wordPending = picked;
+      }
+      return null;
+    },
+  );
+  if (listError != null) {
     showFToast(
       context: context,
-      title: Text(failure.message),
+      title: Text(listError),
       variant: FToastVariant.destructive,
     );
-    return null;
-  }, (page) => page.items.firstOrNull?.id);
-  if (pendingId == null) return;
-  final queue = ref.read(reviewSubmitQueueProvider.notifier);
-  queue.enqueueApprove(pendingId);
-  await queue.waitUntilDone(pendingId);
+    return;
+  }
+
+  final pendingWord = wordPending;
+  if (pendingWord != null) {
+    final pendingId = pendingWord.id;
+    final errorSeqBefore = ref.read(reviewSubmitQueueProvider).errorSeq;
+    final queue = ref.read(reviewSubmitQueueProvider.notifier);
+    queue.enqueueApprove(pendingId);
+    await queue.waitUntilDone(pendingId);
+    if (!context.mounted) return;
+    final queueState = ref.read(reviewSubmitQueueProvider);
+    if (queueState.failedContributionId == pendingId ||
+        (queueState.errorSeq > errorSeqBefore &&
+            queueState.errorMessage != null)) {
+      showFToast(
+        context: context,
+        title: Text(queueState.errorMessage ?? l10n.reviewRepoDecisionSaveFailed),
+        variant: FToastVariant.destructive,
+      );
+      return;
+    }
+    unawaited(
+      AnalyticsService.instance.logWordVerifyFromDetail(
+        wordId: wordId,
+        meaningId: meaningId,
+        via: 'contribution',
+      ),
+    );
+    showFToast(
+      context: context,
+      title: Text(l10n.reviewSuggestionApprovedToast),
+      variant: FToastVariant.primary,
+    );
+    await _refreshDetailAfterDecision(ref, wordId);
+    return;
+  }
+
+  // Antrean kosong: flip trust makna langsung (#478).
+  final result = await ref
+      .read(reviewRepositoryProvider)
+      .verifyMeaning(meaningId);
   if (!context.mounted) return;
-  showFToast(
-    context: context,
-    title: Text(AppLocalizations.of(context).reviewSuggestionApprovedToast),
-    variant: FToastVariant.primary,
+  await result.match(
+    (failure) async {
+      showFToast(
+        context: context,
+        title: Text(failure.message),
+        variant: FToastVariant.destructive,
+      );
+    },
+    (_) async {
+      unawaited(
+        AnalyticsService.instance.logWordVerifyFromDetail(
+          wordId: wordId,
+          meaningId: meaningId,
+          via: 'verify_meaning',
+        ),
+      );
+      showFToast(
+        context: context,
+        title: Text(l10n.reviewSuggestionApprovedToast),
+        variant: FToastVariant.primary,
+      );
+      await _refreshDetailAfterDecision(ref, wordId);
+    },
   );
-  await _refreshDetailAfterDecision(ref, wordId);
 }
 
 Future<void> _rejectInPlace(
@@ -390,6 +461,7 @@ Future<void> _rejectInPlace(
 ) async {
   final comment = await showRejectReasonSheet(context);
   if (comment == null || !context.mounted) return;
+  final l10n = AppLocalizations.of(context);
   final connection = await ref
       .read(reviewRepositoryProvider)
       .list(status: 'pending', wordId: wordId, limit: 20);
@@ -401,15 +473,33 @@ Future<void> _rejectInPlace(
       variant: FToastVariant.destructive,
     );
     return null;
-  }, (page) => page.items.firstOrNull?.id);
-  if (pendingId == null) return;
+  }, (page) => pickPendingWord(page.items, wordId)?.id);
+  if (pendingId == null) {
+    showFToast(
+      context: context,
+      title: Text(l10n.reviewPendingNotFound),
+    );
+    return;
+  }
+  final errorSeqBefore = ref.read(reviewSubmitQueueProvider).errorSeq;
   final queue = ref.read(reviewSubmitQueueProvider.notifier);
   queue.enqueueReject(pendingId, comment: comment);
   await queue.waitUntilDone(pendingId);
   if (!context.mounted) return;
+  final queueState = ref.read(reviewSubmitQueueProvider);
+  if (queueState.failedContributionId == pendingId ||
+      (queueState.errorSeq > errorSeqBefore &&
+          queueState.errorMessage != null)) {
+    showFToast(
+      context: context,
+      title: Text(queueState.errorMessage ?? l10n.reviewRepoDecisionSaveFailed),
+      variant: FToastVariant.destructive,
+    );
+    return;
+  }
   showFToast(
     context: context,
-    title: Text(AppLocalizations.of(context).reviewSuggestionRejectedToast),
+    title: Text(l10n.reviewSuggestionRejectedToast),
     variant: FToastVariant.primary,
   );
   await _refreshDetailAfterDecision(ref, wordId);
@@ -1805,7 +1895,12 @@ class _MeaningBlock extends ConsumerWidget {
                       ref.watch(authStatusProvider).value?.role,
                     ),
                 onReview: () => _openWordReview(context, ref, wordId),
-                onApprove: () => _approveInPlace(context, ref, wordId),
+                onApprove: () => _approveInPlace(
+                  context,
+                  ref,
+                  wordId,
+                  meaningId: meaning.id,
+                ),
                 onReject: () => _rejectInPlace(context, ref, wordId),
               ),
               IconButton(

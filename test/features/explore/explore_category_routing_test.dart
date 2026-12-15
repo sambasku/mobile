@@ -66,9 +66,9 @@ void main() {
   ) async {
     await pump(tester, 'hiburan');
 
-    // Hub Permainan: Petakate. Pantun sudah kategori Eksplorasi sendiri.
+    // Hub Permainan: Tujuman. Pantun sudah kategori Eksplorasi sendiri.
     expect(find.text('Permainan'), findsWidgets);
-    expect(find.text('Petakate'), findsOneWidget);
+    expect(find.text('Tujuman'), findsOneWidget);
     expect(find.text('Pantun'), findsNothing);
   });
 }
