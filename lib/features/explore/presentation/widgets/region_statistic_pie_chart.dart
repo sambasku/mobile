@@ -3,7 +3,6 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/utils/format_number.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/statistic_ast.dart';
 import 'region_statistic_chart_chrome.dart';
