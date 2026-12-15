@@ -201,16 +201,17 @@ void main() {
     );
     await tester.pump();
 
-    final ring = tester.widget<DecoratedBox>(
-      find
-          .ancestor(
-            of: find.byType(UserAvatar),
-            matching: find.byType(DecoratedBox),
-          )
-          .first,
-    );
-    final border = (ring.decoration as BoxDecoration).border! as Border;
-    expect(border.top.width, 2.5);
+    final ring = tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byKey(JinyeCircleRingFrame.frameKey),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .map((paint) => paint.painter)
+        .whereType<JinyeCircleRingPainter>()
+        .single;
+    expect(ring.strokeWidth, 2.5);
     expect(
       find.byKey(JinyeCircleStrip.onlinePresenceBadgeKey),
       findsOneWidget,
