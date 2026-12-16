@@ -220,10 +220,10 @@ void main() {
     expect(tf.controller!.text, '## Sejarah\n\n**Sambas** kaya budaya.');
   });
 
-  testWidgets('discarding edits in MarkdownEditorPage reverts field and draft', (
+  testWidgets('keluar dari MarkdownEditorPage lewat Back menyimpan draf', (
     tester,
   ) async {
-    const key = 'test:markdown:discard';
+    const key = 'test:markdown:exit-save';
     final hostKey = GlobalKey<_DraftFormHostState>();
     await tester.pumpWidget(
       _app(_DraftFormHost(key: hostKey, draftKeyId: key)),
@@ -237,13 +237,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
 
-    // Tap tombol kembali -> pilih Keluar tanpa simpan.
+    // Tap tombol kembali -> pilih Keluar dan simpan draf.
     await tester.tap(find.byType(FHeaderAction).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keluar tanpa simpan'));
+    await tester.tap(find.text('Keluar dan simpan draf'));
     await tester.pumpAndSettle();
 
-    expect(hostKey.currentState!.currentDesc, isEmpty);
+    expect(hostKey.currentState!.currentDesc, 'Ketikan sementara');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
 
@@ -251,7 +251,7 @@ void main() {
     final saved = await tester.runAsync(
       () => LocalFormDraftStore.instance.load(key),
     );
-    expect(saved, isNull);
+    expect(saved?['desc'], 'Ketikan sementara');
   });
 
   testWidgets('large markdown draft offloads, hydrates, and clears on reset', (

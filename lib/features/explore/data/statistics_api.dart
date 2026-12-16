@@ -31,6 +31,14 @@ class StatisticsApi {
     return StatisticDetail.parse(data);
   }
 
+  /// Beacon view internal (mobile#498): unik per pembaca per hari + total buka.
+  Future<void> recordView(String slug) async {
+    await _dio.post<dynamic>(
+      '$listPath/${Uri.encodeComponent(slug)}/view',
+      options: Options(sendTimeout: const Duration(seconds: 5)),
+    );
+  }
+
   static Map<String, dynamic> _dataMap(Object? body) {
     if (body is! Map) {
       throw StateError('Body statistics API bukan object');

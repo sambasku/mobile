@@ -65,7 +65,7 @@ SambaskuMarkdownStrings appMarkdownStrings(AppLocalizations l10n) =>
       editorExitConfirmTitle: l10n.mdEditorExitConfirmTitle,
       editorExitConfirmBody: l10n.mdEditorExitConfirmBody,
       editorExitSave: l10n.mdEditorExitSave,
-      editorExitDiscard: l10n.mdEditorExitDiscard,
+      editorExitStay: l10n.mdEditorExitStay,
       commonCancel: l10n.commonCancel,
       commonPaste: l10n.commonPaste,
       commonClipboardEmpty: l10n.commonClipboardEmpty,

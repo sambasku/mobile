@@ -17215,29 +17215,29 @@ abstract class AppLocalizations {
   /// **'Ulangi'**
   String get mdEditorRedo;
 
-  /// Judul sheet saat user keluar editor Markdown dengan draf belum disimpan
+  /// Judul sheet saat user keluar editor Markdown dengan perubahan belum disimpan
   ///
   /// In id, this message translates to:
-  /// **'Simpan perubahan dulu?'**
+  /// **'Keluar dari editor?'**
   String get mdEditorExitConfirmTitle;
 
   /// Isi sheet konfirmasi keluar editor Markdown
   ///
   /// In id, this message translates to:
-  /// **'Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.'**
+  /// **'Isi yang kamu tulis disimpan sebagai draf.'**
   String get mdEditorExitConfirmBody;
 
   /// Aksi simpan draf lalu keluar dari editor Markdown
   ///
   /// In id, this message translates to:
-  /// **'Simpan dan keluar'**
+  /// **'Keluar dan simpan draf'**
   String get mdEditorExitSave;
 
-  /// Aksi keluar editor Markdown dan buang perubahan baru
+  /// Aksi batal keluar, user tetap di editor Markdown
   ///
   /// In id, this message translates to:
-  /// **'Keluar tanpa simpan'**
-  String get mdEditorExitDiscard;
+  /// **'Tetap di editor'**
+  String get mdEditorExitStay;
 
   /// No description provided for @exploreCategoryKomunitas.
   ///

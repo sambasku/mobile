@@ -63,10 +63,26 @@ class _RegionStatisticDetailPageState
   ];
 
   @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(() {
+      if (mounted) unawaited(_recordView());
+    });
+  }
+
+  /// Beacon view internal (mobile#498), best-effort.
+  Future<void> _recordView() async {
+    try {
+      await ref.read(statisticsApiProvider).recordView(widget.statSlug);
+    } catch (_) {}
+  }
+
+  @override
   void didUpdateWidget(covariant RegionStatisticDetailPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.kecSlug != widget.kecSlug ||
         oldWidget.statSlug != widget.statSlug) {
+      unawaited(_recordView());
       _compareRegions.clear();
       _loggedChart = false;
       _viewChartType = null;

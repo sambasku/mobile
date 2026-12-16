@@ -9601,17 +9601,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get mdEditorRedo => 'Ulangi';
 
   @override
-  String get mdEditorExitConfirmTitle => 'Simpan perubahan dulu?';
+  String get mdEditorExitConfirmTitle => 'Keluar dari editor?';
 
   @override
   String get mdEditorExitConfirmBody =>
-      'Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.';
+      'Isi yang kamu tulis disimpan sebagai draf.';
 
   @override
-  String get mdEditorExitSave => 'Simpan dan keluar';
+  String get mdEditorExitSave => 'Keluar dan simpan draf';
 
   @override
-  String get mdEditorExitDiscard => 'Keluar tanpa simpan';
+  String get mdEditorExitStay => 'Tetap di editor';
 
   @override
   String get exploreCategoryKomunitas => 'Komunitas';
@@ -27757,17 +27757,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get mdEditorRedo => 'Ulangi';
 
   @override
-  String get mdEditorExitConfirmTitle => 'Simpan perubahan dulu?';
+  String get mdEditorExitConfirmTitle => 'Keluar dari editor?';
 
   @override
   String get mdEditorExitConfirmBody =>
-      'Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.';
+      'Isi yang kamu tulis disimpan sebagai draf.';
 
   @override
-  String get mdEditorExitSave => 'Simpan dan keluar';
+  String get mdEditorExitSave => 'Keluar dan simpan draf';
 
   @override
-  String get mdEditorExitDiscard => 'Keluar tanpa simpan';
+  String get mdEditorExitStay => 'Tetap di editor';
 
   @override
   String get exploreCategoryKomunitas => 'Komunitas';
