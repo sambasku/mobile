@@ -7,6 +7,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/header_action_icon.dart';
 import '../../../../core/widgets/notification_header_action.dart';
+import '../../../../core/widgets/shell_orientation.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../contribution/presentation/utils/open_verifier_contribute.dart';
 import '../../../dictionary/presentation/widgets/action_chips_row.dart';
@@ -58,13 +59,16 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     final l10n = AppLocalizations.of(context);
     final role = ref.watch(authStatusProvider).value?.role;
     final isVerifier = role == 'admin' || role == 'root' || role == 'reviewer';
+    final landscape = isLandscapeOf(context);
 
     return Column(
       children: [
         Padding(
           padding: _hPad,
           child: FHeader(
-            title: const BrandWordmark(),
+            // Landscape: wordmark + lonceng ada di header sidebar shell,
+            // sisa action khusus tab ini.
+            title: landscape ? const SizedBox.shrink() : const BrandWordmark(),
             suffixes: [
               if (isVerifier)
                 FHeaderAction(
@@ -82,7 +86,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
                 ),
                 onPress: _refresh,
               ),
-              const NotificationHeaderAction(),
+              if (!landscape) const NotificationHeaderAction(),
             ],
           ),
         ),

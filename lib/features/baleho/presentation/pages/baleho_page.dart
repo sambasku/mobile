@@ -12,6 +12,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/header_action_icon.dart';
 import '../../../../core/widgets/notification_header_action.dart';
+import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/auth_router.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -52,9 +53,7 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
     Future<void>.microtask(() {
       if (!mounted) return;
       unawaited(AnalyticsService.instance.logBalehoOpen());
-      unawaited(
-        AnalyticsService.instance.logLeaderboardView(source: 'baleho'),
-      );
+      unawaited(AnalyticsService.instance.logLeaderboardView(source: 'baleho'));
     });
   }
 
@@ -313,6 +312,7 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
     final l10n = AppLocalizations.of(context);
     final theme = FTheme.of(context);
     final slideLabels = [l10n.balehoPromoSlide, l10n.balehoInternalSlide];
+    final landscape = isLandscapeOf(context);
 
     ref.listen(balehoBoardProvider(1), (_, next) {
       next.whenData(_recordImpressions);
@@ -325,31 +325,36 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
       children: [
         // Horizontal 12 sama Home/Explore/Activity: FHeader tema juga pad 12,
         // tanpa ini lonceng Baleho lebih ke tepi (loncat saat ganti tab).
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: FHeader(
-            title: const BrandWordmark(),
-            suffixes: [
-              if (BalehoRouter.bookingAvailable)
-                FHeaderAction(
-                  icon: const Icon(
-                    FLucideIcons.clipboardList,
-                    size: kHeaderActionIconSize,
+        // Landscape: wordmark + lonceng ada di header sidebar shell; header
+        // halaman hanya untuk action khusus tab (riwayat booking).
+        if (!landscape || BalehoRouter.bookingAvailable)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: FHeader(
+              title: landscape
+                  ? const SizedBox.shrink()
+                  : const BrandWordmark(),
+              suffixes: [
+                if (BalehoRouter.bookingAvailable)
+                  FHeaderAction(
+                    icon: const Icon(
+                      FLucideIcons.clipboardList,
+                      size: kHeaderActionIconSize,
+                    ),
+                    onPress: () {
+                      final authed =
+                          ref.read(authStatusProvider).value?.isAuth ?? false;
+                      if (!authed) {
+                        context.push(AuthRouter.login.path);
+                        return;
+                      }
+                      context.push(BalehoRouter.history.path);
+                    },
                   ),
-                  onPress: () {
-                    final authed =
-                        ref.read(authStatusProvider).value?.isAuth ?? false;
-                    if (!authed) {
-                      context.push(AuthRouter.login.path);
-                      return;
-                    }
-                    context.push(BalehoRouter.history.path);
-                  },
-                ),
-              const NotificationHeaderAction(),
-            ],
+                if (!landscape) const NotificationHeaderAction(),
+              ],
+            ),
           ),
-        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
           child: SizedBox(

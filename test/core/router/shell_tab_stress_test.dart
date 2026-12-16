@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,8 @@ import 'package:sambasku_mobile/app.dart';
 import 'package:sambasku_mobile/core/router/app_router.dart';
 import 'package:sambasku_mobile/core/services/analytics_service.dart';
 import 'package:sambasku_mobile/core/theme/forui_palette_controller.dart';
+import 'package:sambasku_mobile/core/widgets/brand_logo.dart';
+import 'package:sambasku_mobile/core/widgets/notification_header_action.dart';
 import 'package:sambasku_mobile/core/theme/theme_mode_controller.dart';
 import 'package:sambasku_mobile/features/onboarding/data/onboarding_prefs.dart';
 import 'package:sambasku_mobile/features/search_miss/domain/entities/search_miss.dart';
@@ -53,9 +57,8 @@ class _EmptyLatestUseCase extends ListLatestWordsUseCase {
   @override
   Future<Either<DictionaryFailure, WordSearchPage>> call(
     ListLatestWordsParams params,
-  ) async => const Right(
-    WordSearchPage(items: [], nextCursor: null, hasMore: false),
-  );
+  ) async =>
+      const Right(WordSearchPage(items: [], nextCursor: null, hasMore: false));
 }
 
 class _EmptyLatestRepository implements DictionaryRepository {
@@ -66,9 +69,8 @@ class _EmptyLatestRepository implements DictionaryRepository {
     required int limit,
     String? cursor,
     bool forceRefresh = false,
-  }) async => const Right(
-    WordSearchPage(items: [], nextCursor: null, hasMore: false),
-  );
+  }) async =>
+      const Right(WordSearchPage(items: [], nextCursor: null, hasMore: false));
 
   @override
   Future<Either<DictionaryFailure, WordSearchPage>> listWords({
@@ -82,8 +84,8 @@ class _EmptyLatestRepository implements DictionaryRepository {
   }) async => throw UnimplementedError();
 
   @override
-  Future<Either<DictionaryFailure, List<WordCategory>>> listCategories() async =>
-      const Right(<WordCategory>[]);
+  Future<Either<DictionaryFailure, List<WordCategory>>>
+  listCategories() async => const Right(<WordCategory>[]);
 
   @override
   Future<Either<DictionaryFailure, WordDetail>> getWordById(
@@ -137,13 +139,17 @@ void main() {
   tearDown(AnalyticsService.debugReset);
 
   Finder tabItem(String label) => find.descendant(
-        of: find.byType(FBottomNavigationBar),
-        matching: find.text(label),
-      );
+    of: find.byType(FBottomNavigationBar),
+    matching: find.text(label),
+  );
 
   testWidgets('stress: rotasi tab, menu kontribusi, race - shell tetap hidup', (
     tester,
   ) async {
+    // Default surface test 800x600 = landscape (sidebar); stress ini bottom nav.
+    tester.view.physicalSize = const Size(600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     await ThemeModeController.preload();
     await ForuiPaletteController.preload();
@@ -153,8 +159,9 @@ void main() {
           ...testHomeTabProviderOverrides,
           testStubDioProviderOverride,
           noopAppEngagementCoordinatorOverride,
-          listSearchMissesUseCaseProvider
-              .overrideWithValue(const _FakeListSearchMissesUseCase()),
+          listSearchMissesUseCaseProvider.overrideWithValue(
+            const _FakeListSearchMissesUseCase(),
+          ),
           wordOfDayProvider.overrideWith((ref) async => null),
           listLatestWordsUseCaseProvider.overrideWithValue(
             _EmptyLatestUseCase(),
@@ -181,6 +188,7 @@ void main() {
           .route;
       return route is GoRoute ? route.path : '?';
     }
+
     // Bounded pump (bukan pumpAndSettle): skeleton guest deck berdenyut
     // terus saat halaman current.
     Future<void> settle() async {
@@ -261,6 +269,53 @@ void main() {
     // 4. Setelah semua stress, tab tetap responsif.
     await tester.tap(tabItem('Kontribusi'));
     await settle();
+    expect(path(), '/action');
+  });
+
+  testWidgets('landscape: sidebar kiri ganti bottom nav, tab tetap jalan', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    await ThemeModeController.preload();
+    await ForuiPaletteController.preload();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...testHomeTabProviderOverrides,
+          testStubDioProviderOverride,
+          noopAppEngagementCoordinatorOverride,
+          listSearchMissesUseCaseProvider.overrideWithValue(
+            const _FakeListSearchMissesUseCase(),
+          ),
+          wordOfDayProvider.overrideWith((ref) async => null),
+          listLatestWordsUseCaseProvider.overrideWithValue(
+            _EmptyLatestUseCase(),
+          ),
+          contributionGuideUnreadProvider.overrideWith((ref) async => false),
+        ],
+        child: const App(),
+      ),
+    );
+    await pumpPastSplash(tester);
+
+    expect(find.byType(FSidebar), findsOneWidget);
+    expect(find.byType(FBottomNavigationBar), findsNothing);
+    // Logo + lonceng hanya di header sidebar, header halaman tidak mengulang.
+    expect(find.byType(BrandWordmark), findsOneWidget);
+    expect(find.byType(NotificationHeaderAction), findsOneWidget);
+
+    String path() =>
+        AppRouter.router.routerDelegate.currentConfiguration.uri.path;
+    final item = find.descendant(
+      of: find.byType(FSidebar),
+      matching: find.text('Kontribusi'),
+    );
+    await tester.tap(item);
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump(const Duration(milliseconds: 120));
     expect(path(), '/action');
   });
 }

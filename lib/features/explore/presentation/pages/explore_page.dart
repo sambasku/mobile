@@ -13,6 +13,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/notification_header_action.dart';
+import '../../../../core/widgets/shell_orientation.dart';
 import '../../../encyclopedia/encyclopedia_router.dart';
 import '../../../report_bug/report_bug_router.dart';
 import '../../domain/explore_category.dart';
@@ -69,13 +70,15 @@ class ExplorePage extends HookConsumerWidget {
 
     return Column(
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: _contentPadH),
-          child: FHeader(
-            title: BrandWordmark(),
-            suffixes: [NotificationHeaderAction()],
+        // Landscape: wordmark + lonceng ada di header sidebar shell.
+        if (!isLandscapeOf(context))
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: _contentPadH),
+            child: FHeader(
+              title: BrandWordmark(),
+              suffixes: [NotificationHeaderAction()],
+            ),
           ),
-        ),
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
