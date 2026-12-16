@@ -10771,6 +10771,12 @@ abstract class AppLocalizations {
   /// **'Lagi ramai'**
   String get feedReasonGeneric;
 
+  /// Alasan item Rekomendasi: acara dengan banyak yang berencana hadir
+  ///
+  /// In id, this message translates to:
+  /// **'Banyak yang mau datang'**
+  String get feedReasonGoing;
+
   /// Alasan item Rekomendasi: banyak dicari belakangan
   ///
   /// In id, this message translates to:

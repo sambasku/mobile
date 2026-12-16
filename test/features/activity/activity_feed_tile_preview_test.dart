@@ -114,6 +114,23 @@ void main() {
     expect(find.textContaining('tahun'), findsNothing);
   });
 
+  testWidgets('acara trending: alasan going + nama acara', (tester) async {
+    const item = FeedActivityItem(
+      id: 'fyp_event:01',
+      kind: FeedActivityKind.event,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: 'Banyak yang berencana hadir',
+      subtitle: 'Hajatan Kampung',
+      target: FeedActivityTarget(type: 'event', id: 'hajatan'),
+      reason: 'trending_going',
+    );
+
+    await _pump(tester, item);
+
+    expect(find.text('Banyak yang mau datang'), findsOneWidget);
+    expect(find.text('Hajatan Kampung'), findsOneWidget);
+  });
+
   testWidgets('menampilkan thumbnail bila previewImageUrl ada', (tester) async {
     const item = FeedActivityItem(
       id: 'word_image:01',

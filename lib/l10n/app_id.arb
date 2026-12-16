@@ -4586,6 +4586,10 @@
   "@feedReasonGeneric": {
     "description": "Alasan item Rekomendasi: cadangan untuk alasan trending yang belum dikenal app"
   },
+  "feedReasonGoing": "Banyak yang mau datang",
+  "@feedReasonGoing": {
+    "description": "Alasan item Rekomendasi: acara dengan banyak yang berencana hadir"
+  },
   "feedReasonSearched": "Lagi ramai dicari",
   "@feedReasonSearched": {
     "description": "Alasan item Rekomendasi: banyak dicari belakangan"
