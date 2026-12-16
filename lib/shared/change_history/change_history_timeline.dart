@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
@@ -100,6 +101,9 @@ class ChangeHistoryTimeline extends ConsumerWidget {
 }
 
 const _maxInlineFields = 3;
+
+/// Baris teks diff saat ringkas.
+const _collapsedLines = 5;
 
 class _TimelineRow extends StatefulWidget {
   const _TimelineRow({
@@ -286,7 +290,6 @@ class _Rail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final ink = theme.colors.foreground;
     return SizedBox(
       width: _dot,
       child: Stack(
@@ -298,19 +301,22 @@ class _Rail extends StatelessWidget {
               bottom: isLast ? null : 0,
               height: isLast ? _top + _dot / 2 : null,
               width: 2,
-              child: ColoredBox(color: ink),
+              child: ColoredBox(color: theme.colors.border),
             ),
           Padding(
             padding: const EdgeInsets.only(top: _top),
             child: DecoratedBox(
-              decoration: BoxDecoration(shape: BoxShape.circle, color: ink),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.colors.primary,
+              ),
               child: SizedBox(
                 width: _dot,
                 height: _dot,
                 child: Icon(
                   FLucideIcons.check,
                   size: 13,
-                  color: theme.colors.background,
+                  color: theme.colors.primaryForeground,
                 ),
               ),
             ),
@@ -352,6 +358,9 @@ class _FieldDiff extends StatefulWidget {
 class _FieldDiffState extends State<_FieldDiff> {
   bool _textExpanded = false;
 
+  /// Blok teks (0 tunggal, 1 sebelum, 2 sesudah) yang terpotong saat ringkas.
+  final _clamped = <int>{};
+
   _DiffMode _resolveMode() {
     final field = widget.field;
     if (widget.entry.isDuplicateVote || field.changeKind == 'media_updated') {
@@ -377,152 +386,140 @@ class _FieldDiffState extends State<_FieldDiff> {
     final oldValue = field.oldValue;
     final newValue = field.newValue;
 
-    final totalLen = (oldValue?.length ?? 0) + (newValue?.length ?? 0);
-    final isLong = totalLen > 200;
-    final maxLines = _textExpanded ? null : 5;
-    final overflow = _textExpanded
-        ? TextOverflow.visible
-        : TextOverflow.ellipsis;
+    final bodyStyle = theme.typography.body.sm;
+    final mutedStyle = bodyStyle.copyWith(color: theme.colors.mutedForeground);
+    // Satu blok teks (single/added/removed) atau dua blok (Sebelum/Sesudah).
+    InlineSpan? only;
+    InlineSpan? before;
+    InlineSpan? after;
+    if ((mode == _DiffMode.single || mode == _DiffMode.added) &&
+        newValue != null) {
+      only = TextSpan(text: newValue, style: bodyStyle);
+    } else if (mode == _DiffMode.removed && oldValue != null) {
+      only = TextSpan(
+        text: oldValue,
+        style: mutedStyle.copyWith(decoration: TextDecoration.lineThrough),
+      );
+    } else if (oldValue != null && newValue != null) {
+      before = _diffSpan(
+        context,
+        text: oldValue,
+        other: newValue,
+        isBefore: true,
+      );
+      after = _diffSpan(
+        context,
+        text: newValue,
+        other: oldValue,
+        isBefore: false,
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: theme.colors.secondary.withValues(alpha: 0.45),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: theme.colors.border.withValues(alpha: 0.8),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Text(
-                      field.label,
-                      style: theme.typography.body.xs.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: theme.colors.foreground,
+      child: FCard(
+        // Tombol hanya muncul kalau teks benar-benar terpotong saat ringkas,
+        // jadi "Selengkapnya"/"Ringkas" selalu mengubah tampilan (#501).
+        child: Builder(
+          builder: (context) {
+            final isLong = _clamped.isNotEmpty;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        field.label,
+                        style: theme.typography.body.xs.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: theme.colors.foreground,
+                        ),
                       ),
                     ),
-                  ),
-                  if (mode == _DiffMode.added)
-                    _DiffTag(
-                      label: l10n.historyBadgeAdded,
-                      color: theme.colors.primary,
-                    )
-                  else if (mode == _DiffMode.removed)
-                    _DiffTag(
-                      label: l10n.historyBadgeRemoved,
-                      color: theme.colors.destructive,
-                    ),
-                ],
-              ),
-              if (field.context != null) ...[
-                const Gap(2),
-                Text(
-                  field.context!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.body.xs.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
+                    if (mode == _DiffMode.added)
+                      FBadge(child: Text(l10n.historyBadgeAdded))
+                    else if (mode == _DiffMode.removed)
+                      FBadge(
+                        variant: FBadgeVariant.destructive,
+                        child: Text(l10n.historyBadgeRemoved),
+                      ),
+                  ],
                 ),
-              ],
-              const Gap(6),
-              if (mode == _DiffMode.single && newValue != null)
-                Text(
-                  newValue,
-                  maxLines: maxLines,
-                  overflow: overflow,
-                  style: theme.typography.body.sm,
-                )
-              else if (mode == _DiffMode.added && newValue != null)
-                Text(
-                  newValue,
-                  maxLines: maxLines,
-                  overflow: overflow,
-                  style: theme.typography.body.sm,
-                )
-              else if (mode == _DiffMode.removed && oldValue != null)
-                Text(
-                  oldValue,
-                  maxLines: maxLines,
-                  overflow: overflow,
-                  style: theme.typography.body.sm.copyWith(
-                    color: theme.colors.mutedForeground,
-                    decoration: TextDecoration.lineThrough,
-                  ),
-                )
-              else if (oldValue != null && newValue != null) ...[
-                _DiffSideBlock(
-                  label: l10n.historyLabelBefore,
-                  accentColor: theme.colors.destructive,
-                  child: _buildDiffText(
-                    context: context,
-                    text: oldValue,
-                    other: newValue,
-                    isBefore: true,
-                    maxLines: maxLines,
-                    overflow: overflow,
-                  ),
-                ),
-                const Gap(6),
-                _DiffSideBlock(
-                  label: l10n.historyLabelAfter,
-                  accentColor: theme.colors.primary,
-                  child: _buildDiffText(
-                    context: context,
-                    text: newValue,
-                    other: oldValue,
-                    isBefore: false,
-                    maxLines: maxLines,
-                    overflow: overflow,
-                  ),
-                ),
-              ],
-              if (isLong) ...[
-                const Gap(4),
-                GestureDetector(
-                  onTap: () => setState(() => _textExpanded = !_textExpanded),
-                  child: Text(
-                    _textExpanded
-                        ? l10n.historyCollapseText
-                        : l10n.historyExpandText,
+                if (field.context != null) ...[
+                  const Gap(2),
+                  Text(
+                    field.context!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.typography.body.xs.copyWith(
-                      color: theme.colors.primary,
-                      fontWeight: FontWeight.w600,
+                      color: theme.colors.mutedForeground,
                     ),
                   ),
-                ),
+                ],
+                const Gap(6),
+                if (only != null)
+                  _ClampedText(
+                    span: only,
+                    expanded: _textExpanded,
+                    onClamped: (v) => _setClamped(0, v),
+                  )
+                else if (before != null && after != null) ...[
+                  _DiffSideBlock(
+                    label: l10n.historyLabelBefore,
+                    accentColor: theme.colors.destructive,
+                    child: _ClampedText(
+                      span: before,
+                      expanded: _textExpanded,
+                      onClamped: (v) => _setClamped(1, v),
+                    ),
+                  ),
+                  const Gap(6),
+                  _DiffSideBlock(
+                    label: l10n.historyLabelAfter,
+                    accentColor: theme.colors.primary,
+                    child: _ClampedText(
+                      span: after,
+                      expanded: _textExpanded,
+                      onClamped: (v) => _setClamped(2, v),
+                    ),
+                  ),
+                ],
+                if (isLong) ...[
+                  const Gap(4),
+                  FButton(
+                    variant: FButtonVariant.ghost,
+                    size: FButtonSizeVariant.sm,
+                    onPress: () =>
+                        setState(() => _textExpanded = !_textExpanded),
+                    child: Text(
+                      _textExpanded
+                          ? l10n.historyCollapseText
+                          : l10n.historyExpandText,
+                    ),
+                  ),
+                ],
               ],
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildDiffText({
-    required BuildContext context,
+  /// Teks Sebelum/Sesudah; teks panjang diberi highlight kata yang beda.
+  InlineSpan _diffSpan(
+    BuildContext context, {
     required String text,
     required String other,
     required bool isBefore,
-    required int? maxLines,
-    required TextOverflow overflow,
   }) {
     final theme = context.theme;
     final useWordDiff = text.length > 60 || other.length > 60;
     if (!useWordDiff) {
-      return Text(
-        text,
-        maxLines: maxLines,
-        overflow: overflow,
+      return TextSpan(
+        text: text,
         style: isBefore
             ? theme.typography.body.sm.copyWith(
                 color: theme.colors.mutedForeground,
@@ -532,60 +529,86 @@ class _FieldDiffState extends State<_FieldDiff> {
       );
     }
 
-    final spans = _buildWordDiffSpans(
-      oldText: isBefore ? text : other,
-      newText: isBefore ? other : text,
-      isBefore: isBefore,
-      baseStyle: isBefore
-          ? theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            )
-          : theme.typography.body.sm,
-      highlightStyle: isBefore
-          ? theme.typography.body.sm.copyWith(
-              color: theme.colors.destructive,
-              backgroundColor: theme.colors.destructive.withValues(alpha: 0.12),
-              decoration: TextDecoration.lineThrough,
-            )
-          : theme.typography.body.sm.copyWith(
-              fontWeight: FontWeight.w600,
-              backgroundColor: theme.colors.primary.withValues(alpha: 0.14),
-            ),
+    return TextSpan(
+      children: _buildWordDiffSpans(
+        oldText: isBefore ? text : other,
+        newText: isBefore ? other : text,
+        isBefore: isBefore,
+        baseStyle: isBefore
+            ? theme.typography.body.sm.copyWith(
+                color: theme.colors.mutedForeground,
+              )
+            : theme.typography.body.sm,
+        highlightStyle: isBefore
+            ? theme.typography.body.sm.copyWith(
+                color: theme.colors.destructive,
+                backgroundColor: theme.colors.destructive.withValues(
+                  alpha: 0.12,
+                ),
+                decoration: TextDecoration.lineThrough,
+              )
+            : theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w600,
+                backgroundColor: theme.colors.primary.withValues(alpha: 0.14),
+              ),
+      ),
     );
+  }
 
-    return Text.rich(
-      TextSpan(children: spans),
-      maxLines: maxLines,
-      overflow: overflow,
-    );
+  void _setClamped(int block, bool clamped) {
+    if (clamped ? _clamped.add(block) : _clamped.remove(block)) {
+      setState(() {});
+    }
   }
 }
 
-class _DiffTag extends StatelessWidget {
-  const _DiffTag({required this.label, required this.color});
+/// Teks maksimal [_collapsedLines] baris saat ringkas; melapor ke induk kalau
+/// benar-benar terpotong supaya tombol "Selengkapnya" tidak muncul sia-sia.
+class _ClampedText extends StatefulWidget {
+  const _ClampedText({
+    required this.span,
+    required this.expanded,
+    required this.onClamped,
+  });
 
-  final String label;
-  final Color color;
+  final InlineSpan span;
+  final bool expanded;
+  final ValueChanged<bool> onClamped;
 
   @override
+  State<_ClampedText> createState() => _ClampedTextState();
+}
+
+class _ClampedTextState extends State<_ClampedText> {
+  @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: Text(
-          label,
-          style: theme.typography.body.xs.copyWith(
-            color: color,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
+    if (!widget.expanded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _report());
+    }
+    return Text.rich(
+      widget.span,
+      maxLines: widget.expanded ? null : _collapsedLines,
+      overflow: widget.expanded ? TextOverflow.visible : TextOverflow.ellipsis,
     );
+  }
+
+  void _report() {
+    if (!mounted) return;
+    RenderParagraph? paragraph;
+    void find(RenderObject o) {
+      if (paragraph != null) return;
+      if (o is RenderParagraph) {
+        paragraph = o;
+      } else {
+        o.visitChildren(find);
+      }
+    }
+
+    final root = context.findRenderObject();
+    if (root == null || !root.attached) return;
+    find(root);
+    final p = paragraph;
+    if (p != null && p.hasSize) widget.onClamped(p.didExceedMaxLines);
   }
 }
 
@@ -605,12 +628,7 @@ class _DiffSideBlock extends StatelessWidget {
     final theme = context.theme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(
-            color: accentColor.withValues(alpha: 0.55),
-            width: 2.5,
-          ),
-        ),
+        border: Border(left: BorderSide(color: accentColor, width: 2)),
       ),
       child: Padding(
         padding: const EdgeInsets.only(left: 8),

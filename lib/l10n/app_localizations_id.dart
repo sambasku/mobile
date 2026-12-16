@@ -6835,6 +6835,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get notificationLoginRequired => 'Masuk dulu untuk melihat notifikasi';
 
   @override
+  String notificationBellUnreadSemantics(int count) {
+    return 'Notifikasi, $count belum dibaca';
+  }
+
+  @override
   String get notificationLoadFailed => 'Gagal memuat notifikasi';
 
   @override
@@ -12141,7 +12146,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get placeFormPickType => 'Pilih kategori wisata';
 
   @override
-  String get placeFormNameDescRequired => 'Nama dan deskripsi wajib diisi.';
+  String get placeFormNameRequired => 'Nama wajib diisi.';
 
   @override
   String get placeFormEditPlaceMissing =>
@@ -12199,7 +12204,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get placeFormDescription => 'Deskripsi';
 
   @override
-  String get placeFormDescriptionHint => 'Ceritakan tempat ini';
+  String get placeFormDescriptionHint => 'Opsional - ceritakan tempat ini';
 
   @override
   String get placeFormMapHint =>
@@ -25061,6 +25066,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get notificationLoginRequired => 'Masuk dulu untuk melihat notifikasi';
 
   @override
+  String notificationBellUnreadSemantics(int count) {
+    return 'Notifikasi, $count belum dibaca';
+  }
+
+  @override
   String get notificationLoadFailed => 'Gagal memuat notifikasi';
 
   @override
@@ -30367,7 +30377,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get placeFormPickType => 'Pilih kategori wisata';
 
   @override
-  String get placeFormNameDescRequired => 'Nama dan deskripsi wajib diisi.';
+  String get placeFormNameRequired => 'Nama wajib diisi.';
 
   @override
   String get placeFormEditPlaceMissing =>
@@ -30425,7 +30435,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get placeFormDescription => 'Deskripsi';
 
   @override
-  String get placeFormDescriptionHint => 'Ceritakan tempat ini';
+  String get placeFormDescriptionHint => 'Opsional - ceritakan tempat ini';
 
   @override
   String get placeFormMapHint =>

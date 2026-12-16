@@ -224,6 +224,7 @@ static const localeChosen = 'locale_chosen';
   static const jinyeUnmute = 'jinye_unmute';
 
   static const discussionView = 'discussion_view';
+  static const discussionRepliesOpen = 'discussion_replies_open';
   static const discussionCreateOpen = 'discussion_create_open';
   static const discussionCreateSubmit = 'discussion_create_submit';
 
@@ -979,6 +980,11 @@ class AnalyticsService {
           if (discussionId != null && discussionId.isNotEmpty)
             'discussion_id': discussionId,
         },
+      );
+
+  Future<void> logDiscussionRepliesOpen({required String discussionId}) => log(
+        AnalyticsEvents.discussionRepliesOpen,
+        params: {'discussion_id': discussionId},
       );
 
   Future<void> logDiscussionCreateOpen() =>

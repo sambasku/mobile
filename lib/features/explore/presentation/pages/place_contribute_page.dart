@@ -7,8 +7,6 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
-import 'package:sambasku_markdown/sambasku_markdown.dart';
-
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -483,11 +481,8 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
 
   bool _stepOk() {
     if (_step == 0) {
-      if (_name.text.trim().isEmpty ||
-          stripMarkdownToPlainText(_desc.text).isEmpty) {
-        _validationError(
-          AppLocalizations.of(context).placeFormNameDescRequired,
-        );
+      if (_name.text.trim().isEmpty) {
+        _validationError(AppLocalizations.of(context).placeFormNameRequired);
         return false;
       }
       if (slugifyPlace(_name.text).isEmpty) {

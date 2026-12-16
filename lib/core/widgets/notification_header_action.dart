@@ -8,6 +8,7 @@ import '../../features/auth/presentation/providers/auth_status_providers.dart';
 import '../../features/notification/notification_router.dart';
 import '../../features/notification/presentation/providers/notification_providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../services/app_icon_badge.dart';
 import 'header_action_icon.dart';
 
 /// Bottom sheet CTA login untuk buka notifikasi (tamu).
@@ -39,6 +40,37 @@ Future<void> showNotificationLoginSheet(BuildContext context) async {
   }
 }
 
+/// Pill angka belum dibaca; di atas [kAppIconBadgeMax] tampil `99+` (#503).
+class UnreadBadge extends StatelessWidget {
+  const UnreadBadge({super.key, required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FTheme.of(context).colors;
+    final label = count > kAppIconBadgeMax ? '$kAppIconBadgeMax+' : '$count';
+    return Container(
+      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: colors.destructive,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: colors.destructiveForeground,
+          fontSize: 10,
+          height: 1.2,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
 /// Tombol lonceng di header tab: inbox (login) atau sheet CTA (tamu).
 class NotificationHeaderAction extends ConsumerWidget {
   const NotificationHeaderAction({super.key});
@@ -62,22 +94,13 @@ class NotificationHeaderAction extends ConsumerWidget {
           children: [
             const Icon(FLucideIcons.bell, size: kHeaderActionIconSize),
             if (showBadge)
-              Positioned(
-                top: -1,
-                right: -1,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: FTheme.of(context).colors.destructive,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
+              Positioned(top: -6, right: -8, child: UnreadBadge(count: unread)),
           ],
         ),
       ),
-      semanticsLabel: l10n.profileNotifications,
+      semanticsLabel: showBadge
+          ? l10n.notificationBellUnreadSemantics(unread)
+          : l10n.profileNotifications,
       onPress: () {
         if (!isAuth) {
           showNotificationLoginSheet(context);

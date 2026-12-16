@@ -3062,6 +3062,7 @@
   "linkedAccountsAdded": "Berhasil ditambahkan ke akun terhubung.",
   "notificationTitle": "Notifikasi",
   "notificationLoginRequired": "Masuk dulu untuk melihat notifikasi",
+  "notificationBellUnreadSemantics": "Notifikasi, {count} belum dibaca",
   "notificationLoadFailed": "Gagal memuat notifikasi",
   "notificationEmpty": "Belum ada notifikasi",
   "notificationEmptyBody": "Status usulan yang sudah direview akan muncul di sini.",
@@ -5618,7 +5619,7 @@
   "culinaryFormSentBody": "Admin akan meninjau dulu. Terima kasih sudah bantu lengkapi data kuliner Sambas.",
   "placeFormTitleCreate": "Usulkan wisata",
   "placeFormPickType": "Pilih kategori wisata",
-  "placeFormNameDescRequired": "Nama dan deskripsi wajib diisi.",
+  "placeFormNameRequired": "Nama wajib diisi.",
   "placeFormEditPlaceMissing": "Data tempat belum termuat. Tutup lalu buka usulan perubahan lagi.",
   "@placeFormEditPlaceMissing": {
     "description": "Error saat submit suntingan wisata tanpa place_id (katalog/detail belum siap)"
@@ -5636,7 +5637,7 @@
   "placeFormCategory": "Kategori",
   "placeFormPickCategory": "Pilih kategori",
   "placeFormDescription": "Deskripsi",
-  "placeFormDescriptionHint": "Ceritakan tempat ini",
+  "placeFormDescriptionHint": "Opsional - ceritakan tempat ini",
   "placeFormMapHint": "Ketuk peta untuk memilih koordinat. Opsional.",
   "placeFormContactHint": "Nomor, email, atau catatan",
   "placeFormHoursHint": "Opsional",

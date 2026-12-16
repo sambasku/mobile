@@ -21,7 +21,14 @@ void leaveDiscussionHub(
 }
 
 /// `canPop` aman untuk `build` / [PopScope] (tanpa throw di widget test).
+///
+/// Prioritas [ModalRoute.canPop]: reaktif (widget ikut rebuild saat stack
+/// berubah) dan hanya menghitung route hub sendiri. `router.canPop()` bisa
+/// basi / ikut true karena sheet atau halaman detail di atas hub, sehingga
+/// [PopScope] salah (swipe-back mati atau back keluar app, #504).
 bool discussionHubCanPop(BuildContext context) {
+  final route = ModalRoute.of(context);
+  if (route != null) return route.canPop;
   final router = GoRouter.maybeOf(context);
   if (router != null) return router.canPop();
   return Navigator.maybeOf(context)?.canPop() ?? false;

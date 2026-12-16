@@ -35,8 +35,7 @@ class _RegionStatisticsSectionState
     final theme = context.theme;
     final listAsync = ref.watch(enabledStatisticsProvider);
 
-    Future<void> refresh() =>
-        ref.refresh(enabledStatisticsProvider.future);
+    Future<void> refresh() => ref.refresh(enabledStatisticsProvider.future);
 
     return RefreshIndicator(
       onRefresh: refresh,
@@ -128,15 +127,11 @@ class _StatisticListTile extends StatelessWidget with FTileMixin {
     final hasLogo = logo != null && logo.isNotEmpty;
 
     return FTile(
-      // Baris 1: logo/ikon + nama provider. Baris 2: judul dataset (max 3).
-      title: Text(
+      // Logo/ikon + judul dataset (max 2 baris) + provider (max 1 baris).
+      title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Text(
         item.provider.name,
         maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(
-        title,
-        maxLines: 3,
         overflow: TextOverflow.ellipsis,
         style: theme.typography.body.xs.copyWith(
           color: theme.colors.mutedForeground,
@@ -149,14 +144,11 @@ class _StatisticListTile extends StatelessWidget with FTileMixin {
               borderRadius: 8,
               showBorder: false,
             )
-          : Icon(
-              switch (item.chartType) {
-                'pie' => FLucideIcons.chartPie,
-                'bar_horizontal' || 'bar_vertical' => FLucideIcons.chartColumn,
-                _ => FLucideIcons.chartLine,
-              },
-              color: theme.colors.primary,
-            ),
+          : Icon(switch (item.chartType) {
+              'pie' => FLucideIcons.chartPie,
+              'bar_horizontal' || 'bar_vertical' => FLucideIcons.chartColumn,
+              _ => FLucideIcons.chartLine,
+            }, color: theme.colors.primary),
       suffix: const Icon(FLucideIcons.chevronRight),
       onPress: () {
         unawaited(

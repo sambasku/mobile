@@ -265,40 +265,41 @@ void main() {
     expect(find.text('Sesudah'), findsNothing);
   });
 
-  testWidgets('konteks konten dan media_updated tampil jelas tanpa Sebelum/Sesudah', (
-    tester,
-  ) async {
-    final adapter = _PagedAdapter(
-      _page([
-        _entry(
-          'e1',
-          changes: [
-            {
-              'field': 'word_class',
-              'context': 'Arti: makan bersama',
-              'display_old': 'Nomina',
-              'display_new': 'Verba',
-            },
-            {
-              'field': 'logo',
-              'label': 'Logo',
-              'change_kind': 'media_updated',
-              'display_old': '-',
-              'display_new': 'Logo diperbarui',
-            },
-          ],
-        ),
-      ]),
-      null,
-    );
-    final container = _container(adapter);
-    addTearDown(container.dispose);
-    await tester.pumpWidget(_app(container));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'konteks konten dan media_updated tampil jelas tanpa Sebelum/Sesudah',
+    (tester) async {
+      final adapter = _PagedAdapter(
+        _page([
+          _entry(
+            'e1',
+            changes: [
+              {
+                'field': 'word_class',
+                'context': 'Arti: makan bersama',
+                'display_old': 'Nomina',
+                'display_new': 'Verba',
+              },
+              {
+                'field': 'logo',
+                'label': 'Logo',
+                'change_kind': 'media_updated',
+                'display_old': '-',
+                'display_new': 'Logo diperbarui',
+              },
+            ],
+          ),
+        ]),
+        null,
+      );
+      final container = _container(adapter);
+      addTearDown(container.dispose);
+      await tester.pumpWidget(_app(container));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Arti: makan bersama'), findsOneWidget);
-    expect(find.text('Logo diperbarui'), findsOneWidget);
-  });
+      expect(find.text('Arti: makan bersama'), findsOneWidget);
+      expect(find.text('Logo diperbarui'), findsOneWidget);
+    },
+  );
 
   testWidgets('alasan kategori disembunyikan kalau diff kelas kata ada', (
     tester,
@@ -378,6 +379,77 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Field 5'), findsOneWidget);
     expect(find.text('Tampilkan lebih sedikit'), findsOneWidget);
+  });
+
+  testWidgets('Selengkapnya tidak muncul kalau teks tidak terpotong (#501)', (
+    tester,
+  ) async {
+    // Total > 200 karakter tapi tiap blok muat di 5 baris.
+    final adapter = _PagedAdapter(
+      _page([
+        _entry(
+          'e1',
+          changes: [
+            {
+              'field': 'description',
+              'label': 'Deskripsi',
+              'display_old': List.filled(30, 'lama').join(' '),
+              'display_new': List.filled(30, 'baru').join(' '),
+            },
+          ],
+        ),
+      ]),
+      null,
+    );
+    final container = _container(adapter);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(_app(container));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sebelum'), findsOneWidget);
+    expect(find.text('Selengkapnya'), findsNothing);
+  });
+
+  testWidgets('Selengkapnya/Ringkas mengubah tinggi teks yang terpotong', (
+    tester,
+  ) async {
+    final longText = List.generate(80, (i) => 'kata$i').join(' ');
+    final adapter = _PagedAdapter(
+      _page([
+        _entry(
+          'e1',
+          changes: [
+            {
+              'field': 'description',
+              'label': 'Deskripsi',
+              'display_old': 'singkat',
+              'display_new': longText,
+            },
+          ],
+        ),
+      ]),
+      null,
+    );
+    final container = _container(adapter);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(_app(container));
+    await tester.pumpAndSettle();
+
+    final textFinder = find.byWidgetPredicate(
+      (w) => w is RichText && w.text.toPlainText().contains('kata79'),
+    );
+    final collapsed = tester.getSize(textFinder).height;
+    expect(find.text('Ringkas'), findsNothing);
+
+    await tester.tap(find.text('Selengkapnya'));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(textFinder).height, greaterThan(collapsed));
+    expect(find.text('Ringkas'), findsOneWidget);
+
+    await tester.tap(find.text('Ringkas'));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(textFinder).height, collapsed);
+    expect(find.text('Selengkapnya'), findsOneWidget);
   });
 
   testWidgets('muat lebih: kirim cursor dan tambahkan baris', (tester) async {

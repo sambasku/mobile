@@ -12025,6 +12025,12 @@ abstract class AppLocalizations {
   /// **'Masuk dulu untuk melihat notifikasi'**
   String get notificationLoginRequired;
 
+  /// Semantics label lonceng header saat ada notifikasi belum dibaca (#503)
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi, {count} belum dibaca'**
+  String notificationBellUnreadSemantics(int count);
+
   /// Pesan gagal memuat notifikasi
   ///
   /// In id, this message translates to:
@@ -21571,11 +21577,11 @@ abstract class AppLocalizations {
   /// **'Pilih kategori wisata'**
   String get placeFormPickType;
 
-  /// No description provided for @placeFormNameDescRequired.
+  /// No description provided for @placeFormNameRequired.
   ///
   /// In id, this message translates to:
-  /// **'Nama dan deskripsi wajib diisi.'**
-  String get placeFormNameDescRequired;
+  /// **'Nama wajib diisi.'**
+  String get placeFormNameRequired;
 
   /// Error saat submit suntingan wisata tanpa place_id (katalog/detail belum siap)
   ///
@@ -21664,7 +21670,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormDescriptionHint.
   ///
   /// In id, this message translates to:
-  /// **'Ceritakan tempat ini'**
+  /// **'Opsional - ceritakan tempat ini'**
   String get placeFormDescriptionHint;
 
   /// No description provided for @placeFormMapHint.

@@ -113,11 +113,11 @@ EntityCommentCopy entityCommentCopy(
   };
 }
 
-Future<void> showEntityCommentsSheet(
+/// Bottom sheet komentar/balasan 88% tinggi - dipakai semua halaman detail
+/// (termasuk ruang diskusi) supaya mekanismenya seragam.
+Future<void> showCommentsSheet(
   BuildContext context, {
-  required EntityCommentTarget target,
-  required String entityId,
-  bool autofocusComposer = false,
+  required WidgetBuilder builder,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -129,17 +129,73 @@ Future<void> showEntityCommentsSheet(
       final height = (media.size.height - media.viewInsets.bottom) * 0.88;
       return Padding(
         padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-        child: SizedBox(
-          height: height,
-          child: EntityCommentsSection(
-            target: target,
-            entityId: entityId,
-            autofocusComposer: autofocusComposer,
-          ),
-        ),
+        child: SizedBox(height: height, child: builder(sheetContext)),
       );
     },
   );
+}
+
+Future<void> showEntityCommentsSheet(
+  BuildContext context, {
+  required EntityCommentTarget target,
+  required String entityId,
+  bool autofocusComposer = false,
+}) {
+  return showCommentsSheet(
+    context,
+    builder: (_) => EntityCommentsSection(
+      target: target,
+      entityId: entityId,
+      autofocusComposer: autofocusComposer,
+    ),
+  );
+}
+
+/// Handle + judul + tombol tutup di atas sheet komentar/balasan.
+class CommentsSheetHeader extends StatelessWidget {
+  const CommentsSheetHeader({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Container(
+            width: 36,
+            height: 4,
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: theme.colors.mutedForeground,
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class EntityCommentEntryBar extends ConsumerWidget {
@@ -154,23 +210,40 @@ class EntityCommentEntryBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = context.theme;
     final l10n = AppLocalizations.of(context);
     final key = EntityCommentListKey(target, entityId);
     final async = ref.watch(entityCommentListControllerProvider(key));
     final count = async.value?.totalLoadedCount ?? 0;
     final copy = entityCommentCopy(l10n, target);
 
+    return CommentEntryBar(
+      // Ask: cukup "Komentar (n)" - lead tanya ada di kartu detail.
+      label: '${copy.title(count)} ($count)',
+      onTap: () => showEntityCommentsSheet(
+        context,
+        target: target,
+        entityId: entityId,
+      ),
+    );
+  }
+}
+
+/// Bar bawah "Komentar (n)" yang membuka sheet; presentasi saja.
+class CommentEntryBar extends StatelessWidget {
+  const CommentEntryBar({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
     return Material(
       color: theme.colors.background,
       child: SafeArea(
         top: false,
         child: InkWell(
-          onTap: () => showEntityCommentsSheet(
-            context,
-            target: target,
-            entityId: entityId,
-          ),
+          onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: theme.colors.border)),
@@ -198,9 +271,8 @@ class EntityCommentEntryBar extends ConsumerWidget {
                 ),
                 const Gap(10),
                 Expanded(
-                  // Ask: cukup "Komentar (n)" - lead tanya ada di kartu detail.
                   child: Text(
-                    '${copy.title(count)} ($count)',
+                    label,
                     style: theme.typography.body.sm.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -1007,36 +1079,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: Container(
-            width: 36,
-            height: 4,
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              color: theme.colors.mutedForeground,
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${copy.title(totalCount)} ($totalCount)',
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-        ),
+        CommentsSheetHeader(title: '${copy.title(totalCount)} ($totalCount)'),
         Expanded(
           child: async.when(
             loading: () => const Center(child: FCircularProgress()),
