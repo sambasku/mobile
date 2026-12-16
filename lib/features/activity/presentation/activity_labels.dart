@@ -20,5 +20,7 @@ String? feedReasonLabel(AppLocalizations l10n, String? reason) =>
       'trending_viewed' => l10n.feedReasonViewed,
       'trending_commented' => l10n.feedReasonCommented,
       'trending_searched' => l10n.feedReasonSearched,
+      // Alasan trending baru dari server yang belum dikenal app versi ini.
+      final r? when r.startsWith('trending_') => l10n.feedReasonGeneric,
       _ => null,
     };

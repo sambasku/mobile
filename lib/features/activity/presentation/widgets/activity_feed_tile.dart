@@ -65,11 +65,10 @@ class ActivityFeedTile extends ConsumerWidget {
         ? ''
         : formatRelativeCompact(DateTime.tryParse(item.createdAt));
     final kindLabel = _friendlyKindLabel(item.kind, l10n);
-    // Wisata trending: body server = label alasan, nama wisata di subtitle
-    // -> nama tampil sebagai isi utama, bukan meta.
-    final trendingPlace =
-        item.isTrending && item.kind == FeedActivityKind.placeListing;
-    final subtitle = trendingPlace ? null : item.subtitle?.trim();
+    // Non-kata trending (wisata/kuliner/karya): body server = label alasan,
+    // nama entitas di subtitle -> nama tampil sebagai isi utama, bukan meta.
+    final trendingNamed = item.isTrending && item.kind != FeedActivityKind.word;
+    final subtitle = trendingNamed ? null : item.subtitle?.trim();
     final previewUrl = item.previewImageUrl?.trim();
     final hasImagePreview = previewUrl != null && previewUrl.isNotEmpty;
     final wideGrid = item.kind == FeedActivityKind.tujuman && hasImagePreview;
@@ -115,7 +114,7 @@ class ActivityFeedTile extends ConsumerWidget {
       if (hasImagePreview && (item.previewImageCount ?? 0) > 1)
         l10n.discussionFeedPhotos(item.previewImageCount!),
     ].join(' · ');
-    final rawBodyText = trendingPlace
+    final rawBodyText = trendingNamed
         ? (item.subtitle ?? '')
         : item.kind == FeedActivityKind.jinye
         ? stripJinyeFeedPrefix(item.body)

@@ -6158,6 +6158,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedReasonCommented => 'Lagi ramai dibahas';
 
   @override
+  String get feedReasonGeneric => 'Lagi ramai';
+
+  @override
   String get feedReasonSearched => 'Lagi ramai dicari';
 
   @override
@@ -24373,6 +24376,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get feedReasonCommented => 'Lagi ramai dibahas';
+
+  @override
+  String get feedReasonGeneric => 'Lagi ramai';
 
   @override
   String get feedReasonSearched => 'Lagi ramai dicari';

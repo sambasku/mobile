@@ -2851,6 +2851,7 @@
   "feedCategoryForYou": "Rekomendasi",
   "feedReasonViewed": "Lagi ramai dilihat",
   "feedReasonCommented": "Lagi ramai dibahas",
+  "feedReasonGeneric": "Lagi ramai",
   "feedReasonSearched": "Lagi ramai dicari",
   "feedKindWord": "Kata",
   "feedKindComment": "Komentar",

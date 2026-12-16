@@ -4582,6 +4582,10 @@
   "@feedReasonCommented": {
     "description": "Alasan item Rekomendasi: banyak dikomentari belakangan"
   },
+  "feedReasonGeneric": "Lagi ramai",
+  "@feedReasonGeneric": {
+    "description": "Alasan item Rekomendasi: cadangan untuk alasan trending yang belum dikenal app"
+  },
   "feedReasonSearched": "Lagi ramai dicari",
   "@feedReasonSearched": {
     "description": "Alasan item Rekomendasi: banyak dicari belakangan"

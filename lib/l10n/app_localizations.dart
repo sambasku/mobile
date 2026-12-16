@@ -10765,6 +10765,12 @@ abstract class AppLocalizations {
   /// **'Lagi ramai dibahas'**
   String get feedReasonCommented;
 
+  /// Alasan item Rekomendasi: cadangan untuk alasan trending yang belum dikenal app
+  ///
+  /// In id, this message translates to:
+  /// **'Lagi ramai'**
+  String get feedReasonGeneric;
+
   /// Alasan item Rekomendasi: banyak dicari belakangan
   ///
   /// In id, this message translates to:

@@ -424,6 +424,7 @@ class WordListPage extends HookConsumerWidget {
                   count: state.items.length,
                   tileBuilder: (context, index) => LemmaMergeWordTile(
                     item: state.items[index],
+                    fromSearch: state.viaSearch && state.q.trim().isNotEmpty,
                     subtitleBuilder: (ctx, item) {
                       final gloss = item.sense?.trim();
                       final matched = item.matchedTranslation?.trim();

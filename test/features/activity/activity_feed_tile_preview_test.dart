@@ -75,6 +75,24 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('alasan trending tak dikenal: judul cadangan, bukan Warga', (
+    tester,
+  ) async {
+    const item = FeedActivityItem(
+      id: 'fyp_word:02',
+      kind: FeedActivityKind.word,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: '"makatn"',
+      target: FeedActivityTarget(type: 'word', id: 'w1'),
+      reason: 'trending_masa_depan',
+    );
+
+    await _pump(tester, item);
+
+    expect(find.text('Lagi ramai'), findsOneWidget);
+    expect(find.text('Warga'), findsNothing);
+  });
+
   testWidgets('item trending: alasan jadi judul, tanpa waktu relatif', (
     tester,
   ) async {
