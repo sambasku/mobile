@@ -46,6 +46,9 @@ class ActivityFeedRepository {
     String? cursor,
     bool forceRefresh = false,
     bool excludeSelf = false,
+    // #497: id viewer login. Masuk cache key (bukan request) + scope `user`
+    // supaya feed hasil exclude_self tidak dipakai ulang akun lain.
+    String? viewerKey,
     // #193: filter kategori chips. `all` = tanpa filter (identik dengan
     // request tanpa param - perilaku lama tidak berubah).
     FeedCategory category = FeedCategory.all,
@@ -64,7 +67,7 @@ class ActivityFeedRepository {
     final cache = _cache;
     final isFirstPage = cursor == null || cursor.isEmpty;
 
-    Future<Map<String, dynamic>> fetchEnvelope() async {
+    Future<Map<String, dynamic>> getEnvelope() async {
       final res = await _dio.get<dynamic>(path, queryParameters: query);
       final body = res.data;
       if (body is! Map) {
@@ -73,12 +76,43 @@ class ActivityFeedRepository {
       return Map<String, dynamic>.from(body);
     }
 
+    // #497: server soft-auth menelan token basi -> feed penuh (termasuk karya
+    // sendiri) dengan `meta.self_excluded: false`. `GET /users/me` wajib login:
+    // 401-nya memicu refresh di AuthInterceptor, lalu feed diulang SEKALI.
+    // Masih false = lempar (tidak di-cache, tidak ditampilkan).
+    bool leaksSelf(Map<String, dynamic> env) {
+      final meta = env['meta'];
+      return excludeSelf && meta is Map && meta['self_excluded'] == false;
+    }
+
+    Future<Map<String, dynamic>> fetchEnvelope() async {
+      var env = await getEnvelope();
+      if (leaksSelf(env)) {
+        try {
+          await _dio.get<dynamic>('/api/v1/users/me');
+        } catch (_) {}
+        env = await getEnvelope();
+        if (leaksSelf(env)) {
+          throw StateError('Feed belum mengecualikan karya sendiri');
+        }
+      }
+      return env;
+    }
+
     final Map<String, dynamic> envelope;
     if (cache != null && isFirstPage) {
-      final key = buildCacheKey(method: 'GET', path: path, query: query);
+      final key = buildCacheKey(
+        method: 'GET',
+        path: path,
+        query: {
+          ...query,
+          if (excludeSelf && viewerKey != null) 'viewer': viewerKey,
+        },
+      );
       envelope = await cache.getOrFetch(
         key: key,
         cacheClass: CacheClass.feedList,
+        scope: excludeSelf ? CacheScope.user : CacheScope.public,
         forceRefresh: forceRefresh,
         fetch: fetchEnvelope,
       );

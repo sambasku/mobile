@@ -3,6 +3,9 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_mobile/core/cache/cache_entry.dart';
+import 'package:sambasku_mobile/core/cache/cached_json_client.dart';
+import 'package:sambasku_mobile/core/cache/response_cache_store.dart';
 import 'package:sambasku_mobile/features/activity/data/activity_feed_repository.dart';
 import 'package:sambasku_mobile/features/activity/domain/entities/feed_activity_item.dart';
 import 'package:sambasku_mobile/features/activity/presentation/providers/activity_feed_providers.dart';
@@ -51,6 +54,7 @@ class _FakeActivityRepository implements ActivityFeedRepository {
     String? cursor,
     bool forceRefresh = false,
     bool excludeSelf = false,
+    String? viewerKey,
     FeedCategory category = FeedCategory.all,
   }) async {
     calls.add((cursor: cursor, excludeSelf: excludeSelf, category: category));
@@ -91,6 +95,66 @@ class _DelayedAuthStatus extends AuthStatusNotifier {
       await Future<void>.delayed(Duration.zero);
     }
     return authState;
+  }
+}
+
+/// Store memori: mencatat key + scope tiap put (#497).
+class _MemStore extends Fake implements ResponseCacheStore {
+  final entries = <String, CacheEntry>{};
+
+  @override
+  Future<CacheEntry?> get(String key) async => entries[key];
+
+  @override
+  Future<void> put({
+    required String key,
+    required String body,
+    CacheScope scope = CacheScope.public,
+  }) async {
+    final now = DateTime.now();
+    entries[key] = CacheEntry(
+      key: key,
+      body: body,
+      cachedAt: now,
+      lastAccess: now,
+      sizeBytes: body.length,
+      scope: scope,
+      schemaVersion: 1,
+    );
+  }
+
+  @override
+  Future<void> delete(String key) async => entries.remove(key);
+}
+
+/// Adapter berskrip: balasan `/activity` bergantian, `/users/me` dicatat.
+class _ScriptedAdapter implements HttpClientAdapter {
+  _ScriptedAdapter(this.selfExcluded);
+
+  final List<bool> selfExcluded;
+  var feedCalls = 0;
+  var meCalls = 0;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final isMe = options.path.endsWith('/users/me');
+    if (isMe) meCalls++;
+    final flag = isMe ? true : selfExcluded[feedCalls++ % selfExcluded.length];
+    return ResponseBody.fromString(
+      '{"success":true,"data":[],"meta":{"limit":20,"next_cursor":null,'
+      '"has_more":false,"self_excluded":$flag}}',
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
   }
 }
 
@@ -139,6 +203,81 @@ void main() {
 
       expect(adapter.queries.single['limit'], 50);
       expect(adapter.queries.single['exclude_self'], '1');
+    });
+  });
+
+  group('#497: cache per-user + sinyal self_excluded', () {
+    Dio dioWith(HttpClientAdapter a) =>
+        Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = a;
+
+    test('excludeSelf: scope user, key memuat viewer', () async {
+      final store = _MemStore();
+      final repo = ActivityFeedRepository(
+        dioWith(_ScriptedAdapter([true])),
+        cache: CachedJsonClient(store),
+      );
+      await repo.list(excludeSelf: true, viewerKey: 'userA');
+      await repo.list(excludeSelf: true, viewerKey: 'userB');
+
+      expect(store.entries.length, 2);
+      expect(store.entries.keys.any((k) => k.contains('viewer=userA')), isTrue);
+      expect(store.entries.keys.any((k) => k.contains('viewer=userB')), isTrue);
+      expect(
+        store.entries.values.every((e) => e.scope == CacheScope.user),
+        isTrue,
+      );
+    });
+
+    test('tamu: scope public, tanpa viewer di key', () async {
+      final store = _MemStore();
+      await ActivityFeedRepository(
+        dioWith(_ScriptedAdapter([false])),
+        cache: CachedJsonClient(store),
+      ).list();
+
+      final e = store.entries.values.single;
+      expect(e.scope, CacheScope.public);
+      expect(e.key.contains('viewer'), isFalse);
+    });
+
+    test(
+      'self_excluded=false lalu true: refresh via /users/me, retry sekali',
+      () async {
+        final adapter = _ScriptedAdapter([false, true]);
+        final store = _MemStore();
+        await ActivityFeedRepository(
+          dioWith(adapter),
+          cache: CachedJsonClient(store),
+        ).list(excludeSelf: true, viewerKey: 'userA');
+
+        expect(adapter.meCalls, 1);
+        expect(adapter.feedCalls, 2);
+        expect(store.entries.length, 1);
+      },
+    );
+
+    test('self_excluded=false terus: lempar dan TIDAK di-cache', () async {
+      final adapter = _ScriptedAdapter([false]);
+      final store = _MemStore();
+      final repo = ActivityFeedRepository(
+        dioWith(adapter),
+        cache: CachedJsonClient(store),
+      );
+
+      await expectLater(
+        repo.list(excludeSelf: true, viewerKey: 'userA'),
+        throwsA(isA<StateError>()),
+      );
+      expect(store.entries, isEmpty);
+      expect(adapter.feedCalls, 2);
+    });
+
+    test('loadMore (tanpa cache) juga dijaga', () async {
+      await expectLater(
+        ActivityFeedRepository(dioWith(_ScriptedAdapter([false])))
+            .list(excludeSelf: true, cursor: 'page-2'),
+        throwsA(isA<StateError>()),
+      );
     });
   });
 
@@ -234,32 +373,29 @@ void main() {
       expect(repo.calls.last.cursor, 'page-2');
     });
 
-    test(
-      '#167: fetch pertama menunggu authStatus resolve (tidak ada panggilan prematur)',
-      () async {
-        // Identitas baru resolve setelah jeda - sebelum fix, load() langsung
-        // menembak repo dengan excludeSelf:false (data sendiri flash).
-        final container = ProviderContainer(
-          overrides: [
-            activityFeedRepositoryProvider.overrideWithValue(repo),
-            authStatusProvider.overrideWith(
-              () => _DelayedAuthStatus(
-                const AuthStatusState(isAuth: true, userId: 'u1'),
-              ),
+    test('#167: fetch pertama menunggu authStatus resolve (tidak ada panggilan prematur)', () async {
+      // Identitas baru resolve setelah jeda - sebelum fix, load() langsung
+      // menembak repo dengan excludeSelf:false (data sendiri flash).
+      final container = ProviderContainer(
+        overrides: [
+          activityFeedRepositoryProvider.overrideWithValue(repo),
+          authStatusProvider.overrideWith(
+            () => _DelayedAuthStatus(
+              const AuthStatusState(isAuth: true, userId: 'u1'),
             ),
-          ],
-        );
-        addTearDown(container.dispose);
-        container.read(activityFeedProvider(FeedCategory.all));
-        // Double flush: jeda authStatus (4 tick) + chain await di load().
-        await _flush();
-        await _flush();
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(activityFeedProvider(FeedCategory.all));
+      // Double flush: jeda authStatus (4 tick) + chain await di load().
+      await _flush();
+      await _flush();
 
-        // Semua panggilan ke repo terjadi SETELAH identitas diketahui.
-        expect(repo.calls, isNotEmpty);
-        expect(repo.calls.first.excludeSelf, isTrue);
-      },
-    );
+      // Semua panggilan ke repo terjadi SETELAH identitas diketahui.
+      expect(repo.calls, isNotEmpty);
+      expect(repo.calls.first.excludeSelf, isTrue);
+    });
   });
 
   // #193: chips kategori feed beranda. Inti yang dijaga: kategori yang belum

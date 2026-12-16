@@ -145,6 +145,7 @@ class ActivityFeedNotifier extends Notifier<ActivityFeedState> {
             limit: _pageSize,
             forceRefresh: forceRefresh,
             excludeSelf: ref.read(excludeSelfFeedProvider),
+            viewerKey: ref.read(authStatusProvider).value?.userId,
             category: category,
           );
       if (!ref.mounted || reqId != _loadReqId) return;
@@ -195,6 +196,7 @@ class ActivityFeedNotifier extends Notifier<ActivityFeedState> {
             // Wajib ikut di loadMore: cursor halaman berikutnya tanpa flag akan
             // mengembalikan karya sendiri dan bocor ke ekor feed.
             excludeSelf: ref.read(excludeSelfFeedProvider),
+            viewerKey: ref.read(authStatusProvider).value?.userId,
             category: category,
           );
       if (!ref.mounted || reqId != _loadMoreReqId) return;
