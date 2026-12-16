@@ -93,6 +93,36 @@ void main() {
     expect(haptics, isEmpty);
   });
 
+  testWidgets('help button shows beside submit and fires onHelp', (
+    tester,
+  ) async {
+    var helps = 0;
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: (_) {},
+              onBackspace: () {},
+              onSubmit: () {},
+              submitLabel: 'Kirim',
+              helpLabel: 'Bantu',
+              onHelp: () => helps++,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Bantu'));
+    await tester.pumpAndSettle();
+    expect(helps, 1);
+    expect(find.text('Kirim'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('pad fits 360dp width without overflow', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));

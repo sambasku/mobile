@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +43,7 @@ import '../../features/tutur_adat/presentation/widgets/tutur_adat_report_sheet.d
 import 'comment_reaction_api.dart';
 import 'comment_reactions_wrap.dart';
 import 'entity_comment.dart';
+import 'open_comments_query.dart';
 import 'entity_comment_providers.dart';
 
 typedef EntityCommentCopy = ({
@@ -198,7 +200,7 @@ class CommentsSheetHeader extends StatelessWidget {
   }
 }
 
-class EntityCommentEntryBar extends ConsumerWidget {
+class EntityCommentEntryBar extends ConsumerStatefulWidget {
   const EntityCommentEntryBar({
     super.key,
     required this.target,
@@ -209,18 +211,53 @@ class EntityCommentEntryBar extends ConsumerWidget {
   final String entityId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EntityCommentEntryBar> createState() =>
+      _EntityCommentEntryBarState();
+}
+
+class _EntityCommentEntryBarState extends ConsumerState<EntityCommentEntryBar> {
+  /// Satu kali per mount: feed `?comments=1` membuka sheet tanpa tap ulang.
+  var _openedFromQuery = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openIfRequested());
+  }
+
+  void _openIfRequested() {
+    if (_openedFromQuery || !mounted) return;
+    if (!queryRequestsOpenComments(
+      GoRouterState.of(context).uri.queryParameters,
+    )) {
+      return;
+    }
+    _openedFromQuery = true;
+    unawaited(
+      showEntityCommentsSheet(
+        context,
+        target: widget.target,
+        entityId: widget.entityId,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final key = EntityCommentListKey(target, entityId);
+    final key = EntityCommentListKey(widget.target, widget.entityId);
     final async = ref.watch(entityCommentListControllerProvider(key));
     final count = async.value?.totalLoadedCount ?? 0;
-    final copy = entityCommentCopy(l10n, target);
+    final copy = entityCommentCopy(l10n, widget.target);
 
     return CommentEntryBar(
       // Ask: cukup "Komentar (n)" - lead tanya ada di kartu detail.
       label: '${copy.title(count)} ($count)',
-      onTap: () =>
-          showEntityCommentsSheet(context, target: target, entityId: entityId),
+      onTap: () => showEntityCommentsSheet(
+        context,
+        target: widget.target,
+        entityId: widget.entityId,
+      ),
     );
   }
 }

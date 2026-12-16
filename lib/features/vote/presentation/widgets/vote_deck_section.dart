@@ -13,6 +13,8 @@ import '../../../../core/utils/format_number.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../core/widgets/busy_aware_icon.dart';
+import '../../../../core/widgets/scroll_hint.dart';
+import '../../../../core/widgets/shell_orientation.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/failures/vote_failure.dart';
 import '../../../dictionary/dictionary_router.dart';
@@ -69,35 +71,51 @@ class _VoteDeckSectionState extends ConsumerState<VoteDeckSection> {
             deck.hasMore ? '+' : '',
           );
 
+    // Landscape: tinggi sempit, header dibuang total supaya kartu lebih
+    // tinggi; sisa kartu pindah ke atas kolom tombol aksi.
+    final landscape = isLandscapeOf(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.voteDeckHelper,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: theme.colors.mutedForeground,
+        if (!landscape) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.voteDeckHelper,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colors.mutedForeground,
+                  ),
                 ),
               ),
-            ),
-            if (remaining != null) ...[
-              const Gap(8),
-              Text(
-                remaining,
-                style: theme.typography.body.xs.copyWith(
-                  color: theme.colors.mutedForeground,
-                  fontWeight: FontWeight.w600,
+              if (remaining != null) ...[
+                const Gap(8),
+                // Tinggi dikunci setinggi satu baris label: teks 2 baris
+                // meluap visual (tanpa clip) supaya kartu tidak menyusut
+                // dan swipe tetap enak.
+                SizedBox(
+                  height: 20,
+                  child: Center(
+                    child: Text(
+                      remaining,
+                      textAlign: TextAlign.center,
+                      style: theme.typography.body.xs.copyWith(
+                        color: theme.colors.mutedForeground,
+                        fontWeight: FontWeight.w600,
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
-        ),
-        const Gap(8),
+          ),
+          const Gap(8),
+        ],
         Expanded(
           child: auth.when(
             loading: () => const _VoteDeckCardPlaceholder(),
@@ -297,103 +315,129 @@ class _AuthDeckState extends ConsumerState<_AuthDeck> {
         );
         final needWritten =
             (item.pronunciationValue == null ||
-                item.pronunciationValue!.trim().isEmpty);
+            item.pronunciationValue!.trim().isEmpty);
         final needAudio = !item.hasAudio && !uploadUnavailable;
 
+        final landscape = isLandscapeOf(context);
+        final card = AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          // expand: Stack AnimatedSwitcher memberi constraint longgar.
+          child: SizedBox.expand(
+            key: ValueKey('card-${item.id}'),
+            child: VoteDeckSwipeCard(
+              itemKey: item.id,
+              enabled: !_rewinding,
+              onSwiped: (dir) =>
+                  _cast(context, ref, item: item, direction: dir),
+              child: VoteDeckWordCard(
+                item: item,
+                onOpenDetail: _rewinding
+                    ? null
+                    : () => _openDetail(context, item),
+                onWordClassTap: _rewinding
+                    ? null
+                    : () => pickAndSubmitVoteDeckWordClass(
+                        context: context,
+                        ref: ref,
+                        item: item,
+                      ),
+                onAddWrittenPronunciation: _rewinding || !needWritten
+                    ? null
+                    : () => openVoteDeckWrittenPronunciation(
+                        context: context,
+                        ref: ref,
+                        item: item,
+                      ),
+                onRecordPronunciation: _rewinding || !needAudio
+                    ? null
+                    : () => openVoteDeckRecordPronunciation(
+                        context: context,
+                        ref: ref,
+                        item: item,
+                      ),
+              ),
+            ),
+          ),
+        );
+        final bar = _VoteDeckActionBar(
+          vertical: landscape,
+          remainingLabel: l10n.voteDeckRemaining(
+            formatRibuan(state.items.length),
+            state.hasMore ? '+' : '',
+          ),
+          pendingAction: widget.pendingAction,
+          canRewind: state.canRewind,
+          onDisagree: _rewinding
+              ? null
+              : () => _castBar(
+                  context,
+                  ref,
+                  item: item,
+                  direction: VoteDeckSwipeDirection.disagree,
+                ),
+          onSkip: _rewinding
+              ? null
+              : () => _castBar(
+                  context,
+                  ref,
+                  item: item,
+                  direction: VoteDeckSwipeDirection.skip,
+                ),
+          onAgree: _rewinding
+              ? null
+              : () => _castBar(
+                  context,
+                  ref,
+                  item: item,
+                  direction: VoteDeckSwipeDirection.agree,
+                ),
+          onRewind: () => _rewind(context, ref),
+          // Kartu tidak digeser: deck keepAlive, kembali ke kata yang
+          // sama. Refresh setelah form tertutup supaya chip/field tidak
+          // basi bila usulan di-self-apply (#159), pin meaning aktif
+          // ke depan supaya tidak loncat (#263).
+          onFix: () async {
+            await context.push(
+              Uri(
+                path: '/suggest-edit/${item.wordId}',
+                queryParameters: {'meaning': item.id},
+              ).toString(),
+            );
+            if (context.mounted) {
+              await ref
+                  .read(voteDeckControllerProvider.notifier)
+                  .refreshKeepingFront(item.id);
+            }
+          },
+        );
+        // Landscape: tombol aksi pindah ke kolom di sisi kanan layar, kartu
+        // mengisi sisa lebar. Garis pembatas menembus sampai tepi layar.
+        if (landscape) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: card,
+                ),
+              ),
+              FullHeightSideLine(
+                color: theme.colors.border,
+                onRight: false,
+                child: bar,
+              ),
+            ],
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                // expand: Stack AnimatedSwitcher memberi constraint longgar.
-                child: SizedBox.expand(
-                  key: ValueKey('card-${item.id}'),
-                  child: VoteDeckSwipeCard(
-                    itemKey: item.id,
-                    enabled: !_rewinding,
-                    onSwiped: (dir) =>
-                        _cast(context, ref, item: item, direction: dir),
-                    child: VoteDeckWordCard(
-                      item: item,
-                      onOpenDetail: _rewinding
-                          ? null
-                          : () => _openDetail(context, item),
-                      onWordClassTap: _rewinding
-                          ? null
-                          : () => pickAndSubmitVoteDeckWordClass(
-                              context: context,
-                              ref: ref,
-                              item: item,
-                            ),
-                      onAddWrittenPronunciation: _rewinding || !needWritten
-                          ? null
-                          : () => openVoteDeckWrittenPronunciation(
-                              context: context,
-                              ref: ref,
-                              item: item,
-                            ),
-                      onRecordPronunciation: _rewinding || !needAudio
-                          ? null
-                          : () => openVoteDeckRecordPronunciation(
-                              context: context,
-                              ref: ref,
-                              item: item,
-                            ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            Expanded(child: card),
             const Gap(8),
-            _VoteDeckActionBar(
-              pendingAction: widget.pendingAction,
-              canRewind: state.canRewind,
-              onDisagree: _rewinding
-                  ? null
-                  : () => _castBar(
-                      context,
-                      ref,
-                      item: item,
-                      direction: VoteDeckSwipeDirection.disagree,
-                    ),
-              onSkip: _rewinding
-                  ? null
-                  : () => _castBar(
-                      context,
-                      ref,
-                      item: item,
-                      direction: VoteDeckSwipeDirection.skip,
-                    ),
-              onAgree: _rewinding
-                  ? null
-                  : () => _castBar(
-                      context,
-                      ref,
-                      item: item,
-                      direction: VoteDeckSwipeDirection.agree,
-                    ),
-              onRewind: () => _rewind(context, ref),
-              // Kartu tidak digeser: deck keepAlive, kembali ke kata yang
-              // sama. Refresh setelah form tertutup supaya chip/field tidak
-              // basi bila usulan di-self-apply (#159), pin meaning aktif
-              // ke depan supaya tidak loncat (#263).
-              onFix: () async {
-                await context.push(
-                  Uri(
-                    path: '/suggest-edit/${item.wordId}',
-                    queryParameters: {'meaning': item.id},
-                  ).toString(),
-                );
-                if (context.mounted) {
-                  await ref
-                      .read(voteDeckControllerProvider.notifier)
-                      .refreshKeepingFront(item.id);
-                }
-              },
-            ),
+            bar,
           ],
         );
       },
@@ -509,8 +553,15 @@ class _VoteDeckActionBar extends StatelessWidget {
     required this.onAgree,
     required this.onRewind,
     this.onFix,
+    this.vertical = false,
+    this.remainingLabel,
   });
 
+  /// Landscape saja: teks sisa kartu di atas kolom tombol.
+  final String? remainingLabel;
+
+  /// Landscape: kolom ikon di sisi kanan layar (bukan baris di bawah kartu).
+  final bool vertical;
   final VotePendingAction? pendingAction;
   final bool canRewind;
 
@@ -527,6 +578,97 @@ class _VoteDeckActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
+
+    if (vertical) {
+      return ColoredBox(
+        color: theme.colors.background,
+        // Rata kanan + menumpuk ke bawah layar.
+        child: Align(
+          alignment: Alignment.bottomRight,
+          child: ScrollHint(
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (remainingLabel != null) ...[
+                    SizedBox(
+                      width: 40,
+                      child: Text(
+                        remainingLabel!,
+                        textAlign: TextAlign.center,
+                        style: theme.typography.body.xs.copyWith(
+                          color: theme.colors.mutedForeground,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const Gap(12),
+                  ],
+                  if (onFix != null) ...[
+                    FButton.icon(
+                      variant: FButtonVariant.outline,
+                      size: FButtonSizeVariant.sm,
+                      semanticsLabel: l10n.voteFixAction,
+                      onPress: _rewinding ? null : onFix,
+                      child: const Icon(FLucideIcons.pencil),
+                    ),
+                    const Gap(8),
+                  ],
+                  FButton.icon(
+                    variant: FButtonVariant.outline,
+                    size: FButtonSizeVariant.sm,
+                    semanticsLabel: _rewinding
+                        ? 'Memproses…'
+                        : 'Kembali ke kartu sebelumnya',
+                    onPress: _rewinding || !canRewind ? null : onRewind,
+                    child: BusyAwareIcon(
+                      loading: _rewinding,
+                      icon: const Icon(FLucideIcons.undo),
+                    ),
+                  ),
+                  const Gap(8),
+                  FButton.icon(
+                    variant: FButtonVariant.outline,
+                    size: FButtonSizeVariant.sm,
+                    semanticsLabel: l10n.voteDeckSkip,
+                    onPress: _rewinding || onSkip == null ? null : onSkip,
+                    child: const Icon(FLucideIcons.skipForward),
+                  ),
+                  const Gap(12),
+                  FButton.icon(
+                    variant: FButtonVariant.outline,
+                    size: FButtonSizeVariant.sm,
+                    semanticsLabel: l10n.voteDeckDisagree,
+                    onPress: _rewinding || onDisagree == null
+                        ? null
+                        : onDisagree,
+                    child: Icon(
+                      FLucideIcons.arrowBigDown,
+                      color: theme.colors.destructive,
+                    ),
+                  ),
+                  const Gap(8),
+                  FButton.icon(
+                    variant: FButtonVariant.outline,
+                    size: FButtonSizeVariant.sm,
+                    semanticsLabel: l10n.voteDeckAgree,
+                    onPress: _rewinding || onAgree == null ? null : onAgree,
+                    child: Icon(
+                      FLucideIcons.arrowBigUp,
+                      color: theme.colors.success,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colors.background,

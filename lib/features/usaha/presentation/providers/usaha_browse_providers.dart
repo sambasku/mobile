@@ -4,6 +4,25 @@ import '../../data/datasources/usaha_remote_datasource.dart';
 import '../../domain/entities/usaha.dart';
 import 'usaha_providers.dart';
 
+/// Semua usaha ber-koordinat untuk pin peta Wilayah. Loop cursor (limit 500,
+/// batas API) dengan pagar [usahasMaxPages]. Soft-fail: error = list kosong.
+final usahaMapPinsProvider = FutureProvider<List<Usaha>>((ref) async {
+  final repo = ref.watch(usahaRepositoryProvider);
+  final out = <Usaha>[];
+  String? cursor;
+  try {
+    for (var i = 0; i < usahasMaxPages; i++) {
+      final page = await repo.listPage(limit: 500, before: cursor);
+      out.addAll(page.items.where((u) => u.hasCoordinates));
+      cursor = page.nextCursor;
+      if (cursor == null) break;
+    }
+  } catch (_) {
+    // ponytail: pin parsial lebih baik daripada peta gagal.
+  }
+  return out;
+});
+
 /// Kunci daftar: ganti chip/filter = halaman pertama baru.
 class UsahaBrowseQuery {
   const UsahaBrowseQuery({this.categoryId, this.regionId, this.q = ''});

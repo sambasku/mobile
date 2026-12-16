@@ -1,3 +1,6 @@
+import '../../../../shared/widgets/thread_message.dart'
+    show buildThreadMentionTextSpan;
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +34,8 @@ import '../../../review/presentation/utils/open_pending_word_review.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../../usaha/usaha_router.dart';
 import '../../activity_router.dart';
+import '../../domain/feed_opens_comments.dart';
+import '../../../../shared/entity_comments/open_comments_query.dart';
 import '../activity_labels.dart';
 import '../../domain/entities/feed_activity_item.dart';
 import 'activity_kind_avatar.dart';
@@ -223,21 +228,36 @@ class ActivityFeedTile extends ConsumerWidget {
                     Text.rich(
                       TextSpan(
                         children: [
-                          // Komentar/diskusi = teks bebas user; kutipannya bukan lemma.
-                          for (final (text, lemma) in switch (item.kind) {
+                          // Komentar/diskusi = teks bebas user; kutipannya bukan
+                          // lemma, tapi `@username` di dalamnya ditebalkan.
+                          if (switch (item.kind) {
                             FeedActivityKind.comment ||
                             FeedActivityKind.discussion ||
                             FeedActivityKind.pantun ||
                             FeedActivityKind.jinye ||
-                            FeedActivityKind.karya => [(bodyText, false)],
-                            _ => splitQuotedLemma(bodyText),
+                            FeedActivityKind.karya => true,
+                            _ => false,
                           })
-                            TextSpan(
-                              text: text,
-                              style: lemma
-                                  ? const TextStyle(fontWeight: FontWeight.w700)
-                                  : null,
-                            ),
+                            buildThreadMentionTextSpan(
+                              bodyText,
+                              baseStyle: const TextStyle(),
+                              mentionStyle: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: theme.colors.primary,
+                              ),
+                            )
+                          else
+                            for (final (text, lemma) in splitQuotedLemma(
+                              bodyText,
+                            ))
+                              TextSpan(
+                                text: text,
+                                style: lemma
+                                    ? const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      )
+                                    : null,
+                              ),
                         ],
                       ),
                       maxLines: 2,
@@ -352,7 +372,11 @@ class ActivityFeedTile extends ConsumerWidget {
                   );
                 }
                 // #102: pengumuman bawa payload beku (detail tanpa fetch ulang).
-                context.push(path!, extra: item.announcement);
+                // Komentar: buka sheet komentar di halaman target (`?comments=1`).
+                final dest = feedItemOpensComments(item)
+                    ? pathWithOpenComments(path!)
+                    : path!;
+                context.push(dest, extra: item.announcement);
               },
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),

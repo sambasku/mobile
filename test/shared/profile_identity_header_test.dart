@@ -34,7 +34,7 @@ void main() {
     await _pump(
       tester,
       const MediaQuery(
-        // Lebar 800: tinggi cover = lebar / rasio asset hero (1032×400).
+        // Lebar 800: tinggi cover = lebar / rasio cover (1032×534).
         // Status bar overlay di atas cover (tidak menambah tinggi art).
         data: MediaQueryData(
           size: Size(surfaceWidth, 600),

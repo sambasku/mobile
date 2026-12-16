@@ -15,6 +15,7 @@ import 'package:sambasku_mobile/core/services/analytics_service.dart';
 import 'package:sambasku_mobile/core/theme/forui_palette_controller.dart';
 import 'package:sambasku_mobile/core/widgets/brand_logo.dart';
 import 'package:sambasku_mobile/core/widgets/notification_header_action.dart';
+import 'package:sambasku_mobile/features/dictionary/presentation/widgets/action_chips_row.dart';
 import 'package:sambasku_mobile/core/theme/theme_mode_controller.dart';
 import 'package:sambasku_mobile/features/onboarding/data/onboarding_prefs.dart';
 import 'package:sambasku_mobile/features/search_miss/domain/entities/search_miss.dart';
@@ -305,7 +306,9 @@ void main() {
     expect(find.byType(FBottomNavigationBar), findsNothing);
     // Logo + lonceng hanya di header sidebar, header halaman tidak mengulang.
     expect(find.byType(BrandWordmark), findsOneWidget);
-    expect(find.byType(NotificationHeaderAction), findsOneWidget);
+    // Action header pindah ke menu titik tiga di sidebar.
+    expect(find.byType(NotificationHeaderAction), findsNothing);
+    expect(find.byIcon(FLucideIcons.ellipsisVertical), findsOneWidget);
 
     String path() =>
         AppRouter.router.routerDelegate.currentConfiguration.uri.path;
@@ -348,6 +351,17 @@ void main() {
       );
       await pumpPastSplash(tester);
 
+      // Inset kanan (notch / nav bar) dipasang setelah splash.
+      tester.view.padding = const FakeViewPadding(right: 48);
+      tester.view.viewPadding = const FakeViewPadding(right: 48);
+      await tester.pump(const Duration(milliseconds: 120));
+      // Titik tiga rapat ke tepi kanan sidebar (256), walau ada inset kanan.
+      final sidebarRight = tester.getTopRight(find.byType(FSidebar)).dx;
+      final dotsRight = tester
+          .getTopRight(find.byIcon(FLucideIcons.ellipsisVertical))
+          .dx;
+      expect(sidebarRight - dotsRight, lessThanOrEqualTo(12));
+
       for (final label in ['Home', 'Kontribusi', 'Baleho']) {
         await tester.tap(
           find.descendant(
@@ -358,6 +372,40 @@ void main() {
         await tester.pump(const Duration(milliseconds: 120));
         await tester.pump(const Duration(milliseconds: 120));
         // Overflow = exception yang dilaporkan binding, tes gagal.
+        // Baris tile horizontal diganti rail vertikal di Home dan Kontribusi.
+        expect(find.byType(ActionChipsRow), findsNothing, reason: 'tab $label');
+        if (label != 'Baleho') {
+          expect(
+            find.byType(ActionChipsRail),
+            findsWidgets,
+            reason: 'tab $label',
+          );
+        }
+        // Header halaman hilang di landscape: hanya FHeader milik sidebar.
+        expect(find.bySubtype<FHeader>(), findsOneWidget, reason: 'tab $label');
+        if (label == 'Kontribusi') {
+          // Titik tiga -> popover tile berlabel (refresh + notifikasi + tema).
+          await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(find.text('Muat ulang'), findsOneWidget);
+          expect(find.text('Notifikasi'), findsOneWidget);
+          // Urutan tetap: aksi tab, tema, lalu notifikasi paling akhir.
+          expect(
+            tester.getTopLeft(find.text('Mode gelap')).dy,
+            lessThan(tester.getTopLeft(find.text('Notifikasi')).dy),
+          );
+          expect(
+            tester.getTopLeft(find.text('Muat ulang')).dy,
+            lessThan(tester.getTopLeft(find.text('Mode gelap')).dy),
+          );
+          await tester.tap(find.text('Muat ulang'));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(
+            find.text('Muat ulang'),
+            findsNothing,
+            reason: 'menu tertutup',
+          );
+        }
       }
     },
   );

@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/services/analytics_service.dart'
     show AnalyticsEvents, AnalyticsService;
@@ -159,6 +160,114 @@ class TujumanPage extends HookConsumerWidget {
         ? l10n.tujumanTitle
         : l10n.tujumanPracticeTitle;
 
+    final footerWidget = state.loading || puzzle == null
+        ? null
+        : finished
+        ? _ResultFooter(
+            l10n: l10n,
+            onLearn: () {
+              final lemma = puzzle.play.solution;
+              if (lemma == null || lemma.isEmpty) return;
+              context.push('/words/${Uri.encodeComponent(lemma)}');
+            },
+            onShare: () => _openShareSheet(context, ref, puzzle, sharingFeed),
+            shareBusy: sharingFeed.value,
+            onPractice: mode == TujumanMode.daily
+                ? () => context.push(TujumanRouter.practice.path)
+                : null,
+            onPlayAgain: mode == TujumanMode.practice ? notifier.reload : null,
+          )
+        : SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
+              child: ListenableBuilder(
+                listenable: guessController,
+                builder: (context, _) {
+                  final guesses = puzzle.play.guesses;
+                  return SambaskuLetterPad(
+                    enabled: !state.submitting && !finished,
+                    canBackspace: guessController.text.isNotEmpty,
+                    keyStates: tujumanLetterPadKeyStates(guesses),
+                    onLetter: appendLetter,
+                    onBackspace: backspace,
+                    onSubmit: state.submitting ? null : submit,
+                    helpLabel: l10n.tujumanHowToCta,
+                    onHelp: () => unawaited(openHowTo('button')),
+                    submitLabel: state.submitting
+                        ? l10n.tujumanSubmitting
+                        : l10n.tujumanSubmitCta,
+                    backspaceSemanticsLabel: l10n.tujumanPadBackspaceSemantics,
+                  );
+                },
+              ),
+            ),
+          );
+    // Landscape: layar dibagi dua - kiri streak + grid, kanan petunjuk +
+    // letter pad (atau aksi hasil), supaya grid tidak tertekan tinggi layar.
+    final split = isLandscapeOf(context) && footerWidget != null;
+    final clueCard = puzzle == null || puzzle.clue.trim().isEmpty
+        ? null
+        : TujumanClueCard(
+            label: l10n.tujumanClueLabel,
+            sheetTitle: l10n.tujumanClueSheetTitle,
+            clue: puzzle.clue,
+            onOpen: () {
+              unawaited(
+                AnalyticsService.instance.log(
+                  AnalyticsEvents.tujumanClueOpen,
+                  params: {
+                    'mode': mode == TujumanMode.daily ? 'daily' : 'practice',
+                  },
+                ),
+              );
+            },
+          );
+    final content = state.loading
+        ? const Center(child: FCircularProgress())
+        : puzzle == null
+        ? _EmptyToday(l10n: l10n, onRetry: notifier.reload)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (mode == TujumanMode.daily && state.streak > 0) ...[
+                Text(
+                  l10n.tujumanStreakLabel(state.streak),
+                  style: context.theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Gap(8),
+              ],
+              if (clueCard != null && !split) ...[clueCard, const Gap(12)],
+              // Expanded = tinggi bounded → board bisa shrink vertikal.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.center,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: TujumanBoard(
+                      letterCount: puzzle.letterCount,
+                      guesses: puzzle.play.guesses,
+                      controller: guessController,
+                      semanticsLabel: l10n.tujumanGuessHint,
+                      finished: finished,
+                      shake: state.shakeInput,
+                    ),
+                  ),
+                ),
+              ),
+              if (state.shakeInput)
+                KeyedSubtree(
+                  key: ValueKey(shakeToken.value),
+                  child: const SizedBox.shrink(),
+                ),
+              if (finished) ...[
+                const Gap(16),
+                _ResultSummary(puzzle: puzzle, l10n: l10n),
+              ],
+            ],
+          );
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
@@ -170,11 +279,6 @@ class TujumanPage extends HookConsumerWidget {
           ),
         ],
         suffixes: [
-          FHeaderAction(
-            icon: const Icon(FLucideIcons.circleHelp),
-            semanticsLabel: l10n.tujumanHowToSemantics,
-            onPress: () => unawaited(openHowTo('button')),
-          ),
           if (puzzle != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
@@ -201,114 +305,29 @@ class TujumanPage extends HookConsumerWidget {
             ),
         ],
       ),
-      footer: state.loading || puzzle == null
-          ? null
-          : finished
-          ? _ResultFooter(
-              l10n: l10n,
-              onLearn: () {
-                final lemma = puzzle.play.solution;
-                if (lemma == null || lemma.isEmpty) return;
-                context.push('/words/${Uri.encodeComponent(lemma)}');
-              },
-              onShare: () => _openShareSheet(context, ref, puzzle, sharingFeed),
-              shareBusy: sharingFeed.value,
-              onPractice: mode == TujumanMode.daily
-                  ? () => context.push(TujumanRouter.practice.path)
-                  : null,
-              onPlayAgain: mode == TujumanMode.practice
-                  ? notifier.reload
-                  : null,
-            )
-          : SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
-                child: ListenableBuilder(
-                  listenable: guessController,
-                  builder: (context, _) {
-                    final guesses = puzzle.play.guesses;
-                    return SambaskuLetterPad(
-                      enabled: !state.submitting && !finished,
-                      canBackspace: guessController.text.isNotEmpty,
-                      keyStates: tujumanLetterPadKeyStates(guesses),
-                      onLetter: appendLetter,
-                      onBackspace: backspace,
-                      onSubmit: state.submitting ? null : submit,
-                      submitLabel: state.submitting
-                          ? l10n.tujumanSubmitting
-                          : l10n.tujumanSubmitCta,
-                      backspaceSemanticsLabel:
-                          l10n.tujumanPadBackspaceSemantics,
-                    );
-                  },
-                ),
-              ),
-            ),
-      child: state.loading
-          ? const Center(child: FCircularProgress())
-          : puzzle == null
-          ? _EmptyToday(l10n: l10n, onRetry: notifier.reload)
-          : Column(
+      footer: split ? null : footerWidget,
+      child: split
+          ? Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (mode == TujumanMode.daily && state.streak > 0) ...[
-                  Text(
-                    l10n.tujumanStreakLabel(state.streak),
-                    style: context.theme.typography.body.sm.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Gap(8),
-                ],
-                if (puzzle.clue.trim().isNotEmpty) ...[
-                  TujumanClueCard(
-                    label: l10n.tujumanClueLabel,
-                    sheetTitle: l10n.tujumanClueSheetTitle,
-                    clue: puzzle.clue,
-                    onOpen: () {
-                      unawaited(
-                        AnalyticsService.instance.log(
-                          AnalyticsEvents.tujumanClueOpen,
-                          params: {
-                            'mode': mode == TujumanMode.daily
-                                ? 'daily'
-                                : 'practice',
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                  const Gap(12),
-                ],
-                // Expanded = tinggi bounded → board bisa shrink vertikal.
+                Expanded(child: content),
+                const Gap(12),
                 Expanded(
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: TujumanBoard(
-                        letterCount: puzzle.letterCount,
-                        guesses: puzzle.play.guesses,
-                        controller: guessController,
-                        semanticsLabel: l10n.tujumanGuessHint,
-                        finished: finished,
-                        shake: state.shakeInput,
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (clueCard != null) ...[clueCard, const Gap(12)],
+                          footerWidget,
+                        ],
                       ),
                     ),
                   ),
                 ),
-                if (state.shakeInput)
-                  KeyedSubtree(
-                    key: ValueKey(shakeToken.value),
-                    child: const SizedBox.shrink(),
-                  ),
-                if (finished) ...[
-                  const Gap(16),
-                  _ResultSummary(puzzle: puzzle, l10n: l10n),
-                ],
               ],
-            ),
+            )
+          : content,
     );
   }
 

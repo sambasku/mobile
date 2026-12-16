@@ -33,6 +33,12 @@ const _presentFill = Color(0xFFC9B458);
 const _absentFillLight = Color(0xFF787C7E);
 const _absentFillDark = Color(0xFF3A3A3C);
 
+/// Border tombol hapus: merah destructive sedikit lebih gelap dari isi tombol.
+Color _destructiveBorder(BuildContext context) {
+  final hsl = HSLColor.fromColor(context.theme.colors.destructive);
+  return hsl.withLightness((hsl.lightness - 0.15).clamp(0.0, 1.0)).toColor();
+}
+
 class SambaskuLetterPad extends StatelessWidget {
   const SambaskuLetterPad({
     super.key,
@@ -43,6 +49,8 @@ class SambaskuLetterPad extends StatelessWidget {
     this.canBackspace = true,
     this.haptic = true,
     this.submitLabel,
+    this.helpLabel,
+    this.onHelp,
     this.backspaceSemanticsLabel,
     this.keyStates = const {},
   });
@@ -58,6 +66,10 @@ class SambaskuLetterPad extends StatelessWidget {
   /// Light impact haptic on letter / hapus / kirim press.
   final bool haptic;
   final String? submitLabel;
+
+  /// Tombol bantuan di samping submit; tampil bila [helpLabel] dan [onHelp] ada.
+  final String? helpLabel;
+  final VoidCallback? onHelp;
   final String? backspaceSemanticsLabel;
 
   /// Best-known state per uppercase letter (`A`–`Z`).
@@ -112,14 +124,32 @@ class SambaskuLetterPad extends StatelessWidget {
                 backspaceSemanticsLabel: backspaceSemanticsLabel,
               ),
               const Gap(6),
-              FButton(
-                onPress: enabled && onSubmit != null
-                    ? () {
+              Row(
+                children: [
+                  if (helpLabel != null && onHelp != null) ...[
+                    FButton(
+                      variant: .outline,
+                      mainAxisSize: .min,
+                      onPress: () {
                         _tapHaptic();
-                        onSubmit!();
-                      }
-                    : null,
-                child: Text(submitLabel ?? ''),
+                        onHelp!();
+                      },
+                      child: Text(helpLabel!),
+                    ),
+                    const Gap(_keyGap * 2),
+                  ],
+                  Expanded(
+                    child: FButton(
+                      onPress: enabled && onSubmit != null
+                          ? () {
+                              _tapHaptic();
+                              onSubmit!();
+                            }
+                          : null,
+                      child: Text(submitLabel ?? ''),
+                    ),
+                  ),
+                ],
               ),
             ],
           );
@@ -382,14 +412,25 @@ class _HoldBackspaceKeyState extends State<_HoldBackspaceKey> {
         onPointerUp: (_) => _stopHold(),
         onPointerCancel: (_) => _stopHold(),
         child: IgnorePointer(
-          child: FButton(
-            variant: .outline,
-            size: .sm,
-            mainAxisSize: .min,
-            style: _compactKeyStyle,
-            // Visual only; [Listener] owns tap + hold-repeat.
-            onPress: widget.enabled ? () {} : null,
-            child: const Icon(FLucideIcons.delete, size: _keyIconSize),
+          // Foreground: border digambar di atas tombol, tidak menambah tinggi baris.
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: _destructiveBorder(context),
+                width: 1.5,
+              ),
+              borderRadius: context.theme.style.borderRadius.md,
+            ),
+            child: FButton(
+              variant: .destructive,
+              size: .sm,
+              mainAxisSize: .min,
+              style: _compactKeyStyle,
+              // Visual only; [Listener] owns tap + hold-repeat.
+              onPress: widget.enabled ? () {} : null,
+              child: const Icon(FLucideIcons.delete, size: _keyIconSize),
+            ),
           ),
         ),
       ),

@@ -82,6 +82,266 @@ class ProfilePage extends HookConsumerWidget {
       await ref.read(authStatusProvider.notifier).ensureUsernameForProfile();
     }
 
+    // Daftar menu: satu sumber untuk portrait (di bawah identitas) dan
+    // landscape (panel kiri, #373).
+    // simple: landscape, tanpa label grup dan subtitle statis.
+    Widget menuOf(AuthStatusState state, {bool simple = false}) => Column(
+      children: [
+        if (state.isAuth) ...[
+          FTileGroup(
+            label: simple ? null : Text(l10n.profileGroupActivity),
+            children: [
+              const _NotificationTile(),
+              _navTile(
+                context,
+                icon: FLucideIcons.filePenLine,
+                title: l10n.profileMyContributions,
+                path: '/contributions',
+              ),
+              _navTile(
+                context,
+                icon: FLucideIcons.bookmark,
+                title: l10n.profileBookmarks,
+                path: '/bookmarks',
+              ),
+              _navTile(
+                context,
+                icon: FLucideIcons.arrowBigUp,
+                title: l10n.profileVotes,
+                path: '/votes',
+              ),
+              _navTile(
+                context,
+                icon: FLucideIcons.messageSquare,
+                title: l10n.profileComments,
+                path: '/comments',
+              ),
+            ],
+          ),
+          _sectionGap,
+          if (state.role == 'contributor' ||
+              canAccessReviewHome(state.role) ||
+              canAccessAdminAnalytics(state.role)) ...[
+            FTileGroup(
+              label: simple ? null : Text(l10n.profileGroupRole),
+              children: [
+                if (state.role == 'contributor')
+                  _navTile(
+                    context,
+                    icon: FLucideIcons.badgeCheck,
+                    title: l10n.profileBecomeVerifier,
+                    path: '/verifier-application',
+                  ),
+                if (canAccessReviewHome(state.role)) const _ReviewQueueTile(),
+                if (canAccessAdminAnalytics(state.role))
+                  _navTile(
+                    context,
+                    icon: FLucideIcons.chartColumn,
+                    title: l10n.profileAnalytics,
+                    path: AdminAnalyticsRouter.home.path,
+                  ),
+              ],
+            ),
+            _sectionGap,
+          ],
+          FTileGroup(
+            label: simple ? null : Text(l10n.profileGroupAccount),
+            children: [
+              _navTile(
+                context,
+                icon: FLucideIcons.link,
+                title: l10n.profileLinkedAccounts,
+                path: '/linked-accounts',
+              ),
+              _navTile(
+                context,
+                icon: FLucideIcons.keyRound,
+                title:
+                    links.isLoading ||
+                        links.hasPassword ||
+                        links.errorMessage != null
+                    ? l10n.profileChangePassword
+                    : l10n.profileCreatePassword,
+                path:
+                    links.isLoading ||
+                        links.hasPassword ||
+                        links.errorMessage != null
+                    ? '/change-password'
+                    : '/set-password',
+              ),
+            ],
+          ),
+          _sectionGap,
+        ] else ...[
+          FTileGroup(
+            children: [
+              _navTile(
+                context,
+                icon: FLucideIcons.logIn,
+                title: l10n.profileLogin,
+                path: '/login',
+                go: true,
+              ),
+              _navTile(
+                context,
+                icon: FLucideIcons.userRoundPlus,
+                title: l10n.profileRegister,
+                path: '/register',
+              ),
+            ],
+          ),
+          _sectionGap,
+        ],
+        FTileGroup(children: [apiHostTile(context, ApiHostResolver.instance)]),
+        _sectionGap,
+        FTileGroup(
+          label: simple ? null : Text(l10n.profileGroupHelp),
+          children: [
+            if (allowNotif.visible)
+              FTile(
+                prefix: const Icon(FLucideIcons.bell, size: 18),
+                title: Text(l10n.profileAllowNotif),
+                subtitle: simple ? null : Text(l10n.profileAllowNotifSubtitle),
+                enabled: !allowNotif.busy,
+                suffix: allowNotif.busy
+                    ? const FCircularProgress(size: .sm)
+                    : _chevron,
+                onPress: allowNotif.busy
+                    ? null
+                    : () => allowNotif.onPress(context),
+              ),
+            _navTile(
+              context,
+              icon: FLucideIcons.settings,
+              title: l10n.profileSettingsTile,
+              subtitle: simple ? null : l10n.profileSettingsSubtitle,
+              path: SettingsRouter.root.path,
+            ),
+          ],
+        ),
+        if (state.isAuth) ...[
+          _sectionGap,
+          FTileGroup(
+            label: simple ? null : Text(l10n.profileGroupLogout),
+            children: [
+              FTile(
+                variant: .destructive,
+                prefix: const Icon(FLucideIcons.userRoundX),
+                title: Text(l10n.profileDeleteAccount),
+                suffix: _chevron,
+                onPress: () => context.push('/delete-account'),
+              ),
+              FTile(
+                variant: .destructive,
+                prefix: state.isLoggingOut
+                    ? const FCircularProgress(size: .sm)
+                    : const Icon(FLucideIcons.logOut),
+                title: Text(
+                  state.isLoggingOut
+                      ? l10n.profileLoggingOut
+                      : l10n.profileLogout,
+                ),
+                enabled: !state.isLoggingOut,
+                onPress: state.isLoggingOut
+                    ? null
+                    : () async {
+                        final repo = await ref.read(
+                          bejelujorRepositoryProvider.future,
+                        );
+                        final pending = await repo.countPendingOps();
+                        if (pending > 0) {
+                          if (!context.mounted) return;
+                          final proceed = await confirmBejelujorLogoutPending(
+                            context,
+                            pending: pending,
+                          );
+                          if (!proceed) return;
+                        }
+                        await ref.read(authStatusProvider.notifier).logout();
+                        if (!context.mounted) return;
+                        context.go('/login');
+                      },
+              ),
+            ],
+          ),
+        ],
+        const Gap(16),
+        AppVersionLabel(future: versionFuture),
+      ],
+    );
+
+    final landscape = isLandscapeOf(context);
+    if (landscape) {
+      // Landscape: menu di panel kiri (kanan sidebar shell), profil + cover
+      // di panel paling kanan, mirip master-detail (#373).
+      return authStatus.when(
+        loading: () => const ProfileIdentityHeaderSkeleton(
+          variant: ProfileHeaderVariant.hero,
+          horizontalPadding: 12,
+        ),
+        error: (_, _) => const ProfileIdentityHeaderSkeleton(
+          variant: ProfileHeaderVariant.hero,
+          horizontalPadding: 12,
+        ),
+        data: (state) => Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: FullHeightSideLine(
+                color: context.theme.colors.border,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Cover + header identitas menghitung tinggi dari lebar
+                    // layar; di panel sempit pakai lebar panel.
+                    final media = MediaQuery.of(context);
+                    return MediaQuery(
+                      data: media.copyWith(
+                        size: Size(constraints.maxWidth, media.size.height),
+                      ),
+                      child: ProfileHeroShell(
+                        title: _displayNameOf(state, l10n.profileDefaultName),
+                        coverHeight: ProfileIdentityHeader.coverHeightOf(
+                          ProfileHeaderVariant.hero,
+                          constraints.maxWidth,
+                        ),
+                        scrollView: RefreshIndicator(
+                          onRefresh: refreshAll,
+                          displacement:
+                              media.padding.top +
+                              ProfileHeroShell.barHeight +
+                              8,
+                          child: SingleChildScrollView(
+                            controller: scroll,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: _IdentitySection(status: state),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 4,
+              // SafeArea atas: tab Profil tidak diberi inset atas oleh shell
+              // (cover full-bleed), jadi panel menu menanganinya sendiri.
+              child: SafeArea(
+                left: false,
+                right: false,
+                bottom: false,
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                  child: menuOf(state, simple: true),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     // Cover full-bleed + bar aksi melayang: tombol tidak lagi di FHeader
     // terpisah supaya cover bisa tembus ke belakang status bar.
     return ProfileHeroShell(
@@ -128,199 +388,7 @@ class ProfilePage extends HookConsumerWidget {
                   // Gutter 12 dulu dipasang router; sekarang di sini supaya
                   // cover bisa full-bleed.
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-                  child: Column(
-                    children: [
-                      if (state.isAuth) ...[
-                        FTileGroup(
-                          label: Text(l10n.profileGroupActivity),
-                          children: [
-                            const _NotificationTile(),
-                            _navTile(
-                              context,
-                              icon: FLucideIcons.filePenLine,
-                              title: l10n.profileMyContributions,
-                              path: '/contributions',
-                            ),
-                            _navTile(
-                              context,
-                              icon: FLucideIcons.bookmark,
-                              title: l10n.profileBookmarks,
-                              path: '/bookmarks',
-                            ),
-                            _navTile(
-                              context,
-                              icon: FLucideIcons.arrowBigUp,
-                              title: l10n.profileVotes,
-                              path: '/votes',
-                            ),
-                            _navTile(
-                              context,
-                              icon: FLucideIcons.messageSquare,
-                              title: l10n.profileComments,
-                              path: '/comments',
-                            ),
-                          ],
-                        ),
-                        _sectionGap,
-                        if (state.role == 'contributor' ||
-                            canAccessReviewHome(state.role) ||
-                            canAccessAdminAnalytics(state.role)) ...[
-                          FTileGroup(
-                            label: Text(l10n.profileGroupRole),
-                            children: [
-                              if (state.role == 'contributor')
-                                _navTile(
-                                  context,
-                                  icon: FLucideIcons.badgeCheck,
-                                  title: l10n.profileBecomeVerifier,
-                                  path: '/verifier-application',
-                                ),
-                              if (canAccessReviewHome(state.role))
-                                const _ReviewQueueTile(),
-                              if (canAccessAdminAnalytics(state.role))
-                                _navTile(
-                                  context,
-                                  icon: FLucideIcons.chartColumn,
-                                  title: l10n.profileAnalytics,
-                                  path: AdminAnalyticsRouter.home.path,
-                                ),
-                            ],
-                          ),
-                          _sectionGap,
-                        ],
-                        FTileGroup(
-                          label: Text(l10n.profileGroupAccount),
-                          children: [
-                            _navTile(
-                              context,
-                              icon: FLucideIcons.link,
-                              title: l10n.profileLinkedAccounts,
-                              path: '/linked-accounts',
-                            ),
-                            _navTile(
-                              context,
-                              icon: FLucideIcons.keyRound,
-                              title:
-                                  links.isLoading ||
-                                      links.hasPassword ||
-                                      links.errorMessage != null
-                                  ? l10n.profileChangePassword
-                                  : l10n.profileCreatePassword,
-                              path:
-                                  links.isLoading ||
-                                      links.hasPassword ||
-                                      links.errorMessage != null
-                                  ? '/change-password'
-                                  : '/set-password',
-                            ),
-                          ],
-                        ),
-                        _sectionGap,
-                      ] else ...[
-                        FTileGroup(
-                          children: [
-                            _navTile(
-                              context,
-                              icon: FLucideIcons.logIn,
-                              title: l10n.profileLogin,
-                              path: '/login',
-                              go: true,
-                            ),
-                            _navTile(
-                              context,
-                              icon: FLucideIcons.userRoundPlus,
-                              title: l10n.profileRegister,
-                              path: '/register',
-                            ),
-                          ],
-                        ),
-                        _sectionGap,
-                      ],
-                      FTileGroup(
-                        children: [
-                          apiHostTile(context, ApiHostResolver.instance),
-                        ],
-                      ),
-                      _sectionGap,
-                      FTileGroup(
-                        label: Text(l10n.profileGroupHelp),
-                        children: [
-                          if (allowNotif.visible)
-                            FTile(
-                              prefix: const Icon(FLucideIcons.bell, size: 18),
-                              title: Text(l10n.profileAllowNotif),
-                              subtitle: Text(l10n.profileAllowNotifSubtitle),
-                              enabled: !allowNotif.busy,
-                              suffix: allowNotif.busy
-                                  ? const FCircularProgress(size: .sm)
-                                  : _chevron,
-                              onPress: allowNotif.busy
-                                  ? null
-                                  : () => allowNotif.onPress(context),
-                            ),
-                          _navTile(
-                            context,
-                            icon: FLucideIcons.settings,
-                            title: l10n.profileSettingsTile,
-                            subtitle: l10n.profileSettingsSubtitle,
-                            path: SettingsRouter.root.path,
-                          ),
-                        ],
-                      ),
-                      if (state.isAuth) ...[
-                        _sectionGap,
-                        FTileGroup(
-                          label: Text(l10n.profileGroupLogout),
-                          children: [
-                            FTile(
-                              variant: .destructive,
-                              prefix: const Icon(FLucideIcons.userRoundX),
-                              title: Text(l10n.profileDeleteAccount),
-                              suffix: _chevron,
-                              onPress: () => context.push('/delete-account'),
-                            ),
-                            FTile(
-                              variant: .destructive,
-                              prefix: state.isLoggingOut
-                                  ? const FCircularProgress(size: .sm)
-                                  : const Icon(FLucideIcons.logOut),
-                              title: Text(
-                                state.isLoggingOut
-                                    ? l10n.profileLoggingOut
-                                    : l10n.profileLogout,
-                              ),
-                              enabled: !state.isLoggingOut,
-                              onPress: state.isLoggingOut
-                                  ? null
-                                  : () async {
-                                      final repo = await ref.read(
-                                        bejelujorRepositoryProvider.future,
-                                      );
-                                      final pending = await repo
-                                          .countPendingOps();
-                                      if (pending > 0) {
-                                        if (!context.mounted) return;
-                                        final proceed =
-                                            await confirmBejelujorLogoutPending(
-                                              context,
-                                              pending: pending,
-                                            );
-                                        if (!proceed) return;
-                                      }
-                                      await ref
-                                          .read(authStatusProvider.notifier)
-                                          .logout();
-                                      if (!context.mounted) return;
-                                      context.go('/login');
-                                    },
-                            ),
-                          ],
-                        ),
-                      ],
-                      const Gap(16),
-                      AppVersionLabel(future: versionFuture),
-                    ],
-                  ),
+                  child: menuOf(state),
                 ),
               ],
             ),

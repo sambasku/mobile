@@ -150,9 +150,10 @@ class ProfileIdentityHeader extends StatelessWidget {
 
   bool get _isHero => variant == ProfileHeaderVariant.hero;
 
-  /// Rasio lebar:tinggi asset default cover tab Profil (mandiri).
-  /// Sinkron dengan `assets/images/profile_cover_tab.webp` (1032×400).
-  static const double coverAspectHero = 1032 / 400;
+  /// Rasio cover tab Profil (mandiri): SAMA dengan profil publik supaya
+  /// kedua halaman terlihat konsisten. Asset tab (1032×400) di-crop
+  /// `BoxFit.cover`; cover unggahan user mengikuti rasio ini.
+  static const double coverAspectHero = coverAspectCompact;
 
   /// Rasio lebar:tinggi asset default cover profil publik.
   /// Sinkron dengan `assets/images/profile_cover_public.webp` (1032×534).
@@ -166,8 +167,16 @@ class ProfileIdentityHeader extends StatelessWidget {
   /// Tinggi cover penuh (= lebar / rasio asset). Full-bleed dari tepi atas;
   /// status bar menimpa bagian atas gambar. Dipakai `ProfileHeroShell` untuk
   /// menghitung kapan bar aksi jadi solid.
+  ///
+  /// Lebar di-cap [coverMaxWidth]: di landscape / tablet lebar layar bisa
+  /// 1000+ sehingga cover setinggi layar dan menelan konten (#373). Gambar
+  /// tetap full-bleed (BoxFit.cover), hanya tingginya yang dibatasi.
+  // ponytail: cap lebar, bukan rasio layar; cukup selama cover tetap `cover`.
   static double coverHeightOf(ProfileHeaderVariant variant, double width) =>
-      width / coverAspectOf(variant);
+      (width > coverMaxWidth ? coverMaxWidth : width) / coverAspectOf(variant);
+
+  /// Lebar acuan maksimum untuk menghitung tinggi cover (setara HP besar).
+  static const double coverMaxWidth = 480;
 
   /// Tinggi bar aksi melayang (di luar status bar).
   /// Sama FHeader root (app.dart minHeight 48) supaya aksi/lonceng sejajar

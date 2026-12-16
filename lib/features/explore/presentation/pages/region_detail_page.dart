@@ -108,15 +108,13 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
             child: Text(l10n.regionWikipediaButton),
           ),
         ],
-        if (isKec) ...[
-          const Gap(16),
-          Text(
-            l10n.regionKecamatanComingSoon,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
+        const Gap(16),
+        Text(
+          isKec ? l10n.regionKecamatanComingSoon : l10n.regionDesaComingSoon,
+          style: theme.typography.body.sm.copyWith(
+            color: theme.colors.mutedForeground,
           ),
-        ],
+        ),
         if (!isKec && region != null)
           buildEventMiniList(
                 context,

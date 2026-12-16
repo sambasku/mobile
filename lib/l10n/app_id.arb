@@ -1620,6 +1620,14 @@
   "reportPantunLoginFirst": "Masuk dulu ya untuk melaporkan pantun",
   "searchMissTitle": "Dicari warga",
   "searchMissHint": "Pilih kata yang warga cari tapi belum ada, nanti form usulannya terbuka.",
+  "searchMissHeroSubtitle": "Kata-kata yang dicari warga tapi belum ada di kamus.",
+  "@searchMissHeroSubtitle": {
+    "description": "Subjudul hero halaman Dicari warga"
+  },
+  "searchMissHeroSemantics": "Ilustrasi anak bingung mencari kata di ponsel dan tidak ketemu",
+  "@searchMissHeroSemantics": {
+    "description": "Label semantics gambar hero halaman Dicari warga"
+  },
   "searchMissLoadFailed": "Gagal memuat daftar pencarian",
   "searchMissEmpty": "Belum ada kata yang dicari warga. Coba lagi dalam beberapa saat, atau usulkan kata baru dari menu di atas.",
   "searchMissDirectionIdToSbs": "Indonesia → Sambas",
@@ -1660,7 +1668,7 @@
   "voteDeckLoginPrompt": "Masuk dulu untuk menilai kata",
   "voteDeckLoginCta": "Masuk",
   "voteDeckHelper": "Bantu nilai agar arti kata lebih akurat",
-  "voteDeckRemaining": "sisa {count}{more}",
+  "voteDeckRemaining": "sisa\n{count}{more}",
   "@voteDeckRemaining": {
     "description": "{more} = \"+\" bila masih ada kartu berikutnya",
     "placeholders": {
@@ -7190,9 +7198,9 @@
   "@tujumanPadBackspaceSemantics": {
     "description": "Semantics tombol backspace letter pad Tujuman"
   },
-  "tujumanHowToSemantics": "Cara bermain",
-  "@tujumanHowToSemantics": {
-    "description": "Semantics ikon bantuan di header Tujuman"
+  "tujumanHowToCta": "Cara main",
+  "@tujumanHowToCta": {
+    "description": "Tombol Cara main di samping Kirim tebakan (letter pad Tujuman)"
   },
   "tujumanHowToTitle": "Cara bermain",
   "@tujumanHowToTitle": {
@@ -7214,7 +7222,7 @@
   "@tujumanHowToStepLives": {
     "description": "Langkah 4 cara bermain Tujuman"
   },
-  "tujumanHowToStepDaily": "Kata harian sama untuk semua orang dan ganti tiap hari. Mode latihan tidak memengaruhi streak.",
+  "tujumanHowToStepDaily": "Kata harian ganti tiap hari dan tiap pemain bisa dapat kata yang berbeda. Mode latihan tidak memengaruhi streak.",
   "@tujumanHowToStepDaily": {
     "description": "Langkah 5 cara bermain Tujuman"
   },
@@ -7986,7 +7994,7 @@
   "@exploreCategoryBekesah": {
     "description": "Judul ubin Bekesah di Eksplorasi (segera hadir)"
   },
-  "exploreCategoryBekesahSubtitle": "Legenda dan kisah di Sambas",
+  "exploreCategoryBekesahSubtitle": "Berbagi cerita sesama warga",
   "@exploreCategoryBekesahSubtitle": {
     "description": "Subjudul halaman segera hadir Bekesah"
   },
@@ -9251,7 +9259,14 @@
       }
     }
   },
-  "regionDesaComingSoon": "Profil desa ini sedang kami siapkan. Nanti kamu bisa lihat info lengkapnya di sini ya.",
+  "regionVillageListHeader": "{count} Desa",
+  "@regionVillageListHeader": {
+    "description": "Header daftar desa di chip Desa halaman kecamatan",
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "regionDesaComingSoon": "Tim kami sedang menyiapkan konten desa agar menjadi sumber info yang lebih lengkap buat kamu.",
   "regionKecamatanComingSoon": "Tim kami sedang menyiapkan konten kecamatan agar menjadi sumber info yang lebih lengkap buat kamu.",
   "@regionKecamatanComingSoon": {
     "description": "Catatan di profil kecamatan di bawah tombol Wikipedia"
@@ -9900,6 +9915,14 @@
   "@wilayahToggleWisataShow": {
     "description": "Tooltip tombol saat pin wisata belum tampil di peta"
   },
+  "wilayahToggleUsahaHide": "Sembunyikan pin usaha",
+  "@wilayahToggleUsahaHide": {
+    "description": "Tooltip tombol saat pin usaha sedang tampil di peta"
+  },
+  "wilayahToggleUsahaShow": "Tampilkan pin usaha",
+  "@wilayahToggleUsahaShow": {
+    "description": "Tooltip tombol saat pin usaha belum tampil di peta"
+  },
   "wilayahSearchVillageHint": "Cari desa...",
   "wilayahDesaCount": "{count} desa",
   "@wilayahDesaCount": {
@@ -9933,6 +9956,21 @@
   "wilayahSearchVillageCta": "Cari desa",
   "wilayahSeeArea": "Lihat area",
   "wilayahKecamatanProfile": "Profil Kecamatan",
+  "wilayahBackToKecamatan": "Kembali ke kecamatan",
+  "@wilayahBackToKecamatan": {
+    "description": "Tombol di kartu mode desa Wilayah: batalkan desa aktif, balik ke mode kecamatan"
+  },
+  "wilayahDesaProfile": "Profil Desa",
+  "@wilayahDesaProfile": {
+    "description": "Tombol di kartu mode desa Wilayah: buka halaman profil desa"
+  },
+  "wilayahDesaInKecamatan": "Kec. {name}",
+  "@wilayahDesaInKecamatan": {
+    "description": "Subjudul kartu mode desa Wilayah: kecamatan induk",
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "wilayahScrollDown": "Gulir ke bawah",
   "exploreUploadImageFailed": "Unggah foto gagal",
   "exploreSubmitFailed": "Gagal mengirim. Coba lagi ya.",
@@ -9943,7 +9981,7 @@
   "contributeCheckFieldsTitle": "Periksa kembali isian yang ditandai merah",
   "contributeSubmitting": "Mengirim...",
   "contributeSubmitCta": "Kirim Usulan",
-  "contributeSentPending": "Katanya langsung tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.",
+  "contributeSentPending": "Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.",
   "contributeSentGuest": "Dikirim sebagai tamu. Katanya sudah tayang, menunggu pengecekan warga.",
   "contributeBulkTitle": "Usulkan banyak sekaligus",
   "contributeBulkSubtitle": "Isi beberapa kata dan terjemahan dalam satu layar",
@@ -10114,7 +10152,7 @@
   "contributeBulkResendPending": "Kirim ulang yang belum terkirim",
   "contributeBulkSendAll": "Kirim semua",
   "contributeBulkHeader": "Usulkan banyak",
-  "contributeBulkSentPending": "Tiap kata langsung tayang dengan label Menunggu pengecekan.",
+  "contributeBulkSentPending": "Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.",
   "contributeBulkSentGuest": "Dikirim sebagai tamu. Kata sudah tayang, menunggu pengecekan warga.",
   "contributeBulkMaxRowsHint": "Maksimal {max} kata. Isi kata Sambas dan terjemahan Indonesia.",
   "@contributeBulkMaxRowsHint": {
@@ -11326,6 +11364,14 @@
   "@permainanTitle": {},
   "permainanComingSoon": "Segera",
   "@permainanComingSoon": {},
+  "permainanHeroSubtitle": "Asah kosakata Melayu Sambas lewat tebak kata dan teka-teki.",
+  "@permainanHeroSubtitle": {
+    "description": "Subjudul hero hub Permainan"
+  },
+  "permainanHeroSemantics": "Ilustrasi dua anak bermain puzzle kata di kampung Sambas",
+  "@permainanHeroSemantics": {
+    "description": "Label semantics gambar hero hub Permainan"
+  },
   "pantunReplyLoginRequired": "Login dulu ya sebelum membalas pantun.",
   "@pantunReplyLoginRequired": {},
   "pantunDeleteConfirmTitle": "Hapus pantun?",
@@ -13775,7 +13821,6 @@
   "@chatMessageCopied": {
     "description": "Toast setelah teks pesan chat disalin"
   },
-
   "chatReactionLoginFirst": "Masuk dulu untuk bereaksi",
   "@chatReactionLoginFirst": {
     "description": "Toast guest saat react di chat publik"
@@ -13783,7 +13828,8 @@
   "chatReactionFailed": "Reaksi belum tersimpan, coba lagi",
   "@chatReactionFailed": {
     "description": "Toast gagal PUT/DELETE reaksi chat"
-  },  "chatConnectionFailed": "Koneksi terputus. Coba lagi ya.",
+  },
+  "chatConnectionFailed": "Koneksi terputus. Coba lagi ya.",
   "chatServerTimeout": "Server lambat merespons. Coba lagi ya.",
   "settingsGroupExperiments": "Eksperimen",
   "settingsVoiceRoomOptIn": "Voice room",
@@ -15709,5 +15755,78 @@
   "bejelujorRemoteChangesReload": "Muat ulang",
   "@bejelujorRemoteChangesReload": {
     "description": "CTA banner remote changes: pull+flush."
+  },
+  "shellMoreActions": "Aksi lainnya",
+  "@shellMoreActions": {
+    "description": "Semantics tombol titik tiga di header sidebar landscape; buka menu aksi tab (tema, notifikasi, refresh, dll)"
+  },
+  "shellActionRefresh": "Muat ulang",
+  "shellActionThemeToLight": "Mode terang",
+  "shellActionThemeToDark": "Mode gelap",
+  "exploreStreetViewTooltip": "Seret ke peta untuk Street View",
+  "@exploreStreetViewTooltip": {
+    "description": "Tooltip tombol pegman di peta wilayah"
+  },
+  "exploreStreetViewHint": "Tahan lalu seret ke jalan di peta, lepas untuk buka Street View.",
+  "@exploreStreetViewHint": {
+    "description": "Toast saat tombol pegman cuma di-tap"
+  },
+  "exploreStreetViewSheetTitle": "Mau apa di titik ini?",
+  "@exploreStreetViewSheetTitle": {
+    "description": "Judul bottom sheet konfirmasi Street View"
+  },
+  "exploreStreetViewOpen": "Buka Street View",
+  "@exploreStreetViewOpen": {
+    "description": "Tombol konfirmasi buka Street View di Google Maps"
+  },
+  "exploreStreetViewOpenMap": "Lihat di Google Maps",
+  "@exploreStreetViewOpenMap": {
+    "description": "Tombol buka titik terpilih di Google Maps (peta biasa, bukan panorama)"
+  },
+  "exploreStreetViewOpenRoute": "Rute ke sini",
+  "@exploreStreetViewOpenRoute": {
+    "description": "Tombol buka petunjuk arah Google Maps ke titik terpilih"
+  },
+  "exploreStreetViewProposeLabel": "Usulkan dari titik ini",
+  "@exploreStreetViewProposeLabel": {
+    "description": "Label grup aksi usul di sheet titik pegman"
+  },
+  "exploreStreetViewProposePlace": "Usulkan wisata di sini",
+  "@exploreStreetViewProposePlace": {
+    "description": "Buka form usul wisata dengan koordinat terisi dari titik pegman"
+  },
+  "exploreStreetViewProposeUsaha": "Usulkan usaha di sini",
+  "@exploreStreetViewProposeUsaha": {
+    "description": "Buka form usul usaha dengan koordinat terisi dari titik pegman"
+  },
+  "exploreStreetViewOsmCredit": "Data jalan: (c) kontributor OpenStreetMap",
+  "@exploreStreetViewOsmCredit": {
+    "description": "Atribusi ODbL data jalan bundel untuk snap Street View"
+  },
+  "exploreStreetViewLoadFailed": "Data jalan gagal dimuat. Coba lagi sebentar.",
+  "@exploreStreetViewLoadFailed": {
+    "description": "Toast data jalan bundel gagal dibaca"
+  },
+  "exploreStreetViewOpenFailed": "Google Maps tidak bisa dibuka. Coba lagi nanti.",
+  "@exploreStreetViewOpenFailed": {
+    "description": "Toast launch Google Maps gagal"
+  },
+  "exploreStreetViewSheetBody": "Street View dibuka di jalan terdekat, sekitar {meters} m dari titik ini.",
+  "@exploreStreetViewSheetBody": {
+    "description": "Isi bottom sheet konfirmasi Street View; meters = jarak snap ke jalan dalam meter",
+    "placeholders": {
+      "meters": { "type": "int" }
+    }
+  },
+  "exploreStreetViewSheetFarBody": "Titik ini sekitar {meters} m dari jalan terdekat, jadi Street View mungkin belum ada di sana.",
+  "@exploreStreetViewSheetFarBody": {
+    "description": "Isi bottom sheet Street View saat titik lepas jauh dari jalan (mis. area wisata); meters = jarak ke jalan terdekat",
+    "placeholders": {
+      "meters": { "type": "int" }
+    }
+  },
+  "wilayahDesaBoundaryLoading": "Memuat batas desa",
+  "@wilayahDesaBoundaryLoading": {
+    "description": "Badge dengan spinner di peta Wilayah saat batas desa kecamatan terpilih sedang dimuat"
   }
 }

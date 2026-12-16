@@ -941,7 +941,7 @@ class ThreadReplyQuoteBlock extends StatelessWidget {
     );
     final quoteMentionStyle = quoteStyle.copyWith(
       color: isRedacted ? null : theme.colors.primary,
-      fontWeight: isRedacted ? null : FontWeight.w600,
+      fontWeight: isRedacted ? null : FontWeight.w700,
       fontStyle: FontStyle.normal,
     );
 
@@ -988,7 +988,7 @@ class MentionBodyText extends StatelessWidget {
     final theme = context.theme;
     final mentionStyle = style.copyWith(
       color: isRedacted ? null : theme.colors.primary,
-      fontWeight: isRedacted ? null : FontWeight.w600,
+      fontWeight: isRedacted ? null : FontWeight.w700,
     );
 
     final split = splitLeadingBlockquote(body);

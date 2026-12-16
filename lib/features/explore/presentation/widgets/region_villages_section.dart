@@ -79,6 +79,17 @@ class _RegionVillagesSectionState extends ConsumerState<RegionVillagesSection> {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  sliver: SliverToBoxAdapter(
+                    child: Text(
+                      l10n.regionVillageListHeader('${villages.length}'),
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverList.separated(
                     itemCount: villages.length,
@@ -109,7 +120,7 @@ class _VillageRow extends StatelessWidget {
     required this.kecSlug,
   });
 
-  static const _thumbSize = 56.0;
+  static const _thumbSize = 36.0;
 
   final Region village;
   final String kecamatanName;
@@ -147,7 +158,7 @@ class _VillageRow extends StatelessWidget {
           },
           borderRadius: BorderRadius.circular(12),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               children: [
                 SizedBox.square(
@@ -155,11 +166,11 @@ class _VillageRow extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: theme.colors.muted,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
                       FLucideIcons.mapPin,
-                      size: 26,
+                      size: 18,
                       color: theme.colors.mutedForeground,
                     ),
                   ),

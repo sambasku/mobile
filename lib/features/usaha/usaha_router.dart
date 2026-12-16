@@ -1,3 +1,4 @@
+import '../explore/domain/map_point_query.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/route_definer.dart';
@@ -91,8 +92,11 @@ class UsahaRouter {
     GoRoute(
       path: contribute.path,
       name: contribute.name,
-      builder: (context, state) =>
-          const UsahaContributePage(mode: UsahaContributeMode.create),
+      builder: (context, state) => UsahaContributePage(
+        mode: UsahaContributeMode.create,
+        // Shortcut dari pegman peta Wilayah: `?lat=..&lng=..`.
+        initialPoint: pointFromQuery(state.uri.queryParameters),
+      ),
     ),
     GoRoute(
       path: edit.path,

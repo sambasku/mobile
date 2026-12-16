@@ -112,50 +112,51 @@ class HomeSearchPage extends HookConsumerWidget {
       return () => scroll.removeListener(listener);
     }, [scroll, selectedCategory.value]);
 
-    return Column(
+    final landscape = isLandscapeOf(context);
+    final content = Column(
       children: [
         // Landscape: wordmark + tema + lonceng ada di header sidebar shell.
-        if (!isLandscapeOf(context))
+        if (!landscape)
           const Padding(
             padding: _hPad,
             child: FHeader(
               title: BrandWordmark(),
-              suffixes: [
-                ThemeToggleHeaderAction(),
-                NotificationHeaderAction(),
-              ],
+              suffixes: [ThemeToggleHeaderAction(), NotificationHeaderAction()],
             ),
           ),
-        AnimatedBuilder(
-          animation: collapse,
-          builder: (context, child) {
-            final t = collapse.value;
-            return Align(
-              key: _headerCollapseKey,
-              alignment: Alignment.topCenter,
-              heightFactor: 1 - t,
-              child: ClipRect(
-                child: IgnorePointer(
-                  ignoring: t > 0.5,
-                  child: Opacity(
-                    opacity: (1 - t * 1.4).clamp(0.0, 1.0),
-                    child: child,
+        // Landscape: tile aksi pindah ke rail vertikal di kiri konten.
+        if (!landscape)
+          AnimatedBuilder(
+            animation: collapse,
+            builder: (context, child) {
+              final t = collapse.value;
+              return Align(
+                key: _headerCollapseKey,
+                alignment: Alignment.topCenter,
+                heightFactor: 1 - t,
+                child: ClipRect(
+                  child: IgnorePointer(
+                    ignoring: t > 0.5,
+                    child: Opacity(
+                      opacity: (1 - t * 1.4).clamp(0.0, 1.0),
+                      child: child,
+                    ),
                   ),
                 ),
+              );
+            },
+            child: const RepaintBoundary(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 4),
+                child: ActionChipsRow(),
               ),
-            );
-          },
-          child: const RepaintBoundary(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: 4),
-              child: ActionChipsRow(),
             ),
           ),
-        ),
-        AnimatedBuilder(
-          animation: collapse,
-          builder: (context, _) => SizedBox(height: 4 * (1 - collapse.value)),
-        ),
+        if (!landscape)
+          AnimatedBuilder(
+            animation: collapse,
+            builder: (context, _) => SizedBox(height: 4 * (1 - collapse.value)),
+          ),
         Expanded(
           child: _buildBody(
             context,
@@ -180,6 +181,14 @@ class HomeSearchPage extends HookConsumerWidget {
             },
           ),
         ),
+      ],
+    );
+
+    if (!landscape) return content;
+    return Row(
+      children: [
+        const ActionChipsRail(),
+        Expanded(child: content),
       ],
     );
   }

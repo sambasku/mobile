@@ -7,10 +7,8 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../haptics/app_haptics.dart';
-import '../widgets/brand_logo.dart';
-import '../widgets/notification_header_action.dart';
 import '../widgets/shell_orientation.dart';
-import '../widgets/theme_toggle_header_action.dart';
+import 'shell_sidebar.dart';
 import '../../features/about/about_router.dart';
 import '../../features/achievement/achievement_router.dart';
 import '../../features/activity/presentation/pages/activity_page.dart';
@@ -498,30 +496,10 @@ class _HomeShell extends ConsumerWidget {
             footerDecoration: .value(const BoxDecoration()),
           ),
           sidebar: isLandscape
-              ? FSidebar(
-                  // Logo + action global (tema, lonceng); header halaman
-                  // di landscape tidak mengulang (#373).
-                  header: const FHeader(
-                    // Sidebar 256 lebar: wordmark 28 + badge Beta + 2 ikon overflow.
-                    title: BrandWordmark(height: 22),
-                    suffixes: [
-                      ThemeToggleHeaderAction(),
-                      NotificationHeaderAction(),
-                    ],
-                  ),
-                  children: [
-                    FSidebarGroup(
-                      children: [
-                        for (final (i, tab) in tabs.indexed)
-                          FSidebarItem(
-                            icon: tab.icon,
-                            label: Text(tab.label),
-                            selected: navigationShell.currentIndex == i,
-                            onPress: () => onSelect(i),
-                          ),
-                      ],
-                    ),
-                  ],
+              ? ShellSidebar(
+                  currentIndex: navigationShell.currentIndex,
+                  tabs: tabs,
+                  onSelect: onSelect,
                 )
               : null,
           footer: isLandscape
@@ -544,7 +522,17 @@ class _HomeShell extends ConsumerWidget {
                   DiscussionRouter.chat.path;
               return Stack(
                 children: [
-                  navigationShell,
+                  // Landscape: header halaman hilang (pindah ke sidebar), jadi
+                  // konten sendiri yang jaga inset status bar / notch kanan /
+                  // gesture bar. Profil full-bleed (cover) urus inset atasnya.
+                  if (isLandscape)
+                    SafeArea(
+                      left: false,
+                      top: navigationShell.currentIndex != 4,
+                      child: navigationShell,
+                    )
+                  else
+                    navigationShell,
                   if (voiceConnected && !onChatTab)
                     const Positioned(
                       left: 12,

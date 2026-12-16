@@ -40,6 +40,15 @@ Future<void> showNotificationLoginSheet(BuildContext context) async {
   }
 }
 
+/// Buka inbox notifikasi; tamu dapat sheet CTA login.
+void openNotificationsOrLogin(BuildContext context, {required bool isAuth}) {
+  if (!isAuth) {
+    showNotificationLoginSheet(context);
+    return;
+  }
+  context.push(NotificationRouter.list.path);
+}
+
 /// Pill angka belum dibaca; di atas [kAppIconBadgeMax] tampil `99+` (#503).
 class UnreadBadge extends StatelessWidget {
   const UnreadBadge({super.key, required this.count});
@@ -101,13 +110,7 @@ class NotificationHeaderAction extends ConsumerWidget {
       semanticsLabel: showBadge
           ? l10n.notificationBellUnreadSemantics(unread)
           : l10n.profileNotifications,
-      onPress: () {
-        if (!isAuth) {
-          showNotificationLoginSheet(context);
-          return;
-        }
-        context.push(NotificationRouter.list.path);
-      },
+      onPress: () => openNotificationsOrLogin(context, isAuth: isAuth),
     );
   }
 }

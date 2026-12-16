@@ -8,6 +8,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/cover_hero.dart';
+import '../../../../shared/widgets/profile_hero_shell.dart';
+import '../../../../shared/widgets/profile_identity_header.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show OverlapAboveBox, ProfileBarClearanceHeader;
 
 /// Satu permainan di hub. Tambah entri baru cukup di [_items].
 /// Judul/subtitle diambil dari ARB lewat [id] saat render.
@@ -37,6 +42,8 @@ const _items = <_Permainan>[
     coverAsset: 'assets/images/explore_covers/permainan_tujuman.svg',
   ),
 ];
+
+const _permainanHeroAsset = 'assets/images/permainan/hero.webp';
 
 /// Ukuran cover sama daftar artikel ensiklopedia.
 const _kCoverSize = 64.0;
@@ -73,35 +80,66 @@ class _PermainanListPageState extends State<PermainanListPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
     return FScaffold(
-      childPad: true,
-      header: FHeader.nested(
-        title: Text(l10n.permainanTitle),
-        prefixes: [
-          FHeaderAction.back(
-            onPress: () =>
-                context.canPop() ? context.pop() : context.go('/explore'),
-          ),
-        ],
-      ),
-      child: _items.isEmpty
-          ? _PermainanEmpty(l10n: l10n)
-          : ListView.builder(
-              // Tanpa top: FHeader sudah SafeArea (sama ensiklopedia).
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom,
-              ),
-              itemCount: _items.length,
-              itemBuilder: (context, i) {
-                final item = _items[i];
-                return _PermainanListTile(
-                  item: item,
-                  onTap: item.path == null
-                      ? null
-                      : () => context.push(item.path!),
-                );
-              },
+      childPad: false,
+      child: ProfileHeroShell(
+        showBack: true,
+        onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
+        backLabel: l10n.commonBack,
+        coverHeight: ProfileIdentityHeader.coverHeightOf(
+          ProfileHeaderVariant.compact,
+          MediaQuery.sizeOf(context).width,
+        ),
+        title: l10n.permainanTitle,
+        compactActions: true,
+        scrollView: CustomScrollView(
+          slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: ProfileBarClearanceHeader(height: barOffset),
             ),
+            SliverToBoxAdapter(
+              child: OverlapAboveBox(
+                overlap: barOffset,
+                child: CoverHero(
+                  asset: _permainanHeroAsset,
+                  title: l10n.permainanTitle,
+                  subtitle: l10n.permainanHeroSubtitle,
+                  semanticLabel: l10n.permainanHeroSemantics,
+                ),
+              ),
+            ),
+            if (_items.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: _PermainanEmpty(l10n: l10n),
+              )
+            else
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  12,
+                  8,
+                  12,
+                  MediaQuery.paddingOf(context).bottom,
+                ),
+                sliver: SliverList.builder(
+                  itemCount: _items.length,
+                  itemBuilder: (context, i) {
+                    final item = _items[i];
+                    return _PermainanListTile(
+                      item: item,
+                      onTap: item.path == null
+                          ? null
+                          : () => context.push(item.path!),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

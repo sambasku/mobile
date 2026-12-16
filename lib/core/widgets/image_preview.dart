@@ -143,58 +143,66 @@ class _ImagePreviewState extends ConsumerState<ImagePreview> {
                 ),
               ),
             ),
-            if (photoKey != null)
-              Positioned(
-                left: 12,
-                bottom: multi ? 36 : 8,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _PhotoLoveButton(photoKey: photoKey),
-                    const SizedBox(width: 10),
-                    _PhotoCommentButton(photoKey: photoKey),
-                  ],
-                ),
-              ),
-            if (credit != null)
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: multi ? 40 : 12,
-                child: Center(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+            // Satu kolom bawah: kredit di atas, lalu baris aksi + penghitung.
+            // Tanpa offset `bottom` terpisah per elemen supaya tak tumpang
+            // tindih (kredit panjang, text scale besar).
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 8,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (credit != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Center(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            child: ImageCredit(
+                              attribution: credit,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
-                      child: ImageCredit(
-                        attribution: credit,
-                        color: Colors.white,
-                      ),
                     ),
-                  ),
-                ),
+                  if (photoKey != null || multi)
+                    Row(
+                      children: [
+                        if (photoKey != null) ...[
+                          _PhotoLoveButton(photoKey: photoKey),
+                          const SizedBox(width: 10),
+                          _PhotoCommentButton(photoKey: photoKey),
+                        ],
+                        if (multi)
+                          Expanded(
+                            child: Text(
+                              '${formatRibuan(_index + 1)} / ${formatRibuan(widget.urls.length)}',
+                              textAlign: photoKey != null
+                                  ? TextAlign.end
+                                  : TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
               ),
-            if (multi)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 12,
-                child: Text(
-                  '${formatRibuan(_index + 1)} / ${formatRibuan(widget.urls.length)}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
+            ),
           ],
         ),
       ),

@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 
+import 'domain/map_point_query.dart';
+
 import '../../core/router/route_definer.dart';
 import 'presentation/pages/explore_category_page.dart';
 import '../../shared/change_history/change_history_controller.dart';
@@ -227,8 +229,11 @@ class ExploreRouter {
     GoRoute(
       path: placeContribute.path,
       name: placeContribute.name,
-      builder: (context, state) =>
-          const PlaceContributePage(mode: PlaceContributeMode.create),
+      builder: (context, state) => PlaceContributePage(
+        mode: PlaceContributeMode.create,
+        // Shortcut dari pegman peta Wilayah: `?lat=..&lng=..`.
+        initialPoint: pointFromQuery(state.uri.queryParameters),
+      ),
     ),
     GoRoute(
       path: placeEdit.path,

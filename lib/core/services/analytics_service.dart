@@ -19,9 +19,14 @@ abstract final class AnalyticsEvents {
   static const exploreCategoryTap = 'explore_category_tap';
   static const mapOpen = 'map_open';
   static const mapFallbackShown = 'map_fallback_shown';
+  static const mapBasemapChange = 'map_basemap_change';
+  static const streetviewDrop = 'streetview_drop';
+  static const streetviewOpen = 'streetview_open';
+  static const streetviewPropose = 'streetview_propose';
   static const wilayahKecDetailOpen = 'wilayah_kec_detail_open';
   static const wilayahDesaDetailOpen = 'wilayah_desa_detail_open';
   static const wilayahDesaSelect = 'wilayah_desa_select';
+  static const wilayahDesaDeselect = 'wilayah_desa_deselect';
   static const wilayahKecSelect = 'wilayah_kec_select';
   static const voteCast = 'vote_cast';
   static const voteDeckView = 'vote_deck_view';
@@ -46,6 +51,10 @@ abstract final class AnalyticsEvents {
   static const wilayahBordersToggle = 'wilayah_borders_toggle';
   /// Toggle pin wisata di peta Wilayah.
   static const wilayahWisataToggle = 'wilayah_wisata_toggle';
+
+  /// Toggle pin usaha di peta Wilayah.
+  static const wilayahUsahaToggle = 'wilayah_usaha_toggle';
+
   /// Chip Desa di profil kecamatan dibuka (daftar desa).
   static const wilayahVillageTabOpen = 'wilayah_village_tab_open';
   /// Tap baris desa di chip Desa kecamatan -> detail desa.
@@ -405,6 +414,14 @@ class AnalyticsService {
   Future<void> logWilayahDesaSelect({required String desaId}) =>
       log(AnalyticsEvents.wilayahDesaSelect, params: {'desa_id': desaId});
 
+  Future<void> logWilayahDesaDeselect({
+    required String desaId,
+    required String source,
+  }) => log(
+    AnalyticsEvents.wilayahDesaDeselect,
+    params: {'desa_id': desaId, 'source': source},
+  );
+
   Future<void> logWilayahKecSelect({required String kecId}) =>
       log(AnalyticsEvents.wilayahKecSelect, params: {'kec_id': kecId});
 
@@ -416,6 +433,9 @@ class AnalyticsService {
 
   Future<void> logWilayahWisataToggle({required bool show}) =>
       log(AnalyticsEvents.wilayahWisataToggle, params: {'show': show ? 1 : 0});
+
+  Future<void> logWilayahUsahaToggle({required bool show}) =>
+      log(AnalyticsEvents.wilayahUsahaToggle, params: {'show': show ? 1 : 0});
 
   Future<void> logWilayahVillageTabOpen({
     required String kecSlug,
@@ -526,6 +546,50 @@ class AnalyticsService {
 
   Future<void> logMapFallback({required String reason}) =>
       log(AnalyticsEvents.mapFallbackShown, params: {'reason': reason});
+
+  Future<void> logMapBasemapChange({
+    required String basemap,
+    required String entry,
+  }) => log(
+    AnalyticsEvents.mapBasemapChange,
+    params: {'basemap': basemap, 'entry': entry},
+  );
+
+  Future<void> logStreetviewDrop({
+    required String entry,
+    required bool snapped,
+    int? snapDistanceM,
+  }) => log(
+    AnalyticsEvents.streetviewDrop,
+    params: {
+      'entry': entry,
+      'snapped': snapped ? 1 : 0,
+      'snap_distance_m': ?snapDistanceM,
+    },
+  );
+
+  Future<void> logStreetviewOpen({
+    required String entry,
+    required bool snapped,
+    required int snapDistanceM,
+    required String target,
+  }) => log(
+    AnalyticsEvents.streetviewOpen,
+    params: {
+      'entry': entry,
+      'snapped': snapped ? 1 : 0,
+      'snap_distance_m': snapDistanceM,
+      'target': target,
+    },
+  );
+
+  Future<void> logStreetviewPropose({
+    required String entry,
+    required String kind,
+  }) => log(
+    AnalyticsEvents.streetviewPropose,
+    params: {'entry': entry, 'kind': kind},
+  );
 
   Future<void> logVoteCast({
     required String targetType,

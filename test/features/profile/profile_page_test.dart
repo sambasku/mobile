@@ -23,6 +23,7 @@ import 'package:sambasku_mobile/features/notification/data/providers/notificatio
 import 'package:sambasku_mobile/features/notification/domain/entities/inbox_notification_page.dart';
 import 'package:sambasku_mobile/features/notification/domain/failures/notification_failure.dart';
 import 'package:sambasku_mobile/features/notification/domain/repositories/notification_repository.dart';
+import 'package:sambasku_mobile/core/widgets/shell_orientation.dart';
 import 'package:sambasku_mobile/features/jinye/jinye_router.dart';
 import 'package:sambasku_mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
@@ -59,7 +60,6 @@ class _FakeAuthRepository implements AuthRepository {
     required String idToken,
     List<({String documentType, String documentVersion})>? consents,
   }) async => Either.left(const AuthFailure('tidak dipakai pada test ini'));
-
 
   @override
   Future<Either<AuthFailure, AuthSession>> loginWithGithub({
@@ -584,6 +584,23 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(fetches, afterFirstLoad, reason: 'header tetap mounted saat scroll');
+  });
+
+  testWidgets('landscape: header profil di panel kiri, menu simple di panel kanan', (
+    tester,
+  ) async {
+    await pumpProfile(tester);
+    // pumpProfile mengunci surface portrait; putar setelahnya.
+    tester.view.physicalSize = const Size(1024, 768);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpAndSettle();
+
+    final header = tester.getRect(find.byType(ProfileIdentityHeader));
+    final menu = tester.getRect(find.text('Pengaturan').first);
+    expect(menu.left, greaterThan(header.right));
+    // Cover mengikuti lebar panel, bukan lebar layar (1024).
+    expect(header.width, lessThan(600));
+    expect(find.byType(FullHeightSideLine), findsOneWidget);
   });
 
   testWidgets('label versi tampil paling bawah profil', (tester) async {

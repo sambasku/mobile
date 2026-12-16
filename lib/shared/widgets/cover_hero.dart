@@ -122,7 +122,7 @@ class CoverHero extends StatelessWidget {
                         ),
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+                            padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
@@ -131,20 +131,20 @@ class CoverHero extends StatelessWidget {
                                   title,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: theme.typography.body.lg.copyWith(
+                                  style: theme.typography.body.sm.copyWith(
                                     fontWeight: FontWeight.w700,
                                     color: titleColor,
                                     height: 1.2,
                                   ),
                                 ),
-                                const Gap(3),
+                                const Gap(1),
                                 Text(
                                   subtitle,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: theme.typography.body.xs.copyWith(
+                                  style: theme.typography.body.xs2.copyWith(
                                     color: subtitleColor,
-                                    height: 1.35,
+                                    height: 1.3,
                                   ),
                                 ),
                               ],

@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/network/auth_token_storage.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../features/about/data/datasources/about_api_datasource.dart';
@@ -211,6 +212,84 @@ class _SplashPageState extends ConsumerState<SplashPage>
     final fade = dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
     final tagline = l10n.splashTagline;
 
+    final logo = FadeTransition(
+      opacity: _logoFade,
+      child: ScaleTransition(
+        scale: _logoScale,
+        child: const BrandMark(size: kBrandMarkHeroSize),
+      ),
+    );
+    final footer = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            fade.withValues(alpha: 0),
+            fade.withValues(alpha: 0.88),
+            fade.withValues(alpha: 0.96),
+          ],
+          stops: const [0, 0.28, 1],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: SplashPage.sponsorSlotHeight,
+              width: double.infinity,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SplashSponsorSlot(logos: _logos, dark: dark),
+              ),
+            ),
+            const Gap(8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TickerMode(
+                  enabled: true,
+                  child: FCircularProgress.loader(
+                    size: .sm,
+                    style: FCircularProgressStyleDelta.delta(
+                      iconStyle: IconThemeDataDelta.delta(
+                        color: ink.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ),
+                ),
+                const Gap(10),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tagline,
+                      maxLines: 1,
+                      softWrap: false,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: ink.withValues(alpha: 0.85),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Gap(24),
+          ],
+        ),
+      ),
+    );
+
+    final landscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
     return ColoredBox(
       color: fade,
       child: Stack(
@@ -223,86 +302,28 @@ class _SplashPageState extends ConsumerState<SplashPage>
             errorBuilder: (_, _, _) => const SizedBox.expand(),
           ),
           SafeArea(
-            child: Column(
-              children: [
-                const Gap(56),
-                FadeTransition(
-                  opacity: _logoFade,
-                  child: ScaleTransition(
-                    scale: _logoScale,
-                    child: const BrandMark(size: kBrandMarkHeroSize),
-                  ),
-                ),
-                const Spacer(),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        fade.withValues(alpha: 0),
-                        fade.withValues(alpha: 0.88),
-                        fade.withValues(alpha: 0.96),
-                      ],
-                      stops: const [0, 0.28, 1],
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          height: SplashPage.sponsorSlotHeight,
-                          width: double.infinity,
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            child: SplashSponsorSlot(logos: _logos, dark: dark),
+            child: landscape
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: Center(
+                          child: FittedBox(fit: BoxFit.scaleDown, child: logo),
+                        ),
+                      ),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: SingleChildScrollView(
+                            reverse: true,
+                            child: footer,
                           ),
                         ),
-                        const Gap(8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TickerMode(
-                              enabled: true,
-                              child: FCircularProgress.loader(
-                                size: .sm,
-                                style: FCircularProgressStyleDelta.delta(
-                                  iconStyle: IconThemeDataDelta.delta(
-                                    color: ink.withValues(alpha: 0.85),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const Gap(10),
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  tagline,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: ink.withValues(alpha: 0.85),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.2,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const Gap(24),
-                      ],
-                    ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    children: [const Gap(56), logo, const Spacer(), footer],
                   ),
-                ),
-              ],
-            ),
           ),
         ],
       ),

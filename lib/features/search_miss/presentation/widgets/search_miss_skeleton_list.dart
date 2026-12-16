@@ -11,11 +11,15 @@ class SearchMissSkeletonList extends StatelessWidget {
     this.itemCount = 6,
     this.padding = const EdgeInsets.fromLTRB(16, 10, 16, 24),
     this.header,
+    this.shrinkWrap = false,
   });
 
   final int itemCount;
   final EdgeInsetsGeometry padding;
   final Widget? header;
+
+  /// True saat dipasang di dalam sliver (mis. di bawah hero): tinggi ikut isi.
+  final bool shrinkWrap;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +42,10 @@ class SearchMissSkeletonList extends StatelessWidget {
         child: Skeletonizer(
           enabled: true,
           child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
+            shrinkWrap: shrinkWrap,
+            physics: shrinkWrap
+                ? const NeverScrollableScrollPhysics()
+                : const AlwaysScrollableScrollPhysics(),
             padding: padding,
             children: [
               if (header != null) ...[header!, const Gap(10)],
