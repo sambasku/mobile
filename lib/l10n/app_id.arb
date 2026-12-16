@@ -8333,6 +8333,14 @@
       }
     }
   },
+  "bejelujorTreeAccessLost": "Kamu sudah tidak punya akses ke silsilah ini.",
+  "@bejelujorTreeAccessLost": {
+    "description": "Toast saat sync mendapati akses silsilah dicabut/dihapus; cache lokal dibuang, balik ke hub"
+  },
+  "bejelujorSyncNowAction": "Sinkronkan sekarang",
+  "@bejelujorSyncNowAction": {
+    "description": "Item menu titik tiga silsilah cloud: tarik lalu kirim perubahan"
+  },
   "bejelujorSyncTapHint": "Ketuk untuk kirim perubahan ke server",
   "@bejelujorSyncTapHint": {
     "description": "Semantics hint chip sync silsilah saat ada perubahan tertunda"

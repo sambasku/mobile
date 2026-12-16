@@ -505,6 +505,61 @@ void main() {
     expect(events, [treeId, treeId]);
   });
 
+  group('syncNowReport', () {
+    test('rev sama dan outbox kosong: changed false', () async {
+      await seedOnlineTree();
+      api.pullPages.add(_page(rev: 0));
+
+      final report = await engine.syncNowReport(treeId);
+
+      expect(report.code, isNull);
+      expect(report.changed, isFalse);
+      expect(report.gone, isFalse);
+    });
+
+    test('rev naik: changed true', () async {
+      await seedOnlineTree();
+      api.pullPages.add(_page(rev: 3, persons: [_person('p9', 'Bu B')]));
+
+      final report = await engine.syncNowReport(treeId);
+
+      expect(report.changed, isTrue);
+      expect(report.gone, isFalse);
+    });
+
+    test('ada outbox tertunda: changed true walau rev tetap', () async {
+      await seedOnlineTree();
+      await renamePakA('Pak B');
+      api.pullPages.add(_page(rev: 0));
+
+      final report = await engine.syncNowReport(treeId);
+
+      expect(report.changed, isTrue);
+    });
+
+    test('akses dicabut (non-owner): cache dibuang, gone true', () async {
+      await seedOnlineTree();
+      await db.raw.update('trees', {'my_role': 'editor'});
+      api.pullError = BejelujorSyncException('FORBIDDEN_ROLE');
+
+      final report = await engine.syncNowReport(treeId);
+
+      expect(report.gone, isTrue);
+      expect(await personRow(pakA), isNull);
+    });
+
+    test('owner tidak dibuang walau server bilang tidak ada', () async {
+      await seedOnlineTree();
+      await db.raw.update('trees', {'my_role': 'owner'});
+      api.pullError = BejelujorSyncException('TREE_NOT_FOUND');
+
+      final report = await engine.syncNowReport(treeId);
+
+      expect(report.gone, isFalse);
+      expect(await personRow(pakA), isNotNull);
+    });
+  });
+
   test('countPendingOps menghitung op tertunda per tree', () async {
     await seedOnlineTree();
     final before = await repo.countPendingOps(treeId: treeId);

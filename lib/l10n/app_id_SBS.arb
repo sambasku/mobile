@@ -4952,6 +4952,8 @@
   "bejelujorMembersAlreadyOwner": "Kamu sudah pemilik silsilah ini.",
   "bejelujorSyncSyncing": "Menyinkronkan",
   "bejelujorSyncPending": "{count} perubahan belum terkirim",
+  "bejelujorTreeAccessLost": "Kamu sudah tidak punya akses ke silsilah ini.",
+  "bejelujorSyncNowAction": "Sinkronkan sekarang",
   "bejelujorSyncTapHint": "Ketuk untuk kirim perubahan ke server",
   "bejelujorSyncErrorGeneric": "Gagal menyinkronkan silsilah. Coba lagi nanti ya.",
   "@bejelujorSyncPending": {

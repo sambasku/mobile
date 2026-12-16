@@ -18541,6 +18541,18 @@ abstract class AppLocalizations {
   /// **'{count} perubahan belum terkirim'**
   String bejelujorSyncPending(int count);
 
+  /// Toast saat sync mendapati akses silsilah dicabut/dihapus; cache lokal dibuang, balik ke hub
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah tidak punya akses ke silsilah ini.'**
+  String get bejelujorTreeAccessLost;
+
+  /// Item menu titik tiga silsilah cloud: tarik lalu kirim perubahan
+  ///
+  /// In id, this message translates to:
+  /// **'Sinkronkan sekarang'**
+  String get bejelujorSyncNowAction;
+
   /// Semantics hint chip sync silsilah saat ada perubahan tertunda
   ///
   /// In id, this message translates to:

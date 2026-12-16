@@ -823,9 +823,12 @@ class AnalyticsService {
         params: {'restored_count': restoredCount},
       );
 
-  Future<void> logBejelujorSyncManual({required String treeId}) => log(
+  Future<void> logBejelujorSyncManual({
+    required String treeId,
+    required String source,
+  }) => log(
         AnalyticsEvents.bejelujorSyncManual,
-        params: {'tree_id': treeId},
+        params: {'tree_id': treeId, 'source': source},
       );
 
   Future<void> logKaryaOpen({required String slug}) =>

@@ -19,6 +19,7 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
     required this.onDelete,
     required this.onShare,
     this.onImport,
+    this.onSyncNow,
     this.onGoOnline,
     this.onGoOffline,
     this.onFork,
@@ -37,6 +38,9 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback onShare;
   final VoidCallback? onImport;
+
+  /// Pull + push manual. Null kalau silsilah lokal.
+  final VoidCallback? onSyncNow;
 
   /// Null untuk silsilah yang sudah online atau tamu.
   final VoidCallback? onGoOnline;
@@ -126,6 +130,12 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
             children: [
               FTileGroup(
                 children: [
+                  if (onSyncNow != null)
+                    FTile(
+                      title: Text(l10n.bejelujorSyncNowAction),
+                      prefix: const Icon(FLucideIcons.refreshCw, size: 18),
+                      onPress: () => choose(_OverlayMoreAction.syncNow),
+                    ),
                   if (onGallery != null)
                     FTile(
                       title: Text(l10n.bejelujorGalleryTitle),
@@ -185,6 +195,8 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
     );
     if (!context.mounted || action == null) return;
     switch (action) {
+      case _OverlayMoreAction.syncNow:
+        onSyncNow?.call();
       case _OverlayMoreAction.gallery:
         onGallery?.call();
       case _OverlayMoreAction.members:
@@ -285,6 +297,7 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
 }
 
 enum _OverlayMoreAction {
+  syncNow,
   gallery,
   members,
   importGedcom,

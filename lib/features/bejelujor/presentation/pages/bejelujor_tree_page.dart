@@ -75,12 +75,18 @@ class BejelujorTreePage extends HookConsumerWidget {
     // online dibuka.
     useEffect(() {
       if (!isOnline) return null;
+      var cancelled = false;
       unawaited(
         ref
             .read(bejelujorSyncEngineProvider.future)
-            .then((engine) => engine.syncNow(treeId)),
+            .then((engine) => engine.syncNowReport(treeId))
+            .then((report) {
+              // Error tetap diam di sini (lewat engine.notices), bukan sheet.
+              if (cancelled || !context.mounted || report.code != null) return;
+              _applySyncReport(context, ref, report);
+            }),
       );
-      return null;
+      return () => cancelled = true;
     }, [treeId, isOnline]);
 
     useEffect(() {
@@ -258,6 +264,11 @@ class BejelujorTreePage extends HookConsumerWidget {
                   onDelete: () => _confirmDeleteTree(context, ref),
                   onShare: () => _exportGedcom(context, ref),
                   onImport: () => _importGedcom(context, ref),
+                  onSyncNow: isOnline
+                      ? () => unawaited(
+                          _syncNowFromChip(context, ref, source: 'menu'),
+                        )
+                      : null,
                   onGallery: () =>
                       context.push(BejelujorRouter.galleryPath(treeId)),
                   onGoOnline: _canGoOnline(graph, ref)
@@ -289,7 +300,7 @@ class BejelujorTreePage extends HookConsumerWidget {
                         status: status,
                         onSyncNow: isOnline
                             ? () => unawaited(
-                                _syncNowFromChip(context, ref),
+                                _syncNowFromChip(context, ref, source: 'chip'),
                               )
                             : null,
                       ),
@@ -446,22 +457,49 @@ class BejelujorTreePage extends HookConsumerWidget {
     ref.invalidate(bejelujorGraphProvider(treeId));
   }
 
-  Future<void> _syncNowFromChip(BuildContext context, WidgetRef ref) async {
+  Future<void> _syncNowFromChip(
+    BuildContext context,
+    WidgetRef ref, {
+    required String source,
+  }) async {
     final l10n = AppLocalizations.of(context);
-    unawaited(
-      AnalyticsService.instance.logBejelujorSyncManual(treeId: treeId),
-    );
     final engine = await ref.read(bejelujorSyncEngineProvider.future);
-    final code = await engine.syncNowForUi(treeId);
-    if (code != null) {
-      if (!context.mounted) return;
+    // Tap ganda / bentrok dengan sync buka: sync yang jalan sudah cukup.
+    if (engine.isSyncing(treeId)) return;
+    unawaited(
+      AnalyticsService.instance.logBejelujorSyncManual(
+        treeId: treeId,
+        source: source,
+      ),
+    );
+    final report = await engine.syncNowReport(treeId);
+    if (!context.mounted) return;
+    if (report.code case final code?) {
       await showAppErrorSheet(
         context,
         message: bejelujorSyncErrorMessage(l10n, code),
       );
       return;
     }
-    ref.invalidate(bejelujorGraphProvider(treeId));
+    _applySyncReport(context, ref, report);
+  }
+
+  /// Sync sukses: muat ulang graf bila cache berubah. Kalau akses silsilah
+  /// dicabut (cache dihapus engine), kembali ke hub, bukan layar error.
+  void _applySyncReport(
+    BuildContext context,
+    WidgetRef ref,
+    ({String? code, bool changed, bool gone}) report,
+  ) {
+    if (report.gone) {
+      showFToast(
+        context: context,
+        title: Text(AppLocalizations.of(context).bejelujorTreeAccessLost),
+      );
+      context.go('/bejelujor');
+      return;
+    }
+    if (report.changed) ref.invalidate(bejelujorGraphProvider(treeId));
   }
 
   Future<void> _reloadRemoteChanges(
@@ -474,9 +512,9 @@ class BejelujorTreePage extends HookConsumerWidget {
       AnalyticsService.instance.logBejelujorRemoteReload(treeId: treeId),
     );
     final engine = await ref.read(bejelujorSyncEngineProvider.future);
-    final code = await engine.syncNowForUi(treeId);
-    if (code != null) {
-      if (!context.mounted) return;
+    final report = await engine.syncNowReport(treeId);
+    if (!context.mounted) return;
+    if (report.code case final code?) {
       await showAppErrorSheet(
         context,
         message: bejelujorSyncErrorMessage(l10n, code),
@@ -484,7 +522,7 @@ class BejelujorTreePage extends HookConsumerWidget {
       return;
     }
     remoteChanges.value = false;
-    ref.invalidate(bejelujorGraphProvider(treeId));
+    _applySyncReport(context, ref, report);
   }
 
   Future<void> _editPersonFromCanvas(

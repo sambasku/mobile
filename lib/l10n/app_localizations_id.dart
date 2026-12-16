@@ -10415,6 +10415,13 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get bejelujorTreeAccessLost =>
+      'Kamu sudah tidak punya akses ke silsilah ini.';
+
+  @override
+  String get bejelujorSyncNowAction => 'Sinkronkan sekarang';
+
+  @override
   String get bejelujorSyncTapHint => 'Ketuk untuk kirim perubahan ke server';
 
   @override
@@ -28611,6 +28618,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String bejelujorSyncPending(int count) {
     return '$count perubahan belum terkirim';
   }
+
+  @override
+  String get bejelujorTreeAccessLost =>
+      'Kamu sudah tidak punya akses ke silsilah ini.';
+
+  @override
+  String get bejelujorSyncNowAction => 'Sinkronkan sekarang';
 
   @override
   String get bejelujorSyncTapHint => 'Ketuk untuk kirim perubahan ke server';
