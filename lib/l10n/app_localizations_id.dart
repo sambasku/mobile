@@ -6164,6 +6164,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedReasonGoing => 'Banyak yang mau datang';
 
   @override
+  String get feedReasonReacted => 'Banyak yang bereaksi';
+
+  @override
   String get feedReasonSearched => 'Lagi ramai dicari';
 
   @override
@@ -24385,6 +24388,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get feedReasonGoing => 'Banyak yang mau datang';
+
+  @override
+  String get feedReasonReacted => 'Banyak yang bereaksi';
 
   @override
   String get feedReasonSearched => 'Lagi ramai dicari';

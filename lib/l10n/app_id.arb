@@ -4590,6 +4590,10 @@
   "@feedReasonGoing": {
     "description": "Alasan item Rekomendasi: acara dengan banyak yang berencana hadir"
   },
+  "feedReasonReacted": "Banyak yang bereaksi",
+  "@feedReasonReacted": {
+    "description": "Alasan item Rekomendasi: pantun yang banyak mendapat reaksi"
+  },
   "feedReasonSearched": "Lagi ramai dicari",
   "@feedReasonSearched": {
     "description": "Alasan item Rekomendasi: banyak dicari belakangan"

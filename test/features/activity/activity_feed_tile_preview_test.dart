@@ -131,6 +131,25 @@ void main() {
     expect(find.text('Hajatan Kampung'), findsOneWidget);
   });
 
+  testWidgets('pantun trending: alasan reacted + baris pertama pantun', (
+    tester,
+  ) async {
+    const item = FeedActivityItem(
+      id: 'fyp_pantun:01',
+      kind: FeedActivityKind.pantun,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: 'Banyak yang bereaksi',
+      subtitle: 'Pergi ke pasar membeli ikan',
+      target: FeedActivityTarget(type: 'pantun', id: 'p1'),
+      reason: 'trending_reacted',
+    );
+
+    await _pump(tester, item);
+
+    expect(find.text('Banyak yang bereaksi'), findsOneWidget);
+    expect(find.text('Pergi ke pasar membeli ikan'), findsOneWidget);
+  });
+
   testWidgets('menampilkan thumbnail bila previewImageUrl ada', (tester) async {
     const item = FeedActivityItem(
       id: 'word_image:01',
