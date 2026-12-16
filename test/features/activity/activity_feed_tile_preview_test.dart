@@ -75,6 +75,27 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('item trending: alasan jadi judul, tanpa waktu relatif', (
+    tester,
+  ) async {
+    const item = FeedActivityItem(
+      id: 'fyp_place:01',
+      kind: FeedActivityKind.placeListing,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: 'Sedang ramai dilihat',
+      subtitle: 'Pantai Tanjung Bajau',
+      target: FeedActivityTarget(type: 'place', id: 'pantai-tanjung-bajau'),
+      reason: 'trending_viewed',
+    );
+
+    await _pump(tester, item);
+
+    expect(find.text('Lagi ramai dilihat'), findsOneWidget);
+    expect(find.text('Pantai Tanjung Bajau'), findsOneWidget);
+    expect(find.text('Sedang ramai dilihat'), findsNothing);
+    expect(find.textContaining('tahun'), findsNothing);
+  });
+
   testWidgets('menampilkan thumbnail bila previewImageUrl ada', (tester) async {
     const item = FeedActivityItem(
       id: 'word_image:01',

@@ -494,6 +494,7 @@ void main() {
   group('FeedCategory wire values', () {
     test('sesuai kontrak API', () {
       expect(FeedCategory.all.wire, 'all');
+      expect(FeedCategory.forYou.wire, 'foryou');
       expect(FeedCategory.correction.wire, 'correction');
       expect(FeedCategory.explore.wire, 'explore');
       expect(FeedCategory.jinye.wire, 'jinye');

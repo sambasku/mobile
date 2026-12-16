@@ -4570,6 +4570,22 @@
   "@feedCategoryJoined": {
     "description": "Chip kategori feed: warga baru bergabung"
   },
+  "feedCategoryForYou": "Rekomendasi",
+  "@feedCategoryForYou": {
+    "description": "Chip kategori feed: rekomendasi (trending + baru, #472)"
+  },
+  "feedReasonViewed": "Lagi ramai dilihat",
+  "@feedReasonViewed": {
+    "description": "Alasan item Rekomendasi: banyak dilihat belakangan"
+  },
+  "feedReasonCommented": "Lagi ramai dibahas",
+  "@feedReasonCommented": {
+    "description": "Alasan item Rekomendasi: banyak dikomentari belakangan"
+  },
+  "feedReasonSearched": "Lagi ramai dicari",
+  "@feedReasonSearched": {
+    "description": "Alasan item Rekomendasi: banyak dicari belakangan"
+  },
   "feedKindWord": "Kata",
   "@feedKindWord": {
     "description": "Label jenis aktivitas: kata"

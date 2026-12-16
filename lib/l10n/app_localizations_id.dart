@@ -6149,6 +6149,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedCategoryJoined => 'Warga';
 
   @override
+  String get feedCategoryForYou => 'Rekomendasi';
+
+  @override
+  String get feedReasonViewed => 'Lagi ramai dilihat';
+
+  @override
+  String get feedReasonCommented => 'Lagi ramai dibahas';
+
+  @override
+  String get feedReasonSearched => 'Lagi ramai dicari';
+
+  @override
   String get feedKindWord => 'Kata';
 
   @override
@@ -24352,6 +24364,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get feedCategoryJoined => 'Warga';
+
+  @override
+  String get feedCategoryForYou => 'Rekomendasi';
+
+  @override
+  String get feedReasonViewed => 'Lagi ramai dilihat';
+
+  @override
+  String get feedReasonCommented => 'Lagi ramai dibahas';
+
+  @override
+  String get feedReasonSearched => 'Lagi ramai dicari';
 
   @override
   String get feedKindWord => 'Kata';

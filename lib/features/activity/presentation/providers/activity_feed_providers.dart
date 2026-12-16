@@ -200,9 +200,12 @@ class ActivityFeedNotifier extends Notifier<ActivityFeedState> {
             category: category,
           );
       if (!ref.mounted || reqId != _loadMoreReqId) return;
+      // Dedupe by id: cursor Rekomendasi yang jatuh ke snapshot baru (#472)
+      // bisa mengulang item yang sudah tampil.
+      final seen = {for (final i in state.items) i.id};
       state = state.copyWith(
         isLoadingMore: false,
-        items: [...state.items, ...page.items],
+        items: [...state.items, ...page.items.where((i) => seen.add(i.id))],
         nextCursor: page.nextCursor,
         clearCursor: page.nextCursor == null,
         hasMore: page.hasMore,

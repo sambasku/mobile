@@ -10747,6 +10747,30 @@ abstract class AppLocalizations {
   /// **'Warga'**
   String get feedCategoryJoined;
 
+  /// Chip kategori feed: rekomendasi (trending + baru, #472)
+  ///
+  /// In id, this message translates to:
+  /// **'Rekomendasi'**
+  String get feedCategoryForYou;
+
+  /// Alasan item Rekomendasi: banyak dilihat belakangan
+  ///
+  /// In id, this message translates to:
+  /// **'Lagi ramai dilihat'**
+  String get feedReasonViewed;
+
+  /// Alasan item Rekomendasi: banyak dikomentari belakangan
+  ///
+  /// In id, this message translates to:
+  /// **'Lagi ramai dibahas'**
+  String get feedReasonCommented;
+
+  /// Alasan item Rekomendasi: banyak dicari belakangan
+  ///
+  /// In id, this message translates to:
+  /// **'Lagi ramai dicari'**
+  String get feedReasonSearched;
+
   /// Label jenis aktivitas: kata
   ///
   /// In id, this message translates to:

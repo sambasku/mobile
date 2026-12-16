@@ -37,6 +37,9 @@ abstract final class AnalyticsEvents {
   static const searchMissListOpen = 'search_miss_list_open';
   /// #193: pengguna ganti chip kategori feed beranda.
   static const feedFilter = 'feed_filter';
+
+  /// #472: tap item chip Rekomendasi (param `reason`, `kind`).
+  static const fypItemTap = 'fyp_item_tap';
   /// Pengguna ganti chip Desa/Wisata/Usaha/Acara di sheet Wilayah.
   static const wilayahSheetTab = 'wilayah_sheet_tab';
   /// Toggle garis batas kecamatan di peta Wilayah.
@@ -370,6 +373,9 @@ class AnalyticsService {
         AnalyticsEvents.contributeFail,
         params: {'guest': guest ? 1 : 0, 'error_code': ?errorCode},
       );
+
+  Future<void> logFypItemTap({required String reason, required String kind}) =>
+      log(AnalyticsEvents.fypItemTap, params: {'reason': reason, 'kind': kind});
 
   Future<void> logExploreCategoryTap({
     required String categoryId,

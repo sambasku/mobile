@@ -6,6 +6,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
@@ -30,6 +31,7 @@ import '../../../review/presentation/utils/open_pending_word_review.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../../usaha/usaha_router.dart';
 import '../../activity_router.dart';
+import '../activity_labels.dart';
 import '../../domain/entities/feed_activity_item.dart';
 import 'activity_kind_avatar.dart';
 import 'feed_audio_chip.dart';
@@ -50,16 +52,24 @@ class ActivityFeedTile extends ConsumerWidget {
     final theme = context.theme;
     final auth = ref.watch(authStatusProvider).value;
     final l10n = AppLocalizations.of(context);
+    // #472: item trending tanpa aktor; baris nama diisi alasan tampil.
     final actorLabel = item.actor == null
-        ? l10n.feedActorFallback
+        ? feedReasonLabel(l10n, item.reason) ?? l10n.feedActorFallback
         : displayPublicAccountLabel(
             displayName: item.actor!.displayName,
             username: item.actor!.username,
           );
     final canOpenProfile = isLinkablePublicUsername(item.actor?.username);
-    final dateLabel = formatRelativeCompact(DateTime.tryParse(item.createdAt));
+    // Trending: createdAt = umur entitas, bukan kejadian -> tanpa waktu relatif.
+    final dateLabel = item.isTrending
+        ? ''
+        : formatRelativeCompact(DateTime.tryParse(item.createdAt));
     final kindLabel = _friendlyKindLabel(item.kind, l10n);
-    final subtitle = item.subtitle?.trim();
+    // Wisata trending: body server = label alasan, nama wisata di subtitle
+    // -> nama tampil sebagai isi utama, bukan meta.
+    final trendingPlace =
+        item.isTrending && item.kind == FeedActivityKind.placeListing;
+    final subtitle = trendingPlace ? null : item.subtitle?.trim();
     final previewUrl = item.previewImageUrl?.trim();
     final hasImagePreview = previewUrl != null && previewUrl.isNotEmpty;
     final wideGrid = item.kind == FeedActivityKind.tujuman && hasImagePreview;
@@ -105,7 +115,9 @@ class ActivityFeedTile extends ConsumerWidget {
       if (hasImagePreview && (item.previewImageCount ?? 0) > 1)
         l10n.discussionFeedPhotos(item.previewImageCount!),
     ].join(' · ');
-    final rawBodyText = item.kind == FeedActivityKind.jinye
+    final rawBodyText = trendingPlace
+        ? (item.subtitle ?? '')
+        : item.kind == FeedActivityKind.jinye
         ? stripJinyeFeedPrefix(item.body)
         : item.body;
     final bodyText = isFeedAudioOnlyBodyText(rawBodyText)
@@ -344,6 +356,14 @@ class ActivityFeedTile extends ConsumerWidget {
                     unawaited(openPendingWordReview(context, ref, wordId));
                   }
                   return;
+                }
+                if (item.reason != null) {
+                  unawaited(
+                    AnalyticsService.instance.logFypItemTap(
+                      reason: item.reason!,
+                      kind: item.kind.name,
+                    ),
+                  );
                 }
                 // #102: pengumuman bawa payload beku (detail tanpa fetch ulang).
                 context.push(path!, extra: item.announcement);

@@ -9,6 +9,8 @@ import 'map_feed_activity.dart';
 /// Kategori chips feed beranda (#193). Nilai = query `category` di API.
 enum FeedCategory {
   all('all'),
+  /// Chip Rekomendasi (#472): trending + baru, disusun server.
+  forYou('foryou'),
   correction('correction'),
   explore('explore'),
   jinye('jinye'),
