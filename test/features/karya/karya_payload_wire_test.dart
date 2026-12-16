@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/karya/data/karya_api.dart';
+import 'package:sambasku_mobile/features/karya/domain/karya.dart';
 import 'package:sambasku_mobile/shared/models/content_related_link.dart';
 
 void main() {
@@ -230,5 +231,55 @@ void main() {
     );
     expect(httpUpgraded, hasLength(1));
     expect(httpUpgraded!.single['url'], 'https://example.com/trailer');
+  });
+
+  test('karyaPayloadWire album musik: isi, kosong=null, bukan musik=omit', () {
+    const credits = [
+      {'role': 'vocal', 'name_text': 'Penyanyi'},
+    ];
+    final filled = karyaPayloadWire(
+      title: 'Lagu',
+      kind: 'music',
+      credits: credits,
+      musicAlbumTitle: '  Album Satu ',
+    );
+    expect(filled['music_album_title'], 'Album Satu');
+    final cleared = karyaPayloadWire(
+      title: 'Lagu',
+      kind: 'music',
+      credits: credits,
+      musicAlbumTitle: '  ',
+    );
+    expect(cleared.containsKey('music_album_title'), isTrue);
+    expect(cleared['music_album_title'], isNull);
+    final film = karyaPayloadWire(
+      title: 'Film',
+      kind: 'film',
+      credits: const [
+        {'role': 'other', 'name_text': 'Studio'},
+      ],
+      musicAlbumTitle: 'Album',
+    );
+    expect(film.containsKey('music_album_title'), isFalse);
+  });
+
+  test('distinctAlbumTitles: unik tanpa beda huruf/spasi, musik saja', () {
+    KreatorKaryaSummary k(String kind, String? album) => KreatorKaryaSummary(
+      id: 'i',
+      slug: 's',
+      title: 't',
+      kind: kind,
+      role: 'vocal',
+      musicAlbumTitle: album,
+    );
+    final titles = distinctAlbumTitles([
+      k('music', 'Album  Sambas'),
+      k('music', 'album sambas'),
+      k('music', 'Bunga'),
+      k('music', null),
+      k('music', '  '),
+      k('film', 'Bukan Album'),
+    ]);
+    expect(titles, ['Album  Sambas', 'Bunga']);
   });
 }

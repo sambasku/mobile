@@ -21,10 +21,12 @@ final class KreatorPickExisting extends KreatorPick {
   const KreatorPickExisting({
     required this.id,
     required this.displayName,
+    this.slug,
   });
 
   final String id;
   final String displayName;
+  final String? slug;
 }
 
 /// Nama baru - submit tanpa [kreatorId]; server `findOrCreate`.
@@ -286,6 +288,7 @@ class _KreatorSearchPickerSheetBodyState
                                       KreatorPickExisting(
                                         id: hit.id,
                                         displayName: hit.displayName,
+                                        slug: hit.slug,
                                       ),
                                     ),
                                   );

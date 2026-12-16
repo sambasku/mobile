@@ -87,6 +87,7 @@ class KreatorKaryaSummary {
     required this.kind,
     this.year,
     required this.role,
+    this.musicAlbumTitle,
   });
 
   final String id;
@@ -95,6 +96,24 @@ class KreatorKaryaSummary {
   final String kind;
   final int? year;
   final String role;
+  final String? musicAlbumTitle;
+}
+
+/// Kunci cocok album: huruf kecil + spasi dirapikan (selaras API `albumKey`).
+String albumKey(String title) =>
+    title.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
+
+/// Album unik dari karya musik sebuah kreator, urut judul. Judul tampil =
+/// ejaan pertama yang ditemui.
+List<String> distinctAlbumTitles(Iterable<KreatorKaryaSummary> karyas) {
+  final seen = <String, String>{};
+  for (final k in karyas) {
+    final t = (k.musicAlbumTitle ?? '').trim();
+    if (k.kind != 'music' || t.isEmpty) continue;
+    seen.putIfAbsent(albumKey(t), () => t);
+  }
+  return seen.values.toList()
+    ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 }
 
 class KaryaAccessLink {
@@ -194,6 +213,7 @@ class KaryaEntry {
     this.description,
     this.coverUrl,
     this.musicReleaseType,
+    this.musicAlbumTitle,
     this.musicDurationMs,
     this.musicIsCover = false,
     this.filmType,
@@ -215,6 +235,9 @@ class KaryaEntry {
   final List<KaryaCredit> credits;
   final List<KaryaExcerpt> excerpts;
   final String? musicReleaseType;
+
+  /// Judul album (musik), teks bebas opsional.
+  final String? musicAlbumTitle;
   final int? musicDurationMs;
   final bool musicIsCover;
   final String? filmType;

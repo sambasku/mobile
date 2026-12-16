@@ -190,6 +190,7 @@ static const localeChosen = 'locale_chosen';
   static const karyaListOpen = 'karya_list_open';
   static const karyaContributeOpen = 'karya_contribute_open';
   static const karyaContributeSubmit = 'karya_contribute_submit';
+  static const karyaAlbumPick = 'karya_album_pick';
   static const karyaCoverCtaTap = 'karya_cover_cta_tap';
   static const usulanKaryaOpen = 'usulan_karya_open';
 
@@ -847,14 +848,20 @@ class AnalyticsService {
   Future<void> logKaryaContributeSubmit({
     String mode = 'full',
     String? kind,
+    bool? hasAlbum,
   }) =>
       log(
         AnalyticsEvents.karyaContributeSubmit,
         params: {
           'mode': mode,
           if (kind != null && kind.isNotEmpty) 'kind': kind,
+          'has_album': ?(hasAlbum == null ? null : (hasAlbum ? 1 : 0)),
         },
       );
+
+  /// Pilih album di form usul musik. [source]: `existing` | `new`.
+  Future<void> logKaryaAlbumPick({required String source}) =>
+      log(AnalyticsEvents.karyaAlbumPick, params: {'source': source});
 
   Future<void> logKaryaCoverCtaTap({required String slug}) =>
       log(AnalyticsEvents.karyaCoverCtaTap, params: {'slug': slug});

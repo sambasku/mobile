@@ -14899,6 +14899,72 @@ abstract class AppLocalizations {
   /// **'Pilih nama'**
   String get karyaKreatorFieldPick;
 
+  /// Label field album (musik) di form usul/edit karya (#496)
+  ///
+  /// In id, this message translates to:
+  /// **'Album'**
+  String get karyaFormAlbum;
+
+  /// Placeholder tile album bila belum dipilih
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih album (opsional)'**
+  String get karyaFormAlbumPick;
+
+  /// Judul bottom sheet pilih album musik
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih album'**
+  String get karyaAlbumSheetTitle;
+
+  /// Intro sheet pilih album
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih dari album kreator yang terlibat, atau ketik judul baru.'**
+  String get karyaAlbumSheetIntro;
+
+  /// Hint field cari/ketik di sheet album
+  ///
+  /// In id, this message translates to:
+  /// **'Cari atau ketik judul album'**
+  String get karyaAlbumSheetHint;
+
+  /// Empty state sheet album
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada album dari kreator ini. Ketik judul untuk membuat album baru.'**
+  String get karyaAlbumSheetEmpty;
+
+  /// Error load saran album di sheet
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat album. Kamu tetap bisa mengetik judul baru.'**
+  String get karyaAlbumSheetError;
+
+  /// CTA pakai teks ketikan sebagai album baru
+  ///
+  /// In id, this message translates to:
+  /// **'Buat album \"{title}\"'**
+  String karyaAlbumSheetUseNew(String title);
+
+  /// Tombol kosongkan album di sheet
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus album'**
+  String get karyaAlbumSheetClear;
+
+  /// Bagian meta detail lagu: nama album
+  ///
+  /// In id, this message translates to:
+  /// **'Album {title}'**
+  String karyaMusicAlbumMeta(String title);
+
+  /// Judul grup lagu per album di profil kreator
+  ///
+  /// In id, this message translates to:
+  /// **'Album: {title}'**
+  String kreatorAlbumHeading(String title);
+
   /// Tombol buka sheet ulang untuk ganti kreator
   ///
   /// In id, this message translates to:

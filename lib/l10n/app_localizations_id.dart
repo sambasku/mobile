@@ -8359,6 +8359,48 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaKreatorFieldPick => 'Pilih nama';
 
   @override
+  String get karyaFormAlbum => 'Album';
+
+  @override
+  String get karyaFormAlbumPick => 'Pilih album (opsional)';
+
+  @override
+  String get karyaAlbumSheetTitle => 'Pilih album';
+
+  @override
+  String get karyaAlbumSheetIntro =>
+      'Pilih dari album kreator yang terlibat, atau ketik judul baru.';
+
+  @override
+  String get karyaAlbumSheetHint => 'Cari atau ketik judul album';
+
+  @override
+  String get karyaAlbumSheetEmpty =>
+      'Belum ada album dari kreator ini. Ketik judul untuk membuat album baru.';
+
+  @override
+  String get karyaAlbumSheetError =>
+      'Gagal memuat album. Kamu tetap bisa mengetik judul baru.';
+
+  @override
+  String karyaAlbumSheetUseNew(String title) {
+    return 'Buat album \"$title\"';
+  }
+
+  @override
+  String get karyaAlbumSheetClear => 'Hapus album';
+
+  @override
+  String karyaMusicAlbumMeta(String title) {
+    return 'Album $title';
+  }
+
+  @override
+  String kreatorAlbumHeading(String title) {
+    return 'Album: $title';
+  }
+
+  @override
   String get karyaKreatorFieldChange => 'Ganti';
 
   @override
@@ -26513,6 +26555,48 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaKreatorFieldPick => 'Pilih nama';
+
+  @override
+  String get karyaFormAlbum => 'Album';
+
+  @override
+  String get karyaFormAlbumPick => 'Pilih album (opsional)';
+
+  @override
+  String get karyaAlbumSheetTitle => 'Pilih album';
+
+  @override
+  String get karyaAlbumSheetIntro =>
+      'Pilih dari album kreator yang terlibat, atau ketik judul baru.';
+
+  @override
+  String get karyaAlbumSheetHint => 'Cari atau ketik judul album';
+
+  @override
+  String get karyaAlbumSheetEmpty =>
+      'Belum ada album dari kreator ini. Ketik judul untuk membuat album baru.';
+
+  @override
+  String get karyaAlbumSheetError =>
+      'Gagal memuat album. Kamu tetap bisa mengetik judul baru.';
+
+  @override
+  String karyaAlbumSheetUseNew(String title) {
+    return 'Buat album \"$title\"';
+  }
+
+  @override
+  String get karyaAlbumSheetClear => 'Hapus album';
+
+  @override
+  String karyaMusicAlbumMeta(String title) {
+    return 'Album $title';
+  }
+
+  @override
+  String kreatorAlbumHeading(String title) {
+    return 'Album: $title';
+  }
 
   @override
   String get karyaKreatorFieldChange => 'Ganti';

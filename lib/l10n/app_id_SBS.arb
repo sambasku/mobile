@@ -3709,6 +3709,65 @@
   "@karyaKreatorFieldPick": {
     "description": "Tombol buka sheet bila belum pilih kreator"
   },
+  "karyaFormAlbum": "Album",
+  "@karyaFormAlbum": {
+    "description": "Label field album (musik) di form usul/edit karya (#496)"
+  },
+  "karyaFormAlbumPick": "Pilih album (opsional)",
+  "@karyaFormAlbumPick": {
+    "description": "Placeholder tile album bila belum dipilih"
+  },
+  "karyaAlbumSheetTitle": "Pilih album",
+  "@karyaAlbumSheetTitle": {
+    "description": "Judul bottom sheet pilih album musik"
+  },
+  "karyaAlbumSheetIntro": "Pilih dari album kreator yang terlibat, atau ketik judul baru.",
+  "@karyaAlbumSheetIntro": {
+    "description": "Intro sheet pilih album"
+  },
+  "karyaAlbumSheetHint": "Cari atau ketik judul album",
+  "@karyaAlbumSheetHint": {
+    "description": "Hint field cari/ketik di sheet album"
+  },
+  "karyaAlbumSheetEmpty": "Belum ada album dari kreator ini. Ketik judul untuk membuat album baru.",
+  "@karyaAlbumSheetEmpty": {
+    "description": "Empty state sheet album"
+  },
+  "karyaAlbumSheetError": "Gagal memuat album. Kamu tetap bisa mengetik judul baru.",
+  "@karyaAlbumSheetError": {
+    "description": "Error load saran album di sheet"
+  },
+  "karyaAlbumSheetUseNew": "Buat album \"{title}\"",
+  "@karyaAlbumSheetUseNew": {
+    "description": "CTA pakai teks ketikan sebagai album baru",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "karyaAlbumSheetClear": "Hapus album",
+  "@karyaAlbumSheetClear": {
+    "description": "Tombol kosongkan album di sheet"
+  },
+  "karyaMusicAlbumMeta": "Album {title}",
+  "@karyaMusicAlbumMeta": {
+    "description": "Bagian meta detail lagu: nama album",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "kreatorAlbumHeading": "Album: {title}",
+  "@kreatorAlbumHeading": {
+    "description": "Judul grup lagu per album di profil kreator",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "karyaKreatorFieldChange": "Ganti",
   "@karyaKreatorFieldChange": {
     "description": "Tombol buka sheet ulang untuk ganti kreator"

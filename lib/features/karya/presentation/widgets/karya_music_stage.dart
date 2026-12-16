@@ -119,6 +119,8 @@ class KaryaMusicStage extends StatelessWidget {
     final parts = <String>[
       if (item.year != null) l10n.karyaYearLabel(item.year!),
       ?_releaseTypeLabel(l10n, item.musicReleaseType),
+      if ((item.musicAlbumTitle ?? '').trim().isNotEmpty)
+        l10n.karyaMusicAlbumMeta(item.musicAlbumTitle!.trim()),
       if (item.musicDurationMs != null)
         formatKaryaMusicDuration(item.musicDurationMs!),
       if (item.musicIsCover) l10n.karyaMusicIsCoverBadge,
