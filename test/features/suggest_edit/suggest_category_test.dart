@@ -310,4 +310,25 @@ void main() {
     expect(reviewCorrectableCategory('spelling_variant'), isNull);
     expect(reviewCorrectableCategory('unknown'), isNull);
   });
+
+  test('buildAddMeaning: definisi kosong dikirim "-" (#491)', () {
+    final body = buildAddMeaning(
+      wordClassId: null,
+      definition: '  ',
+      padanan: 'makan',
+      padananLanguageId: 'lang1',
+    );
+    final m = (body!['meanings'] as List).single as Map<String, dynamic>;
+    expect(m['definition'], '-');
+    expect(m['translations'], isNotEmpty);
+    expect(
+      buildAddMeaning(
+        wordClassId: null,
+        definition: '',
+        padanan: '',
+        padananLanguageId: null,
+      ),
+      isNull,
+    );
+  });
 }
