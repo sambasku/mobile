@@ -214,6 +214,8 @@ static const localeChosen = 'locale_chosen';
   static const commentUnreact = 'comment_unreact';
   /// Komentar dikirim dari footer circle viewer (bukan sheet detail).
   static const jinyeCircleCommentSubmit = 'jinye_circle_comment_submit';
+  /// Tap penonton di sheet "Yang melihat" -> buka profil publik.
+  static const jinyeViewerProfileOpen = 'jinye_viewer_profile_open';
   static const jinyeMute = 'jinye_mute';
   static const jinyeUnmute = 'jinye_unmute';
 
@@ -937,6 +939,11 @@ class AnalyticsService {
   Future<void> logJinyeCircleCommentSubmit({required String jinyeId}) =>
       log(
         AnalyticsEvents.jinyeCircleCommentSubmit,
+        params: {'jinye_id': jinyeId},
+      );
+
+  Future<void> logJinyeViewerProfileOpen({required String jinyeId}) => log(
+        AnalyticsEvents.jinyeViewerProfileOpen,
         params: {'jinye_id': jinyeId},
       );
 
