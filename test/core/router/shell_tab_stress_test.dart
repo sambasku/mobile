@@ -318,4 +318,47 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
     expect(path(), '/action');
   });
+
+  testWidgets(
+    'landscape tablet 1024x768: tab Home/Kontribusi/Baleho tanpa overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(1024, 768);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      await ThemeModeController.preload();
+      await ForuiPaletteController.preload();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...testHomeTabProviderOverrides,
+            testStubDioProviderOverride,
+            noopAppEngagementCoordinatorOverride,
+            listSearchMissesUseCaseProvider.overrideWithValue(
+              const _FakeListSearchMissesUseCase(),
+            ),
+            wordOfDayProvider.overrideWith((ref) async => null),
+            listLatestWordsUseCaseProvider.overrideWithValue(
+              _EmptyLatestUseCase(),
+            ),
+            contributionGuideUnreadProvider.overrideWith((ref) async => false),
+          ],
+          child: const App(),
+        ),
+      );
+      await pumpPastSplash(tester);
+
+      for (final label in ['Home', 'Kontribusi', 'Baleho']) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(FSidebar),
+            matching: find.text(label),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.pump(const Duration(milliseconds: 120));
+        // Overflow = exception yang dilaporkan binding, tes gagal.
+      }
+    },
+  );
 }
