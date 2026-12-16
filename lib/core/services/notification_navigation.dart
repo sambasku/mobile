@@ -15,6 +15,7 @@ import '../../features/event/event_router.dart';
 import '../../features/encyclopedia/encyclopedia_router.dart';
 import '../../features/activity/activity_router.dart';
 import '../../features/jinye/jinye_router.dart';
+import '../../features/tujuman/tujuman_router.dart';
 import '../../features/usaha/usaha_router.dart';
 import '../../features/baleho/baleho_router.dart';
 import '../../features/bejelujor/bejelujor_router.dart';
@@ -430,6 +431,7 @@ String? _photoHostPath(String actionValue) {
     'cuisine' => ExploreRouter.cuisineDetailPath(host),
     'usaha' => UsahaRouter.detailPath(host),
     'event' => EventRouter.detailPath(host),
+    'tujuman' => TujumanRouter.shareDetailPath(host),
     _ => null,
   };
 }

@@ -9062,6 +9062,59 @@ class AppLocalizationsId extends AppLocalizations {
   String get tujumanPadBackspaceSemantics => 'Hapus huruf';
 
   @override
+  String get tujumanHowToSemantics => 'Cara bermain';
+
+  @override
+  String get tujumanHowToTitle => 'Cara bermain';
+
+  @override
+  String get tujumanHowToStepClue =>
+      'Baca petunjuk, lalu tebak kata Melayu Sambas yang dimaksud.';
+
+  @override
+  String get tujumanHowToStepTiles =>
+      'Jumlah petak sama dengan jumlah huruf jawaban.';
+
+  @override
+  String get tujumanHowToStepType =>
+      'Ketik huruf di pad, lalu tekan Kirim tebakan.';
+
+  @override
+  String get tujumanHowToStepLives =>
+      'Kamu punya 6 nyawa. Tebakan salah yang valid memakan 1 nyawa. Kata di luar kamus, panjang tidak cocok, atau tebakan ulang tidak memakan nyawa.';
+
+  @override
+  String get tujumanHowToStepDaily =>
+      'Kata harian sama untuk semua orang dan ganti tiap hari. Mode latihan tidak memengaruhi streak.';
+
+  @override
+  String get tujumanHowToColorsTitle => 'Arti warna';
+
+  @override
+  String get tujumanHowToColorCorrect =>
+      'Hijau: huruf benar dan posisinya tepat.';
+
+  @override
+  String get tujumanHowToColorPresent =>
+      'Kuning: huruf ada di kata, tapi posisinya belum tepat.';
+
+  @override
+  String get tujumanHowToColorAbsent => 'Abu: huruf tidak ada di kata.';
+
+  @override
+  String get tujumanHowToPadNote =>
+      'Warna yang sama juga muncul di tombol pad.';
+
+  @override
+  String get tujumanHowToExampleTitle => 'Contoh';
+
+  @override
+  String get tujumanHowToExampleCaption => 'Jawaban BATU, tebakan BUKA.';
+
+  @override
+  String get tujumanHowToClose => 'Mengerti';
+
+  @override
   String get tujumanGuessHint => 'Tebak kata kamus';
 
   @override
@@ -9140,6 +9193,70 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get tujumanShareFeedFailed =>
       'Gagal membagikan ke linimasa. Coba lagi.';
+
+  @override
+  String get tujumanShareSheetTitle => 'Bagikan kemenanganmu';
+
+  @override
+  String get tujumanShareTargetLinimasaSubtitle =>
+      'Tampil di beranda dan profilmu, orang lain bisa berkomentar';
+
+  @override
+  String get tujumanShareTargetJinye => 'Jinye';
+
+  @override
+  String get tujumanShareTargetJinyeSubtitle =>
+      'Jadi status Jinye berisi gambar tebakanmu';
+
+  @override
+  String get tujumanShareTargetSystem => 'Bagikan ke aplikasi lain';
+
+  @override
+  String get tujumanShareTargetSystemSubtitle =>
+      'Kirim teks emoji lewat WhatsApp dan aplikasi lain';
+
+  @override
+  String get tujumanShareConfirmLinimasaTitle => 'Bagikan ke linimasa?';
+
+  @override
+  String get tujumanShareConfirmLinimasaBody =>
+      'Gambar tebakanmu tampil publik di linimasa dan profilmu. Satu puzzle hanya sekali.';
+
+  @override
+  String get tujumanShareConfirmJinyeTitle => 'Bagikan ke Jinye?';
+
+  @override
+  String get tujumanShareConfirmJinyeBody =>
+      'Gambar tebakanmu jadi status Jinye yang bisa dilihat semua orang. Jinye dibatasi per jam.';
+
+  @override
+  String get tujumanShareConfirmSend => 'Bagikan';
+
+  @override
+  String get tujumanShareJinyeDone => 'Sudah jadi Jinye';
+
+  @override
+  String get tujumanShareJinyeFailed => 'Gagal membagikan ke Jinye. Coba lagi.';
+
+  @override
+  String tujumanShareJinyeCaptionDaily(int tries) {
+    return 'Menyelesaikan Tujuman harian dalam $tries tebakan';
+  }
+
+  @override
+  String tujumanShareJinyeCaptionPractice(int tries) {
+    return 'Menyelesaikan latihan Tujuman dalam $tries tebakan';
+  }
+
+  @override
+  String get tujumanShareDetailTitle => 'Tujuman';
+
+  @override
+  String get tujumanShareDetailPlay => 'Main Tujuman';
+
+  @override
+  String get tujumanShareDetailNotFound =>
+      'Share Tujuman ini sudah tidak tersedia.';
 
   @override
   String get tujumanPractice => 'Latihan';
@@ -11366,11 +11483,29 @@ class AppLocalizationsId extends AppLocalizations {
   String get regionTabProfil => 'Profil';
 
   @override
+  String get regionTabDesa => 'Desa';
+
+  @override
+  String get regionVillageEmpty => 'Belum ada data desa untuk kecamatan ini.';
+
+  @override
+  String regionVillageItemSemantics(String name) {
+    return 'Buka detail desa $name';
+  }
+
+  @override
   String get regionTabStatistik => 'Data & statistik';
 
   @override
   String get regionStatisticEmpty =>
       'Belum ada statistik aktif untuk wilayah ini.';
+
+  @override
+  String get regionStatisticSearchHint => 'Cari statistik';
+
+  @override
+  String get regionStatisticSearchEmpty =>
+      'Tidak ada statistik yang cocok. Coba kata kunci lain ya.';
 
   @override
   String get regionStatisticLoadError =>
@@ -17776,7 +17911,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedKindTujuman => 'Tujuman';
 
   @override
-  String get feedCtaPlayTujuman => 'Main Tujuman';
+  String get feedCtaPlayTujuman => 'Lihat Tujuman';
 
   @override
   String get feedKindBejelujor => 'Silsilah';
@@ -27293,6 +27428,59 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get tujumanPadBackspaceSemantics => 'Hapus huruf';
 
   @override
+  String get tujumanHowToSemantics => 'Cara bermain';
+
+  @override
+  String get tujumanHowToTitle => 'Cara bermain';
+
+  @override
+  String get tujumanHowToStepClue =>
+      'Baca petunjuk, lalu tebak kata Melayu Sambas yang dimaksud.';
+
+  @override
+  String get tujumanHowToStepTiles =>
+      'Jumlah petak sama dengan jumlah huruf jawaban.';
+
+  @override
+  String get tujumanHowToStepType =>
+      'Ketik huruf di pad, lalu tekan Kirim tebakan.';
+
+  @override
+  String get tujumanHowToStepLives =>
+      'Kamu punya 6 nyawa. Tebakan salah yang valid memakan 1 nyawa. Kata di luar kamus, panjang tidak cocok, atau tebakan ulang tidak memakan nyawa.';
+
+  @override
+  String get tujumanHowToStepDaily =>
+      'Kata harian sama untuk semua orang dan ganti tiap hari. Mode latihan tidak memengaruhi streak.';
+
+  @override
+  String get tujumanHowToColorsTitle => 'Arti warna';
+
+  @override
+  String get tujumanHowToColorCorrect =>
+      'Hijau: huruf benar dan posisinya tepat.';
+
+  @override
+  String get tujumanHowToColorPresent =>
+      'Kuning: huruf ada di kata, tapi posisinya belum tepat.';
+
+  @override
+  String get tujumanHowToColorAbsent => 'Abu: huruf tidak ada di kata.';
+
+  @override
+  String get tujumanHowToPadNote =>
+      'Warna yang sama juga muncul di tombol pad.';
+
+  @override
+  String get tujumanHowToExampleTitle => 'Contoh';
+
+  @override
+  String get tujumanHowToExampleCaption => 'Jawaban BATU, tebakan BUKA.';
+
+  @override
+  String get tujumanHowToClose => 'Mengerti';
+
+  @override
   String get tujumanGuessHint => 'Tebak kata kamus';
 
   @override
@@ -27371,6 +27559,70 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get tujumanShareFeedFailed =>
       'Gagal membagikan ke linimasa. Coba lagi.';
+
+  @override
+  String get tujumanShareSheetTitle => 'Bagikan kemenanganmu';
+
+  @override
+  String get tujumanShareTargetLinimasaSubtitle =>
+      'Tampil di beranda dan profilmu, orang lain bisa berkomentar';
+
+  @override
+  String get tujumanShareTargetJinye => 'Jinye';
+
+  @override
+  String get tujumanShareTargetJinyeSubtitle =>
+      'Jadi status Jinye berisi gambar tebakanmu';
+
+  @override
+  String get tujumanShareTargetSystem => 'Bagikan ke aplikasi lain';
+
+  @override
+  String get tujumanShareTargetSystemSubtitle =>
+      'Kirim teks emoji lewat WhatsApp dan aplikasi lain';
+
+  @override
+  String get tujumanShareConfirmLinimasaTitle => 'Bagikan ke linimasa?';
+
+  @override
+  String get tujumanShareConfirmLinimasaBody =>
+      'Gambar tebakanmu tampil publik di linimasa dan profilmu. Satu puzzle hanya sekali.';
+
+  @override
+  String get tujumanShareConfirmJinyeTitle => 'Bagikan ke Jinye?';
+
+  @override
+  String get tujumanShareConfirmJinyeBody =>
+      'Gambar tebakanmu jadi status Jinye yang bisa dilihat semua orang. Jinye dibatasi per jam.';
+
+  @override
+  String get tujumanShareConfirmSend => 'Bagikan';
+
+  @override
+  String get tujumanShareJinyeDone => 'Sudah jadi Jinye';
+
+  @override
+  String get tujumanShareJinyeFailed => 'Gagal membagikan ke Jinye. Coba lagi.';
+
+  @override
+  String tujumanShareJinyeCaptionDaily(int tries) {
+    return 'Menyelesaikan Tujuman harian dalam $tries tebakan';
+  }
+
+  @override
+  String tujumanShareJinyeCaptionPractice(int tries) {
+    return 'Menyelesaikan latihan Tujuman dalam $tries tebakan';
+  }
+
+  @override
+  String get tujumanShareDetailTitle => 'Tujuman';
+
+  @override
+  String get tujumanShareDetailPlay => 'Main Tujuman';
+
+  @override
+  String get tujumanShareDetailNotFound =>
+      'Share Tujuman ini sudah tidak tersedia.';
 
   @override
   String get tujumanPractice => 'Latihan';
@@ -29597,11 +29849,29 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get regionTabProfil => 'Profil';
 
   @override
+  String get regionTabDesa => 'Desa';
+
+  @override
+  String get regionVillageEmpty => 'Belum ada data desa untuk kecamatan ini.';
+
+  @override
+  String regionVillageItemSemantics(String name) {
+    return 'Buka detail desa $name';
+  }
+
+  @override
   String get regionTabStatistik => 'Data & statistik';
 
   @override
   String get regionStatisticEmpty =>
       'Belum ada statistik aktif untuk wilayah ini.';
+
+  @override
+  String get regionStatisticSearchHint => 'Cari statistik';
+
+  @override
+  String get regionStatisticSearchEmpty =>
+      'Tidak ada statistik yang cocok. Coba kata kunci lain ya.';
 
   @override
   String get regionStatisticLoadError =>
@@ -36007,7 +36277,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedKindTujuman => 'Tujuman';
 
   @override
-  String get feedCtaPlayTujuman => 'Main Tujuman';
+  String get feedCtaPlayTujuman => 'Lihat Tujuman';
 
   @override
   String get feedKindBejelujor => 'Silsilah';

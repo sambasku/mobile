@@ -1269,7 +1269,7 @@ class _WilayahSheetState extends ConsumerState<WilayahSheet> {
       desaAsync.value,
     );
     final placesOfKec = (placesAsync.value ?? const <Place>[])
-        .where((p) => kec != null && p.regionId == kec.slug)
+        .where((p) => kec != null && p.regionId == kec.id)
         .toList();
     // Wisata saja (kuliner punya halaman sendiri).
     final wisataOfKec = placesOfKec

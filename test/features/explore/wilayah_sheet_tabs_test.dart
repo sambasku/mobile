@@ -43,7 +43,7 @@ Place _place(String name, PlaceCategory category) => Place(
   category: category,
   type: null,
   shortDescription: 'Deskripsi $name',
-  regionId: 'pemangkat',
+  regionId: _kec.id,
   images: const [],
   hours: null,
   contact: null,

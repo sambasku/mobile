@@ -58,14 +58,14 @@ class ExploreMapHero extends StatelessWidget {
             Colors.black.withValues(alpha: 0),
           ];
     final glassFill = isLight
-        ? Colors.white.withValues(alpha: 0.36)
+        ? Colors.white.withValues(alpha: 0.60)
         : Colors.black.withValues(alpha: 0.42);
     final glassBorder = isLight
         ? Colors.white.withValues(alpha: 0.55)
         : Colors.white.withValues(alpha: 0.14);
     final titleColor = isLight ? theme.colors.foreground : Colors.white;
     final subtitleColor = isLight
-        ? theme.colors.mutedForeground
+        ? theme.colors.foreground.withValues(alpha: 0.85)
         : Colors.white.withValues(alpha: 0.92);
 
     return SizedBox(

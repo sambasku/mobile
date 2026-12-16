@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error_text.dart';
 import '../domain/tujuman_models.dart';
+import '../domain/tujuman_share_detail.dart';
 
 class TujumanApi {
   TujumanApi(this._dio);
@@ -52,6 +53,21 @@ class TujumanApi {
         throw TujumanApiException('Respons tebakan tidak lengkap');
       }
       return TujumanGuessResult.fromJson(data);
+    } on DioException catch (e) {
+      throw _fromDio(e);
+    }
+  }
+
+  Future<TujumanShareDetail> fetchShare(String id) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        '$_base/shares/${Uri.encodeComponent(id)}',
+      );
+      final data = _unwrap(res.data);
+      if (data == null) {
+        throw TujumanApiException('Respons share tidak lengkap');
+      }
+      return TujumanShareDetail.fromJson(data);
     } on DioException catch (e) {
       throw _fromDio(e);
     }

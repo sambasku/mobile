@@ -16213,6 +16213,96 @@ abstract class AppLocalizations {
   /// **'Hapus huruf'**
   String get tujumanPadBackspaceSemantics;
 
+  /// Semantics ikon bantuan di header Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Cara bermain'**
+  String get tujumanHowToSemantics;
+
+  /// Judul bottom sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Cara bermain'**
+  String get tujumanHowToTitle;
+
+  /// Langkah 1 cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Baca petunjuk, lalu tebak kata Melayu Sambas yang dimaksud.'**
+  String get tujumanHowToStepClue;
+
+  /// Langkah 2 cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah petak sama dengan jumlah huruf jawaban.'**
+  String get tujumanHowToStepTiles;
+
+  /// Langkah 3 cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik huruf di pad, lalu tekan Kirim tebakan.'**
+  String get tujumanHowToStepType;
+
+  /// Langkah 4 cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu punya 6 nyawa. Tebakan salah yang valid memakan 1 nyawa. Kata di luar kamus, panjang tidak cocok, atau tebakan ulang tidak memakan nyawa.'**
+  String get tujumanHowToStepLives;
+
+  /// Langkah 5 cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Kata harian sama untuk semua orang dan ganti tiap hari. Mode latihan tidak memengaruhi streak.'**
+  String get tujumanHowToStepDaily;
+
+  /// Judul bagian keterangan warna di sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Arti warna'**
+  String get tujumanHowToColorsTitle;
+
+  /// Keterangan petak hijau Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Hijau: huruf benar dan posisinya tepat.'**
+  String get tujumanHowToColorCorrect;
+
+  /// Keterangan petak kuning Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Kuning: huruf ada di kata, tapi posisinya belum tepat.'**
+  String get tujumanHowToColorPresent;
+
+  /// Keterangan petak abu Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Abu: huruf tidak ada di kata.'**
+  String get tujumanHowToColorAbsent;
+
+  /// Catatan warna pad di sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Warna yang sama juga muncul di tombol pad.'**
+  String get tujumanHowToPadNote;
+
+  /// Judul contoh tebakan di sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh'**
+  String get tujumanHowToExampleTitle;
+
+  /// Keterangan contoh tebakan di sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Jawaban BATU, tebakan BUKA.'**
+  String get tujumanHowToExampleCaption;
+
+  /// Tombol tutup sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Mengerti'**
+  String get tujumanHowToClose;
+
   /// Placeholder input tebakan
   ///
   /// In id, this message translates to:
@@ -16350,6 +16440,114 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal membagikan ke linimasa. Coba lagi.'**
   String get tujumanShareFeedFailed;
+
+  /// Judul bottom sheet pilihan tujuan share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan kemenanganmu'**
+  String get tujumanShareSheetTitle;
+
+  /// Subjudul opsi Linimasa di sheet share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Tampil di beranda dan profilmu, orang lain bisa berkomentar'**
+  String get tujumanShareTargetLinimasaSubtitle;
+
+  /// Opsi share Tujuman jadi status Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye'**
+  String get tujumanShareTargetJinye;
+
+  /// Subjudul opsi Jinye di sheet share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Jadi status Jinye berisi gambar tebakanmu'**
+  String get tujumanShareTargetJinyeSubtitle;
+
+  /// Opsi share Tujuman lewat share sheet sistem
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke aplikasi lain'**
+  String get tujumanShareTargetSystem;
+
+  /// Subjudul opsi share sistem Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim teks emoji lewat WhatsApp dan aplikasi lain'**
+  String get tujumanShareTargetSystemSubtitle;
+
+  /// Judul konfirmasi share Tujuman ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke linimasa?'**
+  String get tujumanShareConfirmLinimasaTitle;
+
+  /// Isi konfirmasi share Tujuman ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar tebakanmu tampil publik di linimasa dan profilmu. Satu puzzle hanya sekali.'**
+  String get tujumanShareConfirmLinimasaBody;
+
+  /// Judul konfirmasi share Tujuman ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke Jinye?'**
+  String get tujumanShareConfirmJinyeTitle;
+
+  /// Isi konfirmasi share Tujuman ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar tebakanmu jadi status Jinye yang bisa dilihat semua orang. Jinye dibatasi per jam.'**
+  String get tujumanShareConfirmJinyeBody;
+
+  /// Tombol kirim di konfirmasi share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan'**
+  String get tujumanShareConfirmSend;
+
+  /// Toast setelah share Tujuman jadi Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah jadi Jinye'**
+  String get tujumanShareJinyeDone;
+
+  /// Sheet error share Tujuman ke Jinye gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membagikan ke Jinye. Coba lagi.'**
+  String get tujumanShareJinyeFailed;
+
+  /// Caption Jinye hasil share Tujuman harian
+  ///
+  /// In id, this message translates to:
+  /// **'Menyelesaikan Tujuman harian dalam {tries} tebakan'**
+  String tujumanShareJinyeCaptionDaily(int tries);
+
+  /// Caption Jinye hasil share Tujuman latihan
+  ///
+  /// In id, this message translates to:
+  /// **'Menyelesaikan latihan Tujuman dalam {tries} tebakan'**
+  String tujumanShareJinyeCaptionPractice(int tries);
+
+  /// Judul header detail share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Tujuman'**
+  String get tujumanShareDetailTitle;
+
+  /// CTA dari detail share ke game Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Main Tujuman'**
+  String get tujumanShareDetailPlay;
+
+  /// Pesan detail share Tujuman tidak ditemukan
+  ///
+  /// In id, this message translates to:
+  /// **'Share Tujuman ini sudah tidak tersedia.'**
+  String get tujumanShareDetailNotFound;
 
   /// Tombol masuk mode latihan dari hasil harian
   ///
@@ -20191,6 +20389,24 @@ abstract class AppLocalizations {
   /// **'Profil'**
   String get regionTabProfil;
 
+  /// Chip daftar desa di halaman kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Desa'**
+  String get regionTabDesa;
+
+  /// Empty state chip Desa bila kecamatan tanpa desa
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data desa untuk kecamatan ini.'**
+  String get regionVillageEmpty;
+
+  /// Semantics baris desa di chip Desa kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Buka detail desa {name}'**
+  String regionVillageItemSemantics(String name);
+
   /// Tab statistik Open Data di halaman detail kecamatan
   ///
   /// In id, this message translates to:
@@ -20202,6 +20418,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada statistik aktif untuk wilayah ini.'**
   String get regionStatisticEmpty;
+
+  /// Hint kolom cari di tab Statistik profil kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Cari statistik'**
+  String get regionStatisticSearchHint;
+
+  /// Empty state tab Statistik saat pencarian tanpa hasil
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada statistik yang cocok. Coba kata kunci lain ya.'**
+  String get regionStatisticSearchEmpty;
 
   /// Error load daftar statistik di profil kecamatan
   ///
@@ -31089,10 +31317,10 @@ abstract class AppLocalizations {
   /// **'Tujuman'**
   String get feedKindTujuman;
 
-  /// CTA tile feed untuk membuka Tujuman
+  /// CTA tile feed untuk membuka detail share Tujuman (#488)
   ///
   /// In id, this message translates to:
-  /// **'Main Tujuman'**
+  /// **'Lihat Tujuman'**
   String get feedCtaPlayTujuman;
 
   /// Chip/label jenis aktivitas Bejelujor di feed

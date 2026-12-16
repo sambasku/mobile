@@ -8,18 +8,33 @@ class StatisticsApi {
 
   static const listPath = '/api/v1/statistics';
 
-  Future<List<StatisticListItem>> listEnabled() async {
+  /// Satu halaman daftar master enabled. [q] dicari di server; [before] =
+  /// `next_cursor` halaman sebelumnya (mobile#506).
+  Future<StatisticListPage> listPage({
+    String? q,
+    String? before,
+    int limit = 20,
+  }) async {
     final res = await _dio.get<dynamic>(
       listPath,
+      queryParameters: {
+        if (q != null && q.isNotEmpty) 'q': q,
+        'before': ?before,
+        'limit': limit,
+      },
       options: Options(receiveTimeout: const Duration(seconds: 15)),
     );
     final data = _dataMap(res.data);
     final items = data['items'];
-    if (items is! List) return const [];
-    return [
-      for (final raw in items.whereType<Map>())
-        ?StatisticListItem.tryParse(Map<String, dynamic>.from(raw)),
-    ];
+    return StatisticListPage(
+      items: items is! List
+          ? const []
+          : [
+              for (final raw in items.whereType<Map>())
+                ?StatisticListItem.tryParse(Map<String, dynamic>.from(raw)),
+            ],
+      nextCursor: data['next_cursor'] as String?,
+    );
   }
 
   Future<StatisticDetail> getBySlug(String slug) async {
@@ -49,6 +64,13 @@ class StatisticsApi {
     }
     return Map<String, dynamic>.from(data);
   }
+}
+
+class StatisticListPage {
+  const StatisticListPage({required this.items, this.nextCursor});
+
+  final List<StatisticListItem> items;
+  final String? nextCursor;
 }
 
 class StatisticProviderCredit {

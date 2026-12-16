@@ -56,60 +56,60 @@ EntityCommentCopy entityCommentCopy(
 ) {
   return switch (target) {
     EntityCommentTarget.word => (
-        title: (c) => l10n.encyclopediaCommentsTitle,
-        empty: l10n.commentEmpty,
-        hint: l10n.encyclopediaCommentPlaceholder,
-      ),
+      title: (c) => l10n.encyclopediaCommentsTitle,
+      empty: l10n.commentEmpty,
+      hint: l10n.encyclopediaCommentPlaceholder,
+    ),
     EntityCommentTarget.article => (
-        title: (c) => l10n.encyclopediaCommentsTitle,
-        empty: l10n.commentEmpty,
-        hint: l10n.encyclopediaCommentPlaceholder,
-      ),
+      title: (c) => l10n.encyclopediaCommentsTitle,
+      empty: l10n.commentEmpty,
+      hint: l10n.encyclopediaCommentPlaceholder,
+    ),
     EntityCommentTarget.jinye => (
-        title: (c) => l10n.jinyeCommentsTitle,
-        empty: l10n.jinyeDiscussionEmpty,
-        hint: l10n.jinyeCommentHint,
-      ),
+      title: (c) => l10n.jinyeCommentsTitle,
+      empty: l10n.jinyeDiscussionEmpty,
+      hint: l10n.jinyeCommentHint,
+    ),
     EntityCommentTarget.place => (
-        title: (c) => l10n.placeCommentsTitle,
-        empty: l10n.placeCommentsEmpty,
-        hint: l10n.placeCommentHint,
-      ),
+      title: (c) => l10n.placeCommentsTitle,
+      empty: l10n.placeCommentsEmpty,
+      hint: l10n.placeCommentHint,
+    ),
     EntityCommentTarget.usaha => (
-        title: (c) => l10n.usahaCommentsTitle,
-        empty: l10n.usahaCommentsEmpty,
-        hint: l10n.usahaCommentHint,
-      ),
+      title: (c) => l10n.usahaCommentsTitle,
+      empty: l10n.usahaCommentsEmpty,
+      hint: l10n.usahaCommentHint,
+    ),
     EntityCommentTarget.cuisine => (
-        title: (c) => l10n.cuisineCommentsTitle,
-        empty: l10n.cuisineCommentsEmpty,
-        hint: l10n.cuisineCommentHint,
-      ),
+      title: (c) => l10n.cuisineCommentsTitle,
+      empty: l10n.cuisineCommentsEmpty,
+      hint: l10n.cuisineCommentHint,
+    ),
     EntityCommentTarget.event => (
-        title: (c) => l10n.eventCommentsTitle,
-        empty: l10n.eventCommentsEmpty,
-        hint: l10n.eventCommentHint,
-      ),
+      title: (c) => l10n.eventCommentsTitle,
+      empty: l10n.eventCommentsEmpty,
+      hint: l10n.eventCommentHint,
+    ),
     EntityCommentTarget.karya => (
-        title: (c) => l10n.karyaCommentsTitle,
-        empty: l10n.karyaCommentsEmpty,
-        hint: l10n.karyaCommentHint,
-      ),
+      title: (c) => l10n.karyaCommentsTitle,
+      empty: l10n.karyaCommentsEmpty,
+      hint: l10n.karyaCommentHint,
+    ),
     EntityCommentTarget.photo => (
-        title: (c) => l10n.photoCommentsTitle,
-        empty: l10n.photoCommentsEmpty,
-        hint: l10n.photoCommentHint,
-      ),
+      title: (c) => l10n.photoCommentsTitle,
+      empty: l10n.photoCommentsEmpty,
+      hint: l10n.photoCommentHint,
+    ),
     EntityCommentTarget.tuturAdat => (
-        title: (c) => l10n.tuturAdatCommentsTitle,
-        empty: l10n.tuturAdatCommentEmpty,
-        hint: l10n.tuturAdatCommentPlaceholder,
-      ),
+      title: (c) => l10n.tuturAdatCommentsTitle,
+      empty: l10n.tuturAdatCommentEmpty,
+      hint: l10n.tuturAdatCommentPlaceholder,
+    ),
     EntityCommentTarget.welcome => (
-        title: (c) => l10n.welcomeCommentsTitle,
-        empty: l10n.welcomeCommentsEmpty,
-        hint: l10n.welcomeCommentHint,
-      ),
+      title: (c) => l10n.welcomeCommentsTitle,
+      empty: l10n.welcomeCommentsEmpty,
+      hint: l10n.welcomeCommentHint,
+    ),
   };
 }
 
@@ -219,11 +219,8 @@ class EntityCommentEntryBar extends ConsumerWidget {
     return CommentEntryBar(
       // Ask: cukup "Komentar (n)" - lead tanya ada di kartu detail.
       label: '${copy.title(count)} ($count)',
-      onTap: () => showEntityCommentsSheet(
-        context,
-        target: target,
-        entityId: entityId,
-      ),
+      onTap: () =>
+          showEntityCommentsSheet(context, target: target, entityId: entityId),
     );
   }
 }
@@ -379,10 +376,9 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
   }
 
   void _onBodyChanged() {
-    ref.read(mentionSuggestControllerProvider.notifier).onTextChanged(
-          _bodyCtrl.text,
-          _bodyCtrl.selection.baseOffset,
-        );
+    ref
+        .read(mentionSuggestControllerProvider.notifier)
+        .onTextChanged(_bodyCtrl.text, _bodyCtrl.selection.baseOffset);
   }
 
   bool _isAuth() => ref.read(authStatusProvider).value?.isAuth == true;
@@ -541,15 +537,10 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     if (stickerId != null) {
       final l10n = AppLocalizations.of(context);
       final theme = context.theme;
-      final sticker =
-          ref.watch(stickerLookupProvider(stickerId)).asData?.value;
+      final sticker = ref.watch(stickerLookupProvider(stickerId)).asData?.value;
       return Row(
         children: [
-          StickerIdView(
-            stickerId: stickerId,
-            sticker: sticker,
-            size: 56,
-          ),
+          StickerIdView(stickerId: stickerId, sticker: sticker, size: 56),
           const Gap(8),
           Expanded(
             child: Text(
@@ -627,8 +618,9 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     ];
     var publishedIndex = 0;
     for (final img in comment.allImages) {
-      final idx =
-          img.isPublished && img.hasDisplayableUrl ? publishedIndex++ : 0;
+      final idx = img.isPublished && img.hasDisplayableUrl
+          ? publishedIndex++
+          : 0;
       parts.add(
         ThreadCommentImage(
           image: img,
@@ -691,10 +683,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
       _dismissReply(clearComposerPrefix: false);
       showFToast(context: context, title: Text(l10n.commentSent));
       if (hadPhoto) {
-        showFToast(
-          context: context,
-          title: Text(l10n.commentPhotoCheckedNote),
-        );
+        showFToast(context: context, title: Text(l10n.commentPhotoCheckedNote));
       }
     } else if (code == 'empty') {
       showFToast(context: context, title: Text(l10n.commentEditEmpty));
@@ -855,10 +844,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
       );
     } catch (e) {
       if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        message: l10n.commentEditHistoryFailed,
-      );
+      await showAppErrorSheet(context, message: l10n.commentEditHistoryFailed);
     }
   }
 
@@ -870,7 +856,8 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     required bool isAuth,
   }) {
     final l10n = AppLocalizations.of(context);
-    final published = comment.isPublished &&
+    final published =
+        comment.isPublished &&
         !comment.isTakenDown &&
         !comment.isDeletedByAuthor;
     final canManage =
@@ -878,8 +865,8 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     final bodyText = comment.isTakenDown
         ? l10n.commentTakenDownModerator
         : comment.isDeletedByAuthor
-            ? l10n.commentDeletedByAuthor
-            : comment.body;
+        ? l10n.commentDeletedByAuthor
+        : comment.body;
 
     final List<JinyeLemmaLink> links;
     if (widget.target == EntityCommentTarget.jinye) {
@@ -893,107 +880,111 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
 
     final anchor = anchorForEntityCommentTarget(widget.target);
 
-    return ThreadMessageRow(
-      username: comment.username,
-      displayName: comment.displayName,
-      avatarUrl: comment.avatarUrl,
-      isVerifier: comment.isVerifier,
-      isSponsor: comment.isSponsor,
-      sponsorTier: comment.sponsorTier,
-      displayedRoleBadge: comment.displayedRoleBadge,
-      body: bodyText,
-      bodyWidget: !published || bodyText.trim().isEmpty
-          ? null
-          : ThreadLemmaBody(
-              body: comment.body,
-              links: links,
-              style: context.theme.typography.body.xs.copyWith(height: 1.35),
-              onMentionTap: (mentionedUsername) =>
-                  UserProfileRouter.open(context, mentionedUsername),
-              onWordTap: (span, link) async {
-                final mention = jinyeMentionUsernameFromToken(span.text);
-                if (mention != null) {
-                  UserProfileRouter.open(context, mention);
-                  return;
-                }
-                if (jinyeTokenLooksLikeMention(span.text)) return;
-                if (anchor != null) {
-                  await handleUgcCommentLemmaWordTap(
+    return CommentReactionsHost(
+      targetType: widget.target.reactionTargetType,
+      commentId: comment.id,
+      enabled: published,
+      builder: (context, reactionFooter, onReactionLongPress) =>
+          ThreadMessageRow(
+            username: comment.username,
+            displayName: comment.displayName,
+            avatarUrl: comment.avatarUrl,
+            isVerifier: comment.isVerifier,
+            isSponsor: comment.isSponsor,
+            sponsorTier: comment.sponsorTier,
+            displayedRoleBadge: comment.displayedRoleBadge,
+            body: bodyText,
+            bodyWidget: !published || bodyText.trim().isEmpty
+                ? null
+                : ThreadLemmaBody(
+                    body: comment.body,
+                    links: links,
+                    style: context.theme.typography.body.xs.copyWith(
+                      height: 1.35,
+                    ),
+                    onMentionTap: (mentionedUsername) =>
+                        UserProfileRouter.open(context, mentionedUsername),
+                    onWordTap: (span, link) async {
+                      final mention = jinyeMentionUsernameFromToken(span.text);
+                      if (mention != null) {
+                        UserProfileRouter.open(context, mention);
+                        return;
+                      }
+                      if (jinyeTokenLooksLikeMention(span.text)) return;
+                      if (anchor != null) {
+                        await handleUgcCommentLemmaWordTap(
+                          context,
+                          ref,
+                          sheetContextId: widget.entityId,
+                          anchor: anchor,
+                          hostId: widget.entityId,
+                          commentId: comment.id,
+                          span: span,
+                          link: link,
+                          isAuth: isAuth,
+                          onLinked: () => ref.invalidate(
+                            entityCommentListControllerProvider(_key),
+                          ),
+                        );
+                      } else {
+                        final result = await showJinyeWordMeaningSheet(
+                          context,
+                          jinyeId: widget.entityId,
+                          span: span,
+                          link: link,
+                          isAuth: isAuth,
+                          commentId: comment.id,
+                          onLinked: () => ref.invalidate(
+                            jinyeDetailProvider(widget.entityId),
+                          ),
+                        );
+                        if (context.mounted) {
+                          handleJinyeWordMeaningSheetResult(context, result);
+                        }
+                      }
+                    },
+                  ),
+            dateLabel: formatRelativeCompact(comment.createdAt),
+            metaParts: [
+              if (comment.isTakenDown) l10n.commentTakenDownModerator,
+              if (comment.isDeletedByAuthor) l10n.commentDeletedByAuthor,
+            ],
+            isRedacted: !published,
+            isEdited: comment.isEdited && published,
+            editedLabel: l10n.commentEdited,
+            onShowEditHistory: comment.isEdited && published
+                ? () => _showEditHistory(comment)
+                : null,
+            onReply: published
+                ? () => _startReply(target: comment, rootParentId: rootParentId)
+                : null,
+            onEdit: canManage ? () => _edit(comment) : null,
+            onDelete: canManage ? () => _confirmDelete(comment) : null,
+            onReport: !canManage && published
+                ? () => _reportComment(comment)
+                : null,
+            onBlockAuthor: !canManage && published && comment.userId.isNotEmpty
+                ? () => blockUserFromUi(
                     context,
                     ref,
-                    sheetContextId: widget.entityId,
-                    anchor: anchor,
-                    hostId: widget.entityId,
-                    commentId: comment.id,
-                    span: span,
-                    link: link,
-                    isAuth: isAuth,
-                    onLinked: () => ref.invalidate(
-                      entityCommentListControllerProvider(_key),
-                    ),
-                  );
-                } else {
-                  final result = await showJinyeWordMeaningSheet(
+                    userId: comment.userId,
+                    username: comment.username,
+                    displayName: comment.displayName,
+                  )
+                : null,
+            onUsernameTap: isLinkablePublicUsername(comment.username)
+                ? () => UserProfileRouter.open(
                     context,
-                    jinyeId: widget.entityId,
-                    span: span,
-                    link: link,
-                    isAuth: isAuth,
-                    commentId: comment.id,
-                    onLinked: () =>
-                        ref.invalidate(jinyeDetailProvider(widget.entityId)),
-                  );
-                  if (context.mounted) {
-                    handleJinyeWordMeaningSheetResult(context, result);
-                  }
-                }
-              },
-            ),
-      dateLabel: formatRelativeCompact(comment.createdAt),
-      metaParts: [
-        if (comment.isTakenDown) l10n.commentTakenDownModerator,
-        if (comment.isDeletedByAuthor) l10n.commentDeletedByAuthor,
-      ],
-      isRedacted: !published,
-      isEdited: comment.isEdited && published,
-      editedLabel: l10n.commentEdited,
-      onShowEditHistory:
-          comment.isEdited && published ? () => _showEditHistory(comment) : null,
-      onReply: published
-          ? () => _startReply(target: comment, rootParentId: rootParentId)
-          : null,
-      onEdit: canManage ? () => _edit(comment) : null,
-      onDelete: canManage ? () => _confirmDelete(comment) : null,
-      onReport: !canManage && published
-          ? () => _reportComment(comment)
-          : null,
-      onBlockAuthor: !canManage &&
-              published &&
-              comment.userId.isNotEmpty
-          ? () => blockUserFromUi(
-                context,
-                ref,
-                userId: comment.userId,
-                username: comment.username,
-                displayName: comment.displayName,
-              )
-          : null,
-      onUsernameTap: isLinkablePublicUsername(comment.username)
-          ? () => UserProfileRouter.open(
-                context,
-                comment.username!,
-                displayName: comment.displayName,
-              )
-          : null,
-      onMentionTap: (mentionedUsername) =>
-          UserProfileRouter.open(context, mentionedUsername),
-      media: _commentMedia(comment),
-      footer: !published
-          ? null
-          : CommentReactionsWrap(
-              targetType: widget.target.reactionTargetType,
-              commentId: comment.id,
-            ),
+                    comment.username!,
+                    displayName: comment.displayName,
+                  )
+                : null,
+            onMentionTap: (mentionedUsername) =>
+                UserProfileRouter.open(context, mentionedUsername),
+            media: _commentMedia(comment),
+            footer: reactionFooter,
+            onLongPress: onReactionLongPress,
+          ),
     );
   }
 
@@ -1131,11 +1122,11 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                           onPress: state.isLoadingMore
                               ? null
                               : () => ref
-                                  .read(
-                                    entityCommentListControllerProvider(_key)
-                                        .notifier,
-                                  )
-                                  .loadMore(),
+                                    .read(
+                                      entityCommentListControllerProvider(_key)
+                                          .notifier,
+                                    )
+                                    .loadMore(),
                           prefix: state.isLoadingMore
                               ? const FCircularProgress(size: .sm)
                               : null,
@@ -1184,18 +1175,17 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                         Builder(
                           builder: (context) {
                             final item = ref
-                                .watch(
-                                  jinyeDetailProvider(widget.entityId),
-                                )
+                                .watch(jinyeDetailProvider(widget.entityId))
                                 .value;
                             if (item?.askLemma == null) {
                               return const SizedBox.shrink();
                             }
-                            final busy = (listState?.isSubmitting ?? false) ||
+                            final busy =
+                                (listState?.isSubmitting ?? false) ||
                                 _uploadingImage;
-                            final blocked = _stagingImage != null ||
-                                (_stagingStickerId?.trim().isNotEmpty ??
-                                    false);
+                            final blocked =
+                                _stagingImage != null ||
+                                (_stagingStickerId?.trim().isNotEmpty ?? false);
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: FButton(
@@ -1213,27 +1203,27 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                       ThreadComposer(
                         controller: _bodyCtrl,
                         focusNode: _composerFocus,
-                        isSubmitting: (listState?.isSubmitting ?? false) ||
+                        isSubmitting:
+                            (listState?.isSubmitting ?? false) ||
                             _uploadingImage,
                         onSubmit: _submit,
                         onRecordAudio:
                             widget.target == EntityCommentTarget.photo ||
-                                    widget.target ==
-                                        EntityCommentTarget.tuturAdat ||
-                                    widget.target == EntityCommentTarget.welcome
-                                ? null
-                                : _recordAudioComment,
+                                widget.target ==
+                                    EntityCommentTarget.tuturAdat ||
+                                widget.target == EntityCommentTarget.welcome
+                            ? null
+                            : _recordAudioComment,
                         onPickImage:
                             widget.target == EntityCommentTarget.photo ||
-                                    widget.target == EntityCommentTarget.welcome
-                                ? null
-                                : _pickCommentPhoto,
+                                widget.target == EntityCommentTarget.welcome
+                            ? null
+                            : _pickCommentPhoto,
                         onPickSticker:
                             widget.target == EntityCommentTarget.photo ||
-                                    widget.target ==
-                                        EntityCommentTarget.tuturAdat
-                                ? null
-                                : _pickCommentSticker,
+                                widget.target == EntityCommentTarget.tuturAdat
+                            ? null
+                            : _pickCommentSticker,
                         attachmentPreview: _buildAttachmentPreview(context),
                         minLines: 1,
                         maxLines: () {

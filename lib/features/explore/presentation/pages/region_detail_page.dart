@@ -13,11 +13,13 @@ import '../../../event/presentation/widgets/event_ui.dart';
 import '../../domain/region_wikipedia.dart';
 import '../providers/regions_providers.dart';
 import '../widgets/region_statistics_section.dart';
+import '../widgets/region_villages_section.dart';
 
-enum _RegionFilter { profil, statistik }
+enum _RegionFilter { profil, desa, statistik }
 
 /// Detail kecamatan/desa.
-/// Kecamatan: chip Profil | Statistik. Desa: profil + agenda (Statistik = v2).
+/// Kecamatan: chip Profil | Desa | Statistik.
+/// Desa: profil + agenda (Statistik = v2).
 class RegionDetailPage extends ConsumerStatefulWidget {
   const RegionDetailPage.kecamatan({super.key, required this.slug})
     : isKecamatan = true;
@@ -152,6 +154,11 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
                   onTap: () => setState(() => _filter = _RegionFilter.profil),
                 ),
                 _FilterChip(
+                  label: l10n.regionTabDesa,
+                  selected: _filter == _RegionFilter.desa,
+                  onTap: () => setState(() => _filter = _RegionFilter.desa),
+                ),
+                _FilterChip(
                   label: l10n.regionTabStatistik,
                   selected: _filter == _RegionFilter.statistik,
                   onTap: () =>
@@ -161,9 +168,13 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
             ),
           ),
           Expanded(
-            child: _filter == _RegionFilter.profil
-                ? profil
-                : RegionStatisticsSection(region: region),
+            child: switch (_filter) {
+              _RegionFilter.profil => profil,
+              _RegionFilter.desa => RegionVillagesSection(region: region),
+              _RegionFilter.statistik => RegionStatisticsSection(
+                region: region,
+              ),
+            },
           ),
         ],
       ),

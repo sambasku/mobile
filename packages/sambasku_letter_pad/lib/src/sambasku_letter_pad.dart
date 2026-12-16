@@ -10,7 +10,9 @@ const _row2 = 'ASDFGHJKL';
 const _row3 = 'ZXCVBNM';
 const _maxKeysPerRow = 10;
 const _keyGap = 4.0;
-const _keyMinHeight = 40.0;
+const _keyMinHeight = 44.0;
+const _keyFontSize = 20.0;
+const _keyIconSize = 24.0;
 
 /// Wordle-style key tint after evaluated guesses. Priority: correct > present > absent.
 enum LetterPadKeyState { idle, correct, present, absent }
@@ -20,7 +22,7 @@ enum LetterPadKeyState { idle, correct, present, absent }
 const _compactKeyStyle = FButtonStyleDelta.delta(
   contentStyle: FButtonContentStyleDelta.delta(
     padding: EdgeInsetsGeometryDelta.value(
-      EdgeInsets.symmetric(horizontal: 2, vertical: 12),
+      EdgeInsets.symmetric(horizontal: 2, vertical: 10),
     ),
     constraints: BoxConstraints(minWidth: 0, minHeight: _keyMinHeight),
   ),
@@ -53,7 +55,7 @@ class SambaskuLetterPad extends StatelessWidget {
   /// When false, hapus disabled (typical: draft kosong).
   final bool canBackspace;
 
-  /// Light selection haptic on letter / hapus press.
+  /// Light impact haptic on letter / hapus / kirim press.
   final bool haptic;
   final String? submitLabel;
   final String? backspaceSemanticsLabel;
@@ -63,14 +65,14 @@ class SambaskuLetterPad extends StatelessWidget {
 
   void _tapHaptic() {
     if (haptic) {
-      HapticFeedback.selectionClick();
+      HapticFeedback.lightImpact();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final keyWidth =
@@ -111,7 +113,12 @@ class SambaskuLetterPad extends StatelessWidget {
               ),
               const Gap(6),
               FButton(
-                onPress: enabled && onSubmit != null ? () => onSubmit!() : null,
+                onPress: enabled && onSubmit != null
+                    ? () {
+                        _tapHaptic();
+                        onSubmit!();
+                      }
+                    : null,
                 child: Text(submitLabel ?? ''),
               ),
             ],
@@ -162,7 +169,7 @@ class _LetterRow extends StatelessWidget {
   }
 }
 
-/// Gboard-style row 3: left spacer + letters + backspace (all same key size).
+/// Gboard-style row 3: left spacer + letters + backspace (spacer/backspace 1.5x).
 class _BottomLetterRow extends StatelessWidget {
   const _BottomLetterRow({
     required this.letters,
@@ -188,10 +195,12 @@ class _BottomLetterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Gboard: spacer + hapus 1.5x huruf; +gap/2 agar baris 3 selebar baris 1.
+    final wideWidth = keyWidth * 1.5 + _keyGap / 2;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        SizedBox(width: keyWidth),
+        SizedBox(width: wideWidth),
         const Gap(_keyGap),
         for (var i = 0; i < letters.length; i++) ...[
           if (i > 0) const Gap(_keyGap),
@@ -208,7 +217,7 @@ class _BottomLetterRow extends StatelessWidget {
         ],
         const Gap(_keyGap),
         SizedBox(
-          width: keyWidth,
+          width: wideWidth,
           child: _HoldBackspaceKey(
             enabled: enabled && canBackspace,
             semanticsLabel: backspaceSemanticsLabel,
@@ -260,7 +269,13 @@ class _LetterKey extends StatelessWidget {
                 onLetter(letter);
               }
             : null,
-        child: Text(letter),
+        child: Text(
+          letter,
+          style: const TextStyle(
+            fontSize: _keyFontSize,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       );
     }
 
@@ -282,6 +297,7 @@ class _LetterKey extends StatelessWidget {
           letter,
           style: theme.typography.body.sm.copyWith(
             color: const Color(0xFFFFFFFF),
+            fontSize: _keyFontSize,
             fontWeight: FontWeight.w700,
             height: 1,
           ),
@@ -373,7 +389,7 @@ class _HoldBackspaceKeyState extends State<_HoldBackspaceKey> {
             style: _compactKeyStyle,
             // Visual only; [Listener] owns tap + hold-repeat.
             onPress: widget.enabled ? () {} : null,
-            child: const Icon(FLucideIcons.delete),
+            child: const Icon(FLucideIcons.delete, size: _keyIconSize),
           ),
         ),
       ),

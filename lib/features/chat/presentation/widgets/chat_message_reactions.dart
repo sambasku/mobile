@@ -138,6 +138,64 @@ class ChatMessageReactions extends HookConsumerWidget {
   }
 }
 
+/// Bar emoji cepat (dipakai sheet aksi chat dan picker react komentar).
+class _QuickEmojiBar extends StatelessWidget {
+  const _QuickEmojiBar({required this.sheetContext, required this.onEmoji});
+
+  final BuildContext sheetContext;
+  final Future<void> Function(String emoji) onEmoji;
+
+  @override
+  Widget build(BuildContext context) {
+    return chatReactionsThemeHost(
+      fTheme: sheetContext.theme,
+      brightness: Theme.of(sheetContext).brightness,
+      onDark: false,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              for (final emoji in JinyeReactionKinds.quickEmojis)
+                InkWell(
+                  onTap: () async {
+                    Navigator.pop(sheetContext, 'reacted');
+                    await onEmoji(emoji);
+                  },
+                  borderRadius: BorderRadius.circular(20),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: jinyeReactionEmojiBuilder(sheetContext, emoji, 28),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Long-press komentar: sheet berisi bar emoji saja (pola chat, #485).
+Future<void> showReactionPickerSheet({
+  required BuildContext context,
+  required Future<void> Function(String emoji) onEmoji,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    builder: (sheetContext) => SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: _QuickEmojiBar(sheetContext: sheetContext, onEmoji: onEmoji),
+      ),
+    ),
+  );
+}
+
 /// Long-press: bar emoji di atas aksi bubble (reply/copy/…).
 Future<String?> showChatBubbleActionsSheet({
   required BuildContext context,
@@ -156,8 +214,6 @@ Future<String?> showChatBubbleActionsSheet({
     useRootNavigator: true,
     isScrollControlled: true,
     builder: (sheetContext) {
-      final fTheme = sheetContext.theme;
-      final brightness = Theme.of(sheetContext).brightness;
       return SafeArea(
         top: false,
         child: Padding(
@@ -166,38 +222,7 @@ Future<String?> showChatBubbleActionsSheet({
             mainAxisSize: MainAxisSize.min,
             children: [
               if (showReactions) ...[
-                chatReactionsThemeHost(
-                  fTheme: fTheme,
-                  brightness: brightness,
-                  onDark: false,
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          for (final emoji in JinyeReactionKinds.quickEmojis)
-                            InkWell(
-                              onTap: () async {
-                                Navigator.pop(sheetContext, 'reacted');
-                                await onEmoji(emoji);
-                              },
-                              borderRadius: BorderRadius.circular(20),
-                              child: Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: jinyeReactionEmojiBuilder(
-                                  sheetContext,
-                                  emoji,
-                                  28,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                _QuickEmojiBar(sheetContext: sheetContext, onEmoji: onEmoji),
                 const Gap(4),
               ],
               FTileGroup(

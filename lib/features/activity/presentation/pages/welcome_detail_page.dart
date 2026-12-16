@@ -114,11 +114,6 @@ class _WelcomeDetailPageState extends ConsumerState<WelcomeDetailPage> {
               color: context.theme.colors.mutedForeground,
             ),
           ),
-          const Gap(12),
-          EntityCommentsSection(
-            target: EntityCommentTarget.welcome,
-            entityId: widget.username,
-          ),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:forui/forui.dart';
@@ -13,13 +14,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/services/analytics_service.dart'
     show AnalyticsEvents, AnalyticsService;
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../auth/auth_router.dart';
+import '../../../jinye/data/jinye_providers.dart';
+import '../../../jinye/domain/jinye_models.dart';
+import '../../../jinye/presentation/providers/jinye_create_quota_provider.dart';
+import '../../../jinye/presentation/utils/jinye_quota_message.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/tujuman_providers.dart';
+import '../../data/tujuman_streak_prefs.dart';
 import '../../domain/tujuman_models.dart';
 import '../../domain/tujuman_share.dart';
 import '../../tujuman_router.dart';
@@ -27,7 +34,9 @@ import '../tujuman_letter_pad_states.dart';
 import '../providers/tujuman_session_provider.dart';
 import '../widgets/tujuman_board.dart';
 import '../widgets/tujuman_clue_card.dart';
+import '../widgets/tujuman_how_to_sheet.dart';
 import '../widgets/tujuman_share_grid.dart';
+import '../widgets/tujuman_share_sheet.dart';
 
 class TujumanPage extends HookConsumerWidget {
   const TujumanPage({super.key, required this.mode});
@@ -66,6 +75,34 @@ class TujumanPage extends HookConsumerWidget {
 
     final puzzle = state.puzzle;
     final finished = puzzle?.play.finished ?? false;
+
+    Future<void> openHowTo(String source) {
+      unawaited(
+        AnalyticsService.instance.log(
+          AnalyticsEvents.tujumanHowToOpen,
+          params: {
+            'mode': mode == TujumanMode.daily ? 'daily' : 'practice',
+            'source': source,
+          },
+        ),
+      );
+      return showTujumanHowToSheet(context);
+    }
+
+    final howToReady =
+        puzzle != null && !finished && state.errorMessage == null;
+    useEffect(() {
+      if (!howToReady) return null;
+      var cancelled = false;
+      unawaited(() async {
+        if (await TujumanHowToPrefs.seen()) return;
+        if (cancelled || !context.mounted) return;
+        await TujumanHowToPrefs.markSeen();
+        if (!context.mounted) return;
+        unawaited(openHowTo('auto'));
+      }());
+      return () => cancelled = true;
+    }, [howToReady]);
 
     void appendLetter(String ch) {
       if (state.submitting || finished) return;
@@ -133,6 +170,11 @@ class TujumanPage extends HookConsumerWidget {
           ),
         ],
         suffixes: [
+          FHeaderAction(
+            icon: const Icon(FLucideIcons.circleHelp),
+            semanticsLabel: l10n.tujumanHowToSemantics,
+            onPress: () => unawaited(openHowTo('button')),
+          ),
           if (puzzle != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
@@ -169,11 +211,8 @@ class TujumanPage extends HookConsumerWidget {
                 if (lemma == null || lemma.isEmpty) return;
                 context.push('/words/${Uri.encodeComponent(lemma)}');
               },
-              onShare: () => _share(context, puzzle),
-              onShareFeed: puzzle.play.status == TujumanPlayStatus.won
-                  ? () => _shareFeed(context, ref, puzzle, sharingFeed)
-                  : null,
-              shareFeedBusy: sharingFeed.value,
+              onShare: () => _openShareSheet(context, ref, puzzle, sharingFeed),
+              shareBusy: sharingFeed.value,
               onPractice: mode == TujumanMode.daily
                   ? () => context.push(TujumanRouter.practice.path)
                   : null,
@@ -184,7 +223,7 @@ class TujumanPage extends HookConsumerWidget {
           : SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
                 child: ListenableBuilder(
                   listenable: guessController,
                   builder: (context, _) {
@@ -304,11 +343,55 @@ class TujumanPage extends HookConsumerWidget {
     await SharePlus.instance.share(ShareParams(text: text));
   }
 
-  Future<void> _shareFeed(
+  /// #488: menang -> sheet pilihan (Linimasa / Jinye / sistem); kalah -> share teks.
+  Future<void> _openShareSheet(
     BuildContext context,
     WidgetRef ref,
     TujumanPuzzle puzzle,
     ValueNotifier<bool> sharing,
+  ) async {
+    if (sharing.value) return;
+    if (puzzle.play.status != TujumanPlayStatus.won) {
+      await _share(context, puzzle);
+      return;
+    }
+    unawaited(
+      AnalyticsService.instance.log(AnalyticsEvents.tujumanShareSheetOpen),
+    );
+    final target = await showTujumanShareSheet(context);
+    if (target == null || !context.mounted) return;
+    if (target == TujumanShareTarget.system) {
+      _logConfirm(target);
+      await _share(context, puzzle);
+      return;
+    }
+    final ok = await showTujumanShareConfirmSheet(context, target: target);
+    if (!ok || !context.mounted) return;
+    _logConfirm(target);
+    await _shareWin(context, ref, puzzle, sharing, target);
+  }
+
+  Future<JinyeCreateQuotaStatus?> _jinyeQuotaOrNull(WidgetRef ref) async {
+    try {
+      return await ref.read(jinyeRepositoryProvider).getCreateQuotaStatus();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _logConfirm(TujumanShareTarget target) => unawaited(
+    AnalyticsService.instance.log(
+      AnalyticsEvents.tujumanShareConfirm,
+      params: {'target': target.name},
+    ),
+  );
+
+  Future<void> _shareWin(
+    BuildContext context,
+    WidgetRef ref,
+    TujumanPuzzle puzzle,
+    ValueNotifier<bool> sharing,
+    TujumanShareTarget target,
   ) async {
     if (sharing.value) return;
     final l10n = AppLocalizations.of(context);
@@ -320,6 +403,23 @@ class TujumanPage extends HookConsumerWidget {
     sharing.value = true;
     File? file;
     try {
+      // Cek kuota Jinye sebelum upload: foto yang terlanjur naik lalu ditolak
+      // (429) jadi file yatim di repo images. Gagal cek = lanjut, server tetap jaga.
+      if (target == TujumanShareTarget.jinye) {
+        final quota = await _jinyeQuotaOrNull(ref);
+        if (quota != null && !quota.isReady) {
+          if (!context.mounted) return;
+          final at = quota.availableAtDate?.toLocal();
+          await showAppErrorSheet(
+            context,
+            message: at == null
+                ? l10n.jinyeCreateRateLimited
+                : l10n.jinyeCreateRateLimitedUntil(formatClockLocal(at)),
+          );
+          return;
+        }
+      }
+      if (!context.mounted) return;
       final bytes = await captureTujumanShareGridPng(
         context: context,
         letterCount: puzzle.letterCount,
@@ -328,25 +428,65 @@ class TujumanPage extends HookConsumerWidget {
       final dir = await getTemporaryDirectory();
       file = File('${dir.path}/tujuman-feed-share.png');
       await file.writeAsBytes(bytes, flush: true);
-      await ref
-          .read(tujumanApiProvider)
-          .shareWin(puzzleId: puzzle.puzzleId, file: file);
+      final daily = puzzle.mode == TujumanMode.daily;
+      if (target == TujumanShareTarget.jinye) {
+        final repo = ref.read(jinyeRepositoryProvider);
+        final image = await repo.uploadImage(file);
+        final tries = puzzle.play.guesses.length;
+        await repo.create(
+          body: daily
+              ? l10n.tujumanShareJinyeCaptionDaily(tries)
+              : l10n.tujumanShareJinyeCaptionPractice(tries),
+          images: [image],
+        );
+        ref
+            .read(jinyeCreateQuotaProvider.notifier)
+            .applyAfterSuccessfulCreate();
+      } else {
+        await ref
+            .read(tujumanApiProvider)
+            .shareWin(puzzleId: puzzle.puzzleId, file: file);
+      }
       unawaited(
         AnalyticsService.instance.log(
           AnalyticsEvents.tujumanFeedShare,
-          params: {
-            'mode': puzzle.mode == TujumanMode.daily ? 'daily' : 'practice',
-          },
+          params: {'mode': daily ? 'daily' : 'practice', 'target': target.name},
         ),
       );
       if (!context.mounted) return;
-      showFToast(context: context, title: Text(l10n.tujumanShareFeedDone));
+      showFToast(
+        context: context,
+        title: Text(
+          target == TujumanShareTarget.jinye
+              ? l10n.tujumanShareJinyeDone
+              : l10n.tujumanShareFeedDone,
+        ),
+      );
     } on TujumanApiException catch (e) {
       if (!context.mounted) return;
       await showAppErrorSheet(context, message: e.message);
+    } on JinyeImageUploadUnavailable {
+      if (!context.mounted) return;
+      await showAppErrorSheet(context, message: l10n.jinyeStorageUnavailable);
+    } on DioException catch (e) {
+      if (!context.mounted) return;
+      final code = e.response?.data is Map
+          ? (e.response!.data as Map)['error_code']
+          : null;
+      await showAppErrorSheet(
+        context,
+        message: code == 'RATE_LIMITED'
+            ? jinyeQuotaRateLimitedMessage(e, l10n)
+            : l10n.tujumanShareJinyeFailed,
+      );
     } catch (_) {
       if (!context.mounted) return;
-      await showAppErrorSheet(context, message: l10n.tujumanShareFeedFailed);
+      await showAppErrorSheet(
+        context,
+        message: target == TujumanShareTarget.jinye
+            ? l10n.tujumanShareJinyeFailed
+            : l10n.tujumanShareFeedFailed,
+      );
     } finally {
       sharing.value = false;
       final written = file;
@@ -418,8 +558,7 @@ class _ResultFooter extends StatelessWidget {
     required this.l10n,
     required this.onLearn,
     required this.onShare,
-    this.onShareFeed,
-    this.shareFeedBusy = false,
+    this.shareBusy = false,
     this.onPractice,
     this.onPlayAgain,
   });
@@ -427,8 +566,7 @@ class _ResultFooter extends StatelessWidget {
   final AppLocalizations l10n;
   final VoidCallback onLearn;
   final VoidCallback onShare;
-  final VoidCallback? onShareFeed;
-  final bool shareFeedBusy;
+  final bool shareBusy;
   final VoidCallback? onPractice;
   final Future<void> Function()? onPlayAgain;
 
@@ -450,20 +588,12 @@ class _ResultFooter extends StatelessWidget {
             Expanded(
               child: _FooterNavItem(
                 icon: FLucideIcons.share2,
-                label: l10n.tujumanShare,
-                onPress: onShare,
+                label: shareBusy
+                    ? l10n.tujumanShareFeedBusy
+                    : l10n.tujumanShare,
+                onPress: shareBusy ? null : onShare,
               ),
             ),
-            if (onShareFeed != null)
-              Expanded(
-                child: _FooterNavItem(
-                  icon: FLucideIcons.send,
-                  label: shareFeedBusy
-                      ? l10n.tujumanShareFeedBusy
-                      : l10n.tujumanShareFeed,
-                  onPress: shareFeedBusy ? null : onShareFeed,
-                ),
-              ),
             if (onPractice != null)
               Expanded(
                 child: _FooterNavItem(

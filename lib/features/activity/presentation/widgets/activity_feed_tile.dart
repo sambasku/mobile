@@ -71,7 +71,6 @@ class ActivityFeedTile extends ConsumerWidget {
     final subtitle = trendingNamed ? null : item.subtitle?.trim();
     final previewUrl = item.previewImageUrl?.trim();
     final hasImagePreview = previewUrl != null && previewUrl.isNotEmpty;
-    final wideGrid = item.kind == FeedActivityKind.tujuman && hasImagePreview;
     final showInlineAudioChip = feedShowsInlineAudioChip(item);
     final showAudioThumb = feedShowsAudioThumb(item);
     const thumbSize = 72.0;
@@ -252,17 +251,23 @@ class ActivityFeedTile extends ConsumerWidget {
                 ],
               ),
             ),
-            if (hasImagePreview && !wideGrid) ...[
+            if (hasImagePreview) ...[
               const Gap(12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: thumbSize,
-                  height: thumbSize,
-                  child: CachedNetworkImageWithFallback(
-                    imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
-                    fit: BoxFit.cover,
-                    expand: false,
+                child: ColoredBox(
+                  color: theme.colors.secondary,
+                  child: SizedBox(
+                    width: thumbSize,
+                    height: thumbSize,
+                    child: CachedNetworkImageWithFallback(
+                      imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
+                      // Grid Tujuman: contain supaya kotak tebakan tidak terpotong.
+                      fit: item.kind == FeedActivityKind.tujuman
+                          ? BoxFit.contain
+                          : BoxFit.cover,
+                      expand: false,
+                    ),
                   ),
                 ),
               ),
@@ -272,24 +277,6 @@ class ActivityFeedTile extends ConsumerWidget {
             ],
           ],
         ),
-        if (wideGrid) ...[
-          const Gap(8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: ColoredBox(
-              color: theme.colors.secondary,
-              child: SizedBox(
-                width: double.infinity,
-                height: 220,
-                child: CachedNetworkImageWithFallback(
-                  imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
-                  fit: BoxFit.contain,
-                  expand: false,
-                ),
-              ),
-            ),
-          ),
-        ],
         if (contextMeta.isNotEmpty || path != null) ...[
           const Gap(4),
           Padding(
@@ -488,6 +475,11 @@ class ActivityFeedTile extends ConsumerWidget {
       case 'leaderboard':
         return BalehoBoard.weeklyLeaderboardPath;
       case 'tujuman':
+        // #488: share bergambar -> detail (komentar). Event lama tanpa gambar
+        // tetap membuka game.
+        if (item.previewImageUrl?.trim().isNotEmpty ?? false) {
+          return TujumanRouter.shareDetailPath(item.id);
+        }
         return target.id == 'practice'
             ? TujumanRouter.practice.path
             : TujumanRouter.daily.path;

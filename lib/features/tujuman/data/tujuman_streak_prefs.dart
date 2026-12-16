@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _kStreakCount = 'petakate_streak_count';
 const _kLastWinDate = 'petakate_streak_last_win_wib';
 const _kLastOpenDate = 'petakate_streak_last_open_wib';
+const _kHowToSeen = 'tujuman_howto_seen';
 const _wibOffsetMs = 7 * 60 * 60 * 1000;
 
 String tujumanWibDateString([DateTime? now]) {
@@ -72,5 +73,19 @@ class TujumanStreakPrefs {
     await p.setInt(_kStreakCount, 0);
     await p.setString(_kLastOpenDate, tujumanWibDateString());
     return 0;
+  }
+}
+/// Flag lokal: sheet "Cara bermain" Tujuman sudah otomatis tampil sekali.
+class TujumanHowToPrefs {
+  TujumanHowToPrefs._();
+
+  static Future<bool> seen([SharedPreferences? prefs]) async {
+    final p = prefs ?? await SharedPreferences.getInstance();
+    return p.getBool(_kHowToSeen) ?? false;
+  }
+
+  static Future<void> markSeen([SharedPreferences? prefs]) async {
+    final p = prefs ?? await SharedPreferences.getInstance();
+    await p.setBool(_kHowToSeen, true);
   }
 }

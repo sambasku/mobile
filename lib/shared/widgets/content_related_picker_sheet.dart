@@ -248,12 +248,11 @@ class _ContentRelatedSearchBodyState
         return _mapResponse(res.data, kind: 'usaha', exclude: exclude);
       case 'karya':
         // API list karya belum kirim next_cursor; paginasi client dari batch.
+        // Jangan kirim `limit`: validator API maks 50 (400 jika 200), repo
+        // sudah kembalikan maks 200 sendiri (#487).
         final res = await dio.get<Map<String, dynamic>>(
           '/api/v1/karyas',
-          queryParameters: {
-            if (q.isNotEmpty) 'q': q,
-            'limit': 200,
-          },
+          queryParameters: {if (q.isNotEmpty) 'q': q},
         );
         final all = _mapResponse(
           res.data,

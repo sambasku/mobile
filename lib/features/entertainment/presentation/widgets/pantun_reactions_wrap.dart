@@ -17,6 +17,7 @@ import '../../../jinye/domain/jinye_reaction_kinds.dart';
 import '../../../jinye/presentation/widgets/jinye_chat_reactions_theme.dart';
 import '../../../jinye/presentation/widgets/jinye_op_reactions.dart'
     show
+        jinyeLoveIcon,
         jinyeReactionEmojiBuilder,
         jinyeReactionOptimistic,
         jinyeReactionSummariesForUi;
@@ -263,8 +264,6 @@ class _PantunLoveButton extends StatelessWidget {
     );
     final countColor =
         selected ? theme.colors.primary : theme.colors.mutedForeground;
-    final loveEmoji =
-        JinyeReactionKinds.emojiFor(JinyeReactionKinds.ordered.first);
 
     return Semantics(
       button: true,
@@ -283,7 +282,7 @@ class _PantunLoveButton extends StatelessWidget {
                 width: 24,
                 height: 24,
                 child: Center(
-                  child: jinyeReactionEmojiBuilder(context, loveEmoji, 15),
+                  child: jinyeLoveIcon(context, selected: selected, size: 15),
                 ),
               ),
             ),

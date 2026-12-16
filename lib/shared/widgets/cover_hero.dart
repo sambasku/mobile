@@ -40,16 +40,18 @@ class CoverHero extends StatelessWidget {
     // belakang kartu → blur jadi "kaca palsu" (solid bg).
     final bottomFadeHeight = (coverHeight * 0.14).clamp(28.0, 40.0);
 
-    // Alpha rendah + blur kuat = frosted glass; 0.7+ terasa kartu solid.
+    // Alpha sedang + blur kuat = frosted glass; 0.7+ terasa kartu solid.
+    // Light 0.60: di bawah itu foto terang menembus, subtitle kecil susah
+    // dibaca (#490).
     final glassFill = isLight
-        ? Colors.white.withValues(alpha: 0.36)
+        ? Colors.white.withValues(alpha: 0.60)
         : Colors.black.withValues(alpha: 0.42);
     final glassBorder = isLight
         ? Colors.white.withValues(alpha: 0.55)
         : Colors.white.withValues(alpha: 0.14);
     final titleColor = isLight ? theme.colors.foreground : Colors.white;
     final subtitleColor = isLight
-        ? theme.colors.mutedForeground
+        ? theme.colors.foreground.withValues(alpha: 0.85)
         : Colors.white.withValues(alpha: 0.92);
 
     return SizedBox(

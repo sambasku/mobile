@@ -46,8 +46,14 @@ abstract final class AnalyticsEvents {
   static const wilayahBordersToggle = 'wilayah_borders_toggle';
   /// Toggle pin wisata di peta Wilayah.
   static const wilayahWisataToggle = 'wilayah_wisata_toggle';
+  /// Chip Desa di profil kecamatan dibuka (daftar desa).
+  static const wilayahVillageTabOpen = 'wilayah_village_tab_open';
+  /// Tap baris desa di chip Desa kecamatan -> detail desa.
+  static const wilayahVillageItemTap = 'wilayah_village_item_tap';
   /// Chip Statistik di profil kecamatan (list master enabled).
   static const wilayahStatisticTabOpen = 'wilayah_statistic_tab_open';
+  /// Cari di tab Statistik (server-side, setelah debounce; tanpa teks query).
+  static const wilayahStatisticSearch = 'wilayah_statistic_search';
   /// Tap item di list statistik → push halaman chart.
   static const wilayahStatisticItemTap = 'wilayah_statistic_item_tap';
   /// Chart statistik tampil setelah join ke kecamatan.
@@ -136,7 +142,11 @@ static const localeChosen = 'locale_chosen';
   static const tujumanLose = 'tujuman_lose';
   static const tujumanShare = 'tujuman_share';
   static const tujumanFeedShare = 'tujuman_feed_share';
+  static const tujumanShareSheetOpen = 'tujuman_share_sheet_open';
+  static const tujumanShareConfirm = 'tujuman_share_confirm';
+  static const tujumanShareDetailOpen = 'tujuman_share_detail_open';
   static const tujumanClueOpen = 'tujuman_clue_open';
+  static const tujumanHowToOpen = 'tujuman_howto_open';
 
   static const pantunDelete = 'pantun_delete';
 
@@ -407,12 +417,41 @@ class AnalyticsService {
   Future<void> logWilayahWisataToggle({required bool show}) =>
       log(AnalyticsEvents.wilayahWisataToggle, params: {'show': show ? 1 : 0});
 
+  Future<void> logWilayahVillageTabOpen({
+    required String kecSlug,
+    required int count,
+  }) => log(
+    AnalyticsEvents.wilayahVillageTabOpen,
+    params: {'kec_slug': kecSlug, 'count': count},
+  );
+
+  Future<void> logWilayahVillageItemTap({
+    required String kecSlug,
+    required String desaCode,
+  }) => log(
+    AnalyticsEvents.wilayahVillageItemTap,
+    params: {'kec_slug': kecSlug, 'desa_code': desaCode},
+  );
+
   Future<void> logWilayahStatisticTabOpen({
     required String kecSlug,
     required int count,
   }) => log(
     AnalyticsEvents.wilayahStatisticTabOpen,
     params: {'kec_slug': kecSlug, 'count': count},
+  );
+
+  Future<void> logWilayahStatisticSearch({
+    required String kecSlug,
+    required int resultCount,
+    required int queryLength,
+  }) => log(
+    AnalyticsEvents.wilayahStatisticSearch,
+    params: {
+      'kec_slug': kecSlug,
+      'result_count': resultCount,
+      'query_length': queryLength,
+    },
   );
 
   Future<void> logWilayahStatisticItemTap({
