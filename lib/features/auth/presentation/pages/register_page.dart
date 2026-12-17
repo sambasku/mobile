@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/network/network_providers.dart';
+import '../../../../core/widgets/brand_logo.dart';
+import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/phone_country.dart';
 import '../../../../shared/utils/phone_country_picker_sheet.dart';
@@ -201,6 +203,254 @@ class RegisterPage extends HookConsumerWidget {
     }
 
     final theme = context.theme;
+    final landscape = isLandscapeOf(context);
+
+    final form = Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Text(
+          AppLocalizations.of(context).authRegisterHeadline,
+          textAlign: .center,
+          style: theme.typography.body.xl.copyWith(
+            fontWeight: .w600,
+            color: theme.colors.foreground,
+          ),
+        ),
+        const Gap(8),
+        Text(
+          AppLocalizations.of(context).authRegisterBody,
+          textAlign: .center,
+          style: theme.typography.body.sm.copyWith(
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+        const Gap(24),
+        FTextField(
+          control: .managed(controller: name),
+          enabled: !state.isSubmitting,
+          label: Text(AppLocalizations.of(context).authNameLabel),
+          textInputAction: .next,
+        ),
+        const Gap(12),
+        FTextField.email(
+          control: .managed(controller: email),
+          enabled: !state.isSubmitting,
+          label: Text(AppLocalizations.of(context).authEmailLabel),
+        ),
+        const Gap(12),
+        FTextField(
+          control: .managed(controller: phone),
+          enabled: !state.isSubmitting,
+          label: Text(
+            AppLocalizations.of(context).authPhoneOptionalLabel,
+          ),
+          hint: '81234567890',
+          keyboardType: .phone,
+          textInputAction: .next,
+          inputFormatters: const [PhoneNationalDigitsFormatter()],
+          prefixBuilder: (context, style, variants) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: state.isSubmitting
+                ? null
+                : () async {
+                    final picked = await showPhoneCountryPickerSheet(
+                      context,
+                      selected: phoneCountry.value,
+                    );
+                    if (picked != null) {
+                      phoneCountry.value = picked;
+                    }
+                  },
+            child: Padding(
+              padding: const EdgeInsets.only(left: 12, right: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PhoneCountryFlag.fromCountry(
+                    phoneCountry.value,
+                    size: 18,
+                  ),
+                  const Gap(6),
+                  Text(
+                    phoneCountry.value.prefixLabel,
+                    style: theme.typography.body.sm.copyWith(
+                      color: theme.colors.mutedForeground,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Icon(
+                    FLucideIcons.chevronDown,
+                    size: 14,
+                    color: theme.colors.mutedForeground,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const Gap(12),
+        AppPasswordField(
+          controller: password,
+          enabled: !state.isSubmitting,
+          label: Text(AppLocalizations.of(context).authPasswordLabel),
+          hint: AppLocalizations.of(context).authPasswordHint,
+          textInputAction: .next,
+        ),
+        const Gap(12),
+        AppPasswordField(
+          controller: confirmPassword,
+          enabled: !state.isSubmitting,
+          label: Text(
+            AppLocalizations.of(context).authConfirmPasswordLabel,
+          ),
+          error: passwordsMismatch
+              ? Text(
+                  AppLocalizations.of(context).authPasswordMismatch,
+                )
+              : null,
+          textInputAction: .done,
+          onSubmit: canSubmit ? (_) => submit() : null,
+        ),
+        const Gap(16),
+        if (legalLoadError.value != null)
+          FAlert(
+            variant: .destructive,
+            title: Text(legalLoadError.value!),
+          )
+        else
+          Row(
+            crossAxisAlignment: .start,
+            children: [
+              FCheckbox(
+                value: acceptedLegal.value,
+                enabled: !state.isSubmitting && legalReady,
+                onChange: (v) => acceptedLegal.value = v,
+              ),
+              const Gap(8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  children: [
+                    GestureDetector(
+                      onTap: state.isSubmitting || !legalReady
+                          ? null
+                          : () => acceptedLegal.value = !acceptedLegal.value,
+                      child: Text(
+                        AppLocalizations.of(context).authAgreeTerms,
+                        style: theme.typography.body.sm.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const Gap(2),
+                    GestureDetector(
+                      onTap: () => context.push(AuthRouter.termsWebView.path),
+                      child: Text(
+                        AppLocalizations.of(context).authReadFullDoc,
+                        style: theme.typography.body.xs.copyWith(
+                          color: theme.colors.primary,
+                          decoration: TextDecoration.underline,
+                          decorationColor: theme.colors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        const Gap(16),
+        FButton(
+          onPress: canSubmit ? submit : null,
+          prefix: emailLoading ? const FCircularProgress() : null,
+          child: Text(
+            emailLoading
+                ? AppLocalizations.of(context).authSubmitting
+                : AppLocalizations.of(context).authRegisterAction,
+          ),
+        ),
+        if ((ref.watch(googleAuthEnabledProvider) &&
+                !state.googleUnavailable) ||
+            (ref.watch(githubAuthEnabledProvider) &&
+                !state.githubUnavailable) ||
+            (ref.watch(appleAuthEnabledProvider) &&
+                !state.appleUnavailable)) ...[
+          const Gap(16),
+          const GoogleAuthDivider(),
+          const Gap(16),
+          if (ref.watch(googleAuthEnabledProvider) && !state.googleUnavailable)
+            GoogleAuthButton(
+              label: AppLocalizations.of(context).authRegisterWithGoogle,
+              isLoading: googleLoading,
+              onPress: socialReady
+                  ? () => ref
+                        .read(authRegisterProvider.notifier)
+                        .submitGoogle(consents: socialConsents())
+                  : null,
+            ),
+          if (ref.watch(googleAuthEnabledProvider) &&
+              !state.googleUnavailable &&
+              ref.watch(githubAuthEnabledProvider) &&
+              !state.githubUnavailable)
+            const Gap(12),
+          if (ref.watch(githubAuthEnabledProvider) && !state.githubUnavailable)
+            GithubAuthButton(
+              label: AppLocalizations.of(context).authRegisterWithGithub,
+              isLoading: githubLoading,
+              onPress: socialReady
+                  ? () => ref
+                        .read(authRegisterProvider.notifier)
+                        .submitGithub(consents: socialConsents())
+                  : null,
+            ),
+          if (ref.watch(appleAuthEnabledProvider) &&
+              !state.appleUnavailable) ...[
+            const Gap(16),
+            AppleAuthButton(
+              isLoading: appleLoading,
+              onPress: socialReady
+                  ? () => ref
+                        .read(authRegisterProvider.notifier)
+                        .submitApple(consents: socialConsents())
+                  : null,
+            ),
+          ],
+        ],
+        const Gap(8),
+        FButton(
+          variant: .ghost,
+          onPress: busy ? null : () => context.go(AuthRouter.login.path),
+          child: Text(AppLocalizations.of(context).authHaveAccount),
+        ),
+      ],
+    );
+
+    // Landscape: BrandMark kiri, form kanan (pola splash / login).
+    final body = landscape
+        ? Row(
+            children: [
+              Expanded(
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: const BrandMark(size: kBrandMarkHeroSize),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: form,
+                ),
+              ),
+            ],
+          )
+        : Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: form,
+            ),
+          );
 
     return FScaffold(
       childPad: true,
@@ -214,234 +464,7 @@ class RegisterPage extends HookConsumerWidget {
           ),
         ],
       ),
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              Text(
-                AppLocalizations.of(context).authRegisterHeadline,
-                textAlign: .center,
-                style: theme.typography.body.xl.copyWith(
-                  fontWeight: .w600,
-                  color: theme.colors.foreground,
-                ),
-              ),
-              const Gap(8),
-              Text(
-                AppLocalizations.of(context).authRegisterBody,
-                textAlign: .center,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-              const Gap(24),
-              FTextField(
-                control: .managed(controller: name),
-                enabled: !state.isSubmitting,
-                label: Text(AppLocalizations.of(context).authNameLabel),
-                textInputAction: .next,
-              ),
-              const Gap(12),
-              FTextField.email(
-                control: .managed(controller: email),
-                enabled: !state.isSubmitting,
-                label: Text(AppLocalizations.of(context).authEmailLabel),
-              ),
-              const Gap(12),
-              FTextField(
-                control: .managed(controller: phone),
-                enabled: !state.isSubmitting,
-                label: Text(
-                  AppLocalizations.of(context).authPhoneOptionalLabel,
-                ),
-                hint: '81234567890',
-                keyboardType: .phone,
-                textInputAction: .next,
-                inputFormatters: const [PhoneNationalDigitsFormatter()],
-                prefixBuilder: (context, style, variants) => GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: state.isSubmitting
-                      ? null
-                      : () async {
-                          final picked = await showPhoneCountryPickerSheet(
-                            context,
-                            selected: phoneCountry.value,
-                          );
-                          if (picked != null) {
-                            phoneCountry.value = picked;
-                          }
-                        },
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 12, right: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        PhoneCountryFlag.fromCountry(
-                          phoneCountry.value,
-                          size: 18,
-                        ),
-                        const Gap(6),
-                        Text(
-                          phoneCountry.value.prefixLabel,
-                          style: theme.typography.body.sm.copyWith(
-                            color: theme.colors.mutedForeground,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Icon(
-                          FLucideIcons.chevronDown,
-                          size: 14,
-                          color: theme.colors.mutedForeground,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const Gap(12),
-              AppPasswordField(
-                controller: password,
-                enabled: !state.isSubmitting,
-                label: Text(AppLocalizations.of(context).authPasswordLabel),
-                hint: AppLocalizations.of(context).authPasswordHint,
-                textInputAction: .next,
-              ),
-              const Gap(12),
-              AppPasswordField(
-                controller: confirmPassword,
-                enabled: !state.isSubmitting,
-                label: Text(
-                  AppLocalizations.of(context).authConfirmPasswordLabel,
-                ),
-                error: passwordsMismatch
-                    ? Text(
-                        AppLocalizations.of(context).authPasswordMismatch,
-                      )
-                    : null,
-                textInputAction: .done,
-                onSubmit: canSubmit ? (_) => submit() : null,
-              ),
-              const Gap(16),
-              if (legalLoadError.value != null)
-                FAlert(
-                  variant: .destructive,
-                  title: Text(legalLoadError.value!),
-                )
-              else
-                Row(
-                  crossAxisAlignment: .start,
-                  children: [
-                    FCheckbox(
-                      value: acceptedLegal.value,
-                      enabled: !state.isSubmitting && legalReady,
-                      onChange: (v) => acceptedLegal.value = v,
-                    ),
-                    const Gap(8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          GestureDetector(
-                            onTap: state.isSubmitting || !legalReady
-                                ? null
-                                : () => acceptedLegal.value =
-                                      !acceptedLegal.value,
-                            child: Text(
-                              AppLocalizations.of(context).authAgreeTerms,
-                              style: theme.typography.body.sm.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const Gap(2),
-                          GestureDetector(
-                            onTap: () =>
-                                context.push(AuthRouter.termsWebView.path),
-                            child: Text(
-                              AppLocalizations.of(context).authReadFullDoc,
-                              style: theme.typography.body.xs.copyWith(
-                                color: theme.colors.primary,
-                                decoration: TextDecoration.underline,
-                                decorationColor: theme.colors.primary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              const Gap(16),
-              FButton(
-                onPress: canSubmit ? submit : null,
-                prefix: emailLoading ? const FCircularProgress() : null,
-                child: Text(
-                  emailLoading
-                      ? AppLocalizations.of(context).authSubmitting
-                      : AppLocalizations.of(context).authRegisterAction,
-                ),
-              ),
-              if ((ref.watch(googleAuthEnabledProvider) &&
-                      !state.googleUnavailable) ||
-                  (ref.watch(githubAuthEnabledProvider) &&
-                      !state.githubUnavailable) ||
-                  (ref.watch(appleAuthEnabledProvider) &&
-                      !state.appleUnavailable)) ...[
-                const Gap(16),
-                const GoogleAuthDivider(),
-                const Gap(16),
-                if (ref.watch(googleAuthEnabledProvider) &&
-                    !state.googleUnavailable)
-                  GoogleAuthButton(
-                    label: AppLocalizations.of(context).authRegisterWithGoogle,
-                    isLoading: googleLoading,
-                    onPress: socialReady
-                        ? () => ref
-                              .read(authRegisterProvider.notifier)
-                              .submitGoogle(consents: socialConsents())
-                        : null,
-                  ),
-                if (ref.watch(googleAuthEnabledProvider) &&
-                    !state.googleUnavailable &&
-                    ref.watch(githubAuthEnabledProvider) &&
-                    !state.githubUnavailable)
-                  const Gap(12),
-                if (ref.watch(githubAuthEnabledProvider) &&
-                    !state.githubUnavailable)
-                  GithubAuthButton(
-                    label: AppLocalizations.of(context).authRegisterWithGithub,
-                    isLoading: githubLoading,
-                    onPress: socialReady
-                        ? () => ref
-                              .read(authRegisterProvider.notifier)
-                              .submitGithub(consents: socialConsents())
-                        : null,
-                  ),
-                if (ref.watch(appleAuthEnabledProvider) &&
-                    !state.appleUnavailable) ...[
-                  const Gap(16),
-                  AppleAuthButton(
-                    isLoading: appleLoading,
-                    onPress: socialReady
-                        ? () => ref
-                              .read(authRegisterProvider.notifier)
-                              .submitApple(consents: socialConsents())
-                        : null,
-                  ),
-                ],
-              ],
-              const Gap(8),
-              FButton(
-                variant: .ghost,
-                onPress: busy ? null : () => context.go(AuthRouter.login.path),
-                child: Text(AppLocalizations.of(context).authHaveAccount),
-              ),
-            ],
-          ),
-        ),
-      ),
+      child: body,
     );
   }
 }

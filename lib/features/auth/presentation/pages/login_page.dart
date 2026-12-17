@@ -9,6 +9,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/widgets/app_version_label.dart';
 import '../../../../core/widgets/brand_logo.dart';
+import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_password_field.dart';
 import '../../../about/about_router.dart';
@@ -141,209 +142,230 @@ class LoginPage extends HookConsumerWidget {
         .submit(email: identifier.text.trim(), password: password.text);
 
     final topInset = MediaQuery.paddingOf(context).top;
+    final landscape = isLandscapeOf(context);
 
-    return FScaffold(
-      childPad: true,
-      // Tanpa FHeader kosong: hemat tinggi toolbar; info di pojok kanan.
-      child: Stack(
-        children: [
-          SingleChildScrollView(
+    final logo = Skeletonizer(
+      enabled: !logoLoaded.value,
+      child: BrandMark(
+        size: kBrandMarkHeroSize,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if ((wasSynchronouslyLoaded || frame != null) && !logoLoaded.value) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (context.mounted) logoLoaded.value = true;
+            });
+          }
+          return child;
+        },
+      ),
+    );
+
+    final form = Column(
+      mainAxisAlignment: .start,
+      crossAxisAlignment: .stretch,
+      children: [
+        if (fromVerifierRelogin) ...[
+          FAlert(
+            title: Text(AppLocalizations.of(context).authReloginTitle),
+            subtitle: Text(AppLocalizations.of(context).authReloginBody),
+          ),
+          const Gap(12),
+        ],
+        FTextField(
+          control: .managed(controller: identifier),
+          enabled: !busy,
+          label: Text(AppLocalizations.of(context).authIdentifierLabel),
+          hint: AppLocalizations.of(context).authIdentifierHint,
+          autofillHints: const [
+            AutofillHints.email,
+            AutofillHints.username,
+          ],
+        ),
+        const Gap(12),
+        AppPasswordField(
+          controller: password,
+          enabled: !busy,
+          label: Text(AppLocalizations.of(context).authPasswordLabel),
+          textInputAction: .done,
+          onSubmit: canSubmit ? (_) => submit() : null,
+        ),
+        const Gap(4),
+        Align(
+          alignment: Alignment.centerRight,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: busy
+                ? null
+                : () => context.push(AuthRouter.forgotPassword.path),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text(
+                AppLocalizations.of(context).authForgotPasswordQuestion,
+                style: context.theme.typography.body.xs.copyWith(
+                  color: context.theme.colors.mutedForeground,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const Gap(8),
+        FButton(
+          onPress: canSubmit ? submit : null,
+          prefix: emailLoading ? const FCircularProgress() : null,
+          child: Text(
+            emailLoading
+                ? AppLocalizations.of(context).authSubmitting
+                : AppLocalizations.of(context).authLoginAction,
+          ),
+        ),
+        if ((ref.watch(googleAuthEnabledProvider) &&
+                !state.googleUnavailable) ||
+            (ref.watch(githubAuthEnabledProvider) &&
+                !state.githubUnavailable) ||
+            (ref.watch(appleAuthEnabledProvider) &&
+                !state.appleUnavailable)) ...[
+          const Gap(12),
+          const GoogleAuthDivider(),
+          const Gap(12),
+          if (ref.watch(googleAuthEnabledProvider) && !state.googleUnavailable)
+            GoogleAuthButton(
+              label: AppLocalizations.of(context).authSignInWithGoogle,
+              isLoading: googleLoading,
+              onPress: busy
+                  ? null
+                  : () => ref.read(authLoginProvider.notifier).submitGoogle(),
+            ),
+          if (ref.watch(googleAuthEnabledProvider) &&
+              !state.googleUnavailable &&
+              ref.watch(githubAuthEnabledProvider) &&
+              !state.githubUnavailable)
+            const Gap(12),
+          if (ref.watch(githubAuthEnabledProvider) && !state.githubUnavailable)
+            GithubAuthButton(
+              label: AppLocalizations.of(context).authSignInWithGithub,
+              isLoading: githubLoading,
+              onPress: busy
+                  ? null
+                  : () => ref.read(authLoginProvider.notifier).submitGithub(),
+            ),
+          if (ref.watch(appleAuthEnabledProvider) &&
+              !state.appleUnavailable) ...[
+            const Gap(12),
+            AppleAuthButton(
+              isLoading: appleLoading,
+              onPress: busy
+                  ? null
+                  : () => ref.read(authLoginProvider.notifier).submitApple(),
+            ),
+          ],
+        ],
+        const Gap(12),
+        Center(
+          child: Column(
+            spacing: 2,
+            children: [
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: busy ? null : () => context.push('/register'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text.rich(
+                    TextSpan(
+                      style: context.theme.typography.body.sm.copyWith(
+                        color: context.theme.colors.foreground,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: AppLocalizations.of(
+                            context,
+                          ).authNoAccountPrefix,
+                        ),
+                        TextSpan(
+                          text: AppLocalizations.of(
+                            context,
+                          ).authRegisterAction,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: busy ? null : () => context.go('/'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text(
+                    AppLocalizations.of(context).authContinueAnonymous,
+                    style: context.theme.typography.body.xs.copyWith(
+                      color: context.theme.colors.mutedForeground,
+                    ),
+                  ),
+                ),
+              ),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: busy
+                    ? null
+                    : () => context.push(ReportBugRouter.reportBug.path),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text(
+                    AppLocalizations.of(context).authReportIssue,
+                    style: context.theme.typography.body.xs.copyWith(
+                      color: context.theme.colors.destructive,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Gap(8),
+        AppVersionLabel(future: versionFuture),
+      ],
+    );
+
+    // Landscape: BrandMark kiri, form kanan (pola splash).
+    final body = landscape
+        ? Row(
+            children: [
+              Expanded(
+                child: Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: logo),
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.only(top: topInset),
+                  child: form,
+                ),
+              ),
+            ],
+          )
+        : SingleChildScrollView(
             child: Column(
               mainAxisAlignment: .start,
               crossAxisAlignment: .stretch,
               children: [
                 // Status bar saja (bukan tinggi FHeader penuh).
                 SizedBox(height: topInset),
-                Skeletonizer(
-                  enabled: !logoLoaded.value,
-                  child: Center(
-                    child: BrandMark(
-                      size: kBrandMarkHeroSize,
-                      frameBuilder:
-                          (context, child, frame, wasSynchronouslyLoaded) {
-                        if ((wasSynchronouslyLoaded || frame != null) &&
-                            !logoLoaded.value) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (context.mounted) logoLoaded.value = true;
-                          });
-                        }
-                        return child;
-                      },
-                    ),
-                  ),
-                ),
+                Center(child: logo),
                 const Gap(4),
-              if (fromVerifierRelogin) ...[
-                FAlert(
-                  title: Text(AppLocalizations.of(context).authReloginTitle),
-                  subtitle: Text(AppLocalizations.of(context).authReloginBody),
-                ),
-                const Gap(12),
+                form,
               ],
-              FTextField(
-                control: .managed(controller: identifier),
-                enabled: !busy,
-                label: Text(AppLocalizations.of(context).authIdentifierLabel),
-                hint: AppLocalizations.of(context).authIdentifierHint,
-                autofillHints: const [
-                  AutofillHints.email,
-                  AutofillHints.username,
-                ],
-              ),
-              const Gap(12),
-              AppPasswordField(
-                controller: password,
-                enabled: !busy,
-                label: Text(AppLocalizations.of(context).authPasswordLabel),
-                textInputAction: .done,
-                onSubmit: canSubmit ? (_) => submit() : null,
-              ),
-              const Gap(4),
-              Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: busy
-                      ? null
-                      : () => context.push(AuthRouter.forgotPassword.path),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Text(
-                      AppLocalizations.of(context).authForgotPasswordQuestion,
-                      style: context.theme.typography.body.xs.copyWith(
-                        color: context.theme.colors.mutedForeground,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const Gap(8),
-              FButton(
-                onPress: canSubmit ? submit : null,
-                prefix: emailLoading ? const FCircularProgress() : null,
-                child: Text(
-                  emailLoading
-                      ? AppLocalizations.of(context).authSubmitting
-                      : AppLocalizations.of(context).authLoginAction,
-                ),
-              ),
-              if ((ref.watch(googleAuthEnabledProvider) &&
-                      !state.googleUnavailable) ||
-                  (ref.watch(githubAuthEnabledProvider) &&
-                      !state.githubUnavailable) ||
-                  (ref.watch(appleAuthEnabledProvider) &&
-                      !state.appleUnavailable)) ...[
-                const Gap(12),
-                const GoogleAuthDivider(),
-                const Gap(12),
-                if (ref.watch(googleAuthEnabledProvider) &&
-                    !state.googleUnavailable)
-                  GoogleAuthButton(
-                    label: AppLocalizations.of(context).authSignInWithGoogle,
-                    isLoading: googleLoading,
-                    onPress: busy
-                        ? null
-                        : () =>
-                            ref.read(authLoginProvider.notifier).submitGoogle(),
-                  ),
-                if (ref.watch(googleAuthEnabledProvider) &&
-                    !state.googleUnavailable &&
-                    ref.watch(githubAuthEnabledProvider) &&
-                    !state.githubUnavailable)
-                  const Gap(12),
-                if (ref.watch(githubAuthEnabledProvider) &&
-                    !state.githubUnavailable)
-                  GithubAuthButton(
-                    label: AppLocalizations.of(context).authSignInWithGithub,
-                    isLoading: githubLoading,
-                    onPress: busy
-                        ? null
-                        : () =>
-                            ref.read(authLoginProvider.notifier).submitGithub(),
-                  ),
-                if (ref.watch(appleAuthEnabledProvider) &&
-                    !state.appleUnavailable) ...[
-                  const Gap(12),
-                  AppleAuthButton(
-                    isLoading: appleLoading,
-                    onPress: busy
-                        ? null
-                        : () =>
-                            ref.read(authLoginProvider.notifier).submitApple(),
-                  ),
-                ],
-              ],
-              const Gap(12),
-              Center(
-                child: Column(
-                  spacing: 2,
-                  children: [
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: busy ? null : () => context.push('/register'),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text.rich(
-                          TextSpan(
-                            style: context.theme.typography.body.sm.copyWith(
-                              color: context.theme.colors.foreground,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: AppLocalizations.of(
-                                  context,
-                                ).authNoAccountPrefix,
-                              ),
-                              TextSpan(
-                                text: AppLocalizations.of(
-                                  context,
-                                ).authRegisterAction,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: busy ? null : () => context.go('/'),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text(
-                          AppLocalizations.of(context).authContinueAnonymous,
-                          style: context.theme.typography.body.xs.copyWith(
-                            color: context.theme.colors.mutedForeground,
-                          ),
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: busy
-                          ? null
-                          : () => context.push(ReportBugRouter.reportBug.path),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text(
-                          AppLocalizations.of(context).authReportIssue,
-                          style: context.theme.typography.body.xs.copyWith(
-                            color: context.theme.colors.destructive,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Gap(8),
-              AppVersionLabel(future: versionFuture),
-            ],
-          ),
-          ),
+            ),
+          );
+
+    return FScaffold(
+      childPad: true,
+      // Tanpa FHeader kosong: hemat tinggi toolbar; info di pojok kanan.
+      child: Stack(
+        children: [
+          body,
           Positioned(
             top: topInset,
             right: 0,
