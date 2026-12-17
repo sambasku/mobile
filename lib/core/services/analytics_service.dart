@@ -240,6 +240,10 @@ static const localeChosen = 'locale_chosen';
   static const welcomeCommentSubmit = 'welcome_comment_submit';
   /// Foto ditambah di compose Jinye (kamera/galeri); param `count`.
   static const jinyeCreatePhotoAdd = 'jinye_create_photo_add';
+  /// Tap tombol floating Aa / tambah teks saat foto sudah masuk (#513).
+  static const jinyeComposeAddTextTap = 'jinye_compose_add_text_tap';
+  /// User memilih saran @mention di compose Jinye (#513).
+  static const jinyeComposeMentionInsert = 'jinye_compose_mention_insert';
   static const jinyeReact = 'jinye_react';
   static const pantunReact = 'pantun_react';
   static const commentReact = 'comment_react';
@@ -269,6 +273,8 @@ static const localeChosen = 'locale_chosen';
   static const chatSend = 'chat_send';
   static const chatReact = 'chat_react';
   static const chatUnreact = 'chat_unreact';
+  static const chatSearchSubmit = 'chat_search_submit';
+  static const chatSearchHitOpen = 'chat_search_hit_open';
 }
 
 /// Abstraksi Firebase Analytics. Page/notifier memanggil ini, bukan
@@ -1062,6 +1068,12 @@ class AnalyticsService {
         params: {'count': count},
       );
 
+  Future<void> logJinyeComposeAddTextTap() =>
+      log(AnalyticsEvents.jinyeComposeAddTextTap);
+
+  Future<void> logJinyeComposeMentionInsert() =>
+      log(AnalyticsEvents.jinyeComposeMentionInsert);
+
   Future<void> logJinyeReact({
     required String jinyeId,
     required String kind,
@@ -1168,4 +1180,12 @@ class AnalyticsService {
       );
 
   Future<void> logChatUnreact() => log(AnalyticsEvents.chatUnreact);
+
+  Future<void> logChatSearchSubmit({required int qLen}) => log(
+        AnalyticsEvents.chatSearchSubmit,
+        params: {'q_len': qLen},
+      );
+
+  Future<void> logChatSearchHitOpen() =>
+      log(AnalyticsEvents.chatSearchHitOpen);
 }

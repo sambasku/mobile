@@ -3137,6 +3137,7 @@
   "notificationTypeWelcomeComment": "Sapaan",
   "notificationTypeJinyeComment": "Balasan Jinye",
   "notificationTypeJinyeReact": "Reaksi Jinye",
+  "notificationTypeJinyeMention": "Disebut di Jinye",
   "notificationTypeChatMention": "Sebutan di chat",
   "notificationTypePantunReply": "Balasan pantun",
   "notificationTypePantunMention": "Sebutan pantun",
@@ -4425,6 +4426,10 @@
   "tujumanShareDetailNotFound": "Share Tujuman ini sudah tidak tersedia.",
   "@tujumanShareDetailNotFound": {
     "description": "Pesan detail share Tujuman tidak ditemukan"
+  },
+  "tujumanShareDetailLoadFailed": "Gagal memuat share Tujuman. Coba lagi ya.",
+  "@tujumanShareDetailLoadFailed": {
+    "description": "Error jaringan/timeout saat buka detail share Tujuman (#512)"
   },
   "tujumanPractice": "Latihan",
   "@tujumanPractice": {
@@ -8311,6 +8316,7 @@
   "jinyeCreateColorSwatchSemantics": "Warna {index} dari {total}",
   "jinyeCreateDockAudioSemantics": "Rekam suara",
   "jinyeCreateDockCaptionSemantics": "Edit caption",
+  "jinyeComposeAddText": "Tambah teks",
   "jinyeCreateBodyLabel": "Status kamu",
   "jinyeCreateBodyHint": "Tulis sampai 500 karakter, atau rekam suara / tambah foto.",
   "jinyeCreateTapPreviewToEdit": "Ketuk pratinjau untuk mengedit teks",
@@ -8802,6 +8808,34 @@
   "chatScrollToLatest": "Ke pesan terakhir",
   "@chatScrollToLatest": {
     "description": "Semantics tombol kecil loncat ke bawah chat saat scroll naik"
+  },
+  "chatSearchTitle": "Cari pesan",
+  "@chatSearchTitle": {
+    "description": "Judul sheet pencarian chat publik"
+  },
+  "chatSearchHint": "Ketik minimal 2 huruf…",
+  "@chatSearchHint": {
+    "description": "Hint field pencarian chat"
+  },
+  "chatSearchPrompt": "Cari teks di chat publik. Minimal 2 huruf.",
+  "@chatSearchPrompt": {
+    "description": "Empty state sebelum user mengetik query search chat"
+  },
+  "chatSearchEmpty": "Tidak ada pesan yang cocok.",
+  "@chatSearchEmpty": {
+    "description": "Empty state hasil search chat kosong"
+  },
+  "chatSearchLoadMore": "Muat lagi",
+  "@chatSearchLoadMore": {
+    "description": "Tombol halaman berikutnya hasil search chat"
+  },
+  "chatSearchAction": "Cari pesan chat",
+  "@chatSearchAction": {
+    "description": "Semantics tombol buka sheet search di header chat"
+  },
+  "chatSearchJumpFailed": "Pesan itu tidak bisa dibuka sekarang. Coba lagi ya.",
+  "@chatSearchJumpFailed": {
+    "description": "Toast gagal jump ke pesan dari hasil search"
   },
   "chatNewMessages": "{count} chat baru",
   "@chatNewMessages": {

@@ -12439,6 +12439,12 @@ abstract class AppLocalizations {
   /// **'Reaksi Jinye'**
   String get notificationTypeJinyeReact;
 
+  /// Label jenis notifikasi @mention di body Jinye OP (#513)
+  ///
+  /// In id, this message translates to:
+  /// **'Disebut di Jinye'**
+  String get notificationTypeJinyeMention;
+
   /// Label jenis notifikasi disebut (@mention) di chat
   ///
   /// In id, this message translates to:
@@ -16560,6 +16566,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Share Tujuman ini sudah tidak tersedia.'**
   String get tujumanShareDetailNotFound;
+
+  /// Error jaringan/timeout saat buka detail share Tujuman (#512)
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat share Tujuman. Coba lagi ya.'**
+  String get tujumanShareDetailLoadFailed;
 
   /// Tombol masuk mode latihan dari hasil harian
   ///
@@ -27539,6 +27551,12 @@ abstract class AppLocalizations {
   /// **'Edit caption'**
   String get jinyeCreateDockCaptionSemantics;
 
+  /// Tooltip/semantics tombol floating Aa setelah foto masuk (#513)
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah teks'**
+  String get jinyeComposeAddText;
+
   /// Label field teks Jinye
   ///
   /// In id, this message translates to:
@@ -29308,6 +29326,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ke pesan terakhir'**
   String get chatScrollToLatest;
+
+  /// Judul sheet pencarian chat publik
+  ///
+  /// In id, this message translates to:
+  /// **'Cari pesan'**
+  String get chatSearchTitle;
+
+  /// Hint field pencarian chat
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik minimal 2 huruf…'**
+  String get chatSearchHint;
+
+  /// Empty state sebelum user mengetik query search chat
+  ///
+  /// In id, this message translates to:
+  /// **'Cari teks di chat publik. Minimal 2 huruf.'**
+  String get chatSearchPrompt;
+
+  /// Empty state hasil search chat kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada pesan yang cocok.'**
+  String get chatSearchEmpty;
+
+  /// Tombol halaman berikutnya hasil search chat
+  ///
+  /// In id, this message translates to:
+  /// **'Muat lagi'**
+  String get chatSearchLoadMore;
+
+  /// Semantics tombol buka sheet search di header chat
+  ///
+  /// In id, this message translates to:
+  /// **'Cari pesan chat'**
+  String get chatSearchAction;
+
+  /// Toast gagal jump ke pesan dari hasil search
+  ///
+  /// In id, this message translates to:
+  /// **'Pesan itu tidak bisa dibuka sekarang. Coba lagi ya.'**
+  String get chatSearchJumpFailed;
 
   /// Chip loncat ke pesan baru saat scroll naik
   ///

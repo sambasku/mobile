@@ -7051,6 +7051,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get notificationTypeJinyeReact => 'Reaksi Jinye';
 
   @override
+  String get notificationTypeJinyeMention => 'Disebut di Jinye';
+
+  @override
   String get notificationTypeChatMention => 'Sebutan di chat';
 
   @override
@@ -9265,6 +9268,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get tujumanShareDetailNotFound =>
       'Share Tujuman ini sudah tidak tersedia.';
+
+  @override
+  String get tujumanShareDetailLoadFailed =>
+      'Gagal memuat share Tujuman. Coba lagi ya.';
 
   @override
   String get tujumanPractice => 'Latihan';
@@ -15760,6 +15767,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyeCreateDockCaptionSemantics => 'Edit caption';
 
   @override
+  String get jinyeComposeAddText => 'Tambah teks';
+
+  @override
   String get jinyeCreateBodyLabel => 'Status kamu';
 
   @override
@@ -16762,6 +16772,28 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get chatScrollToLatest => 'Ke pesan terakhir';
+
+  @override
+  String get chatSearchTitle => 'Cari pesan';
+
+  @override
+  String get chatSearchHint => 'Ketik minimal 2 huruf…';
+
+  @override
+  String get chatSearchPrompt => 'Cari teks di chat publik. Minimal 2 huruf.';
+
+  @override
+  String get chatSearchEmpty => 'Tidak ada pesan yang cocok.';
+
+  @override
+  String get chatSearchLoadMore => 'Muat lagi';
+
+  @override
+  String get chatSearchAction => 'Cari pesan chat';
+
+  @override
+  String get chatSearchJumpFailed =>
+      'Pesan itu tidak bisa dibuka sekarang. Coba lagi ya.';
 
   @override
   String chatNewMessages(int count) {
@@ -25559,6 +25591,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get notificationTypeJinyeReact => 'Reaksi Jinye';
 
   @override
+  String get notificationTypeJinyeMention => 'Disebut di Jinye';
+
+  @override
   String get notificationTypeChatMention => 'Sebutan di chat';
 
   @override
@@ -27773,6 +27808,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get tujumanShareDetailNotFound =>
       'Share Tujuman ini sudah tidak tersedia.';
+
+  @override
+  String get tujumanShareDetailLoadFailed =>
+      'Gagal memuat share Tujuman. Coba lagi ya.';
 
   @override
   String get tujumanPractice => 'Latihan';
@@ -34268,6 +34307,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get jinyeCreateDockCaptionSemantics => 'Edit caption';
 
   @override
+  String get jinyeComposeAddText => 'Tambah teks';
+
+  @override
   String get jinyeCreateBodyLabel => 'Status kamu';
 
   @override
@@ -35270,6 +35312,28 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get chatScrollToLatest => 'Ke pesan terakhir';
+
+  @override
+  String get chatSearchTitle => 'Cari pesan';
+
+  @override
+  String get chatSearchHint => 'Ketik minimal 2 huruf…';
+
+  @override
+  String get chatSearchPrompt => 'Cari teks di chat publik. Minimal 2 huruf.';
+
+  @override
+  String get chatSearchEmpty => 'Tidak ada pesan yang cocok.';
+
+  @override
+  String get chatSearchLoadMore => 'Muat lagi';
+
+  @override
+  String get chatSearchAction => 'Cari pesan chat';
+
+  @override
+  String get chatSearchJumpFailed =>
+      'Pesan itu tidak bisa dibuka sekarang. Coba lagi ya.';
 
   @override
   String chatNewMessages(int count) {

@@ -41,17 +41,21 @@ class ChatRepository {
     String? beforeId,
     String? afterCreatedAt,
     String? afterId,
+    String? aroundId,
   }) async {
     try {
       final query = <String, dynamic>{
         'limit': limit,
-        if (beforeCreatedAt != null && beforeId != null) ...{
-          'before_created_at': beforeCreatedAt,
-          'before_id': beforeId,
-        },
-        if (afterCreatedAt != null && afterId != null) ...{
-          'after_created_at': afterCreatedAt,
-          'after_id': afterId,
+        if (aroundId != null && aroundId.isNotEmpty) 'around_id': aroundId,
+        if (aroundId == null || aroundId.isEmpty) ...{
+          if (beforeCreatedAt != null && beforeId != null) ...{
+            'before_created_at': beforeCreatedAt,
+            'before_id': beforeId,
+          },
+          if (afterCreatedAt != null && afterId != null) ...{
+            'after_created_at': afterCreatedAt,
+            'after_id': afterId,
+          },
         },
       };
       final res = await _dio.get<Map<String, dynamic>>(
@@ -59,6 +63,28 @@ class ChatRepository {
         queryParameters: query,
       );
       return Either.right(_parsePage(res.data));
+    } on DioException catch (e) {
+      return Either.left(_mapDio(e, l10n.chatLoadFailed));
+    } catch (e) {
+      return Either.left(ChatFailure(e.toString()));
+    }
+  }
+
+  Future<Either<ChatFailure, ChatSearchPage>> searchMessages({
+    required String q,
+    int limit = 20,
+    String? cursor,
+  }) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        '$_base/messages/search',
+        queryParameters: {
+          'q': q.trim(),
+          'limit': limit,
+          if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+        },
+      );
+      return Either.right(_parseSearchPage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatLoadFailed));
     } catch (e) {
@@ -298,7 +324,33 @@ class ChatRepository {
         items.add(ChatMessage.fromJson(Map<String, dynamic>.from(raw)));
       }
     }
-    return ChatMessagePage(items: items, hasMore: data['has_more'] == true);
+    return ChatMessagePage(
+      items: items,
+      hasMore: data['has_more'] == true,
+      hasMoreNewer: data.containsKey('has_more_newer')
+          ? data['has_more_newer'] == true
+          : null,
+    );
+  }
+
+  ChatSearchPage _parseSearchPage(Map<String, dynamic>? body) {
+    final data = body?['data'];
+    if (data is! Map) {
+      return const ChatSearchPage(items: [], hasMore: false);
+    }
+    final items = <ChatSearchHit>[];
+    final rawItems = data['items'];
+    if (rawItems is List) {
+      for (final raw in rawItems.whereType<Map>()) {
+        items.add(ChatSearchHit.fromJson(Map<String, dynamic>.from(raw)));
+      }
+    }
+    final cursor = data['next_cursor']?.toString();
+    return ChatSearchPage(
+      items: items,
+      hasMore: data['has_more'] == true,
+      nextCursor: (cursor == null || cursor.isEmpty) ? null : cursor,
+    );
   }
 
   ChatMessage _parseMessage(Map<String, dynamic>? body) {
