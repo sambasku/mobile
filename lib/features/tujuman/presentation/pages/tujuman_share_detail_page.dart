@@ -18,7 +18,9 @@ import '../../../../shared/utils/public_account_name.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../data/tujuman_providers.dart';
+import '../../domain/tujuman_models.dart';
 import '../../domain/tujuman_share_detail.dart';
+import '../../domain/tujuman_share_id.dart';
 import '../../tujuman_router.dart';
 
 /// Detail share kemenangan Tujuman dari linimasa (#488): gambar grid +
@@ -35,6 +37,9 @@ class TujumanShareDetailPage extends ConsumerStatefulWidget {
 
 class _TujumanShareDetailPageState
     extends ConsumerState<TujumanShareDetailPage> {
+  /// #512: ULID event polos (strip prefix wire feed bila ada).
+  late final String _eventId = tujumanShareEventId(widget.id);
+
   @override
   void initState() {
     super.initState();
@@ -46,8 +51,8 @@ class _TujumanShareDetailPageState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final detail = ref.watch(tujumanShareDetailProvider(widget.id));
-    final commentKey = photoCommentKey('tujuman', widget.id)!;
+    final detail = ref.watch(tujumanShareDetailProvider(_eventId));
+    final commentKey = photoCommentKey('tujuman', _eventId)!;
 
     return FScaffold(
       childPad: false,
@@ -68,14 +73,29 @@ class _TujumanShareDetailPageState
           : null,
       child: detail.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (_, _) => Padding(
+        error: (err, _) => Padding(
           padding: const EdgeInsets.all(16),
-          child: FAlert(title: Text(l10n.tujumanShareDetailNotFound)),
+          child: FAlert(
+            title: Text(_shareDetailErrorText(l10n, err)),
+          ),
         ),
         data: (d) => _Body(detail: d, commentKey: commentKey),
       ),
     );
   }
+}
+
+String _shareDetailErrorText(AppLocalizations l10n, Object err) {
+  if (err is TujumanApiException) {
+    if (err.code == 'TUJUMAN_SHARE_NOT_FOUND') {
+      return l10n.tujumanShareDetailNotFound;
+    }
+    // Tanpa response = jaringan / timeout (bukan 404).
+    if (err.code == null || err.code == 'TUJUMAN_REQUEST_FAILED') {
+      return l10n.tujumanShareDetailLoadFailed;
+    }
+  }
+  return l10n.tujumanShareDetailLoadFailed;
 }
 
 class _Body extends StatelessWidget {

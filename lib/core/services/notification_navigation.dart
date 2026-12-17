@@ -118,7 +118,9 @@ return;
     return;
   }
 
-  if (actionKind == 'jinye' && actionValue != null && actionValue.isNotEmpty) {
+  if ((actionKind == 'jinye' || type == 'jinye_mention') &&
+      actionValue != null &&
+      actionValue.isNotEmpty) {
     _go(router, JinyeRouter.detailPath(actionValue));
     return;
   }

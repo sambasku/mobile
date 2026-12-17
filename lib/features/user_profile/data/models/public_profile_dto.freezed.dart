@@ -952,7 +952,8 @@ as int,
 /// @nodoc
 mixin _$PublicActivityItemDto {
 
- String get id; String get kind;@JsonKey(name: 'occurred_at') String get occurredAt;@JsonKey(name: 'word_id') String? get wordId;@JsonKey(name: 'target_type') String? get targetType; String? get lemma; String get summary; String get visibility;@JsonKey(name: 'preview_image_url') String? get previewImageUrl;
+ String get id; String get kind;@JsonKey(name: 'occurred_at') String get occurredAt;@JsonKey(name: 'word_id') String? get wordId;@JsonKey(name: 'target_type') String? get targetType; String? get lemma; String get summary; String get visibility;@JsonKey(name: 'preview_image_url') String? get previewImageUrl;/// #512: mode Tujuman (`daily` | `practice`).
+ String? get mode;
 /// Create a copy of PublicActivityItemDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -966,20 +967,20 @@ $PublicActivityItemDtoCopyWith<PublicActivityItemDto> get copyWith => _$PublicAc
 @override
 bool operator ==(Object other) {
   final _this = this as PublicActivityItemDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicActivityItemDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.occurredAt, _this.occurredAt) || other.occurredAt == _this.occurredAt)&&(identical(other.wordId, _this.wordId) || other.wordId == _this.wordId)&&(identical(other.targetType, _this.targetType) || other.targetType == _this.targetType)&&(identical(other.lemma, _this.lemma) || other.lemma == _this.lemma)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.previewImageUrl, _this.previewImageUrl) || other.previewImageUrl == _this.previewImageUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicActivityItemDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.occurredAt, _this.occurredAt) || other.occurredAt == _this.occurredAt)&&(identical(other.wordId, _this.wordId) || other.wordId == _this.wordId)&&(identical(other.targetType, _this.targetType) || other.targetType == _this.targetType)&&(identical(other.lemma, _this.lemma) || other.lemma == _this.lemma)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.visibility, _this.visibility) || other.visibility == _this.visibility)&&(identical(other.previewImageUrl, _this.previewImageUrl) || other.previewImageUrl == _this.previewImageUrl)&&(identical(other.mode, _this.mode) || other.mode == _this.mode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PublicActivityItemDto;
-  return Object.hash(runtimeType,_this.id,_this.kind,_this.occurredAt,_this.wordId,_this.targetType,_this.lemma,_this.summary,_this.visibility,_this.previewImageUrl);
+  return Object.hash(runtimeType,_this.id,_this.kind,_this.occurredAt,_this.wordId,_this.targetType,_this.lemma,_this.summary,_this.visibility,_this.previewImageUrl,_this.mode);
 }
 
 @override
 String toString() {
   final _this = this as PublicActivityItemDto;
-  return 'PublicActivityItemDto(id: ${_this.id}, kind: ${_this.kind}, occurredAt: ${_this.occurredAt}, wordId: ${_this.wordId}, targetType: ${_this.targetType}, lemma: ${_this.lemma}, summary: ${_this.summary}, visibility: ${_this.visibility}, previewImageUrl: ${_this.previewImageUrl})';
+  return 'PublicActivityItemDto(id: ${_this.id}, kind: ${_this.kind}, occurredAt: ${_this.occurredAt}, wordId: ${_this.wordId}, targetType: ${_this.targetType}, lemma: ${_this.lemma}, summary: ${_this.summary}, visibility: ${_this.visibility}, previewImageUrl: ${_this.previewImageUrl}, mode: ${_this.mode})';
 }
 
 
@@ -990,7 +991,7 @@ abstract mixin class $PublicActivityItemDtoCopyWith<$Res>  {
   factory $PublicActivityItemDtoCopyWith(PublicActivityItemDto value, $Res Function(PublicActivityItemDto) _then) = _$PublicActivityItemDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String kind,@JsonKey(name: 'occurred_at') String occurredAt,@JsonKey(name: 'word_id') String? wordId,@JsonKey(name: 'target_type') String? targetType, String? lemma, String summary, String visibility,@JsonKey(name: 'preview_image_url') String? previewImageUrl
+ String id, String kind,@JsonKey(name: 'occurred_at') String occurredAt,@JsonKey(name: 'word_id') String? wordId,@JsonKey(name: 'target_type') String? targetType, String? lemma, String summary, String visibility,@JsonKey(name: 'preview_image_url') String? previewImageUrl, String? mode
 });
 
 
@@ -1007,7 +1008,7 @@ class _$PublicActivityItemDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicActivityItemDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? occurredAt = null,Object? wordId = freezed,Object? targetType = freezed,Object? lemma = freezed,Object? summary = null,Object? visibility = null,Object? previewImageUrl = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? occurredAt = null,Object? wordId = freezed,Object? targetType = freezed,Object? lemma = freezed,Object? summary = null,Object? visibility = null,Object? previewImageUrl = freezed,Object? mode = freezed,}) {
   return _then(PublicActivityItemDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -1018,6 +1019,7 @@ as String?,lemma: freezed == lemma ? _self.lemma : lemma // ignore: cast_nullabl
 as String?,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as String,visibility: null == visibility ? _self.visibility : visibility // ignore: cast_nullable_to_non_nullable
 as String,previewImageUrl: freezed == previewImageUrl ? _self.previewImageUrl : previewImageUrl // ignore: cast_nullable_to_non_nullable
+as String?,mode: freezed == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -1103,10 +1105,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId, @JsonKey(name: 'target_type')  String? targetType,  String? lemma,  String summary,  String visibility, @JsonKey(name: 'preview_image_url')  String? previewImageUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId, @JsonKey(name: 'target_type')  String? targetType,  String? lemma,  String summary,  String visibility, @JsonKey(name: 'preview_image_url')  String? previewImageUrl,  String? mode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PublicActivityItemDto() when $default != null:
-return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetType,_that.lemma,_that.summary,_that.visibility,_that.previewImageUrl);case _:
+return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetType,_that.lemma,_that.summary,_that.visibility,_that.previewImageUrl,_that.mode);case _:
   return orElse();
 
 }
@@ -1124,10 +1126,10 @@ return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetTy
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId, @JsonKey(name: 'target_type')  String? targetType,  String? lemma,  String summary,  String visibility, @JsonKey(name: 'preview_image_url')  String? previewImageUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId, @JsonKey(name: 'target_type')  String? targetType,  String? lemma,  String summary,  String visibility, @JsonKey(name: 'preview_image_url')  String? previewImageUrl,  String? mode)  $default,) {final _that = this;
 switch (_that) {
 case _PublicActivityItemDto():
-return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetType,_that.lemma,_that.summary,_that.visibility,_that.previewImageUrl);case _:
+return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetType,_that.lemma,_that.summary,_that.visibility,_that.previewImageUrl,_that.mode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1144,10 +1146,10 @@ return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetTy
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId, @JsonKey(name: 'target_type')  String? targetType,  String? lemma,  String summary,  String visibility, @JsonKey(name: 'preview_image_url')  String? previewImageUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String kind, @JsonKey(name: 'occurred_at')  String occurredAt, @JsonKey(name: 'word_id')  String? wordId, @JsonKey(name: 'target_type')  String? targetType,  String? lemma,  String summary,  String visibility, @JsonKey(name: 'preview_image_url')  String? previewImageUrl,  String? mode)?  $default,) {final _that = this;
 switch (_that) {
 case _PublicActivityItemDto() when $default != null:
-return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetType,_that.lemma,_that.summary,_that.visibility,_that.previewImageUrl);case _:
+return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetType,_that.lemma,_that.summary,_that.visibility,_that.previewImageUrl,_that.mode);case _:
   return null;
 
 }
@@ -1159,7 +1161,7 @@ return $default(_that.id,_that.kind,_that.occurredAt,_that.wordId,_that.targetTy
 @JsonSerializable()
 
 class _PublicActivityItemDto implements PublicActivityItemDto {
-  const _PublicActivityItemDto({required this.id, required this.kind, @JsonKey(name: 'occurred_at') required this.occurredAt, @JsonKey(name: 'word_id') this.wordId, @JsonKey(name: 'target_type') this.targetType, this.lemma, required this.summary, this.visibility = 'public', @JsonKey(name: 'preview_image_url') this.previewImageUrl});
+  const _PublicActivityItemDto({required this.id, required this.kind, @JsonKey(name: 'occurred_at') required this.occurredAt, @JsonKey(name: 'word_id') this.wordId, @JsonKey(name: 'target_type') this.targetType, this.lemma, required this.summary, this.visibility = 'public', @JsonKey(name: 'preview_image_url') this.previewImageUrl, this.mode});
   factory _PublicActivityItemDto.fromJson(Map<String, dynamic> json) => _$PublicActivityItemDtoFromJson(json);
 
 @override final  String id;
@@ -1171,6 +1173,8 @@ class _PublicActivityItemDto implements PublicActivityItemDto {
 @override final  String summary;
 @override@JsonKey() final  String visibility;
 @override@JsonKey(name: 'preview_image_url') final  String? previewImageUrl;
+/// #512: mode Tujuman (`daily` | `practice`).
+@override final  String? mode;
 
 /// Create a copy of PublicActivityItemDto
 /// with the given fields replaced by the non-null parameter values.
@@ -1185,18 +1189,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicActivityItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.occurredAt, occurredAt) || other.occurredAt == occurredAt)&&(identical(other.wordId, wordId) || other.wordId == wordId)&&(identical(other.targetType, targetType) || other.targetType == targetType)&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.previewImageUrl, previewImageUrl) || other.previewImageUrl == previewImageUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicActivityItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.occurredAt, occurredAt) || other.occurredAt == occurredAt)&&(identical(other.wordId, wordId) || other.wordId == wordId)&&(identical(other.targetType, targetType) || other.targetType == targetType)&&(identical(other.lemma, lemma) || other.lemma == lemma)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.visibility, visibility) || other.visibility == visibility)&&(identical(other.previewImageUrl, previewImageUrl) || other.previewImageUrl == previewImageUrl)&&(identical(other.mode, mode) || other.mode == mode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,kind,occurredAt,wordId,targetType,lemma,summary,visibility,previewImageUrl);
+    return Object.hash(runtimeType,id,kind,occurredAt,wordId,targetType,lemma,summary,visibility,previewImageUrl,mode);
 }
 
 @override
 String toString() {
-    return 'PublicActivityItemDto(id: $id, kind: $kind, occurredAt: $occurredAt, wordId: $wordId, targetType: $targetType, lemma: $lemma, summary: $summary, visibility: $visibility, previewImageUrl: $previewImageUrl)';
+    return 'PublicActivityItemDto(id: $id, kind: $kind, occurredAt: $occurredAt, wordId: $wordId, targetType: $targetType, lemma: $lemma, summary: $summary, visibility: $visibility, previewImageUrl: $previewImageUrl, mode: $mode)';
 }
 
 
@@ -1207,7 +1211,7 @@ abstract mixin class _$PublicActivityItemDtoCopyWith<$Res> implements $PublicAct
   factory _$PublicActivityItemDtoCopyWith(_PublicActivityItemDto value, $Res Function(_PublicActivityItemDto) _then) = __$PublicActivityItemDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String kind,@JsonKey(name: 'occurred_at') String occurredAt,@JsonKey(name: 'word_id') String? wordId,@JsonKey(name: 'target_type') String? targetType, String? lemma, String summary, String visibility,@JsonKey(name: 'preview_image_url') String? previewImageUrl
+ String id, String kind,@JsonKey(name: 'occurred_at') String occurredAt,@JsonKey(name: 'word_id') String? wordId,@JsonKey(name: 'target_type') String? targetType, String? lemma, String summary, String visibility,@JsonKey(name: 'preview_image_url') String? previewImageUrl, String? mode
 });
 
 
@@ -1224,7 +1228,7 @@ class __$PublicActivityItemDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicActivityItemDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? occurredAt = null,Object? wordId = freezed,Object? targetType = freezed,Object? lemma = freezed,Object? summary = null,Object? visibility = null,Object? previewImageUrl = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? occurredAt = null,Object? wordId = freezed,Object? targetType = freezed,Object? lemma = freezed,Object? summary = null,Object? visibility = null,Object? previewImageUrl = freezed,Object? mode = freezed,}) {
   return _then(_PublicActivityItemDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -1235,6 +1239,7 @@ as String?,lemma: freezed == lemma ? _self.lemma : lemma // ignore: cast_nullabl
 as String?,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as String,visibility: null == visibility ? _self.visibility : visibility // ignore: cast_nullable_to_non_nullable
 as String,previewImageUrl: freezed == previewImageUrl ? _self.previewImageUrl : previewImageUrl // ignore: cast_nullable_to_non_nullable
+as String?,mode: freezed == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

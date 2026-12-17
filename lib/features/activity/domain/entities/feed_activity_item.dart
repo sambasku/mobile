@@ -187,6 +187,7 @@ class FeedActivityTarget {
     required this.id,
     this.direction,
     this.status,
+    this.mode,
   });
 
   final String type;
@@ -197,6 +198,9 @@ class FeedActivityTarget {
   /// null = published / kind tanpa status). Verifikator diarahkan ke antrean
   /// review, bukan detail publik (404).
   final String? status;
+
+  /// #512: mode Tujuman (`daily` | `practice`). Null untuk kind lain.
+  final String? mode;
 }
 
 /// Format isi pengumuman (#124): html = render native, md = markdown,

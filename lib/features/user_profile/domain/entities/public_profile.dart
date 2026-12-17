@@ -88,6 +88,7 @@ class PublicActivityItem {
     this.lemma,
     this.visibility = 'public',
     this.previewImageUrl,
+    this.mode,
   });
   final String id;
   final String kind;
@@ -99,6 +100,8 @@ class PublicActivityItem {
   final String? lemma;
   final String visibility;
   final String? previewImageUrl;
+  /// #512: mode Tujuman (`daily` | `practice`).
+  final String? mode;
 
   bool get isOwnerOnly => visibility == 'owner_only';
 }

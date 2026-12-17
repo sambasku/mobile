@@ -65,14 +65,14 @@ void main() {
     final tujuman = mapPublicActivityToFeed(
       item(
         'contribution',
-        wordId: 'daily',
+        wordId: '01TUJUMANEVENT00000000001',
         targetType: 'tujuman',
       ),
       profile,
     );
     expect(tujuman.kind, FeedActivityKind.tujuman);
     expect(tujuman.target?.type, 'tujuman');
-    expect(tujuman.target?.id, 'daily');
+    expect(tujuman.target?.id, '01TUJUMANEVENT00000000001');
   });
 
   test('PublicActivityItem.isOwnerOnly mendeteksi visibilitas owner_only', () {

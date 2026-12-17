@@ -109,6 +109,7 @@ _PublicActivityItemDto _$PublicActivityItemDtoFromJson(
   summary: json['summary'] as String,
   visibility: json['visibility'] as String? ?? 'public',
   previewImageUrl: json['preview_image_url'] as String?,
+  mode: json['mode'] as String?,
 );
 
 Map<String, dynamic> _$PublicActivityItemDtoToJson(
@@ -123,6 +124,7 @@ Map<String, dynamic> _$PublicActivityItemDtoToJson(
   'summary': instance.summary,
   'visibility': instance.visibility,
   'preview_image_url': instance.previewImageUrl,
+  'mode': instance.mode,
 };
 
 _PublicActivityMetaDto _$PublicActivityMetaDtoFromJson(

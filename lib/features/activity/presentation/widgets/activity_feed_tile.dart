@@ -27,6 +27,7 @@ import '../../../entertainment/entertainment_router.dart';
 import '../../../explore/explore_router.dart';
 import '../../../event/event_router.dart';
 import '../../../jinye/jinye_router.dart';
+import '../../../tujuman/domain/tujuman_share_id.dart';
 import '../../../tujuman/tujuman_router.dart';
 import '../../../layanan/layanan_router.dart';
 import '../../../review/domain/review_access.dart';
@@ -499,12 +500,21 @@ class ActivityFeedTile extends ConsumerWidget {
       case 'leaderboard':
         return BalehoBoard.weeklyLeaderboardPath;
       case 'tujuman':
-        // #488: share bergambar -> detail (komentar). Event lama tanpa gambar
-        // tetap membuka game.
+        // #488/#512: share bergambar -> detail (id = ULID event, strip
+        // prefix wire beranda `tujuman:`). Tanpa gambar -> game dari mode.
         if (item.previewImageUrl?.trim().isNotEmpty ?? false) {
-          return TujumanRouter.shareDetailPath(item.id);
+          final eventId = tujumanShareEventId(target.id);
+          // Legacy cache: target.id masih mode; pakai id item feed.
+          final shareId = (eventId == 'daily' || eventId == 'practice')
+              ? tujumanShareEventId(item.id)
+              : eventId;
+          return TujumanRouter.shareDetailPath(shareId);
         }
-        return target.id == 'practice'
+        final mode = target.mode ??
+            (target.id == 'practice' || target.id == 'daily'
+                ? target.id
+                : 'daily');
+        return mode == 'practice'
             ? TujumanRouter.practice.path
             : TujumanRouter.daily.path;
       case 'discussion':
