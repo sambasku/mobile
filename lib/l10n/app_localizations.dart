@@ -10768,19 +10768,19 @@ abstract class AppLocalizations {
   /// Alasan item Rekomendasi: banyak dilihat belakangan
   ///
   /// In id, this message translates to:
-  /// **'Lagi ramai dilihat'**
+  /// **'Ramai dilihat'**
   String get feedReasonViewed;
 
   /// Alasan item Rekomendasi: banyak dikomentari belakangan
   ///
   /// In id, this message translates to:
-  /// **'Lagi ramai dibahas'**
+  /// **'Ramai dibahas'**
   String get feedReasonCommented;
 
   /// Alasan item Rekomendasi: cadangan untuk alasan trending yang belum dikenal app
   ///
   /// In id, this message translates to:
-  /// **'Lagi ramai'**
+  /// **'Ramai'**
   String get feedReasonGeneric;
 
   /// Alasan item Rekomendasi: acara dengan banyak yang berencana hadir
@@ -10798,7 +10798,7 @@ abstract class AppLocalizations {
   /// Alasan item Rekomendasi: banyak dicari belakangan
   ///
   /// In id, this message translates to:
-  /// **'Lagi ramai dicari'**
+  /// **'Ramai dicari'**
   String get feedReasonSearched;
 
   /// Label jenis aktivitas: kata

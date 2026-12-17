@@ -4582,15 +4582,15 @@
   "@feedCategoryForYou": {
     "description": "Chip kategori feed: rekomendasi (trending + baru, #472)"
   },
-  "feedReasonViewed": "Lagi ramai dilihat",
+  "feedReasonViewed": "Ramai dilihat",
   "@feedReasonViewed": {
     "description": "Alasan item Rekomendasi: banyak dilihat belakangan"
   },
-  "feedReasonCommented": "Lagi ramai dibahas",
+  "feedReasonCommented": "Ramai dibahas",
   "@feedReasonCommented": {
     "description": "Alasan item Rekomendasi: banyak dikomentari belakangan"
   },
-  "feedReasonGeneric": "Lagi ramai",
+  "feedReasonGeneric": "Ramai",
   "@feedReasonGeneric": {
     "description": "Alasan item Rekomendasi: cadangan untuk alasan trending yang belum dikenal app"
   },
@@ -4602,7 +4602,7 @@
   "@feedReasonReacted": {
     "description": "Alasan item Rekomendasi: pantun yang banyak mendapat reaksi"
   },
-  "feedReasonSearched": "Lagi ramai dicari",
+  "feedReasonSearched": "Ramai dicari",
   "@feedReasonSearched": {
     "description": "Alasan item Rekomendasi: banyak dicari belakangan"
   },

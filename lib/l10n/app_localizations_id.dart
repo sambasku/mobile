@@ -6160,13 +6160,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedCategoryForYou => 'Rekomendasi';
 
   @override
-  String get feedReasonViewed => 'Lagi ramai dilihat';
+  String get feedReasonViewed => 'Ramai dilihat';
 
   @override
-  String get feedReasonCommented => 'Lagi ramai dibahas';
+  String get feedReasonCommented => 'Ramai dibahas';
 
   @override
-  String get feedReasonGeneric => 'Lagi ramai';
+  String get feedReasonGeneric => 'Ramai';
 
   @override
   String get feedReasonGoing => 'Banyak yang mau datang';
@@ -6175,7 +6175,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedReasonReacted => 'Banyak yang bereaksi';
 
   @override
-  String get feedReasonSearched => 'Lagi ramai dicari';
+  String get feedReasonSearched => 'Ramai dicari';
 
   @override
   String get feedKindWord => 'Kata';
@@ -24668,13 +24668,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedCategoryForYou => 'Rekomendasi';
 
   @override
-  String get feedReasonViewed => 'Lagi ramai dilihat';
+  String get feedReasonViewed => 'Ramai dilihat';
 
   @override
-  String get feedReasonCommented => 'Lagi ramai dibahas';
+  String get feedReasonCommented => 'Ramai dibahas';
 
   @override
-  String get feedReasonGeneric => 'Lagi ramai';
+  String get feedReasonGeneric => 'Ramai';
 
   @override
   String get feedReasonGoing => 'Banyak yang mau datang';
@@ -24683,7 +24683,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedReasonReacted => 'Banyak yang bereaksi';
 
   @override
-  String get feedReasonSearched => 'Lagi ramai dicari';
+  String get feedReasonSearched => 'Ramai dicari';
 
   @override
   String get feedKindWord => 'Kata';
