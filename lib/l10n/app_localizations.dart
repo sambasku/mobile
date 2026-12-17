@@ -32397,28 +32397,34 @@ abstract class AppLocalizations {
   /// **'Tahan lalu seret ke jalan di peta, lepas untuk buka Street View.'**
   String get exploreStreetViewHint;
 
-  /// Judul bottom sheet konfirmasi Street View
+  /// Judul bottom sheet setelah pegman dilepas
   ///
   /// In id, this message translates to:
-  /// **'Mau apa di titik ini?'**
+  /// **'Lihat sekitar'**
   String get exploreStreetViewSheetTitle;
 
-  /// Tombol konfirmasi buka Street View di Google Maps
+  /// Judul baris Street View, Maps, dan Rute di sheet pegman
   ///
   /// In id, this message translates to:
-  /// **'Buka Street View'**
+  /// **'Google Maps'**
+  String get exploreStreetViewMapsLabel;
+
+  /// Tombol buka Street View. Judul baris sudah menyebut Google Maps.
+  ///
+  /// In id, this message translates to:
+  /// **'Street View'**
   String get exploreStreetViewOpen;
 
-  /// Tombol buka titik terpilih di Google Maps (peta biasa, bukan panorama)
+  /// Tombol buka titik di peta Google Maps, bukan panorama
   ///
   /// In id, this message translates to:
-  /// **'Lihat di Google Maps'**
+  /// **'Maps'**
   String get exploreStreetViewOpenMap;
 
   /// Tombol buka petunjuk arah Google Maps ke titik terpilih
   ///
   /// In id, this message translates to:
-  /// **'Rute ke sini'**
+  /// **'Rute'**
   String get exploreStreetViewOpenRoute;
 
   /// Label grup aksi usul di sheet titik pegman
@@ -32427,16 +32433,16 @@ abstract class AppLocalizations {
   /// **'Usulkan dari titik ini'**
   String get exploreStreetViewProposeLabel;
 
-  /// Buka form usul wisata dengan koordinat terisi dari titik pegman
+  /// Tombol usul wisata di sheet titik pegman. Label pendek, sama menu Eksplorasi.
   ///
   /// In id, this message translates to:
-  /// **'Usulkan wisata di sini'**
+  /// **'Wisata'**
   String get exploreStreetViewProposePlace;
 
-  /// Buka form usul usaha dengan koordinat terisi dari titik pegman
+  /// Tombol usul usaha di sheet titik pegman. Label pendek, sama menu Eksplorasi.
   ///
   /// In id, this message translates to:
-  /// **'Usulkan usaha di sini'**
+  /// **'Usaha'**
   String get exploreStreetViewProposeUsaha;
 
   /// Atribusi ODbL data jalan bundel untuk snap Street View
@@ -32466,7 +32472,7 @@ abstract class AppLocalizations {
   /// Isi bottom sheet Street View saat titik lepas jauh dari jalan (mis. area wisata); meters = jarak ke jalan terdekat
   ///
   /// In id, this message translates to:
-  /// **'Titik ini sekitar {meters} m dari jalan terdekat, jadi Street View mungkin belum ada di sana.'**
+  /// **'Lokasi ini berjarak sekitar {meters} m dari jalan terdekat.'**
   String exploreStreetViewSheetFarBody(int meters);
 
   /// Badge dengan spinner di peta Wilayah saat batas desa kecamatan terpilih sedang dimuat

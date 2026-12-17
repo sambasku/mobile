@@ -18512,25 +18512,28 @@ class AppLocalizationsId extends AppLocalizations {
       'Tahan lalu seret ke jalan di peta, lepas untuk buka Street View.';
 
   @override
-  String get exploreStreetViewSheetTitle => 'Mau apa di titik ini?';
+  String get exploreStreetViewSheetTitle => 'Lihat sekitar';
 
   @override
-  String get exploreStreetViewOpen => 'Buka Street View';
+  String get exploreStreetViewMapsLabel => 'Google Maps';
 
   @override
-  String get exploreStreetViewOpenMap => 'Lihat di Google Maps';
+  String get exploreStreetViewOpen => 'Street View';
 
   @override
-  String get exploreStreetViewOpenRoute => 'Rute ke sini';
+  String get exploreStreetViewOpenMap => 'Maps';
+
+  @override
+  String get exploreStreetViewOpenRoute => 'Rute';
 
   @override
   String get exploreStreetViewProposeLabel => 'Usulkan dari titik ini';
 
   @override
-  String get exploreStreetViewProposePlace => 'Usulkan wisata di sini';
+  String get exploreStreetViewProposePlace => 'Wisata';
 
   @override
-  String get exploreStreetViewProposeUsaha => 'Usulkan usaha di sini';
+  String get exploreStreetViewProposeUsaha => 'Usaha';
 
   @override
   String get exploreStreetViewOsmCredit =>
@@ -18546,12 +18549,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String exploreStreetViewSheetBody(int meters) {
-    return 'Street View dibuka di jalan terdekat, sekitar $meters m dari titik ini.';
+    final intl.NumberFormat metersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String metersString = metersNumberFormat.format(meters);
+
+    return 'Street View dibuka di jalan terdekat, sekitar $metersString m dari titik ini.';
   }
 
   @override
   String exploreStreetViewSheetFarBody(int meters) {
-    return 'Titik ini sekitar $meters m dari jalan terdekat, jadi Street View mungkin belum ada di sana.';
+    final intl.NumberFormat metersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String metersString = metersNumberFormat.format(meters);
+
+    return 'Lokasi ini berjarak sekitar $metersString m dari jalan terdekat.';
   }
 
   @override
@@ -36981,25 +36992,28 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tahan lalu seret ke jalan di peta, lepas untuk buka Street View.';
 
   @override
-  String get exploreStreetViewSheetTitle => 'Mau apa di titik ini?';
+  String get exploreStreetViewSheetTitle => 'Lihat sekitar';
 
   @override
-  String get exploreStreetViewOpen => 'Buka Street View';
+  String get exploreStreetViewMapsLabel => 'Google Maps';
 
   @override
-  String get exploreStreetViewOpenMap => 'Lihat di Google Maps';
+  String get exploreStreetViewOpen => 'Street View';
 
   @override
-  String get exploreStreetViewOpenRoute => 'Rute ke sini';
+  String get exploreStreetViewOpenMap => 'Maps';
+
+  @override
+  String get exploreStreetViewOpenRoute => 'Rute';
 
   @override
   String get exploreStreetViewProposeLabel => 'Usulkan dari titik ini';
 
   @override
-  String get exploreStreetViewProposePlace => 'Usulkan wisata di sini';
+  String get exploreStreetViewProposePlace => 'Wisata';
 
   @override
-  String get exploreStreetViewProposeUsaha => 'Usulkan usaha di sini';
+  String get exploreStreetViewProposeUsaha => 'Usaha';
 
   @override
   String get exploreStreetViewOsmCredit =>
@@ -37015,12 +37029,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String exploreStreetViewSheetBody(int meters) {
-    return 'Street View dibuka di jalan terdekat, sekitar $meters m dari titik ini.';
+    final intl.NumberFormat metersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String metersString = metersNumberFormat.format(meters);
+
+    return 'Street View dibuka di jalan terdekat, sekitar $metersString m dari titik ini.';
   }
 
   @override
   String exploreStreetViewSheetFarBody(int meters) {
-    return 'Titik ini sekitar $meters m dari jalan terdekat, jadi Street View mungkin belum ada di sana.';
+    final intl.NumberFormat metersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String metersString = metersNumberFormat.format(meters);
+
+    return 'Lokasi ini berjarak sekitar $metersString m dari jalan terdekat.';
   }
 
   @override

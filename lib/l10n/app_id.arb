@@ -15771,19 +15771,23 @@
   "@exploreStreetViewHint": {
     "description": "Toast saat tombol pegman cuma di-tap"
   },
-  "exploreStreetViewSheetTitle": "Mau apa di titik ini?",
+  "exploreStreetViewSheetTitle": "Lihat sekitar",
   "@exploreStreetViewSheetTitle": {
-    "description": "Judul bottom sheet konfirmasi Street View"
+    "description": "Judul bottom sheet setelah pegman dilepas"
   },
-  "exploreStreetViewOpen": "Buka Street View",
+  "exploreStreetViewMapsLabel": "Google Maps",
+  "@exploreStreetViewMapsLabel": {
+    "description": "Judul baris Street View, Maps, dan Rute di sheet pegman"
+  },
+  "exploreStreetViewOpen": "Street View",
   "@exploreStreetViewOpen": {
-    "description": "Tombol konfirmasi buka Street View di Google Maps"
+    "description": "Tombol buka Street View. Judul baris sudah menyebut Google Maps."
   },
-  "exploreStreetViewOpenMap": "Lihat di Google Maps",
+  "exploreStreetViewOpenMap": "Maps",
   "@exploreStreetViewOpenMap": {
-    "description": "Tombol buka titik terpilih di Google Maps (peta biasa, bukan panorama)"
+    "description": "Tombol buka titik di peta Google Maps, bukan panorama"
   },
-  "exploreStreetViewOpenRoute": "Rute ke sini",
+  "exploreStreetViewOpenRoute": "Rute",
   "@exploreStreetViewOpenRoute": {
     "description": "Tombol buka petunjuk arah Google Maps ke titik terpilih"
   },
@@ -15791,13 +15795,13 @@
   "@exploreStreetViewProposeLabel": {
     "description": "Label grup aksi usul di sheet titik pegman"
   },
-  "exploreStreetViewProposePlace": "Usulkan wisata di sini",
+  "exploreStreetViewProposePlace": "Wisata",
   "@exploreStreetViewProposePlace": {
-    "description": "Buka form usul wisata dengan koordinat terisi dari titik pegman"
+    "description": "Tombol usul wisata di sheet titik pegman. Label pendek, sama menu Eksplorasi."
   },
-  "exploreStreetViewProposeUsaha": "Usulkan usaha di sini",
+  "exploreStreetViewProposeUsaha": "Usaha",
   "@exploreStreetViewProposeUsaha": {
-    "description": "Buka form usul usaha dengan koordinat terisi dari titik pegman"
+    "description": "Tombol usul usaha di sheet titik pegman. Label pendek, sama menu Eksplorasi."
   },
   "exploreStreetViewOsmCredit": "Data jalan: (c) kontributor OpenStreetMap",
   "@exploreStreetViewOsmCredit": {
@@ -15815,14 +15819,20 @@
   "@exploreStreetViewSheetBody": {
     "description": "Isi bottom sheet konfirmasi Street View; meters = jarak snap ke jalan dalam meter",
     "placeholders": {
-      "meters": { "type": "int" }
+      "meters": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
     }
   },
-  "exploreStreetViewSheetFarBody": "Titik ini sekitar {meters} m dari jalan terdekat, jadi Street View mungkin belum ada di sana.",
+  "exploreStreetViewSheetFarBody": "Lokasi ini berjarak sekitar {meters} m dari jalan terdekat.",
   "@exploreStreetViewSheetFarBody": {
     "description": "Isi bottom sheet Street View saat titik lepas jauh dari jalan (mis. area wisata); meters = jarak ke jalan terdekat",
     "placeholders": {
-      "meters": { "type": "int" }
+      "meters": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
     }
   },
   "wilayahDesaBoundaryLoading": "Memuat batas desa",
