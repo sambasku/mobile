@@ -1120,7 +1120,7 @@ class ChatPage extends HookConsumerWidget {
       header: FHeader.nested(
         title: Text(chatChromeTitle),
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
-        suffixes: const [ChatSearchAction(), ChatPingAction()],
+        suffixes: const [ChatPingAction(), ChatSearchAction()],
       ),
       child: body,
     );
@@ -1146,8 +1146,8 @@ class _ChatSheetHeader extends StatelessWidget {
     return FHeader.nested(
       title: Text(title),
       suffixes: [
-        const ChatSearchAction(),
         const ChatPingAction(),
+        const ChatSearchAction(),
         FHeaderAction.x(
           semanticsLabel: closeLabel,
           onPress: onClose,

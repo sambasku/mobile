@@ -42,8 +42,9 @@ class DiscussionHubShell extends StatelessWidget {
           ],
           suffixes: [
             if (isChat) ...[
-              const ChatSearchAction(),
+              // Ping kiri search - ikon search besar sempat menekan ping.
               const ChatPingAction(),
+              const ChatSearchAction(),
             ],
             if (!isChat)
               FHeaderAction(

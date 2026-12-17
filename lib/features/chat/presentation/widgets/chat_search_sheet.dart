@@ -78,16 +78,11 @@ class _ChatSearchSheetState extends ConsumerState<_ChatSearchSheet> {
       setState(() => _loadingMore = true);
     }
 
-    unawaited(
-      AnalyticsService.instance.logChatSearchSubmit(qLen: q.length),
-    );
+    unawaited(AnalyticsService.instance.logChatSearchSubmit(qLen: q.length));
 
     final result = await ref
         .read(chatRepositoryProvider)
-        .searchMessages(
-          q: q,
-          cursor: reset ? null : _cursor,
-        );
+        .searchMessages(q: q, cursor: reset ? null : _cursor);
     if (!mounted) return;
 
     result.match(
@@ -151,10 +146,12 @@ class _ChatSearchSheetState extends ConsumerState<_ChatSearchSheet> {
                       ),
                     ),
                     FButton.icon(
+                      variant: FButtonVariant.ghost,
+                      size: .sm,
                       onPress: () => Navigator.of(context).pop(),
                       child: Icon(
                         FLucideIcons.x,
-                        size: 18,
+                        size: 16,
                         semanticLabel: l10n.commonClose,
                       ),
                     ),
@@ -173,9 +170,7 @@ class _ChatSearchSheetState extends ConsumerState<_ChatSearchSheet> {
                 ),
               ),
               const Gap(8),
-              Expanded(
-                child: _buildBody(theme, l10n),
-              ),
+              Expanded(child: _buildBody(theme, l10n)),
             ],
           ),
         ),
@@ -296,9 +291,7 @@ class _ChatSearchSheetState extends ConsumerState<_ChatSearchSheet> {
             overflow: TextOverflow.ellipsis,
           ),
           onPress: () {
-            unawaited(
-              AnalyticsService.instance.logChatSearchHitOpen(),
-            );
+            unawaited(AnalyticsService.instance.logChatSearchHitOpen());
             Navigator.of(context).pop(hit.id);
           },
         );

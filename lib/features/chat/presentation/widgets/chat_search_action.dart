@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/header_action_icon.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/chat_messages_provider.dart';
 import '../providers/chat_search_jump_provider.dart';
@@ -19,6 +20,7 @@ class ChatSearchAction extends ConsumerWidget {
     return FHeaderAction(
       icon: Icon(
         FLucideIcons.search,
+        size: kHeaderActionIconSize,
         semanticLabel: l10n.chatSearchAction,
       ),
       onPress: () => unawaited(_open(context, ref, l10n)),

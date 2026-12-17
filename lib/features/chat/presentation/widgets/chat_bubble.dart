@@ -128,8 +128,10 @@ class ChatBubble extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (message.replyToId != null) ...[
+          // Quote hug teks; widthFactor 1 supaya alignment bisa nempel sisi
+          // layar (Column bubble = CrossAxisAlignment.end - null selalu kanan).
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
             widthFactor: 1,
             child: _ReplyQuote(
               username: message.replyUsername,
@@ -342,7 +344,8 @@ class ChatBubble extends ConsumerWidget {
     }
     final kind = JinyeReactionKinds.kindForEmoji(emoji);
     if (kind == null) return;
-    final current = message.reactionSummary ??
+    final current =
+        message.reactionSummary ??
         const JinyeReactionSummary(countsByKind: {}, total: 0);
     final unreact = current.myKind == kind;
     final notifier = ref.read(chatMessagesProvider.notifier);
