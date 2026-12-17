@@ -18121,11 +18121,23 @@ abstract class AppLocalizations {
   /// **'Jadikan lokal?'**
   String get bejelujorGoOfflineTitle;
 
-  /// Isi konsekuensi Cloud ke Lokal.
+  /// Isi konsekuensi Cloud ke Lokal (fallback bila jumlah anggota gagal dimuat).
   ///
   /// In id, this message translates to:
   /// **'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.'**
   String get bejelujorGoOfflineBody;
+
+  /// Isi konsekuensi Cloud ke Lokal dengan jumlah anggota non-owner
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Tidak ada anggota lain di cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.} =1{1 anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.} other{{count} anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.}}'**
+  String bejelujorGoOfflineBodyWithCount(int count);
+
+  /// Checkbox wajib sebelum konfirmasi jadikan lokal
+  ///
+  /// In id, this message translates to:
+  /// **'Saya paham anggota dan undangan kehilangan akses cloud'**
+  String get bejelujorGoOfflineAck;
 
   /// No description provided for @bejelujorGoOfflineConfirm.
   ///

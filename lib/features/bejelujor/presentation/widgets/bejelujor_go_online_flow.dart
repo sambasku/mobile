@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../data/bejelujor_providers.dart';
@@ -13,8 +16,9 @@ import '../../data/bejelujor_sync_api.dart';
 Future<void> startGoOnlineFlow(
   BuildContext context,
   WidgetRef ref,
-  String treeId,
-) async {
+  String treeId, {
+  String entry = 'tree',
+}) async {
   final goOnline = await ref.read(bejelujorGoOnlineProvider.future);
   if (!context.mounted) return;
   final outcome = await showModalBottomSheet<({String? errorCode})>(
@@ -30,6 +34,7 @@ Future<void> startGoOnlineFlow(
   final l10n = AppLocalizations.of(context);
   final code = outcome.errorCode;
   if (code == null) {
+    unawaited(AnalyticsService.instance.logBejelujorGoOnline(entry: entry));
     showFToast(context: context, title: Text(l10n.bejelujorGoOnlineDone));
     return;
   }

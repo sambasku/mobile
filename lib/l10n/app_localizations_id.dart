@@ -10160,6 +10160,23 @@ class AppLocalizationsId extends AppLocalizations {
       'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.';
 
   @override
+  String bejelujorGoOfflineBodyWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+      one: '1 anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+      zero: 'Tidak ada anggota lain di cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorGoOfflineAck =>
+      'Saya paham anggota dan undangan kehilangan akses cloud';
+
+  @override
   String get bejelujorGoOfflineConfirm => 'Jadikan lokal';
 
   @override
@@ -28649,6 +28666,23 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorGoOfflineBody =>
       'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.';
+
+  @override
+  String bejelujorGoOfflineBodyWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+      one: '1 anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+      zero: 'Tidak ada anggota lain di cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorGoOfflineAck =>
+      'Saya paham anggota dan undangan kehilangan akses cloud';
 
   @override
   String get bejelujorGoOfflineConfirm => 'Jadikan lokal';

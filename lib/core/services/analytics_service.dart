@@ -207,6 +207,12 @@ static const localeChosen = 'locale_chosen';
   static const bejelujorRemoteChangesSeen = 'bejelujor_remote_changes_seen';
   static const bejelujorRemoteReload = 'bejelujor_remote_reload';
   static const bejelujorTreesRehydrate = 'bejelujor_trees_rehydrate';
+  /// Ganti judul silsilah. `storage_mode`: local | online. `entry`: hub | tree.
+  static const bejelujorTreeRename = 'bejelujor_tree_rename';
+  /// Cloud dari lokal. `entry`: hub | tree | create.
+  static const bejelujorGoOnline = 'bejelujor_go_online';
+  /// Lokal dari cloud (hard-delete server). `entry`: hub | tree.
+  static const bejelujorGoOffline = 'bejelujor_go_offline';
 
   static const karyaOpen = 'karya_open';
   static const karyaListOpen = 'karya_list_open';
@@ -935,6 +941,21 @@ class AnalyticsService {
         AnalyticsEvents.bejelujorTreesRehydrate,
         params: {'restored_count': restoredCount},
       );
+
+  Future<void> logBejelujorTreeRename({
+    required String storageMode,
+    required String entry,
+  }) =>
+      log(
+        AnalyticsEvents.bejelujorTreeRename,
+        params: {'storage_mode': storageMode, 'entry': entry},
+      );
+
+  Future<void> logBejelujorGoOnline({required String entry}) =>
+      log(AnalyticsEvents.bejelujorGoOnline, params: {'entry': entry});
+
+  Future<void> logBejelujorGoOffline({required String entry}) =>
+      log(AnalyticsEvents.bejelujorGoOffline, params: {'entry': entry});
 
   Future<void> logBejelujorSyncManual({
     required String treeId,

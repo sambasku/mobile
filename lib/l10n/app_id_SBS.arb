@@ -4845,7 +4845,20 @@
   },
   "bejelujorGoOfflineBody": "Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.",
   "@bejelujorGoOfflineBody": {
-    "description": "Isi konsekuensi Cloud ke Lokal."
+    "description": "Isi konsekuensi Cloud ke Lokal (fallback bila jumlah anggota gagal dimuat)."
+  },
+  "bejelujorGoOfflineBodyWithCount": "{count, plural, =0{Tidak ada anggota lain di cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.} =1{1 anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.} other{{count} anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.}}",
+  "@bejelujorGoOfflineBodyWithCount": {
+    "description": "Isi konsekuensi Cloud ke Lokal dengan jumlah anggota non-owner",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorGoOfflineAck": "Saya paham anggota dan undangan kehilangan akses cloud",
+  "@bejelujorGoOfflineAck": {
+    "description": "Checkbox wajib sebelum konfirmasi jadikan lokal"
   },
   "bejelujorGoOfflineConfirm": "Jadikan lokal",
   "bejelujorGoOfflineDone": "Silsilah sekarang Mode Lokal.",

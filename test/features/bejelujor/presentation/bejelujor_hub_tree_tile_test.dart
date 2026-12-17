@@ -8,14 +8,18 @@ import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_storage_mode
 import 'package:sambasku_mobile/features/bejelujor/presentation/pages/bejelujor_hub_page.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
-BejelujorTreeSummary _sampleTree() {
-  return const BejelujorTreeSummary(
+BejelujorTreeSummary _sampleTree({
+  BejelujorStorageMode mode = BejelujorStorageMode.local,
+  String? myRole,
+}) {
+  return BejelujorTreeSummary(
     tree: BejelujorTree(
       id: 'tree-1',
       title: 'Keluarga Uji',
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-02T00:00:00.000Z',
-      storageMode: BejelujorStorageMode.local,
+      storageMode: mode,
+      myRole: myRole,
     ),
     personCount: 3,
   );
@@ -23,8 +27,12 @@ BejelujorTreeSummary _sampleTree() {
 
 Future<AppLocalizations> _pumpTile(
   WidgetTester tester, {
+  required BejelujorTreeSummary item,
   required VoidCallback onDelete,
   required VoidCallback onFork,
+  VoidCallback? onRename,
+  VoidCallback? onGoOnline,
+  VoidCallback? onGoOffline,
 }) async {
   late AppLocalizations l10n;
   final router = GoRouter(
@@ -38,10 +46,13 @@ Future<AppLocalizations> _pumpTile(
             body: FTileGroup(
               children: [
                 BejelujorTreeListTile(
-                  item: _sampleTree(),
+                  item: item,
                   l10n: l10n,
                   onDelete: onDelete,
                   onFork: onFork,
+                  onRename: onRename,
+                  onGoOnline: onGoOnline,
+                  onGoOffline: onGoOffline,
                 ),
               ],
             ),
@@ -82,6 +93,7 @@ void main() {
     var forked = 0;
     await _pumpTile(
       tester,
+      item: _sampleTree(),
       onDelete: () => deleted++,
       onFork: () => forked++,
     );
@@ -104,6 +116,7 @@ void main() {
     var deleted = 0;
     await _pumpTile(
       tester,
+      item: _sampleTree(),
       onDelete: () => deleted++,
       onFork: () {},
     );
@@ -114,5 +127,72 @@ void main() {
 
     expect(deleted, 0);
     expect(find.text('detail:tree-1'), findsOneWidget);
+  });
+
+  testWidgets('hold lokal: rename + go online, tanpa go offline', (
+    tester,
+  ) async {
+    final l10n = await _pumpTile(
+      tester,
+      item: _sampleTree(),
+      onDelete: () {},
+      onFork: () {},
+      onRename: () {},
+      onGoOnline: () {},
+    );
+
+    await tester.longPress(find.text('Keluarga Uji'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text(l10n.bejelujorRenameTreeTitle), findsOneWidget);
+    expect(find.text(l10n.bejelujorGoOnlineTooltip), findsOneWidget);
+    expect(find.text(l10n.bejelujorGoOfflineTooltip), findsNothing);
+    expect(find.text(l10n.bejelujorForkTooltip), findsOneWidget);
+  });
+
+  testWidgets('hold online owner: rename + go offline, tanpa go online', (
+    tester,
+  ) async {
+    final l10n = await _pumpTile(
+      tester,
+      item: _sampleTree(
+        mode: BejelujorStorageMode.online,
+        myRole: 'owner',
+      ),
+      onDelete: () {},
+      onFork: () {},
+      onRename: () {},
+      onGoOffline: () {},
+    );
+
+    await tester.longPress(find.text('Keluarga Uji'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text(l10n.bejelujorRenameTreeTitle), findsOneWidget);
+    expect(find.text(l10n.bejelujorGoOfflineTooltip), findsOneWidget);
+    expect(find.text(l10n.bejelujorGoOnlineTooltip), findsNothing);
+  });
+
+  testWidgets('hold online viewer: tanpa rename / mode', (tester) async {
+    final l10n = await _pumpTile(
+      tester,
+      item: _sampleTree(
+        mode: BejelujorStorageMode.online,
+        myRole: 'viewer',
+      ),
+      onDelete: () {},
+      onFork: () {},
+    );
+
+    await tester.longPress(find.text('Keluarga Uji'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text(l10n.bejelujorRenameTreeTitle), findsNothing);
+    expect(find.text(l10n.bejelujorGoOnlineTooltip), findsNothing);
+    expect(find.text(l10n.bejelujorGoOfflineTooltip), findsNothing);
+    expect(find.text(l10n.bejelujorForkTooltip), findsOneWidget);
   });
 }
