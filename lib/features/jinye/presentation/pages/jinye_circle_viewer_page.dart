@@ -31,6 +31,7 @@ import '../../domain/jinye_hex_color.dart';
 import '../utils/jinye_quota_message.dart';
 import '../widgets/jinye_circle_ring_frame.dart';
 import '../widgets/jinye_ask_card.dart';
+import '../widgets/jinye_ask_send_intent_sheet.dart';
 import '../widgets/jinye_my_answer_banner.dart';
 import '../widgets/jinye_op_reactions.dart';
 import '../widgets/jinye_viewer_count_control.dart';
@@ -423,6 +424,51 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
       title: Text(l10n.jinyeReactionLoginFirst),
     );
     context.push('/login');
+  }
+
+  Future<void> _confirmAskThenSendCircleComment({
+    required String jinyeId,
+    required bool isAuth,
+    required String? askLemma,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    if (!isAuth) {
+      showFToast(
+        context: context,
+        title: Text(l10n.jinyeReactionLoginFirst),
+      );
+      context.push('/login');
+      return;
+    }
+    final body = _commentController.text.trim();
+    if (body.isEmpty || _commentSending) return;
+    if (body.characters.length > _kJinyeCircleCommentMax) return;
+
+    final lemma = askLemma?.trim() ?? '';
+    if (!jinyeAskSendNeedsIntent(
+      isAsk: lemma.isNotEmpty,
+      isReply: false,
+      hasSticker: false,
+      hasImage: false,
+    )) {
+      await _sendCircleComment(jinyeId: jinyeId, isAuth: isAuth);
+      return;
+    }
+
+    final choice = await showJinyeAskSendIntentSheet(context, lemma: lemma);
+    if (choice == null || !mounted) return;
+    unawaited(
+      AnalyticsService.instance.logJinyeAskSendIntent(
+        jinyeId: jinyeId,
+        kind: choice ? 'meaning' : 'comment',
+        surface: 'circle',
+      ),
+    );
+    await _sendCircleComment(
+      jinyeId: jinyeId,
+      isAuth: isAuth,
+      asAnswer: choice,
+    );
   }
 
   Future<void> _sendCircleComment({
@@ -917,10 +963,10 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                           ),
                         ),
                         onSendAnswer: () => unawaited(
-                          _sendCircleComment(
+                          _confirmAskThenSendCircleComment(
                             jinyeId: entry.jinyeId,
                             isAuth: isAuth,
-                            asAnswer: true,
+                            askLemma: detail.askLemma,
                           ),
                         ),
                       ),
@@ -944,10 +990,10 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                           ),
                         ),
                         onSendAnswer: () => unawaited(
-                          _sendCircleComment(
+                          _confirmAskThenSendCircleComment(
                             jinyeId: entry.jinyeId,
                             isAuth: isAuth,
-                            asAnswer: true,
+                            askLemma: null,
                           ),
                         ),
                       ),

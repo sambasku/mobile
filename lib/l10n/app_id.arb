@@ -12717,6 +12717,23 @@
   "@jinyeAskCommentCta": {
     "description": "Tombol kirim komentar tanpa masuk kamus"
   },
+  "jinyeAskSendIntentTitle": "Ini makna \"{lemma}\", atau komentar biasa?",
+  "@jinyeAskSendIntentTitle": {
+    "description": "Judul sheet sebelum kirim teks di Jinye tanya arti",
+    "placeholders": {
+      "lemma": {
+        "type": "String"
+      }
+    }
+  },
+  "jinyeAskSendIntentMeaning": "Ini maknanya",
+  "@jinyeAskSendIntentMeaning": {
+    "description": "Pilihan sheet: kirim sebagai makna kata"
+  },
+  "jinyeAskSendIntentComment": "Komentar biasa",
+  "@jinyeAskSendIntentComment": {
+    "description": "Pilihan sheet: kirim sebagai komentar, bukan makna"
+  },
   "jinyeAskAnswerHint": "Tulis artinya dalam Bahasa Indonesia",
   "@jinyeAskAnswerHint": {
     "description": "Hint field jawaban arti"

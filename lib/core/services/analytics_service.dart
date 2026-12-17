@@ -227,6 +227,9 @@ static const localeChosen = 'locale_chosen';
   static const jinyeCreateSubmit = 'jinye_create_submit';
   static const jinyeAskSubmit = 'jinye_ask_submit';
   static const jinyeAskAnswerSubmit = 'jinye_ask_answer_submit';
+  /// Pilihan sheet sebelum kirim teks di Jinye tanya. `kind`: meaning | comment.
+  /// `surface`: circle | detail. Tanpa teks komentar dan tanpa lemma.
+  static const jinyeAskSendIntent = 'jinye_ask_send_intent';
   static const welcomeOpen = 'welcome_open';
   static const welcomeCommentSubmit = 'welcome_comment_submit';
   /// Foto ditambah di compose Jinye (kamera/galeri); param `count`.
@@ -1017,6 +1020,20 @@ class AnalyticsService {
       log(
         AnalyticsEvents.jinyeAskAnswerSubmit,
         params: {'jinye_id': jinyeId, 'verified': verified ? 1 : 0},
+      );
+
+  Future<void> logJinyeAskSendIntent({
+    required String jinyeId,
+    required String kind,
+    required String surface,
+  }) =>
+      log(
+        AnalyticsEvents.jinyeAskSendIntent,
+        params: {
+          'jinye_id': jinyeId,
+          'kind': kind,
+          'surface': surface,
+        },
       );
 
   Future<void> logJinyeCreatePhotoAdd({required int count}) => log(

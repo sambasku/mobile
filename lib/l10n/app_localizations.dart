@@ -27749,6 +27749,24 @@ abstract class AppLocalizations {
   /// **'Komentar'**
   String get jinyeAskCommentCta;
 
+  /// Judul sheet sebelum kirim teks di Jinye tanya arti
+  ///
+  /// In id, this message translates to:
+  /// **'Ini makna \"{lemma}\", atau komentar biasa?'**
+  String jinyeAskSendIntentTitle(String lemma);
+
+  /// Pilihan sheet: kirim sebagai makna kata
+  ///
+  /// In id, this message translates to:
+  /// **'Ini maknanya'**
+  String get jinyeAskSendIntentMeaning;
+
+  /// Pilihan sheet: kirim sebagai komentar, bukan makna
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar biasa'**
+  String get jinyeAskSendIntentComment;
+
   /// Hint field jawaban arti
   ///
   /// In id, this message translates to:

@@ -15881,6 +15881,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyeAskCommentCta => 'Komentar';
 
   @override
+  String jinyeAskSendIntentTitle(String lemma) {
+    return 'Ini makna \"$lemma\", atau komentar biasa?';
+  }
+
+  @override
+  String get jinyeAskSendIntentMeaning => 'Ini maknanya';
+
+  @override
+  String get jinyeAskSendIntentComment => 'Komentar biasa';
+
+  @override
   String get jinyeAskAnswerHint => 'Tulis artinya dalam Bahasa Indonesia';
 
   @override
@@ -34359,6 +34370,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeAskCommentCta => 'Komentar';
+
+  @override
+  String jinyeAskSendIntentTitle(String lemma) {
+    return 'Ini makna \"$lemma\", atau komentar biasa?';
+  }
+
+  @override
+  String get jinyeAskSendIntentMeaning => 'Ini maknanya';
+
+  @override
+  String get jinyeAskSendIntentComment => 'Komentar biasa';
 
   @override
   String get jinyeAskAnswerHint => 'Tulis artinya dalam Bahasa Indonesia';

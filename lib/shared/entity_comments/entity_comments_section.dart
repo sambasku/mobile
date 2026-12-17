@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../core/services/analytics_service.dart';
 import '../../core/utils/display_image_url.dart';
 import '../../core/utils/format_datetime.dart';
 import '../../features/auth/auth_router.dart';
@@ -38,6 +39,7 @@ import '../widgets/thread_audio_player.dart';
 import '../widgets/thread_comment_image.dart';
 import '../widgets/thread_edit_sheets.dart';
 import '../widgets/thread_message.dart';
+import '../../features/jinye/presentation/widgets/jinye_ask_send_intent_sheet.dart';
 import '../../features/jinye/presentation/widgets/jinye_report_sheet.dart';
 import '../../features/tutur_adat/presentation/widgets/tutur_adat_report_sheet.dart';
 import 'comment_reaction_api.dart';
@@ -694,12 +696,46 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     );
   }
 
-  Future<void> _submit({bool asAnswer = false}) async {
+  Future<void> _submit({
+    bool asAnswer = false,
+    bool confirmAskIntent = false,
+  }) async {
     if (!_isAuth()) {
       _promptLogin();
       return;
     }
     if (_uploadingImage) return;
+    var sendAsAnswer = asAnswer;
+    if (confirmAskIntent &&
+        !asAnswer &&
+        widget.target == EntityCommentTarget.jinye) {
+      final lemma = ref
+          .read(jinyeDetailProvider(widget.entityId))
+          .value
+          ?.askLemma
+          ?.trim();
+      final needsIntent = jinyeAskSendNeedsIntent(
+        isAsk: lemma != null && lemma.isNotEmpty,
+        isReply: _replyParentId != null,
+        hasSticker: _stagingStickerId?.trim().isNotEmpty ?? false,
+        hasImage: _stagingImage != null,
+      );
+      if (needsIntent && _bodyCtrl.text.trim().isNotEmpty) {
+        final choice = await showJinyeAskSendIntentSheet(
+          context,
+          lemma: lemma!,
+        );
+        if (choice == null || !mounted) return;
+        sendAsAnswer = choice;
+        unawaited(
+          AnalyticsService.instance.logJinyeAskSendIntent(
+            jinyeId: widget.entityId,
+            kind: choice ? 'meaning' : 'comment',
+            surface: 'detail',
+          ),
+        );
+      }
+    }
     final l10n = AppLocalizations.of(context);
     final hadPhoto = _stagingImage != null;
     final parentId = _replyParentId;
@@ -710,7 +746,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
           parentId: parentId,
           image: _stagingImage,
           stickerId: _stagingStickerId,
-          asAnswer: asAnswer,
+          asAnswer: sendAsAnswer,
         );
     if (!mounted) return;
     if (code == null) {
@@ -1243,7 +1279,8 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                         isSubmitting:
                             (listState?.isSubmitting ?? false) ||
                             _uploadingImage,
-                        onSubmit: _submit,
+                        onSubmit: () =>
+                            unawaited(_submit(confirmAskIntent: true)),
                         onRecordAudio:
                             widget.target == EntityCommentTarget.photo ||
                                 widget.target ==
