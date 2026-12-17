@@ -29,6 +29,7 @@ import '../../domain/sambas_map_config.dart';
 import '../../explore_router.dart';
 import '../providers/places_browse_providers.dart';
 import '../providers/places_providers.dart';
+import '../widgets/place_form_step_indicator.dart';
 import '../widgets/sambas_map_view.dart';
 import 'place_pin_picker_page.dart';
 
@@ -835,22 +836,22 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.placeFormStepOf(_step + 1, 4, labels[_step]),
-          style: context.theme.typography.body.sm.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+        PlaceFormStepIndicator(
+          currentStep: _step,
+          labels: labels,
+          semanticsLabel: l10n.placeFormStepOf(_step + 1, 4, labels[_step]),
         ),
-        const Gap(4),
-        Text(
-          l10n.placeFormProposalBody,
-          style: context.theme.typography.body.xs.copyWith(
-            color: context.theme.colors.mutedForeground,
-          ),
+        const Gap(8),
+        FAlert(
+          variant: .primary,
+          icon: const Icon(FLucideIcons.info),
+          title: Text(l10n.placeFormProposalThanks),
+          subtitle: Text(l10n.placeFormProposalBody),
         ),
-        const Gap(12),
+        const Gap(8),
         Expanded(
           child: ListView(
+            padding: EdgeInsets.zero,
             children: [
               if (_step == 0) ..._identity(l10n),
               if (_step == 1) ..._location(l10n),

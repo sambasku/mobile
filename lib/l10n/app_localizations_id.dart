@@ -1836,6 +1836,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String voteDeckRemainingInline(String count, String more) {
+    return 'sisa $count$more';
+  }
+
+  @override
   String get voteDeckSubmitFailed => 'Gagal menyimpan penilaian';
 
   @override
@@ -12354,8 +12359,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.';
 
   @override
+  String get placeFormProposalThanks =>
+      'Terima kasih sudah ikut berkontribusi!';
+
+  @override
   String get placeFormProposalBody =>
-      'Nama kamu tercantum sebagai kredit. Usulan akan ditinjau terlebih dahulu sebelum tayang ke publik.';
+      'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.';
 
   @override
   String placeFormStepOf(int step, int total, String label) {
@@ -20473,6 +20482,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String voteDeckRemaining(String count, String more) {
     return 'sisa\n$count$more';
+  }
+
+  @override
+  String voteDeckRemainingInline(String count, String more) {
+    return 'sisa $count$more';
   }
 
   @override
@@ -30910,8 +30924,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.';
 
   @override
+  String get placeFormProposalThanks =>
+      'Terima kasih sudah ikut berkontribusi!';
+
+  @override
   String get placeFormProposalBody =>
-      'Nama kamu tercantum sebagai kredit. Usulan akan ditinjau terlebih dahulu sebelum tayang ke publik.';
+      'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.';
 
   @override
   String placeFormStepOf(int step, int total, String label) {

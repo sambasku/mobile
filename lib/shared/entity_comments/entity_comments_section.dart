@@ -1272,6 +1272,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       MentionSuggestOverlay(
+                        controller: _bodyCtrl,
                         onSelect: (username) =>
                             insertIntoComposer(_bodyCtrl, username),
                       ),

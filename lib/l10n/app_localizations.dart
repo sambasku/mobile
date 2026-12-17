@@ -3309,11 +3309,17 @@ abstract class AppLocalizations {
   /// **'Bantu nilai agar arti kata lebih akurat'**
   String get voteDeckHelper;
 
-  /// {more} = "+" bila masih ada kartu berikutnya
+  /// Landscape: dua baris di atas kolom aksi. {more} = "+" bila masih ada kartu berikutnya
   ///
   /// In id, this message translates to:
   /// **'sisa\n{count}{more}'**
   String voteDeckRemaining(String count, String more);
+
+  /// Portrait: satu baris di header deck. {more} = "+" bila masih ada kartu berikutnya
+  ///
+  /// In id, this message translates to:
+  /// **'sisa {count}{more}'**
+  String voteDeckRemainingInline(String count, String more);
 
   /// No description provided for @voteDeckSubmitFailed.
   ///
@@ -21913,10 +21919,16 @@ abstract class AppLocalizations {
   /// **'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.'**
   String get placeFormPhotoBody;
 
-  /// No description provided for @placeFormProposalBody.
+  /// Judul info di form usul wisata (kredit kontributor)
   ///
   /// In id, this message translates to:
-  /// **'Nama kamu tercantum sebagai kredit. Usulan akan ditinjau terlebih dahulu sebelum tayang ke publik.'**
+  /// **'Terima kasih sudah ikut berkontribusi!'**
+  String get placeFormProposalThanks;
+
+  /// Isi info kredit kontributor di form usul wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.'**
   String get placeFormProposalBody;
 
   /// No description provided for @placeFormStepOf.

@@ -20,7 +20,9 @@ class MentionSuggestState {
   final String query;
   final bool isLoading;
 
-  bool get isVisible => query.length >= 2 && items.isNotEmpty;
+  /// Tampil saat query aktif: loading (spinner) atau ada hasil.
+  bool get isVisible =>
+      query.length >= 2 && (isLoading || items.isNotEmpty);
 
   MentionSuggestState copyWith({
     List<MentionSuggestion>? items,
@@ -65,7 +67,8 @@ class MentionSuggestController extends _$MentionSuggestController {
     _abortController.cancel();
     _abortController = _AbortController();
     _debounce = Timer(_debounceDuration, () => _fetch(active, _abortController.signal));
-    state = state.copyWith(query: active, isLoading: true);
+    // Reset items supaya spinner tampil (bukan sisa query lama).
+    state = MentionSuggestState(query: active, isLoading: true);
   }
 
   Future<void> _fetch(String query, _AbortSignal signal) async {

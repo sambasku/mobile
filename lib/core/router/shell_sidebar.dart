@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../features/activity/presentation/utils/refresh_vote_deck.dart';
 import '../../features/auth/presentation/providers/auth_status_providers.dart';
 import '../../features/baleho/baleho_router.dart';
 import '../../features/baleho/presentation/utils/open_baleho_history.dart';
@@ -121,26 +120,19 @@ class _ActionsMenu extends ConsumerWidget {
       menuBuilder: (context, controller, _) => [
         FTileGroup(
           children: [
-            if (currentIndex == ShellSidebar.contributeTab) ...[
-              if (isVerifier)
-                FTile(
-                  prefix: const Icon(FLucideIcons.bookPlus),
-                  title: Text(l10n.activityVoteDeckSuggestWord),
-                  onPress: run(
-                    controller,
-                    () => pushVerifierContribute(
-                      context,
-                      analyticsFrom: 'kontribusi_vote_deck',
-                      contributeFrom: 'kontribusi',
-                    ),
+            if (currentIndex == ShellSidebar.contributeTab && isVerifier)
+              FTile(
+                prefix: const Icon(FLucideIcons.bookPlus),
+                title: Text(l10n.activityVoteDeckSuggestWord),
+                onPress: run(
+                  controller,
+                  () => pushVerifierContribute(
+                    context,
+                    analyticsFrom: 'kontribusi_vote_deck',
+                    contributeFrom: 'kontribusi',
                   ),
                 ),
-              FTile(
-                prefix: const Icon(FLucideIcons.refreshCw),
-                title: Text(l10n.shellActionRefresh),
-                onPress: run(controller, () => refreshVoteDeck(ref)),
               ),
-            ],
             if (currentIndex == ShellSidebar.balehoTab &&
                 BalehoRouter.bookingAvailable)
               FTile(
@@ -163,9 +155,25 @@ class _ActionsMenu extends ConsumerWidget {
               ),
             ),
             FTile(
-              prefix: const Icon(FLucideIcons.bell),
+              // Badge di atas ikon lonceng (bukan suffix di samping label).
+              prefix: SizedBox(
+                width: 24,
+                height: 24,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    const Icon(FLucideIcons.bell),
+                    if (hasUnread)
+                      Positioned(
+                        top: -6,
+                        right: -8,
+                        child: UnreadBadge(count: unread),
+                      ),
+                  ],
+                ),
+              ),
               title: Text(l10n.profileNotifications),
-              suffix: hasUnread ? UnreadBadge(count: unread) : null,
               onPress: run(
                 controller,
                 () => openNotificationsOrLogin(context, isAuth: isAuth),

@@ -44,7 +44,14 @@ import 'shared/dev_tool/exception_log/exception_log.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp();
+    }
+  } catch (e, st) {
+    debugPrint('FCM background: Firebase init failed: $e\n$st');
+    return;
+  }
   final unread = unreadCountFromFcmData(message.data);
   if (unread != null) {
     await syncAppIconBadge(unread);
@@ -122,23 +129,41 @@ Future<void> main() async {
   await initResponseCacheStore();
   debugPrint('MILESTONE after-cache'); // ignore: avoid_print
 
-  // ponytail: web = preview UI saja (dev). Firebase/FCM/awesome_notifications
-  // butuh options native & tak dipakai di web — initializeApp() tanpa options
-  // malah throw [core/no-options] sebelum runApp (layar blank).
-  if (!kIsWeb) {
-    await Firebase.initializeApp();
-    // Crashlytics SEBELUM ExceptionLog staging supaya sheet chain ke
-    // FlutterError.onError / PlatformDispatcher yang sudah di-set di sini.
-    await CrashlyticsService.instance.init();
-    if (F.isStaging && !F.hideDevChrome) {
-      installStagingExceptionLog();
+  // Firebase hanya Android/iOS (ada google-services.json / GoogleService-Info).
+  // Web + desktop (macOS/Windows/Linux): preview UI - initializeApp tanpa
+  // options native throw [core/no-options] / [core/not-initialized] (flavor
+  // macOS tetap set FLUTTER_APP_FLAVOR, tapi plist tidak ikut).
+  // Kalau native init gagal di HP: jangan hard-crash; UI tetap jalan.
+  final firebaseSupported =
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+  var firebaseReady = false;
+  if (firebaseSupported) {
+    try {
+      await Firebase.initializeApp();
+      firebaseReady = true;
+    } catch (e, st) {
+      debugPrint(
+        'Firebase.initializeApp failed. '
+        'Cek --flavor staging|production + google-services / '
+        'GoogleService-Info ikut di build.\n$e\n$st',
+      );
     }
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-    // Izin notifikasi diminta di onboarding slide 3, bukan di cold start.
-    await NotificationService.init();
-    await AnalyticsService.instance.init();
-  } else if (F.isStaging && !F.hideDevChrome) {
-    // Preview web: tanpa Firebase, tetap pasang sheet lokal bila staging.
+    if (firebaseReady) {
+      // Crashlytics SEBELUM ExceptionLog staging supaya sheet chain ke
+      // FlutterError.onError / PlatformDispatcher yang sudah di-set di sini.
+      await CrashlyticsService.instance.init();
+      FirebaseMessaging.onBackgroundMessage(
+        _firebaseMessagingBackgroundHandler,
+      );
+      // Izin notifikasi diminta di onboarding slide 3, bukan di cold start.
+      await NotificationService.init();
+      await AnalyticsService.instance.init();
+    }
+  }
+  if (F.isStaging && !F.hideDevChrome) {
+    // Staging sheet lokal: web/desktop/HP (juga saat Firebase gagal).
     installStagingExceptionLog();
   }
 
@@ -218,7 +243,11 @@ Future<void> main() async {
   // HTTP register device SETELAH frame pertama. Kalau DevTool memaksa
   // tier 3 (Render tidur), menunggu 75s di sini sebelum runApp = ANR.
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (kIsWeb) return; // preview web: tanpa Firebase, jangan sentuh FCM
+    // preview web / Firebase gagal: jangan sentuh FCM
+    if (kIsWeb || !firebaseReady) {
+      unawaited(evictStaleImageAssets(prefs));
+      return;
+    }
     unawaited(registrationService.start());
     unawaited(NotificationService.handleInitialMessage());
     unawaited(evictStaleImageAssets(prefs));

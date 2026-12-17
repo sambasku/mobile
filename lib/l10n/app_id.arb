@@ -1670,7 +1670,19 @@
   "voteDeckHelper": "Bantu nilai agar arti kata lebih akurat",
   "voteDeckRemaining": "sisa\n{count}{more}",
   "@voteDeckRemaining": {
-    "description": "{more} = \"+\" bila masih ada kartu berikutnya",
+    "description": "Landscape: dua baris di atas kolom aksi. {more} = \"+\" bila masih ada kartu berikutnya",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "voteDeckRemainingInline": "sisa {count}{more}",
+  "@voteDeckRemainingInline": {
+    "description": "Portrait: satu baris di header deck. {more} = \"+\" bila masih ada kartu berikutnya",
     "placeholders": {
       "count": {
         "type": "String"
@@ -7418,7 +7430,7 @@
   "@tujumanShareConfirmSend": {
     "description": "Tombol kirim di konfirmasi share Tujuman"
   },
-"tujumanShareCaptionHint": "Caption tambahan (opsional)",
+  "tujumanShareCaptionHint": "Caption tambahan (opsional)",
   "@tujumanShareCaptionHint": {
     "description": "Hint field caption opsional di sheet konfirmasi share Tujuman"
   },
@@ -7438,7 +7450,6 @@
   "@tujumanShareTemplateLabel": {
     "description": "Label di atas teks template read-only di konfirmasi share Tujuman"
   },
-  
   "tujumanShareJinyeDone": "Sudah jadi Jinye",
   "@tujumanShareJinyeDone": {
     "description": "Toast setelah share Tujuman jadi Jinye"
@@ -9876,7 +9887,14 @@
   "placeFormPointOutside": "Titik harus di dalam Kabupaten Sambas.",
   "placeFormPhotoToast": "Foto langsung tampil",
   "placeFormPhotoBody": "Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.",
-  "placeFormProposalBody": "Nama kamu tercantum sebagai kredit. Usulan akan ditinjau terlebih dahulu sebelum tayang ke publik.",
+  "placeFormProposalThanks": "Terima kasih sudah ikut berkontribusi!",
+  "@placeFormProposalThanks": {
+    "description": "Judul info di form usul wisata (kredit kontributor)"
+  },
+  "placeFormProposalBody": "Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.",
+  "@placeFormProposalBody": {
+    "description": "Isi info kredit kontributor di form usul wisata"
+  },
   "placeFormStepOf": "Langkah {step} dari {total}: {label}",
   "@placeFormStepOf": {
     "placeholders": {

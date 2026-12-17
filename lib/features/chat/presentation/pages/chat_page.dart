@@ -1101,6 +1101,7 @@ class ChatPage extends HookConsumerWidget {
               horizontalPadding: embeddedInSheet ? 16 : 0,
               suggestBuilder: isAuth
                   ? (_) => MentionSuggestOverlay(
+                        controller: textController,
                         onSelect: (username) =>
                             insertIntoComposer(textController, username),
                       )

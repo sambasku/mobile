@@ -380,7 +380,7 @@ class ActivityFeedTile extends ConsumerWidget {
                 context.push(dest, extra: item.announcement);
               },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
           child: content,
         ),
       ),

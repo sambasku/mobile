@@ -1306,6 +1306,7 @@
   "voteDeckLoginCta": "Masuk",
   "voteDeckHelper": "Bantu nilai agar arti kata lebih akurat",
   "voteDeckRemaining": "sisa\n{count}{more}",
+  "voteDeckRemainingInline": "sisa {count}{more}",
   "voteDeckSubmitFailed": "Gagal menyimpan penilaian",
   "voteDeckSessionEnded": "Sesi berakhir. Silakan masuk kembali.",
   "voteDeckLoadFailed": "Gagal memuat antrean penilaian. Ketuk refresh di atas untuk coba lagi.",
@@ -4386,7 +4387,10 @@
     "description": "Isi konfirmasi share Tujuman ke Jinye"
   },
   "tujumanShareConfirmSend": "Bagikan",
-"tujumanShareCaptionHint": "Caption tambahan (opsional)",
+  "@tujumanShareConfirmSend": {
+    "description": "Tombol kirim di konfirmasi share Tujuman"
+  },
+  "tujumanShareCaptionHint": "Caption tambahan (opsional)",
   "@tujumanShareCaptionHint": {
     "description": "Hint field caption opsional di sheet konfirmasi share Tujuman"
   },
@@ -4405,9 +4409,6 @@
   "tujumanShareTemplateLabel": "Pratinjau teks",
   "@tujumanShareTemplateLabel": {
     "description": "Label di atas teks template read-only di konfirmasi share Tujuman"
-  },
-    "@tujumanShareConfirmSend": {
-    "description": "Tombol kirim di konfirmasi share Tujuman"
   },
   "tujumanShareJinyeDone": "Sudah jadi Jinye",
   "@tujumanShareJinyeDone": {
@@ -5822,7 +5823,8 @@
   "placeFormPointOutside": "Titik harus di dalam Kabupaten Sambas.",
   "placeFormPhotoToast": "Foto langsung tampil",
   "placeFormPhotoBody": "Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.",
-  "placeFormProposalBody": "Nama kamu tercantum sebagai kredit. Usulan akan ditinjau terlebih dahulu sebelum tayang ke publik.",
+  "placeFormProposalThanks": "Terima kasih sudah ikut berkontribusi!",
+  "placeFormProposalBody": "Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.",
   "placeFormStepOf": "Langkah {step} dari {total}: {label}",
   "placeFormNext": "Lanjut",
   "placeFormSending": "Mengirim...",

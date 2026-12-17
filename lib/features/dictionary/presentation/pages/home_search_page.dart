@@ -290,7 +290,9 @@ class HomeSearchPage extends HookConsumerWidget {
                         if (bodyIndex != items.length - 1)
                           Divider(
                             height: 1,
-                            color: context.theme.colors.border,
+                            color: context.theme.colors.border.withValues(
+                              alpha: 0.5,
+                            ),
                           ),
                       ],
                     ),
@@ -454,7 +456,12 @@ class _FeedListSkeleton extends StatelessWidget {
                 for (var i = 0; i < 4; i++) ...[
                   ActivityFeedTile(item: placeholder),
                   if (i != 3)
-                    Divider(height: 1, color: context.theme.colors.border),
+                    Divider(
+                      height: 1,
+                      color: context.theme.colors.border.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
                 ],
               ],
             ),
