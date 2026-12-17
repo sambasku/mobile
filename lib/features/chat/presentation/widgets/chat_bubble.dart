@@ -116,6 +116,12 @@ class ChatBubble extends ConsumerWidget {
         !message.isDeleted &&
         message.kind == ChatMessageKind.sticker &&
         message.replyToId == null;
+    // Stiker balasan: Align full-width supaya gambar di awal bubble, bukan
+    // terdorong ke ujung oleh CrossAxisAlignment.end + widthFactor: 1.
+    final stickerReply =
+        !message.isDeleted &&
+        message.kind == ChatMessageKind.sticker &&
+        message.replyToId != null;
     final bareContainer = bareVoice || bareSticker;
     final bubbleBody = Column(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -135,7 +141,7 @@ class ChatBubble extends ConsumerWidget {
         ],
         Align(
           alignment: Alignment.centerLeft,
-          widthFactor: 1,
+          widthFactor: stickerReply ? null : 1,
           child: _BubbleBody(message: message),
         ),
         if (showMeta) ...[
