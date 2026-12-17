@@ -143,6 +143,10 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
 
   MapLibreMapController? _controller;
   bool _kecLayersAdded = false;
+
+  /// Bump saat remount map: hasil add layer pada controller lama dibuang
+  /// supaya flag success tidak menempel di instance baru tanpa layer.
+  int _kecLayersToken = 0;
   bool _desaLayersAdded = false;
   bool _desaSyncInFlight = false;
 
@@ -250,8 +254,17 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
     }
   }
 
+  bool _kecLayersStillCurrent(
+    int token,
+    MapLibreMapController controller,
+  ) =>
+      mounted &&
+      token == _kecLayersToken &&
+      identical(_controller, controller);
+
   Future<void> _maybeAddKecLayers() async {
     final controller = _controller;
+    final token = _kecLayersToken;
     // Style harus fully-loaded dulu: native skip diam-diam layer/source
     // kalau style belum siap (kartu hitam tanpa polygon).
     if (controller == null ||
@@ -260,13 +273,14 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
         _kecLayersAdded) {
       return;
     }
-    _kecLayersAdded = true;
     try {
       final raw = await rootBundle.loadString('assets/data/regions.geojson');
+      if (!_kecLayersStillCurrent(token, controller)) return;
       final geojson = RegionGeometry.sanitizeFeatureCollection(
         jsonDecode(raw) as Map<String, dynamic>,
       );
       await controller.addGeoJsonSource(_kecSourceId, geojson);
+      if (!_kecLayersStillCurrent(token, controller)) return;
       await controller.addFillLayer(
         _kecSourceId,
         _kecFillLayerId,
@@ -279,23 +293,33 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
         ),
         enableInteraction: false,
       );
+      if (!_kecLayersStillCurrent(token, controller)) return;
       await controller.addLineLayer(
         _kecSourceId,
         _kecLineLayerId,
         const LineLayerProperties(lineColor: '#ffffff', lineWidth: 1.2),
         enableInteraction: false,
       );
+      if (!_kecLayersStillCurrent(token, controller)) return;
+      // Baru setelah source + fill + line sukses di controller yang masih
+      // hidup: kalau remount di tengah jalan, token berubah dan flag ini
+      // tidak pernah di-set true pada instance mati.
+      _kecLayersAdded = true;
       await _addKecLabelLayer();
+      if (!_kecLayersStillCurrent(token, controller)) return;
       await _applyKecColors();
+      if (!_kecLayersStillCurrent(token, controller)) return;
       await _applyKecBorderVisibility();
       // Deep-link / remount: fit bbox setelah ring + style siap.
       final selected = _selectedKecId;
-      if (selected != null) {
+      if (selected != null && _kecLayersStillCurrent(token, controller)) {
         unawaited(_focusKecamatan(selected));
       }
     } catch (e, st) {
       debugPrint('WilayahPage _maybeAddKecLayers error: $e\n$st');
-      _kecLayersAdded = false;
+      if (_kecLayersStillCurrent(token, controller)) {
+        _kecLayersAdded = false;
+      }
     }
   }
 
@@ -1422,6 +1446,7 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
                 // Remount (ganti tema) = instance map baru: state layer
                 // instance lama tidak berlaku, semua harus di-add ulang.
                 _styleReady = false;
+                _kecLayersToken++;
                 _kecLayersAdded = false;
                 _desaLayersAdded = false;
                 _desaSyncedForKec = null;
