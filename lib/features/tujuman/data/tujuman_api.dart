@@ -79,13 +79,17 @@ class TujumanApi {
   Future<void> shareWin({
     required String puzzleId,
     required File file,
+    String? caption,
   }) async {
+    final trimmedCaption = caption?.trim();
     final form = FormData.fromMap({
       'puzzle_id': puzzleId,
       'file': await MultipartFile.fromFile(
         file.path,
         filename: 'tujuman-grid.png',
       ),
+      if (trimmedCaption != null && trimmedCaption.isNotEmpty)
+        'caption': trimmedCaption,
     });
     try {
       await _dio.post<Map<String, dynamic>>(

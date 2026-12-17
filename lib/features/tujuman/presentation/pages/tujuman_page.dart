@@ -345,17 +345,24 @@ class TujumanPage extends HookConsumerWidget {
     };
   }
 
-  Future<void> _share(BuildContext context, TujumanPuzzle puzzle) async {
+  Future<void> _share(
+    BuildContext context,
+    TujumanPuzzle puzzle, {
+    String caption = '',
+  }) async {
+    final hasCaption = caption.isNotEmpty;
     final text = buildTujumanShareText(
       mode: puzzle.mode,
       guesses: puzzle.play.guesses,
       date: puzzle.date,
+      caption: caption,
     );
     unawaited(
       AnalyticsService.instance.log(
         AnalyticsEvents.tujumanShare,
         params: {
           'mode': puzzle.mode == TujumanMode.daily ? 'daily' : 'practice',
+          'has_caption': hasCaption ? 1 : 0,
         },
       ),
     );
@@ -379,15 +386,40 @@ class TujumanPage extends HookConsumerWidget {
     );
     final target = await showTujumanShareSheet(context);
     if (target == null || !context.mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+    final tries = puzzle.play.guesses.length;
+    final daily = puzzle.mode == TujumanMode.daily;
+    final template = daily
+        ? l10n.tujumanShareJinyeCaptionDaily(tries)
+        : l10n.tujumanShareJinyeCaptionPractice(tries);
+    final captionMax = target == TujumanShareTarget.jinye
+        ? (kJinyeBodyMax - template.length - 2).clamp(0, kJinyeBodyMax)
+        : kTujumanShareCaptionMax;
+
+    final caption = await showTujumanShareConfirmSheet(
+      context,
+      target: target,
+      templatePreview: template,
+      captionMax: captionMax,
+    );
+    if (caption == null || !context.mounted) return;
+
+    final hasCaption = caption.isNotEmpty;
+    _logConfirm(target, hasCaption: hasCaption);
+
     if (target == TujumanShareTarget.system) {
-      _logConfirm(target);
-      await _share(context, puzzle);
+      await _share(context, puzzle, caption: caption);
       return;
     }
-    final ok = await showTujumanShareConfirmSheet(context, target: target);
-    if (!ok || !context.mounted) return;
-    _logConfirm(target);
-    await _shareWin(context, ref, puzzle, sharing, target);
+    await _shareWin(
+      context,
+      ref,
+      puzzle,
+      sharing,
+      target,
+      caption: caption,
+    );
   }
 
   Future<JinyeCreateQuotaStatus?> _jinyeQuotaOrNull(WidgetRef ref) async {
@@ -398,20 +430,25 @@ class TujumanPage extends HookConsumerWidget {
     }
   }
 
-  void _logConfirm(TujumanShareTarget target) => unawaited(
-    AnalyticsService.instance.log(
-      AnalyticsEvents.tujumanShareConfirm,
-      params: {'target': target.name},
-    ),
-  );
+  void _logConfirm(TujumanShareTarget target, {required bool hasCaption}) =>
+      unawaited(
+        AnalyticsService.instance.log(
+          AnalyticsEvents.tujumanShareConfirm,
+          params: {
+            'target': target.name,
+            'has_caption': hasCaption ? 1 : 0,
+          },
+        ),
+      );
 
   Future<void> _shareWin(
     BuildContext context,
     WidgetRef ref,
     TujumanPuzzle puzzle,
     ValueNotifier<bool> sharing,
-    TujumanShareTarget target,
-  ) async {
+    TujumanShareTarget target, {
+    String caption = '',
+  }) async {
     if (sharing.value) return;
     final l10n = AppLocalizations.of(context);
     final authed = ref.read(authStatusProvider).value?.isAuth ?? false;
@@ -448,28 +485,39 @@ class TujumanPage extends HookConsumerWidget {
       file = File('${dir.path}/tujuman-feed-share.png');
       await file.writeAsBytes(bytes, flush: true);
       final daily = puzzle.mode == TujumanMode.daily;
+      final hasCaption = caption.isNotEmpty;
       if (target == TujumanShareTarget.jinye) {
         final repo = ref.read(jinyeRepositoryProvider);
         final image = await repo.uploadImage(file);
         final tries = puzzle.play.guesses.length;
+        final template = daily
+            ? l10n.tujumanShareJinyeCaptionDaily(tries)
+            : l10n.tujumanShareJinyeCaptionPractice(tries);
         await repo.create(
-          body: daily
-              ? l10n.tujumanShareJinyeCaptionDaily(tries)
-              : l10n.tujumanShareJinyeCaptionPractice(tries),
+          body: composeTujumanJinyeBody(
+            template: template,
+            caption: caption.isEmpty ? null : caption,
+          ),
           images: [image],
         );
         ref
             .read(jinyeCreateQuotaProvider.notifier)
             .applyAfterSuccessfulCreate();
       } else {
-        await ref
-            .read(tujumanApiProvider)
-            .shareWin(puzzleId: puzzle.puzzleId, file: file);
+        await ref.read(tujumanApiProvider).shareWin(
+              puzzleId: puzzle.puzzleId,
+              file: file,
+              caption: caption.isEmpty ? null : caption,
+            );
       }
       unawaited(
         AnalyticsService.instance.log(
           AnalyticsEvents.tujumanFeedShare,
-          params: {'mode': daily ? 'daily' : 'practice', 'target': target.name},
+          params: {
+            'mode': daily ? 'daily' : 'practice',
+            'target': target.name,
+            'has_caption': hasCaption ? 1 : 0,
+          },
         ),
       );
       if (!context.mounted) return;

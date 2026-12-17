@@ -7418,6 +7418,27 @@
   "@tujumanShareConfirmSend": {
     "description": "Tombol kirim di konfirmasi share Tujuman"
   },
+"tujumanShareCaptionHint": "Caption tambahan (opsional)",
+  "@tujumanShareCaptionHint": {
+    "description": "Hint field caption opsional di sheet konfirmasi share Tujuman"
+  },
+  "tujumanShareConfirmSystemTitle": "Bagikan ke aplikasi lain?",
+  "@tujumanShareConfirmSystemTitle": {
+    "description": "Judul konfirmasi share Tujuman lewat aplikasi lain"
+  },
+  "tujumanShareConfirmSystemBody": "Teks tebakan dan tautan siap dibagikan. Kamu bisa menambah catatan singkat.",
+  "@tujumanShareConfirmSystemBody": {
+    "description": "Isi konfirmasi share Tujuman lewat aplikasi lain"
+  },
+  "tujumanShareCaptionTooLong": "Caption terlalu panjang",
+  "@tujumanShareCaptionTooLong": {
+    "description": "Validasi caption melebihi batas di sheet konfirmasi share Tujuman"
+  },
+  "tujumanShareTemplateLabel": "Pratinjau teks",
+  "@tujumanShareTemplateLabel": {
+    "description": "Label di atas teks template read-only di konfirmasi share Tujuman"
+  },
+  
   "tujumanShareJinyeDone": "Sudah jadi Jinye",
   "@tujumanShareJinyeDone": {
     "description": "Toast setelah share Tujuman jadi Jinye"

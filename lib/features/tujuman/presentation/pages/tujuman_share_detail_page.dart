@@ -152,6 +152,15 @@ class _Body extends StatelessWidget {
         ),
         const Gap(12),
         Text(detail.copy, style: theme.typography.body.md),
+        if ((detail.caption ?? '').trim().isNotEmpty) ...[
+          const Gap(6),
+          Text(
+            detail.caption!.trim(),
+            style: theme.typography.body.sm.copyWith(
+              color: theme.colors.mutedForeground,
+            ),
+          ),
+        ],
         if (image != null && image.isNotEmpty) ...[
           const Gap(12),
           GestureDetector(

@@ -261,7 +261,7 @@ class ActivityFeedTile extends ConsumerWidget {
                               ),
                         ],
                       ),
-                      maxLines: 2,
+                      maxLines: item.kind == FeedActivityKind.tujuman ? 3 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.typography.body.sm.copyWith(
                         height: 1.35,

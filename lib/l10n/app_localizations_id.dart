@@ -9244,6 +9244,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get tujumanShareConfirmSend => 'Bagikan';
 
   @override
+  String get tujumanShareCaptionHint => 'Caption tambahan (opsional)';
+
+  @override
+  String get tujumanShareConfirmSystemTitle => 'Bagikan ke aplikasi lain?';
+
+  @override
+  String get tujumanShareConfirmSystemBody =>
+      'Teks tebakan dan tautan siap dibagikan. Kamu bisa menambah catatan singkat.';
+
+  @override
+  String get tujumanShareCaptionTooLong => 'Caption terlalu panjang';
+
+  @override
+  String get tujumanShareTemplateLabel => 'Pratinjau teks';
+
+  @override
   String get tujumanShareJinyeDone => 'Sudah jadi Jinye';
 
   @override
@@ -27782,6 +27798,22 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get tujumanShareConfirmSend => 'Bagikan';
+
+  @override
+  String get tujumanShareCaptionHint => 'Caption tambahan (opsional)';
+
+  @override
+  String get tujumanShareConfirmSystemTitle => 'Bagikan ke aplikasi lain?';
+
+  @override
+  String get tujumanShareConfirmSystemBody =>
+      'Teks tebakan dan tautan siap dibagikan. Kamu bisa menambah catatan singkat.';
+
+  @override
+  String get tujumanShareCaptionTooLong => 'Caption terlalu panjang';
+
+  @override
+  String get tujumanShareTemplateLabel => 'Pratinjau teks';
 
   @override
   String get tujumanShareJinyeDone => 'Sudah jadi Jinye';

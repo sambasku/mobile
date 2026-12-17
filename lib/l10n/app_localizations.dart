@@ -16525,6 +16525,36 @@ abstract class AppLocalizations {
   /// **'Bagikan'**
   String get tujumanShareConfirmSend;
 
+  /// Hint field caption opsional di sheet konfirmasi share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Caption tambahan (opsional)'**
+  String get tujumanShareCaptionHint;
+
+  /// Judul konfirmasi share Tujuman lewat aplikasi lain
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke aplikasi lain?'**
+  String get tujumanShareConfirmSystemTitle;
+
+  /// Isi konfirmasi share Tujuman lewat aplikasi lain
+  ///
+  /// In id, this message translates to:
+  /// **'Teks tebakan dan tautan siap dibagikan. Kamu bisa menambah catatan singkat.'**
+  String get tujumanShareConfirmSystemBody;
+
+  /// Validasi caption melebihi batas di sheet konfirmasi share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Caption terlalu panjang'**
+  String get tujumanShareCaptionTooLong;
+
+  /// Label di atas teks template read-only di konfirmasi share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Pratinjau teks'**
+  String get tujumanShareTemplateLabel;
+
   /// Toast setelah share Tujuman jadi Jinye
   ///
   /// In id, this message translates to:
