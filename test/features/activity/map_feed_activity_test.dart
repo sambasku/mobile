@@ -24,6 +24,22 @@ void main() {
       expect(item.target?.id, '01w');
     });
 
+    test('reason Rekomendasi: trending vs new vs kategori lain', () {
+      Map<String, dynamic> row(Object? reason) => {
+        'id': 'fyp_word:01',
+        'kind': 'word',
+        'created_at': '2026-09-28T12:00:00.000Z',
+        'actor': null,
+        'body': '"makatn"',
+        'subtitle': null,
+        'target': {'type': 'word', 'id': '01'},
+        'reason': reason,
+      };
+      expect(mapFeedActivityItem(row('trending_viewed'))!.isTrending, isTrue);
+      expect(mapFeedActivityItem(row('new'))!.isTrending, isFalse);
+      expect(mapFeedActivityItem(row(null))!.reason, isNull);
+    });
+
     test('search_miss actor null', () {
       final item = mapFeedActivityItem({
         'id': 'search_miss:01',

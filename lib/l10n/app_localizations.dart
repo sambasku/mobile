@@ -3207,6 +3207,18 @@ abstract class AppLocalizations {
   /// **'Pilih kata yang warga cari tapi belum ada, nanti form usulannya terbuka.'**
   String get searchMissHint;
 
+  /// Subjudul hero halaman Dicari warga
+  ///
+  /// In id, this message translates to:
+  /// **'Kata-kata yang dicari warga tapi belum ada di kamus.'**
+  String get searchMissHeroSubtitle;
+
+  /// Label semantics gambar hero halaman Dicari warga
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi anak bingung mencari kata di ponsel dan tidak ketemu'**
+  String get searchMissHeroSemantics;
+
   /// No description provided for @searchMissLoadFailed.
   ///
   /// In id, this message translates to:
@@ -3300,7 +3312,7 @@ abstract class AppLocalizations {
   /// {more} = "+" bila masih ada kartu berikutnya
   ///
   /// In id, this message translates to:
-  /// **'sisa {count}{more}'**
+  /// **'sisa\n{count}{more}'**
   String voteDeckRemaining(String count, String more);
 
   /// No description provided for @voteDeckSubmitFailed.
@@ -10747,6 +10759,48 @@ abstract class AppLocalizations {
   /// **'Warga'**
   String get feedCategoryJoined;
 
+  /// Chip kategori feed: rekomendasi (trending + baru, #472)
+  ///
+  /// In id, this message translates to:
+  /// **'Rekomendasi'**
+  String get feedCategoryForYou;
+
+  /// Alasan item Rekomendasi: banyak dilihat belakangan
+  ///
+  /// In id, this message translates to:
+  /// **'Lagi ramai dilihat'**
+  String get feedReasonViewed;
+
+  /// Alasan item Rekomendasi: banyak dikomentari belakangan
+  ///
+  /// In id, this message translates to:
+  /// **'Lagi ramai dibahas'**
+  String get feedReasonCommented;
+
+  /// Alasan item Rekomendasi: cadangan untuk alasan trending yang belum dikenal app
+  ///
+  /// In id, this message translates to:
+  /// **'Lagi ramai'**
+  String get feedReasonGeneric;
+
+  /// Alasan item Rekomendasi: acara dengan banyak yang berencana hadir
+  ///
+  /// In id, this message translates to:
+  /// **'Banyak yang mau datang'**
+  String get feedReasonGoing;
+
+  /// Alasan item Rekomendasi: pantun yang banyak mendapat reaksi
+  ///
+  /// In id, this message translates to:
+  /// **'Banyak yang bereaksi'**
+  String get feedReasonReacted;
+
+  /// Alasan item Rekomendasi: banyak dicari belakangan
+  ///
+  /// In id, this message translates to:
+  /// **'Lagi ramai dicari'**
+  String get feedReasonSearched;
+
   /// Label jenis aktivitas: kata
   ///
   /// In id, this message translates to:
@@ -11982,6 +12036,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Masuk dulu untuk melihat notifikasi'**
   String get notificationLoginRequired;
+
+  /// Semantics label lonceng header saat ada notifikasi belum dibaca (#503)
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi, {count} belum dibaca'**
+  String notificationBellUnreadSemantics(int count);
 
   /// Pesan gagal memuat notifikasi
   ///
@@ -14899,6 +14959,72 @@ abstract class AppLocalizations {
   /// **'Pilih nama'**
   String get karyaKreatorFieldPick;
 
+  /// Label field album (musik) di form usul/edit karya (#496)
+  ///
+  /// In id, this message translates to:
+  /// **'Album'**
+  String get karyaFormAlbum;
+
+  /// Placeholder tile album bila belum dipilih
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih album (opsional)'**
+  String get karyaFormAlbumPick;
+
+  /// Judul bottom sheet pilih album musik
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih album'**
+  String get karyaAlbumSheetTitle;
+
+  /// Intro sheet pilih album
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih dari album kreator yang terlibat, atau ketik judul baru.'**
+  String get karyaAlbumSheetIntro;
+
+  /// Hint field cari/ketik di sheet album
+  ///
+  /// In id, this message translates to:
+  /// **'Cari atau ketik judul album'**
+  String get karyaAlbumSheetHint;
+
+  /// Empty state sheet album
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada album dari kreator ini. Ketik judul untuk membuat album baru.'**
+  String get karyaAlbumSheetEmpty;
+
+  /// Error load saran album di sheet
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat album. Kamu tetap bisa mengetik judul baru.'**
+  String get karyaAlbumSheetError;
+
+  /// CTA pakai teks ketikan sebagai album baru
+  ///
+  /// In id, this message translates to:
+  /// **'Buat album \"{title}\"'**
+  String karyaAlbumSheetUseNew(String title);
+
+  /// Tombol kosongkan album di sheet
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus album'**
+  String get karyaAlbumSheetClear;
+
+  /// Bagian meta detail lagu: nama album
+  ///
+  /// In id, this message translates to:
+  /// **'Album {title}'**
+  String karyaMusicAlbumMeta(String title);
+
+  /// Judul grup lagu per album di profil kreator
+  ///
+  /// In id, this message translates to:
+  /// **'Album: {title}'**
+  String kreatorAlbumHeading(String title);
+
   /// Tombol buka sheet ulang untuk ganti kreator
   ///
   /// In id, this message translates to:
@@ -16099,6 +16225,96 @@ abstract class AppLocalizations {
   /// **'Hapus huruf'**
   String get tujumanPadBackspaceSemantics;
 
+  /// Tombol Cara main di samping Kirim tebakan (letter pad Tujuman)
+  ///
+  /// In id, this message translates to:
+  /// **'Cara main'**
+  String get tujumanHowToCta;
+
+  /// Judul bottom sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Cara bermain'**
+  String get tujumanHowToTitle;
+
+  /// Langkah 1 cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Baca petunjuk, lalu tebak kata Melayu Sambas yang dimaksud.'**
+  String get tujumanHowToStepClue;
+
+  /// Langkah 2 cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Jumlah petak sama dengan jumlah huruf jawaban.'**
+  String get tujumanHowToStepTiles;
+
+  /// Langkah 3 cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik huruf di pad, lalu tekan Kirim tebakan.'**
+  String get tujumanHowToStepType;
+
+  /// Langkah 4 cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu punya 6 nyawa. Tebakan salah yang valid memakan 1 nyawa. Kata di luar kamus, panjang tidak cocok, atau tebakan ulang tidak memakan nyawa.'**
+  String get tujumanHowToStepLives;
+
+  /// Langkah 5 cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Kata harian ganti tiap hari dan tiap pemain bisa dapat kata yang berbeda. Mode latihan tidak memengaruhi streak.'**
+  String get tujumanHowToStepDaily;
+
+  /// Judul bagian keterangan warna di sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Arti warna'**
+  String get tujumanHowToColorsTitle;
+
+  /// Keterangan petak hijau Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Hijau: huruf benar dan posisinya tepat.'**
+  String get tujumanHowToColorCorrect;
+
+  /// Keterangan petak kuning Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Kuning: huruf ada di kata, tapi posisinya belum tepat.'**
+  String get tujumanHowToColorPresent;
+
+  /// Keterangan petak abu Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Abu: huruf tidak ada di kata.'**
+  String get tujumanHowToColorAbsent;
+
+  /// Catatan warna pad di sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Warna yang sama juga muncul di tombol pad.'**
+  String get tujumanHowToPadNote;
+
+  /// Judul contoh tebakan di sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh'**
+  String get tujumanHowToExampleTitle;
+
+  /// Keterangan contoh tebakan di sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Jawaban BATU, tebakan BUKA.'**
+  String get tujumanHowToExampleCaption;
+
+  /// Tombol tutup sheet cara bermain Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Mengerti'**
+  String get tujumanHowToClose;
+
   /// Placeholder input tebakan
   ///
   /// In id, this message translates to:
@@ -16236,6 +16452,114 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal membagikan ke linimasa. Coba lagi.'**
   String get tujumanShareFeedFailed;
+
+  /// Judul bottom sheet pilihan tujuan share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan kemenanganmu'**
+  String get tujumanShareSheetTitle;
+
+  /// Subjudul opsi Linimasa di sheet share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Tampil di beranda dan profilmu, orang lain bisa berkomentar'**
+  String get tujumanShareTargetLinimasaSubtitle;
+
+  /// Opsi share Tujuman jadi status Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye'**
+  String get tujumanShareTargetJinye;
+
+  /// Subjudul opsi Jinye di sheet share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Jadi status Jinye berisi gambar tebakanmu'**
+  String get tujumanShareTargetJinyeSubtitle;
+
+  /// Opsi share Tujuman lewat share sheet sistem
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke aplikasi lain'**
+  String get tujumanShareTargetSystem;
+
+  /// Subjudul opsi share sistem Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim teks emoji lewat WhatsApp dan aplikasi lain'**
+  String get tujumanShareTargetSystemSubtitle;
+
+  /// Judul konfirmasi share Tujuman ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke linimasa?'**
+  String get tujumanShareConfirmLinimasaTitle;
+
+  /// Isi konfirmasi share Tujuman ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar tebakanmu tampil publik di linimasa dan profilmu. Satu puzzle hanya sekali.'**
+  String get tujumanShareConfirmLinimasaBody;
+
+  /// Judul konfirmasi share Tujuman ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke Jinye?'**
+  String get tujumanShareConfirmJinyeTitle;
+
+  /// Isi konfirmasi share Tujuman ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar tebakanmu jadi status Jinye yang bisa dilihat semua orang. Jinye dibatasi per jam.'**
+  String get tujumanShareConfirmJinyeBody;
+
+  /// Tombol kirim di konfirmasi share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan'**
+  String get tujumanShareConfirmSend;
+
+  /// Toast setelah share Tujuman jadi Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah jadi Jinye'**
+  String get tujumanShareJinyeDone;
+
+  /// Sheet error share Tujuman ke Jinye gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membagikan ke Jinye. Coba lagi.'**
+  String get tujumanShareJinyeFailed;
+
+  /// Caption Jinye hasil share Tujuman harian
+  ///
+  /// In id, this message translates to:
+  /// **'Menyelesaikan Tujuman harian dalam {tries} tebakan'**
+  String tujumanShareJinyeCaptionDaily(int tries);
+
+  /// Caption Jinye hasil share Tujuman latihan
+  ///
+  /// In id, this message translates to:
+  /// **'Menyelesaikan latihan Tujuman dalam {tries} tebakan'**
+  String tujumanShareJinyeCaptionPractice(int tries);
+
+  /// Judul header detail share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Tujuman'**
+  String get tujumanShareDetailTitle;
+
+  /// CTA dari detail share ke game Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Main Tujuman'**
+  String get tujumanShareDetailPlay;
+
+  /// Pesan detail share Tujuman tidak ditemukan
+  ///
+  /// In id, this message translates to:
+  /// **'Share Tujuman ini sudah tidak tersedia.'**
+  String get tujumanShareDetailNotFound;
 
   /// Tombol masuk mode latihan dari hasil harian
   ///
@@ -17215,29 +17539,29 @@ abstract class AppLocalizations {
   /// **'Ulangi'**
   String get mdEditorRedo;
 
-  /// Judul sheet saat user keluar editor Markdown dengan draf belum disimpan
+  /// Judul sheet saat user keluar editor Markdown dengan perubahan belum disimpan
   ///
   /// In id, this message translates to:
-  /// **'Simpan perubahan dulu?'**
+  /// **'Keluar dari editor?'**
   String get mdEditorExitConfirmTitle;
 
   /// Isi sheet konfirmasi keluar editor Markdown
   ///
   /// In id, this message translates to:
-  /// **'Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.'**
+  /// **'Isi yang kamu tulis disimpan sebagai draf.'**
   String get mdEditorExitConfirmBody;
 
   /// Aksi simpan draf lalu keluar dari editor Markdown
   ///
   /// In id, this message translates to:
-  /// **'Simpan dan keluar'**
+  /// **'Keluar dan simpan draf'**
   String get mdEditorExitSave;
 
-  /// Aksi keluar editor Markdown dan buang perubahan baru
+  /// Aksi batal keluar, user tetap di editor Markdown
   ///
   /// In id, this message translates to:
-  /// **'Keluar tanpa simpan'**
-  String get mdEditorExitDiscard;
+  /// **'Tetap di editor'**
+  String get mdEditorExitStay;
 
   /// No description provided for @exploreCategoryKomunitas.
   ///
@@ -17284,7 +17608,7 @@ abstract class AppLocalizations {
   /// Subjudul halaman segera hadir Bekesah
   ///
   /// In id, this message translates to:
-  /// **'Legenda dan kisah di Sambas'**
+  /// **'Berbagi cerita sesama warga'**
   String get exploreCategoryBekesahSubtitle;
 
   /// Judul hub daftar family tree
@@ -18474,6 +18798,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} perubahan belum terkirim'**
   String bejelujorSyncPending(int count);
+
+  /// Toast saat sync mendapati akses silsilah dicabut/dihapus; cache lokal dibuang, balik ke hub
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah tidak punya akses ke silsilah ini.'**
+  String get bejelujorTreeAccessLost;
+
+  /// Item menu titik tiga silsilah cloud: tarik lalu kirim perubahan
+  ///
+  /// In id, this message translates to:
+  /// **'Sinkronkan sekarang'**
+  String get bejelujorSyncNowAction;
 
   /// Semantics hint chip sync silsilah saat ada perubahan tertunda
   ///
@@ -20041,10 +20377,16 @@ abstract class AppLocalizations {
   /// **'{count} desa'**
   String regionVillageCount(String count);
 
+  /// Header daftar desa di chip Desa halaman kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'{count} Desa'**
+  String regionVillageListHeader(String count);
+
   /// No description provided for @regionDesaComingSoon.
   ///
   /// In id, this message translates to:
-  /// **'Profil desa ini sedang kami siapkan. Nanti kamu bisa lihat info lengkapnya di sini ya.'**
+  /// **'Tim kami sedang menyiapkan konten desa agar menjadi sumber info yang lebih lengkap buat kamu.'**
   String get regionDesaComingSoon;
 
   /// Catatan di profil kecamatan di bawah tombol Wikipedia
@@ -20065,6 +20407,24 @@ abstract class AppLocalizations {
   /// **'Profil'**
   String get regionTabProfil;
 
+  /// Chip daftar desa di halaman kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Desa'**
+  String get regionTabDesa;
+
+  /// Empty state chip Desa bila kecamatan tanpa desa
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data desa untuk kecamatan ini.'**
+  String get regionVillageEmpty;
+
+  /// Semantics baris desa di chip Desa kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Buka detail desa {name}'**
+  String regionVillageItemSemantics(String name);
+
   /// Tab statistik Open Data di halaman detail kecamatan
   ///
   /// In id, this message translates to:
@@ -20076,6 +20436,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada statistik aktif untuk wilayah ini.'**
   String get regionStatisticEmpty;
+
+  /// Hint kolom cari di tab Statistik profil kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Cari statistik'**
+  String get regionStatisticSearchHint;
+
+  /// Empty state tab Statistik saat pencarian tanpa hasil
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada statistik yang cocok. Coba kata kunci lain ya.'**
+  String get regionStatisticSearchEmpty;
 
   /// Error load daftar statistik di profil kecamatan
   ///
@@ -21451,11 +21823,11 @@ abstract class AppLocalizations {
   /// **'Pilih kategori wisata'**
   String get placeFormPickType;
 
-  /// No description provided for @placeFormNameDescRequired.
+  /// No description provided for @placeFormNameRequired.
   ///
   /// In id, this message translates to:
-  /// **'Nama dan deskripsi wajib diisi.'**
-  String get placeFormNameDescRequired;
+  /// **'Nama wajib diisi.'**
+  String get placeFormNameRequired;
 
   /// Error saat submit suntingan wisata tanpa place_id (katalog/detail belum siap)
   ///
@@ -21544,7 +21916,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormDescriptionHint.
   ///
   /// In id, this message translates to:
-  /// **'Ceritakan tempat ini'**
+  /// **'Opsional - ceritakan tempat ini'**
   String get placeFormDescriptionHint;
 
   /// No description provided for @placeFormMapHint.
@@ -21673,6 +22045,18 @@ abstract class AppLocalizations {
   /// **'Tampilkan pin wisata'**
   String get wilayahToggleWisataShow;
 
+  /// Tooltip tombol saat pin usaha sedang tampil di peta
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan pin usaha'**
+  String get wilayahToggleUsahaHide;
+
+  /// Tooltip tombol saat pin usaha belum tampil di peta
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan pin usaha'**
+  String get wilayahToggleUsahaShow;
+
   /// No description provided for @wilayahSearchVillageHint.
   ///
   /// In id, this message translates to:
@@ -21775,6 +22159,24 @@ abstract class AppLocalizations {
   /// **'Profil Kecamatan'**
   String get wilayahKecamatanProfile;
 
+  /// Tombol di kartu mode desa Wilayah: batalkan desa aktif, balik ke mode kecamatan
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke kecamatan'**
+  String get wilayahBackToKecamatan;
+
+  /// Tombol di kartu mode desa Wilayah: buka halaman profil desa
+  ///
+  /// In id, this message translates to:
+  /// **'Profil Desa'**
+  String get wilayahDesaProfile;
+
+  /// Subjudul kartu mode desa Wilayah: kecamatan induk
+  ///
+  /// In id, this message translates to:
+  /// **'Kec. {name}'**
+  String wilayahDesaInKecamatan(String name);
+
   /// No description provided for @wilayahScrollDown.
   ///
   /// In id, this message translates to:
@@ -21838,7 +22240,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeSentPending.
   ///
   /// In id, this message translates to:
-  /// **'Katanya langsung tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.'**
+  /// **'Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.'**
   String get contributeSentPending;
 
   /// No description provided for @contributeSentGuest.
@@ -22372,7 +22774,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeBulkSentPending.
   ///
   /// In id, this message translates to:
-  /// **'Tiap kata langsung tayang dengan label Menunggu pengecekan.'**
+  /// **'Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.'**
   String get contributeBulkSentPending;
 
   /// No description provided for @contributeBulkSentGuest.
@@ -24942,6 +25344,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Segera'**
   String get permainanComingSoon;
+
+  /// Subjudul hero hub Permainan
+  ///
+  /// In id, this message translates to:
+  /// **'Asah kosakata Melayu Sambas lewat tebak kata dan teka-teki.'**
+  String get permainanHeroSubtitle;
+
+  /// Label semantics gambar hero hub Permainan
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi dua anak bermain puzzle kata di kampung Sambas'**
+  String get permainanHeroSemantics;
 
   /// No description provided for @pantunReplyLoginRequired.
   ///
@@ -30963,10 +31377,10 @@ abstract class AppLocalizations {
   /// **'Tujuman'**
   String get feedKindTujuman;
 
-  /// CTA tile feed untuk membuka Tujuman
+  /// CTA tile feed untuk membuka detail share Tujuman (#488)
   ///
   /// In id, this message translates to:
-  /// **'Main Tujuman'**
+  /// **'Lihat Tujuman'**
   String get feedCtaPlayTujuman;
 
   /// Chip/label jenis aktivitas Bejelujor di feed
@@ -31946,6 +32360,126 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Muat ulang'**
   String get bejelujorRemoteChangesReload;
+
+  /// Semantics tombol titik tiga di header sidebar landscape; buka menu aksi tab (tema, notifikasi, refresh, dll)
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi lainnya'**
+  String get shellMoreActions;
+
+  /// No description provided for @shellActionRefresh.
+  ///
+  /// In id, this message translates to:
+  /// **'Muat ulang'**
+  String get shellActionRefresh;
+
+  /// No description provided for @shellActionThemeToLight.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode terang'**
+  String get shellActionThemeToLight;
+
+  /// No description provided for @shellActionThemeToDark.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode gelap'**
+  String get shellActionThemeToDark;
+
+  /// Tooltip tombol pegman di peta wilayah
+  ///
+  /// In id, this message translates to:
+  /// **'Seret ke peta untuk Street View'**
+  String get exploreStreetViewTooltip;
+
+  /// Toast saat tombol pegman cuma di-tap
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan lalu seret ke jalan di peta, lepas untuk buka Street View.'**
+  String get exploreStreetViewHint;
+
+  /// Judul bottom sheet setelah pegman dilepas
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat sekitar'**
+  String get exploreStreetViewSheetTitle;
+
+  /// Judul baris Street View, Maps, dan Rute di sheet pegman
+  ///
+  /// In id, this message translates to:
+  /// **'Google Maps'**
+  String get exploreStreetViewMapsLabel;
+
+  /// Tombol buka Street View. Judul baris sudah menyebut Google Maps.
+  ///
+  /// In id, this message translates to:
+  /// **'Street View'**
+  String get exploreStreetViewOpen;
+
+  /// Tombol buka titik di peta Google Maps, bukan panorama
+  ///
+  /// In id, this message translates to:
+  /// **'Maps'**
+  String get exploreStreetViewOpenMap;
+
+  /// Tombol buka petunjuk arah Google Maps ke titik terpilih
+  ///
+  /// In id, this message translates to:
+  /// **'Rute'**
+  String get exploreStreetViewOpenRoute;
+
+  /// Label grup aksi usul di sheet titik pegman
+  ///
+  /// In id, this message translates to:
+  /// **'Usulkan dari titik ini'**
+  String get exploreStreetViewProposeLabel;
+
+  /// Tombol usul wisata di sheet titik pegman. Label pendek, sama menu Eksplorasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Wisata'**
+  String get exploreStreetViewProposePlace;
+
+  /// Tombol usul usaha di sheet titik pegman. Label pendek, sama menu Eksplorasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Usaha'**
+  String get exploreStreetViewProposeUsaha;
+
+  /// Atribusi ODbL data jalan bundel untuk snap Street View
+  ///
+  /// In id, this message translates to:
+  /// **'Data jalan: (c) kontributor OpenStreetMap'**
+  String get exploreStreetViewOsmCredit;
+
+  /// Toast data jalan bundel gagal dibaca
+  ///
+  /// In id, this message translates to:
+  /// **'Data jalan gagal dimuat. Coba lagi sebentar.'**
+  String get exploreStreetViewLoadFailed;
+
+  /// Toast launch Google Maps gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Google Maps tidak bisa dibuka. Coba lagi nanti.'**
+  String get exploreStreetViewOpenFailed;
+
+  /// Isi bottom sheet konfirmasi Street View; meters = jarak snap ke jalan dalam meter
+  ///
+  /// In id, this message translates to:
+  /// **'Street View dibuka di jalan terdekat, sekitar {meters} m dari titik ini.'**
+  String exploreStreetViewSheetBody(int meters);
+
+  /// Isi bottom sheet Street View saat titik lepas jauh dari jalan (mis. area wisata); meters = jarak ke jalan terdekat
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi ini berjarak sekitar {meters} m dari jalan terdekat.'**
+  String exploreStreetViewSheetFarBody(int meters);
+
+  /// Badge dengan spinner di peta Wilayah saat batas desa kecamatan terpilih sedang dimuat
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat batas desa'**
+  String get wilayahDesaBoundaryLoading;
 }
 
 class _AppLocalizationsDelegate

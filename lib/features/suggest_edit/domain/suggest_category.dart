@@ -202,7 +202,9 @@ Map<String, dynamic>? buildAddMeaning({
       {
         'action': 'add',
         'word_class_id': ?wordClassId,
-        if (def.isNotEmpty) 'definition': def,
+        // #491: definisi opsional; kosong dikirim sebagai placeholder "-"
+        // (padanan wajib ada, dijaga di atas).
+        'definition': def.isEmpty ? '-' : def,
         if (pad.isNotEmpty && padananLanguageId != null)
           'translations': [
             {

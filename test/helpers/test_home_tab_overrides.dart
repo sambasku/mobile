@@ -42,6 +42,7 @@ class _EmptyActivityFeedRepository implements ActivityFeedRepository {
     String? cursor,
     bool forceRefresh = false,
     bool excludeSelf = false,
+    String? viewerKey,
     FeedCategory category = FeedCategory.all,
   }) async =>
       const ActivityFeedPage(items: []);

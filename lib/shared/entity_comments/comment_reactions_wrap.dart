@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_chat_reactions/flutter_chat_reactions.dart';
 import 'package:forui/forui.dart';
-import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -20,17 +19,29 @@ import '../../features/jinye/presentation/widgets/jinye_op_reactions.dart'
         jinyeReactionEmojiBuilder,
         jinyeReactionOptimistic,
         jinyeReactionSummariesForUi;
+import '../../features/chat/presentation/widgets/chat_message_reactions.dart'
+    show showReactionPickerSheet;
 import 'comment_reaction_api.dart';
 
-/// Bar reaksi komentar compact (ukuran pantun: hit 34, emoji 18).
-class CommentReactionsWrap extends HookConsumerWidget {
-  const CommentReactionsWrap({
+/// React komentar pola chat (#485): tanpa tombol love permanen. Chip ringkasan
+/// hanya tampil bila sudah ada react; picker emoji lewat long-press komentar.
+class CommentReactionsHost extends HookConsumerWidget {
+  const CommentReactionsHost({
     super.key,
     required this.targetType,
     required this.commentId,
+    required this.builder,
     this.initialSummary,
     this.enabled = true,
   });
+
+  /// [footer] null bila belum ada react; [onLongPress] membuka picker emoji.
+  final Widget Function(
+    BuildContext context,
+    Widget? footer,
+    VoidCallback? onLongPress,
+  )
+  builder;
 
   final String targetType;
   final String commentId;
@@ -39,7 +50,7 @@ class CommentReactionsWrap extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!enabled) return const SizedBox.shrink();
+    if (!enabled) return builder(context, null, null);
 
     final l10n = AppLocalizations.of(context);
     final auth = ref.watch(authStatusProvider).value;
@@ -57,10 +68,9 @@ class CommentReactionsWrap extends HookConsumerWidget {
       var cancelled = false;
       unawaited(() async {
         try {
-          final summary = await ref.read(commentReactionApiProvider).getSummary(
-                targetType: targetType,
-                id: commentId,
-              );
+          final summary = await ref
+              .read(commentReactionApiProvider)
+              .getSummary(targetType: targetType, id: commentId);
           if (!cancelled) remote.value = summary;
         } catch (_) {
           // Biarkan empty summary.
@@ -69,19 +79,12 @@ class CommentReactionsWrap extends HookConsumerWidget {
       return () => cancelled = true;
     }, [targetType, commentId, initialSummary == null]);
 
-    final resolved = optimistic.value ??
+    final resolved =
+        optimistic.value ??
         remote.value ??
         const JinyeReactionSummary(countsByKind: {}, total: 0);
 
-    const loveKind = 'love';
-    final uiReactions = jinyeReactionSummariesForUi(resolved);
-    final chipReactions = jinyeReactionSummariesForUi(
-      resolved,
-      omitKinds: {loveKind},
-    );
-    final loveCount = resolved.countsByKind[loveKind] ?? 0;
-    final loveEmoji =
-        JinyeReactionKinds.emojiFor(JinyeReactionKinds.ordered.first);
+    final chipReactions = jinyeReactionSummariesForUi(resolved);
 
     Future<void> onEmoji(String emoji) async {
       if (!isAuth) {
@@ -120,9 +123,7 @@ class CommentReactionsWrap extends HookConsumerWidget {
           );
         } else {
           unawaited(
-            AnalyticsService.instance.logCommentUnreact(
-              targetType: targetType,
-            ),
+            AnalyticsService.instance.logCommentUnreact(targetType: targetType),
           );
         }
         optimistic.value = next;
@@ -140,121 +141,31 @@ class CommentReactionsWrap extends HookConsumerWidget {
     }
 
     final fTheme = context.theme;
-    final brightness = Theme.of(context).brightness;
     final chatTheme = chatReactionsThemeForFui(fTheme);
 
-    final reactionBar = Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        ReactableMessage(
-          quickReactions: JinyeReactionKinds.quickEmojis,
-          reactions: uiReactions,
-          alignment: ReactionAlignment.start,
-          emojiBuilder: jinyeReactionEmojiBuilder,
-          semanticLabel: l10n.commentReactionLoveSemantics,
-          onReactionSelected: (emoji) => unawaited(onEmoji(emoji)),
-          child: _CommentLoveButton(
-            selected: resolved.myKind == loveKind,
-            semanticsLabel: l10n.commentReactionLoveSemantics,
-            loveCount: loveCount,
-            onTap: () => unawaited(onEmoji(loveEmoji)),
-          ),
-        ),
-        if (chipReactions.isNotEmpty) ...[
-          const Gap(8),
-          Flexible(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
+    final footer = chipReactions.isEmpty
+        ? null
+        : chatReactionsThemeHost(
+            fTheme: fTheme,
+            brightness: Theme.of(context).brightness,
+            onDark: false,
+            child: Material(
+              type: MaterialType.transparency,
               child: ReactionsSummaryView(
                 reactions: chipReactions,
                 layout: ReactionSummaryLayout.chips,
                 style: chatTheme.chipStyle,
                 emojiBuilder: jinyeReactionEmojiBuilder,
+                onReactionTap: (emoji) => unawaited(onEmoji(emoji)),
               ),
             ),
-          ),
-        ],
-      ],
-    );
+          );
 
-    return chatReactionsThemeHost(
-      fTheme: fTheme,
-      brightness: brightness,
-      onDark: false,
-      child: Material(
-        type: MaterialType.transparency,
-        child: ChatReactionsScope(
-          quickReactions: JinyeReactionKinds.quickEmojis,
-          emojiBuilder: jinyeReactionEmojiBuilder,
-          child: reactionBar,
-        ),
-      ),
-    );
-  }
-}
-
-class _CommentLoveButton extends StatelessWidget {
-  const _CommentLoveButton({
-    required this.selected,
-    required this.semanticsLabel,
-    required this.loveCount,
-    required this.onTap,
-  });
-
-  final bool selected;
-  final String semanticsLabel;
-  final int loveCount;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final bg = selected
-        ? theme.colors.primary.withValues(alpha: 0.14)
-        : Colors.transparent;
-    final outline = BorderSide(
-      color: selected
-          ? theme.colors.primary
-          : theme.colors.border.withValues(alpha: 0.6),
-    );
-    final countColor =
-        selected ? theme.colors.primary : theme.colors.mutedForeground;
-    final loveEmoji =
-        JinyeReactionKinds.emojiFor(JinyeReactionKinds.ordered.first);
-
-    return Semantics(
-      button: true,
-      label: semanticsLabel,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Material(
-            color: bg,
-            shape: CircleBorder(side: outline),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              customBorder: const CircleBorder(),
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: Center(
-                  child: jinyeReactionEmojiBuilder(context, loveEmoji, 15),
-                ),
-              ),
-            ),
-          ),
-          if (loveCount > 0) ...[
-            const Gap(4),
-            Text(
-              '$loveCount',
-              style: theme.typography.body.xs.copyWith(
-                color: countColor,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ],
+    return builder(
+      context,
+      footer,
+      () => unawaited(
+        showReactionPickerSheet(context: context, onEmoji: onEmoji),
       ),
     );
   }

@@ -250,7 +250,8 @@ class _CategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    // Selected = tipografi saja (bold + foreground). Tanpa fill/border/rod.
+    // Selected = tipografi bold + rod penuh; tidak selected = rod alpha 0.45
+    // (sama dengan bar vertikal).
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -273,7 +274,9 @@ class _CategoryRow extends StatelessWidget {
               for (var i = 0; i < rods.length; i++) ...[
                 if (i > 0) const Gap(5),
                 _HorizontalRod(
-                  color: rods[i].color,
+                  color: selected
+                      ? rods[i].color
+                      : rods[i].color.withValues(alpha: 0.45),
                   value: rods[i].value,
                   maxY: maxY,
                 ),

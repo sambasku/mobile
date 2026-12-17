@@ -31,24 +31,22 @@ class TujumanShareGrid extends StatelessWidget {
     final gap = letterCount >= 7 ? 4.0 : spacing;
     return ColoredBox(
       color: theme.colors.background,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < guesses.length; i++) ...[
-              if (i > 0) Gap(gap),
-              TujumanTileRow(
-                kind: TujumanRowKind.evaluated,
-                letterCount: letterCount,
-                letters: guesses[i].guess,
-                tiles: guesses[i].tiles,
-                tileSize: tileSize,
-                spacing: gap,
-              ),
-            ],
+      // #488: gambar = grid saja, tanpa padding luar (background tetap agar PNG tidak transparan).
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < guesses.length; i++) ...[
+            if (i > 0) Gap(gap),
+            TujumanTileRow(
+              kind: TujumanRowKind.evaluated,
+              letterCount: letterCount,
+              letters: guesses[i].guess,
+              tiles: guesses[i].tiles,
+              tileSize: tileSize,
+              spacing: gap,
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

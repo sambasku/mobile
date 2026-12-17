@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:dio/dio.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
+import '../../../../core/network/network_providers.dart';
 import '../../../../core/widgets/pending_review_badge_icon.dart';
 import '../../../../core/widgets/word_approved_badge_icon.dart';
 import '../../dictionary_router.dart';
@@ -24,9 +26,14 @@ class LemmaMergeWordTile extends ConsumerWidget {
     super.key,
     required this.item,
     required this.subtitleBuilder,
+    this.fromSearch = false,
   });
 
   final WordSummary item;
+
+  /// true = tile ini hasil pencarian (query terisi): tap dicatat sebagai
+  /// sinyal "ramai dicari" FYP (#472), best-effort.
+  final bool fromSearch;
   final LemmaMergeSubtitleBuilder subtitleBuilder;
 
   @override
@@ -70,11 +77,26 @@ class LemmaMergeWordTile extends ConsumerWidget {
               return;
             }
             FocusManager.instance.primaryFocus?.unfocus();
+            if (fromSearch) unawaited(_recordSearchHit(ref, item.id));
             context.push(DictionaryRouter.detail.path.replaceFirst(':id', item.id));
           },
         ),
       ),
     );
+  }
+}
+
+/// `POST /words/:id/view?src=search` - view + sinyal dicari (dedupe harian di
+/// server). Detail kata mengirim view biasa lagi; itu no-op karena dedupe.
+Future<void> _recordSearchHit(WidgetRef ref, String wordId) async {
+  try {
+    await ref.read(dioProvider).post<dynamic>(
+      '/api/v1/words/${Uri.encodeComponent(wordId)}/view',
+      queryParameters: {'src': 'search'},
+      options: Options(sendTimeout: const Duration(seconds: 5)),
+    );
+  } catch (_) {
+    // best-effort
   }
 }
 

@@ -79,9 +79,46 @@ void main() {
       // CoverHero + judul bar ProfileHeroShell (Opacity) sama string.
       expect(find.text('Kritik & Saran'), findsNWidgets(2));
       expect(
-        find.bySemanticsLabel('Ilustrasi kirim kritik dan saran untuk SambasKu'),
+        find.bySemanticsLabel(
+          'Ilustrasi kirim kritik dan saran untuk SambasKu',
+        ),
         findsOneWidget,
       );
     },
   );
+
+  testWidgets('ExplorePage landscape: tanpa hero peta, menu mengisi layar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authStatusProvider.overrideWith(_GuestAuthStatusNotifier.new),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationDelegates,
+          locale: appTestLocale,
+          supportedLocales: appTestSupportedLocales,
+          builder: (context, child) => FTheme(
+            data: foruiPalettes['zinc']!.light.touch,
+            child: FToaster(child: child!),
+          ),
+          home: const FScaffold(
+            child: ExplorePage(
+              mapHeroOverride: SizedBox(key: Key('hero'), height: 140),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Landscape: tanpa hero peta; menu + CTA langsung terlihat.
+    expect(find.byKey(const Key('hero')), findsNothing);
+    expect(find.text('Punya kritik atau saran?'), findsOneWidget);
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,9 @@ import 'package:sambasku_mobile/app.dart';
 import 'package:sambasku_mobile/core/router/app_router.dart';
 import 'package:sambasku_mobile/core/services/analytics_service.dart';
 import 'package:sambasku_mobile/core/theme/forui_palette_controller.dart';
+import 'package:sambasku_mobile/core/widgets/brand_logo.dart';
+import 'package:sambasku_mobile/core/widgets/notification_header_action.dart';
+import 'package:sambasku_mobile/features/dictionary/presentation/widgets/action_chips_row.dart';
 import 'package:sambasku_mobile/core/theme/theme_mode_controller.dart';
 import 'package:sambasku_mobile/features/onboarding/data/onboarding_prefs.dart';
 import 'package:sambasku_mobile/features/search_miss/domain/entities/search_miss.dart';
@@ -53,9 +58,8 @@ class _EmptyLatestUseCase extends ListLatestWordsUseCase {
   @override
   Future<Either<DictionaryFailure, WordSearchPage>> call(
     ListLatestWordsParams params,
-  ) async => const Right(
-    WordSearchPage(items: [], nextCursor: null, hasMore: false),
-  );
+  ) async =>
+      const Right(WordSearchPage(items: [], nextCursor: null, hasMore: false));
 }
 
 class _EmptyLatestRepository implements DictionaryRepository {
@@ -66,9 +70,8 @@ class _EmptyLatestRepository implements DictionaryRepository {
     required int limit,
     String? cursor,
     bool forceRefresh = false,
-  }) async => const Right(
-    WordSearchPage(items: [], nextCursor: null, hasMore: false),
-  );
+  }) async =>
+      const Right(WordSearchPage(items: [], nextCursor: null, hasMore: false));
 
   @override
   Future<Either<DictionaryFailure, WordSearchPage>> listWords({
@@ -82,8 +85,8 @@ class _EmptyLatestRepository implements DictionaryRepository {
   }) async => throw UnimplementedError();
 
   @override
-  Future<Either<DictionaryFailure, List<WordCategory>>> listCategories() async =>
-      const Right(<WordCategory>[]);
+  Future<Either<DictionaryFailure, List<WordCategory>>>
+  listCategories() async => const Right(<WordCategory>[]);
 
   @override
   Future<Either<DictionaryFailure, WordDetail>> getWordById(
@@ -137,13 +140,17 @@ void main() {
   tearDown(AnalyticsService.debugReset);
 
   Finder tabItem(String label) => find.descendant(
-        of: find.byType(FBottomNavigationBar),
-        matching: find.text(label),
-      );
+    of: find.byType(FBottomNavigationBar),
+    matching: find.text(label),
+  );
 
   testWidgets('stress: rotasi tab, menu kontribusi, race - shell tetap hidup', (
     tester,
   ) async {
+    // Default surface test 800x600 = landscape (sidebar); stress ini bottom nav.
+    tester.view.physicalSize = const Size(600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     await ThemeModeController.preload();
     await ForuiPaletteController.preload();
@@ -153,8 +160,9 @@ void main() {
           ...testHomeTabProviderOverrides,
           testStubDioProviderOverride,
           noopAppEngagementCoordinatorOverride,
-          listSearchMissesUseCaseProvider
-              .overrideWithValue(const _FakeListSearchMissesUseCase()),
+          listSearchMissesUseCaseProvider.overrideWithValue(
+            const _FakeListSearchMissesUseCase(),
+          ),
           wordOfDayProvider.overrideWith((ref) async => null),
           listLatestWordsUseCaseProvider.overrideWithValue(
             _EmptyLatestUseCase(),
@@ -181,6 +189,7 @@ void main() {
           .route;
       return route is GoRoute ? route.path : '?';
     }
+
     // Bounded pump (bukan pumpAndSettle): skeleton guest deck berdenyut
     // terus saat halaman current.
     Future<void> settle() async {
@@ -263,4 +272,141 @@ void main() {
     await settle();
     expect(path(), '/action');
   });
+
+  testWidgets('landscape: sidebar kiri ganti bottom nav, tab tetap jalan', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    await ThemeModeController.preload();
+    await ForuiPaletteController.preload();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...testHomeTabProviderOverrides,
+          testStubDioProviderOverride,
+          noopAppEngagementCoordinatorOverride,
+          listSearchMissesUseCaseProvider.overrideWithValue(
+            const _FakeListSearchMissesUseCase(),
+          ),
+          wordOfDayProvider.overrideWith((ref) async => null),
+          listLatestWordsUseCaseProvider.overrideWithValue(
+            _EmptyLatestUseCase(),
+          ),
+          contributionGuideUnreadProvider.overrideWith((ref) async => false),
+        ],
+        child: const App(),
+      ),
+    );
+    await pumpPastSplash(tester);
+
+    expect(find.byType(FSidebar), findsOneWidget);
+    expect(find.byType(FBottomNavigationBar), findsNothing);
+    // Logo + lonceng hanya di header sidebar, header halaman tidak mengulang.
+    expect(find.byType(BrandWordmark), findsOneWidget);
+    // Action header pindah ke menu titik tiga di sidebar.
+    expect(find.byType(NotificationHeaderAction), findsNothing);
+    expect(find.byIcon(FLucideIcons.ellipsisVertical), findsOneWidget);
+
+    String path() =>
+        AppRouter.router.routerDelegate.currentConfiguration.uri.path;
+    final item = find.descendant(
+      of: find.byType(FSidebar),
+      matching: find.text('Kontribusi'),
+    );
+    await tester.tap(item);
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(path(), '/action');
+  });
+
+  testWidgets(
+    'landscape tablet 1024x768: tab Home/Kontribusi/Baleho tanpa overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(1024, 768);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      await ThemeModeController.preload();
+      await ForuiPaletteController.preload();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...testHomeTabProviderOverrides,
+            testStubDioProviderOverride,
+            noopAppEngagementCoordinatorOverride,
+            listSearchMissesUseCaseProvider.overrideWithValue(
+              const _FakeListSearchMissesUseCase(),
+            ),
+            wordOfDayProvider.overrideWith((ref) async => null),
+            listLatestWordsUseCaseProvider.overrideWithValue(
+              _EmptyLatestUseCase(),
+            ),
+            contributionGuideUnreadProvider.overrideWith((ref) async => false),
+          ],
+          child: const App(),
+        ),
+      );
+      await pumpPastSplash(tester);
+
+      // Inset kanan (notch / nav bar) dipasang setelah splash.
+      tester.view.padding = const FakeViewPadding(right: 48);
+      tester.view.viewPadding = const FakeViewPadding(right: 48);
+      await tester.pump(const Duration(milliseconds: 120));
+      // Titik tiga rapat ke tepi kanan sidebar (256), walau ada inset kanan.
+      final sidebarRight = tester.getTopRight(find.byType(FSidebar)).dx;
+      final dotsRight = tester
+          .getTopRight(find.byIcon(FLucideIcons.ellipsisVertical))
+          .dx;
+      expect(sidebarRight - dotsRight, lessThanOrEqualTo(12));
+
+      for (final label in ['Home', 'Kontribusi', 'Baleho']) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(FSidebar),
+            matching: find.text(label),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.pump(const Duration(milliseconds: 120));
+        // Overflow = exception yang dilaporkan binding, tes gagal.
+        // Baris tile horizontal diganti rail vertikal di Home dan Kontribusi.
+        expect(find.byType(ActionChipsRow), findsNothing, reason: 'tab $label');
+        if (label != 'Baleho') {
+          expect(
+            find.byType(ActionChipsRail),
+            findsWidgets,
+            reason: 'tab $label',
+          );
+        }
+        // Header halaman hilang di landscape: hanya FHeader milik sidebar.
+        expect(find.bySubtype<FHeader>(), findsOneWidget, reason: 'tab $label');
+        if (label == 'Kontribusi') {
+          // Titik tiga -> popover tile berlabel (refresh + notifikasi + tema).
+          await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(find.text('Muat ulang'), findsOneWidget);
+          expect(find.text('Notifikasi'), findsOneWidget);
+          // Urutan tetap: aksi tab, tema, lalu notifikasi paling akhir.
+          expect(
+            tester.getTopLeft(find.text('Mode gelap')).dy,
+            lessThan(tester.getTopLeft(find.text('Notifikasi')).dy),
+          );
+          expect(
+            tester.getTopLeft(find.text('Muat ulang')).dy,
+            lessThan(tester.getTopLeft(find.text('Mode gelap')).dy),
+          );
+          await tester.tap(find.text('Muat ulang'));
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(
+            find.text('Muat ulang'),
+            findsNothing,
+            reason: 'menu tertutup',
+          );
+        }
+      }
+    },
+  );
 }

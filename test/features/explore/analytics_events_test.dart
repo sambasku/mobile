@@ -8,6 +8,7 @@ void main() {
     expect(AnalyticsEvents.poiOpen, 'poi_open');
     expect(AnalyticsEvents.wilayahKecSelect, 'wilayah_kec_select');
     expect(AnalyticsEvents.wilayahDesaSelect, 'wilayah_desa_select');
+    expect(AnalyticsEvents.wilayahDesaDeselect, 'wilayah_desa_deselect');
     expect(AnalyticsEvents.cuisineOpen, 'cuisine_open');
     expect(AnalyticsEvents.wilayahStatisticTabOpen, 'wilayah_statistic_tab_open');
     expect(

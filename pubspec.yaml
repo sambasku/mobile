@@ -176,6 +176,8 @@ flutter:
     - assets/images/encyclopedia/
     - assets/images/bejelujor/
     - assets/images/tutur_adat/
+    - assets/images/permainan/
+    - assets/images/search_miss/
     - assets/svg/
     - assets/data/
     - assets/gif/

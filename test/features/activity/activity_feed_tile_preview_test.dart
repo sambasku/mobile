@@ -75,6 +75,81 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('alasan trending tak dikenal: judul cadangan, bukan Warga', (
+    tester,
+  ) async {
+    const item = FeedActivityItem(
+      id: 'fyp_word:02',
+      kind: FeedActivityKind.word,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: '"makatn"',
+      target: FeedActivityTarget(type: 'word', id: 'w1'),
+      reason: 'trending_masa_depan',
+    );
+
+    await _pump(tester, item);
+
+    expect(find.text('Lagi ramai'), findsOneWidget);
+    expect(find.text('Warga'), findsNothing);
+  });
+
+  testWidgets('item trending: alasan jadi judul, tanpa waktu relatif', (
+    tester,
+  ) async {
+    const item = FeedActivityItem(
+      id: 'fyp_place:01',
+      kind: FeedActivityKind.placeListing,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: 'Sedang ramai dilihat',
+      subtitle: 'Pantai Tanjung Bajau',
+      target: FeedActivityTarget(type: 'place', id: 'pantai-tanjung-bajau'),
+      reason: 'trending_viewed',
+    );
+
+    await _pump(tester, item);
+
+    expect(find.text('Lagi ramai dilihat'), findsOneWidget);
+    expect(find.text('Pantai Tanjung Bajau'), findsOneWidget);
+    expect(find.text('Sedang ramai dilihat'), findsNothing);
+    expect(find.textContaining('tahun'), findsNothing);
+  });
+
+  testWidgets('acara trending: alasan going + nama acara', (tester) async {
+    const item = FeedActivityItem(
+      id: 'fyp_event:01',
+      kind: FeedActivityKind.event,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: 'Banyak yang berencana hadir',
+      subtitle: 'Hajatan Kampung',
+      target: FeedActivityTarget(type: 'event', id: 'hajatan'),
+      reason: 'trending_going',
+    );
+
+    await _pump(tester, item);
+
+    expect(find.text('Banyak yang mau datang'), findsOneWidget);
+    expect(find.text('Hajatan Kampung'), findsOneWidget);
+  });
+
+  testWidgets('pantun trending: alasan reacted + baris pertama pantun', (
+    tester,
+  ) async {
+    const item = FeedActivityItem(
+      id: 'fyp_pantun:01',
+      kind: FeedActivityKind.pantun,
+      createdAt: '2020-01-01T00:00:00.000Z',
+      body: 'Banyak yang bereaksi',
+      subtitle: 'Pergi ke pasar membeli ikan',
+      target: FeedActivityTarget(type: 'pantun', id: 'p1'),
+      reason: 'trending_reacted',
+    );
+
+    await _pump(tester, item);
+
+    expect(find.text('Banyak yang bereaksi'), findsOneWidget);
+    expect(find.text('Pergi ke pasar membeli ikan'), findsOneWidget);
+  });
+
   testWidgets('menampilkan thumbnail bila previewImageUrl ada', (tester) async {
     const item = FeedActivityItem(
       id: 'word_image:01',

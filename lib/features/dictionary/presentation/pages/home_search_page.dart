@@ -15,6 +15,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/use_scroll_collapse.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/notification_header_action.dart';
+import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../core/widgets/theme_toggle_header_action.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
 import '../../../activity/domain/entities/feed_activity_item.dart';
@@ -111,48 +112,51 @@ class HomeSearchPage extends HookConsumerWidget {
       return () => scroll.removeListener(listener);
     }, [scroll, selectedCategory.value]);
 
-    return Column(
+    final landscape = isLandscapeOf(context);
+    final content = Column(
       children: [
-        Padding(
-          padding: _hPad,
-          child: const FHeader(
-            title: BrandWordmark(),
-            suffixes: [
-              ThemeToggleHeaderAction(),
-              NotificationHeaderAction(),
-            ],
-          ),
-        ),
-        AnimatedBuilder(
-          animation: collapse,
-          builder: (context, child) {
-            final t = collapse.value;
-            return Align(
-              key: _headerCollapseKey,
-              alignment: Alignment.topCenter,
-              heightFactor: 1 - t,
-              child: ClipRect(
-                child: IgnorePointer(
-                  ignoring: t > 0.5,
-                  child: Opacity(
-                    opacity: (1 - t * 1.4).clamp(0.0, 1.0),
-                    child: child,
-                  ),
-                ),
-              ),
-            );
-          },
-          child: const RepaintBoundary(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: 4),
-              child: ActionChipsRow(),
+        // Landscape: wordmark + tema + lonceng ada di header sidebar shell.
+        if (!landscape)
+          const Padding(
+            padding: _hPad,
+            child: FHeader(
+              title: BrandWordmark(),
+              suffixes: [ThemeToggleHeaderAction(), NotificationHeaderAction()],
             ),
           ),
-        ),
-        AnimatedBuilder(
-          animation: collapse,
-          builder: (context, _) => SizedBox(height: 4 * (1 - collapse.value)),
-        ),
+        // Landscape: tile aksi pindah ke rail vertikal di kiri konten.
+        if (!landscape)
+          AnimatedBuilder(
+            animation: collapse,
+            builder: (context, child) {
+              final t = collapse.value;
+              return Align(
+                key: _headerCollapseKey,
+                alignment: Alignment.topCenter,
+                heightFactor: 1 - t,
+                child: ClipRect(
+                  child: IgnorePointer(
+                    ignoring: t > 0.5,
+                    child: Opacity(
+                      opacity: (1 - t * 1.4).clamp(0.0, 1.0),
+                      child: child,
+                    ),
+                  ),
+                ),
+              );
+            },
+            child: const RepaintBoundary(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 4),
+                child: ActionChipsRow(),
+              ),
+            ),
+          ),
+        if (!landscape)
+          AnimatedBuilder(
+            animation: collapse,
+            builder: (context, _) => SizedBox(height: 4 * (1 - collapse.value)),
+          ),
         Expanded(
           child: _buildBody(
             context,
@@ -177,6 +181,14 @@ class HomeSearchPage extends HookConsumerWidget {
             },
           ),
         ),
+      ],
+    );
+
+    if (!landscape) return content;
+    return Row(
+      children: [
+        const ActionChipsRail(),
+        Expanded(child: content),
       ],
     );
   }

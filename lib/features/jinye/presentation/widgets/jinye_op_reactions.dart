@@ -352,6 +352,27 @@ Widget jinyeReactionEmojiBuilder(
   return defaultEmojiBuilder(context, emoji, size);
 }
 
+/// Hati di tombol love: merah penuh hanya saat sudah di-tap; belum di-tap =
+/// siluet netral (warna teks tema, opacity rendah) supaya tidak ambigu (#485).
+Widget jinyeLoveIcon(
+  BuildContext context, {
+  required bool selected,
+  required double size,
+  bool onDark = false,
+}) {
+  final love = JinyeReactionKinds.emojiFor(JinyeReactionKinds.ordered.first);
+  final icon = jinyeReactionEmojiBuilder(context, love, size);
+  if (selected) return icon;
+  final base = onDark ? Colors.white : context.theme.colors.foreground;
+  return ColorFiltered(
+    colorFilter: ColorFilter.mode(
+      base.withValues(alpha: onDark ? 0.55 : 0.35),
+      BlendMode.srcIn,
+    ),
+    child: icon,
+  );
+}
+
 class _JinyePanelStyleEmoji extends StatelessWidget {
   const _JinyePanelStyleEmoji({
     required this.emoji,
@@ -493,7 +514,6 @@ class _JinyeLoveReactionButton extends StatelessWidget {
     // Circle bar: sama diameter send footer (40). Detail: skala chip non-love.
     final emojiSize = compact ? 18.0 : 15.0;
     final hit = compact ? 40.0 : 24.0;
-    final loveEmoji = JinyeReactionKinds.emojiFor(JinyeReactionKinds.ordered.first);
 
     // Love selalu lingkaran; angka di luar (detail + circle footer).
     return Semantics(
@@ -514,9 +534,11 @@ class _JinyeLoveReactionButton extends StatelessWidget {
                 height: hit,
                 child: Center(
                   // Tanpa AnimatedScale di detail - ukuran tetap = pantun (#457).
-                  child: _JinyePanelStyleEmoji(
-                    emoji: loveEmoji,
+                  child: jinyeLoveIcon(
+                    context,
+                    selected: selected,
                     size: emojiSize,
+                    onDark: onDark,
                   ),
                 ),
               ),

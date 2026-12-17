@@ -264,32 +264,7 @@ class _KreatorProfileBodyState extends ConsumerState<_KreatorProfileBody> {
               ),
             )
           else
-            FTileGroup(
-              children: [
-                for (final karya in profile.karyas)
-                  FTile(
-                    title: Text(karya.title),
-                    subtitle: Text(
-                      [
-                        karya.kind == 'music'
-                            ? l10n.karyaKindMusic
-                            : l10n.karyaKindFilm,
-                        if (karya.year != null)
-                          l10n.karyaYearLabel(karya.year!),
-                        if (karya.role.isNotEmpty)
-                          _roleLabel(l10n, karya.kind, karya.role),
-                      ].join(' · '),
-                    ),
-                    suffix: Icon(
-                      FLucideIcons.chevronRight,
-                      size: 16,
-                      color: theme.colors.mutedForeground,
-                    ),
-                    onPress: () =>
-                        context.push(KaryaRouter.detailPath(karya.slug)),
-                  ),
-              ],
-            ),
+            ..._karyaGroups(context, l10n, profile.karyas),
           const Gap(12),
           FTileGroup(
             children: [
@@ -315,6 +290,69 @@ class _KreatorProfileBodyState extends ConsumerState<_KreatorProfileBody> {
         ],
       ),
     );
+  }
+
+  /// Satu grup per album (musik), sisanya satu grup tanpa judul.
+  List<Widget> _karyaGroups(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<KreatorKaryaSummary> karyas,
+  ) {
+    final theme = context.theme;
+    final albums = <String, List<KreatorKaryaSummary>>{};
+    final albumTitles = <String, String>{};
+    final others = <KreatorKaryaSummary>[];
+    for (final k in karyas) {
+      final t = (k.musicAlbumTitle ?? '').trim();
+      if (k.kind != 'music' || t.isEmpty) {
+        others.add(k);
+        continue;
+      }
+      final key = albumKey(t);
+      albumTitles.putIfAbsent(key, () => t);
+      albums.putIfAbsent(key, () => []).add(k);
+    }
+    Widget group(List<KreatorKaryaSummary> items) => FTileGroup(
+      children: [
+        for (final karya in items)
+          FTile(
+            title: Text(karya.title),
+            subtitle: Text(
+              [
+                karya.kind == 'music'
+                    ? l10n.karyaKindMusic
+                    : l10n.karyaKindFilm,
+                if (karya.year != null) l10n.karyaYearLabel(karya.year!),
+                if (karya.role.isNotEmpty)
+                  _roleLabel(l10n, karya.kind, karya.role),
+              ].join(' · '),
+            ),
+            suffix: Icon(
+              FLucideIcons.chevronRight,
+              size: 16,
+              color: theme.colors.mutedForeground,
+            ),
+            onPress: () => context.push(KaryaRouter.detailPath(karya.slug)),
+          ),
+      ],
+    );
+    return [
+      for (final entry in albums.entries) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 6),
+          child: Text(
+            l10n.kreatorAlbumHeading(albumTitles[entry.key]!),
+            style: theme.typography.body.xs.copyWith(
+              color: theme.colors.mutedForeground,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        group(entry.value),
+        const Gap(8),
+      ],
+      if (others.isNotEmpty) group(others),
+    ];
   }
 
   String _roleLabel(AppLocalizations l10n, String kind, String role) {

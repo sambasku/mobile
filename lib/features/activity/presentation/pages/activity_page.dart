@@ -7,10 +7,11 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/header_action_icon.dart';
 import '../../../../core/widgets/notification_header_action.dart';
+import '../../../../core/widgets/shell_orientation.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../contribution/presentation/utils/open_verifier_contribute.dart';
 import '../../../dictionary/presentation/widgets/action_chips_row.dart';
-import '../../../vote/presentation/providers/vote_deck_providers.dart';
+import '../utils/refresh_vote_deck.dart';
 import '../../../vote/presentation/widgets/vote_deck_section.dart';
 import '../providers/contribution_guide_providers.dart';
 import '../widgets/contribution_guide_sheet.dart';
@@ -32,12 +33,7 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
 
   static const _hPad = EdgeInsets.symmetric(horizontal: 12);
 
-  Future<void> _refresh() async {
-    await Future.wait([
-      ref.read(voteDeckControllerProvider.notifier).refresh(),
-      ref.refresh(voteDeckGuestSamplesProvider.future),
-    ]);
-  }
+  Future<void> _refresh() => refreshVoteDeck(ref);
 
   void _openSuggestWordFromDeck() {
     pushVerifierContribute(
@@ -58,36 +54,43 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
     final l10n = AppLocalizations.of(context);
     final role = ref.watch(authStatusProvider).value?.role;
     final isVerifier = role == 'admin' || role == 'root' || role == 'reviewer';
+    final landscape = isLandscapeOf(context);
 
-    return Column(
+    final content = Column(
       children: [
-        Padding(
-          padding: _hPad,
-          child: FHeader(
-            title: const BrandWordmark(),
-            suffixes: [
-              if (isVerifier)
+        // Landscape: semua action header (wordmark, tema, lonceng, refresh,
+        // usul kata) pindah ke header sidebar shell (#373).
+        if (!landscape)
+          Padding(
+            padding: _hPad,
+            child: FHeader(
+              title: const BrandWordmark(),
+              suffixes: [
+                if (isVerifier)
+                  FHeaderAction(
+                    icon: const Icon(
+                      FLucideIcons.bookPlus,
+                      size: kHeaderActionIconSize,
+                    ),
+                    semanticsLabel: l10n.activityVoteDeckSuggestWord,
+                    onPress: _openSuggestWordFromDeck,
+                  ),
                 FHeaderAction(
                   icon: const Icon(
-                    FLucideIcons.bookPlus,
+                    FLucideIcons.refreshCw,
                     size: kHeaderActionIconSize,
                   ),
-                  semanticsLabel: l10n.activityVoteDeckSuggestWord,
-                  onPress: _openSuggestWordFromDeck,
+                  onPress: _refresh,
                 ),
-              FHeaderAction(
-                icon: const Icon(
-                  FLucideIcons.refreshCw,
-                  size: kHeaderActionIconSize,
-                ),
-                onPress: _refresh,
-              ),
-              const NotificationHeaderAction(),
-            ],
+                const NotificationHeaderAction(),
+              ],
+            ),
           ),
-        ),
-        const ActionChipsRow(from: 'kontribusi'),
-        const Gap(8),
+        // Landscape: tile aksi pindah ke rail vertikal di kiri konten.
+        if (!landscape) ...[
+          const ActionChipsRow(from: 'kontribusi'),
+          const Gap(8),
+        ],
         Expanded(
           child: Padding(
             padding: _hPad,
@@ -122,6 +125,14 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
             ),
           ),
         ),
+      ],
+    );
+
+    if (!landscape) return content;
+    return Row(
+      children: [
+        const ActionChipsRail(from: 'kontribusi'),
+        Expanded(child: content),
       ],
     );
   }

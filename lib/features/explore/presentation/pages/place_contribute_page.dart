@@ -7,8 +7,6 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
-import 'package:sambasku_markdown/sambasku_markdown.dart';
-
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -53,6 +51,7 @@ class PlaceContributePage extends ConsumerStatefulWidget {
     required this.mode,
     this.slug,
     this.initialStep,
+    this.initialPoint,
   });
 
   final PlaceContributeMode mode;
@@ -60,6 +59,9 @@ class PlaceContributePage extends ConsumerStatefulWidget {
 
   /// Langkah awal mode edit (0-3). Draft tersimpan menimpa nilai ini.
   final int? initialStep;
+
+  /// Titik awal mode create (shortcut pegman); menimpa titik draft.
+  final LatLng? initialPoint;
 
   @override
   ConsumerState<PlaceContributePage> createState() =>
@@ -248,7 +250,16 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
       _step = step;
     }
     watchDraftControllers([_name, _slugCtrl, _desc, _hours, _contact]);
-    unawaited(loadLocalDraft());
+    final preset = widget.mode == PlaceContributeMode.create
+        ? widget.initialPoint
+        : null;
+    if (preset != null) _point = preset;
+    unawaited(
+      loadLocalDraft().then((_) {
+        // Draft lama boleh memuat titik lain; titik pilihan user menang.
+        if (preset != null && mounted) setState(() => _point = preset);
+      }),
+    );
     unawaited(
       AnalyticsService.instance.logWisataContributeOpen(mode: widget.mode.name),
     );
@@ -483,11 +494,8 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
 
   bool _stepOk() {
     if (_step == 0) {
-      if (_name.text.trim().isEmpty ||
-          stripMarkdownToPlainText(_desc.text).isEmpty) {
-        _validationError(
-          AppLocalizations.of(context).placeFormNameDescRequired,
-        );
+      if (_name.text.trim().isEmpty) {
+        _validationError(AppLocalizations.of(context).placeFormNameRequired);
         return false;
       }
       if (slugifyPlace(_name.text).isEmpty) {

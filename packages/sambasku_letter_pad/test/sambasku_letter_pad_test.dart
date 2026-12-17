@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +39,90 @@ void main() {
     expect(submits, 1);
   });
 
+  testWidgets('haptic fires on letter and submit, not when disabled', (
+    tester,
+  ) async {
+    final haptics = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics.add(call.arguments);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    Future<void> pump({required bool haptic}) => tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: (_) {},
+              onBackspace: () {},
+              onSubmit: () {},
+              submitLabel: 'Kirim',
+              haptic: haptic,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pump(haptic: true);
+    await tester.tap(find.text('A'));
+    await tester.tap(find.text('Kirim'));
+    await tester.pumpAndSettle();
+    expect(haptics, [
+      'HapticFeedbackType.lightImpact',
+      'HapticFeedbackType.lightImpact',
+    ]);
+
+    haptics.clear();
+    await pump(haptic: false);
+    await tester.tap(find.text('A'));
+    await tester.tap(find.text('Kirim'));
+    await tester.pumpAndSettle();
+    expect(haptics, isEmpty);
+  });
+
+  testWidgets('help button shows beside submit and fires onHelp', (
+    tester,
+  ) async {
+    var helps = 0;
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: (_) {},
+              onBackspace: () {},
+              onSubmit: () {},
+              submitLabel: 'Kirim',
+              helpLabel: 'Bantu',
+              onHelp: () => helps++,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Bantu'));
+    await tester.pumpAndSettle();
+    expect(helps, 1);
+    expect(find.text('Kirim'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('pad fits 360dp width without overflow', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -60,7 +145,9 @@ void main() {
     expect(find.text('P'), findsOneWidget);
   });
 
-  testWidgets('letter and backspace keys share equal box size', (tester) async {
+  testWidgets('letter and backspace hapus is 1.5x letter width, same height', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -92,7 +179,7 @@ void main() {
 
     expect(q.width, a.width);
     expect(a.width, z.width);
-    expect(z.width, hapus.width);
+    expect(hapus.width, closeTo(z.width * 1.5 + 2, 0.01));
     expect(q.height, a.height);
     expect(a.height, z.height);
     expect(z.height, hapus.height);

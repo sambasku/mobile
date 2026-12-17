@@ -8,6 +8,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
+import '../../../../core/widgets/scroll_hint.dart';
+import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../chat/presentation/providers/chat_unread_provider.dart';
 import '../../../contribution/contribution_router.dart';
@@ -47,90 +49,136 @@ class ActionChipsRow extends ConsumerWidget {
 
   static const _iconCariKata = 'assets/images/home_icons/cari_kata.svg';
   static const _iconTambahKata = 'assets/images/home_icons/tambah_kata.svg';
-  static const _iconRuangDiskusi =
-      'assets/images/home_icons/ruang_diskusi.svg';
+  static const _iconRuangDiskusi = 'assets/images/home_icons/ruang_diskusi.svg';
   static const _iconDicariWarga = 'assets/images/home_icons/dicari_warga.svg';
   static const _iconPeriksaKata = 'assets/images/home_icons/periksa_kata.svg';
   static const _iconTuturAdat = 'assets/images/home_icons/tutur_adat.svg';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final unread = ref.watch(chatUnreadProvider);
-    final items = <_ActionChip>[
-      _ActionChip(
-        icon: FLucideIcons.search,
-        iconAsset: _iconCariKata,
-        label: l10n.dictSearchChip,
-        semanticsLabel: l10n.dictSearchHint,
-        onPress: () {
-          // #296: jangan bawa query keepAlive / riwayat disk ke field baru.
-          ref.read(wordListProvider.notifier).clearSearchSession();
-          context.push('${DictionaryRouter.list.path}?focus=1');
-        },
-      ),
-      _ActionChip(
-        icon: FLucideIcons.plus,
-        iconAsset: _iconTambahKata,
-        label: l10n.dictProposeChip,
-        semanticsLabel: l10n.dictProposeWord,
-        onPress: () {
-          AnalyticsService.instance.log(
-            AnalyticsEvents.contributeStart,
-            params: {'from': from},
-          );
-          context.push(ContributionRouter.contribute.path);
-        },
-      ),
-      _ActionChip(
-        icon: FLucideIcons.messagesSquare,
-        iconAsset: _iconRuangDiskusi,
-        label: l10n.dictDiscussionChip,
-        semanticsLabel: unread.personal > 0
-            ? l10n.dictDiscussionMentionSemantics(unread.personal)
-            : unread.total > 0
-            ? l10n.dictDiscussionUnreadSemantics
-            : l10n.dictDiscussionSubtitle,
-        badgeCount: unread.personal,
-        showDot: unread.personal == 0 && unread.total > 0,
-        onPress: () {
-          // Tap = tandai terbaca; pesan baru berikutnya memunculkan badge lagi.
-          unawaited(ref.read(chatUnreadProvider.notifier).markAsRead());
-          context.push(DiscussionRouter.chat.path);
-        },
-      ),
-      _ActionChip(
-        icon: FLucideIcons.searchX,
-        iconAsset: _iconDicariWarga,
-        label: l10n.feedContributeSearchMiss,
-        onPress: () => context.push(SearchMissRouter.list.path),
-      ),
-      _ActionChip(
-        icon: FLucideIcons.clipboardCheck,
-        iconAsset: _iconPeriksaKata,
-        label: l10n.feedContributePeriksaKata,
-        onPress: () => context.push(PeriksaKataRouter.check.path),
-      ),
-      _ActionChip(
-        icon: FLucideIcons.scrollText,
-        iconAsset: _iconTuturAdat,
-        label: l10n.tuturAdatChip,
-        onPress: () => context.push(TuturAdatRouter.list.path),
-      ),
-    ];
+    final items = _actionItems(context, ref, from);
 
     return SizedBox(
       height: height,
-      child: ListView.separated(
-        key: const ValueKey('action_chips_row'),
-        scrollDirection: Axis.horizontal,
-        padding: padding,
-        itemCount: items.length,
-        separatorBuilder: (_, _) => const Gap(8),
-        itemBuilder: (context, i) => _ActionTile(item: items[i]),
+      child: ScrollHint(
+        child: ListView.separated(
+          key: const ValueKey('action_chips_row'),
+          scrollDirection: Axis.horizontal,
+          padding: padding,
+          itemCount: items.length,
+          separatorBuilder: (_, _) => const Gap(8),
+          itemBuilder: (context, i) => _ActionTile(item: items[i]),
+        ),
       ),
     );
   }
+}
+
+/// Landscape: tile aksi yang sama sebagai rail vertikal di sebelah sidebar,
+/// supaya tinggi layar tidak dimakan baris horizontal. Scroll hanya bila
+/// tidak muat.
+class ActionChipsRail extends ConsumerWidget {
+  const ActionChipsRail({super.key, this.from = 'home'});
+
+  /// Sumber analytics `contribute_start` (`home` / `kontribusi`).
+  final String from;
+
+  /// Lebar rail: kotak ikon 48 + gutter 12 kiri-kanan.
+  static const double width = ActionChipsRow._tileSize + 24;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final items = _actionItems(context, ref, from);
+    return FullHeightSideLine(
+      color: context.theme.colors.border,
+      child: SizedBox(
+        width: width,
+        child: ScrollHint(
+          child: ListView.separated(
+            key: const ValueKey('action_chips_rail'),
+            physics: const ClampingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const Gap(8),
+            itemBuilder: (context, i) => _ActionTile(item: items[i]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Item tile aksi: satu sumber untuk baris horizontal (portrait) dan rail
+/// vertikal (landscape).
+List<_ActionChip> _actionItems(
+  BuildContext context,
+  WidgetRef ref,
+  String from,
+) {
+  final l10n = AppLocalizations.of(context);
+  final unread = ref.watch(chatUnreadProvider);
+  final items = <_ActionChip>[
+    _ActionChip(
+      icon: FLucideIcons.search,
+      iconAsset: ActionChipsRow._iconCariKata,
+      label: l10n.dictSearchChip,
+      semanticsLabel: l10n.dictSearchHint,
+      onPress: () {
+        // #296: jangan bawa query keepAlive / riwayat disk ke field baru.
+        ref.read(wordListProvider.notifier).clearSearchSession();
+        context.push('${DictionaryRouter.list.path}?focus=1');
+      },
+    ),
+    _ActionChip(
+      icon: FLucideIcons.plus,
+      iconAsset: ActionChipsRow._iconTambahKata,
+      label: l10n.dictProposeChip,
+      semanticsLabel: l10n.dictProposeWord,
+      onPress: () {
+        AnalyticsService.instance.log(
+          AnalyticsEvents.contributeStart,
+          params: {'from': from},
+        );
+        context.push(ContributionRouter.contribute.path);
+      },
+    ),
+    _ActionChip(
+      icon: FLucideIcons.messagesSquare,
+      iconAsset: ActionChipsRow._iconRuangDiskusi,
+      label: l10n.dictDiscussionChip,
+      semanticsLabel: unread.personal > 0
+          ? l10n.dictDiscussionMentionSemantics(unread.personal)
+          : unread.total > 0
+          ? l10n.dictDiscussionUnreadSemantics
+          : l10n.dictDiscussionSubtitle,
+      badgeCount: unread.personal,
+      showDot: unread.personal == 0 && unread.total > 0,
+      onPress: () {
+        // Tap = tandai terbaca; pesan baru berikutnya memunculkan badge lagi.
+        unawaited(ref.read(chatUnreadProvider.notifier).markAsRead());
+        context.push(DiscussionRouter.chat.path);
+      },
+    ),
+    _ActionChip(
+      icon: FLucideIcons.searchX,
+      iconAsset: ActionChipsRow._iconDicariWarga,
+      label: l10n.feedContributeSearchMiss,
+      onPress: () => context.push(SearchMissRouter.list.path),
+    ),
+    _ActionChip(
+      icon: FLucideIcons.clipboardCheck,
+      iconAsset: ActionChipsRow._iconPeriksaKata,
+      label: l10n.feedContributePeriksaKata,
+      onPress: () => context.push(PeriksaKataRouter.check.path),
+    ),
+    _ActionChip(
+      icon: FLucideIcons.scrollText,
+      iconAsset: ActionChipsRow._iconTuturAdat,
+      label: l10n.tuturAdatChip,
+      onPress: () => context.push(TuturAdatRouter.list.path),
+    ),
+  ];
+  return items;
 }
 
 class _ActionChip {

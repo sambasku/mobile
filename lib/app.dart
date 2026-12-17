@@ -17,6 +17,7 @@ import 'core/i18n/app_locale.dart';
 import 'core/i18n/locale_controller.dart';
 import 'core/router/app_router.dart';
 import 'l10n/app_localizations.dart';
+import 'core/theme/button_styles_delta.dart';
 import 'core/theme/icon_button_shapes.dart';
 import 'core/theme/sambasku_scroll_behavior.dart';
 import 'core/theme/forui_palette_controller.dart';
@@ -53,6 +54,7 @@ class App extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
       ),
       iconButtonTheme: IconButtonThemeData(style: baseIconButtonStyle()),
+      textButtonTheme: TextButtonThemeData(style: baseTextButtonStyle()),
     );
   }
 
@@ -103,6 +105,8 @@ class App extends ConsumerWidget {
                 // Header lebih pendek dari default Forui (minHeight 62,
                 // padding atas 8 bawah 10): hemat ~12px vertikal per layar.
                 .copyWith(
+                  // Tombol ringkas ala Facebook small (mobile#411).
+                  buttonStyles: compactButtonStylesDelta(),
                   headerStyles: FVariantsDelta.delta([
                     FVariantOperation.all(
                       FHeaderStyleDelta.delta(

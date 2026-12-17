@@ -1276,6 +1276,14 @@
   "reportPantunLoginFirst": "Masuk dulu ya untuk melaporkan pantun",
   "searchMissTitle": "Dicari warga",
   "searchMissHint": "Pilih kata yang warga cari tapi belum ada, nanti form usulannya terbuka.",
+  "searchMissHeroSubtitle": "Kata-kata yang dicari warga tapi belum ada di kamus.",
+  "@searchMissHeroSubtitle": {
+    "description": "Subjudul hero halaman Dicari warga"
+  },
+  "searchMissHeroSemantics": "Ilustrasi anak bingung mencari kata di ponsel dan tidak ketemu",
+  "@searchMissHeroSemantics": {
+    "description": "Label semantics gambar hero halaman Dicari warga"
+  },
   "searchMissLoadFailed": "Gagal memuat daftar pencarian",
   "searchMissEmpty": "Belum ada kata yang dicari warga. Coba lagi dalam beberapa saat, atau usulkan kata baru dari menu di atas.",
   "searchMissDirectionIdToSbs": "Indonesia → Sambas",
@@ -1297,7 +1305,7 @@
   "voteDeckLoginPrompt": "Masuk dulu untuk menilai kata",
   "voteDeckLoginCta": "Masuk",
   "voteDeckHelper": "Bantu nilai agar arti kata lebih akurat",
-  "voteDeckRemaining": "sisa {count}{more}",
+  "voteDeckRemaining": "sisa\n{count}{more}",
   "voteDeckSubmitFailed": "Gagal menyimpan penilaian",
   "voteDeckSessionEnded": "Sesi berakhir. Silakan masuk kembali.",
   "voteDeckLoadFailed": "Gagal memuat antrean penilaian. Ketuk refresh di atas untuk coba lagi.",
@@ -2848,6 +2856,13 @@
   "feedCategoryJinye": "Jinye",
   "feedCategoryAnnouncement": "Pengumuman",
   "feedCategoryJoined": "Warga",
+  "feedCategoryForYou": "Rekomendasi",
+  "feedReasonViewed": "Lagi ramai dilihat",
+  "feedReasonCommented": "Lagi ramai dibahas",
+  "feedReasonGeneric": "Lagi ramai",
+  "feedReasonGoing": "Banyak yang mau datang",
+  "feedReasonReacted": "Banyak yang bereaksi",
+  "feedReasonSearched": "Lagi ramai dicari",
   "feedKindWord": "Kata",
   "feedKindComment": "Komentar",
   "feedKindVote": "Penilaian",
@@ -3055,6 +3070,7 @@
   "linkedAccountsAdded": "Berhasil ditambahkan ke akun terhubung.",
   "notificationTitle": "Notifikasi",
   "notificationLoginRequired": "Masuk dulu untuk melihat notifikasi",
+  "notificationBellUnreadSemantics": "Notifikasi, {count} belum dibaca",
   "notificationLoadFailed": "Gagal memuat notifikasi",
   "notificationEmpty": "Belum ada notifikasi",
   "notificationEmptyBody": "Status usulan yang sudah direview akan muncul di sini.",
@@ -3709,6 +3725,65 @@
   "@karyaKreatorFieldPick": {
     "description": "Tombol buka sheet bila belum pilih kreator"
   },
+  "karyaFormAlbum": "Album",
+  "@karyaFormAlbum": {
+    "description": "Label field album (musik) di form usul/edit karya (#496)"
+  },
+  "karyaFormAlbumPick": "Pilih album (opsional)",
+  "@karyaFormAlbumPick": {
+    "description": "Placeholder tile album bila belum dipilih"
+  },
+  "karyaAlbumSheetTitle": "Pilih album",
+  "@karyaAlbumSheetTitle": {
+    "description": "Judul bottom sheet pilih album musik"
+  },
+  "karyaAlbumSheetIntro": "Pilih dari album kreator yang terlibat, atau ketik judul baru.",
+  "@karyaAlbumSheetIntro": {
+    "description": "Intro sheet pilih album"
+  },
+  "karyaAlbumSheetHint": "Cari atau ketik judul album",
+  "@karyaAlbumSheetHint": {
+    "description": "Hint field cari/ketik di sheet album"
+  },
+  "karyaAlbumSheetEmpty": "Belum ada album dari kreator ini. Ketik judul untuk membuat album baru.",
+  "@karyaAlbumSheetEmpty": {
+    "description": "Empty state sheet album"
+  },
+  "karyaAlbumSheetError": "Gagal memuat album. Kamu tetap bisa mengetik judul baru.",
+  "@karyaAlbumSheetError": {
+    "description": "Error load saran album di sheet"
+  },
+  "karyaAlbumSheetUseNew": "Buat album \"{title}\"",
+  "@karyaAlbumSheetUseNew": {
+    "description": "CTA pakai teks ketikan sebagai album baru",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "karyaAlbumSheetClear": "Hapus album",
+  "@karyaAlbumSheetClear": {
+    "description": "Tombol kosongkan album di sheet"
+  },
+  "karyaMusicAlbumMeta": "Album {title}",
+  "@karyaMusicAlbumMeta": {
+    "description": "Bagian meta detail lagu: nama album",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "kreatorAlbumHeading": "Album: {title}",
+  "@kreatorAlbumHeading": {
+    "description": "Judul grup lagu per album di profil kreator",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "karyaKreatorFieldChange": "Ganti",
   "@karyaKreatorFieldChange": {
     "description": "Tombol buka sheet ulang untuk ganti kreator"
@@ -4097,6 +4172,66 @@
   "@tujumanPadBackspaceSemantics": {
     "description": "Semantics tombol backspace letter pad Tujuman"
   },
+  "tujumanHowToCta": "Cara main",
+  "@tujumanHowToCta": {
+    "description": "Tombol Cara main di samping Kirim tebakan (letter pad Tujuman)"
+  },
+  "tujumanHowToTitle": "Cara bermain",
+  "@tujumanHowToTitle": {
+    "description": "Judul bottom sheet cara bermain Tujuman"
+  },
+  "tujumanHowToStepClue": "Baca petunjuk, lalu tebak kata Melayu Sambas yang dimaksud.",
+  "@tujumanHowToStepClue": {
+    "description": "Langkah 1 cara bermain Tujuman"
+  },
+  "tujumanHowToStepTiles": "Jumlah petak sama dengan jumlah huruf jawaban.",
+  "@tujumanHowToStepTiles": {
+    "description": "Langkah 2 cara bermain Tujuman"
+  },
+  "tujumanHowToStepType": "Ketik huruf di pad, lalu tekan Kirim tebakan.",
+  "@tujumanHowToStepType": {
+    "description": "Langkah 3 cara bermain Tujuman"
+  },
+  "tujumanHowToStepLives": "Kamu punya 6 nyawa. Tebakan salah yang valid memakan 1 nyawa. Kata di luar kamus, panjang tidak cocok, atau tebakan ulang tidak memakan nyawa.",
+  "@tujumanHowToStepLives": {
+    "description": "Langkah 4 cara bermain Tujuman"
+  },
+  "tujumanHowToStepDaily": "Kata harian ganti tiap hari dan tiap pemain bisa dapat kata yang berbeda. Mode latihan tidak memengaruhi streak.",
+  "@tujumanHowToStepDaily": {
+    "description": "Langkah 5 cara bermain Tujuman"
+  },
+  "tujumanHowToColorsTitle": "Arti warna",
+  "@tujumanHowToColorsTitle": {
+    "description": "Judul bagian keterangan warna di sheet cara bermain Tujuman"
+  },
+  "tujumanHowToColorCorrect": "Hijau: huruf benar dan posisinya tepat.",
+  "@tujumanHowToColorCorrect": {
+    "description": "Keterangan petak hijau Tujuman"
+  },
+  "tujumanHowToColorPresent": "Kuning: huruf ada di kata, tapi posisinya belum tepat.",
+  "@tujumanHowToColorPresent": {
+    "description": "Keterangan petak kuning Tujuman"
+  },
+  "tujumanHowToColorAbsent": "Abu: huruf tidak ada di kata.",
+  "@tujumanHowToColorAbsent": {
+    "description": "Keterangan petak abu Tujuman"
+  },
+  "tujumanHowToPadNote": "Warna yang sama juga muncul di tombol pad.",
+  "@tujumanHowToPadNote": {
+    "description": "Catatan warna pad di sheet cara bermain Tujuman"
+  },
+  "tujumanHowToExampleTitle": "Contoh",
+  "@tujumanHowToExampleTitle": {
+    "description": "Judul contoh tebakan di sheet cara bermain Tujuman"
+  },
+  "tujumanHowToExampleCaption": "Jawaban BATU, tebakan BUKA.",
+  "@tujumanHowToExampleCaption": {
+    "description": "Keterangan contoh tebakan di sheet cara bermain Tujuman"
+  },
+  "tujumanHowToClose": "Mengerti",
+  "@tujumanHowToClose": {
+    "description": "Tombol tutup sheet cara bermain Tujuman"
+  },
   "tujumanGuessHint": "Tebak kata kamus",
   "@tujumanGuessHint": {
     "description": "Placeholder input tebakan"
@@ -4208,6 +4343,88 @@
   "tujumanShareFeedFailed": "Gagal membagikan ke linimasa. Coba lagi.",
   "@tujumanShareFeedFailed": {
     "description": "Sheet error bila share kemenangan Tujuman gagal tanpa pesan API"
+  },
+  "tujumanShareSheetTitle": "Bagikan kemenanganmu",
+  "@tujumanShareSheetTitle": {
+    "description": "Judul bottom sheet pilihan tujuan share Tujuman"
+  },
+  "tujumanShareTargetLinimasaSubtitle": "Tampil di beranda dan profilmu, orang lain bisa berkomentar",
+  "@tujumanShareTargetLinimasaSubtitle": {
+    "description": "Subjudul opsi Linimasa di sheet share Tujuman"
+  },
+  "tujumanShareTargetJinye": "Jinye",
+  "@tujumanShareTargetJinye": {
+    "description": "Opsi share Tujuman jadi status Jinye"
+  },
+  "tujumanShareTargetJinyeSubtitle": "Jadi status Jinye berisi gambar tebakanmu",
+  "@tujumanShareTargetJinyeSubtitle": {
+    "description": "Subjudul opsi Jinye di sheet share Tujuman"
+  },
+  "tujumanShareTargetSystem": "Bagikan ke aplikasi lain",
+  "@tujumanShareTargetSystem": {
+    "description": "Opsi share Tujuman lewat share sheet sistem"
+  },
+  "tujumanShareTargetSystemSubtitle": "Kirim teks emoji lewat WhatsApp dan aplikasi lain",
+  "@tujumanShareTargetSystemSubtitle": {
+    "description": "Subjudul opsi share sistem Tujuman"
+  },
+  "tujumanShareConfirmLinimasaTitle": "Bagikan ke linimasa?",
+  "@tujumanShareConfirmLinimasaTitle": {
+    "description": "Judul konfirmasi share Tujuman ke linimasa"
+  },
+  "tujumanShareConfirmLinimasaBody": "Gambar tebakanmu tampil publik di linimasa dan profilmu. Satu puzzle hanya sekali.",
+  "@tujumanShareConfirmLinimasaBody": {
+    "description": "Isi konfirmasi share Tujuman ke linimasa"
+  },
+  "tujumanShareConfirmJinyeTitle": "Bagikan ke Jinye?",
+  "@tujumanShareConfirmJinyeTitle": {
+    "description": "Judul konfirmasi share Tujuman ke Jinye"
+  },
+  "tujumanShareConfirmJinyeBody": "Gambar tebakanmu jadi status Jinye yang bisa dilihat semua orang. Jinye dibatasi per jam.",
+  "@tujumanShareConfirmJinyeBody": {
+    "description": "Isi konfirmasi share Tujuman ke Jinye"
+  },
+  "tujumanShareConfirmSend": "Bagikan",
+  "@tujumanShareConfirmSend": {
+    "description": "Tombol kirim di konfirmasi share Tujuman"
+  },
+  "tujumanShareJinyeDone": "Sudah jadi Jinye",
+  "@tujumanShareJinyeDone": {
+    "description": "Toast setelah share Tujuman jadi Jinye"
+  },
+  "tujumanShareJinyeFailed": "Gagal membagikan ke Jinye. Coba lagi.",
+  "@tujumanShareJinyeFailed": {
+    "description": "Sheet error share Tujuman ke Jinye gagal"
+  },
+  "tujumanShareJinyeCaptionDaily": "Menyelesaikan Tujuman harian dalam {tries} tebakan",
+  "@tujumanShareJinyeCaptionDaily": {
+    "description": "Caption Jinye hasil share Tujuman harian",
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "tujumanShareJinyeCaptionPractice": "Menyelesaikan latihan Tujuman dalam {tries} tebakan",
+  "@tujumanShareJinyeCaptionPractice": {
+    "description": "Caption Jinye hasil share Tujuman latihan",
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "tujumanShareDetailTitle": "Tujuman",
+  "@tujumanShareDetailTitle": {
+    "description": "Judul header detail share Tujuman"
+  },
+  "tujumanShareDetailPlay": "Main Tujuman",
+  "@tujumanShareDetailPlay": {
+    "description": "CTA dari detail share ke game Tujuman"
+  },
+  "tujumanShareDetailNotFound": "Share Tujuman ini sudah tidak tersedia.",
+  "@tujumanShareDetailNotFound": {
+    "description": "Pesan detail share Tujuman tidak ditemukan"
   },
   "tujumanPractice": "Latihan",
   "@tujumanPractice": {
@@ -4448,10 +4665,10 @@
   "mdEditorHint": "Tulis Markdown di sini. Pakai toolbar untuk format, tautan, dan gambar.",
   "mdEditorUndo": "Urungkan",
   "mdEditorRedo": "Ulangi",
-  "mdEditorExitConfirmTitle": "Simpan perubahan dulu?",
-  "mdEditorExitConfirmBody": "Kalau keluar sekarang, perubahan baru tidak ikut tersimpan.",
-  "mdEditorExitSave": "Simpan dan keluar",
-  "mdEditorExitDiscard": "Keluar tanpa simpan",
+  "mdEditorExitConfirmTitle": "Keluar dari editor?",
+  "mdEditorExitConfirmBody": "Isi yang kamu tulis disimpan sebagai draf.",
+  "mdEditorExitSave": "Keluar dan simpan draf",
+  "mdEditorExitStay": "Tetap di editor",
   "exploreCategoryKomunitas": "Komunitas",
   "exploreCategoryKomunitasSubtitle": "Grup warga dan kegiatan bersama",
   "exploreCategoryBejelujor": "Bejelujor",
@@ -4459,7 +4676,7 @@
   "exploreCategoryDataStatistik": "Data & Statistik",
   "exploreCategoryDataStatistikSubtitle": "Angka dan data tiap kecamatan",
   "exploreCategoryBekesah": "Bekesah",
-  "exploreCategoryBekesahSubtitle": "Legenda dan kisah di Sambas",
+  "exploreCategoryBekesahSubtitle": "Berbagi cerita sesama warga",
   "bejelujorHubTitle": "Bejelujor",
   "bejelujorHeroSemantics": "Ilustrasi keluarga mencatat silsilah di rumah Melayu",
   "bejelujorEmptyTrees": "Belum ada silsilah. Buat yang pertama ya.",
@@ -4893,6 +5110,8 @@
   "bejelujorMembersAlreadyOwner": "Kamu sudah pemilik silsilah ini.",
   "bejelujorSyncSyncing": "Menyinkronkan",
   "bejelujorSyncPending": "{count} perubahan belum terkirim",
+  "bejelujorTreeAccessLost": "Kamu sudah tidak punya akses ke silsilah ini.",
+  "bejelujorSyncNowAction": "Sinkronkan sekarang",
   "bejelujorSyncTapHint": "Ketuk untuk kirim perubahan ke server",
   "bejelujorSyncErrorGeneric": "Gagal menyinkronkan silsilah. Coba lagi nanti ya.",
   "@bejelujorSyncPending": {
@@ -5294,12 +5513,18 @@
   "regionKecamatanTitle": "Kecamatan {name}",
   "regionDesaTitle": "Desa {name}",
   "regionVillageCount": "{count} desa",
-  "regionDesaComingSoon": "Profil desa ini sedang kami siapkan. Nanti kamu bisa lihat info lengkapnya di sini ya.",
+  "regionVillageListHeader": "{count} Desa",
+  "regionDesaComingSoon": "Tim kami sedang menyiapkan konten desa agar menjadi sumber info yang lebih lengkap buat kamu.",
   "regionKecamatanComingSoon": "Tim kami sedang menyiapkan konten kecamatan agar menjadi sumber info yang lebih lengkap buat kamu.",
   "regionAgendaDesa": "Agenda di Desa {name}",
   "regionTabProfil": "Profil",
+  "regionTabDesa": "Desa",
+  "regionVillageEmpty": "Belum ada data desa untuk kecamatan ini.",
+  "regionVillageItemSemantics": "Buka detail desa {name}",
   "regionTabStatistik": "Data & statistik",
   "regionStatisticEmpty": "Belum ada statistik aktif untuk wilayah ini.",
+  "regionStatisticSearchHint": "Cari statistik",
+  "regionStatisticSearchEmpty": "Tidak ada statistik yang cocok. Coba kata kunci lain ya.",
   "regionStatisticLoadError": "Statistik gagal dimuat. Coba buka lagi nanti ya.",
   "regionStatisticLoadErrorTitle": "Gagal memuat statistik",
   "regionStatisticUnavailable": "Statistik ini sedang tidak bisa ditampilkan.",
@@ -5550,7 +5775,7 @@
   "culinaryFormSentBody": "Admin akan meninjau dulu. Terima kasih sudah bantu lengkapi data kuliner Sambas.",
   "placeFormTitleCreate": "Usulkan wisata",
   "placeFormPickType": "Pilih kategori wisata",
-  "placeFormNameDescRequired": "Nama dan deskripsi wajib diisi.",
+  "placeFormNameRequired": "Nama wajib diisi.",
   "placeFormEditPlaceMissing": "Data tempat belum termuat. Tutup lalu buka usulan perubahan lagi.",
   "@placeFormEditPlaceMissing": {
     "description": "Error saat submit suntingan wisata tanpa place_id (katalog/detail belum siap)"
@@ -5568,7 +5793,7 @@
   "placeFormCategory": "Kategori",
   "placeFormPickCategory": "Pilih kategori",
   "placeFormDescription": "Deskripsi",
-  "placeFormDescriptionHint": "Ceritakan tempat ini",
+  "placeFormDescriptionHint": "Opsional - ceritakan tempat ini",
   "placeFormMapHint": "Ketuk peta untuk memilih koordinat. Opsional.",
   "placeFormContactHint": "Nomor, email, atau catatan",
   "placeFormHoursHint": "Opsional",
@@ -5590,6 +5815,8 @@
   "wilayahToggleBordersShow": "Tampilkan batas kecamatan",
   "wilayahToggleWisataHide": "Sembunyikan pin wisata",
   "wilayahToggleWisataShow": "Tampilkan pin wisata",
+  "wilayahToggleUsahaHide": "Sembunyikan pin usaha",
+  "wilayahToggleUsahaShow": "Tampilkan pin usaha",
   "wilayahSearchVillageHint": "Cari desa...",
   "wilayahDesaCount": "{count} desa",
   "wilayahWisataCount": "{count} wisata",
@@ -5607,6 +5834,9 @@
   "wilayahSearchVillageCta": "Cari desa",
   "wilayahSeeArea": "Lihat area",
   "wilayahKecamatanProfile": "Profil Kecamatan",
+  "wilayahBackToKecamatan": "Kembali ke kecamatan",
+  "wilayahDesaProfile": "Profil Desa",
+  "wilayahDesaInKecamatan": "Kec. {name}",
   "wilayahScrollDown": "Gulir ke bawah",
   "exploreUploadImageFailed": "Unggah foto gagal",
   "exploreSubmitFailed": "Gagal mengirim. Coba lagi ya.",
@@ -5617,7 +5847,7 @@
   "contributeCheckFieldsTitle": "Periksa kembali isian yang ditandai merah",
   "contributeSubmitting": "Mengirim...",
   "contributeSubmitCta": "Kirim Usulan",
-  "contributeSentPending": "Katanya langsung tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.",
+  "contributeSentPending": "Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.",
   "contributeSentGuest": "Dikirim sebagai tamu. Katanya sudah tayang, menunggu pengecekan warga.",
   "contributeBulkTitle": "Usulkan banyak sekaligus",
   "contributeBulkSubtitle": "Isi beberapa kata dan terjemahan dalam satu layar",
@@ -5779,7 +6009,7 @@
   "contributeBulkResendPending": "Kirim ulang yang belum terkirim",
   "contributeBulkSendAll": "Kirim semua",
   "contributeBulkHeader": "Usulkan banyak",
-  "contributeBulkSentPending": "Tiap kata langsung tayang dengan label Menunggu pengecekan.",
+  "contributeBulkSentPending": "Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.",
   "contributeBulkSentGuest": "Dikirim sebagai tamu. Kata sudah tayang, menunggu pengecekan warga.",
   "contributeBulkMaxRowsHint": "Maksimal {max} kata. Isi kata Sambas dan terjemahan Indonesia.",
   "@contributeBulkMaxRowsHint": {
@@ -6965,6 +7195,14 @@
   "@permainanTitle": {},
   "permainanComingSoon": "Segera",
   "@permainanComingSoon": {},
+  "permainanHeroSubtitle": "Asah kosakata Melayu Sambas lewat tebak kata dan teka-teki.",
+  "@permainanHeroSubtitle": {
+    "description": "Subjudul hero hub Permainan"
+  },
+  "permainanHeroSemantics": "Ilustrasi dua anak bermain puzzle kata di kampung Sambas",
+  "@permainanHeroSemantics": {
+    "description": "Label semantics gambar hero hub Permainan"
+  },
   "pantunReplyLoginRequired": "Login dulu ya sebelum membalas pantun.",
   "@pantunReplyLoginRequired": {},
   "pantunDeleteConfirmTitle": "Hapus pantun?",
@@ -8614,7 +8852,6 @@
   "@chatMessageCopied": {
     "description": "Toast setelah teks pesan chat disalin"
   },
-
   "chatReactionLoginFirst": "Masuk dulu untuk bereaksi",
   "@chatReactionLoginFirst": {
     "description": "Toast guest saat react di chat publik"
@@ -8622,7 +8859,8 @@
   "chatReactionFailed": "Reaksi belum tersimpan, coba lagi",
   "@chatReactionFailed": {
     "description": "Toast gagal PUT/DELETE reaksi chat"
-  },  "chatConnectionFailed": "Koneksi terputus. Coba lagi ya.",
+  },
+  "chatConnectionFailed": "Koneksi terputus. Coba lagi ya.",
   "chatServerTimeout": "Server lambat merespons. Coba lagi ya.",
   "settingsGroupExperiments": "Eksperimen",
   "settingsVoiceRoomOptIn": "Voice room",
@@ -9535,9 +9773,9 @@
   "@feedKindTujuman": {
     "description": "Label jenis aktivitas share kemenangan Tujuman"
   },
-  "feedCtaPlayTujuman": "Main Tujuman",
+  "feedCtaPlayTujuman": "Lihat Tujuman",
   "@feedCtaPlayTujuman": {
-    "description": "CTA tile feed untuk membuka Tujuman"
+    "description": "CTA tile feed untuk membuka detail share Tujuman (#488)"
   },
   "feedKindBejelujor": "Silsilah",
   "@feedKindBejelujor": {
@@ -10033,5 +10271,88 @@
   "bejelujorRemoteChangesReload": "Muat ulang",
   "@bejelujorRemoteChangesReload": {
     "description": "CTA banner remote changes: pull+flush."
+  },
+  "shellMoreActions": "Aksi lainnya",
+  "@shellMoreActions": {
+    "description": "Semantics tombol titik tiga di header sidebar landscape; buka menu aksi tab (tema, notifikasi, refresh, dll)"
+  },
+  "shellActionRefresh": "Muat ulang",
+  "shellActionThemeToLight": "Mode terang",
+  "shellActionThemeToDark": "Mode gelap",
+  "exploreStreetViewTooltip": "Seret ke peta untuk Street View",
+  "@exploreStreetViewTooltip": {
+    "description": "Tooltip tombol pegman di peta wilayah"
+  },
+  "exploreStreetViewHint": "Tahan lalu seret ke jalan di peta, lepas untuk buka Street View.",
+  "@exploreStreetViewHint": {
+    "description": "Toast saat tombol pegman cuma di-tap"
+  },
+  "exploreStreetViewSheetTitle": "Lihat sekitar",
+  "@exploreStreetViewSheetTitle": {
+    "description": "Judul bottom sheet setelah pegman dilepas"
+  },
+  "exploreStreetViewMapsLabel": "Google Maps",
+  "@exploreStreetViewMapsLabel": {
+    "description": "Judul baris Street View, Maps, dan Rute di sheet pegman"
+  },
+  "exploreStreetViewOpen": "Street View",
+  "@exploreStreetViewOpen": {
+    "description": "Tombol buka Street View. Judul baris sudah menyebut Google Maps."
+  },
+  "exploreStreetViewOpenMap": "Maps",
+  "@exploreStreetViewOpenMap": {
+    "description": "Tombol buka titik di peta Google Maps, bukan panorama"
+  },
+  "exploreStreetViewOpenRoute": "Rute",
+  "@exploreStreetViewOpenRoute": {
+    "description": "Tombol buka petunjuk arah Google Maps ke titik terpilih"
+  },
+  "exploreStreetViewProposeLabel": "Usulkan dari titik ini",
+  "@exploreStreetViewProposeLabel": {
+    "description": "Label grup aksi usul di sheet titik pegman"
+  },
+  "exploreStreetViewProposePlace": "Wisata",
+  "@exploreStreetViewProposePlace": {
+    "description": "Tombol usul wisata di sheet titik pegman. Label pendek, sama menu Eksplorasi."
+  },
+  "exploreStreetViewProposeUsaha": "Usaha",
+  "@exploreStreetViewProposeUsaha": {
+    "description": "Tombol usul usaha di sheet titik pegman. Label pendek, sama menu Eksplorasi."
+  },
+  "exploreStreetViewOsmCredit": "Data jalan: (c) kontributor OpenStreetMap",
+  "@exploreStreetViewOsmCredit": {
+    "description": "Atribusi ODbL data jalan bundel untuk snap Street View"
+  },
+  "exploreStreetViewLoadFailed": "Data jalan gagal dimuat. Coba lagi sebentar.",
+  "@exploreStreetViewLoadFailed": {
+    "description": "Toast data jalan bundel gagal dibaca"
+  },
+  "exploreStreetViewOpenFailed": "Google Maps tidak bisa dibuka. Coba lagi nanti.",
+  "@exploreStreetViewOpenFailed": {
+    "description": "Toast launch Google Maps gagal"
+  },
+  "exploreStreetViewSheetBody": "Street View dibuka di jalan terdekat, sekitar {meters} m dari titik ini.",
+  "@exploreStreetViewSheetBody": {
+    "description": "Isi bottom sheet konfirmasi Street View; meters = jarak snap ke jalan dalam meter",
+    "placeholders": {
+      "meters": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "exploreStreetViewSheetFarBody": "Lokasi ini berjarak sekitar {meters} m dari jalan terdekat.",
+  "@exploreStreetViewSheetFarBody": {
+    "description": "Isi bottom sheet Street View saat titik lepas jauh dari jalan (mis. area wisata); meters = jarak ke jalan terdekat",
+    "placeholders": {
+      "meters": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "wilayahDesaBoundaryLoading": "Memuat batas desa",
+  "@wilayahDesaBoundaryLoading": {
+    "description": "Badge dengan spinner di peta Wilayah saat batas desa kecamatan terpilih sedang dimuat"
   }
 }

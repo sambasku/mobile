@@ -7,6 +7,8 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../haptics/app_haptics.dart';
+import '../widgets/shell_orientation.dart';
+import 'shell_sidebar.dart';
 import '../../features/about/about_router.dart';
 import '../../features/achievement/achievement_router.dart';
 import '../../features/activity/presentation/pages/activity_page.dart';
@@ -428,6 +430,51 @@ class _HomeShell extends ConsumerWidget {
         unawaited(showLegalConsentSheet(context, ref));
       });
     }
+    void onSelect(int index) {
+      if (index != navigationShell.currentIndex) {
+        AppHaptics.selection();
+      }
+      // IndexedStack menyimpan fokus search → keyboard ikut "nempel"
+      // saat ganti tab / setelah hot reload. Unfocus dulu.
+      FocusManager.instance.primaryFocus?.unfocus();
+      // Tamu ketuk Profil → login. AsyncLoading ≠ tamu: tunggu
+      // hydrate / gate di _openProfileBranch (#301).
+      if (index == 4) {
+        final async = ref.read(authStatusProvider);
+        if (async case AsyncData(:final value) when value.isAuth) {
+          navigationShell.goBranch(4);
+          return;
+        }
+        unawaited(_openProfileBranch(context, ref, navigationShell));
+        return;
+      }
+      final openingHome = index == 0 && navigationShell.currentIndex != 0;
+      navigationShell.goBranch(index);
+      if (openingHome) {
+        // keepAlive + IndexedStack tidak membangun ulang Home, jadi
+        // kata yang baru disetujui tetap tersembunyi sampai di-refresh.
+        // WOTD TIDAK di-invalidate: pilihan harian deterministik per
+        // tanggal WIB + server kirim Cache-Control, invalidate cuma
+        // membuang keepAlive tanpa hasil berbeda.
+        ref.read(latestWordsProvider.notifier).load();
+      }
+    }
+
+    final tabs = <({Widget icon, String label})>[
+      (icon: const Icon(FLucideIcons.house), label: l10n.navHome),
+      (icon: const Icon(FLucideIcons.compass), label: l10n.navExplore),
+      (icon: const Icon(FLucideIcons.layoutGrid), label: l10n.navBaleho),
+      (icon: const Icon(FLucideIcons.circlePlus), label: l10n.navContribute),
+      (
+        icon: pendingReview
+            ? const _ProfileNavIcon(showDot: true)
+            : const Icon(FLucideIcons.userRound),
+        label: l10n.navProfile,
+      ),
+    ];
+    // Landscape (tablet / HP miring): nav pindah ke sidebar kiri (#373).
+    final isLandscape = isLandscapeOf(context);
+
     // resizeToAvoidBottomInset false: keyboard tidak dorong bottom nav
     // (nested scaffold + inset = overflow / "geser drawer")
     // footerDecoration dikosongkan - FBottomNavigationBar sudah punya top border
@@ -448,63 +495,26 @@ class _HomeShell extends ConsumerWidget {
           scaffoldStyle: .delta(
             footerDecoration: .value(const BoxDecoration()),
           ),
-          footer: FBottomNavigationBar(
-            index: navigationShell.currentIndex,
-            onChange: (index) {
-              if (index != navigationShell.currentIndex) {
-                AppHaptics.selection();
-              }
-              // IndexedStack menyimpan fokus search → keyboard ikut "nempel"
-              // saat ganti tab / setelah hot reload. Unfocus dulu.
-              FocusManager.instance.primaryFocus?.unfocus();
-              // Tamu ketuk Profil → login. AsyncLoading ≠ tamu: tunggu
-              // hydrate / gate di _openProfileBranch (#301).
-              if (index == 4) {
-                final async = ref.read(authStatusProvider);
-                if (async case AsyncData(:final value) when value.isAuth) {
-                  navigationShell.goBranch(4);
-                  return;
-                }
-                unawaited(_openProfileBranch(context, ref, navigationShell));
-                return;
-              }
-              final openingHome =
-                  index == 0 && navigationShell.currentIndex != 0;
-              navigationShell.goBranch(index);
-              if (openingHome) {
-                // keepAlive + IndexedStack tidak membangun ulang Home, jadi
-                // kata yang baru disetujui tetap tersembunyi sampai di-refresh.
-                // WOTD TIDAK di-invalidate: pilihan harian deterministik per
-                // tanggal WIB + server kirim Cache-Control, invalidate cuma
-                // membuang keepAlive tanpa hasil berbeda.
-                ref.read(latestWordsProvider.notifier).load();
-              }
-            },
-            children: [
-              FBottomNavigationBarItem(
-                icon: const Icon(FLucideIcons.house),
-                label: Text(l10n.navHome),
-              ),
-              FBottomNavigationBarItem(
-                icon: const Icon(FLucideIcons.compass),
-                label: Text(l10n.navExplore),
-              ),
-              FBottomNavigationBarItem(
-                icon: const Icon(FLucideIcons.layoutGrid),
-                label: Text(l10n.navBaleho),
-              ),
-              FBottomNavigationBarItem(
-                icon: const Icon(FLucideIcons.circlePlus),
-                label: Text(l10n.navContribute),
-              ),
-              FBottomNavigationBarItem(
-                icon: pendingReview
-                    ? const _ProfileNavIcon(showDot: true)
-                    : const Icon(FLucideIcons.userRound),
-                label: Text(l10n.navProfile),
-              ),
-            ],
-          ),
+          sidebar: isLandscape
+              ? ShellSidebar(
+                  currentIndex: navigationShell.currentIndex,
+                  tabs: tabs,
+                  onSelect: onSelect,
+                )
+              : null,
+          footer: isLandscape
+              ? null
+              : FBottomNavigationBar(
+                  index: navigationShell.currentIndex,
+                  onChange: onSelect,
+                  children: [
+                    for (final tab in tabs)
+                      FBottomNavigationBarItem(
+                        icon: tab.icon,
+                        label: Text(tab.label),
+                      ),
+                  ],
+                ),
           child: Builder(
             builder: (context) {
               final onChatTab =
@@ -512,7 +522,17 @@ class _HomeShell extends ConsumerWidget {
                   DiscussionRouter.chat.path;
               return Stack(
                 children: [
-                  navigationShell,
+                  // Landscape: header halaman hilang (pindah ke sidebar), jadi
+                  // konten sendiri yang jaga inset status bar / notch kanan /
+                  // gesture bar. Profil full-bleed (cover) urus inset atasnya.
+                  if (isLandscape)
+                    SafeArea(
+                      left: false,
+                      top: navigationShell.currentIndex != 4,
+                      child: navigationShell,
+                    )
+                  else
+                    navigationShell,
                   if (voiceConnected && !onChatTab)
                     const Positioned(
                       left: 12,

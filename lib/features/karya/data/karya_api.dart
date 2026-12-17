@@ -152,6 +152,7 @@ class KaryaApi {
       credits: _credits(raw['credits']),
       excerpts: _excerpts(raw['excerpts']),
       musicReleaseType: raw['music_release_type'] as String?,
+      musicAlbumTitle: raw['music_album_title'] as String?,
       musicDurationMs: (raw['music_duration_ms'] as num?)?.toInt(),
       musicIsCover: raw['music_is_cover'] == true,
       filmType: raw['film_type'] as String?,
@@ -230,6 +231,7 @@ class KaryaApi {
                     kind: '${row['kind']}',
                     year: (row['year'] as num?)?.toInt(),
                     role: '${row['role'] ?? ''}',
+                    musicAlbumTitle: row['music_album_title'] as String?,
                   ),
                 )
                 .where((k) => k.slug.isNotEmpty && k.title.isNotEmpty)
@@ -392,10 +394,12 @@ Map<String, dynamic> karyaPayloadWire({
   String? coverUrl,
   String? filmType,
   String? bookType,
+  String? musicAlbumTitle,
   List<ContentRelatedLink>? related,
 }) {
   final filmTypeWire = (filmType ?? '').trim();
   final bookTypeWire = (bookType ?? '').trim();
+  final albumWire = (musicAlbumTitle ?? '').trim();
   return {
     'title': title,
     'kind': kind,
@@ -416,6 +420,9 @@ Map<String, dynamic> karyaPayloadWire({
         : null),
     'access_links': ?(accessLinks.isNotEmpty ? accessLinks : null),
     'cover_url': ?(coverUrl != null && coverUrl.isNotEmpty ? coverUrl : null),
+    // Musik: kirim null eksplisit saat dikosongkan (edit = hapus album).
+    if (kind == 'music')
+      'music_album_title': albumWire.isEmpty ? null : albumWire,
     'film_type': ?(kind == 'film' && filmTypeWire.isNotEmpty
         ? filmTypeWire
         : null),

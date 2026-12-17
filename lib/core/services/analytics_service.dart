@@ -19,9 +19,14 @@ abstract final class AnalyticsEvents {
   static const exploreCategoryTap = 'explore_category_tap';
   static const mapOpen = 'map_open';
   static const mapFallbackShown = 'map_fallback_shown';
+  static const mapBasemapChange = 'map_basemap_change';
+  static const streetviewDrop = 'streetview_drop';
+  static const streetviewOpen = 'streetview_open';
+  static const streetviewPropose = 'streetview_propose';
   static const wilayahKecDetailOpen = 'wilayah_kec_detail_open';
   static const wilayahDesaDetailOpen = 'wilayah_desa_detail_open';
   static const wilayahDesaSelect = 'wilayah_desa_select';
+  static const wilayahDesaDeselect = 'wilayah_desa_deselect';
   static const wilayahKecSelect = 'wilayah_kec_select';
   static const voteCast = 'vote_cast';
   static const voteDeckView = 'vote_deck_view';
@@ -37,14 +42,27 @@ abstract final class AnalyticsEvents {
   static const searchMissListOpen = 'search_miss_list_open';
   /// #193: pengguna ganti chip kategori feed beranda.
   static const feedFilter = 'feed_filter';
+
+  /// #472: tap item chip Rekomendasi (param `reason`, `kind`).
+  static const fypItemTap = 'fyp_item_tap';
   /// Pengguna ganti chip Desa/Wisata/Usaha/Acara di sheet Wilayah.
   static const wilayahSheetTab = 'wilayah_sheet_tab';
   /// Toggle garis batas kecamatan di peta Wilayah.
   static const wilayahBordersToggle = 'wilayah_borders_toggle';
   /// Toggle pin wisata di peta Wilayah.
   static const wilayahWisataToggle = 'wilayah_wisata_toggle';
+
+  /// Toggle pin usaha di peta Wilayah.
+  static const wilayahUsahaToggle = 'wilayah_usaha_toggle';
+
+  /// Chip Desa di profil kecamatan dibuka (daftar desa).
+  static const wilayahVillageTabOpen = 'wilayah_village_tab_open';
+  /// Tap baris desa di chip Desa kecamatan -> detail desa.
+  static const wilayahVillageItemTap = 'wilayah_village_item_tap';
   /// Chip Statistik di profil kecamatan (list master enabled).
   static const wilayahStatisticTabOpen = 'wilayah_statistic_tab_open';
+  /// Cari di tab Statistik (server-side, setelah debounce; tanpa teks query).
+  static const wilayahStatisticSearch = 'wilayah_statistic_search';
   /// Tap item di list statistik → push halaman chart.
   static const wilayahStatisticItemTap = 'wilayah_statistic_item_tap';
   /// Chart statistik tampil setelah join ke kecamatan.
@@ -133,7 +151,11 @@ static const localeChosen = 'locale_chosen';
   static const tujumanLose = 'tujuman_lose';
   static const tujumanShare = 'tujuman_share';
   static const tujumanFeedShare = 'tujuman_feed_share';
+  static const tujumanShareSheetOpen = 'tujuman_share_sheet_open';
+  static const tujumanShareConfirm = 'tujuman_share_confirm';
+  static const tujumanShareDetailOpen = 'tujuman_share_detail_open';
   static const tujumanClueOpen = 'tujuman_clue_open';
+  static const tujumanHowToOpen = 'tujuman_howto_open';
 
   static const pantunDelete = 'pantun_delete';
 
@@ -190,6 +212,7 @@ static const localeChosen = 'locale_chosen';
   static const karyaListOpen = 'karya_list_open';
   static const karyaContributeOpen = 'karya_contribute_open';
   static const karyaContributeSubmit = 'karya_contribute_submit';
+  static const karyaAlbumPick = 'karya_album_pick';
   static const karyaCoverCtaTap = 'karya_cover_cta_tap';
   static const usulanKaryaOpen = 'usulan_karya_open';
 
@@ -214,10 +237,13 @@ static const localeChosen = 'locale_chosen';
   static const commentUnreact = 'comment_unreact';
   /// Komentar dikirim dari footer circle viewer (bukan sheet detail).
   static const jinyeCircleCommentSubmit = 'jinye_circle_comment_submit';
+  /// Tap penonton di sheet "Yang melihat" -> buka profil publik.
+  static const jinyeViewerProfileOpen = 'jinye_viewer_profile_open';
   static const jinyeMute = 'jinye_mute';
   static const jinyeUnmute = 'jinye_unmute';
 
   static const discussionView = 'discussion_view';
+  static const discussionRepliesOpen = 'discussion_replies_open';
   static const discussionCreateOpen = 'discussion_create_open';
   static const discussionCreateSubmit = 'discussion_create_submit';
 
@@ -368,6 +394,9 @@ class AnalyticsService {
         params: {'guest': guest ? 1 : 0, 'error_code': ?errorCode},
       );
 
+  Future<void> logFypItemTap({required String reason, required String kind}) =>
+      log(AnalyticsEvents.fypItemTap, params: {'reason': reason, 'kind': kind});
+
   Future<void> logExploreCategoryTap({
     required String categoryId,
     required bool comingSoon,
@@ -385,6 +414,14 @@ class AnalyticsService {
   Future<void> logWilayahDesaSelect({required String desaId}) =>
       log(AnalyticsEvents.wilayahDesaSelect, params: {'desa_id': desaId});
 
+  Future<void> logWilayahDesaDeselect({
+    required String desaId,
+    required String source,
+  }) => log(
+    AnalyticsEvents.wilayahDesaDeselect,
+    params: {'desa_id': desaId, 'source': source},
+  );
+
   Future<void> logWilayahKecSelect({required String kecId}) =>
       log(AnalyticsEvents.wilayahKecSelect, params: {'kec_id': kecId});
 
@@ -397,12 +434,44 @@ class AnalyticsService {
   Future<void> logWilayahWisataToggle({required bool show}) =>
       log(AnalyticsEvents.wilayahWisataToggle, params: {'show': show ? 1 : 0});
 
+  Future<void> logWilayahUsahaToggle({required bool show}) =>
+      log(AnalyticsEvents.wilayahUsahaToggle, params: {'show': show ? 1 : 0});
+
+  Future<void> logWilayahVillageTabOpen({
+    required String kecSlug,
+    required int count,
+  }) => log(
+    AnalyticsEvents.wilayahVillageTabOpen,
+    params: {'kec_slug': kecSlug, 'count': count},
+  );
+
+  Future<void> logWilayahVillageItemTap({
+    required String kecSlug,
+    required String desaCode,
+  }) => log(
+    AnalyticsEvents.wilayahVillageItemTap,
+    params: {'kec_slug': kecSlug, 'desa_code': desaCode},
+  );
+
   Future<void> logWilayahStatisticTabOpen({
     required String kecSlug,
     required int count,
   }) => log(
     AnalyticsEvents.wilayahStatisticTabOpen,
     params: {'kec_slug': kecSlug, 'count': count},
+  );
+
+  Future<void> logWilayahStatisticSearch({
+    required String kecSlug,
+    required int resultCount,
+    required int queryLength,
+  }) => log(
+    AnalyticsEvents.wilayahStatisticSearch,
+    params: {
+      'kec_slug': kecSlug,
+      'result_count': resultCount,
+      'query_length': queryLength,
+    },
   );
 
   Future<void> logWilayahStatisticItemTap({
@@ -477,6 +546,50 @@ class AnalyticsService {
 
   Future<void> logMapFallback({required String reason}) =>
       log(AnalyticsEvents.mapFallbackShown, params: {'reason': reason});
+
+  Future<void> logMapBasemapChange({
+    required String basemap,
+    required String entry,
+  }) => log(
+    AnalyticsEvents.mapBasemapChange,
+    params: {'basemap': basemap, 'entry': entry},
+  );
+
+  Future<void> logStreetviewDrop({
+    required String entry,
+    required bool snapped,
+    int? snapDistanceM,
+  }) => log(
+    AnalyticsEvents.streetviewDrop,
+    params: {
+      'entry': entry,
+      'snapped': snapped ? 1 : 0,
+      'snap_distance_m': ?snapDistanceM,
+    },
+  );
+
+  Future<void> logStreetviewOpen({
+    required String entry,
+    required bool snapped,
+    required int snapDistanceM,
+    required String target,
+  }) => log(
+    AnalyticsEvents.streetviewOpen,
+    params: {
+      'entry': entry,
+      'snapped': snapped ? 1 : 0,
+      'snap_distance_m': snapDistanceM,
+      'target': target,
+    },
+  );
+
+  Future<void> logStreetviewPropose({
+    required String entry,
+    required String kind,
+  }) => log(
+    AnalyticsEvents.streetviewPropose,
+    params: {'entry': entry, 'kind': kind},
+  );
 
   Future<void> logVoteCast({
     required String targetType,
@@ -820,9 +933,12 @@ class AnalyticsService {
         params: {'restored_count': restoredCount},
       );
 
-  Future<void> logBejelujorSyncManual({required String treeId}) => log(
+  Future<void> logBejelujorSyncManual({
+    required String treeId,
+    required String source,
+  }) => log(
         AnalyticsEvents.bejelujorSyncManual,
-        params: {'tree_id': treeId},
+        params: {'tree_id': treeId, 'source': source},
       );
 
   Future<void> logKaryaOpen({required String slug}) =>
@@ -845,14 +961,20 @@ class AnalyticsService {
   Future<void> logKaryaContributeSubmit({
     String mode = 'full',
     String? kind,
+    bool? hasAlbum,
   }) =>
       log(
         AnalyticsEvents.karyaContributeSubmit,
         params: {
           'mode': mode,
           if (kind != null && kind.isNotEmpty) 'kind': kind,
+          'has_album': ?(hasAlbum == null ? null : (hasAlbum ? 1 : 0)),
         },
       );
+
+  /// Pilih album di form usul musik. [source]: `existing` | `new`.
+  Future<void> logKaryaAlbumPick({required String source}) =>
+      log(AnalyticsEvents.karyaAlbumPick, params: {'source': source});
 
   Future<void> logKaryaCoverCtaTap({required String slug}) =>
       log(AnalyticsEvents.karyaCoverCtaTap, params: {'slug': slug});
@@ -940,6 +1062,11 @@ class AnalyticsService {
         params: {'jinye_id': jinyeId},
       );
 
+  Future<void> logJinyeViewerProfileOpen({required String jinyeId}) => log(
+        AnalyticsEvents.jinyeViewerProfileOpen,
+        params: {'jinye_id': jinyeId},
+      );
+
   Future<void> logJinyeMute({required String userId}) => log(
         AnalyticsEvents.jinyeMute,
         params: {'user_id': userId},
@@ -956,6 +1083,11 @@ class AnalyticsService {
           if (discussionId != null && discussionId.isNotEmpty)
             'discussion_id': discussionId,
         },
+      );
+
+  Future<void> logDiscussionRepliesOpen({required String discussionId}) => log(
+        AnalyticsEvents.discussionRepliesOpen,
+        params: {'discussion_id': discussionId},
       );
 
   Future<void> logDiscussionCreateOpen() =>

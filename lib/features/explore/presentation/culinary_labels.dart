@@ -62,7 +62,6 @@ String mapBasemapLabel(AppLocalizations l10n, MapBasemap basemap) =>
     switch (basemap) {
       MapBasemap.street => l10n.exploreMapStyleStreet,
       MapBasemap.satellite => l10n.exploreMapStyleSatellite,
-      MapBasemap.terrain => l10n.exploreMapStyleTerrain,
     };
 
 /// Kode alasan laporan tempat/kuliner (urutan tampil).

@@ -97,6 +97,7 @@ FeedActivityItem? mapFeedActivityItem(Map<String, dynamic> map) {
     previewImageCount: _positiveInt(map['preview_image_count']),
     previewAudioUrl: _nonEmptyUrl(map['preview_audio_url']),
     previewAudioDurationMs: _durationMs(map['preview_audio_duration_ms']),
+    reason: _nonEmptyUrl(map['reason']),
   );
 }
 

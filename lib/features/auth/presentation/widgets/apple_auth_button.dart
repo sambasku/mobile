@@ -26,7 +26,7 @@ class AppleAuthButton extends StatelessWidget {
               ? SignInWithAppleButtonStyle.white
               : SignInWithAppleButtonStyle.black,
           borderRadius: const BorderRadius.all(Radius.circular(12)),
-          height: 44,
+          height: 36,
         ),
         if (isLoading)
           const Positioned.fill(

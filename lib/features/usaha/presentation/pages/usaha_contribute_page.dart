@@ -39,10 +39,14 @@ class UsahaContributePage extends ConsumerStatefulWidget {
     super.key,
     this.mode = UsahaContributeMode.create,
     this.slug,
+    this.initialPoint,
   });
 
   final UsahaContributeMode mode;
   final String? slug;
+
+  /// Titik awal mode create (shortcut pegman); menimpa titik draft.
+  final LatLng? initialPoint;
 
   @override
   ConsumerState<UsahaContributePage> createState() =>
@@ -225,7 +229,16 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
       _website,
       _social,
     ]);
-    unawaited(loadLocalDraft());
+    final preset = widget.mode == UsahaContributeMode.create
+        ? widget.initialPoint
+        : null;
+    if (preset != null) _point = preset;
+    unawaited(
+      loadLocalDraft().then((_) {
+        // Draft lama boleh memuat titik lain; titik pilihan user menang.
+        if (preset != null && mounted) setState(() => _point = preset);
+      }),
+    );
     unawaited(AnalyticsService.instance.logUsahaContributeOpen());
   }
 

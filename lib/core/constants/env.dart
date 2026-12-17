@@ -73,6 +73,12 @@ abstract final class Env {
   static const String? supabaseAnonKeyProduction =
       _Env.supabaseAnonKeyProduction;
 
+  /// ArcGIS Location Platform API key (basemap satelit Esri World Imagery).
+  /// Batasi key ke privilege Basemaps saja di dashboard Esri. Kosong = opsi
+  /// Satelit disembunyikan.
+  @EnviedField(varName: 'ESRI_MAPS_API_KEY', optional: true, obfuscate: true)
+  static final String? esriMapsApiKey = _Env.esriMapsApiKey;
+
   /// Base URL API sesuai flavor aktif (staging build → staging host, dst.).
   static String get apiHost {
     return F.isStaging || apiHostProduction == null

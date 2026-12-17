@@ -1,3 +1,6 @@
+import '../../../../shared/widgets/thread_message.dart'
+    show buildThreadMentionTextSpan;
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +9,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
@@ -30,6 +34,9 @@ import '../../../review/presentation/utils/open_pending_word_review.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../../usaha/usaha_router.dart';
 import '../../activity_router.dart';
+import '../../domain/feed_opens_comments.dart';
+import '../../../../shared/entity_comments/open_comments_query.dart';
+import '../activity_labels.dart';
 import '../../domain/entities/feed_activity_item.dart';
 import 'activity_kind_avatar.dart';
 import 'feed_audio_chip.dart';
@@ -50,19 +57,25 @@ class ActivityFeedTile extends ConsumerWidget {
     final theme = context.theme;
     final auth = ref.watch(authStatusProvider).value;
     final l10n = AppLocalizations.of(context);
+    // #472: item trending tanpa aktor; baris nama diisi alasan tampil.
     final actorLabel = item.actor == null
-        ? l10n.feedActorFallback
+        ? feedReasonLabel(l10n, item.reason) ?? l10n.feedActorFallback
         : displayPublicAccountLabel(
             displayName: item.actor!.displayName,
             username: item.actor!.username,
           );
     final canOpenProfile = isLinkablePublicUsername(item.actor?.username);
-    final dateLabel = formatRelativeCompact(DateTime.tryParse(item.createdAt));
+    // Trending: createdAt = umur entitas, bukan kejadian -> tanpa waktu relatif.
+    final dateLabel = item.isTrending
+        ? ''
+        : formatRelativeCompact(DateTime.tryParse(item.createdAt));
     final kindLabel = _friendlyKindLabel(item.kind, l10n);
-    final subtitle = item.subtitle?.trim();
+    // Non-kata trending (wisata/kuliner/karya): body server = label alasan,
+    // nama entitas di subtitle -> nama tampil sebagai isi utama, bukan meta.
+    final trendingNamed = item.isTrending && item.kind != FeedActivityKind.word;
+    final subtitle = trendingNamed ? null : item.subtitle?.trim();
     final previewUrl = item.previewImageUrl?.trim();
     final hasImagePreview = previewUrl != null && previewUrl.isNotEmpty;
-    final wideGrid = item.kind == FeedActivityKind.tujuman && hasImagePreview;
     final showInlineAudioChip = feedShowsInlineAudioChip(item);
     final showAudioThumb = feedShowsAudioThumb(item);
     const thumbSize = 72.0;
@@ -105,7 +118,9 @@ class ActivityFeedTile extends ConsumerWidget {
       if (hasImagePreview && (item.previewImageCount ?? 0) > 1)
         l10n.discussionFeedPhotos(item.previewImageCount!),
     ].join(' · ');
-    final rawBodyText = item.kind == FeedActivityKind.jinye
+    final rawBodyText = trendingNamed
+        ? (item.subtitle ?? '')
+        : item.kind == FeedActivityKind.jinye
         ? stripJinyeFeedPrefix(item.body)
         : item.body;
     final bodyText = isFeedAudioOnlyBodyText(rawBodyText)
@@ -213,21 +228,36 @@ class ActivityFeedTile extends ConsumerWidget {
                     Text.rich(
                       TextSpan(
                         children: [
-                          // Komentar/diskusi = teks bebas user; kutipannya bukan lemma.
-                          for (final (text, lemma) in switch (item.kind) {
+                          // Komentar/diskusi = teks bebas user; kutipannya bukan
+                          // lemma, tapi `@username` di dalamnya ditebalkan.
+                          if (switch (item.kind) {
                             FeedActivityKind.comment ||
                             FeedActivityKind.discussion ||
                             FeedActivityKind.pantun ||
                             FeedActivityKind.jinye ||
-                            FeedActivityKind.karya => [(bodyText, false)],
-                            _ => splitQuotedLemma(bodyText),
+                            FeedActivityKind.karya => true,
+                            _ => false,
                           })
-                            TextSpan(
-                              text: text,
-                              style: lemma
-                                  ? const TextStyle(fontWeight: FontWeight.w700)
-                                  : null,
-                            ),
+                            buildThreadMentionTextSpan(
+                              bodyText,
+                              baseStyle: const TextStyle(),
+                              mentionStyle: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: theme.colors.primary,
+                              ),
+                            )
+                          else
+                            for (final (text, lemma) in splitQuotedLemma(
+                              bodyText,
+                            ))
+                              TextSpan(
+                                text: text,
+                                style: lemma
+                                    ? const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      )
+                                    : null,
+                              ),
                         ],
                       ),
                       maxLines: 2,
@@ -241,17 +271,23 @@ class ActivityFeedTile extends ConsumerWidget {
                 ],
               ),
             ),
-            if (hasImagePreview && !wideGrid) ...[
+            if (hasImagePreview) ...[
               const Gap(12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: thumbSize,
-                  height: thumbSize,
-                  child: CachedNetworkImageWithFallback(
-                    imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
-                    fit: BoxFit.cover,
-                    expand: false,
+                child: ColoredBox(
+                  color: theme.colors.secondary,
+                  child: SizedBox(
+                    width: thumbSize,
+                    height: thumbSize,
+                    child: CachedNetworkImageWithFallback(
+                      imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
+                      // Grid Tujuman: contain supaya kotak tebakan tidak terpotong.
+                      fit: item.kind == FeedActivityKind.tujuman
+                          ? BoxFit.contain
+                          : BoxFit.cover,
+                      expand: false,
+                    ),
                   ),
                 ),
               ),
@@ -261,24 +297,6 @@ class ActivityFeedTile extends ConsumerWidget {
             ],
           ],
         ),
-        if (wideGrid) ...[
-          const Gap(8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: ColoredBox(
-              color: theme.colors.secondary,
-              child: SizedBox(
-                width: double.infinity,
-                height: 220,
-                child: CachedNetworkImageWithFallback(
-                  imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
-                  fit: BoxFit.contain,
-                  expand: false,
-                ),
-              ),
-            ),
-          ),
-        ],
         if (contextMeta.isNotEmpty || path != null) ...[
           const Gap(4),
           Padding(
@@ -345,8 +363,20 @@ class ActivityFeedTile extends ConsumerWidget {
                   }
                   return;
                 }
+                if (item.reason != null) {
+                  unawaited(
+                    AnalyticsService.instance.logFypItemTap(
+                      reason: item.reason!,
+                      kind: item.kind.name,
+                    ),
+                  );
+                }
                 // #102: pengumuman bawa payload beku (detail tanpa fetch ulang).
-                context.push(path!, extra: item.announcement);
+                // Komentar: buka sheet komentar di halaman target (`?comments=1`).
+                final dest = feedItemOpensComments(item)
+                    ? pathWithOpenComments(path!)
+                    : path!;
+                context.push(dest, extra: item.announcement);
               },
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -469,6 +499,11 @@ class ActivityFeedTile extends ConsumerWidget {
       case 'leaderboard':
         return BalehoBoard.weeklyLeaderboardPath;
       case 'tujuman':
+        // #488: share bergambar -> detail (komentar). Event lama tanpa gambar
+        // tetap membuka game.
+        if (item.previewImageUrl?.trim().isNotEmpty ?? false) {
+          return TujumanRouter.shareDetailPath(item.id);
+        }
         return target.id == 'practice'
             ? TujumanRouter.practice.path
             : TujumanRouter.daily.path;

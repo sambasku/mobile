@@ -250,9 +250,8 @@ void main() {
 
     // Halaman 1 = item pertama; loadMore menambah Istana.
     expect(find.text('Pantai Temajuk'), findsOneWidget);
-    expect(loads, 0);
-    // CoverHero membuat konten tinggi: autoload hanya dekat bawah scroll
-    // (sisa < 200), bukan saat cover sendiri mengisi viewport.
+    // Tinggi cover di-cap lebar 480 (#373): konten bisa sudah pendek, jadi
+    // autoload boleh terjadi sebelum drag. Yang dijaga: tepat sekali.
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(loads, 1);

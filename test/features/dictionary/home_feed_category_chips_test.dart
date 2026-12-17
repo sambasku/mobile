@@ -33,6 +33,7 @@ class RecordingRepository implements ActivityFeedRepository {
     String? cursor,
     bool forceRefresh = false,
     bool excludeSelf = false,
+    String? viewerKey,
     FeedCategory category = FeedCategory.all,
   }) async {
     calls.add(category);

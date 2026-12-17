@@ -1,15 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
-/// Mode basemap peta. Nilai = style OpenFreeMap terkait.
+/// Mode basemap peta: Jalan = vektor OpenFreeMap (ikut tema), Satelit =
+/// raster Esri World Imagery.
 enum MapBasemap {
-  street('liberty', ''),
-  satellite('dark', ''),
-  terrain('positron', '');
+  street(''),
+  satellite('Esri, Maxar, Earthstar Geographics');
 
-  const MapBasemap(this.styleKey, this.attribution);
+  const MapBasemap(this.attribution);
 
-  final String styleKey;
   final String attribution;
 
 }
@@ -57,4 +56,29 @@ abstract final class SambasMapConfig {
 
   static String styleUrlFor(Brightness brightness) =>
       brightness == Brightness.dark ? styleUrlDark : styleUrlLight;
+
+  /// Style inline raster Esri World Imagery (ArcGIS Location Platform, pakai
+  /// API key). Tile ada sampai zoom 18. Tanpa label peta, tapi `glyphs`
+  /// wajib ada (font OpenFreeMap): layer teks overlay (nama kecamatan, desa,
+  /// cluster pin) tidak bisa tampil pada style tanpa glyphs.
+  static String styleSatellite(String apiKey) =>
+      '{"version":8,'
+      '"glyphs":"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",'
+      '"sources":{"esri":{"type":"raster","tileSize":256,'
+      '"maxzoom":18,"tiles":["https://ibasemaps-api.arcgis.com/arcgis/rest/'
+      'services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=$apiKey"],'
+      '"attribution":"Esri, Maxar, Earthstar Geographics"}},'
+      '"layers":[{"id":"esri","type":"raster","source":"esri"}]}';
+
+  /// Style untuk [basemap]; hanya Jalan yang mengikuti [brightness].
+  /// Satelit tanpa [esriApiKey] jatuh ke Jalan.
+  static String styleFor(
+    MapBasemap basemap,
+    Brightness brightness, {
+    String? esriApiKey,
+  }) => switch (basemap) {
+    MapBasemap.satellite when esriApiKey != null && esriApiKey.isNotEmpty =>
+      styleSatellite(esriApiKey),
+    _ => styleUrlFor(brightness),
+  };
 }

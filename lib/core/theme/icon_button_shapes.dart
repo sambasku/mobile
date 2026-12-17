@@ -19,8 +19,25 @@ RoundedRectangleBorder iconButtonRoundedShape([
 }
 
 /// [ButtonStyle] dasar untuk semua [IconButton] (shape rounded square).
+/// Ukuran 36 + shrinkWrap = seragam dengan FButton md (mobile#411); pemakai
+/// yang butuh lain tetap bisa override lewat `constraints` / `style`.
 ButtonStyle baseIconButtonStyle() {
   return IconButton.styleFrom(
     shape: iconButtonRoundedShape(kIconButtonOverlayRadius),
+    minimumSize: const Size(36, 36),
+    padding: const EdgeInsets.all(6),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  );
+}
+
+/// [ButtonStyle] dasar untuk semua [TextButton]: tinggi 36, teks 13 w600,
+/// sama dengan FButton md (mobile#411).
+ButtonStyle baseTextButtonStyle() {
+  return TextButton.styleFrom(
+    minimumSize: const Size(0, 36),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+    shape: iconButtonRoundedShape(kIconButtonCompactRadius),
   );
 }

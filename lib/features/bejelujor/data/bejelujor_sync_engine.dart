@@ -83,6 +83,29 @@ class BejelujorSyncEngine {
     }
   }
 
+  /// Seperti [syncNowForUi], plus info untuk UI: [changed] = cache lokal
+  /// mungkin berubah (rev naik atau ada outbox yang dikirim, jadi graf perlu
+  /// dimuat ulang), [gone] = silsilah sudah dihapus dari cache (akses dicabut).
+  Future<({String? code, bool changed, bool gone})> syncNowReport(
+    String treeId,
+  ) async {
+    final before = await _treeRow(treeId);
+    final hadPending =
+        Sqflite.firstIntValue(
+          await _raw.rawQuery(
+            'SELECT COUNT(*) FROM sync_outbox WHERE tree_id = ?',
+            [treeId],
+          ),
+        )! >
+        0;
+    final code = await syncNowForUi(treeId);
+    final after = await _treeRow(treeId);
+    if (after == null) return (code: code, changed: false, gone: true);
+    int rev(Map<String, Object?>? row) => (row?['remote_rev'] as int?) ?? 0;
+    final changed = hadPending || rev(before) != rev(after);
+    return (code: code, changed: changed, gone: false);
+  }
+
   /// Tarik perubahan server, lalu kirim perubahan lokal. Error tidak dilempar
   /// ke pemanggil (mis. saat dibuka dari UI); dilaporkan lewat [notices].
   Future<void> syncNow(String treeId) async {

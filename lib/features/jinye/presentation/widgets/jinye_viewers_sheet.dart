@@ -1,27 +1,48 @@
+import 'dart:async';
+
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/user_avatar.dart';
+import '../../../user_profile/user_profile_router.dart';
 import '../../data/jinye_providers.dart';
+import '../../domain/jinye_models.dart';
 
 /// Bottom sheet daftar penonton Jinye (hanya author, login).
+///
+/// Tap penonton = pop(viewer), profil dibuka setelah sheet tertutup
+/// (hindari race pop+push di navigator root).
 void showJinyeViewersSheet(BuildContext context, {required String jinyeId}) {
-  showModalBottomSheet<void>(
+  showModalBottomSheet<JinyeViewer>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     builder: (_) => JinyeViewersSheet(jinyeId: jinyeId),
-  );
+  ).then((viewer) {
+    final handle = viewer?.username;
+    if (handle == null || handle.isEmpty || !context.mounted) return;
+    unawaited(
+      AnalyticsService.instance.logJinyeViewerProfileOpen(jinyeId: jinyeId),
+    );
+    UserProfileRouter.open(context, handle, displayName: viewer?.displayName);
+  });
 }
 
 class JinyeViewersSheet extends ConsumerWidget {
   const JinyeViewersSheet({super.key, required this.jinyeId});
 
   final String jinyeId;
+
+  /// Single-flight: setelah pop dimulai route bukan current lagi.
+  void _select(BuildContext context, JinyeViewer item) {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    Navigator.of(context).pop(item);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,6 +93,13 @@ class JinyeViewersSheet extends ConsumerWidget {
                           l10n.jinyeDetailTitle,
                     ),
                     subtitle: Text(formatRelativeCompact(item.seenAt)),
+                    // username null = akun tanpa handle, tidak bisa dibuka.
+                    onPress: (item.username ?? '').isEmpty
+                        ? null
+                        : () => _select(context, item),
+                    suffix: (item.username ?? '').isEmpty
+                        ? null
+                        : const Icon(FLucideIcons.chevronRight),
                   ),
               ],
             );

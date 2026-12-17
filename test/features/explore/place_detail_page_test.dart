@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/l10n_delegates.dart';
+
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -54,6 +55,36 @@ List<Override> _placeDetailOverrides(List<Place> places) => [
   }),
 ];
 
+/// Bar komentar baca `?comments=1` lewat [GoRouterState]. `MaterialApp(home:)`
+/// tidak punya state itu dan melempar saat frame pertama.
+GoRouter _placeDetailRouter(String slug) => GoRouter(
+  initialLocation: '/$slug',
+  routes: [
+    GoRoute(
+      path: '/:slug',
+      builder: (_, state) =>
+          PlaceDetailPage(slug: state.pathParameters['slug'] ?? slug),
+    ),
+  ],
+);
+
+Widget _placeDetailApp({
+  required GoRouter router,
+  required List<Override> overrides,
+}) => ProviderScope(
+  overrides: overrides,
+  child: MaterialApp.router(
+    localizationsDelegates: appLocalizationDelegates,
+    locale: appTestLocale,
+    supportedLocales: appTestSupportedLocales,
+    routerConfig: router,
+    builder: (context, child) => FTheme(
+      data: foruiPalettes['zinc']!.light.touch,
+      child: FToaster(child: child ?? const SizedBox()),
+    ),
+  ),
+);
+
 void main() {
   testWidgets('detail shows hero actions, info, related; bookmark toasts', (
     tester,
@@ -74,19 +105,10 @@ void main() {
         category: PlaceCategory.kuliner,
       ),
     ];
+    final router = _placeDetailRouter('istana');
+    addTearDown(router.dispose);
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: _placeDetailOverrides(places),
-        child: MaterialApp(
-      localizationsDelegates: appLocalizationDelegates,
-      locale: appTestLocale,
-      supportedLocales: appTestSupportedLocales,
-          home: FTheme(
-            data: foruiPalettes['zinc']!.light.touch,
-            child: const FToaster(child: PlaceDetailPage(slug: 'istana')),
-          ),
-        ),
-      ),
+      _placeDetailApp(router: router, overrides: _placeDetailOverrides(places)),
     );
     await tester.pumpAndSettle();
 
@@ -103,9 +125,7 @@ void main() {
       find.text('Sumber'),
       400,
       scrollable: find
-          .byWidgetPredicate(
-            (w) => w is Scrollable && w.axis == Axis.vertical,
-          )
+          .byWidgetPredicate((w) => w is Scrollable && w.axis == Axis.vertical)
           .first,
     );
     expect(find.text('Sumber'), findsWidgets);
@@ -163,19 +183,10 @@ void main() {
         sources: const [],
       ),
     ];
+    final router = _placeDetailRouter('istana');
+    addTearDown(router.dispose);
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: _placeDetailOverrides(places),
-        child: MaterialApp(
-      localizationsDelegates: appLocalizationDelegates,
-      locale: appTestLocale,
-      supportedLocales: appTestSupportedLocales,
-          home: FTheme(
-            data: foruiPalettes['zinc']!.light.touch,
-            child: const FToaster(child: PlaceDetailPage(slug: 'istana')),
-          ),
-        ),
-      ),
+      _placeDetailApp(router: router, overrides: _placeDetailOverrides(places)),
     );
     await tester.pumpAndSettle();
 

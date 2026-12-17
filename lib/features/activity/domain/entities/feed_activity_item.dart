@@ -251,6 +251,7 @@ class FeedActivityItem {
     this.previewImageCount,
     this.previewAudioUrl,
     this.previewAudioDurationMs,
+    this.reason,
   });
 
   final String id;
@@ -265,4 +266,11 @@ class FeedActivityItem {
   final int? previewImageCount;
   final String? previewAudioUrl;
   final int? previewAudioDurationMs;
+
+  /// Chip Rekomendasi (#472): `trending_viewed|trending_commented|
+  /// trending_searched|new`. Null di kategori lain.
+  final String? reason;
+
+  /// Item trending: tanpa aktor, `createdAt` = umur entitas (bukan kejadian).
+  bool get isTrending => reason?.startsWith('trending_') ?? false;
 }

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
+import '../../../../core/constants/env.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../shared/widgets/dismiss_keyboard_on_tap.dart';
 import '../../domain/sambas_map_config.dart';
@@ -25,7 +26,12 @@ class SambasMapView extends StatefulWidget {
     this.annotationOrder = const [],
     this.onFallbackTap,
     this.analyticsEntry = 'category',
+    this.basemap = MapBasemap.street,
   });
+
+  /// Gaya dasar peta. Ganti nilai = style di-remount (layer harus di-add ulang
+  /// lewat [onStyleLoaded]).
+  final MapBasemap basemap;
 
   final CameraPosition initialCameraPosition;
   final bool interactive;
@@ -73,8 +79,10 @@ class _SambasMapViewState extends State<SambasMapView> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final brightness = Theme.of(context).brightness;
+    // Satelit tidak ikut tema: tanpa remount, jangan reset placeholder.
     if (_lastBrightness != null &&
         _lastBrightness != brightness &&
+        widget.basemap == MapBasemap.street &&
         !_usePoster) {
       // Style di-remount lewat ValueKey; tampilkan placeholder lagi.
       _styleReady = false;
@@ -82,6 +90,16 @@ class _SambasMapViewState extends State<SambasMapView> {
       _armTimeout();
     }
     _lastBrightness = brightness;
+  }
+
+  @override
+  void didUpdateWidget(SambasMapView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.basemap != widget.basemap && !_usePoster) {
+      _styleReady = false;
+      _mapReady = false;
+      _armTimeout();
+    }
   }
 
   @override
@@ -134,7 +152,11 @@ class _SambasMapViewState extends State<SambasMapView> {
     }
 
     final brightness = Theme.of(context).brightness;
-    final styleUrl = SambasMapConfig.styleUrlFor(brightness);
+    final styleUrl = SambasMapConfig.styleFor(
+      widget.basemap,
+      brightness,
+      esriApiKey: Env.esriMapsApiKey,
+    );
 
     return Stack(
       fit: StackFit.expand,

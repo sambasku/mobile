@@ -2421,7 +2421,8 @@ voteDeckLoadFailed,Gagal memuat antrean penilaian. Ketuk refresh di atas untuk c
 voteDeckLoginCta,Masuk,,
 voteDeckLoginPrompt,Masuk dulu untuk menilai kata,,
 voteDeckProcessing,Memproses…,,
-voteDeckRemaining,sisa {count}{more},,"{more} = ""+"" bila masih ada kartu berikutnya | Pertahankan placeholder: {count}, {more}"
+voteDeckRemaining,"sisa
+{count}{more}",,"{more} = ""+"" bila masih ada kartu berikutnya | Pertahankan placeholder: {count}, {more}"
 voteDeckRewindSemantics,Kembali ke kartu sebelumnya,,
 voteDeckRewound,Kartu sebelumnya dikembalikan.,,
 voteDeckSavedFromDetail,Penilaian dari detail tersimpan,,

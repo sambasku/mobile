@@ -145,6 +145,7 @@ class ActivityFeedNotifier extends Notifier<ActivityFeedState> {
             limit: _pageSize,
             forceRefresh: forceRefresh,
             excludeSelf: ref.read(excludeSelfFeedProvider),
+            viewerKey: ref.read(authStatusProvider).value?.userId,
             category: category,
           );
       if (!ref.mounted || reqId != _loadReqId) return;
@@ -195,12 +196,16 @@ class ActivityFeedNotifier extends Notifier<ActivityFeedState> {
             // Wajib ikut di loadMore: cursor halaman berikutnya tanpa flag akan
             // mengembalikan karya sendiri dan bocor ke ekor feed.
             excludeSelf: ref.read(excludeSelfFeedProvider),
+            viewerKey: ref.read(authStatusProvider).value?.userId,
             category: category,
           );
       if (!ref.mounted || reqId != _loadMoreReqId) return;
+      // Dedupe by id: cursor Rekomendasi yang jatuh ke snapshot baru (#472)
+      // bisa mengulang item yang sudah tampil.
+      final seen = {for (final i in state.items) i.id};
       state = state.copyWith(
         isLoadingMore: false,
-        items: [...state.items, ...page.items],
+        items: [...state.items, ...page.items.where((i) => seen.add(i.id))],
         nextCursor: page.nextCursor,
         clearCursor: page.nextCursor == null,
         hasMore: page.hasMore,

@@ -66,6 +66,26 @@ void main() {
     expect(find.text('U'), findsNWidgets(2)); // B-U-K-U
   });
 
+  testWidgets('#488: ukuran gambar = grid saja, tanpa padding luar', (tester) async {
+    await pumpGrid(
+      tester,
+      guesses: const [
+        TujumanGuess(
+          guess: 'BUKU',
+          tiles: [
+            TujumanTileState.correct,
+            TujumanTileState.absent,
+            TujumanTileState.present,
+            TujumanTileState.absent,
+          ],
+        ),
+      ],
+    );
+    final grid = tester.getSize(find.byType(TujumanShareGrid));
+    final row = tester.getSize(find.byType(TujumanTileRow));
+    expect(grid.height, row.height);
+  });
+
   testWidgets('kosong tebakan = tanpa baris', (tester) async {
     await pumpGrid(tester, guesses: const []);
     expect(find.byType(TujumanTileRow), findsNothing);

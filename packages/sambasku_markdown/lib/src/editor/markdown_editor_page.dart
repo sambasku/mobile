@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart'
@@ -81,13 +84,20 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
   late final TextEditingController _controller;
   late String _lastNotifiedText;
   final FocusNode _focusNode = FocusNode();
+  final GlobalKey _fieldKey = GlobalKey();
   final UndoHistoryController _undoController = UndoHistoryController();
+
+  // Status pointer-down terakhir di field: dipakai [_onFieldTap] untuk
+  // membedakan "tap saat kursor aktif" dari "tap yang menyalakan kursor".
+  bool _downWasFocused = false;
+  Offset _downPosition = Offset.zero;
 
   TextSelection? _preservedSelection;
 
   bool _previewing = false;
   bool _uploading = false;
   bool _allowPop = false;
+  bool _exitSheetOpen = false;
 
   _InlineCaretTarget? _inlineTarget;
 
@@ -198,19 +208,10 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                   FTile(
                     title: const SizedBox.shrink(),
                     suffix: FButton(
-                      variant: FButtonVariant.destructive,
-                      onPress: () => Navigator.of(
-                        sheetContext,
-                      ).pop(_EditorExitAction.discard),
-                      child: Text(_s.editorExitDiscard),
-                    ),
-                  ),
-                  FTile(
-                    title: const SizedBox.shrink(),
-                    suffix: FButton(
+                      variant: FButtonVariant.secondary,
                       onPress: () => Navigator.of(sheetContext)
                           .pop(_EditorExitAction.stay),
-                      child: Text(_s.commonCancel),
+                      child: Text(_s.editorExitStay),
                     ),
                   ),
                 ],
@@ -222,21 +223,23 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     );
   }
 
+  /// Back (header, tombol sistem, swipe iOS): tanpa perubahan langsung keluar;
+  /// ada perubahan = konfirmasi, "Keluar" menyimpan draf lewat pop(teks).
   Future<void> _onBack() async {
-    if (_uploading) return;
+    if (_uploading || _exitSheetOpen) return;
     if (!_hasUnsavedChanges) {
       _discardAndExit();
       return;
     }
-    final action = await _confirmExitSheet();
+    _exitSheetOpen = true;
+    final _EditorExitAction? action;
+    try {
+      action = await _confirmExitSheet();
+    } finally {
+      _exitSheetOpen = false;
+    }
     if (!mounted) return;
-    if (action == _EditorExitAction.save) {
-      _done();
-      return;
-    }
-    if (action == _EditorExitAction.discard) {
-      _discardAndExit();
-    }
+    if (action == _EditorExitAction.save) _done();
   }
 
   Future<void> _openQuickPreview(Widget Function(BuildContext, String) builder) {
@@ -350,6 +353,45 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     final start = saved.start.clamp(0, textLen);
     final end = saved.end.clamp(0, textLen);
     _controller.selection = TextSelection(baseOffset: start, extentOffset: end);
+  }
+
+  RenderEditable? _findRenderEditable() {
+    RenderEditable? found;
+    void visit(RenderObject node) {
+      if (found != null) return;
+      if (node is RenderEditable) {
+        found = node;
+        return;
+      }
+      node.visitChildren(visit);
+    }
+
+    final root = _fieldKey.currentContext?.findRenderObject();
+    if (root != null) visit(root);
+    return found;
+  }
+
+  /// True bila [globalPosition] jatuh di bawah baris teks terakhir.
+  bool _isBlankArea(Offset globalPosition) {
+    final editable = _findRenderEditable();
+    if (editable == null || !editable.hasSize) return false;
+    final caret = editable.getLocalRectForCaret(
+      TextPosition(offset: _controller.text.length),
+    );
+    return editable.globalToLocal(globalPosition).dy > caret.bottom;
+  }
+
+  /// Editor full area: kursor aktif lalu tap area kosong = tutup keyboard
+  /// (iOS tidak punya tombol back). Dipanggil setelah requestKeyboard bawaan
+  /// TextField, jadi `hide` selalu menyusul `show`.
+  void _onFieldTap() {
+    if (!_downWasFocused || !_isBlankArea(_downPosition)) return;
+    _focusNode.unfocus();
+    SystemChannels.textInput.invokeMethod<void>('TextInput.hide').catchError(
+      (Object _) {
+        // Fail-soft: platform tanpa channel ini.
+      },
+    );
   }
 
   void _ensureFocus() {
@@ -696,25 +738,36 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                     )
                   : Material(
                       type: MaterialType.transparency,
-                      child: TextField(
-                        controller: _controller,
-                        focusNode: _focusNode,
-                        undoController: _undoController,
-                        maxLines: null,
-                        expands: true,
-                        textAlignVertical: TextAlignVertical.top,
-                        keyboardType: TextInputType.multiline,
-                        style: theme.typography.body.sm.copyWith(
-                          color: theme.colors.foreground,
-                          height: 1.45,
-                        ),
-                        cursorColor: theme.colors.primary,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: InputBorder.none,
-                          hintText: widget.hintText ?? _s.editorHint,
-                          hintStyle: theme.typography.body.sm.copyWith(
-                            color: theme.colors.mutedForeground,
+                      child: Listener(
+                        onPointerDown: (event) {
+                          _downWasFocused = _focusNode.hasFocus;
+                          _downPosition = event.position;
+                        },
+                        child: TextField(
+                          key: _fieldKey,
+                          onTap: _onFieldTap,
+                          controller: _controller,
+                          focusNode: _focusNode,
+                          undoController: _undoController,
+                          maxLines: null,
+                          expands: true,
+                          textAlignVertical: TextAlignVertical.top,
+                          keyboardType: TextInputType.multiline,
+                          style: theme.typography.body.sm.copyWith(
+                            color: theme.colors.foreground,
+                            height: 1.45,
+                          ),
+                          cursorColor: theme.colors.primary,
+                          decoration: InputDecoration(
+                            isDense: true,
+                            border: InputBorder.none,
+                            // Selalu ada zona kosong di bawah baris terakhir
+                            // untuk tap-tutup-keyboard (dokumen panjang juga).
+                            contentPadding: const EdgeInsets.only(bottom: 120),
+                            hintText: widget.hintText ?? _s.editorHint,
+                            hintStyle: theme.typography.body.sm.copyWith(
+                              color: theme.colors.mutedForeground,
+                            ),
                           ),
                         ),
                       ),
@@ -759,7 +812,29 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
       ),
     );
 
-    return widget.editorWrapper?.call(context, body) ?? body;
+    final withSwipeBack = defaultTargetPlatform == TargetPlatform.iOS
+        ? Stack(
+            children: [
+              body,
+              // canPop false mematikan swipe-back bawaan iOS: tangkap sendiri
+              // dari tepi kiri dan arahkan ke konfirmasi yang sama.
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 20,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onHorizontalDragEnd: (details) {
+                    if ((details.primaryVelocity ?? 0) > 300) _onBack();
+                  },
+                ),
+              ),
+            ],
+          )
+        : body;
+
+    return widget.editorWrapper?.call(context, withSwipeBack) ?? withSwipeBack;
   }
 
   Widget _buildInlineEditBar() {
@@ -821,7 +896,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
   }
 }
 
-enum _EditorExitAction { save, discard, stay }
+enum _EditorExitAction { save, stay }
 
 enum _InlineKind { table, link, image }
 

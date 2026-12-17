@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -70,7 +71,7 @@ void main() {
     expect(changes, ['Awal **tebal**']);
   });
 
-  testWidgets('Selesai pops edited markdown and Buang pops null', (
+  testWidgets('Selesai pops edited markdown; Back konfirmasi simpan draf', (
     tester,
   ) async {
     String? popped = '__unset__';
@@ -107,21 +108,47 @@ void main() {
     expect(popped, 'Baru');
     expect(changes, ['Baru']);
 
-    // Case 2: Edit, tap Back, pick Buang perubahan
+    // Case 2: Edit, tap Back, pilih "Tetap di editor" -> masih di editor.
     popped = '__unset__';
     changes.clear();
     await tester.tap(find.text('Buka'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Batal ini');
+    await tester.enterText(find.byType(TextField), 'Draf ini');
     await tester.pump();
-    expect(changes, ['Batal ini']);
+    expect(changes, ['Draf ini']);
 
     await tester.tap(find.byType(FHeaderAction).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Buang'));
+    expect(find.text('Keluar dari editor?'), findsOneWidget);
+    await tester.tap(find.text('Tetap di editor'));
+    await tester.pumpAndSettle();
+    expect(popped, '__unset__');
+    expect(find.byType(MarkdownEditorPage), findsOneWidget);
+
+    // Case 3: Back lagi, pilih "Keluar dan simpan draf" -> pop dengan teks.
+    await tester.tap(find.byType(FHeaderAction).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keluar dan simpan draf'));
+    await tester.pumpAndSettle();
+    expect(popped, 'Draf ini');
+  });
+
+  testWidgets('swipe dari tepi kiri di iOS memicu konfirmasi keluar', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    await tester.pumpWidget(
+      _host(const MarkdownEditorPage(initialMarkdown: 'Awal')),
+    );
+    await tester.enterText(find.byType(TextField), 'Awal diubah');
+    await tester.pump();
+
+    await tester.flingFrom(const Offset(4, 300), const Offset(200, 0), 1000);
     await tester.pumpAndSettle();
 
-    expect(popped, isNull);
+    expect(find.text('Keluar dari editor?'), findsOneWidget);
   });
 
   testWidgets('formattingEnabled false hides style tools, keeps undo/preview', (
@@ -177,6 +204,83 @@ void main() {
       expect(find.text(lyrics), findsOneWidget);
     },
   );
+
+  group('tap area kosong editor full area', () {
+    late List<String> textInputCalls;
+
+    setUp(() {
+      textInputCalls = [];
+    });
+
+    Future<void> pumpEditor(WidgetTester tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.textInput,
+        (call) async {
+          textInputCalls.add(call.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.textInput,
+          null,
+        ),
+      );
+      await tester.pumpWidget(
+        _host(const MarkdownEditorPage(initialMarkdown: 'Awal')),
+      );
+    }
+
+    bool hasFocus(WidgetTester tester) =>
+        tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus;
+
+    Offset onText(WidgetTester tester) =>
+        tester.getTopLeft(find.byType(TextField)) + const Offset(20, 10);
+
+    Offset belowText(WidgetTester tester) =>
+        tester.getBottomLeft(find.byType(TextField)) + const Offset(20, -40);
+
+    Future<void> tapAt(WidgetTester tester, Offset position) async {
+      await tester.tapAt(position);
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    testWidgets('fokus + tap area kosong menutup keyboard', (tester) async {
+      await pumpEditor(tester);
+      await tapAt(tester, onText(tester));
+      expect(hasFocus(tester), isTrue);
+
+      textInputCalls.clear();
+      await tapAt(tester, belowText(tester));
+
+      expect(hasFocus(tester), isFalse);
+      expect(textInputCalls, contains('TextInput.hide'));
+    });
+
+    testWidgets('fokus + tap di teks tetap fokus', (tester) async {
+      await pumpEditor(tester);
+      await tapAt(tester, onText(tester));
+      expect(hasFocus(tester), isTrue);
+
+      textInputCalls.clear();
+      await tapAt(tester, onText(tester));
+
+      expect(hasFocus(tester), isTrue);
+      expect(textInputCalls, isNot(contains('TextInput.hide')));
+    });
+
+    testWidgets('tidak fokus + tap area kosong menyalakan kursor', (
+      tester,
+    ) async {
+      await pumpEditor(tester);
+      expect(hasFocus(tester), isFalse);
+
+      await tapAt(tester, belowText(tester));
+
+      expect(hasFocus(tester), isTrue);
+      expect(textInputCalls, isNot(contains('TextInput.hide')));
+    });
+  });
 
   testWidgets(
     'formattingEnabled false quick preview sheet uses plain text',

@@ -27,6 +27,7 @@ import '../../data/karya_api.dart';
 import '../../domain/karya.dart';
 import '../../karya_router.dart';
 import '../karya_providers.dart';
+import '../widgets/album_picker_sheet.dart';
 import '../widgets/karya_cover_upload_field.dart';
 import '../widgets/kreator_search_picker_sheet.dart';
 
@@ -40,6 +41,7 @@ class _CreditDraft {
   final TextEditingController name;
   String role;
   String? kreatorId;
+  String? kreatorSlug;
 
   void dispose() => name.dispose();
 }
@@ -104,6 +106,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   String? _kind;
   String? _filmType;
   String? _bookType;
+
+  /// Judul album (musik), teks bebas opsional (#496).
+  String? _album;
+
   /// Buku form cepat: `read` atau `buy` untuk tautan primer.
   String _bookAccessKind = 'read';
   final _credits = <_CreditDraft>[_CreditDraft()];
@@ -155,8 +161,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _kind,
     _filmType,
     _bookType,
+    _album,
     _bookAccessKind,
-    for (final c in _credits) '${c.name.text}|${c.role}|${c.kreatorId}',
+    for (final c in _credits)
+      '${c.name.text}|${c.role}|${c.kreatorId}|${c.kreatorSlug}',
     for (final s in _sambas) '${s.note.text}|${s.type}',
     for (final a in _access) '${a.label.text}|${a.url.text}|${a.kind}',
     for (final image in _cover)
@@ -175,6 +183,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     kind: _kind,
     filmType: _filmType,
     bookType: _bookType,
+    albumTitle: _album,
     bookAccessKind: _bookAccessKind,
     credits: [
       for (final c in _credits)
@@ -182,6 +191,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           name: c.name.text,
           role: c.role,
           kreatorId: c.kreatorId,
+          kreatorSlug: c.kreatorSlug,
         ),
     ],
     sambas: [
@@ -226,6 +236,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _kind = draft.kind;
     _filmType = draft.filmType;
     _bookType = draft.bookType;
+    _album = draft.albumTitle;
     _bookAccessKind =
         draft.bookAccessKind == 'buy' ? 'buy' : 'read';
     _unwatchDynamicRows();
@@ -234,7 +245,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       draft.credits.map((c) {
         final d = _CreditDraft()
           ..role = c.role
-          ..kreatorId = c.kreatorId;
+          ..kreatorId = c.kreatorId
+          ..kreatorSlug = c.kreatorSlug;
         d.name.text = c.name;
         return d;
       }),
@@ -310,10 +322,16 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     'kind': draft.kind,
     'filmType': draft.filmType,
     'bookType': draft.bookType,
+    'albumTitle': draft.albumTitle,
     'bookAccessKind': draft.bookAccessKind,
     'credits': [
       for (final c in draft.credits)
-        {'name': c.name, 'role': c.role, 'kreatorId': c.kreatorId},
+        {
+          'name': c.name,
+          'role': c.role,
+          'kreatorId': c.kreatorId,
+          'kreatorSlug': c.kreatorSlug,
+        },
     ],
     'sambas': [
       for (final s in draft.sambas) {'note': s.note, 'type': s.type},
@@ -349,6 +367,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
             name: item['name']?.toString() ?? '',
             role: item['role']?.toString() ?? 'vocal',
             kreatorId: item['kreatorId']?.toString(),
+            kreatorSlug: item['kreatorSlug']?.toString(),
           ),
         );
       }
@@ -383,6 +402,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     final filmTypeRaw = map['filmType']?.toString().trim();
     final bookTypeRaw = map['bookType']?.toString().trim();
     final bookAccessRaw = map['bookAccessKind']?.toString().trim();
+    final albumRaw = map['albumTitle']?.toString().trim();
     return _KaryaDraft(
       title: map['title']?.toString() ?? '',
       year: map['year']?.toString() ?? '',
@@ -392,6 +412,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       kind: map['kind']?.toString(),
       filmType: (filmTypeRaw == null || filmTypeRaw.isEmpty) ? null : filmTypeRaw,
       bookType: (bookTypeRaw == null || bookTypeRaw.isEmpty) ? null : bookTypeRaw,
+      albumTitle: (albumRaw == null || albumRaw.isEmpty) ? null : albumRaw,
       bookAccessKind: bookAccessRaw == 'buy' ? 'buy' : 'read',
       credits: credits,
       sambas: sambas,
@@ -413,6 +434,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _kind = _resolveKind(widget.prefillKind);
     _filmType = null;
     _bookType = null;
+    _album = null;
     _bookAccessKind = 'read';
     final credit = _CreditDraft()..role = _defaultQuickCreditRole(_kind!);
     final prefillName = (widget.prefillCreditName ?? '').trim();
@@ -535,12 +557,14 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     );
     if (!mounted || picked == null) return;
     switch (picked) {
-      case KreatorPickExisting(:final id, :final displayName):
+      case KreatorPickExisting(:final id, :final displayName, :final slug):
         credit.name.text = displayName;
         credit.kreatorId = id;
+        credit.kreatorSlug = slug;
       case KreatorPickNewName(:final displayName):
         credit.name.text = displayName;
         credit.kreatorId = null;
+        credit.kreatorSlug = null;
     }
     setState(() {});
     scheduleLocalDraftPersist();
@@ -552,6 +576,9 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     _title.text = entry.title;
     _year.text = entry.year?.toString() ?? '';
     _kind = entry.kind;
+    _album = (entry.musicAlbumTitle ?? '').trim().isEmpty
+        ? null
+        : entry.musicAlbumTitle!.trim();
     _filmType = (entry.filmType ?? '').trim().isEmpty
         ? null
         : entry.filmType!.trim();
@@ -579,7 +606,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         entry.credits.map((c) {
           final d = _CreditDraft()
             ..role = c.role
-            ..kreatorId = c.kreatorId;
+            ..kreatorId = c.kreatorId
+            ..kreatorSlug = c.kreatorSlug;
           d.name.text = c.nameText;
           return d;
         }),
@@ -927,6 +955,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           description: _description.text.trim(),
           filmType: safeKind == 'film' ? _filmType : null,
           bookType: safeKind == 'book' ? _bookType : null,
+          musicAlbumTitle: safeKind == 'music' ? _album : null,
           related: _relatedTouched ? _related : null,
         );
         await ref.read(karyaApiProvider).submit({
@@ -937,6 +966,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           AnalyticsService.instance.logKaryaContributeSubmit(
             mode: 'full',
             kind: safeKind,
+            hasAlbum: safeKind == 'music' ? (_album ?? '').isNotEmpty : null,
           ),
         );
         await commitLocalDraft();
@@ -1043,6 +1073,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         coverUrl: _readyCoverUrl(),
         filmType: safeKind == 'film' ? _filmType : null,
         bookType: safeKind == 'book' ? _bookType : null,
+        musicAlbumTitle: safeKind == 'music' ? _album : null,
         related: _relatedTouched ? _related : null,
       );
       await ref.read(karyaApiProvider).submit({
@@ -1054,6 +1085,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           AnalyticsService.instance.logKaryaContributeSubmit(
             mode: _coverOnly ? 'cover' : 'full',
             kind: safeKind,
+            hasAlbum: safeKind == 'music' ? (_album ?? '').isNotEmpty : null,
           ),
         );
       await commitLocalDraft();
@@ -1137,6 +1169,53 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
                   setState(() => _filmType = picked);
                   noteDraftChanged();
                 },
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openAlbumPicker() async {
+    if (_busy) return;
+    final slugs = <String>{
+      for (final c in _credits)
+        if ((c.kreatorSlug ?? '').isNotEmpty) c.kreatorSlug!,
+    }.toList();
+    final picked = await showAlbumPickerSheet(
+      context,
+      kreatorSlugs: slugs,
+      current: _album,
+    );
+    if (picked == null || !mounted) return;
+    final String? next;
+    switch (picked) {
+      case AlbumPickExisting(:final title):
+        next = title;
+        unawaited(
+          AnalyticsService.instance.logKaryaAlbumPick(source: 'existing'),
+        );
+      case AlbumPickNew(:final title):
+        next = title;
+        unawaited(AnalyticsService.instance.logKaryaAlbumPick(source: 'new'));
+      case AlbumPickClear():
+        next = null;
+    }
+    setState(() => _album = next);
+    noteDraftChanged();
+  }
+
+  Widget _albumPicker(AppLocalizations l10n) {
+    final album = (_album ?? '').trim();
+    return FTileGroup(
+      children: [
+        FTile(
+          title: Text(album.isEmpty ? l10n.karyaFormAlbumPick : album),
+          subtitle: Text(l10n.karyaFormAlbum),
+          suffix: Icon(
+            FLucideIcons.chevronRight,
+            size: 16,
+            color: context.theme.colors.mutedForeground,
+          ),
+          onPress: _busy ? null : () => unawaited(_openAlbumPicker()),
         ),
       ],
     );
@@ -1462,6 +1541,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           ),
         ],
       ),
+      if (_kind == 'music') ...[
+        const Gap(8),
+        _albumPicker(l10n),
+      ],
       if (_kind == 'book') ...[
         const Gap(8),
         _bookAccessKindPicker(l10n),
@@ -1604,6 +1687,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           ),
         ],
       ),
+      if (_kind == 'music') ...[
+        const Gap(8),
+        _albumPicker(l10n),
+      ],
       const Gap(12),
       Text(
         l10n.karyaAccess,
@@ -1763,11 +1850,13 @@ class _KaryaCreditRowDraft {
     required this.name,
     required this.role,
     this.kreatorId,
+    this.kreatorSlug,
   });
 
   final String name;
   final String role;
   final String? kreatorId;
+  final String? kreatorSlug;
 }
 
 class _KaryaSambasRowDraft {
@@ -1802,6 +1891,7 @@ class _KaryaDraft {
     required this.access,
     this.filmType,
     this.bookType,
+    this.albumTitle,
     this.bookAccessKind = 'read',
     this.cover = const [],
     this.related = const [],
@@ -1816,6 +1906,7 @@ class _KaryaDraft {
   final String? kind;
   final String? filmType;
   final String? bookType;
+  final String? albumTitle;
   final String bookAccessKind;
   final List<_KaryaCreditRowDraft> credits;
   final List<_KaryaSambasRowDraft> sambas;
@@ -1833,6 +1924,7 @@ class _KaryaDraft {
         primaryAccessUrl.trim().isNotEmpty ||
         (filmType ?? '').trim().isNotEmpty ||
         (bookType ?? '').trim().isNotEmpty ||
+        (albumTitle ?? '').trim().isNotEmpty ||
         cover.isNotEmpty) {
       return true;
     }

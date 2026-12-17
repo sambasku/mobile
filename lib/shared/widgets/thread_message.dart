@@ -50,6 +50,7 @@ class ThreadMessageRow extends StatelessWidget {
     this.media,
     this.bodyWidget,
     this.footer,
+    this.onLongPress,
     this.highlighted = false,
   });
 
@@ -107,6 +108,9 @@ class ThreadMessageRow extends StatelessWidget {
 
   /// Konten di bawah body (mis. [VoteButtons]).
   final Widget? footer;
+
+  /// Long-press baris (mis. picker react komentar).
+  final VoidCallback? onLongPress;
 
   /// Latar lembut (mis. balasan disematkan).
   final bool highlighted;
@@ -265,20 +269,27 @@ class ThreadMessageRow extends StatelessWidget {
       ],
     );
 
+    final row = highlighted
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.colors.secondary,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: theme.colors.primary.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Padding(padding: const EdgeInsets.all(8), child: content),
+          )
+        : content;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: highlighted
-          ? DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.colors.secondary,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: theme.colors.primary.withValues(alpha: 0.35),
-                ),
-              ),
-              child: Padding(padding: const EdgeInsets.all(8), child: content),
-            )
-          : content,
+      child: onLongPress == null
+          ? row
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onLongPress: onLongPress,
+              child: row,
+            ),
     );
   }
 
@@ -930,7 +941,7 @@ class ThreadReplyQuoteBlock extends StatelessWidget {
     );
     final quoteMentionStyle = quoteStyle.copyWith(
       color: isRedacted ? null : theme.colors.primary,
-      fontWeight: isRedacted ? null : FontWeight.w600,
+      fontWeight: isRedacted ? null : FontWeight.w700,
       fontStyle: FontStyle.normal,
     );
 
@@ -977,7 +988,7 @@ class MentionBodyText extends StatelessWidget {
     final theme = context.theme;
     final mentionStyle = style.copyWith(
       color: isRedacted ? null : theme.colors.primary,
-      fontWeight: isRedacted ? null : FontWeight.w600,
+      fontWeight: isRedacted ? null : FontWeight.w700,
     );
 
     final split = splitLeadingBlockquote(body);

@@ -22,11 +22,10 @@ class DiscussionHubShell extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final index = navigationShell.currentIndex;
     final isChat = index == 0;
-    // Tab Chat dulu pakai canPop:false selalu → swipe-back mati; sekarang ikut stack.
-    final canPopHub = isChat ? discussionHubCanPop(context) : (!isChat && discussionHubCanPop(context));
-
-    return PopScope(
-      canPop: canPopHub,
+    // Kedua tab ikut stack (canPop:false mematikan swipe-back, #504).
+    final canPop = discussionHubCanPop(context);
+    final scaffold = PopScope(
+      canPop: canPop,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) leaveDiscussionHub(context, navigationShell);
       },
@@ -62,6 +61,28 @@ class DiscussionHubShell extends StatelessWidget {
           ],
         ),
       ),
+    );
+    // Tanpa stack di bawah hub, iOS tidak punya swipe-back bawaan: tepi kiri
+    // di Ruang Diskusi dipetakan ke "balik ke Chat" (#504).
+    if (canPop || isChat) return scaffold;
+    return Stack(
+      children: [
+        scaffold,
+        PositionedDirectional(
+          start: 0,
+          top: 0,
+          bottom: 0,
+          width: 20,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onHorizontalDragEnd: (d) {
+              if ((d.primaryVelocity ?? 0) > 200) {
+                leaveDiscussionHub(context, navigationShell);
+              }
+            },
+          ),
+        ),
+      ],
     );
   }
 }
