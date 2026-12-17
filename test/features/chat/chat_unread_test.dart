@@ -44,6 +44,7 @@ class FakeChatRepo extends ChatRepository {
     String? beforeId,
     String? afterCreatedAt,
     String? afterId,
+    String? aroundId,
   }) async {
     if (fail) return Either.left(const ChatFailure('x'));
     final after = afterCreatedAt == null
