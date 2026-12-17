@@ -194,8 +194,8 @@ void main() {
 
     expect(find.text('Data diperbarui'), findsOneWidget);
     expect(find.text('Wisata ditambahkan'), findsOneWidget);
-    expect(find.text(_dateLabel(when)), findsNWidgets(2));
-    expect(find.text('Oleh Budi'), findsNWidgets(2));
+    // #514: meta 1 baris `tanggal · Oleh actor` (bukan tanggal terpisah).
+    expect(find.text('${_dateLabel(when)} · Oleh Budi'), findsNWidgets(2));
     expect(find.text('Nama'), findsOneWidget);
     expect(find.text('Sebelum'), findsOneWidget);
     expect(find.text('Pantai Lama'), findsOneWidget);
@@ -204,7 +204,7 @@ void main() {
     expect(find.text('Muat lebih banyak'), findsNothing);
   });
 
-  testWidgets('data baru (old "-") tampil nilai saja + lencana Ditambahkan', (
+  testWidgets('data baru (old "-") tampil nilai saja + ikon Ditambahkan', (
     tester,
   ) async {
     final adapter = _PagedAdapter(
@@ -230,12 +230,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('08.00-17.00'), findsOneWidget);
-    expect(find.text('Ditambahkan'), findsOneWidget);
+    // #514: status field = ikon + semanticLabel, bukan teks lencana.
+    expect(find.byIcon(FLucideIcons.plus), findsOneWidget);
+    expect(find.bySemanticsLabel('Ditambahkan'), findsOneWidget);
     expect(find.text('Sebelum'), findsNothing);
     expect(find.text('Dari usulan'), findsOneWidget);
   });
 
-  testWidgets('data dihapus (new "-") tampil lencana Dihapus tanpa Sesudah', (
+  testWidgets('data dihapus (new "-") tampil ikon Dihapus tanpa Sesudah', (
     tester,
   ) async {
     final adapter = _PagedAdapter(
@@ -260,7 +262,8 @@ void main() {
     await tester.pumpWidget(_app(container));
     await tester.pumpAndSettle();
 
-    expect(find.text('Dihapus'), findsOneWidget);
+    expect(find.byIcon(FLucideIcons.minus), findsOneWidget);
+    expect(find.bySemanticsLabel('Dihapus'), findsOneWidget);
     expect(find.text('08.00-17.00'), findsOneWidget);
     expect(find.text('Sesudah'), findsNothing);
   });
@@ -331,7 +334,9 @@ void main() {
     expect(find.textContaining('Alasan'), findsNothing);
   });
 
-  testWidgets('tiap kejadian menampilkan tanggal di kiri', (tester) async {
+  testWidgets('tiap kejadian menampilkan tanggal di meta baris', (
+    tester,
+  ) async {
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day);
     final yesterday = start.subtract(const Duration(hours: 3));
@@ -353,8 +358,9 @@ void main() {
     await tester.pumpWidget(_app(container));
     await tester.pumpAndSettle();
 
-    expect(find.text(_dateLabel(yesterday)), findsOneWidget);
-    expect(find.text(_dateLabel(older)), findsOneWidget);
+    // #514: tanggal digabung meta `tanggal · Oleh actor`, bukan kolom kiri.
+    expect(find.text('${_dateLabel(yesterday)} · Oleh Budi'), findsOneWidget);
+    expect(find.text('${_dateLabel(older)} · Oleh Budi'), findsOneWidget);
   });
 
   testWidgets('lebih dari 3 field: ringkas, bisa dibuka', (tester) async {
