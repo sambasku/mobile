@@ -7304,9 +7304,9 @@
   "@tujumanToastAlreadyGuessed": {
     "description": "Toast duplikat tebakan"
   },
-  "tujumanToastVariantOf": "Ini bentuk lain dari kata {lemma}",
+  "tujumanToastVariantOf": "Kurang tepat, kamu bisa coba {lemma}?",
   "@tujumanToastVariantOf": {
-    "description": "Toast tebakan variant",
+    "description": "Toast tebakan variant: arahkan ke lemma kamus",
     "placeholders": {
       "lemma": {
         "type": "String"

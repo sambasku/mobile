@@ -128,11 +128,12 @@ class ChatBubble extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (message.replyToId != null) ...[
-          // Quote hug teks; widthFactor 1 supaya alignment bisa nempel sisi
-          // layar (Column bubble = CrossAxisAlignment.end - null selalu kanan).
+          // widthFactor null = lebar penuh bubble supaya alignment jalan.
+          // Factor 1 = selebar anak → alignment diabaikan, Column.end dorong
+          // ke kanan (ujung dalam bubble lawan).
           Align(
             alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-            widthFactor: 1,
+            widthFactor: null,
             child: _ReplyQuote(
               username: message.replyUsername,
               snippet: message.replySnippet,
@@ -503,31 +504,34 @@ class _ReplyQuote extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-              // softWrap false: ikut lebar teks, jangan tarik bubble ke max.
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '@$handle',
-                    softWrap: false,
-                    style: theme.typography.body.xs2.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colors.primary,
+              // Batas lebar agar wrap tidak melebarkan bubble ke max layar.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.72,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '@$handle',
+                      style: theme.typography.body.xs2.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colors.primary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    text,
-                    softWrap: false,
-                    style: theme.typography.body.xs2.copyWith(
-                      color: theme.colors.foreground,
+                    Text(
+                      text,
+                      style: theme.typography.body.xs2.copyWith(
+                        color: theme.colors.foreground,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

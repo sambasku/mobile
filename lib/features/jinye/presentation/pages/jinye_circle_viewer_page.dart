@@ -12,6 +12,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/widgets/image_preview.dart';
+import '../../../../core/widgets/pull_down_dismissible.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/thread_audio_player_provider.dart';
@@ -101,7 +102,6 @@ class JinyeCircleViewerPage extends ConsumerStatefulWidget {
 
 class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     with SingleTickerProviderStateMixin {
-  static const _pullDismissSlop = 18.0;
   /// Ruang visual swipe melewati Jinye terakhir.
   static const _endSwipePullMax = 100.0;
   /// Ambang tutup: hanya nilai pull SAAT LEPAS (bukan peak) yang dihitung.
@@ -129,8 +129,8 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
   Timer? _seenTimer;
   String? _lastSeenId;
 
-  /// Offset tarik ke bawah untuk dismiss.
-  double _pullDy = 0;
+  /// Tarik-turun dismiss (shared tracker; end-swipe horizontal tetap lokal).
+  final PullDownDismissTracker _pullDismiss = PullDownDismissTracker();
 
   /// Pinch zoom aktif: jangan tap prev/next atau swipe dismiss.
   bool _photoPinchZoomed = false;
@@ -140,9 +140,6 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
 
   /// Pointer di layar viewer (pinch dua jari = jangan dismiss).
   int _activePhotoPointers = 0;
-
-  /// Slop tarik turun: beri jendela jari kedua saat pinch cepat.
-  double _pullSlopRemainder = 0;
 
   /// Tarik horizontal melewati Jinye terakhir (ValueNotifier = tanpa
   /// setState full-tree → animasi tidak patah-patah).
@@ -313,7 +310,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
   void _onPhotoPointerDown() {
     _activePhotoPointers++;
     if (_activePhotoPointers >= 2) {
-      _pullSlopRemainder = 0;
+      _pullDismiss.clearSlop();
       if (!_photoGestureLocked) _photoGestureLocked = true;
     }
     setState(() {});
@@ -323,7 +320,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     if (_activePhotoPointers <= 0) return;
     final willBeEmpty = _activePhotoPointers == 1;
     _activePhotoPointers--;
-    _pullSlopRemainder = 0;
+    _pullDismiss.clearSlop();
     if (_activePhotoPointers < 2 && !_photoPinchZoomed) {
       _photoGestureLocked = false;
     }
@@ -333,42 +330,29 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
 
   /// Dismiss lewat Listener (bukan VerticalDrag) supaya pinch cepat tidak kalah arena.
   void _onPhotoPullDelta(double dy) {
-    if (_activePhotoPointers != 1) return;
-    if (_photoPinchZoomed || _photoGestureLocked) return;
-    // Jangan pull-dismiss saat keyboard komentar terbuka.
-    if (_commentFocus.hasFocus) return;
-    if (dy == 0) return;
-    if (_pullDy == 0) {
-      if (dy <= 0) {
-        _pullSlopRemainder = 0;
-        return;
-      }
-      _pullSlopRemainder += dy;
-      if (_pullSlopRemainder < _pullDismissSlop) return;
-      _stopAudio();
-      final firstPull = _pullSlopRemainder;
-      _pullSlopRemainder = 0;
-      setState(() {
-        _pullDy = firstPull.clamp(0.0, 420.0);
-      });
-      return;
-    }
-    setState(() {
-      _pullDy = (_pullDy + dy).clamp(0.0, 420.0);
-    });
+    final wasIdle = _pullDismiss.pullDy == 0;
+    final changed = _pullDismiss.applyDelta(
+      dy: dy,
+      enabled: !_photoPinchZoomed &&
+          !_photoGestureLocked &&
+          !_commentFocus.hasFocus,
+      activePointers: _activePhotoPointers,
+    );
+    if (!changed) return;
+    if (wasIdle && _pullDismiss.pullDy > 0) _stopAudio();
+    setState(() {});
   }
 
   void _finishPullGesture() {
-    if (_photoGesturesBlocked) {
-      setState(() => _pullDy = 0);
-      return;
-    }
-    if (_pullDy > 72) {
+    final dismiss = _pullDismiss.finish(blocked: _photoGesturesBlocked);
+    if (dismiss) {
       unawaited(_closeViewer());
       return;
     }
-    setState(() => _pullDy = 0);
+    setState(() {});
   }
+
+  double get _pullDy => _pullDismiss.pullDy;
 
   @override
   void initState() {
@@ -760,7 +744,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                         _pullDy,
                       ),
                       child: Opacity(
-                        opacity: (1 - (_pullDy / 360)).clamp(0.4, 1.0),
+                        opacity: PullDownDismissTracker.opacityFor(_pullDy),
                         child: child,
                       ),
                     );

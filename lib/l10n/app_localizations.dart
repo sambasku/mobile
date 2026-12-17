@@ -16369,10 +16369,10 @@ abstract class AppLocalizations {
   /// **'Kamu sudah pernah menebak kata itu'**
   String get tujumanToastAlreadyGuessed;
 
-  /// Toast tebakan variant
+  /// Toast tebakan variant: arahkan ke lemma kamus
   ///
   /// In id, this message translates to:
-  /// **'Ini bentuk lain dari kata {lemma}'**
+  /// **'Kurang tepat, kamu bisa coba {lemma}?'**
   String tujumanToastVariantOf(String lemma);
 
   /// Empty state when daily puzzle pool kosong

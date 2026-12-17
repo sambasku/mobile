@@ -10,6 +10,7 @@ import '../../core/models/image_attribution.dart';
 import '../../core/utils/display_image_url.dart';
 import '../../core/utils/format_number.dart';
 import '../../core/widgets/image_preview.dart';
+import '../../core/widgets/pull_down_dismissible.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/image_sheet_drawer.dart';
 import 'cached_network_image_with_fallback.dart';
@@ -654,31 +655,8 @@ class _Thumb extends StatelessWidget {
         barrierColor: Colors.black.withValues(alpha: 0.92),
         transitionDuration: const Duration(milliseconds: 180),
         reverseTransitionDuration: const Duration(milliseconds: 150),
-        pageBuilder: (context, _, _) => Material(
-          type: MaterialType.transparency,
-          child: SafeArea(
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: InteractiveViewer(
-                    minScale: 1,
-                    maxScale: 5,
-                    child: Image.file(File(s.localPath), fit: BoxFit.contain),
-                  ),
-                ),
-                Positioned(
-                  top: 4,
-                  right: 4,
-                  child: IconButton(
-                    tooltip: 'Tutup',
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close, color: Colors.white),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        pageBuilder: (context, _, _) =>
+            _LocalAttachmentPreview(path: s.localPath),
       ),
     );
   }
@@ -821,4 +799,76 @@ List<AttachmentUploadedImage> readyAttachmentImages(
     for (final s in slots)
       if (s.isReady && s.uploaded != null) s.uploaded!,
   ];
+}
+
+class _LocalAttachmentPreview extends StatefulWidget {
+  const _LocalAttachmentPreview({required this.path});
+
+  final String path;
+
+  @override
+  State<_LocalAttachmentPreview> createState() =>
+      _LocalAttachmentPreviewState();
+}
+
+class _LocalAttachmentPreviewState extends State<_LocalAttachmentPreview> {
+  static const _zoomEpsilon = 1.01;
+
+  late final TransformationController _transform;
+  bool _zoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _transform = TransformationController()..addListener(_onTransform);
+  }
+
+  @override
+  void dispose() {
+    _transform.removeListener(_onTransform);
+    _transform.dispose();
+    super.dispose();
+  }
+
+  void _onTransform() {
+    final next = _transform.value.getMaxScaleOnAxis() > _zoomEpsilon;
+    if (next == _zoomed) return;
+    setState(() => _zoomed = next);
+  }
+
+  void _close() => Navigator.of(context).pop();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        child: PullDownDismissible(
+          enabled: !_zoomed,
+          onDismiss: _close,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: InteractiveViewer(
+                  transformationController: _transform,
+                  minScale: 1,
+                  maxScale: 5,
+                  child: Image.file(File(widget.path), fit: BoxFit.contain),
+                ),
+              ),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: IconButton(
+                  tooltip: AppLocalizations.of(context).commonClose,
+                  onPressed: _close,
+                  icon: const Icon(Icons.close, color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

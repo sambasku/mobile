@@ -513,10 +513,11 @@ class _RecordThreadAudioSheetState extends State<_RecordThreadAudioSheet>
       Navigator.of(context).pop();
       return;
     }
+    // Satu saluran error saja (sheet), jangan dobel dengan FAlert sticky.
     setState(() {
       _phase = _ThreadRecordPhase.preview;
       _trimBusy = false;
-      _error = failure;
+      _error = null;
     });
     await showAppErrorSheet(context, message: failure);
   }

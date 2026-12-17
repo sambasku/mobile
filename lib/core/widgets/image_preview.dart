@@ -17,6 +17,7 @@ import '../haptics/app_haptics.dart';
 import '../models/image_attribution.dart';
 import '../utils/format_number.dart';
 import '../utils/display_image_url.dart';
+import 'pull_down_dismissible.dart';
 
 /// Buka preview fullscreen dengan pinch-zoom.
 ///
@@ -87,6 +88,11 @@ class ImagePreview extends ConsumerStatefulWidget {
 class _ImagePreviewState extends ConsumerState<ImagePreview> {
   late final PageController _pageController;
   late int _index;
+  bool _photoPinchZoomed = false;
+  bool _photoGestureLocked = false;
+  double _pullDy = 0;
+
+  bool get _pullEnabled => !_photoPinchZoomed && !_photoGestureLocked;
 
   @override
   void initState() {
@@ -107,6 +113,21 @@ class _ImagePreviewState extends ConsumerState<ImagePreview> {
 
   void _close() => Navigator.of(context).pop();
 
+  void _onZoomActiveChanged(bool zoomed) {
+    if (_photoPinchZoomed == zoomed) return;
+    setState(() => _photoPinchZoomed = zoomed);
+  }
+
+  void _onInteractionStart() {
+    if (_photoGestureLocked) return;
+    setState(() => _photoGestureLocked = true);
+  }
+
+  void _onInteractionEnd() {
+    if (!_photoGestureLocked) return;
+    setState(() => _photoGestureLocked = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final multi = widget.urls.length > 1;
@@ -120,90 +141,105 @@ class _ImagePreviewState extends ConsumerState<ImagePreview> {
     return Material(
       type: MaterialType.transparency,
       child: SafeArea(
-        child: Stack(
-          children: [
-            PageView.builder(
-              controller: _pageController,
-              itemCount: widget.urls.length,
-              onPageChanged: (i) => setState(() => _index = i),
-              itemBuilder: (context, i) =>
-                  _ZoomableNetworkImage(url: widget.urls[i]),
-            ),
-            Positioned(
-              top: 4,
-              right: 4,
-              child: Material(
-                color: Colors.black.withValues(alpha: 0.5),
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: IconButton(
-                  tooltip: AppLocalizations.of(context).commonClose,
-                  onPressed: _close,
-                  icon: const Icon(Icons.close, color: Colors.white, size: 20),
+        child: PullDownDismissible(
+          enabled: _pullEnabled,
+          onDismiss: _close,
+          onPullChanged: (dy) {
+            if (_pullDy == dy) return;
+            setState(() => _pullDy = dy);
+          },
+          child: Stack(
+            children: [
+              PageView.builder(
+                controller: _pageController,
+                itemCount: widget.urls.length,
+                physics: _pullDy > 0 || !_pullEnabled
+                    ? const NeverScrollableScrollPhysics()
+                    : null,
+                onPageChanged: (i) => setState(() => _index = i),
+                itemBuilder: (context, i) => _ZoomableNetworkImage(
+                  url: widget.urls[i],
+                  onZoomActiveChanged: _onZoomActiveChanged,
+                  onInteractionStart: _onInteractionStart,
+                  onInteractionEnd: _onInteractionEnd,
                 ),
               ),
-            ),
-            // Satu kolom bawah: kredit di atas, lalu baris aksi + penghitung.
-            // Tanpa offset `bottom` terpisah per elemen supaya tak tumpang
-            // tindih (kredit panjang, text scale besar).
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 8,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (credit != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Center(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.5),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.5),
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: IconButton(
+                    tooltip: AppLocalizations.of(context).commonClose,
+                    onPressed: _close,
+                    icon: const Icon(Icons.close, color: Colors.white, size: 20),
+                  ),
+                ),
+              ),
+              // Satu kolom bawah: kredit di atas, lalu baris aksi + penghitung.
+              // Tanpa offset `bottom` terpisah per elemen supaya tak tumpang
+              // tindih (kredit panjang, text scale besar).
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 8,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (credit != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Center(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(6),
                             ),
-                            child: ImageCredit(
-                              attribution: credit,
-                              color: Colors.white,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              child: ImageCredit(
+                                attribution: credit,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  if (photoKey != null || multi)
-                    Row(
-                      children: [
-                        if (photoKey != null) ...[
-                          _PhotoLoveButton(photoKey: photoKey),
-                          const SizedBox(width: 10),
-                          _PhotoCommentButton(photoKey: photoKey),
-                        ],
-                        if (multi)
-                          Expanded(
-                            child: Text(
-                              '${formatRibuan(_index + 1)} / ${formatRibuan(widget.urls.length)}',
-                              textAlign: photoKey != null
-                                  ? TextAlign.end
-                                  : TextAlign.center,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
+                    if (photoKey != null || multi)
+                      Row(
+                        children: [
+                          if (photoKey != null) ...[
+                            _PhotoLoveButton(photoKey: photoKey),
+                            const SizedBox(width: 10),
+                            _PhotoCommentButton(photoKey: photoKey),
+                          ],
+                          if (multi)
+                            Expanded(
+                              child: Text(
+                                '${formatRibuan(_index + 1)} / ${formatRibuan(widget.urls.length)}',
+                                textAlign: photoKey != null
+                                    ? TextAlign.end
+                                    : TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                ],
+                        ],
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -211,15 +247,26 @@ class _ImagePreviewState extends ConsumerState<ImagePreview> {
 }
 
 class _ZoomableNetworkImage extends StatelessWidget {
-  const _ZoomableNetworkImage({required this.url});
+  const _ZoomableNetworkImage({
+    required this.url,
+    this.onZoomActiveChanged,
+    this.onInteractionStart,
+    this.onInteractionEnd,
+  });
 
   final String url;
+  final ValueChanged<bool>? onZoomActiveChanged;
+  final VoidCallback? onInteractionStart;
+  final VoidCallback? onInteractionEnd;
 
   @override
   Widget build(BuildContext context) {
     return ZoomableNetworkImage(
       imageUrl: displayImageUrl(url, width: 1200) ?? url,
       fallbackUrl: url,
+      onZoomActiveChanged: onZoomActiveChanged,
+      onInteractionStart: onInteractionStart,
+      onInteractionEnd: onInteractionEnd,
       fallback: const Icon(
         Icons.broken_image_outlined,
         color: Colors.white54,

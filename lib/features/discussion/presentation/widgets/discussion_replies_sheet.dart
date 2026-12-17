@@ -51,8 +51,11 @@ Future<void> showDiscussionRepliesSheet(
   );
   return showCommentsSheet(
     context,
-    builder: (_) =>
-        DiscussionRepliesSheet(discussionId: discussionId, replyTo: replyTo),
+    builder: (_, scrollController) => DiscussionRepliesSheet(
+      discussionId: discussionId,
+      replyTo: replyTo,
+      scrollController: scrollController,
+    ),
   );
 }
 
@@ -61,10 +64,14 @@ class DiscussionRepliesSheet extends ConsumerStatefulWidget {
     super.key,
     required this.discussionId,
     this.replyTo,
+    this.scrollController,
   });
 
   final String discussionId;
   final DiscussionReplyTarget? replyTo;
+
+  /// Dari [DraggableScrollableSheet] supaya swipe-turun di isi menutup sheet.
+  final ScrollController? scrollController;
 
   @override
   ConsumerState<DiscussionRepliesSheet> createState() =>
@@ -563,6 +570,19 @@ class _DiscussionRepliesSheetState extends ConsumerState<DiscussionRepliesSheet>
     );
   }
 
+  Widget _repliesBodyScroll({required Widget child}) {
+    return SingleChildScrollView(
+      controller: widget.scrollController,
+      physics: widget.scrollController == null
+          ? null
+          : const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -583,25 +603,35 @@ class _DiscussionRepliesSheetState extends ConsumerState<DiscussionRepliesSheet>
         ),
         Expanded(
           child: async.when(
-            loading: () => const Center(child: FCircularProgress()),
-            error: (_, _) =>
-                Center(child: Text(l10n.discussionDetailLoadFailed)),
+            loading: () => _repliesBodyScroll(
+              child: const SizedBox(
+                height: 240,
+                child: Center(child: FCircularProgress()),
+              ),
+            ),
+            error: (_, _) => _repliesBodyScroll(
+              child: SizedBox(
+                height: 240,
+                child: Center(child: Text(l10n.discussionDetailLoadFailed)),
+              ),
+            ),
             data: (state) {
               if (replies.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(
-                    l10n.discussionRepliesEmpty,
-                    textAlign: TextAlign.center,
-                    style: theme.typography.body.sm.copyWith(
-                      color: theme.colors.mutedForeground,
+                return _repliesBodyScroll(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Text(
+                      l10n.discussionRepliesEmpty,
+                      textAlign: TextAlign.center,
+                      style: theme.typography.body.sm.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
                     ),
                   ),
                 );
               }
               _syncSeenReplies(replies);
-              return SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              return _repliesBodyScroll(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

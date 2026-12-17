@@ -9155,7 +9155,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String tujumanToastVariantOf(String lemma) {
-    return 'Ini bentuk lain dari kata $lemma';
+    return 'Kurang tepat, kamu bisa coba $lemma?';
   }
 
   @override
@@ -27695,7 +27695,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String tujumanToastVariantOf(String lemma) {
-    return 'Ini bentuk lain dari kata $lemma';
+    return 'Kurang tepat, kamu bisa coba $lemma?';
   }
 
   @override
