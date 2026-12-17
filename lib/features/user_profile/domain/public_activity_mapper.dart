@@ -42,6 +42,12 @@ FeedActivityItem mapPublicActivityToFeed(
     ),
     target: item.wordId == null
         ? null
-        : FeedActivityTarget(type: targetType, id: item.wordId!),
+        : FeedActivityTarget(
+            type: targetType,
+            id: item.wordId!,
+            mode: (item.mode == 'daily' || item.mode == 'practice')
+                ? item.mode
+                : null,
+          ),
   );
 }

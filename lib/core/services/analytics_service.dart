@@ -207,6 +207,12 @@ static const localeChosen = 'locale_chosen';
   static const bejelujorRemoteChangesSeen = 'bejelujor_remote_changes_seen';
   static const bejelujorRemoteReload = 'bejelujor_remote_reload';
   static const bejelujorTreesRehydrate = 'bejelujor_trees_rehydrate';
+  /// Ganti judul silsilah. `storage_mode`: local | online. `entry`: hub | tree.
+  static const bejelujorTreeRename = 'bejelujor_tree_rename';
+  /// Cloud dari lokal. `entry`: hub | tree | create.
+  static const bejelujorGoOnline = 'bejelujor_go_online';
+  /// Lokal dari cloud (hard-delete server). `entry`: hub | tree.
+  static const bejelujorGoOffline = 'bejelujor_go_offline';
 
   static const karyaOpen = 'karya_open';
   static const karyaListOpen = 'karya_list_open';
@@ -227,10 +233,17 @@ static const localeChosen = 'locale_chosen';
   static const jinyeCreateSubmit = 'jinye_create_submit';
   static const jinyeAskSubmit = 'jinye_ask_submit';
   static const jinyeAskAnswerSubmit = 'jinye_ask_answer_submit';
+  /// Pilihan sheet sebelum kirim teks di Jinye tanya. `kind`: meaning | comment.
+  /// `surface`: circle | detail. Tanpa teks komentar dan tanpa lemma.
+  static const jinyeAskSendIntent = 'jinye_ask_send_intent';
   static const welcomeOpen = 'welcome_open';
   static const welcomeCommentSubmit = 'welcome_comment_submit';
   /// Foto ditambah di compose Jinye (kamera/galeri); param `count`.
   static const jinyeCreatePhotoAdd = 'jinye_create_photo_add';
+  /// Tap tombol floating Aa / tambah teks saat foto sudah masuk (#513).
+  static const jinyeComposeAddTextTap = 'jinye_compose_add_text_tap';
+  /// User memilih saran @mention di compose Jinye (#513).
+  static const jinyeComposeMentionInsert = 'jinye_compose_mention_insert';
   static const jinyeReact = 'jinye_react';
   static const pantunReact = 'pantun_react';
   static const commentReact = 'comment_react';
@@ -260,6 +273,8 @@ static const localeChosen = 'locale_chosen';
   static const chatSend = 'chat_send';
   static const chatReact = 'chat_react';
   static const chatUnreact = 'chat_unreact';
+  static const chatSearchSubmit = 'chat_search_submit';
+  static const chatSearchHitOpen = 'chat_search_hit_open';
 }
 
 /// Abstraksi Firebase Analytics. Page/notifier memanggil ini, bukan
@@ -933,6 +948,21 @@ class AnalyticsService {
         params: {'restored_count': restoredCount},
       );
 
+  Future<void> logBejelujorTreeRename({
+    required String storageMode,
+    required String entry,
+  }) =>
+      log(
+        AnalyticsEvents.bejelujorTreeRename,
+        params: {'storage_mode': storageMode, 'entry': entry},
+      );
+
+  Future<void> logBejelujorGoOnline({required String entry}) =>
+      log(AnalyticsEvents.bejelujorGoOnline, params: {'entry': entry});
+
+  Future<void> logBejelujorGoOffline({required String entry}) =>
+      log(AnalyticsEvents.bejelujorGoOffline, params: {'entry': entry});
+
   Future<void> logBejelujorSyncManual({
     required String treeId,
     required String source,
@@ -1019,10 +1049,30 @@ class AnalyticsService {
         params: {'jinye_id': jinyeId, 'verified': verified ? 1 : 0},
       );
 
+  Future<void> logJinyeAskSendIntent({
+    required String jinyeId,
+    required String kind,
+    required String surface,
+  }) =>
+      log(
+        AnalyticsEvents.jinyeAskSendIntent,
+        params: {
+          'jinye_id': jinyeId,
+          'kind': kind,
+          'surface': surface,
+        },
+      );
+
   Future<void> logJinyeCreatePhotoAdd({required int count}) => log(
         AnalyticsEvents.jinyeCreatePhotoAdd,
         params: {'count': count},
       );
+
+  Future<void> logJinyeComposeAddTextTap() =>
+      log(AnalyticsEvents.jinyeComposeAddTextTap);
+
+  Future<void> logJinyeComposeMentionInsert() =>
+      log(AnalyticsEvents.jinyeComposeMentionInsert);
 
   Future<void> logJinyeReact({
     required String jinyeId,
@@ -1130,4 +1180,12 @@ class AnalyticsService {
       );
 
   Future<void> logChatUnreact() => log(AnalyticsEvents.chatUnreact);
+
+  Future<void> logChatSearchSubmit({required int qLen}) => log(
+        AnalyticsEvents.chatSearchSubmit,
+        params: {'q_len': qLen},
+      );
+
+  Future<void> logChatSearchHitOpen() =>
+      log(AnalyticsEvents.chatSearchHitOpen);
 }

@@ -26,6 +26,7 @@ import '../../data/chat_providers.dart';
 import '../../domain/chat_models.dart';
 import '../providers/chat_messages_provider.dart';
 import '../providers/chat_presence_provider.dart';
+import '../providers/chat_search_jump_provider.dart';
 import '../providers/chat_unread_provider.dart';
 import '../providers/chat_typing_provider.dart';
 import '../chat_message_sfx.dart';
@@ -34,6 +35,7 @@ import '../widgets/chat_composer.dart';
 import '../widgets/chat_new_messages_chip.dart';
 import '../widgets/chat_ping_action.dart';
 import '../widgets/chat_privacy_warning.dart';
+import '../widgets/chat_search_action.dart';
 import '../widgets/chat_sticker_sheet.dart';
 import '../widgets/chat_system_line.dart';
 import '../widgets/discussion_hub_segment.dart';
@@ -211,12 +213,33 @@ class ChatPage extends HookConsumerWidget {
         bubbleKeys.value.putIfAbsent(id, GlobalKey.new);
 
     Future<void> jumpToMessage(String id) async {
-      final items = ref.read(chatMessagesProvider).asData?.value.items;
+      var items = ref.read(chatMessagesProvider).asData?.value.items;
       if (items == null || !context.mounted) return;
-      final index = items.indexWhere((m) => m.id == id);
+      var index = items.indexWhere((m) => m.id == id);
       if (index < 0) {
-        showFToast(context: context, title: Text(l10n.chatReplyTargetMissing));
-        return;
+        final ok = await ref
+            .read(chatMessagesProvider.notifier)
+            .jumpAround(id);
+        if (!context.mounted) return;
+        if (!ok) {
+          showFToast(
+            context: context,
+            title: Text(l10n.chatSearchJumpFailed),
+          );
+          return;
+        }
+        items = ref.read(chatMessagesProvider).asData?.value.items;
+        if (items == null) return;
+        index = items.indexWhere((m) => m.id == id);
+        if (index < 0) {
+          showFToast(
+            context: context,
+            title: Text(l10n.chatReplyTargetMissing),
+          );
+          return;
+        }
+        await SchedulerBinding.instance.endOfFrame;
+        if (!context.mounted) return;
       }
 
       void mark() {
@@ -278,6 +301,14 @@ class ChatPage extends HookConsumerWidget {
     }
 
     Future<void> scrollToBottom({bool animate = true}) async {
+      // Setelah search jump, window bisa terputus dari ujung terbaru.
+      final chatState = ref.read(chatMessagesProvider).asData?.value;
+      if (chatState != null &&
+          (chatState.detachedFromLatest || chatState.hasMoreNewer)) {
+        await ref.read(chatMessagesProvider.notifier).refresh();
+        if (!context.mounted) return;
+        await SchedulerBinding.instance.endOfFrame;
+      }
       if (!scroll.hasClients) return;
       final position = scroll.position;
       // Geometry sliver belum siap → jump memicu crash semantics
@@ -444,6 +475,12 @@ class ChatPage extends HookConsumerWidget {
       scroll.addListener(listener);
       return () => scroll.removeListener(listener);
     }, [scroll]);
+
+    ref.listen<String?>(chatSearchJumpRequestProvider, (prev, next) {
+      if (next == null || next.isEmpty) return;
+      ref.read(chatSearchJumpRequestProvider.notifier).clear();
+      unawaited(jumpToMessage(next));
+    });
 
     // reverse:true sudah menempel di pesan terbaru (offset 0) - tanpa
     // jumpTo berulang yang terasa "tiba-tiba scroll" saat masuk.
@@ -1083,7 +1120,7 @@ class ChatPage extends HookConsumerWidget {
       header: FHeader.nested(
         title: Text(chatChromeTitle),
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
-        suffixes: const [ChatPingAction()],
+        suffixes: const [ChatPingAction(), ChatSearchAction()],
       ),
       child: body,
     );
@@ -1110,6 +1147,7 @@ class _ChatSheetHeader extends StatelessWidget {
       title: Text(title),
       suffixes: [
         const ChatPingAction(),
+        const ChatSearchAction(),
         FHeaderAction.x(
           semanticsLabel: closeLabel,
           onPress: onClose,

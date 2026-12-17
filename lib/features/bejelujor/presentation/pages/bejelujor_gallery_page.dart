@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/pull_down_dismissible.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../domain/bejelujor_models.dart';
@@ -247,20 +248,39 @@ class _BejelujorLightbox extends StatefulWidget {
 }
 
 class _BejelujorLightboxState extends State<_BejelujorLightbox> {
+  static const _zoomEpsilon = 1.01;
+
   late final PageController _pages;
+  late final TransformationController _transform;
   late int _index;
+  bool _zoomed = false;
+  double _pullDy = 0;
 
   @override
   void initState() {
     super.initState();
     _index = widget.initialIndex.clamp(0, widget.items.length - 1);
     _pages = PageController(initialPage: _index);
+    _transform = TransformationController()..addListener(_onTransform);
   }
 
   @override
   void dispose() {
+    _transform.removeListener(_onTransform);
+    _transform.dispose();
     _pages.dispose();
     super.dispose();
+  }
+
+  void _onTransform() {
+    final next = _transform.value.getMaxScaleOnAxis() > _zoomEpsilon;
+    if (next == _zoomed) return;
+    setState(() => _zoomed = next);
+  }
+
+  void _resetZoom() {
+    _transform.value = Matrix4.identity();
+    if (_zoomed) setState(() => _zoomed = false);
   }
 
   void _close() => Navigator.of(context).pop();
@@ -281,91 +301,107 @@ class _BejelujorLightboxState extends State<_BejelujorLightbox> {
     return Material(
       type: MaterialType.transparency,
       child: SafeArea(
-        child: Stack(
-          children: [
-            PageView.builder(
-              controller: _pages,
-              itemCount: widget.items.length,
-              onPageChanged: (i) => setState(() => _index = i),
-              itemBuilder: (context, i) {
-                final item = widget.items[i];
-                return InteractiveViewer(
-                  minScale: 1,
-                  maxScale: 5,
-                  child: Center(
-                    child: Image.file(
-                      File(item.localPath),
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const Icon(
-                        FLucideIcons.imageOff,
-                        color: Colors.white54,
-                        size: 48,
+        child: PullDownDismissible(
+          enabled: !_zoomed,
+          onDismiss: _close,
+          onPullChanged: (dy) {
+            if (_pullDy == dy) return;
+            setState(() => _pullDy = dy);
+          },
+          child: Stack(
+            children: [
+              PageView.builder(
+                controller: _pages,
+                itemCount: widget.items.length,
+                physics: _pullDy > 0 || _zoomed
+                    ? const NeverScrollableScrollPhysics()
+                    : null,
+                onPageChanged: (i) {
+                  _resetZoom();
+                  setState(() => _index = i);
+                },
+                itemBuilder: (context, i) {
+                  final item = widget.items[i];
+                  // Satu TransformationController hanya di halaman aktif.
+                  return InteractiveViewer(
+                    transformationController: i == _index ? _transform : null,
+                    minScale: 1,
+                    maxScale: 5,
+                    child: Center(
+                      child: Image.file(
+                        File(item.localPath),
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => const Icon(
+                          FLucideIcons.imageOff,
+                          color: Colors.white54,
+                          size: 48,
+                        ),
                       ),
                     ),
+                  );
+                },
+              ),
+              Positioned(
+                top: 4,
+                left: 4,
+                child: IconButton(
+                  tooltip: l10n.commonBack,
+                  onPressed: _close,
+                  style: IconButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.black38,
                   ),
-                );
-              },
-            ),
-            Positioned(
-              top: 4,
-              left: 4,
-              child: IconButton(
-                tooltip: l10n.commonBack,
-                onPressed: _close,
-                style: IconButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: Colors.black38,
+                  icon: const Icon(FLucideIcons.x, size: 20),
                 ),
-                icon: const Icon(FLucideIcons.x, size: 20),
               ),
-            ),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 12,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (subtitle.isNotEmpty)
-                    Text(
-                      subtitle,
-                      textAlign: TextAlign.center,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 12,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                  if (person != null && widget.onOpenPerson != null) ...[
-                    if (subtitle.isNotEmpty) const SizedBox(height: 10),
-                    FButton(
-                      variant: FButtonVariant.secondary,
-                      onPress: () async {
-                        final open = widget.onOpenPerson!;
-                        _close();
-                        await open(person);
-                      },
-                      child: Text(l10n.bejelujorOpenPersonProfile),
-                    ),
-                  ],
-                  if (widget.items.length > 1) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      '${_index + 1} / ${widget.items.length}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                    if (person != null && widget.onOpenPerson != null) ...[
+                      if (subtitle.isNotEmpty) const SizedBox(height: 10),
+                      FButton(
+                        variant: FButtonVariant.secondary,
+                        onPress: () async {
+                          final open = widget.onOpenPerson!;
+                          _close();
+                          await open(person);
+                        },
+                        child: Text(l10n.bejelujorOpenPersonProfile),
                       ),
-                    ),
+                    ],
+                    if (widget.items.length > 1) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        '${_index + 1} / ${widget.items.length}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -4582,15 +4582,15 @@
   "@feedCategoryForYou": {
     "description": "Chip kategori feed: rekomendasi (trending + baru, #472)"
   },
-  "feedReasonViewed": "Lagi ramai dilihat",
+  "feedReasonViewed": "Ramai dilihat",
   "@feedReasonViewed": {
     "description": "Alasan item Rekomendasi: banyak dilihat belakangan"
   },
-  "feedReasonCommented": "Lagi ramai dibahas",
+  "feedReasonCommented": "Ramai dibahas",
   "@feedReasonCommented": {
     "description": "Alasan item Rekomendasi: banyak dikomentari belakangan"
   },
-  "feedReasonGeneric": "Lagi ramai",
+  "feedReasonGeneric": "Ramai",
   "@feedReasonGeneric": {
     "description": "Alasan item Rekomendasi: cadangan untuk alasan trending yang belum dikenal app"
   },
@@ -4602,7 +4602,7 @@
   "@feedReasonReacted": {
     "description": "Alasan item Rekomendasi: pantun yang banyak mendapat reaksi"
   },
-  "feedReasonSearched": "Lagi ramai dicari",
+  "feedReasonSearched": "Ramai dicari",
   "@feedReasonSearched": {
     "description": "Alasan item Rekomendasi: banyak dicari belakangan"
   },
@@ -5750,6 +5750,10 @@
   "notificationTypeJinyeReact": "Reaksi Jinye",
   "@notificationTypeJinyeReact": {
     "description": "Label jenis notifikasi reaksi (love/haha/…) pada Jinye"
+  },
+  "notificationTypeJinyeMention": "Disebut di Jinye",
+  "@notificationTypeJinyeMention": {
+    "description": "Label jenis notifikasi @mention di body Jinye OP (#513)"
   },
   "notificationTypeChatMention": "Sebutan di chat",
   "@notificationTypeChatMention": {
@@ -7300,9 +7304,9 @@
   "@tujumanToastAlreadyGuessed": {
     "description": "Toast duplikat tebakan"
   },
-  "tujumanToastVariantOf": "Ini bentuk lain dari kata {lemma}",
+  "tujumanToastVariantOf": "Kurang tepat, kamu bisa coba {lemma}?",
   "@tujumanToastVariantOf": {
-    "description": "Toast tebakan variant",
+    "description": "Toast tebakan variant: arahkan ke lemma kamus",
     "placeholders": {
       "lemma": {
         "type": "String"
@@ -7451,6 +7455,10 @@
   "tujumanShareDetailNotFound": "Share Tujuman ini sudah tidak tersedia.",
   "@tujumanShareDetailNotFound": {
     "description": "Pesan detail share Tujuman tidak ditemukan"
+  },
+  "tujumanShareDetailLoadFailed": "Gagal memuat share Tujuman. Coba lagi ya.",
+  "@tujumanShareDetailLoadFailed": {
+    "description": "Error jaringan/timeout saat buka detail share Tujuman (#512)"
   },
   "tujumanPractice": "Latihan",
   "@tujumanPractice": {
@@ -8242,7 +8250,20 @@
   },
   "bejelujorGoOfflineBody": "Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.",
   "@bejelujorGoOfflineBody": {
-    "description": "Isi konsekuensi Cloud ke Lokal."
+    "description": "Isi konsekuensi Cloud ke Lokal (fallback bila jumlah anggota gagal dimuat)."
+  },
+  "bejelujorGoOfflineBodyWithCount": "{count, plural, =0{Tidak ada anggota lain di cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.} =1{1 anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.} other{{count} anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.}}",
+  "@bejelujorGoOfflineBodyWithCount": {
+    "description": "Isi konsekuensi Cloud ke Lokal dengan jumlah anggota non-owner",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorGoOfflineAck": "Saya paham anggota dan undangan kehilangan akses cloud",
+  "@bejelujorGoOfflineAck": {
+    "description": "Checkbox wajib sebelum konfirmasi jadikan lokal"
   },
   "bejelujorGoOfflineConfirm": "Jadikan lokal",
   "bejelujorGoOfflineDone": "Silsilah sekarang Mode Lokal.",
@@ -12520,6 +12541,10 @@
   "@jinyeCreateDockCaptionSemantics": {
     "description": "Aksesibilitas tombol edit teks caption saat ada foto"
   },
+  "jinyeComposeAddText": "Tambah teks",
+  "@jinyeComposeAddText": {
+    "description": "Tooltip/semantics tombol floating Aa setelah foto masuk (#513)"
+  },
   "jinyeCreateBodyLabel": "Status kamu",
   "@jinyeCreateBodyLabel": {
     "description": "Label field teks Jinye"
@@ -12716,6 +12741,23 @@
   "jinyeAskCommentCta": "Komentar",
   "@jinyeAskCommentCta": {
     "description": "Tombol kirim komentar tanpa masuk kamus"
+  },
+  "jinyeAskSendIntentTitle": "Ini makna \"{lemma}\", atau komentar biasa?",
+  "@jinyeAskSendIntentTitle": {
+    "description": "Judul sheet sebelum kirim teks di Jinye tanya arti",
+    "placeholders": {
+      "lemma": {
+        "type": "String"
+      }
+    }
+  },
+  "jinyeAskSendIntentMeaning": "Ini maknanya",
+  "@jinyeAskSendIntentMeaning": {
+    "description": "Pilihan sheet: kirim sebagai makna kata"
+  },
+  "jinyeAskSendIntentComment": "Komentar biasa",
+  "@jinyeAskSendIntentComment": {
+    "description": "Pilihan sheet: kirim sebagai komentar, bukan makna"
   },
   "jinyeAskAnswerHint": "Tulis artinya dalam Bahasa Indonesia",
   "@jinyeAskAnswerHint": {
@@ -13743,6 +13785,34 @@
   "chatScrollToLatest": "Ke pesan terakhir",
   "@chatScrollToLatest": {
     "description": "Semantics tombol kecil loncat ke bawah chat saat scroll naik"
+  },
+  "chatSearchTitle": "Cari pesan",
+  "@chatSearchTitle": {
+    "description": "Judul sheet pencarian chat publik"
+  },
+  "chatSearchHint": "Ketik minimal 2 huruf…",
+  "@chatSearchHint": {
+    "description": "Hint field pencarian chat"
+  },
+  "chatSearchPrompt": "Cari teks di chat publik. Minimal 2 huruf.",
+  "@chatSearchPrompt": {
+    "description": "Empty state sebelum user mengetik query search chat"
+  },
+  "chatSearchEmpty": "Tidak ada pesan yang cocok.",
+  "@chatSearchEmpty": {
+    "description": "Empty state hasil search chat kosong"
+  },
+  "chatSearchLoadMore": "Muat lagi",
+  "@chatSearchLoadMore": {
+    "description": "Tombol halaman berikutnya hasil search chat"
+  },
+  "chatSearchAction": "Cari pesan chat",
+  "@chatSearchAction": {
+    "description": "Semantics tombol buka sheet search di header chat"
+  },
+  "chatSearchJumpFailed": "Pesan itu tidak bisa dibuka sekarang. Coba lagi ya.",
+  "@chatSearchJumpFailed": {
+    "description": "Toast gagal jump ke pesan dari hasil search"
   },
   "chatNewMessages": "{count} chat baru",
   "@chatNewMessages": {

@@ -116,15 +116,24 @@ class ChatBubble extends ConsumerWidget {
         !message.isDeleted &&
         message.kind == ChatMessageKind.sticker &&
         message.replyToId == null;
+    // Stiker balasan: Align full-width supaya gambar di awal bubble, bukan
+    // terdorong ke ujung oleh CrossAxisAlignment.end + widthFactor: 1.
+    final stickerReply =
+        !message.isDeleted &&
+        message.kind == ChatMessageKind.sticker &&
+        message.replyToId != null;
     final bareContainer = bareVoice || bareSticker;
     final bubbleBody = Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (message.replyToId != null) ...[
+          // widthFactor null = lebar penuh bubble supaya alignment jalan.
+          // Factor 1 = selebar anak → alignment diabaikan, Column.end dorong
+          // ke kanan (ujung dalam bubble lawan).
           Align(
-            alignment: Alignment.centerLeft,
-            widthFactor: 1,
+            alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+            widthFactor: null,
             child: _ReplyQuote(
               username: message.replyUsername,
               snippet: message.replySnippet,
@@ -135,7 +144,7 @@ class ChatBubble extends ConsumerWidget {
         ],
         Align(
           alignment: Alignment.centerLeft,
-          widthFactor: 1,
+          widthFactor: stickerReply ? null : 1,
           child: _BubbleBody(message: message),
         ),
         if (showMeta) ...[
@@ -336,7 +345,8 @@ class ChatBubble extends ConsumerWidget {
     }
     final kind = JinyeReactionKinds.kindForEmoji(emoji);
     if (kind == null) return;
-    final current = message.reactionSummary ??
+    final current =
+        message.reactionSummary ??
         const JinyeReactionSummary(countsByKind: {}, total: 0);
     final unreact = current.myKind == kind;
     final notifier = ref.read(chatMessagesProvider.notifier);
@@ -494,31 +504,34 @@ class _ReplyQuote extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-              // softWrap false: ikut lebar teks, jangan tarik bubble ke max.
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '@$handle',
-                    softWrap: false,
-                    style: theme.typography.body.xs2.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colors.primary,
+              // Batas lebar agar wrap tidak melebarkan bubble ke max layar.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.72,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '@$handle',
+                      style: theme.typography.body.xs2.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colors.primary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    text,
-                    softWrap: false,
-                    style: theme.typography.body.xs2.copyWith(
-                      color: theme.colors.foreground,
+                    Text(
+                      text,
+                      style: theme.typography.body.xs2.copyWith(
+                        color: theme.colors.foreground,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

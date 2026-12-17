@@ -45,6 +45,7 @@ FeedActivityItem? mapFeedActivityItem(Map<String, dynamic> map) {
         // #166: status kata target - whitelist 'pending_review' saja (nilai
         // lain diperlakukan null = published).
         final status = m['status']?.toString();
+        final modeRaw = m['mode']?.toString();
         target = FeedActivityTarget(
           type: type,
           id: tid,
@@ -52,6 +53,8 @@ FeedActivityItem? mapFeedActivityItem(Map<String, dynamic> map) {
               ? direction
               : null,
           status: status == 'pending_review' ? status : null,
+          // #512: mode Tujuman untuk fallback buka game tanpa gambar.
+          mode: (modeRaw == 'daily' || modeRaw == 'practice') ? modeRaw : null,
         );
     }
   }

@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_error_text.dart';
 import '../domain/tujuman_models.dart';
 import '../domain/tujuman_share_detail.dart';
+import '../domain/tujuman_share_id.dart';
 
 class TujumanApi {
   TujumanApi(this._dio);
@@ -59,9 +60,11 @@ class TujumanApi {
   }
 
   Future<TujumanShareDetail> fetchShare(String id) async {
+    // #512: terima wire feed `tujuman:<ulid>` maupun ULID polos.
+    final eventId = tujumanShareEventId(id);
     try {
       final res = await _dio.get<Map<String, dynamic>>(
-        '$_base/shares/${Uri.encodeComponent(id)}',
+        '$_base/shares/${Uri.encodeComponent(eventId)}',
       );
       final data = _unwrap(res.data);
       if (data == null) {

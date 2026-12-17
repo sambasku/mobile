@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../core/services/analytics_service.dart';
 import '../../core/utils/display_image_url.dart';
 import '../../core/utils/format_datetime.dart';
 import '../../features/auth/auth_router.dart';
@@ -38,6 +39,7 @@ import '../widgets/thread_audio_player.dart';
 import '../widgets/thread_comment_image.dart';
 import '../widgets/thread_edit_sheets.dart';
 import '../widgets/thread_message.dart';
+import '../../features/jinye/presentation/widgets/jinye_ask_send_intent_sheet.dart';
 import '../../features/jinye/presentation/widgets/jinye_report_sheet.dart';
 import '../../features/tutur_adat/presentation/widgets/tutur_adat_report_sheet.dart';
 import 'comment_reaction_api.dart';
@@ -115,23 +117,37 @@ EntityCommentCopy entityCommentCopy(
   };
 }
 
-/// Bottom sheet komentar/balasan 88% tinggi - dipakai semua halaman detail
+/// Bottom sheet komentar/balasan ~88% tinggi - dipakai semua halaman detail
 /// (termasuk ruang diskusi) supaya mekanismenya seragam.
+///
+/// [DraggableScrollableSheet] + [scrollController] di isi: swipe turun
+/// (termasuk paksa di list) menutup sheet (`shouldCloseOnMinExtent`).
+typedef CommentsSheetBuilder =
+    Widget Function(BuildContext context, ScrollController scrollController);
+
 Future<void> showCommentsSheet(
   BuildContext context, {
-  required WidgetBuilder builder,
+  required CommentsSheetBuilder builder,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
+    enableDrag: true,
     builder: (sheetContext) {
       final media = MediaQuery.of(sheetContext);
-      final height = (media.size.height - media.viewInsets.bottom) * 0.88;
+      const maxFraction = 0.88;
       return Padding(
         padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-        child: SizedBox(height: height, child: builder(sheetContext)),
+        child: DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: maxFraction,
+          minChildSize: 0.25,
+          maxChildSize: maxFraction,
+          shouldCloseOnMinExtent: true,
+          builder: (ctx, scrollController) => builder(ctx, scrollController),
+        ),
       );
     },
   );
@@ -145,10 +161,11 @@ Future<void> showEntityCommentsSheet(
 }) {
   return showCommentsSheet(
     context,
-    builder: (_) => EntityCommentsSection(
+    builder: (_, scrollController) => EntityCommentsSection(
       target: target,
       entityId: entityId,
       autofocusComposer: autofocusComposer,
+      scrollController: scrollController,
     ),
   );
 }
@@ -335,6 +352,7 @@ class EntityCommentsSection extends ConsumerStatefulWidget {
     required this.target,
     required this.entityId,
     this.autofocusComposer = false,
+    this.scrollController,
   });
 
   final EntityCommentTarget target;
@@ -342,6 +360,10 @@ class EntityCommentsSection extends ConsumerStatefulWidget {
 
   /// Buka keyboard + fokus field ketik (mis. dari chip komentar circle Jinye).
   final bool autofocusComposer;
+
+  /// Dari [DraggableScrollableSheet] supaya swipe-turun di isi menutup sheet.
+  /// Null bila dipakai inline (bukan di bottom sheet).
+  final ScrollController? scrollController;
 
   @override
   ConsumerState<EntityCommentsSection> createState() =>
@@ -694,12 +716,46 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     );
   }
 
-  Future<void> _submit({bool asAnswer = false}) async {
+  Future<void> _submit({
+    bool asAnswer = false,
+    bool confirmAskIntent = false,
+  }) async {
     if (!_isAuth()) {
       _promptLogin();
       return;
     }
     if (_uploadingImage) return;
+    var sendAsAnswer = asAnswer;
+    if (confirmAskIntent &&
+        !asAnswer &&
+        widget.target == EntityCommentTarget.jinye) {
+      final lemma = ref
+          .read(jinyeDetailProvider(widget.entityId))
+          .value
+          ?.askLemma
+          ?.trim();
+      final needsIntent = jinyeAskSendNeedsIntent(
+        isAsk: lemma != null && lemma.isNotEmpty,
+        isReply: _replyParentId != null,
+        hasSticker: _stagingStickerId?.trim().isNotEmpty ?? false,
+        hasImage: _stagingImage != null,
+      );
+      if (needsIntent && _bodyCtrl.text.trim().isNotEmpty) {
+        final choice = await showJinyeAskSendIntentSheet(
+          context,
+          lemma: lemma!,
+        );
+        if (choice == null || !mounted) return;
+        sendAsAnswer = choice;
+        unawaited(
+          AnalyticsService.instance.logJinyeAskSendIntent(
+            jinyeId: widget.entityId,
+            kind: choice ? 'meaning' : 'comment',
+            surface: 'detail',
+          ),
+        );
+      }
+    }
     final l10n = AppLocalizations.of(context);
     final hadPhoto = _stagingImage != null;
     final parentId = _replyParentId;
@@ -710,7 +766,7 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
           parentId: parentId,
           image: _stagingImage,
           stickerId: _stagingStickerId,
-          asAnswer: asAnswer,
+          asAnswer: sendAsAnswer,
         );
     if (!mounted) return;
     if (code == null) {
@@ -1090,6 +1146,19 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     );
   }
 
+  Widget _commentsBodyScroll({required Widget child}) {
+    return SingleChildScrollView(
+      controller: widget.scrollController,
+      physics: widget.scrollController == null
+          ? null
+          : const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -1110,10 +1179,19 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
         CommentsSheetHeader(title: '${copy.title(totalCount)} ($totalCount)'),
         Expanded(
           child: async.when(
-            loading: () => const Center(child: FCircularProgress()),
-            error: (_, _) => Center(child: Text(l10n.commentLoadFailed)),
-            data: (state) => SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            loading: () => _commentsBodyScroll(
+              child: const SizedBox(
+                height: 240,
+                child: Center(child: FCircularProgress()),
+              ),
+            ),
+            error: (_, _) => _commentsBodyScroll(
+              child: SizedBox(
+                height: 240,
+                child: Center(child: Text(l10n.commentLoadFailed)),
+              ),
+            ),
+            data: (state) => _commentsBodyScroll(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1243,7 +1321,8 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                         isSubmitting:
                             (listState?.isSubmitting ?? false) ||
                             _uploadingImage,
-                        onSubmit: _submit,
+                        onSubmit: () =>
+                            unawaited(_submit(confirmAskIntent: true)),
                         onRecordAudio:
                             widget.target == EntityCommentTarget.photo ||
                                 widget.target ==
@@ -1272,9 +1351,9 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
                               .watch(jinyeDetailProvider(widget.entityId))
                               .value
                               ?.askLemma;
-                          // Bukan ask: 1 baris. Hint panjang di maxLines>1
-                          // menaikkan field kosong jadi 2 baris.
-                          return lemma == null ? 1 : 8;
+                          // Ask: lebih tinggi; selain itu samakan 3 baris
+                          // (wrap, bukan scroll horizontal).
+                          return lemma == null ? 3 : 8;
                         }(),
                         hint: () {
                           if (widget.target != EntityCommentTarget.jinye ||

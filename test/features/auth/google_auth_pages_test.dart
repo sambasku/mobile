@@ -9,6 +9,7 @@ import 'package:forui/forui.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sambasku_mobile/core/network/network_providers.dart';
+import 'package:sambasku_mobile/core/widgets/brand_logo.dart';
 import 'package:sambasku_mobile/features/auth/domain/entities/auth_session.dart';
 import 'package:sambasku_mobile/features/auth/domain/failures/auth_failure.dart';
 import 'package:sambasku_mobile/features/auth/domain/ports/google_sign_in_port.dart';
@@ -168,6 +169,14 @@ void _tallRegisterViewport(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+/// Landscape: BrandMark kiri + form kanan (pola splash).
+void _landscapeViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1024, 600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 Future<void> _waitRegisterLegalReady(WidgetTester tester) async {
   final checkbox = find.byType(FCheckbox);
   for (var i = 0; i < 30; i++) {
@@ -246,6 +255,34 @@ void main() {
     );
     await _pumpUi(tester);
     expect(find.bySemanticsLabel('Daftar dengan Google'), findsOneWidget);
+  });
+
+  testWidgets('login landscape: BrandMark kiri, form kanan', (tester) async {
+    _landscapeViewport(tester);
+    await tester.pumpWidget(
+      _harness(
+        child: const LoginPage(),
+        overrides: [googleAuthEnabledProvider.overrideWithValue(false)],
+      ),
+    );
+    await _pumpUi(tester);
+    final logo = tester.getRect(find.byType(BrandMark));
+    final field = tester.getRect(find.text('Email atau Username').first);
+    expect(field.left, greaterThan(logo.right));
+  });
+
+  testWidgets('register landscape: BrandMark kiri, form kanan', (tester) async {
+    _landscapeViewport(tester);
+    await tester.pumpWidget(
+      _harness(
+        child: const RegisterPage(),
+        overrides: [googleAuthEnabledProvider.overrideWithValue(false)],
+      ),
+    );
+    await _pumpUi(tester);
+    final logo = tester.getRect(find.byType(BrandMark));
+    final field = tester.getRect(find.text('Nama').first);
+    expect(field.left, greaterThan(logo.right));
   });
 
   testWidgets('409 → FAlert berisi Email sudah terdaftar (login)', (

@@ -16,9 +16,12 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/dismiss_keyboard_on_tap.dart';
+import '../../../../shared/widgets/floating_overlay_icon_button.dart';
 import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
 import '../../../../shared/widgets/record_thread_audio_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../comment/presentation/providers/mention_suggest_providers.dart';
+import '../../../comment/presentation/widgets/mention_suggest_overlay.dart';
 import '../../data/jinye_providers.dart';
 import '../../domain/jinye_models.dart';
 import '../../jinye_router.dart';
@@ -126,6 +129,20 @@ class CreateJinyePage extends HookConsumerWidget {
       unawaited(AnalyticsService.instance.logJinyeCreateOpen());
       return null;
     }, const []);
+
+    useEffect(() {
+      void onBodyChanged() {
+        ref
+            .read(mentionSuggestControllerProvider.notifier)
+            .onTextChanged(body.text, body.selection.baseOffset);
+      }
+
+      body.addListener(onBodyChanged);
+      return () {
+        body.removeListener(onBodyChanged);
+        ref.read(mentionSuggestControllerProvider.notifier).dismiss();
+      };
+    }, [body]);
 
     final trimmed = body.text.trim();
     final askLemma = trimmed.replaceAll(RegExp(r'\s+'), ' ');
@@ -523,9 +540,12 @@ class CreateJinyePage extends HookConsumerWidget {
     );
     final photoCount = images.value.length;
 
-    void focusComposerForEdit() {
+    void focusComposerForEdit({bool fromFloatingAddText = false}) {
       if (!isAuth || submitting.value) return;
       if (!bodyFocus.canRequestFocus) return;
+      if (fromFloatingAddText) {
+        unawaited(AnalyticsService.instance.logJinyeComposeAddTextTap());
+      }
       bodyFocus.requestFocus();
       final end = body.text.length;
       body.selection = TextSelection.collapsed(offset: end);
@@ -640,7 +660,7 @@ class CreateJinyePage extends HookConsumerWidget {
                   askSemanticsLabel: l10n.jinyeAskMode,
                   onCaptionTap: askMode.value || photoCount == 0
                       ? null
-                      : focusComposerForEdit,
+                      : () => focusComposerForEdit(),
                   captionActive: bodyFocus.hasFocus,
                   captionSemanticsLabel: l10n.jinyeCreateDockCaptionSemantics,
                 ),
@@ -733,6 +753,9 @@ class CreateJinyePage extends HookConsumerWidget {
                                     behavior: HitTestBehavior.opaque,
                                     onTap: onCanvasTapForKeyboard,
                                     child: _JinyeCreateStoryPreview(
+                                      // Caption live di
+                                      // JinyeCreatePhotoCaptionLayer;
+                                      // jangan dobel di preview.
                                       bodyText: '',
                                       images: images.value,
                                       hasAudio: audio != null,
@@ -928,6 +951,48 @@ class CreateJinyePage extends HookConsumerWidget {
                                                 ),
                                               ),
                                           ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                if (isAuth &&
+                                    !askMode.value &&
+                                    !submitting.value)
+                                  Positioned(
+                                    left: 12,
+                                    right: 12,
+                                    bottom: hasStoryPhoto ? 88 : 12,
+                                    child: MentionSuggestOverlay(
+                                      onSelect: (username) {
+                                        insertIntoComposer(body, username);
+                                        unawaited(
+                                          AnalyticsService.instance
+                                              .logJinyeComposeMentionInsert(),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                if (hasStoryPhoto &&
+                                    isAuth &&
+                                    !submitting.value &&
+                                    !bodyFocus.hasFocus)
+                                  Positioned(
+                                    right: 12,
+                                    bottom: 12,
+                                    child: SafeArea(
+                                      top: false,
+                                      child: IconButton(
+                                        style: floatingOverlayIconButtonStyle(
+                                          context,
+                                        ),
+                                        tooltip: l10n.jinyeComposeAddText,
+                                        onPressed: () => focusComposerForEdit(
+                                          fromFloatingAddText: true,
+                                        ),
+                                        icon: Icon(
+                                          FLucideIcons.type,
+                                          size: 20,
+                                          color: theme.colors.foreground,
                                         ),
                                       ),
                                     ),

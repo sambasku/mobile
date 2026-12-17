@@ -12,6 +12,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/widgets/image_preview.dart';
+import '../../../../core/widgets/pull_down_dismissible.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/thread_audio_player_provider.dart';
@@ -31,6 +32,7 @@ import '../../domain/jinye_hex_color.dart';
 import '../utils/jinye_quota_message.dart';
 import '../widgets/jinye_circle_ring_frame.dart';
 import '../widgets/jinye_ask_card.dart';
+import '../widgets/jinye_ask_send_intent_sheet.dart';
 import '../widgets/jinye_my_answer_banner.dart';
 import '../widgets/jinye_op_reactions.dart';
 import '../widgets/jinye_viewer_count_control.dart';
@@ -100,7 +102,6 @@ class JinyeCircleViewerPage extends ConsumerStatefulWidget {
 
 class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     with SingleTickerProviderStateMixin {
-  static const _pullDismissSlop = 18.0;
   /// Ruang visual swipe melewati Jinye terakhir.
   static const _endSwipePullMax = 100.0;
   /// Ambang tutup: hanya nilai pull SAAT LEPAS (bukan peak) yang dihitung.
@@ -128,8 +129,8 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
   Timer? _seenTimer;
   String? _lastSeenId;
 
-  /// Offset tarik ke bawah untuk dismiss.
-  double _pullDy = 0;
+  /// Tarik-turun dismiss (shared tracker; end-swipe horizontal tetap lokal).
+  final PullDownDismissTracker _pullDismiss = PullDownDismissTracker();
 
   /// Pinch zoom aktif: jangan tap prev/next atau swipe dismiss.
   bool _photoPinchZoomed = false;
@@ -139,9 +140,6 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
 
   /// Pointer di layar viewer (pinch dua jari = jangan dismiss).
   int _activePhotoPointers = 0;
-
-  /// Slop tarik turun: beri jendela jari kedua saat pinch cepat.
-  double _pullSlopRemainder = 0;
 
   /// Tarik horizontal melewati Jinye terakhir (ValueNotifier = tanpa
   /// setState full-tree → animasi tidak patah-patah).
@@ -312,7 +310,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
   void _onPhotoPointerDown() {
     _activePhotoPointers++;
     if (_activePhotoPointers >= 2) {
-      _pullSlopRemainder = 0;
+      _pullDismiss.clearSlop();
       if (!_photoGestureLocked) _photoGestureLocked = true;
     }
     setState(() {});
@@ -322,7 +320,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     if (_activePhotoPointers <= 0) return;
     final willBeEmpty = _activePhotoPointers == 1;
     _activePhotoPointers--;
-    _pullSlopRemainder = 0;
+    _pullDismiss.clearSlop();
     if (_activePhotoPointers < 2 && !_photoPinchZoomed) {
       _photoGestureLocked = false;
     }
@@ -332,42 +330,29 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
 
   /// Dismiss lewat Listener (bukan VerticalDrag) supaya pinch cepat tidak kalah arena.
   void _onPhotoPullDelta(double dy) {
-    if (_activePhotoPointers != 1) return;
-    if (_photoPinchZoomed || _photoGestureLocked) return;
-    // Jangan pull-dismiss saat keyboard komentar terbuka.
-    if (_commentFocus.hasFocus) return;
-    if (dy == 0) return;
-    if (_pullDy == 0) {
-      if (dy <= 0) {
-        _pullSlopRemainder = 0;
-        return;
-      }
-      _pullSlopRemainder += dy;
-      if (_pullSlopRemainder < _pullDismissSlop) return;
-      _stopAudio();
-      final firstPull = _pullSlopRemainder;
-      _pullSlopRemainder = 0;
-      setState(() {
-        _pullDy = firstPull.clamp(0.0, 420.0);
-      });
-      return;
-    }
-    setState(() {
-      _pullDy = (_pullDy + dy).clamp(0.0, 420.0);
-    });
+    final wasIdle = _pullDismiss.pullDy == 0;
+    final changed = _pullDismiss.applyDelta(
+      dy: dy,
+      enabled: !_photoPinchZoomed &&
+          !_photoGestureLocked &&
+          !_commentFocus.hasFocus,
+      activePointers: _activePhotoPointers,
+    );
+    if (!changed) return;
+    if (wasIdle && _pullDismiss.pullDy > 0) _stopAudio();
+    setState(() {});
   }
 
   void _finishPullGesture() {
-    if (_photoGesturesBlocked) {
-      setState(() => _pullDy = 0);
-      return;
-    }
-    if (_pullDy > 72) {
+    final dismiss = _pullDismiss.finish(blocked: _photoGesturesBlocked);
+    if (dismiss) {
       unawaited(_closeViewer());
       return;
     }
-    setState(() => _pullDy = 0);
+    setState(() {});
   }
+
+  double get _pullDy => _pullDismiss.pullDy;
 
   @override
   void initState() {
@@ -423,6 +408,51 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
       title: Text(l10n.jinyeReactionLoginFirst),
     );
     context.push('/login');
+  }
+
+  Future<void> _confirmAskThenSendCircleComment({
+    required String jinyeId,
+    required bool isAuth,
+    required String? askLemma,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    if (!isAuth) {
+      showFToast(
+        context: context,
+        title: Text(l10n.jinyeReactionLoginFirst),
+      );
+      context.push('/login');
+      return;
+    }
+    final body = _commentController.text.trim();
+    if (body.isEmpty || _commentSending) return;
+    if (body.characters.length > _kJinyeCircleCommentMax) return;
+
+    final lemma = askLemma?.trim() ?? '';
+    if (!jinyeAskSendNeedsIntent(
+      isAsk: lemma.isNotEmpty,
+      isReply: false,
+      hasSticker: false,
+      hasImage: false,
+    )) {
+      await _sendCircleComment(jinyeId: jinyeId, isAuth: isAuth);
+      return;
+    }
+
+    final choice = await showJinyeAskSendIntentSheet(context, lemma: lemma);
+    if (choice == null || !mounted) return;
+    unawaited(
+      AnalyticsService.instance.logJinyeAskSendIntent(
+        jinyeId: jinyeId,
+        kind: choice ? 'meaning' : 'comment',
+        surface: 'circle',
+      ),
+    );
+    await _sendCircleComment(
+      jinyeId: jinyeId,
+      isAuth: isAuth,
+      asAnswer: choice,
+    );
   }
 
   Future<void> _sendCircleComment({
@@ -714,7 +744,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                         _pullDy,
                       ),
                       child: Opacity(
-                        opacity: (1 - (_pullDy / 360)).clamp(0.4, 1.0),
+                        opacity: PullDownDismissTracker.opacityFor(_pullDy),
                         child: child,
                       ),
                     );
@@ -917,10 +947,10 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                           ),
                         ),
                         onSendAnswer: () => unawaited(
-                          _sendCircleComment(
+                          _confirmAskThenSendCircleComment(
                             jinyeId: entry.jinyeId,
                             isAuth: isAuth,
-                            asAnswer: true,
+                            askLemma: detail.askLemma,
                           ),
                         ),
                       ),
@@ -944,10 +974,10 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                           ),
                         ),
                         onSendAnswer: () => unawaited(
-                          _sendCircleComment(
+                          _confirmAskThenSendCircleComment(
                             jinyeId: entry.jinyeId,
                             isAuth: isAuth,
-                            asAnswer: true,
+                            askLemma: null,
                           ),
                         ),
                       ),

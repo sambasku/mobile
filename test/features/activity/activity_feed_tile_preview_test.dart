@@ -89,7 +89,7 @@ void main() {
 
     await _pump(tester, item);
 
-    expect(find.text('Lagi ramai'), findsOneWidget);
+    expect(find.text('Ramai'), findsOneWidget);
     expect(find.text('Warga'), findsNothing);
   });
 
@@ -108,7 +108,7 @@ void main() {
 
     await _pump(tester, item);
 
-    expect(find.text('Lagi ramai dilihat'), findsOneWidget);
+    expect(find.text('Ramai dilihat'), findsOneWidget);
     expect(find.text('Pantai Tanjung Bajau'), findsOneWidget);
     expect(find.text('Sedang ramai dilihat'), findsNothing);
     expect(find.textContaining('tahun'), findsNothing);

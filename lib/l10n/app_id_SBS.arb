@@ -2857,12 +2857,12 @@
   "feedCategoryAnnouncement": "Pengumuman",
   "feedCategoryJoined": "Warga",
   "feedCategoryForYou": "Rekomendasi",
-  "feedReasonViewed": "Lagi ramai dilihat",
-  "feedReasonCommented": "Lagi ramai dibahas",
-  "feedReasonGeneric": "Lagi ramai",
+  "feedReasonViewed": "Ramai dilihat",
+  "feedReasonCommented": "Ramai dibahas",
+  "feedReasonGeneric": "Ramai",
   "feedReasonGoing": "Banyak yang mau datang",
   "feedReasonReacted": "Banyak yang bereaksi",
-  "feedReasonSearched": "Lagi ramai dicari",
+  "feedReasonSearched": "Ramai dicari",
   "feedKindWord": "Kata",
   "feedKindComment": "Komentar",
   "feedKindVote": "Penilaian",
@@ -3137,6 +3137,7 @@
   "notificationTypeWelcomeComment": "Sapaan",
   "notificationTypeJinyeComment": "Balasan Jinye",
   "notificationTypeJinyeReact": "Reaksi Jinye",
+  "notificationTypeJinyeMention": "Disebut di Jinye",
   "notificationTypeChatMention": "Sebutan di chat",
   "notificationTypePantunReply": "Balasan pantun",
   "notificationTypePantunMention": "Sebutan pantun",
@@ -4274,9 +4275,9 @@
   "@tujumanToastAlreadyGuessed": {
     "description": "Toast duplikat tebakan"
   },
-  "tujumanToastVariantOf": "Ini bentuk lain dari kata {lemma}",
+  "tujumanToastVariantOf": "Kurang tepat, kamu bisa coba {lemma}?",
   "@tujumanToastVariantOf": {
-    "description": "Toast tebakan variant",
+    "description": "Toast tebakan variant: arahkan ke lemma kamus",
     "placeholders": {
       "lemma": {
         "type": "String"
@@ -4425,6 +4426,10 @@
   "tujumanShareDetailNotFound": "Share Tujuman ini sudah tidak tersedia.",
   "@tujumanShareDetailNotFound": {
     "description": "Pesan detail share Tujuman tidak ditemukan"
+  },
+  "tujumanShareDetailLoadFailed": "Gagal memuat share Tujuman. Coba lagi ya.",
+  "@tujumanShareDetailLoadFailed": {
+    "description": "Error jaringan/timeout saat buka detail share Tujuman (#512)"
   },
   "tujumanPractice": "Latihan",
   "@tujumanPractice": {
@@ -4845,7 +4850,20 @@
   },
   "bejelujorGoOfflineBody": "Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.",
   "@bejelujorGoOfflineBody": {
-    "description": "Isi konsekuensi Cloud ke Lokal."
+    "description": "Isi konsekuensi Cloud ke Lokal (fallback bila jumlah anggota gagal dimuat)."
+  },
+  "bejelujorGoOfflineBodyWithCount": "{count, plural, =0{Tidak ada anggota lain di cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.} =1{1 anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.} other{{count} anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.}}",
+  "@bejelujorGoOfflineBodyWithCount": {
+    "description": "Isi konsekuensi Cloud ke Lokal dengan jumlah anggota non-owner",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bejelujorGoOfflineAck": "Saya paham anggota dan undangan kehilangan akses cloud",
+  "@bejelujorGoOfflineAck": {
+    "description": "Checkbox wajib sebelum konfirmasi jadikan lokal"
   },
   "bejelujorGoOfflineConfirm": "Jadikan lokal",
   "bejelujorGoOfflineDone": "Silsilah sekarang Mode Lokal.",
@@ -8298,6 +8316,7 @@
   "jinyeCreateColorSwatchSemantics": "Warna {index} dari {total}",
   "jinyeCreateDockAudioSemantics": "Rekam suara",
   "jinyeCreateDockCaptionSemantics": "Edit caption",
+  "jinyeComposeAddText": "Tambah teks",
   "jinyeCreateBodyLabel": "Status kamu",
   "jinyeCreateBodyHint": "Tulis sampai 500 karakter, atau rekam suara / tambah foto.",
   "jinyeCreateTapPreviewToEdit": "Ketuk pratinjau untuk mengedit teks",
@@ -8335,6 +8354,9 @@
   "jinyeAskPreviewFound": "Sudah ada di kamus.",
   "jinyeAskAnswerCta": "Jawab arti (Bahasa Indonesia)",
   "jinyeAskCommentCta": "Komentar",
+  "jinyeAskSendIntentTitle": "Ini makna \"{lemma}\", atau komentar biasa?",
+  "jinyeAskSendIntentMeaning": "Ini maknanya",
+  "jinyeAskSendIntentComment": "Komentar biasa",
   "jinyeAskAnswerHint": "Tulis artinya dalam Bahasa Indonesia",
   "jinyeAskAnswerPending": "Menunggu pengecekan",
   "jinyeAskAnswerVerified": "Sudah terverifikasi",
@@ -8786,6 +8808,34 @@
   "chatScrollToLatest": "Ke pesan terakhir",
   "@chatScrollToLatest": {
     "description": "Semantics tombol kecil loncat ke bawah chat saat scroll naik"
+  },
+  "chatSearchTitle": "Cari pesan",
+  "@chatSearchTitle": {
+    "description": "Judul sheet pencarian chat publik"
+  },
+  "chatSearchHint": "Ketik minimal 2 huruf…",
+  "@chatSearchHint": {
+    "description": "Hint field pencarian chat"
+  },
+  "chatSearchPrompt": "Cari teks di chat publik. Minimal 2 huruf.",
+  "@chatSearchPrompt": {
+    "description": "Empty state sebelum user mengetik query search chat"
+  },
+  "chatSearchEmpty": "Tidak ada pesan yang cocok.",
+  "@chatSearchEmpty": {
+    "description": "Empty state hasil search chat kosong"
+  },
+  "chatSearchLoadMore": "Muat lagi",
+  "@chatSearchLoadMore": {
+    "description": "Tombol halaman berikutnya hasil search chat"
+  },
+  "chatSearchAction": "Cari pesan chat",
+  "@chatSearchAction": {
+    "description": "Semantics tombol buka sheet search di header chat"
+  },
+  "chatSearchJumpFailed": "Pesan itu tidak bisa dibuka sekarang. Coba lagi ya.",
+  "@chatSearchJumpFailed": {
+    "description": "Toast gagal jump ke pesan dari hasil search"
   },
   "chatNewMessages": "{count} chat baru",
   "@chatNewMessages": {

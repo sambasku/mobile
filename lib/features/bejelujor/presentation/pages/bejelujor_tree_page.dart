@@ -272,10 +272,20 @@ class BejelujorTreePage extends HookConsumerWidget {
                   onGallery: () =>
                       context.push(BejelujorRouter.galleryPath(treeId)),
                   onGoOnline: _canGoOnline(graph, ref)
-                      ? () => startGoOnlineFlow(context, ref, graph.tree.id)
+                      ? () => startGoOnlineFlow(
+                          context,
+                          ref,
+                          graph.tree.id,
+                          entry: 'tree',
+                        )
                       : null,
                   onGoOffline: _canGoOffline(graph, ref)
-                      ? () => startGoOfflineFlow(context, ref, graph.tree.id)
+                      ? () => startGoOfflineFlow(
+                          context,
+                          ref,
+                          graph.tree.id,
+                          entry: 'tree',
+                        )
                       : null,
                   onFork: () => startForkTreeFlow(context, ref, graph.tree),
                   onMembers:
@@ -782,6 +792,12 @@ class BejelujorTreePage extends HookConsumerWidget {
       final engine = await ref.read(bejelujorSyncEngineProvider.future);
       engine.scheduleFlush(treeId);
     }
+    unawaited(
+      AnalyticsService.instance.logBejelujorTreeRename(
+        storageMode: tree.storageMode.name,
+        entry: 'tree',
+      ),
+    );
   }
 
   /// Tombol "Jadikan online" hanya untuk silsilah lokal milik akun yang login.

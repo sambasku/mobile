@@ -78,6 +78,8 @@ abstract class PublicActivityItemDto with _$PublicActivityItemDto {
     required String summary,
     @Default('public') String visibility,
     @JsonKey(name: 'preview_image_url') String? previewImageUrl,
+    /// #512: mode Tujuman (`daily` | `practice`).
+    String? mode,
   }) = _PublicActivityItemDto;
 
   factory PublicActivityItemDto.fromJson(Map<String, dynamic> json) =>

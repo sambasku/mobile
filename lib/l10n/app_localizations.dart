@@ -10768,19 +10768,19 @@ abstract class AppLocalizations {
   /// Alasan item Rekomendasi: banyak dilihat belakangan
   ///
   /// In id, this message translates to:
-  /// **'Lagi ramai dilihat'**
+  /// **'Ramai dilihat'**
   String get feedReasonViewed;
 
   /// Alasan item Rekomendasi: banyak dikomentari belakangan
   ///
   /// In id, this message translates to:
-  /// **'Lagi ramai dibahas'**
+  /// **'Ramai dibahas'**
   String get feedReasonCommented;
 
   /// Alasan item Rekomendasi: cadangan untuk alasan trending yang belum dikenal app
   ///
   /// In id, this message translates to:
-  /// **'Lagi ramai'**
+  /// **'Ramai'**
   String get feedReasonGeneric;
 
   /// Alasan item Rekomendasi: acara dengan banyak yang berencana hadir
@@ -10798,7 +10798,7 @@ abstract class AppLocalizations {
   /// Alasan item Rekomendasi: banyak dicari belakangan
   ///
   /// In id, this message translates to:
-  /// **'Lagi ramai dicari'**
+  /// **'Ramai dicari'**
   String get feedReasonSearched;
 
   /// Label jenis aktivitas: kata
@@ -12438,6 +12438,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Reaksi Jinye'**
   String get notificationTypeJinyeReact;
+
+  /// Label jenis notifikasi @mention di body Jinye OP (#513)
+  ///
+  /// In id, this message translates to:
+  /// **'Disebut di Jinye'**
+  String get notificationTypeJinyeMention;
 
   /// Label jenis notifikasi disebut (@mention) di chat
   ///
@@ -16363,10 +16369,10 @@ abstract class AppLocalizations {
   /// **'Kamu sudah pernah menebak kata itu'**
   String get tujumanToastAlreadyGuessed;
 
-  /// Toast tebakan variant
+  /// Toast tebakan variant: arahkan ke lemma kamus
   ///
   /// In id, this message translates to:
-  /// **'Ini bentuk lain dari kata {lemma}'**
+  /// **'Kurang tepat, kamu bisa coba {lemma}?'**
   String tujumanToastVariantOf(String lemma);
 
   /// Empty state when daily puzzle pool kosong
@@ -16560,6 +16566,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Share Tujuman ini sudah tidak tersedia.'**
   String get tujumanShareDetailNotFound;
+
+  /// Error jaringan/timeout saat buka detail share Tujuman (#512)
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat share Tujuman. Coba lagi ya.'**
+  String get tujumanShareDetailLoadFailed;
 
   /// Tombol masuk mode latihan dari hasil harian
   ///
@@ -18121,11 +18133,23 @@ abstract class AppLocalizations {
   /// **'Jadikan lokal?'**
   String get bejelujorGoOfflineTitle;
 
-  /// Isi konsekuensi Cloud ke Lokal.
+  /// Isi konsekuensi Cloud ke Lokal (fallback bila jumlah anggota gagal dimuat).
   ///
   /// In id, this message translates to:
   /// **'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.'**
   String get bejelujorGoOfflineBody;
+
+  /// Isi konsekuensi Cloud ke Lokal dengan jumlah anggota non-owner
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Tidak ada anggota lain di cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.} =1{1 anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.} other{{count} anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.}}'**
+  String bejelujorGoOfflineBodyWithCount(int count);
+
+  /// Checkbox wajib sebelum konfirmasi jadikan lokal
+  ///
+  /// In id, this message translates to:
+  /// **'Saya paham anggota dan undangan kehilangan akses cloud'**
+  String get bejelujorGoOfflineAck;
 
   /// No description provided for @bejelujorGoOfflineConfirm.
   ///
@@ -27527,6 +27551,12 @@ abstract class AppLocalizations {
   /// **'Edit caption'**
   String get jinyeCreateDockCaptionSemantics;
 
+  /// Tooltip/semantics tombol floating Aa setelah foto masuk (#513)
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah teks'**
+  String get jinyeComposeAddText;
+
   /// Label field teks Jinye
   ///
   /// In id, this message translates to:
@@ -27748,6 +27778,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Komentar'**
   String get jinyeAskCommentCta;
+
+  /// Judul sheet sebelum kirim teks di Jinye tanya arti
+  ///
+  /// In id, this message translates to:
+  /// **'Ini makna \"{lemma}\", atau komentar biasa?'**
+  String jinyeAskSendIntentTitle(String lemma);
+
+  /// Pilihan sheet: kirim sebagai makna kata
+  ///
+  /// In id, this message translates to:
+  /// **'Ini maknanya'**
+  String get jinyeAskSendIntentMeaning;
+
+  /// Pilihan sheet: kirim sebagai komentar, bukan makna
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar biasa'**
+  String get jinyeAskSendIntentComment;
 
   /// Hint field jawaban arti
   ///
@@ -29278,6 +29326,48 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ke pesan terakhir'**
   String get chatScrollToLatest;
+
+  /// Judul sheet pencarian chat publik
+  ///
+  /// In id, this message translates to:
+  /// **'Cari pesan'**
+  String get chatSearchTitle;
+
+  /// Hint field pencarian chat
+  ///
+  /// In id, this message translates to:
+  /// **'Ketik minimal 2 huruf…'**
+  String get chatSearchHint;
+
+  /// Empty state sebelum user mengetik query search chat
+  ///
+  /// In id, this message translates to:
+  /// **'Cari teks di chat publik. Minimal 2 huruf.'**
+  String get chatSearchPrompt;
+
+  /// Empty state hasil search chat kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada pesan yang cocok.'**
+  String get chatSearchEmpty;
+
+  /// Tombol halaman berikutnya hasil search chat
+  ///
+  /// In id, this message translates to:
+  /// **'Muat lagi'**
+  String get chatSearchLoadMore;
+
+  /// Semantics tombol buka sheet search di header chat
+  ///
+  /// In id, this message translates to:
+  /// **'Cari pesan chat'**
+  String get chatSearchAction;
+
+  /// Toast gagal jump ke pesan dari hasil search
+  ///
+  /// In id, this message translates to:
+  /// **'Pesan itu tidak bisa dibuka sekarang. Coba lagi ya.'**
+  String get chatSearchJumpFailed;
 
   /// Chip loncat ke pesan baru saat scroll naik
   ///

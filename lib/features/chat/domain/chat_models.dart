@@ -201,10 +201,61 @@ class ChatMessage {
 }
 
 class ChatMessagePage {
-  const ChatMessagePage({required this.items, required this.hasMore});
+  const ChatMessagePage({
+    required this.items,
+    required this.hasMore,
+    this.hasMoreNewer,
+  });
 
   final List<ChatMessage> items;
   final bool hasMore;
+  /// Hanya diisi saat list `around_id`.
+  final bool? hasMoreNewer;
+}
+
+/// Hit pencarian chat (wire search, bukan bubble penuh).
+class ChatSearchHit {
+  const ChatSearchHit({
+    required this.id,
+    required this.createdAt,
+    required this.bodySnippet,
+    required this.userId,
+    this.username,
+    this.displayName,
+    this.avatarUrl,
+  });
+
+  final String id;
+  final String createdAt;
+  final String bodySnippet;
+  final String userId;
+  final String? username;
+  final String? displayName;
+  final String? avatarUrl;
+
+  factory ChatSearchHit.fromJson(Map<String, dynamic> json) {
+    return ChatSearchHit(
+      id: json['id']?.toString() ?? '',
+      createdAt: json['created_at']?.toString() ?? '',
+      bodySnippet: json['body_snippet']?.toString() ?? '',
+      userId: json['user_id']?.toString() ?? '',
+      username: json['username']?.toString(),
+      displayName: json['display_name']?.toString(),
+      avatarUrl: json['avatar_url']?.toString(),
+    );
+  }
+}
+
+class ChatSearchPage {
+  const ChatSearchPage({
+    required this.items,
+    required this.hasMore,
+    this.nextCursor,
+  });
+
+  final List<ChatSearchHit> items;
+  final bool hasMore;
+  final String? nextCursor;
 }
 
 /// Satu versi lama pesan teks (riwayat suntingan, GET .../revisions).

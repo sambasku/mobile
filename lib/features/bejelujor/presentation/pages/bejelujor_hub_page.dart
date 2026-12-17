@@ -27,6 +27,7 @@ import '../widgets/bejelujor_create_tree_sheet.dart';
 import '../widgets/bejelujor_fork_flow.dart';
 import '../widgets/bejelujor_go_offline_flow.dart';
 import '../widgets/bejelujor_go_online_flow.dart';
+import '../widgets/bejelujor_rename_tree_sheet.dart';
 import '../widgets/bejelujor_storage_mode_sheet.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/bejelujor_sync_api.dart';
@@ -269,14 +270,39 @@ class BejelujorHubPage extends HookConsumerWidget {
                                   ref,
                                   item.tree,
                                 ),
+                                onRename: _canRenameHubTree(item)
+                                    ? () => unawaited(
+                                        _renameHubTree(
+                                          context,
+                                          ref,
+                                          item.tree,
+                                        ),
+                                      )
+                                    : null,
+                                onGoOnline:
+                                    item.tree.storageMode ==
+                                            BejelujorStorageMode.local &&
+                                        isAuth
+                                    ? () => unawaited(
+                                        startGoOnlineFlow(
+                                          context,
+                                          ref,
+                                          item.tree.id,
+                                          entry: 'hub',
+                                        ),
+                                      )
+                                    : null,
                                 onGoOffline:
                                     item.tree.storageMode ==
                                             BejelujorStorageMode.online &&
                                         item.tree.myRole == 'owner'
-                                    ? () => startGoOfflineFlow(
-                                        context,
-                                        ref,
-                                        item.tree.id,
+                                    ? () => unawaited(
+                                        startGoOfflineFlow(
+                                          context,
+                                          ref,
+                                          item.tree.id,
+                                          entry: 'hub',
+                                        ),
                                       )
                                     : null,
                               ),
@@ -312,7 +338,7 @@ class BejelujorHubPage extends HookConsumerWidget {
     ref.invalidate(bejelujorTreesProvider);
     if (storageMode == BejelujorStorageMode.online && context.mounted) {
       // Gagal tetap membiarkan silsilah lokal; tree page dibuka seperti biasa.
-      await startGoOnlineFlow(context, ref, tree.id);
+      await startGoOnlineFlow(context, ref, tree.id, entry: 'create');
     }
     if (context.mounted) {
       context.push(BejelujorRouter.treePath(tree.id));
@@ -482,6 +508,36 @@ class _BejelujorTreeSkeletonTile extends StatelessWidget with FTileMixin {
   }
 }
 
+bool _canRenameHubTree(BejelujorTreeSummary item) {
+  if (item.tree.storageMode == BejelujorStorageMode.local) return true;
+  return item.tree.myRole == 'owner';
+}
+
+Future<void> _renameHubTree(
+  BuildContext context,
+  WidgetRef ref,
+  BejelujorTree tree,
+) async {
+  final title = await showBejelujorRenameTreeSheet(
+    context,
+    initialTitle: tree.title,
+  );
+  if (title == null || title == tree.title || !context.mounted) return;
+  final repo = await ref.read(bejelujorRepositoryProvider.future);
+  await repo.updateTreeTitle(tree.id, title);
+  ref.invalidate(bejelujorTreesProvider);
+  if (tree.storageMode == BejelujorStorageMode.online) {
+    final engine = await ref.read(bejelujorSyncEngineProvider.future);
+    engine.scheduleFlush(tree.id);
+  }
+  unawaited(
+    AnalyticsService.instance.logBejelujorTreeRename(
+      storageMode: tree.storageMode.name,
+      entry: 'hub',
+    ),
+  );
+}
+
 /// Baris daftar silsilah: zona hapus sibling di luar [FTile] supaya tidak
 /// collision dengan tap buka detail. Hit hapus = seluruh kolom kanan.
 @visibleForTesting
@@ -491,6 +547,8 @@ class BejelujorTreeListTile extends StatelessWidget with FTileMixin {
     required this.l10n,
     required this.onDelete,
     required this.onFork,
+    this.onRename,
+    this.onGoOnline,
     this.onGoOffline,
     super.key,
   });
@@ -499,6 +557,8 @@ class BejelujorTreeListTile extends StatelessWidget with FTileMixin {
   final AppLocalizations l10n;
   final VoidCallback onDelete;
   final VoidCallback onFork;
+  final VoidCallback? onRename;
+  final VoidCallback? onGoOnline;
   final VoidCallback? onGoOffline;
 
   static const deleteColumnWidth = 56.0;
@@ -526,17 +586,29 @@ class BejelujorTreeListTile extends StatelessWidget with FTileMixin {
             children: [
               FTileGroup(
                 children: [
-                  FTile(
-                    title: Text(l10n.bejelujorForkTooltip),
-                    prefix: const Icon(FLucideIcons.copy, size: 18),
-                    onPress: () => choose(_HubTreeAction.fork),
-                  ),
+                  if (onRename != null)
+                    FTile(
+                      title: Text(l10n.bejelujorRenameTreeTitle),
+                      prefix: const Icon(FLucideIcons.pencil, size: 18),
+                      onPress: () => choose(_HubTreeAction.rename),
+                    ),
+                  if (onGoOnline != null)
+                    FTile(
+                      title: Text(l10n.bejelujorGoOnlineTooltip),
+                      prefix: const Icon(FLucideIcons.cloudUpload, size: 18),
+                      onPress: () => choose(_HubTreeAction.goOnline),
+                    ),
                   if (onGoOffline != null)
                     FTile(
                       title: Text(l10n.bejelujorGoOfflineTooltip),
                       prefix: const Icon(FLucideIcons.cloudOff, size: 18),
                       onPress: () => choose(_HubTreeAction.goOffline),
                     ),
+                  FTile(
+                    title: Text(l10n.bejelujorForkTooltip),
+                    prefix: const Icon(FLucideIcons.copy, size: 18),
+                    onPress: () => choose(_HubTreeAction.fork),
+                  ),
                   FTile(
                     title: Text(l10n.bejelujorDeleteTreeConfirm),
                     prefix: Icon(
@@ -555,10 +627,14 @@ class BejelujorTreeListTile extends StatelessWidget with FTileMixin {
     );
     if (!context.mounted || action == null) return;
     switch (action) {
-      case _HubTreeAction.fork:
-        onFork();
+      case _HubTreeAction.rename:
+        onRename?.call();
+      case _HubTreeAction.goOnline:
+        onGoOnline?.call();
       case _HubTreeAction.goOffline:
         onGoOffline?.call();
+      case _HubTreeAction.fork:
+        onFork();
       case _HubTreeAction.delete:
         onDelete();
     }
@@ -626,4 +702,4 @@ class BejelujorTreeListTile extends StatelessWidget with FTileMixin {
   }
 }
 
-enum _HubTreeAction { fork, goOffline, delete }
+enum _HubTreeAction { rename, goOnline, goOffline, fork, delete }

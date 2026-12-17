@@ -14,21 +14,29 @@ class ChatMessagesState {
   const ChatMessagesState({
     this.items = const [],
     this.hasMoreOlder = false,
+    this.hasMoreNewer = false,
     this.isLoadingOlder = false,
+    this.detachedFromLatest = false,
     this.errorMessage,
     this.errorCode,
   });
 
   final List<ChatMessage> items;
   final bool hasMoreOlder;
+  /// Ada pesan lebih baru di luar window (setelah around_id / search jump).
+  final bool hasMoreNewer;
   final bool isLoadingOlder;
+  /// Window diganti search jump - scroll-to-bottom harus refresh ke ujung.
+  final bool detachedFromLatest;
   final String? errorMessage;
   final String? errorCode;
 
   ChatMessagesState copyWith({
     List<ChatMessage>? items,
     bool? hasMoreOlder,
+    bool? hasMoreNewer,
     bool? isLoadingOlder,
+    bool? detachedFromLatest,
     String? errorMessage,
     String? errorCode,
     bool clearError = false,
@@ -36,7 +44,9 @@ class ChatMessagesState {
     return ChatMessagesState(
       items: items ?? this.items,
       hasMoreOlder: hasMoreOlder ?? this.hasMoreOlder,
+      hasMoreNewer: hasMoreNewer ?? this.hasMoreNewer,
       isLoadingOlder: isLoadingOlder ?? this.isLoadingOlder,
+      detachedFromLatest: detachedFromLatest ?? this.detachedFromLatest,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       errorCode: clearError ? null : (errorCode ?? this.errorCode),
     );
@@ -81,7 +91,12 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
       state = AsyncData(current.copyWith(items: kept));
     });
 
-    return ChatMessagesState(items: value.items, hasMoreOlder: value.hasMore);
+    return ChatMessagesState(
+      items: value.items,
+      hasMoreOlder: value.hasMore,
+      hasMoreNewer: false,
+      detachedFromLatest: false,
+    );
   }
 
   bool _isBlockedAuthor(ChatMessage m) =>
@@ -166,7 +181,12 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
       },
       (value) {
         state = AsyncData(
-          ChatMessagesState(items: value.items, hasMoreOlder: value.hasMore),
+          ChatMessagesState(
+            items: value.items,
+            hasMoreOlder: value.hasMore,
+            hasMoreNewer: false,
+            detachedFromLatest: false,
+          ),
         );
       },
     );
@@ -214,6 +234,47 @@ class ChatMessagesController extends AsyncNotifier<ChatMessagesState> {
           current.copyWith(items: [...current.items, ...added]),
         );
         return added.length;
+      },
+    );
+  }
+
+  /// Ganti timeline dengan jendela di sekitar [messageId] (hasil search).
+  /// Return true jika pesan ada di state setelah merge.
+  Future<bool> jumpAround(String messageId) async {
+    if (!ref.mounted) return false;
+    final id = messageId.trim();
+    if (id.isEmpty) return false;
+
+    final current = state.value;
+    if (current != null && current.items.any((m) => m.id == id)) {
+      return true;
+    }
+
+    final page = await ref
+        .read(chatRepositoryProvider)
+        .listMessages(limit: _pageSize, aroundId: id);
+    if (!ref.mounted) return false;
+
+    return page.match(
+      (failure) {
+        state = AsyncData(
+          (current ?? const ChatMessagesState()).copyWith(
+            errorMessage: failure.message,
+            errorCode: failure.errorCode,
+          ),
+        );
+        return false;
+      },
+      (value) {
+        state = AsyncData(
+          ChatMessagesState(
+            items: value.items,
+            hasMoreOlder: value.hasMore,
+            hasMoreNewer: value.hasMoreNewer ?? false,
+            detachedFromLatest: true,
+          ),
+        );
+        return value.items.any((m) => m.id == id);
       },
     );
   }

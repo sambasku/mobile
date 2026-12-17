@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
+import '../../../core/widgets/pull_down_dismissible.dart';
 import '../domain/share_models.dart';
 import '../../../l10n/app_localizations.dart';
 import 'share_labels.dart';
@@ -71,10 +72,41 @@ Future<ShareEditorSettings?> showShareLayoutEditor(
   );
 }
 
-class _FullscreenImagePage extends StatelessWidget {
+class _FullscreenImagePage extends StatefulWidget {
   const _FullscreenImagePage({required this.image});
 
   final ImageProvider image;
+
+  @override
+  State<_FullscreenImagePage> createState() => _FullscreenImagePageState();
+}
+
+class _FullscreenImagePageState extends State<_FullscreenImagePage> {
+  static const _zoomEpsilon = 1.01;
+
+  late final TransformationController _transform;
+  bool _zoomed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _transform = TransformationController()..addListener(_onTransform);
+  }
+
+  @override
+  void dispose() {
+    _transform.removeListener(_onTransform);
+    _transform.dispose();
+    super.dispose();
+  }
+
+  void _onTransform() {
+    final next = _transform.value.getMaxScaleOnAxis() > _zoomEpsilon;
+    if (next == _zoomed) return;
+    setState(() => _zoomed = next);
+  }
+
+  void _close() => Navigator.of(context).pop();
 
   @override
   Widget build(BuildContext context) {
@@ -85,11 +117,16 @@ class _FullscreenImagePage extends StatelessWidget {
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      body: Center(
-        child: InteractiveViewer(
-          minScale: 0.8,
-          maxScale: 4,
-          child: Image(image: image, fit: BoxFit.contain),
+      body: PullDownDismissible(
+        enabled: !_zoomed,
+        onDismiss: _close,
+        child: Center(
+          child: InteractiveViewer(
+            transformationController: _transform,
+            minScale: 0.8,
+            maxScale: 4,
+            child: Image(image: widget.image, fit: BoxFit.contain),
+          ),
         ),
       ),
     );

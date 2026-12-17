@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/models/external_link.dart';
@@ -126,16 +127,23 @@ class _RegionDetailPageState extends ConsumerState<RegionDetailPage> {
       ],
     );
 
+    final header = FHeader.nested(
+      title: Text(isKec ? l10n.wilayahDesaInKecamatan(name) : name),
+      prefixes: [
+        FHeaderAction.back(onPress: () => context.pop()),
+      ],
+    );
+
     if (!isKec || region == null) {
       return FScaffold(
-        header: FHeader.nested(title: Text(name)),
+        header: header,
         childPad: false,
         child: profil,
       );
     }
 
     return FScaffold(
-      header: FHeader.nested(title: Text(name)),
+      header: header,
       childPad: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

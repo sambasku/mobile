@@ -210,10 +210,28 @@ class EntityCommentApi {
     String? body,
     String? parentId,
   }) async {
+    // MIME wajib: API validateAudioFile tolak type kosong/unknown.
+    // Samakan dengan comment_repository_impl / jinye_repository OP audio.
+    final name = audioFile.path.split(Platform.pathSeparator).last;
+    final lower = name.toLowerCase();
+    final (mimeType, filename) = lower.endsWith('.wav')
+        ? (
+            DioMediaType('audio', 'wav'),
+            name.endsWith('.wav') ? name : 'recording.wav',
+          )
+        : lower.endsWith('.webm')
+        ? (DioMediaType('audio', 'webm'), 'recording.webm')
+        : lower.endsWith('.ogg')
+        ? (DioMediaType('audio', 'ogg'), 'recording.ogg')
+        : lower.endsWith('.mp3')
+        ? (DioMediaType('audio', 'mpeg'), 'recording.mp3')
+        : (DioMediaType('audio', 'mp4'), 'recording.m4a');
+
     final form = FormData.fromMap({
       'audio': await MultipartFile.fromFile(
         audioFile.path,
-        filename: audioFile.uri.pathSegments.last,
+        filename: filename,
+        contentType: mimeType,
       ),
       'duration_ms': durationMs,
       if (body != null && body.trim().isNotEmpty) 'body': body.trim(),
@@ -223,6 +241,7 @@ class EntityCommentApi {
     final res = await _dio.post<dynamic>(
       _audioPath(target, entityId),
       data: form,
+      options: Options(contentType: 'multipart/form-data'),
     );
     final data = res.data;
     if (data is! Map || data['data'] is! Map) {

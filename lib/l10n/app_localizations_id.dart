@@ -6160,13 +6160,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedCategoryForYou => 'Rekomendasi';
 
   @override
-  String get feedReasonViewed => 'Lagi ramai dilihat';
+  String get feedReasonViewed => 'Ramai dilihat';
 
   @override
-  String get feedReasonCommented => 'Lagi ramai dibahas';
+  String get feedReasonCommented => 'Ramai dibahas';
 
   @override
-  String get feedReasonGeneric => 'Lagi ramai';
+  String get feedReasonGeneric => 'Ramai';
 
   @override
   String get feedReasonGoing => 'Banyak yang mau datang';
@@ -6175,7 +6175,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedReasonReacted => 'Banyak yang bereaksi';
 
   @override
-  String get feedReasonSearched => 'Lagi ramai dicari';
+  String get feedReasonSearched => 'Ramai dicari';
 
   @override
   String get feedKindWord => 'Kata';
@@ -7049,6 +7049,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notificationTypeJinyeReact => 'Reaksi Jinye';
+
+  @override
+  String get notificationTypeJinyeMention => 'Disebut di Jinye';
 
   @override
   String get notificationTypeChatMention => 'Sebutan di chat';
@@ -9152,7 +9155,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String tujumanToastVariantOf(String lemma) {
-    return 'Ini bentuk lain dari kata $lemma';
+    return 'Kurang tepat, kamu bisa coba $lemma?';
   }
 
   @override
@@ -9265,6 +9268,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get tujumanShareDetailNotFound =>
       'Share Tujuman ini sudah tidak tersedia.';
+
+  @override
+  String get tujumanShareDetailLoadFailed =>
+      'Gagal memuat share Tujuman. Coba lagi ya.';
 
   @override
   String get tujumanPractice => 'Latihan';
@@ -10158,6 +10165,23 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get bejelujorGoOfflineBody =>
       'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.';
+
+  @override
+  String bejelujorGoOfflineBodyWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+      one: '1 anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+      zero: 'Tidak ada anggota lain di cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorGoOfflineAck =>
+      'Saya paham anggota dan undangan kehilangan akses cloud';
 
   @override
   String get bejelujorGoOfflineConfirm => 'Jadikan lokal';
@@ -15743,6 +15767,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyeCreateDockCaptionSemantics => 'Edit caption';
 
   @override
+  String get jinyeComposeAddText => 'Tambah teks';
+
+  @override
   String get jinyeCreateBodyLabel => 'Status kamu';
 
   @override
@@ -15879,6 +15906,17 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeAskCommentCta => 'Komentar';
+
+  @override
+  String jinyeAskSendIntentTitle(String lemma) {
+    return 'Ini makna \"$lemma\", atau komentar biasa?';
+  }
+
+  @override
+  String get jinyeAskSendIntentMeaning => 'Ini maknanya';
+
+  @override
+  String get jinyeAskSendIntentComment => 'Komentar biasa';
 
   @override
   String get jinyeAskAnswerHint => 'Tulis artinya dalam Bahasa Indonesia';
@@ -16734,6 +16772,28 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get chatScrollToLatest => 'Ke pesan terakhir';
+
+  @override
+  String get chatSearchTitle => 'Cari pesan';
+
+  @override
+  String get chatSearchHint => 'Ketik minimal 2 huruf…';
+
+  @override
+  String get chatSearchPrompt => 'Cari teks di chat publik. Minimal 2 huruf.';
+
+  @override
+  String get chatSearchEmpty => 'Tidak ada pesan yang cocok.';
+
+  @override
+  String get chatSearchLoadMore => 'Muat lagi';
+
+  @override
+  String get chatSearchAction => 'Cari pesan chat';
+
+  @override
+  String get chatSearchJumpFailed =>
+      'Pesan itu tidak bisa dibuka sekarang. Coba lagi ya.';
 
   @override
   String chatNewMessages(int count) {
@@ -24640,13 +24700,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedCategoryForYou => 'Rekomendasi';
 
   @override
-  String get feedReasonViewed => 'Lagi ramai dilihat';
+  String get feedReasonViewed => 'Ramai dilihat';
 
   @override
-  String get feedReasonCommented => 'Lagi ramai dibahas';
+  String get feedReasonCommented => 'Ramai dibahas';
 
   @override
-  String get feedReasonGeneric => 'Lagi ramai';
+  String get feedReasonGeneric => 'Ramai';
 
   @override
   String get feedReasonGoing => 'Banyak yang mau datang';
@@ -24655,7 +24715,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedReasonReacted => 'Banyak yang bereaksi';
 
   @override
-  String get feedReasonSearched => 'Lagi ramai dicari';
+  String get feedReasonSearched => 'Ramai dicari';
 
   @override
   String get feedKindWord => 'Kata';
@@ -25529,6 +25589,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get notificationTypeJinyeReact => 'Reaksi Jinye';
+
+  @override
+  String get notificationTypeJinyeMention => 'Disebut di Jinye';
 
   @override
   String get notificationTypeChatMention => 'Sebutan di chat';
@@ -27632,7 +27695,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String tujumanToastVariantOf(String lemma) {
-    return 'Ini bentuk lain dari kata $lemma';
+    return 'Kurang tepat, kamu bisa coba $lemma?';
   }
 
   @override
@@ -27745,6 +27808,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get tujumanShareDetailNotFound =>
       'Share Tujuman ini sudah tidak tersedia.';
+
+  @override
+  String get tujumanShareDetailLoadFailed =>
+      'Gagal memuat share Tujuman. Coba lagi ya.';
 
   @override
   String get tujumanPractice => 'Latihan';
@@ -28638,6 +28705,23 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorGoOfflineBody =>
       'Salinan di server dihapus permanen. Anggota lain kehilangan akses cloud. Data di HP ini tetap ada sebagai Mode Lokal.';
+
+  @override
+  String bejelujorGoOfflineBodyWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+      one: '1 anggota lain kehilangan akses cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+      zero: 'Tidak ada anggota lain di cloud. Undangan aktif ikut hilang. Salinan server dihapus permanen. Data di HP ini tetap Mode Lokal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bejelujorGoOfflineAck =>
+      'Saya paham anggota dan undangan kehilangan akses cloud';
 
   @override
   String get bejelujorGoOfflineConfirm => 'Jadikan lokal';
@@ -34223,6 +34307,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get jinyeCreateDockCaptionSemantics => 'Edit caption';
 
   @override
+  String get jinyeComposeAddText => 'Tambah teks';
+
+  @override
   String get jinyeCreateBodyLabel => 'Status kamu';
 
   @override
@@ -34359,6 +34446,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeAskCommentCta => 'Komentar';
+
+  @override
+  String jinyeAskSendIntentTitle(String lemma) {
+    return 'Ini makna \"$lemma\", atau komentar biasa?';
+  }
+
+  @override
+  String get jinyeAskSendIntentMeaning => 'Ini maknanya';
+
+  @override
+  String get jinyeAskSendIntentComment => 'Komentar biasa';
 
   @override
   String get jinyeAskAnswerHint => 'Tulis artinya dalam Bahasa Indonesia';
@@ -35214,6 +35312,28 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get chatScrollToLatest => 'Ke pesan terakhir';
+
+  @override
+  String get chatSearchTitle => 'Cari pesan';
+
+  @override
+  String get chatSearchHint => 'Ketik minimal 2 huruf…';
+
+  @override
+  String get chatSearchPrompt => 'Cari teks di chat publik. Minimal 2 huruf.';
+
+  @override
+  String get chatSearchEmpty => 'Tidak ada pesan yang cocok.';
+
+  @override
+  String get chatSearchLoadMore => 'Muat lagi';
+
+  @override
+  String get chatSearchAction => 'Cari pesan chat';
+
+  @override
+  String get chatSearchJumpFailed =>
+      'Pesan itu tidak bisa dibuka sekarang. Coba lagi ya.';
 
   @override
   String chatNewMessages(int count) {

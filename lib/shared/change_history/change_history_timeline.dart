@@ -144,56 +144,50 @@ class _TimelineRowState extends State<_TimelineRow> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Rail(isFirst: widget.isFirst, isLast: widget.isLast),
-          const Gap(12),
+          const Gap(8),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: widget.isLast ? 0 : 22),
+              padding: EdgeInsets.only(bottom: widget.isLast ? 0 : 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _timelineDate(entry.when),
-                    style: theme.typography.body.sm.copyWith(
-                      color: theme.colors.mutedForeground,
-                    ),
-                  ),
-                  const Gap(2),
-                  Text(
                     title,
-                    style: theme.typography.body.md.copyWith(
+                    style: theme.typography.body.xs.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const Gap(2),
                   Text(
-                    l10n.historyByActor(actor),
-                    style: theme.typography.body.sm.copyWith(
+                    '${_timelineDate(entry.when)} · ${l10n.historyByActor(actor)}',
+                    style: theme.typography.body.xs2.copyWith(
                       color: theme.colors.mutedForeground,
                     ),
                   ),
                   if (entry.fromSuggestion) ...[
-                    const Gap(6),
-                    FBadge(
-                      variant: FBadgeVariant.secondary,
-                      child: Text(
-                        suggestedBy != null && suggestedBy != actor
-                            ? l10n.historySuggestedBy(suggestedBy)
-                            : l10n.historyFromSuggestion,
+                    const Gap(4),
+                    Text(
+                      suggestedBy != null && suggestedBy != actor
+                          ? l10n.historySuggestedBy(suggestedBy)
+                          : l10n.historyFromSuggestion,
+                      style: theme.typography.body.xs2.copyWith(
+                        color: theme.colors.mutedForeground,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                   if (_showReason(entry.reason, fields.isNotEmpty)) ...[
-                    const Gap(8),
+                    const Gap(6),
                     Text(
                       l10n.historyReasonLine(entry.reason!),
-                      style: theme.typography.body.sm,
+                      style: theme.typography.body.xs2,
                     ),
                   ],
                   if (entry.reviewComment != null) ...[
-                    const Gap(4),
+                    const Gap(2),
                     Text(
                       l10n.historyReviewerNoteLine(entry.reviewComment!),
-                      style: theme.typography.body.sm.copyWith(
+                      style: theme.typography.body.xs2.copyWith(
                         color: theme.colors.mutedForeground,
                       ),
                     ),
@@ -201,7 +195,7 @@ class _TimelineRowState extends State<_TimelineRow> {
                   for (final f in shown) _FieldDiff(field: f, entry: entry),
                   if (fields.length > _maxInlineFields)
                     Padding(
-                      padding: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: 6),
                       child: FButton(
                         variant: FButtonVariant.ghost,
                         size: FButtonSizeVariant.sm,
@@ -284,7 +278,7 @@ class _Rail extends StatelessWidget {
   final bool isFirst;
   final bool isLast;
 
-  static const _dot = 22.0;
+  static const _dot = 16.0;
   static const _top = 1.0;
 
   @override
@@ -300,7 +294,7 @@ class _Rail extends StatelessWidget {
               top: isFirst ? _top + _dot / 2 : 0,
               bottom: isLast ? null : 0,
               height: isLast ? _top + _dot / 2 : null,
-              width: 2,
+              width: 1.5,
               child: ColoredBox(color: theme.colors.border),
             ),
           Padding(
@@ -315,7 +309,7 @@ class _Rail extends StatelessWidget {
                 height: _dot,
                 child: Icon(
                   FLucideIcons.check,
-                  size: 13,
+                  size: 10,
                   color: theme.colors.primaryForeground,
                 ),
               ),
@@ -344,6 +338,33 @@ class _ResolvedField {
 }
 
 enum _DiffMode { updated, added, removed, single }
+
+/// Ikon status field (+/−) dengan latar tipas warna aksen.
+class _FieldDiffStatusIcon extends StatelessWidget {
+  const _FieldDiffStatusIcon({
+    required this.icon,
+    required this.color,
+    required this.semanticLabel,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: Icon(icon, size: 12, color: color, semanticLabel: semanticLabel),
+      ),
+    );
+  }
+}
 
 class _FieldDiff extends StatefulWidget {
   const _FieldDiff({required this.field, required this.entry});
@@ -386,7 +407,7 @@ class _FieldDiffState extends State<_FieldDiff> {
     final oldValue = field.oldValue;
     final newValue = field.newValue;
 
-    final bodyStyle = theme.typography.body.sm;
+    final bodyStyle = theme.typography.body.xs2;
     final mutedStyle = bodyStyle.copyWith(color: theme.colors.mutedForeground);
     // Satu blok teks (single/added/removed) atau dua blok (Sebelum/Sesudah).
     InlineSpan? only;
@@ -415,95 +436,98 @@ class _FieldDiffState extends State<_FieldDiff> {
       );
     }
 
+    // Tombol hanya muncul kalau teks benar-benar terpotong saat ringkas,
+    // jadi "Selengkapnya"/"Ringkas" selalu mengubah tampilan (#501).
+    // Tanpa FCard: border kartu mengganggu (#514).
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: FCard(
-        // Tombol hanya muncul kalau teks benar-benar terpotong saat ringkas,
-        // jadi "Selengkapnya"/"Ringkas" selalu mengubah tampilan (#501).
-        child: Builder(
-          builder: (context) {
-            final isLong = _clamped.isNotEmpty;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        field.label,
-                        style: theme.typography.body.xs.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: theme.colors.foreground,
-                        ),
-                      ),
-                    ),
-                    if (mode == _DiffMode.added)
-                      FBadge(child: Text(l10n.historyBadgeAdded))
-                    else if (mode == _DiffMode.removed)
-                      FBadge(
-                        variant: FBadgeVariant.destructive,
-                        child: Text(l10n.historyBadgeRemoved),
-                      ),
-                  ],
-                ),
-                if (field.context != null) ...[
-                  const Gap(2),
-                  Text(
-                    field.context!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.xs.copyWith(
-                      color: theme.colors.mutedForeground,
-                    ),
-                  ),
-                ],
-                const Gap(6),
-                if (only != null)
-                  _ClampedText(
-                    span: only,
-                    expanded: _textExpanded,
-                    onClamped: (v) => _setClamped(0, v),
-                  )
-                else if (before != null && after != null) ...[
-                  _DiffSideBlock(
-                    label: l10n.historyLabelBefore,
-                    accentColor: theme.colors.destructive,
-                    child: _ClampedText(
-                      span: before,
-                      expanded: _textExpanded,
-                      onClamped: (v) => _setClamped(1, v),
-                    ),
-                  ),
-                  const Gap(6),
-                  _DiffSideBlock(
-                    label: l10n.historyLabelAfter,
-                    accentColor: theme.colors.primary,
-                    child: _ClampedText(
-                      span: after,
-                      expanded: _textExpanded,
-                      onClamped: (v) => _setClamped(2, v),
-                    ),
-                  ),
-                ],
-                if (isLong) ...[
-                  const Gap(4),
-                  FButton(
-                    variant: FButtonVariant.ghost,
-                    size: FButtonSizeVariant.sm,
-                    onPress: () =>
-                        setState(() => _textExpanded = !_textExpanded),
+      padding: const EdgeInsets.only(top: 6),
+      child: Builder(
+        builder: (context) {
+          final isLong = _clamped.isNotEmpty;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
                     child: Text(
-                      _textExpanded
-                          ? l10n.historyCollapseText
-                          : l10n.historyExpandText,
+                      field.label,
+                      style: theme.typography.body.xs2.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colors.foreground,
+                      ),
                     ),
                   ),
+                  if (mode == _DiffMode.added)
+                    _FieldDiffStatusIcon(
+                      icon: FLucideIcons.plus,
+                      color: theme.colors.primary,
+                      semanticLabel: l10n.historyBadgeAdded,
+                    )
+                  else if (mode == _DiffMode.removed)
+                    _FieldDiffStatusIcon(
+                      icon: FLucideIcons.minus,
+                      color: theme.colors.destructive,
+                      semanticLabel: l10n.historyBadgeRemoved,
+                    ),
                 ],
+              ),
+              if (field.context != null) ...[
+                const Gap(2),
+                Text(
+                  field.context!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.xs2.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
+                ),
               ],
-            );
-          },
-        ),
+              const Gap(4),
+              if (only != null)
+                _ClampedText(
+                  span: only,
+                  expanded: _textExpanded,
+                  onClamped: (v) => _setClamped(0, v),
+                )
+              else if (before != null && after != null) ...[
+                _DiffSideBlock(
+                  label: l10n.historyLabelBefore,
+                  accentColor: theme.colors.destructive,
+                  child: _ClampedText(
+                    span: before,
+                    expanded: _textExpanded,
+                    onClamped: (v) => _setClamped(1, v),
+                  ),
+                ),
+                const Gap(6),
+                _DiffSideBlock(
+                  label: l10n.historyLabelAfter,
+                  accentColor: theme.colors.primary,
+                  child: _ClampedText(
+                    span: after,
+                    expanded: _textExpanded,
+                    onClamped: (v) => _setClamped(2, v),
+                  ),
+                ),
+              ],
+              if (isLong) ...[
+                const Gap(4),
+                FButton(
+                  variant: FButtonVariant.ghost,
+                  size: FButtonSizeVariant.sm,
+                  onPress: () => setState(() => _textExpanded = !_textExpanded),
+                  child: Text(
+                    _textExpanded
+                        ? l10n.historyCollapseText
+                        : l10n.historyExpandText,
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -521,11 +545,11 @@ class _FieldDiffState extends State<_FieldDiff> {
       return TextSpan(
         text: text,
         style: isBefore
-            ? theme.typography.body.sm.copyWith(
+            ? theme.typography.body.xs2.copyWith(
                 color: theme.colors.mutedForeground,
                 decoration: TextDecoration.lineThrough,
               )
-            : theme.typography.body.sm,
+            : theme.typography.body.xs2,
       );
     }
 
@@ -535,19 +559,19 @@ class _FieldDiffState extends State<_FieldDiff> {
         newText: isBefore ? other : text,
         isBefore: isBefore,
         baseStyle: isBefore
-            ? theme.typography.body.sm.copyWith(
+            ? theme.typography.body.xs2.copyWith(
                 color: theme.colors.mutedForeground,
               )
-            : theme.typography.body.sm,
+            : theme.typography.body.xs2,
         highlightStyle: isBefore
-            ? theme.typography.body.sm.copyWith(
+            ? theme.typography.body.xs2.copyWith(
                 color: theme.colors.destructive,
                 backgroundColor: theme.colors.destructive.withValues(
                   alpha: 0.12,
                 ),
                 decoration: TextDecoration.lineThrough,
               )
-            : theme.typography.body.sm.copyWith(
+            : theme.typography.body.xs2.copyWith(
                 fontWeight: FontWeight.w600,
                 backgroundColor: theme.colors.primary.withValues(alpha: 0.14),
               ),
@@ -637,7 +661,7 @@ class _DiffSideBlock extends StatelessWidget {
           children: [
             Text(
               label,
-              style: theme.typography.body.xs.copyWith(
+              style: theme.typography.body.xs2.copyWith(
                 color: theme.colors.mutedForeground,
                 fontWeight: FontWeight.w600,
               ),

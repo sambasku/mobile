@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
+import '../../core/models/external_link.dart';
 import '../utils/public_account_name.dart';
 import '../utils/thread_reply_draft.dart';
 import 'public_account_name.dart';
@@ -882,33 +885,127 @@ final RegExp threadMentionUsernamePattern = RegExp(
   r'@([a-zA-Z0-9_.\-]{2,30})(?![a-zA-Z0-9_.\-])',
 );
 
-/// RichText span dengan deteksi `@username` (shared thread / lemma quote).
+/// Hanya token yang jelas URL (skema http/https). Bukan bare domain.
+final RegExp threadUrlPattern = RegExp(
+  r'https?://[^\s<>\[\](){}]+',
+  caseSensitive: false,
+);
+
+/// Potong tanda baca trailing yang sering nempel di akhir kalimat.
+String trimThreadUrlMatch(String raw) {
+  return raw.replaceFirst(RegExp(r'[.,;:!?)\]\}>]+$'), '');
+}
+
+/// Parse https URL dari token; http dinaikkan ke https untuk in-app browser.
+Uri? parseThreadUrlToken(String raw) {
+  final cleaned = trimThreadUrlMatch(raw.trim());
+  if (cleaned.isEmpty) return null;
+  final uri = Uri.tryParse(cleaned);
+  if (uri == null) return null;
+  final scheme = uri.scheme.toLowerCase();
+  if (scheme == 'https') return uri;
+  if (scheme == 'http' && uri.host.isNotEmpty) {
+    return uri.replace(scheme: 'https');
+  }
+  return null;
+}
+
+class _ThreadInlineHit {
+  const _ThreadInlineHit({
+    required this.start,
+    required this.end,
+    required this.kind,
+    this.username,
+    this.url,
+  });
+
+  final int start;
+  final int end;
+  final String kind; // mention | url
+  final String? username;
+  final Uri? url;
+}
+
+/// RichText span: `@username` + URL (hanya mode URL dengan skema).
 TextSpan buildThreadMentionTextSpan(
   String text, {
   required TextStyle baseStyle,
   required TextStyle mentionStyle,
   ValueChanged<String>? onMentionTap,
+  TextStyle? urlStyle,
+  ValueChanged<Uri>? onUrlTap,
 }) {
-  final spans = <TextSpan>[];
-  var lastEnd = 0;
+  final hits = <_ThreadInlineHit>[];
 
   for (final match in threadMentionUsernamePattern.allMatches(text)) {
-    if (match.start > lastEnd) {
-      spans.add(TextSpan(text: text.substring(lastEnd, match.start)));
-    }
     final username = match.group(1)!;
-    // `anonim` = akun sistem, dirender sebagai teks biasa.
-    final isRealMention = username.toLowerCase() != 'anonim';
-    spans.add(
-      TextSpan(
-        text: match.group(0),
-        style: isRealMention ? mentionStyle : null,
-        recognizer: isRealMention && onMentionTap != null
-            ? (TapGestureRecognizer()..onTap = () => onMentionTap(username))
-            : null,
+    hits.add(
+      _ThreadInlineHit(
+        start: match.start,
+        end: match.end,
+        kind: 'mention',
+        username: username,
       ),
     );
-    lastEnd = match.end;
+  }
+
+  if (urlStyle != null || onUrlTap != null) {
+    for (final match in threadUrlPattern.allMatches(text)) {
+      final raw = match.group(0)!;
+      final cleaned = trimThreadUrlMatch(raw);
+      final uri = parseThreadUrlToken(cleaned);
+      if (uri == null) continue;
+      final end = match.start + cleaned.length;
+      hits.add(
+        _ThreadInlineHit(
+          start: match.start,
+          end: end,
+          kind: 'url',
+          url: uri,
+        ),
+      );
+    }
+  }
+
+  hits.sort((a, b) {
+    final byStart = a.start.compareTo(b.start);
+    if (byStart != 0) return byStart;
+    // Mentions menang jika overlap (jarang).
+    return a.kind == 'mention' ? -1 : 1;
+  });
+
+  final spans = <TextSpan>[];
+  var lastEnd = 0;
+  for (final hit in hits) {
+    if (hit.start < lastEnd) continue; // overlap: skip
+    if (hit.start > lastEnd) {
+      spans.add(TextSpan(text: text.substring(lastEnd, hit.start)));
+    }
+    if (hit.kind == 'mention') {
+      final username = hit.username!;
+      final isRealMention = username.toLowerCase() != 'anonim';
+      spans.add(
+        TextSpan(
+          text: text.substring(hit.start, hit.end),
+          style: isRealMention ? mentionStyle : null,
+          recognizer: isRealMention && onMentionTap != null
+              ? (TapGestureRecognizer()..onTap = () => onMentionTap(username))
+              : null,
+        ),
+      );
+    } else {
+      final uri = hit.url!;
+      spans.add(
+        TextSpan(
+          text: text.substring(hit.start, hit.end),
+          style: urlStyle,
+          recognizer: onUrlTap != null
+              ? (TapGestureRecognizer()..onTap = () => onUrlTap(uri))
+              : null,
+        ),
+      );
+    }
+    lastEnd = hit.end;
   }
   if (lastEnd < text.length) {
     spans.add(TextSpan(text: text.substring(lastEnd)));
@@ -944,6 +1041,14 @@ class ThreadReplyQuoteBlock extends StatelessWidget {
       fontWeight: isRedacted ? null : FontWeight.w700,
       fontStyle: FontStyle.normal,
     );
+    final quoteUrlStyle = isRedacted
+        ? null
+        : quoteStyle.copyWith(
+            color: theme.colors.primary,
+            fontStyle: FontStyle.normal,
+            decoration: TextDecoration.underline,
+            decorationColor: theme.colors.primary,
+          );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -957,6 +1062,10 @@ class ThreadReplyQuoteBlock extends StatelessWidget {
             baseStyle: quoteStyle,
             mentionStyle: quoteMentionStyle,
             onMentionTap: onMentionTap,
+            urlStyle: quoteUrlStyle,
+            onUrlTap: isRedacted
+                ? null
+                : (uri) => unawaited(launchInAppBrowserUrl(uri)),
           ),
         ),
       ),
@@ -990,6 +1099,18 @@ class MentionBodyText extends StatelessWidget {
       color: isRedacted ? null : theme.colors.primary,
       fontWeight: isRedacted ? null : FontWeight.w700,
     );
+    // URL: warna primary + underline; hanya token http(s):// (bukan bare domain).
+    final urlStyle = isRedacted
+        ? null
+        : style.copyWith(
+            color: theme.colors.primary,
+            decoration: TextDecoration.underline,
+            decorationColor: theme.colors.primary,
+          );
+
+    void onUrlTap(Uri uri) {
+      unawaited(launchInAppBrowserUrl(uri));
+    }
 
     final split = splitLeadingBlockquote(body);
 
@@ -1000,6 +1121,8 @@ class MentionBodyText extends StatelessWidget {
           baseStyle: style,
           mentionStyle: mentionStyle,
           onMentionTap: onMentionTap,
+          urlStyle: urlStyle,
+          onUrlTap: isRedacted ? null : onUrlTap,
         ),
       );
     }
@@ -1021,6 +1144,8 @@ class MentionBodyText extends StatelessWidget {
               baseStyle: style,
               mentionStyle: mentionStyle,
               onMentionTap: onMentionTap,
+              urlStyle: urlStyle,
+              onUrlTap: isRedacted ? null : onUrlTap,
             ),
           ),
         ],
