@@ -4594,6 +4594,14 @@
   "@feedCategoryForYou": {
     "description": "Chip kategori feed: rekomendasi (trending + baru, #472)"
   },
+  "feedCategoryTrending": "Trending",
+  "@feedCategoryTrending": {
+    "description": "Chip beranda: hashtag Sedang dibicarakan (bukan FYP Rekomendasi)"
+  },
+  "feedHashtagTrendingError": "Gagal memuat tag yang sedang dibicarakan",
+  "@feedHashtagTrendingError": {
+    "description": "Error chip Trending hashtag di beranda"
+  },
   "feedReasonViewed": "Ramai dilihat",
   "@feedReasonViewed": {
     "description": "Alasan item Rekomendasi: banyak dilihat belakangan"

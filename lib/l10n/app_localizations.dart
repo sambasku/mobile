@@ -10771,6 +10771,18 @@ abstract class AppLocalizations {
   /// **'Rekomendasi'**
   String get feedCategoryForYou;
 
+  /// Chip beranda: hashtag Sedang dibicarakan (bukan FYP Rekomendasi)
+  ///
+  /// In id, this message translates to:
+  /// **'Trending'**
+  String get feedCategoryTrending;
+
+  /// Error chip Trending hashtag di beranda
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat tag yang sedang dibicarakan'**
+  String get feedHashtagTrendingError;
+
   /// Alasan item Rekomendasi: banyak dilihat belakangan
   ///
   /// In id, this message translates to:

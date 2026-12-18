@@ -6165,6 +6165,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedCategoryForYou => 'Rekomendasi';
 
   @override
+  String get feedCategoryTrending => 'Trending';
+
+  @override
+  String get feedHashtagTrendingError =>
+      'Gagal memuat tag yang sedang dibicarakan';
+
+  @override
   String get feedReasonViewed => 'Ramai dilihat';
 
   @override
@@ -24834,6 +24841,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get feedCategoryForYou => 'Rekomendasi';
+
+  @override
+  String get feedCategoryTrending => 'Trending';
+
+  @override
+  String get feedHashtagTrendingError =>
+      'Gagal memuat tag yang sedang dibicarakan';
 
   @override
   String get feedReasonViewed => 'Ramai dilihat';

@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:sambasku_mobile/features/activity/data/activity_feed_repository.dart';
 import 'package:sambasku_mobile/features/activity/domain/entities/feed_activity_item.dart';
 import 'package:sambasku_mobile/features/activity/presentation/providers/activity_feed_providers.dart';
+import 'package:sambasku_mobile/features/activity/presentation/providers/home_hashtag_trending_provider.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_detail.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_of_day.dart';
 import 'package:sambasku_mobile/features/dictionary/presentation/pages/home_search_page.dart';
@@ -14,17 +15,13 @@ import 'package:sambasku_mobile/features/hot_topics/domain/hot_topics.dart';
 import 'package:sambasku_mobile/features/hot_topics/presentation/providers/hot_topics_providers.dart';
 import 'package:sambasku_mobile/features/jinye/data/jinye_providers.dart';
 import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
+import 'package:sambasku_mobile/features/search_hub/domain/search_hub_models.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 
-/// #193: chips kategori feed beranda.
-///
-/// Yang dijaga: chip full-bleed (tidak kena gutter horizontal), kategori
-/// lain TIDAK auto-load (nol request sampai chip di-tap), dan sekali ketap
-/// kategori = satu request dengan wire value yang benar.
+/// Phase 1 slim chips: Semua / Rekomendasi / Trending / Pengumuman.
 class RecordingRepository implements ActivityFeedRepository {
   final calls = <FeedCategory>[];
 
-  /// Jumlah item per halaman feed (test scroll butuh feed panjang).
   int itemCount = 1;
 
   @override
@@ -45,8 +42,6 @@ class RecordingRepository implements ActivityFeedRepository {
             kind: FeedActivityKind.comment,
             createdAt: '2026-10-01T10:00:00Z',
             body: 'aktivitas kategori ${category.wire} baris $i',
-            // Actor diisi supaya tile tidak memakai label fallback 'Warga'
-            // yang bentrok dengan text chip kategori `joined`.
             actor: const FeedActivityActor(
               username: 'budi',
               displayName: 'Budi Santoso',
@@ -60,31 +55,26 @@ class RecordingRepository implements ActivityFeedRepository {
 }
 
 void main() {
-  testWidgets('chips kategori tampil dan full-bleed (tanpa gutter)', (
-    tester,
-  ) async {
+  testWidgets('chips slim: hanya empat chip berurutan', (tester) async {
     final repo = RecordingRepository();
     await pumpHome(tester, repo);
 
-    // Semua chip ada (viewport test 1000px → semua muat).
     expect(find.text('Semua'), findsOneWidget);
-    expect(find.text('Perbaikan'), findsOneWidget);
-    expect(find.text('Eksplorasi'), findsOneWidget);
-    expect(find.text('Jinye'), findsOneWidget);
+    expect(find.text('Rekomendasi'), findsOneWidget);
+    expect(find.text('Trending'), findsOneWidget);
     expect(find.text('Pengumuman'), findsOneWidget);
-    expect(find.text('Warga'), findsOneWidget);
 
-    // Full-bleed: ListView chips menempel tepi kiri viewport (gutter 12
-    // hanya padding internal scroll view, bukan margin konten). Diukur di
-    // container scroll-nya, bukan text chip - offset text ikut padding
-    // internal FBadge yang bisa berubah antar versi forui.
+    expect(find.text('Perbaikan'), findsNothing);
+    expect(find.text('Eksplorasi'), findsNothing);
+    expect(find.text('Jinye'), findsNothing);
+    expect(find.text('Warga'), findsNothing);
+
     final screenLeft = tester.getTopLeft(find.byType(FTheme)).dx;
     final listLeft = tester
         .getTopLeft(find.byKey(const ValueKey('feed_category_chips')))
         .dx;
     expect(listLeft - screenLeft, lessThan(1));
 
-    // Chips berada di atas list feed (di bawah heading, sebelum item).
     final chipTop = tester.getTopLeft(find.text('Semua')).dy;
     final firstItemTop = tester
         .getTopLeft(find.textContaining('aktivitas kategori all'))
@@ -92,21 +82,37 @@ void main() {
     expect(chipTop, lessThan(firstItemTop));
   });
 
-  testWidgets('kategori lain TIDAK load sebelum chip di-tap (nol request)', (
+  testWidgets('kategori activity lain TIDAK load sebelum chip di-tap', (
     tester,
   ) async {
     final repo = RecordingRepository();
     await pumpHome(tester, repo);
     await tester.pumpAndSettle();
 
-    // Hanya kategori all yang auto-load di frame pertama.
     expect(repo.calls, [FeedCategory.all]);
 
-    // Ketuk chip "Warga" → tepat satu request tambahan.
-    await tapChip(tester, 'Warga');
+    await tapChip(tester, 'Pengumuman');
 
-    expect(repo.calls, contains(FeedCategory.joined));
-    expect(repo.calls.where((c) => c == FeedCategory.joined), hasLength(1));
+    expect(repo.calls, contains(FeedCategory.announcement));
+    expect(
+      repo.calls.where((c) => c == FeedCategory.announcement),
+      hasLength(1),
+    );
+  });
+
+  testWidgets('tap chip Trending tidak memanggil activity feed', (
+    tester,
+  ) async {
+    final repo = RecordingRepository();
+    await pumpHome(tester, repo);
+    await tester.pumpAndSettle();
+    final before = repo.calls.length;
+
+    await tapChip(tester, 'Trending');
+    await tester.pumpAndSettle();
+
+    expect(repo.calls.length, before);
+    expect(find.text('#sambas'), findsOneWidget);
   });
 
   testWidgets('tap chip yang sama dua kali = satu request (cache memori)', (
@@ -139,11 +145,11 @@ void main() {
     await pumpHome(tester, repo);
     await tester.pumpAndSettle();
 
-    await tapChip(tester, 'Perbaikan');
+    await tapChip(tester, 'Pengumuman');
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('aktivitas kategori correction'),
+      find.textContaining('aktivitas kategori announcement'),
       findsOneWidget,
     );
     expect(find.textContaining('aktivitas kategori all'), findsNothing);
@@ -153,23 +159,19 @@ void main() {
     tester,
   ) async {
     final repo = RecordingRepository();
-    // get() ditahan supaya state loading (isLoading, belum hasLoaded) terlihat.
     await pumpHome(tester, repo);
     await tester.pumpAndSettle();
 
-    // Tap lalu jangan settle: masih dalam frame loading kategori baru.
-    await tester.tap(find.text('Warga'));
+    await tester.tap(find.text('Pengumuman'));
     await tester.pump();
 
-    // Dulu: seluruh scroll view diganti skeleton yang chip-nya hard-code
-    // "Semua" + disabled -> pilihan terlihat balik ke Semua + tak bisa tap.
     expect(find.byKey(const ValueKey('feed_category_chips')), findsOneWidget);
-    final wargaChip = find.ancestor(
-      of: find.text('Warga'),
+    final chip = find.ancestor(
+      of: find.text('Pengumuman'),
       matching: find.byType(FBadge),
     );
     expect(
-      tester.widget<FBadge>(wargaChip).variant,
+      tester.widget<FBadge>(chip).variant,
       FBadgeVariant.primary,
       reason: 'chip yang di-tap harus tampil terpilih selama loading',
     );
@@ -184,15 +186,12 @@ void main() {
     await tester.pumpAndSettle();
 
     final chipTopBefore = tester.getTopLeft(find.text('Semua')).dy;
-    // Scroll feed jauh ke bawah.
     final feed = find
         .byWidgetPredicate((w) => w is CustomScrollView && w.controller != null)
         .first;
     await tester.drag(feed, const Offset(0, -600));
     await tester.pumpAndSettle();
 
-    // Chip masih ada (tidak hilang) dan posisinya di layar (tidak keluar
-    // viewport) - inilah efek "pinned".
     expect(find.text('Semua'), findsOneWidget);
     final chipTopAfter = tester.getTopLeft(find.text('Semua')).dy;
     expect(
@@ -209,8 +208,6 @@ void main() {
 }
 
 Future<void> tapChip(WidgetTester tester, String label) async {
-  // Viewport test dibuat cukup lebar → semua chip di dalam layar, tanpa
-  // perlu scroll horizontal.
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
 }
@@ -236,9 +233,6 @@ Future<void> pumpHome(
     isNewThisWeek: false,
   );
 
-  // Layar cukup lebar untuk 5 chip (hemat scroll helper yang rapuh).
-  // forui 0.27: padding FButton lebih besar - 560px membuat chip ke-4/5
-  // offscreen (ListView horizontal lazy), pakai 1000px.
   tester.view.physicalSize = const Size(1000, 1200);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -275,12 +269,12 @@ Future<void> pumpHome(
       overrides: [
         activityFeedRepositoryProvider.overrideWithValue(repo),
         wordOfDayProvider.overrideWith((ref) async => wotd),
-        // Tanpa override: keepAlive 90 dtk → Timer pending di akhir tes.
         hotTopicsProvider.overrideWith((ref) async => emptyHot),
-        // Tanpa override: strip loading → Skeletonizer shimmer tak pernah
-        // settle → pumpAndSettle timeout.
         jinyeCirclesProvider.overrideWith(
           (ref) async => const JinyeCirclePage(me: null, items: []),
+        ),
+        homeHashtagTrendingProvider.overrideWith(
+          () => _FakeHomeHashtagTrending(),
         ),
       ],
       child: FTheme(
@@ -298,4 +292,11 @@ Future<void> pumpHome(
   );
   await tester.pump();
   await tester.pumpAndSettle();
+}
+
+class _FakeHomeHashtagTrending extends HomeHashtagTrendingNotifier {
+  @override
+  Future<List<TrendingHashtag>> build() async => const [
+    TrendingHashtag(tag: 'sambas', recentAuthors: 3),
+  ];
 }

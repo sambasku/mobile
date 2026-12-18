@@ -2858,6 +2858,8 @@
   "feedCategoryAnnouncement": "Pengumuman",
   "feedCategoryJoined": "Warga",
   "feedCategoryForYou": "Rekomendasi",
+  "feedCategoryTrending": "Trending",
+  "feedHashtagTrendingError": "Gagal memuat tag yang sedang dibicarakan",
   "feedReasonViewed": "Ramai dilihat",
   "feedReasonCommented": "Ramai dibahas",
   "feedReasonGeneric": "Ramai",
