@@ -74,6 +74,7 @@ class MarkdownEditorPage extends StatefulWidget {
     this.trailingTools,
     this.doneLabel,
     this.onSubmit,
+    this.hasExternalUnsavedChanges,
     this.strings = const SambaskuMarkdownStrings(),
   });
 
@@ -108,6 +109,9 @@ class MarkdownEditorPage extends StatefulWidget {
   final List<Widget>? trailingTools;
   final String? doneLabel;
   final Future<void> Function(String markdown)? onSubmit;
+
+  /// Perubahan di luar editor (mis. pin lokasi) yang ikut memicu konfirmasi keluar.
+  final bool Function()? hasExternalUnsavedChanges;
   final SambaskuMarkdownStrings strings;
 
   @override
@@ -202,7 +206,9 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     super.dispose();
   }
 
-  bool get _hasUnsavedChanges => _controller.text != widget.initialMarkdown;
+  bool get _hasUnsavedChanges =>
+      _controller.text != widget.initialMarkdown ||
+      (widget.hasExternalUnsavedChanges?.call() ?? false);
 
   void _done() {
     _allowPop = true;

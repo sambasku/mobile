@@ -67,11 +67,22 @@ class _BekesahComposePageState extends ConsumerState<BekesahComposePage> {
           ),
         );
     if (result == null || !mounted) return;
+    final picked = result.point;
+    var pointChanged = false;
     setState(() {
-      _point = result.point;
-      if (result.point == null) _label.clear();
+      if (picked == null) {
+        _point = null;
+        _label.clear();
+        return;
+      }
+      final previous = _point;
+      pointChanged = previous == null ||
+          previous.latitude != picked.latitude ||
+          previous.longitude != picked.longitude;
+      _point = picked;
+      if (pointChanged) _label.clear();
     });
-    if (result.point != null && showLabelAfter) {
+    if (picked != null && showLabelAfter && pointChanged) {
       await _showLabelSheet();
     }
   }
@@ -112,7 +123,7 @@ class _BekesahComposePageState extends ConsumerState<BekesahComposePage> {
     if (!mounted || action == null) return;
     switch (action) {
       case _PinAction.change:
-        await _openMap(showLabelAfter: false);
+        await _openMap(showLabelAfter: true);
       case _PinAction.editLabel:
         await _showLabelSheet();
       case _PinAction.remove:
@@ -247,6 +258,8 @@ class _BekesahComposePageState extends ConsumerState<BekesahComposePage> {
       title: l10n.bekesahComposeTitle,
       hintText: l10n.bekesahComposeHint,
       initialMarkdown: _markdown,
+      hasExternalUnsavedChanges: () =>
+          _point != null || _label.text.trim().isNotEmpty,
       onChanged: (md) => _markdown = md,
       strings: appMarkdownStrings(l10n),
       previewBuilder: (_, md) => AppMarkdownView(data: md),

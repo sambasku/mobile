@@ -351,6 +351,49 @@ void main() {
   );
 
   testWidgets(
+    'hasExternalUnsavedChanges memicu konfirmasi meski teks sama',
+    (tester) async {
+      String? popped = '__unset__';
+
+      await tester.pumpWidget(
+        _host(
+          Builder(
+            builder: (context) => FButton(
+              onPress: () async {
+                popped = await Navigator.of(context).push<String>(
+                  MaterialPageRoute<String>(
+                    builder: (_) => MarkdownEditorPage(
+                      initialMarkdown: 'Awal',
+                      doneLabel: 'Kirim',
+                      hasExternalUnsavedChanges: () => true,
+                      onSubmit: (_) async {},
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Buka'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Buka'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(FHeaderAction).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Keluar dari editor?'), findsOneWidget);
+      expect(find.text('Buang'), findsOneWidget);
+
+      await tester.tap(find.text('Buang'));
+      await tester.pumpAndSettle();
+
+      expect(popped, isNull);
+      expect(find.byType(MarkdownEditorPage), findsNothing);
+    },
+  );
+
+  testWidgets(
     'showHeading false menyembunyikan tombol heading; trailingTools tampil',
     (tester) async {
       final headingLabel = const SambaskuMarkdownStrings().editorHeading;
