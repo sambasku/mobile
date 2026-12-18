@@ -7,7 +7,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/my_comment_item.dart';
 import '../../domain/failures/my_comment_failure.dart';
@@ -16,7 +16,7 @@ import '../providers/my_comments_providers.dart';
 
 /// Komentar milik user login - GET /api/v1/comments/my.
 ///
-/// List pakai TileGroupList: autoload saat scroll mendekati ekor,
+/// List pakai SimpleList: autoload saat scroll mendekati ekor,
 /// tanpa tombol "Muat lagi".
 class MyCommentsPage extends ConsumerWidget {
   const MyCommentsPage({super.key});
@@ -223,12 +223,12 @@ class _CommentsList extends ConsumerWidget {
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => _refresh(ref),
-            child: TileGroupList<MyCommentItem>(
+            child: SimpleList<MyCommentItem>(
               items: state.items,
               hasMore: state.hasMore,
               onLoadMore: () =>
                   ref.read(myCommentsListControllerProvider.notifier).loadMore(),
-              tileBuilder: (context, item) => _CommentTile(item: item),
+              builder: (context, item) => _CommentTile(item: item),
             ),
           ),
         ),
@@ -237,7 +237,7 @@ class _CommentsList extends ConsumerWidget {
   }
 }
 
-class _CommentTile extends StatelessWidget with FTileMixin {
+class _CommentTile extends StatelessWidget {
   const _CommentTile({required this.item});
 
   final MyCommentItem item;
@@ -246,11 +246,10 @@ class _CommentTile extends StatelessWidget with FTileMixin {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final date = formatDateTimeIso(item.createdAt);
-    return FTile(
-      title: Text(myCommentTitle(l10n, item)),
+    return SimpleListRow(
+      title: myCommentTitle(l10n, item),
       subtitle: Text(myCommentSubtitle(l10n, item, date)),
-      suffix: item.canOpen ? const Icon(FLucideIcons.chevronRight) : null,
-      onPress: item.canOpen
+      onTap: item.canOpen
           ? () => context.push('/words/${item.wordId}')
           : null,
     );

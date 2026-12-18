@@ -15,9 +15,9 @@ import '../widgets/search_miss_skeleton_list.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 
 const _searchMissHeroAsset = 'assets/images/search_miss/hero.webp';
 
@@ -147,19 +147,16 @@ class SearchMissListPage extends HookConsumerWidget {
               else ...[
                 hint(),
                 const Gap(12),
-                FTileGroup(
-                  children: [
-                    for (final item in items)
-                      FTile(
-                        title: Text(item.term),
-                        subtitle: Text(_missSubtitle(item, l10n)),
-                        suffix: Icon(
-                          FLucideIcons.chevronRight,
-                          color: theme.colors.mutedForeground,
-                        ),
-                        onPress: () => _openMissActions(context, item),
-                      ),
-                  ],
+                SimpleList<SearchMiss>(
+                  items: items,
+                  hasMore: false,
+                  onLoadMore: () async {},
+                  physics: const NeverScrollableScrollPhysics(),
+                  builder: (context, item) => SimpleListRow(
+                    title: item.term,
+                    subtitle: Text(_missSubtitle(item, l10n)),
+                    onTap: () => _openMissActions(context, item),
+                  ),
                 ),
               ],
             ]),
@@ -174,10 +171,8 @@ class SearchMissListPage extends HookConsumerWidget {
         showBack: true,
         onBack: () => context.pop(),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          MediaQuery.sizeOf(context).width,
-        ),
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: l10n.searchMissTitle,
         compactActions: true,
         scrollView: RefreshIndicator(
@@ -190,14 +185,11 @@ class SearchMissListPage extends HookConsumerWidget {
                 delegate: ProfileBarClearanceHeader(height: barOffset),
               ),
               SliverToBoxAdapter(
-                child: OverlapAboveBox(
-                  overlap: barOffset,
-                  child: CoverHero(
-                    asset: _searchMissHeroAsset,
-                    title: l10n.searchMissTitle,
-                    subtitle: l10n.searchMissHeroSubtitle,
-                    semanticLabel: l10n.searchMissHeroSemantics,
-                  ),
+                child: CoverHero(
+                  asset: _searchMissHeroAsset,
+                  title: l10n.searchMissTitle,
+                  subtitle: l10n.searchMissHeroSubtitle,
+                  semanticLabel: l10n.searchMissHeroSemantics,
                 ),
               ),
               ...bodySlivers,
