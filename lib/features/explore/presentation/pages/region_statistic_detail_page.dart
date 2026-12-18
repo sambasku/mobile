@@ -20,6 +20,7 @@ import '../widgets/region_statistic_bar_vertical_chart.dart';
 import '../widgets/region_statistic_chart_chrome.dart';
 import '../widgets/region_statistic_line_chart.dart';
 import '../widgets/region_statistic_pie_chart.dart';
+import '../widgets/region_statistic_list_table.dart';
 import '../widgets/region_statistic_table_chart.dart';
 
 /// Halaman detail satu master statistik (kecamatan/desa/kabupaten).
@@ -510,6 +511,31 @@ class _RegionStatisticDetailPageState
                   statisticSlug: detail.slug,
                   originUrl: detail.originUrl,
                 ),
+              ],
+            );
+          }
+
+          final listTableModel = detail.outputKind == 'table'
+              ? buildListTableForKabupaten(
+                  ast: detail.ast,
+                  rows: detail.rows,
+                  titleTemplate: detail.titleTemplate.isNotEmpty
+                      ? detail.titleTemplate
+                      : detail.metadataTitle,
+                  regionName: regionName,
+                )
+              : null;
+          if (listTableModel != null) {
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                _ProviderCredit(
+                  provider: detail.provider,
+                  statisticSlug: detail.slug,
+                  originUrl: detail.originUrl,
+                ),
+                const Gap(12),
+                RegionStatisticListTable(model: listTableModel),
               ],
             );
           }

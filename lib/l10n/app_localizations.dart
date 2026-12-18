@@ -17770,7 +17770,7 @@ abstract class AppLocalizations {
   /// Label scope kabupaten di hub/detail statistik
   ///
   /// In id, this message translates to:
-  /// **'Kabupaten Sambas'**
+  /// **'Kabupaten'**
   String get exploreStatistikKabupatenLabel;
 
   /// Chip scope kecamatan di hub statistik
@@ -17784,6 +17784,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Desa'**
   String get exploreStatistikScopeDesa;
+
+  /// Chip tampilkan semua scope di hub statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get exploreStatistikScopeSemua;
 
   /// CTA output_kind url di detail statistik
   ///

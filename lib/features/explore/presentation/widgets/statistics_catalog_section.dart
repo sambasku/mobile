@@ -18,15 +18,18 @@ typedef StatisticCatalogItemTap = void Function(StatisticListItem item);
 class StatisticsCatalogSection extends ConsumerStatefulWidget {
   const StatisticsCatalogSection({
     super.key,
-    required this.geoScope,
+    this.geoScope,
     required this.regionNameForTitle,
     required this.analyticsWilayahKey,
     required this.onItemTap,
     this.onListLoaded,
+    this.showGeoScopeLabel = false,
   });
 
-  final String geoScope;
+  /// Null = semua scope (tanpa filter API).
+  final String? geoScope;
   final String regionNameForTitle;
+  final bool showGeoScopeLabel;
   /// `kec_slug` analytics: slug kec/desa, atau `kabupaten` / `hub_*`.
   final String analyticsWilayahKey;
   final StatisticCatalogItemTap onItemTap;
@@ -196,6 +199,7 @@ class _StatisticsCatalogSectionState
                     item: items[i],
                     regionName: widget.regionNameForTitle,
                     wilayahKey: widget.analyticsWilayahKey,
+                    showGeoScopeLabel: widget.showGeoScopeLabel,
                     onTap: () => widget.onItemTap(items[i]),
                   ),
                 ),
@@ -249,6 +253,7 @@ class StatisticCatalogRow extends StatelessWidget {
     required this.regionName,
     required this.wilayahKey,
     required this.onTap,
+    this.showGeoScopeLabel = false,
   });
 
   static const _thumbSize = 56.0;
@@ -256,15 +261,33 @@ class StatisticCatalogRow extends StatelessWidget {
   final StatisticListItem item;
   final String regionName;
   final String wilayahKey;
+  final bool showGeoScopeLabel;
   final VoidCallback onTap;
+
+  String _scopeLabel(AppLocalizations l10n) => switch (item.geoScope) {
+        'kabupaten' => l10n.exploreStatistikKabupatenLabel,
+        'desa' => l10n.exploreStatistikScopeDesa,
+        _ => l10n.exploreStatistikScopeKecamatan,
+      };
+
+  String _rowTitle(AppLocalizations l10n) {
+    if (item.titleTemplate.contains('{name}')) {
+      if (item.geoScope == 'kecamatan' || item.geoScope == 'desa') {
+        return item.metadataTitle;
+      }
+      final name = item.geoScope == 'kabupaten'
+          ? l10n.exploreStatistikKabupatenLabel
+          : regionName;
+      return item.titleTemplate.replaceAll('{name}', name);
+    }
+    return item.metadataTitle;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final title = item.titleTemplate.contains('{name}')
-        ? item.titleTemplate.replaceAll('{name}', regionName)
-        : item.metadataTitle;
+    final title = _rowTitle(l10n);
     final logo = item.provider.logoUrl?.trim();
     final hasLogo = logo != null && logo.isNotEmpty;
 
@@ -325,6 +348,17 @@ class StatisticCatalogRow extends StatelessWidget {
                           height: 1.3,
                         ),
                       ),
+                      if (showGeoScopeLabel) ...[
+                        const Gap(2),
+                        Text(
+                          _scopeLabel(l10n),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.xs2.copyWith(
+                            color: theme.colors.mutedForeground,
+                          ),
+                        ),
+                      ],
                       const Gap(4),
                       Text(
                         item.provider.name,

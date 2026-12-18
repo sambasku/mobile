@@ -8077,7 +8077,7 @@
   "@exploreCategoryDataStatistikSubtitle": {
     "description": "Subjudul hub Data & Statistik"
   },
-  "exploreStatistikKabupatenLabel": "Kabupaten Sambas",
+  "exploreStatistikKabupatenLabel": "Kabupaten",
   "@exploreStatistikKabupatenLabel": {
     "description": "Label scope kabupaten di hub/detail statistik"
   },
@@ -8088,6 +8088,10 @@
   "exploreStatistikScopeDesa": "Desa",
   "@exploreStatistikScopeDesa": {
     "description": "Chip scope desa di hub statistik"
+  },
+  "exploreStatistikScopeSemua": "Semua",
+  "@exploreStatistikScopeSemua": {
+    "description": "Chip tampilkan semua scope di hub statistik"
   },
   "exploreStatistikOpenPayloadLink": "Buka tautan",
   "@exploreStatistikOpenPayloadLink": {

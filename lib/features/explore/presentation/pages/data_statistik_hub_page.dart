@@ -14,7 +14,7 @@ import '../../explore_router.dart';
 import '../widgets/statistics_catalog_section.dart';
 import '../widgets/wilayah_picker_sheet.dart';
 
-enum _StatistikHubScope { kabupaten, kecamatan, desa }
+enum _StatistikHubScope { semua, kabupaten, kecamatan, desa }
 
 /// Hub Eksplorasi Data & Statistik (filter scope kab/kec/desa).
 class DataStatistikHubPage extends ConsumerStatefulWidget {
@@ -26,7 +26,7 @@ class DataStatistikHubPage extends ConsumerStatefulWidget {
 }
 
 class _DataStatistikHubPageState extends ConsumerState<DataStatistikHubPage> {
-  _StatistikHubScope _scope = _StatistikHubScope.kabupaten;
+  _StatistikHubScope _scope = _StatistikHubScope.semua;
   var _loggedOpen = false;
 
   @override
@@ -39,54 +39,71 @@ class _DataStatistikHubPageState extends ConsumerState<DataStatistikHubPage> {
     });
   }
 
-  String get _geoScope => switch (_scope) {
+  String? get _geoScope => switch (_scope) {
+        _StatistikHubScope.semua => null,
         _StatistikHubScope.kabupaten => 'kabupaten',
         _StatistikHubScope.kecamatan => 'kecamatan',
         _StatistikHubScope.desa => 'desa',
       };
 
   String _analyticsKey(AppLocalizations l10n) => switch (_scope) {
+        _StatistikHubScope.semua => 'hub_semua',
         _StatistikHubScope.kabupaten => 'kabupaten',
         _StatistikHubScope.kecamatan => 'hub_kecamatan',
         _StatistikHubScope.desa => 'hub_desa',
       };
 
   String _regionTitle(AppLocalizations l10n) => switch (_scope) {
+        _StatistikHubScope.semua => '',
         _StatistikHubScope.kabupaten => l10n.exploreStatistikKabupatenLabel,
         _StatistikHubScope.kecamatan => l10n.exploreStatistikScopeKecamatan,
         _StatistikHubScope.desa => l10n.exploreStatistikScopeDesa,
       };
 
+  _StatistikHubScope _effectiveItemScope(StatisticListItem item) =>
+      switch (_scope) {
+        _StatistikHubScope.semua => switch (item.geoScope) {
+            'kabupaten' => _StatistikHubScope.kabupaten,
+            'desa' => _StatistikHubScope.desa,
+            _ => _StatistikHubScope.kecamatan,
+          },
+        _ => _scope,
+      };
+
   Future<void> _onItemTap(StatisticListItem item) async {
-    if (_scope == _StatistikHubScope.kabupaten) {
+    final flow = _effectiveItemScope(item);
+    if (flow == _StatistikHubScope.kabupaten) {
       context.push(ExploreRouter.statistikKabupatenDetailPath(item.slug));
       return;
     }
     final l10n = AppLocalizations.of(context);
-    final type = _scope == _StatistikHubScope.kecamatan
+    final type = flow == _StatistikHubScope.kecamatan
         ? RegionType.kecamatan
         : RegionType.desa;
-    final title = _scope == _StatistikHubScope.kecamatan
+    final title = flow == _StatistikHubScope.kecamatan
         ? l10n.exploreStatistikPickerKecamatanTitle
         : l10n.exploreStatistikPickerDesaTitle;
-    final picked = await showWilayahPickerSheet(
+    await showWilayahPickerSheet(
       context,
       type: type,
       title: title,
+      onRegionSelected: (picked) {
+        if (!mounted) return;
+        final path = type == RegionType.kecamatan
+            ? ExploreRouter.kecamatanStatisticPath(picked.slug, item.slug)
+            : ExploreRouter.desaStatisticPath(
+                Uri.encodeComponent(picked.slug),
+                item.slug,
+              );
+        context.push(path);
+      },
     );
-    if (!mounted || picked == null) return;
-    final path = type == RegionType.kecamatan
-        ? ExploreRouter.kecamatanStatisticPath(picked.slug, item.slug)
-        : ExploreRouter.desaStatisticPath(
-            Uri.encodeComponent(picked.slug),
-            item.slug,
-          );
-    context.push(path);
   }
 
   void _selectScope(_StatistikHubScope next) {
     if (next == _scope) return;
     final geo = switch (next) {
+      _StatistikHubScope.semua => 'semua',
       _StatistikHubScope.kabupaten => 'kabupaten',
       _StatistikHubScope.kecamatan => 'kecamatan',
       _StatistikHubScope.desa => 'desa',
@@ -132,6 +149,7 @@ class _DataStatistikHubPageState extends ConsumerState<DataStatistikHubPage> {
               runSpacing: 6,
               children: [
                 for (final entry in <(_StatistikHubScope, String)>[
+                  (_StatistikHubScope.semua, l10n.exploreStatistikScopeSemua),
                   (
                     _StatistikHubScope.kabupaten,
                     l10n.exploreStatistikKabupatenLabel,
@@ -157,10 +175,11 @@ class _DataStatistikHubPageState extends ConsumerState<DataStatistikHubPage> {
           const Gap(4),
           Expanded(
             child: StatisticsCatalogSection(
-              key: ValueKey(_geoScope),
+              key: ValueKey(_geoScope ?? 'semua'),
               geoScope: _geoScope,
               regionNameForTitle: _regionTitle(l10n),
               analyticsWilayahKey: _analyticsKey(l10n),
+              showGeoScopeLabel: _scope == _StatistikHubScope.semua,
               onItemTap: _onItemTap,
             ),
           ),

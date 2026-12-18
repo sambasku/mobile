@@ -9918,13 +9918,16 @@ class AppLocalizationsId extends AppLocalizations {
       'Angka dan data kabupaten, kecamatan, dan desa';
 
   @override
-  String get exploreStatistikKabupatenLabel => 'Kabupaten Sambas';
+  String get exploreStatistikKabupatenLabel => 'Kabupaten';
 
   @override
   String get exploreStatistikScopeKecamatan => 'Kecamatan';
 
   @override
   String get exploreStatistikScopeDesa => 'Desa';
+
+  @override
+  String get exploreStatistikScopeSemua => 'Semua';
 
   @override
   String get exploreStatistikOpenPayloadLink => 'Buka tautan';
@@ -28946,13 +28949,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Angka dan data kabupaten, kecamatan, dan desa';
 
   @override
-  String get exploreStatistikKabupatenLabel => 'Kabupaten Sambas';
+  String get exploreStatistikKabupatenLabel => 'Kabupaten';
 
   @override
   String get exploreStatistikScopeKecamatan => 'Kecamatan';
 
   @override
   String get exploreStatistikScopeDesa => 'Desa';
+
+  @override
+  String get exploreStatistikScopeSemua => 'Semua';
 
   @override
   String get exploreStatistikOpenPayloadLink => 'Buka tautan';

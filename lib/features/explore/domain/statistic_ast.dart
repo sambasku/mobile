@@ -198,6 +198,96 @@ StatisticChartModel? mergeStatisticChartModels({
   );
 }
 
+class StatisticListColumn {
+  const StatisticListColumn({
+    required this.field,
+    required this.type,
+    required this.label,
+  });
+
+  final String field;
+  final StatisticFieldType type;
+  final String label;
+}
+
+class StatisticListTableModel {
+  const StatisticListTableModel({
+    required this.title,
+    required this.columns,
+    required this.rows,
+  });
+
+  final String title;
+  final List<StatisticListColumn> columns;
+  final List<Map<String, String>> rows;
+}
+
+String? _cellAsString(Map<String, dynamic> row, String field) {
+  if (!row.containsKey(field)) return null;
+  final v = row[field];
+  if (v == null) return null;
+  if (v is String) return v;
+  if (v is num && v.isFinite) return '$v';
+  return null;
+}
+
+/// Tabel daftar (output_kind `table` + `encoding.table_columns`), scope kabupaten.
+StatisticListTableModel? buildListTableForKabupaten({
+  required Map<String, dynamic> ast,
+  required List<Map<String, dynamic>> rows,
+  required String titleTemplate,
+  String regionName = 'Kabupaten',
+}) {
+  final encoding = ast['encoding'];
+  if (encoding is! Map) return null;
+  final colsRaw = encoding['table_columns'];
+  if (colsRaw is! List || colsRaw.isEmpty) return null;
+
+  final columns = <StatisticListColumn>[];
+  for (final raw in colsRaw) {
+    if (raw is! Map) return null;
+    final field = raw['field'];
+    final label = raw['label'];
+    final type = parseStatisticFieldType(raw['type']);
+    if (field is! String || label is! String || type == null) return null;
+    columns.add(StatisticListColumn(field: field, type: type, label: label));
+  }
+
+  final join = ast['join'];
+  if (join is! Map) return null;
+  final local = join['local'];
+  if (local is! Map || local['entity'] != 'kabupaten') return null;
+
+  final title = titleTemplate.contains('{name}')
+      ? titleTemplate.replaceAll('{name}', regionName)
+      : titleTemplate;
+
+  final outRows = <Map<String, String>>[];
+  var index = 0;
+  for (final row in rows) {
+    index += 1;
+    final cells = <String, String>{};
+    for (final col in columns) {
+      if (col.field == 'no') {
+        final raw = _cellAsString(row, 'no');
+        cells[col.field] = raw ?? '$index';
+        continue;
+      }
+      final raw = _cellAsString(row, col.field);
+      if (raw == null) return null;
+      cells[col.field] = raw;
+    }
+    outRows.add(cells);
+  }
+  if (outRows.isEmpty) return null;
+
+  return StatisticListTableModel(
+    title: title,
+    columns: columns,
+    rows: outRows,
+  );
+}
+
 const kStatisticRenderableChartTypes = {
   'line',
   'bar_horizontal',
@@ -462,14 +552,6 @@ StatisticChartModel? _buildPieModel({
     points: points,
     seriesKeys: keys,
   );
-}
-
-String? _cellAsString(Map<String, dynamic> row, String field) {
-  if (!row.containsKey(field)) return null;
-  final v = row[field];
-  if (v is String) return v;
-  if (v is num && v.isFinite) return v.toString();
-  return null;
 }
 
 /// Alias lama - sama dengan [buildChartForRegion].
