@@ -19,6 +19,7 @@ import '../../../../core/utils/format_number.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../core/models/image_attribution.dart';
 import '../../../../shared/widgets/contributor_appreciation.dart';
 import '../../../../shared/widgets/markdown/app_markdown_view.dart';
@@ -44,7 +45,7 @@ const _heroAspect = 16 / 10;
 
 void _back(BuildContext context) => popOrGoExplore(context);
 
-/// Detail satu Place: hero carousel full-bleed + atribusi, badge kategori/type,
+/// Detail satu Place: hero carousel inset rounded + atribusi, badge kategori/type,
 /// info jam/kontak, deskripsi, "Lihat di peta", "Dekat sini" (related place),
 /// dan section "Sumber" bila sources[] terisi (kredit CC wajib tampil).
 class PlaceDetailPage extends ConsumerWidget {
@@ -95,9 +96,11 @@ class _Skeleton extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.zero,
         children: const [
-          AspectRatio(
-            aspectRatio: _heroAspect,
-            child: Bone(width: double.infinity),
+          InsetRoundedMedia(
+            child: AspectRatio(
+              aspectRatio: _heroAspect,
+              child: Bone(width: double.infinity),
+            ),
           ),
           Padding(
             padding: EdgeInsets.all(16),
@@ -495,14 +498,16 @@ class _CarouselState extends State<_Carousel> {
   Widget build(BuildContext context) {
     final theme = context.theme;
     if (widget.images.isEmpty) {
-      return AspectRatio(
-        aspectRatio: _heroAspect,
-        child: ColoredBox(
-          color: theme.colors.muted,
-          child: Icon(
-            FLucideIcons.image,
-            size: 48,
-            color: theme.colors.mutedForeground,
+      return InsetRoundedMedia(
+        child: AspectRatio(
+          aspectRatio: _heroAspect,
+          child: ColoredBox(
+            color: theme.colors.muted,
+            child: Icon(
+              FLucideIcons.image,
+              size: 48,
+              color: theme.colors.mutedForeground,
+            ),
           ),
         ),
       );
@@ -511,71 +516,61 @@ class _CarouselState extends State<_Carousel> {
     final l10n = AppLocalizations.of(context);
     final attribution = widget.images[_index].attribution;
 
-    final hero = AspectRatio(
-      aspectRatio: _heroAspect,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          PageView.builder(
-            controller: _controller,
-            itemCount: widget.images.length,
-            onPageChanged: (i) => setState(() => _index = i),
-            itemBuilder: (context, i) {
-              final img = widget.images[i];
-              return GestureDetector(
-                onTap: () => showImagePreview(
-                  context,
-                  urls: [for (final im in widget.images) im.url],
-                  credits: [for (final im in widget.images) im.attribution],
-                  photoKeys: [
-                    for (final im in widget.images)
-                      photoCommentKey('place', im.photoRef),
-                  ],
-                  initialIndex: i,
-                ),
-                child: CachedNetworkImageWithFallback(
-                  imageUrl: displayImageUrl(img.url, width: 1200) ?? img.url,
-                  fallbackUrl: img.url,
-                  fit: BoxFit.cover,
-                ),
-              );
-            },
-          ),
-          // Gradasi atas supaya tombol overlay & status bar tetap terbaca.
-          const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment(0, -0.3),
-                  colors: [Colors.black45, Colors.transparent],
-                ),
-              ),
+    final hero = InsetRoundedMedia(
+      child: AspectRatio(
+        aspectRatio: _heroAspect,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              controller: _controller,
+              itemCount: widget.images.length,
+              onPageChanged: (i) => setState(() => _index = i),
+              itemBuilder: (context, i) {
+                final img = widget.images[i];
+                return GestureDetector(
+                  onTap: () => showImagePreview(
+                    context,
+                    urls: [for (final im in widget.images) im.url],
+                    credits: [for (final im in widget.images) im.attribution],
+                    photoKeys: [
+                      for (final im in widget.images)
+                        photoCommentKey('place', im.photoRef),
+                    ],
+                    initialIndex: i,
+                  ),
+                  child: CachedNetworkImageWithFallback(
+                    imageUrl: displayImageUrl(img.url, width: 1200) ?? img.url,
+                    fallbackUrl: img.url,
+                    fit: BoxFit.cover,
+                  ),
+                );
+              },
             ),
-          ),
-          if (widget.images.length > 1)
-            Positioned(
-              right: 12,
-              bottom: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  '${formatRibuan(_index + 1)}/${formatRibuan(widget.images.length)}',
-                  style: theme.typography.body.xs.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+            if (widget.images.length > 1)
+              Positioned(
+                right: 12,
+                bottom: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${formatRibuan(_index + 1)}/${formatRibuan(widget.images.length)}',
+                    style: theme.typography.body.xs.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
 

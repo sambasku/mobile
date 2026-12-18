@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_mobile/core/widgets/sponsor_badge_icon.dart';
 import 'package:sambasku_mobile/features/about/data/datasources/about_api_datasource.dart';
 import 'package:sambasku_mobile/features/about/about_router.dart';
 import 'package:sambasku_mobile/features/about/presentation/pages/about_page.dart';
@@ -29,6 +30,7 @@ const _sponsorWithUrl = AboutSponsorship(
   since: '2026-10-12',
   note: 'Domain',
   url: 'https://example.org',
+  tier: 'emas',
 );
 
 const _sponsorProfile = AboutSponsorship(
@@ -38,6 +40,7 @@ const _sponsorProfile = AboutSponsorship(
   note: '',
   username: 'jnnmedia',
   userDisplayName: 'JNN Media',
+  tier: 'mustika',
 );
 
 const _sponsorUsahaOnly = AboutSponsorship(
@@ -46,6 +49,7 @@ const _sponsorUsahaOnly = AboutSponsorship(
   since: '2026-10-12',
   note: '',
   usahaSlug: 'kedai-contoh',
+  tier: 'intan',
 );
 
 const _sponsorDiffName = AboutSponsorship(
@@ -55,6 +59,7 @@ const _sponsorDiffName = AboutSponsorship(
   note: '',
   username: 'orgsponsor',
   userDisplayName: 'Nama Tampilan',
+  tier: 'perak',
 );
 
 void main() {
@@ -391,6 +396,65 @@ void main() {
     expect(find.text('Org Sponsor'), findsOneWidget);
     expect(find.text('Nama Tampilan'), findsOneWidget);
     expect(find.text('@orgsponsor'), findsOneWidget);
+  });
+
+  testWidgets('tile sponsor tampilkan badge tier', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSponsorshipPage(
+      tester,
+      router: sponsorRouter(),
+      sponsorships: const [_sponsorProfile],
+    );
+    await pumpFrames(tester);
+    await tester.scrollUntilVisible(
+      find.text('@jnnmedia'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.byType(SponsorBadgeIcon), findsOneWidget);
+    final badge = tester.widget<SponsorBadgeIcon>(
+      find.byType(SponsorBadgeIcon),
+    );
+    expect(badge.tier, 'mustika');
+    expect(
+      find.descendant(
+        of: find.byType(SponsorBadgeIcon),
+        matching: find.byIcon(FLucideIcons.handshake),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('tap badge sponsor buka sheet, tidak navigasi profil', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await pumpSponsorshipPage(
+      tester,
+      router: sponsorRouter(),
+      sponsorships: const [_sponsorProfile],
+    );
+    await pumpFrames(tester);
+    await tester.scrollUntilVisible(
+      find.text('@jnnmedia'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    await tester.tap(find.byType(SponsorBadgeIcon));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sponsor Mustika'), findsOneWidget);
+    expect(find.text('PROFILE:jnnmedia'), findsNothing);
   });
 
   group('sponsor website', () {

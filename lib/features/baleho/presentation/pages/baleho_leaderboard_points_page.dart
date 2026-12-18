@@ -7,9 +7,8 @@ import '../../../../core/utils/format_number.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../domain/baleho_models.dart';
 
 /// Penjelasan cara dapat poin papan peringkat mingguan.
@@ -39,10 +38,7 @@ class BalehoLeaderboardPointsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final padding = MediaQuery.paddingOf(context);
-    final coverHeight = ProfileIdentityHeader.coverHeightOf(
-      ProfileHeaderVariant.compact,
-      MediaQuery.sizeOf(context).width,
-    );
+    final coverHeight = CoverHero.heightOf(MediaQuery.sizeOf(context).width);
     final barOffset = padding.top + ProfileHeroShell.barHeight;
     final bodyStyle = theme.typography.body.sm.copyWith(
       color: theme.colors.foreground.withValues(alpha: 0.9),
@@ -70,6 +66,7 @@ class BalehoLeaderboardPointsPage extends StatelessWidget {
             : context.go(BalehoBoard.weeklyLeaderboardPath),
         backLabel: l10n.commonBack,
         coverHeight: coverHeight,
+        coverBleedsUnderStatusBar: false,
         title: l10n.balehoPointsGuideTitle,
         compactActions: true,
         scrollView: CustomScrollView(
@@ -80,14 +77,11 @@ class BalehoLeaderboardPointsPage extends StatelessWidget {
               delegate: ProfileBarClearanceHeader(height: barOffset),
             ),
             SliverToBoxAdapter(
-              child: OverlapAboveBox(
-                overlap: barOffset,
-                child: CoverHero(
-                  asset: 'assets/images/baleho_points_hero.webp',
-                  title: l10n.balehoPointsGuideHeroTitle,
-                  subtitle: l10n.balehoPointsGuideHeroBody,
-                  semanticLabel: l10n.balehoPointsGuideHeroSemantics,
-                ),
+              child: CoverHero(
+                asset: 'assets/images/baleho_points_hero.webp',
+                title: l10n.balehoPointsGuideHeroTitle,
+                subtitle: l10n.balehoPointsGuideHeroBody,
+                semanticLabel: l10n.balehoPointsGuideHeroSemantics,
               ),
             ),
             SliverPadding(

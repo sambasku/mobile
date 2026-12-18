@@ -14,10 +14,9 @@ import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../domain/encyclopedia.entity.dart';
 import '../../encyclopedia_router.dart';
 import '../providers/encyclopedia_list_providers.dart';
@@ -124,10 +123,8 @@ class _EncyclopediaArticleListPageState
           showBack: true,
           onBack: () => encyclopediaPopOrGoExplore(context),
           backLabel: l10n.commonBack,
-          coverHeight: ProfileIdentityHeader.coverHeightOf(
-            ProfileHeaderVariant.compact,
-            MediaQuery.sizeOf(context).width,
-          ),
+          coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+          coverBleedsUnderStatusBar: false,
           title: l10n.encyclopediaTitle,
           compactActions: true,
           actions: [
@@ -170,14 +167,11 @@ class _EncyclopediaArticleListPageState
                   delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
                 SliverToBoxAdapter(
-                  child: OverlapAboveBox(
-                    overlap: barOffset,
-                    child: CoverHero(
-                      asset: _encyclopediaHeroAsset,
-                      title: l10n.encyclopediaTitle,
-                      subtitle: l10n.encyclopediaSubtitle,
-                      semanticLabel: l10n.encyclopediaHeroSemantics,
-                    ),
+                  child: CoverHero(
+                    asset: _encyclopediaHeroAsset,
+                    title: l10n.encyclopediaTitle,
+                    subtitle: l10n.encyclopediaSubtitle,
+                    semanticLabel: l10n.encyclopediaHeroSemantics,
                   ),
                 ),
                 SliverPadding(
@@ -307,8 +301,11 @@ class _CategoryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Padding di scroll (bukan hanya parent): chip index 0 tidak dempet
+    // tepi layar; saat digeser, ujung kanan juga punya gutter 12.
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
           GestureDetector(
@@ -350,9 +347,7 @@ class _ArticleListTile extends StatelessWidget {
         .map((t) => t.trim())
         .where((t) => t.isNotEmpty)
         .toList(growable: false);
-    final tagLine = tags.isNotEmpty
-        ? tags.join(', ')
-        : item.category.name;
+    final tagLine = tags.isNotEmpty ? tags.join(', ') : item.category.name;
     final cover = item.coverUrl?.trim();
     final hasCover = cover != null && cover.isNotEmpty;
 
@@ -370,8 +365,7 @@ class _ArticleListTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 child: hasCover
                     ? CachedNetworkImageWithFallback(
-                        imageUrl:
-                            displayImageUrl(cover, width: 128) ?? cover,
+                        imageUrl: displayImageUrl(cover, width: 128) ?? cover,
                         fallbackUrl: cover,
                         fit: BoxFit.cover,
                       )
@@ -481,10 +475,7 @@ class _SkeletonList extends StatelessWidget {
 }
 
 class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({
-    required this.title,
-    required this.body,
-  });
+  const _EmptyBody({required this.title, required this.body});
 
   final String title;
   final String body;

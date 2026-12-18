@@ -14,9 +14,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../shared/widgets/attachment_images_field.dart';
 import '../../../shared/widgets/cover_hero.dart';
 import '../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../../shared/widgets/profile_hero_shell.dart';
-import '../../../shared/widgets/profile_identity_header.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/utils/error_bottom_sheet.dart';
 import '../../../core/services/analytics_service.dart';
@@ -343,10 +342,8 @@ class ReportBugPage extends HookConsumerWidget {
           onBack: () =>
               context.canPop() ? context.pop() : context.go('/explore'),
           backLabel: l10n.commonBack,
-          coverHeight: ProfileIdentityHeader.coverHeightOf(
-            ProfileHeaderVariant.compact,
-            MediaQuery.sizeOf(context).width,
-          ),
+          coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+          coverBleedsUnderStatusBar: false,
           title: l10n.feedbackTitle,
           compactActions: true,
           scrollView: CustomScrollView(
@@ -356,14 +353,11 @@ class ReportBugPage extends HookConsumerWidget {
                 delegate: ProfileBarClearanceHeader(height: barOffset),
               ),
               SliverToBoxAdapter(
-                child: OverlapAboveBox(
-                  overlap: barOffset,
-                  child: CoverHero(
-                    asset: 'assets/images/feedback_hero.webp',
-                    title: l10n.feedbackTitle,
-                    subtitle: l10n.feedbackIntro,
-                    semanticLabel: l10n.feedbackHeroSemantics,
-                  ),
+                child: CoverHero(
+                  asset: 'assets/images/feedback_hero.webp',
+                  title: l10n.feedbackTitle,
+                  subtitle: l10n.feedbackIntro,
+                  semanticLabel: l10n.feedbackHeroSemantics,
                 ),
               ),
               SliverPadding(

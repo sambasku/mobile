@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'dart:async';
+
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -9,15 +11,15 @@ import 'package:sambasku_markdown/sambasku_markdown.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../domain/entities/place.dart';
 import '../../explore_router.dart';
 import '../place_ui.dart';
@@ -26,8 +28,17 @@ import '../utils/explore_back.dart';
 
 /// Filter list satu baris. Publik karena dipakai juga dari
 /// ExploreCategoryPage (kartu Wisata / Kuliner di tab Eksplorasi).
-enum PlaceListFilter { semua, sejarah, alam, religi, tirta, agro, bahari, budaya, kuliner }
-
+enum PlaceListFilter {
+  semua,
+  sejarah,
+  alam,
+  religi,
+  tirta,
+  agro,
+  bahari,
+  budaya,
+  kuliner,
+}
 
 /// Mode halaman daftar Place. Wisata dan Kuliner punya halaman sendiri,
 /// tapi sumber datanya tetap satu `places.json` (dibedakan `category`).
@@ -193,10 +204,8 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
         showBack: true,
         onBack: () => popOrGoExplore(context),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          MediaQuery.sizeOf(context).width,
-        ),
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: l10n.exploreCategoryWisata,
         actions: [
           ProfileHeroAction(
@@ -223,14 +232,11 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
                 delegate: ProfileBarClearanceHeader(height: barOffset),
               ),
               SliverToBoxAdapter(
-                child: OverlapAboveBox(
-                  overlap: barOffset,
-                  child: CoverHero(
-                    asset: 'assets/images/place/hero.webp',
-                    title: l10n.exploreCategoryWisata,
-                    subtitle: l10n.placeListSubtitle,
-                    semanticLabel: l10n.placeHeroSemantics,
-                  ),
+                child: CoverHero(
+                  asset: 'assets/images/place/hero.webp',
+                  title: l10n.exploreCategoryWisata,
+                  subtitle: l10n.placeListSubtitle,
+                  semanticLabel: l10n.placeHeroSemantics,
                 ),
               ),
               SliverPersistentHeader(
@@ -306,8 +312,7 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
                       sliver: SliverGrid(
                         gridDelegate: _placeGridDelegate,
                         delegate: SliverChildBuilderDelegate(
-                          (context, i) =>
-                              _PlaceGridTile(place: page.items[i]),
+                          (context, i) => _PlaceGridTile(place: page.items[i]),
                           childCount: page.items.length,
                         ),
                       ),
@@ -354,9 +359,7 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
       childPad: true,
       header: FHeader.nested(
         title: Text(l10n.placeCategoryKuliner),
-        prefixes: [
-          FHeaderAction.back(onPress: () => popOrGoExplore(context)),
-        ],
+        prefixes: [FHeaderAction.back(onPress: () => popOrGoExplore(context))],
       ),
       child: placesAsync.when(
         loading: () => Column(
@@ -428,15 +431,12 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
                         if (page.loadMoreFailed)
                           SliverToBoxAdapter(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 12,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                               child: FButton(
                                 onPress: () => ref
                                     .read(
-                                      placesBrowseProvider(
-                                        browseQuery,
-                                      ).notifier,
+                                      placesBrowseProvider(browseQuery)
+                                          .notifier,
                                     )
                                     .loadMore(),
                                 child: Text(l10n.commonRetry),
@@ -724,9 +724,8 @@ class _PlaceCard extends StatelessWidget {
                         color: theme.colors.primary,
                       ),
                     ),
-                    if (stripMarkdownToPlainText(
-                      place.shortDescription,
-                    ) case final descSnippet when descSnippet.isNotEmpty)
+                    if (stripMarkdownToPlainText(place.shortDescription)
+                        case final descSnippet when descSnippet.isNotEmpty)
                       Text(
                         descSnippet,
                         maxLines: 1,

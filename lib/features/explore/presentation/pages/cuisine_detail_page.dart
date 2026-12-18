@@ -6,6 +6,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../../../core/models/external_link.dart';
 
 import '../../../../core/utils/display_image_url.dart';
@@ -17,6 +18,7 @@ import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/contributor_appreciation.dart';
 import '../../../../shared/widgets/content_related_section.dart';
 import '../../../../shared/widgets/markdown/app_markdown_view.dart';
@@ -72,9 +74,11 @@ class _Skeleton extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.zero,
         children: const [
-          AspectRatio(
-            aspectRatio: 16 / 10,
-            child: Bone(width: double.infinity),
+          InsetRoundedMedia(
+            child: AspectRatio(
+              aspectRatio: 16 / 10,
+              child: Bone(width: double.infinity),
+            ),
           ),
           Padding(
             padding: EdgeInsets.all(16),
@@ -139,9 +143,7 @@ class _BodyState extends ConsumerState<_Body> {
 
   Future<void> _recordView() async {
     try {
-      await ref
-          .read(cuisineRepositoryProvider)
-          .recordView(widget.item.slug);
+      await ref.read(cuisineRepositoryProvider).recordView(widget.item.slug);
     } catch (_) {
       // best-effort
     }
@@ -194,9 +196,7 @@ class _BodyState extends ConsumerState<_Body> {
     return FScaffold(
       childPad: false,
       // EntryBar sudah punya top border - jangan dobel dengan footerDecoration.
-      scaffoldStyle: .delta(
-        footerDecoration: .value(const BoxDecoration()),
-      ),
+      scaffoldStyle: .delta(footerDecoration: .value(const BoxDecoration())),
       footer: EntityCommentEntryBar(
         target: EntityCommentTarget.cuisine,
         entityId: item.id,
@@ -300,9 +300,7 @@ class _BodyState extends ConsumerState<_Body> {
                         FTile(
                           prefix: const Icon(FLucideIcons.pencil, size: 18),
                           title: Text(l10n.culinarySuggestEdit),
-                          subtitle: Text(
-                            l10n.cuisineDetailSuggestEditBody,
-                          ),
+                          subtitle: Text(l10n.cuisineDetailSuggestEditBody),
                           suffix: const Icon(
                             FLucideIcons.chevronRight,
                             size: 16,
@@ -417,84 +415,77 @@ class _HeroState extends State<_Hero> {
     final theme = context.theme;
     final images = widget.images;
     if (images.isEmpty) {
-      return AspectRatio(
-        aspectRatio: _heroAspect,
-        child: ColoredBox(
-          color: theme.colors.muted,
-          child: Icon(
-            FLucideIcons.image,
-            size: 48,
-            color: theme.colors.mutedForeground,
+      return InsetRoundedMedia(
+        child: AspectRatio(
+          aspectRatio: _heroAspect,
+          child: ColoredBox(
+            color: theme.colors.muted,
+            child: Icon(
+              FLucideIcons.image,
+              size: 48,
+              color: theme.colors.mutedForeground,
+            ),
           ),
         ),
       );
     }
 
     final attribution = images[_index].attribution;
-    final hero = AspectRatio(
-      aspectRatio: _heroAspect,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          PageView.builder(
-            controller: _controller,
-            itemCount: images.length,
-            onPageChanged: (i) => setState(() => _index = i),
-            itemBuilder: (context, i) {
-              final img = images[i];
-              return GestureDetector(
-                onTap: () => showImagePreview(
-                  context,
-                  urls: [for (final im in images) im.url],
-                  credits: [for (final im in images) im.attribution],
-                  photoKeys: [
-                    for (final im in images)
-                      photoCommentKey('cuisine', im.photoRef),
-                  ],
-                  initialIndex: i,
-                ),
-                child: CachedNetworkImageWithFallback(
-                  imageUrl: displayImageUrl(img.url, width: 1200) ?? img.url,
-                  fallbackUrl: img.url,
-                  fit: BoxFit.cover,
-                ),
-              );
-            },
-          ),
-          const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment(0, -0.3),
-                  colors: [Colors.black45, Colors.transparent],
-                ),
-              ),
+    final hero = InsetRoundedMedia(
+      child: AspectRatio(
+        aspectRatio: _heroAspect,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              controller: _controller,
+              itemCount: images.length,
+              onPageChanged: (i) => setState(() => _index = i),
+              itemBuilder: (context, i) {
+                final img = images[i];
+                return GestureDetector(
+                  onTap: () => showImagePreview(
+                    context,
+                    urls: [for (final im in images) im.url],
+                    credits: [for (final im in images) im.attribution],
+                    photoKeys: [
+                      for (final im in images)
+                        photoCommentKey('cuisine', im.photoRef),
+                    ],
+                    initialIndex: i,
+                  ),
+                  child: CachedNetworkImageWithFallback(
+                    imageUrl: displayImageUrl(img.url, width: 1200) ?? img.url,
+                    fallbackUrl: img.url,
+                    fit: BoxFit.cover,
+                  ),
+                );
+              },
             ),
-          ),
-          if (images.length > 1)
-            Positioned(
-              right: 12,
-              bottom: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  '${formatRibuan(_index + 1)}/${formatRibuan(images.length)}',
-                  style: theme.typography.body.xs.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+            if (images.length > 1)
+              Positioned(
+                right: 12,
+                bottom: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${formatRibuan(_index + 1)}/${formatRibuan(images.length)}',
+                    style: theme.typography.body.xs.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
 
@@ -521,9 +512,8 @@ void _open(String? url) {
   final uri = url == null ? null : Uri.tryParse(url);
   if (uri == null || !uri.isScheme('https')) return;
   // Timeout: handler external di sebagian ROM bisa menggantung.
-  launchExternalUrl(
-    uri,
-  ).timeout(const Duration(seconds: 8), onTimeout: () => false);
+  launchExternalUrl(uri)
+      .timeout(const Duration(seconds: 8), onTimeout: () => false);
 }
 
 /// Kredit satu baris: "Label: nama · lisensi". Nama & lisensi bisa di-tap.

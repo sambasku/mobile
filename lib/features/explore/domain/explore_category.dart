@@ -35,7 +35,6 @@ class ExploreCategory {
     'komunitas' => 'assets/images/explore_icons/komunitas.svg',
     'bejelujor' => 'assets/images/explore_icons/bejelujor.svg',
     'statistik' => 'assets/images/explore_icons/statistik.svg',
-    'bekesah' => 'assets/images/explore_icons/bekesah.svg',
     _ => null,
   };
 
@@ -54,7 +53,6 @@ class ExploreCategory {
     'komunitas' => l10n.exploreCategoryKomunitas,
     'bejelujor' => l10n.exploreCategoryBejelujor,
     'statistik' => l10n.exploreCategoryDataStatistik,
-    'bekesah' => l10n.exploreCategoryBekesah,
     _ => id,
   };
 
@@ -73,7 +71,6 @@ class ExploreCategory {
     'komunitas' => l10n.exploreCategoryKomunitasSubtitle,
     'bejelujor' => l10n.exploreCategoryBejelujorSubtitle,
     'statistik' => l10n.exploreCategoryDataStatistikSubtitle,
-    'bekesah' => l10n.exploreCategoryBekesahSubtitle,
     _ => '',
   };
 
@@ -132,12 +129,8 @@ class ExploreCategory {
       icon: FLucideIcons.gitBranch,
       comingSoon: false,
     ),
-    ExploreCategory(
-      id: 'bekesah',
-      icon: FLucideIcons.scrollText,
-      comingSoon: false,
-    ),
     // Segera hadir: tile tampil lewat toggle "Lihat yang segera hadir".
+    // Bekesah tidak di sini - entry = chip beranda + Profil → /bekesah.
     ExploreCategory(
       id: 'statistik',
       icon: FLucideIcons.chartColumn,

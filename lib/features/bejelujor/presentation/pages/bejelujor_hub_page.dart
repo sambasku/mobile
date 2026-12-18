@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
+
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -16,9 +17,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../bejelujor_router.dart';
 import '../../application/bejelujor_rehydrate_remote.dart';
 import '../bejelujor_gedcom_import.dart';
@@ -80,8 +80,9 @@ class BejelujorHubPage extends HookConsumerWidget {
       var cancelled = false;
       () async {
         try {
-          final list =
-              await ref.read(bejelujorSyncApiProvider).listPendingInvites();
+          final list = await ref
+              .read(bejelujorSyncApiProvider)
+              .listPendingInvites();
           if (!cancelled) pendingCount.value = list.length;
         } catch (_) {
           // Tetap tampilkan entry; count null = belum diketahui / gagal.
@@ -95,7 +96,8 @@ class BejelujorHubPage extends HookConsumerWidget {
           showFToast(
             context: context,
             title: Text(
-              AppLocalizations.of(context).bejelujorHubRehydratedCount(restored),
+              AppLocalizations.of(context)
+                  .bejelujorHubRehydratedCount(restored),
             ),
           );
         }
@@ -117,14 +119,11 @@ class BejelujorHubPage extends HookConsumerWidget {
             delegate: ProfileBarClearanceHeader(height: barOffset),
           ),
           SliverToBoxAdapter(
-            child: OverlapAboveBox(
-              overlap: barOffset,
-              child: CoverHero(
-                asset: _bejelujorHeroAsset,
-                title: l10n.bejelujorHubTitle,
-                subtitle: l10n.exploreCategoryBejelujorSubtitle,
-                semanticLabel: l10n.bejelujorHeroSemantics,
-              ),
+            child: CoverHero(
+              asset: _bejelujorHeroAsset,
+              title: l10n.bejelujorHubTitle,
+              subtitle: l10n.exploreCategoryBejelujorSubtitle,
+              semanticLabel: l10n.bejelujorHeroSemantics,
             ),
           ),
           SliverPadding(
@@ -201,10 +200,8 @@ class BejelujorHubPage extends HookConsumerWidget {
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          MediaQuery.sizeOf(context).width,
-        ),
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: l10n.bejelujorHubTitle,
         compactActions: true,
         scrollView: RefreshIndicator(
@@ -265,18 +262,11 @@ class BejelujorHubPage extends HookConsumerWidget {
                                 l10n: l10n,
                                 onDelete: () =>
                                     _confirmDeleteTree(context, ref, item),
-                                onFork: () => startForkTreeFlow(
-                                  context,
-                                  ref,
-                                  item.tree,
-                                ),
+                                onFork: () =>
+                                    startForkTreeFlow(context, ref, item.tree),
                                 onRename: _canRenameHubTree(item)
                                     ? () => unawaited(
-                                        _renameHubTree(
-                                          context,
-                                          ref,
-                                          item.tree,
-                                        ),
+                                        _renameHubTree(context, ref, item.tree),
                                       )
                                     : null,
                                 onGoOnline:
@@ -410,10 +400,7 @@ class BejelujorHubPage extends HookConsumerWidget {
       );
       ref.invalidate(bejelujorTreesProvider);
       if (context.mounted) {
-        showFToast(
-          context: context,
-          title: Text(l10n.bejelujorDeleteTreeDone),
-        );
+        showFToast(context: context, title: Text(l10n.bejelujorDeleteTreeDone));
       }
     } catch (e) {
       if (context.mounted) {
@@ -664,8 +651,7 @@ class BejelujorTreeListTile extends StatelessWidget with FTileMixin {
               size: 18,
               color: theme.colors.mutedForeground,
             ),
-            onPress: () =>
-                context.push(BejelujorRouter.treePath(item.tree.id)),
+            onPress: () => context.push(BejelujorRouter.treePath(item.tree.id)),
             onLongPress: () => _showActions(context),
           ),
         ),

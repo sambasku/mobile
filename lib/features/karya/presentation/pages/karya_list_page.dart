@@ -11,12 +11,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../explore/explore_router.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../karya_router.dart';
 import '../../domain/karya.dart';
 import '../karya_providers.dart';
@@ -40,10 +39,7 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
   Timer? _debounce;
   final _scroll = ScrollController();
 
-  KaryaBrowseQuery get _query => KaryaBrowseQuery(
-        kind: _kind,
-        q: _q,
-      );
+  KaryaBrowseQuery get _query => KaryaBrowseQuery(kind: _kind, q: _q);
 
   @override
   void initState() {
@@ -147,10 +143,8 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
               ? context.pop()
               : context.go(ExploreRouter.hub.path),
           backLabel: l10n.commonBack,
-          coverHeight: ProfileIdentityHeader.coverHeightOf(
-            ProfileHeaderVariant.compact,
-            MediaQuery.sizeOf(context).width,
-          ),
+          coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+          coverBleedsUnderStatusBar: false,
           title: l10n.karyaTitle,
           compactActions: true,
           actions: [
@@ -185,14 +179,11 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
                   delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
                 SliverToBoxAdapter(
-                  child: OverlapAboveBox(
-                    overlap: barOffset,
-                    child: CoverHero(
-                      asset: _karyaHeroAsset,
-                      title: l10n.karyaTitle,
-                      subtitle: l10n.karyaListSubtitle,
-                      semanticLabel: l10n.karyaHeroSemantics,
-                    ),
+                  child: CoverHero(
+                    asset: _karyaHeroAsset,
+                    title: l10n.karyaTitle,
+                    subtitle: l10n.karyaListSubtitle,
+                    semanticLabel: l10n.karyaHeroSemantics,
                   ),
                 ),
                 SliverPadding(
@@ -292,10 +283,7 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
 }
 
 class _KaryaListTile extends StatelessWidget {
-  const _KaryaListTile({
-    required this.item,
-    required this.showKind,
-  });
+  const _KaryaListTile({required this.item, required this.showKind});
 
   final KaryaEntry item;
   final bool showKind;
@@ -307,10 +295,11 @@ class _KaryaListTile extends StatelessWidget {
     final kindLabel = item.isMusic
         ? l10n.karyaKindMusic
         : item.isBook
-            ? l10n.karyaKindBook
-            : l10n.karyaKindFilm;
-    final yearLabel =
-        item.year == null ? null : l10n.karyaYearLabel(item.year!);
+        ? l10n.karyaKindBook
+        : l10n.karyaKindFilm;
+    final yearLabel = item.year == null
+        ? null
+        : l10n.karyaYearLabel(item.year!);
     final subtitle = showKind
         ? (yearLabel == null ? kindLabel : '$kindLabel · $yearLabel')
         : (yearLabel ?? kindLabel);
@@ -330,8 +319,8 @@ class _KaryaListTile extends StatelessWidget {
               icon: item.isMusic
                   ? FLucideIcons.disc3
                   : item.isBook
-                      ? FLucideIcons.book
-                      : FLucideIcons.clapperboard,
+                  ? FLucideIcons.book
+                  : FLucideIcons.clapperboard,
               iconSize: 18,
             ),
             const Gap(12),
@@ -373,10 +362,7 @@ class _KaryaListTile extends StatelessWidget {
 }
 
 class _KindBar extends StatelessWidget {
-  const _KindBar({
-    required this.selected,
-    required this.onSelect,
-  });
+  const _KindBar({required this.selected, required this.onSelect});
 
   final String? selected;
   final ValueChanged<String?> onSelect;
@@ -432,10 +418,7 @@ class _KindBar extends StatelessWidget {
 }
 
 class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({
-    required this.hasFilter,
-    required this.onPropose,
-  });
+  const _EmptyBody({required this.hasFilter, required this.onPropose});
 
   final bool hasFilter;
   final VoidCallback onPropose;

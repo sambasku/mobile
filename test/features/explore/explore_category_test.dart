@@ -7,12 +7,12 @@ void main() {
     expect(active.map((c) => c.id), containsAll(['wisata', 'kuliner']));
   });
 
-  test('comingSoon: Data & Statistik dan Bekesah, kategori lain tetap aktif', () {
+  test('comingSoon: hanya Data & Statistik; Bekesah tidak di Explore', () {
     final active = ExploreCategory.all.where((c) => !c.comingSoon).toList();
     final coming = ExploreCategory.all.where((c) => c.comingSoon).toList();
-    expect(coming.map((c) => c.id), ['statistik', 'bekesah']);
+    expect(coming.map((c) => c.id), ['statistik']);
     expect(active.map((c) => c.id), isNot(contains('statistik')));
-    expect(active.map((c) => c.id), isNot(contains('bekesah')));
+    expect(ExploreCategory.byId('bekesah'), isNull);
     expect(active.map((c) => c.id), contains('komunitas'));
   });
 
@@ -93,10 +93,4 @@ void main() {
     expect(statistik.comingSoon, isTrue);
   });
 
-  test('icon bekesah ada di assets explore_icons dan segera hadir', () {
-    final bekesah = ExploreCategory.byId('bekesah');
-    expect(bekesah, isNotNull);
-    expect(bekesah!.iconAsset, 'assets/images/explore_icons/bekesah.svg');
-    expect(bekesah.comingSoon, isTrue);
-  });
 }

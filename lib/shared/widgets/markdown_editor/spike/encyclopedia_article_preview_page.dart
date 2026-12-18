@@ -42,36 +42,30 @@ class EncyclopediaArticlePreviewPage extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           if (hasCover)
-            EncyclopediaArticleHero(
-              coverUrl: cover,
-              coverOri: coverOri,
-              title: title.trim().isEmpty ? 'Tanpa judul' : title.trim(),
-              excerpt: excerpt,
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            EncyclopediaArticleHero(coverUrl: cover, coverOri: coverOri),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, hasCover ? 12 : 16, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title.trim().isEmpty ? 'Tanpa judul' : title.trim(),
+                  style: theme.typography.body.xl.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (excerpt != null && excerpt!.trim().isNotEmpty) ...[
+                  const Gap(8),
                   Text(
-                    title.trim().isEmpty ? 'Tanpa judul' : title.trim(),
-                    style: theme.typography.body.xl.copyWith(
-                      fontWeight: FontWeight.w700,
+                    excerpt!.trim(),
+                    style: theme.typography.body.sm.copyWith(
+                      color: theme.colors.mutedForeground,
                     ),
                   ),
-                  if (excerpt != null && excerpt!.trim().isNotEmpty) ...[
-                    const Gap(8),
-                    Text(
-                      excerpt!.trim(),
-                      style: theme.typography.body.sm.copyWith(
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             child: SambaskuMarkdown(data: body),

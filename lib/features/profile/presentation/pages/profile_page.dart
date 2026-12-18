@@ -46,7 +46,31 @@ import '../widgets/api_host_tile.dart';
 class ProfilePage extends HookConsumerWidget {
   const ProfilePage({super.key});
 
-  static const _sectionGap = Gap(8);
+  /// Jarak antar grup: rapat, selaras strip aksi di header (spacing 8).
+  static const _sectionGap = Gap(6);
+
+  /// Style grup menu: padding tile = FButton md (h:36, pad v:8 h:12)
+  /// supaya baris menu tidak lebih gembung dari tombol di header.
+  static FTileGroupStyleDelta get _tileGroupStyle {
+    const pad = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
+    return FTileGroupStyleDelta.delta(
+      labelPadding: EdgeInsetsGeometryDelta.value(
+        const EdgeInsets.only(bottom: 4),
+      ),
+      tileStyles: FVariantsDelta.delta([
+        FVariantOperation.all(
+          FTileStyleDelta.delta(
+            contentStyle: FItemContentStyleDelta.delta(
+              unsuffixedPadding: EdgeInsetsGeometryDelta.value(pad),
+              suffixedPadding: EdgeInsetsGeometryDelta.value(pad),
+              prefixIconSpacing: 8,
+              titleSpacing: 2,
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,6 +114,7 @@ class ProfilePage extends HookConsumerWidget {
       children: [
         if (state.isAuth) ...[
           FTileGroup(
+            style: _tileGroupStyle,
             label: simple ? null : Text(l10n.profileGroupActivity),
             children: [
               const _NotificationTile(),
@@ -132,6 +157,7 @@ class ProfilePage extends HookConsumerWidget {
               canAccessReviewHome(state.role) ||
               canAccessAdminAnalytics(state.role)) ...[
             FTileGroup(
+              style: _tileGroupStyle,
               label: simple ? null : Text(l10n.profileGroupRole),
               children: [
                 if (state.role == 'contributor')
@@ -154,6 +180,7 @@ class ProfilePage extends HookConsumerWidget {
             _sectionGap,
           ],
           FTileGroup(
+            style: _tileGroupStyle,
             label: simple ? null : Text(l10n.profileGroupAccount),
             children: [
               _navTile(
@@ -183,6 +210,7 @@ class ProfilePage extends HookConsumerWidget {
           _sectionGap,
         ] else ...[
           FTileGroup(
+            style: _tileGroupStyle,
             children: [
               _navTile(
                 context,
@@ -201,9 +229,13 @@ class ProfilePage extends HookConsumerWidget {
           ),
           _sectionGap,
         ],
-        FTileGroup(children: [apiHostTile(context, ApiHostResolver.instance)]),
+        FTileGroup(
+          style: _tileGroupStyle,
+          children: [apiHostTile(context, ApiHostResolver.instance)],
+        ),
         _sectionGap,
         FTileGroup(
+          style: _tileGroupStyle,
           label: simple ? null : Text(l10n.profileGroupHelp),
           children: [
             if (allowNotif.visible)
@@ -231,6 +263,7 @@ class ProfilePage extends HookConsumerWidget {
         if (state.isAuth) ...[
           _sectionGap,
           FTileGroup(
+            style: _tileGroupStyle,
             label: simple ? null : Text(l10n.profileGroupLogout),
             children: [
               FTile(

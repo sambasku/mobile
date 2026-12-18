@@ -44,8 +44,7 @@ class ProfileIdentityHeader extends StatelessWidget {
   static double onlinePresenceCenterYBelowCover({
     required double coverHeight,
     required double avatarExtent,
-  }) =>
-      coverHeight + onlinePresenceBelowCoverGap;
+  }) => coverHeight + onlinePresenceBelowCoverGap;
 
   const ProfileIdentityHeader({
     super.key,
@@ -76,6 +75,7 @@ class ProfileIdentityHeader extends StatelessWidget {
     this.horizontalPadding = 16,
     this.userId,
     this.onlinePresenceRing = false,
+    this.insetRounded = false,
   });
 
   final ProfileHeaderVariant variant;
@@ -93,6 +93,11 @@ class ProfileIdentityHeader extends StatelessWidget {
   /// Dot hijau berdenyut di kanan, di bawah cover (sejajar bagian avatar bawah),
   /// bila user lain online (#442).
   final bool onlinePresenceRing;
+
+  /// Cover inset rounded (token sama CoverHero #527). Default false: profil
+  /// publik tetap full-bleed.
+  final bool insetRounded;
+
   final String? avatarUrl;
 
   /// Aset lokal avatar (proto): dipakai bila [avatarUrl] kosong.
@@ -206,9 +211,17 @@ class ProfileIdentityHeader extends StatelessWidget {
     final theme = context.theme;
     // Cover mengikuti rasio asset: lebar penuh × (lebar / aspect).
     final width = MediaQuery.sizeOf(context).width;
-    final coverHeight = coverHeightOf(variant, width);
+    // Inset: tinggi kartu dari lebar setelah gutter (sama CoverHero).
+    const hInset = 12.0;
+    const tInset = 8.0;
+    const coverRadius = 16.0;
+    final coverHeight = insetRounded
+        ? ((width - hInset * 2).clamp(0.0, double.infinity) /
+              coverAspectOf(variant))
+        : coverHeightOf(variant, width);
     // Streak ada di chip level - avatar/border tanpa badge pojok.
-    final artHeight = coverHeight + _avatarExtent / 2;
+    final artHeight =
+        (insetRounded ? tInset : 0.0) + coverHeight + _avatarExtent / 2;
     final handle = username?.trim();
     final bioText = bio?.trim();
     final verticalAlign = _isHero
@@ -232,20 +245,27 @@ class ProfileIdentityHeader extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
+                top: insetRounded ? tInset : 0,
+                left: insetRounded ? hInset : 0,
+                right: insetRounded ? hInset : 0,
                 height: coverHeight,
-                child: _ProfileCover(
-                  url: coverUrl,
-                  asset: coverAsset ?? defaultCoverAsset(variant),
+                child: ClipRRect(
+                  borderRadius: insetRounded
+                      ? BorderRadius.circular(coverRadius)
+                      : BorderRadius.zero,
+                  child: _ProfileCover(
+                    url: coverUrl,
+                    asset: coverAsset ?? defaultCoverAsset(variant),
+                  ),
                 ),
               ),
               if (onlinePresenceRing)
                 Positioned(
                   right: horizontalPadding,
-                  top: ProfileIdentityHeader.onlinePresenceCenterYBelowCover(
-                        coverHeight: coverHeight,
+                  top:
+                      ProfileIdentityHeader.onlinePresenceCenterYBelowCover(
+                        coverHeight:
+                            (insetRounded ? tInset : 0.0) + coverHeight,
                         avatarExtent: _avatarExtent,
                       ) -
                       ProfileIdentityHeader.onlinePresenceDotSize / 2,
@@ -473,10 +493,7 @@ class _ProfileHeaderAvatar extends StatelessWidget {
 
 /// Dot hijau berdenyut halus — presence publik tanpa menutupi avatar/bingkai.
 class _ProfileOnlineHeartbeat extends ConsumerStatefulWidget {
-  const _ProfileOnlineHeartbeat({
-    required this.userId,
-    required this.username,
-  });
+  const _ProfileOnlineHeartbeat({required this.userId, required this.username});
 
   final String? userId;
   final String? username;
@@ -486,7 +503,8 @@ class _ProfileOnlineHeartbeat extends ConsumerStatefulWidget {
       _ProfileOnlineHeartbeatState();
 }
 
-class _ProfileOnlineHeartbeatState extends ConsumerState<_ProfileOnlineHeartbeat>
+class _ProfileOnlineHeartbeatState
+    extends ConsumerState<_ProfileOnlineHeartbeat>
     with SingleTickerProviderStateMixin {
   late final AnimationController _beat;
   late final Animation<double> _scale;
@@ -504,23 +522,25 @@ class _ProfileOnlineHeartbeatState extends ConsumerState<_ProfileOnlineHeartbeat
     const ease = Curves.easeInOut;
     _scale = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1, end: 1.18)
-            .chain(CurveTween(curve: ease)),
+        tween: Tween<double>(
+          begin: 1,
+          end: 1.18,
+        ).chain(CurveTween(curve: ease)),
         weight: 22,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.18, end: 1)
-            .chain(CurveTween(curve: ease)),
+        tween: Tween<double>(
+          begin: 1.18,
+          end: 1,
+        ).chain(CurveTween(curve: ease)),
         weight: 22,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1, end: 1.1)
-            .chain(CurveTween(curve: ease)),
+        tween: Tween<double>(begin: 1, end: 1.1).chain(CurveTween(curve: ease)),
         weight: 18,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.1, end: 1)
-            .chain(CurveTween(curve: ease)),
+        tween: Tween<double>(begin: 1.1, end: 1).chain(CurveTween(curve: ease)),
         weight: 18,
       ),
       TweenSequenceItem(tween: ConstantTween<double>(1), weight: 20),
@@ -578,30 +598,19 @@ class _ProfileOnlineHeartbeatState extends ConsumerState<_ProfileOnlineHeartbeat
   }
 }
 
-/// Cover profil: foto bila [url] ada, selain itu gradien primer tema.
+/// Cover profil: foto bila [url] ada, selain itu warna muted solid.
 class _ProfileCover extends StatelessWidget {
   const _ProfileCover({this.url, this.asset});
 
   final String? url;
 
-  /// Asset lokal dipakai bila [url] kosong / gagal. Null = langsung gradien.
+  /// Asset lokal dipakai bila [url] kosong / gagal. Null = langsung muted.
   final String? asset;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final fallback = DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            theme.colors.primary.withValues(alpha: 0.22),
-            theme.colors.primary.withValues(alpha: 0.04),
-          ],
-        ),
-      ),
-    );
+    final fallback = ColoredBox(color: theme.colors.muted);
 
     Widget assetArt() {
       final path = asset?.trim();
@@ -617,75 +626,17 @@ class _ProfileCover extends StatelessWidget {
     }
 
     final raw = url?.trim();
-    final Widget art;
-    if (raw == null || raw.isEmpty) {
-      art = assetArt();
-    } else {
-      final display = displayImageUrl(raw, width: 1080) ?? raw;
-      art = ClipRect(
-        child: Image.network(
-          display,
-          fit: BoxFit.cover,
-          gaplessPlayback: true,
-          // Cover jaringan gagal = asset lokal, lalu gradien.
-          errorBuilder: (_, _, _) => assetArt(),
-        ),
-      );
-    }
+    if (raw == null || raw.isEmpty) return assetArt();
 
-    // Tengah: lebih ringan dari scrim lama (setengah cover gelap), lebih
-    // lembut dari strip CoverHero 28–40px yang terasa potong tiba-tiba.
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final h = constraints.maxHeight;
-        final bottomFadeHeight = h.isFinite && h > 0
-            ? (h * 0.28).clamp(48.0, 88.0)
-            : 64.0;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            art,
-            const IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.0, 0.22, 0.42],
-                    colors: [
-                      Color(0x4D000000),
-                      Color(0x14000000),
-                      Color(0x00000000),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: bottomFadeHeight,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0.0, 0.45, 1.0],
-                      colors: [
-                        theme.colors.background.withValues(alpha: 0),
-                        theme.colors.background.withValues(alpha: 0.45),
-                        theme.colors.background,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+    final display = displayImageUrl(raw, width: 1080) ?? raw;
+    return ClipRect(
+      child: Image.network(
+        display,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        // Cover jaringan gagal = asset lokal, lalu muted solid.
+        errorBuilder: (_, _, _) => assetArt(),
+      ),
     );
   }
 }

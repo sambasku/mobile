@@ -1,3 +1,4 @@
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,3 +79,31 @@ String contentRelatedKindLabel(AppLocalizations l10n, String kind) =>
       'layanan' => l10n.contentRelatedKindLayanan,
       _ => kind,
     };
+
+/// Aset SVG leading tile terkait. Lemma = ikon Cari kata di home.
+String? contentRelatedKindIconAsset(String kind) => switch (kind) {
+  'word' => 'assets/images/home_icons/cari_kata.svg',
+  'article' => 'assets/images/explore_icons/ensiklopedia.svg',
+  'place' => 'assets/images/explore_icons/wisata.svg',
+  'cuisine' => 'assets/images/explore_icons/kuliner.svg',
+  'event' => 'assets/images/explore_icons/acara.svg',
+  'usaha' => 'assets/images/explore_icons/usaha.svg',
+  'karya' => 'assets/images/explore_icons/karya.svg',
+  'layanan' => 'assets/images/explore_icons/layanan.svg',
+  'kreator' => null,
+  _ => null,
+};
+
+/// Fallback Lucide bila tidak ada SVG (kreator / kind tak dikenal).
+IconData contentRelatedKindIconData(String kind) => switch (kind) {
+  'word' => FLucideIcons.search,
+  'article' => FLucideIcons.bookOpen,
+  'place' => FLucideIcons.landmark,
+  'cuisine' => FLucideIcons.utensils,
+  'event' => FLucideIcons.calendar,
+  'usaha' => FLucideIcons.store,
+  'karya' => FLucideIcons.clapperboard,
+  'layanan' => FLucideIcons.phone,
+  'kreator' => FLucideIcons.userRound,
+  _ => FLucideIcons.link,
+};
