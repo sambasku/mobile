@@ -8097,9 +8097,17 @@
   "@exploreStatistikOpenPayloadLink": {
     "description": "CTA output_kind url di detail statistik"
   },
-  "exploreStatistikOpenOrigin": "Buka data asli",
+  "exploreStatistikOpenOrigin": "Buka sumber asli",
   "@exploreStatistikOpenOrigin": {
-    "description": "CTA origin_url di detail statistik"
+    "description": "CTA buka halaman dataset (source_page_url / origin_url) di detail statistik"
+  },
+  "exploreStatistikOriginSheetBody": "Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.",
+  "@exploreStatistikOriginSheetBody": {
+    "description": "Isi sheet saat tautan utama ke source_page_url"
+  },
+  "exploreStatistikOpenProviderSite": "Buka situs penyedia",
+  "@exploreStatistikOpenProviderSite": {
+    "description": "CTA sekunder ke URL provider saat utama sudah halaman dataset"
   },
   "exploreStatistikPickerKecamatanTitle": "Pilih kecamatan",
   "@exploreStatistikPickerKecamatanTitle": {
@@ -9455,6 +9463,26 @@
   "regionStatisticSearchEmpty": "Tidak ada statistik yang cocok. Coba kata kunci lain ya.",
   "@regionStatisticSearchEmpty": {
     "description": "Empty state tab Statistik saat pencarian tanpa hasil"
+  },
+  "regionStatisticTableSearchHint": "Cari nama atau alamat",
+  "@regionStatisticTableSearchHint": {
+    "description": "Hint pencarian lokal di tabel statistik output_kind table"
+  },
+  "regionStatisticTableSearchEmpty": "Tidak ada baris yang cocok. Coba kata kunci lain ya.",
+  "@regionStatisticTableSearchEmpty": {
+    "description": "Empty state tabel statistik saat filter lokal tanpa hasil"
+  },
+  "exploreStatistikTableLayoutTable": "Tabel",
+  "@exploreStatistikTableLayoutTable": {
+    "description": "Chip tampilan grid tabel di detail statistik output_kind table"
+  },
+  "exploreStatistikTableLayoutCards": "Daftar",
+  "@exploreStatistikTableLayoutCards": {
+    "description": "Chip tampilan daftar vertikal sederhana di detail statistik table"
+  },
+  "exploreStatistikTableRowDetailTitle": "Detail baris",
+  "@exploreStatistikTableRowDetailTitle": {
+    "description": "Judul bottom sheet metadata satu baris tabel statistik"
   },
   "regionStatisticLoadError": "Statistik gagal dimuat. Coba buka lagi nanti ya.",
   "@regionStatisticLoadError": {

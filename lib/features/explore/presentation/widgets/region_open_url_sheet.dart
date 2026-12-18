@@ -16,6 +16,9 @@ Future<void> showRegionOpenUrlSheet(
   required Uri uri,
   String? body,
   String? logoUrl,
+  String? openButtonLabel,
+  Uri? secondaryUri,
+  String? secondaryOpenButtonLabel,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -114,13 +117,35 @@ Future<void> showRegionOpenUrlSheet(
                   top: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                    child: FButton(
-                      prefix: const Icon(FLucideIcons.externalLink),
-                      onPress: () {
-                        Navigator.pop(ctx);
-                        unawaited(launchInAppBrowserUrl(uri));
-                      },
-                      child: Text(l10n.markdownLinkOpenBrowser),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        FButton(
+                          prefix: const Icon(FLucideIcons.externalLink),
+                          onPress: () {
+                            Navigator.pop(ctx);
+                            unawaited(launchInAppBrowserUrl(uri));
+                          },
+                          child: Text(
+                            openButtonLabel ?? l10n.markdownLinkOpenBrowser,
+                          ),
+                        ),
+                        if (secondaryUri != null &&
+                            secondaryOpenButtonLabel != null &&
+                            secondaryOpenButtonLabel.trim().isNotEmpty) ...[
+                          const Gap(8),
+                          FButton(
+                            variant: FButtonVariant.outline,
+                            prefix: const Icon(FLucideIcons.globe),
+                            onPress: () {
+                              Navigator.pop(ctx);
+                              unawaited(launchExternalUrl(secondaryUri));
+                            },
+                            child: Text(secondaryOpenButtonLabel),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),

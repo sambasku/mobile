@@ -75,6 +75,15 @@ abstract final class AnalyticsEvents {
   /// Tap CTA buka data asli (origin_url) di detail statistik.
   static const exploreStatistikOriginTap = 'explore_statistik_origin_tap';
 
+  /// Filter lokal di tabel output_kind table (setelah debounce; tanpa teks query).
+  static const exploreStatistikTableSearch = 'explore_statistik_table_search';
+
+  /// Ganti tampilan tabel vs kartu di detail output_kind table.
+  static const exploreStatistikTableLayout = 'explore_statistik_table_layout';
+
+  /// Tap baris tabel/kartu untuk lihat metadata di sheet.
+  static const exploreStatistikTableRowOpen = 'explore_statistik_table_row_open';
+
   /// Chip Statistik di profil kecamatan (list master enabled).
   static const wilayahStatisticTabOpen = 'wilayah_statistic_tab_open';
 
@@ -539,6 +548,32 @@ class AnalyticsService {
 
   Future<void> logExploreStatistikOriginTap({required String slug}) => log(
     AnalyticsEvents.exploreStatistikOriginTap,
+    params: {'slug': slug},
+  );
+
+  Future<void> logExploreStatistikTableSearch({
+    required String slug,
+    required int resultCount,
+    required int queryLength,
+  }) => log(
+    AnalyticsEvents.exploreStatistikTableSearch,
+    params: {
+      'slug': slug,
+      'result_count': resultCount,
+      'query_length': queryLength,
+    },
+  );
+
+  Future<void> logExploreStatistikTableLayout({
+    required String slug,
+    required String layout,
+  }) => log(
+    AnalyticsEvents.exploreStatistikTableLayout,
+    params: {'slug': slug, 'layout': layout},
+  );
+
+  Future<void> logExploreStatistikTableRowOpen({required String slug}) => log(
+    AnalyticsEvents.exploreStatistikTableRowOpen,
     params: {'slug': slug},
   );
 

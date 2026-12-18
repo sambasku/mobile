@@ -17797,11 +17797,23 @@ abstract class AppLocalizations {
   /// **'Buka tautan'**
   String get exploreStatistikOpenPayloadLink;
 
-  /// CTA origin_url di detail statistik
+  /// CTA buka halaman dataset (source_page_url / origin_url) di detail statistik
   ///
   /// In id, this message translates to:
-  /// **'Buka data asli'**
+  /// **'Buka sumber asli'**
   String get exploreStatistikOpenOrigin;
+
+  /// Isi sheet saat tautan utama ke source_page_url
+  ///
+  /// In id, this message translates to:
+  /// **'Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.'**
+  String get exploreStatistikOriginSheetBody;
+
+  /// CTA sekunder ke URL provider saat utama sudah halaman dataset
+  ///
+  /// In id, this message translates to:
+  /// **'Buka situs penyedia'**
+  String get exploreStatistikOpenProviderSite;
 
   /// Judul sheet pilih kecamatan sebelum chart
   ///
@@ -20688,6 +20700,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tidak ada statistik yang cocok. Coba kata kunci lain ya.'**
   String get regionStatisticSearchEmpty;
+
+  /// Hint pencarian lokal di tabel statistik output_kind table
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama atau alamat'**
+  String get regionStatisticTableSearchHint;
+
+  /// Empty state tabel statistik saat filter lokal tanpa hasil
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada baris yang cocok. Coba kata kunci lain ya.'**
+  String get regionStatisticTableSearchEmpty;
+
+  /// Chip tampilan grid tabel di detail statistik output_kind table
+  ///
+  /// In id, this message translates to:
+  /// **'Tabel'**
+  String get exploreStatistikTableLayoutTable;
+
+  /// Chip tampilan daftar vertikal sederhana di detail statistik table
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar'**
+  String get exploreStatistikTableLayoutCards;
+
+  /// Judul bottom sheet metadata satu baris tabel statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Detail baris'**
+  String get exploreStatistikTableRowDetailTitle;
 
   /// Error load daftar statistik di profil kecamatan
   ///

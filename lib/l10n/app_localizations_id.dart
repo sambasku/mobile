@@ -9933,7 +9933,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get exploreStatistikOpenPayloadLink => 'Buka tautan';
 
   @override
-  String get exploreStatistikOpenOrigin => 'Buka data asli';
+  String get exploreStatistikOpenOrigin => 'Buka sumber asli';
+
+  @override
+  String get exploreStatistikOriginSheetBody =>
+      'Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.';
+
+  @override
+  String get exploreStatistikOpenProviderSite => 'Buka situs penyedia';
 
   @override
   String get exploreStatistikPickerKecamatanTitle => 'Pilih kecamatan';
@@ -11657,6 +11664,22 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get regionStatisticSearchEmpty =>
       'Tidak ada statistik yang cocok. Coba kata kunci lain ya.';
+
+  @override
+  String get regionStatisticTableSearchHint => 'Cari nama atau alamat';
+
+  @override
+  String get regionStatisticTableSearchEmpty =>
+      'Tidak ada baris yang cocok. Coba kata kunci lain ya.';
+
+  @override
+  String get exploreStatistikTableLayoutTable => 'Tabel';
+
+  @override
+  String get exploreStatistikTableLayoutCards => 'Daftar';
+
+  @override
+  String get exploreStatistikTableRowDetailTitle => 'Detail baris';
 
   @override
   String get regionStatisticLoadError =>
@@ -28964,7 +28987,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get exploreStatistikOpenPayloadLink => 'Buka tautan';
 
   @override
-  String get exploreStatistikOpenOrigin => 'Buka data asli';
+  String get exploreStatistikOpenOrigin => 'Buka sumber asli';
+
+  @override
+  String get exploreStatistikOriginSheetBody =>
+      'Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.';
+
+  @override
+  String get exploreStatistikOpenProviderSite => 'Buka situs penyedia';
 
   @override
   String get exploreStatistikPickerKecamatanTitle => 'Pilih kecamatan';
@@ -30688,6 +30718,22 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get regionStatisticSearchEmpty =>
       'Tidak ada statistik yang cocok. Coba kata kunci lain ya.';
+
+  @override
+  String get regionStatisticTableSearchHint => 'Cari nama atau alamat';
+
+  @override
+  String get regionStatisticTableSearchEmpty =>
+      'Tidak ada baris yang cocok. Coba kata kunci lain ya.';
+
+  @override
+  String get exploreStatistikTableLayoutTable => 'Tabel';
+
+  @override
+  String get exploreStatistikTableLayoutCards => 'Daftar';
+
+  @override
+  String get exploreStatistikTableRowDetailTitle => 'Detail baris';
 
   @override
   String get regionStatisticLoadError =>

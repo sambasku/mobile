@@ -125,8 +125,19 @@ class _RegionStatisticDetailPageState
     );
   }
 
-  void _retryDetail() {
+  static const _refreshScrollPhysics = AlwaysScrollableScrollPhysics();
+
+  Future<void> _refreshDetail() async {
     ref.invalidate(statisticDetailProvider(widget.statSlug));
+    try {
+      await ref.read(statisticDetailProvider(widget.statSlug).future);
+    } catch (_) {
+      // UI error state dari provider.
+    }
+  }
+
+  void _retryDetail() {
+    unawaited(_refreshDetail());
   }
 
   ({String title, String body, IconData icon, String? badge}) _disabledUi(
@@ -416,9 +427,20 @@ class _RegionStatisticDetailPageState
         ],
       ),
       childPad: false,
-      child: detailAsync.when(
-        loading: () => const Center(child: FCircularProgress()),
+      child: RefreshIndicator(
+        onRefresh: _refreshDetail,
+        child: detailAsync.when(
+        loading: () => ListView(
+          physics: _refreshScrollPhysics,
+          children: const [
+            SizedBox(
+              height: 200,
+              child: Center(child: FCircularProgress()),
+            ),
+          ],
+        ),
         error: (_, _) => ListView(
+          physics: _refreshScrollPhysics,
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
           children: [
             _ChartStatusPanel(
@@ -436,6 +458,7 @@ class _RegionStatisticDetailPageState
         data: (detail) {
           if (regionSlug != null && region == null) {
             return ListView(
+              physics: _refreshScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
                 _ChartStatusPanel(
@@ -454,6 +477,7 @@ class _RegionStatisticDetailPageState
           if (detail is StatisticDetailDisabled) {
             final ui = _disabledUi(l10n, detail.reason);
             return ListView(
+              physics: _refreshScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
                 _ChartStatusPanel(
@@ -471,6 +495,7 @@ class _RegionStatisticDetailPageState
           }
           if (detail is! StatisticDetailEnabled) {
             return ListView(
+              physics: _refreshScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
                 _ChartStatusPanel(
@@ -495,6 +520,7 @@ class _RegionStatisticDetailPageState
               detail.outputKind == 'url' ||
               detail.outputKind == 'image') {
             return ListView(
+              physics: _refreshScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
                 Text(
@@ -510,6 +536,7 @@ class _RegionStatisticDetailPageState
                   provider: detail.provider,
                   statisticSlug: detail.slug,
                   originUrl: detail.originUrl,
+                  datasetTitle: detail.metadataTitle,
                 ),
               ],
             );
@@ -527,15 +554,20 @@ class _RegionStatisticDetailPageState
               : null;
           if (listTableModel != null) {
             return ListView(
+              physics: _refreshScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               children: [
                 _ProviderCredit(
                   provider: detail.provider,
                   statisticSlug: detail.slug,
                   originUrl: detail.originUrl,
+                  datasetTitle: detail.metadataTitle,
                 ),
                 const Gap(12),
-                RegionStatisticListTable(model: listTableModel),
+                RegionStatisticListTable(
+                  model: listTableModel,
+                  statisticSlug: detail.slug,
+                ),
               ],
             );
           }
@@ -545,6 +577,7 @@ class _RegionStatisticDetailPageState
 
           if (unsupportedType) {
             return ListView(
+              physics: _refreshScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
                 _ChartStatusPanel(
@@ -564,6 +597,7 @@ class _RegionStatisticDetailPageState
                   provider: detail.provider,
                   statisticSlug: detail.slug,
                   originUrl: detail.originUrl,
+                  datasetTitle: detail.metadataTitle,
                 ),
               ],
             );
@@ -580,6 +614,7 @@ class _RegionStatisticDetailPageState
           );
           if (model == null) {
             return ListView(
+              physics: _refreshScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
                 _ChartStatusPanel(
@@ -597,6 +632,7 @@ class _RegionStatisticDetailPageState
                   provider: detail.provider,
                   statisticSlug: detail.slug,
                   originUrl: detail.originUrl,
+                  datasetTitle: detail.metadataTitle,
                 ),
               ],
             );
@@ -667,12 +703,14 @@ class _RegionStatisticDetailPageState
               : null;
 
           return ListView(
+            physics: _refreshScrollPhysics,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
               _ProviderCredit(
                 provider: detail.provider,
                 statisticSlug: detail.slug,
                 originUrl: detail.originUrl,
+                datasetTitle: detail.metadataTitle,
               ),
               const Gap(12),
               if (multiView) ...[
@@ -800,6 +838,7 @@ class _RegionStatisticDetailPageState
             ],
           );
         },
+        ),
       ),
     );
   }
@@ -888,67 +927,97 @@ class _ProviderCredit extends StatelessWidget {
     required this.provider,
     required this.statisticSlug,
     this.originUrl,
+    this.datasetTitle,
   });
 
   final StatisticProviderCredit provider;
   final String statisticSlug;
   final String? originUrl;
+  final String? datasetTitle;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final uri = Uri.tryParse(provider.url);
+    final providerUri = Uri.tryParse(provider.url);
     final origin = originUrl?.trim();
     final originUri =
         origin != null && origin.isNotEmpty ? Uri.tryParse(origin) : null;
-    final showOrigin = originUri != null &&
-        originUri.scheme == 'https' &&
-        origin != provider.url;
+    final httpsOrigin =
+        originUri != null && originUri.scheme == 'https' ? originUri : null;
+    final httpsProvider = providerUri != null && providerUri.isScheme('https')
+        ? providerUri
+        : null;
+    final primaryUri = httpsOrigin ?? httpsProvider;
 
-    if ((uri == null || !uri.isScheme('https')) && !showOrigin) {
+    if (primaryUri == null) {
       return const SizedBox.shrink();
     }
 
     final logo = provider.logoUrl?.trim();
     final hasLogo = logo != null && logo.isNotEmpty;
     final desc = provider.description?.trim();
+    final sheetTitle = (datasetTitle != null && datasetTitle!.trim().isNotEmpty)
+        ? datasetTitle!.trim()
+        : provider.name;
+    final opensOrigin = httpsOrigin != null;
+    final sheetBody = opensOrigin
+        ? l10n.exploreStatistikOriginSheetBody
+        : ((desc != null && desc.isNotEmpty)
+            ? desc
+            : l10n.regionStatisticSourceSheetBody);
+    final sheetOpenLabel = opensOrigin
+        ? l10n.exploreStatistikOpenOrigin
+        : l10n.markdownLinkOpenBrowser;
+    final showProviderSecondary = httpsOrigin != null &&
+        httpsProvider != null &&
+        httpsOrigin.toString() != httpsProvider.toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (uri != null && uri.isScheme('https')) ...[
-          Text(
-            l10n.regionStatisticSourceLabel,
-            style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
-              fontWeight: FontWeight.w600,
-            ),
+        Text(
+          l10n.regionStatisticSourceLabel,
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
+            fontWeight: FontWeight.w600,
           ),
-          const Gap(6),
-          Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () {
+        ),
+        const Gap(6),
+        Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              unawaited(
+                AnalyticsService.instance.logWilayahStatisticProviderTap(
+                  slug: statisticSlug,
+                  provider: provider.name,
+                ),
+              );
+              if (httpsOrigin != null) {
                 unawaited(
-                  AnalyticsService.instance.logWilayahStatisticProviderTap(
+                  AnalyticsService.instance.logExploreStatistikOriginTap(
                     slug: statisticSlug,
-                    provider: provider.name,
                   ),
                 );
-                unawaited(
-                  showRegionOpenUrlSheet(
-                    context,
-                    title: provider.name,
-                    body: (desc != null && desc.isNotEmpty)
-                        ? desc
-                        : l10n.regionStatisticSourceSheetBody,
-                    uri: uri,
-                    logoUrl: hasLogo ? logo : null,
-                  ),
-                );
-              },
+              }
+              unawaited(
+                showRegionOpenUrlSheet(
+                  context,
+                  title: sheetTitle,
+                  body: sheetBody,
+                  uri: primaryUri,
+                  logoUrl: hasLogo ? logo : null,
+                  openButtonLabel: sheetOpenLabel,
+                  secondaryUri:
+                      showProviderSecondary ? httpsProvider : null,
+                  secondaryOpenButtonLabel: showProviderSecondary
+                      ? l10n.exploreStatistikOpenProviderSite
+                      : null,
+                ),
+              );
+            },
             child: Ink(
               decoration: BoxDecoration(
                 color: theme.colors.secondary,
@@ -981,7 +1050,18 @@ class _ProviderCredit extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          if (desc != null && desc.isNotEmpty) ...[
+                          if (httpsOrigin != null &&
+                              sheetTitle != provider.name) ...[
+                            const Gap(2),
+                            Text(
+                              sheetTitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.typography.body.xs.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            ),
+                          ] else if (desc != null && desc.isNotEmpty) ...[
                             const Gap(2),
                             Text(
                               desc,
@@ -1007,23 +1087,6 @@ class _ProviderCredit extends StatelessWidget {
             ),
           ),
         ),
-        ],
-        if (showOrigin) ...[
-          if (uri != null && uri.isScheme('https')) const Gap(10),
-          FButton(
-            variant: FButtonVariant.outline,
-            prefix: const Icon(FLucideIcons.externalLink),
-            onPress: () {
-              unawaited(
-                AnalyticsService.instance.logExploreStatistikOriginTap(
-                  slug: statisticSlug,
-                ),
-              );
-              unawaited(launchExternalUrl(originUri));
-            },
-            child: Text(l10n.exploreStatistikOpenOrigin),
-          ),
-        ],
       ],
     );
   }
