@@ -4,10 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/bejelujor_models.dart';
-import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_tile.dart';
 
-/// Sheet pilih orang: [FTileGroup.builder] + [BejelujorPersonTile] (selaras daftar silsilah / notif).
+/// Sheet pilih orang: [ListView.separated] + [BejelujorPersonListRow].
 Future<BejelujorPerson?> showBejelujorPersonPickSheet(
   BuildContext context, {
   required AppLocalizations l10n,
@@ -141,18 +140,16 @@ class _BejelujorPersonPickSheetBodyState
                         ),
                       ),
                     )
-                  : FTileGroup.builder(
-                      scrollController: _scroll,
-                      count: filtered.length,
-                      tileBuilder: (context, index) {
+                  : ListView.separated(
+                      controller: _scroll,
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
                         final person = filtered[index];
-                        return BejelujorPersonTile(
+                        return BejelujorPersonListRow(
                           graph: widget.graph,
                           person: person,
-                          style: index == 0
-                              ? BejelujorPersonListCompact.firstTileStyleDelta()
-                              : BejelujorPersonListCompact.searchTileStyleDelta(),
-                          onPress: () => Navigator.pop(context, person),
+                          onTap: () => Navigator.pop(context, person),
                         );
                       },
                     ),

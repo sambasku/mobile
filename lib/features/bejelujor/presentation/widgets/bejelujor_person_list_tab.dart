@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../domain/bejelujor_models.dart';
 import 'bejelujor_delete_person_flow.dart';
@@ -13,7 +13,7 @@ import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_search.dart';
 import 'bejelujor_person_tile.dart';
 
-/// Daftar orang dalam silsilah (gaya [TileGroupList] inbox notifikasi).
+/// Daftar orang dalam silsilah (gaya [SimpleList] inbox notifikasi).
 class BejelujorPersonListTab extends HookConsumerWidget {
   const BejelujorPersonListTab({
     super.key,
@@ -169,29 +169,29 @@ class BejelujorPersonListTab extends HookConsumerWidget {
                       ),
                     ),
                   )
-                : TileGroupList<BejelujorPerson>(
+                : SimpleList<BejelujorPerson>(
                     items: items,
                     hasMore: false,
                     onLoadMore: () async {},
-                    tileBuilder: (context, person) => BejelujorPersonTile(
-                      graph: graph,
-                      person: person,
-                      style: person.id == items.first.id
-                          ? BejelujorPersonListCompact.firstTileStyleDelta()
-                          : null,
-                      selected: selecting.value
-                          ? selected.value.contains(person.id)
-                          : null,
+                    builder: (context, person) => GestureDetector(
+                      behavior: HitTestBehavior.opaque,
                       onLongPress: busy.value
                           ? null
                           : () => startSelecting(person.id),
-                      onPress: () {
-                        if (selecting.value) {
-                          toggle(person.id);
-                          return;
-                        }
-                        onPersonPress(person);
-                      },
+                      child: BejelujorPersonListRow(
+                        graph: graph,
+                        person: person,
+                        selected: selecting.value
+                            ? selected.value.contains(person.id)
+                            : null,
+                        onTap: () {
+                          if (selecting.value) {
+                            toggle(person.id);
+                            return;
+                          }
+                          onPersonPress(person);
+                        },
+                      ),
                     ),
                   ),
           ),
