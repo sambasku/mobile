@@ -10597,5 +10597,45 @@
   "profileFollowNotifyFailed": "Gagal mengubah notifikasi Bekesah. Coba lagi.",
   "@profileFollowNotifyFailed": {
     "description": "Error generik ubah notifikasi Bekesah"
-  }
+  },
+  "bekesahTitle": "Bekesah",
+  "bekesahComposeTitle": "Tulis Bekesah",
+  "bekesahEmptyFollowing": "Ikuti seseorang dulu supaya Bekesah-nya muncul di sini",
+  "@bekesahEmptyFollowing": {
+    "description": "Empty state feed Bekesah saat daftar following kosong"
+  },
+  "bekesahComposeCta": "Kirim",
+  "bekesahSending": "Mengirim...",
+  "bekesahComposeHint": "Tulis di sini. Pakai #tag dan **tebal**.",
+  "@bekesahComposeHint": {
+    "description": "Hint field tulis Bekesah: tagar dan tebal markdown"
+  },
+  "bekesahLocationAdd": "Tambah lokasi",
+  "bekesahLocationOptional": "Opsional",
+  "bekesahLocationPinned": "Lokasi dipilih",
+  "bekesahLocationLabel": "Nama tempat",
+  "bekesahLocationLabelHint": "Opsional, mis. nama pasar",
+  "bekesahHasImage": "Ada gambar",
+  "bekesahDeleteTitle": "Hapus Bekesah ini?",
+  "@bekesahDeleteTitle": {
+    "description": "Judul sheet konfirmasi hapus Bekesah milik sendiri"
+  },
+  "bekesahDeleteBody": "Bekesah ini tidak akan tampil lagi.",
+  "bekesahDeleted": "Bekesah dihapus.",
+  "bekesahDeleteFailed": "Bekesah belum terhapus. Coba lagi ya.",
+  "bekesahLoadFailed": "Bekesah belum bisa dimuat. Coba lagi ya.",
+  "bekesahSendFailed": "Bekesah belum terkirim. Coba lagi ya.",
+  "bekesahResponseIncomplete": "Respons Bekesah tidak lengkap.",
+  "bekesahConnectionFailed": "Koneksi gagal. Coba lagi ya.",
+  "bekesahRetry": "Coba lagi",
+  "bekesahOpenMap": "Buka lokasi di peta",
+  "bekesahValidationBodyMax": "Teks maksimal 4000 karakter.",
+  "bekesahValidationLabelMax": "Label lokasi maksimal 80 karakter.",
+  "bekesahValidationPair": "Latitude dan longitude harus diisi bersamaan.",
+  "bekesahValidationCoords": "Koordinat lokasi tidak valid.",
+  "bekesahValidationLabelNeedsPin": "Label lokasi butuh pin di peta.",
+  "bekesahValidationHtml": "HTML dan skrip tidak boleh dipakai di Bekesah.",
+  "bekesahValidationHeading": "Judul dan tabel belum bisa dipakai di Bekesah.",
+  "bekesahValidationImageHost": "Ada URL gambar yang tidak didukung.",
+  "bekesahValidationEmpty": "Isi teks, gambar, atau pin lokasi dulu ya."
 }

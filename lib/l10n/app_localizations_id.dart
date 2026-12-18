@@ -18807,6 +18807,106 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get profileFollowNotifyFailed =>
       'Gagal mengubah notifikasi Bekesah. Coba lagi.';
+
+  @override
+  String get bekesahTitle => 'Bekesah';
+
+  @override
+  String get bekesahComposeTitle => 'Tulis Bekesah';
+
+  @override
+  String get bekesahEmptyFollowing =>
+      'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini';
+
+  @override
+  String get bekesahComposeCta => 'Kirim';
+
+  @override
+  String get bekesahSending => 'Mengirim...';
+
+  @override
+  String get bekesahComposeHint => 'Tulis di sini. Pakai #tag dan **tebal**.';
+
+  @override
+  String get bekesahLocationAdd => 'Tambah lokasi';
+
+  @override
+  String get bekesahLocationOptional => 'Opsional';
+
+  @override
+  String get bekesahLocationPinned => 'Lokasi dipilih';
+
+  @override
+  String get bekesahLocationLabel => 'Nama tempat';
+
+  @override
+  String get bekesahLocationLabelHint => 'Opsional, mis. nama pasar';
+
+  @override
+  String get bekesahHasImage => 'Ada gambar';
+
+  @override
+  String get bekesahDeleteTitle => 'Hapus Bekesah ini?';
+
+  @override
+  String get bekesahDeleteBody => 'Bekesah ini tidak akan tampil lagi.';
+
+  @override
+  String get bekesahDeleted => 'Bekesah dihapus.';
+
+  @override
+  String get bekesahDeleteFailed => 'Bekesah belum terhapus. Coba lagi ya.';
+
+  @override
+  String get bekesahLoadFailed => 'Bekesah belum bisa dimuat. Coba lagi ya.';
+
+  @override
+  String get bekesahSendFailed => 'Bekesah belum terkirim. Coba lagi ya.';
+
+  @override
+  String get bekesahResponseIncomplete => 'Respons Bekesah tidak lengkap.';
+
+  @override
+  String get bekesahConnectionFailed => 'Koneksi gagal. Coba lagi ya.';
+
+  @override
+  String get bekesahRetry => 'Coba lagi';
+
+  @override
+  String get bekesahOpenMap => 'Buka lokasi di peta';
+
+  @override
+  String get bekesahValidationBodyMax => 'Teks maksimal 4000 karakter.';
+
+  @override
+  String get bekesahValidationLabelMax => 'Label lokasi maksimal 80 karakter.';
+
+  @override
+  String get bekesahValidationPair =>
+      'Latitude dan longitude harus diisi bersamaan.';
+
+  @override
+  String get bekesahValidationCoords => 'Koordinat lokasi tidak valid.';
+
+  @override
+  String get bekesahValidationLabelNeedsPin =>
+      'Label lokasi butuh pin di peta.';
+
+  @override
+  String get bekesahValidationHtml =>
+      'HTML dan skrip tidak boleh dipakai di Bekesah.';
+
+  @override
+  String get bekesahValidationHeading =>
+      'Judul dan tabel belum bisa dipakai di Bekesah.';
+
+  @override
+  String get bekesahValidationImageHost =>
+      'Ada URL gambar yang tidak didukung.';
+
+  @override
+  String get bekesahValidationEmpty =>
+      'Isi teks, gambar, atau pin lokasi dulu ya.';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -37527,4 +37627,104 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get profileFollowNotifyFailed =>
       'Gagal mengubah notifikasi Bekesah. Coba lagi.';
+
+  @override
+  String get bekesahTitle => 'Bekesah';
+
+  @override
+  String get bekesahComposeTitle => 'Tulis Bekesah';
+
+  @override
+  String get bekesahEmptyFollowing =>
+      'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini';
+
+  @override
+  String get bekesahComposeCta => 'Kirim';
+
+  @override
+  String get bekesahSending => 'Mengirim...';
+
+  @override
+  String get bekesahComposeHint => 'Tulis di sini. Pakai #tag dan **tebal**.';
+
+  @override
+  String get bekesahLocationAdd => 'Tambah lokasi';
+
+  @override
+  String get bekesahLocationOptional => 'Opsional';
+
+  @override
+  String get bekesahLocationPinned => 'Lokasi dipilih';
+
+  @override
+  String get bekesahLocationLabel => 'Nama tempat';
+
+  @override
+  String get bekesahLocationLabelHint => 'Opsional, mis. nama pasar';
+
+  @override
+  String get bekesahHasImage => 'Ada gambar';
+
+  @override
+  String get bekesahDeleteTitle => 'Hapus Bekesah ini?';
+
+  @override
+  String get bekesahDeleteBody => 'Bekesah ini tidak akan tampil lagi.';
+
+  @override
+  String get bekesahDeleted => 'Bekesah dihapus.';
+
+  @override
+  String get bekesahDeleteFailed => 'Bekesah belum terhapus. Coba lagi ya.';
+
+  @override
+  String get bekesahLoadFailed => 'Bekesah belum bisa dimuat. Coba lagi ya.';
+
+  @override
+  String get bekesahSendFailed => 'Bekesah belum terkirim. Coba lagi ya.';
+
+  @override
+  String get bekesahResponseIncomplete => 'Respons Bekesah tidak lengkap.';
+
+  @override
+  String get bekesahConnectionFailed => 'Koneksi gagal. Coba lagi ya.';
+
+  @override
+  String get bekesahRetry => 'Coba lagi';
+
+  @override
+  String get bekesahOpenMap => 'Buka lokasi di peta';
+
+  @override
+  String get bekesahValidationBodyMax => 'Teks maksimal 4000 karakter.';
+
+  @override
+  String get bekesahValidationLabelMax => 'Label lokasi maksimal 80 karakter.';
+
+  @override
+  String get bekesahValidationPair =>
+      'Latitude dan longitude harus diisi bersamaan.';
+
+  @override
+  String get bekesahValidationCoords => 'Koordinat lokasi tidak valid.';
+
+  @override
+  String get bekesahValidationLabelNeedsPin =>
+      'Label lokasi butuh pin di peta.';
+
+  @override
+  String get bekesahValidationHtml =>
+      'HTML dan skrip tidak boleh dipakai di Bekesah.';
+
+  @override
+  String get bekesahValidationHeading =>
+      'Judul dan tabel belum bisa dipakai di Bekesah.';
+
+  @override
+  String get bekesahValidationImageHost =>
+      'Ada URL gambar yang tidak didukung.';
+
+  @override
+  String get bekesahValidationEmpty =>
+      'Isi teks, gambar, atau pin lokasi dulu ya.';
 }

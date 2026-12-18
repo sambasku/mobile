@@ -1,0 +1,122 @@
+import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
+import 'package:gap/gap.dart';
+
+import '../../../../core/utils/format_datetime.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/public_account_name.dart';
+import '../../../../shared/widgets/user_avatar.dart';
+import '../../domain/bekesah_markdown.dart';
+import '../../domain/bekesah_models.dart';
+
+class BekesahCardTile extends StatelessWidget {
+  const BekesahCardTile({super.key, required this.card, required this.onTap});
+
+  final BekesahCard card;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final l10n = AppLocalizations.of(context);
+    final plain = stripBekesahMarkdown(card.bodyMarkdown);
+    final hasImage = extractBekesahImageUrls(card.bodyMarkdown).isNotEmpty;
+    final name = displayPublicAccountLabel(
+      displayName: card.displayName,
+      username: card.username,
+    );
+    final location =
+        card.locationLabel ??
+        (card.hasLocation
+            ? '${card.lat!.toStringAsFixed(5)}, ${card.lng!.toStringAsFixed(5)}'
+            : null);
+
+    return FTappable(
+      onPress: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            UserAvatar(
+              name: name,
+              imageUrl: card.avatarUrl,
+              userId: card.userId,
+              username: card.username,
+              size: 36,
+            ),
+            const Gap(8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.md.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const Gap(6),
+                      Text(
+                        formatRelativeCompact(card.createdAt),
+                        style: theme.typography.body.xs.copyWith(
+                          color: theme.colors.mutedForeground,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (plain.isNotEmpty) ...[
+                    const Gap(2),
+                    Text(
+                      plain,
+                      maxLines: 6,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.sm,
+                    ),
+                  ] else if (hasImage) ...[
+                    const Gap(2),
+                    Text(
+                      l10n.bekesahHasImage,
+                      style: theme.typography.body.sm.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ],
+                  if (location != null) ...[
+                    const Gap(2),
+                    Row(
+                      children: [
+                        Icon(
+                          FLucideIcons.mapPin,
+                          size: 14,
+                          color: theme.colors.mutedForeground,
+                        ),
+                        const Gap(4),
+                        Expanded(
+                          child: Text(
+                            location,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.typography.body.xs.copyWith(
+                              color: theme.colors.mutedForeground,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

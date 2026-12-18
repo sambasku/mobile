@@ -32894,6 +32894,192 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal mengubah notifikasi Bekesah. Coba lagi.'**
   String get profileFollowNotifyFailed;
+
+  /// No description provided for @bekesahTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah'**
+  String get bekesahTitle;
+
+  /// No description provided for @bekesahComposeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis Bekesah'**
+  String get bekesahComposeTitle;
+
+  /// Empty state feed Bekesah saat daftar following kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini'**
+  String get bekesahEmptyFollowing;
+
+  /// No description provided for @bekesahComposeCta.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim'**
+  String get bekesahComposeCta;
+
+  /// No description provided for @bekesahSending.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim...'**
+  String get bekesahSending;
+
+  /// Hint field tulis Bekesah: tagar dan tebal markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis di sini. Pakai #tag dan **tebal**.'**
+  String get bekesahComposeHint;
+
+  /// No description provided for @bekesahLocationAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah lokasi'**
+  String get bekesahLocationAdd;
+
+  /// No description provided for @bekesahLocationOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional'**
+  String get bekesahLocationOptional;
+
+  /// No description provided for @bekesahLocationPinned.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi dipilih'**
+  String get bekesahLocationPinned;
+
+  /// No description provided for @bekesahLocationLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama tempat'**
+  String get bekesahLocationLabel;
+
+  /// No description provided for @bekesahLocationLabelHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional, mis. nama pasar'**
+  String get bekesahLocationLabelHint;
+
+  /// No description provided for @bekesahHasImage.
+  ///
+  /// In id, this message translates to:
+  /// **'Ada gambar'**
+  String get bekesahHasImage;
+
+  /// Judul sheet konfirmasi hapus Bekesah milik sendiri
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Bekesah ini?'**
+  String get bekesahDeleteTitle;
+
+  /// No description provided for @bekesahDeleteBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah ini tidak akan tampil lagi.'**
+  String get bekesahDeleteBody;
+
+  /// No description provided for @bekesahDeleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah dihapus.'**
+  String get bekesahDeleted;
+
+  /// No description provided for @bekesahDeleteFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah belum terhapus. Coba lagi ya.'**
+  String get bekesahDeleteFailed;
+
+  /// No description provided for @bekesahLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah belum bisa dimuat. Coba lagi ya.'**
+  String get bekesahLoadFailed;
+
+  /// No description provided for @bekesahSendFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah belum terkirim. Coba lagi ya.'**
+  String get bekesahSendFailed;
+
+  /// No description provided for @bekesahResponseIncomplete.
+  ///
+  /// In id, this message translates to:
+  /// **'Respons Bekesah tidak lengkap.'**
+  String get bekesahResponseIncomplete;
+
+  /// No description provided for @bekesahConnectionFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Koneksi gagal. Coba lagi ya.'**
+  String get bekesahConnectionFailed;
+
+  /// No description provided for @bekesahRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get bekesahRetry;
+
+  /// No description provided for @bekesahOpenMap.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka lokasi di peta'**
+  String get bekesahOpenMap;
+
+  /// No description provided for @bekesahValidationBodyMax.
+  ///
+  /// In id, this message translates to:
+  /// **'Teks maksimal 4000 karakter.'**
+  String get bekesahValidationBodyMax;
+
+  /// No description provided for @bekesahValidationLabelMax.
+  ///
+  /// In id, this message translates to:
+  /// **'Label lokasi maksimal 80 karakter.'**
+  String get bekesahValidationLabelMax;
+
+  /// No description provided for @bekesahValidationPair.
+  ///
+  /// In id, this message translates to:
+  /// **'Latitude dan longitude harus diisi bersamaan.'**
+  String get bekesahValidationPair;
+
+  /// No description provided for @bekesahValidationCoords.
+  ///
+  /// In id, this message translates to:
+  /// **'Koordinat lokasi tidak valid.'**
+  String get bekesahValidationCoords;
+
+  /// No description provided for @bekesahValidationLabelNeedsPin.
+  ///
+  /// In id, this message translates to:
+  /// **'Label lokasi butuh pin di peta.'**
+  String get bekesahValidationLabelNeedsPin;
+
+  /// No description provided for @bekesahValidationHtml.
+  ///
+  /// In id, this message translates to:
+  /// **'HTML dan skrip tidak boleh dipakai di Bekesah.'**
+  String get bekesahValidationHtml;
+
+  /// No description provided for @bekesahValidationHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul dan tabel belum bisa dipakai di Bekesah.'**
+  String get bekesahValidationHeading;
+
+  /// No description provided for @bekesahValidationImageHost.
+  ///
+  /// In id, this message translates to:
+  /// **'Ada URL gambar yang tidak didukung.'**
+  String get bekesahValidationImageHost;
+
+  /// No description provided for @bekesahValidationEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi teks, gambar, atau pin lokasi dulu ya.'**
+  String get bekesahValidationEmpty;
 }
 
 class _AppLocalizationsDelegate

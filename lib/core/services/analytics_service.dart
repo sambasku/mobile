@@ -260,6 +260,10 @@ abstract final class AnalyticsEvents {
   static const jinyeOpen = 'jinye_open';
   static const jinyeCreateOpen = 'jinye_create_open';
   static const jinyeCreateSubmit = 'jinye_create_submit';
+
+  static const bekesahOpen = 'bekesah_open';
+  static const bekesahComposeOpen = 'bekesah_compose_open';
+  static const bekesahCreateSubmit = 'bekesah_create_submit';
   static const jinyeAskSubmit = 'jinye_ask_submit';
   static const jinyeAskAnswerSubmit = 'jinye_ask_answer_submit';
 
@@ -1033,6 +1037,24 @@ class AnalyticsService {
 
   Future<void> logJinyeOpen({required String jinyeId}) =>
       log(AnalyticsEvents.jinyeOpen, params: {'jinye_id': jinyeId});
+
+  Future<void> logBekesahOpen({String? bekesahId}) =>
+      log(AnalyticsEvents.bekesahOpen, params: {'bekesah_id': ?bekesahId});
+
+  Future<void> logBekesahComposeOpen() =>
+      log(AnalyticsEvents.bekesahComposeOpen);
+
+  /// [success] 1 setelah API OK, 0 kalau kirim gagal. Tanpa isi teks.
+  Future<void> logBekesahCreateSubmit({
+    required bool success,
+    bool? hasLocation,
+  }) => log(
+    AnalyticsEvents.bekesahCreateSubmit,
+    params: {
+      'success': success ? 1 : 0,
+      'has_location': ?(hasLocation == null ? null : (hasLocation ? 1 : 0)),
+    },
+  );
 
   Future<void> logWelcomeOpen({required String username}) =>
       log(AnalyticsEvents.welcomeOpen, params: {'username': username});
