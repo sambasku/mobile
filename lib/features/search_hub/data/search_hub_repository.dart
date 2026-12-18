@@ -92,6 +92,20 @@ class SearchHubRepository {
           preview: row['preview']?.toString() ?? '',
           createdAt: createdAt,
         );
+      case 'explore':
+        final createdRaw = row['created_at']?.toString();
+        final createdAt = createdRaw == null
+            ? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true)
+            : DateTime.tryParse(createdRaw) ??
+                  DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+        final slugRaw = row['slug']?.toString();
+        return HubSearchExplore(
+          id: id,
+          sourceKind: row['source_kind']?.toString() ?? '',
+          preview: row['preview']?.toString() ?? '',
+          slug: slugRaw == null || slugRaw.isEmpty ? null : slugRaw,
+          createdAt: createdAt,
+        );
       default:
         return null;
     }

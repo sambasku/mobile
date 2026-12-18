@@ -5,6 +5,7 @@ enum SearchHubChip {
   user,
   word,
   content,
+  explore,
 }
 
 extension SearchHubChipApi on SearchHubChip {
@@ -12,7 +13,7 @@ extension SearchHubChipApi on SearchHubChip {
   String? get apiKinds {
     switch (this) {
       case SearchHubChip.all:
-        return 'hashtag,user,word,content';
+        return 'hashtag,user,word,content,explore';
       case SearchHubChip.hashtag:
         return 'hashtag';
       case SearchHubChip.user:
@@ -21,6 +22,8 @@ extension SearchHubChipApi on SearchHubChip {
         return 'word';
       case SearchHubChip.content:
         return 'content';
+      case SearchHubChip.explore:
+        return 'explore';
     }
   }
 }
@@ -99,4 +102,22 @@ class HubSearchContent extends HubSearchItem {
 
   @override
   String get kind => 'content';
+}
+
+class HubSearchExplore extends HubSearchItem {
+  const HubSearchExplore({
+    required super.id,
+    required this.sourceKind,
+    required this.preview,
+    required this.createdAt,
+    this.slug,
+  });
+
+  final String sourceKind;
+  final String preview;
+  final String? slug;
+  final DateTime createdAt;
+
+  @override
+  String get kind => 'explore';
 }
