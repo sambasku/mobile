@@ -13,7 +13,10 @@ class HashtagRouter {
     name: 'HashtagRouter.timeline',
   );
 
-  static String timelinePath(String tag) => '/hashtags/$tag';
+  static String timelinePath(String tag) {
+    final t = tag.trim().toLowerCase();
+    return '/hashtags/${Uri.encodeComponent(t)}';
+  }
 
   static final List<GoRoute> routes = [
     GoRoute(
