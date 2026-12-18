@@ -32535,6 +32535,114 @@ abstract class AppLocalizations {
   /// **'Cari'**
   String get searchHeaderSemantics;
 
+  /// Hint field hub pencarian (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Cari tag, orang, kata, atau konten'**
+  String get searchHubHint;
+
+  /// No description provided for @searchHubChipAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get searchHubChipAll;
+
+  /// No description provided for @searchHubChipHashtag.
+  ///
+  /// In id, this message translates to:
+  /// **'Hashtag'**
+  String get searchHubChipHashtag;
+
+  /// No description provided for @searchHubChipPeople.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang'**
+  String get searchHubChipPeople;
+
+  /// No description provided for @searchHubChipWord.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata'**
+  String get searchHubChipWord;
+
+  /// No description provided for @searchHubChipContent.
+  ///
+  /// In id, this message translates to:
+  /// **'Konten'**
+  String get searchHubChipContent;
+
+  /// No description provided for @searchHubSectionHashtag.
+  ///
+  /// In id, this message translates to:
+  /// **'Hashtag'**
+  String get searchHubSectionHashtag;
+
+  /// No description provided for @searchHubSectionPeople.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang'**
+  String get searchHubSectionPeople;
+
+  /// No description provided for @searchHubSectionWord.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata'**
+  String get searchHubSectionWord;
+
+  /// No description provided for @searchHubSectionContent.
+  ///
+  /// In id, this message translates to:
+  /// **'Konten'**
+  String get searchHubSectionContent;
+
+  /// Judul daftar trending di empty hub (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang dibicarakan'**
+  String get searchHubTrendingTitle;
+
+  /// Empty hub saat belum ada snapshot trending (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada hal menarik yang dibahas warga'**
+  String get searchHubEmptyTrending;
+
+  /// Empty hasil pencarian hub (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ketemu. Coba kata lain.'**
+  String get searchHubEmptyResults;
+
+  /// Error hub pencarian / trending (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Pencarian gagal dimuat. Coba lagi sebentar.'**
+  String get searchHubError;
+
+  /// Tombol retry hub pencarian (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get searchHubRetry;
+
+  /// CTA ganti chip kind dari preview Semua (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat semua'**
+  String get searchHubSeeAll;
+
+  /// Subtitle item trending; count = recent_authors
+  ///
+  /// In id, this message translates to:
+  /// **'{count} warga baru-baru ini'**
+  String searchHubTrendingAuthors(int count);
+
+  /// Judul fallback item content tanpa preview (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Konten'**
+  String get searchHubContentFallback;
+
   /// Tooltip tombol pegman di peta wilayah
   ///
   /// In id, this message translates to:

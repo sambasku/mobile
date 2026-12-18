@@ -15884,6 +15884,57 @@
   "@searchHeaderSemantics": {
     "description": "Semantics tombol cari di header beranda (#518)"
   },
+  "searchHubHint": "Cari tag, orang, kata, atau konten",
+  "@searchHubHint": {
+    "description": "Hint field hub pencarian (#518)"
+  },
+  "searchHubChipAll": "Semua",
+  "searchHubChipHashtag": "Hashtag",
+  "searchHubChipPeople": "Orang",
+  "searchHubChipWord": "Kata",
+  "searchHubChipContent": "Konten",
+  "searchHubSectionHashtag": "Hashtag",
+  "searchHubSectionPeople": "Orang",
+  "searchHubSectionWord": "Kata",
+  "searchHubSectionContent": "Konten",
+  "searchHubTrendingTitle": "Sedang dibicarakan",
+  "@searchHubTrendingTitle": {
+    "description": "Judul daftar trending di empty hub (#518)"
+  },
+  "searchHubEmptyTrending": "Belum ada hal menarik yang dibahas warga",
+  "@searchHubEmptyTrending": {
+    "description": "Empty hub saat belum ada snapshot trending (#518)"
+  },
+  "searchHubEmptyResults": "Tidak ketemu. Coba kata lain.",
+  "@searchHubEmptyResults": {
+    "description": "Empty hasil pencarian hub (#518)"
+  },
+  "searchHubError": "Pencarian gagal dimuat. Coba lagi sebentar.",
+  "@searchHubError": {
+    "description": "Error hub pencarian / trending (#518)"
+  },
+  "searchHubRetry": "Coba lagi",
+  "@searchHubRetry": {
+    "description": "Tombol retry hub pencarian (#518)"
+  },
+  "searchHubSeeAll": "Lihat semua",
+  "@searchHubSeeAll": {
+    "description": "CTA ganti chip kind dari preview Semua (#518)"
+  },
+  "searchHubTrendingAuthors": "{count} warga baru-baru ini",
+  "@searchHubTrendingAuthors": {
+    "description": "Subtitle item trending; count = recent_authors",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "searchHubContentFallback": "Konten",
+  "@searchHubContentFallback": {
+    "description": "Judul fallback item content tanpa preview (#518)"
+  },
   "exploreStreetViewTooltip": "Seret ke peta untuk Street View",
   "@exploreStreetViewTooltip": {
     "description": "Tooltip tombol pegman di peta wilayah"

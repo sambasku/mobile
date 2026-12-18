@@ -176,6 +176,15 @@ static const localeChosen = 'locale_chosen';
   /// Timeline hashtag dibuka (#508).
   static const hashtagOpen = 'hashtag_open';
 
+  /// Hub pencarian dibuka (#518).
+  static const searchHubOpen = 'search_hub_open';
+
+  /// Tap hashtag trending di empty hub (#518).
+  static const hashtagTrendingTap = 'hashtag_trending_tap';
+
+  /// Tap hasil hub pencarian (#518).
+  static const searchHubResultTap = 'search_hub_result_tap';
+
   static const encyclopediaOpen = 'encyclopedia_open';
   static const encyclopediaListOpen = 'encyclopedia_list_open';
   static const encyclopediaContributeOpen = 'encyclopedia_contribute_open';
@@ -820,6 +829,14 @@ class AnalyticsService {
 
   Future<void> logHashtagOpen({required String tag}) =>
       log(AnalyticsEvents.hashtagOpen, params: {'tag': tag});
+
+  Future<void> logSearchHubOpen() => log(AnalyticsEvents.searchHubOpen);
+
+  Future<void> logHashtagTrendingTap({required String tag}) =>
+      log(AnalyticsEvents.hashtagTrendingTap, params: {'tag': tag});
+
+  Future<void> logSearchHubResultTap({required String kind}) =>
+      log(AnalyticsEvents.searchHubResultTap, params: {'kind': kind});
 
   Future<void> logTuturAdatListOpen() => log(AnalyticsEvents.tuturAdatListOpen);
 

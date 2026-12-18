@@ -18599,6 +18599,67 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchHeaderSemantics => 'Cari';
 
   @override
+  String get searchHubHint => 'Cari tag, orang, kata, atau konten';
+
+  @override
+  String get searchHubChipAll => 'Semua';
+
+  @override
+  String get searchHubChipHashtag => 'Hashtag';
+
+  @override
+  String get searchHubChipPeople => 'Orang';
+
+  @override
+  String get searchHubChipWord => 'Kata';
+
+  @override
+  String get searchHubChipContent => 'Konten';
+
+  @override
+  String get searchHubSectionHashtag => 'Hashtag';
+
+  @override
+  String get searchHubSectionPeople => 'Orang';
+
+  @override
+  String get searchHubSectionWord => 'Kata';
+
+  @override
+  String get searchHubSectionContent => 'Konten';
+
+  @override
+  String get searchHubTrendingTitle => 'Sedang dibicarakan';
+
+  @override
+  String get searchHubEmptyTrending =>
+      'Belum ada hal menarik yang dibahas warga';
+
+  @override
+  String get searchHubEmptyResults => 'Tidak ketemu. Coba kata lain.';
+
+  @override
+  String get searchHubError => 'Pencarian gagal dimuat. Coba lagi sebentar.';
+
+  @override
+  String get searchHubRetry => 'Coba lagi';
+
+  @override
+  String get searchHubSeeAll => 'Lihat semua';
+
+  @override
+  String searchHubTrendingAuthors(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString warga baru-baru ini';
+  }
+
+  @override
+  String get searchHubContentFallback => 'Konten';
+
+  @override
   String get exploreStreetViewTooltip => 'Seret ke peta untuk Street View';
 
   @override
@@ -37207,6 +37268,67 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get searchHeaderSemantics => 'Cari';
+
+  @override
+  String get searchHubHint => 'Cari tag, orang, kata, atau konten';
+
+  @override
+  String get searchHubChipAll => 'Semua';
+
+  @override
+  String get searchHubChipHashtag => 'Hashtag';
+
+  @override
+  String get searchHubChipPeople => 'Orang';
+
+  @override
+  String get searchHubChipWord => 'Kata';
+
+  @override
+  String get searchHubChipContent => 'Konten';
+
+  @override
+  String get searchHubSectionHashtag => 'Hashtag';
+
+  @override
+  String get searchHubSectionPeople => 'Orang';
+
+  @override
+  String get searchHubSectionWord => 'Kata';
+
+  @override
+  String get searchHubSectionContent => 'Konten';
+
+  @override
+  String get searchHubTrendingTitle => 'Sedang dibicarakan';
+
+  @override
+  String get searchHubEmptyTrending =>
+      'Belum ada hal menarik yang dibahas warga';
+
+  @override
+  String get searchHubEmptyResults => 'Tidak ketemu. Coba kata lain.';
+
+  @override
+  String get searchHubError => 'Pencarian gagal dimuat. Coba lagi sebentar.';
+
+  @override
+  String get searchHubRetry => 'Coba lagi';
+
+  @override
+  String get searchHubSeeAll => 'Lihat semua';
+
+  @override
+  String searchHubTrendingAuthors(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString warga baru-baru ini';
+  }
+
+  @override
+  String get searchHubContentFallback => 'Konten';
 
   @override
   String get exploreStreetViewTooltip => 'Seret ke peta untuk Street View';
