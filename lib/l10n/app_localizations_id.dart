@@ -18837,6 +18837,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini';
 
   @override
+  String get bekesahLoginRequired =>
+      'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti';
+
+  @override
   String get bekesahComposeCta => 'Kirim';
 
   @override
@@ -37740,6 +37744,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bekesahEmptyFollowing =>
       'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini';
+
+  @override
+  String get bekesahLoginRequired =>
+      'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti';
 
   @override
   String get bekesahComposeCta => 'Kirim';

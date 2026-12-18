@@ -32949,6 +32949,12 @@ abstract class AppLocalizations {
   /// **'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini'**
   String get bekesahEmptyFollowing;
 
+  /// CTA tamu pada chip Bekesah di beranda
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti'**
+  String get bekesahLoginRequired;
+
   /// No description provided for @bekesahComposeCta.
   ///
   /// In id, this message translates to:

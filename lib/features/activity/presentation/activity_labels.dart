@@ -19,6 +19,7 @@ String homeFeedChipLabel(AppLocalizations l10n, HomeFeedChip chip) =>
       HomeFeedChip.all => l10n.feedCategoryAll,
       HomeFeedChip.forYou => l10n.feedCategoryForYou,
       HomeFeedChip.hashtagTrending => l10n.feedCategoryTrending,
+      HomeFeedChip.bekesah => l10n.bekesahTitle,
       HomeFeedChip.announcement => l10n.feedCategoryAnnouncement,
     };
 

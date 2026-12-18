@@ -10625,6 +10625,10 @@
   "@bekesahEmptyFollowing": {
     "description": "Empty state feed Bekesah saat daftar following kosong"
   },
+  "bekesahLoginRequired": "Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti",
+  "@bekesahLoginRequired": {
+    "description": "CTA tamu pada chip Bekesah di beranda"
+  },
   "bekesahComposeCta": "Kirim",
   "bekesahSending": "Mengirim...",
   "bekesahComposeHint": "Tulis di sini. Pakai #tag dan **tebal**.",

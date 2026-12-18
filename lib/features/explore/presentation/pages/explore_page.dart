@@ -14,7 +14,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/notification_header_action.dart';
 import '../../../../core/widgets/shell_orientation.dart';
-import '../../../bekesah/bekesah_router.dart';
 import '../../../encyclopedia/encyclopedia_router.dart';
 import '../../../report_bug/report_bug_router.dart';
 import '../../domain/explore_category.dart';
@@ -49,12 +48,6 @@ class ExplorePage extends HookConsumerWidget {
       context.push(EncyclopediaRouter.list.path);
       return;
     }
-    // Bekesah: feed following (auth gate di app_router).
-    if (cat.id == 'bekesah') {
-      context.push(BekesahRouter.feed.path);
-      return;
-    }
-
     context.push(ExploreRouter.category.path.replaceFirst(':id', cat.id));
   }
 
