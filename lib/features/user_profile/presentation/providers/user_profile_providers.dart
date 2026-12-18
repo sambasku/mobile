@@ -30,12 +30,14 @@ Future<PublicActivityCategoryState> publicActivityByKind(
   Ref ref,
   String username,
   String kind, {
+  String? exploreType,
   String? cursor,
 }) async {
   const limit = 20;
   final result = await ref.watch(getPublicActivityUseCaseProvider)(
     username,
     kind: kind,
+    exploreType: exploreType,
     limit: limit,
     cursor: cursor,
   );

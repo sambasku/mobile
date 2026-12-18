@@ -20,15 +20,16 @@ import '../../../review/presentation/providers/review_suggestions_providers.dart
 import '../../../notification/presentation/providers/notification_providers.dart';
 import '../../../settings/settings_router.dart';
 import '../../../jinye/data/jinye_providers.dart';
-import '../../../jinye/jinye_router.dart';
 import '../../../bekesah/bekesah_router.dart';
 import '../../../user_profile/presentation/providers/user_profile_providers.dart';
+import '../../../user_profile/presentation/widgets/profile_activity_section.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../../achievement/presentation/providers/achievement_providers.dart';
 import '../../../bejelujor/data/bejelujor_providers.dart';
 import '../../../bejelujor/presentation/widgets/bejelujor_logout_pending_sheet.dart';
 import '../../../../core/network/failover/api_host_resolver.dart';
 import '../../../../core/widgets/app_version_label.dart';
+import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/notification_header_action.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -36,7 +37,6 @@ import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/utils/profile_border_asset.dart';
 import '../../../../shared/widgets/profile_identity_header.dart';
-import '../../../../shared/widgets/profile_leveling_chip.dart';
 import '../widgets/allow_notification_shortcut.dart';
 import '../widgets/api_host_tile.dart';
 
@@ -320,10 +320,12 @@ class ProfilePage extends HookConsumerWidget {
         loading: () => const ProfileIdentityHeaderSkeleton(
           variant: ProfileHeaderVariant.hero,
           horizontalPadding: 12,
+          insetRounded: true,
         ),
         error: (_, _) => const ProfileIdentityHeaderSkeleton(
           variant: ProfileHeaderVariant.hero,
           horizontalPadding: 12,
+          insetRounded: true,
         ),
         data: (state) => Row(
           children: [
@@ -342,8 +344,9 @@ class ProfilePage extends HookConsumerWidget {
                       ),
                       child: ProfileHeroShell(
                         title: _displayNameOf(state, l10n.profileDefaultName),
-                        coverHeight: ProfileIdentityHeader.coverHeightOf(
-                          ProfileHeaderVariant.hero,
+                        coverBleedsUnderStatusBar: false,
+                        compactActions: true,
+                        coverHeight: ProfileIdentityHeader.insetCoverHeightOf(
                           constraints.maxWidth,
                         ),
                         scrollView: RefreshIndicator(
@@ -352,10 +355,22 @@ class ProfilePage extends HookConsumerWidget {
                               media.padding.top +
                               ProfileHeroShell.barHeight +
                               8,
-                          child: SingleChildScrollView(
+                          child: CustomScrollView(
                             controller: scroll,
                             physics: const AlwaysScrollableScrollPhysics(),
-                            child: _IdentitySection(status: state),
+                            slivers: [
+                              SliverPersistentHeader(
+                                pinned: true,
+                                delegate: ProfileBarClearanceHeader(
+                                  height:
+                                      media.padding.top +
+                                      ProfileHeroShell.barHeight,
+                                ),
+                              ),
+                              SliverToBoxAdapter(
+                                child: _IdentitySection(status: state),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -366,8 +381,6 @@ class ProfilePage extends HookConsumerWidget {
             ),
             Expanded(
               flex: 4,
-              // SafeArea atas: tab Profil tidak diberi inset atas oleh shell
-              // (cover full-bleed), jadi panel menu menanganinya sendiri.
               child: SafeArea(
                 left: false,
                 right: false,
@@ -384,17 +397,18 @@ class ProfilePage extends HookConsumerWidget {
       );
     }
 
-    // Cover full-bleed + bar aksi melayang: tombol tidak lagi di FHeader
-    // terpisah supaya cover bisa tembus ke belakang status bar.
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+
+    // Cover inset (pola list/komunitas): bar di atas bg, cover rounded.
     return ProfileHeroShell(
-      // Judul baru terbaca saat cover tergulir habis.
       title: _displayNameOf(authStatus.value, l10n.profileDefaultName),
-      coverHeight: ProfileIdentityHeader.coverHeightOf(
-        ProfileHeaderVariant.hero,
-        MediaQuery.sizeOf(context).width,
-      ),
-      // Widget lonceng sama persis tab lain (FHeaderAction + inset 24).
-      // Landscape: lonceng ada di header sidebar shell.
+      // Tab root: wordmark seperti Home/Explore. Landscape: logo di sidebar.
+      titleWidget: isLandscapeOf(context) ? null : const BrandWordmark(),
+      coverBleedsUnderStatusBar: false,
+      compactActions: true,
+      coverHeight: ProfileIdentityHeader.insetCoverHeightOf(screenWidth),
       headerTrailing: isLandscapeOf(context)
           ? null
           : const NotificationHeaderAction(),
@@ -402,38 +416,36 @@ class ProfilePage extends HookConsumerWidget {
         loading: () => const ProfileIdentityHeaderSkeleton(
           variant: ProfileHeaderVariant.hero,
           horizontalPadding: 12,
+          insetRounded: true,
         ),
         error: (_, _) => const ProfileIdentityHeaderSkeleton(
           variant: ProfileHeaderVariant.hero,
           horizontalPadding: 12,
+          insetRounded: true,
         ),
         data: (state) => RefreshIndicator(
           onRefresh: refreshAll,
-          // Spinner mulai di bawah bar melayang, bukan di baliknya.
-          displacement:
-              MediaQuery.paddingOf(context).top +
-              ProfileHeroShell.barHeight +
-              8,
-          // SingleChildScrollView, bukan ListView: halaman ini isinya
-          // pendek dan statis. Di ListView lazy, header identitas
-          // di-dispose saat keluar cacheExtent - provider autoDispose
-          // (profil, lencana, bingkai) ikut mati dan fetch API terulang
-          // tiap balik scroll. Kolom + scroll view = semua anak tetap
-          // mounted, nol refetch.
-          child: SingleChildScrollView(
+          displacement: barOffset + 8,
+          child: CustomScrollView(
             controller: scroll,
             physics: const AlwaysScrollableScrollPhysics(),
-            child: Column(
-              children: [
-                _IdentitySection(status: state),
-                Padding(
-                  // Gutter 12 dulu dipasang router; sekarang di sini supaya
-                  // cover bisa full-bleed.
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-                  child: menuOf(state),
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: ProfileBarClearanceHeader(height: barOffset),
+              ),
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    _IdentitySection(status: state),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+                      child: menuOf(state),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -528,9 +540,8 @@ class _IdentitySection extends ConsumerWidget {
       children: [
         ProfileIdentityHeader(
           variant: ProfileHeaderVariant.hero,
+          insetRounded: true,
           coverUrl: tabCoverUrl,
-          // Cover full-bleed (tanpa gutter); konten identitas di dalamnya
-          // tetap punya gutter 12 supaya sejajar menu di bawahnya.
           horizontalPadding: 12,
           displayName: displayName,
           avatarUrl: status.avatarUrl,
@@ -541,75 +552,10 @@ class _IdentitySection extends ConsumerWidget {
           isSponsor: profile?.isSponsor ?? false,
           sponsorTier: profile?.sponsorTier,
           displayedRoleBadge: profile?.displayedRoleBadge,
-          leveling: profile?.leveling == null
-              ? null
-              : ProfileLevelingChip(
-                  leveling: profile!.leveling!,
-                  username: isAuth ? username : null,
-                ),
           onAvatarTap: isAuth ? openPublicProfile : null,
           onNameTap: isAuth ? openPublicProfile : null,
-          footer: isAuth
-              ? _JinyeComposeQuoteCta(
-                  onPress: () => context.push(JinyeRouter.create.path),
-                )
-              : null,
         ),
       ],
-    );
-  }
-}
-
-/// CTA buat Jinye di tab Profil: tampilan quote (garis kiri + italic).
-class _JinyeComposeQuoteCta extends StatelessWidget {
-  const _JinyeComposeQuoteCta({required this.onPress});
-
-  final VoidCallback onPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final l10n = AppLocalizations.of(context);
-    return FTappable(
-      onPress: onPress,
-      child: Semantics(
-        button: true,
-        label: l10n.jinyeCreateTitle,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: theme.colors.secondary,
-            borderRadius: BorderRadius.circular(8),
-            border: Border(
-              left: BorderSide(color: theme.colors.primary, width: 3),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-            child: Row(
-              children: [
-                Icon(FLucideIcons.quote, size: 16, color: theme.colors.primary),
-                const Gap(10),
-                Expanded(
-                  child: Text(
-                    l10n.profileJinyeComposeQuote,
-                    style: theme.typography.body.sm.copyWith(
-                      fontStyle: FontStyle.italic,
-                      color: theme.colors.mutedForeground,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-                const Gap(8),
-                Icon(
-                  FLucideIcons.chevronRight,
-                  size: 16,
-                  color: theme.colors.mutedForeground,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

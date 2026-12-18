@@ -243,9 +243,25 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
       );
     }
     if (widget.titleWidget != null) {
+      // Sama FHeader root: BETA di BrandWordmark mewarisi titleTextStyle
+      // (display.xl2). Tanpa ini font BETA beda dari tab Home/Explore.
+      final headerStyle = theme.headerStyles.resolve({
+        FHeaderVariant.root,
+        context.platformVariant,
+      });
       return Align(
         alignment: Alignment.centerLeft,
-        child: widget.titleWidget!,
+        child: DefaultTextStyle.merge(
+          overflow: TextOverflow.ellipsis,
+          maxLines: 1,
+          softWrap: false,
+          style: headerStyle.titleTextStyle,
+          textHeightBehavior: const TextHeightBehavior(
+            applyHeightToFirstAscent: false,
+            applyHeightToLastDescent: false,
+          ),
+          child: widget.titleWidget!,
+        ),
       );
     }
     // Selalu Opacity (bukan swap shrink): ganti widget di t==0

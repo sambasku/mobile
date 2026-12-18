@@ -2607,6 +2607,12 @@ abstract class AppLocalizations {
   /// **'Yang mendukung operasional SambasKu.'**
   String get aboutSponsorsHeroSubtitle;
 
+  /// Label aksesibilitas cover hero halaman Sponsor
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi sponsor dan mitra SambasKu'**
+  String get aboutSponsorsHeroSemantics;
+
   /// Empty state daftar sponsor kosong
   ///
   /// In id, this message translates to:
@@ -2648,6 +2654,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Orang-orang yang merawat SambasKu.'**
   String get aboutTeamHeroSubtitle;
+
+  /// Label aksesibilitas cover hero halaman Tim Kami
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi tim yang merawat SambasKu'**
+  String get aboutTeamHeroSemantics;
 
   /// Judul daftar users.is_team di tab Tim Kami
   ///
@@ -11527,23 +11539,95 @@ abstract class AppLocalizations {
   /// **'Semua'**
   String get profileActivityFilterAll;
 
-  /// Chip filter aktivitas profil publik: perbaikan
+  /// Chip filter aktivitas profil publik: Bekesah
   ///
   /// In id, this message translates to:
-  /// **'Perbaikan'**
-  String get profileActivityFilterCorrection;
+  /// **'Bekesah'**
+  String get profileActivityFilterBekesah;
 
-  /// Chip filter aktivitas profil publik: komentar
+  /// Chip filter aktivitas profil publik: kamus
   ///
   /// In id, this message translates to:
-  /// **'Komentar'**
-  String get profileActivityFilterComment;
+  /// **'Kamus'**
+  String get profileActivityFilterKamus;
 
-  /// Chip filter aktivitas profil publik: Jinye
+  /// Chip filter aktivitas profil publik: eksplorasi
   ///
   /// In id, this message translates to:
-  /// **'Jinye'**
-  String get profileActivityFilterJinye;
+  /// **'Eksplorasi'**
+  String get profileActivityFilterExplore;
+
+  /// Sub-chip eksplorasi profil: tanpa filter tipe
+  ///
+  /// In id, this message translates to:
+  /// **'Semua eksplorasi'**
+  String get profileExploreSubtypeAll;
+
+  /// No description provided for @profileExploreSubtypePlace.
+  ///
+  /// In id, this message translates to:
+  /// **'Wisata'**
+  String get profileExploreSubtypePlace;
+
+  /// No description provided for @profileExploreSubtypeUsaha.
+  ///
+  /// In id, this message translates to:
+  /// **'Usaha'**
+  String get profileExploreSubtypeUsaha;
+
+  /// No description provided for @profileExploreSubtypeCuisine.
+  ///
+  /// In id, this message translates to:
+  /// **'Kuliner'**
+  String get profileExploreSubtypeCuisine;
+
+  /// No description provided for @profileExploreSubtypeEvent.
+  ///
+  /// In id, this message translates to:
+  /// **'Acara'**
+  String get profileExploreSubtypeEvent;
+
+  /// No description provided for @profileExploreSubtypeKarya.
+  ///
+  /// In id, this message translates to:
+  /// **'Karya'**
+  String get profileExploreSubtypeKarya;
+
+  /// No description provided for @profileExploreSubtypeArticle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ensiklopedia'**
+  String get profileExploreSubtypeArticle;
+
+  /// No description provided for @profileExploreSubtypeTuturAdat.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutur adat'**
+  String get profileExploreSubtypeTuturAdat;
+
+  /// No description provided for @profileExploreSubtypeCommunity.
+  ///
+  /// In id, this message translates to:
+  /// **'Komunitas'**
+  String get profileExploreSubtypeCommunity;
+
+  /// No description provided for @profileExploreSubtypePantun.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantun'**
+  String get profileExploreSubtypePantun;
+
+  /// No description provided for @profileExploreSubtypeLayanan.
+  ///
+  /// In id, this message translates to:
+  /// **'Layanan'**
+  String get profileExploreSubtypeLayanan;
+
+  /// No description provided for @profileExploreSubtypeBejelujor.
+  ///
+  /// In id, this message translates to:
+  /// **'Bejelujor'**
+  String get profileExploreSubtypeBejelujor;
 
   /// Kondisi kosong aktivitas profil publik
   ///
@@ -31749,6 +31833,12 @@ abstract class AppLocalizations {
   /// **'Laporkan'**
   String get contentReportAction;
 
+  /// Tooltip menu titik vertikal di profil publik
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan, blokir, dan lainnya'**
+  String get profileSafetyMenuSemantics;
+
   /// Judul sheet konfirmasi blokir
   ///
   /// In id, this message translates to:
@@ -33056,6 +33146,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Opsional, mis. nama pasar'**
   String get bekesahLocationLabelHint;
+
+  /// Aksi sheet: buka ulang picker pin lokasi Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah pin'**
+  String get bekesahLocationChangePin;
+
+  /// Aksi sheet: edit nama tempat opsional Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Edit label'**
+  String get bekesahLocationEditLabel;
+
+  /// Aksi sheet: hapus pin lokasi dari draft Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus pin'**
+  String get bekesahLocationRemovePin;
 
   /// No description provided for @bekesahHasImage.
   ///

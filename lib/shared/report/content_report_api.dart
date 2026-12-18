@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/l10n.dart';
 import '../../core/network/network_providers.dart';
+import '../../features/report_bug/domain/bug_report_models.dart';
 
 /// Target `POST /api/v1/content-reports` (bukan jinye/pantun/word khusus).
 abstract final class ContentReportTargetType {
@@ -32,11 +33,24 @@ class ContentReportApi {
   final Dio _dio;
   static const _base = '/api/v1/content-reports';
 
+  Future<UploadCredentials> getUploadToken() async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '$_base/upload-token',
+      queryParameters: {'folder': '/content-reports'},
+    );
+    final data = res.data?['data'];
+    if (data is! Map<String, dynamic>) {
+      throw const ContentReportFailure('Kredensial upload tidak lengkap');
+    }
+    return UploadCredentials.fromJson(data);
+  }
+
   Future<void> submit({
     required String targetType,
     required String targetId,
     required String reasonCode,
     String? note,
+    List<BugReportImageRef> evidenceImages = const [],
   }) async {
     try {
       await _dio.post<Map<String, dynamic>>(
@@ -46,6 +60,8 @@ class ContentReportApi {
           'target_id': targetId,
           'reason_code': reasonCode,
           'note': ?note,
+          if (evidenceImages.isNotEmpty)
+            'evidence_images': evidenceImages.map((e) => e.toJson()).toList(),
         },
       );
     } on DioException catch (e) {

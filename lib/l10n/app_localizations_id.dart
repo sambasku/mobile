@@ -1442,6 +1442,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Yang mendukung operasional SambasKu.';
 
   @override
+  String get aboutSponsorsHeroSemantics =>
+      'Ilustrasi sponsor dan mitra SambasKu';
+
+  @override
   String get aboutSponsorsEmptyTitle => 'Belum ada sponsor untuk saat ini';
 
   @override
@@ -1463,6 +1467,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aboutTeamHeroSubtitle => 'Orang-orang yang merawat SambasKu.';
+
+  @override
+  String get aboutTeamHeroSemantics => 'Ilustrasi tim yang merawat SambasKu';
 
   @override
   String get aboutTeamCoreTitle => 'Inti Tim';
@@ -6563,13 +6570,49 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileActivityFilterAll => 'Semua';
 
   @override
-  String get profileActivityFilterCorrection => 'Perbaikan';
+  String get profileActivityFilterBekesah => 'Bekesah';
 
   @override
-  String get profileActivityFilterComment => 'Komentar';
+  String get profileActivityFilterKamus => 'Kamus';
 
   @override
-  String get profileActivityFilterJinye => 'Jinye';
+  String get profileActivityFilterExplore => 'Eksplorasi';
+
+  @override
+  String get profileExploreSubtypeAll => 'Semua eksplorasi';
+
+  @override
+  String get profileExploreSubtypePlace => 'Wisata';
+
+  @override
+  String get profileExploreSubtypeUsaha => 'Usaha';
+
+  @override
+  String get profileExploreSubtypeCuisine => 'Kuliner';
+
+  @override
+  String get profileExploreSubtypeEvent => 'Acara';
+
+  @override
+  String get profileExploreSubtypeKarya => 'Karya';
+
+  @override
+  String get profileExploreSubtypeArticle => 'Ensiklopedia';
+
+  @override
+  String get profileExploreSubtypeTuturAdat => 'Tutur adat';
+
+  @override
+  String get profileExploreSubtypeCommunity => 'Komunitas';
+
+  @override
+  String get profileExploreSubtypePantun => 'Pantun';
+
+  @override
+  String get profileExploreSubtypeLayanan => 'Layanan';
+
+  @override
+  String get profileExploreSubtypeBejelujor => 'Bejelujor';
 
   @override
   String get profileActivityEmpty => 'Belum ada aktivitas publik.';
@@ -18170,6 +18213,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get contentReportAction => 'Laporkan';
 
   @override
+  String get profileSafetyMenuSemantics => 'Laporkan, blokir, dan lainnya';
+
+  @override
   String get userBlockConfirmTitle => 'Blokir pengguna?';
 
   @override
@@ -20480,6 +20526,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Yang mendukung operasional SambasKu.';
 
   @override
+  String get aboutSponsorsHeroSemantics =>
+      'Ilustrasi sponsor dan mitra SambasKu';
+
+  @override
   String get aboutSponsorsEmptyTitle => 'Belum ada sponsor untuk saat ini';
 
   @override
@@ -20501,6 +20551,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get aboutTeamHeroSubtitle => 'Orang-orang yang merawat SambasKu.';
+
+  @override
+  String get aboutTeamHeroSemantics => 'Ilustrasi tim yang merawat SambasKu';
 
   @override
   String get aboutTeamCoreTitle => 'Inti Tim';
@@ -25517,13 +25570,49 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get profileActivityFilterAll => 'Semua';
 
   @override
-  String get profileActivityFilterCorrection => 'Perbaikan';
+  String get profileActivityFilterBekesah => 'Bekesah';
 
   @override
-  String get profileActivityFilterComment => 'Komentar';
+  String get profileActivityFilterKamus => 'Kamus';
 
   @override
-  String get profileActivityFilterJinye => 'Jinye';
+  String get profileActivityFilterExplore => 'Eksplorasi';
+
+  @override
+  String get profileExploreSubtypeAll => 'Semua eksplorasi';
+
+  @override
+  String get profileExploreSubtypePlace => 'Wisata';
+
+  @override
+  String get profileExploreSubtypeUsaha => 'Usaha';
+
+  @override
+  String get profileExploreSubtypeCuisine => 'Kuliner';
+
+  @override
+  String get profileExploreSubtypeEvent => 'Acara';
+
+  @override
+  String get profileExploreSubtypeKarya => 'Karya';
+
+  @override
+  String get profileExploreSubtypeArticle => 'Ensiklopedia';
+
+  @override
+  String get profileExploreSubtypeTuturAdat => 'Tutur adat';
+
+  @override
+  String get profileExploreSubtypeCommunity => 'Komunitas';
+
+  @override
+  String get profileExploreSubtypePantun => 'Pantun';
+
+  @override
+  String get profileExploreSubtypeLayanan => 'Layanan';
+
+  @override
+  String get profileExploreSubtypeBejelujor => 'Bejelujor';
 
   @override
   String get profileActivityEmpty => 'Belum ada aktivitas publik.';
@@ -37122,6 +37211,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get contentReportAction => 'Laporkan';
+
+  @override
+  String get profileSafetyMenuSemantics => 'Laporkan, blokir, dan lainnya';
 
   @override
   String get userBlockConfirmTitle => 'Blokir pengguna?';

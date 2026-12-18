@@ -9,6 +9,7 @@ class SmallButton extends StatelessWidget {
     required this.onPress,
     this.variant = FButtonVariant.outline,
     this.prefixIcon,
+    this.expand = false,
   });
 
   final String label;
@@ -16,14 +17,19 @@ class SmallButton extends StatelessWidget {
   final FButtonVariant variant;
   final IconData? prefixIcon;
 
+  /// Lebar penuh parent (mis. satu baris dua tombol di profil).
+  final bool expand;
+
   @override
   Widget build(BuildContext context) {
-    return FButton(
+    final button = FButton(
       variant: variant,
       size: FButtonSizeVariant.xs,
       onPress: onPress,
       prefix: prefixIcon == null ? null : Icon(prefixIcon),
-      child: Text(label),
+      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
+    if (!expand) return button;
+    return SizedBox(width: double.infinity, child: button);
   }
 }

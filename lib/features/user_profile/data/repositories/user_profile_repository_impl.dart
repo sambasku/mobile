@@ -46,6 +46,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   getActivity(
     String username, {
     String? kind,
+    String? exploreType,
     int? limit,
     String? cursor,
   }) async {
@@ -53,6 +54,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       final response = await _remoteDatasource.getActivity(
         username,
         kind: kind,
+        exploreType: exploreType,
         limit: limit,
         cursor: cursor,
       );

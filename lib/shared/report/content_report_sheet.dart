@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/services/analytics_service.dart';
 import '../../features/auth/presentation/providers/auth_status_providers.dart';
+import '../../features/report_bug/domain/bug_report_models.dart';
 import '../../l10n/app_localizations.dart';
+import '../widgets/attachment_images_field.dart';
 import 'content_report_api.dart';
+import 'content_report_evidence_upload_service.dart';
 
 /// Alasan laporan UGC generik. `reason_code` = kontrak content-reports.
 List<(String, String)> contentReportReasons(AppLocalizations l10n) => [
@@ -85,6 +91,9 @@ class _ContentReportSheetState extends ConsumerState<_ContentReportSheet> {
   String _reason = 'inappropriate';
   final _note = TextEditingController();
   bool _sending = false;
+  List<AttachmentImageSlot> _images = const [];
+  bool get _isUserReport =>
+      widget.targetType == ContentReportTargetType.user;
 
   @override
   void dispose() {
@@ -100,6 +109,18 @@ class _ContentReportSheetState extends ConsumerState<_ContentReportSheet> {
       return;
     }
 
+    if (_isUserReport && _images.any((s) => s.uploading)) {
+      showFToast(
+        context: context,
+        title: Text(l10n.reportBugWaitUpload),
+      );
+      return;
+    }
+
+    final ready = _isUserReport
+        ? _images.where((s) => s.isReady).toList(growable: false)
+        : const <AttachmentImageSlot>[];
+
     setState(() => _sending = true);
     try {
       await ref.read(contentReportApiProvider).submit(
@@ -107,8 +128,22 @@ class _ContentReportSheetState extends ConsumerState<_ContentReportSheet> {
             targetId: widget.targetId,
             reasonCode: _reason,
             note: note.isEmpty ? null : note,
+            evidenceImages: [
+              for (final slot in ready)
+                if (slot.uploaded != null)
+                  BugReportImageRef(
+                    url: slot.uploaded!.url,
+                    providerFileId: slot.uploaded!.providerFileId,
+                  ),
+            ],
           );
       if (!mounted) return;
+      unawaited(
+        AnalyticsService.instance.logContentReportSubmit(
+          targetType: widget.targetType,
+          hasEvidence: ready.isNotEmpty,
+        ),
+      );
       Navigator.of(context).pop(true);
     } on ContentReportFailure catch (error) {
       if (!mounted) return;
@@ -179,6 +214,26 @@ class _ContentReportSheetState extends ConsumerState<_ContentReportSheet> {
                   : l10n.reportNoteLabelOptional,
             ),
           ),
+          if (_isUserReport) ...[
+            const Gap(8),
+            Text(
+              l10n.reportBugAttachmentsLabel,
+              style: theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const Gap(8),
+            AttachmentImagesField(
+              busy: _sending,
+              maxImages: 3,
+              maxSizeMb: 5,
+              images: _images,
+              onChanged: (next) => setState(() => _images = next),
+              upload: (file, {required isPrimary}) => ref
+                  .read(contentReportEvidenceUploadServiceProvider)
+                  .upload(file, isPrimary: isPrimary),
+            ),
+          ],
           const Gap(8),
           FButton(
             onPress: _sending ? null : _submit,

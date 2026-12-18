@@ -543,11 +543,10 @@ class _HomeShell extends ConsumerWidget {
                 children: [
                   // Landscape: header halaman hilang (pindah ke sidebar), jadi
                   // konten sendiri yang jaga inset status bar / notch kanan /
-                  // gesture bar. Profil full-bleed (cover) urus inset atasnya.
+                  // gesture bar.
                   if (isLandscape)
                     SafeArea(
                       left: false,
-                      top: navigationShell.currentIndex != 4,
                       child: navigationShell,
                     )
                   else

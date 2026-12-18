@@ -32,12 +32,6 @@ class ExploreMapHero extends StatelessWidget {
     final height = CoverHero.heightOf(width);
     if (height <= 0) return const SizedBox.shrink();
 
-    final glassFill = isLight
-        ? Colors.white.withValues(alpha: 0.60)
-        : Colors.black.withValues(alpha: 0.42);
-    final glassBorder = isLight
-        ? Colors.white.withValues(alpha: 0.55)
-        : Colors.white.withValues(alpha: 0.14);
     final titleColor = isLight ? theme.colors.foreground : Colors.white;
     final subtitleColor = isLight
         ? theme.colors.foreground.withValues(alpha: 0.85)
@@ -69,53 +63,33 @@ class ExploreMapHero extends StatelessWidget {
                 right: 12,
                 bottom: 12,
                 child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: glassFill,
-                      border: Border.all(color: glassBorder),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ColoredBox(
-                            color: theme.colors.primary,
-                            child: const SizedBox(width: 4),
+                  child: CoverGlassBand(
+                    dense: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.exploreMapHeroTitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.sm.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: titleColor,
+                            height: 1.2,
                           ),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    l10n.exploreMapHeroTitle,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.typography.body.sm.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: titleColor,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                  const Gap(1),
-                                  Text(
-                                    l10n.exploreMapHeroBody,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.typography.body.xs2.copyWith(
-                                      color: subtitleColor,
-                                      height: 1.3,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                        ),
+                        const Gap(1),
+                        Text(
+                          l10n.exploreMapHeroBody,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.xs2.copyWith(
+                            color: subtitleColor,
+                            height: 1.3,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

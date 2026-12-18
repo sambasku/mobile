@@ -19,8 +19,8 @@ import '../../../../core/network/network_providers.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/report/content_report_api.dart';
 import '../../../../shared/report/content_report_sheet.dart';
+import '../../../../shared/report/content_report_api.dart';
 import '../../../../shared/report/user_block_sheet.dart';
 import '../../../../shared/utils/image_sheet_drawer.dart';
 import '../../../../shared/utils/photo_pick_constants.dart';
@@ -146,6 +146,7 @@ class PublicProfilePage extends HookConsumerWidget {
         isScrollControlled: true,
         builder: (sheetContext) {
           final sheetL10n = AppLocalizations.of(sheetContext);
+          final theme = sheetContext.theme;
           return SafeArea(
             top: false,
             child: Padding(
@@ -153,23 +154,39 @@ class PublicProfilePage extends HookConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  FTileGroup(
-                    children: [
-                      FTile(
-                        prefix: const Icon(FLucideIcons.flag, size: 18),
-                        title: Text(sheetL10n.contentReportAction),
-                        onPress: () => Navigator.pop(sheetContext, 'report'),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: theme.colors.border,
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      FTile(
-                        prefix: const Icon(FLucideIcons.ban, size: 18),
-                        title: Text(sheetL10n.userBlockAction),
-                        onPress: () => Navigator.pop(sheetContext, 'block'),
-                      ),
-                      FTile(
-                        title: Text(sheetL10n.commonCancel),
-                        onPress: () => Navigator.pop(sheetContext),
-                      ),
-                    ],
+                      child: const SizedBox(width: 36, height: 4),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    child: FTileGroup(
+                      children: [
+                        FTile(
+                          prefix: const Icon(FLucideIcons.flag, size: 18),
+                          title: Text(sheetL10n.contentReportAction),
+                          onPress: () =>
+                              Navigator.pop(sheetContext, 'report'),
+                        ),
+                        FTile(
+                          prefix: const Icon(FLucideIcons.ban, size: 18),
+                          title: Text(sheetL10n.userBlockAction),
+                          onPress: () => Navigator.pop(sheetContext, 'block'),
+                        ),
+                        FTile(
+                          prefix: const Icon(FLucideIcons.x, size: 18),
+                          title: Text(sheetL10n.commonCancel),
+                          onPress: () => Navigator.pop(sheetContext),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -185,7 +202,9 @@ class PublicProfilePage extends HookConsumerWidget {
           targetType: ContentReportTargetType.user,
           targetId: profile!.userId!,
         );
-      } else if (action == 'block') {
+        return;
+      }
+      if (action == 'block') {
         await blockUserFromUi(
           context,
           ref,
@@ -220,7 +239,7 @@ class PublicProfilePage extends HookConsumerWidget {
               me?.isAuth == true &&
               async.asData?.value.isFollowing == true)
             ProfileHeroAction(
-              icon: FLucideIcons.bell,
+              icon: FLucideIcons.bellCheck,
               tooltip: l10n.profileFollowNotifyAppBarSemantics,
               onPress: () {
                 final p = async.asData?.value;
@@ -231,7 +250,7 @@ class PublicProfilePage extends HookConsumerWidget {
           if (canModerateOther)
             ProfileHeroAction(
               icon: FLucideIcons.ellipsisVertical,
-              tooltip: l10n.contentReportAction,
+              tooltip: l10n.profileSafetyMenuSemantics,
               onPress: openSafetySheet,
             ),
         ],
@@ -304,6 +323,12 @@ class _ProfileBody extends HookConsumerWidget {
     );
     final uploadingAvatar = useState(false);
     final activityFilter = useState(ProfileActivityFilter.all);
+    final exploreSubtype = useState(ProfileExploreSubtype.all);
+    final showExploreSubtypes =
+        activityFilter.value == ProfileActivityFilter.explore;
+    final chipBlockHeight = profileActivityChipBlockHeight(
+      showExploreSubtypes: showExploreSubtypes,
+    );
     // #201: controller untuk tombol kembali ke atas (+ sync scroll).
     final scroll = useScrollController();
     // Chip pinned berhenti di bawah bar melayang (status bar + bar aksi),
@@ -386,6 +411,7 @@ class _ProfileBody extends HookConsumerWidget {
               pinned: true,
               delegate: ProfileActivityChipsHeader(
                 titleGap: 4,
+                chipBlockHeight: chipBlockHeight,
                 // body.sm + w700: sama dengan heading feed beranda; jangan
                 // body.md (line height 24) - titleHeight default 18 memotong.
                 title: Text(
@@ -395,13 +421,43 @@ class _ProfileBody extends HookConsumerWidget {
                     color: theme.colors.foreground,
                   ),
                 ),
-                child: ProfileActivityChips(
-                  selected: activityFilter.value,
-                  onChanged: (next) {
-                    if (next == activityFilter.value) return;
-                    HapticFeedback.selectionClick();
-                    activityFilter.value = next;
-                  },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ProfileActivityChips(
+                      selected: activityFilter.value,
+                      onChanged: (next) {
+                        if (next == activityFilter.value) return;
+                        HapticFeedback.selectionClick();
+                        activityFilter.value = next;
+                        if (next != ProfileActivityFilter.explore) {
+                          exploreSubtype.value = ProfileExploreSubtype.all;
+                        }
+                        unawaited(
+                          AnalyticsService.instance.logProfileActivityFilterTap(
+                            filter: next.name,
+                          ),
+                        );
+                      },
+                    ),
+                    if (showExploreSubtypes) ...[
+                      const Gap(ProfileExploreSubtype.gapBelowPrimary),
+                      ProfileExploreSubChips(
+                        selected: exploreSubtype.value,
+                        onChanged: (next) {
+                          if (next == exploreSubtype.value) return;
+                          HapticFeedback.selectionClick();
+                          exploreSubtype.value = next;
+                          unawaited(
+                            AnalyticsService.instance
+                                .logProfileExploreSubtypeTap(
+                              subtype: next.wireType ?? 'all',
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
@@ -413,6 +469,7 @@ class _ProfileBody extends HookConsumerWidget {
                   username: profile.username,
                   profile: profile,
                   filter: activityFilter.value,
+                  exploreSubtype: exploreSubtype.value,
                   activityAsync: activityAsync,
                   onRetry: onRetryActivity,
                   showCta: !isOwnProfile,

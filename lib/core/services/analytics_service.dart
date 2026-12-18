@@ -110,6 +110,7 @@ abstract final class AnalyticsEvents {
   static const reportWordSubmit = 'report_word_submit';
   static const imageViolenceReveal = 'image_violence_reveal';
   static const reportBugSubmit = 'report_bug_submit';
+  static const contentReportSubmit = 'content_report_submit';
   static const onboardingComplete = 'onboarding_complete';
   static const themeChange = 'theme_change';
   static const localeChosen = 'locale_chosen';
@@ -303,6 +304,12 @@ abstract final class AnalyticsEvents {
   static const discussionCreateSubmit = 'discussion_create_submit';
 
   static const userProfileOpen = 'user_profile_open';
+
+  /// #562: chip filter aktivitas profil publik (`filter`: all|bekesah|kamus|explore).
+  static const profileActivityFilterTap = 'profile_activity_filter_tap';
+
+  /// #562: sub-chip eksplorasi profil (`subtype`: wire explore_type).
+  static const profileExploreSubtypeTap = 'profile_explore_subtype_tap';
   static const userFollow = 'user_follow';
   static const userUnfollow = 'user_unfollow';
 
@@ -772,6 +779,18 @@ class AnalyticsService {
     params: {'target_type': targetType},
   );
 
+  Future<void> logContentReportSubmit({
+    required String targetType,
+    required bool hasEvidence,
+  }) =>
+      log(
+        AnalyticsEvents.contentReportSubmit,
+        params: {
+          'target_type': targetType,
+          'has_evidence': hasEvidence ? 1 : 0,
+        },
+      );
+
   Future<void> logVoiceJoin({required String room}) =>
       log(AnalyticsEvents.voiceJoin, params: {'room': room});
 
@@ -1178,6 +1197,16 @@ class AnalyticsService {
 
   Future<void> logUserProfileOpen({required String username}) =>
       log(AnalyticsEvents.userProfileOpen, params: {'username': username});
+
+  Future<void> logProfileActivityFilterTap({required String filter}) => log(
+    AnalyticsEvents.profileActivityFilterTap,
+    params: {'filter': filter},
+  );
+
+  Future<void> logProfileExploreSubtypeTap({required String subtype}) => log(
+    AnalyticsEvents.profileExploreSubtypeTap,
+    params: {'subtype': subtype},
+  );
 
   Future<void> logUserFollow({required String username}) =>
       log(AnalyticsEvents.userFollow, params: {'username': username});

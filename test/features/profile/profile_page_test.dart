@@ -24,7 +24,6 @@ import 'package:sambasku_mobile/features/notification/domain/entities/inbox_noti
 import 'package:sambasku_mobile/features/notification/domain/failures/notification_failure.dart';
 import 'package:sambasku_mobile/features/notification/domain/repositories/notification_repository.dart';
 import 'package:sambasku_mobile/core/widgets/shell_orientation.dart';
-import 'package:sambasku_mobile/features/jinye/jinye_router.dart';
 import 'package:sambasku_mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:sambasku_mobile/features/user_profile/domain/entities/public_profile.dart';
@@ -213,10 +212,6 @@ void main() {
           builder: (context, state) =>
               Text('profil publik ${state.pathParameters['username']}'),
         ),
-        GoRoute(
-          path: JinyeRouter.create.path,
-          builder: (context, state) => const Text('halaman buat jinye'),
-        ),
       ],
     );
     await tester.pumpWidget(
@@ -292,7 +287,8 @@ void main() {
         matching: find.text('budi'),
       );
       expect(name, findsOneWidget);
-      expect(find.text('budi'), findsOneWidget);
+      // Identitas + judul bar inset (cover tidak tembus status bar).
+      expect(find.text('budi'), findsNWidgets(2));
       expect(find.text('@budi'), findsNothing);
       expect(find.text('Bio percobaan'), findsNothing);
       expect(find.textContaining('usul kata'), findsNothing);
@@ -639,35 +635,4 @@ void main() {
     expect(find.text('Ping'), findsOneWidget);
   });
 
-  testWidgets('tamu - shortcut buat Jinye tidak tampil', (tester) async {
-    await pumpProfile(tester);
-
-    expect(find.text('Agek mikerkan ape insanak'), findsNothing);
-  });
-
-  testWidgets(
-    'sudah login - shortcut buat Jinye tampil dan membuka halaman buat Jinye',
-    (tester) async {
-      await pumpProfile(
-        tester,
-        prefs: {
-          'isAuth': true,
-          'sessionUsername': 'budi',
-          'sessionRole': 'reviewer',
-        },
-        secure: {'accessToken': 'test-access', 'refreshToken': 'test-refresh'},
-        extraOverrides: [
-          publicProfileProvider('budi').overrideWith((ref) async => _profile),
-        ],
-      );
-
-      final cta = find.text('Agek mikerkan ape insanak');
-      expect(cta, findsOneWidget);
-
-      await tester.tap(cta);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('halaman buat jinye'), findsOneWidget);
-    },
-  );
 }

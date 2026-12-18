@@ -1155,6 +1155,10 @@
   "@aboutSponsorsHeroSubtitle": {
     "description": "Subtitle band kaca hero halaman Sponsor"
   },
+  "aboutSponsorsHeroSemantics": "Ilustrasi sponsor dan mitra SambasKu",
+  "@aboutSponsorsHeroSemantics": {
+    "description": "Label aksesibilitas cover hero halaman Sponsor"
+  },
   "aboutSponsorsEmptyTitle": "Belum ada sponsor untuk saat ini",
   "@aboutSponsorsEmptyTitle": {
     "description": "Empty state daftar sponsor kosong"
@@ -1182,6 +1186,10 @@
   "aboutTeamHeroSubtitle": "Orang-orang yang merawat SambasKu.",
   "@aboutTeamHeroSubtitle": {
     "description": "Subtitle band kaca hero halaman Tim Kami"
+  },
+  "aboutTeamHeroSemantics": "Ilustrasi tim yang merawat SambasKu",
+  "@aboutTeamHeroSemantics": {
+    "description": "Label aksesibilitas cover hero halaman Tim Kami"
   },
   "aboutTeamCoreTitle": "Inti Tim",
   "aboutContributorsLoadMore": "Muat lebih banyak",
@@ -2995,9 +3003,21 @@
   "feedGuideBody": "Gunakan jari untuk menggeser kartu kata:\n• Geser kanan → \"Sudah pas\" (arti sudah benar)\n• Geser kiri → \"Perlu dicek ulang\" (arti kurang tepat)\n• Geser ke atas → \"Lewati\" (ragu / belum yakin)",
   "feedGuideBarrier": "Panduan kontribusi",
   "profileActivityFilterAll": "Semua",
-  "profileActivityFilterCorrection": "Perbaikan",
-  "profileActivityFilterComment": "Komentar",
-  "profileActivityFilterJinye": "Jinye",
+  "profileActivityFilterBekesah": "Bekesah",
+  "profileActivityFilterKamus": "Kamus",
+  "profileActivityFilterExplore": "Eksplorasi",
+  "profileExploreSubtypeAll": "Semua eksplorasi",
+  "profileExploreSubtypePlace": "Wisata",
+  "profileExploreSubtypeUsaha": "Usaha",
+  "profileExploreSubtypeCuisine": "Kuliner",
+  "profileExploreSubtypeEvent": "Acara",
+  "profileExploreSubtypeKarya": "Karya",
+  "profileExploreSubtypeArticle": "Ensiklopedia",
+  "profileExploreSubtypeTuturAdat": "Tutur adat",
+  "profileExploreSubtypeCommunity": "Komunitas",
+  "profileExploreSubtypePantun": "Pantun",
+  "profileExploreSubtypeLayanan": "Layanan",
+  "profileExploreSubtypeBejelujor": "Bejelujor",
   "profileActivityEmpty": "Belum ada aktivitas publik.",
   "profileActivityEmptyFiltered": "Belum ada aktivitas {filter}.",
   "profileActivityLoadFailed": "Gagal memuat aktivitas",
@@ -9942,6 +9962,10 @@
   "@contentReportAction": {
     "description": "Semantics/label aksi laporkan di thread"
   },
+  "profileSafetyMenuSemantics": "Laporkan, blokir, dan lainnya",
+  "@profileSafetyMenuSemantics": {
+    "description": "Tooltip menu titik vertikal di profil publik"
+  },
   "userBlockConfirmTitle": "Blokir pengguna?",
   "@userBlockConfirmTitle": {
     "description": "Judul sheet konfirmasi blokir"
@@ -10680,6 +10704,18 @@
   "bekesahLocationPinned": "Lokasi dipilih",
   "bekesahLocationLabel": "Nama tempat",
   "bekesahLocationLabelHint": "Opsional, mis. nama pasar",
+  "bekesahLocationChangePin": "Ubah pin",
+  "@bekesahLocationChangePin": {
+    "description": "Aksi sheet: buka ulang picker pin lokasi Bekesah"
+  },
+  "bekesahLocationEditLabel": "Edit label",
+  "@bekesahLocationEditLabel": {
+    "description": "Aksi sheet: edit nama tempat opsional Bekesah"
+  },
+  "bekesahLocationRemovePin": "Hapus pin",
+  "@bekesahLocationRemovePin": {
+    "description": "Aksi sheet: hapus pin lokasi dari draft Bekesah"
+  },
   "bekesahHasImage": "Ada gambar",
   "bekesahDeleteTitle": "Hapus Bekesah ini?",
   "@bekesahDeleteTitle": {

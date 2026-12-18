@@ -12,6 +12,8 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/follow/user_follow_api.dart';
 import '../../../../shared/follow/user_follow_sheet.dart';
+import '../../../../shared/report/content_report_api.dart';
+import '../../../../shared/report/content_report_sheet.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/profile_stat_inline.dart';
 import '../../../../shared/widgets/small_button.dart';
@@ -177,25 +179,54 @@ class ProfileFollowSection extends HookConsumerWidget {
           ),
         if (!isOwnProfile) ...[
           if (showCounts) const Gap(8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SmallButton(
-              label: following
-                  ? l10n.profileFollowingAction
-                  : l10n.profileFollowAction,
-              variant: following
-                  ? FButtonVariant.outline
-                  : FButtonVariant.primary,
-              prefixIcon: following
-                  ? FLucideIcons.userCheck
-                  : FLucideIcons.userPlus,
-              onPress: busy.value
-                  ? null
-                  : () {
-                      AppHaptics.selection();
-                      unawaited(onFollowTap());
-                    },
-            ),
+          Row(
+            children: [
+              if (profile.userId?.isNotEmpty ?? false) ...[
+                Expanded(
+                  child: SmallButton(
+                    expand: true,
+                    label: l10n.contentReportAction,
+                    prefixIcon: FLucideIcons.flag,
+                    onPress: busy.value
+                        ? null
+                        : () {
+                            AppHaptics.selection();
+                            final userId = profile.userId;
+                            if (userId == null || userId.isEmpty) return;
+                            unawaited(
+                              reportContentFromUi(
+                                context,
+                                ref,
+                                targetType: ContentReportTargetType.user,
+                                targetId: userId,
+                              ),
+                            );
+                          },
+                  ),
+                ),
+                const Gap(6),
+              ],
+              Expanded(
+                child: SmallButton(
+                  expand: true,
+                  label: following
+                      ? l10n.profileFollowingAction
+                      : l10n.profileFollowAction,
+                  variant: following
+                      ? FButtonVariant.outline
+                      : FButtonVariant.primary,
+                  prefixIcon: following
+                      ? FLucideIcons.userCheck
+                      : FLucideIcons.userPlus,
+                  onPress: busy.value
+                      ? null
+                      : () {
+                          AppHaptics.selection();
+                          unawaited(onFollowTap());
+                        },
+                ),
+              ),
+            ],
           ),
         ],
       ],

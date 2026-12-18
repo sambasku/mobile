@@ -119,6 +119,7 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
                       subtitle: l10n.communityListSubtitle,
                       semanticLabel: l10n.communityHeroSemantics,
                     ),
+                    const Gap(8),
                     // Sorotan: slot, gutter, dan pengisi kosong sama strip Jinye.
                     _FeaturedRow(
                       l10n: l10n,
@@ -288,7 +289,7 @@ class _FeaturedRow extends StatelessWidget {
     final theme = context.theme;
     if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 2, bottom: 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

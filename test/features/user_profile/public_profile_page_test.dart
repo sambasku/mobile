@@ -27,6 +27,7 @@ class _FakeAuthStatus extends AuthStatusNotifier {
 }
 
 const _profile = PublicProfile(
+  userId: '01JTESTUSER000000000000001',
   username: 'budi',
   displayName: 'Budi',
   role: 'contributor',
@@ -80,11 +81,9 @@ Future<void> _pump(
             .overrideWith((ref) async => latestJinye),
         publicActivityProvider('budi').overrideWith((ref) async => _activity),
         // Chip Perbaikan/Komentar baca family kind - override dua kind aktif.
-        for (final kind in ['contribution', 'comment'])
-          publicActivityByKindProvider(
-            'budi',
-            kind,
-          ).overrideWith((ref) async => _categoryPage),
+        for (final kind in ['kamus', 'bekesah', 'explore'])
+          publicActivityByKindProvider('budi', kind)
+              .overrideWith((ref) async => _categoryPage),
       ],
       child: MaterialApp(
         localizationsDelegates: [
@@ -133,10 +132,11 @@ void main() {
   testWidgets('stat profil dirender inline, bukan kartu', (tester) async {
     await _pump(tester);
 
-    expect(find.textContaining('usul kata'), findsOneWidget);
-    expect(find.textContaining('perbaikan'), findsOneWidget);
-    expect(find.textContaining('pengikut'), findsOneWidget);
-    expect(find.textContaining('mengikuti'), findsOneWidget);
+    expect(find.textContaining('usul kata', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('perbaikan', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('pengikut', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('mengikuti', skipOffstage: false), findsOneWidget);
+    expect(find.text('Laporkan'), findsOneWidget);
     expect(find.text('Ikuti'), findsOneWidget);
   });
 
@@ -148,19 +148,19 @@ void main() {
     // Semua kategori ada, "Semua" terpilih default. Cari khusus chips:
     // label kind yang sama juga muncul di tile feed.
     final chips = find.byKey(const ValueKey('profile_activity_chips'));
-    // #193: selaras feed beranda - hanya Semua | Perbaikan | Komentar.
-    for (final label in ['Semua', 'Perbaikan', 'Komentar']) {
+    // #562: Semua | Bekesah | Kamus | Eksplorasi.
+    for (final label in ['Semua', 'Bekesah', 'Kamus', 'Eksplorasi']) {
       expect(
         find.descendant(of: chips, matching: find.text(label)),
         findsOneWidget,
         reason: 'chip $label hilang',
       );
     }
-    for (final gone in ['Kontribusi', 'Verifikasi', 'Penilaian']) {
+    for (final gone in ['Perbaikan', 'Komentar', 'Jinye', 'Kontribusi']) {
       expect(
         find.descendant(of: chips, matching: find.text(gone)),
         findsNothing,
-        reason: 'chip $gone harus dihapus (tidak ada di feed utama)',
+        reason: 'chip lama $gone harus hilang',
       );
     }
     final allChip = tester.widget<FBadge>(
@@ -171,20 +171,25 @@ void main() {
     );
     expect(allChip.variant, FBadgeVariant.primary);
 
-    // Tap "Komentar" -> provider kind comment dipanggil, chip ikut terpilih.
-    await tester.tap(
-      find.descendant(of: chips, matching: find.text('Komentar')),
-    );
+    final exploreLabel = find.descendant(of: chips, matching: find.text('Eksplorasi'));
+    await tester.ensureVisible(exploreLabel);
+    await tester.pump();
+    await tester.tap(exploreLabel);
     await tester.pump();
 
-    final commentChip = tester.widget<FBadge>(
+    expect(
+      find.byKey(const ValueKey('profile_explore_sub_chips')),
+      findsOneWidget,
+    );
+
+    final exploreChip = tester.widget<FBadge>(
       find.ancestor(
-        of: find.descendant(of: chips, matching: find.text('Komentar')),
+        of: find.descendant(of: chips, matching: find.text('Eksplorasi')),
         matching: find.byType(FBadge),
       ),
     );
     expect(
-      commentChip.variant,
+      exploreChip.variant,
       FBadgeVariant.primary,
       reason: 'chip yang di-tap harus tampil terpilih, bukan balik ke Semua',
     );

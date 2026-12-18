@@ -10,14 +10,14 @@ import '../../../../core/models/external_link.dart';
 import '../../../../l10n/app_localizations.dart';
 
 import '../../../../core/widgets/brand_logo.dart';
-import '../../../../core/widgets/sponsor_badge_icon.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/cover_hero.dart';
+import '../../../../shared/widgets/public_account_name.dart';
 import '../../../../shared/widgets/image_placeholder_256.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../about_router.dart';
 import '../../data/datasources/about_api_datasource.dart';
 import '../../../usaha/usaha_router.dart';
@@ -116,10 +116,6 @@ class SponsorshipTeamPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final title = showTeam ? l10n.aboutTabTeam : l10n.aboutSponsorsSectionTitle;
-    final coverHeight = ProfileIdentityHeader.coverHeightOf(
-      ProfileHeaderVariant.compact,
-      MediaQuery.sizeOf(context).width,
-    );
     final barOffset =
         MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
@@ -130,7 +126,8 @@ class SponsorshipTeamPage extends StatelessWidget {
         onBack: () =>
             context.canPop() ? context.pop() : context.go('/explore/komunitas'),
         backLabel: l10n.commonBack,
-        coverHeight: coverHeight,
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: title,
         compactActions: true,
         scrollView: showTeam
@@ -162,13 +159,11 @@ class _SponsorsTab extends ConsumerWidget {
             delegate: ProfileBarClearanceHeader(height: topClearance),
           ),
           SliverToBoxAdapter(
-            child: OverlapAboveBox(
-              overlap: topClearance,
-              child: _AboutHeroBanner(
-                asset: 'assets/images/community/sponsor.webp',
-                title: l10n.aboutSponsorsSectionTitle,
-                subtitle: l10n.aboutSponsorsHeroSubtitle,
-              ),
+            child: CoverHero(
+              asset: 'assets/images/community/sponsor.webp',
+              title: l10n.aboutSponsorsSectionTitle,
+              subtitle: l10n.aboutSponsorsHeroSubtitle,
+              semanticLabel: l10n.aboutSponsorsHeroSemantics,
             ),
           ),
           SliverPadding(
@@ -301,13 +296,11 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
             delegate: ProfileBarClearanceHeader(height: widget.topClearance),
           ),
           SliverToBoxAdapter(
-            child: OverlapAboveBox(
-              overlap: widget.topClearance,
-              child: _AboutHeroBanner(
-                asset: 'assets/images/community/tim.webp',
-                title: l10n.aboutTabTeam,
-                subtitle: l10n.aboutTeamHeroSubtitle,
-              ),
+            child: CoverHero(
+              asset: 'assets/images/community/tim.webp',
+              title: l10n.aboutTabTeam,
+              subtitle: l10n.aboutTeamHeroSubtitle,
+              semanticLabel: l10n.aboutTeamHeroSemantics,
             ),
           ),
           SliverPadding(
@@ -959,20 +952,18 @@ class _SponsorTile extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(
-              child: Text(
-                sponsor.name,
+            Flexible(
+              fit: FlexFit.loose,
+              child: PublicAccountName(
+                label: sponsor.name,
+                isSponsor: true,
+                sponsorTier: sponsor.tier,
                 style: theme.typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                   color: theme.colors.foreground,
                 ),
+                badgeSize: 13,
               ),
-            ),
-            const Gap(3),
-            SponsorBadgeIcon(
-              tier: sponsor.tier,
-              size: 13,
-              onTap: () => showSponsorBadgeInfo(context, tier: sponsor.tier),
             ),
           ],
         ),
@@ -1160,135 +1151,6 @@ class _SectionSkeleton extends StatelessWidget {
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Band gradasi semi-transparan di dasar hero (sama pola komunitas).
-class _GlassBand extends StatelessWidget {
-  const _GlassBand({required this.child});
-
-  final Widget child;
-
-  static const double _bottomRadius = 0;
-  // Padding atas tinggi supaya fade 0 ke pekat tidak jadi garis.
-  static const EdgeInsets _padding = EdgeInsets.fromLTRB(16, 64, 16, 14);
-  static const List<double> _alphas = [0.0, 0.14, 0.42, 0.74, 0.94];
-  static const List<double> _stops = [0.0, 0.38, 0.62, 0.84, 1.0];
-
-  static Color foregroundOf(BuildContext context) =>
-      context.theme.colors.foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    final base = Theme.of(context).brightness == Brightness.light
-        ? Colors.white
-        : Colors.black;
-    assert(
-      _alphas.length == _stops.length,
-      '_GlassBand alpha dan stop harus sama panjang',
-    );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: _stops,
-          colors: [for (final a in _alphas) base.withValues(alpha: a)],
-        ),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(_bottomRadius),
-        ),
-      ),
-      child: Padding(padding: _padding, child: child),
-    );
-  }
-}
-
-/// Hero cover full-bleed (tinggi = cover ProfileHeroShell).
-class _AboutHeroBanner extends StatelessWidget {
-  const _AboutHeroBanner({
-    required this.asset,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final String asset;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    final coverHeight = ProfileIdentityHeader.coverHeightOf(
-      ProfileHeaderVariant.compact,
-      MediaQuery.sizeOf(context).width,
-    );
-
-    return SizedBox(
-      height: coverHeight,
-      width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(asset, fit: BoxFit.cover),
-          IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0.0, 0.45, 1.0],
-                  colors: isLight
-                      ? [
-                          Colors.white.withValues(alpha: 0.5),
-                          Colors.white.withValues(alpha: 0.08),
-                          Colors.white.withValues(alpha: 0),
-                        ]
-                      : const [
-                          Color(0x40000000),
-                          Color(0x14000000),
-                          Color(0x00000000),
-                        ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _GlassBand(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    style: theme.typography.body.lg.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: _GlassBand.foregroundOf(context),
-                      height: 1.2,
-                    ),
-                  ),
-                  const Gap(4),
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.xs.copyWith(
-                      color: _GlassBand.foregroundOf(context)
-                          .withValues(alpha: 0.95),
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
