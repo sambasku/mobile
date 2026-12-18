@@ -8,7 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/utils/format_datetime.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../domain/entities/word_suggestion_review.dart';
 import '../../domain/failures/review_failure.dart';
 import '../../review_router.dart';
@@ -16,7 +16,7 @@ import '../providers/review_suggestions_providers.dart';
 
 /// Antrean usulan edit kata (GET admin/word-suggestions?status=pending).
 ///
-/// List pakai TileGroupList: autoload saat scroll mendekati ekor,
+/// List pakai SimpleList: autoload saat scroll mendekati ekor,
 /// tanpa tombol "Muat lagi".
 class ReviewSuggestionsPage extends ConsumerStatefulWidget {
   const ReviewSuggestionsPage({super.key});
@@ -100,13 +100,13 @@ class _ReviewSuggestionsPageState
 
           return RefreshIndicator(
             onRefresh: refresh,
-            child: TileGroupList<WordSuggestionSummary>(
+            child: SimpleList<WordSuggestionSummary>(
               items: state.items,
               hasMore: state.hasMore,
               onLoadMore: () => ref
                   .read(reviewSuggestionsListProvider.notifier)
                   .loadMore(),
-              tileBuilder: (context, item) => _SuggestionTile(item: item),
+              builder: (context, item) => _SuggestionTile(item: item),
             ),
           );
         },
@@ -115,7 +115,7 @@ class _ReviewSuggestionsPageState
   }
 }
 
-class _SuggestionTile extends StatelessWidget with FTileMixin {
+class _SuggestionTile extends StatelessWidget {
   const _SuggestionTile({required this.item});
 
   final WordSuggestionSummary item;
@@ -123,17 +123,29 @@ class _SuggestionTile extends StatelessWidget with FTileMixin {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return FTile(
-      prefix: Icon(FLucideIcons.pencilLine, color: theme.colors.primary),
-      title: Text(item.wordLemma),
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            FLucideIcons.pencilLine,
+            size: 20,
+            color: theme.colors.primary,
+          ),
+        ),
+      ),
+      title: item.wordLemma,
       subtitle: Text(
         AppLocalizations.of(context).reviewSuggestionFrom(
-        reviewSuggestionContributorLabel(item, AppLocalizations.of(context)),
-        formatDateTimeIso(item.createdAt),
+          reviewSuggestionContributorLabel(item, AppLocalizations.of(context)),
+          formatDateTimeIso(item.createdAt),
+        ),
       ),
-      ),
-      suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: () => context.push(ReviewRouter.suggestionDetailPath(item.id)),
+      onTap: () => context.push(ReviewRouter.suggestionDetailPath(item.id)),
     );
   }
 }

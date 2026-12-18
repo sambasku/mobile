@@ -10,6 +10,7 @@ import '../../../../core/models/external_link.dart';
 import '../../../../l10n/app_localizations.dart';
 
 import '../../../../core/widgets/brand_logo.dart';
+import '../../../../core/widgets/sponsor_badge_icon.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/image_placeholder_256.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
@@ -956,12 +957,24 @@ class _SponsorTile extends StatelessWidget {
     final nameBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          sponsor.name,
-          style: theme.typography.body.sm.copyWith(
-            fontWeight: FontWeight.w600,
-            color: theme.colors.foreground,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                sponsor.name,
+                style: theme.typography.body.sm.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: theme.colors.foreground,
+                ),
+              ),
+            ),
+            const Gap(3),
+            SponsorBadgeIcon(
+              tier: sponsor.tier,
+              size: 13,
+              onTap: () => showSponsorBadgeInfo(context, tier: sponsor.tier),
+            ),
+          ],
         ),
         if (showMiddleDisplay) ...[
           const Gap(2),

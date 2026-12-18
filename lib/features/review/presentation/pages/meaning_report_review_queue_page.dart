@@ -7,7 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/utils/format_datetime.dart' show formatDateTimeIso;
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../data/repositories/meaning_report_review_repository_impl.dart';
 import '../../review_router.dart';
 import '../providers/meaning_report_review_providers.dart';
@@ -112,13 +112,13 @@ class _QueueList extends ConsumerWidget {
 
     return RefreshIndicator(
       onRefresh: refresh,
-      child: TileGroupList<MeaningReportReviewItem>(
+      child: SimpleList<MeaningReportReviewItem>(
         items: state.items,
         hasMore: state.hasMore,
         onLoadMore: () =>
             ref.read(meaningReportReviewListProvider.notifier).loadMore(),
-        tileBuilder: (context, item) => FTile(
-          title: Text(item.lemma),
+        builder: (context, item) => SimpleListRow(
+          title: item.lemma,
           subtitle: Text(
             [
               if (item.meaningDefinition != null &&
@@ -128,8 +128,7 @@ class _QueueList extends ConsumerWidget {
                 formatDateTimeIso(item.createdAt),
             ].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
           ),
-          suffix: const Icon(FLucideIcons.chevronRight),
-          onPress: () => context.push(
+          onTap: () => context.push(
             ReviewRouter.meaningReportDetailPath(item.id),
           ),
         ),

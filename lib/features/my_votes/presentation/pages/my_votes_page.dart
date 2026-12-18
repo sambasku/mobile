@@ -7,7 +7,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/my_vote_item.dart';
 import '../../domain/failures/my_vote_failure.dart';
@@ -16,7 +16,7 @@ import '../providers/my_votes_providers.dart';
 
 /// Riwayat vote milik user login - GET /api/v1/votes/history.
 ///
-/// List pakai TileGroupList: autoload saat scroll mendekati ekor,
+/// List pakai SimpleList: autoload saat scroll mendekati ekor,
 /// tanpa tombol "Muat lagi".
 class MyVotesPage extends ConsumerWidget {
   const MyVotesPage({super.key});
@@ -153,18 +153,18 @@ class _VotesList extends ConsumerWidget {
 
     return RefreshIndicator(
       onRefresh: () => _refresh(ref),
-      child: TileGroupList<MyVoteItem>(
+      child: SimpleList<MyVoteItem>(
         items: state.items,
         hasMore: state.hasMore,
         onLoadMore: () =>
             ref.read(myVotesListControllerProvider.notifier).loadMore(),
-        tileBuilder: (context, item) => _VoteTile(item: item),
+        builder: (context, item) => _VoteTile(item: item),
       ),
     );
   }
 }
 
-class _VoteTile extends StatelessWidget with FTileMixin {
+class _VoteTile extends StatelessWidget {
   const _VoteTile({required this.item});
 
   final MyVoteItem item;
@@ -173,11 +173,10 @@ class _VoteTile extends StatelessWidget with FTileMixin {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final date = formatDateTimeIso(item.votedAt);
-    return FTile(
-      title: Text(myVoteTitle(l10n, item.targetType, item.word?.lemma)),
+    return SimpleListRow(
+      title: myVoteTitle(l10n, item.targetType, item.word?.lemma),
       subtitle: Text(myVoteSubtitle(l10n, item, date)),
-      suffix: item.canOpen ? const Icon(FLucideIcons.chevronRight) : null,
-      onPress: item.canOpen
+      onTap: item.canOpen
           ? () => context.push('/words/${item.word!.id}')
           : null,
     );

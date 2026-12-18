@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +53,7 @@ class ContentRelatedSection extends StatelessWidget {
           children: [
             for (final row in filtered)
               FTile(
+                prefix: _RelatedKindLeading(kind: row.kind),
                 title: Text(row.title),
                 subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
                 suffix: Icon(
@@ -74,6 +76,36 @@ class ContentRelatedSection extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Ikon leading: SVG explore/home; lemma = Cari kata di beranda.
+class _RelatedKindLeading extends StatelessWidget {
+  const _RelatedKindLeading({required this.kind});
+
+  final String kind;
+
+  static const _size = 28.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final asset = contentRelatedKindIconAsset(kind);
+    final fallback = Icon(
+      contentRelatedKindIconData(kind),
+      size: 22,
+      color: theme.colors.foreground,
+    );
+    if (asset == null) return fallback;
+    return SizedBox(
+      width: _size,
+      height: _size,
+      child: SvgPicture.asset(
+        asset,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => fallback,
+      ),
     );
   }
 }

@@ -12,9 +12,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../contribution/presentation/utils/open_verifier_contribute.dart';
 import '../../../dictionary/dictionary_router.dart';
@@ -39,14 +38,11 @@ List<Widget> _periksaKataCoverSlivers(
       delegate: ProfileBarClearanceHeader(height: barOffset),
     ),
     SliverToBoxAdapter(
-      child: OverlapAboveBox(
-        overlap: barOffset,
-        child: CoverHero(
-          asset: 'assets/images/periksa_kata_hero.webp',
-          title: l10n.feedContributePeriksaKata,
-          subtitle: l10n.periksaKataHeroSubtitle,
-          semanticLabel: l10n.periksaKataGuideHeroSemantics,
-        ),
+      child: CoverHero(
+        asset: 'assets/images/periksa_kata_hero.webp',
+        title: l10n.feedContributePeriksaKata,
+        subtitle: l10n.periksaKataHeroSubtitle,
+        semanticLabel: l10n.periksaKataGuideHeroSemantics,
       ),
     ),
   ];
@@ -107,10 +103,8 @@ class _PeriksaKataPageState extends ConsumerState<PeriksaKataPage> {
         showBack: true,
         onBack: () => context.pop(),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          MediaQuery.sizeOf(context).width,
-        ),
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: l10n.feedContributePeriksaKata,
         compactActions: true,
         actions: [

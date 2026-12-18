@@ -12,10 +12,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../domain/tutur_adat.entity.dart';
 import '../../tutur_adat_router.dart';
 import '../providers/tutur_adat_list_providers.dart';
@@ -101,8 +100,9 @@ class _TuturAdatListPageState extends ConsumerState<TuturAdatListPage> {
     });
   }
 
-  Future<void> _reload() =>
-      ref.read(tuturAdatListProvider(_queryKey).notifier).reload(keepItems: true);
+  Future<void> _reload() => ref
+      .read(tuturAdatListProvider(_queryKey).notifier)
+      .reload(keepItems: true);
 
   Future<void> _openMyContributions() async {
     final l10n = AppLocalizations.of(context);
@@ -133,10 +133,8 @@ class _TuturAdatListPageState extends ConsumerState<TuturAdatListPage> {
           showBack: true,
           onBack: () => tuturAdatPopOrGoExplore(context),
           backLabel: l10n.commonBack,
-          coverHeight: ProfileIdentityHeader.coverHeightOf(
-            ProfileHeaderVariant.compact,
-            MediaQuery.sizeOf(context).width,
-          ),
+          coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+          coverBleedsUnderStatusBar: false,
           title: l10n.tuturAdatTitle,
           compactActions: true,
           actions: [
@@ -158,14 +156,11 @@ class _TuturAdatListPageState extends ConsumerState<TuturAdatListPage> {
                   delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
                 SliverToBoxAdapter(
-                  child: OverlapAboveBox(
-                    overlap: barOffset,
-                    child: CoverHero(
-                      asset: _tuturAdatHeroAsset,
-                      title: l10n.tuturAdatTitle,
-                      subtitle: l10n.tuturAdatHeroSubtitle,
-                      semanticLabel: l10n.tuturAdatHeroSemantics,
-                    ),
+                  child: CoverHero(
+                    asset: _tuturAdatHeroAsset,
+                    title: l10n.tuturAdatTitle,
+                    subtitle: l10n.tuturAdatHeroSubtitle,
+                    semanticLabel: l10n.tuturAdatHeroSemantics,
                   ),
                 ),
                 const SliverToBoxAdapter(

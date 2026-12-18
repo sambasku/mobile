@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
-import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -15,9 +14,9 @@ import '../widgets/search_miss_skeleton_list.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 
 const _searchMissHeroAsset = 'assets/images/search_miss/hero.webp';
 
@@ -100,7 +99,7 @@ class SearchMissListPage extends HookConsumerWidget {
     const hPad = 12.0;
 
     Widget hint() => Text(
-      'Pilih kata yang warga cari tapi belum ada, nanti form usulannya terbuka.',
+      l10n.searchMissHint,
       style: theme.typography.body.sm.copyWith(
         color: theme.colors.mutedForeground,
       ),
@@ -132,40 +131,44 @@ class SearchMissListPage extends HookConsumerWidget {
           ),
         ),
       ],
-      data: (items) => [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(hPad, 12, hPad, 32),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              if (items.isEmpty)
-                Text(
-                  'Belum ada kata yang dicari warga. Coba lagi dalam beberapa saat, atau usulkan kata baru dari menu di atas.',
+      data: (items) {
+        if (items.isEmpty) {
+          return [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(hPad, 12, hPad, 32),
+              sliver: SliverToBoxAdapter(
+                child: Text(
+                  l10n.searchMissEmpty,
                   style: theme.typography.body.sm.copyWith(
                     color: theme.colors.mutedForeground,
                   ),
-                )
-              else ...[
-                hint(),
-                const Gap(12),
-                FTileGroup(
-                  children: [
-                    for (final item in items)
-                      FTile(
-                        title: Text(item.term),
-                        subtitle: Text(_missSubtitle(item, l10n)),
-                        suffix: Icon(
-                          FLucideIcons.chevronRight,
-                          color: theme.colors.mutedForeground,
-                        ),
-                        onPress: () => _openMissActions(context, item),
-                      ),
-                  ],
                 ),
-              ],
-            ]),
+              ),
+            ),
+          ];
+        }
+        return [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(hPad, 12, hPad, 0),
+            sliver: SliverToBoxAdapter(child: hint()),
           ),
-        ),
-      ],
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(hPad, 12, hPad, 32),
+            sliver: SliverList.separated(
+              itemCount: items.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (context, index) {
+                final item = items[index];
+                return SimpleListRow(
+                  title: item.term,
+                  subtitle: Text(_missSubtitle(item, l10n)),
+                  onTap: () => _openMissActions(context, item),
+                );
+              },
+            ),
+          ),
+        ];
+      },
     );
 
     return FScaffold(
@@ -174,10 +177,8 @@ class SearchMissListPage extends HookConsumerWidget {
         showBack: true,
         onBack: () => context.pop(),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          MediaQuery.sizeOf(context).width,
-        ),
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: l10n.searchMissTitle,
         compactActions: true,
         scrollView: RefreshIndicator(
@@ -190,14 +191,11 @@ class SearchMissListPage extends HookConsumerWidget {
                 delegate: ProfileBarClearanceHeader(height: barOffset),
               ),
               SliverToBoxAdapter(
-                child: OverlapAboveBox(
-                  overlap: barOffset,
-                  child: CoverHero(
-                    asset: _searchMissHeroAsset,
-                    title: l10n.searchMissTitle,
-                    subtitle: l10n.searchMissHeroSubtitle,
-                    semanticLabel: l10n.searchMissHeroSemantics,
-                  ),
+                child: CoverHero(
+                  asset: _searchMissHeroAsset,
+                  title: l10n.searchMissTitle,
+                  subtitle: l10n.searchMissHeroSubtitle,
+                  semanticLabel: l10n.searchMissHeroSemantics,
                 ),
               ),
               ...bodySlivers,

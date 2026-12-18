@@ -94,28 +94,29 @@ class ActivityFeedTile extends ConsumerWidget {
     // CTA "Lihat kata" untuk kata published; "Tinjau usulan" hanya verifikator
     // pada usulan pending. Pending+tamu: toast, tidak ada CTA label
     // (baris tetap bisa ditap).
-    final showCtaLabel =
+    final wouldShowCta =
         switch (item.kind) {
           FeedActivityKind.contribution => !(isPendingSubmission && !canReview),
           _ => true,
         } &&
         showCta &&
         (path != null || opensPendingReview);
-    final ctaText = showCtaLabel
+    final provisionalCta = wouldShowCta
         ? _ctaLabel(
             item.kind,
             l10n,
             pendingReview: isPendingSubmission && canReview,
           )
         : null;
-    // "Jinye" + "Lihat Jinye" dobel. Sembunyikan kind di kiri bila CTA
-    // sudah menyebut jenis yang sama. Profil sendiri (tanpa CTA) tetap.
-    final kindRepeatsCta =
+    // "Jinye" + "Lihat Jinye" dobel: simpan label jenis di kiri, sembunyikan
+    // CTA yang mengulang nama jenis. Tap baris tetap navigasi.
+    final ctaRepeatsKind =
         kindLabel != null &&
-        ctaText != null &&
-        ctaText.toLowerCase().contains(kindLabel.toLowerCase());
+        provisionalCta != null &&
+        provisionalCta.toLowerCase().contains(kindLabel.toLowerCase());
+    final ctaText = ctaRepeatsKind ? null : provisionalCta;
     final contextMeta = [
-      if (!kindRepeatsCta) ?kindLabel,
+      ?kindLabel,
       if (subtitle != null && subtitle.isNotEmpty) subtitle,
       if (hasImagePreview && (item.previewImageCount ?? 0) > 1)
         l10n.discussionFeedPhotos(item.previewImageCount!),

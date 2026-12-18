@@ -130,6 +130,7 @@ class ExploreCategory {
       comingSoon: false,
     ),
     // Segera hadir: tile tampil lewat toggle "Lihat yang segera hadir".
+    // Bekesah tidak di sini - entry = chip beranda + Profil → /bekesah.
     ExploreCategory(
       id: 'statistik',
       icon: FLucideIcons.chartColumn,

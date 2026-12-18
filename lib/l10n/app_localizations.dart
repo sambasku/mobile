@@ -196,13 +196,13 @@ abstract class AppLocalizations {
   /// Chip profil: penutur asli
   ///
   /// In id, this message translates to:
-  /// **'Penutur Sambas'**
+  /// **'Penutur asli'**
   String get profileSpeakerNative;
 
   /// Chip profil: pembelajar
   ///
   /// In id, this message translates to:
-  /// **'Belajar Sambas'**
+  /// **'Sedang belajar'**
   String get profileSpeakerLearner;
 
   /// Label field edit profil speaker status
@@ -17143,6 +17143,18 @@ abstract class AppLocalizations {
   /// **'Bookmark artikel'**
   String get encyclopediaBookmarkToggleSemantics;
 
+  /// Judul tile aksi simpan bookmark di detail ensiklopedia
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan ke bookmark'**
+  String get encyclopediaBookmarkTileAdd;
+
+  /// Judul tile aksi lepas bookmark di detail ensiklopedia
+  ///
+  /// In id, this message translates to:
+  /// **'Lepas dari bookmark'**
+  String get encyclopediaBookmarkTileRemove;
+
   /// Label field sampul opsional di form usulan ensiklopedia
   ///
   /// In id, this message translates to:
@@ -27353,6 +27365,18 @@ abstract class AppLocalizations {
   /// **'Level {level} - {title}'**
   String levelingChipLabel(int level, String title);
 
+  /// Teks mini di badge lingkaran level (cover profil)
+  ///
+  /// In id, this message translates to:
+  /// **'Lv'**
+  String get levelingCircleCaption;
+
+  /// Label level singkat di app bar profil publik
+  ///
+  /// In id, this message translates to:
+  /// **'Lv {level}'**
+  String levelingLevelShort(int level);
+
   /// Progress poin ke level berikutnya
   ///
   /// In id, this message translates to:
@@ -32601,6 +32625,30 @@ abstract class AppLocalizations {
   /// **'Eksplorasi'**
   String get searchHubChipExplore;
 
+  /// Judul drawer filter jenis hasil hub Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Filter'**
+  String get searchHubFilterDrawerTitle;
+
+  /// Judul section jenis hasil di drawer filter hub Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil pencarian untuk:'**
+  String get searchHubFilterKindSection;
+
+  /// Semantics tombol buka drawer filter hub Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Filter jenis pencarian'**
+  String get searchHubFilterOpen;
+
+  /// Label ringkas filter aktif di bawah field Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Filter: {kind}'**
+  String searchHubFilterActiveLabel(String kind);
+
   /// No description provided for @searchHubSectionHashtag.
   ///
   /// In id, this message translates to:
@@ -32907,6 +32955,12 @@ abstract class AppLocalizations {
   /// **'Kabari saat ada Bekesah baru'**
   String get profileFollowNotifySubtitle;
 
+  /// Tombol lonceng+gear di app bar profil publik (sudah mengikuti)
+  ///
+  /// In id, this message translates to:
+  /// **'Atur notifikasi dari profil ini'**
+  String get profileFollowNotifyAppBarSemantics;
+
   /// Toast wajib login sebelum ikuti
   ///
   /// In id, this message translates to:
@@ -32949,7 +33003,7 @@ abstract class AppLocalizations {
   /// **'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini'**
   String get bekesahEmptyFollowing;
 
-  /// CTA tamu pada chip Bekesah di beranda
+  /// Guest CTA di chip Bekesah beranda
   ///
   /// In id, this message translates to:
   /// **'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti'**
@@ -33002,24 +33056,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Opsional, mis. nama pasar'**
   String get bekesahLocationLabelHint;
-
-  /// Aksi sheet: buka ulang picker pin lokasi Bekesah
-  ///
-  /// In id, this message translates to:
-  /// **'Ubah pin'**
-  String get bekesahLocationChangePin;
-
-  /// Aksi sheet: edit nama tempat opsional Bekesah
-  ///
-  /// In id, this message translates to:
-  /// **'Edit label'**
-  String get bekesahLocationEditLabel;
-
-  /// Aksi sheet: hapus pin lokasi dari draft Bekesah
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus pin'**
-  String get bekesahLocationRemovePin;
 
   /// No description provided for @bekesahHasImage.
   ///

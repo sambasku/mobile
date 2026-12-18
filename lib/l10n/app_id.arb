@@ -40,11 +40,11 @@
   "@onboardingSpeakerPickRequired": {
     "description": "Toast onboarding jika lanjut tanpa memilih status penutur"
   },
-  "profileSpeakerNative": "Penutur Sambas",
+  "profileSpeakerNative": "Penutur asli",
   "@profileSpeakerNative": {
     "description": "Chip profil: penutur asli"
   },
-  "profileSpeakerLearner": "Belajar Sambas",
+  "profileSpeakerLearner": "Sedang belajar",
   "@profileSpeakerLearner": {
     "description": "Chip profil: pembelajar"
   },
@@ -7710,6 +7710,14 @@
   "@encyclopediaBookmarkToggleSemantics": {
     "description": "Tooltip tombol bookmark di hero detail ensiklopedia"
   },
+  "encyclopediaBookmarkTileAdd": "Simpan ke bookmark",
+  "@encyclopediaBookmarkTileAdd": {
+    "description": "Judul tile aksi simpan bookmark di detail ensiklopedia"
+  },
+  "encyclopediaBookmarkTileRemove": "Lepas dari bookmark",
+  "@encyclopediaBookmarkTileRemove": {
+    "description": "Judul tile aksi lepas bookmark di detail ensiklopedia"
+  },
   "encyclopediaFieldCover": "Gambar sampul",
   "@encyclopediaFieldCover": {
     "description": "Label field sampul opsional di form usulan ensiklopedia"
@@ -12381,6 +12389,20 @@
       }
     }
   },
+  "levelingCircleCaption": "Lv",
+  "@levelingCircleCaption": {
+    "description": "Teks mini di badge lingkaran level (cover profil)"
+  },
+  "levelingLevelShort": "Lv {level}",
+  "@levelingLevelShort": {
+    "description": "Label level singkat di app bar profil publik",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "levelingProgress": "{points} / {next}",
   "@levelingProgress": {
     "description": "Progress poin ke level berikutnya",
@@ -15916,6 +15938,26 @@
   "@searchHubChipExplore": {
     "description": "Chip kind explore = domain eksplorasi (#518)"
   },
+  "searchHubFilterDrawerTitle": "Filter",
+  "@searchHubFilterDrawerTitle": {
+    "description": "Judul drawer filter jenis hasil hub Cari"
+  },
+  "searchHubFilterKindSection": "Hasil pencarian untuk:",
+  "@searchHubFilterKindSection": {
+    "description": "Judul section jenis hasil di drawer filter hub Cari"
+  },
+  "searchHubFilterOpen": "Filter jenis pencarian",
+  "@searchHubFilterOpen": {
+    "description": "Semantics tombol buka drawer filter hub Cari"
+  },
+  "searchHubFilterActiveLabel": "Filter: {kind}",
+  "@searchHubFilterActiveLabel": {
+    "description": "Label ringkas filter aktif di bawah field Cari",
+    "placeholders": {
+      "kind": { "type": "String" }
+    }
+  },
+
   "searchHubSectionHashtag": "Hashtag",
   "searchHubSectionPeople": "Warga",
   "searchHubSectionWord": "Kamus",
@@ -16136,6 +16178,10 @@
   "@profileFollowNotifySubtitle": {
     "description": "Subjudul singkat saklar notifikasi Bekesah"
   },
+  "profileFollowNotifyAppBarSemantics": "Atur notifikasi dari profil ini",
+  "@profileFollowNotifyAppBarSemantics": {
+    "description": "Tombol lonceng+gear di app bar profil publik (sudah mengikuti)"
+  },
   "profileFollowLoginFirst": "Masuk dulu ya untuk mengikuti",
   "@profileFollowLoginFirst": {
     "description": "Toast wajib login sebelum ikuti"
@@ -16160,7 +16206,7 @@
   },
   "bekesahLoginRequired": "Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti",
   "@bekesahLoginRequired": {
-    "description": "CTA tamu pada chip Bekesah di beranda"
+    "description": "Guest CTA di chip Bekesah beranda"
   },
   "bekesahComposeCta": "Kirim",
   "bekesahSending": "Mengirim...",
@@ -16173,18 +16219,6 @@
   "bekesahLocationPinned": "Lokasi dipilih",
   "bekesahLocationLabel": "Nama tempat",
   "bekesahLocationLabelHint": "Opsional, mis. nama pasar",
-  "bekesahLocationChangePin": "Ubah pin",
-  "@bekesahLocationChangePin": {
-    "description": "Aksi sheet: buka ulang picker pin lokasi Bekesah"
-  },
-  "bekesahLocationEditLabel": "Edit label",
-  "@bekesahLocationEditLabel": {
-    "description": "Aksi sheet: edit nama tempat opsional Bekesah"
-  },
-  "bekesahLocationRemovePin": "Hapus pin",
-  "@bekesahLocationRemovePin": {
-    "description": "Aksi sheet: hapus pin lokasi dari draft Bekesah"
-  },
   "bekesahHasImage": "Ada gambar",
   "bekesahDeleteTitle": "Hapus Bekesah ini?",
   "@bekesahDeleteTitle": {

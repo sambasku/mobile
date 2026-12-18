@@ -13,6 +13,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../../shared/utils/image_sheet_drawer.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/bejelujor_repository.dart';
@@ -23,7 +24,6 @@ import '../../domain/bejelujor_person_timeline.dart';
 import 'bejelujor_child_couple_sheet.dart';
 import 'bejelujor_event_date_field.dart';
 import 'bejelujor_history_sheet.dart';
-import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_photo.dart';
 import 'bejelujor_person_tile.dart';
 import 'bejelujor_person_timeline_section.dart';
@@ -1358,18 +1358,18 @@ class _MediaTagPickerSheet extends HookWidget {
             ),
             const Gap(8),
             Expanded(
-              child: FTileGroup.builder(
-                scrollController: scroll,
-                count: persons.length,
-                tileBuilder: (context, index) {
+              child: ListView.separated(
+                controller: scroll,
+                itemCount: persons.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (context, index) {
                   final p = persons[index];
                   final on = selected.value.contains(p.id);
-                  return BejelujorPersonTile(
+                  return BejelujorPersonListRow(
                     graph: graph,
                     person: p,
                     selected: on,
-                    style: BejelujorPersonListCompact.searchTileStyleDelta(),
-                    onPress: () {
+                    onTap: () {
                       final next = {...selected.value};
                       if (on) {
                         next.remove(p.id);
@@ -2860,25 +2860,22 @@ class _PersonProfileLinkSection extends HookConsumerWidget {
                     ),
                   ),
                   Expanded(
-                    child: FTileGroup.builder(
-                      count: available.length,
-                      tileBuilder: (context, index) {
+                    child: ListView.separated(
+                      itemCount: available.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
                         final m = available[index];
-                        return FTile(
-                          prefix: UserAvatar(
+                        return SimpleListRow(
+                          leading: UserAvatar(
                             name: m.displayName ?? m.username,
                             imageUrl: m.avatarUrl,
                             userId: m.userId,
                             username: m.username,
                             size: 32,
                           ),
-                          title: Text(
-                            _memberPickTitle(l10n, m),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          title: _memberPickTitle(l10n, m),
                           subtitle: _memberPickSubtitle(l10n, m),
-                          onPress: () => Navigator.pop(sheetContext, m),
+                          onTap: () => Navigator.pop(sheetContext, m),
                         );
                       },
                     ),

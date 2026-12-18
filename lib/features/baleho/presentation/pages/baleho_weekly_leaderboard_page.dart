@@ -12,9 +12,8 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/leaderboard_api.dart';
@@ -34,14 +33,11 @@ List<Widget> _weeklyCoverSlivers(BuildContext context, AppLocalizations l10n) {
       delegate: ProfileBarClearanceHeader(height: barOffset),
     ),
     SliverToBoxAdapter(
-      child: OverlapAboveBox(
-        overlap: barOffset,
-        child: CoverHero(
-          asset: 'assets/images/baleho_weekly_hero.webp',
-          title: l10n.balehoWeeklyLeaderboardTitle,
-          subtitle: l10n.balehoWeeklyLeaderboardCta,
-          semanticLabel: l10n.balehoWeeklyLeaderboardHeroSemantics,
-        ),
+      child: CoverHero(
+        asset: 'assets/images/baleho_weekly_hero.webp',
+        title: l10n.balehoWeeklyLeaderboardTitle,
+        subtitle: l10n.balehoWeeklyLeaderboardCta,
+        semanticLabel: l10n.balehoWeeklyLeaderboardHeroSemantics,
       ),
     ),
   ];
@@ -54,9 +50,7 @@ class BalehoWeeklyLeaderboardPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     useEffect(() {
-      unawaited(
-        AnalyticsService.instance.logLeaderboardView(source: 'weekly'),
-      );
+      unawaited(AnalyticsService.instance.logLeaderboardView(source: 'weekly'));
       return null;
     }, const []);
 
@@ -75,10 +69,8 @@ class BalehoWeeklyLeaderboardPage extends HookConsumerWidget {
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/baleho'),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          MediaQuery.sizeOf(context).width,
-        ),
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: l10n.balehoWeeklyLeaderboardTitle,
         compactActions: true,
         actions: [

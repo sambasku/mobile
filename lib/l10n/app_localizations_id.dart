@@ -64,10 +64,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Pilih dulu penutur asli atau sedang belajar.';
 
   @override
-  String get profileSpeakerNative => 'Penutur Sambas';
+  String get profileSpeakerNative => 'Penutur asli';
 
   @override
-  String get profileSpeakerLearner => 'Belajar Sambas';
+  String get profileSpeakerLearner => 'Sedang belajar';
 
   @override
   String get profileSpeakerLabel => 'Status bahasa';
@@ -9589,6 +9589,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get encyclopediaBookmarkToggleSemantics => 'Bookmark artikel';
 
   @override
+  String get encyclopediaBookmarkTileAdd => 'Simpan ke bookmark';
+
+  @override
+  String get encyclopediaBookmarkTileRemove => 'Lepas dari bookmark';
+
+  @override
   String get encyclopediaFieldCover => 'Gambar sampul';
 
   @override
@@ -15632,6 +15638,18 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get levelingCircleCaption => 'Lv';
+
+  @override
+  String levelingLevelShort(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Lv $levelString';
+  }
+
+  @override
   String levelingProgress(int points, int next) {
     final intl.NumberFormat pointsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -18633,6 +18651,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchHubChipExplore => 'Eksplorasi';
 
   @override
+  String get searchHubFilterDrawerTitle => 'Filter';
+
+  @override
+  String get searchHubFilterKindSection => 'Hasil pencarian untuk:';
+
+  @override
+  String get searchHubFilterOpen => 'Filter jenis pencarian';
+
+  @override
+  String searchHubFilterActiveLabel(String kind) {
+    return 'Filter: $kind';
+  }
+
+  @override
   String get searchHubSectionHashtag => 'Hashtag';
 
   @override
@@ -18812,6 +18844,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profileFollowNotifySubtitle => 'Kabari saat ada Bekesah baru';
+
+  @override
+  String get profileFollowNotifyAppBarSemantics =>
+      'Atur notifikasi dari profil ini';
 
   @override
   String get profileFollowLoginFirst => 'Masuk dulu ya untuk mengikuti';
@@ -19066,10 +19102,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Pilih dulu penutur asli atau sedang belajar.';
 
   @override
-  String get profileSpeakerNative => 'Penutur Sambas';
+  String get profileSpeakerNative => 'Penutur asli';
 
   @override
-  String get profileSpeakerLearner => 'Belajar Sambas';
+  String get profileSpeakerLearner => 'Sedang belajar';
 
   @override
   String get profileSpeakerLabel => 'Status bahasa';
@@ -28507,6 +28543,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get encyclopediaBookmarkToggleSemantics => 'Bookmark artikel';
 
   @override
+  String get encyclopediaBookmarkTileAdd => 'Simpan ke bookmark';
+
+  @override
+  String get encyclopediaBookmarkTileRemove => 'Lepas dari bookmark';
+
+  @override
   String get encyclopediaFieldCover => 'Gambar sampul';
 
   @override
@@ -34550,6 +34592,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
+  String get levelingCircleCaption => 'Lv';
+
+  @override
+  String levelingLevelShort(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Lv $levelString';
+  }
+
+  @override
   String levelingProgress(int points, int next) {
     final intl.NumberFormat pointsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -37551,6 +37605,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get searchHubChipExplore => 'Eksplorasi';
 
   @override
+  String get searchHubFilterDrawerTitle => 'Filter';
+
+  @override
+  String get searchHubFilterKindSection => 'Hasil pencarian untuk:';
+
+  @override
+  String get searchHubFilterOpen => 'Filter jenis pencarian';
+
+  @override
+  String searchHubFilterActiveLabel(String kind) {
+    return 'Filter: $kind';
+  }
+
+  @override
   String get searchHubSectionHashtag => 'Hashtag';
 
   @override
@@ -37730,6 +37798,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get profileFollowNotifySubtitle => 'Kabari saat ada Bekesah baru';
+
+  @override
+  String get profileFollowNotifyAppBarSemantics =>
+      'Atur notifikasi dari profil ini';
 
   @override
   String get profileFollowLoginFirst => 'Masuk dulu ya untuk mengikuti';

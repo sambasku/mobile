@@ -6,9 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../widgets/meaning_vote_row.dart';
 import '../widgets/periksa_kata_card_shell.dart';
 import '../widgets/periksa_meaning_blurb.dart';
@@ -84,10 +83,7 @@ class _PeriksaKataGuidePageState extends State<PeriksaKataGuidePage> {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final padding = MediaQuery.paddingOf(context);
-    final coverHeight = ProfileIdentityHeader.coverHeightOf(
-      ProfileHeaderVariant.compact,
-      MediaQuery.sizeOf(context).width,
-    );
+    final coverHeight = CoverHero.heightOf(MediaQuery.sizeOf(context).width);
     final barOffset = padding.top + ProfileHeroShell.barHeight;
     final bodyStyle = theme.typography.body.sm.copyWith(
       color: theme.colors.foreground.withValues(alpha: 0.9),
@@ -124,6 +120,7 @@ class _PeriksaKataGuidePageState extends State<PeriksaKataGuidePage> {
         onBack: () => context.pop(),
         backLabel: l10n.commonBack,
         coverHeight: coverHeight,
+        coverBleedsUnderStatusBar: false,
         title: l10n.periksaKataGuideTitle,
         compactActions: true,
         scrollView: CustomScrollView(
@@ -134,14 +131,11 @@ class _PeriksaKataGuidePageState extends State<PeriksaKataGuidePage> {
               delegate: ProfileBarClearanceHeader(height: barOffset),
             ),
             SliverToBoxAdapter(
-              child: OverlapAboveBox(
-                overlap: barOffset,
-                child: CoverHero(
-                  asset: 'assets/images/periksa_kata_hero.webp',
-                  title: l10n.periksaKataGuideHeroTitle,
-                  subtitle: l10n.periksaKataGuideHeroBody,
-                  semanticLabel: l10n.periksaKataGuideHeroSemantics,
-                ),
+              child: CoverHero(
+                asset: 'assets/images/periksa_kata_hero.webp',
+                title: l10n.periksaKataGuideHeroTitle,
+                subtitle: l10n.periksaKataGuideHeroBody,
+                semanticLabel: l10n.periksaKataGuideHeroSemantics,
               ),
             ),
             SliverPadding(

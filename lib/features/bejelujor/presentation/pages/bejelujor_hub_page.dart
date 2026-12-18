@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
+
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -16,9 +17,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../bejelujor_router.dart';
 import '../../application/bejelujor_rehydrate_remote.dart';
 import '../bejelujor_gedcom_import.dart';
@@ -80,8 +81,9 @@ class BejelujorHubPage extends HookConsumerWidget {
       var cancelled = false;
       () async {
         try {
-          final list =
-              await ref.read(bejelujorSyncApiProvider).listPendingInvites();
+          final list = await ref
+              .read(bejelujorSyncApiProvider)
+              .listPendingInvites();
           if (!cancelled) pendingCount.value = list.length;
         } catch (_) {
           // Tetap tampilkan entry; count null = belum diketahui / gagal.
@@ -95,7 +97,8 @@ class BejelujorHubPage extends HookConsumerWidget {
           showFToast(
             context: context,
             title: Text(
-              AppLocalizations.of(context).bejelujorHubRehydratedCount(restored),
+              AppLocalizations.of(context)
+                  .bejelujorHubRehydratedCount(restored),
             ),
           );
         }
@@ -117,14 +120,11 @@ class BejelujorHubPage extends HookConsumerWidget {
             delegate: ProfileBarClearanceHeader(height: barOffset),
           ),
           SliverToBoxAdapter(
-            child: OverlapAboveBox(
-              overlap: barOffset,
-              child: CoverHero(
-                asset: _bejelujorHeroAsset,
-                title: l10n.bejelujorHubTitle,
-                subtitle: l10n.exploreCategoryBejelujorSubtitle,
-                semanticLabel: l10n.bejelujorHeroSemantics,
-              ),
+            child: CoverHero(
+              asset: _bejelujorHeroAsset,
+              title: l10n.bejelujorHubTitle,
+              subtitle: l10n.exploreCategoryBejelujorSubtitle,
+              semanticLabel: l10n.bejelujorHeroSemantics,
             ),
           ),
           SliverPadding(
@@ -138,35 +138,6 @@ class BejelujorHubPage extends HookConsumerWidget {
               ),
             ),
           ),
-          if (isAuth)
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-              sliver: SliverToBoxAdapter(
-                child: FTileGroup(
-                  children: [
-                    FTile(
-                      title: Text(l10n.bejelujorPendingInvitesHubEntry),
-                      subtitle: Text(
-                        (pendingCount.value ?? 0) > 0
-                            ? l10n.bejelujorMembersInvitePickConfirm(
-                                pendingCount.value!,
-                              )
-                            : l10n.bejelujorPendingInvitesEmpty,
-                      ),
-                      prefix: const Icon(FLucideIcons.mail, size: 18),
-                      suffix: FBadge(
-                        variant: (pendingCount.value ?? 0) > 0
-                            ? FBadgeVariant.primary
-                            : FBadgeVariant.secondary,
-                        child: Text('${pendingCount.value ?? 0}'),
-                      ),
-                      onPress: () =>
-                          context.push(BejelujorRouter.pendingInvites.path),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           body,
           const SliverPadding(padding: EdgeInsets.only(bottom: 16)),
         ],
@@ -201,12 +172,20 @@ class BejelujorHubPage extends HookConsumerWidget {
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          MediaQuery.sizeOf(context).width,
-        ),
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: l10n.bejelujorHubTitle,
         compactActions: true,
+        actions: [
+          if (isAuth)
+            ProfileHeroAction(
+              icon: FLucideIcons.mail,
+              tooltip: l10n.bejelujorPendingInvitesHubEntry,
+              badgeCount: pendingCount.value ?? 0,
+              onPress: () =>
+                  context.push(BejelujorRouter.pendingInvites.path),
+            ),
+        ],
         scrollView: RefreshIndicator(
           onRefresh: () async {
             try {
@@ -255,59 +234,51 @@ class BejelujorHubPage extends HookConsumerWidget {
                     )
                   : SliverPadding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
-                      sliver: SliverToBoxAdapter(
-                        child: FTileGroup(
-                          physics: const NeverScrollableScrollPhysics(),
-                          children: [
-                            for (final item in trees)
-                              BejelujorTreeListTile(
-                                item: item,
-                                l10n: l10n,
-                                onDelete: () =>
-                                    _confirmDeleteTree(context, ref, item),
-                                onFork: () => startForkTreeFlow(
-                                  context,
-                                  ref,
-                                  item.tree,
-                                ),
-                                onRename: _canRenameHubTree(item)
-                                    ? () => unawaited(
-                                        _renameHubTree(
-                                          context,
-                                          ref,
-                                          item.tree,
-                                        ),
-                                      )
-                                    : null,
-                                onGoOnline:
-                                    item.tree.storageMode ==
-                                            BejelujorStorageMode.local &&
-                                        isAuth
-                                    ? () => unawaited(
-                                        startGoOnlineFlow(
-                                          context,
-                                          ref,
-                                          item.tree.id,
-                                          entry: 'hub',
-                                        ),
-                                      )
-                                    : null,
-                                onGoOffline:
-                                    item.tree.storageMode ==
-                                            BejelujorStorageMode.online &&
-                                        item.tree.myRole == 'owner'
-                                    ? () => unawaited(
-                                        startGoOfflineFlow(
-                                          context,
-                                          ref,
-                                          item.tree.id,
-                                          entry: 'hub',
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                          ],
-                        ),
+                      sliver: SliverList.separated(
+                        itemCount: trees.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final item = trees[index];
+                          return BejelujorTreeListTile(
+                            item: item,
+                            l10n: l10n,
+                            onDelete: () =>
+                                _confirmDeleteTree(context, ref, item),
+                            onFork: () =>
+                                startForkTreeFlow(context, ref, item.tree),
+                            onRename: _canRenameHubTree(item)
+                                ? () => unawaited(
+                                    _renameHubTree(context, ref, item.tree),
+                                  )
+                                : null,
+                            onGoOnline:
+                                item.tree.storageMode ==
+                                        BejelujorStorageMode.local &&
+                                    isAuth
+                                ? () => unawaited(
+                                    startGoOnlineFlow(
+                                      context,
+                                      ref,
+                                      item.tree.id,
+                                      entry: 'hub',
+                                    ),
+                                  )
+                                : null,
+                            onGoOffline:
+                                item.tree.storageMode ==
+                                        BejelujorStorageMode.online &&
+                                    item.tree.myRole == 'owner'
+                                ? () => unawaited(
+                                    startGoOfflineFlow(
+                                      context,
+                                      ref,
+                                      item.tree.id,
+                                      entry: 'hub',
+                                    ),
+                                  )
+                                : null,
+                          );
+                        },
                       ),
                     ),
             ),
@@ -410,10 +381,7 @@ class BejelujorHubPage extends HookConsumerWidget {
       );
       ref.invalidate(bejelujorTreesProvider);
       if (context.mounted) {
-        showFToast(
-          context: context,
-          title: Text(l10n.bejelujorDeleteTreeDone),
-        );
+        showFToast(context: context, title: Text(l10n.bejelujorDeleteTreeDone));
       }
     } catch (e) {
       if (context.mounted) {
@@ -475,34 +443,22 @@ class _BejelujorTreeListSkeleton extends StatelessWidget {
       child: IgnorePointer(
         child: Skeletonizer(
           enabled: true,
-          child: FTileGroup(
+          child: ListView.separated(
+            shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            children: [
-              for (var i = 0; i < 4; i++)
-                _BejelujorTreeSkeletonTile(l10n: l10n),
-            ],
+            itemCount: 4,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (_, _) => SimpleListRow(
+              leading: Icon(
+                FLucideIcons.smartphone,
+                size: 18,
+                color: context.theme.colors.mutedForeground,
+              ),
+              title: l10n.bejelujorTreeSkeletonTitle,
+              subtitle: Text(l10n.bejelujorTreeSkeletonMeta),
+            ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _BejelujorTreeSkeletonTile extends StatelessWidget with FTileMixin {
-  const _BejelujorTreeSkeletonTile({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return FTile(
-      title: Text(l10n.bejelujorTreeSkeletonTitle),
-      subtitle: Text(l10n.bejelujorTreeSkeletonMeta),
-      prefix: Icon(
-        FLucideIcons.smartphone,
-        size: 18,
-        color: theme.colors.mutedForeground,
       ),
     );
   }
@@ -538,10 +494,10 @@ Future<void> _renameHubTree(
   );
 }
 
-/// Baris daftar silsilah: zona hapus sibling di luar [FTile] supaya tidak
+/// Baris daftar silsilah: zona hapus sibling di luar baris supaya tidak
 /// collision dengan tap buka detail. Hit hapus = seluruh kolom kanan.
 @visibleForTesting
-class BejelujorTreeListTile extends StatelessWidget with FTileMixin {
+class BejelujorTreeListTile extends StatelessWidget {
   const BejelujorTreeListTile({
     required this.item,
     required this.l10n,
@@ -648,25 +604,28 @@ class BejelujorTreeListTile extends StatelessWidget with FTileMixin {
     final modeLabel = cloud
         ? l10n.bejelujorStorageModeOnline
         : l10n.bejelujorStorageModeLocal;
-    // Stack: FTile dipangkas di kanan supaya hit box detail tidak
+    // Stack: baris dipangkas di kanan supaya hit box detail tidak
     // menutupi kolom hapus. Kolom hapus Positioned penuh tinggi baris.
     return Stack(
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.only(end: deleteColumnWidth),
-          child: FTile(
-            title: Text(item.tree.title),
-            subtitle: Text(
-              '$modeLabel\n${l10n.bejelujorTreeMeta(updated.isEmpty ? '-' : updated, item.personCount)}',
+          child: GestureDetector(
+            onLongPress: () => unawaited(_showActions(context)),
+            child: SimpleListRow(
+              leading: Icon(
+                cloud ? FLucideIcons.cloud : FLucideIcons.smartphone,
+                size: 18,
+                color: theme.colors.mutedForeground,
+              ),
+              title: item.tree.title,
+              subtitle: Text(
+                '$modeLabel\n${l10n.bejelujorTreeMeta(updated.isEmpty ? '-' : updated, item.personCount)}',
+              ),
+              showChevron: false,
+              onTap: () =>
+                  context.push(BejelujorRouter.treePath(item.tree.id)),
             ),
-            prefix: Icon(
-              cloud ? FLucideIcons.cloud : FLucideIcons.smartphone,
-              size: 18,
-              color: theme.colors.mutedForeground,
-            ),
-            onPress: () =>
-                context.push(BejelujorRouter.treePath(item.tree.id)),
-            onLongPress: () => _showActions(context),
           ),
         ),
         PositionedDirectional(

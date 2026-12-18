@@ -10,7 +10,7 @@ import '../../../../core/utils/format_number.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/auth_router.dart';
 import '../../baleho_router.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -193,11 +193,11 @@ class _HistoryList extends ConsumerWidget {
         }
         return RefreshIndicator(
           onRefresh: refresh,
-          child: TileGroupList<BalehoPlacementHistoryItem>(
+          child: SimpleList<BalehoPlacementHistoryItem>(
             items: items,
             hasMore: false,
             onLoadMore: () async {},
-            tileBuilder: (context, item) => _BalehoHistoryTile(item: item),
+            builder: (context, item) => _BalehoHistoryTile(item: item),
           ),
         );
       },
@@ -205,7 +205,7 @@ class _HistoryList extends ConsumerWidget {
   }
 }
 
-class _BalehoHistoryTile extends StatelessWidget with FTileMixin {
+class _BalehoHistoryTile extends StatelessWidget {
   const _BalehoHistoryTile({required this.item});
 
   final BalehoPlacementHistoryItem item;
@@ -224,8 +224,22 @@ class _BalehoHistoryTile extends StatelessWidget with FTileMixin {
     final rawImage = item.mediaUrl?.trim();
     final thumbUrl = displayImageUrl(rawImage, width: 96, height: 96);
 
-    return FTile(
-      title: Text(title),
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            FLucideIcons.layoutGrid,
+            size: 20,
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+      ),
+      title: title,
       subtitle: Text(
         [
           _balehoStatusLabel(l10n, item.status),
@@ -235,42 +249,30 @@ class _BalehoHistoryTile extends StatelessWidget with FTileMixin {
           if (expired) l10n.balehoHistoryRebookHint,
         ].join(' · '),
       ),
-      prefix: Icon(
-        FLucideIcons.layoutGrid,
-        color: theme.colors.mutedForeground,
-      ),
-      suffix: thumbUrl == null
-          ? const Icon(FLucideIcons.chevronRight)
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  button: true,
-                  label: l10n.notificationViewImage,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: rawImage == null || rawImage.isEmpty
-                        ? null
-                        : () => showImagePreview(context, urls: [rawImage]),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: CachedNetworkImageWithFallback(
-                          imageUrl: thumbUrl,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
+      trailing: thumbUrl == null
+          ? null
+          : Semantics(
+              button: true,
+              label: l10n.notificationViewImage,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: rawImage == null || rawImage.isEmpty
+                    ? null
+                    : () => showImagePreview(context, urls: [rawImage]),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: CachedNetworkImageWithFallback(
+                      imageUrl: thumbUrl,
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),
-                const Gap(8),
-                const Icon(FLucideIcons.chevronRight),
-              ],
+              ),
             ),
-      onPress: () =>
-          context.push('${BalehoRouter.history.path}/${item.id}'),
+      onTap: () => context.push('${BalehoRouter.history.path}/${item.id}'),
     );
   }
 }

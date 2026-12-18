@@ -14,6 +14,7 @@ import '../../../../shared/widgets/user_avatar.dart';
 import '../../domain/search_hub_models.dart';
 import '../providers/search_hub_providers.dart';
 import '../search_hub_navigation.dart';
+import '../widgets/search_hub_kind_drawer.dart';
 
 /// Hub pencarian generik (#518).
 class SearchHubPage extends ConsumerStatefulWidget {
@@ -53,12 +54,39 @@ class _SearchHubPageState extends ConsumerState<SearchHubPage> {
     final state = ref.watch(searchHubProvider);
     final notifier = ref.read(searchHubProvider.notifier);
 
+    final titleStyle = theme.typography.body.sm.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+
+    final filterActive = state.chip != SearchHubChip.all;
+
+    // childPad false: inset manual di field/list (pola full-bleed).
     return FScaffold(
+      childPad: false,
       header: FHeader.nested(
-        title: Text(l10n.searchHubTitle),
+        title: Text(l10n.searchHubTitle, style: titleStyle),
         prefixes: [
           FHeaderAction.back(
             onPress: () => context.canPop() ? context.pop() : context.go('/'),
+          ),
+        ],
+        suffixes: [
+          FHeaderAction(
+            icon: Icon(
+              FLucideIcons.listFilter,
+              color: filterActive
+                  ? theme.colors.primary
+                  : theme.colors.foreground,
+            ),
+            onPress: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              showSearchHubKindDrawer(
+                context,
+                selected: state.chip,
+                onSelect: notifier.setChip,
+              );
+            },
+            semanticsLabel: l10n.searchHubFilterOpen,
           ),
         ],
       ),
@@ -66,7 +94,7 @@ class _SearchHubPageState extends ConsumerState<SearchHubPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
             child: FTextField(
               control: FTextFieldControl.managed(
                 controller: _controller,
@@ -76,40 +104,34 @@ class _SearchHubPageState extends ConsumerState<SearchHubPage> {
               textInputAction: TextInputAction.search,
               hint: l10n.searchHubHint,
               clearable: (value) => value.text.isNotEmpty,
-              prefixBuilder: (context, style, variants) => Padding(
-                padding: const EdgeInsets.only(left: 4, right: 2),
-                child: Icon(
-                  FLucideIcons.search,
-                  size: 16,
+              style: FTextFieldStyleDelta.delta(
+                contentPadding: const EdgeInsetsGeometryDelta.value(
+                  EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                ),
+                constraints: const BoxConstraints(minHeight: 36),
+              ),
+              // Pola list wisata/usaha: prefixIconBuilder (start:12 end:4).
+              prefixBuilder: (context, style, variants) =>
+                  FTextField.prefixIconBuilder(
+                    context,
+                    style,
+                    variants,
+                    const Icon(FLucideIcons.search),
+                  ),
+            ),
+          ),
+          if (filterActive)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+              child: Text(
+                l10n.searchHubFilterActiveLabel(
+                  searchHubChipLabel(l10n, state.chip),
+                ),
+                style: theme.typography.body.xs.copyWith(
                   color: theme.colors.mutedForeground,
                 ),
               ),
             ),
-          ),
-          SizedBox(
-            height: 32,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
-              itemCount: SearchHubChip.values.length,
-              separatorBuilder: (_, _) => const Gap(6),
-              itemBuilder: (context, i) {
-                final chip = SearchHubChip.values[i];
-                final selected = state.chip == chip;
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => notifier.setChip(chip),
-                  child: FBadge(
-                    variant: selected
-                        ? FBadgeVariant.primary
-                        : FBadgeVariant.secondary,
-                    child: Text(_chipLabel(l10n, chip)),
-                  ),
-                );
-              },
-            ),
-          ),
-          const Gap(6),
           Expanded(child: _buildBody(context, l10n, state, notifier)),
         ],
       ),
@@ -237,7 +259,7 @@ class _SearchHubPageState extends ConsumerState<SearchHubPage> {
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               l10n.searchHubTrendingTitle,
-              style: theme.typography.body.md.copyWith(
+              style: theme.typography.body.sm.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -262,6 +284,7 @@ class _SearchHubPageState extends ConsumerState<SearchHubPage> {
       SearchHubChip.user: [],
       SearchHubChip.word: [],
       SearchHubChip.content: [],
+      SearchHubChip.explore: [],
     };
     for (final item in state.results) {
       final key = switch (item.kind) {
@@ -269,6 +292,7 @@ class _SearchHubPageState extends ConsumerState<SearchHubPage> {
         'user' => SearchHubChip.user,
         'word' => SearchHubChip.word,
         'content' => SearchHubChip.content,
+        'explore' => SearchHubChip.explore,
         _ => null,
       };
       if (key != null) groups[key]!.add(item);
@@ -280,6 +304,7 @@ class _SearchHubPageState extends ConsumerState<SearchHubPage> {
       SearchHubChip.user,
       SearchHubChip.word,
       SearchHubChip.content,
+      SearchHubChip.explore,
     ]) {
       final items = groups[chip]!;
       if (items.isEmpty) continue;
@@ -292,7 +317,7 @@ class _SearchHubPageState extends ConsumerState<SearchHubPage> {
               Expanded(
                 child: Text(
                   _sectionTitle(l10n, chip),
-                  style: theme.typography.body.md.copyWith(
+                  style: theme.typography.body.sm.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -302,7 +327,7 @@ class _SearchHubPageState extends ConsumerState<SearchHubPage> {
                   onTap: () => notifier.setChip(chip),
                   child: Text(
                     l10n.searchHubSeeAll,
-                    style: theme.typography.body.sm.copyWith(
+                    style: theme.typography.body.xs.copyWith(
                       color: theme.colors.primary,
                       fontWeight: FontWeight.w600,
                     ),
@@ -344,12 +369,13 @@ class _TrendingTile extends StatelessWidget {
           openTrendingHashtag(context, item.tag);
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Icon(
                 FLucideIcons.hash,
-                size: 16,
+                size: 14,
                 color: theme.colors.mutedForeground,
               ),
               const Gap(8),
@@ -361,18 +387,20 @@ class _TrendingTile extends StatelessWidget {
                       '#${item.tag}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.md.copyWith(
+                      style: theme.typography.body.sm.copyWith(
                         fontWeight: FontWeight.w600,
+                        height: 1.2,
                       ),
                     ),
                     if (item.recentAuthors > 0) ...[
-                      const Gap(2),
+                      const Gap(1),
                       Text(
                         l10n.searchHubTrendingAuthors(item.recentAuthors),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.typography.body.sm.copyWith(
+                        style: theme.typography.body.xs.copyWith(
                           color: theme.colors.mutedForeground,
+                          height: 1.2,
                         ),
                       ),
                     ],
@@ -423,29 +451,42 @@ class _ResultTile extends StatelessWidget {
           openHubSearchItem(context, item);
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            // Center: ikon sejajar baris judul (bukan top+offset yang miring).
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (item case HubSearchUser(:final avatarUrl, :final displayName, :final username))
                 Padding(
-                  padding: const EdgeInsets.only(right: 10),
+                  padding: const EdgeInsets.only(right: 8),
                   child: UserAvatar(
                     imageUrl: avatarUrl,
                     name: displayPublicAccountLabel(
                       displayName: displayName,
                       username: username,
                     ),
-                    size: 36,
+                    size: 28,
                   ),
                 )
               else
                 Padding(
-                  padding: const EdgeInsets.only(right: 10, top: 2),
-                  child: Icon(
-                    _iconFor(item),
-                    size: 16,
-                    color: theme.colors.mutedForeground,
+                  padding: const EdgeInsets.only(right: 8),
+                  child: SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: theme.colors.muted,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          _iconFor(item),
+                          size: 14,
+                          color: theme.colors.mutedForeground,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               Expanded(
@@ -456,12 +497,13 @@ class _ResultTile extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.md.copyWith(
+                      style: theme.typography.body.sm.copyWith(
                         fontWeight: FontWeight.w600,
+                        height: 1.2,
                       ),
                     ),
                     if (subtitle != null) ...[
-                      const Gap(2),
+                      const Gap(1),
                       Text(
                         [
                           if (showKind) _kindLabel(l10n, item.kind),
@@ -469,8 +511,9 @@ class _ResultTile extends StatelessWidget {
                         ].where((s) => s.isNotEmpty).join(' · '),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.typography.body.sm.copyWith(
+                        style: theme.typography.body.xs.copyWith(
                           color: theme.colors.mutedForeground,
+                          height: 1.2,
                         ),
                       ),
                     ],
@@ -490,6 +533,17 @@ class _ResultTile extends StatelessWidget {
       HubSearchWord() => FLucideIcons.bookOpen,
       HubSearchContent() => FLucideIcons.messageSquare,
       HubSearchUser() => FLucideIcons.user,
+      HubSearchExplore(:final sourceKind) => switch (sourceKind) {
+        'komunitas' => FLucideIcons.users,
+        'acara' => FLucideIcons.calendarDays,
+        'kuliner' => FLucideIcons.utensilsCrossed,
+        'usaha' => FLucideIcons.store,
+        'layanan' => FLucideIcons.phone,
+        'pantun' => FLucideIcons.feather,
+        'tutur_adat' => FLucideIcons.scrollText,
+        'bekesah' => FLucideIcons.bookOpen,
+        _ => FLucideIcons.compass,
+      },
     };
   }
 
@@ -504,6 +558,8 @@ class _ResultTile extends StatelessWidget {
       HubSearchWord(:final lemma) => lemma,
       HubSearchContent(:final preview) =>
         preview.isEmpty ? l10n.searchHubContentFallback : preview,
+      HubSearchExplore(:final preview) =>
+        preview.isEmpty ? l10n.searchHubExploreFallback : preview,
     };
   }
 
@@ -517,18 +573,12 @@ class _ResultTile extends StatelessWidget {
           _contentSourceLabel(l10n, sourceKind),
           formatRelativeCompact(createdAt),
         ].where((s) => s.isNotEmpty).join(' · '),
+      HubSearchExplore(:final sourceKind, :final createdAt) => [
+          _exploreSourceLabel(l10n, sourceKind),
+          formatRelativeCompact(createdAt),
+        ].where((s) => s.isNotEmpty).join(' · '),
     };
   }
-}
-
-String _chipLabel(AppLocalizations l10n, SearchHubChip chip) {
-  return switch (chip) {
-    SearchHubChip.all => l10n.searchHubChipAll,
-    SearchHubChip.hashtag => l10n.searchHubChipHashtag,
-    SearchHubChip.user => l10n.searchHubChipPeople,
-    SearchHubChip.word => l10n.searchHubChipWord,
-    SearchHubChip.content => l10n.searchHubChipContent,
-  };
 }
 
 String _sectionTitle(AppLocalizations l10n, SearchHubChip chip) {
@@ -538,6 +588,7 @@ String _sectionTitle(AppLocalizations l10n, SearchHubChip chip) {
     SearchHubChip.user => l10n.searchHubSectionPeople,
     SearchHubChip.word => l10n.searchHubSectionWord,
     SearchHubChip.content => l10n.searchHubSectionContent,
+    SearchHubChip.explore => l10n.searchHubSectionExplore,
   };
 }
 
@@ -547,6 +598,7 @@ String _kindLabel(AppLocalizations l10n, String kind) {
     'user' => l10n.searchHubSectionPeople,
     'word' => l10n.searchHubSectionWord,
     'content' => l10n.searchHubSectionContent,
+    'explore' => l10n.searchHubSectionExplore,
     _ => kind,
   };
 }
@@ -555,11 +607,23 @@ String _contentSourceLabel(AppLocalizations l10n, String sourceKind) {
   return switch (sourceKind) {
     'jinye' => l10n.hashtagTimelineKindJinye,
     'chat' => l10n.hashtagTimelineKindChat,
-    'pantun' => l10n.hashtagTimelineKindPantun,
-    'pantun_reply' => l10n.hashtagTimelineKindPantunReply,
     'discussion' => l10n.hashtagTimelineKindDiscussion,
     'discussion_reply' => l10n.hashtagTimelineKindDiscussionReply,
     'comment' => l10n.hashtagTimelineKindComment,
+    _ => sourceKind,
+  };
+}
+
+String _exploreSourceLabel(AppLocalizations l10n, String sourceKind) {
+  return switch (sourceKind) {
+    'komunitas' => l10n.exploreCategoryKomunitas,
+    'acara' => l10n.exploreCategoryAcara,
+    'kuliner' => l10n.exploreCategoryKuliner,
+    'usaha' => l10n.usahaTitle,
+    'layanan' => l10n.exploreCategoryLayanan,
+    'pantun' => l10n.exploreCategoryPantun,
+    'tutur_adat' => l10n.tuturAdatTitle,
+    'bekesah' => l10n.exploreCategoryBekesah,
     _ => sourceKind,
   };
 }

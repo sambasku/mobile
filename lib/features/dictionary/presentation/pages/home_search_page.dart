@@ -26,6 +26,7 @@ import '../../../activity/presentation/providers/activity_feed_providers.dart';
 import '../../../activity/presentation/activity_labels.dart';
 import '../../../activity/presentation/providers/announcement_detail_provider.dart';
 import '../../../activity/presentation/providers/home_hashtag_trending_provider.dart';
+import '../../../activity/presentation/widgets/activity_feed_list_divider.dart';
 import '../../../activity/presentation/widgets/activity_feed_tile.dart';
 import '../../../activity/presentation/widgets/pinned_home_banner.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -67,7 +68,7 @@ class HomeSearchPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Chip beranda: Semua / Rekomendasi / Trending / Bekesah / Pengumuman.
+    // Chip: Semua / Rekomendasi / Trending / Bekesah / Pengumuman.
     final selectedChip = useState(HomeFeedChip.all);
     final activityCategory = selectedChip.value.activityCategory;
     final state = activityCategory == null
@@ -105,16 +106,14 @@ class HomeSearchPage extends HookConsumerWidget {
       // (data lama tetap tampil selagi reload, tanpa skeleton berkedip).
       ref.invalidate(pinnedAnnouncementsProvider);
       ref.invalidate(hotTopicsProvider);
-      final resumedChip = selectedChip.value;
-      final cat = resumedChip.activityCategory;
+      final chip = selectedChip.value;
+      final cat = chip.activityCategory;
       if (cat != null) {
         ref.read(activityFeedProvider(cat).notifier).load();
-      } else if (resumedChip.isBekesahPanel) {
-        if (ref.read(authStatusProvider).value?.isAuth == true) {
-          ref.invalidate(bekesahFeedProvider);
-        }
-      } else {
+      } else if (chip.isHashtagPanel) {
         unawaited(ref.read(homeHashtagTrendingProvider.notifier).reload());
+      } else if (chip.isBekesahPanel) {
+        ref.invalidate(bekesahFeedProvider);
       }
       // Badge Diskusi (#360): sinkron pesan yang masuk saat di background.
       unawaited(ref.read(chatUnreadProvider.notifier).refresh());
@@ -123,17 +122,15 @@ class HomeSearchPage extends HookConsumerWidget {
     useEffect(() {
       void listener() {
         if (!scroll.hasClients) return;
-        final chip = selectedChip.value;
-        if (chip.isBekesahPanel) {
-          if (scroll.position.maxScrollExtent - scroll.position.pixels < 200) {
-            ref.read(bekesahFeedProvider.notifier).loadMore();
-          }
+        if (scroll.position.maxScrollExtent - scroll.position.pixels >= 200) {
           return;
         }
+        final chip = selectedChip.value;
         final cat = chip.activityCategory;
-        if (cat == null) return;
-        if (scroll.position.maxScrollExtent - scroll.position.pixels < 200) {
+        if (cat != null) {
           ref.read(activityFeedProvider(cat).notifier).loadMore();
+        } else if (chip.isBekesahPanel) {
+          unawaited(ref.read(bekesahFeedProvider.notifier).loadMore());
         }
       }
 
@@ -146,16 +143,13 @@ class HomeSearchPage extends HookConsumerWidget {
       children: [
         // Landscape: wordmark + tema + lonceng ada di header sidebar shell.
         if (!landscape)
-          const Padding(
-            padding: _hPad,
-            child: FHeader(
-              title: BrandWordmark(),
-              suffixes: [
-                ThemeToggleHeaderAction(),
-                SearchHeaderAction(),
-                NotificationHeaderAction(),
-              ],
-            ),
+          const FHeader(
+            title: BrandWordmark(),
+            suffixes: [
+              ThemeToggleHeaderAction(),
+              SearchHeaderAction(),
+              NotificationHeaderAction(),
+            ],
           ),
         // Landscape: tile aksi pindah ke rail vertikal di kiri konten.
         if (!landscape)
@@ -206,24 +200,19 @@ class HomeSearchPage extends HookConsumerWidget {
               if (cat != null) {
                 // Lazy: activity chip fetch saat pertama di-tap.
                 ref.read(activityFeedProvider(cat).notifier).ensureLoaded();
-              } else if (next.isBekesahPanel) {
-                unawaited(AnalyticsService.instance.logBekesahOpen());
-                final authed =
-                    ref.read(authStatusProvider).value?.isAuth == true;
-                if (authed) {
-                  final bekesah = ref.read(bekesahFeedProvider);
-                  if (!bekesah.hasValue || bekesah.hasError) {
-                    ref.invalidate(bekesahFeedProvider);
-                  }
-                }
-              } else {
-                // Trending hashtag: pastikan data ada / refresh jika error.
+              } else if (next.isHashtagPanel) {
                 final trending = ref.read(homeHashtagTrendingProvider);
                 if (!trending.hasValue || trending.hasError) {
                   unawaited(
                     ref.read(homeHashtagTrendingProvider.notifier).reload(),
                   );
                 }
+              } else if (next.isBekesahPanel) {
+                final feed = ref.read(bekesahFeedProvider);
+                if (!feed.hasValue || feed.hasError) {
+                  ref.invalidate(bekesahFeedProvider);
+                }
+                unawaited(AnalyticsService.instance.logBekesahOpen());
               }
               AnalyticsService.instance.log(
                 AnalyticsEvents.feedFilter,
@@ -255,18 +244,18 @@ class HomeSearchPage extends HookConsumerWidget {
     required HomeFeedChip chip,
     required ValueChanged<HomeFeedChip> onChipChanged,
   }) {
-    // Chip selalu dirender; body = activity, hashtag trending, atau Bekesah.
+    // Chip selalu dirender; body = activity / hashtag / bekesah panel.
     final isHashtag = chip.isHashtagPanel;
     final isBekesah = chip.isBekesahPanel;
-    final isActivity = !isHashtag && !isBekesah;
-    final items = isActivity && feedReady
+    final isCustomPanel = isHashtag || isBekesah;
+    final items = !isCustomPanel && feedReady
         ? [
             for (final item in state.items)
               if (!_isWordOfDayDuplicate(item, dayId)) item,
           ]
         : const <FeedActivityItem>[];
 
-    final hasError = isActivity && state.errorMessage != null;
+    final hasError = !isCustomPanel && state.errorMessage != null;
     final bodyCount = items.length + (state.isLoadingMore ? 1 : 0);
 
     return ScrollWithBackToTop(
@@ -335,12 +324,7 @@ class HomeSearchPage extends HookConsumerWidget {
                         children: [
                           ActivityFeedTile(item: items[bodyIndex]),
                           if (bodyIndex != items.length - 1)
-                            Divider(
-                              height: 1,
-                              color: context.theme.colors.border.withValues(
-                                alpha: 0.5,
-                              ),
-                            ),
+                            const ActivityFeedListDivider(),
                         ],
                       ),
                     );
@@ -356,90 +340,109 @@ class HomeSearchPage extends HookConsumerWidget {
 
   List<Widget> _bekesahFeedSlivers(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final auth = ref.watch(authStatusProvider);
-    return auth.when(
+    final auth = ref.watch(authStatusProvider).value;
+    if (auth?.isAuth != true) {
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 24, 12, 24),
+            child: Column(
+              children: [
+                Text(
+                  l10n.bekesahLoginRequired,
+                  textAlign: TextAlign.center,
+                  style: context.theme.typography.body.md.copyWith(
+                    color: context.theme.colors.mutedForeground,
+                  ),
+                ),
+                const Gap(12),
+                FButton(
+                  onPress: () => context.push('/login'),
+                  child: Text(l10n.commonLoginRequiredShort),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ];
+    }
+
+    final async = ref.watch(bekesahFeedProvider);
+    return async.when(
+      skipLoadingOnReload: true,
+      skipLoadingOnRefresh: true,
       loading: () => [const SliverToBoxAdapter(child: _FeedListSkeleton())],
-      error: (_, _) => [
-        SliverToBoxAdapter(child: _BekesahGuestSliver(l10n: l10n)),
+      error: (error, _) => [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Column(
+              children: [
+                FAlert(
+                  variant: FAlertVariant.destructive,
+                  title: Text(
+                    error is BekesahFailure
+                        ? error.message
+                        : l10n.bekesahLoadFailed,
+                  ),
+                ),
+                const Gap(8),
+                FButton(
+                  onPress: () => ref.invalidate(bekesahFeedProvider),
+                  child: Text(l10n.bekesahRetry),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
-      data: (status) {
-        if (!status.isAuth) {
+      data: (feed) {
+        if (feed.items.isEmpty) {
           return [
-            SliverToBoxAdapter(child: _BekesahGuestSliver(l10n: l10n)),
-          ];
-        }
-        final async = ref.watch(bekesahFeedProvider);
-        return async.when(
-          loading: () => [
-            const SliverToBoxAdapter(child: _FeedListSkeleton()),
-          ],
-          error: (error, _) => [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                child: Column(
-                  children: [
-                    FAlert(
-                      variant: FAlertVariant.destructive,
-                      title: Text(
-                        error is BekesahFailure
-                            ? error.message
-                            : l10n.bekesahLoadFailed,
-                      ),
-                    ),
-                    const Gap(8),
-                    FButton(
-                      onPress: () => ref.invalidate(bekesahFeedProvider),
-                      child: Text(l10n.bekesahRetry),
-                    ),
-                  ],
+                padding: const EdgeInsets.symmetric(vertical: 48),
+                child: Text(
+                  l10n.bekesahEmptyFollowing,
+                  textAlign: TextAlign.center,
+                  style: context.theme.typography.body.md.copyWith(
+                    color: context.theme.colors.mutedForeground,
+                  ),
                 ),
               ),
             ),
-          ],
-          data: (feed) {
-            if (feed.items.isEmpty) {
-              return [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 48),
-                    child: Text(
-                      l10n.bekesahEmptyFollowing,
-                      textAlign: TextAlign.center,
-                      style: context.theme.typography.body.md.copyWith(
-                        color: context.theme.colors.mutedForeground,
-                      ),
-                    ),
+          ];
+        }
+        final count = feed.items.length + (feed.isLoadingMore ? 1 : 0);
+        return [
+          SliverList.builder(
+            itemCount: count,
+            itemBuilder: (context, index) {
+              if (index >= feed.items.length) {
+                return const Padding(
+                  padding: EdgeInsets.only(top: 12, bottom: 8),
+                  child: Center(child: FCircularProgress()),
+                );
+              }
+              final card = feed.items[index];
+              final last = index >= feed.items.length - 1;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BekesahCardTile(
+                    card: card,
+                    onTap: () => context.push(BekesahRouter.detailPath(card.id)),
                   ),
-                ),
-              ];
-            }
-            final itemCount =
-                feed.items.length + (feed.isLoadingMore ? 1 : 0);
-            return [
-              SliverList.builder(
-                itemCount: itemCount,
-                itemBuilder: (context, index) {
-                  if (index >= feed.items.length) {
-                    return const Padding(
-                      padding: EdgeInsets.only(top: 12, bottom: 8),
-                      child: Center(child: FCircularProgress(size: .sm)),
-                    );
-                  }
-                  final card = feed.items[index];
-                  return Padding(
-                    padding: _hPad,
-                    child: BekesahCardTile(
-                      card: card,
-                      onTap: () =>
-                          context.push(BekesahRouter.detailPath(card.id)),
+                  if (!last)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: ActivityFeedListDivider(),
                     ),
-                  );
-                },
-              ),
-            ];
-          },
-        );
+                ],
+              );
+            },
+          ),
+        ];
       },
     );
   }
@@ -490,11 +493,9 @@ class HomeSearchPage extends HookConsumerWidget {
         return [
           SliverList.separated(
             itemCount: tags.length,
-            separatorBuilder: (_, _) => Divider(
-              height: 1,
-              indent: 12,
-              endIndent: 12,
-              color: context.theme.colors.border.withValues(alpha: 0.5),
+            separatorBuilder: (_, _) => const Padding(
+              padding: _hPad,
+              child: ActivityFeedListDivider(),
             ),
             itemBuilder: (context, i) => Padding(
               padding: _hPad,
@@ -528,25 +529,24 @@ class HomeSearchPage extends HookConsumerWidget {
     ref.invalidate(jinyeCirclesProvider);
     final cat = chip.activityCategory;
     Future<void> panelRefresh() async {
-      if (chip.isBekesahPanel) {
-        if (ref.read(authStatusProvider).value?.isAuth == true) {
-          ref.invalidate(bekesahFeedProvider);
-          try {
-            await ref.read(bekesahFeedProvider.future);
-          } catch (_) {
-            // Error tampil di panel.
-          }
+      if (cat != null) {
+        await ref
+            .read(activityFeedProvider(cat).notifier)
+            .load(forceRefresh: true);
+      } else if (chip.isHashtagPanel) {
+        await ref.read(homeHashtagTrendingProvider.notifier).reload();
+      } else if (chip.isBekesahPanel) {
+        ref.invalidate(bekesahFeedProvider);
+        try {
+          await ref.read(bekesahFeedProvider.future);
+        } catch (_) {
+          // Error tampil di panel.
         }
-        return;
       }
-      await ref.read(homeHashtagTrendingProvider.notifier).reload();
     }
 
     await Future.wait([
-      if (cat != null)
-        ref.read(activityFeedProvider(cat).notifier).load(forceRefresh: true)
-      else
-        panelRefresh(),
+      panelRefresh(),
       ref.read(wordOfDayProvider.future),
       ref.read(hotTopicsProvider.future),
     ]);
@@ -590,43 +590,6 @@ class _HomeFeedChips extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _BekesahGuestSliver extends StatelessWidget {
-  const _BekesahGuestSliver({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 32, 12, 24),
-      child: Column(
-        children: [
-          Icon(
-            FLucideIcons.scrollText,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            l10n.bekesahLoginRequired,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(16),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: () => context.push('/login'),
-            child: Text(l10n.commonLoginRequiredShort),
-          ),
-        ],
       ),
     );
   }
@@ -762,13 +725,7 @@ class _FeedListSkeleton extends StatelessWidget {
               children: [
                 for (var i = 0; i < 4; i++) ...[
                   ActivityFeedTile(item: placeholder),
-                  if (i != 3)
-                    Divider(
-                      height: 1,
-                      color: context.theme.colors.border.withValues(
-                        alpha: 0.5,
-                      ),
-                    ),
+                  if (i != 3) const ActivityFeedListDivider(),
                 ],
               ],
             ),

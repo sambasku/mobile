@@ -2,8 +2,8 @@ import '../data/activity_feed_repository.dart';
 
 /// Chip strip beranda: Semua / Rekomendasi / Trending / Bekesah / Pengumuman.
 ///
-/// Trending = hashtag (`GET /hashtags/trending`).
-/// Bekesah = feed following (`GET /bekesah`), bukan `FeedCategory` activity.
+/// Trending = hashtag (`GET /hashtags/trending`), bukan `FeedCategory`.
+/// Bekesah = feed mengikuti (`bekesahFeedProvider`), bukan `FeedCategory`.
 enum HomeFeedChip {
   all,
   forYou,
@@ -20,12 +20,13 @@ enum HomeFeedChip {
     HomeFeedChip.announcement,
   ];
 
-  /// Null = panel khusus (hashtag / bekesah), bukan activity feed.
+  /// Null = panel khusus (hashtag / Bekesah), bukan activity feed.
   FeedCategory? get activityCategory => switch (this) {
     HomeFeedChip.all => FeedCategory.all,
     HomeFeedChip.forYou => FeedCategory.forYou,
     HomeFeedChip.announcement => FeedCategory.announcement,
-    HomeFeedChip.hashtagTrending || HomeFeedChip.bekesah => null,
+    HomeFeedChip.hashtagTrending => null,
+    HomeFeedChip.bekesah => null,
   };
 
   bool get isHashtagPanel => this == HomeFeedChip.hashtagTrending;

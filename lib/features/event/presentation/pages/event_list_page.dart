@@ -14,9 +14,8 @@ import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../domain/entities/event.dart';
 import '../../domain/event_calendar.dart';
 import '../../event_router.dart';
@@ -195,10 +194,8 @@ class _EventListPageState extends ConsumerState<EventListPage> {
           onBack: () =>
               context.canPop() ? context.pop() : context.go('/explore'),
           backLabel: l10n.commonBack,
-          coverHeight: ProfileIdentityHeader.coverHeightOf(
-            ProfileHeaderVariant.compact,
-            MediaQuery.sizeOf(context).width,
-          ),
+          coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+          coverBleedsUnderStatusBar: false,
           title: l10n.eventListTitle,
           actions: [
             ProfileHeroAction(
@@ -218,8 +215,7 @@ class _EventListPageState extends ConsumerState<EventListPage> {
             child: CustomScrollView(
               controller: _scroll,
               physics: const AlwaysScrollableScrollPhysics(),
-              keyboardDismissBehavior:
-                  ScrollViewKeyboardDismissBehavior.onDrag,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 // Clearance pinned: hero overlap ke sini (pola komunitas).
                 SliverPersistentHeader(
@@ -227,14 +223,11 @@ class _EventListPageState extends ConsumerState<EventListPage> {
                   delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
                 SliverToBoxAdapter(
-                  child: OverlapAboveBox(
-                    overlap: barOffset,
-                    child: CoverHero(
-                      asset: 'assets/images/event/hero.webp',
-                      title: l10n.eventListTitle,
-                      subtitle: l10n.eventListSubtitle,
-                      semanticLabel: l10n.eventHeroSemantics,
-                    ),
+                  child: CoverHero(
+                    asset: 'assets/images/event/hero.webp',
+                    title: l10n.eventListTitle,
+                    subtitle: l10n.eventListSubtitle,
+                    semanticLabel: l10n.eventHeroSemantics,
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -261,15 +254,14 @@ class _EventListPageState extends ConsumerState<EventListPage> {
                           duration: const Duration(milliseconds: 200),
                           curve: Curves.easeInOut,
                           alignment: Alignment.topCenter,
-                          child:
-                              _calendarExpanded && calendarController != null
+                          child: _calendarExpanded && calendarController != null
                               ? Padding(
                                   padding: const EdgeInsets.only(top: 8),
                                   child: _EventMonthCalendar(
                                     controller: calendarController,
                                     dateKeys: dateKeys,
-                                    hasEventsLabel: l10n
-                                        .eventCalendarDayHasEventsSemantics,
+                                    hasEventsLabel:
+                                        l10n.eventCalendarDayHasEventsSemantics,
                                     onDayPress: _openDaySheet,
                                   ),
                                 )
@@ -317,9 +309,7 @@ class _EventListPageState extends ConsumerState<EventListPage> {
                       return [
                         SliverFillRemaining(
                           hasScrollBody: false,
-                          child: _EmptyBody(
-                            hasQuery: _query.trim().isNotEmpty,
-                          ),
+                          child: _EmptyBody(hasQuery: _query.trim().isNotEmpty),
                         ),
                       ];
                     }
@@ -360,9 +350,7 @@ class _EventListPageState extends ConsumerState<EventListPage> {
                                 variant: FButtonVariant.outline,
                                 onPress: () => ref
                                     .read(
-                                      eventBrowseProvider(
-                                        browseQuery,
-                                      ).notifier,
+                                      eventBrowseProvider(browseQuery).notifier,
                                     )
                                     .loadMore(),
                                 child: Text(l10n.commonRetry),

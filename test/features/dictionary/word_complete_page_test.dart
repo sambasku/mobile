@@ -17,6 +17,7 @@ import 'package:sambasku_mobile/features/dictionary/domain/usecases/search_words
 import 'package:sambasku_mobile/features/dictionary/presentation/pages/word_complete_page.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
+import 'package:sambasku_mobile/shared/widgets/simple_list.dart';
 
 void main() {
   testWidgets('awalnya meminta minimal 2 huruf, bukan layar kosong', (
@@ -55,7 +56,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 850));
     await tester.pump();
 
-    final tile = find.widgetWithText(FTile, 'bakat');
+    final tile = find.widgetWithText(SimpleListRow, 'bakat');
     expect(tile, findsOneWidget);
     expect(find.textContaining('membuat'), findsOneWidget);
 

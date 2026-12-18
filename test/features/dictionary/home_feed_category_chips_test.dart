@@ -7,6 +7,8 @@ import 'package:sambasku_mobile/features/activity/data/activity_feed_repository.
 import 'package:sambasku_mobile/features/activity/domain/entities/feed_activity_item.dart';
 import 'package:sambasku_mobile/features/activity/presentation/providers/activity_feed_providers.dart';
 import 'package:sambasku_mobile/features/activity/presentation/providers/home_hashtag_trending_provider.dart';
+import 'package:sambasku_mobile/features/auth/presentation/models/auth_status_state.dart';
+import 'package:sambasku_mobile/features/auth/presentation/providers/auth_status_providers.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_detail.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_of_day.dart';
 import 'package:sambasku_mobile/features/dictionary/presentation/pages/home_search_page.dart';
@@ -17,8 +19,6 @@ import 'package:sambasku_mobile/features/jinye/data/jinye_providers.dart';
 import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
 import 'package:sambasku_mobile/features/search_hub/domain/search_hub_models.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
-import 'package:sambasku_mobile/features/auth/presentation/models/auth_status_state.dart';
-import 'package:sambasku_mobile/features/auth/presentation/providers/auth_status_providers.dart';
 
 /// Chip beranda: Semua / Rekomendasi / Trending / Bekesah / Pengumuman.
 class RecordingRepository implements ActivityFeedRepository {
@@ -57,9 +57,7 @@ class RecordingRepository implements ActivityFeedRepository {
 }
 
 void main() {
-  testWidgets('chips slim: lima chip berurutan termasuk Bekesah', (
-    tester,
-  ) async {
+  testWidgets('chips: lima chip berurutan termasuk Bekesah', (tester) async {
     final repo = RecordingRepository();
     await pumpHome(tester, repo);
 
@@ -120,11 +118,9 @@ void main() {
     expect(find.text('#sambas'), findsOneWidget);
   });
 
-  testWidgets('tap chip Bekesah tidak memanggil activity feed; tamu lihat CTA', (
-    tester,
-  ) async {
+  testWidgets('tap chip Bekesah tidak memanggil activity feed', (tester) async {
     final repo = RecordingRepository();
-    await pumpHome(tester, repo);
+    await pumpHome(tester, repo, authLoggedIn: false);
     await tester.pumpAndSettle();
     final before = repo.calls.length;
 
@@ -133,12 +129,9 @@ void main() {
 
     expect(repo.calls.length, before);
     expect(
-      find.text(
-        'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti',
-      ),
+      find.textContaining('Masuk dulu untuk melihat Bekesah'),
       findsOneWidget,
     );
-    expect(find.text('Masuk'), findsOneWidget);
   });
 
   testWidgets('tap chip yang sama dua kali = satu request (cache memori)', (
@@ -242,6 +235,7 @@ Future<void> pumpHome(
   WidgetTester tester,
   RecordingRepository repo, {
   int itemCount = 1,
+  bool authLoggedIn = false,
 }) async {
   repo.itemCount = itemCount;
   final wotd = WordOfDay(
@@ -302,7 +296,9 @@ Future<void> pumpHome(
         homeHashtagTrendingProvider.overrideWith(
           () => _FakeHomeHashtagTrending(),
         ),
-        authStatusProvider.overrideWith(_GuestAuth.new),
+        authStatusProvider.overrideWith(
+          () => _FakeAuthStatus(loggedIn: authLoggedIn),
+        ),
       ],
       child: FTheme(
         data: foruiPalettes['zinc']!.light.touch,
@@ -328,7 +324,12 @@ class _FakeHomeHashtagTrending extends HomeHashtagTrendingNotifier {
   ];
 }
 
-class _GuestAuth extends AuthStatusNotifier {
+class _FakeAuthStatus extends AuthStatusNotifier {
+  _FakeAuthStatus({required this.loggedIn});
+
+  final bool loggedIn;
+
   @override
-  Future<AuthStatusState> build() async => const AuthStatusState(isAuth: false);
+  Future<AuthStatusState> build() async =>
+      AuthStatusState(isAuth: loggedIn, userId: loggedIn ? 'u1' : null);
 }

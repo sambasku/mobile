@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../domain/entities/word_summary.dart';
 import '../providers/word_complete_providers.dart';
+import '../../../../shared/widgets/simple_list.dart';
 
 /// Pemilih kata untuk entri "Lengkapi kata" di Area Verifikator.
 ///
@@ -143,9 +144,11 @@ class _Results extends ConsumerWidget {
       );
     }
 
-    return FTileGroup.builder(
-      count: state.items.length,
-      tileBuilder: (context, index) => _WordTile(item: state.items[index]),
+    return SimpleList<WordSummary>(
+      items: state.items,
+      hasMore: false,
+      onLoadMore: () async {},
+      builder: (context, item) => _WordTile(item: item),
     );
   }
 }
@@ -178,34 +181,25 @@ class _Hint extends StatelessWidget {
   }
 }
 
-class _WordTile extends StatelessWidget with FTileMixin {
+class _WordTile extends StatelessWidget {
   const _WordTile({required this.item});
 
   final WordSummary item;
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
     final gloss = item.sense?.trim();
 
-    return FTile(
-      title: Text(item.lemma),
+    return SimpleListRow(
+      title: item.lemma,
       subtitle: Text(
         (gloss == null || gloss.isEmpty)
             ? wordSummaryTypeLabel(item, AppLocalizations.of(context))
             : '$gloss - ${wordSummaryTypeLabel(item, AppLocalizations.of(context))}',
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: theme.typography.body.sm.copyWith(
-          color: theme.colors.mutedForeground,
-        ),
       ),
-      suffix: Icon(
-        FLucideIcons.chevronRight,
-        size: 16,
-        color: theme.colors.mutedForeground,
-      ),
-      onPress: () => context.push('/words/${item.id}'),
+      onTap: () => context.push('/words/${item.id}'),
     );
   }
 }

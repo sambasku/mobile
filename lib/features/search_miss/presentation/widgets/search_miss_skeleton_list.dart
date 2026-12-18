@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import '../../../../l10n/app_localizations.dart';
 
-/// Skeleton tile-list untuk daftar search-miss (beranda + tab Kontribusi).
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/simple_list.dart';
+
+/// Skeleton daftar search-miss (pola SimpleList: baris + Divider).
 class SearchMissSkeletonList extends StatelessWidget {
   const SearchMissSkeletonList({
     super.key,
@@ -41,28 +43,31 @@ class SearchMissSkeletonList extends StatelessWidget {
       child: IgnorePointer(
         child: Skeletonizer(
           enabled: true,
-          child: ListView(
+          child: ListView.separated(
             shrinkWrap: shrinkWrap,
             physics: shrinkWrap
                 ? const NeverScrollableScrollPhysics()
                 : const AlwaysScrollableScrollPhysics(),
             padding: padding,
-            children: [
-              if (header != null) ...[header!, const Gap(10)],
-              FTileGroup(
-                children: [
-                  for (var i = 0; i < itemCount; i++)
-                    FTile(
-                      title: Text(AppLocalizations.of(context).searchMissSkeletonLemma(i + 1)),
-                      subtitle: Text(AppLocalizations.of(context).searchMissSkeletonMeta),
-                      suffix: Icon(
-                        FLucideIcons.chevronRight,
-                        color: context.theme.colors.mutedForeground,
-                      ),
-                    ),
-                ],
-              ),
-            ],
+            itemCount: header == null ? itemCount : itemCount + 1,
+            separatorBuilder: (context, index) {
+              if (header != null && index == 0) {
+                return const Gap(10);
+              }
+              return const Divider(height: 1);
+            },
+            itemBuilder: (context, index) {
+              if (header != null && index == 0) return header!;
+              final i = header == null ? index : index - 1;
+              return SimpleListRow(
+                title: AppLocalizations.of(
+                  context,
+                ).searchMissSkeletonLemma(i + 1),
+                subtitle: Text(
+                  AppLocalizations.of(context).searchMissSkeletonMeta,
+                ),
+              );
+            },
           ),
         ),
       ),

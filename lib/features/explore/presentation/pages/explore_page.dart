@@ -48,6 +48,7 @@ class ExplorePage extends HookConsumerWidget {
       context.push(EncyclopediaRouter.list.path);
       return;
     }
+
     context.push(ExploreRouter.category.path.replaceFirst(':id', cat.id));
   }
 
@@ -152,12 +153,9 @@ class ExplorePage extends HookConsumerWidget {
       children: [
         // Landscape: wordmark + lonceng ada di header sidebar shell.
         if (!landscape)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: _contentPadH),
-            child: FHeader(
-              title: BrandWordmark(),
-              suffixes: [NotificationHeaderAction()],
-            ),
+          const FHeader(
+            title: BrandWordmark(),
+            suffixes: [NotificationHeaderAction()],
           ),
         Expanded(
           child: landscape

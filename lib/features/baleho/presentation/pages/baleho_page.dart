@@ -554,27 +554,24 @@ class _BalehoPageState extends ConsumerState<BalehoPage> {
 
     return Column(
       children: [
-        // Horizontal 12 sama Home/Explore/Activity: FHeader tema juga pad 12,
-        // tanpa ini lonceng Baleho lebih ke tepi (loncat saat ganti tab).
+        // Inset kiri/kanan dari padding tema FHeader (12) - sama tab Profil
+        // ([ProfileHeroShell]) supaya wordmark tidak loncat saat ganti tab.
         // Landscape: semua action header (wordmark, lonceng, riwayat booking)
         // pindah ke header sidebar shell (#373).
         if (!landscape)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: FHeader(
-              title: const BrandWordmark(),
-              suffixes: [
-                if (BalehoRouter.bookingAvailable)
-                  FHeaderAction(
-                    icon: const Icon(
-                      FLucideIcons.clipboardList,
-                      size: kHeaderActionIconSize,
-                    ),
-                    onPress: () => openBalehoHistory(context, ref),
+          FHeader(
+            title: const BrandWordmark(),
+            suffixes: [
+              if (BalehoRouter.bookingAvailable)
+                FHeaderAction(
+                  icon: const Icon(
+                    FLucideIcons.clipboardList,
+                    size: kHeaderActionIconSize,
                   ),
-                const NotificationHeaderAction(),
-              ],
-            ),
+                  onPress: () => openBalehoHistory(context, ref),
+                ),
+              const NotificationHeaderAction(),
+            ],
           ),
         if (!landscape)
           Padding(

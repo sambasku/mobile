@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_person_lifespan.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_photo.dart';
 
@@ -79,6 +80,59 @@ class BejelujorPersonTile extends StatelessWidget with FTileMixin {
             ),
       onPress: onPress,
       onLongPress: onLongPress,
+    );
+  }
+}
+
+/// Baris orang di [SimpleList] (daftar / pencarian). Sheet pilih pakai [BejelujorPersonTile].
+class BejelujorPersonListRow extends StatelessWidget {
+  const BejelujorPersonListRow({
+    super.key,
+    required this.graph,
+    required this.person,
+    required this.onTap,
+    this.selected,
+  });
+
+  final BejelujorGraphSnapshot graph;
+  final BejelujorPerson person;
+  final VoidCallback onTap;
+
+  /// `null` = mode biasa. `true`/`false` = mode pilih, centang ikut nilai ini.
+  final bool? selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final name = person.displayLabel(l10n.bejelujorPersonUnknown);
+    final lifespan = bejelujorCanvasLifespanLine(
+      l10n,
+      person,
+      graph.personEvent(person.id, BejelujorEventType.birth),
+      graph.personEvent(person.id, BejelujorEventType.death),
+    );
+
+    return SimpleListRow(
+      leading: BejelujorPersonPhoto(
+        size: BejelujorPersonListCompact.avatarSize,
+        localPath: graph.primaryPhotoByPersonId[person.id],
+        semanticsLabel: l10n.bejelujorPrimaryPhoto,
+        sex: person.sex,
+      ),
+      title: name,
+      subtitle: lifespan == null
+          ? null
+          : Text(
+              lifespan,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+      trailing: selected == null
+          ? null
+          : IgnorePointer(
+              child: FCheckbox(value: selected!, onChange: (_) {}),
+            ),
+      onTap: onTap,
     );
   }
 }

@@ -62,23 +62,20 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
         // pindah ke header sidebar shell (#373). Refresh ada di action bar
         // deck (kanan Perbaiki).
         if (!landscape)
-          Padding(
-            padding: _hPad,
-            child: FHeader(
-              title: const BrandWordmark(),
-              suffixes: [
-                if (isVerifier)
-                  FHeaderAction(
-                    icon: const Icon(
-                      FLucideIcons.bookPlus,
-                      size: kHeaderActionIconSize,
-                    ),
-                    semanticsLabel: l10n.activityVoteDeckSuggestWord,
-                    onPress: _openSuggestWordFromDeck,
+          FHeader(
+            title: const BrandWordmark(),
+            suffixes: [
+              if (isVerifier)
+                FHeaderAction(
+                  icon: const Icon(
+                    FLucideIcons.bookPlus,
+                    size: kHeaderActionIconSize,
                   ),
-                const NotificationHeaderAction(),
-              ],
-            ),
+                  semanticsLabel: l10n.activityVoteDeckSuggestWord,
+                  onPress: _openSuggestWordFromDeck,
+                ),
+              const NotificationHeaderAction(),
+            ],
           ),
         // Landscape: tile aksi pindah ke rail vertikal di kiri konten.
         if (!landscape) ...[

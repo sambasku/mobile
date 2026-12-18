@@ -5,7 +5,9 @@ import '../../../core/router/app_router.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../splash/presentation/splash_sponsor_slot.dart';
+import '../../widgets/simple_list.dart';
 import '../dev_tool_inspector.dart';
+import '../dev_tool_list_section.dart';
 
 /// DevTool: simulasi slot splash sponsor (Phase 0) - tanpa API.
 class SplashSponsorInspector extends DevToolInspector {
@@ -135,23 +137,30 @@ class _SplashSponsorDevPageState extends State<_SplashSponsorDevPage> {
           onChanged: (v) => setState(() => _emas = v),
         ),
         const Gap(8),
-        FTile(
-          title: const Text('Paksa tema gelap'),
-          subtitle: const Text('Splash + default holder logo'),
-          suffix: FSwitch(
-            value: _forceDark,
-            onChange: (v) => setState(() => _forceDark = v),
-          ),
-        ),
-        FTile(
-          title: const Text('PNG transparan'),
-          subtitle: const Text(
-            'Sample lokal (alpha). Off = picsum foto opaque',
-          ),
-          suffix: FSwitch(
-            value: _transparentPng,
-            onChange: (v) => setState(() => _transparentPng = v),
-          ),
+        devToolListSection(
+          context,
+          children: [
+            SimpleListRow(
+              title: 'Paksa tema gelap',
+              subtitle: const Text('Splash + default holder logo'),
+              trailing: FSwitch(
+                value: _forceDark,
+                onChange: (v) => setState(() => _forceDark = v),
+              ),
+              showChevron: false,
+            ),
+            SimpleListRow(
+              title: 'PNG transparan',
+              subtitle: const Text(
+                'Sample lokal (alpha). Off = picsum foto opaque',
+              ),
+              trailing: FSwitch(
+                value: _transparentPng,
+                onChange: (v) => setState(() => _transparentPng = v),
+              ),
+              showChevron: false,
+            ),
+          ],
         ),
         const Gap(8),
         Text(

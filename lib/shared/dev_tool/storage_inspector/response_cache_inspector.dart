@@ -11,7 +11,9 @@ import '../../../core/cache/cache_providers.dart';
 import '../../utils/message_dialog.dart';
 import '../../../core/cache/response_cache_store.dart';
 import '../../../core/utils/format_datetime.dart';
+import '../../widgets/simple_list.dart';
 import '../dev_tool_inspector.dart';
+import '../dev_tool_list_section.dart';
 
 /// Explorer box Hive L1 (`response_cache_index` / `response_cache_body`).
 class ResponseCacheInspector extends DevToolInspector {
@@ -131,6 +133,50 @@ class _ResponseCachePageState extends State<_ResponseCachePage> {
     return result ?? false;
   }
 
+  Future<void> _openWipeSheet(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          12,
+          8,
+          12,
+          8 + MediaQuery.paddingOf(sheetContext).bottom,
+        ),
+        child: devToolListSection(
+          sheetContext,
+          children: [
+            SimpleListRow(
+              title: 'Wipe all',
+              onTap: _entries.isEmpty
+                  ? null
+                  : () async {
+                      Navigator.of(sheetContext).pop();
+                      await _wipeAll();
+                    },
+            ),
+            SimpleListRow(
+              title: 'Wipe user',
+              onTap: () async {
+                Navigator.of(sheetContext).pop();
+                await _wipeScope(CacheScope.user);
+              },
+            ),
+            SimpleListRow(
+              title: 'Wipe public',
+              onTap: () async {
+                Navigator.of(sheetContext).pop();
+                await _wipeScope(CacheScope.public);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _openDetail(CacheEntryMeta meta) {
     final entry = _store.peek(meta.key);
     if (entry == null) {
@@ -188,45 +234,12 @@ class _ResponseCachePageState extends State<_ResponseCachePage> {
                     child: const Icon(FLucideIcons.refreshCw),
                   ),
                   const Gap(4),
-                  FPopoverMenu.tiles(
-                    menuAnchor: Alignment.topLeft,
-                    childAnchor: Alignment.bottomLeft,
-                    menuBuilder: (context, controller, menu) => [
-                      FTileGroup(
-                        children: [
-                          FTile(
-                            title: const Text('Wipe all'),
-                            onPress: _entries.isEmpty
-                                ? null
-                                : () async {
-                                    await controller.hide();
-                                    await _wipeAll();
-                                  },
-                          ),
-                          FTile(
-                            title: const Text('Wipe user'),
-                            onPress: () async {
-                              await controller.hide();
-                              await _wipeScope(CacheScope.user);
-                            },
-                          ),
-                          FTile(
-                            title: const Text('Wipe public'),
-                            onPress: () async {
-                              await controller.hide();
-                              await _wipeScope(CacheScope.public);
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                    builder: (context, controller, child) => FButton.icon(
-                      variant: FButtonVariant.ghost,
-                      size: FButtonSizeVariant.sm,
-                      semanticsLabel: 'Wipe',
-                      onPress: controller.toggle,
-                      child: const Icon(FLucideIcons.trash2),
-                    ),
+                  FButton.icon(
+                    variant: FButtonVariant.ghost,
+                    size: FButtonSizeVariant.sm,
+                    semanticsLabel: 'Wipe',
+                    onPress: () => _openWipeSheet(context),
+                    child: const Icon(FLucideIcons.trash2),
                   ),
                   const Gap(8),
                   Expanded(
@@ -284,11 +297,13 @@ class _ResponseCachePageState extends State<_ResponseCachePage> {
                     ),
                   ),
                 )
-              : FTileGroup.builder(
-                  count: filtered.length,
-                  tileBuilder: (context, index) {
+              : ListView.separated(
+                  padding: EdgeInsets.zero,
+                  itemCount: filtered.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
                     final meta = filtered[index];
-                    return _CacheTile(
+                    return _CacheRow(
                       meta: meta,
                       onPress: () => _openDetail(meta),
                       onDelete: () => _deleteKey(meta.key),
@@ -301,8 +316,8 @@ class _ResponseCachePageState extends State<_ResponseCachePage> {
   }
 }
 
-class _CacheTile extends StatelessWidget with FTileMixin {
-  const _CacheTile({
+class _CacheRow extends StatelessWidget {
+  const _CacheRow({
     required this.meta,
     required this.onPress,
     required this.onDelete,
@@ -332,8 +347,8 @@ class _CacheTile extends StatelessWidget with FTileMixin {
             guessed,
           );
 
-    return FTile(
-      title: Text(meta.key, maxLines: 1, overflow: TextOverflow.ellipsis),
+    return SimpleListRow(
+      title: meta.key,
       subtitle: Text(
         '${meta.scope.name} · ${_formatBytes(meta.sizeBytes)} · '
         '${_formatAge(age)}'
@@ -341,11 +356,8 @@ class _CacheTile extends StatelessWidget with FTileMixin {
         ' · ${formatDateTime(meta.cachedAt)}',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: theme.typography.body.xs.copyWith(
-          color: theme.colors.mutedForeground,
-        ),
       ),
-      suffix: FButton.icon(
+      trailing: FButton.icon(
         variant: FButtonVariant.ghost,
         size: FButtonSizeVariant.sm,
         semanticsLabel: 'Hapus',
@@ -355,7 +367,8 @@ class _CacheTile extends StatelessWidget with FTileMixin {
           color: theme.colors.destructive,
         ),
       ),
-      onPress: onPress,
+      showChevron: false,
+      onTap: onPress,
     );
   }
 }

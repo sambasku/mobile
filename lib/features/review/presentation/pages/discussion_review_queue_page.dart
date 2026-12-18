@@ -11,14 +11,14 @@ import '../../../../core/utils/format_datetime.dart';
 import '../../../../shared/utils/public_account_name.dart';
 import '../../../../shared/widgets/public_account_name.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../discussion/domain/discussion_models.dart';
 import '../../review_router.dart';
 import '../providers/discussion_review_providers.dart';
 
 /// Antrean diskusi pending_review untuk verifikator.
 ///
-/// List pakai TileGroupList: autoload saat scroll mendekati ekor,
+/// List pakai SimpleList: autoload saat scroll mendekati ekor,
 /// tanpa tombol "Muat lagi".
 class DiscussionReviewQueuePage extends ConsumerWidget {
   const DiscussionReviewQueuePage({super.key});
@@ -109,18 +109,18 @@ class _QueueList extends ConsumerWidget {
 
     return RefreshIndicator(
       onRefresh: refresh,
-      child: TileGroupList<DiscussionItem>(
+      child: SimpleList<DiscussionItem>(
         items: state.items,
         hasMore: state.hasMore,
         onLoadMore: () =>
             ref.read(discussionReviewListProvider.notifier).loadMore(),
-        tileBuilder: (context, item) => _DiscussionTile(item: item),
+        builder: (context, item) => _DiscussionTile(item: item),
       ),
     );
   }
 }
 
-class _DiscussionTile extends StatelessWidget with FTileMixin {
+class _DiscussionTile extends StatelessWidget {
   const _DiscussionTile({required this.item});
 
   final DiscussionItem item;
@@ -144,13 +144,25 @@ class _DiscussionTile extends StatelessWidget with FTileMixin {
       if (when.isNotEmpty) when,
       if (item.linkUrl != null && item.linkUrl!.isNotEmpty) AppLocalizations.of(context).reviewDiscussionHasLink,
     ].join(' · ');
-    return FTile(
-      prefix: const Icon(FLucideIcons.messageSquare),
-      title: Text(
-        preview.isEmpty ? AppLocalizations.of(context).reviewDiscussionNoText : preview,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
+    final title = preview.isEmpty
+        ? AppLocalizations.of(context).reviewDiscussionNoText
+        : preview;
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            FLucideIcons.messageSquare,
+            size: 20,
+            color: theme.colors.mutedForeground,
+          ),
+        ),
       ),
+      title: title,
       subtitle: Row(
         children: [
           Flexible(
@@ -173,27 +185,20 @@ class _DiscussionTile extends StatelessWidget with FTileMixin {
             ),
         ],
       ),
-      suffix: thumbUrl != null
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: CachedNetworkImageWithFallback(
-                      imageUrl: thumbUrl,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
+      trailing: thumbUrl == null
+          ? null
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: CachedNetworkImageWithFallback(
+                  imageUrl: thumbUrl,
+                  fit: BoxFit.cover,
                 ),
-                const Gap(8),
-                const Icon(FLucideIcons.chevronRight),
-              ],
-            )
-          : const Icon(FLucideIcons.chevronRight),
-      onPress: () => context.push(ReviewRouter.discussionDetailPath(item.id)),
+              ),
+            ),
+      onTap: () => context.push(ReviewRouter.discussionDetailPath(item.id)),
     );
   }
 }

@@ -11,6 +11,7 @@ import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/widgets/pending_review_badge_icon.dart';
 import '../../../../core/widgets/word_approved_badge_icon.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../dictionary_router.dart';
 import '../../domain/entities/word_summary.dart';
 import '../dictionary_labels.dart';
@@ -44,14 +45,14 @@ class LemmaMergeWordTile extends ConsumerWidget {
     final subtitle = subtitleBuilder(context, item);
     final selected = sel.selected.containsKey(item.id);
 
-    Widget suffix;
+    Widget trailing;
     if (sel.active) {
-      suffix = FCheckbox(
+      trailing = FCheckbox(
         value: selected,
         onChange: (_) => notifier.toggle(item),
       );
     } else {
-      suffix = item.isVerified
+      trailing = item.isVerified
           ? const WordApprovedBadgeIcon()
           : const PendingReviewBadgeIcon();
     }
@@ -67,18 +68,20 @@ class LemmaMergeWordTile extends ConsumerWidget {
             notifier.toggle(item);
           }
         },
-        child: FTile(
-          title: Text(item.lemma),
+        child: SimpleListRow(
+          title: item.lemma,
           subtitle: subtitle != null ? Text(subtitle) : null,
-          suffix: suffix,
-          onPress: () {
+          trailing: trailing,
+          onTap: () {
             if (sel.active) {
               notifier.toggle(item);
               return;
             }
             FocusManager.instance.primaryFocus?.unfocus();
             if (fromSearch) unawaited(_recordSearchHit(ref, item.id));
-            context.push(DictionaryRouter.detail.path.replaceFirst(':id', item.id));
+            context.push(
+              DictionaryRouter.detail.path.replaceFirst(':id', item.id),
+            );
           },
         ),
       ),

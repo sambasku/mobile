@@ -15,7 +15,7 @@ import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/inbox_notification.dart';
 import '../../domain/failures/notification_failure.dart';
@@ -35,12 +35,55 @@ class NotificationInboxPage extends HookConsumerWidget {
     }, const []);
 
     final auth = ref.watch(authStatusProvider);
+    final isAuth = auth.value?.isAuth == true;
+    final unreadCount = isAuth
+        ? (ref.watch(unreadNotificationCountControllerProvider).value ?? 0)
+        : 0;
+    final markingAll = useState(false);
+    final canMarkAll = isAuth && unreadCount > 0 && !markingAll.value;
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+
+    Future<void> markAllRead() async {
+      if (!canMarkAll) return;
+      markingAll.value = true;
+      final result = await ref.read(markAllNotificationsReadUseCaseProvider)();
+      if (!context.mounted) return;
+      result.match(
+        (failure) {
+          markingAll.value = false;
+          showFToast(context: context, title: Text(failure.message));
+        },
+        (_) {
+          ref
+              .read(notificationInboxListControllerProvider.notifier)
+              .markAllLocalRead();
+          ref.read(unreadNotificationCountControllerProvider.notifier).clear();
+          markingAll.value = false;
+        },
+      );
+    }
 
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(AppLocalizations.of(context).notificationTitle),
+        title: Text(l10n.notificationTitle),
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
+        suffixes: [
+          if (isAuth)
+            FHeaderAction(
+              icon: markingAll.value
+                  ? const FCircularProgress(size: .sm)
+                  : Icon(
+                      FLucideIcons.broom,
+                      color: canMarkAll
+                          ? theme.colors.foreground
+                          : theme.colors.mutedForeground,
+                    ),
+              onPress: canMarkAll ? markAllRead : null,
+              semanticsLabel: l10n.notificationMarkAllRead,
+            ),
+        ],
       ),
       child: auth.when(
         loading: () => const Center(child: FCircularProgress()),
@@ -101,9 +144,6 @@ class _InboxList extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final async = ref.watch(notificationInboxListControllerProvider);
-    final unreadCount =
-        ref.watch(unreadNotificationCountControllerProvider).value ?? 0;
-    final markingAll = useState(false);
 
     if (async.hasError) {
       final error = async.error!;
@@ -145,26 +185,6 @@ class _InboxList extends HookConsumerWidget {
       final viewportHeight = MediaQuery.sizeOf(context).height;
       final skeletonPerPage = (viewportHeight ~/ 80) + 2;
       return _ListSkeleton(itemCount: skeletonPerPage);
-    }
-
-    Future<void> markAllRead() async {
-      if (markingAll.value || unreadCount <= 0) return;
-      markingAll.value = true;
-      final result = await ref.read(markAllNotificationsReadUseCaseProvider)();
-      if (!context.mounted) return;
-      result.match(
-        (failure) {
-          markingAll.value = false;
-          showFToast(context: context, title: Text(failure.message));
-        },
-        (_) {
-          ref
-              .read(notificationInboxListControllerProvider.notifier)
-              .markAllLocalRead();
-          ref.read(unreadNotificationCountControllerProvider.notifier).clear();
-          markingAll.value = false;
-        },
-      );
     }
 
     final state = async.requireValue;
@@ -213,153 +233,120 @@ class _InboxList extends HookConsumerWidget {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (unreadCount > 0)
-          Align(
-            alignment: Alignment.centerRight,
-            child: FButton(
-              variant: FButtonVariant.ghost,
-              onPress: markingAll.value ? null : markAllRead,
-              prefix: markingAll.value ? const FCircularProgress() : null,
-              child: Text(
-                markingAll.value
-                    ? AppLocalizations.of(context).notificationMarking
-                    : AppLocalizations.of(context).notificationMarkAllRead,
-              ),
-            ),
-          ),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: () => _refresh(ref),
-            child: TileGroupList<InboxNotification>(
-              items: state.items,
-              hasMore: state.hasMore,
-              onLoadMore: () => ref
-                  .read(notificationInboxListControllerProvider.notifier)
-                  .loadMore(),
-              tileBuilder: (context, item) => _NotificationTile(item: item),
-            ),
-          ),
-        ),
-      ],
+    return RefreshIndicator(
+      onRefresh: () => _refresh(ref),
+      child: SimpleList<InboxNotification>(
+        items: state.items,
+        hasMore: state.hasMore,
+        onLoadMore: () => ref
+            .read(notificationInboxListControllerProvider.notifier)
+            .loadMore(),
+        builder: (context, item) => _NotificationTile(item: item),
+      ),
     );
   }
 }
 
-class _NotificationTile extends ConsumerWidget with FTileMixin {
+class _NotificationTile extends ConsumerWidget {
   const _NotificationTile({required this.item});
 
   final InboxNotification item;
+
+  Future<void> _onTap(BuildContext context, WidgetRef ref) async {
+    AnalyticsService.instance.log(
+      AnalyticsEvents.notificationItemTap,
+      params: {'type': item.type, 'target_kind': item.targetKind},
+    );
+    // Optimistic: UI + navigasi dulu; mark-read API di belakang
+    // supaya tap tidak terasa lag menunggu jaringan.
+    if (item.isUnread) {
+      final previousUnread =
+          ref.read(unreadNotificationCountControllerProvider).value ?? 0;
+      final notificationId = item.id;
+      ref
+          .read(notificationInboxListControllerProvider.notifier)
+          .markLocalRead(notificationId);
+      ref.read(unreadNotificationCountControllerProvider.notifier).decrement();
+      unawaited(() async {
+        final result = await ref.read(markNotificationReadUseCaseProvider)(
+          notificationId,
+        );
+        result.match(
+          (_) {
+            ref
+                .read(notificationInboxListControllerProvider.notifier)
+                .revertLocalUnread(notificationId);
+            ref
+                .read(unreadNotificationCountControllerProvider.notifier)
+                .setCount(previousUnread);
+          },
+          (_) {},
+        );
+      }());
+    }
+    if (!context.mounted) return;
+    final isCampaign = item.type == 'campaign' || item.targetKind == 'campaign';
+    if (isCampaign) {
+      context.push(NotificationRouter.detailPath(item.id), extra: item);
+      return;
+    }
+    await navigateFromInboxNotification(context, item);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final date = formatDateTimeIso(item.createdAt);
     final theme = context.theme;
-    final isCampaign = item.type == 'campaign' || item.targetKind == 'campaign';
-    final thumbUrl = displayImageUrl(item.imageUrl, width: 96, height: 96);
+    final thumbUrl = displayImageUrl(item.imageUrl, width: 64, height: 64);
     final rawImage = item.imageUrl?.trim();
-    return FTile(
-      title: Text(
-        item.title,
-        style: TextStyle(
+    return SimpleListRow(
+      leading: Badge(
+        isLabelVisible: item.isUnread,
+        backgroundColor: theme.colors.destructive,
+        smallSize: 8,
+        child: Icon(
+          FLucideIcons.bell,
+          size: 18,
           color: item.isUnread
               ? theme.colors.foreground
               : theme.colors.mutedForeground,
-          fontWeight: item.isUnread ? FontWeight.w600 : FontWeight.w400,
         ),
       ),
+      title: item.title,
       subtitle: Text(
         [
           notificationTypeLabel(l10n, item.type),
           if (date.isNotEmpty) date,
           item.body,
         ].join(' · '),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
       ),
-      prefix: Badge(
-        isLabelVisible: item.isUnread,
-        backgroundColor: theme.colors.destructive,
-        smallSize: 8,
-        child: Icon(
-          FLucideIcons.bell,
-          color: item.isUnread
-              ? theme.colors.foreground
-              : theme.colors.mutedForeground,
-        ),
-      ),
-      suffix: thumbUrl == null
-          ? const Icon(FLucideIcons.chevronRight)
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Semantics(
-                  button: true,
-                  label: l10n.notificationViewImage,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: rawImage == null || rawImage.isEmpty
-                        ? null
-                        : () => showImagePreview(context, urls: [rawImage]),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: CachedNetworkImageWithFallback(
-                          imageUrl: thumbUrl,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
+      trailing: thumbUrl == null
+          ? null
+          : Semantics(
+              button: true,
+              label: l10n.notificationViewImage,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: rawImage == null || rawImage.isEmpty
+                    ? null
+                    : () => showImagePreview(context, urls: [rawImage]),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: CachedNetworkImageWithFallback(
+                      imageUrl: thumbUrl,
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),
-                const Gap(8),
-                const Icon(FLucideIcons.chevronRight),
-              ],
+              ),
             ),
-      onPress: () async {
-        AnalyticsService.instance.log(
-          AnalyticsEvents.notificationItemTap,
-          params: {'type': item.type, 'target_kind': item.targetKind},
-        );
-        // Optimistic: UI + navigasi dulu; mark-read API di belakang
-        // supaya tap tidak terasa lag menunggu jaringan.
-        if (item.isUnread) {
-          final previousUnread =
-              ref.read(unreadNotificationCountControllerProvider).value ?? 0;
-          final notificationId = item.id;
-          ref
-              .read(notificationInboxListControllerProvider.notifier)
-              .markLocalRead(notificationId);
-          ref
-              .read(unreadNotificationCountControllerProvider.notifier)
-              .decrement();
-          unawaited(() async {
-            final result = await ref.read(markNotificationReadUseCaseProvider)(
-              notificationId,
-            );
-            result.match(
-              (_) {
-                ref
-                    .read(notificationInboxListControllerProvider.notifier)
-                    .revertLocalUnread(notificationId);
-                ref
-                    .read(unreadNotificationCountControllerProvider.notifier)
-                    .setCount(previousUnread);
-              },
-              (_) {},
-            );
-          }());
-        }
-        if (!context.mounted) return;
-        if (isCampaign) {
-          context.push(NotificationRouter.detailPath(item.id), extra: item);
-          return;
-        }
-        await navigateFromInboxNotification(context, item);
-      },
+      onTap: () => unawaited(_onTap(context, ref)),
     );
   }
 }
@@ -389,16 +376,11 @@ class _ListSkeleton extends StatelessWidget {
       child: IgnorePointer(
         child: Skeletonizer(
           enabled: true,
-          child: ListView(
+          child: ListView.separated(
             padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              FTileGroup(
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  for (var i = 0; i < itemCount; i++) const _SkeletonTile(),
-                ],
-              ),
-            ],
+            itemCount: itemCount,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (_, _) => const _SkeletonTile(),
           ),
         ),
       ),
@@ -406,14 +388,14 @@ class _ListSkeleton extends StatelessWidget {
   }
 }
 
-class _SkeletonTile extends StatelessWidget with FTileMixin {
+class _SkeletonTile extends StatelessWidget {
   const _SkeletonTile();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return FTile(
-      title: Text(l10n.notificationSkeletonTitle),
+    return SimpleListRow(
+      title: l10n.notificationSkeletonTitle,
       subtitle: Text(l10n.notificationSkeletonMeta),
     );
   }
