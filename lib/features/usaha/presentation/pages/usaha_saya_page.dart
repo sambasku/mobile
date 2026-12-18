@@ -10,7 +10,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/usaha.dart';
 import '../../usaha_router.dart';
@@ -69,47 +69,16 @@ class _UsahaSayaPageState extends ConsumerState<UsahaSayaPage> {
                       onRefresh: () => ref
                           .read(usahaMineControllerProvider.notifier)
                           .reload(),
-                      child: TileGroupList<Usaha>(
+                      child: SimpleList<Usaha>(
                         items: mine.items,
                         hasMore: false,
                         onLoadMore: () async {},
-                        tileBuilder: (ctx, usaha) => FTile(
-                          prefix: const Icon(FLucideIcons.store),
-                          title: Text(
-                            usaha.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                        builder: (ctx, usaha) => _UsahaMineRow(
+                          usaha: usaha,
+                          onManage: () => _openActions(ctx, ref, usaha),
+                          onOpenDetail: () => context.push(
+                            UsahaRouter.detailPath(usaha.slug),
                           ),
-                          subtitle: Text(
-                            [
-                              usahaMetaLine(usaha),
-                              if (usaha.pendingChanges > 0)
-                                l10n.usahaPendingChanges(
-                                  '${usaha.pendingChanges}',
-                                ),
-                            ].join('\n'),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          suffix: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              usahaOperationalBadge(
-                                    l10n,
-                                    usaha.operationalStatus,
-                                  ) ??
-                                  const SizedBox.shrink(),
-                              FButton(
-                                variant: FButtonVariant.outline,
-                                size: FButtonSizeVariant.sm,
-                                onPress: () => _openActions(ctx, ref, usaha),
-                                child: Text(l10n.usahaManage),
-                              ),
-                            ],
-                          ),
-                          onPress: () =>
-                              context.push(UsahaRouter.detailPath(usaha.slug)),
                         ),
                       ),
                     );
@@ -334,6 +303,64 @@ class _UsahaSayaPageState extends ConsumerState<UsahaSayaPage> {
         title: l10n.usahaChangeFailed,
       );
     }
+  }
+}
+
+class _UsahaMineRow extends StatelessWidget {
+  const _UsahaMineRow({
+    required this.usaha,
+    required this.onManage,
+    required this.onOpenDetail,
+  });
+
+  final Usaha usaha;
+  final VoidCallback onManage;
+  final VoidCallback onOpenDetail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            FLucideIcons.store,
+            size: 20,
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+      ),
+      title: usaha.name,
+      subtitle: Text(
+        [
+          usahaMetaLine(usaha),
+          if (usaha.pendingChanges > 0)
+            l10n.usahaPendingChanges('${usaha.pendingChanges}'),
+        ].join('\n'),
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          usahaOperationalBadge(l10n, usaha.operationalStatus) ??
+              const SizedBox.shrink(),
+          FButton(
+            variant: FButtonVariant.outline,
+            size: FButtonSizeVariant.sm,
+            onPress: onManage,
+            child: Text(l10n.usahaManage),
+          ),
+        ],
+      ),
+      onTap: onOpenDetail,
+    );
   }
 }
 
