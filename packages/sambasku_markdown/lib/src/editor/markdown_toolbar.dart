@@ -191,7 +191,7 @@ class MarkdownToolbar extends StatelessWidget {
                       busy: uploading,
                     ),
                 ],
-                if (trailingTools != null) ...trailingTools!,
+                ...?trailingTools,
                 if (showPreview)
                   _Tool(
                     icon: previewing ? FLucideIcons.pencil : FLucideIcons.eye,

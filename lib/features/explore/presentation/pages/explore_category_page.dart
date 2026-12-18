@@ -11,6 +11,7 @@ import '../../../karya/presentation/pages/karya_list_page.dart';
 import '../../../usaha/presentation/pages/usaha_list_page.dart';
 import '../pages/cuisine_list_page.dart';
 import '../pages/place_list_page.dart';
+import '../pages/data_statistik_hub_page.dart';
 import '../pages/wilayah_page.dart';
 import '../../../entertainment/presentation/pages/pantun_feed_page.dart';
 import '../../../entertainment/presentation/pages/permainan_list_page.dart';
@@ -54,6 +55,8 @@ class ExploreCategoryPage extends StatelessWidget {
         ? const CommunityListPage()
         : categoryId == 'bejelujor'
         ? const BejelujorHubPage()
+        : categoryId == 'statistik'
+        ? const DataStatistikHubPage()
         : FScaffold(
             childPad: false,
             header: FHeader.nested(

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/features/explore/data/statistics_api.dart';
 import 'package:sambasku_mobile/features/explore/domain/entities/region.dart';
+import 'package:sambasku_mobile/features/explore/domain/statistics_list_query.dart';
 import 'package:sambasku_mobile/features/explore/presentation/providers/statistics_providers.dart';
 import 'package:sambasku_mobile/features/explore/presentation/widgets/region_statistics_section.dart';
 
@@ -13,12 +14,16 @@ import '../../helpers/l10n_delegates.dart';
 
 StatisticListItem _item(int n) => StatisticListItem(
   slug: 's$n',
+  geoScope: 'kecamatan',
+  outputKind: 'chart',
   chartType: 'line',
   mapVersion: 1,
   metadataTitle: 'Statistik $n',
   titleTemplate: 'Data nomor $n {name}',
   provider: const StatisticProviderCredit(name: 'Open Data', url: 'https://x'),
 );
+
+const _listQuery = StatisticsListQuery(geoScope: 'kecamatan');
 
 /// Server palsu: 25 item, halaman 20. `q == "kosong"` = tanpa hasil.
 class _FakeApi extends StatisticsApi {
@@ -28,6 +33,7 @@ class _FakeApi extends StatisticsApi {
 
   @override
   Future<StatisticListPage> listPage({
+    String? geoScope,
     String? q,
     String? before,
     int limit = 20,
@@ -52,15 +58,15 @@ void main() {
         overrides: [statisticsApiProvider.overrideWithValue(api)],
       );
       addTearDown(c.dispose);
-      final sub = c.listen(statisticsListProvider(''), (_, _) {});
+      final sub = c.listen(statisticsListProvider(_listQuery), (_, _) {});
       addTearDown(sub.close);
 
-      final first = await c.read(statisticsListProvider('').future);
+      final first = await c.read(statisticsListProvider(_listQuery).future);
       expect(first.items, hasLength(20));
       expect(first.hasMore, isTrue);
 
-      await c.read(statisticsListProvider('').notifier).loadMore();
-      final all = c.read(statisticsListProvider('')).requireValue;
+      await c.read(statisticsListProvider(_listQuery).notifier).loadMore();
+      final all = c.read(statisticsListProvider(_listQuery)).requireValue;
       expect(all.items, hasLength(25));
       expect(all.items.map((i) => i.slug).toSet(), hasLength(25));
       expect(all.hasMore, isFalse);
@@ -103,7 +109,7 @@ void main() {
     tester,
   ) async {
     final api = await pump(tester);
-    expect(api.calls.single.q, '');
+    expect(api.calls.single.q, anyOf(isNull, ''));
 
     await tester.enterText(find.byType(TextField).first, 'kosong');
     await tester.pump(const Duration(milliseconds: 100));

@@ -1,0 +1,171 @@
+import 'dart:async';
+
+import 'package:forui/forui.dart';
+import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/services/analytics_service.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../data/statistics_api.dart';
+import '../../domain/entities/region.dart';
+import '../../explore_router.dart';
+import '../widgets/statistics_catalog_section.dart';
+import '../widgets/wilayah_picker_sheet.dart';
+
+enum _StatistikHubScope { kabupaten, kecamatan, desa }
+
+/// Hub Eksplorasi Data & Statistik (filter scope kab/kec/desa).
+class DataStatistikHubPage extends ConsumerStatefulWidget {
+  const DataStatistikHubPage({super.key});
+
+  @override
+  ConsumerState<DataStatistikHubPage> createState() =>
+      _DataStatistikHubPageState();
+}
+
+class _DataStatistikHubPageState extends ConsumerState<DataStatistikHubPage> {
+  _StatistikHubScope _scope = _StatistikHubScope.kabupaten;
+  var _loggedOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _loggedOpen) return;
+      _loggedOpen = true;
+      unawaited(AnalyticsService.instance.logExploreStatistikHubOpen());
+    });
+  }
+
+  String get _geoScope => switch (_scope) {
+        _StatistikHubScope.kabupaten => 'kabupaten',
+        _StatistikHubScope.kecamatan => 'kecamatan',
+        _StatistikHubScope.desa => 'desa',
+      };
+
+  String _analyticsKey(AppLocalizations l10n) => switch (_scope) {
+        _StatistikHubScope.kabupaten => 'kabupaten',
+        _StatistikHubScope.kecamatan => 'hub_kecamatan',
+        _StatistikHubScope.desa => 'hub_desa',
+      };
+
+  String _regionTitle(AppLocalizations l10n) => switch (_scope) {
+        _StatistikHubScope.kabupaten => l10n.exploreStatistikKabupatenLabel,
+        _StatistikHubScope.kecamatan => l10n.exploreStatistikScopeKecamatan,
+        _StatistikHubScope.desa => l10n.exploreStatistikScopeDesa,
+      };
+
+  Future<void> _onItemTap(StatisticListItem item) async {
+    if (_scope == _StatistikHubScope.kabupaten) {
+      context.push(ExploreRouter.statistikKabupatenDetailPath(item.slug));
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final type = _scope == _StatistikHubScope.kecamatan
+        ? RegionType.kecamatan
+        : RegionType.desa;
+    final title = _scope == _StatistikHubScope.kecamatan
+        ? l10n.exploreStatistikPickerKecamatanTitle
+        : l10n.exploreStatistikPickerDesaTitle;
+    final picked = await showWilayahPickerSheet(
+      context,
+      type: type,
+      title: title,
+    );
+    if (!mounted || picked == null) return;
+    final path = type == RegionType.kecamatan
+        ? ExploreRouter.kecamatanStatisticPath(picked.slug, item.slug)
+        : ExploreRouter.desaStatisticPath(
+            Uri.encodeComponent(picked.slug),
+            item.slug,
+          );
+    context.push(path);
+  }
+
+  void _selectScope(_StatistikHubScope next) {
+    if (next == _scope) return;
+    final geo = switch (next) {
+      _StatistikHubScope.kabupaten => 'kabupaten',
+      _StatistikHubScope.kecamatan => 'kecamatan',
+      _StatistikHubScope.desa => 'desa',
+    };
+    setState(() => _scope = next);
+    unawaited(
+      AnalyticsService.instance.logExploreStatistikScopeSelect(geoScope: geo),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+
+    return FScaffold(
+      childPad: false,
+      header: FHeader.nested(
+        title: Text(l10n.exploreCategoryDataStatistik),
+        prefixes: [
+          FHeaderAction.back(
+            onPress: () =>
+                context.canPop() ? context.pop() : context.go('/explore'),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: Text(
+              l10n.exploreCategoryDataStatistikSubtitle,
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.mutedForeground,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final entry in <(_StatistikHubScope, String)>[
+                  (
+                    _StatistikHubScope.kabupaten,
+                    l10n.exploreStatistikKabupatenLabel,
+                  ),
+                  (
+                    _StatistikHubScope.kecamatan,
+                    l10n.exploreStatistikScopeKecamatan,
+                  ),
+                  (_StatistikHubScope.desa, l10n.exploreStatistikScopeDesa),
+                ])
+                  GestureDetector(
+                    onTap: () => _selectScope(entry.$1),
+                    child: FBadge(
+                      variant: _scope == entry.$1
+                          ? FBadgeVariant.primary
+                          : FBadgeVariant.secondary,
+                      child: Text(entry.$2),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const Gap(4),
+          Expanded(
+            child: StatisticsCatalogSection(
+              key: ValueKey(_geoScope),
+              geoScope: _geoScope,
+              regionNameForTitle: _regionTitle(l10n),
+              analyticsWilayahKey: _analyticsKey(l10n),
+              onItemTap: _onItemTap,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

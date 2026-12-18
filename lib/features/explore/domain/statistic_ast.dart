@@ -223,6 +223,7 @@ StatisticChartModel? buildChartForRegion({
   required List<Map<String, dynamic>> rows,
   required String regionId,
   required String regionName,
+  String? regionCode,
   required String titleTemplate,
   required String chartType,
 }) {
@@ -236,7 +237,12 @@ StatisticChartModel? buildChartForRegion({
   final local = join['local'];
   final source = join['source'];
   if (local is! Map || source is! Map) return null;
-  if (local['entity'] != 'kecamatan') return null;
+  final entity = local['entity'];
+  if (entity is! String) return null;
+  final isKabupaten = entity == 'kabupaten';
+  final isKecamatan = entity == 'kecamatan';
+  final isDesa = entity == 'desa';
+  if (!isKabupaten && !isKecamatan && !isDesa) return null;
   final localField = local['field'];
   final sourceField = source['field'];
   if (localField is! String || sourceField is! String) return null;
@@ -262,10 +268,12 @@ StatisticChartModel? buildChartForRegion({
   };
 
   bool rowMatches(Map<String, dynamic> row) {
+    if (isKabupaten) return true;
     final raw = _cellAsString(row, sourceField);
     if (raw == null) return false;
     final n = normalizeJoinValue(raw, normalizeOps);
     if (localField == 'name' && n == regionNameNorm) return true;
+    if (localField == 'code' && regionCode != null && n == regionCode) return true;
     return aliasFromNorm.contains(n);
   }
 
@@ -345,8 +353,11 @@ StatisticChartModel? buildChartForRegion({
     if (!keys.contains(p.seriesKey)) keys.add(p.seriesKey);
   }
 
+  final titleName = regionName.isNotEmpty ? regionName : titleTemplate;
   return StatisticChartModel(
-    title: titleTemplate.replaceAll('{name}', regionName),
+    title: titleTemplate.contains('{name}')
+        ? titleTemplate.replaceAll('{name}', regionName)
+        : titleName,
     xType: xType,
     xLabel: xLabel,
     yLabel: yLabel,
@@ -438,8 +449,11 @@ StatisticChartModel? _buildPieModel({
     if (!keys.contains(p.seriesKey)) keys.add(p.seriesKey);
   }
 
+  final titleName = regionName.isNotEmpty ? regionName : titleTemplate;
   return StatisticChartModel(
-    title: titleTemplate.replaceAll('{name}', regionName),
+    title: titleTemplate.contains('{name}')
+        ? titleTemplate.replaceAll('{name}', regionName)
+        : titleName,
     xType: xField == null ? StatisticFieldType.string : xType,
     xLabel: xField == null ? sliceLabel : xLabel,
     yLabel: yLabel,

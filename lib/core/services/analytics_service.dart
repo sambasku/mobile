@@ -66,6 +66,15 @@ abstract final class AnalyticsEvents {
   /// Tap baris desa di chip Desa kecamatan -> detail desa.
   static const wilayahVillageItemTap = 'wilayah_village_item_tap';
 
+  /// Buka hub Data & Statistik dari Eksplorasi.
+  static const exploreStatistikHubOpen = 'explore_statistik_hub_open';
+
+  /// Ganti chip scope di hub (kabupaten / kecamatan / desa).
+  static const exploreStatistikScopeSelect = 'explore_statistik_scope_select';
+
+  /// Tap CTA buka data asli (origin_url) di detail statistik.
+  static const exploreStatistikOriginTap = 'explore_statistik_origin_tap';
+
   /// Chip Statistik di profil kecamatan (list master enabled).
   static const wilayahStatisticTabOpen = 'wilayah_statistic_tab_open';
 
@@ -515,6 +524,22 @@ class AnalyticsService {
   }) => log(
     AnalyticsEvents.wilayahVillageItemTap,
     params: {'kec_slug': kecSlug, 'desa_code': desaCode},
+  );
+
+  Future<void> logExploreStatistikHubOpen() => log(
+    AnalyticsEvents.exploreStatistikHubOpen,
+  );
+
+  Future<void> logExploreStatistikScopeSelect({
+    required String geoScope,
+  }) => log(
+    AnalyticsEvents.exploreStatistikScopeSelect,
+    params: {'geo_scope': geoScope},
+  );
+
+  Future<void> logExploreStatistikOriginTap({required String slug}) => log(
+    AnalyticsEvents.exploreStatistikOriginTap,
+    params: {'slug': slug},
   );
 
   Future<void> logWilayahStatisticTabOpen({

@@ -11,6 +11,7 @@ class StatisticsApi {
   /// Satu halaman daftar master enabled. [q] dicari di server; [before] =
   /// `next_cursor` halaman sebelumnya (mobile#506).
   Future<StatisticListPage> listPage({
+    String? geoScope,
     String? q,
     String? before,
     int limit = 20,
@@ -18,6 +19,7 @@ class StatisticsApi {
     final res = await _dio.get<dynamic>(
       listPath,
       queryParameters: {
+        if (geoScope != null && geoScope.isNotEmpty) 'geo_scope': geoScope,
         if (q != null && q.isNotEmpty) 'q': q,
         'before': ?before,
         'limit': limit,
@@ -105,6 +107,8 @@ class StatisticProviderCredit {
 class StatisticListItem {
   const StatisticListItem({
     required this.slug,
+    required this.geoScope,
+    required this.outputKind,
     required this.chartType,
     required this.mapVersion,
     required this.metadataTitle,
@@ -113,6 +117,8 @@ class StatisticListItem {
   });
 
   final String slug;
+  final String geoScope;
+  final String outputKind;
   final String chartType;
   final int mapVersion;
   final String metadataTitle;
@@ -121,6 +127,8 @@ class StatisticListItem {
 
   static StatisticListItem? tryParse(Map<String, dynamic> raw) {
     final slug = raw['slug'];
+    final geoScope = raw['geo_scope'] as String? ?? 'kecamatan';
+    final outputKind = raw['output_kind'] as String? ?? 'chart';
     final chartType = raw['chart_type'];
     final mapVersion = raw['map_version'];
     final metadataTitle = raw['metadata_title'];
@@ -141,6 +149,8 @@ class StatisticListItem {
     }
     return StatisticListItem(
       slug: slug,
+      geoScope: geoScope,
+      outputKind: outputKind,
       chartType: chartType,
       mapVersion: mapVersion.toInt(),
       metadataTitle: metadataTitle,
@@ -167,10 +177,13 @@ sealed class StatisticDetail {
         reason: (raw['reason'] as String?) ?? 'DISABLED',
       );
     }
+    final geoScope = raw['geo_scope'] as String? ?? 'kecamatan';
+    final outputKind = raw['output_kind'] as String? ?? 'chart';
     final chartType = raw['chart_type'];
     final mapVersion = raw['map_version'];
     final metadataTitle = raw['metadata_title'];
     final titleTemplate = raw['title_template'];
+    final originUrl = raw['origin_url'];
     final provider = StatisticProviderCredit.tryParse(
       raw['provider'] is Map
           ? Map<String, dynamic>.from(raw['provider'] as Map)
@@ -187,12 +200,17 @@ sealed class StatisticDetail {
         rows is! List) {
       return StatisticDetailDisabled(slug: slug, reason: 'CONTRACT_BROKEN');
     }
+  final parsedOrigin =
+      originUrl is String && originUrl.trim().isNotEmpty ? originUrl.trim() : null;
     return StatisticDetailEnabled(
       slug: slug,
+      geoScope: geoScope,
+      outputKind: outputKind,
       chartType: chartType,
       mapVersion: mapVersion.toInt(),
       metadataTitle: metadataTitle,
       titleTemplate: titleTemplate,
+      originUrl: parsedOrigin,
       provider: provider,
       ast: Map<String, dynamic>.from(ast),
       rows: [
@@ -211,19 +229,25 @@ final class StatisticDetailDisabled extends StatisticDetail {
 final class StatisticDetailEnabled extends StatisticDetail {
   const StatisticDetailEnabled({
     required super.slug,
+    required this.geoScope,
+    required this.outputKind,
     required this.chartType,
     required this.mapVersion,
     required this.metadataTitle,
     required this.titleTemplate,
+    required this.originUrl,
     required this.provider,
     required this.ast,
     required this.rows,
   });
 
+  final String geoScope;
+  final String outputKind;
   final String chartType;
   final int mapVersion;
   final String metadataTitle;
   final String titleTemplate;
+  final String? originUrl;
   final StatisticProviderCredit provider;
   final Map<String, dynamic> ast;
   final List<Map<String, dynamic>> rows;

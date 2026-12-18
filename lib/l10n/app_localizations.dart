@@ -17761,11 +17761,65 @@ abstract class AppLocalizations {
   /// **'Data & Statistik'**
   String get exploreCategoryDataStatistik;
 
-  /// Subjudul halaman segera hadir Data & Statistik
+  /// Subjudul hub Data & Statistik
   ///
   /// In id, this message translates to:
-  /// **'Angka dan data tiap kecamatan'**
+  /// **'Angka dan data kabupaten, kecamatan, dan desa'**
   String get exploreCategoryDataStatistikSubtitle;
+
+  /// Label scope kabupaten di hub/detail statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Kabupaten Sambas'**
+  String get exploreStatistikKabupatenLabel;
+
+  /// Chip scope kecamatan di hub statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Kecamatan'**
+  String get exploreStatistikScopeKecamatan;
+
+  /// Chip scope desa di hub statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Desa'**
+  String get exploreStatistikScopeDesa;
+
+  /// CTA output_kind url di detail statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Buka tautan'**
+  String get exploreStatistikOpenPayloadLink;
+
+  /// CTA origin_url di detail statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Buka data asli'**
+  String get exploreStatistikOpenOrigin;
+
+  /// Judul sheet pilih kecamatan sebelum chart
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kecamatan'**
+  String get exploreStatistikPickerKecamatanTitle;
+
+  /// Judul sheet pilih desa sebelum chart
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih desa'**
+  String get exploreStatistikPickerDesaTitle;
+
+  /// Hint cari di sheet pilih wilayah statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama wilayah'**
+  String get exploreStatistikPickerSearchHint;
+
+  /// Kosong hasil cari sheet pilih wilayah
+  ///
+  /// In id, this message translates to:
+  /// **'Wilayah tidak ketemu. Coba kata lain ya.'**
+  String get exploreStatistikPickerEmpty;
 
   /// Judul ubin Bekesah di Eksplorasi (segera hadir)
   ///

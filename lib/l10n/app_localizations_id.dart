@@ -9915,7 +9915,35 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get exploreCategoryDataStatistikSubtitle =>
-      'Angka dan data tiap kecamatan';
+      'Angka dan data kabupaten, kecamatan, dan desa';
+
+  @override
+  String get exploreStatistikKabupatenLabel => 'Kabupaten Sambas';
+
+  @override
+  String get exploreStatistikScopeKecamatan => 'Kecamatan';
+
+  @override
+  String get exploreStatistikScopeDesa => 'Desa';
+
+  @override
+  String get exploreStatistikOpenPayloadLink => 'Buka tautan';
+
+  @override
+  String get exploreStatistikOpenOrigin => 'Buka data asli';
+
+  @override
+  String get exploreStatistikPickerKecamatanTitle => 'Pilih kecamatan';
+
+  @override
+  String get exploreStatistikPickerDesaTitle => 'Pilih desa';
+
+  @override
+  String get exploreStatistikPickerSearchHint => 'Cari nama wilayah';
+
+  @override
+  String get exploreStatistikPickerEmpty =>
+      'Wilayah tidak ketemu. Coba kata lain ya.';
 
   @override
   String get exploreCategoryBekesah => 'Bekesah';
@@ -28915,7 +28943,35 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get exploreCategoryDataStatistikSubtitle =>
-      'Angka dan data tiap kecamatan';
+      'Angka dan data kabupaten, kecamatan, dan desa';
+
+  @override
+  String get exploreStatistikKabupatenLabel => 'Kabupaten Sambas';
+
+  @override
+  String get exploreStatistikScopeKecamatan => 'Kecamatan';
+
+  @override
+  String get exploreStatistikScopeDesa => 'Desa';
+
+  @override
+  String get exploreStatistikOpenPayloadLink => 'Buka tautan';
+
+  @override
+  String get exploreStatistikOpenOrigin => 'Buka data asli';
+
+  @override
+  String get exploreStatistikPickerKecamatanTitle => 'Pilih kecamatan';
+
+  @override
+  String get exploreStatistikPickerDesaTitle => 'Pilih desa';
+
+  @override
+  String get exploreStatistikPickerSearchHint => 'Cari nama wilayah';
+
+  @override
+  String get exploreStatistikPickerEmpty =>
+      'Wilayah tidak ketemu. Coba kata lain ya.';
 
   @override
   String get exploreCategoryBekesah => 'Bekesah';

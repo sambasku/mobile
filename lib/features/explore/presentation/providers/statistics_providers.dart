@@ -2,6 +2,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/network/network_providers.dart';
 import '../../data/statistics_api.dart';
+import '../../domain/statistics_list_query.dart';
 
 const statisticsPageSize = 20;
 
@@ -40,29 +41,29 @@ class StatisticsListState {
   }
 }
 
-/// Daftar master statistik enabled, berhalaman + cari di server. Parameter
-/// family = kata cari (kosong = semua); ganti kata = halaman pertama baru.
 final statisticsListProvider = AsyncNotifierProvider.autoDispose
-    .family<StatisticsList, StatisticsListState, String>(StatisticsList.new);
+    .family<StatisticsList, StatisticsListState, StatisticsListQuery>(
+      StatisticsList.new,
+    );
 
 class StatisticsList extends AsyncNotifier<StatisticsListState> {
-  StatisticsList(this.q);
+  StatisticsList(this.query);
 
-  final String q;
+  final StatisticsListQuery query;
 
   @override
   Future<StatisticsListState> build() async {
-    final page = await ref
-        .read(statisticsApiProvider)
-        .listPage(q: q, limit: statisticsPageSize);
+    final page = await ref.read(statisticsApiProvider).listPage(
+          geoScope: query.geoScope,
+          q: query.q.isEmpty ? null : query.q,
+          limit: statisticsPageSize,
+        );
     return StatisticsListState(items: page.items, nextCursor: page.nextCursor);
   }
 
-  /// Muat ulang halaman pertama (pull-to-refresh).
   Future<void> reload() async {
     final next = await AsyncValue.guard(build);
     if (!ref.mounted) return;
-    // Gagal refresh: biarkan daftar lama tetap tampil.
     if (next.hasError && state.hasValue) return;
     state = next;
   }
@@ -77,12 +78,12 @@ class StatisticsList extends AsyncNotifier<StatisticsListState> {
       final page = await ref
           .read(statisticsApiProvider)
           .listPage(
-            q: q,
+            geoScope: query.geoScope,
+            q: query.q.isEmpty ? null : query.q,
             before: current.nextCursor,
             limit: statisticsPageSize,
           );
       if (!ref.mounted) return;
-      // Dedupe: jaring pengaman bila halaman overlap (hindari loop kosong).
       final seen = current.items.map((i) => i.slug).toSet();
       final fresh = page.items.where((i) => seen.add(i.slug)).toList();
       state = AsyncData(

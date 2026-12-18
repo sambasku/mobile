@@ -134,7 +134,7 @@ class ExploreCategory {
     ExploreCategory(
       id: 'statistik',
       icon: FLucideIcons.chartColumn,
-      comingSoon: true,
+      comingSoon: false,
     ),
   ];
 
