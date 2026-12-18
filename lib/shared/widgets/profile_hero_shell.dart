@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
 import '../../core/theme/icon_button_shapes.dart';
+import '../../core/widgets/notification_header_action.dart' show UnreadBadge;
 import 'floating_overlay_icon_button.dart';
 import 'profile_identity_header.dart' show ProfileIdentityHeader;
 
@@ -39,6 +40,8 @@ class ProfileHeroShell extends StatefulWidget {
     super.key,
     required this.scrollView,
     required this.title,
+    this.titleWidget,
+    this.barAccessory,
     this.actions = const [],
     this.headerTrailing,
     this.showBack = false,
@@ -52,13 +55,21 @@ class ProfileHeroShell extends StatefulWidget {
   /// Isi halaman (scroll view). Harus mulai dari offset 0 di tepi atas layar.
   final Widget scrollView;
 
-  /// Judul bar saat solid (nama tampilan profil).
+  /// Judul bar saat solid (nama tampilan profil). Diabaikan bila
+  /// [titleWidget] non-null.
   final String title;
+
+  /// Judul kustom selalu tampil (mis. [BrandWordmark] di tab Profil).
+  /// Rata kiri, tanpa fade scroll.
+  final Widget? titleWidget;
+
+  /// Widget di antara judul dan aksi kanan (mis. leveling compact).
+  final Widget? barAccessory;
 
   final List<ProfileHeroAction> actions;
 
   /// Widget kanan pola [FHeader] suffixes (mis. [NotificationHeaderAction]).
-  /// Dibungkus [FHeaderData] + inset kanan 24 supaya sejajar tab Home/Explore.
+  /// Dibungkus [FHeaderData]; inset horizontal sama padding tema FHeader.
   final Widget? headerTrailing;
 
   final bool showBack;
@@ -159,16 +170,15 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
   Widget _buildBar(BuildContext context, double t) {
     final theme = context.theme;
     final topInset = MediaQuery.paddingOf(context).top;
-    // Kanan: 12 + FHeader pad 12 = 24 dari tepi layar (sama Home/Explore).
-    // Vertikal: pad atas 4 / bawah 6 sama FHeader (app.dart) supaya pusat
-    // ikon lonceng sejajar tab Home - dulu bar 52 tanpa pad = lonceng turun.
-    final rightPad = widget.headerTrailing != null ? 24.0 : 12.0;
+    // Kiri/kanan 12 = padding tema FHeader (app.dart), sama tab Home/Explore.
+    // Vertikal: pad atas 4 / bawah 6 sama FHeader supaya pusat ikon sejajar.
+    const horizontalPad = 12.0;
     return Container(
       height: topInset + ProfileHeroShell.barHeight,
       padding: EdgeInsets.only(
         top: topInset + 4,
-        left: 12,
-        right: rightPad,
+        left: horizontalPad,
+        right: horizontalPad,
         bottom: 6,
       ),
       alignment: Alignment.centerLeft,
@@ -176,7 +186,10 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
       // publik), garis di sini menempel di atas chip dan terlihat seperti
       // hairline ganda. Latar opaque sudah cukup memisahkan bar dari isi.
       decoration: BoxDecoration(
-        color: theme.colors.background.withValues(alpha: t),
+        // Inset / FHeader-like: bar selalu solid. Full-bleed: fade saat scroll.
+        color: theme.colors.background.withValues(
+          alpha: widget.coverBleedsUnderStatusBar ? t : 1,
+        ),
       ),
       child: Row(
         children: [
@@ -188,26 +201,11 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
               tooltip: widget.backLabel,
               onPress: widget.onBack ?? () {},
             ),
-          Expanded(
-            // Selalu Opacity (bukan swap shrink): ganti widget di t==0
-            // bikin bar/aksi loncat 1 frame. Semantik off saat cover penuh
-            // (nama sudah di header identitas).
-            child: ExcludeSemantics(
-              excluding: t < 0.05,
-              child: Opacity(
-                opacity: t,
-                child: Text(
-                  widget.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.typography.body.md.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          Expanded(child: _buildTitleSlot(context, theme, t)),
+          if (widget.barAccessory != null && !_expandBarAccessory) ...[
+            const SizedBox(width: 8),
+            widget.barAccessory!,
+          ],
           if (widget.headerTrailing != null) _headerTrailing(context),
           if (widget.actions.isNotEmpty)
             widget.compactActions
@@ -227,6 +225,45 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
                     ],
                   ),
         ],
+      ),
+    );
+  }
+
+  /// Judul kosong + accessory = accessory isi Expanded (Lv lebih lebar).
+  bool get _expandBarAccessory =>
+      widget.barAccessory != null &&
+      widget.titleWidget == null &&
+      widget.title.trim().isEmpty;
+
+  Widget _buildTitleSlot(BuildContext context, FThemeData theme, double t) {
+    if (_expandBarAccessory) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: widget.barAccessory!,
+      );
+    }
+    if (widget.titleWidget != null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: widget.titleWidget!,
+      );
+    }
+    // Selalu Opacity (bukan swap shrink): ganti widget di t==0
+    // bikin bar/aksi loncat 1 frame. Semantik off saat cover penuh
+    // (nama sudah di header identitas).
+    return ExcludeSemantics(
+      excluding: t < 0.05,
+      child: Opacity(
+        opacity: t,
+        child: Text(
+          widget.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: theme.typography.body.md.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
@@ -258,7 +295,6 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
     required VoidCallback onPress,
     int badgeCount = 0,
   }) {
-    final theme = context.theme;
     // Inset cover / FHeader-like: selalu compact (ikon 22, tap ~44) seperti
     // actionStyle home (app.dart padding 5).
     final likeHeader =
@@ -276,16 +312,9 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
           Icon(icon, size: iconSize),
           if (showBadge)
             Positioned(
-              top: -1,
-              right: -1,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: theme.colors.destructive,
-                  shape: BoxShape.circle,
-                ),
-              ),
+              top: -6,
+              right: -8,
+              child: UnreadBadge(count: badgeCount),
             ),
         ],
       ),
@@ -344,24 +373,21 @@ class _ActionGroup extends StatelessWidget {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             icon: action.badgeCount > 0
-                ? Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.center,
-                    children: [
-                      Icon(action.icon, size: 22),
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: theme.colors.destructive,
-                            shape: BoxShape.circle,
-                          ),
+                ? SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        Icon(action.icon, size: 22),
+                        Positioned(
+                          top: -6,
+                          right: -8,
+                          child: UnreadBadge(count: action.badgeCount),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   )
                 : Icon(action.icon, size: 22),
           ),

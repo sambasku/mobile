@@ -161,7 +161,7 @@ void _pumpSheet() {
 }
 
 const _genericMessage =
-    'Aplikasi menemukan masalah. Detail bisa dikirim ke tim developer.';
+    'Terjadi kendala pada aplikasi. Kamu bisa mengirimkan detailnya kepada tim SambasKu';
 
 Future<void> _showExceptionSheet(
   BuildContext context, {

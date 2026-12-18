@@ -26,6 +26,7 @@ import '../../../activity/presentation/providers/activity_feed_providers.dart';
 import '../../../activity/presentation/activity_labels.dart';
 import '../../../activity/presentation/providers/announcement_detail_provider.dart';
 import '../../../activity/presentation/providers/home_hashtag_trending_provider.dart';
+import '../../../activity/presentation/widgets/activity_feed_list_divider.dart';
 import '../../../activity/presentation/widgets/activity_feed_tile.dart';
 import '../../../activity/presentation/widgets/pinned_home_banner.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -142,16 +143,13 @@ class HomeSearchPage extends HookConsumerWidget {
       children: [
         // Landscape: wordmark + tema + lonceng ada di header sidebar shell.
         if (!landscape)
-          const Padding(
-            padding: _hPad,
-            child: FHeader(
-              title: BrandWordmark(),
-              suffixes: [
-                ThemeToggleHeaderAction(),
-                SearchHeaderAction(),
-                NotificationHeaderAction(),
-              ],
-            ),
+          const FHeader(
+            title: BrandWordmark(),
+            suffixes: [
+              ThemeToggleHeaderAction(),
+              SearchHeaderAction(),
+              NotificationHeaderAction(),
+            ],
           ),
         // Landscape: tile aksi pindah ke rail vertikal di kiri konten.
         if (!landscape)
@@ -326,12 +324,7 @@ class HomeSearchPage extends HookConsumerWidget {
                         children: [
                           ActivityFeedTile(item: items[bodyIndex]),
                           if (bodyIndex != items.length - 1)
-                            Divider(
-                              height: 1,
-                              color: context.theme.colors.border.withValues(
-                                alpha: 0.5,
-                              ),
-                            ),
+                            const ActivityFeedListDivider(),
                         ],
                       ),
                     );
@@ -432,9 +425,20 @@ class HomeSearchPage extends HookConsumerWidget {
                 );
               }
               final card = feed.items[index];
-              return BekesahCardTile(
-                card: card,
-                onTap: () => context.push(BekesahRouter.detailPath(card.id)),
+              final last = index >= feed.items.length - 1;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BekesahCardTile(
+                    card: card,
+                    onTap: () => context.push(BekesahRouter.detailPath(card.id)),
+                  ),
+                  if (!last)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: ActivityFeedListDivider(),
+                    ),
+                ],
               );
             },
           ),
@@ -489,11 +493,9 @@ class HomeSearchPage extends HookConsumerWidget {
         return [
           SliverList.separated(
             itemCount: tags.length,
-            separatorBuilder: (_, _) => Divider(
-              height: 1,
-              indent: 12,
-              endIndent: 12,
-              color: context.theme.colors.border.withValues(alpha: 0.5),
+            separatorBuilder: (_, _) => const Padding(
+              padding: _hPad,
+              child: ActivityFeedListDivider(),
             ),
             itemBuilder: (context, i) => Padding(
               padding: _hPad,
@@ -723,13 +725,7 @@ class _FeedListSkeleton extends StatelessWidget {
               children: [
                 for (var i = 0; i < 4; i++) ...[
                   ActivityFeedTile(item: placeholder),
-                  if (i != 3)
-                    Divider(
-                      height: 1,
-                      color: context.theme.colors.border.withValues(
-                        alpha: 0.5,
-                      ),
-                    ),
+                  if (i != 3) const ActivityFeedListDivider(),
                 ],
               ],
             ),

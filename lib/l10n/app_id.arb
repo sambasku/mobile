@@ -40,11 +40,11 @@
   "@onboardingSpeakerPickRequired": {
     "description": "Toast onboarding jika lanjut tanpa memilih status penutur"
   },
-  "profileSpeakerNative": "Penutur Sambas",
+  "profileSpeakerNative": "Penutur asli",
   "@profileSpeakerNative": {
     "description": "Chip profil: penutur asli"
   },
-  "profileSpeakerLearner": "Belajar Sambas",
+  "profileSpeakerLearner": "Sedang belajar",
   "@profileSpeakerLearner": {
     "description": "Chip profil: pembelajar"
   },
@@ -12389,6 +12389,20 @@
       }
     }
   },
+  "levelingCircleCaption": "Lv",
+  "@levelingCircleCaption": {
+    "description": "Teks mini di badge lingkaran level (cover profil)"
+  },
+  "levelingLevelShort": "Lv {level}",
+  "@levelingLevelShort": {
+    "description": "Label level singkat di app bar profil publik",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "levelingProgress": "{points} / {next}",
   "@levelingProgress": {
     "description": "Progress poin ke level berikutnya",
@@ -15928,9 +15942,9 @@
   "@searchHubFilterDrawerTitle": {
     "description": "Judul drawer filter jenis hasil hub Cari"
   },
-  "searchHubFilterKindSection": "Jenis hasil",
+  "searchHubFilterKindSection": "Hasil pencarian untuk:",
   "@searchHubFilterKindSection": {
-    "description": "Section pilihan kind di drawer hub Cari"
+    "description": "Judul section jenis hasil di drawer filter hub Cari"
   },
   "searchHubFilterOpen": "Filter jenis pencarian",
   "@searchHubFilterOpen": {
@@ -16163,6 +16177,10 @@
   "profileFollowNotifySubtitle": "Kabari saat ada Bekesah baru",
   "@profileFollowNotifySubtitle": {
     "description": "Subjudul singkat saklar notifikasi Bekesah"
+  },
+  "profileFollowNotifyAppBarSemantics": "Atur notifikasi dari profil ini",
+  "@profileFollowNotifyAppBarSemantics": {
+    "description": "Tombol lonceng+gear di app bar profil publik (sudah mengikuti)"
   },
   "profileFollowLoginFirst": "Masuk dulu ya untuk mengikuti",
   "@profileFollowLoginFirst": {

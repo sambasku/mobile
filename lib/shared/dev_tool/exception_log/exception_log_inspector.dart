@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
+import '../../widgets/simple_list.dart';
 import '../dev_tool_inspector.dart';
 import 'exception_log.dart';
 
@@ -43,32 +44,24 @@ class _ExceptionLogPage extends StatelessWidget {
         if (records.isEmpty) {
           return const _EmptyExceptions();
         }
-        return FTileGroup.builder(
-          count: records.length,
-          tileBuilder: (context, index) =>
-              _ExceptionTile(record: records[index]),
+        return ListView.separated(
+          padding: EdgeInsets.zero,
+          itemCount: records.length,
+          separatorBuilder: (_, _) => const Divider(height: 1),
+          itemBuilder: (context, index) {
+            final record = records[index];
+            return SimpleListRow(
+              title: record.message,
+              subtitle: Text(_subtitle(record)),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => _ExceptionDetailPage(record: record),
+                ),
+              ),
+            );
+          },
         );
       },
-    );
-  }
-}
-
-class _ExceptionTile extends StatelessWidget with FTileMixin {
-  const _ExceptionTile({required this.record});
-
-  final ExceptionLogRecord record;
-
-  @override
-  Widget build(BuildContext context) {
-    return FTile(
-      title: Text(record.message, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: Text(_subtitle(record)),
-      suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => _ExceptionDetailPage(record: record),
-        ),
-      ),
     );
   }
 }

@@ -9,6 +9,7 @@ import '../../../../core/cache/cache_providers.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../activity/domain/entities/feed_activity_item.dart';
 import '../../../activity/presentation/providers/activity_feed_providers.dart';
+import '../../../activity/presentation/widgets/activity_feed_list_divider.dart';
 import '../../../activity/presentation/widgets/activity_feed_tile.dart';
 import '../../../profile/data/avatar_upload_service.dart';
 import '../../domain/entities/public_profile.dart';
@@ -210,6 +211,8 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
     this.title,
     // body.sm touch: fontSize 14 × height 1.25 ≈ 18 (selaras feed beranda).
     this.titleHeight = 18,
+    this.titleGap = 8,
+    this.topInset = 0,
   });
 
   final Widget child;
@@ -220,11 +223,16 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
   /// Tinggi area title untuk perhitungan collapse.
   final double titleHeight;
 
+  /// Jarak judul section ke baris chip.
+  final double titleGap;
+
+  /// Padding atas judul (profil: rapat ke chip penutur).
+  final double topInset;
+
   static const double _bottomGap = 8;
-  static const double _titleGap = 8;
 
   double get _titleBlock =>
-      title == null ? 0.0 : titleHeight + _titleGap;
+      title == null ? 0.0 : topInset + titleHeight + titleGap;
 
   @override
   double get minExtent => ProfileActivityChips.height + _bottomGap;
@@ -280,6 +288,8 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              if (topInset > 0)
+                                SizedBox(height: topInset),
                               Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -292,7 +302,7 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: _titleGap),
+                              SizedBox(height: titleGap),
                             ],
                           ),
                         ),
@@ -319,7 +329,9 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(ProfileActivityChipsHeader oldDelegate) =>
       oldDelegate.child != child ||
       oldDelegate.title != title ||
-      oldDelegate.titleHeight != titleHeight;
+      oldDelegate.titleHeight != titleHeight ||
+      oldDelegate.titleGap != titleGap ||
+      oldDelegate.topInset != topInset;
 }
 
 /// Isi feed aktivitas sesuai filter terpilih.
@@ -470,17 +482,17 @@ class _ActivityList extends StatelessWidget {
     }
     return Column(
       children: [
-        for (final item in items) ...[
+        for (var i = 0; i < items.length; i++) ...[
           ActivityFeedTile(
-            item: mapPublicActivityToFeed(item, profile),
+            item: mapPublicActivityToFeed(items[i], profile),
             showCta: showCta,
           ),
-          if (isOwnProfile && item.kind == 'avatar_update')
+          if (isOwnProfile && items[i].kind == 'avatar_update')
             Padding(
               padding: const EdgeInsets.fromLTRB(44, 0, 4, 8),
               child: Row(
                 children: [
-                  if (item.isOwnerOnly) ...[
+                  if (items[i].isOwnerOnly) ...[
                     FBadge(
                       variant: FBadgeVariant.secondary,
                       child: Text(l10n.profileAvatarVisibilityOwnerOnlyBadge),
@@ -489,14 +501,14 @@ class _ActivityList extends StatelessWidget {
                   ],
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => onToggleAvatarVisibility?.call(item),
+                    onTap: () => onToggleAvatarVisibility?.call(items[i]),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            item.isOwnerOnly
+                            items[i].isOwnerOnly
                                 ? FLucideIcons.eye
                                 : FLucideIcons.eyeOff,
                             size: 14,
@@ -504,7 +516,7 @@ class _ActivityList extends StatelessWidget {
                           ),
                           const Gap(4),
                           Text(
-                            item.isOwnerOnly
+                            items[i].isOwnerOnly
                                 ? l10n.profileAvatarVisibilityShowAction
                                 : l10n.profileAvatarVisibilityHideAction,
                             style: theme.typography.body.xs.copyWith(
@@ -517,6 +529,11 @@ class _ActivityList extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          if (i != items.length - 1)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: ActivityFeedListDivider(),
             ),
         ],
       ],
@@ -563,8 +580,14 @@ class ProfileActivityListSkeleton extends StatelessWidget {
       child: IgnorePointer(
         child: Column(
           children: [
-            for (var i = 0; i < itemCount; i++)
+            for (var i = 0; i < itemCount; i++) ...[
               ActivityFeedTile(item: placeholder, showCta: false),
+              if (i != itemCount - 1)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  child: ActivityFeedListDivider(),
+                ),
+            ],
           ],
         ),
       ),

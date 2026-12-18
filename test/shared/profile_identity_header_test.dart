@@ -27,7 +27,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 }
 
 void main() {
-  testWidgets('hero: avatar 104, stat ringkas, cover placeholder', (
+  testWidgets('hero: avatar besar, stat ringkas, cover placeholder', (
     tester,
   ) async {
     const surfaceWidth = 800.0;
@@ -53,7 +53,10 @@ void main() {
 
     final avatar = find.byType(UserAvatar);
     expect(avatar, findsOneWidget);
-    expect(tester.getSize(avatar).width, 104);
+    expect(
+      tester.getSize(avatar).width,
+      ProfileIdentityHeader.avatarSizeHero,
+    );
 
     // Tinggi art = cover (rasio asset) + separuh frame avatar.
     // Foto di tengah frame (bukan nempel bawah) supaya selaras saat ada border.
@@ -64,7 +67,7 @@ void main() {
       ProfileHeaderVariant.hero,
       surfaceWidth,
     );
-    const avatarSize = 104.0;
+    const avatarSize = ProfileIdentityHeader.avatarSizeHero;
     final extent = avatarSize * 1.32;
     expect(
       tester.getBottomLeft(avatar).dy - headerTop,
@@ -120,7 +123,10 @@ void main() {
       ),
     );
 
-    expect(tester.getSize(find.byType(UserAvatar)).width, 72);
+    expect(
+      tester.getSize(find.byType(UserAvatar)).width,
+      ProfileIdentityHeader.avatarSizeCompact,
+    );
     expect(find.byType(ProfileStatRow), findsNothing);
     expect(find.text('usul kata'), findsNothing);
     // Tanpa username -> baris handle tidak dirender.

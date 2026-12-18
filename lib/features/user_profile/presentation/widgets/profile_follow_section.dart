@@ -31,16 +31,53 @@ class _FollowSnap {
   final bool? notifyBekesah;
 }
 
+/// Baris hitungan pengikut / mengikuti (compact, untuk kanan avatar).
+class ProfileFollowCounts extends StatelessWidget {
+  const ProfileFollowCounts({
+    super.key,
+    required this.followersCount,
+    required this.followingCount,
+  });
+
+  final int followersCount;
+  final int followingCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: 0,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ProfileStatInline(
+          count: followersCount,
+          label: l10n.profileFollowersLabel,
+        ),
+        const ProfileStatDot(),
+        ProfileStatInline(
+          count: followingCount,
+          label: l10n.profileFollowingLabel,
+        ),
+      ],
+    );
+  }
+}
+
 /// Hitungan pengikut plus CTA ikuti. CTA disembunyikan di profil sendiri.
 class ProfileFollowSection extends HookConsumerWidget {
   const ProfileFollowSection({
     super.key,
     required this.profile,
     required this.isOwnProfile,
+    this.showCounts = true,
   });
 
   final PublicProfile profile;
   final bool isOwnProfile;
+
+  /// false bila hitungan sudah di kanan avatar ([ProfileFollowCounts]).
+  final bool showCounts;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,10 +93,6 @@ class ProfileFollowSection extends HookConsumerWidget {
     final current = snap.value;
     final following = current?.isFollowing ?? profile.isFollowing;
     final followers = current?.followersCount ?? profile.followersCount;
-    final notifyOn = current != null
-        ? (current.notifyBekesah ?? false)
-        : (profile.notifyBekesah ?? false);
-
     Future<void> presentError(UserFollowFailure error) async {
       if (!context.mounted) return;
       if (error.errorCode == 'RATE_LIMITED') {
@@ -134,56 +167,16 @@ class ProfileFollowSection extends HookConsumerWidget {
       }
     }
 
-    Future<void> onNotify(bool value) async {
-      if (busy.value || !following || isOwnProfile) return;
-      busy.value = true;
-      final previous = snap.value;
-      snap.value = _FollowSnap(
-        isFollowing: true,
-        followersCount: followers,
-        notifyBekesah: value,
-      );
-      try {
-        await ref
-            .read(userFollowApiProvider)
-            .updateNotify(profile.username, value);
-        if (!context.mounted) return;
-        unawaited(
-          AnalyticsService.instance.logUserFollowNotifyToggle(
-            username: profile.username,
-            enabled: value,
-          ),
-        );
-        _invalidate(ref);
-      } on UserFollowFailure catch (error) {
-        snap.value = previous;
-        await presentError(error);
-      } finally {
-        if (context.mounted) busy.value = false;
-      }
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 0,
-          runSpacing: 2,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ProfileStatInline(
-              count: followers,
-              label: l10n.profileFollowersLabel,
-            ),
-            const ProfileStatDot(),
-            ProfileStatInline(
-              count: profile.followingCount,
-              label: l10n.profileFollowingLabel,
-            ),
-          ],
-        ),
+        if (showCounts)
+          ProfileFollowCounts(
+            followersCount: followers,
+            followingCount: profile.followingCount,
+          ),
         if (!isOwnProfile) ...[
-          const Gap(8),
+          if (showCounts) const Gap(8),
           Align(
             alignment: Alignment.centerLeft,
             child: SmallButton(
@@ -204,26 +197,6 @@ class ProfileFollowSection extends HookConsumerWidget {
                     },
             ),
           ),
-          if (following) ...[
-            const Gap(8),
-            FTileGroup(
-              children: [
-                FTile(
-                  title: Text(l10n.profileFollowNotifyTitle),
-                  subtitle: Text(l10n.profileFollowNotifySubtitle),
-                  suffix: FSwitch(
-                    value: notifyOn,
-                    enabled: !busy.value,
-                    semanticsLabel: l10n.profileFollowNotifyTitle,
-                    onChange: (value) {
-                      AppHaptics.selection();
-                      unawaited(onNotify(value));
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ],
         ],
       ],
     );

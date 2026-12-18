@@ -135,6 +135,7 @@ class SimpleListRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onTap,
+    this.showChevron = true,
     this.semanticsLabel,
     super.key,
   });
@@ -144,6 +145,10 @@ class SimpleListRow extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
+
+  /// Chevron kanan saat [onTap] ada. Matikan untuk baris dengan aksi sendiri
+  /// (mis. kolom hapus Bejelujor).
+  final bool showChevron;
   final String? semanticsLabel;
 
   @override
@@ -185,7 +190,7 @@ class SimpleListRow extends StatelessWidget {
                 ),
               ),
               if (trailing != null) ...[const Gap(8), trailing!],
-              if (onTap != null) ...[
+              if (onTap != null && showChevron) ...[
                 const Gap(8),
                 Icon(
                   FLucideIcons.chevronRight,

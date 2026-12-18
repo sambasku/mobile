@@ -292,7 +292,7 @@ void main() {
         matching: find.text('budi'),
       );
       expect(name, findsOneWidget);
-      expect(find.text('budi'), findsNWidgets(2));
+      expect(find.text('budi'), findsOneWidget);
       expect(find.text('@budi'), findsNothing);
       expect(find.text('Bio percobaan'), findsNothing);
       expect(find.textContaining('usul kata'), findsNothing);
@@ -302,10 +302,13 @@ void main() {
       expect(find.byIcon(FLucideIcons.archive), findsNothing);
       expect(find.byIcon(FLucideIcons.pencil), findsNothing);
 
-      // Layout center: avatar besar (104) tepat di tengah lebar layar,
+      // Layout center: avatar hero tepat di tengah lebar layar,
       // nama rata tengah di bawahnya.
       final avatar = find.byType(UserAvatar);
-      expect(tester.getSize(avatar).width, 104);
+      expect(
+        tester.getSize(avatar).width,
+        ProfileIdentityHeader.avatarSizeHero,
+      );
       final screenCenter = tester.view.physicalSize.width / 2;
       expect(tester.getCenter(avatar).dx, closeTo(screenCenter, 1));
       expect(

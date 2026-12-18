@@ -196,13 +196,13 @@ abstract class AppLocalizations {
   /// Chip profil: penutur asli
   ///
   /// In id, this message translates to:
-  /// **'Penutur Sambas'**
+  /// **'Penutur asli'**
   String get profileSpeakerNative;
 
   /// Chip profil: pembelajar
   ///
   /// In id, this message translates to:
-  /// **'Belajar Sambas'**
+  /// **'Sedang belajar'**
   String get profileSpeakerLearner;
 
   /// Label field edit profil speaker status
@@ -27365,6 +27365,18 @@ abstract class AppLocalizations {
   /// **'Level {level} - {title}'**
   String levelingChipLabel(int level, String title);
 
+  /// Teks mini di badge lingkaran level (cover profil)
+  ///
+  /// In id, this message translates to:
+  /// **'Lv'**
+  String get levelingCircleCaption;
+
+  /// Label level singkat di app bar profil publik
+  ///
+  /// In id, this message translates to:
+  /// **'Lv {level}'**
+  String levelingLevelShort(int level);
+
   /// Progress poin ke level berikutnya
   ///
   /// In id, this message translates to:
@@ -32619,10 +32631,10 @@ abstract class AppLocalizations {
   /// **'Filter'**
   String get searchHubFilterDrawerTitle;
 
-  /// Section pilihan kind di drawer hub Cari
+  /// Judul section jenis hasil di drawer filter hub Cari
   ///
   /// In id, this message translates to:
-  /// **'Jenis hasil'**
+  /// **'Hasil pencarian untuk:'**
   String get searchHubFilterKindSection;
 
   /// Semantics tombol buka drawer filter hub Cari
@@ -32942,6 +32954,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kabari saat ada Bekesah baru'**
   String get profileFollowNotifySubtitle;
+
+  /// Tombol lonceng+gear di app bar profil publik (sudah mengikuti)
+  ///
+  /// In id, this message translates to:
+  /// **'Atur notifikasi dari profil ini'**
+  String get profileFollowNotifyAppBarSemantics;
 
   /// Toast wajib login sebelum ikuti
   ///

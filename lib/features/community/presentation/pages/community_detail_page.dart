@@ -3,7 +3,6 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:sambasku_markdown/sambasku_markdown.dart';
 
 import 'dart:async';
 
@@ -167,6 +166,7 @@ class _OrgDetailBody extends ConsumerWidget {
                         variant: ProfileHeaderVariant.compact,
                         insetRounded: true,
                         displayName: org.name,
+                        secondaryLabel: _categoryLabel(l10n),
                         avatarUrl: org.logoUrl,
                         avatarAsset: _detailAvatarFor(org),
                         // Sama stack profil publik: global publicUrl →
@@ -176,7 +176,6 @@ class _OrgDetailBody extends ConsumerWidget {
                             .watch(profileCoversProvider)
                             .value
                             ?.publicUrl,
-                        bio: stripMarkdownToPlainText(org.description),
                         footer: org.featuredKind == null
                             ? null
                             : Column(

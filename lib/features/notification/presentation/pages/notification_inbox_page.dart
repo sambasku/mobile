@@ -35,12 +35,55 @@ class NotificationInboxPage extends HookConsumerWidget {
     }, const []);
 
     final auth = ref.watch(authStatusProvider);
+    final isAuth = auth.value?.isAuth == true;
+    final unreadCount = isAuth
+        ? (ref.watch(unreadNotificationCountControllerProvider).value ?? 0)
+        : 0;
+    final markingAll = useState(false);
+    final canMarkAll = isAuth && unreadCount > 0 && !markingAll.value;
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+
+    Future<void> markAllRead() async {
+      if (!canMarkAll) return;
+      markingAll.value = true;
+      final result = await ref.read(markAllNotificationsReadUseCaseProvider)();
+      if (!context.mounted) return;
+      result.match(
+        (failure) {
+          markingAll.value = false;
+          showFToast(context: context, title: Text(failure.message));
+        },
+        (_) {
+          ref
+              .read(notificationInboxListControllerProvider.notifier)
+              .markAllLocalRead();
+          ref.read(unreadNotificationCountControllerProvider.notifier).clear();
+          markingAll.value = false;
+        },
+      );
+    }
 
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(AppLocalizations.of(context).notificationTitle),
+        title: Text(l10n.notificationTitle),
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
+        suffixes: [
+          if (isAuth)
+            FHeaderAction(
+              icon: markingAll.value
+                  ? const FCircularProgress(size: .sm)
+                  : Icon(
+                      FLucideIcons.broom,
+                      color: canMarkAll
+                          ? theme.colors.foreground
+                          : theme.colors.mutedForeground,
+                    ),
+              onPress: canMarkAll ? markAllRead : null,
+              semanticsLabel: l10n.notificationMarkAllRead,
+            ),
+        ],
       ),
       child: auth.when(
         loading: () => const Center(child: FCircularProgress()),
@@ -101,9 +144,6 @@ class _InboxList extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final async = ref.watch(notificationInboxListControllerProvider);
-    final unreadCount =
-        ref.watch(unreadNotificationCountControllerProvider).value ?? 0;
-    final markingAll = useState(false);
 
     if (async.hasError) {
       final error = async.error!;
@@ -145,26 +185,6 @@ class _InboxList extends HookConsumerWidget {
       final viewportHeight = MediaQuery.sizeOf(context).height;
       final skeletonPerPage = (viewportHeight ~/ 80) + 2;
       return _ListSkeleton(itemCount: skeletonPerPage);
-    }
-
-    Future<void> markAllRead() async {
-      if (markingAll.value || unreadCount <= 0) return;
-      markingAll.value = true;
-      final result = await ref.read(markAllNotificationsReadUseCaseProvider)();
-      if (!context.mounted) return;
-      result.match(
-        (failure) {
-          markingAll.value = false;
-          showFToast(context: context, title: Text(failure.message));
-        },
-        (_) {
-          ref
-              .read(notificationInboxListControllerProvider.notifier)
-              .markAllLocalRead();
-          ref.read(unreadNotificationCountControllerProvider.notifier).clear();
-          markingAll.value = false;
-        },
-      );
     }
 
     final state = async.requireValue;
@@ -213,37 +233,16 @@ class _InboxList extends HookConsumerWidget {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (unreadCount > 0)
-          Align(
-            alignment: Alignment.centerRight,
-            child: FButton(
-              variant: FButtonVariant.ghost,
-              onPress: markingAll.value ? null : markAllRead,
-              prefix: markingAll.value ? const FCircularProgress() : null,
-              child: Text(
-                markingAll.value
-                    ? AppLocalizations.of(context).notificationMarking
-                    : AppLocalizations.of(context).notificationMarkAllRead,
-              ),
-            ),
-          ),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: () => _refresh(ref),
-            child: SimpleList<InboxNotification>(
-              items: state.items,
-              hasMore: state.hasMore,
-              onLoadMore: () => ref
-                  .read(notificationInboxListControllerProvider.notifier)
-                  .loadMore(),
-              builder: (context, item) => _NotificationTile(item: item),
-            ),
-          ),
-        ),
-      ],
+    return RefreshIndicator(
+      onRefresh: () => _refresh(ref),
+      child: SimpleList<InboxNotification>(
+        items: state.items,
+        hasMore: state.hasMore,
+        onLoadMore: () => ref
+            .read(notificationInboxListControllerProvider.notifier)
+            .loadMore(),
+        builder: (context, item) => _NotificationTile(item: item),
+      ),
     );
   }
 }
@@ -299,28 +298,19 @@ class _NotificationTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final date = formatDateTimeIso(item.createdAt);
     final theme = context.theme;
-    final thumbUrl = displayImageUrl(item.imageUrl, width: 96, height: 96);
+    final thumbUrl = displayImageUrl(item.imageUrl, width: 64, height: 64);
     final rawImage = item.imageUrl?.trim();
     return SimpleListRow(
       leading: Badge(
         isLabelVisible: item.isUnread,
         backgroundColor: theme.colors.destructive,
         smallSize: 8,
-        child: SizedBox.square(
-          dimension: 40,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: theme.colors.muted,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              FLucideIcons.bell,
-              size: 20,
-              color: item.isUnread
-                  ? theme.colors.foreground
-                  : theme.colors.mutedForeground,
-            ),
-          ),
+        child: Icon(
+          FLucideIcons.bell,
+          size: 18,
+          color: item.isUnread
+              ? theme.colors.foreground
+              : theme.colors.mutedForeground,
         ),
       ),
       title: item.title,
@@ -344,10 +334,10 @@ class _NotificationTile extends ConsumerWidget {
                     ? null
                     : () => showImagePreview(context, urls: [rawImage]),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                   child: SizedBox(
-                    width: 40,
-                    height: 40,
+                    width: 32,
+                    height: 32,
                     child: CachedNetworkImageWithFallback(
                       imageUrl: thumbUrl,
                       fit: BoxFit.cover,
