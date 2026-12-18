@@ -282,6 +282,29 @@ void main() {
     });
   });
 
+  testWidgets('onSubmit dipanggil dengan markdown; tidak auto-pop', (
+    tester,
+  ) async {
+    String? submitted;
+    await tester.pumpWidget(
+      _host(
+        MarkdownEditorPage(
+          initialMarkdown: 'halo',
+          doneLabel: 'Kirim',
+          onSubmit: (md) async {
+            submitted = md;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Kirim'), findsOneWidget);
+    await tester.tap(find.text('Kirim'));
+    await tester.pumpAndSettle();
+    expect(submitted, 'halo');
+    expect(find.byType(MarkdownEditorPage), findsOneWidget);
+  });
+
   testWidgets(
     'showHeading false menyembunyikan tombol heading; trailingTools tampil',
     (tester) async {

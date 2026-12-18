@@ -72,6 +72,8 @@ class MarkdownEditorPage extends StatefulWidget {
     this.showImage = true,
     this.showPreview = true,
     this.trailingTools,
+    this.doneLabel,
+    this.onSubmit,
     this.strings = const SambaskuMarkdownStrings(),
   });
 
@@ -104,6 +106,8 @@ class MarkdownEditorPage extends StatefulWidget {
   final bool showImage;
   final bool showPreview;
   final List<Widget>? trailingTools;
+  final String? doneLabel;
+  final Future<void> Function(String markdown)? onSubmit;
   final SambaskuMarkdownStrings strings;
 
   @override
@@ -126,6 +130,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
 
   bool _previewing = false;
   bool _uploading = false;
+  bool _submitting = false;
   bool _allowPop = false;
   bool _exitSheetOpen = false;
 
@@ -256,7 +261,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
   /// Back (header, tombol sistem, swipe iOS): tanpa perubahan langsung keluar;
   /// ada perubahan = konfirmasi, "Keluar" menyimpan draf lewat pop(teks).
   Future<void> _onBack() async {
-    if (_uploading || _exitSheetOpen) return;
+    if (_uploading || _submitting || _exitSheetOpen) return;
     if (!_hasUnsavedChanges) {
       _discardAndExit();
       return;
@@ -744,9 +749,24 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             child: FButton(
-              onPress: _uploading ? null : _done,
+              onPress: (_uploading || _submitting)
+                  ? null
+                  : () async {
+                      final md = _controller.text;
+                      final submit = widget.onSubmit;
+                      if (submit != null) {
+                        setState(() => _submitting = true);
+                        try {
+                          await submit(md);
+                        } finally {
+                          if (mounted) setState(() => _submitting = false);
+                        }
+                      } else {
+                        _done();
+                      }
+                    },
               prefix: _uploading ? const FCircularProgress() : null,
-              child: Text(_s.editorDone),
+              child: Text(widget.doneLabel ?? _s.editorDone),
             ),
           ),
         ),
