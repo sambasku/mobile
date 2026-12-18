@@ -12,8 +12,8 @@ import '../../utils/image_sheet_drawer.dart';
 /// Unggah gambar inline untuk editor Markdown.
 ///
 /// Mendukung dua jalur:
-/// - `POST /api/v1/images?purpose=<purpose>` (butuh login; semua 7 modul
-///   eksplorasi + `encyclopedia` terdaftar di server).
+/// - `POST /api/v1/images?purpose=<purpose>` (butuh login; modul eksplorasi +
+///   `encyclopedia` / `jinye` / `bekesah` / dll. terdaftar di server).
 /// - Endpoint `/images` khusus modul (mis. `/api/v1/place-contributions/images`)
 ///   untuk form usulan yang boleh anonim.
 class AppMarkdownImageUploader {

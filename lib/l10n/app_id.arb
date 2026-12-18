@@ -16173,6 +16173,18 @@
   "bekesahLocationPinned": "Lokasi dipilih",
   "bekesahLocationLabel": "Nama tempat",
   "bekesahLocationLabelHint": "Opsional, mis. nama pasar",
+  "bekesahLocationChangePin": "Ubah pin",
+  "@bekesahLocationChangePin": {
+    "description": "Aksi sheet: buka ulang picker pin lokasi Bekesah"
+  },
+  "bekesahLocationEditLabel": "Edit label",
+  "@bekesahLocationEditLabel": {
+    "description": "Aksi sheet: edit nama tempat opsional Bekesah"
+  },
+  "bekesahLocationRemovePin": "Hapus pin",
+  "@bekesahLocationRemovePin": {
+    "description": "Aksi sheet: hapus pin lokasi dari draft Bekesah"
+  },
   "bekesahHasImage": "Ada gambar",
   "bekesahDeleteTitle": "Hapus Bekesah ini?",
   "@bekesahDeleteTitle": {

@@ -18865,6 +18865,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get bekesahLocationLabelHint => 'Opsional, mis. nama pasar';
 
   @override
+  String get bekesahLocationChangePin => 'Ubah pin';
+
+  @override
+  String get bekesahLocationEditLabel => 'Edit label';
+
+  @override
+  String get bekesahLocationRemovePin => 'Hapus pin';
+
+  @override
   String get bekesahHasImage => 'Ada gambar';
 
   @override
@@ -37772,6 +37781,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bekesahLocationLabelHint => 'Opsional, mis. nama pasar';
+
+  @override
+  String get bekesahLocationChangePin => 'Ubah pin';
+
+  @override
+  String get bekesahLocationEditLabel => 'Edit label';
+
+  @override
+  String get bekesahLocationRemovePin => 'Hapus pin';
 
   @override
   String get bekesahHasImage => 'Ada gambar';

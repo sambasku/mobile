@@ -2,25 +2,27 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sambasku_markdown/sambasku_markdown.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
+import '../../../../shared/widgets/markdown/app_markdown_strings.dart';
+import '../../../../shared/widgets/markdown/app_markdown_uploader.dart';
+import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../explore/presentation/pages/place_pin_picker_page.dart';
 import '../../bekesah_router.dart';
 import '../../data/bekesah_providers.dart';
 import '../../domain/bekesah_markdown.dart';
 import '../providers/bekesah_feed_provider.dart';
 
-/// Compose Bekesah.
-///
-/// `markdown_editor_spike` adalah harness DevTool ensiklopedia (judul, cover,
-/// tabel). Bekesah menolak heading dan tabel, jadi field-nya multiline biasa
-/// plus hint #tag dan tebal.
+enum _PinAction { change, editLabel, remove }
+
+/// Compose Bekesah via fullscreen [MarkdownEditorPage] (toolbar subset + pin).
 class BekesahComposePage extends ConsumerStatefulWidget {
   const BekesahComposePage({super.key});
 
@@ -29,8 +31,8 @@ class BekesahComposePage extends ConsumerStatefulWidget {
 }
 
 class _BekesahComposePageState extends ConsumerState<BekesahComposePage> {
-  final _body = TextEditingController();
   final _label = TextEditingController();
+  String _markdown = '';
   LatLng? _point;
   var _busy = false;
 
@@ -42,12 +44,20 @@ class _BekesahComposePageState extends ConsumerState<BekesahComposePage> {
 
   @override
   void dispose() {
-    _body.dispose();
     _label.dispose();
     super.dispose();
   }
 
-  Future<void> _openMap() async {
+  Future<void> _onPinPressed() async {
+    if (_busy) return;
+    if (_point == null) {
+      await _openMap(showLabelAfter: true);
+      return;
+    }
+    await _showPinActionsSheet();
+  }
+
+  Future<void> _openMap({required bool showLabelAfter}) async {
     if (_busy) return;
     final result = await Navigator.of(context, rootNavigator: true)
         .push<PlacePinPick>(
@@ -61,27 +71,137 @@ class _BekesahComposePageState extends ConsumerState<BekesahComposePage> {
       _point = result.point;
       if (result.point == null) _label.clear();
     });
+    if (result.point != null && showLabelAfter) {
+      await _showLabelSheet();
+    }
   }
 
-  Future<void> _submit() async {
+  Future<void> _showPinActionsSheet() async {
+    final l10n = AppLocalizations.of(context);
+    final action = await showModalBottomSheet<_PinAction>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+            child: FTileGroup(
+              children: [
+                FTile(
+                  title: Text(l10n.bekesahLocationChangePin),
+                  onPress: () =>
+                      Navigator.pop(sheetContext, _PinAction.change),
+                ),
+                FTile(
+                  title: Text(l10n.bekesahLocationEditLabel),
+                  onPress: () =>
+                      Navigator.pop(sheetContext, _PinAction.editLabel),
+                ),
+                FTile(
+                  title: Text(l10n.bekesahLocationRemovePin),
+                  onPress: () =>
+                      Navigator.pop(sheetContext, _PinAction.remove),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case _PinAction.change:
+        await _openMap(showLabelAfter: false);
+      case _PinAction.editLabel:
+        await _showLabelSheet();
+      case _PinAction.remove:
+        setState(() {
+          _point = null;
+          _label.clear();
+        });
+    }
+  }
+
+  Future<void> _showLabelSheet() async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final draft = TextEditingController(text: _label.text);
+    try {
+      final saved = await showModalBottomSheet<bool>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          return Padding(
+            padding: MediaQuery.viewInsetsOf(sheetContext),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FTileGroup(
+                      children: [
+                        FTile(
+                          title: Text(l10n.bekesahLocationLabel),
+                          subtitle: Text(l10n.bekesahLocationLabelHint),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    FTextField(
+                      control: FTextFieldControl.managed(controller: draft),
+                      hint: l10n.bekesahLocationLabelHint,
+                      maxLength: bekesahLabelMax,
+                    ),
+                    const SizedBox(height: 8),
+                    FButton(
+                      onPress: () => Navigator.pop(sheetContext, true),
+                      child: Text(l10n.commonSave),
+                    ),
+                    const SizedBox(height: 6),
+                    FButton(
+                      variant: .outline,
+                      onPress: () => Navigator.pop(sheetContext, false),
+                      child: Text(l10n.commonCancel),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
+      if (!mounted || saved != true) return;
+      setState(() => _label.text = draft.text.trim());
+    } finally {
+      draft.dispose();
+    }
+  }
+
+  Future<void> _submit(String markdown) async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final issue = validateBekesahDraft(
-      body: _body.text,
+      body: markdown,
       lat: _point?.latitude,
       lng: _point?.longitude,
       locationLabel: _label.text,
     );
     if (issue != null) {
-      showAppErrorSheet(context, message: _draftMessage(l10n, issue));
+      await showAppErrorSheet(context, message: _draftMessage(l10n, issue));
       return;
     }
 
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _markdown = markdown;
+    });
     final result = await ref
         .read(bekesahRepositoryProvider)
         .create(
-          bodyMarkdown: _body.text,
+          bodyMarkdown: markdown,
           lat: _point?.latitude,
           lng: _point?.longitude,
           locationLabel: _point == null ? null : _label.text,
@@ -119,73 +239,43 @@ class _BekesahComposePageState extends ConsumerState<BekesahComposePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = context.theme.colors;
     final point = _point;
+    final uploader = ref.watch(appMarkdownImageUploaderProvider(l10n));
 
-    return FScaffold(
-      header: FHeader.nested(
-        title: Text(l10n.bekesahComposeTitle),
-        prefixes: [
-          FHeaderAction.back(
-            onPress: () => context.canPop() ? context.pop() : context.go('/'),
-          ),
-        ],
-      ),
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: _busy ? null : _submit,
-            prefix: _busy ? const FCircularProgress() : null,
-            child: Text(_busy ? l10n.bekesahSending : l10n.bekesahComposeCta),
+    return MarkdownEditorPage(
+      title: l10n.bekesahComposeTitle,
+      hintText: l10n.bekesahComposeHint,
+      initialMarkdown: _markdown,
+      onChanged: (md) => _markdown = md,
+      strings: appMarkdownStrings(l10n),
+      previewBuilder: (_, md) => AppMarkdownView(data: md),
+      editorWrapper: (_, child) => KeyboardDismissExclusion(child: child),
+      showHeading: false,
+      showTable: false,
+      showCode: false,
+      showHr: false,
+      doneLabel: _busy ? l10n.bekesahSending : l10n.bekesahComposeCta,
+      onSubmit: _submit,
+      onPickAndUploadImage: uploader.buildPickAndUpload(purpose: 'bekesah'),
+      trailingTools: [
+        Semantics(
+          button: true,
+          label: point == null
+              ? l10n.bekesahLocationAdd
+              : l10n.bekesahLocationPinned,
+          child: FButton.icon(
+            variant: .ghost,
+            size: .sm,
+            onPress: _busy ? null : _onPinPressed,
+            child: Icon(
+              FLucideIcons.mapPin,
+              size: 18,
+              color: point != null ? colors.primary : colors.foreground,
+            ),
           ),
         ),
-      ),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        children: [
-          FTextField(
-            control: FTextFieldControl.managed(controller: _body),
-            enabled: !_busy,
-            hint: l10n.bekesahComposeHint,
-            keyboardType: TextInputType.multiline,
-            textInputAction: TextInputAction.newline,
-            minLines: 4,
-            maxLines: 8,
-            maxLength: bekesahBodyMax,
-          ),
-          const Gap(8),
-          FTileGroup(
-            children: [
-              FTile(
-                prefix: const Icon(FLucideIcons.mapPin, size: 18),
-                title: Text(
-                  point == null
-                      ? l10n.bekesahLocationAdd
-                      : l10n.bekesahLocationPinned,
-                ),
-                subtitle: Text(
-                  point == null
-                      ? l10n.bekesahLocationOptional
-                      : '${point.latitude.toStringAsFixed(5)}, ${point.longitude.toStringAsFixed(5)}',
-                ),
-                enabled: !_busy,
-                onPress: _busy ? null : _openMap,
-              ),
-            ],
-          ),
-          if (point != null) ...[
-            const Gap(8),
-            FTextField(
-              control: FTextFieldControl.managed(controller: _label),
-              enabled: !_busy,
-              label: Text(l10n.bekesahLocationLabel),
-              hint: l10n.bekesahLocationLabelHint,
-              maxLength: bekesahLabelMax,
-            ),
-          ],
-        ],
-      ),
+      ],
     );
   }
 }

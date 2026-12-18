@@ -33003,6 +33003,24 @@ abstract class AppLocalizations {
   /// **'Opsional, mis. nama pasar'**
   String get bekesahLocationLabelHint;
 
+  /// Aksi sheet: buka ulang picker pin lokasi Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah pin'**
+  String get bekesahLocationChangePin;
+
+  /// Aksi sheet: edit nama tempat opsional Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Edit label'**
+  String get bekesahLocationEditLabel;
+
+  /// Aksi sheet: hapus pin lokasi dari draft Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus pin'**
+  String get bekesahLocationRemovePin;
+
   /// No description provided for @bekesahHasImage.
   ///
   /// In id, this message translates to:
