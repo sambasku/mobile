@@ -476,26 +476,37 @@ class TujumanPage extends HookConsumerWidget {
         }
       }
       if (!context.mounted) return;
+      final authUser = ref.read(authStatusProvider).value;
+      final tries = puzzle.play.guesses.length;
+      final daily = puzzle.mode == TujumanMode.daily;
+      final shareCopy = daily
+          ? l10n.tujumanShareJinyeCaptionDaily(tries)
+          : l10n.tujumanShareJinyeCaptionPractice(tries);
+      final displayName = () {
+        final dn = authUser?.displayName?.trim();
+        if (dn != null && dn.isNotEmpty) return dn;
+        final un = authUser?.username?.trim();
+        if (un != null && un.isNotEmpty) return un;
+        return '-';
+      }();
       final bytes = await captureTujumanShareGridPng(
         context: context,
         letterCount: puzzle.letterCount,
         guesses: puzzle.play.guesses,
+        displayName: displayName,
+        copy: shareCopy,
+        avatarUrl: authUser?.avatarUrl,
       );
       final dir = await getTemporaryDirectory();
       file = File('${dir.path}/tujuman-feed-share.png');
       await file.writeAsBytes(bytes, flush: true);
-      final daily = puzzle.mode == TujumanMode.daily;
       final hasCaption = caption.isNotEmpty;
       if (target == TujumanShareTarget.jinye) {
         final repo = ref.read(jinyeRepositoryProvider);
         final image = await repo.uploadImage(file);
-        final tries = puzzle.play.guesses.length;
-        final template = daily
-            ? l10n.tujumanShareJinyeCaptionDaily(tries)
-            : l10n.tujumanShareJinyeCaptionPractice(tries);
         await repo.create(
           body: composeTujumanJinyeBody(
-            template: template,
+            template: shareCopy,
             caption: caption.isEmpty ? null : caption,
           ),
           images: [image],

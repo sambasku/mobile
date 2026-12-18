@@ -1,4 +1,4 @@
-/// Detail share kemenangan Tujuman (`GET /api/v1/tujuman/shares/:id`, #488).
+/// Detail share kemenangan Tujuman (`GET /api/v1/tujuman/shares/:id`, #488/#525).
 class TujumanShareDetail {
   const TujumanShareDetail({
     required this.id,
@@ -10,6 +10,10 @@ class TujumanShareDetail {
     this.username,
     this.displayName,
     this.avatarUrl,
+    this.isVerifier = false,
+    this.isSponsor = false,
+    this.sponsorTier,
+    this.displayedRoleBadge,
   });
 
   final String id;
@@ -21,6 +25,10 @@ class TujumanShareDetail {
   final String? username;
   final String? displayName;
   final String? avatarUrl;
+  final bool isVerifier;
+  final bool isSponsor;
+  final String? sponsorTier;
+  final String? displayedRoleBadge;
 
   factory TujumanShareDetail.fromJson(Map<String, dynamic> json) {
     final actor = json['actor'];
@@ -35,6 +43,10 @@ class TujumanShareDetail {
       username: a['username'] as String?,
       displayName: a['display_name'] as String?,
       avatarUrl: a['avatar_url'] as String?,
+      isVerifier: a['is_verifier'] == true,
+      isSponsor: a['is_sponsor'] == true,
+      sponsorTier: a['sponsor_tier'] as String?,
+      displayedRoleBadge: a['displayed_role_badge'] as String?,
     );
   }
 }

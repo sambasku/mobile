@@ -16,6 +16,7 @@ import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../../../../shared/entity_comments/photo_comment_key.dart';
 import '../../../../shared/utils/public_account_name.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/public_account_name.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../data/tujuman_providers.dart';
 import '../../domain/tujuman_models.dart';
@@ -23,8 +24,8 @@ import '../../domain/tujuman_share_detail.dart';
 import '../../domain/tujuman_share_id.dart';
 import '../../tujuman_router.dart';
 
-/// Detail share kemenangan Tujuman dari linimasa (#488): gambar grid +
-/// komentar (modul photo-comment, kind `tujuman`, ref = id event).
+/// Detail share kemenangan Tujuman dari linimasa (#488): gambar kartu +
+/// komentar lewat bottom sheet (photo-comment kind `tujuman`, #523).
 class TujumanShareDetailPage extends ConsumerStatefulWidget {
   const TujumanShareDetailPage({super.key, required this.id});
 
@@ -79,7 +80,7 @@ class _TujumanShareDetailPageState
             title: Text(_shareDetailErrorText(l10n, err)),
           ),
         ),
-        data: (d) => _Body(detail: d, commentKey: commentKey),
+        data: (d) => _Body(detail: d),
       ),
     );
   }
@@ -99,10 +100,9 @@ String _shareDetailErrorText(AppLocalizations l10n, Object err) {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.detail, required this.commentKey});
+  const _Body({required this.detail});
 
   final TujumanShareDetail detail;
-  final String commentKey;
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +117,7 @@ class _Body extends StatelessWidget {
     final playPath = detail.isDaily
         ? TujumanRouter.daily.path
         : TujumanRouter.practice.path;
+    final rawFallback = jsDelivrToRawGithubUrl(image);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -142,7 +143,19 @@ class _Body extends StatelessWidget {
                         ),
                 ),
               ),
-              title: Text(name),
+              title: PublicAccountName(
+                label: name,
+                isVerifier: detail.isVerifier,
+                isSponsor: detail.isSponsor,
+                sponsorTier: detail.sponsorTier,
+                displayedRoleBadge: detail.displayedRoleBadge,
+                style: theme.typography.body.sm.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                onTap: isLinkablePublicUsername(username)
+                    ? () => UserProfileRouter.open(context, username!)
+                    : null,
+              ),
               subtitle: Text(formatRelativeCompact(detail.occurredAt)),
               onPress: isLinkablePublicUsername(username)
                   ? () => UserProfileRouter.open(context, username!)
@@ -169,13 +182,14 @@ class _Body extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               child: ColoredBox(
                 color: theme.colors.secondary,
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 280,
+                child: AspectRatio(
+                  aspectRatio: 1,
                   child: CachedNetworkImageWithFallback(
-                    imageUrl: displayImageUrl(image) ?? image,
+                    // #524: jangan andalkan wsrv saja untuk PNG kartu kecil.
+                    imageUrl: image,
+                    fallbackUrl: rawFallback ?? displayImageUrl(image),
                     fit: BoxFit.contain,
-                    expand: false,
+                    expand: true,
                   ),
                 ),
               ),
@@ -187,11 +201,6 @@ class _Body extends StatelessWidget {
           variant: FButtonVariant.outline,
           onPress: () => context.push(playPath),
           child: Text(l10n.tujumanShareDetailPlay),
-        ),
-        const Gap(16),
-        EntityCommentsSection(
-          target: EntityCommentTarget.photo,
-          entityId: commentKey,
         ),
       ],
     );
