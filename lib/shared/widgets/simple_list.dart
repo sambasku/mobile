@@ -25,6 +25,7 @@ class SimpleList<T> extends StatefulWidget {
     required this.builder,
     this.physics = const AlwaysScrollableScrollPhysics(),
     this.padding = EdgeInsets.zero,
+    this.controller,
     super.key,
   });
 
@@ -37,12 +38,19 @@ class SimpleList<T> extends StatefulWidget {
   /// Padding horizontal daftar. Default 0: halaman sudah `childPad: true`.
   final EdgeInsetsGeometry padding;
 
+  /// Controller eksternal (halaman dengan listener scroll sendiri, mis.
+  /// word_list_page). Kalau null, widget buat controller internal.
+  final ScrollController? controller;
+
   @override
   State<SimpleList<T>> createState() => _SimpleListState<T>();
 }
 
 class _SimpleListState<T> extends State<SimpleList<T>> {
-  final _scroll = ScrollController();
+  ScrollController? _ownedScroll;
+
+  ScrollController get _scroll =>
+      widget.controller ?? (_ownedScroll ??= ScrollController());
 
   /// Guard anti dobel-fetch saat listener lebih cepat dari async loadMore.
   bool _loadingMore = false;
@@ -70,7 +78,7 @@ class _SimpleListState<T> extends State<SimpleList<T>> {
 
   @override
   void dispose() {
-    _scroll.dispose();
+    _ownedScroll?.dispose();
     super.dispose();
   }
 
