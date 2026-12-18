@@ -15872,6 +15872,18 @@
   "shellActionRefresh": "Muat ulang",
   "shellActionThemeToLight": "Mode terang",
   "shellActionThemeToDark": "Mode gelap",
+  "shellActionSearch": "Cari",
+  "@shellActionSearch": {
+    "description": "Tile Cari di menu titik tiga sidebar landscape (#518)"
+  },
+  "searchHubTitle": "Cari",
+  "@searchHubTitle": {
+    "description": "Judul halaman hub pencarian (#518)"
+  },
+  "searchHeaderSemantics": "Cari",
+  "@searchHeaderSemantics": {
+    "description": "Semantics tombol cari di header beranda (#518)"
+  },
   "exploreStreetViewTooltip": "Seret ke peta untuk Street View",
   "@exploreStreetViewTooltip": {
     "description": "Tooltip tombol pegman di peta wilayah"
@@ -15947,5 +15959,54 @@
   "wilayahDesaBoundaryLoading": "Memuat batas desa",
   "@wilayahDesaBoundaryLoading": {
     "description": "Badge dengan spinner di peta Wilayah saat batas desa kecamatan terpilih sedang dimuat"
+  },
+  "hashtagTimelineTitle": "#{tag}",
+  "@hashtagTimelineTitle": {
+    "description": "Judul header timeline hashtag; tag tanpa #",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "hashtagTimelineEmpty": "Belum ada unggahan dengan tag ini.",
+  "@hashtagTimelineEmpty": {
+    "description": "Empty state timeline hashtag"
+  },
+  "hashtagTimelineError": "Timeline gagal dimuat. Coba lagi sebentar.",
+  "@hashtagTimelineError": {
+    "description": "Error state timeline hashtag"
+  },
+  "hashtagTimelineRetry": "Coba lagi",
+  "@hashtagTimelineRetry": {
+    "description": "Tombol retry timeline hashtag"
+  },
+  "hashtagTimelineKindJinye": "Jinye",
+  "@hashtagTimelineKindJinye": {
+    "description": "Label jenis item timeline: jinye"
+  },
+  "hashtagTimelineKindChat": "Obrolan",
+  "@hashtagTimelineKindChat": {
+    "description": "Label jenis item timeline: chat publik"
+  },
+  "hashtagTimelineKindComment": "Komentar",
+  "@hashtagTimelineKindComment": {
+    "description": "Label jenis item timeline: komentar"
+  },
+  "hashtagTimelineKindPantun": "Pantun",
+  "@hashtagTimelineKindPantun": {
+    "description": "Label jenis item timeline: pantun"
+  },
+  "hashtagTimelineKindPantunReply": "Balasan pantun",
+  "@hashtagTimelineKindPantunReply": {
+    "description": "Label jenis item timeline: balasan pantun"
+  },
+  "hashtagTimelineKindDiscussion": "Diskusi",
+  "@hashtagTimelineKindDiscussion": {
+    "description": "Label jenis item timeline: diskusi"
+  },
+  "hashtagTimelineKindDiscussionReply": "Balasan diskusi",
+  "@hashtagTimelineKindDiscussionReply": {
+    "description": "Label jenis item timeline: balasan diskusi"
   }
 }

@@ -18590,6 +18590,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get shellActionThemeToDark => 'Mode gelap';
 
   @override
+  String get shellActionSearch => 'Cari';
+
+  @override
+  String get searchHubTitle => 'Cari';
+
+  @override
+  String get searchHeaderSemantics => 'Cari';
+
+  @override
   String get exploreStreetViewTooltip => 'Seret ke peta untuk Street View';
 
   @override
@@ -18652,6 +18661,42 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get wilayahDesaBoundaryLoading => 'Memuat batas desa';
+
+  @override
+  String hashtagTimelineTitle(String tag) {
+    return '#$tag';
+  }
+
+  @override
+  String get hashtagTimelineEmpty => 'Belum ada unggahan dengan tag ini.';
+
+  @override
+  String get hashtagTimelineError =>
+      'Timeline gagal dimuat. Coba lagi sebentar.';
+
+  @override
+  String get hashtagTimelineRetry => 'Coba lagi';
+
+  @override
+  String get hashtagTimelineKindJinye => 'Jinye';
+
+  @override
+  String get hashtagTimelineKindChat => 'Obrolan';
+
+  @override
+  String get hashtagTimelineKindComment => 'Komentar';
+
+  @override
+  String get hashtagTimelineKindPantun => 'Pantun';
+
+  @override
+  String get hashtagTimelineKindPantunReply => 'Balasan pantun';
+
+  @override
+  String get hashtagTimelineKindDiscussion => 'Diskusi';
+
+  @override
+  String get hashtagTimelineKindDiscussionReply => 'Balasan diskusi';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -37155,6 +37200,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get shellActionThemeToDark => 'Mode gelap';
 
   @override
+  String get shellActionSearch => 'Cari';
+
+  @override
+  String get searchHubTitle => 'Cari';
+
+  @override
+  String get searchHeaderSemantics => 'Cari';
+
+  @override
   String get exploreStreetViewTooltip => 'Seret ke peta untuk Street View';
 
   @override
@@ -37217,4 +37271,40 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get wilayahDesaBoundaryLoading => 'Memuat batas desa';
+
+  @override
+  String hashtagTimelineTitle(String tag) {
+    return '#$tag';
+  }
+
+  @override
+  String get hashtagTimelineEmpty => 'Belum ada unggahan dengan tag ini.';
+
+  @override
+  String get hashtagTimelineError =>
+      'Timeline gagal dimuat. Coba lagi sebentar.';
+
+  @override
+  String get hashtagTimelineRetry => 'Coba lagi';
+
+  @override
+  String get hashtagTimelineKindJinye => 'Jinye';
+
+  @override
+  String get hashtagTimelineKindChat => 'Obrolan';
+
+  @override
+  String get hashtagTimelineKindComment => 'Komentar';
+
+  @override
+  String get hashtagTimelineKindPantun => 'Pantun';
+
+  @override
+  String get hashtagTimelineKindPantunReply => 'Balasan pantun';
+
+  @override
+  String get hashtagTimelineKindDiscussion => 'Diskusi';
+
+  @override
+  String get hashtagTimelineKindDiscussionReply => 'Balasan diskusi';
 }

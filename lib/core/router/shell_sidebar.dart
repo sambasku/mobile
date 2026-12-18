@@ -14,6 +14,7 @@ import '../theme/theme_mode_controller.dart';
 import '../widgets/brand_logo.dart';
 import '../widgets/header_action_icon.dart';
 import '../widgets/notification_header_action.dart';
+import '../widgets/search_header_action.dart';
 
 /// Sidebar shell landscape (#373): logo + titik tiga (menu aksi header) +
 /// item navigasi, supaya area utama bebas header. Menu memuat SEMUA action
@@ -153,6 +154,11 @@ class _ActionsMenu extends ConsumerWidget {
                     .read(themeModeControllerProvider.notifier)
                     .toggle(colors.brightness),
               ),
+            ),
+            FTile(
+              prefix: const Icon(FLucideIcons.search),
+              title: Text(l10n.shellActionSearch),
+              onPress: run(controller, () => openSearchHub(context)),
             ),
             FTile(
               // Badge di atas ikon lonceng (bukan suffix di samping label).

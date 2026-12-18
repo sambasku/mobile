@@ -32517,6 +32517,24 @@ abstract class AppLocalizations {
   /// **'Mode gelap'**
   String get shellActionThemeToDark;
 
+  /// Tile Cari di menu titik tiga sidebar landscape (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Cari'**
+  String get shellActionSearch;
+
+  /// Judul halaman hub pencarian (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Cari'**
+  String get searchHubTitle;
+
+  /// Semantics tombol cari di header beranda (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Cari'**
+  String get searchHeaderSemantics;
+
   /// Tooltip tombol pegman di peta wilayah
   ///
   /// In id, this message translates to:
@@ -32612,6 +32630,72 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Memuat batas desa'**
   String get wilayahDesaBoundaryLoading;
+
+  /// Judul header timeline hashtag; tag tanpa #
+  ///
+  /// In id, this message translates to:
+  /// **'#{tag}'**
+  String hashtagTimelineTitle(String tag);
+
+  /// Empty state timeline hashtag
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada unggahan dengan tag ini.'**
+  String get hashtagTimelineEmpty;
+
+  /// Error state timeline hashtag
+  ///
+  /// In id, this message translates to:
+  /// **'Timeline gagal dimuat. Coba lagi sebentar.'**
+  String get hashtagTimelineError;
+
+  /// Tombol retry timeline hashtag
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get hashtagTimelineRetry;
+
+  /// Label jenis item timeline: jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye'**
+  String get hashtagTimelineKindJinye;
+
+  /// Label jenis item timeline: chat publik
+  ///
+  /// In id, this message translates to:
+  /// **'Obrolan'**
+  String get hashtagTimelineKindChat;
+
+  /// Label jenis item timeline: komentar
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar'**
+  String get hashtagTimelineKindComment;
+
+  /// Label jenis item timeline: pantun
+  ///
+  /// In id, this message translates to:
+  /// **'Pantun'**
+  String get hashtagTimelineKindPantun;
+
+  /// Label jenis item timeline: balasan pantun
+  ///
+  /// In id, this message translates to:
+  /// **'Balasan pantun'**
+  String get hashtagTimelineKindPantunReply;
+
+  /// Label jenis item timeline: diskusi
+  ///
+  /// In id, this message translates to:
+  /// **'Diskusi'**
+  String get hashtagTimelineKindDiscussion;
+
+  /// Label jenis item timeline: balasan diskusi
+  ///
+  /// In id, this message translates to:
+  /// **'Balasan diskusi'**
+  String get hashtagTimelineKindDiscussionReply;
 }
 
 class _AppLocalizationsDelegate

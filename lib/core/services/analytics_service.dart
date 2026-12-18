@@ -173,6 +173,9 @@ static const localeChosen = 'locale_chosen';
   static const tuturAdatContributeSubmit = 'tutur_adat_contribute_submit';
   static const tuturAdatReportSubmit = 'tutur_adat_report_submit';
 
+  /// Timeline hashtag dibuka (#508).
+  static const hashtagOpen = 'hashtag_open';
+
   static const encyclopediaOpen = 'encyclopedia_open';
   static const encyclopediaListOpen = 'encyclopedia_list_open';
   static const encyclopediaContributeOpen = 'encyclopedia_contribute_open';
@@ -814,6 +817,9 @@ class AnalyticsService {
 
   Future<void> logTuturAdatOpen({required String slug}) =>
       log(AnalyticsEvents.tuturAdatOpen, params: {'slug': slug});
+
+  Future<void> logHashtagOpen({required String tag}) =>
+      log(AnalyticsEvents.hashtagOpen, params: {'tag': tag});
 
   Future<void> logTuturAdatListOpen() => log(AnalyticsEvents.tuturAdatListOpen);
 

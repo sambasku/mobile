@@ -57,6 +57,8 @@ import '../../features/vote/periksa_kata_router.dart';
 import '../../features/activity/activity_router.dart';
 import '../../features/discussion/discussion_router.dart';
 import '../../features/jinye/jinye_router.dart';
+import '../../features/hashtag/hashtag_router.dart';
+import '../../features/search_hub/search_hub_router.dart';
 import '../../features/entertainment/entertainment_router.dart';
 import '../../features/tujuman/tujuman_router.dart';
 import '../../features/bejelujor/bejelujor_router.dart';
@@ -112,6 +114,8 @@ class AppRouter {
       ...ReportBugRouter.routes,
       ...DiscussionRouter.routes,
       ...JinyeRouter.routes,
+      ...HashtagRouter.routes,
+      ...SearchHubRouter.routes,
       ...EntertainmentRouter.routes,
       ...TujumanRouter.routes,
       ...BejelujorRouter.routes,

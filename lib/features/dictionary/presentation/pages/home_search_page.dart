@@ -15,6 +15,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/use_scroll_collapse.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/notification_header_action.dart';
+import '../../../../core/widgets/search_header_action.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../core/widgets/theme_toggle_header_action.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
@@ -121,7 +122,11 @@ class HomeSearchPage extends HookConsumerWidget {
             padding: _hPad,
             child: FHeader(
               title: BrandWordmark(),
-              suffixes: [ThemeToggleHeaderAction(), NotificationHeaderAction()],
+              suffixes: [
+                ThemeToggleHeaderAction(),
+                SearchHeaderAction(),
+                NotificationHeaderAction(),
+              ],
             ),
           ),
         // Landscape: tile aksi pindah ke rail vertikal di kiri konten.
