@@ -9,7 +9,6 @@ import 'package:sambasku_mobile/features/jinye/data/jinye_providers.dart';
 import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
 import 'package:sambasku_mobile/features/jinye/presentation/widgets/jinye_profile_preview.dart';
 import 'package:sambasku_mobile/features/user_profile/domain/entities/public_profile.dart';
-import 'package:sambasku_mobile/shared/widgets/profile_identity_header.dart';
 import 'package:sambasku_mobile/features/user_profile/presentation/pages/public_profile_page.dart';
 import 'package:sambasku_mobile/features/user_profile/presentation/models/public_activity_category_state.dart';
 import 'package:sambasku_mobile/features/user_profile/presentation/providers/user_profile_providers.dart';
@@ -129,11 +128,11 @@ void main() {
     expect(find.textContaining('bagus nih'), findsOneWidget);
   });
 
-  testWidgets('stat profil dirender inline, bukan kartu', (tester) async {
+  testWidgets('follow counts + CTA ikuti di header, bukan kartu', (
+    tester,
+  ) async {
     await _pump(tester);
 
-    expect(find.textContaining('usul kata', skipOffstage: false), findsOneWidget);
-    expect(find.textContaining('perbaikan', skipOffstage: false), findsOneWidget);
     expect(find.textContaining('pengikut', skipOffstage: false), findsOneWidget);
     expect(find.textContaining('mengikuti', skipOffstage: false), findsOneWidget);
     expect(find.text('Laporkan'), findsOneWidget);
@@ -238,14 +237,14 @@ void main() {
   });
 
   testWidgets(
-    'profil sendiri: ikon Edit di samping nama, CTA tile disembunyikan',
+    'profil sendiri: edit di app bar, CTA tile disembunyikan',
     (tester) async {
       await _pump(tester, sessionUsername: 'budi');
 
-      expect(find.byIcon(FLucideIcons.pencil), findsOneWidget);
-      expect(find.bySemanticsLabel('Edit profil'), findsOneWidget);
+      expect(find.byIcon(FLucideIcons.settings), findsOneWidget);
       expect(find.text('Ikuti'), findsNothing);
       expect(find.text('Mengikuti'), findsNothing);
+      expect(find.text('Laporkan'), findsNothing);
       expect(find.byIcon(FLucideIcons.chevronRight), findsNothing);
       expect(find.text('Lihat arti'), findsNothing);
       // Body tetap dirender (header identitas + cover membuat aktivitas
@@ -259,32 +258,21 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Jinye tampil sebagai status line di area profil tanpa bubble overlay avatar',
-    (tester) async {
-      await _pump(
-        tester,
-        latestJinye: JinyeItem(
-          id: '01JINYE00000000000000001',
-          userId: 'u1',
-          username: 'budi',
-          body: 'Kopi pagi di Sambas',
-          status: 'published',
-          createdAt: DateTime.utc(2026, 10, 1, 8),
-        ),
-      );
+  testWidgets('profil publik: Jinye tidak di header identitas', (tester) async {
+    await _pump(
+      tester,
+      latestJinye: JinyeItem(
+        id: '01JINYE00000000000000001',
+        userId: 'u1',
+        username: 'budi',
+        body: 'Kopi pagi di Sambas',
+        status: 'published',
+        createdAt: DateTime.utc(2026, 10, 1, 8),
+      ),
+    );
 
-      final header = tester.widget<ProfileIdentityHeader>(
-        find.byType(ProfileIdentityHeader),
-      );
-      expect(
-        header.avatarOverlay,
-        isNull,
-        reason: 'bubble Jinye tidak boleh menimpa border avatar',
-      );
-      expect(find.byType(JinyeProfilePreview), findsNothing);
-      expect(find.byType(JinyeProfileStatusLine), findsOneWidget);
-      expect(find.text('Kopi pagi di Sambas'), findsOneWidget);
-    },
-  );
+    expect(find.byType(JinyeProfilePreview), findsNothing);
+    expect(find.byType(JinyeProfileStatusLine), findsNothing);
+    expect(find.text('Kopi pagi di Sambas'), findsNothing);
+  });
 }

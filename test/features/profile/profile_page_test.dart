@@ -281,14 +281,13 @@ void main() {
         ],
       );
 
-      // Nama di header identitas + judul bar ProfileHeroShell (Opacity).
+      // Nama sekali di header identitas (tab Profil tanpa judul bar duplikat).
       final name = find.descendant(
         of: find.byType(ProfileIdentityHeader),
         matching: find.text('budi'),
       );
       expect(name, findsOneWidget);
-      // Identitas + judul bar inset (cover tidak tembus status bar).
-      expect(find.text('budi'), findsNWidgets(2));
+      expect(find.text('budi'), findsOneWidget);
       expect(find.text('@budi'), findsNothing);
       expect(find.text('Bio percobaan'), findsNothing);
       expect(find.textContaining('usul kata'), findsNothing);

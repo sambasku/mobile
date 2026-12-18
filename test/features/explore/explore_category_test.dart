@@ -7,11 +7,11 @@ void main() {
     expect(active.map((c) => c.id), containsAll(['wisata', 'kuliner']));
   });
 
-  test('comingSoon: hanya Data & Statistik; Bekesah tidak di Explore', () {
+  test('comingSoon: tidak ada kategori aktif; Bekesah tidak di Explore', () {
     final active = ExploreCategory.all.where((c) => !c.comingSoon).toList();
     final coming = ExploreCategory.all.where((c) => c.comingSoon).toList();
-    expect(coming.map((c) => c.id), ['statistik']);
-    expect(active.map((c) => c.id), isNot(contains('statistik')));
+    expect(coming, isEmpty);
+    expect(active.map((c) => c.id), contains('statistik'));
     expect(ExploreCategory.byId('bekesah'), isNull);
     expect(active.map((c) => c.id), contains('komunitas'));
   });
@@ -19,8 +19,8 @@ void main() {
   test('posisi kartu aktif tetap konsisten', () {
     final active = ExploreCategory.all.where((c) => !c.comingSoon).toList();
     expect(active, isNotEmpty);
-    // Anchor urutan = komunitas sebelum bejelujor (bejelujor kartu terakhir).
-    expect(ExploreCategory.byId('bejelujor'), active.last);
+    // Anchor urutan = bejelujor sebelum statistik (statistik kartu terakhir).
+    expect(ExploreCategory.byId('statistik'), active.last);
     expect(
       ExploreCategory.all.indexWhere((c) => c.id == 'karya') <
           ExploreCategory.all.indexWhere((c) => c.id == 'komunitas'),
@@ -86,11 +86,11 @@ void main() {
     expect(karya.comingSoon, isFalse);
   });
 
-  test('icon statistik ada di assets explore_icons dan segera hadir', () {
+  test('icon statistik ada di assets explore_icons dan sudah aktif', () {
     final statistik = ExploreCategory.byId('statistik');
     expect(statistik, isNotNull);
     expect(statistik!.iconAsset, 'assets/images/explore_icons/statistik.svg');
-    expect(statistik.comingSoon, isTrue);
+    expect(statistik.comingSoon, isFalse);
   });
 
 }
