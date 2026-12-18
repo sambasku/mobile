@@ -835,8 +835,19 @@ class AnalyticsService {
   Future<void> logHashtagTrendingTap({required String tag}) =>
       log(AnalyticsEvents.hashtagTrendingTap, params: {'tag': tag});
 
-  Future<void> logSearchHubResultTap({required String kind}) =>
-      log(AnalyticsEvents.searchHubResultTap, params: {'kind': kind});
+  Future<void> logSearchHubResultTap({
+    required String kind,
+    String? id,
+    String? tag,
+  }) =>
+      log(
+        AnalyticsEvents.searchHubResultTap,
+        params: {
+          'kind': kind,
+          if (id != null && id.isNotEmpty) 'id': id,
+          if (tag != null && tag.isNotEmpty) 'tag': tag,
+        },
+      );
 
   Future<void> logTuturAdatListOpen() => log(AnalyticsEvents.tuturAdatListOpen);
 

@@ -50,6 +50,7 @@ class ChatPage extends HookConsumerWidget {
     this.embeddedInHub = false,
     this.embeddedInSheet = false,
     this.onSelectRoomsTab,
+    this.initialJumpMessageId,
   });
 
   /// Bila true, tanpa FScaffold/header/segment (shell hub yang punya).
@@ -60,6 +61,9 @@ class ChatPage extends HookConsumerWidget {
 
   /// Dipakai hanya jika [embeddedInHub] false (standalone).
   final VoidCallback? onSelectRoomsTab;
+
+  /// Deep link dari hub/timeline: loncat + highlight sekali setelah load.
+  final String? initialJumpMessageId;
 
   static const _nearBottomPx = 80.0;
 
@@ -481,6 +485,20 @@ class ChatPage extends HookConsumerWidget {
       ref.read(chatSearchJumpRequestProvider.notifier).clear();
       unawaited(jumpToMessage(next));
     });
+
+    final didInitialJump = useRef(false);
+    useEffect(() {
+      final id = initialJumpMessageId?.trim();
+      if (id == null || id.isEmpty || didInitialJump.value) return null;
+      // Tunggu provider selesai load (data atau error) sebelum jumpAround.
+      if (async.isLoading) return null;
+      didInitialJump.value = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        unawaited(jumpToMessage(id));
+      });
+      return null;
+    }, [async, initialJumpMessageId]);
 
     // reverse:true sudah menempel di pesan terbaru (offset 0) - tanpa
     // jumpTo berulang yang terasa "tiba-tiba scroll" saat masuk.

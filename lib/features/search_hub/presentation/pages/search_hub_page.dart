@@ -411,7 +411,14 @@ class _ResultTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: () {
           unawaited(
-            AnalyticsService.instance.logSearchHubResultTap(kind: item.kind),
+            AnalyticsService.instance.logSearchHubResultTap(
+              kind: item.kind,
+              id: item.id,
+              tag: switch (item) {
+                HubSearchHashtag(:final tag) => tag,
+                _ => null,
+              },
+            ),
           );
           openHubSearchItem(context, item);
         },

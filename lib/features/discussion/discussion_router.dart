@@ -44,6 +44,10 @@ class DiscussionRouter {
 
   static String detailPath(String id) => '/discussions/$id';
 
+  /// Buka tab chat dan loncat ke pesan (hub hashtag / search).
+  static String chatMessagePath(String messageId) =>
+      '${chat.path}?message=${Uri.encodeComponent(messageId)}';
+
   static const _legacyChatPath = '/discussions/chat';
 
   static const Set<String> _reservedDetailSlugs = {
@@ -69,7 +73,10 @@ class DiscussionRouter {
             GoRoute(
               path: chat.path,
               name: chat.name,
-              builder: (context, state) => const ChatPage(embeddedInHub: true),
+              builder: (context, state) => ChatPage(
+                embeddedInHub: true,
+                initialJumpMessageId: state.uri.queryParameters['message'],
+              ),
             ),
           ],
         ),
