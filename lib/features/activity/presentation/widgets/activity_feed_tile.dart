@@ -26,6 +26,7 @@ import '../../../tutur_adat/tutur_adat_router.dart';
 import '../../../entertainment/entertainment_router.dart';
 import '../../../explore/explore_router.dart';
 import '../../../event/event_router.dart';
+import '../../../bekesah/bekesah_router.dart';
 import '../../../jinye/jinye_router.dart';
 import '../../../tujuman/domain/tujuman_share_id.dart';
 import '../../../tujuman/tujuman_router.dart';
@@ -236,6 +237,7 @@ class ActivityFeedTile extends ConsumerWidget {
                             FeedActivityKind.discussion ||
                             FeedActivityKind.pantun ||
                             FeedActivityKind.jinye ||
+                            FeedActivityKind.bekesah ||
                             FeedActivityKind.karya => true,
                             _ => false,
                           })
@@ -415,6 +417,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.chat => l10n.feedKindChat,
       FeedActivityKind.pantun => l10n.feedKindPantun,
       FeedActivityKind.jinye => l10n.feedKindJinye,
+      FeedActivityKind.bekesah => l10n.feedKindBekesah,
       FeedActivityKind.wordImage => l10n.feedKindImage,
       FeedActivityKind.wordAudio => l10n.feedKindAudio,
       FeedActivityKind.pronunciation => l10n.feedKindPronunciation,
@@ -461,6 +464,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.chat => l10n.feedCtaChat,
       FeedActivityKind.pantun => l10n.feedCtaSeePantun,
       FeedActivityKind.jinye => l10n.feedCtaSeeJinye,
+      FeedActivityKind.bekesah => l10n.feedCtaSeeBekesah,
       FeedActivityKind.wordImage => l10n.feedCtaSeePhoto,
       FeedActivityKind.wordAudio => l10n.feedCtaListen,
       FeedActivityKind.pronunciation => l10n.feedCtaSeePronunciation,
@@ -541,6 +545,8 @@ class ActivityFeedTile extends ConsumerWidget {
         return EntertainmentRouter.pantunDetailPath(target.id);
       case 'jinye':
         return JinyeRouter.detailPath(target.id);
+      case 'bekesah':
+        return BekesahRouter.detailPath(target.id);
       case 'place':
         // #187: target = slug tempat (bukan ULID) - detail publik mobile.
         return ExploreRouter.place.path.replaceFirst(':slug', target.id);

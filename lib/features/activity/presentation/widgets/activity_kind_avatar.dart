@@ -237,6 +237,11 @@ class ActivityKindAvatar extends ConsumerWidget {
           icon: FLucideIcons.messageCircle,
           foreground: secondary,
         );
+      case FeedActivityKind.bekesah:
+        return _KindAvatarStyle(
+          icon: FLucideIcons.bookOpen,
+          foreground: secondary,
+        );
       case FeedActivityKind.karya:
         return _KindAvatarStyle(
           icon: FLucideIcons.clapperboard,

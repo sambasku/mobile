@@ -4725,6 +4725,10 @@
   "@feedKindJinye": {
     "description": "Label jenis aktivitas: Jinye atau balasan Jinye"
   },
+  "feedKindBekesah": "Bekesah",
+  "@feedKindBekesah": {
+    "description": "Label jenis aktivitas: Bekesah di chip Rekomendasi"
+  },
   "feedKindArticle": "Artikel",
   "@feedKindArticle": {
     "description": "Label jenis aktivitas: artikel ensiklopedia atau komentarnya"
@@ -4756,6 +4760,10 @@
   "feedCtaSeeJinye": "Lihat Jinye",
   "@feedCtaSeeJinye": {
     "description": "Ajakan membuka detail Jinye dari feed"
+  },
+  "feedCtaSeeBekesah": "Lihat Bekesah",
+  "@feedCtaSeeBekesah": {
+    "description": "Ajakan membuka detail Bekesah dari feed"
   },
   "feedCtaSeePhoto": "Lihat foto",
   "@feedCtaSeePhoto": {
@@ -15892,19 +15900,34 @@
   "@searchHeaderSemantics": {
     "description": "Semantics tombol cari di header beranda (#518)"
   },
-  "searchHubHint": "Cari tag, orang, kata, atau konten",
+  "searchHubHint": "Cari tag, orang, kata, sosial, atau eksplorasi",
   "@searchHubHint": {
     "description": "Hint field hub pencarian (#518)"
   },
   "searchHubChipAll": "Semua",
   "searchHubChipHashtag": "Hashtag",
-  "searchHubChipPeople": "Orang",
-  "searchHubChipWord": "Kosakata",
-  "searchHubChipContent": "Konten",
+  "searchHubChipPeople": "Warga",
+  "searchHubChipWord": "Kamus",
+  "searchHubChipContent": "Sosial",
+  "@searchHubChipContent": {
+    "description": "Chip kind content = Jinye/chat/diskusi (label Sosial)"
+  },
+  "searchHubChipExplore": "Eksplorasi",
+  "@searchHubChipExplore": {
+    "description": "Chip kind explore = domain eksplorasi (#518)"
+  },
   "searchHubSectionHashtag": "Hashtag",
-  "searchHubSectionPeople": "Orang",
-  "searchHubSectionWord": "Kata",
-  "searchHubSectionContent": "Konten",
+  "searchHubSectionPeople": "Warga",
+  "searchHubSectionWord": "Kamus",
+  "searchHubSectionContent": "Sosial",
+  "searchHubSectionExplore": "Eksplorasi",
+  "@searchHubSectionExplore": {
+    "description": "Judul section kind explore di hasil Semua"
+  },
+  "searchHubExploreFallback": "Eksplorasi",
+  "@searchHubExploreFallback": {
+    "description": "Judul fallback item explore tanpa preview"
+  },
   "searchHubTrendingTitle": "Sedang dibicarakan",
   "@searchHubTrendingTitle": {
     "description": "Judul daftar trending di empty hub (#518)"
@@ -16067,6 +16090,10 @@
   "hashtagTimelineKindDiscussionReply": "Balasan diskusi",
   "@hashtagTimelineKindDiscussionReply": {
     "description": "Label jenis item timeline: balasan diskusi"
+  },
+  "hashtagTimelineKindBekesah": "Bekesah",
+  "@hashtagTimelineKindBekesah": {
+    "description": "Label jenis item timeline: Bekesah"
   },
   "profileFollowAction": "Ikuti",
   "@profileFollowAction": {

@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/public_account_name.dart';
+import '../../../../shared/widgets/thread_message.dart'
+    show buildThreadMentionTextSpan;
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/bekesah_markdown.dart';
@@ -90,11 +93,23 @@ class BekesahCardTile extends ConsumerWidget {
                       ],
                       if (plain.isNotEmpty) ...[
                         const Gap(2),
-                        Text(
-                          plain,
+                        Text.rich(
+                          buildThreadMentionTextSpan(
+                            plain,
+                            baseStyle: theme.typography.body.sm,
+                            mentionStyle: theme.typography.body.sm.copyWith(
+                              color: theme.colors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            hashtagStyle: theme.typography.body.sm.copyWith(
+                              color: theme.colors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            onHashtagTap: (tag) =>
+                                context.push('/hashtags/$tag'),
+                          ),
                           maxLines: 6,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.typography.body.sm,
                         ),
                       ] else if (hasImage) ...[
                         const Gap(2),

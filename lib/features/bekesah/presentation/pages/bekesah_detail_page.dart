@@ -20,6 +20,7 @@ import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../bekesah_router.dart';
 import '../../data/bekesah_providers.dart';
+import '../../domain/bekesah_hashtag_linkify.dart';
 import '../../domain/bekesah_models.dart';
 import '../providers/bekesah_detail_provider.dart';
 import '../providers/bekesah_feed_provider.dart';
@@ -269,7 +270,17 @@ class _BekesahDetailBody extends StatelessWidget {
           const Gap(8),
           BekesahReactionsBar(
             bekesahId: card.id,
-            child: AppMarkdownView(data: body),
+            child: AppMarkdownView(
+              data: linkifyBekesahHashtags(body),
+              onTapLink: (ctx, uri) {
+                final tag = bekesahHashtagTagFromUri(uri);
+                if (tag != null) {
+                  ctx.push('/hashtags/$tag');
+                  return;
+                }
+                openAppMarkdownLink(ctx, uri);
+              },
+            ),
           ),
         ] else ...[
           const Gap(8),

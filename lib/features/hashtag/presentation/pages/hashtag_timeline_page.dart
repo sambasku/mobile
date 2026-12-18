@@ -256,6 +256,8 @@ String _kindLabel(AppLocalizations l10n, String kind) {
       return l10n.hashtagTimelineKindDiscussion;
     case 'discussion_reply':
       return l10n.hashtagTimelineKindDiscussionReply;
+    case 'bekesah':
+      return l10n.hashtagTimelineKindBekesah;
     default:
       return kind;
   }

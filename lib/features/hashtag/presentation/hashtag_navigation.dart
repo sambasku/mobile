@@ -1,3 +1,4 @@
+import '../../bekesah/bekesah_router.dart';
 import '../../discussion/discussion_router.dart';
 import '../../entertainment/entertainment_router.dart';
 import '../../jinye/jinye_router.dart';
@@ -14,6 +15,8 @@ String? hashtagSourcePath({required String kind, required String id}) {
       return DiscussionRouter.detailPath(id);
     case 'chat':
       return DiscussionRouter.chatMessagePath(id);
+    case 'bekesah':
+      return BekesahRouter.detailPath(id);
     default:
       // comment / pantun_reply / discussion_reply: belum ada deep link id-only.
       return null;

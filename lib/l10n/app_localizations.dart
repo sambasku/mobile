@@ -10975,6 +10975,12 @@ abstract class AppLocalizations {
   /// **'Jinye'**
   String get feedKindJinye;
 
+  /// Label jenis aktivitas: Bekesah di chip Rekomendasi
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah'**
+  String get feedKindBekesah;
+
   /// Label jenis aktivitas: artikel ensiklopedia atau komentarnya
   ///
   /// In id, this message translates to:
@@ -11022,6 +11028,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lihat Jinye'**
   String get feedCtaSeeJinye;
+
+  /// Ajakan membuka detail Bekesah dari feed
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Bekesah'**
+  String get feedCtaSeeBekesah;
 
   /// Ajakan membuka foto
   ///
@@ -32550,7 +32562,7 @@ abstract class AppLocalizations {
   /// Hint field hub pencarian (#518)
   ///
   /// In id, this message translates to:
-  /// **'Cari tag, orang, kata, atau konten'**
+  /// **'Cari tag, orang, kata, sosial, atau eksplorasi'**
   String get searchHubHint;
 
   /// No description provided for @searchHubChipAll.
@@ -32568,20 +32580,26 @@ abstract class AppLocalizations {
   /// No description provided for @searchHubChipPeople.
   ///
   /// In id, this message translates to:
-  /// **'Orang'**
+  /// **'Warga'**
   String get searchHubChipPeople;
 
   /// No description provided for @searchHubChipWord.
   ///
   /// In id, this message translates to:
-  /// **'Kosakata'**
+  /// **'Kamus'**
   String get searchHubChipWord;
 
-  /// No description provided for @searchHubChipContent.
+  /// Chip kind content = Jinye/chat/diskusi (label Sosial)
   ///
   /// In id, this message translates to:
-  /// **'Konten'**
+  /// **'Sosial'**
   String get searchHubChipContent;
+
+  /// Chip kind explore = domain eksplorasi (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Eksplorasi'**
+  String get searchHubChipExplore;
 
   /// No description provided for @searchHubSectionHashtag.
   ///
@@ -32592,20 +32610,32 @@ abstract class AppLocalizations {
   /// No description provided for @searchHubSectionPeople.
   ///
   /// In id, this message translates to:
-  /// **'Orang'**
+  /// **'Warga'**
   String get searchHubSectionPeople;
 
   /// No description provided for @searchHubSectionWord.
   ///
   /// In id, this message translates to:
-  /// **'Kata'**
+  /// **'Kamus'**
   String get searchHubSectionWord;
 
   /// No description provided for @searchHubSectionContent.
   ///
   /// In id, this message translates to:
-  /// **'Konten'**
+  /// **'Sosial'**
   String get searchHubSectionContent;
+
+  /// Judul section kind explore di hasil Semua
+  ///
+  /// In id, this message translates to:
+  /// **'Eksplorasi'**
+  String get searchHubSectionExplore;
+
+  /// Judul fallback item explore tanpa preview
+  ///
+  /// In id, this message translates to:
+  /// **'Eksplorasi'**
+  String get searchHubExploreFallback;
 
   /// Judul daftar trending di empty hub (#518)
   ///
@@ -32816,6 +32846,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Balasan diskusi'**
   String get hashtagTimelineKindDiscussionReply;
+
+  /// Label jenis item timeline: Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah'**
+  String get hashtagTimelineKindBekesah;
 
   /// Tombol ikuti di profil orang lain
   ///

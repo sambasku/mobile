@@ -6268,6 +6268,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedKindJinye => 'Jinye';
 
   @override
+  String get feedKindBekesah => 'Bekesah';
+
+  @override
   String get feedKindArticle => 'Artikel';
 
   @override
@@ -6290,6 +6293,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get feedCtaSeeJinye => 'Lihat Jinye';
+
+  @override
+  String get feedCtaSeeBekesah => 'Lihat Bekesah';
 
   @override
   String get feedCtaSeePhoto => 'Lihat foto';
@@ -18606,7 +18612,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchHeaderSemantics => 'Cari';
 
   @override
-  String get searchHubHint => 'Cari tag, orang, kata, atau konten';
+  String get searchHubHint => 'Cari tag, orang, kata, sosial, atau eksplorasi';
 
   @override
   String get searchHubChipAll => 'Semua';
@@ -18615,25 +18621,34 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchHubChipHashtag => 'Hashtag';
 
   @override
-  String get searchHubChipPeople => 'Orang';
+  String get searchHubChipPeople => 'Warga';
 
   @override
-  String get searchHubChipWord => 'Kosakata';
+  String get searchHubChipWord => 'Kamus';
 
   @override
-  String get searchHubChipContent => 'Konten';
+  String get searchHubChipContent => 'Sosial';
+
+  @override
+  String get searchHubChipExplore => 'Eksplorasi';
 
   @override
   String get searchHubSectionHashtag => 'Hashtag';
 
   @override
-  String get searchHubSectionPeople => 'Orang';
+  String get searchHubSectionPeople => 'Warga';
 
   @override
-  String get searchHubSectionWord => 'Kata';
+  String get searchHubSectionWord => 'Kamus';
 
   @override
-  String get searchHubSectionContent => 'Konten';
+  String get searchHubSectionContent => 'Sosial';
+
+  @override
+  String get searchHubSectionExplore => 'Eksplorasi';
+
+  @override
+  String get searchHubExploreFallback => 'Eksplorasi';
 
   @override
   String get searchHubTrendingTitle => 'Sedang dibicarakan';
@@ -18765,6 +18780,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hashtagTimelineKindDiscussionReply => 'Balasan diskusi';
+
+  @override
+  String get hashtagTimelineKindBekesah => 'Bekesah';
 
   @override
   String get profileFollowAction => 'Ikuti';
@@ -25155,6 +25173,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedKindJinye => 'Jinye';
 
   @override
+  String get feedKindBekesah => 'Bekesah';
+
+  @override
   String get feedKindArticle => 'Artikel';
 
   @override
@@ -25177,6 +25198,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get feedCtaSeeJinye => 'Lihat Jinye';
+
+  @override
+  String get feedCtaSeeBekesah => 'Lihat Bekesah';
 
   @override
   String get feedCtaSeePhoto => 'Lihat foto';
@@ -37493,7 +37517,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get searchHeaderSemantics => 'Cari';
 
   @override
-  String get searchHubHint => 'Cari tag, orang, kata, atau konten';
+  String get searchHubHint => 'Cari tag, orang, kata, sosial, atau eksplorasi';
 
   @override
   String get searchHubChipAll => 'Semua';
@@ -37502,25 +37526,34 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get searchHubChipHashtag => 'Hashtag';
 
   @override
-  String get searchHubChipPeople => 'Orang';
+  String get searchHubChipPeople => 'Warga';
 
   @override
-  String get searchHubChipWord => 'Kosakata';
+  String get searchHubChipWord => 'Kamus';
 
   @override
-  String get searchHubChipContent => 'Konten';
+  String get searchHubChipContent => 'Sosial';
+
+  @override
+  String get searchHubChipExplore => 'Eksplorasi';
 
   @override
   String get searchHubSectionHashtag => 'Hashtag';
 
   @override
-  String get searchHubSectionPeople => 'Orang';
+  String get searchHubSectionPeople => 'Warga';
 
   @override
-  String get searchHubSectionWord => 'Kata';
+  String get searchHubSectionWord => 'Kamus';
 
   @override
-  String get searchHubSectionContent => 'Konten';
+  String get searchHubSectionContent => 'Sosial';
+
+  @override
+  String get searchHubSectionExplore => 'Eksplorasi';
+
+  @override
+  String get searchHubExploreFallback => 'Eksplorasi';
 
   @override
   String get searchHubTrendingTitle => 'Sedang dibicarakan';
@@ -37652,6 +37685,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get hashtagTimelineKindDiscussionReply => 'Balasan diskusi';
+
+  @override
+  String get hashtagTimelineKindBekesah => 'Bekesah';
 
   @override
   String get profileFollowAction => 'Ikuti';
