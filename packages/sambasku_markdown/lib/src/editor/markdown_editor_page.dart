@@ -57,6 +57,21 @@ class MarkdownEditorPage extends StatefulWidget {
     this.title,
     this.hintText,
     this.formattingEnabled = true,
+    this.showUndo = true,
+    this.showRedo = true,
+    this.showBold = true,
+    this.showItalic = true,
+    this.showStrike = true,
+    this.showHeading = true,
+    this.showList = true,
+    this.showTable = true,
+    this.showQuote = true,
+    this.showCode = true,
+    this.showHr = true,
+    this.showLink = true,
+    this.showImage = true,
+    this.showPreview = true,
+    this.trailingTools,
     this.strings = const SambaskuMarkdownStrings(),
   });
 
@@ -74,6 +89,21 @@ class MarkdownEditorPage extends StatefulWidget {
   /// Kalau false: editor teks penuh tanpa tombol format/gambar/bar inline.
   /// Undo/redo + preview tetap. Cocok untuk cuplikan lirik/dialog.
   final bool formattingEnabled;
+  final bool showUndo;
+  final bool showRedo;
+  final bool showBold;
+  final bool showItalic;
+  final bool showStrike;
+  final bool showHeading;
+  final bool showList;
+  final bool showTable;
+  final bool showQuote;
+  final bool showCode;
+  final bool showHr;
+  final bool showLink;
+  final bool showImage;
+  final bool showPreview;
+  final List<Widget>? trailingTools;
   final SambaskuMarkdownStrings strings;
 
   @override
@@ -784,6 +814,21 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
               canRedo: undoValue.canRedo,
               imageEnabled: widget.onPickAndUploadImage != null,
               formattingEnabled: widget.formattingEnabled,
+              showUndo: widget.showUndo,
+              showRedo: widget.showRedo,
+              showBold: widget.showBold,
+              showItalic: widget.showItalic,
+              showStrike: widget.showStrike,
+              showHeading: widget.showHeading,
+              showList: widget.showList,
+              showTable: widget.showTable,
+              showQuote: widget.showQuote,
+              showCode: widget.showCode,
+              showHr: widget.showHr,
+              showLink: widget.showLink,
+              showImage: widget.showImage,
+              showPreview: widget.showPreview,
+              trailingTools: widget.trailingTools,
               strings: _s,
               onPreserveSelection: _preserveSelection,
               onUndo: _onUndo,

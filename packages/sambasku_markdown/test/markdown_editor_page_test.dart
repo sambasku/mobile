@@ -283,6 +283,38 @@ void main() {
   });
 
   testWidgets(
+    'showHeading false menyembunyikan tombol heading; trailingTools tampil',
+    (tester) async {
+      final headingLabel = const SambaskuMarkdownStrings().editorHeading;
+
+      await tester.pumpWidget(
+        _host(
+          MarkdownEditorPage(
+            initialMarkdown: 'x',
+            showHeading: false,
+            showTable: false,
+            showCode: false,
+            showHr: false,
+            trailingTools: [
+              FButton.icon(
+                key: const ValueKey('trailing_pin'),
+                variant: .ghost,
+                size: .sm,
+                onPress: () {},
+                child: const Icon(FLucideIcons.mapPin, size: 18),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('trailing_pin')), findsOneWidget);
+      expect(find.bySemanticsLabel(headingLabel), findsNothing);
+    },
+  );
+
+  testWidgets(
     'formattingEnabled false quick preview sheet uses plain text',
     (tester) async {
       const lyrics = 'bait A\nbait B';
