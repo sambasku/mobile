@@ -10372,7 +10372,7 @@
   "searchHubChipAll": "Semua",
   "searchHubChipHashtag": "Hashtag",
   "searchHubChipPeople": "Orang",
-  "searchHubChipWord": "Kata",
+  "searchHubChipWord": "Kosakata",
   "searchHubChipContent": "Konten",
   "searchHubSectionHashtag": "Hashtag",
   "searchHubSectionPeople": "Orang",
@@ -10540,5 +10540,62 @@
   "hashtagTimelineKindDiscussionReply": "Balasan diskusi",
   "@hashtagTimelineKindDiscussionReply": {
     "description": "Label jenis item timeline: balasan diskusi"
+  },
+  "profileFollowAction": "Ikuti",
+  "@profileFollowAction": {
+    "description": "Tombol ikuti di profil orang lain"
+  },
+  "profileFollowingAction": "Mengikuti",
+  "@profileFollowingAction": {
+    "description": "Tombol saat sudah mengikuti; ketuk untuk berhenti"
+  },
+  "profileFollowersLabel": "pengikut",
+  "@profileFollowersLabel": {
+    "description": "Label hitungan pengikut di profil"
+  },
+  "profileFollowingLabel": "mengikuti",
+  "@profileFollowingLabel": {
+    "description": "Label hitungan akun yang diikuti di profil"
+  },
+  "profileUnfollowConfirmTitle": "Berhenti mengikuti?",
+  "@profileUnfollowConfirmTitle": {
+    "description": "Judul sheet konfirmasi berhenti mengikuti"
+  },
+  "profileUnfollowConfirmBody": "Kamu tidak akan lagi mengikuti {name}.",
+  "@profileUnfollowConfirmBody": {
+    "description": "Isi sheet konfirmasi berhenti mengikuti",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUnfollowConfirmAction": "Berhenti mengikuti",
+  "@profileUnfollowConfirmAction": {
+    "description": "Tombol konfirmasi berhenti mengikuti"
+  },
+  "profileFollowNotifyTitle": "Notifikasi Bekesah",
+  "@profileFollowNotifyTitle": {
+    "description": "Judul saklar notifikasi Bekesah saat mengikuti"
+  },
+  "profileFollowNotifySubtitle": "Kabari saat ada Bekesah baru",
+  "@profileFollowNotifySubtitle": {
+    "description": "Subjudul singkat saklar notifikasi Bekesah"
+  },
+  "profileFollowLoginFirst": "Masuk dulu ya untuk mengikuti",
+  "@profileFollowLoginFirst": {
+    "description": "Toast wajib login sebelum ikuti"
+  },
+  "profileFollowFailed": "Gagal mengikuti. Coba lagi.",
+  "@profileFollowFailed": {
+    "description": "Error generik ikuti pengguna"
+  },
+  "profileUnfollowFailed": "Gagal berhenti mengikuti. Coba lagi.",
+  "@profileUnfollowFailed": {
+    "description": "Error generik berhenti mengikuti"
+  },
+  "profileFollowNotifyFailed": "Gagal mengubah notifikasi Bekesah. Coba lagi.",
+  "@profileFollowNotifyFailed": {
+    "description": "Error generik ubah notifikasi Bekesah"
   }
 }

@@ -32574,7 +32574,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHubChipWord.
   ///
   /// In id, this message translates to:
-  /// **'Kata'**
+  /// **'Kosakata'**
   String get searchHubChipWord;
 
   /// No description provided for @searchHubChipContent.
@@ -32816,6 +32816,84 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Balasan diskusi'**
   String get hashtagTimelineKindDiscussionReply;
+
+  /// Tombol ikuti di profil orang lain
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti'**
+  String get profileFollowAction;
+
+  /// Tombol saat sudah mengikuti; ketuk untuk berhenti
+  ///
+  /// In id, this message translates to:
+  /// **'Mengikuti'**
+  String get profileFollowingAction;
+
+  /// Label hitungan pengikut di profil
+  ///
+  /// In id, this message translates to:
+  /// **'pengikut'**
+  String get profileFollowersLabel;
+
+  /// Label hitungan akun yang diikuti di profil
+  ///
+  /// In id, this message translates to:
+  /// **'mengikuti'**
+  String get profileFollowingLabel;
+
+  /// Judul sheet konfirmasi berhenti mengikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Berhenti mengikuti?'**
+  String get profileUnfollowConfirmTitle;
+
+  /// Isi sheet konfirmasi berhenti mengikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu tidak akan lagi mengikuti {name}.'**
+  String profileUnfollowConfirmBody(String name);
+
+  /// Tombol konfirmasi berhenti mengikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Berhenti mengikuti'**
+  String get profileUnfollowConfirmAction;
+
+  /// Judul saklar notifikasi Bekesah saat mengikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi Bekesah'**
+  String get profileFollowNotifyTitle;
+
+  /// Subjudul singkat saklar notifikasi Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Kabari saat ada Bekesah baru'**
+  String get profileFollowNotifySubtitle;
+
+  /// Toast wajib login sebelum ikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu ya untuk mengikuti'**
+  String get profileFollowLoginFirst;
+
+  /// Error generik ikuti pengguna
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengikuti. Coba lagi.'**
+  String get profileFollowFailed;
+
+  /// Error generik berhenti mengikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal berhenti mengikuti. Coba lagi.'**
+  String get profileUnfollowFailed;
+
+  /// Error generik ubah notifikasi Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengubah notifikasi Bekesah. Coba lagi.'**
+  String get profileFollowNotifyFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -7,6 +7,7 @@ import '../../flavors.dart';
 abstract final class AnalyticsEvents {
   static const screenView = 'screen_view';
   static const searchSubmit = 'search_submit';
+
   /// Terapkan filter drawer di Cari Kata (kategori + kelengkapan).
   static const dictFilterApply = 'dict_filter_apply';
   static const wotdTap = 'wotd_tap';
@@ -40,15 +41,19 @@ abstract final class AnalyticsEvents {
   static const authLogout = 'auth_logout';
   static const searchMissTap = 'search_miss_tap';
   static const searchMissListOpen = 'search_miss_list_open';
+
   /// #193: pengguna ganti chip kategori feed beranda.
   static const feedFilter = 'feed_filter';
 
   /// #472: tap item chip Rekomendasi (param `reason`, `kind`).
   static const fypItemTap = 'fyp_item_tap';
+
   /// Pengguna ganti chip Desa/Wisata/Usaha/Acara di sheet Wilayah.
   static const wilayahSheetTab = 'wilayah_sheet_tab';
+
   /// Toggle garis batas kecamatan di peta Wilayah.
   static const wilayahBordersToggle = 'wilayah_borders_toggle';
+
   /// Toggle pin wisata di peta Wilayah.
   static const wilayahWisataToggle = 'wilayah_wisata_toggle';
 
@@ -57,25 +62,35 @@ abstract final class AnalyticsEvents {
 
   /// Chip Desa di profil kecamatan dibuka (daftar desa).
   static const wilayahVillageTabOpen = 'wilayah_village_tab_open';
+
   /// Tap baris desa di chip Desa kecamatan -> detail desa.
   static const wilayahVillageItemTap = 'wilayah_village_item_tap';
+
   /// Chip Statistik di profil kecamatan (list master enabled).
   static const wilayahStatisticTabOpen = 'wilayah_statistic_tab_open';
+
   /// Cari di tab Statistik (server-side, setelah debounce; tanpa teks query).
   static const wilayahStatisticSearch = 'wilayah_statistic_search';
+
   /// Tap item di list statistik → push halaman chart.
   static const wilayahStatisticItemTap = 'wilayah_statistic_item_tap';
+
   /// Chart statistik tampil setelah join ke kecamatan.
   static const wilayahStatisticChartShow = 'wilayah_statistic_chart_show';
+
   /// Ganti tampilan multi-chart cartesian (line / bar_*).
   static const wilayahStatisticChartView = 'wilayah_statistic_chart_view';
+
   /// Tap kredit provider Open Data di chart.
   static const wilayahStatisticProviderTap = 'wilayah_statistic_provider_tap';
+
   /// Buka sheet pilih kecamatan pembanding di chart statistik.
   static const wilayahStatisticCompareOpen = 'wilayah_statistic_compare_open';
+
   /// Pilih kecamatan pembanding (setelah sheet).
   static const wilayahStatisticCompareSelect =
       'wilayah_statistic_compare_select';
+
   /// Tombol Wikipedia di profil wilayah (langsung in-app browser).
   static const wilayahWikipediaOpen = 'wilayah_wikipedia_open';
   static const commentSubmit = 'comment_submit';
@@ -95,9 +110,9 @@ abstract final class AnalyticsEvents {
   static const reportWordSubmit = 'report_word_submit';
   static const imageViolenceReveal = 'image_violence_reveal';
   static const reportBugSubmit = 'report_bug_submit';
-static const onboardingComplete = 'onboarding_complete';
-static const themeChange = 'theme_change';
-static const localeChosen = 'locale_chosen';
+  static const onboardingComplete = 'onboarding_complete';
+  static const themeChange = 'theme_change';
+  static const localeChosen = 'locale_chosen';
   static const reviewApprove = 'review_approve';
   static const reviewReject = 'review_reject';
   static const reviewCorrect = 'review_correct';
@@ -212,17 +227,19 @@ static const localeChosen = 'locale_chosen';
   static const bejelujorPersonLink = 'bejelujor_person_link';
   static const bejelujorPersonUnlink = 'bejelujor_person_unlink';
   static const bejelujorPersonProfileOpen = 'bejelujor_person_profile_open';
-  static const bejelujorChildReassignCouple =
-      'bejelujor_child_reassign_couple';
+  static const bejelujorChildReassignCouple = 'bejelujor_child_reassign_couple';
   static const bejelujorSiblingAutoParent = 'bejelujor_sibling_auto_parent';
   static const bejelujorSyncManual = 'bejelujor_sync_manual';
   static const bejelujorRemoteChangesSeen = 'bejelujor_remote_changes_seen';
   static const bejelujorRemoteReload = 'bejelujor_remote_reload';
   static const bejelujorTreesRehydrate = 'bejelujor_trees_rehydrate';
+
   /// Ganti judul silsilah. `storage_mode`: local | online. `entry`: hub | tree.
   static const bejelujorTreeRename = 'bejelujor_tree_rename';
+
   /// Cloud dari lokal. `entry`: hub | tree | create.
   static const bejelujorGoOnline = 'bejelujor_go_online';
+
   /// Lokal dari cloud (hard-delete server). `entry`: hub | tree.
   static const bejelujorGoOffline = 'bejelujor_go_offline';
 
@@ -245,23 +262,29 @@ static const localeChosen = 'locale_chosen';
   static const jinyeCreateSubmit = 'jinye_create_submit';
   static const jinyeAskSubmit = 'jinye_ask_submit';
   static const jinyeAskAnswerSubmit = 'jinye_ask_answer_submit';
+
   /// Pilihan sheet sebelum kirim teks di Jinye tanya. `kind`: meaning | comment.
   /// `surface`: circle | detail. Tanpa teks komentar dan tanpa lemma.
   static const jinyeAskSendIntent = 'jinye_ask_send_intent';
   static const welcomeOpen = 'welcome_open';
   static const welcomeCommentSubmit = 'welcome_comment_submit';
+
   /// Foto ditambah di compose Jinye (kamera/galeri); param `count`.
   static const jinyeCreatePhotoAdd = 'jinye_create_photo_add';
+
   /// Tap tombol floating Aa / tambah teks saat foto sudah masuk (#513).
   static const jinyeComposeAddTextTap = 'jinye_compose_add_text_tap';
+
   /// User memilih saran @mention di compose Jinye (#513).
   static const jinyeComposeMentionInsert = 'jinye_compose_mention_insert';
   static const jinyeReact = 'jinye_react';
   static const pantunReact = 'pantun_react';
   static const commentReact = 'comment_react';
   static const commentUnreact = 'comment_unreact';
+
   /// Komentar dikirim dari footer circle viewer (bukan sheet detail).
   static const jinyeCircleCommentSubmit = 'jinye_circle_comment_submit';
+
   /// Tap penonton di sheet "Yang melihat" -> buka profil publik.
   static const jinyeViewerProfileOpen = 'jinye_viewer_profile_open';
   static const jinyeMute = 'jinye_mute';
@@ -273,6 +296,11 @@ static const localeChosen = 'locale_chosen';
   static const discussionCreateSubmit = 'discussion_create_submit';
 
   static const userProfileOpen = 'user_profile_open';
+  static const userFollow = 'user_follow';
+  static const userUnfollow = 'user_unfollow';
+
+  /// Ubah saklar notifikasi Bekesah saat sedang mengikuti.
+  static const userFollowNotifyToggle = 'user_follow_notify_toggle';
   static const hotTopicsOpen = 'hot_topics_open';
   static const announcementOpen = 'announcement_open';
 
@@ -396,15 +424,10 @@ class AnalyticsService {
     required String wordId,
     required String meaningId,
     required String via,
-  }) =>
-      log(
-        AnalyticsEvents.wordVerifyFromDetail,
-        params: {
-          'word_id': wordId,
-          'meaning_id': meaningId,
-          'via': via,
-        },
-      );
+  }) => log(
+    AnalyticsEvents.wordVerifyFromDetail,
+    params: {'word_id': wordId, 'meaning_id': meaningId, 'via': via},
+  );
 
   Future<void> logContributeSubmit({required bool guest}) =>
       log(AnalyticsEvents.contributeSubmit, params: {'guest': guest ? 1 : 0});
@@ -562,10 +585,7 @@ class AnalyticsService {
     required bool isKecamatan,
   }) => log(
     AnalyticsEvents.wilayahWikipediaOpen,
-    params: {
-      'slug': slug,
-      'region_type': isKecamatan ? 'kecamatan' : 'desa',
-    },
+    params: {'slug': slug, 'region_type': isKecamatan ? 'kecamatan' : 'desa'},
   );
 
   Future<void> logMapOpen({required String entry, required String mode}) =>
@@ -677,15 +697,10 @@ class AnalyticsService {
     required String slug,
     required String karyaKind,
     required String accessKind,
-  }) =>
-      log(
-        AnalyticsEvents.karyaAccessTap,
-        params: {
-          'slug': slug,
-          'karya_kind': karyaKind,
-          'access_kind': accessKind,
-        },
-      );
+  }) => log(
+    AnalyticsEvents.karyaAccessTap,
+    params: {'slug': slug, 'karya_kind': karyaKind, 'access_kind': accessKind},
+  );
 
   Future<void> logUsulanWisataOpen() => log(AnalyticsEvents.usulanWisataOpen);
 
@@ -696,19 +711,15 @@ class AnalyticsService {
   Future<void> logUsulanAcaraOpen() => log(AnalyticsEvents.usulanAcaraOpen);
 
   /// `mode`: create | edit | photo.
-  Future<void> logWisataContributeOpen({required String mode}) => log(
-    AnalyticsEvents.wisataContributeOpen,
-    params: {'mode': mode},
-  );
+  Future<void> logWisataContributeOpen({required String mode}) =>
+      log(AnalyticsEvents.wisataContributeOpen, params: {'mode': mode});
 
   Future<void> logUsahaContributeOpen() =>
       log(AnalyticsEvents.usahaContributeOpen);
 
   /// `mode`: cuisine | place | link.
-  Future<void> logKulinerContributeOpen({required String mode}) => log(
-    AnalyticsEvents.kulinerContributeOpen,
-    params: {'mode': mode},
-  );
+  Future<void> logKulinerContributeOpen({required String mode}) =>
+      log(AnalyticsEvents.kulinerContributeOpen, params: {'mode': mode});
 
   Future<void> logAcaraContributeOpen() =>
       log(AnalyticsEvents.acaraContributeOpen);
@@ -719,27 +730,21 @@ class AnalyticsService {
   );
 
   /// `mode`: create | edit | photo.
-  Future<void> logWisataContributeSubmit({required String mode}) => log(
-    AnalyticsEvents.wisataContributeSubmit,
-    params: {'mode': mode},
-  );
+  Future<void> logWisataContributeSubmit({required String mode}) =>
+      log(AnalyticsEvents.wisataContributeSubmit, params: {'mode': mode});
 
   Future<void> logUsahaContributeSubmit() =>
       log(AnalyticsEvents.usahaContributeSubmit);
 
   /// `mode`: cuisine | place | link.
-  Future<void> logKulinerContributeSubmit({required String mode}) => log(
-    AnalyticsEvents.kulinerContributeSubmit,
-    params: {'mode': mode},
-  );
+  Future<void> logKulinerContributeSubmit({required String mode}) =>
+      log(AnalyticsEvents.kulinerContributeSubmit, params: {'mode': mode});
 
   Future<void> logAcaraContributeSubmit() =>
       log(AnalyticsEvents.acaraContributeSubmit);
 
-  Future<void> logPantunSubmit({required bool isReply}) => log(
-    AnalyticsEvents.pantunSubmit,
-    params: {'is_reply': isReply ? 1 : 0},
-  );
+  Future<void> logPantunSubmit({required bool isReply}) =>
+      log(AnalyticsEvents.pantunSubmit, params: {'is_reply': isReply ? 1 : 0});
 
   Future<void> logUsahaClaimsOpen() => log(AnalyticsEvents.usahaClaimsOpen);
 
@@ -770,22 +775,19 @@ class AnalyticsService {
       log(AnalyticsEvents.voiceDisconnect, params: {'room': room});
 
   Future<void> logVoiceJoinFail({String? errorCode}) => log(
-        AnalyticsEvents.voiceJoinFail,
-        params: {
-          if (errorCode != null && errorCode.isNotEmpty) 'error_code': errorCode,
-        },
-      );
+    AnalyticsEvents.voiceJoinFail,
+    params: {
+      if (errorCode != null && errorCode.isNotEmpty) 'error_code': errorCode,
+    },
+  );
 
-  Future<void> logVoiceStripExpand() =>
-      log(AnalyticsEvents.voiceStripExpand);
+  Future<void> logVoiceStripExpand() => log(AnalyticsEvents.voiceStripExpand);
 
   Future<void> logVoiceStripCollapse() =>
       log(AnalyticsEvents.voiceStripCollapse);
 
-  Future<void> logPantunDelete({required bool isReply}) => log(
-    AnalyticsEvents.pantunDelete,
-    params: {'is_reply': isReply ? 1 : 0},
-  );
+  Future<void> logPantunDelete({required bool isReply}) =>
+      log(AnalyticsEvents.pantunDelete, params: {'is_reply': isReply ? 1 : 0});
 
   /// Sub-tab pencapaian dibuka. `tab`: badge | border | pencapaian.
   Future<void> logAchievementsView({required String tab}) =>
@@ -799,27 +801,19 @@ class AnalyticsService {
   Future<void> logAchievementShareStart({
     required String code,
     required String rewardType,
-  }) =>
-      log(
-        AnalyticsEvents.shareStart,
-        params: {
-          'achievement_code': code,
-          'reward_type': rewardType,
-        },
-      );
+  }) => log(
+    AnalyticsEvents.shareStart,
+    params: {'achievement_code': code, 'reward_type': rewardType},
+  );
 
   /// User memilih tujuan share (bukan dismiss).
   Future<void> logAchievementShareComplete({
     required String code,
     required String rewardType,
-  }) =>
-      log(
-        AnalyticsEvents.shareComplete,
-        params: {
-          'achievement_code': code,
-          'reward_type': rewardType,
-        },
-      );
+  }) => log(
+    AnalyticsEvents.shareComplete,
+    params: {'achievement_code': code, 'reward_type': rewardType},
+  );
 
   Future<void> logSearchMissListOpen({required String from}) =>
       log(AnalyticsEvents.searchMissListOpen, params: {'from': from});
@@ -839,15 +833,14 @@ class AnalyticsService {
     required String kind,
     String? id,
     String? tag,
-  }) =>
-      log(
-        AnalyticsEvents.searchHubResultTap,
-        params: {
-          'kind': kind,
-          if (id != null && id.isNotEmpty) 'id': id,
-          if (tag != null && tag.isNotEmpty) 'tag': tag,
-        },
-      );
+  }) => log(
+    AnalyticsEvents.searchHubResultTap,
+    params: {
+      'kind': kind,
+      if (id != null && id.isNotEmpty) 'id': id,
+      if (tag != null && tag.isNotEmpty) 'tag': tag,
+    },
+  );
 
   Future<void> logTuturAdatListOpen() => log(AnalyticsEvents.tuturAdatListOpen);
 
@@ -865,16 +858,15 @@ class AnalyticsService {
     required String toKind,
     required String toId,
     String? toSlug,
-  }) =>
-      log(
-        AnalyticsEvents.contentRelatedOpen,
-        params: {
-          if (fromKind != null && fromKind.isNotEmpty) 'from_kind': fromKind,
-          'to_kind': toKind,
-          'to_id': toId,
-          if (toSlug != null && toSlug.isNotEmpty) 'to_slug': toSlug,
-        },
-      );
+  }) => log(
+    AnalyticsEvents.contentRelatedOpen,
+    params: {
+      if (fromKind != null && fromKind.isNotEmpty) 'from_kind': fromKind,
+      'to_kind': toKind,
+      'to_id': toId,
+      if (toSlug != null && toSlug.isNotEmpty) 'to_slug': toSlug,
+    },
+  );
 
   Future<void> logEncyclopediaOpen({required String slug}) =>
       log(AnalyticsEvents.encyclopediaOpen, params: {'slug': slug});
@@ -906,10 +898,8 @@ class AnalyticsService {
 
   Future<void> logCommunityListOpen() => log(AnalyticsEvents.communityListOpen);
 
-  Future<void> logCommunityFeaturedOpen({required String kind}) => log(
-        AnalyticsEvents.communityFeaturedOpen,
-        params: {'kind': kind},
-      );
+  Future<void> logCommunityFeaturedOpen({required String kind}) =>
+      log(AnalyticsEvents.communityFeaturedOpen, params: {'kind': kind});
 
   Future<void> logCommunityContributeOpen() =>
       log(AnalyticsEvents.communityContributeOpen);
@@ -923,17 +913,15 @@ class AnalyticsService {
   Future<void> logBejelujorHubOpen() => log(AnalyticsEvents.bejelujorHubOpen);
 
   Future<void> logBejelujorTreeOpen({String? treeId}) => log(
-        AnalyticsEvents.bejelujorTreeOpen,
-        params: {if (treeId != null && treeId.isNotEmpty) 'tree_id': treeId},
-      );
+    AnalyticsEvents.bejelujorTreeOpen,
+    params: {if (treeId != null && treeId.isNotEmpty) 'tree_id': treeId},
+  );
 
   Future<void> logBejelujorInviteAccept() =>
       log(AnalyticsEvents.bejelujorInviteAccept);
 
-  Future<void> logBejelujorInviteUsername({required String treeId}) => log(
-        AnalyticsEvents.bejelujorInviteUsername,
-        params: {'tree_id': treeId},
-      );
+  Future<void> logBejelujorInviteUsername({required String treeId}) =>
+      log(AnalyticsEvents.bejelujorInviteUsername, params: {'tree_id': treeId});
 
   Future<void> logBejelujorInvitesOpen() =>
       log(AnalyticsEvents.bejelujorInvitesOpen);
@@ -941,55 +929,47 @@ class AnalyticsService {
   Future<void> logBejelujorInviteDecline() =>
       log(AnalyticsEvents.bejelujorInviteDecline);
 
-  Future<void> logBejelujorPersonLink({required String treeId}) => log(
-        AnalyticsEvents.bejelujorPersonLink,
-        params: {'tree_id': treeId},
-      );
+  Future<void> logBejelujorPersonLink({required String treeId}) =>
+      log(AnalyticsEvents.bejelujorPersonLink, params: {'tree_id': treeId});
 
-  Future<void> logBejelujorPersonUnlink({required String treeId}) => log(
-        AnalyticsEvents.bejelujorPersonUnlink,
-        params: {'tree_id': treeId},
-      );
+  Future<void> logBejelujorPersonUnlink({required String treeId}) =>
+      log(AnalyticsEvents.bejelujorPersonUnlink, params: {'tree_id': treeId});
 
   Future<void> logBejelujorPersonProfileOpen({required String treeId}) => log(
-        AnalyticsEvents.bejelujorPersonProfileOpen,
-        params: {'tree_id': treeId},
-      );
+    AnalyticsEvents.bejelujorPersonProfileOpen,
+    params: {'tree_id': treeId},
+  );
 
-  Future<void> logBejelujorChildReassignCouple({required String treeId}) =>
-      log(
-        AnalyticsEvents.bejelujorChildReassignCouple,
-        params: {'tree_id': treeId},
-      );
+  Future<void> logBejelujorChildReassignCouple({required String treeId}) => log(
+    AnalyticsEvents.bejelujorChildReassignCouple,
+    params: {'tree_id': treeId},
+  );
 
   Future<void> logBejelujorSiblingAutoParent({required String treeId}) => log(
-        AnalyticsEvents.bejelujorSiblingAutoParent,
-        params: {'tree_id': treeId},
-      );
+    AnalyticsEvents.bejelujorSiblingAutoParent,
+    params: {'tree_id': treeId},
+  );
 
   Future<void> logBejelujorRemoteChangesSeen({required String treeId}) => log(
-        AnalyticsEvents.bejelujorRemoteChangesSeen,
-        params: {'tree_id': treeId},
-      );
+    AnalyticsEvents.bejelujorRemoteChangesSeen,
+    params: {'tree_id': treeId},
+  );
 
-  Future<void> logBejelujorRemoteReload({required String treeId}) => log(
-        AnalyticsEvents.bejelujorRemoteReload,
-        params: {'tree_id': treeId},
-      );
+  Future<void> logBejelujorRemoteReload({required String treeId}) =>
+      log(AnalyticsEvents.bejelujorRemoteReload, params: {'tree_id': treeId});
 
   Future<void> logBejelujorTreesRehydrate({required int restoredCount}) => log(
-        AnalyticsEvents.bejelujorTreesRehydrate,
-        params: {'restored_count': restoredCount},
-      );
+    AnalyticsEvents.bejelujorTreesRehydrate,
+    params: {'restored_count': restoredCount},
+  );
 
   Future<void> logBejelujorTreeRename({
     required String storageMode,
     required String entry,
-  }) =>
-      log(
-        AnalyticsEvents.bejelujorTreeRename,
-        params: {'storage_mode': storageMode, 'entry': entry},
-      );
+  }) => log(
+    AnalyticsEvents.bejelujorTreeRename,
+    params: {'storage_mode': storageMode, 'entry': entry},
+  );
 
   Future<void> logBejelujorGoOnline({required String entry}) =>
       log(AnalyticsEvents.bejelujorGoOnline, params: {'entry': entry});
@@ -1001,19 +981,16 @@ class AnalyticsService {
     required String treeId,
     required String source,
   }) => log(
-        AnalyticsEvents.bejelujorSyncManual,
-        params: {'tree_id': treeId, 'source': source},
-      );
+    AnalyticsEvents.bejelujorSyncManual,
+    params: {'tree_id': treeId, 'source': source},
+  );
 
   Future<void> logKaryaOpen({required String slug}) =>
       log(AnalyticsEvents.karyaOpen, params: {'slug': slug});
 
   Future<void> logKaryaListOpen() => log(AnalyticsEvents.karyaListOpen);
 
-  Future<void> logKaryaContributeOpen({
-    String mode = 'full',
-    String? kind,
-  }) =>
+  Future<void> logKaryaContributeOpen({String mode = 'full', String? kind}) =>
       log(
         AnalyticsEvents.karyaContributeOpen,
         params: {
@@ -1026,15 +1003,14 @@ class AnalyticsService {
     String mode = 'full',
     String? kind,
     bool? hasAlbum,
-  }) =>
-      log(
-        AnalyticsEvents.karyaContributeSubmit,
-        params: {
-          'mode': mode,
-          if (kind != null && kind.isNotEmpty) 'kind': kind,
-          'has_album': ?(hasAlbum == null ? null : (hasAlbum ? 1 : 0)),
-        },
-      );
+  }) => log(
+    AnalyticsEvents.karyaContributeSubmit,
+    params: {
+      'mode': mode,
+      if (kind != null && kind.isNotEmpty) 'kind': kind,
+      'has_album': ?(hasAlbum == null ? null : (hasAlbum ? 1 : 0)),
+    },
+  );
 
   /// Pilih album di form usul musik. [source]: `existing` | `new`.
   Future<void> logKaryaAlbumPick({required String source}) =>
@@ -1047,8 +1023,7 @@ class AnalyticsService {
 
   Future<void> logPantunFeedOpen() => log(AnalyticsEvents.pantunFeedOpen);
 
-  Future<void> logPermainanListOpen() =>
-      log(AnalyticsEvents.permainanListOpen);
+  Future<void> logPermainanListOpen() => log(AnalyticsEvents.permainanListOpen);
 
   Future<void> logPlaceListOpen() => log(AnalyticsEvents.placeListOpen);
 
@@ -1062,10 +1037,8 @@ class AnalyticsService {
   Future<void> logWelcomeOpen({required String username}) =>
       log(AnalyticsEvents.welcomeOpen, params: {'username': username});
 
-  Future<void> logWelcomeCommentSubmit({required String username}) => log(
-        AnalyticsEvents.welcomeCommentSubmit,
-        params: {'username': username},
-      );
+  Future<void> logWelcomeCommentSubmit({required String username}) =>
+      log(AnalyticsEvents.welcomeCommentSubmit, params: {'username': username});
 
   Future<void> logJinyeCreateOpen() => log(AnalyticsEvents.jinyeCreateOpen);
 
@@ -1077,30 +1050,22 @@ class AnalyticsService {
   Future<void> logJinyeAskAnswerSubmit({
     required String jinyeId,
     required bool verified,
-  }) =>
-      log(
-        AnalyticsEvents.jinyeAskAnswerSubmit,
-        params: {'jinye_id': jinyeId, 'verified': verified ? 1 : 0},
-      );
+  }) => log(
+    AnalyticsEvents.jinyeAskAnswerSubmit,
+    params: {'jinye_id': jinyeId, 'verified': verified ? 1 : 0},
+  );
 
   Future<void> logJinyeAskSendIntent({
     required String jinyeId,
     required String kind,
     required String surface,
-  }) =>
-      log(
-        AnalyticsEvents.jinyeAskSendIntent,
-        params: {
-          'jinye_id': jinyeId,
-          'kind': kind,
-          'surface': surface,
-        },
-      );
+  }) => log(
+    AnalyticsEvents.jinyeAskSendIntent,
+    params: {'jinye_id': jinyeId, 'kind': kind, 'surface': surface},
+  );
 
-  Future<void> logJinyeCreatePhotoAdd({required int count}) => log(
-        AnalyticsEvents.jinyeCreatePhotoAdd,
-        params: {'count': count},
-      );
+  Future<void> logJinyeCreatePhotoAdd({required int count}) =>
+      log(AnalyticsEvents.jinyeCreatePhotoAdd, params: {'count': count});
 
   Future<void> logJinyeComposeAddTextTap() =>
       log(AnalyticsEvents.jinyeComposeAddTextTap);
@@ -1108,10 +1073,7 @@ class AnalyticsService {
   Future<void> logJinyeComposeMentionInsert() =>
       log(AnalyticsEvents.jinyeComposeMentionInsert);
 
-  Future<void> logJinyeReact({
-    required String jinyeId,
-    required String kind,
-  }) =>
+  Future<void> logJinyeReact({required String jinyeId, required String kind}) =>
       log(
         AnalyticsEvents.jinyeReact,
         params: {'jinye_id': jinyeId, 'kind': kind},
@@ -1120,59 +1082,50 @@ class AnalyticsService {
   Future<void> logPantunReact({
     required String pantunId,
     required String kind,
-  }) =>
-      log(
-        AnalyticsEvents.pantunReact,
-        params: {'pantun_id': pantunId, 'kind': kind},
-      );
+  }) => log(
+    AnalyticsEvents.pantunReact,
+    params: {'pantun_id': pantunId, 'kind': kind},
+  );
 
   Future<void> logCommentReact({
     required String targetType,
     required String kind,
-  }) =>
-      log(
-        AnalyticsEvents.commentReact,
-        params: {'target_type': targetType, 'kind': kind},
-      );
+  }) => log(
+    AnalyticsEvents.commentReact,
+    params: {'target_type': targetType, 'kind': kind},
+  );
 
-  Future<void> logCommentUnreact({required String targetType}) => log(
-        AnalyticsEvents.commentUnreact,
-        params: {'target_type': targetType},
-      );
+  Future<void> logCommentUnreact({required String targetType}) =>
+      log(AnalyticsEvents.commentUnreact, params: {'target_type': targetType});
 
-  Future<void> logJinyeCircleCommentSubmit({required String jinyeId}) =>
-      log(
-        AnalyticsEvents.jinyeCircleCommentSubmit,
-        params: {'jinye_id': jinyeId},
-      );
+  Future<void> logJinyeCircleCommentSubmit({required String jinyeId}) => log(
+    AnalyticsEvents.jinyeCircleCommentSubmit,
+    params: {'jinye_id': jinyeId},
+  );
 
   Future<void> logJinyeViewerProfileOpen({required String jinyeId}) => log(
-        AnalyticsEvents.jinyeViewerProfileOpen,
-        params: {'jinye_id': jinyeId},
-      );
+    AnalyticsEvents.jinyeViewerProfileOpen,
+    params: {'jinye_id': jinyeId},
+  );
 
-  Future<void> logJinyeMute({required String userId}) => log(
-        AnalyticsEvents.jinyeMute,
-        params: {'user_id': userId},
-      );
+  Future<void> logJinyeMute({required String userId}) =>
+      log(AnalyticsEvents.jinyeMute, params: {'user_id': userId});
 
-  Future<void> logJinyeUnmute({required String userId}) => log(
-        AnalyticsEvents.jinyeUnmute,
-        params: {'user_id': userId},
-      );
+  Future<void> logJinyeUnmute({required String userId}) =>
+      log(AnalyticsEvents.jinyeUnmute, params: {'user_id': userId});
 
   Future<void> logDiscussionView({String? discussionId}) => log(
-        AnalyticsEvents.discussionView,
-        params: {
-          if (discussionId != null && discussionId.isNotEmpty)
-            'discussion_id': discussionId,
-        },
-      );
+    AnalyticsEvents.discussionView,
+    params: {
+      if (discussionId != null && discussionId.isNotEmpty)
+        'discussion_id': discussionId,
+    },
+  );
 
   Future<void> logDiscussionRepliesOpen({required String discussionId}) => log(
-        AnalyticsEvents.discussionRepliesOpen,
-        params: {'discussion_id': discussionId},
-      );
+    AnalyticsEvents.discussionRepliesOpen,
+    params: {'discussion_id': discussionId},
+  );
 
   Future<void> logDiscussionCreateOpen() =>
       log(AnalyticsEvents.discussionCreateOpen);
@@ -1180,17 +1133,29 @@ class AnalyticsService {
   Future<void> logDiscussionCreateSubmit() =>
       log(AnalyticsEvents.discussionCreateSubmit);
 
-  Future<void> logUserProfileOpen({required String username}) => log(
-        AnalyticsEvents.userProfileOpen,
-        params: {'username': username},
-      );
+  Future<void> logUserProfileOpen({required String username}) =>
+      log(AnalyticsEvents.userProfileOpen, params: {'username': username});
+
+  Future<void> logUserFollow({required String username}) =>
+      log(AnalyticsEvents.userFollow, params: {'username': username});
+
+  Future<void> logUserUnfollow({required String username}) =>
+      log(AnalyticsEvents.userUnfollow, params: {'username': username});
+
+  Future<void> logUserFollowNotifyToggle({
+    required String username,
+    required bool enabled,
+  }) => log(
+    AnalyticsEvents.userFollowNotifyToggle,
+    params: {'username': username, 'enabled': enabled ? 1 : 0},
+  );
 
   Future<void> logHotTopicsOpen() => log(AnalyticsEvents.hotTopicsOpen);
 
   Future<void> logAnnouncementOpen({required String announcementId}) => log(
-        AnalyticsEvents.announcementOpen,
-        params: {'announcement_id': announcementId},
-      );
+    AnalyticsEvents.announcementOpen,
+    params: {'announcement_id': announcementId},
+  );
 
   Future<void> logLeaderboardView({required String source}) =>
       log(AnalyticsEvents.leaderboardView, params: {'source': source});
@@ -1207,19 +1172,15 @@ class AnalyticsService {
   Future<void> logChatReact({
     required String messageId,
     required String kind,
-  }) =>
-      log(
-        AnalyticsEvents.chatReact,
-        params: {'message_id': messageId, 'kind': kind},
-      );
+  }) => log(
+    AnalyticsEvents.chatReact,
+    params: {'message_id': messageId, 'kind': kind},
+  );
 
   Future<void> logChatUnreact() => log(AnalyticsEvents.chatUnreact);
 
-  Future<void> logChatSearchSubmit({required int qLen}) => log(
-        AnalyticsEvents.chatSearchSubmit,
-        params: {'q_len': qLen},
-      );
+  Future<void> logChatSearchSubmit({required int qLen}) =>
+      log(AnalyticsEvents.chatSearchSubmit, params: {'q_len': qLen});
 
-  Future<void> logChatSearchHitOpen() =>
-      log(AnalyticsEvents.chatSearchHitOpen);
+  Future<void> logChatSearchHitOpen() => log(AnalyticsEvents.chatSearchHitOpen);
 }

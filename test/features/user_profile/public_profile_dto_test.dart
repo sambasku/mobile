@@ -22,6 +22,34 @@ void main() {
     expect(dto.stats.wordsApproved, 4);
     expect(dto.stats.correctionsApproved, 8);
     expect(dto.stats.verificationsDone, 34);
+    expect(dto.isFollowing, isFalse);
+    expect(dto.followersCount, 0);
+    expect(dto.followingCount, 0);
+    expect(dto.notifyBekesah, isNull);
+  });
+
+  test('follow fields on public profile wire', () {
+    final dto = PublicProfileDto.fromJson({
+      'username': 'budi',
+      'role': 'reviewer',
+      'joined_at': '2026-08-01T00:00:00.000Z',
+      'stats': {
+        'contributions_approved': 0,
+        'words_approved': 0,
+        'corrections_approved': 0,
+        'verifications_done': 0,
+        'comments_published': 0,
+      },
+      'is_following': true,
+      'followers_count': 2,
+      'following_count': 5,
+      'notify_bekesah': true,
+    });
+
+    expect(dto.isFollowing, isTrue);
+    expect(dto.followersCount, 2);
+    expect(dto.followingCount, 5);
+    expect(dto.notifyBekesah, isTrue);
   });
 
   test('get-public-profile.404.json → USER_NOT_FOUND', () {

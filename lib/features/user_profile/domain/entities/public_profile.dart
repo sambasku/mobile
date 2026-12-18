@@ -46,6 +46,10 @@ class PublicProfile {
     this.activeBorderUrl,
     this.activeBorderAssetKind = 'image',
     this.leveling,
+    this.isFollowing = false,
+    this.followersCount = 0,
+    this.followingCount = 0,
+    this.notifyBekesah,
   });
 
   /// ID user untuk laporan/blokir; null bila wire lama tanpa `user_id`.
@@ -75,6 +79,15 @@ class PublicProfile {
 
   /// Null bila API lama tanpa field leveling.
   final PublicProfileLeveling? leveling;
+
+  /// Viewer sedang mengikuti profil ini. `false` untuk tamu.
+  final bool isFollowing;
+
+  final int followersCount;
+  final int followingCount;
+
+  /// `true`/`false` hanya saat [isFollowing]. Selain itu `null`.
+  final bool? notifyBekesah;
 }
 
 class PublicActivityItem {
@@ -95,11 +108,13 @@ class PublicActivityItem {
   final String occurredAt;
   final String summary;
   final String? wordId;
+
   /// Selaras `target_type` API profil (navigasi tile aktivitas).
   final String? targetType;
   final String? lemma;
   final String visibility;
   final String? previewImageUrl;
+
   /// #512: mode Tujuman (`daily` | `practice`).
   final String? mode;
 

@@ -135,6 +135,9 @@ void main() {
 
     expect(find.textContaining('usul kata'), findsOneWidget);
     expect(find.textContaining('perbaikan'), findsOneWidget);
+    expect(find.textContaining('pengikut'), findsOneWidget);
+    expect(find.textContaining('mengikuti'), findsOneWidget);
+    expect(find.text('Ikuti'), findsOneWidget);
   });
 
   testWidgets('chips kategori aktivitas tampil dan filter per kind', (
@@ -236,6 +239,8 @@ void main() {
 
       expect(find.byIcon(FLucideIcons.pencil), findsOneWidget);
       expect(find.bySemanticsLabel('Edit profil'), findsOneWidget);
+      expect(find.text('Ikuti'), findsNothing);
+      expect(find.text('Mengikuti'), findsNothing);
       expect(find.byIcon(FLucideIcons.chevronRight), findsNothing);
       expect(find.text('Lihat arti'), findsNothing);
       // Body tetap dirender (header identitas + cover membuat aktivitas

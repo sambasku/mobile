@@ -45,6 +45,7 @@ import '../../../jinye/data/jinye_providers.dart';
 import '../../../jinye/presentation/widgets/jinye_profile_preview.dart';
 import '../providers/user_profile_providers.dart';
 import '../widgets/profile_activity_section.dart';
+import '../widgets/profile_follow_section.dart';
 
 /// Halaman profil publik - GET /api/v1/users/:username (+ activity).
 /// Avatar bisa diganti hanya jika username = user yang sedang login.
@@ -135,7 +136,8 @@ class PublicProfilePage extends HookConsumerWidget {
 
     final l10n = AppLocalizations.of(context);
     final profile = async.asData?.value;
-    final canModerateOther = !isOwnProfile &&
+    final canModerateOther =
+        !isOwnProfile &&
         profile != null &&
         (profile.userId?.isNotEmpty ?? false);
 
@@ -159,14 +161,12 @@ class PublicProfilePage extends HookConsumerWidget {
                       FTile(
                         prefix: const Icon(FLucideIcons.flag, size: 18),
                         title: Text(sheetL10n.contentReportAction),
-                        onPress: () =>
-                            Navigator.pop(sheetContext, 'report'),
+                        onPress: () => Navigator.pop(sheetContext, 'report'),
                       ),
                       FTile(
                         prefix: const Icon(FLucideIcons.ban, size: 18),
                         title: Text(sheetL10n.userBlockAction),
-                        onPress: () =>
-                            Navigator.pop(sheetContext, 'block'),
+                        onPress: () => Navigator.pop(sheetContext, 'block'),
                       ),
                       FTile(
                         title: Text(sheetL10n.commonCancel),
@@ -397,10 +397,20 @@ class _ProfileBody extends HookConsumerWidget {
                               alignCenter: false,
                               username: profile.username,
                             ),
-                      stats: ProfileStatRow(
-                        words: profile.wordsApproved,
-                        corrections: profile.correctionsApproved,
-                        alignCenter: false,
+                      stats: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ProfileStatRow(
+                            words: profile.wordsApproved,
+                            corrections: profile.correctionsApproved,
+                            alignCenter: false,
+                          ),
+                          const Gap(6),
+                          ProfileFollowSection(
+                            profile: profile,
+                            isOwnProfile: isOwnProfile,
+                          ),
+                        ],
                       ),
                       joinedLabel: joined,
                       onAvatarTap: isOwnProfile && !uploadingAvatar.value
@@ -554,9 +564,8 @@ class _ProfileBody extends HookConsumerWidget {
         if (visibility == null || !context.mounted) return;
         uploadingAvatar.value = true;
         try {
-          final result = await AvatarUploadService(
-            ref.read(dioProvider),
-          ).upload(cropped, visibility: visibility);
+          final result = await AvatarUploadService(ref.read(dioProvider))
+              .upload(cropped, visibility: visibility);
           if (!context.mounted) return;
           await result.match(
             (err) async {

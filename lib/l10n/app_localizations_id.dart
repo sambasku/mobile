@@ -18618,7 +18618,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchHubChipPeople => 'Orang';
 
   @override
-  String get searchHubChipWord => 'Kata';
+  String get searchHubChipWord => 'Kosakata';
 
   @override
   String get searchHubChipContent => 'Konten';
@@ -18765,6 +18765,48 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hashtagTimelineKindDiscussionReply => 'Balasan diskusi';
+
+  @override
+  String get profileFollowAction => 'Ikuti';
+
+  @override
+  String get profileFollowingAction => 'Mengikuti';
+
+  @override
+  String get profileFollowersLabel => 'pengikut';
+
+  @override
+  String get profileFollowingLabel => 'mengikuti';
+
+  @override
+  String get profileUnfollowConfirmTitle => 'Berhenti mengikuti?';
+
+  @override
+  String profileUnfollowConfirmBody(String name) {
+    return 'Kamu tidak akan lagi mengikuti $name.';
+  }
+
+  @override
+  String get profileUnfollowConfirmAction => 'Berhenti mengikuti';
+
+  @override
+  String get profileFollowNotifyTitle => 'Notifikasi Bekesah';
+
+  @override
+  String get profileFollowNotifySubtitle => 'Kabari saat ada Bekesah baru';
+
+  @override
+  String get profileFollowLoginFirst => 'Masuk dulu ya untuk mengikuti';
+
+  @override
+  String get profileFollowFailed => 'Gagal mengikuti. Coba lagi.';
+
+  @override
+  String get profileUnfollowFailed => 'Gagal berhenti mengikuti. Coba lagi.';
+
+  @override
+  String get profileFollowNotifyFailed =>
+      'Gagal mengubah notifikasi Bekesah. Coba lagi.';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -37296,7 +37338,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get searchHubChipPeople => 'Orang';
 
   @override
-  String get searchHubChipWord => 'Kata';
+  String get searchHubChipWord => 'Kosakata';
 
   @override
   String get searchHubChipContent => 'Konten';
@@ -37443,4 +37485,46 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get hashtagTimelineKindDiscussionReply => 'Balasan diskusi';
+
+  @override
+  String get profileFollowAction => 'Ikuti';
+
+  @override
+  String get profileFollowingAction => 'Mengikuti';
+
+  @override
+  String get profileFollowersLabel => 'pengikut';
+
+  @override
+  String get profileFollowingLabel => 'mengikuti';
+
+  @override
+  String get profileUnfollowConfirmTitle => 'Berhenti mengikuti?';
+
+  @override
+  String profileUnfollowConfirmBody(String name) {
+    return 'Kamu tidak akan lagi mengikuti $name.';
+  }
+
+  @override
+  String get profileUnfollowConfirmAction => 'Berhenti mengikuti';
+
+  @override
+  String get profileFollowNotifyTitle => 'Notifikasi Bekesah';
+
+  @override
+  String get profileFollowNotifySubtitle => 'Kabari saat ada Bekesah baru';
+
+  @override
+  String get profileFollowLoginFirst => 'Masuk dulu ya untuk mengikuti';
+
+  @override
+  String get profileFollowFailed => 'Gagal mengikuti. Coba lagi.';
+
+  @override
+  String get profileUnfollowFailed => 'Gagal berhenti mengikuti. Coba lagi.';
+
+  @override
+  String get profileFollowNotifyFailed =>
+      'Gagal mengubah notifikasi Bekesah. Coba lagi.';
 }
