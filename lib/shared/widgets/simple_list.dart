@@ -1,0 +1,201 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
+import 'package:gap/gap.dart';
+
+/// List sederhana pola "Data & Statistik" (`region_statistics_section.dart`):
+/// baris custom + `Divider(height: 1)` antar baris, tanpa kartu bordered.
+///
+/// Autoload tetap: dipanggil saat scroll mendekati ekor (sisa scroll < 200px)
+/// + post-frame fill check untuk daftar yang lebih pendek dari viewport.
+///
+/// API kompatibel dengan TileGroupList lama: `items`, `hasMore`, `onLoadMore`,
+/// `builder` (dulu `tileBuilder`). Row dibangun bebas (pola `_StatisticRow`:
+/// InkWell rounded 12, padding vertikal 12, teks + chevron kanan).
+///
+/// Guard anti dobel-fetch saat listener lebih cepat dari async loadMore.
+/// Kalau load selesai tanpa penambahan item (halaman kosong tapi
+/// hasMore=true), stop autoload supaya tidak loop tanpa ujung; recovery
+/// lewat pull-to-refresh. Retry inline belum ada - gagal autoload diam
+/// sampai pull-to-refresh; tambah kalau laporan masuk.
+class SimpleList<T> extends StatefulWidget {
+  const SimpleList({
+    required this.items,
+    required this.hasMore,
+    required this.onLoadMore,
+    required this.builder,
+    this.physics = const AlwaysScrollableScrollPhysics(),
+    this.padding = EdgeInsets.zero,
+    super.key,
+  });
+
+  final List<T> items;
+  final bool hasMore;
+  final Future<void> Function() onLoadMore;
+  final Widget Function(BuildContext context, T item) builder;
+  final ScrollPhysics physics;
+
+  /// Padding horizontal daftar. Default 0: halaman sudah `childPad: true`.
+  final EdgeInsetsGeometry padding;
+
+  @override
+  State<SimpleList<T>> createState() => _SimpleListState<T>();
+}
+
+class _SimpleListState<T> extends State<SimpleList<T>> {
+  final _scroll = ScrollController();
+
+  /// Guard anti dobel-fetch saat listener lebih cepat dari async loadMore.
+  bool _loadingMore = false;
+
+  /// Panjang item saat load terakhir mulai. Kalau load selesai tanpa
+  /// penambahan item (halaman kosong tapi hasMore=true), stop autoload
+  /// supaya tidak loop request tanpa ujung; recovery lewat pull-to-refresh.
+  int _lastLoadStartLength = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_maybeLoadMore);
+    _scheduleFillCheck();
+  }
+
+  @override
+  void didUpdateWidget(covariant SimpleList<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.items.length != oldWidget.items.length ||
+        widget.hasMore != oldWidget.hasMore) {
+      _scheduleFillCheck();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  // Halaman pertama yang lebih pendek dari layar tidak memicu scroll, jadi
+  // sisa halaman tidak pernah dimuat. Cek ulang setelah frame selesai.
+  void _scheduleFillCheck() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _maybeLoadMore();
+    });
+  }
+
+  Future<void> _maybeLoadMore() async {
+    if (_loadingMore || !widget.hasMore || !_scroll.hasClients) return;
+    if (_scroll.position.maxScrollExtent - _scroll.position.pixels >= 200) {
+      return;
+    }
+    _loadingMore = true;
+    _lastLoadStartLength = widget.items.length;
+    try {
+      await widget.onLoadMore();
+    } finally {
+      _loadingMore = false;
+      if (mounted && widget.items.length != _lastLoadStartLength) {
+        _scheduleFillCheck();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      controller: _scroll,
+      physics: widget.physics,
+      padding: widget.padding,
+      itemCount: widget.items.length,
+      separatorBuilder: (_, _) => const Divider(height: 1),
+      itemBuilder: (context, index) =>
+          widget.builder(context, widget.items[index]),
+    );
+  }
+}
+
+/// Baris list sederhana pola `_StatisticRow` (`region_statistics_section.dart`):
+/// InkWell rounded 12, padding vertikal 12, judul `body.sm` w600, sub
+/// `body.xs2` muted, chevron kanan.
+///
+/// `leading` opsional (ikon/logo/avatar); pakai kalau memang wajib, kalau
+/// tidak cukup teks + chevron. `subtitle` boleh Widget supaya halaman bisa
+/// memakai `Text.rich` (mis. status berwarna).
+class SimpleListRow extends StatelessWidget {
+  const SimpleListRow({
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.semanticsLabel,
+    super.key,
+  });
+
+  final String title;
+  final Widget? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final row = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: [
+              if (leading != null) ...[leading!, const Gap(12)],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const Gap(4),
+                      DefaultTextStyle.merge(
+                        style: theme.typography.body.xs2.copyWith(
+                          color: theme.colors.mutedForeground,
+                        ),
+                        child: subtitle!,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[const Gap(8), trailing!],
+              if (onTap != null) ...[
+                const Gap(8),
+                Icon(
+                  FLucideIcons.chevronRight,
+                  size: 20,
+                  color: theme.colors.mutedForeground,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    if (semanticsLabel == null) return row;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: row,
+    );
+  }
+}

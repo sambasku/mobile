@@ -9,7 +9,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/utils/format_number.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../domain/entities/review_contribution.dart';
 import '../../domain/failures/review_failure.dart';
 import '../../review_router.dart';
@@ -171,12 +171,12 @@ class _QueueList extends ConsumerWidget {
         Expanded(
           child: RefreshIndicator(
             onRefresh: refresh,
-            child: TileGroupList<ReviewItem>(
+            child: SimpleList<ReviewItem>(
               items: state.items,
               hasMore: state.hasMore,
               onLoadMore: () =>
                   ref.read(reviewQueueProvider(query).notifier).loadMore(),
-              tileBuilder: (context, item) => _ReviewTile(
+              builder: (context, item) => _ReviewTile(
                 item: item,
                 onPress: () => openSession(startId: item.id),
               ),
@@ -188,7 +188,7 @@ class _QueueList extends ConsumerWidget {
   }
 }
 
-class _ReviewTile extends StatelessWidget with FTileMixin {
+class _ReviewTile extends StatelessWidget {
   const _ReviewTile({required this.item, required this.onPress});
 
   final ReviewItem item;
@@ -198,8 +198,22 @@ class _ReviewTile extends StatelessWidget with FTileMixin {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final date = formatDateTimeIso(item.createdAt);
-    return FTile(
-      title: Text(reviewTitle(item, AppLocalizations.of(context))),
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            FLucideIcons.clipboardList,
+            size: 20,
+            color: theme.colors.primary,
+          ),
+        ),
+      ),
+      title: reviewTitle(item, AppLocalizations.of(context)),
       subtitle: Text(
         [
           reviewEntityLabel(item.entityType, AppLocalizations.of(context)),
@@ -208,9 +222,7 @@ class _ReviewTile extends StatelessWidget with FTileMixin {
           if (date.isNotEmpty) date,
         ].join(' · '),
       ),
-      prefix: Icon(FLucideIcons.clipboardList, color: theme.colors.primary),
-      suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: onPress,
+      onTap: onPress,
     );
   }
 }

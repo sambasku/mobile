@@ -10,7 +10,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_number.dart';
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../core/widgets/swipe_decision_card.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../search_miss/presentation/widgets/search_miss_skeleton_list.dart';
 import '../../domain/entities/review_search_miss.dart';
 import '../../domain/failures/review_failure.dart';
@@ -198,11 +198,11 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: _refresh,
-              child: TileGroupList<ReviewSearchMiss>(
+              child: SimpleList<ReviewSearchMiss>(
                 items: items,
                 hasMore: false,
                 onLoadMore: () async {},
-                tileBuilder: (context, item) => _MissTile(
+                builder: (context, item) => _MissTile(
                   item: item,
                   onPress: () => setState(() {
                     _session = true;
@@ -476,7 +476,7 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
 }
 
 /// Tile daftar: ketuk → masuk sesi swipe mulai item ini.
-class _MissTile extends StatelessWidget with FTileMixin {
+class _MissTile extends StatelessWidget {
   const _MissTile({required this.item, required this.onPress});
 
   final ReviewSearchMiss item;
@@ -488,12 +488,22 @@ class _MissTile extends StatelessWidget with FTileMixin {
     final direction = item.searchIn == 'translation'
         ? AppLocalizations.of(context).reviewSearchMissDirectionIdSbs
         : AppLocalizations.of(context).reviewSearchMissDirectionSbsId;
-    return FTile(
-      prefix: Icon(
-        item.isVisible ? FLucideIcons.eye : FLucideIcons.search,
-        color: theme.colors.primary,
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            item.isVisible ? FLucideIcons.eye : FLucideIcons.search,
+            size: 20,
+            color: theme.colors.primary,
+          ),
+        ),
       ),
-      title: Text(item.term),
+      title: item.term,
       subtitle: Text(
         AppLocalizations.of(context).reviewSearchMissDirectionHitsFull(
           direction,
@@ -503,8 +513,7 @@ class _MissTile extends StatelessWidget with FTileMixin {
               : AppLocalizations.of(context).reviewSearchMissNotPublished,
         ),
       ),
-      suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: onPress,
+      onTap: onPress,
     );
   }
 }
