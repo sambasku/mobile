@@ -9,7 +9,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/culinary_contribution_api.dart';
 import '../../domain/entities/culinary_proposal.dart';
@@ -70,11 +70,11 @@ class _CulinaryProposalsPageState extends ConsumerState<CulinaryProposalsPage> {
                     return RefreshIndicator(
                       onRefresh: () =>
                           ref.refresh(culinaryProposalsProvider.future),
-                      child: TileGroupList<CulinaryProposal>(
+                      child: SimpleList<CulinaryProposal>(
                         items: items,
                         hasMore: false,
                         onLoadMore: () async {},
-                        tileBuilder: (ctx, item) => _ProposalRow(
+                        builder: (ctx, item) => _ProposalRow(
                           item: item,
                           onCancel: () => _confirmCancel(ctx, ref, item),
                         ),
@@ -162,28 +162,32 @@ class _ProposalRow extends StatelessWidget {
             text: item.rejectReasonText,
           )
         : null;
-    return FTile(
-      prefix: Icon(
-        FLucideIcons.utensilsCrossed,
-        color: pending ? theme.colors.foreground : theme.colors.mutedForeground,
-      ),
-      title: Text(
-        item.title.isEmpty ? l10n.culinaryProposalsTitle : item.title,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: pending
-              ? theme.colors.foreground
-              : theme.colors.mutedForeground,
-          fontWeight: pending ? FontWeight.w600 : FontWeight.w400,
+    final title =
+        item.title.isEmpty ? l10n.culinaryProposalsTitle : item.title;
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            FLucideIcons.utensilsCrossed,
+            size: 20,
+            color: pending
+                ? theme.colors.foreground
+                : theme.colors.mutedForeground,
+          ),
         ),
       ),
+      title: title,
       subtitle: Text(
         note == null || note.trim().isEmpty ? meta : '$meta\n$note',
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
       ),
-      suffix: Row(
+      trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           FBadge(
