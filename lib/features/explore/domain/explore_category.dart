@@ -132,15 +132,15 @@ class ExploreCategory {
       icon: FLucideIcons.gitBranch,
       comingSoon: false,
     ),
+    ExploreCategory(
+      id: 'bekesah',
+      icon: FLucideIcons.scrollText,
+      comingSoon: false,
+    ),
     // Segera hadir: tile tampil lewat toggle "Lihat yang segera hadir".
     ExploreCategory(
       id: 'statistik',
       icon: FLucideIcons.chartColumn,
-      comingSoon: true,
-    ),
-    ExploreCategory(
-      id: 'bekesah',
-      icon: FLucideIcons.scrollText,
       comingSoon: true,
     ),
   ];

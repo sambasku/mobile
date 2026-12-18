@@ -14,6 +14,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/notification_header_action.dart';
 import '../../../../core/widgets/shell_orientation.dart';
+import '../../../bekesah/bekesah_router.dart';
 import '../../../encyclopedia/encyclopedia_router.dart';
 import '../../../report_bug/report_bug_router.dart';
 import '../../domain/explore_category.dart';
@@ -48,6 +49,11 @@ class ExplorePage extends HookConsumerWidget {
       context.push(EncyclopediaRouter.list.path);
       return;
     }
+    // Bekesah: feed following (auth gate di app_router).
+    if (cat.id == 'bekesah') {
+      context.push(BekesahRouter.feed.path);
+      return;
+    }
 
     context.push(ExploreRouter.category.path.replaceFirst(':id', cat.id));
   }
@@ -73,7 +79,7 @@ class ExplorePage extends HookConsumerWidget {
     final landscape = isLandscapeOf(context);
     Widget menuSliver(double width, {int columns = _menuColumns}) {
       // Ikon 48 + gap 6 + 2 baris label (~28).
-      // Lebar sel dari area ber-padding, hero tetap full-bleed.
+      // Lebar sel dari area ber-padding; hero map inset di ExploreMapHero.
       const cellHeight = _menuIconSize + 6 + 28;
       final contentWidth = width - _contentPadH * 2;
       final cellW = (contentWidth - _menuSpacing * (columns - 1)) / columns;
