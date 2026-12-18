@@ -33080,6 +33080,120 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Isi teks, gambar, atau pin lokasi dulu ya.'**
   String get bekesahValidationEmpty;
+
+  /// Label footer yang membuka sheet komentar Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Komentar} other{Komentar ({count})}}'**
+  String bekesahCommentsEntry(int count);
+
+  /// No description provided for @bekesahCommentsEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada komentar.'**
+  String get bekesahCommentsEmpty;
+
+  /// No description provided for @bekesahCommentHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis komentar'**
+  String get bekesahCommentHint;
+
+  /// No description provided for @bekesahCommentEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi komentar dulu ya.'**
+  String get bekesahCommentEmpty;
+
+  /// No description provided for @bekesahCommentTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar maksimal 500 karakter.'**
+  String get bekesahCommentTooLong;
+
+  /// No description provided for @bekesahCommentFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar belum terkirim. Coba lagi ya.'**
+  String get bekesahCommentFailed;
+
+  /// No description provided for @bekesahReactionLogin.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk bereaksi.'**
+  String get bekesahReactionLogin;
+
+  /// No description provided for @bekesahReactionFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Reaksi belum tersimpan. Coba lagi ya.'**
+  String get bekesahReactionFailed;
+
+  /// No description provided for @bekesahReactionLove.
+  ///
+  /// In id, this message translates to:
+  /// **'Suka'**
+  String get bekesahReactionLove;
+
+  /// No description provided for @bekesahReactionHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan untuk pilih reaksi'**
+  String get bekesahReactionHint;
+
+  /// No description provided for @bekesahRepost.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ulang'**
+  String get bekesahRepost;
+
+  /// No description provided for @bekesahUnrepost.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan bagikan ulang'**
+  String get bekesahUnrepost;
+
+  /// No description provided for @bekesahReposted.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah dibagikan ulang.'**
+  String get bekesahReposted;
+
+  /// No description provided for @bekesahUnreposted.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ulang dibatalkan.'**
+  String get bekesahUnreposted;
+
+  /// No description provided for @bekesahRepostFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum bisa membagikan ulang. Coba lagi ya.'**
+  String get bekesahRepostFailed;
+
+  /// No description provided for @bekesahAlreadyReposted.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah membagikan ulang Bekesah ini.'**
+  String get bekesahAlreadyReposted;
+
+  /// No description provided for @bekesahIsRepost.
+  ///
+  /// In id, this message translates to:
+  /// **'Membagikan ulang'**
+  String get bekesahIsRepost;
+
+  /// No description provided for @bekesahOpenOriginal.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Bekesah asli'**
+  String get bekesahOpenOriginal;
+
+  /// No description provided for @notificationTypeBekesah.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah baru'**
+  String get notificationTypeBekesah;
 }
 
 class _AppLocalizationsDelegate

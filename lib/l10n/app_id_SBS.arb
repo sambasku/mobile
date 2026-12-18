@@ -10637,5 +10637,32 @@
   "bekesahValidationHtml": "HTML dan skrip tidak boleh dipakai di Bekesah.",
   "bekesahValidationHeading": "Judul dan tabel belum bisa dipakai di Bekesah.",
   "bekesahValidationImageHost": "Ada URL gambar yang tidak didukung.",
-  "bekesahValidationEmpty": "Isi teks, gambar, atau pin lokasi dulu ya."
+  "bekesahValidationEmpty": "Isi teks, gambar, atau pin lokasi dulu ya.",
+  "bekesahCommentsEntry": "{count, plural, =0{Komentar} other{Komentar ({count})}}",
+  "@bekesahCommentsEntry": {
+    "description": "Label footer yang membuka sheet komentar Bekesah",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bekesahCommentsEmpty": "Belum ada komentar.",
+  "bekesahCommentHint": "Tulis komentar",
+  "bekesahCommentEmpty": "Isi komentar dulu ya.",
+  "bekesahCommentTooLong": "Komentar maksimal 500 karakter.",
+  "bekesahCommentFailed": "Komentar belum terkirim. Coba lagi ya.",
+  "bekesahReactionLogin": "Masuk dulu untuk bereaksi.",
+  "bekesahReactionFailed": "Reaksi belum tersimpan. Coba lagi ya.",
+  "bekesahReactionLove": "Suka",
+  "bekesahReactionHint": "Tahan untuk pilih reaksi",
+  "bekesahRepost": "Bagikan ulang",
+  "bekesahUnrepost": "Batalkan bagikan ulang",
+  "bekesahReposted": "Bekesah dibagikan ulang.",
+  "bekesahUnreposted": "Bagikan ulang dibatalkan.",
+  "bekesahRepostFailed": "Belum bisa membagikan ulang. Coba lagi ya.",
+  "bekesahAlreadyReposted": "Kamu sudah membagikan ulang Bekesah ini.",
+  "bekesahIsRepost": "Membagikan ulang",
+  "bekesahOpenOriginal": "Lihat Bekesah asli",
+  "notificationTypeBekesah": "Bekesah baru"
 }

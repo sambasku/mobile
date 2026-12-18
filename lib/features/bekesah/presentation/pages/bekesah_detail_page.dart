@@ -13,6 +13,7 @@ import '../../../../core/widgets/header_action_icon.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/public_account_name.dart';
+import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -22,6 +23,9 @@ import '../../data/bekesah_providers.dart';
 import '../../domain/bekesah_models.dart';
 import '../providers/bekesah_detail_provider.dart';
 import '../providers/bekesah_feed_provider.dart';
+import '../widgets/bekesah_comments_sheet.dart';
+import '../widgets/bekesah_reactions_bar.dart';
+import '../widgets/bekesah_repost_button.dart';
 
 class BekesahDetailPage extends ConsumerStatefulWidget {
   const BekesahDetailPage({super.key, required this.id});
@@ -116,6 +120,22 @@ class _BekesahDetailPageState extends ConsumerState<BekesahDetailPage> {
     final isOwner = card != null && myId != null && myId == card.userId;
 
     return FScaffold(
+      footer: card == null
+          ? null
+          : CommentEntryBar(
+              label: l10n.bekesahCommentsEntry(card.commentCount),
+              onTap: () {
+                unawaited(
+                  showBekesahCommentsSheet(context, bekesahId: card.id).then((
+                    _,
+                  ) {
+                    if (context.mounted) {
+                      ref.invalidate(bekesahDetailProvider(card.id));
+                    }
+                  }),
+                );
+              },
+            ),
       header: FHeader.nested(
         title: Text(l10n.bekesahTitle),
         prefixes: [
@@ -154,16 +174,17 @@ class _BekesahDetailPageState extends ConsumerState<BekesahDetailPage> {
             ),
           ],
         ),
-        data: (item) => _BekesahDetailBody(card: item),
+        data: (item) => _BekesahDetailBody(card: item, viewerId: myId),
       ),
     );
   }
 }
 
 class _BekesahDetailBody extends StatelessWidget {
-  const _BekesahDetailBody({required this.card});
+  const _BekesahDetailBody({required this.card, required this.viewerId});
 
   final BekesahCard card;
+  final String? viewerId;
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +196,8 @@ class _BekesahDetailBody extends StatelessWidget {
     );
     final body = card.bodyMarkdown.trim();
     final location = card.locationLabel;
+    final canRepost =
+        viewerId != null && viewerId != card.userId && !card.isRepost;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -226,7 +249,39 @@ class _BekesahDetailBody extends StatelessWidget {
             ),
           ],
         ),
-        if (body.isNotEmpty) ...[const Gap(8), AppMarkdownView(data: body)],
+        if (card.isRepost) ...[
+          const Gap(8),
+          FTappable(
+            onPress: () {
+              final originalId = card.repostOfId;
+              if (originalId == null || originalId.isEmpty) return;
+              context.push(BekesahRouter.detailPath(originalId));
+            },
+            child: Text(
+              l10n.bekesahOpenOriginal,
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.primary,
+              ),
+            ),
+          ),
+        ],
+        if (body.isNotEmpty) ...[
+          const Gap(8),
+          BekesahReactionsBar(
+            bekesahId: card.id,
+            child: AppMarkdownView(data: body),
+          ),
+        ] else ...[
+          const Gap(8),
+          BekesahReactionsBar(bekesahId: card.id),
+        ],
+        if (canRepost) ...[
+          const Gap(8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: BekesahRepostButton(bekesahId: card.id),
+          ),
+        ],
         if (card.hasLocation) ...[
           const Gap(8),
           FTappable(

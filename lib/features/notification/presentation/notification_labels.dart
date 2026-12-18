@@ -3,14 +3,14 @@ import '../../../l10n/app_localizations.dart';
 /// Label jenis notifikasi. Domain hanya menyimpan nilai wire.
 String notificationTypeLabel(AppLocalizations l10n, String type) =>
     switch (type) {
-      'contribution_approved' || 'suggestion_approved' ||
-      'verifier_application_approved' =>
-        l10n.notificationTypeApproved,
-      'contribution_rejected' || 'suggestion_rejected' ||
-      'verifier_application_rejected' =>
-        l10n.notificationTypeRejected,
-      'contribution_corrected' || 'suggestion_corrected' =>
-        l10n.notificationTypeCorrected,
+      'contribution_approved' ||
+      'suggestion_approved' ||
+      'verifier_application_approved' => l10n.notificationTypeApproved,
+      'contribution_rejected' ||
+      'suggestion_rejected' ||
+      'verifier_application_rejected' => l10n.notificationTypeRejected,
+      'contribution_corrected' ||
+      'suggestion_corrected' => l10n.notificationTypeCorrected,
       'word_taken_down' => l10n.notificationTypeTakenDown,
       'discussion_pending_review' => l10n.notificationTypeDiscussionPending,
       'discussion_approved' => l10n.notificationTypeDiscussionApproved,
@@ -22,6 +22,7 @@ String notificationTypeLabel(AppLocalizations l10n, String type) =>
       'pantun_mention' => l10n.notificationTypePantunMention,
       'jinye_comment' => l10n.notificationTypeJinyeComment,
       'jinye_mention' => l10n.notificationTypeJinyeMention,
+      'bekesah_created' => l10n.notificationTypeBekesah,
       'welcome_comment' => l10n.notificationTypeWelcomeComment,
       'jinye_react' => l10n.notificationTypeJinyeReact,
       'chat_mention' => l10n.notificationTypeChatMention,

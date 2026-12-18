@@ -14,6 +14,7 @@ import '../../features/explore/explore_router.dart';
 import '../../features/event/event_router.dart';
 import '../../features/encyclopedia/encyclopedia_router.dart';
 import '../../features/activity/activity_router.dart';
+import '../../features/bekesah/bekesah_router.dart';
 import '../../features/jinye/jinye_router.dart';
 import '../../features/tujuman/tujuman_router.dart';
 import '../../features/usaha/usaha_router.dart';
@@ -49,41 +50,44 @@ Future<void> navigateFromNotificationPayload(
     return;
   }
 
-  if (actionKind == 'article' && actionValue != null && actionValue.isNotEmpty) {
+  if (actionKind == 'article' &&
+      actionValue != null &&
+      actionValue.isNotEmpty) {
     _go(router, EncyclopediaRouter.detailPath(actionValue));
     return;
   }
 
-if ((actionKind == 'contribution' || actionKind == 'suggestion') &&
-    actionValue != null &&
-    actionValue.isNotEmpty) {
-_go(
-router,
-MyContributionsRouter.detailPath(kind: actionKind!, id: actionValue),
-);
-return;
-}
-if (actionKind == 'place_contribution' || type.startsWith('place_contribution')) {
-_go(router, ExploreRouter.placeProposals.path);
-return;
-}
+  if ((actionKind == 'contribution' || actionKind == 'suggestion') &&
+      actionValue != null &&
+      actionValue.isNotEmpty) {
+    _go(
+      router,
+      MyContributionsRouter.detailPath(kind: actionKind!, id: actionValue),
+    );
+    return;
+  }
+  if (actionKind == 'place_contribution' ||
+      type.startsWith('place_contribution')) {
+    _go(router, ExploreRouter.placeProposals.path);
+    return;
+  }
 
-if (actionKind == 'event_contribution' ||
-    type.startsWith('event_contribution')) {
-_go(router, EventRouter.proposals.path);
-return;
-}
+  if (actionKind == 'event_contribution' ||
+      type.startsWith('event_contribution')) {
+    _go(router, EventRouter.proposals.path);
+    return;
+  }
 
-if (actionKind == 'usaha_contribution' ||
-    type.startsWith('usaha_contribution')) {
-_go(router, UsahaRouter.proposals.path);
-return;
-}
+  if (actionKind == 'usaha_contribution' ||
+      type.startsWith('usaha_contribution')) {
+    _go(router, UsahaRouter.proposals.path);
+    return;
+  }
 
-if (actionKind == 'usaha_claim' || type.startsWith('usaha_claim')) {
-_go(router, UsahaRouter.saya.path);
-return;
-}
+  if (actionKind == 'usaha_claim' || type.startsWith('usaha_claim')) {
+    _go(router, UsahaRouter.saya.path);
+    return;
+  }
 
   if (actionKind == 'baleho_placement' || type.startsWith('baleho_placement')) {
     _go(router, BalehoRouter.history.path);
@@ -102,9 +106,9 @@ return;
   }
 
   if (actionKind == 'usaha' && actionValue != null && actionValue.isNotEmpty) {
-_go(router, UsahaRouter.detailPath(actionValue));
-return;
-}
+    _go(router, UsahaRouter.detailPath(actionValue));
+    return;
+  }
 
   // Komentar foto (#387): action_value = `<kind>:<hostKey>:<photoRef>` -> buka halaman host.
   if (actionKind == 'photo' && actionValue != null && actionValue.isNotEmpty) {
@@ -122,6 +126,13 @@ return;
       actionValue != null &&
       actionValue.isNotEmpty) {
     _go(router, JinyeRouter.detailPath(actionValue));
+    return;
+  }
+
+  if ((actionKind == 'bekesah' || type == 'bekesah_created') &&
+      actionValue != null &&
+      actionValue.isNotEmpty) {
+    _go(router, BekesahRouter.detailPath(actionValue));
     return;
   }
 
@@ -212,8 +223,7 @@ return;
     }
   }
 
-  if (targetKind == 'discussion' ||
-      type.startsWith('discussion')) {
+  if (targetKind == 'discussion' || type.startsWith('discussion')) {
     if (targetId != null && targetId.isNotEmpty) {
       if (type == 'discussion_pending_review') {
         _go(router, ReviewRouter.discussionDetailPath(targetId));
@@ -308,16 +318,13 @@ Future<void> navigateFromInboxNotification(
   BuildContext context,
   InboxNotification item,
 ) {
-  return navigateFromNotificationPayload(
-    {
-      'type': item.type,
-      'target_kind': item.targetKind,
-      'target_id': item.targetId,
-      'action_kind': item.actionKind,
-      'action_value': item.actionValue,
-    },
-    context: context,
-  );
+  return navigateFromNotificationPayload({
+    'type': item.type,
+    'target_kind': item.targetKind,
+    'target_id': item.targetId,
+    'action_kind': item.actionKind,
+    'action_value': item.actionValue,
+  }, context: context);
 }
 
 Future<void> _openExternalUrl(BuildContext? context, String raw) async {
@@ -377,11 +384,11 @@ Future<String?> openHttpsUrl(String raw) async {
       debugPrint('openHttpsUrl market failed: $e\n$st');
     }
   }
-try {
-final opened = await launchExternalUrl(uri);
-if (!opened) return 'Tidak ada aplikasi yang bisa membuka tautan ini.';
-return null;
-} catch (e, st) {
+  try {
+    final opened = await launchExternalUrl(uri);
+    if (!opened) return 'Tidak ada aplikasi yang bisa membuka tautan ini.';
+    return null;
+  } catch (e, st) {
     debugPrint('openHttpsUrl failed: $e\n$st');
     return e.toString();
   }

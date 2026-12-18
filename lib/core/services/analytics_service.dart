@@ -264,6 +264,9 @@ abstract final class AnalyticsEvents {
   static const bekesahOpen = 'bekesah_open';
   static const bekesahComposeOpen = 'bekesah_compose_open';
   static const bekesahCreateSubmit = 'bekesah_create_submit';
+  static const bekesahCommentSubmit = 'bekesah_comment_submit';
+  static const bekesahReact = 'bekesah_react';
+  static const bekesahRepost = 'bekesah_repost';
   static const jinyeAskSubmit = 'jinye_ask_submit';
   static const jinyeAskAnswerSubmit = 'jinye_ask_answer_submit';
 
@@ -1055,6 +1058,24 @@ class AnalyticsService {
       'has_location': ?(hasLocation == null ? null : (hasLocation ? 1 : 0)),
     },
   );
+
+  Future<void> logBekesahCommentSubmit({required String bekesahId}) => log(
+    AnalyticsEvents.bekesahCommentSubmit,
+    params: {'bekesah_id': bekesahId},
+  );
+
+  /// Sukses PUT. [target] `post` atau `comment`. Bukan unreact.
+  Future<void> logBekesahReact({
+    required String bekesahId,
+    required String kind,
+    required String target,
+  }) => log(
+    AnalyticsEvents.bekesahReact,
+    params: {'bekesah_id': bekesahId, 'kind': kind, 'target': target},
+  );
+
+  Future<void> logBekesahRepost({required String bekesahId}) =>
+      log(AnalyticsEvents.bekesahRepost, params: {'bekesah_id': bekesahId});
 
   Future<void> logWelcomeOpen({required String username}) =>
       log(AnalyticsEvents.welcomeOpen, params: {'username': username});

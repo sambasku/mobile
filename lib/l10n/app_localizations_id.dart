@@ -18907,6 +18907,73 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get bekesahValidationEmpty =>
       'Isi teks, gambar, atau pin lokasi dulu ya.';
+
+  @override
+  String bekesahCommentsEntry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Komentar ($count)',
+      zero: 'Komentar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bekesahCommentsEmpty => 'Belum ada komentar.';
+
+  @override
+  String get bekesahCommentHint => 'Tulis komentar';
+
+  @override
+  String get bekesahCommentEmpty => 'Isi komentar dulu ya.';
+
+  @override
+  String get bekesahCommentTooLong => 'Komentar maksimal 500 karakter.';
+
+  @override
+  String get bekesahCommentFailed => 'Komentar belum terkirim. Coba lagi ya.';
+
+  @override
+  String get bekesahReactionLogin => 'Masuk dulu untuk bereaksi.';
+
+  @override
+  String get bekesahReactionFailed => 'Reaksi belum tersimpan. Coba lagi ya.';
+
+  @override
+  String get bekesahReactionLove => 'Suka';
+
+  @override
+  String get bekesahReactionHint => 'Tahan untuk pilih reaksi';
+
+  @override
+  String get bekesahRepost => 'Bagikan ulang';
+
+  @override
+  String get bekesahUnrepost => 'Batalkan bagikan ulang';
+
+  @override
+  String get bekesahReposted => 'Bekesah dibagikan ulang.';
+
+  @override
+  String get bekesahUnreposted => 'Bagikan ulang dibatalkan.';
+
+  @override
+  String get bekesahRepostFailed =>
+      'Belum bisa membagikan ulang. Coba lagi ya.';
+
+  @override
+  String get bekesahAlreadyReposted =>
+      'Kamu sudah membagikan ulang Bekesah ini.';
+
+  @override
+  String get bekesahIsRepost => 'Membagikan ulang';
+
+  @override
+  String get bekesahOpenOriginal => 'Lihat Bekesah asli';
+
+  @override
+  String get notificationTypeBekesah => 'Bekesah baru';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -37727,4 +37794,71 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bekesahValidationEmpty =>
       'Isi teks, gambar, atau pin lokasi dulu ya.';
+
+  @override
+  String bekesahCommentsEntry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Komentar ($count)',
+      zero: 'Komentar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bekesahCommentsEmpty => 'Belum ada komentar.';
+
+  @override
+  String get bekesahCommentHint => 'Tulis komentar';
+
+  @override
+  String get bekesahCommentEmpty => 'Isi komentar dulu ya.';
+
+  @override
+  String get bekesahCommentTooLong => 'Komentar maksimal 500 karakter.';
+
+  @override
+  String get bekesahCommentFailed => 'Komentar belum terkirim. Coba lagi ya.';
+
+  @override
+  String get bekesahReactionLogin => 'Masuk dulu untuk bereaksi.';
+
+  @override
+  String get bekesahReactionFailed => 'Reaksi belum tersimpan. Coba lagi ya.';
+
+  @override
+  String get bekesahReactionLove => 'Suka';
+
+  @override
+  String get bekesahReactionHint => 'Tahan untuk pilih reaksi';
+
+  @override
+  String get bekesahRepost => 'Bagikan ulang';
+
+  @override
+  String get bekesahUnrepost => 'Batalkan bagikan ulang';
+
+  @override
+  String get bekesahReposted => 'Bekesah dibagikan ulang.';
+
+  @override
+  String get bekesahUnreposted => 'Bagikan ulang dibatalkan.';
+
+  @override
+  String get bekesahRepostFailed =>
+      'Belum bisa membagikan ulang. Coba lagi ya.';
+
+  @override
+  String get bekesahAlreadyReposted =>
+      'Kamu sudah membagikan ulang Bekesah ini.';
+
+  @override
+  String get bekesahIsRepost => 'Membagikan ulang';
+
+  @override
+  String get bekesahOpenOriginal => 'Lihat Bekesah asli';
+
+  @override
+  String get notificationTypeBekesah => 'Bekesah baru';
 }
