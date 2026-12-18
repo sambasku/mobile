@@ -246,6 +246,12 @@ class ActivityFeedTile extends ConsumerWidget {
                                 fontWeight: FontWeight.w700,
                                 color: theme.colors.primary,
                               ),
+                              hashtagStyle: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: theme.colors.primary,
+                              ),
+                              onHashtagTap: (tag) =>
+                                  context.push('/hashtags/$tag'),
                             )
                           else
                             for (final (text, lemma) in splitQuotedLemma(

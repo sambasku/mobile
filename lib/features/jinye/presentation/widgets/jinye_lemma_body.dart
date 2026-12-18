@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/parse_hashtags.dart';
 import '../../../../shared/utils/thread_reply_draft.dart';
 import '../../../../shared/widgets/thread_message.dart';
 import '../../domain/jinye_models.dart';
@@ -22,9 +23,23 @@ String? jinyeMentionUsernameFromToken(String text) {
 /// Token diawali `@` = mention / bukan lemma (jangan buka sheet makna).
 bool jinyeTokenLooksLikeMention(String text) => text.startsWith('@');
 
+/// Tag hashtag dari token `#…` valid (kontrak API), atau null.
+String? jinyeHashtagFromToken(String text) {
+  if (!text.startsWith('#')) return null;
+  for (final span in parseHashtagSpans(text)) {
+    if (span.start == 0) return span.tag;
+  }
+  return null;
+}
+
+/// Token diawali `#` valid = hashtag / bukan lemma.
+bool jinyeTokenLooksLikeHashtag(String text) =>
+    jinyeHashtagFromToken(text) != null;
+
 /// Body Jinye dengan highlight span lemma + tap per kata.
 ///
 /// - Token diawali `@` → [onMentionTap] (profil), bukan lemma
+/// - Token `#tag` valid → [onHashtagTap] (timeline), bukan lemma
 /// - Tap kata (ter-link / belum) → [onWordTap] bila ada
 /// - Tanpa [onWordTap]: tap span ter-link → detail kata (fallback)
 /// - Long-press span → [onLinkLongPress]
@@ -37,6 +52,7 @@ class JinyeLemmaBody extends StatefulWidget {
     this.onLinkLongPress,
     this.onWordTap,
     this.onMentionTap,
+    this.onHashtagTap,
   });
 
   final String body;
@@ -50,6 +66,9 @@ class JinyeLemmaBody extends StatefulWidget {
 
   /// Tap `@username` → navigasi profil (tanpa bottomsheet lemma).
   final ValueChanged<String>? onMentionTap;
+
+  /// Tap `#tag` → timeline. Null → `context.push('/hashtags/:tag')`.
+  final ValueChanged<String>? onHashtagTap;
 
   @override
   State<JinyeLemmaBody> createState() => _JinyeLemmaBodyState();
@@ -228,6 +247,25 @@ class _JinyeLemmaBodyState extends State<JinyeLemmaBody> {
         }
         continue;
       }
+      // `#tag` valid → timeline, bukan lemma sheet.
+      final hashtag = jinyeHashtagFromToken(text);
+      if (hashtag != null) {
+        final recognizer = TapGestureRecognizer()
+          ..onTap = () {
+            if (!mounted) return;
+            final tap = widget.onHashtagTap;
+            if (tap != null) {
+              tap(hashtag);
+              return;
+            }
+            context.push('/hashtags/$hashtag');
+          };
+        _recognizers.add(recognizer);
+        spans.add(
+          TextSpan(text: text, style: mentionStyle, recognizer: recognizer),
+        );
+        continue;
+      }
       switch (piece.kind) {
         case _PieceKind.link:
           final link = piece.link!;
@@ -386,6 +424,7 @@ class ThreadLemmaBody extends StatelessWidget {
     this.onLinkLongPress,
     this.onWordTap,
     this.onMentionTap,
+    this.onHashtagTap,
     this.isRedacted = false,
   });
 
@@ -395,6 +434,7 @@ class ThreadLemmaBody extends StatelessWidget {
   final void Function(JinyeLemmaLink link)? onLinkLongPress;
   final void Function(JinyeSpanSelection span, JinyeLemmaLink? link)? onWordTap;
   final ValueChanged<String>? onMentionTap;
+  final ValueChanged<String>? onHashtagTap;
   final bool isRedacted;
 
   @override
@@ -409,6 +449,7 @@ class ThreadLemmaBody extends StatelessWidget {
         onLinkLongPress: onLinkLongPress,
         onWordTap: onWordTap,
         onMentionTap: onMentionTap,
+        onHashtagTap: onHashtagTap,
       );
     }
 
@@ -427,6 +468,7 @@ class ThreadLemmaBody extends StatelessWidget {
             style: baseStyle,
             isRedacted: isRedacted,
             onMentionTap: onMentionTap,
+            onHashtagTap: onHashtagTap,
           ),
         if (rest.trim().isNotEmpty) ...[
           if (split.quote.trim().isNotEmpty) const Gap(6),
@@ -449,6 +491,7 @@ class ThreadLemmaBody extends StatelessWidget {
                       link != null ? _offsetLemmaLink(link, offset) : null,
                     ),
             onMentionTap: onMentionTap,
+            onHashtagTap: onHashtagTap,
           ),
         ],
       ],

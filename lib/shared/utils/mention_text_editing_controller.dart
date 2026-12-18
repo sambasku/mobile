@@ -44,6 +44,7 @@ class MentionTextEditingController extends TextEditingController {
       text,
       baseStyle: base,
       mentionStyle: mentionStyle,
+      hashtagStyle: mentionStyle,
     );
   }
 }

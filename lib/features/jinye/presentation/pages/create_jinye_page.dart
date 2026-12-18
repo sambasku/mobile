@@ -1115,6 +1115,11 @@ class _JinyeCreateStoryPreview extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                     color: theme.colors.primary,
                   ),
+                  hashtagStyle: theme.typography.body.sm.copyWith(
+                    height: 1.35,
+                    fontWeight: FontWeight.w800,
+                    color: theme.colors.primary,
+                  ),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -1180,6 +1185,14 @@ class _JinyeCreateStoryPreview extends StatelessWidget {
                         ],
                       ),
                       mentionStyle: theme.typography.body.sm.copyWith(
+                        height: 1.35,
+                        fontWeight: FontWeight.w800,
+                        color: theme.colors.primary,
+                        shadows: const [
+                          Shadow(color: Color(0x99000000), blurRadius: 8),
+                        ],
+                      ),
+                      hashtagStyle: theme.typography.body.sm.copyWith(
                         height: 1.35,
                         fontWeight: FontWeight.w800,
                         color: theme.colors.primary,
