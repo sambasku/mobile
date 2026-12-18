@@ -66,6 +66,10 @@ class SambaskuMarkdownStrings {
     this.editorExitConfirmBody = 'Isi yang kamu tulis disimpan sebagai draf.',
     this.editorExitSave = 'Keluar dan simpan draf',
     this.editorExitStay = 'Tetap di editor',
+    this.editorExitDiscardConfirmBody =
+        'Perubahan belum terkirim dan akan hilang.',
+    this.editorExitDiscard = 'Buang',
+    this.editorExitContinueWriting = 'Lanjut tulis',
     this.commonCancel = 'Batal',
     this.commonPaste = 'Tempel',
     this.commonClipboardEmpty = 'Papan klip kosong',
@@ -136,6 +140,9 @@ class SambaskuMarkdownStrings {
   final String editorExitConfirmBody;
   final String editorExitSave;
   final String editorExitStay;
+  final String editorExitDiscardConfirmBody;
+  final String editorExitDiscard;
+  final String editorExitContinueWriting;
   final String commonCancel;
   final String commonPaste;
   final String commonClipboardEmpty;

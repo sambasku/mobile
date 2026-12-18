@@ -214,7 +214,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     Navigator.of(context).pop();
   }
 
-  Future<_EditorExitAction?> _confirmExitSheet() {
+  Future<_EditorExitAction?> _confirmExitSheet({required bool onSubmitMode}) {
     return showModalBottomSheet<_EditorExitAction>(
       context: context,
       useRootNavigator: true,
@@ -230,14 +230,28 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                 children: [
                   FTile(
                     title: Text(_s.editorExitConfirmTitle),
-                    subtitle: Text(_s.editorExitConfirmBody),
+                    subtitle: Text(
+                      onSubmitMode
+                          ? _s.editorExitDiscardConfirmBody
+                          : _s.editorExitConfirmBody,
+                    ),
                   ),
                   FTile(
                     title: const SizedBox.shrink(),
                     suffix: FButton(
-                      onPress: () => Navigator.of(sheetContext)
-                          .pop(_EditorExitAction.save),
-                      child: Text(_s.editorExitSave),
+                      variant: onSubmitMode
+                          ? FButtonVariant.destructive
+                          : FButtonVariant.primary,
+                      onPress: () => Navigator.of(sheetContext).pop(
+                        onSubmitMode
+                            ? _EditorExitAction.discard
+                            : _EditorExitAction.save,
+                      ),
+                      child: Text(
+                        onSubmitMode
+                            ? _s.editorExitDiscard
+                            : _s.editorExitSave,
+                      ),
                     ),
                   ),
                   FTile(
@@ -246,7 +260,11 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                       variant: FButtonVariant.secondary,
                       onPress: () => Navigator.of(sheetContext)
                           .pop(_EditorExitAction.stay),
-                      child: Text(_s.editorExitStay),
+                      child: Text(
+                        onSubmitMode
+                            ? _s.editorExitContinueWriting
+                            : _s.editorExitStay,
+                      ),
                     ),
                   ),
                 ],
@@ -266,15 +284,20 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
       _discardAndExit();
       return;
     }
+    final onSubmitMode = widget.onSubmit != null;
     _exitSheetOpen = true;
     final _EditorExitAction? action;
     try {
-      action = await _confirmExitSheet();
+      action = await _confirmExitSheet(onSubmitMode: onSubmitMode);
     } finally {
       _exitSheetOpen = false;
     }
     if (!mounted) return;
-    if (action == _EditorExitAction.save) _done();
+    if (onSubmitMode) {
+      if (action == _EditorExitAction.discard) _discardAndExit();
+    } else if (action == _EditorExitAction.save) {
+      _done();
+    }
   }
 
   Future<void> _openQuickPreview(Widget Function(BuildContext, String) builder) {
@@ -765,7 +788,9 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                         _done();
                       }
                     },
-              prefix: _uploading ? const FCircularProgress() : null,
+              prefix: (_uploading || _submitting)
+                  ? const FCircularProgress()
+                  : null,
               child: Text(widget.doneLabel ?? _s.editorDone),
             ),
           ),
@@ -961,7 +986,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
   }
 }
 
-enum _EditorExitAction { save, stay }
+enum _EditorExitAction { save, stay, discard }
 
 enum _InlineKind { table, link, image }
 
