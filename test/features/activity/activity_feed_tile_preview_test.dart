@@ -220,7 +220,7 @@ void main() {
   });
 
   testWidgets(
-    'CTA Lihat Jinye dengan foto sejajar kanan tile (bukan menjorok)',
+    'Jinye: label kiri saja, CTA Lihat Jinye disembunyikan (dengan/tanpa foto)',
     (tester) async {
       const withPhoto = FeedActivityItem(
         id: 'jinye:photo',
@@ -241,17 +241,16 @@ void main() {
       );
 
       await _pump(tester, withPhoto);
-      final ctaPhoto = tester.getRect(find.text('Lihat Jinye'));
-      await _pump(tester, withoutPhoto);
-      final ctaText = tester.getRect(find.text('Lihat Jinye'));
+      expect(find.text('Jinye'), findsOneWidget);
+      expect(find.text('Lihat Jinye'), findsNothing);
 
-      // Lebar tile uji = 400; CTA harus di tepi kanan yang sama (±2px).
-      expect((ctaPhoto.right - ctaText.right).abs(), lessThan(2.0));
-      expect(find.text('Jinye'), findsNothing);
+      await _pump(tester, withoutPhoto);
+      expect(find.text('Jinye'), findsOneWidget);
+      expect(find.text('Lihat Jinye'), findsNothing);
     },
   );
 
-  testWidgets('Karya: judul tetap, label jenis tidak dobel dengan CTA', (
+  testWidgets('Karya: judul + label jenis kiri, CTA Lihat karya disembunyikan', (
     tester,
   ) async {
     const item = FeedActivityItem(
@@ -266,12 +265,11 @@ void main() {
 
     await _pump(tester, item);
 
-    expect(find.text('Pesta Rakyat'), findsOneWidget);
-    expect(find.text('Lihat karya'), findsOneWidget);
-    expect(find.text('Karya'), findsNothing);
+    expect(find.text('Karya · Pesta Rakyat'), findsOneWidget);
+    expect(find.text('Lihat karya'), findsNothing);
   });
 
-  testWidgets('tanpa CTA, label jenis Jinye tetap', (tester) async {
+  testWidgets('tanpa CTA showCta=false, label jenis Jinye tetap', (tester) async {
     const item = FeedActivityItem(
       id: 'jinye:own',
       kind: FeedActivityKind.jinye,

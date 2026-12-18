@@ -9589,6 +9589,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get encyclopediaBookmarkToggleSemantics => 'Bookmark artikel';
 
   @override
+  String get encyclopediaBookmarkTileAdd => 'Simpan ke bookmark';
+
+  @override
+  String get encyclopediaBookmarkTileRemove => 'Lepas dari bookmark';
+
+  @override
   String get encyclopediaFieldCover => 'Gambar sampul';
 
   @override
@@ -18633,6 +18639,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchHubChipExplore => 'Eksplorasi';
 
   @override
+  String get searchHubFilterDrawerTitle => 'Filter';
+
+  @override
+  String get searchHubFilterKindSection => 'Jenis hasil';
+
+  @override
+  String get searchHubFilterOpen => 'Filter jenis pencarian';
+
+  @override
+  String searchHubFilterActiveLabel(String kind) {
+    return 'Filter: $kind';
+  }
+
+  @override
   String get searchHubSectionHashtag => 'Hashtag';
 
   @override
@@ -18835,6 +18855,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get bekesahEmptyFollowing =>
       'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini';
+
+  @override
+  String get bekesahLoginRequired =>
+      'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti';
 
   @override
   String get bekesahComposeCta => 'Kirim';
@@ -28494,6 +28518,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get encyclopediaBookmarkToggleSemantics => 'Bookmark artikel';
 
   @override
+  String get encyclopediaBookmarkTileAdd => 'Simpan ke bookmark';
+
+  @override
+  String get encyclopediaBookmarkTileRemove => 'Lepas dari bookmark';
+
+  @override
   String get encyclopediaFieldCover => 'Gambar sampul';
 
   @override
@@ -37538,6 +37568,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get searchHubChipExplore => 'Eksplorasi';
 
   @override
+  String get searchHubFilterDrawerTitle => 'Filter';
+
+  @override
+  String get searchHubFilterKindSection => 'Jenis hasil';
+
+  @override
+  String get searchHubFilterOpen => 'Filter jenis pencarian';
+
+  @override
+  String searchHubFilterActiveLabel(String kind) {
+    return 'Filter: $kind';
+  }
+
+  @override
   String get searchHubSectionHashtag => 'Hashtag';
 
   @override
@@ -37740,6 +37784,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bekesahEmptyFollowing =>
       'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini';
+
+  @override
+  String get bekesahLoginRequired =>
+      'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti';
 
   @override
   String get bekesahComposeCta => 'Kirim';

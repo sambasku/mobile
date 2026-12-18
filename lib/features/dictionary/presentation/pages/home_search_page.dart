@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -27,6 +28,11 @@ import '../../../activity/presentation/providers/announcement_detail_provider.da
 import '../../../activity/presentation/providers/home_hashtag_trending_provider.dart';
 import '../../../activity/presentation/widgets/activity_feed_tile.dart';
 import '../../../activity/presentation/widgets/pinned_home_banner.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../bekesah/bekesah_router.dart';
+import '../../../bekesah/domain/bekesah_models.dart';
+import '../../../bekesah/presentation/providers/bekesah_feed_provider.dart';
+import '../../../bekesah/presentation/widgets/bekesah_card.dart';
 import '../../../hot_topics/presentation/providers/hot_topics_providers.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../hot_topics/presentation/widgets/hot_topics_card.dart';
@@ -61,7 +67,7 @@ class HomeSearchPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Chip beranda Phase 1: Semua / Rekomendasi / Trending / Pengumuman.
+    // Chip: Semua / Rekomendasi / Trending / Bekesah / Pengumuman.
     final selectedChip = useState(HomeFeedChip.all);
     final activityCategory = selectedChip.value.activityCategory;
     final state = activityCategory == null
@@ -99,11 +105,14 @@ class HomeSearchPage extends HookConsumerWidget {
       // (data lama tetap tampil selagi reload, tanpa skeleton berkedip).
       ref.invalidate(pinnedAnnouncementsProvider);
       ref.invalidate(hotTopicsProvider);
-      final cat = selectedChip.value.activityCategory;
+      final chip = selectedChip.value;
+      final cat = chip.activityCategory;
       if (cat != null) {
         ref.read(activityFeedProvider(cat).notifier).load();
-      } else {
+      } else if (chip.isHashtagPanel) {
         unawaited(ref.read(homeHashtagTrendingProvider.notifier).reload());
+      } else if (chip.isBekesahPanel) {
+        ref.invalidate(bekesahFeedProvider);
       }
       // Badge Diskusi (#360): sinkron pesan yang masuk saat di background.
       unawaited(ref.read(chatUnreadProvider.notifier).refresh());
@@ -112,10 +121,15 @@ class HomeSearchPage extends HookConsumerWidget {
     useEffect(() {
       void listener() {
         if (!scroll.hasClients) return;
-        final cat = selectedChip.value.activityCategory;
-        if (cat == null) return;
-        if (scroll.position.maxScrollExtent - scroll.position.pixels < 200) {
+        if (scroll.position.maxScrollExtent - scroll.position.pixels >= 200) {
+          return;
+        }
+        final chip = selectedChip.value;
+        final cat = chip.activityCategory;
+        if (cat != null) {
           ref.read(activityFeedProvider(cat).notifier).loadMore();
+        } else if (chip.isBekesahPanel) {
+          unawaited(ref.read(bekesahFeedProvider.notifier).loadMore());
         }
       }
 
@@ -188,14 +202,19 @@ class HomeSearchPage extends HookConsumerWidget {
               if (cat != null) {
                 // Lazy: activity chip fetch saat pertama di-tap.
                 ref.read(activityFeedProvider(cat).notifier).ensureLoaded();
-              } else {
-                // Trending hashtag: pastikan data ada / refresh jika error.
+              } else if (next.isHashtagPanel) {
                 final trending = ref.read(homeHashtagTrendingProvider);
                 if (!trending.hasValue || trending.hasError) {
                   unawaited(
                     ref.read(homeHashtagTrendingProvider.notifier).reload(),
                   );
                 }
+              } else if (next.isBekesahPanel) {
+                final feed = ref.read(bekesahFeedProvider);
+                if (!feed.hasValue || feed.hasError) {
+                  ref.invalidate(bekesahFeedProvider);
+                }
+                unawaited(AnalyticsService.instance.logBekesahOpen());
               }
               AnalyticsService.instance.log(
                 AnalyticsEvents.feedFilter,
@@ -227,16 +246,18 @@ class HomeSearchPage extends HookConsumerWidget {
     required HomeFeedChip chip,
     required ValueChanged<HomeFeedChip> onChipChanged,
   }) {
-    // Chip selalu dirender; hanya body yang skeleton / panel hashtag.
-    final isHashtag = chip == HomeFeedChip.hashtagTrending;
-    final items = !isHashtag && feedReady
+    // Chip selalu dirender; body = activity / hashtag / bekesah panel.
+    final isHashtag = chip.isHashtagPanel;
+    final isBekesah = chip.isBekesahPanel;
+    final isCustomPanel = isHashtag || isBekesah;
+    final items = !isCustomPanel && feedReady
         ? [
             for (final item in state.items)
               if (!_isWordOfDayDuplicate(item, dayId)) item,
           ]
         : const <FeedActivityItem>[];
 
-    final hasError = !isHashtag && state.errorMessage != null;
+    final hasError = !isCustomPanel && state.errorMessage != null;
     final bodyCount = items.length + (state.isLoadingMore ? 1 : 0);
 
     return ScrollWithBackToTop(
@@ -271,6 +292,8 @@ class HomeSearchPage extends HookConsumerWidget {
             ),
             if (isHashtag)
               ..._hashtagTrendingSlivers(context, ref)
+            else if (isBekesah)
+              ..._bekesahFeedSlivers(context, ref)
             else ...[
               if (hasError)
                 SliverToBoxAdapter(
@@ -319,6 +342,104 @@ class HomeSearchPage extends HookConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  List<Widget> _bekesahFeedSlivers(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final auth = ref.watch(authStatusProvider).value;
+    if (auth?.isAuth != true) {
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 24, 12, 24),
+            child: Column(
+              children: [
+                Text(
+                  l10n.bekesahLoginRequired,
+                  textAlign: TextAlign.center,
+                  style: context.theme.typography.body.md.copyWith(
+                    color: context.theme.colors.mutedForeground,
+                  ),
+                ),
+                const Gap(12),
+                FButton(
+                  onPress: () => context.push('/login'),
+                  child: Text(l10n.commonLoginRequiredShort),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ];
+    }
+
+    final async = ref.watch(bekesahFeedProvider);
+    return async.when(
+      skipLoadingOnReload: true,
+      skipLoadingOnRefresh: true,
+      loading: () => [const SliverToBoxAdapter(child: _FeedListSkeleton())],
+      error: (error, _) => [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Column(
+              children: [
+                FAlert(
+                  variant: FAlertVariant.destructive,
+                  title: Text(
+                    error is BekesahFailure
+                        ? error.message
+                        : l10n.bekesahLoadFailed,
+                  ),
+                ),
+                const Gap(8),
+                FButton(
+                  onPress: () => ref.invalidate(bekesahFeedProvider),
+                  child: Text(l10n.bekesahRetry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+      data: (feed) {
+        if (feed.items.isEmpty) {
+          return [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 48),
+                child: Text(
+                  l10n.bekesahEmptyFollowing,
+                  textAlign: TextAlign.center,
+                  style: context.theme.typography.body.md.copyWith(
+                    color: context.theme.colors.mutedForeground,
+                  ),
+                ),
+              ),
+            ),
+          ];
+        }
+        final count = feed.items.length + (feed.isLoadingMore ? 1 : 0);
+        return [
+          SliverList.builder(
+            itemCount: count,
+            itemBuilder: (context, index) {
+              if (index >= feed.items.length) {
+                return const Padding(
+                  padding: EdgeInsets.only(top: 12, bottom: 8),
+                  child: Center(child: FCircularProgress()),
+                );
+              }
+              final card = feed.items[index];
+              return BekesahCardTile(
+                card: card,
+                onTap: () => context.push(BekesahRouter.detailPath(card.id)),
+              );
+            },
+          ),
+        ];
+      },
     );
   }
 
@@ -405,18 +526,32 @@ class HomeSearchPage extends HookConsumerWidget {
     ref.invalidate(hotTopicsProvider);
     ref.invalidate(jinyeCirclesProvider);
     final cat = chip.activityCategory;
+    Future<void> panelRefresh() async {
+      if (cat != null) {
+        await ref
+            .read(activityFeedProvider(cat).notifier)
+            .load(forceRefresh: true);
+      } else if (chip.isHashtagPanel) {
+        await ref.read(homeHashtagTrendingProvider.notifier).reload();
+      } else if (chip.isBekesahPanel) {
+        ref.invalidate(bekesahFeedProvider);
+        try {
+          await ref.read(bekesahFeedProvider.future);
+        } catch (_) {
+          // Error tampil di panel.
+        }
+      }
+    }
+
     await Future.wait([
-      if (cat != null)
-        ref.read(activityFeedProvider(cat).notifier).load(forceRefresh: true)
-      else
-        ref.read(homeHashtagTrendingProvider.notifier).reload(),
+      panelRefresh(),
       ref.read(wordOfDayProvider.future),
       ref.read(hotTopicsProvider.future),
     ]);
   }
 }
 
-/// Chip strip beranda: Semua / Rekomendasi / Trending / Pengumuman.
+/// Chip strip beranda: Semua / Rekomendasi / Trending / Bekesah / Pengumuman.
 class _HomeFeedChips extends StatelessWidget {
   const _HomeFeedChips({required this.selected, this.onChanged});
 
@@ -435,7 +570,7 @@ class _HomeFeedChips extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
         itemCount: chips.length,
-        // 4 chip: Gap 6 + padding FBadge terasa longgar; rapatkan ke 4.
+        // 5 chip: Gap 6 + padding FBadge terasa longgar; rapatkan ke 4.
         separatorBuilder: (_, _) => const Gap(4),
         itemBuilder: (context, i) {
           final chip = chips[i];

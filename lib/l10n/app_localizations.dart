@@ -17143,6 +17143,18 @@ abstract class AppLocalizations {
   /// **'Bookmark artikel'**
   String get encyclopediaBookmarkToggleSemantics;
 
+  /// Judul tile aksi simpan bookmark di detail ensiklopedia
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan ke bookmark'**
+  String get encyclopediaBookmarkTileAdd;
+
+  /// Judul tile aksi lepas bookmark di detail ensiklopedia
+  ///
+  /// In id, this message translates to:
+  /// **'Lepas dari bookmark'**
+  String get encyclopediaBookmarkTileRemove;
+
   /// Label field sampul opsional di form usulan ensiklopedia
   ///
   /// In id, this message translates to:
@@ -32601,6 +32613,30 @@ abstract class AppLocalizations {
   /// **'Eksplorasi'**
   String get searchHubChipExplore;
 
+  /// Judul drawer filter jenis hasil hub Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Filter'**
+  String get searchHubFilterDrawerTitle;
+
+  /// Section pilihan kind di drawer hub Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis hasil'**
+  String get searchHubFilterKindSection;
+
+  /// Semantics tombol buka drawer filter hub Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Filter jenis pencarian'**
+  String get searchHubFilterOpen;
+
+  /// Label ringkas filter aktif di bawah field Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Filter: {kind}'**
+  String searchHubFilterActiveLabel(String kind);
+
   /// No description provided for @searchHubSectionHashtag.
   ///
   /// In id, this message translates to:
@@ -32948,6 +32984,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini'**
   String get bekesahEmptyFollowing;
+
+  /// Guest CTA di chip Bekesah beranda
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti'**
+  String get bekesahLoginRequired;
 
   /// No description provided for @bekesahComposeCta.
   ///

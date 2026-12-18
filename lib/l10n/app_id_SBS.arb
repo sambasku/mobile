@@ -4607,6 +4607,8 @@
     }
   },
   "encyclopediaBookmarkToggleSemantics": "Bookmark artikel",
+  "encyclopediaBookmarkTileAdd": "Simpan ke bookmark",
+  "encyclopediaBookmarkTileRemove": "Lepas dari bookmark",
   "encyclopediaFieldCover": "Gambar sampul",
   "encyclopediaFieldCoverHint": "Opsional - tampil sebagai hero di detail artikel",
   "encyclopediaCoverWaitUpload": "Tunggu upload sampul selesai",
@@ -10383,6 +10385,26 @@
   "@searchHubChipExplore": {
     "description": "Chip kind explore = domain eksplorasi (#518)"
   },
+  "searchHubFilterDrawerTitle": "Filter",
+  "@searchHubFilterDrawerTitle": {
+    "description": "Judul drawer filter jenis hasil hub Cari"
+  },
+  "searchHubFilterKindSection": "Jenis hasil",
+  "@searchHubFilterKindSection": {
+    "description": "Section pilihan kind di drawer hub Cari"
+  },
+  "searchHubFilterOpen": "Filter jenis pencarian",
+  "@searchHubFilterOpen": {
+    "description": "Semantics tombol buka drawer filter hub Cari"
+  },
+  "searchHubFilterActiveLabel": "Filter: {kind}",
+  "@searchHubFilterActiveLabel": {
+    "description": "Label ringkas filter aktif di bawah field Cari",
+    "placeholders": {
+      "kind": { "type": "String" }
+    }
+  },
+
   "searchHubSectionHashtag": "Hashtag",
   "searchHubSectionPeople": "Warga",
   "searchHubSectionWord": "Kamus",
@@ -10624,6 +10646,10 @@
   "bekesahEmptyFollowing": "Ikuti seseorang dulu supaya Bekesah-nya muncul di sini",
   "@bekesahEmptyFollowing": {
     "description": "Empty state feed Bekesah saat daftar following kosong"
+  },
+  "bekesahLoginRequired": "Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti",
+  "@bekesahLoginRequired": {
+    "description": "Guest CTA di chip Bekesah beranda"
   },
   "bekesahComposeCta": "Kirim",
   "bekesahSending": "Mengirim...",
