@@ -60,7 +60,6 @@ class StatisticsList extends AsyncNotifier<StatisticsListState> {
   Future<StatisticsListState> build() async {
     final page = await ref.read(statisticsApiProvider).listPage(
           geoScope: query.geoScope,
-          categorySlug: query.categorySlug,
           q: query.q.isEmpty ? null : query.q,
           limit: statisticsPageSize,
         );
@@ -85,7 +84,6 @@ class StatisticsList extends AsyncNotifier<StatisticsListState> {
           .read(statisticsApiProvider)
           .listPage(
             geoScope: query.geoScope,
-            categorySlug: query.categorySlug,
             q: query.q.isEmpty ? null : query.q,
             before: current.nextCursor,
             limit: statisticsPageSize,

@@ -6,21 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/models/external_link.dart';
 import '../../../../core/services/analytics_service.dart';
-import '../../../../core/widgets/image_preview.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/markdown/app_markdown_view.dart';
-import '../../../auth/auth_router.dart';
-import '../widgets/region_statistic_url_snippet.dart';
-import '../widgets/statistic_category_badge.dart';
 import '../../data/statistics_api.dart';
 import '../../domain/entities/region.dart';
 import '../../domain/statistic_ast.dart';
 import '../providers/regions_providers.dart';
 import '../providers/statistics_providers.dart';
-import '../widgets/region_statistic_enum_filter_drawer.dart';
 import '../widgets/region_open_url_sheet.dart';
 import '../widgets/region_statistic_bar_chart.dart';
 import '../widgets/region_statistic_bar_vertical_chart.dart';
@@ -98,41 +91,7 @@ class _RegionStatisticDetailPageState
       _compareRegions.clear();
       _loggedChart = false;
       _viewChartType = null;
-      ref.read(statisticDetailFiltersProvider(widget.statSlug).notifier).clear();
     }
-  }
-
-  Map<String, String> get _consumerFilters =>
-      ref.watch(statisticDetailFiltersProvider(widget.statSlug));
-
-  void _applyConsumerFilters(Map<String, String> filters) {
-    ref
-        .read(statisticDetailFiltersProvider(widget.statSlug).notifier)
-        .replace(filters);
-  }
-
-  bool _supportsDrawerFilter(StatisticDetailEnabled detail) {
-    final kind = effectiveStatisticOutputKind(
-      outputKind: detail.outputKind,
-      ast: detail.ast,
-    );
-    return switch (kind) {
-      'text' || 'url' || 'image' || 'markdown' => false,
-      _ => parseStatisticDrawerFilters(detail.ast).isNotEmpty,
-    };
-  }
-
-  void _openFilterDrawer(StatisticDetailEnabled detail) {
-    unawaited(
-      showStatisticFilterDrawer(
-        context,
-        statisticSlug: detail.slug,
-        specs: parseStatisticDrawerFilters(detail.ast),
-        activeFilters: Map.unmodifiable(_consumerFilters),
-        filterOptions: detail.filterOptions,
-        onApply: _applyConsumerFilters,
-      ),
-    );
   }
 
   String _activeChartType(String master) {
@@ -223,33 +182,9 @@ class _RegionStatisticDetailPageState
     return local['entity'] == 'kecamatan';
   }
 
-  Widget? _detailCategoryBadge(StatisticDetailEnabled detail) {
-    final cat = detail.category;
-    if (cat == null) return null;
-    return StatisticCategoryBadge(category: cat);
-  }
-
   String _regionLabel(AppLocalizations l10n, Region? region) {
     if (region != null) return region.name;
     return l10n.exploreStatistikKabupatenLabel;
-  }
-
-  Uri? _urlPayloadUri(StatisticDetailEnabled detail) {
-    if (detail.outputKind != 'url') return null;
-    final payload = detail.ast['payload'];
-    if (payload is! Map) return null;
-    final href = payload['href'];
-    if (href is! String) return null;
-    final uri = Uri.tryParse(href.trim());
-    if (uri == null || uri.scheme != 'https') return null;
-    return uri;
-  }
-
-  void _openStatisticUrlInApp({required String title, required Uri uri}) {
-    context.push(
-      AuthRouter.legalDocument.path,
-      extra: (url: uri.toString(), title: title),
-    );
   }
 
   Widget _staticPayloadBody({
@@ -271,53 +206,34 @@ class _RegionStatisticDetailPageState
         retryLabel: l10n.regionStatisticRetry,
       );
     }
-    final outputKind = effectiveStatisticOutputKind(
-      outputKind: detail.outputKind,
-      ast: detail.ast,
-    );
-    switch (outputKind) {
+    switch (detail.outputKind) {
       case 'text':
         final text = payload['text'];
         if (text is! String || text.isEmpty) break;
         return Text(
           text,
-          style: theme.typography.body.sm.copyWith(height: 1.45),
+          style: theme.typography.body.md,
         );
       case 'url':
-        break;
+        final href = payload['href'];
+        if (href is! String) break;
+        final uri = Uri.tryParse(href);
+        if (uri == null || uri.scheme != 'https') break;
+        return FButton(
+          onPress: () => launchExternalUrl(uri),
+          child: Text(l10n.exploreStatistikOpenPayloadLink),
+        );
       case 'image':
         final imageUrl = payload['image_url'];
         if (imageUrl is! String) break;
-        final href = imageUrl.trim();
-        final uri = Uri.tryParse(href);
-        if (uri == null || uri.scheme != 'https') break;
-        final image = ClipRRect(
+        return ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Image.network(
-            href,
+            imageUrl,
             fit: BoxFit.contain,
             errorBuilder: (_, _, _) => Text(l10n.regionStatisticLoadError),
           ),
         );
-        return Material(
-          type: MaterialType.transparency,
-          child: Semantics(
-            button: true,
-            label: l10n.dictImagePreview,
-            child: InkWell(
-              onTap: () {
-                AppHaptics.light();
-                unawaited(showImagePreview(context, urls: [href]));
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: image,
-            ),
-          ),
-        );
-      case 'markdown':
-        final markdown = payload['markdown'];
-        if (markdown is! String || markdown.trim().isEmpty) break;
-        return AppMarkdownView(data: markdown);
       default:
         break;
     }
@@ -501,8 +417,6 @@ class _RegionStatisticDetailPageState
           .firstOrNull;
     }
     final detailAsync = ref.watch(statisticDetailProvider(_detailScope));
-    final detailForHeader =
-        detailAsync.hasValue ? detailAsync.value : null;
 
     final headerTitle = region != null
         ? region.name
@@ -516,21 +430,11 @@ class _RegionStatisticDetailPageState
         prefixes: [
           FHeaderAction.back(onPress: () => context.pop()),
         ],
-        suffixes: [
-          if (detailForHeader is StatisticDetailEnabled &&
-              _supportsDrawerFilter(detailForHeader))
-            FHeaderAction(
-              icon: const Icon(FLucideIcons.slidersHorizontal),
-              onPress: () => _openFilterDrawer(detailForHeader),
-              semanticsLabel: l10n.regionStatisticFilterDrawerSemantics,
-            ),
-        ],
       ),
       childPad: false,
       child: RefreshIndicator(
         onRefresh: _refreshDetail,
         child: detailAsync.when(
-        skipLoadingOnReload: true,
         loading: () => ListView(
           physics: _refreshScrollPhysics,
           children: const [
@@ -617,58 +521,33 @@ class _RegionStatisticDetailPageState
           final title = detail.titleTemplate.contains('{name}')
               ? detail.titleTemplate.replaceAll('{name}', regionName)
               : detail.metadataTitle;
-          final consumerOutputKind = effectiveStatisticOutputKind(
-            outputKind: detail.outputKind,
-            ast: detail.ast,
-          );
-          if (consumerOutputKind == 'text' ||
-              consumerOutputKind == 'url' ||
-              consumerOutputKind == 'image' ||
-              consumerOutputKind == 'markdown') {
-            final urlUri = consumerOutputKind == 'url'
-                ? _urlPayloadUri(detail)
-                : null;
+          if (detail.outputKind == 'text' ||
+              detail.outputKind == 'url' ||
+              detail.outputKind == 'image') {
             return ListView(
               physics: _refreshScrollPhysics,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
-                _ProviderCredit(
-                  provider: detail.provider,
-                  statisticSlug: detail.slug,
-                  originUrl: detail.originUrl,
-                  datasetTitle: detail.metadataTitle,
-                ),
-                const Gap(12),
                 Text(
                   title,
                   style: theme.typography.body.md.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (_detailCategoryBadge(detail) != null) ...[
-                  const Gap(6),
-                  _detailCategoryBadge(detail)!,
-                ],
                 const Gap(12),
-                if (urlUri != null)
-                  RegionStatisticUrlSnippet(
-                    uri: urlUri,
-                    onOpenInApp: () => _openStatisticUrlInApp(
-                      title: title,
-                      uri: urlUri,
-                    ),
-                  )
-                else
-                  _staticPayloadBody(detail: detail, title: title, l10n: l10n),
+                _staticPayloadBody(detail: detail, title: title, l10n: l10n),
+                const Gap(16),
+                _ProviderCredit(
+                  provider: detail.provider,
+                  statisticSlug: detail.slug,
+                  originUrl: detail.originUrl,
+                  datasetTitle: detail.metadataTitle,
+                ),
               ],
             );
           }
 
-          final effectiveKind = effectiveStatisticOutputKind(
-            outputKind: detail.outputKind,
-            ast: detail.ast,
-          );
-          final listTableModel = effectiveKind == 'table'
+          final listTableModel = detail.outputKind == 'table'
               ? buildListTableForKabupaten(
                   ast: detail.ast,
                   rows: detail.rows,
@@ -690,10 +569,6 @@ class _RegionStatisticDetailPageState
                   datasetTitle: detail.metadataTitle,
                 ),
                 const Gap(12),
-                if (_detailCategoryBadge(detail) != null) ...[
-                  _detailCategoryBadge(detail)!,
-                  const Gap(8),
-                ],
                 RegionStatisticListTable(
                   model: listTableModel,
                   statisticSlug: detail.slug,
@@ -843,10 +718,6 @@ class _RegionStatisticDetailPageState
                 datasetTitle: detail.metadataTitle,
               ),
               const Gap(12),
-              if (_detailCategoryBadge(detail) != null) ...[
-                _detailCategoryBadge(detail)!,
-                const Gap(8),
-              ],
               if (multiView) ...[
                 Wrap(
                   spacing: 8,
@@ -1102,7 +973,7 @@ class _ProviderCredit extends StatelessWidget {
             : l10n.regionStatisticSourceSheetBody);
     final sheetOpenLabel = opensOrigin
         ? l10n.exploreStatistikOpenOrigin
-        : l10n.exploreStatistikOpenProviderSite;
+        : l10n.markdownLinkOpenBrowser;
     final showProviderSecondary = httpsOrigin != null &&
         httpsProvider != null &&
         httpsOrigin.toString() != httpsProvider.toString();

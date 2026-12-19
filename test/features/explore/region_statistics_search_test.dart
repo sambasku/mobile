@@ -34,6 +34,7 @@ class _FakeApi extends StatisticsApi {
   @override
   Future<StatisticListPage> listPage({
     String? geoScope,
+    String? categorySlug,
     String? q,
     String? before,
     int limit = 20,
