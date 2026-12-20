@@ -76,6 +76,9 @@ class ProfileIdentityHeader extends StatelessWidget {
     this.identityTrailing,
     /// Overlay di dasar cover inset (kartu hero), mis. usul/perbaikan/bergabung.
     this.coverBottomOverlay,
+
+    /// Overlay di atas cover inset (tab Profil: level/streak/lencana).
+    this.coverTopOverlay,
     this.footer,
     this.horizontalPadding = 16,
     this.userId,
@@ -156,6 +159,9 @@ class ProfileIdentityHeader extends StatelessWidget {
 
   /// Konten di dasar gambar cover saat [insetRounded] (biasanya [CoverGlassBand]).
   final Widget? coverBottomOverlay;
+
+  /// Konten di atas gambar cover saat [insetRounded] (tab Profil).
+  final Widget? coverTopOverlay;
 
   /// Cover lokal default: tab Profil (hero) vs profil publik (compact).
   static String defaultCoverAsset(ProfileHeaderVariant variant) =>
@@ -307,6 +313,13 @@ class ProfileIdentityHeader extends StatelessWidget {
                         url: coverUrl,
                         asset: coverAsset ?? defaultCoverAsset(variant),
                       ),
+                      if (insetRounded && coverTopOverlay != null)
+                        Positioned(
+                          left: 8,
+                          right: 8,
+                          top: 8,
+                          child: coverTopOverlay!,
+                        ),
                       if (insetRounded && coverBottomOverlay != null)
                         Positioned(
                           left: 8,

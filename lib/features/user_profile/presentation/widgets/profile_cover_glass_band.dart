@@ -3,12 +3,14 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
 import '../../../../core/i18n/app_l10n.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
+import '../../../../shared/widgets/profile_cover_icon_metric.dart';
 import '../../../../shared/widgets/profile_leveling_chip.dart';
 import '../../domain/entities/public_profile.dart';
 import '../../../achievement/presentation/widgets/profile_achievement_hero_button.dart';
 
-/// Gelar level, XP, dan medal di kartu kaca dasar cover profil publik.
+/// Gelar level, XP, streak, dan lencana di kartu kaca dasar cover profil.
 class ProfileCoverGlassBand extends StatelessWidget {
   const ProfileCoverGlassBand({
     super.key,
@@ -22,62 +24,85 @@ class ProfileCoverGlassBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final leveling = profile.leveling;
+    if (leveling == null) return const SizedBox.shrink();
+
     final theme = context.theme;
     final l10n = appL10n(context);
-    final levelTitle = leveling == null
-        ? null
-        : ProfileLevelingChip.titleForCode(l10n, leveling.titleCode);
+    final levelTitle = ProfileLevelingChip.titleForCode(l10n, leveling.titleCode);
+
+    void openLevelingSheet() => showProfileLevelingSheet(
+      context,
+      leveling: leveling,
+      username: profile.username,
+    );
 
     return CoverGlassBand(
       dense: true,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (leveling != null) ...[
-            GestureDetector(
-              onTap: () => showProfileLevelingSheet(
-                context,
-                leveling: leveling,
-                username: profile.username,
-              ),
-              behavior: HitTestBehavior.opaque,
-              child: ProfileLevelStackBadge(level: leveling.level),
+          GestureDetector(
+            onTap: openLevelingSheet,
+            behavior: HitTestBehavior.opaque,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ProfileLevelStackBadge(level: leveling.level),
+                const Gap(2),
+                Text(
+                  l10n.profileCoverLevelLabel,
+                  style: theme.typography.body.xs2.copyWith(
+                    color: theme.colors.foreground,
+                    fontWeight: FontWeight.w600,
+                    height: 1.1,
+                  ),
+                ),
+              ],
             ),
-            const Gap(6),
-          ],
+          ),
+          const Gap(6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (levelTitle != null) ...[
-                  Text(
-                    levelTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.xs2.copyWith(
-                      fontWeight: FontWeight.w600,
-                      height: 1.15,
-                    ),
+                Text(
+                  levelTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.xs2.copyWith(
+                    fontWeight: FontWeight.w600,
+                    height: 1.15,
                   ),
-                  const Gap(2),
-                ],
-                if (leveling != null)
-                  ProfileLevelingAppBar(
-                    leveling: leveling,
-                    username: profile.username,
-                    expandProgress: true,
-                    dense: true,
-                    showCircleBadge: false,
-                  ),
+                ),
+                const Gap(2),
+                ProfileLevelingAppBar(
+                  leveling: leveling,
+                  username: profile.username,
+                  expandProgress: true,
+                  dense: true,
+                  showCircleBadge: false,
+                ),
               ],
             ),
           ),
           const Gap(4),
-          ProfileAchievementHeroButton(
-            username: profile.username,
-            isOwnProfile: isOwnProfile,
-            dense: true,
+          ProfileCoverMetricPair(
+            streak: ProfileCoverIconMetric(
+              icon: FLucideIcons.flame,
+              count: leveling.streakDays,
+              iconColor: theme.colors.destructive,
+              semanticsLabel: l10n.profileCoverStreakSemantics(
+                leveling.streakDays,
+              ),
+              onTap: openLevelingSheet,
+            ),
+            achievement: ProfileAchievementHeroButton(
+              username: profile.username,
+              isOwnProfile: isOwnProfile,
+              dense: true,
+              layout: ProfileAchievementLayout.stacked,
+            ),
           ),
         ],
       ),
@@ -92,13 +117,28 @@ class ProfileCoverGlassBandSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final l10n = AppLocalizations.of(context);
 
     return CoverGlassBand(
       dense: true,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const ProfileLevelStackBadge(level: 12),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ProfileLevelStackBadge(level: 12),
+              const Gap(2),
+              Text(
+                l10n.profileCoverLevelLabel,
+                style: theme.typography.body.xs2.copyWith(
+                  color: theme.colors.foreground,
+                  fontWeight: FontWeight.w600,
+                  height: 1.1,
+                ),
+              ),
+            ],
+          ),
           const Gap(6),
           Expanded(
             child: Column(
@@ -118,7 +158,7 @@ class ProfileCoverGlassBandSkeleton extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(999),
                   child: SizedBox(
-                    height: 3,
+                    height: 5,
                     width: double.infinity,
                     child: ColoredBox(color: theme.colors.muted),
                   ),
@@ -127,10 +167,31 @@ class ProfileCoverGlassBandSkeleton extends StatelessWidget {
             ),
           ),
           const Gap(4),
-          Icon(
-            FLucideIcons.medal,
-            size: 18,
-            color: theme.colors.primary,
+          ProfileCoverMetricPair(
+            streak: ProfileCoverIconMetric(
+              icon: FLucideIcons.flame,
+              count: 0,
+              iconColor: theme.colors.destructive,
+              semanticsLabel: l10n.profileCoverStreakSemantics(0),
+            ),
+            achievement: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  FLucideIcons.medal,
+                  size: 18,
+                  color: theme.colors.primary,
+                ),
+                const Gap(2),
+                Text(
+                  '0',
+                  style: theme.typography.body.xs2.copyWith(
+                    fontWeight: FontWeight.w700,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

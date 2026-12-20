@@ -27307,6 +27307,18 @@ abstract class AppLocalizations {
   /// **'Lencana'**
   String get profileAchievementBadgesSection;
 
+  /// Label di bawah badge level di band cover profil
+  ///
+  /// In id, this message translates to:
+  /// **'Level'**
+  String get profileCoverLevelLabel;
+
+  /// Semantics streak di band cover profil
+  ///
+  /// In id, this message translates to:
+  /// **'Streak {days} hari'**
+  String profileCoverStreakSemantics(int days);
+
   /// Pengulangan lencana peringkat mingguan (juara ×3)
   ///
   /// In id, this message translates to:
