@@ -3,8 +3,6 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:skeletonizer/skeletonizer.dart';
-
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/simple_list.dart';
@@ -190,35 +188,22 @@ class _ListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return SimpleListLoadingSkeleton(
+      itemCount: itemCount,
+      itemBuilder: (_) => const _SkeletonTile(),
+    );
+  }
+}
+
+class _SkeletonTile extends StatelessWidget {
+  const _SkeletonTile();
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final muted = context.theme.colors.muted;
-    return Skeletonizer(
-      enabled: true,
-      effect: ShimmerEffect(
-        baseColor: isDark
-            ? muted.withValues(alpha: 0.35)
-            : const Color(0xFFE7E7EA),
-        highlightColor: isDark
-            ? muted.withValues(alpha: 0.55)
-            : const Color(0xFFF4F4F5),
-        duration: const Duration(milliseconds: 1500),
-      ),
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          FTileGroup(
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              for (var i = 0; i < itemCount; i++)
-                FTile(
-                  title: Text(l10n.commonSkeletonLemma),
-                  subtitle: Text(l10n.myVotesSkeletonMeta),
-                ),
-            ],
-          ),
-        ],
-      ),
+    return SimpleListRow(
+      title: l10n.commonSkeletonLemma,
+      subtitle: Text(l10n.myVotesSkeletonMeta),
     );
   }
 }

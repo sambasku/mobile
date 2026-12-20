@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 /// List sederhana pola "Data & Statistik" (`region_statistics_section.dart`):
 /// baris custom + `Divider(height: 1)` antar baris, tanpa kartu bordered.
@@ -217,4 +218,73 @@ class SimpleListRow extends StatelessWidget {
       child: row,
     );
   }
+}
+
+/// Shimmer + `ListView.separated` + `Divider` - sama struktur [SimpleList] /
+/// [SimpleListRow], bukan [FTileGroup].
+class SimpleListLoadingSkeleton extends StatelessWidget {
+  const SimpleListLoadingSkeleton({
+    required this.itemCount,
+    required this.itemBuilder,
+    this.padding = const EdgeInsets.only(bottom: 24),
+    super.key,
+  });
+
+  final int itemCount;
+  final EdgeInsetsGeometry padding;
+  final Widget Function(BuildContext context) itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final materialBrightness = Theme.of(context).brightness;
+    final isDark = materialBrightness == Brightness.dark;
+    final muted = context.theme.colors.muted;
+    PaintingEffect shimmerResolver(Brightness brightness) => ShimmerEffect(
+      baseColor: isDark
+          ? muted.withValues(alpha: 0.35)
+          : const Color(0xFFE7E7EA),
+      highlightColor: isDark
+          ? muted.withValues(alpha: 0.55)
+          : const Color(0xFFF4F4F5),
+      duration: const Duration(milliseconds: 1500),
+    );
+
+    return SkeletonizerConfig(
+      data: SkeletonizerConfigData(effectResolver: shimmerResolver),
+      child: IgnorePointer(
+        child: Skeletonizer(
+          enabled: true,
+          child: ListView.separated(
+            padding: padding,
+            itemCount: itemCount,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, _) => itemBuilder(context),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Leading 40×40 untuk skeleton baris yang punya ikon kotak di data asli.
+Widget simpleListSkeletonLeading(
+  BuildContext context, {
+  required IconData icon,
+  Color? iconColor,
+}) {
+  final theme = context.theme;
+  return SizedBox.square(
+    dimension: 40,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colors.muted,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(
+        icon,
+        size: 20,
+        color: iconColor ?? theme.colors.primary,
+      ),
+    ),
+  );
 }

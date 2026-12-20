@@ -15575,6 +15575,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileAchievementBadgesSection => 'Lencana';
 
   @override
+  String get profileCoverLevelLabel => 'Level';
+
+  @override
+  String profileCoverStreakSemantics(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+
+    return 'Streak $daysString hari';
+  }
+
+  @override
   String achievementRepeatCount(int count) {
     return '×$count';
   }
@@ -35075,6 +35088,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get profileAchievementBadgesSection => 'Lencana';
+
+  @override
+  String get profileCoverLevelLabel => 'Level';
+
+  @override
+  String profileCoverStreakSemantics(int days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+
+    return 'Streak $daysString hari';
+  }
 
   @override
   String achievementRepeatCount(int count) {

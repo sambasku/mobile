@@ -8071,6 +8071,20 @@
   "@profileAchievementBadgesSection": {
     "description": "Judul strip lencana di profil publik / profil sendiri"
   },
+  "profileCoverLevelLabel": "Level",
+  "@profileCoverLevelLabel": {
+    "description": "Label di bawah badge level di band cover profil"
+  },
+  "profileCoverStreakSemantics": "Streak {days} hari",
+  "@profileCoverStreakSemantics": {
+    "description": "Semantics streak di band cover profil",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "achievementRepeatCount": "×{count}",
   "@achievementRepeatCount": {
     "description": "Pengulangan lencana peringkat mingguan (juara ×3)",

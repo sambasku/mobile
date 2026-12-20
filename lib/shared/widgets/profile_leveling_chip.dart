@@ -231,7 +231,7 @@ class ProfileLevelingAppBar extends StatelessWidget {
             points: leveling.points,
             next: next,
             prevThreshold: ProfileLevelingChip.prevThreshold(leveling.level),
-            height: dense ? 3 : 4,
+            height: dense ? 5 : 4,
           );
 
     return GestureDetector(
