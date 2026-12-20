@@ -7710,6 +7710,67 @@
   "@merangkaiBackToModesCta": {
     "description": "CTA kembali ke daftar mode Merangkai"
   },
+  "merangkaiModeChallengeDaily": "Tantangan harian",
+  "@merangkaiModeChallengeDaily": {
+    "description": "Mode tantangan board sama semua pemain per hari WIB"
+  },
+  "merangkaiModeChallengeDailySubtitle": "5 kata dalam 90 detik - board hari ini sama untuk semua",
+  "@merangkaiModeChallengeDailySubtitle": {
+    "description": "Subtitle mode tantangan harian Merangkai"
+  },
+  "merangkaiPlayTitleChallengeDaily": "Merangkai Tantangan harian",
+  "@merangkaiPlayTitleChallengeDaily": {
+    "description": "Judul layar play tantangan harian"
+  },
+  "merangkaiDailyLeaderboardTitle": "Papan peringkat harian",
+  "@merangkaiDailyLeaderboardTitle": {
+    "description": "Judul leaderboard tantangan harian Merangkai"
+  },
+  "merangkaiDailyLeaderboardHubSubtitle": "Lihat peringkat tantangan hari ini",
+  "@merangkaiDailyLeaderboardHubSubtitle": {
+    "description": "Subtitle tile leaderboard di hub Merangkai"
+  },
+  "merangkaiDailyLeaderboardEmpty": "Belum ada skor hari ini. Main tantangan harian dulu ya.",
+  "@merangkaiDailyLeaderboardEmpty": {
+    "description": "Empty state leaderboard harian"
+  },
+  "merangkaiDailyLeaderboardDate": "Tanggal {date}",
+  "@merangkaiDailyLeaderboardDate": {
+    "description": "Label tanggal papan peringkat",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "merangkaiDailyLeaderboardRow": "#{rank} {name}",
+  "@merangkaiDailyLeaderboardRow": {
+    "description": "Baris pemain di leaderboard harian",
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "merangkaiDailyLeaderboardScore": "{found} kata · {seconds}s tersisa",
+  "@merangkaiDailyLeaderboardScore": {
+    "description": "Skor baris leaderboard harian",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "merangkaiDailyLeaderboardAnonymous": "Pemain",
+  "@merangkaiDailyLeaderboardAnonymous": {
+    "description": "Nama fallback pemain tanpa username di leaderboard"
+  },
   "permainanEmptyTitle": "Belum ada permainan",
   "@permainanEmptyTitle": {
     "description": "Judul empty state hub Permainan"

@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/merangkai_models.dart';
 import '../../merangkai_router.dart';
@@ -51,6 +52,32 @@ class MerangkaiModePage extends StatelessWidget {
                   context.push(
                     MerangkaiRouter.playPath(MerangkaiPlayMode.challenge),
                   ),
+                ),
+              ),
+              FTile(
+                title: Text(l10n.merangkaiModeChallengeDaily),
+                subtitle: Text(l10n.merangkaiModeChallengeDailySubtitle),
+                onPress: () {
+                  unawaited(AnalyticsService.instance.logMerangkaiDailyOpen());
+                  unawaited(
+                    context.push(
+                      MerangkaiRouter.playPath(
+                        MerangkaiPlayMode.challengeDaily,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+          const Gap(12),
+          FTileGroup(
+            children: [
+              FTile(
+                title: Text(l10n.merangkaiDailyLeaderboardTitle),
+                subtitle: Text(l10n.merangkaiDailyLeaderboardHubSubtitle),
+                onPress: () => unawaited(
+                  context.push(MerangkaiRouter.dailyLeaderboardPath()),
                 ),
               ),
             ],

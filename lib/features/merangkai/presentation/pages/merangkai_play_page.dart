@@ -20,6 +20,7 @@ import '../../domain/hex_grid.dart';
 import '../../domain/merangkai_models.dart';
 import '../providers/merangkai_session_provider.dart';
 import '../widgets/merangkai_hex_board.dart';
+import '../../merangkai_router.dart';
 import '../widgets/merangkai_how_to_sheet.dart';
 
 class MerangkaiPlayPage extends HookConsumerWidget {
@@ -38,7 +39,7 @@ class MerangkaiPlayPage extends HookConsumerWidget {
 
     useEffect(() {
       syncedAtZero.value = false;
-      if (session?.mode != MerangkaiPlayMode.challenge ||
+      if (!merangkaiIsTimedChallenge(mode) ||
           session?.endsAt == null) {
         secondsLeft.value = session?.secondsRemaining;
         return null;
@@ -128,9 +129,11 @@ class MerangkaiPlayPage extends HookConsumerWidget {
       }
     }
 
-    final title = mode == MerangkaiPlayMode.challenge
-        ? l10n.merangkaiPlayTitleChallenge
-        : l10n.merangkaiPlayTitleFree;
+    final title = switch (mode) {
+      MerangkaiPlayMode.challengeDaily => l10n.merangkaiPlayTitleChallengeDaily,
+      MerangkaiPlayMode.challenge => l10n.merangkaiPlayTitleChallenge,
+      MerangkaiPlayMode.free => l10n.merangkaiPlayTitleFree,
+    };
 
     final previewPath = state.submitting && state.checkingPath.isNotEmpty
         ? state.checkingPath
@@ -141,7 +144,7 @@ class MerangkaiPlayPage extends HookConsumerWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (mode == MerangkaiPlayMode.challenge && secondsLeft.value != null)
+          if (merangkaiIsTimedChallenge(mode) && secondsLeft.value != null)
             Text(
               '${secondsLeft.value}s',
               style: context.theme.typography.body.md.copyWith(
@@ -151,7 +154,7 @@ class MerangkaiPlayPage extends HookConsumerWidget {
           if (session != null) ...[
             const Gap(6),
             Text(
-              mode == MerangkaiPlayMode.challenge
+              merangkaiIsTimedChallenge(mode)
                   ? l10n.merangkaiProgressChallenge(
                       session.foundCount,
                       session.target ?? 5,
@@ -283,7 +286,7 @@ class MerangkaiPlayPage extends HookConsumerWidget {
             ],
           );
 
-    final showResultFooter = mode == MerangkaiPlayMode.challenge &&
+    final showResultFooter = merangkaiIsTimedChallenge(mode) &&
         session != null &&
         session.isFinished &&
         !state.loading;
@@ -327,6 +330,19 @@ class MerangkaiPlayPage extends HookConsumerWidget {
                       child: Text(l10n.merangkaiPlayAgainCta),
                     ),
                     const Gap(8),
+                    if (mode == MerangkaiPlayMode.challengeDaily)
+                      FButton(
+                        variant: FButtonVariant.outline,
+                        onPress: () => unawaited(
+                          context.push(
+                            MerangkaiRouter.dailyLeaderboardPath(
+                              date: session.dailyDate,
+                            ),
+                          ),
+                        ),
+                        child: Text(l10n.merangkaiDailyLeaderboardTitle),
+                      ),
+                    if (mode == MerangkaiPlayMode.challengeDaily) const Gap(8),
                     FButton(
                       variant: FButtonVariant.outline,
                       onPress: () {

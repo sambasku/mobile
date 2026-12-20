@@ -210,7 +210,7 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
       state = state.copyWith(session: session, loading: false);
       unawaited(
         AnalyticsService.instance.logMerangkaiOpen(
-          mode: mode == MerangkaiPlayMode.challenge ? 'tantangan' : 'bebas',
+          mode: merangkaiAnalyticsMode(mode),
         ),
       );
     } on MerangkaiApiException catch (e) {
@@ -234,7 +234,7 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
       state = state.copyWith(session: session, loading: false);
       unawaited(
         AnalyticsService.instance.logMerangkaiOpen(
-          mode: mode == MerangkaiPlayMode.challenge ? 'tantangan' : 'bebas',
+          mode: merangkaiAnalyticsMode(mode),
         ),
       );
     } on MerangkaiApiException catch (e) {

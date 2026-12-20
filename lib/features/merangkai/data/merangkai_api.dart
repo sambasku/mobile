@@ -14,9 +14,7 @@ class MerangkaiApi {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
         '$_base/sessions',
-        data: {
-          'mode': mode == MerangkaiPlayMode.challenge ? 'challenge' : 'free',
-        },
+        data: {'mode': merangkaiModeWire(mode)},
       );
       final data = _unwrap(res.data);
       if (data == null) {
@@ -61,6 +59,28 @@ class MerangkaiApi {
         throw MerangkaiApiException('MERANGKAI_BAD_RESPONSE');
       }
       return MerangkaiSubmitResult.fromJson(data);
+    } on DioException catch (e) {
+      throw _fromDio(e);
+    }
+  }
+
+  Future<MerangkaiDailyLeaderboard> fetchDailyLeaderboard({
+    String? date,
+    int limit = 25,
+  }) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        '$_base/leaderboard/daily',
+        queryParameters: {
+          'limit': limit,
+          ...? (date != null ? {'date': date} : null),
+        },
+      );
+      final data = _unwrap(res.data);
+      if (data == null) {
+        throw MerangkaiApiException('MERANGKAI_BAD_RESPONSE');
+      }
+      return MerangkaiDailyLeaderboard.fromJson(data);
     } on DioException catch (e) {
       throw _fromDio(e);
     }

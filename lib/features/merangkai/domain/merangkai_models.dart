@@ -1,7 +1,26 @@
-enum MerangkaiPlayMode { free, challenge }
+enum MerangkaiPlayMode { free, challenge, challengeDaily }
 
-MerangkaiPlayMode merangkaiModeFromWire(String raw) =>
-    raw == 'challenge' ? MerangkaiPlayMode.challenge : MerangkaiPlayMode.free;
+String merangkaiModeWire(MerangkaiPlayMode mode) => switch (mode) {
+      MerangkaiPlayMode.challenge => 'challenge',
+      MerangkaiPlayMode.challengeDaily => 'challenge_daily',
+      MerangkaiPlayMode.free => 'free',
+    };
+
+MerangkaiPlayMode merangkaiModeFromWire(String raw) => switch (raw) {
+      'challenge' => MerangkaiPlayMode.challenge,
+      'challenge_daily' => MerangkaiPlayMode.challengeDaily,
+      _ => MerangkaiPlayMode.free,
+    };
+
+bool merangkaiIsTimedChallenge(MerangkaiPlayMode mode) =>
+    mode == MerangkaiPlayMode.challenge ||
+    mode == MerangkaiPlayMode.challengeDaily;
+
+String merangkaiAnalyticsMode(MerangkaiPlayMode mode) => switch (mode) {
+      MerangkaiPlayMode.free => 'bebas',
+      MerangkaiPlayMode.challenge => 'tantangan',
+      MerangkaiPlayMode.challengeDaily => 'tantangan_harian',
+    };
 
 class MerangkaiFoundWord {
   const MerangkaiFoundWord({
@@ -34,10 +53,12 @@ class MerangkaiSession {
     this.endsAt,
     this.secondsRemaining,
     this.found = const [],
+    this.dailyDate,
   });
 
   final String sessionId;
   final MerangkaiPlayMode mode;
+  final String? dailyDate;
   final List<String> grid;
   final int foundCount;
   final String status;
@@ -65,6 +86,7 @@ class MerangkaiSession {
       endsAt: endsAt,
       secondsRemaining: secondsRemaining ?? this.secondsRemaining,
       found: found ?? this.found,
+      dailyDate: dailyDate,
     );
   }
 
@@ -83,6 +105,7 @@ class MerangkaiSession {
           ? DateTime.tryParse(json['ends_at'] as String)
           : null,
       secondsRemaining: json['seconds_remaining'] as int?,
+      dailyDate: json['daily_date'] as String?,
       found: foundRaw is List
           ? foundRaw
               .map((e) => MerangkaiFoundWord.fromJson(e as Map<String, dynamic>))
@@ -166,6 +189,59 @@ class MerangkaiReplacement {
       r: json['r'] as int,
       c: json['c'] as int,
       letter: json['letter'] as String,
+    );
+  }
+}
+
+class MerangkaiDailyLeaderboardEntry {
+  const MerangkaiDailyLeaderboardEntry({
+    required this.rank,
+    required this.foundCount,
+    required this.secondsRemaining,
+    required this.status,
+    this.username,
+    this.displayName,
+  });
+
+  final int rank;
+  final String? username;
+  final String? displayName;
+  final int foundCount;
+  final int secondsRemaining;
+  final String status;
+
+  factory MerangkaiDailyLeaderboardEntry.fromJson(Map<String, dynamic> json) {
+    return MerangkaiDailyLeaderboardEntry(
+      rank: json['rank'] as int? ?? 0,
+      username: json['username'] as String?,
+      displayName: json['display_name'] as String?,
+      foundCount: json['found_count'] as int? ?? 0,
+      secondsRemaining: json['seconds_remaining'] as int? ?? 0,
+      status: json['status'] as String? ?? '',
+    );
+  }
+}
+
+class MerangkaiDailyLeaderboard {
+  const MerangkaiDailyLeaderboard({
+    required this.dailyDate,
+    required this.entries,
+  });
+
+  final String dailyDate;
+  final List<MerangkaiDailyLeaderboardEntry> entries;
+
+  factory MerangkaiDailyLeaderboard.fromJson(Map<String, dynamic> json) {
+    final raw = json['entries'] as List<dynamic>? ?? [];
+    return MerangkaiDailyLeaderboard(
+      dailyDate: json['daily_date'] as String? ?? '',
+      entries: raw
+          .map(
+            (e) => MerangkaiDailyLeaderboardEntry.fromJson(
+              e as Map<String, dynamic>,
+            ),
+          )
+          .toList(),
     );
   }
 }

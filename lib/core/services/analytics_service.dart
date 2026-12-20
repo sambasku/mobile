@@ -202,6 +202,8 @@ abstract final class AnalyticsEvents {
   static const merangkaiChallengeLose = 'merangkai_challenge_lose';
   static const merangkaiHowtoOpen = 'merangkai_howto_open';
   static const merangkaiNotInDict = 'merangkai_not_in_dict';
+  static const merangkaiDailyOpen = 'merangkai_daily_open';
+  static const merangkaiDailyLeaderboardOpen = 'merangkai_daily_leaderboard_open';
 
   static const pantunDelete = 'pantun_delete';
 
@@ -273,6 +275,7 @@ abstract final class AnalyticsEvents {
 
   /// Lokal dari cloud (hard-delete server). `entry`: hub | tree.
   static const bejelujorGoOffline = 'bejelujor_go_offline';
+  static const bejelujorOwnershipTransfer = 'bejelujor_ownership_transfer';
 
   static const karyaOpen = 'karya_open';
   static const karyaListOpen = 'karya_list_open';
@@ -1095,6 +1098,14 @@ class AnalyticsService {
   Future<void> logBejelujorGoOffline({required String entry}) =>
       log(AnalyticsEvents.bejelujorGoOffline, params: {'entry': entry});
 
+  Future<void> logBejelujorOwnershipTransfer({
+    required String treeId,
+    required String entry,
+  }) => log(
+    AnalyticsEvents.bejelujorOwnershipTransfer,
+    params: {'tree_id': treeId, 'entry': entry},
+  );
+
   Future<void> logBejelujorSyncManual({
     required String treeId,
     required String source,
@@ -1160,6 +1171,14 @@ class AnalyticsService {
 
   Future<void> logMerangkaiNotInDict({required int length}) =>
       log(AnalyticsEvents.merangkaiNotInDict, params: {'length': length});
+
+  Future<void> logMerangkaiDailyOpen() =>
+      log(AnalyticsEvents.merangkaiDailyOpen);
+
+  Future<void> logMerangkaiDailyLeaderboardOpen({String? date}) => log(
+        AnalyticsEvents.merangkaiDailyLeaderboardOpen,
+        params: {...? (date != null ? {'date': date} : null)},
+      );
 
   Future<void> logPlaceListOpen() => log(AnalyticsEvents.placeListOpen);
 

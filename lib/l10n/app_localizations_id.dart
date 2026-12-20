@@ -9489,6 +9489,45 @@ class AppLocalizationsId extends AppLocalizations {
   String get merangkaiBackToModesCta => 'Pilih mode';
 
   @override
+  String get merangkaiModeChallengeDaily => 'Tantangan harian';
+
+  @override
+  String get merangkaiModeChallengeDailySubtitle =>
+      '5 kata dalam 90 detik - board hari ini sama untuk semua';
+
+  @override
+  String get merangkaiPlayTitleChallengeDaily => 'Merangkai Tantangan harian';
+
+  @override
+  String get merangkaiDailyLeaderboardTitle => 'Papan peringkat harian';
+
+  @override
+  String get merangkaiDailyLeaderboardHubSubtitle =>
+      'Lihat peringkat tantangan hari ini';
+
+  @override
+  String get merangkaiDailyLeaderboardEmpty =>
+      'Belum ada skor hari ini. Main tantangan harian dulu ya.';
+
+  @override
+  String merangkaiDailyLeaderboardDate(String date) {
+    return 'Tanggal $date';
+  }
+
+  @override
+  String merangkaiDailyLeaderboardRow(int rank, String name) {
+    return '#$rank $name';
+  }
+
+  @override
+  String merangkaiDailyLeaderboardScore(int found, int seconds) {
+    return '$found kata · ${seconds}s tersisa';
+  }
+
+  @override
+  String get merangkaiDailyLeaderboardAnonymous => 'Pemain';
+
+  @override
   String get permainanEmptyTitle => 'Belum ada permainan';
 
   @override
@@ -28859,6 +28898,45 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get merangkaiBackToModesCta => 'Pilih mode';
+
+  @override
+  String get merangkaiModeChallengeDaily => 'Tantangan harian';
+
+  @override
+  String get merangkaiModeChallengeDailySubtitle =>
+      '5 kata dalam 90 detik - board hari ini sama untuk semua';
+
+  @override
+  String get merangkaiPlayTitleChallengeDaily => 'Merangkai Tantangan harian';
+
+  @override
+  String get merangkaiDailyLeaderboardTitle => 'Papan peringkat harian';
+
+  @override
+  String get merangkaiDailyLeaderboardHubSubtitle =>
+      'Lihat peringkat tantangan hari ini';
+
+  @override
+  String get merangkaiDailyLeaderboardEmpty =>
+      'Belum ada skor hari ini. Main tantangan harian dulu ya.';
+
+  @override
+  String merangkaiDailyLeaderboardDate(String date) {
+    return 'Tanggal $date';
+  }
+
+  @override
+  String merangkaiDailyLeaderboardRow(int rank, String name) {
+    return '#$rank $name';
+  }
+
+  @override
+  String merangkaiDailyLeaderboardScore(int found, int seconds) {
+    return '$found kata · ${seconds}s tersisa';
+  }
+
+  @override
+  String get merangkaiDailyLeaderboardAnonymous => 'Pemain';
 
   @override
   String get permainanEmptyTitle => 'Belum ada permainan';

@@ -16963,6 +16963,66 @@ abstract class AppLocalizations {
   /// **'Pilih mode'**
   String get merangkaiBackToModesCta;
 
+  /// Mode tantangan board sama semua pemain per hari WIB
+  ///
+  /// In id, this message translates to:
+  /// **'Tantangan harian'**
+  String get merangkaiModeChallengeDaily;
+
+  /// Subtitle mode tantangan harian Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'5 kata dalam 90 detik - board hari ini sama untuk semua'**
+  String get merangkaiModeChallengeDailySubtitle;
+
+  /// Judul layar play tantangan harian
+  ///
+  /// In id, this message translates to:
+  /// **'Merangkai Tantangan harian'**
+  String get merangkaiPlayTitleChallengeDaily;
+
+  /// Judul leaderboard tantangan harian Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Papan peringkat harian'**
+  String get merangkaiDailyLeaderboardTitle;
+
+  /// Subtitle tile leaderboard di hub Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat peringkat tantangan hari ini'**
+  String get merangkaiDailyLeaderboardHubSubtitle;
+
+  /// Empty state leaderboard harian
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada skor hari ini. Main tantangan harian dulu ya.'**
+  String get merangkaiDailyLeaderboardEmpty;
+
+  /// Label tanggal papan peringkat
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal {date}'**
+  String merangkaiDailyLeaderboardDate(String date);
+
+  /// Baris pemain di leaderboard harian
+  ///
+  /// In id, this message translates to:
+  /// **'#{rank} {name}'**
+  String merangkaiDailyLeaderboardRow(int rank, String name);
+
+  /// Skor baris leaderboard harian
+  ///
+  /// In id, this message translates to:
+  /// **'{found} kata · {seconds}s tersisa'**
+  String merangkaiDailyLeaderboardScore(int found, int seconds);
+
+  /// Nama fallback pemain tanpa username di leaderboard
+  ///
+  /// In id, this message translates to:
+  /// **'Pemain'**
+  String get merangkaiDailyLeaderboardAnonymous;
+
   /// Judul empty state hub Permainan
   ///
   /// In id, this message translates to:
