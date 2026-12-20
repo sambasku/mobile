@@ -345,9 +345,9 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     }
 
     Future<void> editMediaMeta(BejelujorMedia media) async {
-      final captionCtrl = TextEditingController(text: media.caption ?? '');
-      final sourceCtrl = TextEditingController(text: media.source ?? '');
-      final placeCtrl = TextEditingController(text: media.placeText ?? '');
+      var caption = media.caption ?? '';
+      var source = media.source ?? '';
+      var placeText = media.placeText ?? '';
       BejelujorEventDate Function() readTaken = () => media.takenDate;
       final saved = await showModalBottomSheet<bool>(
         context: context,
@@ -372,8 +372,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                   const Gap(12),
                   FTextField(
                     control: FTextFieldControl.managed(
-                      controller: captionCtrl,
-                      onChange: (_) {},
+                      onChange: (v) => caption = v.text,
                     ),
                     label: Text(l10n.bejelujorMediaCaptionLabel),
                     hint: l10n.bejelujorMediaCaptionHint,
@@ -381,8 +380,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                   const Gap(8),
                   FTextField(
                     control: FTextFieldControl.managed(
-                      controller: sourceCtrl,
-                      onChange: (_) {},
+                      onChange: (v) => source = v.text,
                     ),
                     label: Text(l10n.bejelujorMediaSourceLabel),
                     hint: l10n.bejelujorMediaSourceHint,
@@ -390,8 +388,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                   const Gap(8),
                   FTextField(
                     control: FTextFieldControl.managed(
-                      controller: placeCtrl,
-                      onChange: (_) {},
+                      onChange: (v) => placeText = v.text,
                     ),
                     label: Text(l10n.bejelujorMediaPlaceLabel),
                     hint: l10n.bejelujorMediaPlaceHint,
@@ -420,13 +417,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           );
         },
       );
-      final caption = captionCtrl.text;
-      final source = sourceCtrl.text;
-      final place = placeCtrl.text;
       final taken = readTaken();
-      captionCtrl.dispose();
-      sourceCtrl.dispose();
-      placeCtrl.dispose();
       if (!context.mounted || saved != true) return;
       await runPhotoAction((repo) async {
         await repo.updateMediaMeta(
@@ -434,7 +425,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           mediaId: media.id,
           caption: caption,
           source: source,
-          placeText: place,
+          placeText: placeText,
           takenAt: taken.from ?? taken.primaryIso(),
           takenKind: taken.kind,
         );
