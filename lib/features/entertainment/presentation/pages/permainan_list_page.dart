@@ -40,6 +40,11 @@ const _items = <_Permainan>[
     path: '/entertainment/tujuman',
     coverAsset: 'assets/images/explore_covers/permainan_tujuman.svg',
   ),
+  _Permainan(
+    id: 'merangkai',
+    icon: FLucideIcons.hexagon,
+    path: '/entertainment/merangkai',
+  ),
 ];
 
 const _permainanHeroAsset = 'assets/images/permainan/hero.webp';
@@ -52,6 +57,10 @@ const _kCoverSize = 64.0;
   String id,
 ) => switch (id) {
   'tujuman' => (title: l10n.tujumanTitle, subtitle: l10n.tujumanListSubtitle),
+  'merangkai' => (
+    title: l10n.merangkaiTitle,
+    subtitle: l10n.merangkaiListSubtitle,
+  ),
   _ => (title: id, subtitle: ''),
 };
 

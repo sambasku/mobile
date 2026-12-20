@@ -11539,11 +11539,17 @@ abstract class AppLocalizations {
   /// **'Semua'**
   String get profileActivityFilterAll;
 
-  /// Chip filter aktivitas profil publik: Bekesah
+  /// Chip filter aktivitas profil publik: Bekesah (deprecated, pakai Sosial)
   ///
   /// In id, this message translates to:
   /// **'Bekesah'**
   String get profileActivityFilterBekesah;
+
+  /// Chip filter aktivitas profil publik: Jinye, diskusi, Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Sosial'**
+  String get profileActivityFilterSosial;
 
   /// Chip filter aktivitas profil publik: kamus
   ///
@@ -16729,6 +16735,156 @@ abstract class AppLocalizations {
   /// **'Main lagi'**
   String get tujumanPlayAgain;
 
+  /// Nama game hex rangkai kata di hub Permainan
+  ///
+  /// In id, this message translates to:
+  /// **'Merangkai'**
+  String get merangkaiTitle;
+
+  /// Subtitle baris Merangkai di daftar permainan
+  ///
+  /// In id, this message translates to:
+  /// **'Rangkai huruf hex, temukan kata Sambas'**
+  String get merangkaiListSubtitle;
+
+  /// Tagline layar pilih mode Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Sambung hex, rangkai kata.'**
+  String get merangkaiTagline;
+
+  /// Mode Merangkai tanpa timer
+  ///
+  /// In id, this message translates to:
+  /// **'Bebas'**
+  String get merangkaiModeFree;
+
+  /// Subjudul mode bebas Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Eksplorasi tanpa batas waktu'**
+  String get merangkaiModeFreeSubtitle;
+
+  /// Mode Merangkai dengan timer
+  ///
+  /// In id, this message translates to:
+  /// **'Tantangan'**
+  String get merangkaiModeChallenge;
+
+  /// Subjudul mode tantangan Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'5 kata dalam 90 detik'**
+  String get merangkaiModeChallengeSubtitle;
+
+  /// Judul header mode bebas
+  ///
+  /// In id, this message translates to:
+  /// **'Merangkai Bebas'**
+  String get merangkaiPlayTitleFree;
+
+  /// Judul header mode tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'Merangkai Tantangan'**
+  String get merangkaiPlayTitleChallenge;
+
+  /// Progress kata tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'{found} / {target} kata'**
+  String merangkaiProgressChallenge(int found, int target);
+
+  /// Jumlah kata ketemu mode bebas
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kata'**
+  String merangkaiProgressFree(int count);
+
+  /// Preview rantai kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Tarik hex tetangga'**
+  String get merangkaiPreviewEmpty;
+
+  /// Tombol buka sheet cara main Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Cara main'**
+  String get merangkaiHowToCta;
+
+  /// Judul sheet cara main
+  ///
+  /// In id, this message translates to:
+  /// **'Cara bermain Merangkai'**
+  String get merangkaiHowToTitle;
+
+  /// Langkah drag hex
+  ///
+  /// In id, this message translates to:
+  /// **'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).'**
+  String get merangkaiHowToStepDrag;
+
+  /// Langkah minimal panjang
+  ///
+  /// In id, this message translates to:
+  /// **'Lepas jari untuk kirim. Minimal 3 huruf jadi satu kata.'**
+  String get merangkaiHowToStepMin;
+
+  /// Langkah kamus
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya kata di kamus Sambas yang dihitung.'**
+  String get merangkaiHowToStepDict;
+
+  /// Langkah mode tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'Tantangan: temukan 5 kata sebelum waktu habis.'**
+  String get merangkaiHowToStepChallenge;
+
+  /// Toast rantai bukan lemma
+  ///
+  /// In id, this message translates to:
+  /// **'Kata belum ada di kamus'**
+  String get merangkaiToastNotInDict;
+
+  /// Toast rantai terlalu pendek
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 3 huruf ya'**
+  String get merangkaiToastTooShort;
+
+  /// Toast duplikat sesi
+  ///
+  /// In id, this message translates to:
+  /// **'Kata itu sudah kamu temukan'**
+  String get merangkaiToastAlreadyFound;
+
+  /// Toast varian lemma
+  ///
+  /// In id, this message translates to:
+  /// **'Kurang tepat, coba kata dasar {lemma}'**
+  String merangkaiToastVariant(String lemma);
+
+  /// Judul menang tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'Tantangan berhasil!'**
+  String get merangkaiWinTitle;
+
+  /// Judul kalah tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu habis'**
+  String get merangkaiLoseTitle;
+
+  /// Error mulai/restore sesi
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat permainan. Coba lagi ya.'**
+  String get merangkaiLoadFailed;
+
   /// Judul empty state hub Permainan
   ///
   /// In id, this message translates to:
@@ -17791,16 +17947,28 @@ abstract class AppLocalizations {
   /// **'Semua'**
   String get exploreStatistikScopeSemua;
 
-  /// CTA output_kind url di detail statistik
+  /// CTA output_kind url di detail statistik (browser eksternal, legacy)
   ///
   /// In id, this message translates to:
   /// **'Buka tautan'**
   String get exploreStatistikOpenPayloadLink;
 
+  /// Petunjuk di bawah pratinjau WebView output_kind url
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk cuplikan untuk buka halaman penuh di app.'**
+  String get exploreStatistikUrlSnippetTapHint;
+
+  /// CTA buka payload.href di in-app browser (LegalWebView)
+  ///
+  /// In id, this message translates to:
+  /// **'Buka di app'**
+  String get exploreStatistikOpenInApp;
+
   /// CTA buka halaman dataset (source_page_url / origin_url) di detail statistik
   ///
   /// In id, this message translates to:
-  /// **'Buka sumber asli'**
+  /// **'Sumber data'**
   String get exploreStatistikOpenOrigin;
 
   /// Isi sheet saat tautan utama ke source_page_url
@@ -17812,7 +17980,7 @@ abstract class AppLocalizations {
   /// CTA sekunder ke URL provider saat utama sudah halaman dataset
   ///
   /// In id, this message translates to:
-  /// **'Buka situs penyedia'**
+  /// **'Homepage'**
   String get exploreStatistikOpenProviderSite;
 
   /// Judul sheet pilih kecamatan sebelum chart
@@ -18532,38 +18700,272 @@ abstract class AppLocalizations {
   /// Banner konflik LWW setelah push.
   ///
   /// In id, this message translates to:
-  /// **'{count, plural, =1{1 perubahan bertabrakan dengan edit lain} other{{count} perubahan bertabrakan dengan edit lain}}'**
+  /// **'{count, plural, =1{1 bidang perlu kamu cek} other{{count} bidang perlu kamu cek}}'**
   String bejelujorConflictBanner(int count);
 
   /// No description provided for @bejelujorConflictBannerHint.
   ///
   /// In id, this message translates to:
-  /// **'Ketuk untuk pilih field. Default tetap versi server menang.'**
+  /// **'Server sudah punya versi lebih baru. Ketuk untuk pilih mana yang dipakai.'**
   String get bejelujorConflictBannerHint;
 
   /// No description provided for @bejelujorConflictDiffTitle.
   ///
   /// In id, this message translates to:
-  /// **'Perubahan bertabrakan'**
+  /// **'Pilih versi data'**
   String get bejelujorConflictDiffTitle;
+
+  /// Petunjuk sheet konflik sync Bejelujor.
+  ///
+  /// In id, this message translates to:
+  /// **'Per bidang di bawah, ketuk salah satu isi yang mau dipakai. Awalnya semua mengikuti server.'**
+  String get bejelujorConflictDiffIntro;
 
   /// No description provided for @bejelujorDiffMine.
   ///
   /// In id, this message translates to:
-  /// **'Dari HP ini'**
+  /// **'Yang kamu kirim'**
   String get bejelujorDiffMine;
 
   /// No description provided for @bejelujorDiffTheirs.
   ///
   /// In id, this message translates to:
-  /// **'Di server'**
+  /// **'Versi server'**
   String get bejelujorDiffTheirs;
+
+  /// No description provided for @bejelujorDiffPickMineAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua dari HP'**
+  String get bejelujorDiffPickMineAll;
+
+  /// No description provided for @bejelujorDiffPickTheirsAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua dari server'**
+  String get bejelujorDiffPickTheirsAll;
+
+  /// Badge opsi yang aktif di sheet konflik.
+  ///
+  /// In id, this message translates to:
+  /// **'Dipilih'**
+  String get bejelujorDiffChosen;
 
   /// No description provided for @bejelujorDiffApply.
   ///
   /// In id, this message translates to:
-  /// **'Terapkan pilihan'**
+  /// **'Simpan pilihan'**
   String get bejelujorDiffApply;
+
+  /// Push sync gagal 400 VALIDATION_ERROR.
+  ///
+  /// In id, this message translates to:
+  /// **'Data yang dikirim tidak lolos validasi. Coba pilih ulang di layar konflik ya.'**
+  String get bejelujorSyncErrorValidation;
+
+  /// No description provided for @bejelujorSyncErrorRevConflict.
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah sedang diubah dari tempat lain. Tunggu sebentar lalu sinkronkan lagi ya.'**
+  String get bejelujorSyncErrorRevConflict;
+
+  /// No description provided for @bejelujorSyncErrorForbiddenRole.
+  ///
+  /// In id, this message translates to:
+  /// **'Akunmu cuma bisa lihat silsilah ini, tidak bisa mengedit.'**
+  String get bejelujorSyncErrorForbiddenRole;
+
+  /// No description provided for @bejelujorSyncFieldEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'(kosong)'**
+  String get bejelujorSyncFieldEmpty;
+
+  /// No description provided for @bejelujorSyncFieldTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul silsilah'**
+  String get bejelujorSyncFieldTitle;
+
+  /// No description provided for @bejelujorSyncFieldName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama tampilan'**
+  String get bejelujorSyncFieldName;
+
+  /// No description provided for @bejelujorSyncFieldGiven.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama depan'**
+  String get bejelujorSyncFieldGiven;
+
+  /// No description provided for @bejelujorSyncFieldSurname.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama belakang / marga'**
+  String get bejelujorSyncFieldSurname;
+
+  /// No description provided for @bejelujorSyncFieldPrefix.
+  ///
+  /// In id, this message translates to:
+  /// **'Gelar depan'**
+  String get bejelujorSyncFieldPrefix;
+
+  /// No description provided for @bejelujorSyncFieldSuffix.
+  ///
+  /// In id, this message translates to:
+  /// **'Gelar belakang'**
+  String get bejelujorSyncFieldSuffix;
+
+  /// No description provided for @bejelujorSyncFieldNickname.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan'**
+  String get bejelujorSyncFieldNickname;
+
+  /// No description provided for @bejelujorSyncFieldSex.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis kelamin'**
+  String get bejelujorSyncFieldSex;
+
+  /// No description provided for @bejelujorSyncFieldIsLiving.
+  ///
+  /// In id, this message translates to:
+  /// **'Masih hidup'**
+  String get bejelujorSyncFieldIsLiving;
+
+  /// No description provided for @bejelujorSyncFieldLivingYes.
+  ///
+  /// In id, this message translates to:
+  /// **'Ya'**
+  String get bejelujorSyncFieldLivingYes;
+
+  /// No description provided for @bejelujorSyncFieldLivingNo.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak / sudah wafat'**
+  String get bejelujorSyncFieldLivingNo;
+
+  /// No description provided for @bejelujorSyncFieldNotes.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan'**
+  String get bejelujorSyncFieldNotes;
+
+  /// No description provided for @bejelujorSyncFieldPartner1.
+  ///
+  /// In id, this message translates to:
+  /// **'Pasangan 1'**
+  String get bejelujorSyncFieldPartner1;
+
+  /// No description provided for @bejelujorSyncFieldPartner2.
+  ///
+  /// In id, this message translates to:
+  /// **'Pasangan 2'**
+  String get bejelujorSyncFieldPartner2;
+
+  /// No description provided for @bejelujorSyncFieldRelationStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status hubungan'**
+  String get bejelujorSyncFieldRelationStatus;
+
+  /// No description provided for @bejelujorSyncFieldMarriageKind.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis perkawinan'**
+  String get bejelujorSyncFieldMarriageKind;
+
+  /// No description provided for @bejelujorSyncFieldPedigree.
+  ///
+  /// In id, this message translates to:
+  /// **'Hubungan anak'**
+  String get bejelujorSyncFieldPedigree;
+
+  /// No description provided for @bejelujorSyncFieldSortOrder.
+  ///
+  /// In id, this message translates to:
+  /// **'Urutan'**
+  String get bejelujorSyncFieldSortOrder;
+
+  /// No description provided for @bejelujorSyncFieldPersonId.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang terkait'**
+  String get bejelujorSyncFieldPersonId;
+
+  /// No description provided for @bejelujorSyncFieldFamilyId.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarga terkait'**
+  String get bejelujorSyncFieldFamilyId;
+
+  /// No description provided for @bejelujorSyncFieldEventType.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis peristiwa'**
+  String get bejelujorSyncFieldEventType;
+
+  /// No description provided for @bejelujorSyncFieldDateText.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal (teks)'**
+  String get bejelujorSyncFieldDateText;
+
+  /// No description provided for @bejelujorSyncFieldDateKind.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis tanggal'**
+  String get bejelujorSyncFieldDateKind;
+
+  /// No description provided for @bejelujorSyncFieldDateFrom.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal awal'**
+  String get bejelujorSyncFieldDateFrom;
+
+  /// No description provided for @bejelujorSyncFieldDateTo.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal akhir'**
+  String get bejelujorSyncFieldDateTo;
+
+  /// No description provided for @bejelujorSyncFieldPlace.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempat'**
+  String get bejelujorSyncFieldPlace;
+
+  /// No description provided for @bejelujorSyncFieldValue.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai'**
+  String get bejelujorSyncFieldValue;
+
+  /// No description provided for @bejelujorSyncFieldGrantedBy.
+  ///
+  /// In id, this message translates to:
+  /// **'Diberikan oleh'**
+  String get bejelujorSyncFieldGrantedBy;
+
+  /// No description provided for @bejelujorSyncFieldNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan gelar'**
+  String get bejelujorSyncFieldNote;
+
+  /// No description provided for @bejelujorSyncFieldClanId.
+  ///
+  /// In id, this message translates to:
+  /// **'Marga'**
+  String get bejelujorSyncFieldClanId;
+
+  /// No description provided for @bejelujorSyncFieldAcquiredKind.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara memperoleh marga'**
+  String get bejelujorSyncFieldAcquiredKind;
 
   /// Menu orang: buka kandidat merge skor ≥ 70.
   ///
@@ -20707,11 +21109,17 @@ abstract class AppLocalizations {
   /// **'Cari nama atau alamat'**
   String get regionStatisticTableSearchHint;
 
-  /// Empty state tabel statistik saat filter lokal tanpa hasil
+  /// Empty state pencarian tabel statistik
   ///
   /// In id, this message translates to:
   /// **'Tidak ada baris yang cocok. Coba kata kunci lain ya.'**
   String get regionStatisticTableSearchEmpty;
+
+  /// Petunjuk scroll horizontal tabel statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Geser ke samping untuk lihat kolom lain'**
+  String get regionStatisticTableScrollHint;
 
   /// Chip tampilan grid tabel di detail statistik output_kind table
   ///
@@ -20724,6 +21132,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Daftar'**
   String get exploreStatistikTableLayoutCards;
+
+  /// Judul drawer kanan filter dimensi statistik (tahun, dll.)
+  ///
+  /// In id, this message translates to:
+  /// **'Filter'**
+  String get regionStatisticFilterDrawerTitle;
+
+  /// Semantics tombol filter di header detail statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Buka filter statistik'**
+  String get regionStatisticFilterDrawerSemantics;
+
+  /// Placeholder field pencarian di drawer filter statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Cari {label}'**
+  String regionStatisticFilterSearchHint(String label);
 
   /// Judul bottom sheet metadata satu baris tabel statistik
   ///
@@ -33500,6 +33926,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Bekesah baru'**
   String get notificationTypeBekesah;
+
+  /// Label jenis notifikasi inbox saat ada pengikut baru
+  ///
+  /// In id, this message translates to:
+  /// **'Pengikut baru'**
+  String get notificationTypeUserFollowed;
 }
 
 class _AppLocalizationsDelegate

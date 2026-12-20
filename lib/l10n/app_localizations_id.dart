@@ -6573,6 +6573,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileActivityFilterBekesah => 'Bekesah';
 
   @override
+  String get profileActivityFilterSosial => 'Sosial';
+
+  @override
   String get profileActivityFilterKamus => 'Kamus';
 
   @override
@@ -9357,6 +9360,91 @@ class AppLocalizationsId extends AppLocalizations {
   String get tujumanPlayAgain => 'Main lagi';
 
   @override
+  String get merangkaiTitle => 'Merangkai';
+
+  @override
+  String get merangkaiListSubtitle => 'Rangkai huruf hex, temukan kata Sambas';
+
+  @override
+  String get merangkaiTagline => 'Sambung hex, rangkai kata.';
+
+  @override
+  String get merangkaiModeFree => 'Bebas';
+
+  @override
+  String get merangkaiModeFreeSubtitle => 'Eksplorasi tanpa batas waktu';
+
+  @override
+  String get merangkaiModeChallenge => 'Tantangan';
+
+  @override
+  String get merangkaiModeChallengeSubtitle => '5 kata dalam 90 detik';
+
+  @override
+  String get merangkaiPlayTitleFree => 'Merangkai Bebas';
+
+  @override
+  String get merangkaiPlayTitleChallenge => 'Merangkai Tantangan';
+
+  @override
+  String merangkaiProgressChallenge(int found, int target) {
+    return '$found / $target kata';
+  }
+
+  @override
+  String merangkaiProgressFree(int count) {
+    return '$count kata';
+  }
+
+  @override
+  String get merangkaiPreviewEmpty => 'Tarik hex tetangga';
+
+  @override
+  String get merangkaiHowToCta => 'Cara main';
+
+  @override
+  String get merangkaiHowToTitle => 'Cara bermain Merangkai';
+
+  @override
+  String get merangkaiHowToStepDrag =>
+      'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).';
+
+  @override
+  String get merangkaiHowToStepMin =>
+      'Lepas jari untuk kirim. Minimal 3 huruf jadi satu kata.';
+
+  @override
+  String get merangkaiHowToStepDict =>
+      'Hanya kata di kamus Sambas yang dihitung.';
+
+  @override
+  String get merangkaiHowToStepChallenge =>
+      'Tantangan: temukan 5 kata sebelum waktu habis.';
+
+  @override
+  String get merangkaiToastNotInDict => 'Kata belum ada di kamus';
+
+  @override
+  String get merangkaiToastTooShort => 'Minimal 3 huruf ya';
+
+  @override
+  String get merangkaiToastAlreadyFound => 'Kata itu sudah kamu temukan';
+
+  @override
+  String merangkaiToastVariant(String lemma) {
+    return 'Kurang tepat, coba kata dasar $lemma';
+  }
+
+  @override
+  String get merangkaiWinTitle => 'Tantangan berhasil!';
+
+  @override
+  String get merangkaiLoseTitle => 'Waktu habis';
+
+  @override
+  String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';
+
+  @override
   String get permainanEmptyTitle => 'Belum ada permainan';
 
   @override
@@ -9933,14 +10021,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get exploreStatistikOpenPayloadLink => 'Buka tautan';
 
   @override
-  String get exploreStatistikOpenOrigin => 'Buka sumber asli';
+  String get exploreStatistikUrlSnippetTapHint =>
+      'Ketuk cuplikan untuk buka halaman penuh di app.';
+
+  @override
+  String get exploreStatistikOpenInApp => 'Buka di app';
+
+  @override
+  String get exploreStatistikOpenOrigin => 'Sumber data';
 
   @override
   String get exploreStatistikOriginSheetBody =>
       'Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.';
 
   @override
-  String get exploreStatistikOpenProviderSite => 'Buka situs penyedia';
+  String get exploreStatistikOpenProviderSite => 'Homepage';
 
   @override
   String get exploreStatistikPickerKecamatanTitle => 'Pilih kecamatan';
@@ -10392,27 +10487,148 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count perubahan bertabrakan dengan edit lain',
-      one: '1 perubahan bertabrakan dengan edit lain',
+      other: '$count bidang perlu kamu cek',
+      one: '1 bidang perlu kamu cek',
     );
     return '$_temp0';
   }
 
   @override
   String get bejelujorConflictBannerHint =>
-      'Ketuk untuk pilih field. Default tetap versi server menang.';
+      'Server sudah punya versi lebih baru. Ketuk untuk pilih mana yang dipakai.';
 
   @override
-  String get bejelujorConflictDiffTitle => 'Perubahan bertabrakan';
+  String get bejelujorConflictDiffTitle => 'Pilih versi data';
 
   @override
-  String get bejelujorDiffMine => 'Dari HP ini';
+  String get bejelujorConflictDiffIntro =>
+      'Per bidang di bawah, ketuk salah satu isi yang mau dipakai. Awalnya semua mengikuti server.';
 
   @override
-  String get bejelujorDiffTheirs => 'Di server';
+  String get bejelujorDiffMine => 'Yang kamu kirim';
 
   @override
-  String get bejelujorDiffApply => 'Terapkan pilihan';
+  String get bejelujorDiffTheirs => 'Versi server';
+
+  @override
+  String get bejelujorDiffPickMineAll => 'Semua dari HP';
+
+  @override
+  String get bejelujorDiffPickTheirsAll => 'Semua dari server';
+
+  @override
+  String get bejelujorDiffChosen => 'Dipilih';
+
+  @override
+  String get bejelujorDiffApply => 'Simpan pilihan';
+
+  @override
+  String get bejelujorSyncErrorValidation =>
+      'Data yang dikirim tidak lolos validasi. Coba pilih ulang di layar konflik ya.';
+
+  @override
+  String get bejelujorSyncErrorRevConflict =>
+      'Silsilah sedang diubah dari tempat lain. Tunggu sebentar lalu sinkronkan lagi ya.';
+
+  @override
+  String get bejelujorSyncErrorForbiddenRole =>
+      'Akunmu cuma bisa lihat silsilah ini, tidak bisa mengedit.';
+
+  @override
+  String get bejelujorSyncFieldEmpty => '(kosong)';
+
+  @override
+  String get bejelujorSyncFieldTitle => 'Judul silsilah';
+
+  @override
+  String get bejelujorSyncFieldName => 'Nama tampilan';
+
+  @override
+  String get bejelujorSyncFieldGiven => 'Nama depan';
+
+  @override
+  String get bejelujorSyncFieldSurname => 'Nama belakang / marga';
+
+  @override
+  String get bejelujorSyncFieldPrefix => 'Gelar depan';
+
+  @override
+  String get bejelujorSyncFieldSuffix => 'Gelar belakang';
+
+  @override
+  String get bejelujorSyncFieldNickname => 'Nama panggilan';
+
+  @override
+  String get bejelujorSyncFieldSex => 'Jenis kelamin';
+
+  @override
+  String get bejelujorSyncFieldIsLiving => 'Masih hidup';
+
+  @override
+  String get bejelujorSyncFieldLivingYes => 'Ya';
+
+  @override
+  String get bejelujorSyncFieldLivingNo => 'Tidak / sudah wafat';
+
+  @override
+  String get bejelujorSyncFieldNotes => 'Catatan';
+
+  @override
+  String get bejelujorSyncFieldPartner1 => 'Pasangan 1';
+
+  @override
+  String get bejelujorSyncFieldPartner2 => 'Pasangan 2';
+
+  @override
+  String get bejelujorSyncFieldRelationStatus => 'Status hubungan';
+
+  @override
+  String get bejelujorSyncFieldMarriageKind => 'Jenis perkawinan';
+
+  @override
+  String get bejelujorSyncFieldPedigree => 'Hubungan anak';
+
+  @override
+  String get bejelujorSyncFieldSortOrder => 'Urutan';
+
+  @override
+  String get bejelujorSyncFieldPersonId => 'Orang terkait';
+
+  @override
+  String get bejelujorSyncFieldFamilyId => 'Keluarga terkait';
+
+  @override
+  String get bejelujorSyncFieldEventType => 'Jenis peristiwa';
+
+  @override
+  String get bejelujorSyncFieldDateText => 'Tanggal (teks)';
+
+  @override
+  String get bejelujorSyncFieldDateKind => 'Jenis tanggal';
+
+  @override
+  String get bejelujorSyncFieldDateFrom => 'Tanggal awal';
+
+  @override
+  String get bejelujorSyncFieldDateTo => 'Tanggal akhir';
+
+  @override
+  String get bejelujorSyncFieldPlace => 'Tempat';
+
+  @override
+  String get bejelujorSyncFieldValue => 'Nilai';
+
+  @override
+  String get bejelujorSyncFieldGrantedBy => 'Diberikan oleh';
+
+  @override
+  String get bejelujorSyncFieldNote => 'Catatan gelar';
+
+  @override
+  String get bejelujorSyncFieldClanId => 'Marga';
+
+  @override
+  String get bejelujorSyncFieldAcquiredKind => 'Cara memperoleh marga';
 
   @override
   String get bejelujorMergeAction => 'Gabungkan duplikat';
@@ -11673,10 +11889,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Tidak ada baris yang cocok. Coba kata kunci lain ya.';
 
   @override
+  String get regionStatisticTableScrollHint =>
+      'Geser ke samping untuk lihat kolom lain';
+
+  @override
   String get exploreStatistikTableLayoutTable => 'Tabel';
 
   @override
   String get exploreStatistikTableLayoutCards => 'Daftar';
+
+  @override
+  String get regionStatisticFilterDrawerTitle => 'Filter';
+
+  @override
+  String get regionStatisticFilterDrawerSemantics => 'Buka filter statistik';
+
+  @override
+  String regionStatisticFilterSearchHint(String label) {
+    return 'Cari $label';
+  }
 
   @override
   String get exploreStatistikTableRowDetailTitle => 'Detail baris';
@@ -19141,6 +19372,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notificationTypeBekesah => 'Bekesah baru';
+
+  @override
+  String get notificationTypeUserFollowed => 'Pengikut baru';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -25627,6 +25861,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get profileActivityFilterBekesah => 'Bekesah';
 
   @override
+  String get profileActivityFilterSosial => 'Sosial';
+
+  @override
   String get profileActivityFilterKamus => 'Kamus';
 
   @override
@@ -28411,6 +28648,91 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get tujumanPlayAgain => 'Main lagi';
 
   @override
+  String get merangkaiTitle => 'Merangkai';
+
+  @override
+  String get merangkaiListSubtitle => 'Rangkai huruf hex, temukan kata Sambas';
+
+  @override
+  String get merangkaiTagline => 'Sambung hex, rangkai kata.';
+
+  @override
+  String get merangkaiModeFree => 'Bebas';
+
+  @override
+  String get merangkaiModeFreeSubtitle => 'Eksplorasi tanpa batas waktu';
+
+  @override
+  String get merangkaiModeChallenge => 'Tantangan';
+
+  @override
+  String get merangkaiModeChallengeSubtitle => '5 kata dalam 90 detik';
+
+  @override
+  String get merangkaiPlayTitleFree => 'Merangkai Bebas';
+
+  @override
+  String get merangkaiPlayTitleChallenge => 'Merangkai Tantangan';
+
+  @override
+  String merangkaiProgressChallenge(int found, int target) {
+    return '$found / $target kata';
+  }
+
+  @override
+  String merangkaiProgressFree(int count) {
+    return '$count kata';
+  }
+
+  @override
+  String get merangkaiPreviewEmpty => 'Tarik hex tetangga';
+
+  @override
+  String get merangkaiHowToCta => 'Cara main';
+
+  @override
+  String get merangkaiHowToTitle => 'Cara bermain Merangkai';
+
+  @override
+  String get merangkaiHowToStepDrag =>
+      'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).';
+
+  @override
+  String get merangkaiHowToStepMin =>
+      'Lepas jari untuk kirim. Minimal 3 huruf jadi satu kata.';
+
+  @override
+  String get merangkaiHowToStepDict =>
+      'Hanya kata di kamus Sambas yang dihitung.';
+
+  @override
+  String get merangkaiHowToStepChallenge =>
+      'Tantangan: temukan 5 kata sebelum waktu habis.';
+
+  @override
+  String get merangkaiToastNotInDict => 'Kata belum ada di kamus';
+
+  @override
+  String get merangkaiToastTooShort => 'Minimal 3 huruf ya';
+
+  @override
+  String get merangkaiToastAlreadyFound => 'Kata itu sudah kamu temukan';
+
+  @override
+  String merangkaiToastVariant(String lemma) {
+    return 'Kurang tepat, coba kata dasar $lemma';
+  }
+
+  @override
+  String get merangkaiWinTitle => 'Tantangan berhasil!';
+
+  @override
+  String get merangkaiLoseTitle => 'Waktu habis';
+
+  @override
+  String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';
+
+  @override
   String get permainanEmptyTitle => 'Belum ada permainan';
 
   @override
@@ -28987,14 +29309,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get exploreStatistikOpenPayloadLink => 'Buka tautan';
 
   @override
-  String get exploreStatistikOpenOrigin => 'Buka sumber asli';
+  String get exploreStatistikUrlSnippetTapHint =>
+      'Ketuk cuplikan untuk buka halaman penuh di app.';
+
+  @override
+  String get exploreStatistikOpenInApp => 'Buka di app';
+
+  @override
+  String get exploreStatistikOpenOrigin => 'Sumber data';
 
   @override
   String get exploreStatistikOriginSheetBody =>
       'Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.';
 
   @override
-  String get exploreStatistikOpenProviderSite => 'Buka situs penyedia';
+  String get exploreStatistikOpenProviderSite => 'Homepage';
 
   @override
   String get exploreStatistikPickerKecamatanTitle => 'Pilih kecamatan';
@@ -29446,27 +29775,148 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count perubahan bertabrakan dengan edit lain',
-      one: '1 perubahan bertabrakan dengan edit lain',
+      other: '$count bidang perlu kamu cek',
+      one: '1 bidang perlu kamu cek',
     );
     return '$_temp0';
   }
 
   @override
   String get bejelujorConflictBannerHint =>
-      'Ketuk untuk pilih field. Default tetap versi server menang.';
+      'Server sudah punya versi lebih baru. Ketuk untuk pilih mana yang dipakai.';
 
   @override
-  String get bejelujorConflictDiffTitle => 'Perubahan bertabrakan';
+  String get bejelujorConflictDiffTitle => 'Pilih versi data';
 
   @override
-  String get bejelujorDiffMine => 'Dari HP ini';
+  String get bejelujorConflictDiffIntro =>
+      'Per bidang di bawah, ketuk salah satu isi yang mau dipakai. Awalnya semua mengikuti server.';
 
   @override
-  String get bejelujorDiffTheirs => 'Di server';
+  String get bejelujorDiffMine => 'Yang kamu kirim';
 
   @override
-  String get bejelujorDiffApply => 'Terapkan pilihan';
+  String get bejelujorDiffTheirs => 'Versi server';
+
+  @override
+  String get bejelujorDiffPickMineAll => 'Semua dari HP';
+
+  @override
+  String get bejelujorDiffPickTheirsAll => 'Semua dari server';
+
+  @override
+  String get bejelujorDiffChosen => 'Dipilih';
+
+  @override
+  String get bejelujorDiffApply => 'Simpan pilihan';
+
+  @override
+  String get bejelujorSyncErrorValidation =>
+      'Data yang dikirim tidak lolos validasi. Coba pilih ulang di layar konflik ya.';
+
+  @override
+  String get bejelujorSyncErrorRevConflict =>
+      'Silsilah sedang diubah dari tempat lain. Tunggu sebentar lalu sinkronkan lagi ya.';
+
+  @override
+  String get bejelujorSyncErrorForbiddenRole =>
+      'Akunmu cuma bisa lihat silsilah ini, tidak bisa mengedit.';
+
+  @override
+  String get bejelujorSyncFieldEmpty => '(kosong)';
+
+  @override
+  String get bejelujorSyncFieldTitle => 'Judul silsilah';
+
+  @override
+  String get bejelujorSyncFieldName => 'Nama tampilan';
+
+  @override
+  String get bejelujorSyncFieldGiven => 'Nama depan';
+
+  @override
+  String get bejelujorSyncFieldSurname => 'Nama belakang / marga';
+
+  @override
+  String get bejelujorSyncFieldPrefix => 'Gelar depan';
+
+  @override
+  String get bejelujorSyncFieldSuffix => 'Gelar belakang';
+
+  @override
+  String get bejelujorSyncFieldNickname => 'Nama panggilan';
+
+  @override
+  String get bejelujorSyncFieldSex => 'Jenis kelamin';
+
+  @override
+  String get bejelujorSyncFieldIsLiving => 'Masih hidup';
+
+  @override
+  String get bejelujorSyncFieldLivingYes => 'Ya';
+
+  @override
+  String get bejelujorSyncFieldLivingNo => 'Tidak / sudah wafat';
+
+  @override
+  String get bejelujorSyncFieldNotes => 'Catatan';
+
+  @override
+  String get bejelujorSyncFieldPartner1 => 'Pasangan 1';
+
+  @override
+  String get bejelujorSyncFieldPartner2 => 'Pasangan 2';
+
+  @override
+  String get bejelujorSyncFieldRelationStatus => 'Status hubungan';
+
+  @override
+  String get bejelujorSyncFieldMarriageKind => 'Jenis perkawinan';
+
+  @override
+  String get bejelujorSyncFieldPedigree => 'Hubungan anak';
+
+  @override
+  String get bejelujorSyncFieldSortOrder => 'Urutan';
+
+  @override
+  String get bejelujorSyncFieldPersonId => 'Orang terkait';
+
+  @override
+  String get bejelujorSyncFieldFamilyId => 'Keluarga terkait';
+
+  @override
+  String get bejelujorSyncFieldEventType => 'Jenis peristiwa';
+
+  @override
+  String get bejelujorSyncFieldDateText => 'Tanggal (teks)';
+
+  @override
+  String get bejelujorSyncFieldDateKind => 'Jenis tanggal';
+
+  @override
+  String get bejelujorSyncFieldDateFrom => 'Tanggal awal';
+
+  @override
+  String get bejelujorSyncFieldDateTo => 'Tanggal akhir';
+
+  @override
+  String get bejelujorSyncFieldPlace => 'Tempat';
+
+  @override
+  String get bejelujorSyncFieldValue => 'Nilai';
+
+  @override
+  String get bejelujorSyncFieldGrantedBy => 'Diberikan oleh';
+
+  @override
+  String get bejelujorSyncFieldNote => 'Catatan gelar';
+
+  @override
+  String get bejelujorSyncFieldClanId => 'Marga';
+
+  @override
+  String get bejelujorSyncFieldAcquiredKind => 'Cara memperoleh marga';
 
   @override
   String get bejelujorMergeAction => 'Gabungkan duplikat';
@@ -30727,10 +31177,25 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tidak ada baris yang cocok. Coba kata kunci lain ya.';
 
   @override
+  String get regionStatisticTableScrollHint =>
+      'Geser ke samping untuk lihat kolom lain';
+
+  @override
   String get exploreStatistikTableLayoutTable => 'Tabel';
 
   @override
   String get exploreStatistikTableLayoutCards => 'Daftar';
+
+  @override
+  String get regionStatisticFilterDrawerTitle => 'Filter';
+
+  @override
+  String get regionStatisticFilterDrawerSemantics => 'Buka filter statistik';
+
+  @override
+  String regionStatisticFilterSearchHint(String label) {
+    return 'Cari $label';
+  }
 
   @override
   String get exploreStatistikTableRowDetailTitle => 'Detail baris';
@@ -38195,4 +38660,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get notificationTypeBekesah => 'Bekesah baru';
+
+  @override
+  String get notificationTypeUserFollowed => 'Pengikut baru';
 }

@@ -3004,6 +3004,7 @@
   "feedGuideBarrier": "Panduan kontribusi",
   "profileActivityFilterAll": "Semua",
   "profileActivityFilterBekesah": "Bekesah",
+  "profileActivityFilterSosial": "Sosial",
   "profileActivityFilterKamus": "Kamus",
   "profileActivityFilterExplore": "Eksplorasi",
   "profileExploreSubtypeAll": "Semua eksplorasi",
@@ -4484,6 +4485,116 @@
   "@tujumanPlayAgain": {
     "description": "Tombol puzzle latihan baru"
   },
+  "merangkaiTitle": "Merangkai",
+  "@merangkaiTitle": {
+    "description": "Nama game hex rangkai kata di hub Permainan"
+  },
+  "merangkaiListSubtitle": "Rangkai huruf hex, temukan kata Sambas",
+  "@merangkaiListSubtitle": {
+    "description": "Subtitle baris Merangkai di daftar permainan"
+  },
+  "merangkaiTagline": "Sambung hex, rangkai kata.",
+  "@merangkaiTagline": {
+    "description": "Tagline layar pilih mode Merangkai"
+  },
+  "merangkaiModeFree": "Bebas",
+  "@merangkaiModeFree": {
+    "description": "Mode Merangkai tanpa timer"
+  },
+  "merangkaiModeFreeSubtitle": "Eksplorasi tanpa batas waktu",
+  "@merangkaiModeFreeSubtitle": {
+    "description": "Subjudul mode bebas Merangkai"
+  },
+  "merangkaiModeChallenge": "Tantangan",
+  "@merangkaiModeChallenge": {
+    "description": "Mode Merangkai dengan timer"
+  },
+  "merangkaiModeChallengeSubtitle": "5 kata dalam 90 detik",
+  "@merangkaiModeChallengeSubtitle": {
+    "description": "Subjudul mode tantangan Merangkai"
+  },
+  "merangkaiPlayTitleFree": "Merangkai Bebas",
+  "@merangkaiPlayTitleFree": {
+    "description": "Judul header mode bebas"
+  },
+  "merangkaiPlayTitleChallenge": "Merangkai Tantangan",
+  "@merangkaiPlayTitleChallenge": {
+    "description": "Judul header mode tantangan"
+  },
+  "merangkaiProgressChallenge": "{found} / {target} kata",
+  "@merangkaiProgressChallenge": {
+    "description": "Progress kata tantangan",
+    "placeholders": {
+      "found": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "merangkaiProgressFree": "{count} kata",
+  "@merangkaiProgressFree": {
+    "description": "Jumlah kata ketemu mode bebas",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "merangkaiPreviewEmpty": "Tarik hex tetangga",
+  "@merangkaiPreviewEmpty": {
+    "description": "Preview rantai kosong"
+  },
+  "merangkaiHowToCta": "Cara main",
+  "@merangkaiHowToCta": {
+    "description": "Tombol buka sheet cara main Merangkai"
+  },
+  "merangkaiHowToTitle": "Cara bermain Merangkai",
+  "@merangkaiHowToTitle": {
+    "description": "Judul sheet cara main"
+  },
+  "merangkaiHowToStepDrag": "Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).",
+  "@merangkaiHowToStepDrag": {
+    "description": "Langkah drag hex"
+  },
+  "merangkaiHowToStepMin": "Lepas jari untuk kirim. Minimal 3 huruf jadi satu kata.",
+  "@merangkaiHowToStepMin": {
+    "description": "Langkah minimal panjang"
+  },
+  "merangkaiHowToStepDict": "Hanya kata di kamus Sambas yang dihitung.",
+  "@merangkaiHowToStepDict": {
+    "description": "Langkah kamus"
+  },
+  "merangkaiHowToStepChallenge": "Tantangan: temukan 5 kata sebelum waktu habis.",
+  "@merangkaiHowToStepChallenge": {
+    "description": "Langkah mode tantangan"
+  },
+  "merangkaiToastNotInDict": "Kata belum ada di kamus",
+  "@merangkaiToastNotInDict": {
+    "description": "Toast rantai bukan lemma"
+  },
+  "merangkaiToastTooShort": "Minimal 3 huruf ya",
+  "@merangkaiToastTooShort": {
+    "description": "Toast rantai terlalu pendek"
+  },
+  "merangkaiToastAlreadyFound": "Kata itu sudah kamu temukan",
+  "@merangkaiToastAlreadyFound": {
+    "description": "Toast duplikat sesi"
+  },
+  "merangkaiToastVariant": "Kurang tepat, coba kata dasar {lemma}",
+  "@merangkaiToastVariant": {
+    "description": "Toast varian lemma",
+    "placeholders": {
+      "lemma": { "type": "String" }
+    }
+  },
+  "merangkaiWinTitle": "Tantangan berhasil!",
+  "@merangkaiWinTitle": {
+    "description": "Judul menang tantangan"
+  },
+  "merangkaiLoseTitle": "Waktu habis",
+  "@merangkaiLoseTitle": {
+    "description": "Judul kalah tantangan"
+  },
+  "merangkaiLoadFailed": "Gagal memuat permainan. Coba lagi ya.",
+  "@merangkaiLoadFailed": {
+    "description": "Error mulai/restore sesi"
+  },
   "permainanEmptyTitle": "Belum ada permainan",
   "@permainanEmptyTitle": {
     "description": "Judul empty state hub Permainan"
@@ -4732,9 +4843,11 @@
   "exploreStatistikScopeDesa": "Desa",
   "exploreStatistikScopeSemua": "Semua",
   "exploreStatistikOpenPayloadLink": "Buka tautan",
-  "exploreStatistikOpenOrigin": "Buka sumber asli",
+  "exploreStatistikUrlSnippetTapHint": "Ketuk cuplikan untuk buka halaman penuh di app.",
+  "exploreStatistikOpenInApp": "Buka di app",
+  "exploreStatistikOpenOrigin": "Sumber data",
   "exploreStatistikOriginSheetBody": "Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.",
-  "exploreStatistikOpenProviderSite": "Buka situs penyedia",
+  "exploreStatistikOpenProviderSite": "Homepage",
   "exploreStatistikPickerKecamatanTitle": "Pilih kecamatan",
   "exploreStatistikPickerDesaTitle": "Pilih desa",
   "exploreStatistikPickerSearchHint": "Cari nama wilayah",
@@ -4964,7 +5077,7 @@
   "bejelujorHistoryRestoreConfirm": "Kembalikan",
   "bejelujorHistoryRestoreDone": "Versi sebelumnya dikembalikan.",
   "bejelujorHistoryRestoreFailed": "Gagal mengembalikan versi. Coba lagi.",
-  "bejelujorConflictBanner": "{count, plural, =1{1 perubahan bertabrakan dengan edit lain} other{{count} perubahan bertabrakan dengan edit lain}}",
+  "bejelujorConflictBanner": "{count, plural, =1{1 bidang perlu kamu cek} other{{count} bidang perlu kamu cek}}",
   "@bejelujorConflictBanner": {
     "description": "Banner konflik LWW setelah push.",
     "placeholders": {
@@ -4973,11 +5086,59 @@
       }
     }
   },
-  "bejelujorConflictBannerHint": "Ketuk untuk pilih field. Default tetap versi server menang.",
-  "bejelujorConflictDiffTitle": "Perubahan bertabrakan",
-  "bejelujorDiffMine": "Dari HP ini",
-  "bejelujorDiffTheirs": "Di server",
-  "bejelujorDiffApply": "Terapkan pilihan",
+  "bejelujorConflictBannerHint": "Server sudah punya versi lebih baru. Ketuk untuk pilih mana yang dipakai.",
+  "bejelujorConflictDiffTitle": "Pilih versi data",
+  "bejelujorConflictDiffIntro": "Per bidang di bawah, ketuk salah satu isi yang mau dipakai. Awalnya semua mengikuti server.",
+  "@bejelujorConflictDiffIntro": {
+    "description": "Petunjuk sheet konflik sync Bejelujor."
+  },
+  "bejelujorDiffMine": "Yang kamu kirim",
+  "bejelujorDiffTheirs": "Versi server",
+  "bejelujorDiffPickMineAll": "Semua dari HP",
+  "bejelujorDiffPickTheirsAll": "Semua dari server",
+  "bejelujorDiffChosen": "Dipilih",
+  "@bejelujorDiffChosen": {
+    "description": "Badge opsi yang aktif di sheet konflik."
+  },
+  "bejelujorDiffApply": "Simpan pilihan",
+  "bejelujorSyncErrorValidation": "Data yang dikirim tidak lolos validasi. Coba pilih ulang di layar konflik ya.",
+  "@bejelujorSyncErrorValidation": {
+    "description": "Push sync gagal 400 VALIDATION_ERROR."
+  },
+  "bejelujorSyncErrorRevConflict": "Silsilah sedang diubah dari tempat lain. Tunggu sebentar lalu sinkronkan lagi ya.",
+  "bejelujorSyncErrorForbiddenRole": "Akunmu cuma bisa lihat silsilah ini, tidak bisa mengedit.",
+  "bejelujorSyncFieldEmpty": "(kosong)",
+  "bejelujorSyncFieldTitle": "Judul silsilah",
+  "bejelujorSyncFieldName": "Nama tampilan",
+  "bejelujorSyncFieldGiven": "Nama depan",
+  "bejelujorSyncFieldSurname": "Nama belakang / marga",
+  "bejelujorSyncFieldPrefix": "Gelar depan",
+  "bejelujorSyncFieldSuffix": "Gelar belakang",
+  "bejelujorSyncFieldNickname": "Nama panggilan",
+  "bejelujorSyncFieldSex": "Jenis kelamin",
+  "bejelujorSyncFieldIsLiving": "Masih hidup",
+  "bejelujorSyncFieldLivingYes": "Ya",
+  "bejelujorSyncFieldLivingNo": "Tidak / sudah wafat",
+  "bejelujorSyncFieldNotes": "Catatan",
+  "bejelujorSyncFieldPartner1": "Pasangan 1",
+  "bejelujorSyncFieldPartner2": "Pasangan 2",
+  "bejelujorSyncFieldRelationStatus": "Status hubungan",
+  "bejelujorSyncFieldMarriageKind": "Jenis perkawinan",
+  "bejelujorSyncFieldPedigree": "Hubungan anak",
+  "bejelujorSyncFieldSortOrder": "Urutan",
+  "bejelujorSyncFieldPersonId": "Orang terkait",
+  "bejelujorSyncFieldFamilyId": "Keluarga terkait",
+  "bejelujorSyncFieldEventType": "Jenis peristiwa",
+  "bejelujorSyncFieldDateText": "Tanggal (teks)",
+  "bejelujorSyncFieldDateKind": "Jenis tanggal",
+  "bejelujorSyncFieldDateFrom": "Tanggal awal",
+  "bejelujorSyncFieldDateTo": "Tanggal akhir",
+  "bejelujorSyncFieldPlace": "Tempat",
+  "bejelujorSyncFieldValue": "Nilai",
+  "bejelujorSyncFieldGrantedBy": "Diberikan oleh",
+  "bejelujorSyncFieldNote": "Catatan gelar",
+  "bejelujorSyncFieldClanId": "Marga",
+  "bejelujorSyncFieldAcquiredKind": "Cara memperoleh marga",
   "bejelujorMergeAction": "Gabungkan duplikat",
   "@bejelujorMergeAction": {
     "description": "Menu orang: buka kandidat merge skor ≥ 70."
@@ -5604,8 +5765,20 @@
   "regionStatisticSearchEmpty": "Tidak ada statistik yang cocok. Coba kata kunci lain ya.",
   "regionStatisticTableSearchHint": "Cari nama atau alamat",
   "regionStatisticTableSearchEmpty": "Tidak ada baris yang cocok. Coba kata kunci lain ya.",
+  "regionStatisticTableScrollHint": "Geser ke samping untuk lihat kolom lain",
   "exploreStatistikTableLayoutTable": "Tabel",
   "exploreStatistikTableLayoutCards": "Daftar",
+  "regionStatisticFilterDrawerTitle": "Filter",
+  "regionStatisticFilterDrawerSemantics": "Buka filter statistik",
+  "regionStatisticFilterSearchHint": "Cari {label}",
+  "@regionStatisticFilterSearchHint": {
+    "description": "Placeholder field pencarian di drawer filter statistik",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "exploreStatistikTableRowDetailTitle": "Detail baris",
   "regionStatisticLoadError": "Statistik gagal dimuat. Coba buka lagi nanti ya.",
   "regionStatisticLoadErrorTitle": "Gagal memuat statistik",
@@ -10782,5 +10955,6 @@
   "bekesahAlreadyReposted": "Kamu sudah membagikan ulang Bekesah ini.",
   "bekesahIsRepost": "Membagikan ulang",
   "bekesahOpenOriginal": "Lihat Bekesah asli",
-  "notificationTypeBekesah": "Bekesah baru"
+  "notificationTypeBekesah": "Bekesah baru",
+  "notificationTypeUserFollowed": "Pengikut baru"
 }

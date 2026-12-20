@@ -72,11 +72,16 @@ abstract final class AnalyticsEvents {
   /// Ganti chip scope di hub (kabupaten / kecamatan / desa).
   static const exploreStatistikScopeSelect = 'explore_statistik_scope_select';
 
+  static const exploreStatistikCategoryTap = 'explore_statistik_category_tap';
+
   /// Tap CTA buka data asli (origin_url) di detail statistik.
   static const exploreStatistikOriginTap = 'explore_statistik_origin_tap';
 
   /// Filter lokal di tabel output_kind table (setelah debounce; tanpa teks query).
   static const exploreStatistikTableSearch = 'explore_statistik_table_search';
+
+  /// Ganti dimensi filter enum (drawer) di detail statistik.
+  static const exploreStatistikFilterApply = 'explore_statistik_filter_apply';
 
   /// Ganti tampilan tabel vs kartu di detail output_kind table.
   static const exploreStatistikTableLayout = 'explore_statistik_table_layout';
@@ -190,6 +195,13 @@ abstract final class AnalyticsEvents {
   static const tujumanShareDetailOpen = 'tujuman_share_detail_open';
   static const tujumanClueOpen = 'tujuman_clue_open';
   static const tujumanHowToOpen = 'tujuman_howto_open';
+
+  static const merangkaiOpen = 'merangkai_open';
+  static const merangkaiWordFound = 'merangkai_word_found';
+  static const merangkaiChallengeWin = 'merangkai_challenge_win';
+  static const merangkaiChallengeLose = 'merangkai_challenge_lose';
+  static const merangkaiHowtoOpen = 'merangkai_howto_open';
+  static const merangkaiNotInDict = 'merangkai_not_in_dict';
 
   static const pantunDelete = 'pantun_delete';
 
@@ -546,6 +558,13 @@ class AnalyticsService {
     params: {'geo_scope': geoScope},
   );
 
+  Future<void> logExploreStatistikCategoryTap({
+    required String categorySlug,
+  }) => log(
+    AnalyticsEvents.exploreStatistikCategoryTap,
+    params: {'category_slug': categorySlug},
+  );
+
   Future<void> logExploreStatistikOriginTap({required String slug}) => log(
     AnalyticsEvents.exploreStatistikOriginTap,
     params: {'slug': slug},
@@ -561,6 +580,19 @@ class AnalyticsService {
       'slug': slug,
       'result_count': resultCount,
       'query_length': queryLength,
+    },
+  );
+
+  Future<void> logExploreStatistikFilterApply({
+    required String slug,
+    required String field,
+    required int valueLength,
+  }) => log(
+    AnalyticsEvents.exploreStatistikFilterApply,
+    params: {
+      'slug': slug,
+      'field': field,
+      'value_length': valueLength,
     },
   );
 
@@ -1110,6 +1142,24 @@ class AnalyticsService {
   Future<void> logPantunFeedOpen() => log(AnalyticsEvents.pantunFeedOpen);
 
   Future<void> logPermainanListOpen() => log(AnalyticsEvents.permainanListOpen);
+
+  Future<void> logMerangkaiOpen({required String mode}) =>
+      log(AnalyticsEvents.merangkaiOpen, params: {'mode': mode});
+
+  Future<void> logMerangkaiWordFound({required int length}) =>
+      log(AnalyticsEvents.merangkaiWordFound, params: {'length': length});
+
+  Future<void> logMerangkaiChallengeWin() =>
+      log(AnalyticsEvents.merangkaiChallengeWin);
+
+  Future<void> logMerangkaiChallengeLose() =>
+      log(AnalyticsEvents.merangkaiChallengeLose);
+
+  Future<void> logMerangkaiHowtoOpen() =>
+      log(AnalyticsEvents.merangkaiHowtoOpen);
+
+  Future<void> logMerangkaiNotInDict({required int length}) =>
+      log(AnalyticsEvents.merangkaiNotInDict, params: {'length': length});
 
   Future<void> logPlaceListOpen() => log(AnalyticsEvents.placeListOpen);
 
