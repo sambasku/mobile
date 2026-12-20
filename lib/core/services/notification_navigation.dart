@@ -20,6 +20,7 @@ import '../../features/tujuman/tujuman_router.dart';
 import '../../features/usaha/usaha_router.dart';
 import '../../features/baleho/baleho_router.dart';
 import '../../features/bejelujor/bejelujor_router.dart';
+import '../../features/user_profile/user_profile_router.dart';
 import '../../features/review/review_router.dart';
 import '../../features/verifier_application/verifier_application_router.dart';
 import '../../shared/utils/error_bottom_sheet.dart';
@@ -27,11 +28,14 @@ import '../router/app_router.dart';
 import '../i18n/l10n.dart';
 
 /// Map payload FCM / AwesomeNotifications / inbox tile → rute atau URL eksternal.
+///
+/// `router` untuk test (inject router dummy); default router app.
 Future<void> navigateFromNotificationPayload(
   Map<String, String?> data, {
   BuildContext? context,
+  GoRouter? router,
 }) async {
-  final router = AppRouter.router;
+  final target = router ?? AppRouter.router;
   final type = data['type']?.trim() ?? '';
   final actionKind =
       data['action_kind']?.trim() ?? data['deep_link_kind']?.trim();
@@ -41,19 +45,19 @@ Future<void> navigateFromNotificationPayload(
       data['url']?.trim();
 
   if (actionKind == 'url' && actionValue != null && actionValue.isNotEmpty) {
-    await _openNotificationUrl(context, actionValue);
+    await _openNotificationUrl(context, actionValue, target);
     return;
   }
 
   if (actionKind == 'word' && actionValue != null && actionValue.isNotEmpty) {
-    _go(router, '/words/$actionValue?focus=activity');
+    _go(target, '/words/$actionValue?focus=activity');
     return;
   }
 
   if (actionKind == 'article' &&
       actionValue != null &&
       actionValue.isNotEmpty) {
-    _go(router, EncyclopediaRouter.detailPath(actionValue));
+    _go(target, EncyclopediaRouter.detailPath(actionValue));
     return;
   }
 
@@ -61,36 +65,36 @@ Future<void> navigateFromNotificationPayload(
       actionValue != null &&
       actionValue.isNotEmpty) {
     _go(
-      router,
+      target,
       MyContributionsRouter.detailPath(kind: actionKind!, id: actionValue),
     );
     return;
   }
   if (actionKind == 'place_contribution' ||
       type.startsWith('place_contribution')) {
-    _go(router, ExploreRouter.placeProposals.path);
+    _go(target, ExploreRouter.placeProposals.path);
     return;
   }
 
   if (actionKind == 'event_contribution' ||
       type.startsWith('event_contribution')) {
-    _go(router, EventRouter.proposals.path);
+    _go(target, EventRouter.proposals.path);
     return;
   }
 
   if (actionKind == 'usaha_contribution' ||
       type.startsWith('usaha_contribution')) {
-    _go(router, UsahaRouter.proposals.path);
+    _go(target, UsahaRouter.proposals.path);
     return;
   }
 
   if (actionKind == 'usaha_claim' || type.startsWith('usaha_claim')) {
-    _go(router, UsahaRouter.saya.path);
+    _go(target, UsahaRouter.saya.path);
     return;
   }
 
   if (actionKind == 'baleho_placement' || type.startsWith('baleho_placement')) {
-    _go(router, BalehoRouter.history.path);
+    _go(target, BalehoRouter.history.path);
     return;
   }
 
@@ -98,54 +102,67 @@ Future<void> navigateFromNotificationPayload(
     if (actionValue != null &&
         actionValue.isNotEmpty &&
         actionValue.startsWith('/bejelujor/')) {
-      _go(router, actionValue);
+      _go(target, actionValue);
       return;
     }
-    _go(router, BejelujorRouter.hub.path);
+    _go(target, BejelujorRouter.hub.path);
     return;
   }
 
   if (actionKind == 'usaha' && actionValue != null && actionValue.isNotEmpty) {
-    _go(router, UsahaRouter.detailPath(actionValue));
+    _go(target, UsahaRouter.detailPath(actionValue));
     return;
   }
 
   // Komentar foto (#387): action_value = `<kind>:<hostKey>:<photoRef>` -> buka halaman host.
   if (actionKind == 'photo' && actionValue != null && actionValue.isNotEmpty) {
     final path = _photoHostPath(actionValue);
-    _go(router, path ?? NotificationRouter.list.path);
+    _go(target, path ?? NotificationRouter.list.path);
     return;
   }
 
   if (actionKind == 'pantun' && actionValue != null && actionValue.isNotEmpty) {
-    _go(router, EntertainmentRouter.pantunDetailPath(actionValue));
+    _go(target, EntertainmentRouter.pantunDetailPath(actionValue));
     return;
   }
 
   if ((actionKind == 'jinye' || type == 'jinye_mention') &&
       actionValue != null &&
       actionValue.isNotEmpty) {
-    _go(router, JinyeRouter.detailPath(actionValue));
+    _go(target, JinyeRouter.detailPath(actionValue));
     return;
   }
 
   if ((actionKind == 'bekesah' || type == 'bekesah_created') &&
       actionValue != null &&
       actionValue.isNotEmpty) {
-    _go(router, BekesahRouter.detailPath(actionValue));
+    _go(target, BekesahRouter.detailPath(actionValue));
+    return;
+  }
+
+  if ((actionKind == 'user' || type == 'user_followed') &&
+      actionValue != null &&
+      actionValue.isNotEmpty) {
+    _go(
+      target,
+      UserProfileRouter.profile.path.replaceFirst(
+        ':username',
+        Uri.encodeComponent(actionValue),
+      ),
+    );
     return;
   }
 
   if ((actionKind == 'welcome' || type == 'welcome_comment') &&
       actionValue != null &&
       actionValue.isNotEmpty) {
-    _go(router, ActivityRouter.welcomeDetailPath(actionValue));
+    _go(target, ActivityRouter.welcomeDetailPath(actionValue));
     return;
   }
 
   // Mention di chat (#360): buka ruang chat.
   if (actionKind == 'chat' || type == 'chat_mention') {
-    _go(router, DiscussionRouter.chat.path);
+    _go(target, DiscussionRouter.chat.path);
     return;
   }
 
@@ -153,9 +170,9 @@ Future<void> navigateFromNotificationPayload(
       actionValue != null &&
       actionValue.isNotEmpty) {
     if (type == 'discussion_pending_review') {
-      _go(router, ReviewRouter.discussionDetailPath(actionValue));
+      _go(target, ReviewRouter.discussionDetailPath(actionValue));
     } else {
-      _go(router, DiscussionRouter.detailPath(actionValue));
+      _go(target, DiscussionRouter.detailPath(actionValue));
     }
     return;
   }
@@ -167,14 +184,14 @@ Future<void> navigateFromNotificationPayload(
     if (deepLinkKind == 'word' &&
         deepLinkValue != null &&
         deepLinkValue.isNotEmpty) {
-      _go(router, '/words/$deepLinkValue?focus=activity');
+      _go(target, '/words/$deepLinkValue?focus=activity');
       return;
     }
     if ((deepLinkKind == 'contribution' || deepLinkKind == 'suggestion') &&
         deepLinkValue != null &&
         deepLinkValue.isNotEmpty) {
       _go(
-        router,
+        target,
         MyContributionsRouter.detailPath(
           kind: deepLinkKind!,
           id: deepLinkValue,
@@ -185,10 +202,10 @@ Future<void> navigateFromNotificationPayload(
     if (deepLinkKind == 'url' &&
         deepLinkValue != null &&
         deepLinkValue.isNotEmpty) {
-      await _openNotificationUrl(context, deepLinkValue);
+      await _openNotificationUrl(context, deepLinkValue, target);
       return;
     }
-    _go(router, NotificationRouter.list.path);
+    _go(target, NotificationRouter.list.path);
     return;
   }
 
@@ -199,7 +216,7 @@ Future<void> navigateFromNotificationPayload(
       data['application_id']?.trim();
 
   if (targetKind == 'word' && targetId != null && targetId.isNotEmpty) {
-    _go(router, '/words/$targetId?focus=activity');
+    _go(target, '/words/$targetId?focus=activity');
     return;
   }
 
@@ -209,16 +226,16 @@ Future<void> navigateFromNotificationPayload(
     // Prefer slug dari action_value; fallback target_id bila payload lama.
     final slug = data['action_value']?.trim();
     if (slug != null && slug.isNotEmpty) {
-      _go(router, EncyclopediaRouter.detailPath(slug));
+      _go(target, EncyclopediaRouter.detailPath(slug));
     } else {
-      _go(router, EncyclopediaRouter.list.path);
+      _go(target, EncyclopediaRouter.list.path);
     }
     return;
   }
 
   if (targetKind == 'pantun' || type.startsWith('pantun')) {
     if (targetId != null && targetId.isNotEmpty) {
-      _go(router, EntertainmentRouter.pantunDetailPath(targetId));
+      _go(target, EntertainmentRouter.pantunDetailPath(targetId));
       return;
     }
   }
@@ -226,24 +243,24 @@ Future<void> navigateFromNotificationPayload(
   if (targetKind == 'discussion' || type.startsWith('discussion')) {
     if (targetId != null && targetId.isNotEmpty) {
       if (type == 'discussion_pending_review') {
-        _go(router, ReviewRouter.discussionDetailPath(targetId));
+        _go(target, ReviewRouter.discussionDetailPath(targetId));
       } else {
-        _go(router, DiscussionRouter.detailPath(targetId));
+        _go(target, DiscussionRouter.detailPath(targetId));
       }
     } else {
-      _go(router, DiscussionRouter.mine.path);
+      _go(target, DiscussionRouter.mine.path);
     }
     return;
   }
 
   if (targetKind == 'verifier_application' ||
       type.startsWith('verifier_application')) {
-    _go(router, VerifierApplicationRouter.apply.path);
+    _go(target, VerifierApplicationRouter.apply.path);
     return;
   }
 
   if (targetKind == 'baleho_placement' || type.startsWith('baleho_placement')) {
-    _go(router, BalehoRouter.history.path);
+    _go(target, BalehoRouter.history.path);
     return;
   }
 
@@ -252,10 +269,10 @@ Future<void> navigateFromNotificationPayload(
     if (invitePath != null &&
         invitePath.isNotEmpty &&
         invitePath.startsWith('/bejelujor/')) {
-      _go(router, invitePath);
+      _go(target, invitePath);
       return;
     }
-    _go(router, BejelujorRouter.hub.path);
+    _go(target, BejelujorRouter.hub.path);
     return;
   }
 
@@ -264,7 +281,7 @@ Future<void> navigateFromNotificationPayload(
       targetId != null &&
       targetId.isNotEmpty) {
     _go(
-      router,
+      target,
       MyContributionsRouter.detailPath(kind: targetKind, id: targetId),
     );
     return;
@@ -273,7 +290,7 @@ Future<void> navigateFromNotificationPayload(
   final contributionId = data['contribution_id']?.trim();
   if (contributionId != null && contributionId.isNotEmpty) {
     _go(
-      router,
+      target,
       MyContributionsRouter.detailPath(
         kind: 'contribution',
         id: contributionId,
@@ -283,20 +300,24 @@ Future<void> navigateFromNotificationPayload(
   }
 
   if (type.isNotEmpty) {
-    _go(router, NotificationRouter.list.path);
+    _go(target, NotificationRouter.list.path);
   }
 }
 
 /// Payload url notifikasi: hanya host whitelist. Selain itu fallback
 /// inbox - payload rusak bukan salah user, jangan error sheet.
-Future<void> _openNotificationUrl(BuildContext? context, String raw) async {
+Future<void> _openNotificationUrl(
+  BuildContext? context,
+  String raw,
+  GoRouter router,
+) async {
   final uri = Uri.tryParse(raw.trim());
   if (uri != null && isAllowedNotificationHost(uri)) {
     await _openExternalUrl(context, raw);
     return;
   }
   debugPrint('notification url rejected (host not allowed): $raw');
-  _go(AppRouter.router, NotificationRouter.list.path);
+  _go(router, NotificationRouter.list.path);
 }
 
 /// Host yang boleh dibuka dari payload notifikasi. Exact match, bukan
@@ -316,15 +337,16 @@ bool isAllowedNotificationHost(Uri uri) =>
 /// Navigasi dari tile inbox (satu helper dengan FCM).
 Future<void> navigateFromInboxNotification(
   BuildContext context,
-  InboxNotification item,
-) {
+  InboxNotification item, {
+  GoRouter? router,
+}) {
   return navigateFromNotificationPayload({
     'type': item.type,
     'target_kind': item.targetKind,
     'target_id': item.targetId,
     'action_kind': item.actionKind,
     'action_value': item.actionValue,
-  }, context: context);
+  }, context: context, router: router);
 }
 
 Future<void> _openExternalUrl(BuildContext? context, String raw) async {
@@ -384,14 +406,11 @@ Future<String?> openHttpsUrl(String raw) async {
       debugPrint('openHttpsUrl market failed: $e\n$st');
     }
   }
-  try {
-    final opened = await launchExternalUrl(uri);
-    if (!opened) return 'Tidak ada aplikasi yang bisa membuka tautan ini.';
-    return null;
-  } catch (e, st) {
-    debugPrint('openHttpsUrl failed: $e\n$st');
-    return e.toString();
-  }
+  // launchExternalUrl menelan semua error sendiri (return false), jadi
+  // tidak ada yang bisa sampai ke sini.
+  final opened = await launchExternalUrl(uri);
+  if (!opened) return 'Tidak ada aplikasi yang bisa membuka tautan ini.';
+  return null;
 }
 
 /// ponytail: 400ms menutup animasi shade ColorOS. Upgrade: callback animasi shade.
