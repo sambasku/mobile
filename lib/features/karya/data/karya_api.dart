@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import '../../../core/models/public_author_ref.dart';
 import '../../../core/network/api_error_text.dart';
 import '../../../core/utils/https_url.dart';
 import '../../../shared/models/content_related_link.dart';
@@ -160,6 +161,7 @@ class KaryaApi {
       bookType: raw['book_type'] as String?,
       related: ContentRelatedLink.listFromJson(raw['related']),
       updatedAt: updated.toLocal(),
+      author: PublicAuthorRef.fromJson(raw['author']),
     );
   }
 

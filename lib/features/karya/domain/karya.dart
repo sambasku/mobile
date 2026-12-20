@@ -1,3 +1,4 @@
+import '../../../core/models/public_author_ref.dart';
 import '../../../shared/models/content_related_link.dart';
 
 class KaryaCredit {
@@ -220,6 +221,7 @@ class KaryaEntry {
     this.filmRuntimeMin,
     this.bookType,
     this.related = const [],
+    this.author,
   });
 
   final String id;
@@ -245,6 +247,9 @@ class KaryaEntry {
   final String? bookType;
   final List<ContentRelatedLink> related;
   final DateTime updatedAt;
+
+  /// Akun yang mengusulkan entri (setelah usulan disetujui).
+  final PublicAuthorRef? author;
 
   bool get isMusic => kind == 'music';
   bool get isFilm => kind == 'film';

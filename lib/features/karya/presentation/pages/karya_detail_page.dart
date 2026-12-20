@@ -18,6 +18,7 @@ import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../jinye/presentation/widgets/jinye_word_picker_sheet.dart';
 import '../../../../shared/widgets/content_related_section.dart';
+import '../../../../shared/widgets/contributor_appreciation.dart';
 import '../../data/karya_api.dart';
 import '../../domain/karya.dart';
 import '../../karya_router.dart';
@@ -255,6 +256,18 @@ class _KaryaDetailBodyState extends ConsumerState<_KaryaDetailBody> {
               const Gap(12),
               AppMarkdownView(data: description),
             ],
+          ],
+          if (item.author case final author?) ...[
+            const Gap(16),
+            ContributorAppreciationSection(
+              label: l10n.usahaContributorProposedBy,
+              contributors: [
+                ContributorCredit(
+                  username: author.username,
+                  displayName: author.displayName,
+                ),
+              ],
+            ),
           ],
           const Gap(18),
           Text(
