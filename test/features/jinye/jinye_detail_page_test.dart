@@ -665,6 +665,12 @@ void main() {
     // (await showAppErrorSheet belum selesai).
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Gagal memproses terjemahan'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Mengerti'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Mengerti'));
     await tester.pumpAndSettle();
   });
