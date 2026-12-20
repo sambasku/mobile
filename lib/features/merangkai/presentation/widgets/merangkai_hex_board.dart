@@ -24,7 +24,7 @@ class MerangkaiHexBoard extends StatefulWidget {
     this.pathFlashKind,
     this.checkingPath = const [],
     this.checking = false,
-    this.pinToTop = false,
+    this.pinToBottom = false,
     this.enabled = true,
   });
 
@@ -34,8 +34,8 @@ class MerangkaiHexBoard extends StatefulWidget {
   final MerangkaiPathFlashKind? pathFlashKind;
   final List<HexCoord> checkingPath;
   final bool checking;
-  /// Portrait: jangan center vertikal di area Expanded (grid naik).
-  final bool pinToTop;
+  /// Portrait: anchor bawah (zona jempol), bukan center vertikal.
+  final bool pinToBottom;
   final MerangkaiPathChanged onPathChanged;
   final MerangkaiPathCompleted onPathCompleted;
   final bool enabled;
@@ -94,9 +94,16 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
   }
 
   void _scheduleRefillAnims() {
-    if (MediaQuery.disableAnimationsOf(context) ||
-        _prevLetters.length != widget.letters.length) {
+    if (_prevLetters.length != widget.letters.length) {
       _prevLetters = List<String>.from(widget.letters);
+      return;
+    }
+    if (MediaQuery.disableAnimationsOf(context)) {
+      for (var i = 0; i < widget.letters.length; i++) {
+        if (widget.letters[i] != _prevLetters[i]) {
+          _prevLetters[i] = widget.letters[i];
+        }
+      }
       return;
     }
     for (var i = 0; i < widget.letters.length; i++) {
@@ -238,7 +245,7 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
         final maxW = constraints.maxWidth;
         final maxH = constraints.maxHeight;
         var size = maxW / (math.sqrt(3) * (merangkaiCols + 0.5));
-        if (!widget.pinToTop) {
+        if (!widget.pinToBottom) {
           size = math.min(size, maxH / (merangkaiRows * 1.6));
         } else {
           final heightLimited = maxH / (merangkaiRows * 1.6);
@@ -277,8 +284,8 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
             ),
           ),
         );
-        return widget.pinToTop
-            ? Align(alignment: Alignment.topCenter, child: board)
+        return widget.pinToBottom
+            ? Align(alignment: Alignment.bottomCenter, child: board)
             : Center(child: board);
       },
     );

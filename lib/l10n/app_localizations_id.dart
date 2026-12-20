@@ -9134,6 +9134,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get tujumanClueOpenSemantics => 'Lihat petunjuk lengkap';
 
   @override
+  String get tujumanClueKindTranslation => 'Terjemahan';
+
+  @override
+  String get tujumanClueKindDefinition => 'Definisi';
+
+  @override
+  String get tujumanClueMoreTitle => 'Makna lain';
+
+  @override
   String get tujumanPadBackspaceSemantics => 'Hapus huruf';
 
   @override
@@ -9467,6 +9476,17 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';
+
+  @override
+  String merangkaiToastCombo(int seconds) {
+    return '+$seconds detik bonus combo';
+  }
+
+  @override
+  String get merangkaiPlayAgainCta => 'Main lagi';
+
+  @override
+  String get merangkaiBackToModesCta => 'Pilih mode';
 
   @override
   String get permainanEmptyTitle => 'Belum ada permainan';
@@ -10440,6 +10460,46 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get bejelujorGoOfflineErrorGeneric =>
       'Gagal menjadikan lokal. Mode Cloud belum diubah.';
+
+  @override
+  String get bejelujorTransferOwnershipAction => 'Serahkan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipTitle => 'Serahkan pemilik silsilah?';
+
+  @override
+  String bejelujorTransferOwnershipBody(String recipient) {
+    return 'Kamu menyerahkan pemilik ke $recipient. Setelah itu kamu jadi editor dan tidak bisa kelola anggota atau undangan.';
+  }
+
+  @override
+  String get bejelujorTransferOwnershipPickTitle => 'Pilih pemilik baru';
+
+  @override
+  String get bejelujorTransferOwnershipPickEmpty =>
+      'Undang anggota dulu sebelum menyerahkan pemilik.';
+
+  @override
+  String get bejelujorTransferOwnershipMembersHint =>
+      'Ketuk anggota untuk aksi, atau tahan untuk langsung serahkan pemilik.';
+
+  @override
+  String get bejelujorMembersMakeOwnerAction => 'Jadikan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipConfirm => 'Serahkan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipDone =>
+      'Pemilik silsilah sudah diserahkan.';
+
+  @override
+  String get bejelujorTransferOwnershipErrorCredentials =>
+      'Kata sandi salah. Coba lagi.';
+
+  @override
+  String get bejelujorTransferOwnershipErrorGeneric =>
+      'Gagal menyerahkan pemilik. Coba lagi nanti.';
 
   @override
   String get bejelujorForkTooltip => 'Gandakan';
@@ -28446,6 +28506,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get tujumanClueOpenSemantics => 'Lihat petunjuk lengkap';
 
   @override
+  String get tujumanClueKindTranslation => 'Terjemahan';
+
+  @override
+  String get tujumanClueKindDefinition => 'Definisi';
+
+  @override
+  String get tujumanClueMoreTitle => 'Makna lain';
+
+  @override
   String get tujumanPadBackspaceSemantics => 'Hapus huruf';
 
   @override
@@ -28779,6 +28848,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';
+
+  @override
+  String merangkaiToastCombo(int seconds) {
+    return '+$seconds detik bonus combo';
+  }
+
+  @override
+  String get merangkaiPlayAgainCta => 'Main lagi';
+
+  @override
+  String get merangkaiBackToModesCta => 'Pilih mode';
 
   @override
   String get permainanEmptyTitle => 'Belum ada permainan';
@@ -29752,6 +29832,46 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get bejelujorGoOfflineErrorGeneric =>
       'Gagal menjadikan lokal. Mode Cloud belum diubah.';
+
+  @override
+  String get bejelujorTransferOwnershipAction => 'Serahkan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipTitle => 'Serahkan pemilik silsilah?';
+
+  @override
+  String bejelujorTransferOwnershipBody(String recipient) {
+    return 'Kamu menyerahkan pemilik ke $recipient. Setelah itu kamu jadi editor dan tidak bisa kelola anggota atau undangan.';
+  }
+
+  @override
+  String get bejelujorTransferOwnershipPickTitle => 'Pilih pemilik baru';
+
+  @override
+  String get bejelujorTransferOwnershipPickEmpty =>
+      'Undang anggota dulu sebelum menyerahkan pemilik.';
+
+  @override
+  String get bejelujorTransferOwnershipMembersHint =>
+      'Ketuk anggota untuk aksi, atau tahan untuk langsung serahkan pemilik.';
+
+  @override
+  String get bejelujorMembersMakeOwnerAction => 'Jadikan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipConfirm => 'Serahkan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipDone =>
+      'Pemilik silsilah sudah diserahkan.';
+
+  @override
+  String get bejelujorTransferOwnershipErrorCredentials =>
+      'Kata sandi salah. Coba lagi.';
+
+  @override
+  String get bejelujorTransferOwnershipErrorGeneric =>
+      'Gagal menyerahkan pemilik. Coba lagi nanti.';
 
   @override
   String get bejelujorForkTooltip => 'Gandakan';

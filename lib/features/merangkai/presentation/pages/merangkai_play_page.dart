@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
@@ -117,6 +118,14 @@ class MerangkaiPlayPage extends HookConsumerWidget {
       if (result.secondsRemaining != null) {
         secondsLeft.value = result.secondsRemaining;
       }
+      final comboBonus = result.comboBonusSeconds ?? 0;
+      if (comboBonus > 0) {
+        AppHaptics.medium();
+        showFToast(
+          context: context,
+          title: Text(l10n.merangkaiToastCombo(comboBonus)),
+        );
+      }
     }
 
     final title = mode == MerangkaiPlayMode.challenge
@@ -232,7 +241,7 @@ class MerangkaiPlayPage extends HookConsumerWidget {
             pathFlashKind: state.pathFlashKind,
             checkingPath: state.checkingPath,
             checking: state.submitting,
-            pinToTop: !split,
+            pinToBottom: !split,
             enabled: !state.submitting && !session.isFinished,
             onPathChanged: notifier.setActivePath,
             onPathCompleted: onPathCompleted,
@@ -254,17 +263,30 @@ class MerangkaiPlayPage extends HookConsumerWidget {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                flex: 12,
-                child: grid,
+              Flexible(
+                flex: 9,
+                child: SingleChildScrollView(child: metaPanel()),
               ),
               const Gap(8),
-              Flexible(
-                flex: 10,
-                child: SingleChildScrollView(child: metaPanel()),
+              Expanded(
+                flex: 13,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: math.max(
+                      8,
+                      MediaQuery.paddingOf(context).bottom,
+                    ),
+                  ),
+                  child: grid,
+                ),
               ),
             ],
           );
+
+    final showResultFooter = mode == MerangkaiPlayMode.challenge &&
+        session != null &&
+        session.isFinished &&
+        !state.loading;
 
     return FScaffold(
       childPad: true,
@@ -290,6 +312,37 @@ class MerangkaiPlayPage extends HookConsumerWidget {
           ),
         ],
       ),
+      footer: showResultFooter
+          ? SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FButton(
+                      onPress: state.loading
+                          ? null
+                          : () => unawaited(notifier.restartSession()),
+                      child: Text(l10n.merangkaiPlayAgainCta),
+                    ),
+                    const Gap(8),
+                    FButton(
+                      variant: FButtonVariant.outline,
+                      onPress: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go('/entertainment/merangkai');
+                        }
+                      },
+                      child: Text(l10n.merangkaiBackToModesCta),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : null,
       child: body,
     );
   }

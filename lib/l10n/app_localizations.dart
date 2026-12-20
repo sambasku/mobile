@@ -16345,6 +16345,24 @@ abstract class AppLocalizations {
   /// **'Lihat petunjuk lengkap'**
   String get tujumanClueOpenSemantics;
 
+  /// Label petunjuk Tujuman dari padanan bahasa Indonesia
+  ///
+  /// In id, this message translates to:
+  /// **'Terjemahan'**
+  String get tujumanClueKindTranslation;
+
+  /// Label petunjuk Tujuman dari definisi makna
+  ///
+  /// In id, this message translates to:
+  /// **'Definisi'**
+  String get tujumanClueKindDefinition;
+
+  /// Judul daftar petunjuk tambahan di sheet Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Makna lain'**
+  String get tujumanClueMoreTitle;
+
   /// Semantics tombol backspace letter pad Tujuman
   ///
   /// In id, this message translates to:
@@ -16926,6 +16944,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal memuat permainan. Coba lagi ya.'**
   String get merangkaiLoadFailed;
+
+  /// Toast bonus waktu combo tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'+{seconds} detik bonus combo'**
+  String merangkaiToastCombo(int seconds);
+
+  /// CTA sesi tantangan selesai
+  ///
+  /// In id, this message translates to:
+  /// **'Main lagi'**
+  String get merangkaiPlayAgainCta;
+
+  /// CTA kembali ke daftar mode Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih mode'**
+  String get merangkaiBackToModesCta;
 
   /// Judul empty state hub Permainan
   ///
@@ -18618,6 +18654,72 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gagal menjadikan lokal. Mode Cloud belum diubah.'**
   String get bejelujorGoOfflineErrorGeneric;
+
+  /// Menu serah pemilik silsilah online.
+  ///
+  /// In id, this message translates to:
+  /// **'Serahkan pemilik'**
+  String get bejelujorTransferOwnershipAction;
+
+  /// Judul konfirmasi serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Serahkan pemilik silsilah?'**
+  String get bejelujorTransferOwnershipTitle;
+
+  /// Penjelasan serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu menyerahkan pemilik ke {recipient}. Setelah itu kamu jadi editor dan tidak bisa kelola anggota atau undangan.'**
+  String bejelujorTransferOwnershipBody(String recipient);
+
+  /// Judul sheet pilih anggota sebagai pemilik baru.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih pemilik baru'**
+  String get bejelujorTransferOwnershipPickTitle;
+
+  /// Tidak ada anggota selain pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Undang anggota dulu sebelum menyerahkan pemilik.'**
+  String get bejelujorTransferOwnershipPickEmpty;
+
+  /// Bantuan singkat di halaman anggota untuk pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk anggota untuk aksi, atau tahan untuk langsung serahkan pemilik.'**
+  String get bejelujorTransferOwnershipMembersHint;
+
+  /// Aksi serah pemilik dari baris anggota.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan pemilik'**
+  String get bejelujorMembersMakeOwnerAction;
+
+  /// Tombol konfirmasi serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Serahkan pemilik'**
+  String get bejelujorTransferOwnershipConfirm;
+
+  /// Toast sukses serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemilik silsilah sudah diserahkan.'**
+  String get bejelujorTransferOwnershipDone;
+
+  /// Gagal verifikasi kata sandi saat serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi salah. Coba lagi.'**
+  String get bejelujorTransferOwnershipErrorCredentials;
+
+  /// Error generik serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyerahkan pemilik. Coba lagi nanti.'**
+  String get bejelujorTransferOwnershipErrorGeneric;
 
   /// Tooltip aksi gandakan silsilah.
   ///

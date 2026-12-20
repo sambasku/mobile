@@ -222,6 +222,27 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
   Future<void> clearSavedSession() =>
       MerangkaiSessionPrefs.clear(mode);
 
+  /// Sesi tantangan selesai: board baru, prefs diganti.
+  Future<void> restartSession() async {
+    if (state.loading) return;
+    state = MerangkaiSessionState(mode: mode, loading: true);
+    try {
+      await MerangkaiSessionPrefs.clear(mode);
+      final session = await _api.startSession(mode);
+      await MerangkaiSessionPrefs.writeSessionId(mode, session.sessionId);
+      if (!ref.mounted) return;
+      state = state.copyWith(session: session, loading: false);
+      unawaited(
+        AnalyticsService.instance.logMerangkaiOpen(
+          mode: mode == MerangkaiPlayMode.challenge ? 'tantangan' : 'bebas',
+        ),
+      );
+    } on MerangkaiApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(loading: false, apiErrorCode: e.errorCode);
+    }
+  }
+
   /// Client timer habis: tarik status `lost` dari server.
   Future<void> syncFromServer() async {
     final session = state.session;

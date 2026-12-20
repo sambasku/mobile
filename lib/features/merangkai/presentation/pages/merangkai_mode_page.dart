@@ -27,7 +27,6 @@ class MerangkaiModePage extends StatelessWidget {
         ],
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
         children: [
           Text(
             l10n.merangkaiTagline,

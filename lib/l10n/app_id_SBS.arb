@@ -4195,6 +4195,18 @@
   "@tujumanClueOpenSemantics": {
     "description": "Semantics tap kartu petunjuk Tujuman"
   },
+  "tujumanClueKindTranslation": "Terjemahan",
+  "@tujumanClueKindTranslation": {
+    "description": "Label petunjuk Tujuman dari padanan bahasa Indonesia"
+  },
+  "tujumanClueKindDefinition": "Definisi",
+  "@tujumanClueKindDefinition": {
+    "description": "Label petunjuk Tujuman dari definisi makna"
+  },
+  "tujumanClueMoreTitle": "Makna lain",
+  "@tujumanClueMoreTitle": {
+    "description": "Judul daftar petunjuk tambahan di sheet Tujuman"
+  },
   "tujumanPadBackspaceSemantics": "Hapus huruf",
   "@tujumanPadBackspaceSemantics": {
     "description": "Semantics tombol backspace letter pad Tujuman"
@@ -4622,6 +4634,23 @@
   "merangkaiLoadFailed": "Gagal memuat permainan. Coba lagi ya.",
   "@merangkaiLoadFailed": {
     "description": "Error mulai/restore sesi"
+  },
+  "merangkaiToastCombo": "+{seconds} detik bonus combo",
+  "@merangkaiToastCombo": {
+    "description": "Toast bonus waktu combo tantangan",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "merangkaiPlayAgainCta": "Main lagi",
+  "@merangkaiPlayAgainCta": {
+    "description": "CTA sesi tantangan selesai"
+  },
+  "merangkaiBackToModesCta": "Pilih mode",
+  "@merangkaiBackToModesCta": {
+    "description": "CTA kembali ke daftar mode Merangkai"
   },
   "permainanEmptyTitle": "Belum ada permainan",
   "@permainanEmptyTitle": {
@@ -5070,6 +5099,17 @@
   "bejelujorGoOfflineErrorNetwork": "Tidak ada koneksi. Mode Cloud belum diubah.",
   "bejelujorGoOfflineErrorForbidden": "Hanya pemilik yang bisa menjadikan silsilah lokal.",
   "bejelujorGoOfflineErrorGeneric": "Gagal menjadikan lokal. Mode Cloud belum diubah.",
+  "bejelujorTransferOwnershipAction": "Serahkan pemilik",
+  "bejelujorTransferOwnershipTitle": "Serahkan pemilik silsilah?",
+  "bejelujorTransferOwnershipBody": "Kamu menyerahkan pemilik ke {recipient}. Setelah itu kamu jadi editor dan tidak bisa kelola anggota atau undangan.",
+  "bejelujorTransferOwnershipPickTitle": "Pilih pemilik baru",
+  "bejelujorTransferOwnershipPickEmpty": "Undang anggota dulu sebelum menyerahkan pemilik.",
+  "bejelujorTransferOwnershipMembersHint": "Ketuk anggota untuk aksi, atau tahan untuk langsung serahkan pemilik.",
+  "bejelujorMembersMakeOwnerAction": "Jadikan pemilik",
+  "bejelujorTransferOwnershipConfirm": "Serahkan pemilik",
+  "bejelujorTransferOwnershipDone": "Pemilik silsilah sudah diserahkan.",
+  "bejelujorTransferOwnershipErrorCredentials": "Kata sandi salah. Coba lagi.",
+  "bejelujorTransferOwnershipErrorGeneric": "Gagal menyerahkan pemilik. Coba lagi nanti.",
   "bejelujorForkTooltip": "Gandakan",
   "@bejelujorForkTooltip": {
     "description": "Tooltip aksi gandakan silsilah."
