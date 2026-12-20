@@ -80,7 +80,7 @@ Future<void> _pump(
             .overrideWith((ref) async => latestJinye),
         publicActivityProvider('budi').overrideWith((ref) async => _activity),
         // Chip Perbaikan/Komentar baca family kind - override dua kind aktif.
-        for (final kind in ['kamus', 'bekesah', 'explore'])
+        for (final kind in ['kamus', 'sosial', 'explore'])
           publicActivityByKindProvider('budi', kind)
               .overrideWith((ref) async => _categoryPage),
       ],
@@ -147,8 +147,8 @@ void main() {
     // Semua kategori ada, "Semua" terpilih default. Cari khusus chips:
     // label kind yang sama juga muncul di tile feed.
     final chips = find.byKey(const ValueKey('profile_activity_chips'));
-    // #562: Semua | Bekesah | Kamus | Eksplorasi.
-    for (final label in ['Semua', 'Bekesah', 'Kamus', 'Eksplorasi']) {
+    // #562: Semua | Sosial | Kamus | Eksplorasi.
+    for (final label in ['Semua', 'Sosial', 'Kamus', 'Eksplorasi']) {
       expect(
         find.descendant(of: chips, matching: find.text(label)),
         findsOneWidget,

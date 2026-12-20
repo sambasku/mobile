@@ -148,12 +148,16 @@ class BejelujorPushConflict {
     required this.id,
     required this.mine,
     required this.theirs,
+    this.rowRev = 0,
   });
 
   final String entity;
   final String id;
   final Map<String, Object?> mine;
   final Map<String, Object?> theirs;
+
+  /// Rev baris server saat konflik terdeteksi (untuk base_rev resolve).
+  final int rowRev;
 }
 
 class BejelujorPushResult {
@@ -328,6 +332,7 @@ class BejelujorSyncApi {
                 theirs: Map<String, Object?>.from(
                   (c['theirs'] as Map?) ?? const {},
                 ),
+                rowRev: (c['row_rev'] as num?)?.toInt() ?? 0,
               ),
           ],
         );

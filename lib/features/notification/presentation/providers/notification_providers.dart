@@ -13,20 +13,56 @@ part 'notification_providers.g.dart';
 class NotificationInboxListController extends _$NotificationInboxListController {
   static const _pageSize = 20;
 
+  static List<InboxNotification> _mergeUnreadAhead(
+    List<InboxNotification> main,
+    List<InboxNotification> unreadOnly,
+  ) {
+    final seen = <String>{};
+    final merged = <InboxNotification>[];
+    for (final item in [...unreadOnly, ...main]) {
+      if (seen.add(item.id)) merged.add(item);
+    }
+    return merged;
+  }
+
+  Future<NotificationInboxState> _loadFirstPage() async {
+    final listUseCase = ref.read(listMyNotificationsUseCaseProvider);
+    final countUseCase = ref.read(getUnreadNotificationCountUseCaseProvider);
+
+    final result = await listUseCase(limit: _pageSize);
+    if (!ref.mounted) return const NotificationInboxState();
+    final page = result.match((failure) => throw failure, (p) => p);
+
+    var items = page.items;
+    final unreadResult = await countUseCase();
+    if (!ref.mounted) return const NotificationInboxState();
+    final unreadCount = unreadResult.match((_) => 0, (count) => count);
+
+    if (unreadCount > 0 && !items.any((item) => item.isUnread)) {
+      final unreadLimit = unreadCount > _pageSize ? _pageSize : unreadCount;
+      final unreadPageResult = await listUseCase(
+        limit: unreadLimit,
+        unreadOnly: true,
+      );
+      if (!ref.mounted) return const NotificationInboxState();
+      unreadPageResult.match((_) {}, (unreadPage) {
+        items = _mergeUnreadAhead(items, unreadPage.items);
+      });
+    }
+
+    return NotificationInboxState(
+      items: items,
+      nextCursor: page.nextCursor,
+      hasMore: page.hasMore,
+    );
+  }
+
   @override
   Future<NotificationInboxState> build() async {
     final auth = ref.watch(authStatusProvider).value;
     if (!(auth?.isAuth ?? false)) return const NotificationInboxState();
 
-    final result = await ref.watch(listMyNotificationsUseCaseProvider)(
-      limit: _pageSize,
-    );
-    final page = result.match((failure) => throw failure, (page) => page);
-    return NotificationInboxState(
-      items: page.items,
-      nextCursor: page.nextCursor,
-      hasMore: page.hasMore,
-    );
+    return _loadFirstPage();
   }
 
   Future<NotificationFailure?> loadMore() async {

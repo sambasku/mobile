@@ -1,10 +1,19 @@
 import '../../activity/domain/entities/feed_activity_item.dart';
 import 'entities/public_profile.dart';
 
-FeedActivityKind _kamusFeedKind(String? targetType, String wireKind) {
+FeedActivityKind _sosialFeedKind(String? targetType, String wireKind) {
+  if (targetType == 'bekesah') return FeedActivityKind.bekesah;
   if (targetType == 'jinye' || wireKind == 'jinye') {
     return FeedActivityKind.jinye;
   }
+  if (targetType == 'discussion') return FeedActivityKind.discussion;
+  if (wireKind == 'comment' || targetType == 'word') {
+    return FeedActivityKind.comment;
+  }
+  return FeedActivityKind.comment;
+}
+
+FeedActivityKind _kamusFeedKind(String? targetType, String wireKind) {
   if (wireKind == 'comment') return FeedActivityKind.comment;
   if (wireKind == 'verification') return FeedActivityKind.verification;
   return FeedActivityKind.word;
@@ -37,7 +46,8 @@ FeedActivityItem mapPublicActivityToFeed(
           'verification' => FeedActivityKind.verification,
           'jinye' => FeedActivityKind.jinye,
           'avatar_update' => FeedActivityKind.avatarUpdate,
-          'bekesah' => FeedActivityKind.bekesah,
+          'bekesah' || 'sosial' => FeedActivityKind.bekesah,
+          'sosial' => _sosialFeedKind(targetType, item.kind),
           'kamus' || 'contribution' || 'correction' => _kamusFeedKind(
             targetType,
             item.kind,

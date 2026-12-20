@@ -1,13 +1,15 @@
 // Join + encoding AST map v1 di client (lihat docs/STATISTIC_AST_BOOK.md).
 
 /// Tipe field encoding AST v1.
-enum StatisticFieldType { year, intType, string }
+enum StatisticFieldType { year, intType, string, image, url }
 
 StatisticFieldType? parseStatisticFieldType(Object? raw) {
   return switch (raw) {
     'year' => StatisticFieldType.year,
     'int' => StatisticFieldType.intType,
     'string' => StatisticFieldType.string,
+    'image' => StatisticFieldType.image,
+    'url' => StatisticFieldType.url,
     _ => null,
   };
 }
@@ -116,6 +118,9 @@ StatisticXValue? parseStatisticXValue(String raw, StatisticFieldType type) {
     case StatisticFieldType.string:
       if (raw.isEmpty) return null;
       return StatisticXString(raw);
+    case StatisticFieldType.image:
+    case StatisticFieldType.url:
+      return null;
   }
 }
 
@@ -222,6 +227,116 @@ class StatisticListTableModel {
   final List<Map<String, String>> rows;
 }
 
+/// Cara filter ditampilkan di drawer statistik.
+enum StatisticFilterUi { enumSingle, booleanToggle, search }
+
+StatisticFilterUi? parseStatisticFilterUi(Object? raw) {
+  return switch (raw) {
+    'enum' => StatisticFilterUi.enumSingle,
+    'boolean' => StatisticFilterUi.booleanToggle,
+    'search' => StatisticFilterUi.search,
+    _ => null,
+  };
+}
+
+/// Satu dimensi filter consumer (`filters[]` di AST).
+class StatisticFilterSpec {
+  const StatisticFilterSpec({
+    required this.field,
+    required this.ui,
+    required this.label,
+    this.scalarType,
+    this.isBooleanType = false,
+  });
+
+  final String field;
+  final StatisticFilterUi ui;
+  final String label;
+  final StatisticFieldType? scalarType;
+  final bool isBooleanType;
+}
+
+@Deprecated('Use StatisticFilterSpec')
+typedef StatisticEnumFilterSpec = StatisticFilterSpec;
+
+List<StatisticFilterSpec> parseStatisticDrawerFilters(Map<String, dynamic> ast) {
+  final filtersRaw = ast['filters'];
+  if (filtersRaw is List && filtersRaw.isNotEmpty) {
+    final specs = <StatisticFilterSpec>[];
+    for (final raw in filtersRaw) {
+      if (raw is! Map) continue;
+      final ui = parseStatisticFilterUi(raw['ui']);
+      if (ui == null) continue;
+      final field = raw['field'];
+      final label = raw['label'];
+      if (field is! String || label is! String) continue;
+      if (ui == StatisticFilterUi.search) {
+        if (raw['type'] != 'string') continue;
+        specs.add(
+          StatisticFilterSpec(
+            field: field,
+            ui: ui,
+            label: label,
+            scalarType: StatisticFieldType.string,
+          ),
+        );
+        continue;
+      }
+      if (ui == StatisticFilterUi.booleanToggle) {
+        if (raw['type'] != 'boolean') continue;
+        specs.add(
+          StatisticFilterSpec(
+            field: field,
+            ui: ui,
+            label: label,
+            isBooleanType: true,
+          ),
+        );
+        continue;
+      }
+      final type = parseStatisticFieldType(raw['type']);
+      if (type == null) continue;
+      specs.add(
+        StatisticFilterSpec(
+          field: field,
+          ui: ui,
+          label: label,
+          scalarType: type,
+        ),
+      );
+    }
+    if (specs.isNotEmpty) return specs;
+  }
+
+  final legacy = ast['filter'];
+  if (legacy is! Map) return const [];
+  final field = legacy['field'];
+  if (field is! String) return const [];
+  final encoding = ast['encoding'];
+  var label = field;
+  var type = StatisticFieldType.string;
+  if (encoding is Map) {
+    final x = encoding['x'];
+    if (x is Map && x['field'] == field) {
+      if (x['label'] is String) label = x['label'] as String;
+      final t = parseStatisticFieldType(x['type']);
+      if (t != null) type = t;
+    }
+  }
+  return [
+    StatisticFilterSpec(
+      field: field,
+      ui: StatisticFilterUi.enumSingle,
+      label: label,
+      scalarType: type,
+    ),
+  ];
+}
+
+@Deprecated('Use parseStatisticDrawerFilters')
+List<StatisticFilterSpec> parseStatisticEnumFilters(Map<String, dynamic> ast) =>
+    parseStatisticDrawerFilters(ast);
+
 String? _cellAsString(Map<String, dynamic> row, String field) {
   if (!row.containsKey(field)) return null;
   final v = row[field];
@@ -231,12 +346,38 @@ String? _cellAsString(Map<String, dynamic> row, String field) {
   return null;
 }
 
+/// `table_columns` memaksa tabel; `payload` statis memaksa kind wire (selaras API v2).
+String effectiveStatisticOutputKind({
+  required String outputKind,
+  required Map<String, dynamic> ast,
+}) {
+  if (outputKind == 'table') return 'table';
+  final encoding = ast['encoding'];
+  if (encoding is Map) {
+    final cols = encoding['table_columns'];
+    if (cols is List && cols.isNotEmpty) return 'table';
+  }
+  final payload = ast['payload'];
+  if (payload is Map) {
+    final markdown = payload['markdown'];
+    if (markdown is String && markdown.trim().isNotEmpty) return 'markdown';
+    final text = payload['text'];
+    if (text is String && text.isNotEmpty) return 'text';
+    final href = payload['href'];
+    if (href is String && href.trim().isNotEmpty) return 'url';
+    final imageUrl = payload['image_url'];
+    if (imageUrl is String && imageUrl.trim().isNotEmpty) return 'image';
+  }
+  return outputKind;
+}
+
 /// Tabel daftar (output_kind `table` + `encoding.table_columns`), scope kabupaten.
 StatisticListTableModel? buildListTableForKabupaten({
   required Map<String, dynamic> ast,
   required List<Map<String, dynamic>> rows,
   required String titleTemplate,
   String regionName = 'Kabupaten',
+  Set<String> hideColumnFields = const {},
 }) {
   final encoding = ast['encoding'];
   if (encoding is! Map) return null;
@@ -250,8 +391,10 @@ StatisticListTableModel? buildListTableForKabupaten({
     final label = raw['label'];
     final type = parseStatisticFieldType(raw['type']);
     if (field is! String || label is! String || type == null) return null;
+    if (hideColumnFields.contains(field)) continue;
     columns.add(StatisticListColumn(field: field, type: type, label: label));
   }
+  if (columns.isEmpty) return null;
 
   final join = ast['join'];
   if (join is! Map) return null;

@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 
 import '../../features/user_profile/domain/entities/public_profile.dart';
 import '../../features/user_profile/user_profile_router.dart';
+import '../../core/i18n/app_l10n.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Chip level + progress di header profil. Tap → bottom sheet penjelasan.
@@ -64,7 +65,7 @@ class ProfileLevelingChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n(context);
     final theme = context.theme;
     final title = titleForCode(l10n, leveling.titleCode);
     final next = leveling.nextLevelPoints;
@@ -220,7 +221,7 @@ class ProfileLevelingAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n(context);
     final next = leveling.nextLevelPoints;
     final title = ProfileLevelingChip.titleForCode(l10n, leveling.titleCode);
 
@@ -268,7 +269,7 @@ Future<void> showProfileLevelingSheet(
   required PublicProfileLeveling leveling,
   String? username,
 }) async {
-  final l10n = AppLocalizations.of(context);
+  final l10n = appL10n(context);
   final title = ProfileLevelingChip.titleForCode(l10n, leveling.titleCode);
   final next = leveling.nextLevelPoints;
   final progressLabel = next == null

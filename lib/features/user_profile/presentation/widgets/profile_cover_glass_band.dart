@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
-import '../../../../l10n/app_localizations.dart';
+import '../../../../core/i18n/app_l10n.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_leveling_chip.dart';
 import '../../domain/entities/public_profile.dart';
@@ -23,7 +23,7 @@ class ProfileCoverGlassBand extends StatelessWidget {
   Widget build(BuildContext context) {
     final leveling = profile.leveling;
     final theme = context.theme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n(context);
     final levelTitle = leveling == null
         ? null
         : ProfileLevelingChip.titleForCode(l10n, leveling.titleCode);

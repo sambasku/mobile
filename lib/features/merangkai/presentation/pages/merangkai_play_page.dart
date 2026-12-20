@@ -7,7 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/services/analytics_service.dart';
+import '../merangkai_error_messages.dart';
+import '../merangkai_sfx.dart';
+import '../../domain/merangkai_constants.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -55,30 +59,54 @@ class MerangkaiPlayPage extends HookConsumerWidget {
       return timer.cancel;
     }, [session?.sessionId, session?.endsAt, session?.status]);
 
-    ref.listen(merangkaiSessionProvider(mode).select((s) => s.errorMessage), (
+    ref.listen(merangkaiSessionProvider(mode).select((s) => s.apiErrorCode), (
       _,
-      msg,
+      code,
     ) {
-      if (msg == null || !context.mounted) return;
-      showAppErrorSheet(context, message: msg).whenComplete(() {});
+      if (code == null || !context.mounted) return;
+      showAppErrorSheet(
+        context,
+        message: merangkaiApiErrorMessage(l10n, code),
+      ).whenComplete(() {
+        if (context.mounted) {
+          ref.read(merangkaiSessionProvider(mode).notifier).clearApiError();
+        }
+      });
     });
 
     Future<void> onPathCompleted(List<HexCoord> path) async {
-      if (path.length < 3) {
+      if (path.isEmpty) return;
+      if (path.length < merangkaiMinWordLen) {
+        unawaited(MerangkaiSfx.wordMiss());
+        AppHaptics.light();
         showFToast(context: context, title: Text(l10n.merangkaiToastTooShort));
-        notifier.setActivePath([]);
+        notifier.flashPathError(path);
         return;
       }
+      if (path.length > merangkaiMaxWordLen) {
+        unawaited(MerangkaiSfx.wordMiss());
+        AppHaptics.light();
+        showFToast(context: context, title: Text(l10n.merangkaiToastTooLong));
+        notifier.flashPathError(path);
+        return;
+      }
+      unawaited(MerangkaiSfx.submitRelease());
+      AppHaptics.medium();
       final result = await notifier.submitPath(path);
       if (!context.mounted || result == null) return;
       if (!result.ok) {
-        final toast = switch (result.code) {
-          'NOT_IN_DICT' => l10n.merangkaiToastNotInDict,
-          'TOO_SHORT' => l10n.merangkaiToastTooShort,
-          'ALREADY_FOUND' => l10n.merangkaiToastAlreadyFound,
-          'VARIANT_OF' => result.hint != null
-              ? l10n.merangkaiToastVariant(result.hint!)
-              : l10n.merangkaiToastNotInDict,
+        final code = result.code ?? '';
+        final toast = switch (code) {
+          'VARIANT_OF' when result.hint != null =>
+            l10n.merangkaiToastVariant(result.hint!),
+          'NOT_IN_DICT' ||
+          'TOO_SHORT' ||
+          'TOO_LONG' ||
+          'ALREADY_FOUND' ||
+          'BAD_PATH' ||
+          'SESSION_GONE' ||
+          'SUBMIT_THROTTLED' =>
+            merangkaiSubmitCodeMessage(l10n, code),
           _ => null,
         };
         if (toast != null) {
@@ -95,7 +123,10 @@ class MerangkaiPlayPage extends HookConsumerWidget {
         ? l10n.merangkaiPlayTitleChallenge
         : l10n.merangkaiPlayTitleFree;
 
-    final preview = _previewText(state.activePath, session?.grid ?? []);
+    final previewPath = state.submitting && state.checkingPath.isNotEmpty
+        ? state.checkingPath
+        : state.activePath;
+    final preview = _previewText(previewPath, session?.grid ?? []);
 
     Widget metaPanel() {
       return Column(
@@ -120,11 +151,35 @@ class MerangkaiPlayPage extends HookConsumerWidget {
               style: context.theme.typography.body.sm,
             ),
           ],
+          if (state.submitting) ...[
+            const Gap(8),
+            Row(
+              children: [
+                const FCircularProgress(size: .sm),
+                const Gap(8),
+                Expanded(
+                  child: Text(
+                    l10n.merangkaiCheckingWord,
+                    style: context.theme.typography.body.sm.copyWith(
+                      color: context.theme.colors.mutedForeground,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const Gap(8),
           Text(
             preview.isEmpty ? l10n.merangkaiPreviewEmpty : preview,
-            style: context.theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
+            style: (preview.isEmpty
+                    ? context.theme.typography.body.md
+                    : context.theme.typography.body.lg)
+                .copyWith(
+              fontWeight: preview.isEmpty ? FontWeight.w600 : FontWeight.w800,
+              letterSpacing: preview.isEmpty ? null : 0.5,
+              color: state.submitting
+                  ? context.theme.colors.mutedForeground
+                  : null,
             ),
           ),
           const Gap(8),
@@ -166,18 +221,23 @@ class MerangkaiPlayPage extends HookConsumerWidget {
       );
     }
 
+    final split = isLandscapeOf(context);
+
     final grid = session == null
         ? const Center(child: FCircularProgress())
         : MerangkaiHexBoard(
             letters: session.grid,
             selectedPath: state.activePath,
             flashPath: state.flashPath,
+            pathFlashKind: state.pathFlashKind,
+            checkingPath: state.checkingPath,
+            checking: state.submitting,
+            pinToTop: !split,
             enabled: !state.submitting && !session.isFinished,
             onPathChanged: notifier.setActivePath,
             onPathCompleted: onPathCompleted,
           );
 
-    final split = isLandscapeOf(context);
     final body = state.loading
         ? const Center(child: FCircularProgress())
         : session == null
@@ -194,18 +254,15 @@ class MerangkaiPlayPage extends HookConsumerWidget {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (mode == MerangkaiPlayMode.challenge &&
-                  secondsLeft.value != null)
-                Text(
-                  '${secondsLeft.value}s',
-                  style: context.theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              const Gap(6),
-              metaPanel(),
+              Expanded(
+                flex: 12,
+                child: grid,
+              ),
               const Gap(8),
-              Expanded(child: grid),
+              Flexible(
+                flex: 10,
+                child: SingleChildScrollView(child: metaPanel()),
+              ),
             ],
           );
 

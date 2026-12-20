@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/models/external_link.dart';
 import '../../../../core/services/analytics_service.dart';
+import '../../../auth/auth_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/statistics_api.dart';
 import '../../domain/entities/region.dart';
@@ -15,6 +15,7 @@ import '../../domain/statistic_ast.dart';
 import '../providers/regions_providers.dart';
 import '../providers/statistics_providers.dart';
 import '../widgets/region_open_url_sheet.dart';
+import '../widgets/region_statistic_url_snippet.dart';
 import '../widgets/region_statistic_bar_chart.dart';
 import '../widgets/region_statistic_bar_vertical_chart.dart';
 import '../widgets/region_statistic_chart_chrome.dart';
@@ -22,6 +23,7 @@ import '../widgets/region_statistic_line_chart.dart';
 import '../widgets/region_statistic_pie_chart.dart';
 import '../widgets/region_statistic_list_table.dart';
 import '../widgets/region_statistic_table_chart.dart';
+import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 
 /// Halaman detail satu master statistik (kecamatan/desa/kabupaten).
 class RegionStatisticDetailPage extends ConsumerStatefulWidget {
@@ -126,6 +128,29 @@ class _RegionStatisticDetailPageState
   }
 
   static const _refreshScrollPhysics = AlwaysScrollableScrollPhysics();
+  static const _detailContentPadding = EdgeInsets.fromLTRB(16, 12, 16, 24);
+  static const _staticOutputKinds = {'text', 'url', 'image', 'markdown'};
+
+  /// Konten detail: kartu provider selalu di atas (semua output_kind).
+  Widget _detailListWithProvider({
+    required StatisticDetailEnabled detail,
+    required List<Widget> children,
+  }) {
+    return ListView(
+      physics: _refreshScrollPhysics,
+      padding: _detailContentPadding,
+      children: [
+        _ProviderCredit(
+          provider: detail.provider,
+          statisticSlug: detail.slug,
+          originUrl: detail.originUrl,
+          datasetTitle: detail.metadataTitle,
+        ),
+        const Gap(12),
+        ...children,
+      ],
+    );
+  }
 
   StatisticDetailScope get _detailScope => (
         statSlug: widget.statSlug,
@@ -187,13 +212,32 @@ class _RegionStatisticDetailPageState
     return l10n.exploreStatistikKabupatenLabel;
   }
 
+  Uri? _urlPayloadUri(StatisticDetailEnabled detail) {
+    if (detail.outputKind != 'url') return null;
+    final payload = detail.ast['payload'];
+    if (payload is! Map) return null;
+    final href = payload['href'];
+    if (href is! String) return null;
+    final uri = Uri.tryParse(href.trim());
+    if (uri == null || uri.scheme != 'https') return null;
+    return uri;
+  }
+
+  void _openStatisticUrlInApp({required String title, required Uri uri}) {
+    context.push(
+      AuthRouter.legalDocument.path,
+      extra: (url: uri.toString(), title: title),
+    );
+  }
+
   Widget _staticPayloadBody({
-    required StatisticDetailEnabled detail,
+    required String outputKind,
+    required Map<String, dynamic> ast,
     required String title,
     required AppLocalizations l10n,
   }) {
     final theme = context.theme;
-    final payload = detail.ast['payload'];
+    final payload = ast['payload'];
     if (payload is! Map) {
       return _ChartStatusPanel(
         icon: FLucideIcons.fileWarning,
@@ -206,7 +250,11 @@ class _RegionStatisticDetailPageState
         retryLabel: l10n.regionStatisticRetry,
       );
     }
-    switch (detail.outputKind) {
+    switch (outputKind) {
+      case 'markdown':
+        final markdown = payload['markdown'];
+        if (markdown is! String || markdown.trim().isEmpty) break;
+        return AppMarkdownView(data: markdown);
       case 'text':
         final text = payload['text'];
         if (text is! String || text.isEmpty) break;
@@ -215,14 +263,7 @@ class _RegionStatisticDetailPageState
           style: theme.typography.body.md,
         );
       case 'url':
-        final href = payload['href'];
-        if (href is! String) break;
-        final uri = Uri.tryParse(href);
-        if (uri == null || uri.scheme != 'https') break;
-        return FButton(
-          onPress: () => launchExternalUrl(uri),
-          child: Text(l10n.exploreStatistikOpenPayloadLink),
-        );
+        break;
       case 'image':
         final imageUrl = payload['image_url'];
         if (imageUrl is! String) break;
@@ -521,12 +562,15 @@ class _RegionStatisticDetailPageState
           final title = detail.titleTemplate.contains('{name}')
               ? detail.titleTemplate.replaceAll('{name}', regionName)
               : detail.metadataTitle;
-          if (detail.outputKind == 'text' ||
-              detail.outputKind == 'url' ||
-              detail.outputKind == 'image') {
-            return ListView(
-              physics: _refreshScrollPhysics,
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+          final effectiveKind = effectiveStatisticOutputKind(
+            outputKind: detail.outputKind,
+            ast: detail.ast,
+          );
+          if (_staticOutputKinds.contains(effectiveKind)) {
+            final urlUri =
+                effectiveKind == 'url' ? _urlPayloadUri(detail) : null;
+            return _detailListWithProvider(
+              detail: detail,
               children: [
                 Text(
                   title,
@@ -535,19 +579,26 @@ class _RegionStatisticDetailPageState
                   ),
                 ),
                 const Gap(12),
-                _staticPayloadBody(detail: detail, title: title, l10n: l10n),
-                const Gap(16),
-                _ProviderCredit(
-                  provider: detail.provider,
-                  statisticSlug: detail.slug,
-                  originUrl: detail.originUrl,
-                  datasetTitle: detail.metadataTitle,
-                ),
+                if (urlUri != null)
+                  RegionStatisticUrlSnippet(
+                    uri: urlUri,
+                    onOpenInApp: () => _openStatisticUrlInApp(
+                      title: title,
+                      uri: urlUri,
+                    ),
+                  )
+                else
+                  _staticPayloadBody(
+                    outputKind: effectiveKind,
+                    ast: detail.ast,
+                    title: title,
+                    l10n: l10n,
+                  ),
               ],
             );
           }
 
-          final listTableModel = detail.outputKind == 'table'
+          final listTableModel = effectiveKind == 'table'
               ? buildListTableForKabupaten(
                   ast: detail.ast,
                   rows: detail.rows,
@@ -558,17 +609,9 @@ class _RegionStatisticDetailPageState
                 )
               : null;
           if (listTableModel != null) {
-            return ListView(
-              physics: _refreshScrollPhysics,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            return _detailListWithProvider(
+              detail: detail,
               children: [
-                _ProviderCredit(
-                  provider: detail.provider,
-                  statisticSlug: detail.slug,
-                  originUrl: detail.originUrl,
-                  datasetTitle: detail.metadataTitle,
-                ),
-                const Gap(12),
                 RegionStatisticListTable(
                   model: listTableModel,
                   statisticSlug: detail.slug,
@@ -581,9 +624,8 @@ class _RegionStatisticDetailPageState
               !kStatisticRenderableChartTypes.contains(detail.chartType);
 
           if (unsupportedType) {
-            return ListView(
-              physics: _refreshScrollPhysics,
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+            return _detailListWithProvider(
+              detail: detail,
               children: [
                 _ChartStatusPanel(
                   icon: FLucideIcons.chartPie,
@@ -596,13 +638,6 @@ class _RegionStatisticDetailPageState
                   datasetTitle: title,
                   onRetry: null,
                   retryLabel: l10n.regionStatisticRetry,
-                ),
-                const Gap(16),
-                _ProviderCredit(
-                  provider: detail.provider,
-                  statisticSlug: detail.slug,
-                  originUrl: detail.originUrl,
-                  datasetTitle: detail.metadataTitle,
                 ),
               ],
             );
@@ -618,9 +653,8 @@ class _RegionStatisticDetailPageState
             chartType: detail.chartType,
           );
           if (model == null) {
-            return ListView(
-              physics: _refreshScrollPhysics,
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+            return _detailListWithProvider(
+              detail: detail,
               children: [
                 _ChartStatusPanel(
                   icon: FLucideIcons.chartNoAxesColumn,
@@ -631,13 +665,6 @@ class _RegionStatisticDetailPageState
                   datasetTitle: title,
                   onRetry: _retryDetail,
                   retryLabel: l10n.regionStatisticRetry,
-                ),
-                const Gap(16),
-                _ProviderCredit(
-                  provider: detail.provider,
-                  statisticSlug: detail.slug,
-                  originUrl: detail.originUrl,
-                  datasetTitle: detail.metadataTitle,
                 ),
               ],
             );
@@ -707,17 +734,9 @@ class _RegionStatisticDetailPageState
                 )
               : null;
 
-          return ListView(
-            physics: _refreshScrollPhysics,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          return _detailListWithProvider(
+            detail: detail,
             children: [
-              _ProviderCredit(
-                provider: detail.provider,
-                statisticSlug: detail.slug,
-                originUrl: detail.originUrl,
-                datasetTitle: detail.metadataTitle,
-              ),
-              const Gap(12),
               if (multiView) ...[
                 Wrap(
                   spacing: 8,

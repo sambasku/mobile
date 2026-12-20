@@ -11,6 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../data/statistics_api.dart';
 import '../../domain/entities/region.dart';
 import '../../explore_router.dart';
+import '../providers/statistics_providers.dart';
 import '../widgets/statistics_catalog_section.dart';
 import '../widgets/wilayah_picker_sheet.dart';
 
@@ -27,6 +28,7 @@ class DataStatistikHubPage extends ConsumerStatefulWidget {
 
 class _DataStatistikHubPageState extends ConsumerState<DataStatistikHubPage> {
   _StatistikHubScope _scope = _StatistikHubScope.semua;
+  String? _categorySlug;
   var _loggedOpen = false;
 
   @override
@@ -100,6 +102,16 @@ class _DataStatistikHubPageState extends ConsumerState<DataStatistikHubPage> {
     );
   }
 
+  void _selectCategory(String? slug) {
+    if (_categorySlug == slug) return;
+    setState(() => _categorySlug = slug);
+    unawaited(
+      AnalyticsService.instance.logExploreStatistikCategoryTap(
+        categorySlug: slug ?? 'all',
+      ),
+    );
+  }
+
   void _selectScope(_StatistikHubScope next) {
     if (next == _scope) return;
     final geo = switch (next) {
@@ -118,6 +130,7 @@ class _DataStatistikHubPageState extends ConsumerState<DataStatistikHubPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
+    final categoriesAsync = ref.watch(statisticCategoryFacetsProvider);
 
     return FScaffold(
       childPad: false,
@@ -172,11 +185,50 @@ class _DataStatistikHubPageState extends ConsumerState<DataStatistikHubPage> {
               ],
             ),
           ),
+          categoriesAsync.when(
+            data: (facets) {
+              if (facets.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => _selectCategory(null),
+                        child: FBadge(
+                          variant: _categorySlug == null
+                              ? FBadgeVariant.primary
+                              : FBadgeVariant.secondary,
+                          child: Text(l10n.exploreStatistikScopeSemua),
+                        ),
+                      ),
+                      for (final facet in facets) ...[
+                        const Gap(6),
+                        GestureDetector(
+                          onTap: () => _selectCategory(facet.slug),
+                          child: FBadge(
+                            variant: _categorySlug == facet.slug
+                                ? FBadgeVariant.primary
+                                : FBadgeVariant.secondary,
+                            child: Text(facet.label),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            },
+            loading: () => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
+          ),
           const Gap(4),
           Expanded(
             child: StatisticsCatalogSection(
-              key: ValueKey(_geoScope ?? 'semua'),
+              key: ValueKey('${_geoScope ?? 'semua'}:${_categorySlug ?? 'all'}'),
               geoScope: _geoScope,
+              categorySlug: _categorySlug,
               regionNameForTitle: _regionTitle(l10n),
               analyticsWilayahKey: _analyticsKey(l10n),
               showGeoScopeLabel: _scope == _StatistikHubScope.semua,

@@ -4540,6 +4540,10 @@
   "@merangkaiPreviewEmpty": {
     "description": "Preview rantai kosong"
   },
+  "merangkaiCheckingWord": "Ngecek kamus...",
+  "@merangkaiCheckingWord": {
+    "description": "Status saat submit kata ke API (koneksi lambat)"
+  },
   "merangkaiHowToCta": "Cara main",
   "@merangkaiHowToCta": {
     "description": "Tombol buka sheet cara main Merangkai"
@@ -4582,6 +4586,30 @@
     "placeholders": {
       "lemma": { "type": "String" }
     }
+  },
+  "merangkaiToastTooLong": "Maksimal 8 huruf per kata",
+  "@merangkaiToastTooLong": {
+    "description": "Toast rantai hex melebihi panjang kata"
+  },
+  "merangkaiToastBadPath": "Jalur hex tidak valid",
+  "@merangkaiToastBadPath": {
+    "description": "Toast path tidak berdempet atau dobel"
+  },
+  "merangkaiToastSubmitThrottled": "Terlalu banyak submit di sesi ini. Istirahat dulu ya.",
+  "@merangkaiToastSubmitThrottled": {
+    "description": "Toast cap submit per jam per sesi Merangkai"
+  },
+  "merangkaiErrorGeneric": "Gagal memuat. Coba lagi ya.",
+  "@merangkaiErrorGeneric": {
+    "description": "Sheet error Merangkai umum"
+  },
+  "merangkaiErrorValidation": "Jalur tidak valid. Tarik hex yang berdempet ya.",
+  "@merangkaiErrorValidation": {
+    "description": "Sheet error validasi request Merangkai"
+  },
+  "merangkaiErrorSessionGone": "Sesi sudah berakhir. Mulai lagi dari hub Permainan.",
+  "@merangkaiErrorSessionGone": {
+    "description": "Sheet error sesi Merangkai tidak ada atau expired"
   },
   "merangkaiWinTitle": "Tantangan berhasil!",
   "@merangkaiWinTitle": {

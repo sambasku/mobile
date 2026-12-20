@@ -142,6 +142,11 @@ class _InboxList extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    useEffect(() {
+      unawaited(_refresh(ref));
+      return null;
+    }, const []);
+
     final theme = context.theme;
     final async = ref.watch(notificationInboxListControllerProvider);
 

@@ -1,9 +1,16 @@
+import 'dart:async';
+
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/models/external_link.dart';
+import '../../../../core/widgets/image_preview.dart';
 import '../../../../core/utils/format_number.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../shared/widgets/small_button.dart';
 import '../../domain/statistic_ast.dart';
 
 String formatStatisticListCellText(StatisticListColumn col, String raw) {
@@ -12,6 +19,77 @@ String formatStatisticListCellText(StatisticListColumn col, String raw) {
     if (n != null) return formatRibuan(n);
   }
   return raw;
+}
+
+const _kStatisticTableImageCellSize = 72.0;
+
+Widget buildStatisticListTableCell({
+  required StatisticListColumn col,
+  required String raw,
+  required TextStyle textStyle,
+  bool compactImage = true,
+  VoidCallback? onImagePress,
+  String? imagePreviewSemanticsLabel,
+}) {
+  if (col.type == StatisticFieldType.url) {
+    final href = raw.trim();
+    if (href.isEmpty) return Text('-', style: textStyle);
+    final uri = Uri.tryParse(href);
+    if (uri == null || uri.scheme != 'https') {
+      return Text('-', style: textStyle);
+    }
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SmallButton(
+        label: col.label,
+        variant: FButtonVariant.outline,
+        onPress: () => launchExternalUrl(uri),
+      ),
+    );
+  }
+  if (col.type != StatisticFieldType.image) {
+    final text = formatStatisticListCellText(col, raw);
+    return Text(
+      text,
+      maxLines: col.field == 'no' ? 1 : 4,
+      overflow: TextOverflow.ellipsis,
+      style: textStyle.copyWith(
+        fontWeight: col.field == 'no' ? FontWeight.w600 : null,
+      ),
+    );
+  }
+  final url = raw.trim();
+  if (url.isEmpty) return Text('-', style: textStyle);
+  final size = compactImage ? 48.0 : _kStatisticTableImageCellSize;
+  final uri = Uri.tryParse(url);
+  final previewReady = uri != null && uri.scheme == 'https';
+  final image = ClipRRect(
+    borderRadius: BorderRadius.circular(8),
+    child: SizedBox(
+      width: size,
+      height: size,
+      child: CachedNetworkImageWithFallback(
+        imageUrl: url,
+        fit: BoxFit.cover,
+        expand: false,
+      ),
+    ),
+  );
+  if (onImagePress == null || !previewReady) {
+    return Align(alignment: Alignment.centerLeft, child: image);
+  }
+  return Align(
+    alignment: Alignment.centerLeft,
+    child: Semantics(
+      button: true,
+      label: imagePreviewSemanticsLabel,
+      child: InkWell(
+        onTap: onImagePress,
+        borderRadius: BorderRadius.circular(8),
+        child: image,
+      ),
+    ),
+  );
 }
 
 Future<void> showStatisticTableRowSheet(
@@ -89,12 +167,30 @@ Future<void> showStatisticTableRowSheet(
                             ),
                           ),
                           const Gap(4),
-                          Text(
-                            formatStatisticListCellText(
-                              columns[i],
-                              row[columns[i].field] ?? '',
-                            ),
-                            style: theme.typography.body.sm,
+                          buildStatisticListTableCell(
+                            col: columns[i],
+                            raw: row[columns[i].field] ?? '',
+                            textStyle: theme.typography.body.sm,
+                            compactImage: false,
+                            imagePreviewSemanticsLabel: l10n.dictImagePreview,
+                            onImagePress:
+                                columns[i].type == StatisticFieldType.image
+                                ? () {
+                                    final href =
+                                        (row[columns[i].field] ?? '').trim();
+                                    final u = Uri.tryParse(href);
+                                    if (u == null || u.scheme != 'https') {
+                                      return;
+                                    }
+                                    AppHaptics.light();
+                                    unawaited(
+                                      showImagePreview(
+                                        sheetContext,
+                                        urls: [href],
+                                      ),
+                                    );
+                                  }
+                                : null,
                           ),
                         ],
                       ],

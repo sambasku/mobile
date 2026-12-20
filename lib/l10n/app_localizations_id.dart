@@ -9400,6 +9400,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get merangkaiPreviewEmpty => 'Tarik hex tetangga';
 
   @override
+  String get merangkaiCheckingWord => 'Ngecek kamus...';
+
+  @override
   String get merangkaiHowToCta => 'Cara main';
 
   @override
@@ -9434,6 +9437,27 @@ class AppLocalizationsId extends AppLocalizations {
   String merangkaiToastVariant(String lemma) {
     return 'Kurang tepat, coba kata dasar $lemma';
   }
+
+  @override
+  String get merangkaiToastTooLong => 'Maksimal 8 huruf per kata';
+
+  @override
+  String get merangkaiToastBadPath => 'Jalur hex tidak valid';
+
+  @override
+  String get merangkaiToastSubmitThrottled =>
+      'Terlalu banyak submit di sesi ini. Istirahat dulu ya.';
+
+  @override
+  String get merangkaiErrorGeneric => 'Gagal memuat. Coba lagi ya.';
+
+  @override
+  String get merangkaiErrorValidation =>
+      'Jalur tidak valid. Tarik hex yang berdempet ya.';
+
+  @override
+  String get merangkaiErrorSessionGone =>
+      'Sesi sudah berakhir. Mulai lagi dari hub Permainan.';
 
   @override
   String get merangkaiWinTitle => 'Tantangan berhasil!';
@@ -28688,6 +28712,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get merangkaiPreviewEmpty => 'Tarik hex tetangga';
 
   @override
+  String get merangkaiCheckingWord => 'Ngecek kamus...';
+
+  @override
   String get merangkaiHowToCta => 'Cara main';
 
   @override
@@ -28722,6 +28749,27 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String merangkaiToastVariant(String lemma) {
     return 'Kurang tepat, coba kata dasar $lemma';
   }
+
+  @override
+  String get merangkaiToastTooLong => 'Maksimal 8 huruf per kata';
+
+  @override
+  String get merangkaiToastBadPath => 'Jalur hex tidak valid';
+
+  @override
+  String get merangkaiToastSubmitThrottled =>
+      'Terlalu banyak submit di sesi ini. Istirahat dulu ya.';
+
+  @override
+  String get merangkaiErrorGeneric => 'Gagal memuat. Coba lagi ya.';
+
+  @override
+  String get merangkaiErrorValidation =>
+      'Jalur tidak valid. Tarik hex yang berdempet ya.';
+
+  @override
+  String get merangkaiErrorSessionGone =>
+      'Sesi sudah berakhir. Mulai lagi dari hub Permainan.';
 
   @override
   String get merangkaiWinTitle => 'Tantangan berhasil!';

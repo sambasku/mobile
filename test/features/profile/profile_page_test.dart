@@ -118,6 +118,7 @@ class _FakeNotificationRepository implements NotificationRepository {
   Future<Either<NotificationFailure, InboxNotificationPage>> listMine({
     int limit = 20,
     String? cursor,
+    bool unreadOnly = false,
   }) async => Either.right(const InboxNotificationPage(items: []));
 
   @override

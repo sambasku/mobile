@@ -5,6 +5,12 @@ import 'package:gap/gap.dart';
 /// List sederhana pola "Data & Statistik" (`region_statistics_section.dart`):
 /// baris custom + `Divider(height: 1)` antar baris, tanpa kartu bordered.
 ///
+/// **Jangan** pasang di dalam [CustomScrollView] / item [SliverList] (scroll
+/// vertikal bersarang). Post-frame autoload membaca [ScrollPosition] saat parent
+/// belum selesai layout → fatal `parentDataDirty` / null di scheduler (lihat
+/// `search_miss_list_page.dart`: [SliverList] + [SimpleListRow]). Scroll luar:
+/// [Expanded] dengan tinggi terbatas, atau sliver native.
+///
 /// Autoload tetap: dipanggil saat scroll mendekati ekor (sisa scroll < 200px)
 /// + post-frame fill check untuk daftar yang lebih pendek dari viewport.
 ///

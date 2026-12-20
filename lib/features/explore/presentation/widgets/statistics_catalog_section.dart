@@ -11,6 +11,7 @@ import '../../data/statistics_api.dart';
 import '../../domain/statistics_list_query.dart';
 import '../providers/statistics_providers.dart';
 import 'region_open_url_sheet.dart';
+import 'statistic_category_badge.dart';
 
 typedef StatisticCatalogItemTap = void Function(StatisticListItem item);
 
@@ -19,6 +20,7 @@ class StatisticsCatalogSection extends ConsumerStatefulWidget {
   const StatisticsCatalogSection({
     super.key,
     this.geoScope,
+    this.categorySlug,
     required this.regionNameForTitle,
     required this.analyticsWilayahKey,
     required this.onItemTap,
@@ -28,6 +30,7 @@ class StatisticsCatalogSection extends ConsumerStatefulWidget {
 
   /// Null = semua scope (tanpa filter API).
   final String? geoScope;
+  final String? categorySlug;
   final String regionNameForTitle;
   final bool showGeoScopeLabel;
   /// `kec_slug` analytics: slug kec/desa, atau `kabupaten` / `hub_*`.
@@ -76,7 +79,11 @@ class _StatisticsCatalogSectionState
 
   Future<void> _maybeLoadMore() async {
     if (_loadBusy || !_scroll.hasClients) return;
-    final listQuery = StatisticsListQuery(geoScope: widget.geoScope, q: _q);
+    final listQuery = StatisticsListQuery(
+      geoScope: widget.geoScope,
+      categorySlug: widget.categorySlug,
+      q: _q,
+    );
     final data = ref.read(statisticsListProvider(listQuery)).value;
     if (data == null ||
         !data.hasMore ||
@@ -99,7 +106,11 @@ class _StatisticsCatalogSectionState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final listQuery = StatisticsListQuery(geoScope: widget.geoScope, q: _q);
+    final listQuery = StatisticsListQuery(
+      geoScope: widget.geoScope,
+      categorySlug: widget.categorySlug,
+      q: _q,
+    );
     final listAsync = ref.watch(statisticsListProvider(listQuery));
 
     Future<void> refresh() =>
@@ -348,6 +359,10 @@ class StatisticCatalogRow extends StatelessWidget {
                           height: 1.3,
                         ),
                       ),
+                      if (item.category != null) ...[
+                        const Gap(4),
+                        StatisticCategoryBadge(category: item.category!),
+                      ],
                       if (showGeoScopeLabel) ...[
                         const Gap(2),
                         Text(
@@ -387,6 +402,7 @@ class StatisticCatalogRow extends StatelessWidget {
 
   IconData _iconForItem(StatisticListItem item) {
     if (item.outputKind == 'text') return FLucideIcons.fileText;
+    if (item.outputKind == 'markdown') return FLucideIcons.fileText;
     if (item.outputKind == 'url') return FLucideIcons.link;
     if (item.outputKind == 'image') return FLucideIcons.image;
     return switch (item.chartType) {

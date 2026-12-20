@@ -16807,6 +16807,12 @@ abstract class AppLocalizations {
   /// **'Tarik hex tetangga'**
   String get merangkaiPreviewEmpty;
 
+  /// Status saat submit kata ke API (koneksi lambat)
+  ///
+  /// In id, this message translates to:
+  /// **'Ngecek kamus...'**
+  String get merangkaiCheckingWord;
+
   /// Tombol buka sheet cara main Merangkai
   ///
   /// In id, this message translates to:
@@ -16866,6 +16872,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kurang tepat, coba kata dasar {lemma}'**
   String merangkaiToastVariant(String lemma);
+
+  /// Toast rantai hex melebihi panjang kata
+  ///
+  /// In id, this message translates to:
+  /// **'Maksimal 8 huruf per kata'**
+  String get merangkaiToastTooLong;
+
+  /// Toast path tidak berdempet atau dobel
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur hex tidak valid'**
+  String get merangkaiToastBadPath;
+
+  /// Toast cap submit per jam per sesi Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Terlalu banyak submit di sesi ini. Istirahat dulu ya.'**
+  String get merangkaiToastSubmitThrottled;
+
+  /// Sheet error Merangkai umum
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat. Coba lagi ya.'**
+  String get merangkaiErrorGeneric;
+
+  /// Sheet error validasi request Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur tidak valid. Tarik hex yang berdempet ya.'**
+  String get merangkaiErrorValidation;
+
+  /// Sheet error sesi Merangkai tidak ada atau expired
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi sudah berakhir. Mulai lagi dari hub Permainan.'**
+  String get merangkaiErrorSessionGone;
 
   /// Judul menang tantangan
   ///

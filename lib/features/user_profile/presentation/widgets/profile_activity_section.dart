@@ -24,7 +24,7 @@ import 'avatar_visibility_sheet.dart';
 /// `wireKind` = query `kind` API; null = mode merge (tanpa filter).
 enum ProfileActivityFilter {
   all(null),
-  bekesah('bekesah'),
+  sosial('sosial'),
   kamus('kamus'),
   explore('explore');
 
@@ -61,7 +61,7 @@ String profileActivityFilterLabel(
   ProfileActivityFilter filter,
 ) => switch (filter) {
   ProfileActivityFilter.all => l10n.profileActivityFilterAll,
-  ProfileActivityFilter.bekesah => l10n.profileActivityFilterBekesah,
+  ProfileActivityFilter.sosial => l10n.profileActivityFilterSosial,
   ProfileActivityFilter.kamus => l10n.profileActivityFilterKamus,
   ProfileActivityFilter.explore => l10n.profileActivityFilterExplore,
 };

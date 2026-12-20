@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/services/analytics_service.dart';
+import '../merangkai_sfx.dart';
 import '../../data/merangkai_api.dart';
 import '../../data/merangkai_providers.dart';
 import '../../data/merangkai_session_prefs.dart';
 import '../../domain/hex_grid.dart';
 import '../../domain/merangkai_models.dart';
+import '../../domain/merangkai_path_flash.dart';
 import '../../domain/merangkai_submit_id.dart';
 
 class MerangkaiSessionState {
@@ -16,27 +19,34 @@ class MerangkaiSessionState {
     this.session,
     this.loading = false,
     this.submitting = false,
-    this.errorMessage,
+    this.apiErrorCode,
     this.activePath = const [],
     this.flashPath = const [],
+    this.pathFlashKind,
+    this.checkingPath = const [],
   });
 
   final MerangkaiPlayMode mode;
   final MerangkaiSession? session;
   final bool loading;
   final bool submitting;
-  final String? errorMessage;
+  final String? apiErrorCode;
   final List<HexCoord> activePath;
   final List<HexCoord> flashPath;
+  final MerangkaiPathFlashKind? pathFlashKind;
+  final List<HexCoord> checkingPath;
 
   MerangkaiSessionState copyWith({
     MerangkaiSession? session,
     bool? loading,
     bool? submitting,
-    String? errorMessage,
+    String? apiErrorCode,
     bool clearError = false,
     List<HexCoord>? activePath,
     List<HexCoord>? flashPath,
+    MerangkaiPathFlashKind? pathFlashKind,
+    List<HexCoord>? checkingPath,
+    bool clearChecking = false,
     bool clearFlash = false,
   }) {
     return MerangkaiSessionState(
@@ -44,9 +54,11 @@ class MerangkaiSessionState {
       session: session ?? this.session,
       loading: loading ?? this.loading,
       submitting: submitting ?? this.submitting,
-      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      apiErrorCode: clearError ? null : apiErrorCode ?? this.apiErrorCode,
       activePath: activePath ?? this.activePath,
       flashPath: clearFlash ? const [] : flashPath ?? this.flashPath,
+      pathFlashKind: clearFlash ? null : pathFlashKind ?? this.pathFlashKind,
+      checkingPath: clearChecking ? const [] : checkingPath ?? this.checkingPath,
     );
   }
 }
@@ -73,7 +85,33 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
   }
 
   void setActivePath(List<HexCoord> path) {
-    state = state.copyWith(activePath: path);
+    state = state.copyWith(
+      activePath: path,
+      clearFlash: path.isNotEmpty && state.flashPath.isNotEmpty,
+    );
+  }
+
+  void clearApiError() {
+    state = state.copyWith(clearError: true);
+  }
+
+  void flashPathError(List<HexCoord> path) {
+    if (path.isEmpty) return;
+    _pulsePath(path, MerangkaiPathFlashKind.error);
+  }
+
+  void _pulsePath(List<HexCoord> path, MerangkaiPathFlashKind kind) {
+    state = state.copyWith(
+      activePath: const [],
+      flashPath: path,
+      pathFlashKind: kind,
+    );
+    if (kind == MerangkaiPathFlashKind.success) {
+      Timer(const Duration(milliseconds: 360), () {
+        if (!ref.mounted) return;
+        state = state.copyWith(clearFlash: true);
+      });
+    }
   }
 
   Future<MerangkaiSubmitResult?> submitPath(List<HexCoord> path) async {
@@ -81,7 +119,13 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
     if (session == null || state.submitting || session.isFinished) {
       return null;
     }
-    state = state.copyWith(submitting: true, clearError: true, activePath: []);
+    state = state.copyWith(
+      submitting: true,
+      clearError: true,
+      checkingPath: path,
+      activePath: const [],
+      clearFlash: true,
+    );
     try {
       final result = await _api.submit(
         sessionId: session.sessionId,
@@ -99,26 +143,31 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
         state = state.copyWith(
           session: refreshed.copyWith(grid: grid),
           submitting: false,
-          flashPath: path,
+          clearChecking: true,
         );
-        Timer(const Duration(milliseconds: 320), () {
-          if (!ref.mounted) return;
-          state = state.copyWith(clearFlash: true);
-        });
+        _pulsePath(path, MerangkaiPathFlashKind.success);
+        unawaited(MerangkaiSfx.wordSuccess());
+        AppHaptics.success();
         unawaited(
           AnalyticsService.instance.logMerangkaiWordFound(
             length: result.wordLength ?? 0,
           ),
         );
         if (result.status == 'won') {
+          unawaited(MerangkaiSfx.challengeWon());
+          unawaited(AppHaptics.celebrate());
           unawaited(AnalyticsService.instance.logMerangkaiChallengeWin());
           unawaited(clearSavedSession());
         } else if (result.status == 'lost') {
+          AppHaptics.medium();
           unawaited(AnalyticsService.instance.logMerangkaiChallengeLose());
           unawaited(clearSavedSession());
         }
       } else {
-        state = state.copyWith(submitting: false);
+        _pulsePath(path, MerangkaiPathFlashKind.error);
+        state = state.copyWith(submitting: false, clearChecking: true);
+        unawaited(MerangkaiSfx.wordMiss());
+        AppHaptics.light();
         if (result.code == 'NOT_IN_DICT') {
           unawaited(
             AnalyticsService.instance.logMerangkaiNotInDict(
@@ -130,7 +179,12 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
       return result;
     } on MerangkaiApiException catch (e) {
       if (!ref.mounted) return null;
-      state = state.copyWith(submitting: false, errorMessage: e.message);
+      _pulsePath(path, MerangkaiPathFlashKind.error);
+      state = state.copyWith(
+        submitting: false,
+        clearChecking: true,
+        apiErrorCode: e.errorCode,
+      );
       return null;
     }
   }
@@ -161,7 +215,7 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
       );
     } on MerangkaiApiException catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(loading: false, errorMessage: e.message);
+      state = state.copyWith(loading: false, apiErrorCode: e.errorCode);
     }
   }
 
@@ -187,7 +241,7 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
       }
     } on MerangkaiApiException catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(errorMessage: e.message);
+      state = state.copyWith(apiErrorCode: e.errorCode);
     } finally {
       _syncingExpiry = false;
     }

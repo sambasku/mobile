@@ -23,6 +23,7 @@ String notificationTypeLabel(AppLocalizations l10n, String type) =>
       'jinye_comment' => l10n.notificationTypeJinyeComment,
       'jinye_mention' => l10n.notificationTypeJinyeMention,
       'bekesah_created' => l10n.notificationTypeBekesah,
+      'user_followed' => l10n.notificationTypeUserFollowed,
       'welcome_comment' => l10n.notificationTypeWelcomeComment,
       'jinye_react' => l10n.notificationTypeJinyeReact,
       'chat_mention' => l10n.notificationTypeChatMention,

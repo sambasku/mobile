@@ -412,6 +412,9 @@ class _XAxisLayout {
         return _numeric(model);
       case StatisticFieldType.string:
         return _categorical(model);
+      case StatisticFieldType.image:
+      case StatisticFieldType.url:
+        return null;
     }
   }
 

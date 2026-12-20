@@ -20,7 +20,7 @@ class MerangkaiApi {
       );
       final data = _unwrap(res.data);
       if (data == null) {
-        throw MerangkaiApiException('Respons sesi tidak lengkap');
+        throw MerangkaiApiException('MERANGKAI_BAD_RESPONSE');
       }
       return MerangkaiSession.fromJson(data);
     } on DioException catch (e) {
@@ -35,7 +35,7 @@ class MerangkaiApi {
       );
       final data = _unwrap(res.data);
       if (data == null) {
-        throw MerangkaiApiException('Respons sesi tidak lengkap');
+        throw MerangkaiApiException('MERANGKAI_BAD_RESPONSE');
       }
       return MerangkaiSession.fromJson(data);
     } on DioException catch (e) {
@@ -58,7 +58,7 @@ class MerangkaiApi {
       );
       final data = _unwrap(res.data);
       if (data == null) {
-        throw MerangkaiApiException('Respons submit tidak lengkap');
+        throw MerangkaiApiException('MERANGKAI_BAD_RESPONSE');
       }
       return MerangkaiSubmitResult.fromJson(data);
     } on DioException catch (e) {
@@ -76,15 +76,19 @@ class MerangkaiApi {
   MerangkaiApiException _fromDio(DioException e) {
     final data = e.response?.data;
     final code = data is Map ? data['error_code'] as String? : null;
-    final message = apiErrorText(data, code ?? 'MERANGKAI_REQUEST_FAILED');
-    return MerangkaiApiException(message);
+    return MerangkaiApiException(
+      code ?? 'MERANGKAI_REQUEST_FAILED',
+      apiErrorText(data, code ?? 'MERANGKAI_REQUEST_FAILED'),
+    );
   }
 }
 
 class MerangkaiApiException implements Exception {
-  MerangkaiApiException(this.message);
-  final String message;
+  MerangkaiApiException(this.errorCode, [this.debugMessage]);
+
+  final String errorCode;
+  final String? debugMessage;
 
   @override
-  String toString() => message;
+  String toString() => debugMessage ?? errorCode;
 }

@@ -49,6 +49,8 @@ double _maxCellTextWidth({
   required List<Map<String, String>> rows,
   required TextStyle cellStyle,
 }) {
+  if (col.type == StatisticFieldType.image) return 48.0;
+  if (col.type == StatisticFieldType.url) return 56.0;
   var contentW = 0.0;
   for (final row in rows) {
     final text = formatStatisticListCellText(col, row[col.field] ?? '');
@@ -77,6 +79,8 @@ List<double> computeStatisticTableColumnWidths({
 
     final width = switch (col.field) {
       'no' => intrinsic.clamp(40.0, 56.0),
+      _ when col.type == StatisticFieldType.image => 68.0,
+      _ when col.type == StatisticFieldType.url => 120.0,
       _ when col.type == StatisticFieldType.year =>
         intrinsic.clamp(56.0, 88.0),
       _ when col.type == StatisticFieldType.intType =>
@@ -113,7 +117,12 @@ String? _rowSubtitlePreview({
 }) {
   final parts = <String>[];
   for (final col in columns) {
-    if (col.field == 'no' || col.field == titleCol?.field) continue;
+    if (col.field == 'no' ||
+        col.field == titleCol?.field ||
+        col.type == StatisticFieldType.image ||
+        col.type == StatisticFieldType.url) {
+      continue;
+    }
     final text = formatStatisticListCellText(col, row[col.field] ?? '').trim();
     if (text.isEmpty) continue;
     parts.add(text);
@@ -305,6 +314,7 @@ class _RegionStatisticListTableState extends State<RegionStatisticListTable> {
               allRows: allRows,
               visibleIndices: _visibleIndices,
               colWidths: _tableColWidths,
+              onRowTap: _openRow,
             ),
           )
         else
@@ -337,21 +347,62 @@ class _RegionStatisticListTableState extends State<RegionStatisticListTable> {
   }
 }
 
-class _BorderedDataTable extends StatelessWidget {
+class _BorderedDataTable extends StatefulWidget {
   const _BorderedDataTable({
     required this.columns,
     required this.allRows,
     required this.visibleIndices,
     required this.colWidths,
+    required this.onRowTap,
   });
 
   final List<StatisticListColumn> columns;
   final List<Map<String, String>> allRows;
   final List<int> visibleIndices;
   final List<double> colWidths;
+  final void Function(Map<String, String> row) onRowTap;
+
+  @override
+  State<_BorderedDataTable> createState() => _BorderedDataTableState();
+}
+
+class _BorderedDataTableState extends State<_BorderedDataTable> {
+  final ScrollController _horizontalScroll = ScrollController();
+  var _showLeftFade = false;
+  var _showRightFade = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _horizontalScroll.addListener(_syncFade);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncFade();
+    });
+  }
+
+  @override
+  void dispose() {
+    _horizontalScroll.removeListener(_syncFade);
+    _horizontalScroll.dispose();
+    super.dispose();
+  }
+
+  void _syncFade() {
+    if (!_horizontalScroll.hasClients) return;
+    final pos = _horizontalScroll.position;
+    final canScroll = pos.maxScrollExtent > 4;
+    final nextRight = canScroll && pos.pixels < pos.maxScrollExtent - 4;
+    final nextLeft = canScroll && pos.pixels > 4;
+    if (nextRight == _showRightFade && nextLeft == _showLeftFade) return;
+    setState(() {
+      _showRightFade = nextRight;
+      _showLeftFade = nextLeft;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final headerStyle = theme.typography.body.xs.copyWith(
       fontWeight: FontWeight.w700,
@@ -359,65 +410,191 @@ class _BorderedDataTable extends StatelessWidget {
     );
     final cellStyle = theme.typography.body.xs;
     final border = BorderSide(color: theme.colors.border);
-    final tableWidth = colWidths.fold<double>(0, (a, b) => a + b);
+    final tableWidth = widget.colWidths.fold<double>(0, (a, b) => a + b);
+    final bg = theme.colors.background;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.colors.border),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: tableWidth,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final overflows = tableWidth > constraints.maxWidth + 1;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (overflows) ...[
+              Row(
+                children: [
+                  Icon(
+                    FLucideIcons.moveHorizontal,
+                    size: 14,
+                    color: theme.colors.mutedForeground,
+                  ),
+                  const Gap(4),
+                  Expanded(
+                    child: Text(
+                      l10n.regionStatisticTableScrollHint,
+                      style: theme.typography.body.xs.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(6),
+            ],
+            Stack(
               children: [
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: theme.colors.secondary,
-                    border: Border(bottom: border),
+                    border: Border.all(color: theme.colors.border),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < columns.length; i++)
-                        _headerCell(columns[i], colWidths[i], headerStyle),
-                    ],
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SingleChildScrollView(
+                      controller: _horizontalScroll,
+                      scrollDirection: Axis.horizontal,
+                      child: SizedBox(
+                        width: tableWidth,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: theme.colors.secondary,
+                                border: Border(bottom: border),
+                              ),
+                              child: Row(
+                                children: [
+                                  for (var i = 0; i < widget.columns.length; i++)
+                                    _headerCell(
+                                      widget.columns[i],
+                                      widget.colWidths[i],
+                                      headerStyle,
+                                    ),
+                                ],
+                              ),
+                            ),
+                            for (var index = 0;
+                                index < widget.visibleIndices.length;
+                                index++)
+                              DecoratedBox(
+                                key: ValueKey(widget.visibleIndices[index]),
+                                decoration: BoxDecoration(
+                                  color: index.isEven
+                                      ? theme.colors.background
+                                      : theme.colors.secondary,
+                                  border: index == widget.visibleIndices.length - 1
+                                      ? null
+                                      : Border(bottom: border),
+                                ),
+                                child: Material(
+                                  type: MaterialType.transparency,
+                                  child: InkWell(
+                                    onTap: () => widget.onRowTap(
+                                      widget.allRows[widget.visibleIndices[index]],
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        for (var i = 0;
+                                            i < widget.columns.length;
+                                            i++)
+                                          _bodyCell(
+                                            widget.allRows[widget
+                                                        .visibleIndices[index]]
+                                                    [widget.columns[i].field] ??
+                                                '',
+                                            widget.columns[i],
+                                            widget.colWidths[i],
+                                            cellStyle,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                for (var index = 0; index < visibleIndices.length; index++)
-                  DecoratedBox(
-                    key: ValueKey(visibleIndices[index]),
-                    decoration: BoxDecoration(
-                      color: index.isEven
-                          ? theme.colors.background
-                          : theme.colors.secondary,
-                      border: index == visibleIndices.length - 1
-                          ? null
-                          : Border(bottom: border),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (var i = 0; i < columns.length; i++)
-                          _bodyCell(
-                            allRows[visibleIndices[index]][columns[i].field] ??
-                                '',
-                            columns[i],
-                            colWidths[i],
-                            cellStyle,
+                if (overflows && _showLeftFade)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    bottom: 0,
+                    width: 28,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: const BorderRadius.horizontal(
+                            left: Radius.circular(10),
                           ),
-                      ],
+                          gradient: LinearGradient(
+                            begin: Alignment.centerRight,
+                            end: Alignment.centerLeft,
+                            colors: [
+                              bg.withValues(alpha: 0),
+                              bg.withValues(alpha: 0.92),
+                            ],
+                          ),
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 4),
+                            child: Icon(
+                              FLucideIcons.chevronLeft,
+                              size: 16,
+                              color: theme.colors.mutedForeground,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (overflows && _showRightFade)
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: 28,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: const BorderRadius.horizontal(
+                            right: Radius.circular(10),
+                          ),
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              bg.withValues(alpha: 0),
+                              bg.withValues(alpha: 0.92),
+                            ],
+                          ),
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Icon(
+                              FLucideIcons.chevronRight,
+                              size: 16,
+                              color: theme.colors.mutedForeground,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
               ],
             ),
-          ),
-        ),
-      ),
+          ],
+        );
+      },
     );
   }
 
@@ -446,18 +623,14 @@ class _BorderedDataTable extends StatelessWidget {
     double width,
     TextStyle style,
   ) {
-    final text = formatStatisticListCellText(col, raw);
     return SizedBox(
       width: width,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        child: Text(
-          text,
-          maxLines: col.field == 'no' ? 1 : 4,
-          overflow: TextOverflow.ellipsis,
-          style: style.copyWith(
-            fontWeight: col.field == 'no' ? FontWeight.w600 : null,
-          ),
+        child: buildStatisticListTableCell(
+          col: col,
+          raw: raw,
+          textStyle: style,
         ),
       ),
     );

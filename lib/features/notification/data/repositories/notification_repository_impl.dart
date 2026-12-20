@@ -35,6 +35,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
   Future<Either<NotificationFailure, InboxNotificationPage>> listMine({
     int limit = 20,
     String? cursor,
+    bool unreadOnly = false,
   }) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
@@ -42,6 +43,7 @@ class NotificationRepositoryImpl implements NotificationRepository {
         queryParameters: {
           'limit': limit,
           if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+          if (unreadOnly) 'unread': 'true',
         },
       );
       final body = res.data ?? const <String, dynamic>{};
