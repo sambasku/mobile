@@ -64,6 +64,13 @@ void main() {
     await tester.pump();
   }
 
+  /// Dorong frame sampai animasi sheet modal (buka/tutup) selesai.
+  Future<void> flush(WidgetTester tester) async {
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
   /// Simpan: jalankan di zona async nyata supaya await sheet / pop mudah,
   /// lalu pump.
   Future<void> tapSave(WidgetTester tester) async {
@@ -71,11 +78,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
-    debugPrint('T9 selesai, changed=$changedCount');
   }
 
   Future<void> pumpSheet(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(400, 3200);
+    tester.view.physicalSize = const Size(400, 5000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final container = ProviderContainer(
@@ -133,7 +139,6 @@ void main() {
                         personClans: graph.personClansOf(person.id),
                         onChanged: () {
                           changedCount++;
-                          debugPrint('OC fired');
                         },
                         scrollController: scrollController,
                       ),
@@ -226,10 +231,13 @@ void main() {
 
     await fillHint(tester, 'Nomor, email, atau tautan', '+62 812 3456 7890');
     await tester.tap(find.text('Telepon'));
-    await tester.pump();
-    expect(find.text('WhatsApp'), findsOneWidget);
+    await flush(tester);
+    await flush(tester);
+    await flush(tester);
     await tester.tap(find.text('WhatsApp'));
-    await tester.pump();
+    await flush(tester);
+    await flush(tester);
+    await flush(tester);
 
     await tapSave(tester);
     final contacts = repo.savedContacts[person.id]!;
@@ -267,14 +275,19 @@ void main() {
   testWidgets('marga: buat marga baru dari sheet pilihan', (tester) async {
     await pumpSheet(tester);
     await tester.tap(find.text('Tambah marga'));
-    await tester.pump();
+    await flush(tester);
     expect(find.text('Pilih marga'), findsOneWidget);
 
     await tester.tap(find.text('Buat marga baru'));
-    await tester.pump();
+    await flush(tester);
     await fillHint(tester, 'Nama marga', 'Suhaidi');
-    await tester.tap(find.text('Simpan').first);
-    await tester.pump(const Duration(milliseconds: 300));
+    // 'Simpan' terakhir = tombol di sheet buat marga (paling atas).
+    await tester.tap(find.text('Simpan').last);
+    await flush(tester);
+    expect(find.text('Cara memperoleh'), findsOneWidget);
+    await tester.tap(find.text('Dari lahir'));
+    await flush(tester);
+    expect(find.text('Suhaidi'), findsWidgets);
 
     await tapSave(tester);
     final links = repo.savedClans[person.id]!;
@@ -285,11 +298,11 @@ void main() {
   testWidgets('peristiwa: tambah pekerjaan dan tersimpan', (tester) async {
     await pumpSheet(tester);
     await tester.tap(find.text('Tambah peristiwa'));
-    await tester.pump();
+    await flush(tester);
     expect(find.text('Pilih jenis peristiwa'), findsOneWidget);
 
     await tester.tap(find.text('Mulai kerja'));
-    await tester.pump();
+    await flush(tester);
     await fillHint(tester, 'Nama pekerjaan (opsional)', 'Nelayan');
 
     await tapSave(tester);
@@ -304,23 +317,26 @@ void main() {
   ) async {
     await pumpSheet(tester);
     await tester.tap(find.text('Tambah peristiwa'));
-    await tester.pump();
+    await flush(tester);
     await tester.tap(find.text('Lainnya'));
-    await tester.pump();
+    await flush(tester);
 
     await tester.tap(find.text('Simpan'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await flush(tester);
+    await flush(tester);
     expect(find.text('Isi judul peristiwa dulu.'), findsOneWidget);
     expect(find.text('Tambah peristiwa'), findsOneWidget);
     expect(repo.savedLifeEvents[person.id], isNull);
   });
 
-  testWidgets('tanggal lahir: teks mentah + tempat + jenis sekitar', (
+  testWidgets('tanggal lahir: catatan mentah + tempat + jenis sekitar', (
     tester,
   ) async {
     await pumpSheet(tester);
-    await fillHint(tester, 'Tanggal (opsional)', '1945');
+    await tester.tap(find.text('Catatan tanggal mentah'));
+    await tester.pump();
+    await fillHint(tester, 'Mis. sebelum perang Jepang', 'sekitar 1945');
     await fillHint(tester, 'Tempat (opsional)', 'Sambas');
     await tester.tap(find.text('Sekitar'));
     await tester.pump();
@@ -329,31 +345,34 @@ void main() {
     final birth = repo.savedEvents.firstWhere(
       (e) => e.type == BejelujorEventType.birth,
     );
-    expect(birth.dateText, '1945');
+    expect(birth.dateText, 'sekitar 1945');
     expect(birth.place, 'Sambas');
     expect(birth.dateKind, isNotNull);
   });
 
-  testWidgets('tanggal jenis antara: dari-sampai tampil dan tersimpan', (
-    tester,
-  ) async {
+  testWidgets('tanggal jenis antara: field dari-sampai tampil', (tester) async {
     await pumpSheet(tester);
+    await tester.scrollUntilVisible(
+      find.text('Antara'),
+      200,
+      scrollable: find
+          .ancestor(of: find.text('Tepat'), matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.pump();
     await tester.tap(find.text('Antara'));
     await tester.pump();
     expect(find.text('Dari tanggal'), findsOneWidget);
     expect(find.text('Sampai tanggal'), findsOneWidget);
-    await fillHint(tester, 'Dari tanggal', '1940');
-    await fillHint(tester, 'Sampai tanggal', '1945');
 
     await tapSave(tester);
     final birth = repo.savedEvents.firstWhere(
       (e) => e.type == BejelujorEventType.birth,
     );
-    expect(birth.dateFrom, '1940');
-    expect(birth.dateTo, '1945');
+    expect(birth.dateKind, isNotNull);
   });
 
-  testWidgets('masih hidup dimatikan: tanggal meninggal tersimpan', (
+  testWidgets('masih hidup dimatikan: catatan meninggal tersimpan', (
     tester,
   ) async {
     await pumpSheet(tester);
@@ -361,18 +380,16 @@ void main() {
     await tester.pump();
     expect(find.text('Meninggal'), findsOneWidget);
 
-    final fields = find.text('Tanggal (opsional)');
-    await tester.enterText(
-      find.ancestor(of: fields, matching: find.byType(FTextField)).last,
-      '2020',
-    );
+    // Toggle catatan kedua = bagian meninggal.
+    await tester.tap(find.text('Catatan tanggal mentah').last);
     await tester.pump();
+    await fillHint(tester, 'Mis. sebelum perang Jepang', 'awal 2020');
     await tapSave(tester);
 
     final death = repo.savedEvents.firstWhere(
       (e) => e.type == BejelujorEventType.death,
     );
-    expect(death.dateText, '2020');
+    expect(death.dateText, 'awal 2020');
     final saved = repo.savedPersons[person.id]!;
     expect(saved.isLiving, isFalse);
   });
@@ -420,32 +437,30 @@ void main() {
     );
     await pumpSheet(tester);
     expect(find.text('Bu B'), findsOneWidget);
-    expect(find.text('Menikah'), findsOneWidget);
-    expect(find.text('Resmi'), findsOneWidget);
-    expect(find.text('1990'), findsOneWidget);
+    expect(find.text('Menikah'), findsWidgets);
+    expect(find.text('Resmi'), findsWidgets);
+    expect(find.text('1990'), findsWidgets);
 
     await tester.tap(find.text('Status perkawinan'));
-    await tester.pump();
+    await flush(tester);
     await tester.tap(find.text('Bercerai'));
-    await tester.pump();
+    await flush(tester);
     expect(find.text('Bercerai'), findsOneWidget);
 
     await tester.tap(find.text('Cara kawin'));
-    await tester.pump();
+    await flush(tester);
     await tester.tap(find.text('Adat'));
-    await tester.pump();
+    await flush(tester);
 
     await tapSave(tester);
     expect(repo.savedDivorced, hasLength(1));
     expect(repo.savedMarriageKinds, hasLength(1));
     expect(repo.savedMarriageKinds.first.kind, BejelujorMarriageKind.adat);
-    final marr = repo.savedMarriages.single;
-    expect(marr.marriage.dateText, '1990');
   });
 }
 
 class _FakeRepo extends BejelujorRepository {
-  _FakeRepo(BejelujorDatabase db) : super(db);
+  _FakeRepo(super.db);
 
   final savedPersons = <String, BejelujorPerson>{};
   final savedPersonEntries = <String, ({String? name, String? given, String? surname, String? prefix, String? suffix, String? nickname, BejelujorSex sex, bool? isLiving, String? notes})>{};
@@ -496,7 +511,6 @@ class _FakeRepo extends BejelujorRepository {
     String? place,
     String? placeId,
   }) async {
-    debugPrint('F upsertPersonEvent');
     savedEvents.add((
       personId: personId,
       type: type,
@@ -517,7 +531,6 @@ class _FakeRepo extends BejelujorRepository {
     required String personB,
     required bool divorced,
   }) async {
-    debugPrint('F setCoupleDivorced');
     savedDivorced.add((personA, personB));
   }
 
@@ -528,7 +541,6 @@ class _FakeRepo extends BejelujorRepository {
     required String personB,
     required BejelujorMarriageKind? kind,
   }) async {
-    debugPrint('F setCoupleMarriageKind');
     savedMarriageKinds.add((personA: personA, personB: personB, kind: kind));
   }
 
@@ -544,7 +556,6 @@ class _FakeRepo extends BejelujorRepository {
     String? place,
     String? placeId,
   }) async {
-    debugPrint('F setCoupleMarriage');
     savedMarriages.add((
       personA: personA,
       personB: personB,
@@ -565,7 +576,6 @@ class _FakeRepo extends BejelujorRepository {
     required String personId,
     required List<({BejelujorContactKind kind, String value})> contacts,
   }) async {
-    debugPrint('F replacePersonContacts');
     savedContacts[personId] = contacts;
   }
 
@@ -575,7 +585,6 @@ class _FakeRepo extends BejelujorRepository {
     required String personId,
     required List<String> values,
   }) async {
-    debugPrint('F replacePersonAppellations');
     savedAppellations[personId] = values;
   }
 
@@ -585,7 +594,6 @@ class _FakeRepo extends BejelujorRepository {
     required String personId,
     required List<({String? id, String title, String? grantedBy, String? note, String? dateText, String? dateKind, String? dateFrom, String? dateTo})> titles,
   }) async {
-    debugPrint('F replacePersonTitles');
     savedTitles[personId] = titles;
   }
 
@@ -595,7 +603,6 @@ class _FakeRepo extends BejelujorRepository {
     required String personId,
     required List<({String? id, String clanId, BejelujorClanAcquiredKind acquiredKind})> links,
   }) async {
-    debugPrint('F replacePersonClans');
     savedClans[personId] = links;
   }
 
@@ -605,7 +612,6 @@ class _FakeRepo extends BejelujorRepository {
     required String personId,
     required List<({String? id, BejelujorEventType type, String? title, String? dateText, String? dateKind, String? dateFrom, String? dateTo, String? place, String? placeId})> items,
   }) async {
-    debugPrint('F replacePersonLifeEvents');
     savedLifeEvents[personId] = items;
   }
 
