@@ -5,8 +5,6 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:skeletonizer/skeletonizer.dart';
-
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../shared/widgets/simple_list.dart';
@@ -200,49 +198,17 @@ class _ListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final materialBrightness = Theme.of(context).brightness;
-    final isDark = materialBrightness == Brightness.dark;
-    final muted = context.theme.colors.muted;
-    PaintingEffect shimmerResolver(Brightness brightness) => ShimmerEffect(
-      baseColor: isDark
-          ? muted.withValues(alpha: 0.35)
-          : const Color(0xFFE7E7EA),
-      highlightColor: isDark
-          ? muted.withValues(alpha: 0.55)
-          : const Color(0xFFF4F4F5),
-      duration: const Duration(milliseconds: 1500),
-    );
-
-    return SkeletonizerConfig(
-      data: SkeletonizerConfigData(effectResolver: shimmerResolver),
-      child: IgnorePointer(
-        child: Skeletonizer(
-          enabled: true,
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              FTileGroup(
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  for (var i = 0; i < 6; i++) const _SkeletonTile(),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+    return SimpleListLoadingSkeleton(
+      itemCount: 6,
+      itemBuilder: _skeletonTile,
     );
   }
 }
 
-class _SkeletonTile extends StatelessWidget with FTileMixin {
-  const _SkeletonTile();
-
-  @override
-  Widget build(BuildContext context) {
-    return FTile(
-      title: Text(AppLocalizations.of(context).reviewSkeletonLemma),
-      subtitle: Text(AppLocalizations.of(context).reviewHistorySkeletonMeta),
-    );
-  }
+Widget _skeletonTile(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return SimpleListRow(
+    title: l10n.reviewSkeletonLemma,
+    subtitle: Text(l10n.reviewHistorySkeletonMeta),
+  );
 }
