@@ -2204,58 +2204,53 @@ class _PersonClanEditor extends HookConsumerWidget {
       if (choice != 'create') return null;
 
       if (!context.mounted) return null;
-      final nameCtrl = TextEditingController();
-      try {
-        final created = await showModalBottomSheet<bool>(
-          context: context,
-          useRootNavigator: true,
-          isScrollControlled: true,
-          builder: (sheetContext) {
-            final insets = MediaQuery.of(sheetContext).viewInsets;
-            final bottom = MediaQuery.paddingOf(sheetContext).bottom;
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                12,
-                8,
-                12,
-                8 + bottom + insets.bottom,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FTileGroup(
-                    children: [
-                      FTile(title: Text(l10n.bejelujorClanCreate)),
-                    ],
+      var clanName = '';
+      final created = await showModalBottomSheet<bool>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          final insets = MediaQuery.of(sheetContext).viewInsets;
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              12,
+              8,
+              12,
+              8 + bottom + insets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FTileGroup(
+                  children: [
+                    FTile(title: Text(l10n.bejelujorClanCreate)),
+                  ],
+                ),
+                const Gap(8),
+                FTextField(
+                  control: FTextFieldControl.managed(
+                    onChange: (v) => clanName = v.text,
                   ),
-                  const Gap(8),
-                  FTextField(
-                    control: FTextFieldControl.managed(
-                      controller: nameCtrl,
-                      onChange: (_) {},
-                    ),
-                    hint: l10n.bejelujorClanNameHint,
-                  ),
-                  const Gap(8),
-                  FButton(
-                    onPress: () => Navigator.pop(sheetContext, true),
-                    child: Text(l10n.bejelujorSave),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-        if (created != true) return null;
-        final name = nameCtrl.text.trim();
-        if (name.isEmpty) return null;
-        final repo = await ref.read(bejelujorRepositoryProvider.future);
-        final clan = await repo.createClan(treeId: treeId, name: name);
-        catalog.value = [...catalog.value!, clan];
-        return clan;
-      } finally {
-        nameCtrl.dispose();
-      }
+                  hint: l10n.bejelujorClanNameHint,
+                ),
+                const Gap(8),
+                FButton(
+                  onPress: () => Navigator.pop(sheetContext, true),
+                  child: Text(l10n.bejelujorSave),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      if (created != true) return null;
+      final name = clanName.trim();
+      if (name.isEmpty) return null;
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final clan = await repo.createClan(treeId: treeId, name: name);
+      catalog.value = [...catalog.value!, clan];
+      return clan;
     }
 
     Future<BejelujorClanAcquiredKind?> pickAcquiredKind() async {
