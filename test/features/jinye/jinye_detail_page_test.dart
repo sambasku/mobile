@@ -251,6 +251,22 @@ JinyeItem make({
       isPinned: isPinned,
     );
 
+Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 40; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+    if (finder.evaluate().isNotEmpty) return;
+  }
+}
+
+Future<void> _dismissErrorSheet(WidgetTester tester) async {
+  final ok = find.text('Mengerti');
+  await tester.ensureVisible(ok);
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.tap(ok);
+  // Jangan pumpAndSettle: busy spinner bisa hidup sampai sheet selesai.
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
   testWidgets('loading -> data', (tester) async {
     final completer = Completer<JinyeItem>();
@@ -619,8 +635,7 @@ void main() {
     await tester.tap(find.text('Kirim kutipan'));
     await tester.pumpAndSettle();
     expect(find.text('Gagal mengutip Jinye'), findsOneWidget);
-    await tester.tap(find.text('Mengerti'));
-    await tester.pumpAndSettle();
+    await _dismissErrorSheet(tester);
   });
 
   testWidgets('pengunjung: repost gagal -> sheet error', (tester) async {
@@ -636,8 +651,7 @@ void main() {
     await tester.tap(find.text('Bagikan ulang'));
     await tester.pumpAndSettle();
     expect(find.text('Gagal membagikan ulang'), findsOneWidget);
-    await tester.tap(find.text('Mengerti'));
-    await tester.pumpAndSettle();
+    await _dismissErrorSheet(tester);
   });
 
   testWidgets('verifier: terima terjemahan gagal -> sheet error', (
@@ -661,18 +675,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Terima'));
-    // Jangan pumpAndSettle: spinner busy jalan terus selama sheet error terbuka
-    // (await showAppErrorSheet belum selesai).
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Gagal memproses terjemahan'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Mengerti'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('Mengerti'));
-    await tester.pumpAndSettle();
+    final errorText = find.text('Gagal memproses terjemahan');
+    await _pumpUntilFound(tester, errorText);
+    expect(errorText, findsOneWidget);
+    await _dismissErrorSheet(tester);
   });
 
   testWidgets('foto terbit: baris foto tampil', (tester) async {
