@@ -66,6 +66,33 @@ void main() {
     expect(find.text('B'), findsOneWidget);
   });
 
+  testWidgets('rapid controller burst tidak crash dan mirror draft', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await pumpBoard(tester, controller: controller, letterCount: 5);
+    await tester.pump();
+
+    const burst = 'QWERT';
+    for (var i = 0; i < burst.length; i++) {
+      final next = burst.substring(0, i + 1);
+      controller.value = controller.value.copyWith(
+        text: next,
+        selection: TextSelection.collapsed(offset: next.length),
+        composing: TextRange.empty,
+      );
+      await tester.pump(const Duration(milliseconds: 8));
+    }
+
+    expect(controller.text, burst);
+    for (final ch in burst.split('')) {
+      expect(find.text(ch), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('history tampil huruf tebakan', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);

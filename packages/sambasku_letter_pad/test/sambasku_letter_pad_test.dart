@@ -81,7 +81,7 @@ void main() {
     await tester.tap(find.text('Kirim'));
     await tester.pumpAndSettle();
     expect(haptics, [
-      'HapticFeedbackType.lightImpact',
+      'HapticFeedbackType.selectionClick',
       'HapticFeedbackType.lightImpact',
     ]);
 
@@ -238,6 +238,70 @@ void main() {
 
     await gesture.up();
     await tester.pump();
+  });
+
+  testWidgets('holding one letter only fires once until release', (tester) async {
+    final letters = <String>[];
+
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: letters.add,
+              onBackspace: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final key = find.text('A');
+    final gesture = await tester.startGesture(tester.getCenter(key));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(letters, ['A']);
+    await gesture.up();
+    await tester.pump();
+    expect(letters, ['A']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rapid burst taps enqueue all letters without exception', (
+    tester,
+  ) async {
+    final letters = <String>[];
+
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: letters.add,
+              onBackspace: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    const burst = 'QWERTYUIOP';
+    for (final ch in burst.split('')) {
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text(ch)),
+      );
+      await tester.pump(const Duration(milliseconds: 12));
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 4));
+    }
+
+    expect(letters.join(), burst);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('colored keyStates still tappable', (tester) async {

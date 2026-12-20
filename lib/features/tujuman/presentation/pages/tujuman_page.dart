@@ -108,22 +108,27 @@ class TujumanPage extends HookConsumerWidget {
     void appendLetter(String ch) {
       if (state.submitting || finished) return;
       final n = puzzle?.letterCount ?? 0;
-      if (guessController.text.length >= n) return;
       final up = ch.toUpperCase();
       if (up.length != 1 || !RegExp(r'^[A-Z]$').hasMatch(up)) return;
-      guessController.text = '${guessController.text}$up';
-      guessController.selection = TextSelection.collapsed(
-        offset: guessController.text.length,
+      final draft = guessController.text;
+      if (draft.length >= n) return;
+      final next = '$draft$up';
+      guessController.value = guessController.value.copyWith(
+        text: next,
+        selection: TextSelection.collapsed(offset: next.length),
+        composing: TextRange.empty,
       );
     }
 
     void backspace() {
       if (state.submitting || finished) return;
-      final t = guessController.text;
-      if (t.isEmpty) return;
-      guessController.text = t.substring(0, t.length - 1);
-      guessController.selection = TextSelection.collapsed(
-        offset: guessController.text.length,
+      final draft = guessController.text;
+      if (draft.isEmpty) return;
+      final next = draft.substring(0, draft.length - 1);
+      guessController.value = guessController.value.copyWith(
+        text: next,
+        selection: TextSelection.collapsed(offset: next.length),
+        composing: TextRange.empty,
       );
     }
 
@@ -181,25 +186,19 @@ class TujumanPage extends HookConsumerWidget {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
-              child: ListenableBuilder(
-                listenable: guessController,
-                builder: (context, _) {
-                  final guesses = puzzle.play.guesses;
-                  return SambaskuLetterPad(
-                    enabled: !state.submitting && !finished,
-                    canBackspace: guessController.text.isNotEmpty,
-                    keyStates: tujumanLetterPadKeyStates(guesses),
-                    onLetter: appendLetter,
-                    onBackspace: backspace,
-                    onSubmit: state.submitting ? null : submit,
-                    helpLabel: l10n.tujumanHowToCta,
-                    onHelp: () => unawaited(openHowTo('button')),
-                    submitLabel: state.submitting
-                        ? l10n.tujumanSubmitting
-                        : l10n.tujumanSubmitCta,
-                    backspaceSemanticsLabel: l10n.tujumanPadBackspaceSemantics,
-                  );
-                },
+              child: SambaskuLetterPad(
+                enabled: !state.submitting && !finished,
+                draftController: guessController,
+                keyStates: tujumanLetterPadKeyStates(puzzle.play.guesses),
+                onLetter: appendLetter,
+                onBackspace: backspace,
+                onSubmit: state.submitting ? null : submit,
+                helpLabel: l10n.tujumanHowToCta,
+                onHelp: () => unawaited(openHowTo('button')),
+                submitLabel: state.submitting
+                    ? l10n.tujumanSubmitting
+                    : l10n.tujumanSubmitCta,
+                backspaceSemanticsLabel: l10n.tujumanPadBackspaceSemantics,
               ),
             ),
           );
