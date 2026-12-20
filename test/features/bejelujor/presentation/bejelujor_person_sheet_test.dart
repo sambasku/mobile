@@ -6,7 +6,10 @@ import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_database.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_providers.dart';
 import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_repository.dart';
+import 'package:sambasku_mobile/features/bejelujor/data/bejelujor_sync_api.dart';
 import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_models.dart';
+import 'package:sambasku_mobile/features/bejelujor/domain/bejelujor_storage_mode.dart';
+import 'package:sambasku_mobile/features/bejelujor/presentation/widgets/bejelujor_person_photo.dart';
 import 'package:sambasku_mobile/features/bejelujor/presentation/widgets/bejelujor_person_sheet.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -80,13 +83,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  Future<void> pumpSheet(WidgetTester tester) async {
+  Future<void> pumpSheet(WidgetTester tester, {BejelujorSyncApi? syncApi}) async {
     tester.view.physicalSize = const Size(400, 5000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final container = ProviderContainer(
       overrides: [
         bejelujorRepositoryProvider.overrideWith((ref) async => repo),
+        if (syncApi != null)
+          bejelujorSyncApiProvider.overrideWithValue(syncApi),
       ],
     );
     addTearDown(container.dispose);
@@ -328,6 +333,11 @@ void main() {
     expect(find.text('Isi judul peristiwa dulu.'), findsOneWidget);
     expect(find.text('Tambah peristiwa'), findsOneWidget);
     expect(repo.savedLifeEvents[person.id], isNull);
+
+    // Tutup sheet error: _activeAppErrorSheet global; kalau dibiarkan terbuka,
+    // panggilan showAppErrorSheet di test lain jadi no-op.
+    await tester.tap(find.text('Mengerti'));
+    await flush(tester);
   });
 
   testWidgets('tanggal lahir: catatan mentah + tempat + jenis sekitar', (
@@ -457,6 +467,259 @@ void main() {
     expect(repo.savedMarriageKinds, hasLength(1));
     expect(repo.savedMarriageKinds.first.kind, BejelujorMarriageKind.adat);
   });
+
+  testWidgets('album: aksi jadikan foto utama lewat sheet aksi', (
+    tester,
+  ) async {
+    repo.mediaList.addAll([
+      const BejelujorMedia(
+        id: 'med1',
+        treeId: 't1',
+        localPath: '/tmp/uji-a.jpg',
+        isPrimary: true,
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      ),
+      const BejelujorMedia(
+        id: 'med2',
+        treeId: 't1',
+        localPath: '/tmp/uji-b.jpg',
+        isPrimary: false,
+        createdAt: '2026-01-02T00:00:00Z',
+        updatedAt: '2026-01-02T00:00:00Z',
+      ),
+    ]);
+    await pumpSheet(tester);
+    expect(find.text('Album foto'), findsOneWidget);
+    // Foto header (120) + 2 baris album (48) = 3 foto; baris kedua = med2.
+    await tester.tap(find.byType(BejelujorPersonPhoto).at(2));
+    await flush(tester);
+    expect(find.text('Jadikan foto utama'), findsOneWidget);
+
+    await tester.tap(find.text('Jadikan foto utama'));
+    await flush(tester);
+    expect(repo.primaryCalls, ['med2']);
+  });
+
+  testWidgets('album: edit info foto (keterangan, sumber, tempat)', (
+    tester,
+  ) async {
+    repo.mediaList.addAll([
+      const BejelujorMedia(
+        id: 'med2',
+        treeId: 't1',
+        localPath: '/tmp/uji-b.jpg',
+        isPrimary: false,
+        createdAt: '2026-01-02T00:00:00Z',
+        updatedAt: '2026-01-02T00:00:00Z',
+      ),
+    ]);
+    await pumpSheet(tester);
+    await tester.tap(find.byType(BejelujorPersonPhoto).at(1));
+    await flush(tester);
+    await tester.tap(find.text('Edit info foto'));
+    await flush(tester);
+    expect(find.text('Info foto'), findsOneWidget);
+
+    await fillHint(tester, 'Misal: resepsi di rumah nenek', 'Resepsi 1990');
+    await fillHint(tester, 'Misal: koleksi keluarga, studio Udin', 'Koleksi');
+    await fillHint(tester, 'Kota atau desa (teks bebas)', 'Sebawi');
+    await tester.tap(find.text('Simpan info'));
+    await flush(tester);
+
+    expect(repo.metaCalls, hasLength(1));
+    expect(repo.metaCalls.single.mediaId, 'med2');
+    expect(repo.metaCalls.single.caption, 'Resepsi 1990');
+    expect(repo.metaCalls.single.source, 'Koleksi');
+    expect(repo.metaCalls.single.placeText, 'Sebawi');
+  });
+
+  testWidgets('album: tag orang di foto tersimpan', (tester) async {
+    repo.mediaList.addAll([
+      const BejelujorMedia(
+        id: 'med2',
+        treeId: 't1',
+        localPath: '/tmp/uji-b.jpg',
+        isPrimary: false,
+        createdAt: '2026-01-02T00:00:00Z',
+        updatedAt: '2026-01-02T00:00:00Z',
+      ),
+    ]);
+    await pumpSheet(tester);
+    await tester.tap(find.byType(BejelujorPersonPhoto).at(1));
+    await flush(tester);
+    await tester.tap(find.text('Tag orang di foto'));
+    await flush(tester);
+    expect(find.text('Siapa di foto ini?'), findsOneWidget);
+    // 'Pak A' 2: field nama di sheet utama + baris orang di picker.
+    expect(find.text('Pak A'), findsWidgets);
+
+    await tester.tap(find.text('Pak A').last);
+    await tester.pump();
+    await tester.tap(find.text('Simpan tag'));
+    await flush(tester);
+
+    expect(repo.tagsCalls, hasLength(1));
+    expect(repo.tagsCalls.single.mediaId, 'med2');
+    expect(repo.tagsCalls.single.personIds, ['p1']);
+  });
+
+  testWidgets('album: hapus foto utama via ikon sampah + konfirmasi', (
+    tester,
+  ) async {
+    repo.mediaList.addAll([
+      const BejelujorMedia(
+        id: 'med1',
+        treeId: 't1',
+        localPath: '/tmp/uji-a.jpg',
+        isPrimary: true,
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      ),
+    ]);
+    graph = BejelujorGraphSnapshot(
+      tree: const BejelujorTree(
+        id: 't1',
+        title: 'Silsilah Uji',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      ),
+      persons: [person],
+      families: const [],
+      children: const [],
+      events: const [],
+      primaryPhotoByPersonId: {person.id: '/tmp/uji-a.jpg'},
+    );
+    await pumpSheet(tester);
+    await tester.tap(find.byIcon(FLucideIcons.trash2));
+    await flush(tester);
+    expect(find.text('Hapus foto ini?'), findsOneWidget);
+
+    await tester.tap(find.text('Hapus'));
+    await flush(tester);
+    expect(repo.deleteCalls, ['med1']);
+  });
+
+  testWidgets('kaitan profil: kaitkan lalu lepas kaitan anggota online', (
+    tester,
+  ) async {
+    graph = BejelujorGraphSnapshot(
+      tree: const BejelujorTree(
+        id: 't1',
+        title: 'Silsilah Uji',
+        storageMode: BejelujorStorageMode.online,
+        myRole: 'owner',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      ),
+      persons: [person],
+      families: const [],
+      children: const [],
+      events: const [],
+    );
+    final api = _FakeSyncApi(
+      members: [
+        BejelujorTreeMember(
+          userId: 'u2',
+          role: 'contributor',
+          joinedAt: '2026-01-05T00:00:00Z',
+          username: 'budii',
+          displayName: 'Budi',
+        ),
+      ],
+    );
+    await pumpSheet(tester, syncApi: api);
+    await flush(tester);
+    expect(find.text('Profil SambasKu'), findsOneWidget);
+
+    await tester.tap(find.text('Kaitkan ke anggota'));
+    await flush(tester);
+    expect(find.text('Pilih anggota'), findsOneWidget);
+    await tester.tap(find.text('Budi'));
+    await flush(tester);
+    expect(api.linkCalls, [(personId: 'p1', userId: 'u2')]);
+    expect(repo.savedLinkedUsers['p1'], 'u2');
+    expect(repo.savedRemoteRev, 7);
+    expect(find.text('Profil sudah dikaitkan'), findsOneWidget);
+    expect(find.text('@budii'), findsOneWidget);
+
+    await tester.tap(find.text('Lepas kaitan'));
+    await flush(tester);
+    expect(api.unlinkCalls, ['p1']);
+    expect(repo.savedLinkedUsers['p1'], isNull);
+    expect(find.text('Kaitan profil dilepas'), findsOneWidget);
+  });
+
+  testWidgets('kaitan profil: daftar anggota kosong', (tester) async {
+    graph = BejelujorGraphSnapshot(
+      tree: const BejelujorTree(
+        id: 't1',
+        title: 'Silsilah Uji',
+        storageMode: BejelujorStorageMode.online,
+        myRole: 'owner',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      ),
+      persons: [person],
+      families: const [],
+      children: const [],
+      events: const [],
+    );
+    await pumpSheet(tester, syncApi: _FakeSyncApi(members: []));
+    await flush(tester);
+
+    await tester.tap(find.text('Kaitkan ke anggota'));
+    await flush(tester);
+    expect(
+      find.text('Belum ada anggota lain yang bisa dikaitkan.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('kaitan profil: gagal kaitkan, error sheet tampil', (
+    tester,
+  ) async {
+    graph = BejelujorGraphSnapshot(
+      tree: const BejelujorTree(
+        id: 't1',
+        title: 'Silsilah Uji',
+        storageMode: BejelujorStorageMode.online,
+        myRole: 'owner',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      ),
+      persons: [person],
+      families: const [],
+      children: const [],
+      events: const [],
+    );
+    final api = _FakeSyncApi(
+      members: [
+        BejelujorTreeMember(
+          userId: 'u2',
+          role: 'contributor',
+          joinedAt: '2026-01-05T00:00:00Z',
+          username: 'budii',
+          displayName: 'Budi',
+        ),
+      ],
+      linkError: Exception('boom'),
+    );
+    await pumpSheet(tester, syncApi: api);
+    await flush(tester);
+
+    await tester.tap(find.text('Kaitkan ke anggota'));
+    await flush(tester);
+    expect(find.text('Pilih anggota'), findsOneWidget);
+    await tester.tap(find.text('Budi'));
+    await flush(tester);
+    expect(api.linkCalls, isEmpty);
+    expect(repo.savedLinkedUsers['p1'], isNull);
+    expect(
+      find.text('Gagal mengkaitkan profil. Coba lagi nanti ya.'),
+      findsOneWidget,
+    );
+  });
 }
 
 class _FakeRepo extends BejelujorRepository {
@@ -480,6 +743,12 @@ class _FakeRepo extends BejelujorRepository {
   int savedRemoteRev = -1;
 
   final mediaList = <BejelujorMedia>[];
+  final primaryCalls = <String>[];
+  final deleteCalls = <String>[];
+  final metaCalls = <({String mediaId, String? caption, String? source, String? placeText})>[];
+  final tagsCalls = <({String mediaId, List<String> personIds})>[];
+  final initialTags = <String, List<String>>{};
+  Object? primaryError;
 
   @override
   Future<BejelujorPerson> upsertPerson(BejelujorPerson p) async {
@@ -498,7 +767,6 @@ class _FakeRepo extends BejelujorRepository {
     return p;
   }
 
-  @override
   @override
   Future<void> upsertPersonEvent({
     required String treeId,
@@ -643,4 +911,172 @@ class _FakeRepo extends BejelujorRepository {
       updatedAt: '2026-01-01T00:00:00Z',
     );
   }
+
+  @override
+  Future<void> setPersonPhotoPrimary({
+    required String treeId,
+    required String personId,
+    required String mediaId,
+  }) async {
+    if (primaryError != null) throw primaryError!;
+    primaryCalls.add(mediaId);
+  }
+
+  @override
+  Future<void> deletePersonPhoto({
+    required String treeId,
+    required String personId,
+    required String mediaId,
+  }) async {
+    deleteCalls.add(mediaId);
+  }
+
+  @override
+  Future<void> updateMediaMeta({
+    required String treeId,
+    required String mediaId,
+    String? caption,
+    String? takenAt,
+    BejelujorDateKind? takenKind,
+    String? placeText,
+    String? source,
+  }) async {
+    metaCalls.add((
+      mediaId: mediaId,
+      caption: caption,
+      source: source,
+      placeText: placeText,
+    ));
+  }
+
+  @override
+  Future<List<BejelujorMediaTag>> listMediaTags({
+    required String treeId,
+    required String mediaId,
+  }) async => [
+    for (final (i, pid) in (initialTags[mediaId] ?? const []).indexed)
+      BejelujorMediaTag(
+        id: 'tag-$mediaId-$i',
+        treeId: treeId,
+        mediaId: mediaId,
+        personId: pid,
+        sortOrder: i,
+        updatedAt: '2026-01-01T00:00:00Z',
+      ),
+  ];
+
+  @override
+  Future<void> replaceMediaTags({
+    required String treeId,
+    required String mediaId,
+    required List<String> personIds,
+  }) async {
+    tagsCalls.add((mediaId: mediaId, personIds: personIds));
+  }
+}
+
+/// API sinkron palsu untuk bagian kaitan profil (online tree).
+class _FakeSyncApi implements BejelujorSyncApi {
+  _FakeSyncApi({this.members = const [], this.linkError});
+
+  final List<BejelujorTreeMember> members;
+  Object? linkError;
+
+  final linkCalls = <({String personId, String userId})>[];
+  final unlinkCalls = <String>[];
+
+  @override
+  Future<List<BejelujorTreeMember>> listMembers(String treeId) async => members;
+
+  @override
+  Future<int> linkPersonUser({
+    required String treeId,
+    required String personId,
+    required String userId,
+  }) async {
+    if (linkError != null) throw linkError!;
+    linkCalls.add((personId: personId, userId: userId));
+    return 7;
+  }
+
+  @override
+  Future<int> unlinkPersonUser({
+    required String treeId,
+    required String personId,
+  }) async {
+    unlinkCalls.add(personId);
+    return 8;
+  }
+
+  @override
+  Future<int> createTree(BejelujorSyncSnapshot snapshot) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<BejelujorRemoteTreeSummary>> listMyTrees() =>
+      throw UnimplementedError();
+
+  @override
+  Future<BejelujorPullResult> pull(String treeId, {required int since}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<int> fetchRev(String treeId) => throw UnimplementedError();
+
+  @override
+  Future<BejelujorPushResult> push(String treeId, List<BejelujorSyncOp> ops) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteTree(String treeId) => throw UnimplementedError();
+
+  @override
+  Future<({String id, int rev})> forkTree(String treeId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<Map<String, dynamic>>> listHistory(
+    String treeId, {
+    String? entity,
+    String? entityId,
+    int limit = 50,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<BejelujorTreeInvite> createInvite({
+    required String treeId,
+    required String role,
+    String? username,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<List<BejelujorPendingInvite>> listPendingInvites() =>
+      throw UnimplementedError();
+
+  @override
+  Future<({String treeId, String role})> acceptInvite(String token) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> declineInvite(String token) => throw UnimplementedError();
+
+  @override
+  Future<void> revokeMember({
+    required String treeId,
+    required String userId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<({String slug, String url, bool includeLiving})> createPublicShare({
+    required String treeId,
+    bool includeLiving = false,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<({String newOwnerUserId, String myRole})> transferOwnership({
+    required String treeId,
+    required String newOwnerUserId,
+    String? password,
+    String? appleAuthorizationCode,
+  }) => throw UnimplementedError();
 }
