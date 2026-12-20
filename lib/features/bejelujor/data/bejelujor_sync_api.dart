@@ -498,6 +498,28 @@ class BejelujorSyncApi {
     );
   });
 
+  Future<({String newOwnerUserId, String myRole})> transferOwnership({
+    required String treeId,
+    required String newOwnerUserId,
+    String? password,
+    String? appleAuthorizationCode,
+  }) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/transfer-ownership',
+      data: {
+        'new_owner_user_id': newOwnerUserId,
+        if (password != null && password.isNotEmpty) 'password': password,
+        if (appleAuthorizationCode != null && appleAuthorizationCode.isNotEmpty)
+          'apple_authorization_code': appleAuthorizationCode,
+      },
+    );
+    final data = _data(res);
+    return (
+      newOwnerUserId: data['new_owner_user_id'] as String,
+      myRole: data['my_role'] as String,
+    );
+  });
+
   /// Buat tautan publik (owner). Living dimask kecuali [includeLiving].
   Future<({String slug, String url, bool includeLiving})> createPublicShare({
     required String treeId,

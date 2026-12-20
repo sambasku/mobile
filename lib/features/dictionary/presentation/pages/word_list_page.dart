@@ -33,6 +33,7 @@ class WordListPage extends HookConsumerWidget {
     super.key,
     this.autofocus = false,
     this.initialLetter,
+    this.initialSearchIn,
   });
 
   /// true saat dibuka dari kolom cari beranda (`?focus=1`).
@@ -40,6 +41,9 @@ class WordListPage extends HookConsumerWidget {
 
   /// Huruf dari query `?letter=` atau redirect `/huruf/:letter`.
   final String? initialLetter;
+
+  /// Arah cari awal dari query `?search_in=` (`lemma` | `translation`).
+  final String? initialSearchIn;
 
   static const _blurIdleMs = 600;
 
@@ -77,6 +81,18 @@ class WordListPage extends HookConsumerWidget {
       });
       return null;
     }, [initialLetter, notifier]);
+
+    final initialSearchInApplied = useRef(false);
+    useEffect(() {
+      final searchIn = initialSearchIn;
+      if (searchIn == null || initialSearchInApplied.value) return null;
+      initialSearchInApplied.value = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        notifier.onSearchInChanged(searchIn);
+      });
+      return null;
+    }, [initialSearchIn, notifier]);
 
     // Blur idle: setelah field kehilangan fokus, commit miss.
     useEffect(() {

@@ -27,6 +27,7 @@ import '../bejelujor_transfer_format_sheet.dart';
 import '../widgets/bejelujor_create_tree_sheet.dart';
 import '../widgets/bejelujor_fork_flow.dart';
 import '../widgets/bejelujor_go_offline_flow.dart';
+import '../widgets/bejelujor_transfer_ownership_flow.dart';
 import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_rename_tree_sheet.dart';
 import '../widgets/bejelujor_storage_mode_sheet.dart';
@@ -277,6 +278,19 @@ class BejelujorHubPage extends HookConsumerWidget {
                                     ),
                                   )
                                 : null,
+                            onTransferOwnership:
+                                item.tree.storageMode ==
+                                        BejelujorStorageMode.online &&
+                                    item.tree.myRole == 'owner'
+                                ? () => unawaited(
+                                    startTransferOwnershipFlow(
+                                      context,
+                                      ref,
+                                      item.tree.id,
+                                      entry: 'hub',
+                                    ),
+                                  )
+                                : null,
                           );
                         },
                       ),
@@ -506,6 +520,7 @@ class BejelujorTreeListTile extends StatelessWidget {
     this.onRename,
     this.onGoOnline,
     this.onGoOffline,
+    this.onTransferOwnership,
     super.key,
   });
 
@@ -516,6 +531,7 @@ class BejelujorTreeListTile extends StatelessWidget {
   final VoidCallback? onRename;
   final VoidCallback? onGoOnline;
   final VoidCallback? onGoOffline;
+  final VoidCallback? onTransferOwnership;
 
   static const deleteColumnWidth = 56.0;
   static const deleteColumnKey = Key('bejelujor-tree-delete-column');
@@ -565,6 +581,12 @@ class BejelujorTreeListTile extends StatelessWidget {
                     prefix: const Icon(FLucideIcons.copy, size: 18),
                     onPress: () => choose(_HubTreeAction.fork),
                   ),
+                  if (onTransferOwnership != null)
+                    FTile(
+                      title: Text(l10n.bejelujorTransferOwnershipAction),
+                      prefix: const Icon(FLucideIcons.userCog, size: 18),
+                      onPress: () => choose(_HubTreeAction.transferOwnership),
+                    ),
                   FTile(
                     title: Text(l10n.bejelujorDeleteTreeConfirm),
                     prefix: Icon(
@@ -591,6 +613,8 @@ class BejelujorTreeListTile extends StatelessWidget {
         onGoOffline?.call();
       case _HubTreeAction.fork:
         onFork();
+      case _HubTreeAction.transferOwnership:
+        onTransferOwnership?.call();
       case _HubTreeAction.delete:
         onDelete();
     }
@@ -661,4 +685,11 @@ class BejelujorTreeListTile extends StatelessWidget {
   }
 }
 
-enum _HubTreeAction { rename, goOnline, goOffline, fork, delete }
+enum _HubTreeAction {
+  rename,
+  goOnline,
+  goOffline,
+  fork,
+  transferOwnership,
+  delete,
+}

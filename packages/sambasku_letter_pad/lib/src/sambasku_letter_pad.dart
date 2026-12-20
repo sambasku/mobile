@@ -28,6 +28,21 @@ const _compactKeyStyle = FButtonStyleDelta.delta(
   ),
 );
 
+/// Baris Cara main / cari / kirim di layar sempit (360dp) - minWidth bawaan
+/// outline touch bikin overflow kalau tiga tombol sekaligus.
+const _compactActionStyle = FButtonStyleDelta.delta(
+  contentStyle: FButtonContentStyleDelta.delta(
+    padding: EdgeInsetsGeometryDelta.value(
+      EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    ),
+    constraints: BoxConstraints(minWidth: 0, minHeight: 36),
+  ),
+  iconContentStyle: FButtonIconContentStyleDelta.delta(
+    constraints: BoxConstraints(minWidth: 36, minHeight: 36),
+    padding: EdgeInsetsGeometryDelta.value(EdgeInsets.all(8)),
+  ),
+);
+
 const _correctFill = Color(0xFF6AAA64);
 const _presentFill = Color(0xFFC9B458);
 const _absentFillLight = Color(0xFF787C7E);
@@ -65,6 +80,9 @@ class SambaskuLetterPad extends StatelessWidget {
     this.submitLabel,
     this.helpLabel,
     this.onHelp,
+    this.searchLabel,
+    this.onSearch,
+    this.searchSemanticsLabel,
     this.backspaceSemanticsLabel,
     this.keyStates = const {},
   });
@@ -90,6 +108,11 @@ class SambaskuLetterPad extends StatelessWidget {
   /// Tombol bantuan di samping submit; tampil bila [helpLabel] dan [onHelp] ada.
   final String? helpLabel;
   final VoidCallback? onHelp;
+
+  /// Tombol cari kamus di antara help dan submit (mis. Tujuman latihan).
+  final String? searchLabel;
+  final VoidCallback? onSearch;
+  final String? searchSemanticsLabel;
   final String? backspaceSemanticsLabel;
 
   /// Best-known state per uppercase letter (`A`–`Z`).
@@ -151,37 +174,152 @@ class SambaskuLetterPad extends StatelessWidget {
                 backspaceSemanticsLabel: backspaceSemanticsLabel,
               ),
               const Gap(6),
-              Row(
-                children: [
-                  if (helpLabel != null && onHelp != null) ...[
-                    FButton(
-                      variant: .outline,
-                      mainAxisSize: .min,
-                      onPress: () {
-                        _actionHaptic();
-                        onHelp!();
-                      },
-                      child: Text(helpLabel!),
-                    ),
-                    const Gap(_keyGap * 2),
-                  ],
-                  Expanded(
-                    child: FButton(
-                      onPress: enabled && onSubmit != null
-                          ? () {
-                              _actionHaptic();
-                              onSubmit!();
-                            }
-                          : null,
-                      child: Text(submitLabel ?? ''),
-                    ),
-                  ),
-                ],
+              _PadActionBar(
+                maxWidth: constraints.maxWidth,
+                enabled: enabled,
+                submitLabel: submitLabel,
+                onSubmit: onSubmit,
+                helpLabel: helpLabel,
+                onHelp: onHelp,
+                searchLabel: searchLabel,
+                onSearch: onSearch,
+                searchSemanticsLabel: searchSemanticsLabel,
+                onActionHaptic: _actionHaptic,
               ),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// Satu baris help+cari+kirim overflow di ~360dp; dua baris kalau ketiganya ada.
+const _padActionStackMaxWidth = 400.0;
+
+class _PadActionBar extends StatelessWidget {
+  const _PadActionBar({
+    required this.maxWidth,
+    required this.enabled,
+    required this.onActionHaptic,
+    this.submitLabel,
+    this.onSubmit,
+    this.helpLabel,
+    this.onHelp,
+    this.searchLabel,
+    this.onSearch,
+    this.searchSemanticsLabel,
+  });
+
+  final double maxWidth;
+  final bool enabled;
+  final VoidCallback onActionHaptic;
+  final String? submitLabel;
+  final VoidCallback? onSubmit;
+  final String? helpLabel;
+  final VoidCallback? onHelp;
+  final String? searchLabel;
+  final VoidCallback? onSearch;
+  final String? searchSemanticsLabel;
+
+  bool get _hasHelp => helpLabel != null && onHelp != null;
+  bool get _hasSearch => onSearch != null;
+
+  Widget _helpButton(BuildContext context) {
+    return FButton(
+      style: _compactActionStyle,
+      variant: .outline,
+      mainAxisSize: .min,
+      onPress: () {
+        onActionHaptic();
+        onHelp!();
+      },
+      child: Text(
+        helpLabel!,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Widget _searchButton(BuildContext context) {
+    return Semantics(
+      label: searchSemanticsLabel ?? searchLabel,
+      button: true,
+      child: FButton(
+        style: _compactActionStyle,
+        variant: .outline,
+        mainAxisSize: .min,
+        onPress: () {
+          onActionHaptic();
+          onSearch!();
+        },
+        child: searchLabel != null
+            ? Text(
+                searchLabel!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              )
+            : const Icon(FLucideIcons.search, size: 18),
+      ),
+    );
+  }
+
+  Widget _submitButton(BuildContext context, {required bool fullWidth}) {
+    final button = FButton(
+      style: _compactActionStyle,
+      onPress: enabled && onSubmit != null
+          ? () {
+              onActionHaptic();
+              onSubmit!();
+            }
+          : null,
+      child: Text(
+        submitLabel ?? '',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+      ),
+    );
+    if (!fullWidth) return button;
+    return SizedBox(width: double.infinity, child: button);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stackActions =
+        _hasHelp && _hasSearch && maxWidth < _padActionStackMaxWidth;
+
+    if (stackActions && onSubmit != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _submitButton(context, fullWidth: true),
+          const Gap(6),
+          Row(
+            children: [
+              _helpButton(context),
+              const Gap(_keyGap * 2),
+              _searchButton(context),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      children: [
+        if (_hasHelp) ...[
+          _helpButton(context),
+          const Gap(_keyGap * 2),
+        ],
+        if (_hasSearch) ...[
+          _searchButton(context),
+          const Gap(_keyGap * 2),
+        ],
+        if (onSubmit != null)
+          Expanded(child: _submitButton(context, fullWidth: false)),
+      ],
     );
   }
 }

@@ -30,6 +30,7 @@ import '../../data/tujuman_providers.dart';
 import '../../data/tujuman_streak_prefs.dart';
 import '../../domain/tujuman_models.dart';
 import '../../domain/tujuman_share.dart';
+import '../../../dictionary/dictionary_router.dart';
 import '../../tujuman_router.dart';
 import '../tujuman_letter_pad_states.dart';
 import '../providers/tujuman_session_provider.dart';
@@ -195,6 +196,25 @@ class TujumanPage extends HookConsumerWidget {
                 onSubmit: state.submitting ? null : submit,
                 helpLabel: l10n.tujumanHowToCta,
                 onHelp: () => unawaited(openHowTo('button')),
+                searchSemanticsLabel: mode == TujumanMode.practice
+                    ? l10n.tujumanPracticeSearchDictionarySemantics
+                    : null,
+                onSearch: mode == TujumanMode.practice
+                    ? () {
+                        unawaited(
+                          AnalyticsService.instance.log(
+                            AnalyticsEvents.tujumanPracticeDictOpen,
+                            params: {'mode': 'practice'},
+                          ),
+                        );
+                        context.push(
+                          wordListPath(
+                            focus: true,
+                            searchIn: 'translation',
+                          ),
+                        );
+                      }
+                    : null,
                 submitLabel: state.submitting
                     ? l10n.tujumanSubmitting
                     : l10n.tujumanSubmitCta,
@@ -208,15 +228,17 @@ class TujumanPage extends HookConsumerWidget {
     final clueCard = puzzle == null || puzzle.clue.trim().isEmpty
         ? null
         : TujumanClueCard(
-            label: l10n.tujumanClueLabel,
-            sheetTitle: l10n.tujumanClueSheetTitle,
+            clueKind: puzzle.clueKind,
             clue: puzzle.clue,
+            moreClues: puzzle.moreClues,
             onOpen: () {
               unawaited(
                 AnalyticsService.instance.log(
                   AnalyticsEvents.tujumanClueOpen,
                   params: {
                     'mode': mode == TujumanMode.daily ? 'daily' : 'practice',
+                    'clue_kind': puzzle.clueKind,
+                    'more_count': puzzle.moreClues.length,
                   },
                 ),
               );

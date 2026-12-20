@@ -44,6 +44,7 @@ const _items = <_Permainan>[
     id: 'merangkai',
     icon: FLucideIcons.hexagon,
     path: '/entertainment/merangkai',
+    coverAsset: 'assets/images/explore_covers/permainan_merangkai.svg',
   ),
 ];
 

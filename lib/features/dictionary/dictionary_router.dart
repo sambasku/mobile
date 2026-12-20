@@ -61,6 +61,7 @@ class DictionaryRouter {
         return WordListPage(
           autofocus: query['focus'] == '1',
           initialLetter: initialLetter,
+          initialSearchIn: parseWordListSearchIn(query['search_in']),
         );
       },
     ),
@@ -138,6 +139,27 @@ SuggestCategory? parseSuggestCategory(String? raw) {
     if (category.code == raw) return category;
   }
   return null;
+}
+
+/// `search_in` untuk daftar kata: `lemma` (Sambas→ID) atau `translation` (ID→Sambas).
+String? parseWordListSearchIn(String? raw) {
+  if (raw == 'lemma' || raw == 'translation') return raw;
+  return null;
+}
+
+/// Path daftar/cari kamus (`GET /words` + pencarian).
+String wordListPath({
+  bool focus = false,
+  String? letter,
+  String? searchIn,
+}) {
+  final params = <String, String>{
+    if (focus) 'focus': '1',
+    if (letter != null && letter.trim().isNotEmpty) 'letter': letter.trim(),
+    if (parseWordListSearchIn(searchIn) case final s?) 'search_in': s,
+  };
+  if (params.isEmpty) return DictionaryRouter.list.path;
+  return Uri(path: DictionaryRouter.list.path, queryParameters: params).toString();
 }
 
 /// Path detail kata + query komunitas (feed usulan / Periksa Kata).

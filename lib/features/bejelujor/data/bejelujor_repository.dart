@@ -399,6 +399,16 @@ ORDER BY t.updated_at DESC
     return _treeFromRow(rows.first);
   }
 
+  /// Setelah serah pemilik online: perbarui [my_role] lokal tanpa purge tree.
+  Future<void> updateLocalMyRole(String treeId, String myRole) async {
+    await _raw.update(
+      'trees',
+      {'my_role': myRole},
+      where: 'id = ?',
+      whereArgs: [treeId],
+    );
+  }
+
   /// Stub lokal setelah terima undangan (belum ada baris tree di HP ini).
   /// [ownerUserId] = akun yang menyimpan cache (bukan harus owner server).
   /// Kalau tree id sudah ada milik akun lokal lain, jangan dicuri - lempar

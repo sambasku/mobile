@@ -16375,6 +16375,18 @@ abstract class AppLocalizations {
   /// **'Cara main'**
   String get tujumanHowToCta;
 
+  /// Tombol buka pencarian kamus di letter pad Tujuman latihan
+  ///
+  /// In id, this message translates to:
+  /// **'Cari'**
+  String get tujumanPracticeSearchCta;
+
+  /// Semantik tombol cari kamus di letter pad Tujuman latihan
+  ///
+  /// In id, this message translates to:
+  /// **'Cari di kamus, Indonesia ke Sambas'**
+  String get tujumanPracticeSearchDictionarySemantics;
+
   /// Judul bottom sheet cara bermain Tujuman
   ///
   /// In id, this message translates to:
@@ -16861,11 +16873,65 @@ abstract class AppLocalizations {
   /// **'Hanya kata di kamus Sambas yang dihitung.'**
   String get merangkaiHowToStepDict;
 
-  /// Langkah mode tantangan
+  /// Langkah mode tantangan acak
   ///
   /// In id, this message translates to:
-  /// **'Tantangan: temukan 5 kata sebelum waktu habis.'**
+  /// **'Mode tantangan: temukan 5 kata dalam 90 detik.'**
   String get merangkaiHowToStepChallenge;
+
+  /// Langkah tantangan harian dan leaderboard
+  ///
+  /// In id, this message translates to:
+  /// **'Tantangan harian: grid sama untuk semua pemain (WIB). Skor masuk papan peringkat harian.'**
+  String get merangkaiHowToStepDaily;
+
+  /// Judul blok contoh rantai hex di sheet cara main
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh'**
+  String get merangkaiHowToExampleTitle;
+
+  /// Keterangan di bawah mini grid contoh
+  ///
+  /// In id, this message translates to:
+  /// **'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.'**
+  String get merangkaiHowToExampleCaption;
+
+  /// Judul legenda warna rantai Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Arti highlight'**
+  String get merangkaiHowToHighlightTitle;
+
+  /// Legenda warna rantai aktif
+  ///
+  /// In id, this message translates to:
+  /// **'Biru/teal: hex yang kamu pilih saat menarik.'**
+  String get merangkaiHowToHighlightChain;
+
+  /// Legenda flash sukses
+  ///
+  /// In id, this message translates to:
+  /// **'Flash hijau: kata valid dan masuk daftar kamu.'**
+  String get merangkaiHowToHighlightOk;
+
+  /// Legenda flash gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Flash merah: bukan kata, sudah ketemu, atau jalur tidak valid.'**
+  String get merangkaiHowToHighlightMiss;
+
+  /// Catatan panjang kata dan mode bebas di sheet cara main
+  ///
+  /// In id, this message translates to:
+  /// **'Satu kata maksimal 8 huruf. Mode bebas tidak ada timer.'**
+  String get merangkaiHowToMaxLenNote;
+
+  /// Tombol tutup sheet cara main Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Mengerti'**
+  String get merangkaiHowToClose;
 
   /// Toast rantai bukan lemma
   ///

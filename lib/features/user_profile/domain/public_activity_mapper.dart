@@ -46,7 +46,7 @@ FeedActivityItem mapPublicActivityToFeed(
           'verification' => FeedActivityKind.verification,
           'jinye' => FeedActivityKind.jinye,
           'avatar_update' => FeedActivityKind.avatarUpdate,
-          'bekesah' || 'sosial' => FeedActivityKind.bekesah,
+          'bekesah' => FeedActivityKind.bekesah,
           'sosial' => _sosialFeedKind(targetType, item.kind),
           'kamus' || 'contribution' || 'correction' => _kamusFeedKind(
             targetType,

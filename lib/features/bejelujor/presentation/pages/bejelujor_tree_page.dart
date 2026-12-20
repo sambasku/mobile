@@ -31,6 +31,7 @@ import '../widgets/bejelujor_delete_person_flow.dart';
 import '../widgets/bejelujor_field_diff_sheet.dart';
 import '../widgets/bejelujor_fork_flow.dart';
 import '../widgets/bejelujor_go_offline_flow.dart';
+import '../widgets/bejelujor_transfer_ownership_flow.dart';
 import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_person_list_tab.dart';
 import '../widgets/bejelujor_person_menu_sheet.dart';
@@ -289,6 +290,16 @@ class BejelujorTreePage extends HookConsumerWidget {
                         )
                       : null,
                   onFork: () => startForkTreeFlow(context, ref, graph.tree),
+                  onTransferOwnership: _canGoOffline(graph, ref)
+                      ? () => unawaited(
+                          startTransferOwnershipFlow(
+                            context,
+                            ref,
+                            graph.tree.id,
+                            entry: 'tree',
+                          ),
+                        )
+                      : null,
                   onMembers:
                       graph.tree.storageMode == BejelujorStorageMode.online
                       ? () => context.push(

@@ -7273,6 +7273,14 @@
   "@tujumanHowToCta": {
     "description": "Tombol Cara main di samping Kirim tebakan (letter pad Tujuman)"
   },
+  "tujumanPracticeSearchCta": "Cari",
+  "@tujumanPracticeSearchCta": {
+    "description": "Tombol buka pencarian kamus di letter pad Tujuman latihan"
+  },
+  "tujumanPracticeSearchDictionarySemantics": "Cari di kamus, Indonesia ke Sambas",
+  "@tujumanPracticeSearchDictionarySemantics": {
+    "description": "Semantik tombol cari kamus di letter pad Tujuman latihan"
+  },
   "tujumanHowToTitle": "Cara bermain",
   "@tujumanHowToTitle": {
     "description": "Judul bottom sheet cara bermain Tujuman"
@@ -7634,9 +7642,45 @@
   "@merangkaiHowToStepDict": {
     "description": "Langkah kamus"
   },
-  "merangkaiHowToStepChallenge": "Tantangan: temukan 5 kata sebelum waktu habis.",
+  "merangkaiHowToStepChallenge": "Mode tantangan: temukan 5 kata dalam 90 detik.",
   "@merangkaiHowToStepChallenge": {
-    "description": "Langkah mode tantangan"
+    "description": "Langkah mode tantangan acak"
+  },
+  "merangkaiHowToStepDaily": "Tantangan harian: grid sama untuk semua pemain (WIB). Skor masuk papan peringkat harian.",
+  "@merangkaiHowToStepDaily": {
+    "description": "Langkah tantangan harian dan leaderboard"
+  },
+  "merangkaiHowToExampleTitle": "Contoh",
+  "@merangkaiHowToExampleTitle": {
+    "description": "Judul blok contoh rantai hex di sheet cara main"
+  },
+  "merangkaiHowToExampleCaption": "Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.",
+  "@merangkaiHowToExampleCaption": {
+    "description": "Keterangan di bawah mini grid contoh"
+  },
+  "merangkaiHowToHighlightTitle": "Arti highlight",
+  "@merangkaiHowToHighlightTitle": {
+    "description": "Judul legenda warna rantai Merangkai"
+  },
+  "merangkaiHowToHighlightChain": "Biru/teal: hex yang kamu pilih saat menarik.",
+  "@merangkaiHowToHighlightChain": {
+    "description": "Legenda warna rantai aktif"
+  },
+  "merangkaiHowToHighlightOk": "Flash hijau: kata valid dan masuk daftar kamu.",
+  "@merangkaiHowToHighlightOk": {
+    "description": "Legenda flash sukses"
+  },
+  "merangkaiHowToHighlightMiss": "Flash merah: bukan kata, sudah ketemu, atau jalur tidak valid.",
+  "@merangkaiHowToHighlightMiss": {
+    "description": "Legenda flash gagal"
+  },
+  "merangkaiHowToMaxLenNote": "Satu kata maksimal 8 huruf. Mode bebas tidak ada timer.",
+  "@merangkaiHowToMaxLenNote": {
+    "description": "Catatan panjang kata dan mode bebas di sheet cara main"
+  },
+  "merangkaiHowToClose": "Mengerti",
+  "@merangkaiHowToClose": {
+    "description": "Tombol tutup sheet cara main Merangkai"
   },
   "merangkaiToastNotInDict": "Kata belum ada di kamus",
   "@merangkaiToastNotInDict": {

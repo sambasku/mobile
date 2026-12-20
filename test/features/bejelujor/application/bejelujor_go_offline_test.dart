@@ -100,6 +100,15 @@ class _FakeApi implements BejelujorSyncApi {
     bool includeLiving = false,
   }) =>
       throw UnimplementedError();
+
+  @override
+  Future<({String newOwnerUserId, String myRole})> transferOwnership({
+    required String treeId,
+    required String newOwnerUserId,
+    String? password,
+    String? appleAuthorizationCode,
+  }) =>
+      throw UnimplementedError();
 }
 
 void main() {

@@ -9149,6 +9149,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get tujumanHowToCta => 'Cara main';
 
   @override
+  String get tujumanPracticeSearchCta => 'Cari';
+
+  @override
+  String get tujumanPracticeSearchDictionarySemantics =>
+      'Cari di kamus, Indonesia ke Sambas';
+
+  @override
   String get tujumanHowToTitle => 'Cara bermain';
 
   @override
@@ -9431,7 +9438,40 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get merangkaiHowToStepChallenge =>
-      'Tantangan: temukan 5 kata sebelum waktu habis.';
+      'Mode tantangan: temukan 5 kata dalam 90 detik.';
+
+  @override
+  String get merangkaiHowToStepDaily =>
+      'Tantangan harian: grid sama untuk semua pemain (WIB). Skor masuk papan peringkat harian.';
+
+  @override
+  String get merangkaiHowToExampleTitle => 'Contoh';
+
+  @override
+  String get merangkaiHowToExampleCaption =>
+      'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.';
+
+  @override
+  String get merangkaiHowToHighlightTitle => 'Arti highlight';
+
+  @override
+  String get merangkaiHowToHighlightChain =>
+      'Biru/teal: hex yang kamu pilih saat menarik.';
+
+  @override
+  String get merangkaiHowToHighlightOk =>
+      'Flash hijau: kata valid dan masuk daftar kamu.';
+
+  @override
+  String get merangkaiHowToHighlightMiss =>
+      'Flash merah: bukan kata, sudah ketemu, atau jalur tidak valid.';
+
+  @override
+  String get merangkaiHowToMaxLenNote =>
+      'Satu kata maksimal 8 huruf. Mode bebas tidak ada timer.';
+
+  @override
+  String get merangkaiHowToClose => 'Mengerti';
 
   @override
   String get merangkaiToastNotInDict => 'Kata belum ada di kamus';
@@ -28560,6 +28600,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get tujumanHowToCta => 'Cara main';
 
   @override
+  String get tujumanPracticeSearchCta => 'Cari';
+
+  @override
+  String get tujumanPracticeSearchDictionarySemantics =>
+      'Cari di kamus, Indonesia ke Sambas';
+
+  @override
   String get tujumanHowToTitle => 'Cara bermain';
 
   @override
@@ -28842,7 +28889,40 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get merangkaiHowToStepChallenge =>
-      'Tantangan: temukan 5 kata sebelum waktu habis.';
+      'Mode tantangan: temukan 5 kata dalam 90 detik.';
+
+  @override
+  String get merangkaiHowToStepDaily =>
+      'Tantangan harian: grid sama untuk semua pemain (WIB). Skor masuk papan peringkat harian.';
+
+  @override
+  String get merangkaiHowToExampleTitle => 'Contoh';
+
+  @override
+  String get merangkaiHowToExampleCaption =>
+      'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.';
+
+  @override
+  String get merangkaiHowToHighlightTitle => 'Arti highlight';
+
+  @override
+  String get merangkaiHowToHighlightChain =>
+      'Biru/teal: hex yang kamu pilih saat menarik.';
+
+  @override
+  String get merangkaiHowToHighlightOk =>
+      'Flash hijau: kata valid dan masuk daftar kamu.';
+
+  @override
+  String get merangkaiHowToHighlightMiss =>
+      'Flash merah: bukan kata, sudah ketemu, atau jalur tidak valid.';
+
+  @override
+  String get merangkaiHowToMaxLenNote =>
+      'Satu kata maksimal 8 huruf. Mode bebas tidak ada timer.';
+
+  @override
+  String get merangkaiHowToClose => 'Mengerti';
 
   @override
   String get merangkaiToastNotInDict => 'Kata belum ada di kamus';

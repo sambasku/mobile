@@ -93,6 +93,39 @@ void main() {
     expect(haptics, isEmpty);
   });
 
+  testWidgets('search button shows beside help and fires onSearch', (
+    tester,
+  ) async {
+    var searches = 0;
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: (_) {},
+              onBackspace: () {},
+              onSubmit: () {},
+              submitLabel: 'Kirim',
+              helpLabel: 'Bantu',
+              onHelp: () {},
+              searchSemanticsLabel: 'Cari kamus',
+              onSearch: () => searches++,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byIcon(FLucideIcons.search));
+    await tester.pumpAndSettle();
+    expect(searches, 1);
+    expect(find.text('Bantu'), findsOneWidget);
+    expect(find.text('Kirim'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('help button shows beside submit and fires onHelp', (
     tester,
   ) async {
@@ -120,6 +153,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(helps, 1);
     expect(find.text('Kirim'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('help search and submit fit 360dp without overflow', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: (_) {},
+              onBackspace: () {},
+              onSubmit: () {},
+              submitLabel: 'Kirim tebakan',
+              helpLabel: 'Cara main',
+              onHelp: () {},
+              searchSemanticsLabel: 'Cari kamus',
+              onSearch: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 

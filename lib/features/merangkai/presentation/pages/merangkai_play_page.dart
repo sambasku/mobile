@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
@@ -181,17 +180,25 @@ class MerangkaiPlayPage extends HookConsumerWidget {
             ),
           ],
           const Gap(8),
-          Text(
-            preview.isEmpty ? l10n.merangkaiPreviewEmpty : preview,
-            style: (preview.isEmpty
-                    ? context.theme.typography.body.md
-                    : context.theme.typography.body.lg)
-                .copyWith(
-              fontWeight: preview.isEmpty ? FontWeight.w600 : FontWeight.w800,
-              letterSpacing: preview.isEmpty ? null : 0.5,
-              color: state.submitting
-                  ? context.theme.colors.mutedForeground
-                  : null,
+          SizedBox(
+            height: context.theme.typography.body.lg.fontSize! * 1.35,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                preview.isEmpty ? l10n.merangkaiPreviewEmpty : preview,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: (preview.isEmpty
+                        ? context.theme.typography.body.md
+                        : context.theme.typography.body.lg)
+                    .copyWith(
+                  fontWeight: preview.isEmpty ? FontWeight.w600 : FontWeight.w800,
+                  letterSpacing: preview.isEmpty ? null : 0.5,
+                  color: state.submitting
+                      ? context.theme.colors.mutedForeground
+                      : null,
+                ),
+              ),
             ),
           ),
           const Gap(8),
@@ -266,7 +273,7 @@ class MerangkaiPlayPage extends HookConsumerWidget {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Flexible(
+              Expanded(
                 flex: 9,
                 child: SingleChildScrollView(child: metaPanel()),
               ),
@@ -275,10 +282,8 @@ class MerangkaiPlayPage extends HookConsumerWidget {
                 flex: 13,
                 child: Padding(
                   padding: EdgeInsets.only(
-                    bottom: math.max(
-                      8,
-                      MediaQuery.paddingOf(context).bottom,
-                    ),
+                    bottom: MediaQuery.paddingOf(context).bottom +
+                        merangkaiPortraitGridBottomGap,
                   ),
                   child: grid,
                 ),
@@ -330,7 +335,8 @@ class MerangkaiPlayPage extends HookConsumerWidget {
                       child: Text(l10n.merangkaiPlayAgainCta),
                     ),
                     const Gap(8),
-                    if (mode == MerangkaiPlayMode.challengeDaily)
+                    if (merangkaiDailyFeaturesEnabled &&
+                        mode == MerangkaiPlayMode.challengeDaily)
                       FButton(
                         variant: FButtonVariant.outline,
                         onPress: () => unawaited(
@@ -342,7 +348,9 @@ class MerangkaiPlayPage extends HookConsumerWidget {
                         ),
                         child: Text(l10n.merangkaiDailyLeaderboardTitle),
                       ),
-                    if (mode == MerangkaiPlayMode.challengeDaily) const Gap(8),
+                    if (merangkaiDailyFeaturesEnabled &&
+                        mode == MerangkaiPlayMode.challengeDaily)
+                      const Gap(8),
                     FButton(
                       variant: FButtonVariant.outline,
                       onPress: () {

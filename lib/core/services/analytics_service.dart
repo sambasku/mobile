@@ -195,6 +195,7 @@ abstract final class AnalyticsEvents {
   static const tujumanShareDetailOpen = 'tujuman_share_detail_open';
   static const tujumanClueOpen = 'tujuman_clue_open';
   static const tujumanHowToOpen = 'tujuman_howto_open';
+  static const tujumanPracticeDictOpen = 'tujuman_practice_dict_open';
 
   static const merangkaiOpen = 'merangkai_open';
   static const merangkaiWordFound = 'merangkai_word_found';

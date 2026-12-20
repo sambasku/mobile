@@ -11,7 +11,7 @@ import '../../core/models/external_link.dart';
 /// WebView embed HTTPS di dalam scroll (mis. statistik `output_kind` url).
 /// JS off; navigasi same-host in-app; host lain ke browser eksternal.
 class InlineHttpsWebView extends StatefulWidget {
-  InlineHttpsWebView({
+  const InlineHttpsWebView({
     super.key,
     required this.uri,
     this.height,
