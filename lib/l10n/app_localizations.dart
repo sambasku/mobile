@@ -16753,6 +16753,90 @@ abstract class AppLocalizations {
   /// **'Gagal memuat share Tujuman. Coba lagi ya.'**
   String get tujumanShareDetailLoadFailed;
 
+  /// Judul sheet tujuan share kartu lemma
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan kartu'**
+  String get wordCardShareSheetTitle;
+
+  /// Subjudul opsi linimasa share kartu
+  ///
+  /// In id, this message translates to:
+  /// **'Tampil di beranda dan profilmu dengan gambar kartu'**
+  String get wordCardShareTargetLinimasaSubtitle;
+
+  /// Subjudul opsi Jinye share kartu
+  ///
+  /// In id, this message translates to:
+  /// **'Jadi status Jinye berisi gambar kartu'**
+  String get wordCardShareTargetJinyeSubtitle;
+
+  /// Judul konfirmasi share kartu ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke linimasa?'**
+  String get wordCardShareConfirmLinimasaTitle;
+
+  /// Isi konfirmasi share kartu ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar kartumu tampil publik di linimasa dan profilmu. Satu kata maksimal sekali per hari.'**
+  String get wordCardShareConfirmLinimasaBody;
+
+  /// Judul konfirmasi share kartu ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke Jinye?'**
+  String get wordCardShareConfirmJinyeTitle;
+
+  /// Isi konfirmasi share kartu ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar kartumu jadi status Jinye yang bisa dilihat semua orang.'**
+  String get wordCardShareConfirmJinyeBody;
+
+  /// Judul konfirmasi share kartu ke app lain
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke aplikasi lain?'**
+  String get wordCardShareConfirmSystemTitle;
+
+  /// Isi konfirmasi share kartu ke app lain
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar dan teks kartu siap dibagikan. Kamu bisa menambah catatan singkat.'**
+  String get wordCardShareConfirmSystemBody;
+
+  /// Toast sukses share kartu ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah masuk linimasa'**
+  String get wordCardShareFeedDone;
+
+  /// Toast sukses share kartu ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah jadi Jinye'**
+  String get wordCardShareJinyeDone;
+
+  /// Error share kartu ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membagikan ke linimasa. Coba lagi.'**
+  String get wordCardShareFeedFailed;
+
+  /// Error share kartu ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membagikan ke Jinye. Coba lagi.'**
+  String get wordCardShareJinyeFailed;
+
+  /// Template teks Jinye saat share kartu lemma
+  ///
+  /// In id, this message translates to:
+  /// **'Membagikan kartu · \"{lemma}\"'**
+  String wordCardShareJinyeTemplate(String lemma);
+
   /// Tombol masuk mode latihan dari hasil harian
   ///
   /// In id, this message translates to:

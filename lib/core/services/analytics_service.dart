@@ -35,6 +35,10 @@ abstract final class AnalyticsEvents {
   static const bookmarkToggle = 'bookmark_toggle';
   static const shareStart = 'share_start';
   static const shareComplete = 'share_complete';
+  static const wordCardShareSheetOpen = 'word_card_share_sheet_open';
+  static const wordCardShareConfirm = 'word_card_share_confirm';
+  static const wordCardFeedShare = 'word_card_feed_share';
+  static const wordCardJinyeShare = 'word_card_jinye_share';
   static const authLoginSuccess = 'auth_login_success';
   static const authLoginFail = 'auth_login_fail';
   static const authRegisterSuccess = 'auth_register_success';

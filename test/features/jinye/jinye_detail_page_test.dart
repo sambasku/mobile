@@ -12,6 +12,7 @@ import 'package:sambasku_mobile/features/jinye/data/jinye_providers.dart';
 import 'package:sambasku_mobile/features/jinye/data/jinye_repository.dart';
 import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
 import 'package:sambasku_mobile/features/jinye/presentation/pages/jinye_detail_page.dart';
+import 'package:sambasku_mobile/shared/widgets/cached_network_image_with_fallback.dart';
 
 import '../../helpers/l10n_delegates.dart';
 
@@ -26,7 +27,8 @@ class _AuthOverride extends AuthStatusNotifier {
 }
 
 class _FakeRepo extends JinyeRepository {
-  _FakeRepo({this.detail, this.pending}) : super(Dio());
+  _FakeRepo({this.detail, this.pending, this.quoteError, this.repostError, this.resolveError})
+    : super(Dio());
   JinyeItem? detail;
   Completer<JinyeItem>? pending;
   int calls = 0;
@@ -52,8 +54,6 @@ class _FakeRepo extends JinyeRepository {
   @override
   Future<JinyeItem> pin(String id) => getDetail(id);
 
-  @override
-  Future<void> unpin(String id) async {}
 
   @override
   Future<JinyeItem> archive(String id) => getDetail(id);
@@ -61,6 +61,109 @@ class _FakeRepo extends JinyeRepository {
   @override
   Future<List<JinyeTranslation>> listTranslations(String jinyeId) async =>
       const [];
+
+  Object? quoteError;
+  Object? repostError;
+  Object? resolveError;
+
+  final unpinCalls = <String>[];
+  final unarchiveCalls = <String>[];
+  final updateBodyCalls = <(String, String)>[];
+  final repostCalls = <String>[];
+  final quoteCalls = <(String, String)>[];
+  final createTranslationCalls = <(String, String)>[];
+  final resolveTranslationCalls = <(String, String)>[];
+  JinyeEditHistory? history;
+
+  @override
+  Future<void> unpin(String id) async {
+    unpinCalls.add(id);
+  }
+
+  @override
+  Future<JinyeItem> unarchive(String id) async {
+    unarchiveCalls.add(id);
+    return getDetail(id);
+  }
+
+  @override
+  Future<JinyeItem> updateBody({
+    required String id,
+    required String body,
+  }) async {
+    updateBodyCalls.add((id, body));
+    return getDetail(id);
+  }
+
+  @override
+  Future<JinyeItem> repost(String id) async {
+    if (repostError != null) throw repostError!;
+    repostCalls.add(id);
+    return getDetail(id);
+  }
+
+  @override
+  Future<JinyeItem> quote({required String id, required String quoteBody}) async {
+    if (quoteError != null) throw quoteError!;
+    quoteCalls.add((id, quoteBody));
+    return JinyeItem(
+      id: 'q-$_id',
+      userId: 'u-lain',
+      body: quoteBody,
+      status: 'published',
+      createdAt: DateTime.utc(2026, 6, 2),
+      username: 'sari',
+      displayName: 'Sari',
+    );
+  }
+
+  @override
+  Future<JinyeTranslation> createTranslation({
+    required String jinyeId,
+    required String body,
+  }) async {
+    createTranslationCalls.add((jinyeId, body));
+    return JinyeTranslation(
+      id: 'tr-$_id',
+      reff: 'jinye',
+      reffId: jinyeId,
+      body: body,
+      status: 'pending',
+      translatorId: 'u-lain',
+    );
+  }
+
+  @override
+  Future<JinyeTranslation> resolveTranslation({
+    required String translationId,
+    required String action,
+  }) async {
+    if (resolveError != null) throw resolveError!;
+    resolveTranslationCalls.add((translationId, action));
+    return JinyeTranslation(
+      id: translationId,
+      reff: 'jinye',
+      reffId: _id,
+      body: 'Terjemahan uji',
+      status: action == 'approve' ? 'accepted' : 'rejected',
+      translatorId: 'u-lain',
+    );
+  }
+
+  @override
+  Future<JinyeEditHistory> editHistory(String id) async =>
+      history ??
+      JinyeEditHistory(
+        currentBody: 'Teks baru',
+        isEdited: true,
+        revisions: [
+          JinyeEditRevision(
+            body: 'Teks lama',
+            editorId: _authorId,
+            createdAt: '2026-06-02T00:00:00Z',
+          ),
+        ],
+      );
 }
 
 Future<void> pump(
@@ -68,12 +171,24 @@ Future<void> pump(
   JinyeItem? item,
   Completer<JinyeItem>? pending,
   AuthStatusState auth = const AuthStatusState(isAuth: false),
+  List<JinyeTranslation> translations = const [],
+  JinyeEditHistory? history,
+  Object? quoteError,
+  Object? repostError,
+  Object? resolveError,
 }) async {
-  final repo = _FakeRepo(detail: item, pending: pending);
+  final repo = _FakeRepo(
+    detail: item,
+    pending: pending,
+    quoteError: quoteError,
+    repostError: repostError,
+    resolveError: resolveError,
+  )..history = history;
   final container = ProviderContainer(
     overrides: [
       authStatusProvider.overrideWith(() => _AuthOverride(auth)),
       jinyeRepositoryProvider.overrideWithValue(repo),
+      jinyeTranslationsProvider(_id).overrideWith((ref) => translations),
     ],
   );
   addTearDown(container.dispose);
@@ -117,6 +232,8 @@ JinyeItem make({
   String? askLemma,
   List<JinyeImage> images = const [],
   String status = 'published',
+  bool isEdited = false,
+  bool isPinned = false,
 }) =>
     JinyeItem(
       id: _id,
@@ -130,6 +247,8 @@ JinyeItem make({
       repostOfId: repostOfId,
       quoteBody: quoteBody,
       askLemma: askLemma,
+      isEdited: isEdited,
+      isPinned: isPinned,
     );
 
 void main() {
@@ -282,5 +401,291 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pulihkan'), findsOneWidget);
     expect(find.text('Sematkan di profil'), findsNothing);
+  });
+
+  testWidgets('owner arsip: pulihkan sukses', (tester) async {
+    await pump(
+      tester,
+      item: make(status: 'archived'),
+      auth: const AuthStatusState(isAuth: true, userId: _authorId),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pulihkan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jinye dipulihkan'), findsOneWidget);
+  });
+
+  testWidgets('owner pinned: menu lepas sematan -> unpin', (tester) async {
+    await pump(
+      tester,
+      item: make(isPinned: true),
+      auth: const AuthStatusState(isAuth: true, userId: _authorId),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+    await tester.pumpAndSettle();
+    expect(find.text('Lepas dari profil'), findsOneWidget);
+    await tester.tap(find.text('Lepas dari profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pin Jinye dilepas'), findsOneWidget);
+  });
+
+  testWidgets('owner: sunting teks via menu', (tester) async {
+    await pump(
+      tester,
+      item: make(),
+      auth: const AuthStatusState(isAuth: true, userId: _authorId),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+    await tester.pumpAndSettle();
+    expect(find.text('Sunting'), findsOneWidget);
+    await tester.tap(find.text('Sunting'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sunting Jinye'), findsOneWidget);
+
+    final field = find.byType(FTextField).first;
+    await tester.enterText(field, 'Halo sudah disunting');
+    await tester.pump();
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jinye diperbarui'), findsOneWidget);
+  });
+
+  testWidgets('owner edited: riwayat sunting tampil revisi lama', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      item: make(isEdited: true),
+      auth: const AuthStatusState(isAuth: true, userId: _authorId),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+    await tester.pumpAndSettle();
+    expect(find.text('Riwayat sunting'), findsOneWidget);
+    await tester.tap(find.text('Riwayat sunting'));
+    await tester.pumpAndSettle();
+    expect(find.text('Teks lama'), findsOneWidget);
+  });
+
+  testWidgets('pengunjung: bagikan ulang sukses', (tester) async {
+    await pump(
+      tester,
+      item: make(),
+      auth: const AuthStatusState(isAuth: true, userId: 'u-lain'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bagikan ulang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jinye dibagikan ulang'), findsOneWidget);
+  });
+
+  testWidgets('pengunjung: kutip -> kirim kutipan sukses', (tester) async {
+    await pump(
+      tester,
+      item: make(),
+      auth: const AuthStatusState(isAuth: true, userId: 'u-lain'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kutip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kutip Jinye'), findsOneWidget);
+    expect(find.text('Kirim kutipan'), findsOneWidget);
+
+    final field = find.byType(FTextField).first;
+    await tester.enterText(field, 'Setuju banget');
+    await tester.pump();
+    await tester.tap(find.text('Kirim kutipan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kutipan terkirim'), findsOneWidget);
+  });
+
+  testWidgets('pengunjung: usul terjemahan sukses', (tester) async {
+    await pump(
+      tester,
+      item: make(),
+      auth: const AuthStatusState(isAuth: true, userId: 'u-lain'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+    await tester.pumpAndSettle();
+    expect(find.text('Usul terjemahan'), findsOneWidget);
+    await tester.tap(find.text('Usul terjemahan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Terjemahan Indonesia'), findsOneWidget);
+
+    final field = find.byType(FTextField).first;
+    await tester.enterText(field, 'Halo dari Jinye artinya salam');
+    await tester.pump();
+    await tester.tap(find.text('Kirim usulan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Usulan terjemahan terkirim'), findsOneWidget);
+  });
+
+  testWidgets('verifier: blok terjemahan pending bisa diterima', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      item: make(),
+      auth: const AuthStatusState(isAuth: true, userId: 'u-lain', role: 'root'),
+      translations: [
+        const JinyeTranslation(
+          id: 'tr-1',
+          reff: 'jinye',
+          reffId: _id,
+          body: 'Terjemahan diterima sudah',
+          status: 'accepted',
+          translatorId: 'u-sarjono',
+        ),
+        const JinyeTranslation(
+          id: 'tr-2',
+          reff: 'jinye',
+          reffId: _id,
+          body: 'Salam dari Jinye',
+          status: 'pending',
+          translatorId: 'u-lain',
+          sourceBody: 'Halo dari Jinye',
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Terjemahan diterima sudah'), findsOneWidget);
+    expect(find.text('Menunggu tinjauan'), findsOneWidget);
+    expect(find.text('Teks sumber'), findsOneWidget);
+    expect(find.text('Terima'), findsOneWidget);
+    expect(find.text('Tolak'), findsOneWidget);
+
+    await tester.tap(find.text('Terima'));
+    await tester.pumpAndSettle();
+    expect(find.text('Terjemahan diterima'), findsOneWidget);
+  });
+
+  testWidgets('bukan verifier: pending tersembunyi, accepted tampil', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      item: make(),
+      auth: const AuthStatusState(isAuth: true, userId: 'u-lain'),
+      translations: [
+        const JinyeTranslation(
+          id: 'tr-1',
+          reff: 'jinye',
+          reffId: _id,
+          body: 'Terjemahan diterima sudah',
+          status: 'accepted',
+          translatorId: 'u-sarjono',
+        ),
+        const JinyeTranslation(
+          id: 'tr-2',
+          reff: 'jinye',
+          reffId: _id,
+          body: 'Salam dari Jinye',
+          status: 'pending',
+          translatorId: 'u-lain',
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Terjemahan diterima sudah'), findsOneWidget);
+    expect(find.text('Menunggu tinjauan'), findsNothing);
+    expect(find.text('Terima'), findsNothing);
+  });
+
+  testWidgets('pengunjung: kutip gagal -> sheet error', (tester) async {
+    await pump(
+      tester,
+      item: make(),
+      auth: const AuthStatusState(isAuth: true, userId: 'u-lain'),
+      quoteError: Exception('boom'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kutip'));
+    await tester.pumpAndSettle();
+
+    final field = find.byType(FTextField).first;
+    await tester.enterText(field, 'Setuju banget');
+    await tester.pump();
+    await tester.tap(find.text('Kirim kutipan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gagal mengutip Jinye'), findsOneWidget);
+    await tester.tap(find.text('Mengerti'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('pengunjung: repost gagal -> sheet error', (tester) async {
+    await pump(
+      tester,
+      item: make(),
+      auth: const AuthStatusState(isAuth: true, userId: 'u-lain'),
+      repostError: Exception('boom'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bagikan ulang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gagal membagikan ulang'), findsOneWidget);
+    await tester.tap(find.text('Mengerti'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('verifier: terima terjemahan gagal -> sheet error', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      item: make(),
+      auth: const AuthStatusState(isAuth: true, userId: 'u-lain', role: 'root'),
+      resolveError: Exception('boom'),
+      translations: const [
+        JinyeTranslation(
+          id: 'tr-2',
+          reff: 'jinye',
+          reffId: _id,
+          body: 'Salam dari Jinye',
+          status: 'pending',
+          translatorId: 'u-lain',
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terima'));
+    // Jangan pumpAndSettle: spinner busy jalan terus selama sheet error terbuka
+    // (await showAppErrorSheet belum selesai).
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Gagal memproses terjemahan'), findsOneWidget);
+    await tester.tap(find.text('Mengerti'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('foto terbit: baris foto tampil', (tester) async {
+    await pump(
+      tester,
+      item: make(
+        images: [
+          const JinyeImage(
+            publicUrl: 'https://contoh.invalid/foto-a.jpg',
+            status: 'published',
+          ),
+          const JinyeImage(
+            publicUrl: 'https://contoh.invalid/foto-b.jpg',
+            status: 'published',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CachedNetworkImageWithFallback), findsNWidgets(2));
   });
 }

@@ -292,15 +292,18 @@ class ActivityFeedTile extends ConsumerWidget {
                     height: thumbSize,
                     child: CachedNetworkImageWithFallback(
                       // #524: kartu Tujuman 1:1 - URL asli dulu, wsrv/raw sebagai fallback.
-                      imageUrl: item.kind == FeedActivityKind.tujuman
+                      imageUrl: item.kind == FeedActivityKind.tujuman ||
+                              item.kind == FeedActivityKind.cardShare
                           ? previewUrl
                           : (displayImageUrl(previewUrl) ?? previewUrl),
-                      fallbackUrl: item.kind == FeedActivityKind.tujuman
+                      fallbackUrl: item.kind == FeedActivityKind.tujuman ||
+                              item.kind == FeedActivityKind.cardShare
                           ? (jsDelivrToRawGithubUrl(previewUrl) ??
                               displayImageUrl(previewUrl))
                           : null,
-                      // Kartu Tujuman: contain supaya grid tidak terpotong.
-                      fit: item.kind == FeedActivityKind.tujuman
+                      // Kartu share (Tujuman / lemma): contain supaya tidak terpotong.
+                      fit: item.kind == FeedActivityKind.tujuman ||
+                              item.kind == FeedActivityKind.cardShare
                           ? BoxFit.contain
                           : BoxFit.cover,
                       expand: false,

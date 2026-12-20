@@ -18,8 +18,9 @@ class MerangkaiModePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return FScaffold(
-      childPad: true,
+      childPad: false,
       header: FHeader.nested(
+        titleAlignment: Alignment.centerLeft,
         title: Text(l10n.merangkaiTitle),
         prefixes: [
           FHeaderAction.back(
@@ -29,6 +30,12 @@ class MerangkaiModePage extends StatelessWidget {
         ],
       ),
       child: ListView(
+        padding: EdgeInsets.fromLTRB(
+          12,
+          0,
+          12,
+          MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Text(
             l10n.merangkaiTagline,

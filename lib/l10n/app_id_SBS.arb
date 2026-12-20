@@ -4497,6 +4497,68 @@
   "@tujumanShareDetailLoadFailed": {
     "description": "Error jaringan/timeout saat buka detail share Tujuman (#512)"
   },
+  "wordCardShareSheetTitle": "Bagikan kartu",
+  "@wordCardShareSheetTitle": {
+    "description": "Judul sheet tujuan share kartu lemma"
+  },
+  "wordCardShareTargetLinimasaSubtitle": "Tampil di beranda dan profilmu dengan gambar kartu",
+  "@wordCardShareTargetLinimasaSubtitle": {
+    "description": "Subjudul opsi linimasa share kartu"
+  },
+  "wordCardShareTargetJinyeSubtitle": "Jadi status Jinye berisi gambar kartu",
+  "@wordCardShareTargetJinyeSubtitle": {
+    "description": "Subjudul opsi Jinye share kartu"
+  },
+  "wordCardShareConfirmLinimasaTitle": "Bagikan ke linimasa?",
+  "@wordCardShareConfirmLinimasaTitle": {
+    "description": "Judul konfirmasi share kartu ke linimasa"
+  },
+  "wordCardShareConfirmLinimasaBody": "Gambar kartumu tampil publik di linimasa dan profilmu. Satu kata maksimal sekali per hari.",
+  "@wordCardShareConfirmLinimasaBody": {
+    "description": "Isi konfirmasi share kartu ke linimasa"
+  },
+  "wordCardShareConfirmJinyeTitle": "Bagikan ke Jinye?",
+  "@wordCardShareConfirmJinyeTitle": {
+    "description": "Judul konfirmasi share kartu ke Jinye"
+  },
+  "wordCardShareConfirmJinyeBody": "Gambar kartumu jadi status Jinye yang bisa dilihat semua orang.",
+  "@wordCardShareConfirmJinyeBody": {
+    "description": "Isi konfirmasi share kartu ke Jinye"
+  },
+  "wordCardShareConfirmSystemTitle": "Bagikan ke aplikasi lain?",
+  "@wordCardShareConfirmSystemTitle": {
+    "description": "Judul konfirmasi share kartu ke app lain"
+  },
+  "wordCardShareConfirmSystemBody": "Gambar dan teks kartu siap dibagikan. Kamu bisa menambah catatan singkat.",
+  "@wordCardShareConfirmSystemBody": {
+    "description": "Isi konfirmasi share kartu ke app lain"
+  },
+  "wordCardShareFeedDone": "Sudah masuk linimasa",
+  "@wordCardShareFeedDone": {
+    "description": "Toast sukses share kartu ke linimasa"
+  },
+  "wordCardShareJinyeDone": "Sudah jadi Jinye",
+  "@wordCardShareJinyeDone": {
+    "description": "Toast sukses share kartu ke Jinye"
+  },
+  "wordCardShareFeedFailed": "Gagal membagikan ke linimasa. Coba lagi.",
+  "@wordCardShareFeedFailed": {
+    "description": "Error share kartu ke linimasa"
+  },
+  "wordCardShareJinyeFailed": "Gagal membagikan ke Jinye. Coba lagi.",
+  "@wordCardShareJinyeFailed": {
+    "description": "Error share kartu ke Jinye"
+  },
+  "wordCardShareJinyeTemplate": "Membagikan kartu · \"{lemma}\"",
+  "@wordCardShareJinyeTemplate": {
+    "description": "Template teks Jinye saat share kartu lemma",
+    "placeholders": {
+      "lemma": {
+        "type": "String",
+        "example": "lading"
+      }
+    }
+  },
   "tujumanPractice": "Latihan",
   "@tujumanPractice": {
     "description": "Tombol masuk mode latihan dari hasil harian"

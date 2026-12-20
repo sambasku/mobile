@@ -9370,6 +9370,57 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal memuat share Tujuman. Coba lagi ya.';
 
   @override
+  String get wordCardShareSheetTitle => 'Bagikan kartu';
+
+  @override
+  String get wordCardShareTargetLinimasaSubtitle =>
+      'Tampil di beranda dan profilmu dengan gambar kartu';
+
+  @override
+  String get wordCardShareTargetJinyeSubtitle =>
+      'Jadi status Jinye berisi gambar kartu';
+
+  @override
+  String get wordCardShareConfirmLinimasaTitle => 'Bagikan ke linimasa?';
+
+  @override
+  String get wordCardShareConfirmLinimasaBody =>
+      'Gambar kartumu tampil publik di linimasa dan profilmu. Satu kata maksimal sekali per hari.';
+
+  @override
+  String get wordCardShareConfirmJinyeTitle => 'Bagikan ke Jinye?';
+
+  @override
+  String get wordCardShareConfirmJinyeBody =>
+      'Gambar kartumu jadi status Jinye yang bisa dilihat semua orang.';
+
+  @override
+  String get wordCardShareConfirmSystemTitle => 'Bagikan ke aplikasi lain?';
+
+  @override
+  String get wordCardShareConfirmSystemBody =>
+      'Gambar dan teks kartu siap dibagikan. Kamu bisa menambah catatan singkat.';
+
+  @override
+  String get wordCardShareFeedDone => 'Sudah masuk linimasa';
+
+  @override
+  String get wordCardShareJinyeDone => 'Sudah jadi Jinye';
+
+  @override
+  String get wordCardShareFeedFailed =>
+      'Gagal membagikan ke linimasa. Coba lagi.';
+
+  @override
+  String get wordCardShareJinyeFailed =>
+      'Gagal membagikan ke Jinye. Coba lagi.';
+
+  @override
+  String wordCardShareJinyeTemplate(String lemma) {
+    return 'Membagikan kartu · \"$lemma\"';
+  }
+
+  @override
   String get tujumanPractice => 'Latihan';
 
   @override
@@ -28819,6 +28870,57 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get tujumanShareDetailLoadFailed =>
       'Gagal memuat share Tujuman. Coba lagi ya.';
+
+  @override
+  String get wordCardShareSheetTitle => 'Bagikan kartu';
+
+  @override
+  String get wordCardShareTargetLinimasaSubtitle =>
+      'Tampil di beranda dan profilmu dengan gambar kartu';
+
+  @override
+  String get wordCardShareTargetJinyeSubtitle =>
+      'Jadi status Jinye berisi gambar kartu';
+
+  @override
+  String get wordCardShareConfirmLinimasaTitle => 'Bagikan ke linimasa?';
+
+  @override
+  String get wordCardShareConfirmLinimasaBody =>
+      'Gambar kartumu tampil publik di linimasa dan profilmu. Satu kata maksimal sekali per hari.';
+
+  @override
+  String get wordCardShareConfirmJinyeTitle => 'Bagikan ke Jinye?';
+
+  @override
+  String get wordCardShareConfirmJinyeBody =>
+      'Gambar kartumu jadi status Jinye yang bisa dilihat semua orang.';
+
+  @override
+  String get wordCardShareConfirmSystemTitle => 'Bagikan ke aplikasi lain?';
+
+  @override
+  String get wordCardShareConfirmSystemBody =>
+      'Gambar dan teks kartu siap dibagikan. Kamu bisa menambah catatan singkat.';
+
+  @override
+  String get wordCardShareFeedDone => 'Sudah masuk linimasa';
+
+  @override
+  String get wordCardShareJinyeDone => 'Sudah jadi Jinye';
+
+  @override
+  String get wordCardShareFeedFailed =>
+      'Gagal membagikan ke linimasa. Coba lagi.';
+
+  @override
+  String get wordCardShareJinyeFailed =>
+      'Gagal membagikan ke Jinye. Coba lagi.';
+
+  @override
+  String wordCardShareJinyeTemplate(String lemma) {
+    return 'Membagikan kartu · \"$lemma\"';
+  }
 
   @override
   String get tujumanPractice => 'Latihan';

@@ -156,7 +156,7 @@ String wordListPath({
   final params = <String, String>{
     if (focus) 'focus': '1',
     if (letter != null && letter.trim().isNotEmpty) 'letter': letter.trim(),
-    if (parseWordListSearchIn(searchIn) case final s?) 'search_in': s,
+    'search_in': ?parseWordListSearchIn(searchIn),
   };
   if (params.isEmpty) return DictionaryRouter.list.path;
   return Uri(path: DictionaryRouter.list.path, queryParameters: params).toString();
