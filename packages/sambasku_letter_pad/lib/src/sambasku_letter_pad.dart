@@ -28,10 +28,38 @@ const _compactKeyStyle = FButtonStyleDelta.delta(
   ),
 );
 
+/// Baris Cara main / cari / kirim di layar sempit (360dp) - minWidth bawaan
+/// outline touch bikin overflow kalau tiga tombol sekaligus.
+const _compactActionStyle = FButtonStyleDelta.delta(
+  contentStyle: FButtonContentStyleDelta.delta(
+    padding: EdgeInsetsGeometryDelta.value(
+      EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    ),
+    constraints: BoxConstraints(minWidth: 0, minHeight: 36),
+  ),
+  iconContentStyle: FButtonIconContentStyleDelta.delta(
+    constraints: BoxConstraints(minWidth: 36, minHeight: 36),
+    padding: EdgeInsetsGeometryDelta.value(EdgeInsets.all(8)),
+  ),
+);
+
 const _correctFill = Color(0xFF6AAA64);
 const _presentFill = Color(0xFFC9B458);
 const _absentFillLight = Color(0xFF787C7E);
 const _absentFillDark = Color(0xFF3A3A3C);
+
+/// Cegah antrean getar saat ketik cepat (Android bisa terasa lag).
+const _letterHapticMinGapMs = 28;
+
+int _lastLetterHapticMs = 0;
+
+void _throttledLetterHaptic(bool enabled) {
+  if (!enabled) return;
+  final now = DateTime.now().millisecondsSinceEpoch;
+  if (now - _lastLetterHapticMs < _letterHapticMinGapMs) return;
+  _lastLetterHapticMs = now;
+  HapticFeedback.selectionClick();
+}
 
 /// Border tombol hapus: merah destructive sedikit lebih gelap dari isi tombol.
 Color _destructiveBorder(BuildContext context) {
@@ -47,10 +75,14 @@ class SambaskuLetterPad extends StatelessWidget {
     this.onSubmit,
     this.enabled = true,
     this.canBackspace = true,
+    this.draftController,
     this.haptic = true,
     this.submitLabel,
     this.helpLabel,
     this.onHelp,
+    this.searchLabel,
+    this.onSearch,
+    this.searchSemanticsLabel,
     this.backspaceSemanticsLabel,
     this.keyStates = const {},
   });
@@ -61,21 +93,34 @@ class SambaskuLetterPad extends StatelessWidget {
   final bool enabled;
 
   /// When false, hapus disabled (typical: draft kosong).
+  ///
+  /// Diabaikan bila [draftController] di-set; tombol hapus baca draft dari sana
+  /// tanpa rebuild baris huruf.
   final bool canBackspace;
 
-  /// Light impact haptic on letter / hapus / kirim press.
+  /// Draft tebakan aktif. Hanya tombol hapus yang listen perubahan teks.
+  final TextEditingController? draftController;
+
+  /// Ringan pada huruf/hapus; impact pada kirim/bantu.
   final bool haptic;
   final String? submitLabel;
 
   /// Tombol bantuan di samping submit; tampil bila [helpLabel] dan [onHelp] ada.
   final String? helpLabel;
   final VoidCallback? onHelp;
+
+  /// Tombol cari kamus di antara help dan submit (mis. Tujuman latihan).
+  final String? searchLabel;
+  final VoidCallback? onSearch;
+  final String? searchSemanticsLabel;
   final String? backspaceSemanticsLabel;
 
   /// Best-known state per uppercase letter (`A`–`Z`).
   final Map<String, LetterPadKeyState> keyStates;
 
-  void _tapHaptic() {
+  void _letterHaptic() => _throttledLetterHaptic(haptic);
+
+  void _actionHaptic() {
     if (haptic) {
       HapticFeedback.lightImpact();
     }
@@ -94,22 +139,26 @@ class SambaskuLetterPad extends StatelessWidget {
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _LetterRow(
-                letters: _row1,
-                keyWidth: keyWidth,
-                enabled: enabled,
-                keyStates: keyStates,
-                onLetter: onLetter,
-                onHaptic: _tapHaptic,
+              RepaintBoundary(
+                child: _LetterRow(
+                  letters: _row1,
+                  keyWidth: keyWidth,
+                  enabled: enabled,
+                  keyStates: keyStates,
+                  onLetter: onLetter,
+                  onHaptic: _letterHaptic,
+                ),
               ),
               const Gap(6),
-              _LetterRow(
-                letters: _row2,
-                keyWidth: keyWidth,
-                enabled: enabled,
-                keyStates: keyStates,
-                onLetter: onLetter,
-                onHaptic: _tapHaptic,
+              RepaintBoundary(
+                child: _LetterRow(
+                  letters: _row2,
+                  keyWidth: keyWidth,
+                  enabled: enabled,
+                  keyStates: keyStates,
+                  onLetter: onLetter,
+                  onHaptic: _letterHaptic,
+                ),
               ),
               const Gap(6),
               _BottomLetterRow(
@@ -117,44 +166,160 @@ class SambaskuLetterPad extends StatelessWidget {
                 keyWidth: keyWidth,
                 enabled: enabled,
                 canBackspace: canBackspace,
+                draftController: draftController,
                 keyStates: keyStates,
                 onLetter: onLetter,
                 onBackspace: onBackspace,
-                onHaptic: _tapHaptic,
+                onHaptic: _letterHaptic,
                 backspaceSemanticsLabel: backspaceSemanticsLabel,
               ),
               const Gap(6),
-              Row(
-                children: [
-                  if (helpLabel != null && onHelp != null) ...[
-                    FButton(
-                      variant: .outline,
-                      mainAxisSize: .min,
-                      onPress: () {
-                        _tapHaptic();
-                        onHelp!();
-                      },
-                      child: Text(helpLabel!),
-                    ),
-                    const Gap(_keyGap * 2),
-                  ],
-                  Expanded(
-                    child: FButton(
-                      onPress: enabled && onSubmit != null
-                          ? () {
-                              _tapHaptic();
-                              onSubmit!();
-                            }
-                          : null,
-                      child: Text(submitLabel ?? ''),
-                    ),
-                  ),
-                ],
+              _PadActionBar(
+                maxWidth: constraints.maxWidth,
+                enabled: enabled,
+                submitLabel: submitLabel,
+                onSubmit: onSubmit,
+                helpLabel: helpLabel,
+                onHelp: onHelp,
+                searchLabel: searchLabel,
+                onSearch: onSearch,
+                searchSemanticsLabel: searchSemanticsLabel,
+                onActionHaptic: _actionHaptic,
               ),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// Satu baris help+cari+kirim overflow di ~360dp; dua baris kalau ketiganya ada.
+const _padActionStackMaxWidth = 400.0;
+
+class _PadActionBar extends StatelessWidget {
+  const _PadActionBar({
+    required this.maxWidth,
+    required this.enabled,
+    required this.onActionHaptic,
+    this.submitLabel,
+    this.onSubmit,
+    this.helpLabel,
+    this.onHelp,
+    this.searchLabel,
+    this.onSearch,
+    this.searchSemanticsLabel,
+  });
+
+  final double maxWidth;
+  final bool enabled;
+  final VoidCallback onActionHaptic;
+  final String? submitLabel;
+  final VoidCallback? onSubmit;
+  final String? helpLabel;
+  final VoidCallback? onHelp;
+  final String? searchLabel;
+  final VoidCallback? onSearch;
+  final String? searchSemanticsLabel;
+
+  bool get _hasHelp => helpLabel != null && onHelp != null;
+  bool get _hasSearch => onSearch != null;
+
+  Widget _helpButton(BuildContext context) {
+    return FButton(
+      style: _compactActionStyle,
+      variant: .outline,
+      mainAxisSize: .min,
+      onPress: () {
+        onActionHaptic();
+        onHelp!();
+      },
+      child: Text(
+        helpLabel!,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Widget _searchButton(BuildContext context) {
+    return Semantics(
+      label: searchSemanticsLabel ?? searchLabel,
+      button: true,
+      child: FButton(
+        style: _compactActionStyle,
+        variant: .outline,
+        mainAxisSize: .min,
+        onPress: () {
+          onActionHaptic();
+          onSearch!();
+        },
+        child: searchLabel != null
+            ? Text(
+                searchLabel!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              )
+            : const Icon(FLucideIcons.search, size: 18),
+      ),
+    );
+  }
+
+  Widget _submitButton(BuildContext context, {required bool fullWidth}) {
+    final button = FButton(
+      style: _compactActionStyle,
+      onPress: enabled && onSubmit != null
+          ? () {
+              onActionHaptic();
+              onSubmit!();
+            }
+          : null,
+      child: Text(
+        submitLabel ?? '',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+      ),
+    );
+    if (!fullWidth) return button;
+    return SizedBox(width: double.infinity, child: button);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stackActions =
+        _hasHelp && _hasSearch && maxWidth < _padActionStackMaxWidth;
+
+    if (stackActions && onSubmit != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _submitButton(context, fullWidth: true),
+          const Gap(6),
+          Row(
+            children: [
+              _helpButton(context),
+              const Gap(_keyGap * 2),
+              _searchButton(context),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      children: [
+        if (_hasHelp) ...[
+          _helpButton(context),
+          const Gap(_keyGap * 2),
+        ],
+        if (_hasSearch) ...[
+          _searchButton(context),
+          const Gap(_keyGap * 2),
+        ],
+        if (onSubmit != null)
+          Expanded(child: _submitButton(context, fullWidth: false)),
+      ],
     );
   }
 }
@@ -206,6 +371,7 @@ class _BottomLetterRow extends StatelessWidget {
     required this.keyWidth,
     required this.enabled,
     required this.canBackspace,
+    this.draftController,
     required this.keyStates,
     required this.onLetter,
     required this.onBackspace,
@@ -217,6 +383,7 @@ class _BottomLetterRow extends StatelessWidget {
   final double keyWidth;
   final bool enabled;
   final bool canBackspace;
+  final TextEditingController? draftController;
   final Map<String, LetterPadKeyState> keyStates;
   final ValueChanged<String> onLetter;
   final VoidCallback onBackspace;
@@ -248,8 +415,10 @@ class _BottomLetterRow extends StatelessWidget {
         const Gap(_keyGap),
         SizedBox(
           width: wideWidth,
-          child: _HoldBackspaceKey(
-            enabled: enabled && canBackspace,
+          child: _DraftAwareBackspace(
+            enabled: enabled,
+            canBackspace: canBackspace,
+            draftController: draftController,
             semanticsLabel: backspaceSemanticsLabel,
             onBackspace: onBackspace,
             onHaptic: onHaptic,
@@ -260,7 +429,49 @@ class _BottomLetterRow extends StatelessWidget {
   }
 }
 
-class _LetterKey extends StatelessWidget {
+class _DraftAwareBackspace extends StatelessWidget {
+  const _DraftAwareBackspace({
+    required this.enabled,
+    required this.canBackspace,
+    required this.draftController,
+    required this.onBackspace,
+    required this.onHaptic,
+    this.semanticsLabel,
+  });
+
+  final bool enabled;
+  final bool canBackspace;
+  final TextEditingController? draftController;
+  final VoidCallback onBackspace;
+  final VoidCallback onHaptic;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = draftController;
+    if (controller == null) {
+      return _HoldBackspaceKey(
+        enabled: enabled && canBackspace,
+        semanticsLabel: semanticsLabel,
+        onBackspace: onBackspace,
+        onHaptic: onHaptic,
+      );
+    }
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        return _HoldBackspaceKey(
+          enabled: enabled && controller.text.isNotEmpty,
+          semanticsLabel: semanticsLabel,
+          onBackspace: onBackspace,
+          onHaptic: onHaptic,
+        );
+      },
+    );
+  }
+}
+
+class _LetterKey extends StatefulWidget {
   const _LetterKey({
     required this.letter,
     required this.enabled,
@@ -276,63 +487,77 @@ class _LetterKey extends StatelessWidget {
   final VoidCallback onHaptic;
 
   @override
+  State<_LetterKey> createState() => _LetterKeyState();
+}
+
+class _LetterKeyState extends State<_LetterKey> {
+  bool _pointerDown = false;
+
+  void _onPointerDown(PointerDownEvent event) {
+    if (!widget.enabled || _pointerDown) return;
+    _pointerDown = true;
+    widget.onHaptic();
+    widget.onLetter(widget.letter);
+  }
+
+  void _onPointerUp(PointerEvent event) {
+    _pointerDown = false;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final dark = theme.colors.brightness == Brightness.dark;
+    final enabled = widget.enabled;
 
-    final Color? fill = switch (state) {
+    final Color? fill = switch (widget.state) {
       LetterPadKeyState.idle => null,
       LetterPadKeyState.correct => _correctFill,
       LetterPadKeyState.present => _presentFill,
       LetterPadKeyState.absent => dark ? _absentFillDark : _absentFillLight,
     };
 
-    if (fill == null) {
-      return FButton(
-        variant: .outline,
-        size: .sm,
-        mainAxisSize: .min,
-        style: _compactKeyStyle,
-        onPress: enabled
-            ? () {
-                onHaptic();
-                onLetter(letter);
-              }
-            : null,
-        child: Text(
-          letter,
-          style: const TextStyle(
-            fontSize: _keyFontSize,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      );
-    }
+    final visual = fill == null
+        ? FButton(
+            variant: .outline,
+            size: .sm,
+            mainAxisSize: .min,
+            style: _compactKeyStyle,
+            onPress: enabled ? () {} : null,
+            child: Text(
+              widget.letter,
+              style: const TextStyle(
+                fontSize: _keyFontSize,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          )
+        : Container(
+            constraints: const BoxConstraints(minHeight: _keyMinHeight),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              widget.letter,
+              style: theme.typography.body.sm.copyWith(
+                color: const Color(0xFFFFFFFF),
+                fontSize: _keyFontSize,
+                fontWeight: FontWeight.w700,
+                height: 1,
+              ),
+            ),
+          );
 
-    return FTappable(
-      onPress: enabled
-          ? () {
-              onHaptic();
-              onLetter(letter);
-            }
-          : null,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: _keyMinHeight),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(
-          letter,
-          style: theme.typography.body.sm.copyWith(
-            color: const Color(0xFFFFFFFF),
-            fontSize: _keyFontSize,
-            fontWeight: FontWeight.w700,
-            height: 1,
-          ),
-        ),
-      ),
+    if (!enabled) return visual;
+
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: _onPointerDown,
+      onPointerUp: _onPointerUp,
+      onPointerCancel: _onPointerUp,
+      child: IgnorePointer(child: visual),
     );
   }
 }
@@ -358,6 +583,7 @@ class _HoldBackspaceKey extends StatefulWidget {
 class _HoldBackspaceKeyState extends State<_HoldBackspaceKey> {
   Timer? _delay;
   Timer? _repeat;
+  bool _holding = false;
 
   void _fire() {
     if (!widget.enabled) return;
@@ -366,7 +592,8 @@ class _HoldBackspaceKeyState extends State<_HoldBackspaceKey> {
   }
 
   void _startHold() {
-    if (!widget.enabled) return;
+    if (!widget.enabled || _holding) return;
+    _holding = true;
     _fire();
     _delay?.cancel();
     _repeat?.cancel();
@@ -382,6 +609,7 @@ class _HoldBackspaceKeyState extends State<_HoldBackspaceKey> {
   }
 
   void _stopHold() {
+    _holding = false;
     _delay?.cancel();
     _repeat?.cancel();
     _delay = null;

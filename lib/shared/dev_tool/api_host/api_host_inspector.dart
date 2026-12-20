@@ -7,7 +7,9 @@ import 'package:gap/gap.dart';
 
 import '../../../core/network/failover/api_host_resolver.dart';
 import '../../../core/network/failover/api_tier.dart';
+import '../../widgets/simple_list.dart';
 import '../dev_tool_inspector.dart';
+import '../dev_tool_list_section.dart';
 
 class ApiHostInspector extends DevToolInspector {
   @override
@@ -171,17 +173,19 @@ class _ApiHostPageState extends State<_ApiHostPage> {
           style: TextStyle(fontSize: 11, color: Colors.grey),
         ),
         const Gap(20),
-        FTileGroup(
-          label: const Text('Mode'),
-          physics: const NeverScrollableScrollPhysics(),
+        devToolListSection(
+          context,
+          label: 'Mode',
           children: [
-            _modeTile(
+            _modeRow(
+              context,
               label: 'Otomatis',
               subtitle: 'Mulai di tier 1, pindah hanya saat gagal',
               index: null,
             ),
             for (final tier in tiers)
-              _modeTile(
+              _modeRow(
+                context,
                 label: 'Tier ${tier.number}',
                 subtitle: tier.host,
                 index: tier.index,
@@ -189,12 +193,13 @@ class _ApiHostPageState extends State<_ApiHostPage> {
           ],
         ),
         const Gap(20),
-        FTileGroup(
-          label: const Text('Tier'),
-          physics: const NeverScrollableScrollPhysics(),
+        devToolListSection(
+          context,
+          label: 'Tier',
           children: [
             for (final tier in tiers)
-              _tierTile(
+              _tierRow(
+                context,
                 tier: tier,
                 isActive: tier.index == active.index,
                 probeResult: _probeResults[tier.host],
@@ -205,28 +210,36 @@ class _ApiHostPageState extends State<_ApiHostPage> {
     );
   }
 
-  FTile _modeTile({
+  Widget _modeRow(
+    BuildContext context, {
     required String label,
     required String subtitle,
     required int? index,
   }) {
     final selected = _resolver.forcedTierIndex == index;
-    return FTile(
-      title: Text(label),
+    return SimpleListRow(
+      title: label,
       subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-      selected: selected,
-      suffix: selected ? const Icon(FLucideIcons.check) : null,
-      onPress: () => _setMode(index),
+      trailing: selected ? const Icon(FLucideIcons.check, size: 18) : null,
+      showChevron: !selected,
+      onTap: () => _setMode(index),
     );
   }
 
-  FTile _tierTile({
+  Widget _tierRow(
+    BuildContext context, {
     required ApiTier tier,
     required bool isActive,
     String? probeResult,
   }) {
-    return FTile(
-      prefix: Container(
+    return SimpleListRow(
+      title: 'Tier ${tier.number} - timeout ${tier.timeout.inSeconds}s',
+      subtitle: Text(
+        probeResult == null ? tier.host : '${tier.host}\n$probeResult',
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      leading: Container(
         width: 8,
         height: 8,
         decoration: BoxDecoration(
@@ -234,12 +247,7 @@ class _ApiHostPageState extends State<_ApiHostPage> {
           color: isActive ? Colors.green : Colors.grey.shade400,
         ),
       ),
-      title: Text('Tier ${tier.number} - timeout ${tier.timeout.inSeconds}s'),
-      subtitle: Text(
-        probeResult == null ? tier.host : '${tier.host}\n$probeResult',
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
+      showChevron: false,
     );
   }
 }

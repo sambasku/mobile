@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../dictionary_router.dart';
+import '../../domain/entities/word_summary.dart';
 import '../models/letter_words_state.dart';
 import '../providers/letter_words_providers.dart';
 import '../providers/word_list_providers.dart';
@@ -15,6 +16,7 @@ import '../providers/lemma_merge_selection_provider.dart';
 import '../widgets/lemma_merge_selection_bar.dart';
 import '../widgets/lemma_merge_word_tile.dart';
 import '../widgets/alphabet_letter_strip.dart';
+import '../../../../shared/widgets/simple_list.dart';
 
 /// Direktori kata per huruf - setara web `/huruf/:letter`.
 class LetterWordsPage extends HookConsumerWidget {
@@ -30,18 +32,6 @@ class LetterWordsPage extends HookConsumerWidget {
     final scroll = useScrollController();
     final theme = context.theme;
     final display = letter.toUpperCase();
-
-    useEffect(() {
-      void listener() {
-        if (!scroll.hasClients) return;
-        if (scroll.position.maxScrollExtent - scroll.position.pixels < 200) {
-          notifier.loadMore();
-        }
-      }
-
-      scroll.addListener(listener);
-      return () => scroll.removeListener(listener);
-    }, [scroll, letter]);
 
     useEffect(
       () {
@@ -68,6 +58,8 @@ class LetterWordsPage extends HookConsumerWidget {
         letter,
       ],
     );
+    // Autoload scroll (ekor < 200px) ditangani SimpleList; fill-check
+    // post-frame di atas tetap untuk daftar pendek.
 
     final mergeSel = ref.watch(lemmaMergeSelectionProvider);
 
@@ -214,12 +206,14 @@ class LetterWordsPage extends HookConsumerWidget {
             child: RefreshIndicator(
               onRefresh: () =>
                   ref.read(letterWordsProvider(letter).notifier).load(),
-              child: FTileGroup.builder(
-                scrollController: scroll,
-                physics: const AlwaysScrollableScrollPhysics(),
-                count: state.items.length,
-                tileBuilder: (context, index) => LemmaMergeWordTile(
-                  item: state.items[index],
+              child: SimpleList<WordSummary>(
+                items: state.items,
+                hasMore: state.hasMore,
+                onLoadMore: () =>
+                    ref.read(letterWordsProvider(letter).notifier).loadMore(),
+                controller: scroll,
+                builder: (context, item) => LemmaMergeWordTile(
+                  item: item,
                   subtitleBuilder: defaultWordTileSubtitle,
                 ),
               ),
@@ -257,16 +251,11 @@ class _ListSkeleton extends StatelessWidget {
       child: IgnorePointer(
         child: Skeletonizer(
           enabled: true,
-          child: ListView(
+          child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(0, 4, 0, 24),
-            children: [
-              FTileGroup(
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  for (var i = 0; i < itemCount; i++) const _SkeletonTile(),
-                ],
-              ),
-            ],
+            itemCount: itemCount,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (_, _) => const _SkeletonTile(),
           ),
         ),
       ),
@@ -274,14 +263,14 @@ class _ListSkeleton extends StatelessWidget {
   }
 }
 
-class _SkeletonTile extends StatelessWidget with FTileMixin {
+class _SkeletonTile extends StatelessWidget {
   const _SkeletonTile();
 
   @override
   Widget build(BuildContext context) {
-    return FTile(
-      title: Text(AppLocalizations.of(context).dictSkeletonWord),
-      suffix: Icon(
+    return SimpleListRow(
+      title: AppLocalizations.of(context).dictSkeletonWord,
+      trailing: Icon(
         FLucideIcons.circleDashedCheck,
         size: 18,
         color: context.theme.colors.mutedForeground,

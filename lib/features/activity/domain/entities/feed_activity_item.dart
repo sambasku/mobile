@@ -25,6 +25,7 @@ enum FeedActivityKind {
   culinary,
   pantun,
   jinye,
+  bekesah,
   article,
   karya,
   tuturAdat,
@@ -90,6 +91,8 @@ FeedActivityKind? parseFeedActivityKind(String raw) {
       return FeedActivityKind.pantun;
     case 'jinye':
       return FeedActivityKind.jinye;
+    case 'bekesah':
+      return FeedActivityKind.bekesah;
     case 'article':
       return FeedActivityKind.article;
     case 'karya':

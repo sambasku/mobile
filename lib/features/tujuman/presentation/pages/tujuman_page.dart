@@ -30,6 +30,7 @@ import '../../data/tujuman_providers.dart';
 import '../../data/tujuman_streak_prefs.dart';
 import '../../domain/tujuman_models.dart';
 import '../../domain/tujuman_share.dart';
+import '../../../dictionary/dictionary_router.dart';
 import '../../tujuman_router.dart';
 import '../tujuman_letter_pad_states.dart';
 import '../providers/tujuman_session_provider.dart';
@@ -108,22 +109,27 @@ class TujumanPage extends HookConsumerWidget {
     void appendLetter(String ch) {
       if (state.submitting || finished) return;
       final n = puzzle?.letterCount ?? 0;
-      if (guessController.text.length >= n) return;
       final up = ch.toUpperCase();
       if (up.length != 1 || !RegExp(r'^[A-Z]$').hasMatch(up)) return;
-      guessController.text = '${guessController.text}$up';
-      guessController.selection = TextSelection.collapsed(
-        offset: guessController.text.length,
+      final draft = guessController.text;
+      if (draft.length >= n) return;
+      final next = '$draft$up';
+      guessController.value = guessController.value.copyWith(
+        text: next,
+        selection: TextSelection.collapsed(offset: next.length),
+        composing: TextRange.empty,
       );
     }
 
     void backspace() {
       if (state.submitting || finished) return;
-      final t = guessController.text;
-      if (t.isEmpty) return;
-      guessController.text = t.substring(0, t.length - 1);
-      guessController.selection = TextSelection.collapsed(
-        offset: guessController.text.length,
+      final draft = guessController.text;
+      if (draft.isEmpty) return;
+      final next = draft.substring(0, draft.length - 1);
+      guessController.value = guessController.value.copyWith(
+        text: next,
+        selection: TextSelection.collapsed(offset: next.length),
+        composing: TextRange.empty,
       );
     }
 
@@ -181,25 +187,38 @@ class TujumanPage extends HookConsumerWidget {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
-              child: ListenableBuilder(
-                listenable: guessController,
-                builder: (context, _) {
-                  final guesses = puzzle.play.guesses;
-                  return SambaskuLetterPad(
-                    enabled: !state.submitting && !finished,
-                    canBackspace: guessController.text.isNotEmpty,
-                    keyStates: tujumanLetterPadKeyStates(guesses),
-                    onLetter: appendLetter,
-                    onBackspace: backspace,
-                    onSubmit: state.submitting ? null : submit,
-                    helpLabel: l10n.tujumanHowToCta,
-                    onHelp: () => unawaited(openHowTo('button')),
-                    submitLabel: state.submitting
-                        ? l10n.tujumanSubmitting
-                        : l10n.tujumanSubmitCta,
-                    backspaceSemanticsLabel: l10n.tujumanPadBackspaceSemantics,
-                  );
-                },
+              child: SambaskuLetterPad(
+                enabled: !state.submitting && !finished,
+                draftController: guessController,
+                keyStates: tujumanLetterPadKeyStates(puzzle.play.guesses),
+                onLetter: appendLetter,
+                onBackspace: backspace,
+                onSubmit: state.submitting ? null : submit,
+                helpLabel: l10n.tujumanHowToCta,
+                onHelp: () => unawaited(openHowTo('button')),
+                searchSemanticsLabel: mode == TujumanMode.practice
+                    ? l10n.tujumanPracticeSearchDictionarySemantics
+                    : null,
+                onSearch: mode == TujumanMode.practice
+                    ? () {
+                        unawaited(
+                          AnalyticsService.instance.log(
+                            AnalyticsEvents.tujumanPracticeDictOpen,
+                            params: {'mode': 'practice'},
+                          ),
+                        );
+                        context.push(
+                          wordListPath(
+                            focus: true,
+                            searchIn: 'translation',
+                          ),
+                        );
+                      }
+                    : null,
+                submitLabel: state.submitting
+                    ? l10n.tujumanSubmitting
+                    : l10n.tujumanSubmitCta,
+                backspaceSemanticsLabel: l10n.tujumanPadBackspaceSemantics,
               ),
             ),
           );
@@ -209,15 +228,17 @@ class TujumanPage extends HookConsumerWidget {
     final clueCard = puzzle == null || puzzle.clue.trim().isEmpty
         ? null
         : TujumanClueCard(
-            label: l10n.tujumanClueLabel,
-            sheetTitle: l10n.tujumanClueSheetTitle,
+            clueKind: puzzle.clueKind,
             clue: puzzle.clue,
+            moreClues: puzzle.moreClues,
             onOpen: () {
               unawaited(
                 AnalyticsService.instance.log(
                   AnalyticsEvents.tujumanClueOpen,
                   params: {
                     'mode': mode == TujumanMode.daily ? 'daily' : 'practice',
+                    'clue_kind': puzzle.clueKind,
+                    'more_count': puzzle.moreClues.length,
                   },
                 ),
               );
@@ -345,17 +366,24 @@ class TujumanPage extends HookConsumerWidget {
     };
   }
 
-  Future<void> _share(BuildContext context, TujumanPuzzle puzzle) async {
+  Future<void> _share(
+    BuildContext context,
+    TujumanPuzzle puzzle, {
+    String caption = '',
+  }) async {
+    final hasCaption = caption.isNotEmpty;
     final text = buildTujumanShareText(
       mode: puzzle.mode,
       guesses: puzzle.play.guesses,
       date: puzzle.date,
+      caption: caption,
     );
     unawaited(
       AnalyticsService.instance.log(
         AnalyticsEvents.tujumanShare,
         params: {
           'mode': puzzle.mode == TujumanMode.daily ? 'daily' : 'practice',
+          'has_caption': hasCaption ? 1 : 0,
         },
       ),
     );
@@ -379,15 +407,40 @@ class TujumanPage extends HookConsumerWidget {
     );
     final target = await showTujumanShareSheet(context);
     if (target == null || !context.mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+    final tries = puzzle.play.guesses.length;
+    final daily = puzzle.mode == TujumanMode.daily;
+    final template = daily
+        ? l10n.tujumanShareJinyeCaptionDaily(tries)
+        : l10n.tujumanShareJinyeCaptionPractice(tries);
+    final captionMax = target == TujumanShareTarget.jinye
+        ? (kJinyeBodyMax - template.length - 2).clamp(0, kJinyeBodyMax)
+        : kTujumanShareCaptionMax;
+
+    final caption = await showTujumanShareConfirmSheet(
+      context,
+      target: target,
+      templatePreview: template,
+      captionMax: captionMax,
+    );
+    if (caption == null || !context.mounted) return;
+
+    final hasCaption = caption.isNotEmpty;
+    _logConfirm(target, hasCaption: hasCaption);
+
     if (target == TujumanShareTarget.system) {
-      _logConfirm(target);
-      await _share(context, puzzle);
+      await _share(context, puzzle, caption: caption);
       return;
     }
-    final ok = await showTujumanShareConfirmSheet(context, target: target);
-    if (!ok || !context.mounted) return;
-    _logConfirm(target);
-    await _shareWin(context, ref, puzzle, sharing, target);
+    await _shareWin(
+      context,
+      ref,
+      puzzle,
+      sharing,
+      target,
+      caption: caption,
+    );
   }
 
   Future<JinyeCreateQuotaStatus?> _jinyeQuotaOrNull(WidgetRef ref) async {
@@ -398,20 +451,25 @@ class TujumanPage extends HookConsumerWidget {
     }
   }
 
-  void _logConfirm(TujumanShareTarget target) => unawaited(
-    AnalyticsService.instance.log(
-      AnalyticsEvents.tujumanShareConfirm,
-      params: {'target': target.name},
-    ),
-  );
+  void _logConfirm(TujumanShareTarget target, {required bool hasCaption}) =>
+      unawaited(
+        AnalyticsService.instance.log(
+          AnalyticsEvents.tujumanShareConfirm,
+          params: {
+            'target': target.name,
+            'has_caption': hasCaption ? 1 : 0,
+          },
+        ),
+      );
 
   Future<void> _shareWin(
     BuildContext context,
     WidgetRef ref,
     TujumanPuzzle puzzle,
     ValueNotifier<bool> sharing,
-    TujumanShareTarget target,
-  ) async {
+    TujumanShareTarget target, {
+    String caption = '',
+  }) async {
     if (sharing.value) return;
     final l10n = AppLocalizations.of(context);
     final authed = ref.read(authStatusProvider).value?.isAuth ?? false;
@@ -439,37 +497,59 @@ class TujumanPage extends HookConsumerWidget {
         }
       }
       if (!context.mounted) return;
+      final authUser = ref.read(authStatusProvider).value;
+      final tries = puzzle.play.guesses.length;
+      final daily = puzzle.mode == TujumanMode.daily;
+      final shareCopy = daily
+          ? l10n.tujumanShareJinyeCaptionDaily(tries)
+          : l10n.tujumanShareJinyeCaptionPractice(tries);
+      final displayName = () {
+        final dn = authUser?.displayName?.trim();
+        if (dn != null && dn.isNotEmpty) return dn;
+        final un = authUser?.username?.trim();
+        if (un != null && un.isNotEmpty) return un;
+        return '-';
+      }();
       final bytes = await captureTujumanShareGridPng(
         context: context,
         letterCount: puzzle.letterCount,
         guesses: puzzle.play.guesses,
+        displayName: displayName,
+        copy: shareCopy,
+        avatarUrl: authUser?.avatarUrl,
       );
       final dir = await getTemporaryDirectory();
       file = File('${dir.path}/tujuman-feed-share.png');
       await file.writeAsBytes(bytes, flush: true);
-      final daily = puzzle.mode == TujumanMode.daily;
+      final hasCaption = caption.isNotEmpty;
       if (target == TujumanShareTarget.jinye) {
         final repo = ref.read(jinyeRepositoryProvider);
         final image = await repo.uploadImage(file);
-        final tries = puzzle.play.guesses.length;
         await repo.create(
-          body: daily
-              ? l10n.tujumanShareJinyeCaptionDaily(tries)
-              : l10n.tujumanShareJinyeCaptionPractice(tries),
+          body: composeTujumanJinyeBody(
+            template: shareCopy,
+            caption: caption.isEmpty ? null : caption,
+          ),
           images: [image],
         );
         ref
             .read(jinyeCreateQuotaProvider.notifier)
             .applyAfterSuccessfulCreate();
       } else {
-        await ref
-            .read(tujumanApiProvider)
-            .shareWin(puzzleId: puzzle.puzzleId, file: file);
+        await ref.read(tujumanApiProvider).shareWin(
+              puzzleId: puzzle.puzzleId,
+              file: file,
+              caption: caption.isEmpty ? null : caption,
+            );
       }
       unawaited(
         AnalyticsService.instance.log(
           AnalyticsEvents.tujumanFeedShare,
-          params: {'mode': daily ? 'daily' : 'practice', 'target': target.name},
+          params: {
+            'mode': daily ? 'daily' : 'practice',
+            'target': target.name,
+            'has_caption': hasCaption ? 1 : 0,
+          },
         ),
       );
       if (!context.mounted) return;

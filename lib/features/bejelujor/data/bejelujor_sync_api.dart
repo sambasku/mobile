@@ -148,12 +148,16 @@ class BejelujorPushConflict {
     required this.id,
     required this.mine,
     required this.theirs,
+    this.rowRev = 0,
   });
 
   final String entity;
   final String id;
   final Map<String, Object?> mine;
   final Map<String, Object?> theirs;
+
+  /// Rev baris server saat konflik terdeteksi (untuk base_rev resolve).
+  final int rowRev;
 }
 
 class BejelujorPushResult {
@@ -328,6 +332,7 @@ class BejelujorSyncApi {
                 theirs: Map<String, Object?>.from(
                   (c['theirs'] as Map?) ?? const {},
                 ),
+                rowRev: (c['row_rev'] as num?)?.toInt() ?? 0,
               ),
           ],
         );
@@ -490,6 +495,28 @@ class BejelujorSyncApi {
   }) => _guard(() async {
     await _dio.delete<Map<String, dynamic>>(
       '$_base/trees/${_id(treeId)}/members/${_id(userId)}',
+    );
+  });
+
+  Future<({String newOwnerUserId, String myRole})> transferOwnership({
+    required String treeId,
+    required String newOwnerUserId,
+    String? password,
+    String? appleAuthorizationCode,
+  }) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '$_base/trees/${_id(treeId)}/transfer-ownership',
+      data: {
+        'new_owner_user_id': newOwnerUserId,
+        if (password != null && password.isNotEmpty) 'password': password,
+        if (appleAuthorizationCode != null && appleAuthorizationCode.isNotEmpty)
+          'apple_authorization_code': appleAuthorizationCode,
+      },
+    );
+    final data = _data(res);
+    return (
+      newOwnerUserId: data['new_owner_user_id'] as String,
+      myRole: data['my_role'] as String,
     );
   });
 

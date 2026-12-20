@@ -12,8 +12,13 @@ class ListMyNotificationsUseCase {
   Future<Either<NotificationFailure, InboxNotificationPage>> call({
     int limit = 20,
     String? cursor,
+    bool unreadOnly = false,
   }) {
-    return _repo.listMine(limit: limit, cursor: cursor);
+    return _repo.listMine(
+      limit: limit,
+      cursor: cursor,
+      unreadOnly: unreadOnly,
+    );
   }
 }
 

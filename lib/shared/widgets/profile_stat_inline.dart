@@ -103,8 +103,9 @@ class ProfileMetaRow extends StatelessWidget {
     if (joinedLabel.trim().isEmpty) return const SizedBox.shrink();
     return Text(
       'Bergabung $joinedLabel',
-      style: theme.typography.body.xs.copyWith(
+      style: theme.typography.body.xs2.copyWith(
         color: theme.colors.mutedForeground,
+        height: 1.2,
       ),
     );
   }

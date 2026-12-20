@@ -14,7 +14,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/utils/mention_text_editing_controller.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
+import '../../../../shared/widgets/thread_message.dart';
 import '../../../../shared/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../../shared/widgets/floating_overlay_icon_button.dart';
 import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
@@ -52,7 +54,8 @@ class CreateJinyePage extends HookConsumerWidget {
     final auth = ref.watch(authStatusProvider).value;
     final isAuth = auth?.isAuth ?? false;
     final quota = ref.watch(jinyeCreateQuotaProvider);
-    final body = useTextEditingController();
+    final body = useMemoized(MentionTextEditingController.new);
+    useEffect(() => body.dispose, [body]);
     final bodyFocus = useFocusNode();
     useListenable(body);
     useListenable(bodyFocus);
@@ -131,16 +134,20 @@ class CreateJinyePage extends HookConsumerWidget {
     }, const []);
 
     useEffect(() {
+      // Capture before cleanup: ref is unsafe once the widget unmounts.
+      final mentionSuggest =
+          ref.read(mentionSuggestControllerProvider.notifier);
       void onBodyChanged() {
-        ref
-            .read(mentionSuggestControllerProvider.notifier)
-            .onTextChanged(body.text, body.selection.baseOffset);
+        mentionSuggest.onTextChanged(
+          body.text,
+          body.selection.baseOffset,
+        );
       }
 
       body.addListener(onBodyChanged);
       return () {
         body.removeListener(onBodyChanged);
-        ref.read(mentionSuggestControllerProvider.notifier).dismiss();
+        mentionSuggest.dismiss();
       };
     }, [body]);
 
@@ -958,19 +965,15 @@ class CreateJinyePage extends HookConsumerWidget {
                                 if (isAuth &&
                                     !askMode.value &&
                                     !submitting.value)
-                                  Positioned(
-                                    left: 12,
-                                    right: 12,
-                                    bottom: hasStoryPhoto ? 88 : 12,
-                                    child: MentionSuggestOverlay(
-                                      onSelect: (username) {
-                                        insertIntoComposer(body, username);
-                                        unawaited(
-                                          AnalyticsService.instance
-                                              .logJinyeComposeMentionInsert(),
-                                        );
-                                      },
-                                    ),
+                                  MentionSuggestOverlay(
+                                    controller: body,
+                                    onSelect: (username) {
+                                      insertIntoComposer(body, username);
+                                      unawaited(
+                                        AnalyticsService.instance
+                                            .logJinyeComposeMentionInsert(),
+                                      );
+                                    },
                                   ),
                                 if (hasStoryPhoto &&
                                     isAuth &&
@@ -1097,16 +1100,28 @@ class _JinyeCreateStoryPreview extends StatelessWidget {
               if (bodyText.isNotEmpty) const Gap(16),
             ],
             if (display.trim().isNotEmpty)
-              Text(
-                display,
-                textAlign: TextAlign.center,
-                style: theme.typography.body.sm.copyWith(
-                  height: 1.35,
-                  fontWeight: FontWeight.w600,
-                  color: bodyText.isEmpty
-                      ? textColor.withValues(alpha: 0.55)
-                      : textColor,
+              Text.rich(
+                buildThreadMentionTextSpan(
+                  display,
+                  baseStyle: theme.typography.body.sm.copyWith(
+                    height: 1.35,
+                    fontWeight: FontWeight.w600,
+                    color: bodyText.isEmpty
+                        ? textColor.withValues(alpha: 0.55)
+                        : textColor,
+                  ),
+                  mentionStyle: theme.typography.body.sm.copyWith(
+                    height: 1.35,
+                    fontWeight: FontWeight.w800,
+                    color: theme.colors.primary,
+                  ),
+                  hashtagStyle: theme.typography.body.sm.copyWith(
+                    height: 1.35,
+                    fontWeight: FontWeight.w800,
+                    color: theme.colors.primary,
+                  ),
                 ),
+                textAlign: TextAlign.center,
               ),
           ],
         ),
@@ -1158,19 +1173,37 @@ class _JinyeCreateStoryPreview extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
-                  child: Text(
-                    bodyText,
+                  child: Text.rich(
+                    buildThreadMentionTextSpan(
+                      bodyText,
+                      baseStyle: theme.typography.body.sm.copyWith(
+                        height: 1.35,
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                        shadows: const [
+                          Shadow(color: Color(0x99000000), blurRadius: 8),
+                        ],
+                      ),
+                      mentionStyle: theme.typography.body.sm.copyWith(
+                        height: 1.35,
+                        fontWeight: FontWeight.w800,
+                        color: theme.colors.primary,
+                        shadows: const [
+                          Shadow(color: Color(0x99000000), blurRadius: 8),
+                        ],
+                      ),
+                      hashtagStyle: theme.typography.body.sm.copyWith(
+                        height: 1.35,
+                        fontWeight: FontWeight.w800,
+                        color: theme.colors.primary,
+                        shadows: const [
+                          Shadow(color: Color(0x99000000), blurRadius: 8),
+                        ],
+                      ),
+                    ),
                     textAlign: TextAlign.center,
                     maxLines: 6,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.sm.copyWith(
-                      height: 1.35,
-                      fontWeight: FontWeight.w600,
-                      color: textColor,
-                      shadows: const [
-                        Shadow(color: Color(0x99000000), blurRadius: 8),
-                      ],
-                    ),
                   ),
                 ),
               ),

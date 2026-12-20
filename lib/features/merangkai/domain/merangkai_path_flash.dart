@@ -1,0 +1,4 @@
+enum MerangkaiPathFlashKind {
+  success,
+  error,
+}

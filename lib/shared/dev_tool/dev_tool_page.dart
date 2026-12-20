@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
+import '../widgets/simple_list.dart';
 import 'dev_tool_inspector.dart';
 
 class DevToolPage extends StatefulWidget {
@@ -103,47 +104,28 @@ class _DevToolPageState extends State<DevToolPage> {
                       )
                     : _currentList.isEmpty
                         ? const _EmptyState()
-                        : ListView(
+                        : ListView.separated(
                             padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
-                            children: [
-                              FTileGroup(
-                                physics: const NeverScrollableScrollPhysics(),
-                                children: [
-                                  for (final inspector in _currentList)
-                                    _InspectorTile(
-                                      inspector: inspector,
-                                      onPress: () => _open(inspector),
-                                    ),
-                                ],
-                              ),
-                            ],
+                            itemCount: _currentList.length,
+                            separatorBuilder: (_, _) => const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final inspector = _currentList[index];
+                              return SimpleListRow(
+                                title: inspector.name,
+                                subtitle: Text(inspector.description),
+                                leading: Icon(
+                                  inspector.icon,
+                                  color: inspector.color,
+                                ),
+                                onTap: () => _open(inspector),
+                              );
+                            },
                           ),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _InspectorTile extends StatelessWidget with FTileMixin {
-  const _InspectorTile({
-    required this.inspector,
-    required this.onPress,
-  });
-
-  final DevToolInspector inspector;
-  final VoidCallback onPress;
-
-  @override
-  Widget build(BuildContext context) {
-    return FTile(
-      title: Text(inspector.name),
-      subtitle: Text(inspector.description),
-      prefix: Icon(inspector.icon, color: inspector.color),
-      suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: onPress,
     );
   }
 }

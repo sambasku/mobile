@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 
 import '../../features/user_profile/domain/entities/public_profile.dart';
 import '../../features/user_profile/user_profile_router.dart';
+import '../../core/i18n/app_l10n.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Chip level + progress di header profil. Tap → bottom sheet penjelasan.
@@ -46,105 +47,14 @@ class ProfileLevelingChip extends StatelessWidget {
     };
   }
 
-  Future<void> _openSheet(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final title = titleForCode(l10n, leveling.titleCode);
-    final next = leveling.nextLevelPoints;
-    final progressLabel = next == null
-        ? l10n.levelingMaxReached
-        : l10n.levelingProgress(leveling.points, next);
-
-    // Latar eksplisit: Forui approximate Material tidak set
-    // surfaceContainerLow, jadi default M3 sheet sering putih di dark mode.
-    final theme = context.theme;
-    await showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: theme.colors.background,
-      builder: (sheetContext) {
-        return Padding(
-          padding: MediaQuery.viewInsetsOf(sheetContext),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.levelingSheetTitle(leveling.level, title),
-                    style: theme.typography.body.lg.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Gap(8),
-                  Text(
-                    progressLabel,
-                    style: theme.typography.body.sm.copyWith(
-                      color: theme.colors.mutedForeground,
-                    ),
-                  ),
-                  if (next != null) ...[
-                    const Gap(10),
-                    _LevelProgressBar(
-                      points: leveling.points,
-                      next: next,
-                      prevThreshold: _prevThreshold(leveling.level),
-                    ),
-                  ],
-                  const Gap(12),
-                  Text(
-                    l10n.levelingSheetHint,
-                    style: theme.typography.body.sm,
-                  ),
-                  if (leveling.streakDays > 0) ...[
-                    const Gap(8),
-                    Text(
-                      l10n.levelingStreakDays(leveling.streakDays),
-                      style: theme.typography.body.sm.copyWith(
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                    const Gap(4),
-                    Text(
-                      l10n.levelingStreakWindowHint,
-                      style: theme.typography.body.sm.copyWith(
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                  ],
-                  const Gap(16),
-                  FButton(
-                    onPress: () => Navigator.of(sheetContext).pop(),
-                    child: Text(l10n.infoSheetUnderstood),
-                  ),
-                  if (username != null && username!.trim().isNotEmpty) ...[
-                    const Gap(8),
-                    FButton(
-                      variant: FButtonVariant.outline,
-                      onPress: () {
-                        Navigator.of(sheetContext).pop();
-                        UserProfileRouter.openExpHistory(
-                          context,
-                          username!.trim(),
-                        );
-                      },
-                      child: Text(l10n.expHistoryViewAll),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+  Future<void> _openSheet(BuildContext context) => showProfileLevelingSheet(
+    context,
+    leveling: leveling,
+    username: username,
+  );
 
   /// Ambang bawah level saat ini - mirror `LEVEL_THRESHOLDS` API.
-  static int _prevThreshold(int level) {
+  static int prevThreshold(int level) {
     const thresholds = [
       0, 20, 80, 200, 600, 1400, 2800, 5000, 8000, 12000, 18000, 27000, 40000,
       60000, 90000,
@@ -155,7 +65,7 @@ class ProfileLevelingChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n(context);
     final theme = context.theme;
     final title = titleForCode(l10n, leveling.titleCode);
     final next = leveling.nextLevelPoints;
@@ -216,7 +126,7 @@ class ProfileLevelingChip extends StatelessWidget {
               child: _LevelProgressBar(
                 points: leveling.points,
                 next: next,
-                prevThreshold: _prevThreshold(leveling.level),
+                prevThreshold: prevThreshold(leveling.level),
               ),
             ),
             const Gap(2),
@@ -235,16 +145,240 @@ class ProfileLevelingChip extends StatelessWidget {
   }
 }
 
+/// Perisai level + angka di tengah (cover profil).
+class ProfileLevelStackBadge extends StatelessWidget {
+  const ProfileLevelStackBadge({super.key, required this.level});
+
+  final int level;
+
+  static const double _shieldSize = 24;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final label = level > 99 ? '99+' : '$level';
+    final twoDigits = label.length > 1;
+
+    return SizedBox(
+      width: _shieldSize,
+      height: _shieldSize + 2,
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          Icon(
+            FLucideIcons.shield,
+            size: _shieldSize,
+            color: theme.colors.primary,
+          ),
+          Positioned(
+            top: 8,
+            left: 0,
+            right: 0,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              style: theme.typography.body.xs.copyWith(
+                fontSize: twoDigits ? 9 : 10,
+                height: 1,
+                fontWeight: FontWeight.w800,
+                letterSpacing: twoDigits ? -0.3 : 0,
+                color: theme.colors.foreground,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Level + progress compact untuk app bar profil publik.
+///
+/// Bentuk: lingkaran level + bar progress (detail poin di sheet).
+class ProfileLevelingAppBar extends StatelessWidget {
+  const ProfileLevelingAppBar({
+    super.key,
+    required this.leveling,
+    this.username,
+    this.expandProgress = false,
+    this.dense = false,
+    this.showCircleBadge = true,
+  });
+
+  final PublicProfileLeveling leveling;
+  final String? username;
+
+  /// true = progress bar isi sisa lebar (app bar tanpa judul nama).
+  final bool expandProgress;
+
+  /// Band cover profil: lingkaran + bar lebih rapat.
+  final bool dense;
+
+  /// false = hanya progress bar (badge dipasang di luar, mis. sebelah medal).
+  final bool showCircleBadge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = appL10n(context);
+    final next = leveling.nextLevelPoints;
+    final title = ProfileLevelingChip.titleForCode(l10n, leveling.titleCode);
+
+    final progressBar = next == null
+        ? null
+        : _LevelProgressBar(
+            points: leveling.points,
+            next: next,
+            prevThreshold: ProfileLevelingChip.prevThreshold(leveling.level),
+            height: dense ? 3 : 4,
+          );
+
+    return GestureDetector(
+      onTap: () => showProfileLevelingSheet(
+        context,
+        leveling: leveling,
+        username: username,
+      ),
+      behavior: HitTestBehavior.opaque,
+      child: Semantics(
+        button: true,
+        label: l10n.levelingChipLabel(leveling.level, title),
+        child: Row(
+          mainAxisSize: expandProgress ? MainAxisSize.max : MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (showCircleBadge) ...[
+              ProfileLevelStackBadge(level: leveling.level),
+              if (progressBar != null) Gap(dense ? 4 : 6),
+            ],
+            if (progressBar != null)
+              if (expandProgress)
+                Expanded(child: progressBar)
+              else
+                SizedBox(width: 64, child: progressBar),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showProfileLevelingSheet(
+  BuildContext context, {
+  required PublicProfileLeveling leveling,
+  String? username,
+}) async {
+  final l10n = appL10n(context);
+  final title = ProfileLevelingChip.titleForCode(l10n, leveling.titleCode);
+  final next = leveling.nextLevelPoints;
+  final progressLabel = next == null
+      ? l10n.levelingMaxReached
+      : l10n.levelingProgress(leveling.points, next);
+
+  // Latar eksplisit: Forui approximate Material tidak set
+  // surfaceContainerLow, jadi default M3 sheet sering putih di dark mode.
+  final theme = context.theme;
+  await showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    backgroundColor: theme.colors.background,
+    builder: (sheetContext) {
+      return Padding(
+        padding: MediaQuery.viewInsetsOf(sheetContext),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.levelingSheetTitle(leveling.level, title),
+                  style: theme.typography.body.lg.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Gap(8),
+                Text(
+                  progressLabel,
+                  style: theme.typography.body.sm.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
+                ),
+                if (next != null) ...[
+                  const Gap(10),
+                  _LevelProgressBar(
+                    points: leveling.points,
+                    next: next,
+                    prevThreshold: ProfileLevelingChip.prevThreshold(
+                      leveling.level,
+                    ),
+                  ),
+                ],
+                const Gap(12),
+                Text(
+                  l10n.levelingSheetHint,
+                  style: theme.typography.body.sm,
+                ),
+                if (leveling.streakDays > 0) ...[
+                  const Gap(8),
+                  Text(
+                    l10n.levelingStreakDays(leveling.streakDays),
+                    style: theme.typography.body.sm.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                  const Gap(4),
+                  Text(
+                    l10n.levelingStreakWindowHint,
+                    style: theme.typography.body.sm.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                ],
+                const Gap(16),
+                FButton(
+                  onPress: () => Navigator.of(sheetContext).pop(),
+                  child: Text(l10n.infoSheetUnderstood),
+                ),
+                if (username != null && username.trim().isNotEmpty) ...[
+                  const Gap(8),
+                  FButton(
+                    variant: FButtonVariant.outline,
+                    onPress: () {
+                      Navigator.of(sheetContext).pop();
+                      UserProfileRouter.openExpHistory(
+                        context,
+                        username.trim(),
+                      );
+                    },
+                    child: Text(l10n.expHistoryViewAll),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
 class _LevelProgressBar extends StatelessWidget {
   const _LevelProgressBar({
     required this.points,
     required this.next,
     required this.prevThreshold,
+    this.height = 6,
   });
 
   final int points;
   final int next;
   final int prevThreshold;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -262,7 +396,7 @@ class _LevelProgressBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           child: SizedBox(
             width: w,
-            height: 6,
+            height: height,
             child: Stack(
               fit: StackFit.expand,
               children: [

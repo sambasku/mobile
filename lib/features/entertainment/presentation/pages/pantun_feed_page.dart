@@ -17,9 +17,8 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../domain/pantun_models.dart';
 import '../providers/pantun_providers.dart';
 import '../widgets/pantun_card.dart';
@@ -153,10 +152,8 @@ class PantunFeedPage extends HookConsumerWidget {
               ? context.pop()
               : context.go(EntertainmentRouter.hub.path),
           backLabel: l10n.commonBack,
-          coverHeight: ProfileIdentityHeader.coverHeightOf(
-            ProfileHeaderVariant.compact,
-            MediaQuery.sizeOf(context).width,
-          ),
+          coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+          coverBleedsUnderStatusBar: false,
           title: l10n.pantunTitle,
           compactActions: true,
           scrollView: ScrollWithBackToTop(
@@ -211,14 +208,11 @@ List<Widget> _pantunCoverSlivers(BuildContext context, AppLocalizations l10n) {
       delegate: ProfileBarClearanceHeader(height: barOffset),
     ),
     SliverToBoxAdapter(
-      child: OverlapAboveBox(
-        overlap: barOffset,
-        child: CoverHero(
-          asset: 'assets/images/pantun_hero.webp',
-          title: l10n.pantunTitle,
-          subtitle: l10n.pantunListSubtitle,
-          semanticLabel: l10n.pantunHeroSemantics,
-        ),
+      child: CoverHero(
+        asset: 'assets/images/pantun_hero.webp',
+        title: l10n.pantunTitle,
+        subtitle: l10n.pantunListSubtitle,
+        semanticLabel: l10n.pantunHeroSemantics,
       ),
     ),
   ];
@@ -432,10 +426,7 @@ class _FeedSkeleton extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
         child: Column(
-          children: List.generate(
-            4,
-            (_) => PantunCard(pantun: _sample),
-          ),
+          children: List.generate(4, (_) => PantunCard(pantun: _sample)),
         ),
       ),
     );

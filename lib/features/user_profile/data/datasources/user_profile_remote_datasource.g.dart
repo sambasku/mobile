@@ -54,12 +54,14 @@ class _UserProfileRemoteDatasource implements UserProfileRemoteDatasource {
   Future<ApiResponse<PublicActivityDto>> getActivity(
     String username, {
     String? kind,
+    String? exploreType,
     int? limit,
     String? cursor,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'kind': kind,
+      r'explore_type': exploreType,
       r'limit': limit,
       r'cursor': cursor,
     };

@@ -11,7 +11,7 @@ import '../../../../core/widgets/shell_orientation.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../contribution/presentation/utils/open_verifier_contribute.dart';
 import '../../../dictionary/presentation/widgets/action_chips_row.dart';
-import '../utils/refresh_vote_deck.dart';
+import '../../../vote/presentation/utils/refresh_vote_deck.dart';
 import '../../../vote/presentation/widgets/vote_deck_section.dart';
 import '../providers/contribution_guide_providers.dart';
 import '../widgets/contribution_guide_sheet.dart';
@@ -58,33 +58,24 @@ class _ActivityPageState extends ConsumerState<ActivityPage> {
 
     final content = Column(
       children: [
-        // Landscape: semua action header (wordmark, tema, lonceng, refresh,
-        // usul kata) pindah ke header sidebar shell (#373).
+        // Landscape: action header (wordmark, tema, lonceng, usul kata)
+        // pindah ke header sidebar shell (#373). Refresh ada di action bar
+        // deck (kanan Perbaiki).
         if (!landscape)
-          Padding(
-            padding: _hPad,
-            child: FHeader(
-              title: const BrandWordmark(),
-              suffixes: [
-                if (isVerifier)
-                  FHeaderAction(
-                    icon: const Icon(
-                      FLucideIcons.bookPlus,
-                      size: kHeaderActionIconSize,
-                    ),
-                    semanticsLabel: l10n.activityVoteDeckSuggestWord,
-                    onPress: _openSuggestWordFromDeck,
-                  ),
+          FHeader(
+            title: const BrandWordmark(),
+            suffixes: [
+              if (isVerifier)
                 FHeaderAction(
                   icon: const Icon(
-                    FLucideIcons.refreshCw,
+                    FLucideIcons.bookPlus,
                     size: kHeaderActionIconSize,
                   ),
-                  onPress: _refresh,
+                  semanticsLabel: l10n.activityVoteDeckSuggestWord,
+                  onPress: _openSuggestWordFromDeck,
                 ),
-                const NotificationHeaderAction(),
-              ],
-            ),
+              const NotificationHeaderAction(),
+            ],
           ),
         // Landscape: tile aksi pindah ke rail vertikal di kiri konten.
         if (!landscape) ...[

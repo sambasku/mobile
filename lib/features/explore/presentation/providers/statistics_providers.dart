@@ -2,12 +2,18 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/network/network_providers.dart';
 import '../../data/statistics_api.dart';
+import '../../domain/statistics_list_query.dart';
 
 const statisticsPageSize = 20;
 
 final statisticsApiProvider = Provider<StatisticsApi>((ref) {
   return StatisticsApi(ref.watch(dioProvider));
 });
+
+final statisticCategoryFacetsProvider =
+    FutureProvider.autoDispose<List<StatisticCategoryFacet>>((ref) {
+      return ref.read(statisticsApiProvider).listCategories();
+    });
 
 class StatisticsListState {
   const StatisticsListState({
@@ -40,29 +46,29 @@ class StatisticsListState {
   }
 }
 
-/// Daftar master statistik enabled, berhalaman + cari di server. Parameter
-/// family = kata cari (kosong = semua); ganti kata = halaman pertama baru.
 final statisticsListProvider = AsyncNotifierProvider.autoDispose
-    .family<StatisticsList, StatisticsListState, String>(StatisticsList.new);
+    .family<StatisticsList, StatisticsListState, StatisticsListQuery>(
+      StatisticsList.new,
+    );
 
 class StatisticsList extends AsyncNotifier<StatisticsListState> {
-  StatisticsList(this.q);
+  StatisticsList(this.query);
 
-  final String q;
+  final StatisticsListQuery query;
 
   @override
   Future<StatisticsListState> build() async {
-    final page = await ref
-        .read(statisticsApiProvider)
-        .listPage(q: q, limit: statisticsPageSize);
+    final page = await ref.read(statisticsApiProvider).listPage(
+          geoScope: query.geoScope,
+          q: query.q.isEmpty ? null : query.q,
+          limit: statisticsPageSize,
+        );
     return StatisticsListState(items: page.items, nextCursor: page.nextCursor);
   }
 
-  /// Muat ulang halaman pertama (pull-to-refresh).
   Future<void> reload() async {
     final next = await AsyncValue.guard(build);
     if (!ref.mounted) return;
-    // Gagal refresh: biarkan daftar lama tetap tampil.
     if (next.hasError && state.hasValue) return;
     state = next;
   }
@@ -77,12 +83,12 @@ class StatisticsList extends AsyncNotifier<StatisticsListState> {
       final page = await ref
           .read(statisticsApiProvider)
           .listPage(
-            q: q,
+            geoScope: query.geoScope,
+            q: query.q.isEmpty ? null : query.q,
             before: current.nextCursor,
             limit: statisticsPageSize,
           );
       if (!ref.mounted) return;
-      // Dedupe: jaring pengaman bila halaman overlap (hindari loop kosong).
       final seen = current.items.map((i) => i.slug).toSet();
       final fresh = page.items.where((i) => seen.add(i.slug)).toList();
       state = AsyncData(
@@ -102,7 +108,35 @@ class StatisticsList extends AsyncNotifier<StatisticsListState> {
   }
 }
 
+/// Query filter GET detail (`?field=value`) per slug.
+class StatisticDetailFiltersNotifier extends Notifier<Map<String, String>> {
+  StatisticDetailFiltersNotifier(this.slug);
+
+  final String slug;
+
+  @override
+  Map<String, String> build() => const {};
+
+  void replace(Map<String, String> filters) {
+    state = Map<String, String>.from(filters);
+  }
+
+  void clear() => state = const {};
+}
+
+final statisticDetailFiltersProvider = NotifierProvider.autoDispose
+    .family<StatisticDetailFiltersNotifier, Map<String, String>, String>(
+  StatisticDetailFiltersNotifier.new,
+);
+
+typedef StatisticDetailScope = ({String statSlug, String? regionSlug});
+
 final statisticDetailProvider = FutureProvider.autoDispose
-    .family<StatisticDetail, String>((ref, slug) {
-      return ref.watch(statisticsApiProvider).getBySlug(slug);
+    .family<StatisticDetail, StatisticDetailScope>((ref, scope) {
+      final filters = ref.watch(statisticDetailFiltersProvider(scope.statSlug));
+      return ref.watch(statisticsApiProvider).getBySlug(
+            scope.statSlug,
+            regionSlug: scope.regionSlug,
+            enumFilters: filters,
+          );
     });

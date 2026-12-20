@@ -23,6 +23,7 @@ abstract interface class UserProfileRemoteDatasource {
   Future<ApiResponse<PublicActivityDto>> getActivity(
     @Path('username') String username, {
     @Query('kind') String? kind,
+    @Query('explore_type') String? exploreType,
     @Query('limit') int? limit,
     @Query('cursor') String? cursor,
   });

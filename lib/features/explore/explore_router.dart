@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'domain/entities/region.dart';
 import 'domain/map_point_query.dart';
 
 import '../../core/router/route_definer.dart';
@@ -17,6 +18,7 @@ import 'presentation/pages/place_detail_page.dart';
 import 'presentation/pages/place_photos_page.dart';
 import 'presentation/pages/place_proposals_page.dart';
 import 'presentation/pages/region_detail_page.dart';
+import 'presentation/pages/data_statistik_hub_page.dart';
 import 'presentation/pages/region_statistic_detail_page.dart';
 import '../community/presentation/pages/community_contribute_page.dart';
 import '../community/presentation/pages/community_detail_page.dart';
@@ -171,6 +173,21 @@ class ExploreRouter {
     name: 'ExploreRouter.kecamatan',
   );
 
+  /// Hub Data & Statistik (scope kabupaten / kecamatan / desa).
+  static const statistikHub = RouteDefiner(
+    path: '/explore/statistik',
+    name: 'ExploreRouter.statistikHub',
+  );
+
+  /// Detail master scope kabupaten (tanpa wilayah).
+  static const statistikKabupatenDetail = RouteDefiner(
+    path: '/explore/statistik/:statSlug',
+    name: 'ExploreRouter.statistikKabupatenDetail',
+  );
+
+  static String statistikKabupatenDetailPath(String statSlug) =>
+      statistikKabupatenDetail.path.replaceFirst(':statSlug', statSlug);
+
   /// Chart AST satu master statistik untuk kecamatan.
   static const kecamatanStatistic = RouteDefiner(
     path: '/explore/kecamatan/:slug/statistik/:statSlug',
@@ -180,6 +197,16 @@ class ExploreRouter {
   static String kecamatanStatisticPath(String kecSlug, String statSlug) =>
       kecamatanStatistic.path
           .replaceFirst(':slug', kecSlug)
+          .replaceFirst(':statSlug', statSlug);
+
+  static const desaStatistic = RouteDefiner(
+    path: '/explore/desa/:slug/statistik/:statSlug',
+    name: 'ExploreRouter.desaStatistic',
+  );
+
+  static String desaStatisticPath(String desaSlug, String statSlug) =>
+      desaStatistic.path
+          .replaceFirst(':slug', desaSlug)
           .replaceFirst(':statSlug', statSlug);
 
   static const desa = RouteDefiner(
@@ -205,6 +232,18 @@ class ExploreRouter {
       name: communityDetail.name,
       builder: (context, state) =>
           CommunityDetailPage(orgId: state.pathParameters['orgId'] ?? ''),
+    ),
+    GoRoute(
+      path: statistikHub.path,
+      name: statistikHub.name,
+      builder: (context, state) => const DataStatistikHubPage(),
+    ),
+    GoRoute(
+      path: statistikKabupatenDetail.path,
+      name: statistikKabupatenDetail.name,
+      builder: (context, state) => RegionStatisticDetailPage(
+        statSlug: state.pathParameters['statSlug'] ?? '',
+      ),
     ),
     GoRoute(
       path: category.path,
@@ -256,8 +295,9 @@ class ExploreRouter {
       path: kecamatanStatistic.path,
       name: kecamatanStatistic.name,
       builder: (context, state) => RegionStatisticDetailPage(
-        kecSlug: state.pathParameters['slug'] ?? '',
+        regionSlug: state.pathParameters['slug'] ?? '',
         statSlug: state.pathParameters['statSlug'] ?? '',
+        regionType: RegionType.kecamatan,
       ),
     ),
     GoRoute(
@@ -265,6 +305,15 @@ class ExploreRouter {
       name: kecamatan.name,
       builder: (context, state) =>
           RegionDetailPage.kecamatan(slug: state.pathParameters['slug'] ?? ''),
+    ),
+    GoRoute(
+      path: desaStatistic.path,
+      name: desaStatistic.name,
+      builder: (context, state) => RegionStatisticDetailPage(
+        regionSlug: Uri.decodeComponent(state.pathParameters['slug'] ?? ''),
+        statSlug: state.pathParameters['statSlug'] ?? '',
+        regionType: RegionType.desa,
+      ),
     ),
     GoRoute(
       path: desa.path,

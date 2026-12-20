@@ -18,6 +18,7 @@ import '../../data/bejelujor_providers.dart';
 import '../../data/bejelujor_sync_api.dart';
 import '../../domain/bejelujor_storage_mode.dart';
 import '../widgets/bejelujor_invite_user_sheet.dart';
+import '../widgets/bejelujor_transfer_ownership_flow.dart';
 
 /// Daftar anggota silsilah online + buat undangan (owner).
 class BejelujorMembersPage extends ConsumerStatefulWidget {
@@ -193,6 +194,64 @@ class _BejelujorMembersPageState extends ConsumerState<BejelujorMembersPage> {
       );
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _transferTo(BejelujorTreeMember member) async {
+    await startTransferOwnershipFlow(
+      context,
+      ref,
+      widget.treeId,
+      preselectedUserId: member.userId,
+      entry: 'member_row',
+    );
+    if (mounted) await _reload();
+  }
+
+  Future<void> _showMemberActions(BejelujorTreeMember member) async {
+    final l10n = AppLocalizations.of(context);
+    var handled = false;
+    final action = await showModalBottomSheet<_MemberRowAction>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        void choose(_MemberRowAction next) {
+          if (handled) return;
+          handled = true;
+          Navigator.pop(sheetContext, next);
+        }
+
+        final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
+          child: FTileGroup(
+            children: [
+              FTile(
+                title: Text(l10n.bejelujorMembersMakeOwnerAction),
+                prefix: const Icon(FLucideIcons.userCog, size: 18),
+                onPress: () => choose(_MemberRowAction.transfer),
+              ),
+              FTile(
+                title: Text(l10n.bejelujorMembersRevokeConfirm),
+                prefix: Icon(
+                  FLucideIcons.userMinus,
+                  size: 18,
+                  color: context.theme.colors.destructive,
+                ),
+                onPress: () => choose(_MemberRowAction.revoke),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case _MemberRowAction.transfer:
+        await _transferTo(member);
+      case _MemberRowAction.revoke:
+        await _revoke(member);
     }
   }
 
@@ -408,7 +467,38 @@ class _BejelujorMembersPageState extends ConsumerState<BejelujorMembersPage> {
                     ],
                   ),
                   const Gap(12),
+                  FTileGroup(
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: [
+                      FTile(
+                        prefix: const Icon(FLucideIcons.userCog, size: 18),
+                        title: Text(l10n.bejelujorTransferOwnershipAction),
+                        subtitle: Text(l10n.bejelujorTransferOwnershipMembersHint),
+                        onPress: _busy
+                            ? null
+                            : () => unawaited(
+                                startTransferOwnershipFlow(
+                                  context,
+                                  ref,
+                                  widget.treeId,
+                                  entry: 'members',
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
+                  const Gap(12),
                 ],
+                if (isOwner)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      l10n.bejelujorTransferOwnershipMembersHint,
+                      style: context.theme.typography.body.sm.copyWith(
+                        color: context.theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ),
                 FTileGroup(
                   label: Text(l10n.bejelujorMembersListSection),
                   physics: const NeverScrollableScrollPhysics(),
@@ -430,13 +520,16 @@ class _BejelujorMembersPageState extends ConsumerState<BejelujorMembersPage> {
                         subtitle: _MemberMetaLines(l10n: l10n, member: m),
                         suffix: isOwner && m.role != 'owner'
                             ? Icon(
-                                FLucideIcons.userMinus,
+                                FLucideIcons.ellipsisVertical,
                                 size: 18,
-                                color: context.theme.colors.destructive,
+                                color: context.theme.colors.mutedForeground,
                               )
                             : null,
                         onPress: isOwner && m.role != 'owner' && !_busy
-                            ? () => _revoke(m)
+                            ? () => unawaited(_showMemberActions(m))
+                            : null,
+                        onLongPress: isOwner && m.role != 'owner' && !_busy
+                            ? () => unawaited(_transferTo(m))
                             : null,
                       ),
                   ],
@@ -446,6 +539,8 @@ class _BejelujorMembersPageState extends ConsumerState<BejelujorMembersPage> {
     );
   }
 }
+
+enum _MemberRowAction { transfer, revoke }
 
 String _memberDisplayName(AppLocalizations l10n, BejelujorTreeMember m) {
   final name = m.displayName?.trim();

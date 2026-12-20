@@ -10,6 +10,7 @@ import 'package:sambasku_mobile/features/user_profile/domain/entities/public_pro
 import 'package:sambasku_mobile/features/user_profile/domain/failures/user_profile_failure.dart';
 import 'package:sambasku_mobile/features/user_profile/domain/providers/user_profile_domain_providers.dart';
 import 'package:sambasku_mobile/features/user_profile/domain/usecases/suggest_mentions_use_case.dart';
+import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
 /// #129: overlay saran mention tampil di atas kolom komentar, tapi TIDAK
 /// boleh mencuri fokus dari TextField - kalau curi, ketikan lanjutan user
@@ -38,13 +39,20 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
+          localizationsDelegates: const [
+            ...AppLocalizations.localizationsDelegates,
+            ...FLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) =>
               FTheme(data: foruiPalettes[defaultPalette]!.light.touch, child: child!),
           home: Scaffold(
             body: Column(
               children: [
                 MentionSuggestOverlay(
-                  onSelect: (username) => insertIntoComposer(controller, username),
+                  controller: controller,
+                  onSelect: (username) =>
+                      insertIntoComposer(controller, username),
                 ),
                 TextField(controller: controller, autofocus: true),
               ],
@@ -58,6 +66,7 @@ void main() {
     // Ketik @bu → debounce 300ms → fetch fake → overlay tampil.
     await tester.enterText(find.byType(TextField), '@bu');
     await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(); // post-frame OverlayPortal + caret
     expect(find.text('@budi'), findsOneWidget, reason: 'overlay saran tampil');
 
     final editable = tester.widget<EditableText>(find.byType(EditableText));

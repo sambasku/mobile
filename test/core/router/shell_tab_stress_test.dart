@@ -384,24 +384,23 @@ void main() {
         // Header halaman hilang di landscape: hanya FHeader milik sidebar.
         expect(find.bySubtype<FHeader>(), findsOneWidget, reason: 'tab $label');
         if (label == 'Kontribusi') {
-          // Titik tiga -> popover tile berlabel (refresh + notifikasi + tema).
+          // Titik tiga -> popover: tema + notifikasi.
+          // Refresh vote deck ada di action bar kartu, bukan di menu sidebar.
           await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
           await tester.pump(const Duration(milliseconds: 300));
-          expect(find.text('Muat ulang'), findsOneWidget);
+          expect(find.text('Muat ulang'), findsNothing);
           expect(find.text('Notifikasi'), findsOneWidget);
-          // Urutan tetap: aksi tab, tema, lalu notifikasi paling akhir.
+          expect(find.text('Mode gelap'), findsOneWidget);
+          // Urutan: tema dulu, notifikasi paling akhir.
           expect(
             tester.getTopLeft(find.text('Mode gelap')).dy,
             lessThan(tester.getTopLeft(find.text('Notifikasi')).dy),
           );
-          expect(
-            tester.getTopLeft(find.text('Muat ulang')).dy,
-            lessThan(tester.getTopLeft(find.text('Mode gelap')).dy),
-          );
-          await tester.tap(find.text('Muat ulang'));
+          // Tutup lewat toggle titik tiga (tanpa ubah tema / push route).
+          await tester.tap(find.byIcon(FLucideIcons.ellipsisVertical));
           await tester.pump(const Duration(milliseconds: 300));
           expect(
-            find.text('Muat ulang'),
+            find.text('Notifikasi'),
             findsNothing,
             reason: 'menu tertutup',
           );

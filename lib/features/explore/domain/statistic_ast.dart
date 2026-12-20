@@ -1,13 +1,15 @@
 // Join + encoding AST map v1 di client (lihat docs/STATISTIC_AST_BOOK.md).
 
 /// Tipe field encoding AST v1.
-enum StatisticFieldType { year, intType, string }
+enum StatisticFieldType { year, intType, string, image, url }
 
 StatisticFieldType? parseStatisticFieldType(Object? raw) {
   return switch (raw) {
     'year' => StatisticFieldType.year,
     'int' => StatisticFieldType.intType,
     'string' => StatisticFieldType.string,
+    'image' => StatisticFieldType.image,
+    'url' => StatisticFieldType.url,
     _ => null,
   };
 }
@@ -116,6 +118,9 @@ StatisticXValue? parseStatisticXValue(String raw, StatisticFieldType type) {
     case StatisticFieldType.string:
       if (raw.isEmpty) return null;
       return StatisticXString(raw);
+    case StatisticFieldType.image:
+    case StatisticFieldType.url:
+      return null;
   }
 }
 
@@ -198,6 +203,234 @@ StatisticChartModel? mergeStatisticChartModels({
   );
 }
 
+class StatisticListColumn {
+  const StatisticListColumn({
+    required this.field,
+    required this.type,
+    required this.label,
+  });
+
+  final String field;
+  final StatisticFieldType type;
+  final String label;
+}
+
+class StatisticListTableModel {
+  const StatisticListTableModel({
+    required this.title,
+    required this.columns,
+    required this.rows,
+  });
+
+  final String title;
+  final List<StatisticListColumn> columns;
+  final List<Map<String, String>> rows;
+}
+
+/// Cara filter ditampilkan di drawer statistik.
+enum StatisticFilterUi { enumSingle, booleanToggle, search }
+
+StatisticFilterUi? parseStatisticFilterUi(Object? raw) {
+  return switch (raw) {
+    'enum' => StatisticFilterUi.enumSingle,
+    'boolean' => StatisticFilterUi.booleanToggle,
+    'search' => StatisticFilterUi.search,
+    _ => null,
+  };
+}
+
+/// Satu dimensi filter consumer (`filters[]` di AST).
+class StatisticFilterSpec {
+  const StatisticFilterSpec({
+    required this.field,
+    required this.ui,
+    required this.label,
+    this.scalarType,
+    this.isBooleanType = false,
+  });
+
+  final String field;
+  final StatisticFilterUi ui;
+  final String label;
+  final StatisticFieldType? scalarType;
+  final bool isBooleanType;
+}
+
+@Deprecated('Use StatisticFilterSpec')
+typedef StatisticEnumFilterSpec = StatisticFilterSpec;
+
+List<StatisticFilterSpec> parseStatisticDrawerFilters(Map<String, dynamic> ast) {
+  final filtersRaw = ast['filters'];
+  if (filtersRaw is List && filtersRaw.isNotEmpty) {
+    final specs = <StatisticFilterSpec>[];
+    for (final raw in filtersRaw) {
+      if (raw is! Map) continue;
+      final ui = parseStatisticFilterUi(raw['ui']);
+      if (ui == null) continue;
+      final field = raw['field'];
+      final label = raw['label'];
+      if (field is! String || label is! String) continue;
+      if (ui == StatisticFilterUi.search) {
+        if (raw['type'] != 'string') continue;
+        specs.add(
+          StatisticFilterSpec(
+            field: field,
+            ui: ui,
+            label: label,
+            scalarType: StatisticFieldType.string,
+          ),
+        );
+        continue;
+      }
+      if (ui == StatisticFilterUi.booleanToggle) {
+        if (raw['type'] != 'boolean') continue;
+        specs.add(
+          StatisticFilterSpec(
+            field: field,
+            ui: ui,
+            label: label,
+            isBooleanType: true,
+          ),
+        );
+        continue;
+      }
+      final type = parseStatisticFieldType(raw['type']);
+      if (type == null) continue;
+      specs.add(
+        StatisticFilterSpec(
+          field: field,
+          ui: ui,
+          label: label,
+          scalarType: type,
+        ),
+      );
+    }
+    if (specs.isNotEmpty) return specs;
+  }
+
+  final legacy = ast['filter'];
+  if (legacy is! Map) return const [];
+  final field = legacy['field'];
+  if (field is! String) return const [];
+  final encoding = ast['encoding'];
+  var label = field;
+  var type = StatisticFieldType.string;
+  if (encoding is Map) {
+    final x = encoding['x'];
+    if (x is Map && x['field'] == field) {
+      if (x['label'] is String) label = x['label'] as String;
+      final t = parseStatisticFieldType(x['type']);
+      if (t != null) type = t;
+    }
+  }
+  return [
+    StatisticFilterSpec(
+      field: field,
+      ui: StatisticFilterUi.enumSingle,
+      label: label,
+      scalarType: type,
+    ),
+  ];
+}
+
+@Deprecated('Use parseStatisticDrawerFilters')
+List<StatisticFilterSpec> parseStatisticEnumFilters(Map<String, dynamic> ast) =>
+    parseStatisticDrawerFilters(ast);
+
+String? _cellAsString(Map<String, dynamic> row, String field) {
+  if (!row.containsKey(field)) return null;
+  final v = row[field];
+  if (v == null) return null;
+  if (v is String) return v;
+  if (v is num && v.isFinite) return '$v';
+  return null;
+}
+
+/// `table_columns` memaksa tabel; `payload` statis memaksa kind wire (selaras API v2).
+String effectiveStatisticOutputKind({
+  required String outputKind,
+  required Map<String, dynamic> ast,
+}) {
+  if (outputKind == 'table') return 'table';
+  final encoding = ast['encoding'];
+  if (encoding is Map) {
+    final cols = encoding['table_columns'];
+    if (cols is List && cols.isNotEmpty) return 'table';
+  }
+  final payload = ast['payload'];
+  if (payload is Map) {
+    final markdown = payload['markdown'];
+    if (markdown is String && markdown.trim().isNotEmpty) return 'markdown';
+    final text = payload['text'];
+    if (text is String && text.isNotEmpty) return 'text';
+    final href = payload['href'];
+    if (href is String && href.trim().isNotEmpty) return 'url';
+    final imageUrl = payload['image_url'];
+    if (imageUrl is String && imageUrl.trim().isNotEmpty) return 'image';
+  }
+  return outputKind;
+}
+
+/// Tabel daftar (output_kind `table` + `encoding.table_columns`), scope kabupaten.
+StatisticListTableModel? buildListTableForKabupaten({
+  required Map<String, dynamic> ast,
+  required List<Map<String, dynamic>> rows,
+  required String titleTemplate,
+  String regionName = 'Kabupaten',
+  Set<String> hideColumnFields = const {},
+}) {
+  final encoding = ast['encoding'];
+  if (encoding is! Map) return null;
+  final colsRaw = encoding['table_columns'];
+  if (colsRaw is! List || colsRaw.isEmpty) return null;
+
+  final columns = <StatisticListColumn>[];
+  for (final raw in colsRaw) {
+    if (raw is! Map) return null;
+    final field = raw['field'];
+    final label = raw['label'];
+    final type = parseStatisticFieldType(raw['type']);
+    if (field is! String || label is! String || type == null) return null;
+    if (hideColumnFields.contains(field)) continue;
+    columns.add(StatisticListColumn(field: field, type: type, label: label));
+  }
+  if (columns.isEmpty) return null;
+
+  final join = ast['join'];
+  if (join is! Map) return null;
+  final local = join['local'];
+  if (local is! Map || local['entity'] != 'kabupaten') return null;
+
+  final title = titleTemplate.contains('{name}')
+      ? titleTemplate.replaceAll('{name}', regionName)
+      : titleTemplate;
+
+  final outRows = <Map<String, String>>[];
+  var index = 0;
+  for (final row in rows) {
+    index += 1;
+    final cells = <String, String>{};
+    for (final col in columns) {
+      if (col.field == 'no') {
+        final raw = _cellAsString(row, 'no');
+        cells[col.field] = raw ?? '$index';
+        continue;
+      }
+      final raw = _cellAsString(row, col.field);
+      if (raw == null) return null;
+      cells[col.field] = raw;
+    }
+    outRows.add(cells);
+  }
+  if (outRows.isEmpty) return null;
+
+  return StatisticListTableModel(
+    title: title,
+    columns: columns,
+    rows: outRows,
+  );
+}
+
 const kStatisticRenderableChartTypes = {
   'line',
   'bar_horizontal',
@@ -223,6 +456,7 @@ StatisticChartModel? buildChartForRegion({
   required List<Map<String, dynamic>> rows,
   required String regionId,
   required String regionName,
+  String? regionCode,
   required String titleTemplate,
   required String chartType,
 }) {
@@ -236,7 +470,12 @@ StatisticChartModel? buildChartForRegion({
   final local = join['local'];
   final source = join['source'];
   if (local is! Map || source is! Map) return null;
-  if (local['entity'] != 'kecamatan') return null;
+  final entity = local['entity'];
+  if (entity is! String) return null;
+  final isKabupaten = entity == 'kabupaten';
+  final isKecamatan = entity == 'kecamatan';
+  final isDesa = entity == 'desa';
+  if (!isKabupaten && !isKecamatan && !isDesa) return null;
   final localField = local['field'];
   final sourceField = source['field'];
   if (localField is! String || sourceField is! String) return null;
@@ -262,10 +501,12 @@ StatisticChartModel? buildChartForRegion({
   };
 
   bool rowMatches(Map<String, dynamic> row) {
+    if (isKabupaten) return true;
     final raw = _cellAsString(row, sourceField);
     if (raw == null) return false;
     final n = normalizeJoinValue(raw, normalizeOps);
     if (localField == 'name' && n == regionNameNorm) return true;
+    if (localField == 'code' && regionCode != null && n == regionCode) return true;
     return aliasFromNorm.contains(n);
   }
 
@@ -345,8 +586,11 @@ StatisticChartModel? buildChartForRegion({
     if (!keys.contains(p.seriesKey)) keys.add(p.seriesKey);
   }
 
+  final titleName = regionName.isNotEmpty ? regionName : titleTemplate;
   return StatisticChartModel(
-    title: titleTemplate.replaceAll('{name}', regionName),
+    title: titleTemplate.contains('{name}')
+        ? titleTemplate.replaceAll('{name}', regionName)
+        : titleName,
     xType: xType,
     xLabel: xLabel,
     yLabel: yLabel,
@@ -438,8 +682,11 @@ StatisticChartModel? _buildPieModel({
     if (!keys.contains(p.seriesKey)) keys.add(p.seriesKey);
   }
 
+  final titleName = regionName.isNotEmpty ? regionName : titleTemplate;
   return StatisticChartModel(
-    title: titleTemplate.replaceAll('{name}', regionName),
+    title: titleTemplate.contains('{name}')
+        ? titleTemplate.replaceAll('{name}', regionName)
+        : titleName,
     xType: xField == null ? StatisticFieldType.string : xType,
     xLabel: xField == null ? sliceLabel : xLabel,
     yLabel: yLabel,
@@ -448,14 +695,6 @@ StatisticChartModel? _buildPieModel({
     points: points,
     seriesKeys: keys,
   );
-}
-
-String? _cellAsString(Map<String, dynamic> row, String field) {
-  if (!row.containsKey(field)) return null;
-  final v = row[field];
-  if (v is String) return v;
-  if (v is num && v.isFinite) return v.toString();
-  return null;
 }
 
 /// Alias lama - sama dengan [buildChartForRegion].

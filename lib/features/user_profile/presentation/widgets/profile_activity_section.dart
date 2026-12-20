@@ -9,6 +9,7 @@ import '../../../../core/cache/cache_providers.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../activity/domain/entities/feed_activity_item.dart';
 import '../../../activity/presentation/providers/activity_feed_providers.dart';
+import '../../../activity/presentation/widgets/activity_feed_list_divider.dart';
 import '../../../activity/presentation/widgets/activity_feed_tile.dart';
 import '../../../profile/data/avatar_upload_service.dart';
 import '../../domain/entities/public_profile.dart';
@@ -18,31 +19,79 @@ import '../providers/user_profile_providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'avatar_visibility_sheet.dart';
 
-/// Kategori chips aktivitas profil publik, selaras feed beranda (#193):
-/// Semua | Perbaikan | Komentar | Jinye. "Penilaian" tidak ada di feed utama.
+/// Chip aktivitas profil publik (#562): Semua | Bekesah | Kamus | Eksplorasi.
 ///
-/// `wire` = query `kind` API; null = mode merge (tanpa filter).
+/// `wireKind` = query `kind` API; null = mode merge (tanpa filter).
 enum ProfileActivityFilter {
   all(null),
-  correction('contribution'),
-  comment('comment'),
-  jinye('jinye');
+  sosial('sosial'),
+  kamus('kamus'),
+  explore('explore');
 
-  const ProfileActivityFilter(this.kind);
+  const ProfileActivityFilter(this.wireKind);
 
-  final String? kind;
+  final String? wireKind;
 }
 
-/// Label chip filter. Domain hanya menyimpan nilai wire.
+/// Sub-chip saat [ProfileActivityFilter.explore] aktif.
+enum ProfileExploreSubtype {
+  all(null),
+  place('place'),
+  usaha('usaha'),
+  cuisine('cuisine'),
+  event('event'),
+  karya('karya'),
+  article('article'),
+  tuturAdat('tutur_adat'),
+  community('community'),
+  pantun('pantun'),
+  layanan('layanan'),
+  bejelujor('bejelujor');
+
+  const ProfileExploreSubtype(this.wireType);
+
+  final String? wireType;
+
+  static const gapBelowPrimary = 6.0;
+}
+
+/// Label chip filter utama.
 String profileActivityFilterLabel(
   AppLocalizations l10n,
   ProfileActivityFilter filter,
 ) => switch (filter) {
   ProfileActivityFilter.all => l10n.profileActivityFilterAll,
-  ProfileActivityFilter.correction => l10n.profileActivityFilterCorrection,
-  ProfileActivityFilter.comment => l10n.profileActivityFilterComment,
-  ProfileActivityFilter.jinye => l10n.profileActivityFilterJinye,
+  ProfileActivityFilter.sosial => l10n.profileActivityFilterSosial,
+  ProfileActivityFilter.kamus => l10n.profileActivityFilterKamus,
+  ProfileActivityFilter.explore => l10n.profileActivityFilterExplore,
 };
+
+String profileExploreSubtypeLabel(
+  AppLocalizations l10n,
+  ProfileExploreSubtype subtype,
+) => switch (subtype) {
+  ProfileExploreSubtype.all => l10n.profileExploreSubtypeAll,
+  ProfileExploreSubtype.place => l10n.profileExploreSubtypePlace,
+  ProfileExploreSubtype.usaha => l10n.profileExploreSubtypeUsaha,
+  ProfileExploreSubtype.cuisine => l10n.profileExploreSubtypeCuisine,
+  ProfileExploreSubtype.event => l10n.profileExploreSubtypeEvent,
+  ProfileExploreSubtype.karya => l10n.profileExploreSubtypeKarya,
+  ProfileExploreSubtype.article => l10n.profileExploreSubtypeArticle,
+  ProfileExploreSubtype.tuturAdat => l10n.profileExploreSubtypeTuturAdat,
+  ProfileExploreSubtype.community => l10n.profileExploreSubtypeCommunity,
+  ProfileExploreSubtype.pantun => l10n.profileExploreSubtypePantun,
+  ProfileExploreSubtype.layanan => l10n.profileExploreSubtypeLayanan,
+  ProfileExploreSubtype.bejelujor => l10n.profileExploreSubtypeBejelujor,
+};
+
+/// Tinggi blok chip (baris 1 + opsional baris 2 eksplorasi).
+double profileActivityChipBlockHeight({
+  required bool showExploreSubtypes,
+}) =>
+    ProfileActivityChips.height +
+    (showExploreSubtypes
+        ? ProfileExploreSubtype.gapBelowPrimary + ProfileExploreSubChips.height
+        : 0);
 
 /// Baris chip kategori. Dipakai di delegate pinned dan di test.
 class ProfileActivityChips extends StatelessWidget {
@@ -83,6 +132,53 @@ class ProfileActivityChips extends StatelessWidget {
                 profileActivityFilterLabel(
                   AppLocalizations.of(context),
                   filter,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Baris sub-chip eksplorasi (profil #562).
+class ProfileExploreSubChips extends StatelessWidget {
+  const ProfileExploreSubChips({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final ProfileExploreSubtype selected;
+  final ValueChanged<ProfileExploreSubtype> onChanged;
+
+  static const double height = 32;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: ListView.separated(
+        key: const ValueKey('profile_explore_sub_chips'),
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+        itemCount: ProfileExploreSubtype.values.length,
+        separatorBuilder: (_, _) => const Gap(6),
+        itemBuilder: (context, i) {
+          final subtype = ProfileExploreSubtype.values[i];
+          final isSelected = subtype == selected;
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onChanged(subtype),
+            child: FBadge(
+              variant: isSelected
+                  ? FBadgeVariant.primary
+                  : FBadgeVariant.secondary,
+              child: Text(
+                profileExploreSubtypeLabel(
+                  AppLocalizations.of(context),
+                  subtype,
                 ),
               ),
             ),
@@ -210,9 +306,15 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
     this.title,
     // body.sm touch: fontSize 14 × height 1.25 ≈ 18 (selaras feed beranda).
     this.titleHeight = 18,
+    this.titleGap = 8,
+    this.topInset = 0,
+    this.chipBlockHeight = ProfileActivityChips.height,
   });
 
   final Widget child;
+
+  /// Tinggi area chip (bisa 2 baris saat sub-chip eksplorasi).
+  final double chipBlockHeight;
 
   /// Judul section yang collapse saat pinned (mis. "Aktivitas terbaru").
   final Widget? title;
@@ -220,18 +322,22 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
   /// Tinggi area title untuk perhitungan collapse.
   final double titleHeight;
 
+  /// Jarak judul section ke baris chip.
+  final double titleGap;
+
+  /// Padding atas judul (profil: rapat ke chip penutur).
+  final double topInset;
+
   static const double _bottomGap = 8;
-  static const double _titleGap = 8;
 
   double get _titleBlock =>
-      title == null ? 0.0 : titleHeight + _titleGap;
+      title == null ? 0.0 : topInset + titleHeight + titleGap;
 
   @override
-  double get minExtent => ProfileActivityChips.height + _bottomGap;
+  double get minExtent => chipBlockHeight + _bottomGap;
 
   @override
-  double get maxExtent =>
-      _titleBlock + ProfileActivityChips.height + _bottomGap;
+  double get maxExtent => _titleBlock + chipBlockHeight + _bottomGap;
 
   @override
   Widget build(
@@ -280,6 +386,8 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              if (topInset > 0)
+                                SizedBox(height: topInset),
                               Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -292,7 +400,7 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: _titleGap),
+                              SizedBox(height: titleGap),
                             ],
                           ),
                         ),
@@ -319,7 +427,10 @@ class ProfileActivityChipsHeader extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(ProfileActivityChipsHeader oldDelegate) =>
       oldDelegate.child != child ||
       oldDelegate.title != title ||
-      oldDelegate.titleHeight != titleHeight;
+      oldDelegate.titleHeight != titleHeight ||
+      oldDelegate.titleGap != titleGap ||
+      oldDelegate.topInset != topInset ||
+      oldDelegate.chipBlockHeight != chipBlockHeight;
 }
 
 /// Isi feed aktivitas sesuai filter terpilih.
@@ -333,6 +444,7 @@ class ProfileActivityList extends ConsumerWidget {
     required this.username,
     required this.profile,
     required this.filter,
+    required this.exploreSubtype,
     required this.activityAsync,
     required this.onRetry,
     required this.showCta,
@@ -342,6 +454,7 @@ class ProfileActivityList extends ConsumerWidget {
   final String username;
   final PublicProfile profile;
   final ProfileActivityFilter filter;
+  final ProfileExploreSubtype exploreSubtype;
   final AsyncValue<List<PublicActivityItem>> activityAsync;
   final VoidCallback onRetry;
   final bool showCta;
@@ -409,17 +522,31 @@ class ProfileActivityList extends ConsumerWidget {
       );
     }
 
-    final kind = filter.kind!;
+    final kind = filter.wireKind!;
+    final exploreType = filter == ProfileActivityFilter.explore
+        ? exploreSubtype.wireType
+        : null;
     return ref
-        .watch(publicActivityByKindProvider(username, kind))
+        .watch(
+          publicActivityByKindProvider(
+            username,
+            kind,
+            exploreType: exploreType,
+          ),
+        )
         .when(
           loading: () => const ProfileActivityListSkeleton(),
           error: (err, _) => _ErrorBox(
             message: err is UserProfileFailure
                 ? err.message
                 : l10n.profileActivityLoadFailed,
-            onRetry: () =>
-                ref.invalidate(publicActivityByKindProvider(username, kind)),
+            onRetry: () => ref.invalidate(
+              publicActivityByKindProvider(
+                username,
+                kind,
+                exploreType: exploreType,
+              ),
+            ),
           ),
           data: (state) => _ActivityList(
             items: state.items,
@@ -470,17 +597,17 @@ class _ActivityList extends StatelessWidget {
     }
     return Column(
       children: [
-        for (final item in items) ...[
+        for (var i = 0; i < items.length; i++) ...[
           ActivityFeedTile(
-            item: mapPublicActivityToFeed(item, profile),
+            item: mapPublicActivityToFeed(items[i], profile),
             showCta: showCta,
           ),
-          if (isOwnProfile && item.kind == 'avatar_update')
+          if (isOwnProfile && items[i].kind == 'avatar_update')
             Padding(
               padding: const EdgeInsets.fromLTRB(44, 0, 4, 8),
               child: Row(
                 children: [
-                  if (item.isOwnerOnly) ...[
+                  if (items[i].isOwnerOnly) ...[
                     FBadge(
                       variant: FBadgeVariant.secondary,
                       child: Text(l10n.profileAvatarVisibilityOwnerOnlyBadge),
@@ -489,14 +616,14 @@ class _ActivityList extends StatelessWidget {
                   ],
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => onToggleAvatarVisibility?.call(item),
+                    onTap: () => onToggleAvatarVisibility?.call(items[i]),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            item.isOwnerOnly
+                            items[i].isOwnerOnly
                                 ? FLucideIcons.eye
                                 : FLucideIcons.eyeOff,
                             size: 14,
@@ -504,7 +631,7 @@ class _ActivityList extends StatelessWidget {
                           ),
                           const Gap(4),
                           Text(
-                            item.isOwnerOnly
+                            items[i].isOwnerOnly
                                 ? l10n.profileAvatarVisibilityShowAction
                                 : l10n.profileAvatarVisibilityHideAction,
                             style: theme.typography.body.xs.copyWith(
@@ -517,6 +644,11 @@ class _ActivityList extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          if (i != items.length - 1)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: ActivityFeedListDivider(),
             ),
         ],
       ],
@@ -563,8 +695,14 @@ class ProfileActivityListSkeleton extends StatelessWidget {
       child: IgnorePointer(
         child: Column(
           children: [
-            for (var i = 0; i < itemCount; i++)
+            for (var i = 0; i < itemCount; i++) ...[
               ActivityFeedTile(item: placeholder, showCta: false),
+              if (i != itemCount - 1)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  child: ActivityFeedListDivider(),
+                ),
+            ],
           ],
         ),
       ),

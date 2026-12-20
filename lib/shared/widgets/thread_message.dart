@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
 import '../../core/models/external_link.dart';
+import '../utils/parse_hashtags.dart';
 import '../utils/public_account_name.dart';
 import '../utils/thread_reply_draft.dart';
 import 'public_account_name.dart';
@@ -42,6 +44,7 @@ class ThreadMessageRow extends StatelessWidget {
     this.isRedacted = false,
     this.onUsernameTap,
     this.onMentionTap,
+    this.onHashtagTap,
     this.onDelete,
     this.onEdit,
     this.onReport,
@@ -102,6 +105,9 @@ class ThreadMessageRow extends StatelessWidget {
 
   /// Tap `@username` di body → callback (navigasi profil).
   final ValueChanged<String>? onMentionTap;
+
+  /// Tap `#tag` di body → timeline hashtag. Null → `context.push('/hashtags/:tag')`.
+  final ValueChanged<String>? onHashtagTap;
 
   /// Konten di bawah body (mis. player audio balasan).
   final Widget? media;
@@ -222,6 +228,7 @@ class ThreadMessageRow extends StatelessWidget {
                       body: body,
                       isRedacted: isRedacted,
                       onMentionTap: onMentionTap,
+                      onHashtagTap: onHashtagTap,
                       style: theme.typography.body.xs.copyWith(
                         height: 1.35,
                         fontStyle: isRedacted
@@ -917,21 +924,25 @@ class _ThreadInlineHit {
     required this.kind,
     this.username,
     this.url,
+    this.hashtag,
   });
 
   final int start;
   final int end;
-  final String kind; // mention | url
+  final String kind; // mention | url | hashtag
   final String? username;
   final Uri? url;
+  final String? hashtag;
 }
 
-/// RichText span: `@username` + URL (hanya mode URL dengan skema).
+/// RichText span: `@username` + `#hashtag` + URL (hanya mode URL dengan skema).
 TextSpan buildThreadMentionTextSpan(
   String text, {
   required TextStyle baseStyle,
   required TextStyle mentionStyle,
   ValueChanged<String>? onMentionTap,
+  TextStyle? hashtagStyle,
+  ValueChanged<String>? onHashtagTap,
   TextStyle? urlStyle,
   ValueChanged<Uri>? onUrlTap,
 }) {
@@ -945,6 +956,17 @@ TextSpan buildThreadMentionTextSpan(
         end: match.end,
         kind: 'mention',
         username: username,
+      ),
+    );
+  }
+
+  for (final span in parseHashtagSpans(text)) {
+    hits.add(
+      _ThreadInlineHit(
+        start: span.start,
+        end: span.end,
+        kind: 'hashtag',
+        hashtag: span.tag,
       ),
     );
   }
@@ -970,10 +992,12 @@ TextSpan buildThreadMentionTextSpan(
   hits.sort((a, b) {
     final byStart = a.start.compareTo(b.start);
     if (byStart != 0) return byStart;
-    // Mentions menang jika overlap (jarang).
-    return a.kind == 'mention' ? -1 : 1;
+    // Mentions menang jika overlap (jarang); hashtag di atas url.
+    const rank = {'mention': 0, 'hashtag': 1, 'url': 2};
+    return (rank[a.kind] ?? 9).compareTo(rank[b.kind] ?? 9);
   });
 
+  final linkStyle = hashtagStyle ?? mentionStyle;
   final spans = <TextSpan>[];
   var lastEnd = 0;
   for (final hit in hits) {
@@ -990,6 +1014,17 @@ TextSpan buildThreadMentionTextSpan(
           style: isRealMention ? mentionStyle : null,
           recognizer: isRealMention && onMentionTap != null
               ? (TapGestureRecognizer()..onTap = () => onMentionTap(username))
+              : null,
+        ),
+      );
+    } else if (hit.kind == 'hashtag') {
+      final tag = hit.hashtag!;
+      spans.add(
+        TextSpan(
+          text: text.substring(hit.start, hit.end),
+          style: linkStyle,
+          recognizer: onHashtagTap != null
+              ? (TapGestureRecognizer()..onTap = () => onHashtagTap(tag))
               : null,
         ),
       );
@@ -1022,12 +1057,14 @@ class ThreadReplyQuoteBlock extends StatelessWidget {
     required this.style,
     this.isRedacted = false,
     this.onMentionTap,
+    this.onHashtagTap,
   });
 
   final String quote;
   final TextStyle style;
   final bool isRedacted;
   final ValueChanged<String>? onMentionTap;
+  final ValueChanged<String>? onHashtagTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1062,6 +1099,11 @@ class ThreadReplyQuoteBlock extends StatelessWidget {
             baseStyle: quoteStyle,
             mentionStyle: quoteMentionStyle,
             onMentionTap: onMentionTap,
+            hashtagStyle: quoteMentionStyle,
+            onHashtagTap: isRedacted
+                ? null
+                : (onHashtagTap ??
+                      (tag) => context.push('/hashtags/$tag')),
             urlStyle: quoteUrlStyle,
             onUrlTap: isRedacted
                 ? null
@@ -1073,8 +1115,8 @@ class ThreadReplyQuoteBlock extends StatelessWidget {
   }
 }
 
-/// Teks body thread dengan deteksi `@username`: mention dirender bold +
-/// warna primer, tap → [onMentionTap] (navigasi profil).
+/// Teks body thread dengan deteksi `@username` + `#hashtag`: bold +
+/// warna primer; tap mention → profil, tap hashtag → timeline tag.
 /// Leading baris `>` dirender sebagai cuplikan quote (#205).
 class MentionBodyText extends StatelessWidget {
   const MentionBodyText({
@@ -1083,6 +1125,7 @@ class MentionBodyText extends StatelessWidget {
     required this.style,
     this.isRedacted = false,
     this.onMentionTap,
+    this.onHashtagTap,
   });
 
   final String body;
@@ -1091,6 +1134,9 @@ class MentionBodyText extends StatelessWidget {
 
   /// Callback dengan username yang di-tap (tanpa `@`).
   final ValueChanged<String>? onMentionTap;
+
+  /// Tap `#tag` → timeline. Null → `context.push('/hashtags/:tag')`.
+  final ValueChanged<String>? onHashtagTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1112,6 +1158,15 @@ class MentionBodyText extends StatelessWidget {
       unawaited(launchInAppBrowserUrl(uri));
     }
 
+    void openHashtag(String tag) {
+      final tap = onHashtagTap;
+      if (tap != null) {
+        tap(tag);
+        return;
+      }
+      context.push('/hashtags/$tag');
+    }
+
     final split = splitLeadingBlockquote(body);
 
     if (split.quote.isEmpty) {
@@ -1121,6 +1176,8 @@ class MentionBodyText extends StatelessWidget {
           baseStyle: style,
           mentionStyle: mentionStyle,
           onMentionTap: onMentionTap,
+          hashtagStyle: mentionStyle,
+          onHashtagTap: isRedacted ? null : openHashtag,
           urlStyle: urlStyle,
           onUrlTap: isRedacted ? null : onUrlTap,
         ),
@@ -1135,6 +1192,7 @@ class MentionBodyText extends StatelessWidget {
           style: style,
           isRedacted: isRedacted,
           onMentionTap: onMentionTap,
+          onHashtagTap: onHashtagTap,
         ),
         if (split.rest.trim().isNotEmpty) ...[
           const Gap(6),
@@ -1144,6 +1202,8 @@ class MentionBodyText extends StatelessWidget {
               baseStyle: style,
               mentionStyle: mentionStyle,
               onMentionTap: onMentionTap,
+              hashtagStyle: mentionStyle,
+              onHashtagTap: isRedacted ? null : openHashtag,
               urlStyle: urlStyle,
               onUrlTap: isRedacted ? null : onUrlTap,
             ),

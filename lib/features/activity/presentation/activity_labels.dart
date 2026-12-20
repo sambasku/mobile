@@ -1,5 +1,6 @@
 import '../../../l10n/app_localizations.dart';
 import '../data/activity_feed_repository.dart';
+import '../domain/home_feed_chip.dart';
 
 /// Label chip kategori feed beranda. Domain hanya menyimpan nilai wire.
 String feedCategoryLabel(AppLocalizations l10n, FeedCategory category) =>
@@ -11,6 +12,15 @@ String feedCategoryLabel(AppLocalizations l10n, FeedCategory category) =>
       FeedCategory.jinye => l10n.feedCategoryJinye,
       FeedCategory.announcement => l10n.feedCategoryAnnouncement,
       FeedCategory.joined => l10n.feedCategoryJoined,
+    };
+
+String homeFeedChipLabel(AppLocalizations l10n, HomeFeedChip chip) =>
+    switch (chip) {
+      HomeFeedChip.all => l10n.feedCategoryAll,
+      HomeFeedChip.forYou => l10n.feedCategoryForYou,
+      HomeFeedChip.hashtagTrending => l10n.feedCategoryTrending,
+      HomeFeedChip.bekesah => l10n.feedKindBekesah,
+      HomeFeedChip.announcement => l10n.feedCategoryAnnouncement,
     };
 
 /// Alasan item Rekomendasi (#472) sebagai pengganti nama aktor. Null = bukan

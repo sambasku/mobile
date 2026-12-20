@@ -29,6 +29,10 @@ _PublicProfileDto _$PublicProfileDtoFromJson(
       : PublicProfileLevelingDto.fromJson(
           json['leveling'] as Map<String, dynamic>,
         ),
+  isFollowing: json['is_following'] as bool? ?? false,
+  followersCount: (json['followers_count'] as num?)?.toInt() ?? 0,
+  followingCount: (json['following_count'] as num?)?.toInt() ?? 0,
+  notifyBekesah: json['notify_bekesah'] as bool?,
 );
 
 Map<String, dynamic> _$PublicProfileDtoToJson(_PublicProfileDto instance) =>
@@ -49,6 +53,10 @@ Map<String, dynamic> _$PublicProfileDtoToJson(_PublicProfileDto instance) =>
       'active_border_asset_kind': instance.activeBorderAssetKind,
       'stats': instance.stats,
       'leveling': instance.leveling,
+      'is_following': instance.isFollowing,
+      'followers_count': instance.followersCount,
+      'following_count': instance.followingCount,
+      'notify_bekesah': instance.notifyBekesah,
     };
 
 _PublicProfileStatsDto _$PublicProfileStatsDtoFromJson(

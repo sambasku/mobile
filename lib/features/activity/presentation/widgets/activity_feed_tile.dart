@@ -26,6 +26,7 @@ import '../../../tutur_adat/tutur_adat_router.dart';
 import '../../../entertainment/entertainment_router.dart';
 import '../../../explore/explore_router.dart';
 import '../../../event/event_router.dart';
+import '../../../bekesah/bekesah_router.dart';
 import '../../../jinye/jinye_router.dart';
 import '../../../tujuman/domain/tujuman_share_id.dart';
 import '../../../tujuman/tujuman_router.dart';
@@ -93,28 +94,29 @@ class ActivityFeedTile extends ConsumerWidget {
     // CTA "Lihat kata" untuk kata published; "Tinjau usulan" hanya verifikator
     // pada usulan pending. Pending+tamu: toast, tidak ada CTA label
     // (baris tetap bisa ditap).
-    final showCtaLabel =
+    final wouldShowCta =
         switch (item.kind) {
           FeedActivityKind.contribution => !(isPendingSubmission && !canReview),
           _ => true,
         } &&
         showCta &&
         (path != null || opensPendingReview);
-    final ctaText = showCtaLabel
+    final provisionalCta = wouldShowCta
         ? _ctaLabel(
             item.kind,
             l10n,
             pendingReview: isPendingSubmission && canReview,
           )
         : null;
-    // "Jinye" + "Lihat Jinye" dobel. Sembunyikan kind di kiri bila CTA
-    // sudah menyebut jenis yang sama. Profil sendiri (tanpa CTA) tetap.
-    final kindRepeatsCta =
+    // "Jinye" + "Lihat Jinye" dobel: simpan label jenis di kiri, sembunyikan
+    // CTA yang mengulang nama jenis. Tap baris tetap navigasi.
+    final ctaRepeatsKind =
         kindLabel != null &&
-        ctaText != null &&
-        ctaText.toLowerCase().contains(kindLabel.toLowerCase());
+        provisionalCta != null &&
+        provisionalCta.toLowerCase().contains(kindLabel.toLowerCase());
+    final ctaText = ctaRepeatsKind ? null : provisionalCta;
     final contextMeta = [
-      if (!kindRepeatsCta) ?kindLabel,
+      ?kindLabel,
       if (subtitle != null && subtitle.isNotEmpty) subtitle,
       if (hasImagePreview && (item.previewImageCount ?? 0) > 1)
         l10n.discussionFeedPhotos(item.previewImageCount!),
@@ -236,6 +238,7 @@ class ActivityFeedTile extends ConsumerWidget {
                             FeedActivityKind.discussion ||
                             FeedActivityKind.pantun ||
                             FeedActivityKind.jinye ||
+                            FeedActivityKind.bekesah ||
                             FeedActivityKind.karya => true,
                             _ => false,
                           })
@@ -246,6 +249,12 @@ class ActivityFeedTile extends ConsumerWidget {
                                 fontWeight: FontWeight.w700,
                                 color: theme.colors.primary,
                               ),
+                              hashtagStyle: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: theme.colors.primary,
+                              ),
+                              onHashtagTap: (tag) =>
+                                  context.push('/hashtags/$tag'),
                             )
                           else
                             for (final (text, lemma) in splitQuotedLemma(
@@ -261,7 +270,7 @@ class ActivityFeedTile extends ConsumerWidget {
                               ),
                         ],
                       ),
-                      maxLines: 2,
+                      maxLines: item.kind == FeedActivityKind.tujuman ? 3 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.typography.body.sm.copyWith(
                         height: 1.35,
@@ -282,9 +291,19 @@ class ActivityFeedTile extends ConsumerWidget {
                     width: thumbSize,
                     height: thumbSize,
                     child: CachedNetworkImageWithFallback(
-                      imageUrl: displayImageUrl(previewUrl) ?? previewUrl,
-                      // Grid Tujuman: contain supaya kotak tebakan tidak terpotong.
-                      fit: item.kind == FeedActivityKind.tujuman
+                      // #524: kartu Tujuman 1:1 - URL asli dulu, wsrv/raw sebagai fallback.
+                      imageUrl: item.kind == FeedActivityKind.tujuman ||
+                              item.kind == FeedActivityKind.cardShare
+                          ? previewUrl
+                          : (displayImageUrl(previewUrl) ?? previewUrl),
+                      fallbackUrl: item.kind == FeedActivityKind.tujuman ||
+                              item.kind == FeedActivityKind.cardShare
+                          ? (jsDelivrToRawGithubUrl(previewUrl) ??
+                              displayImageUrl(previewUrl))
+                          : null,
+                      // Kartu share (Tujuman / lemma): contain supaya tidak terpotong.
+                      fit: item.kind == FeedActivityKind.tujuman ||
+                              item.kind == FeedActivityKind.cardShare
                           ? BoxFit.contain
                           : BoxFit.cover,
                       expand: false,
@@ -380,7 +399,7 @@ class ActivityFeedTile extends ConsumerWidget {
                 context.push(dest, extra: item.announcement);
               },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
           child: content,
         ),
       ),
@@ -402,6 +421,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.chat => l10n.feedKindChat,
       FeedActivityKind.pantun => l10n.feedKindPantun,
       FeedActivityKind.jinye => l10n.feedKindJinye,
+      FeedActivityKind.bekesah => l10n.feedKindBekesah,
       FeedActivityKind.wordImage => l10n.feedKindImage,
       FeedActivityKind.wordAudio => l10n.feedKindAudio,
       FeedActivityKind.pronunciation => l10n.feedKindPronunciation,
@@ -448,6 +468,7 @@ class ActivityFeedTile extends ConsumerWidget {
       FeedActivityKind.chat => l10n.feedCtaChat,
       FeedActivityKind.pantun => l10n.feedCtaSeePantun,
       FeedActivityKind.jinye => l10n.feedCtaSeeJinye,
+      FeedActivityKind.bekesah => l10n.feedCtaSeeBekesah,
       FeedActivityKind.wordImage => l10n.feedCtaSeePhoto,
       FeedActivityKind.wordAudio => l10n.feedCtaListen,
       FeedActivityKind.pronunciation => l10n.feedCtaSeePronunciation,
@@ -528,6 +549,8 @@ class ActivityFeedTile extends ConsumerWidget {
         return EntertainmentRouter.pantunDetailPath(target.id);
       case 'jinye':
         return JinyeRouter.detailPath(target.id);
+      case 'bekesah':
+        return BekesahRouter.detailPath(target.id);
       case 'place':
         // #187: target = slug tempat (bukan ULID) - detail publik mobile.
         return ExploreRouter.place.path.replaceFirst(':slug', target.id);

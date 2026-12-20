@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
+import '../../../widgets/simple_list.dart';
 import '../../dev_tool_inspector.dart';
 import '../cache_source_copy.dart';
 import '../data/models/network_request_record.dart';
@@ -51,21 +52,19 @@ class NetworkMonitorPage extends StatelessWidget {
                 return const _EmptyNetworkMonitorState();
               }
 
-              return FTileGroup.builder(
-                count: records.length,
-                tileBuilder: (context, index) {
-                  final record = records[index];
-
-                  return _NetworkRecordTile(
-                    record: record,
-                    onPress: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            NetworkRequestDetailPage(record: record),
-                      ),
+              return ListView.separated(
+                padding: EdgeInsets.zero,
+                itemCount: records.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (context, index) => _NetworkRecordTile(
+                  record: records[index],
+                  onPress: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          NetworkRequestDetailPage(record: records[index]),
                     ),
-                  );
-                },
+                  ),
+                ),
               );
             },
           ),
@@ -75,7 +74,7 @@ class NetworkMonitorPage extends StatelessWidget {
   }
 }
 
-class _NetworkRecordTile extends StatelessWidget with FTileMixin {
+class _NetworkRecordTile extends StatelessWidget {
   const _NetworkRecordTile({required this.record, required this.onPress});
 
   final NetworkRequestRecord record;
@@ -92,17 +91,8 @@ class _NetworkRecordTile extends StatelessWidget with FTileMixin {
     final statusColors = _statusColors(theme, record);
     final cacheSource = record.cacheSource;
 
-    return FTile(
-      title: Text(
-        record.path,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: theme.typography.body.xs.copyWith(
-          fontFamily: 'monospace',
-          fontWeight: FontWeight.w600,
-          height: 1.3,
-        ),
-      ),
+    return SimpleListRow(
+      title: record.path,
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -145,9 +135,13 @@ class _NetworkRecordTile extends StatelessWidget with FTileMixin {
           ],
         ],
       ),
-      details: Text(durationText),
-      suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: onPress,
+      trailing: Text(
+        durationText,
+        style: theme.typography.body.xs.copyWith(
+          color: theme.colors.mutedForeground,
+        ),
+      ),
+      onTap: onPress,
     );
   }
 

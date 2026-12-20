@@ -6,7 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/utils/format_datetime.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/discussion_models.dart';
 import '../../discussion_router.dart';
@@ -217,12 +217,12 @@ class _MineList extends ConsumerWidget {
                   );
                 }
 
-                return TileGroupList<DiscussionItem>(
+                return SimpleList<DiscussionItem>(
                   items: state.items,
                   hasMore: state.hasMore,
                   onLoadMore: () =>
                       ref.read(myDiscussionsProvider.notifier).loadMore(),
-                  tileBuilder: (context, item) => _DiscussionTile(item: item),
+                  builder: (context, item) => _DiscussionTile(item: item),
                 );
               },
             ),
@@ -233,7 +233,7 @@ class _MineList extends ConsumerWidget {
   }
 }
 
-class _DiscussionTile extends StatelessWidget with FTileMixin {
+class _DiscussionTile extends StatelessWidget {
   const _DiscussionTile({required this.item});
 
   final DiscussionItem item;
@@ -248,20 +248,15 @@ class _DiscussionTile extends StatelessWidget with FTileMixin {
               : AppLocalizations.of(
                   context,
                 ).discussionFeedPhotos(item.images.length));
-    return FTile(
-      title: Text(
-        preview,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
+    return SimpleListRow(
+      title: preview,
       subtitle: Text(
         [
           item.statusLabelOf(AppLocalizations.of(context)),
           if (when.isNotEmpty) when,
         ].join(' · '),
       ),
-      suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: () => context.push(
+      onTap: () => context.push(
         DiscussionRouter.detailPath(item.id),
       ),
     );

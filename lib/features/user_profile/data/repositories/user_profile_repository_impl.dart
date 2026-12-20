@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
+
 import '../../domain/entities/public_profile.dart';
 import '../../domain/failures/user_profile_failure.dart';
 import '../../domain/repositories/user_profile_repository.dart';
@@ -45,6 +46,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   getActivity(
     String username, {
     String? kind,
+    String? exploreType,
     int? limit,
     String? cursor,
   }) async {
@@ -52,6 +54,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       final response = await _remoteDatasource.getActivity(
         username,
         kind: kind,
+        exploreType: exploreType,
         limit: limit,
         cursor: cursor,
       );
@@ -97,6 +100,10 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     avatarUrl: dto.avatarUrl,
     activeBorderUrl: dto.activeBorderUrl,
     activeBorderAssetKind: dto.activeBorderAssetKind,
+    isFollowing: dto.isFollowing,
+    followersCount: dto.followersCount,
+    followingCount: dto.followingCount,
+    notifyBekesah: dto.notifyBekesah,
     leveling: dto.leveling == null
         ? null
         : PublicProfileLeveling(

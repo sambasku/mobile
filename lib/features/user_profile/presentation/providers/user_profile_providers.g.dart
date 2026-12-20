@@ -201,7 +201,8 @@ final class PublicActivityByKindProvider
   /// Pagination manual via parameter `cursor` - dipakai di bottom sheet.
   PublicActivityByKindProvider._({
     required PublicActivityByKindFamily super.from,
-    required (String, String, {String? cursor}) super.argument,
+    required (String, String, {String? exploreType, String? cursor})
+    super.argument,
   }) : super(
          retry: null,
          name: r'publicActivityByKindProvider',
@@ -228,11 +229,14 @@ final class PublicActivityByKindProvider
 
   @override
   FutureOr<PublicActivityCategoryState> create(Ref ref) {
-    final argument = this.argument as (String, String, {String? cursor});
+    final argument =
+        this.argument
+            as (String, String, {String? exploreType, String? cursor});
     return publicActivityByKind(
       ref,
       argument.$1,
       argument.$2,
+      exploreType: argument.exploreType,
       cursor: argument.cursor,
     );
   }
@@ -249,7 +253,7 @@ final class PublicActivityByKindProvider
 }
 
 String _$publicActivityByKindHash() =>
-    r'a7887d150784c3bb8795b59c940515b306e29ebf';
+    r'4159d36667f8e1550650d30843bc63af43fec0d6';
 
 /// Provider family per kategori (kind: contribution|comment|verification|vote).
 /// Pagination manual via parameter `cursor` - dipakai di bottom sheet.
@@ -258,7 +262,7 @@ final class PublicActivityByKindFamily extends $Family
     with
         $FunctionalFamilyOverride<
           FutureOr<PublicActivityCategoryState>,
-          (String, String, {String? cursor})
+          (String, String, {String? exploreType, String? cursor})
         > {
   PublicActivityByKindFamily._()
     : super(
@@ -275,9 +279,10 @@ final class PublicActivityByKindFamily extends $Family
   PublicActivityByKindProvider call(
     String username,
     String kind, {
+    String? exploreType,
     String? cursor,
   }) => PublicActivityByKindProvider._(
-    argument: (username, kind, cursor: cursor),
+    argument: (username, kind, exploreType: exploreType, cursor: cursor),
     from: this,
   );
 

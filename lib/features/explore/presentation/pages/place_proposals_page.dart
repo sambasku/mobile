@@ -11,7 +11,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/place_contribution_api.dart';
 
@@ -196,11 +196,11 @@ class _PlaceProposalsPageState extends ConsumerState<PlaceProposalsPage> {
                         ),
                       ],
                     )
-                  : TileGroupList<PlaceProposal>(
+                  : SimpleList<PlaceProposal>(
                       items: _items!,
                       hasMore: false,
                       onLoadMore: () async {},
-                      tileBuilder: (context, item) => _ProposalRow(
+                      builder: (context, item) => _ProposalRow(
                         item: item,
                         onCancel: () => _cancel(item),
                       ),
@@ -264,28 +264,30 @@ class _ProposalRow extends StatelessWidget {
       if (type.isNotEmpty) type,
       _date(item.createdAt),
     ].where((part) => part.isNotEmpty).join(' · ');
-    return FTile(
-      prefix: Icon(
-        FLucideIcons.mapPin,
-        color: pending ? theme.colors.foreground : theme.colors.mutedForeground,
-      ),
-      title: Text(
-        item.name,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: pending
-              ? theme.colors.foreground
-              : theme.colors.mutedForeground,
-          fontWeight: pending ? FontWeight.w600 : FontWeight.w400,
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            FLucideIcons.mapPin,
+            size: 20,
+            color: pending
+                ? theme.colors.foreground
+                : theme.colors.mutedForeground,
+          ),
         ),
       ),
+      title: item.name,
       subtitle: Text(
         item.rejectReason == null
             ? meta
             : '$meta\n${l10n.placeProposalsRejectReason(item.rejectReason!)}',
       ),
-      suffix: Row(
+      trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           FBadge(

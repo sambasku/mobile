@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -15,22 +16,32 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/use_scroll_collapse.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/notification_header_action.dart';
+import '../../../../core/widgets/search_header_action.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../core/widgets/theme_toggle_header_action.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
 import '../../../activity/domain/entities/feed_activity_item.dart';
-import '../../../activity/data/activity_feed_repository.dart' show FeedCategory;
+import '../../../activity/domain/home_feed_chip.dart';
 import '../../../activity/presentation/providers/activity_feed_providers.dart';
 import '../../../activity/presentation/activity_labels.dart';
 import '../../../activity/presentation/providers/announcement_detail_provider.dart';
+import '../../../activity/presentation/providers/home_hashtag_trending_provider.dart';
+import '../../../activity/presentation/widgets/activity_feed_list_divider.dart';
 import '../../../activity/presentation/widgets/activity_feed_tile.dart';
 import '../../../activity/presentation/widgets/pinned_home_banner.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../bekesah/bekesah_router.dart';
+import '../../../bekesah/domain/bekesah_models.dart';
+import '../../../bekesah/presentation/providers/bekesah_feed_provider.dart';
+import '../../../bekesah/presentation/widgets/bekesah_card.dart';
 import '../../../hot_topics/presentation/providers/hot_topics_providers.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../hot_topics/presentation/widgets/hot_topics_card.dart';
 import '../../../chat/presentation/providers/chat_unread_provider.dart';
 import '../../../jinye/data/jinye_providers.dart';
 import '../../../jinye/presentation/widgets/jinye_circle_strip.dart';
+import '../../../search_hub/domain/search_hub_models.dart';
+import '../../../search_hub/presentation/search_hub_navigation.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
     show ProfileActivityChipsHeader;
 import '../providers/word_of_day_providers.dart';
@@ -57,10 +68,12 @@ class HomeSearchPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // #193: kategori chips dipisah dari state feed. `useState` milik halaman
-    // (bukan provider) - pindah tab tidak butuh hidup lintas halaman.
-    final selectedCategory = useState(FeedCategory.all);
-    final state = ref.watch(activityFeedProvider(selectedCategory.value));
+    // Chip: Semua / Rekomendasi / Trending / Bekesah / Pengumuman.
+    final selectedChip = useState(HomeFeedChip.all);
+    final activityCategory = selectedChip.value.activityCategory;
+    final state = activityCategory == null
+        ? const ActivityFeedState()
+        : ref.watch(activityFeedProvider(activityCategory));
     final scroll = useScrollController();
 
     // Animation, bukan double: halaman tidak rebuild tiap frame scroll.
@@ -93,7 +106,15 @@ class HomeSearchPage extends HookConsumerWidget {
       // (data lama tetap tampil selagi reload, tanpa skeleton berkedip).
       ref.invalidate(pinnedAnnouncementsProvider);
       ref.invalidate(hotTopicsProvider);
-      ref.read(activityFeedProvider(selectedCategory.value).notifier).load();
+      final chip = selectedChip.value;
+      final cat = chip.activityCategory;
+      if (cat != null) {
+        ref.read(activityFeedProvider(cat).notifier).load();
+      } else if (chip.isHashtagPanel) {
+        unawaited(ref.read(homeHashtagTrendingProvider.notifier).reload());
+      } else if (chip.isBekesahPanel) {
+        ref.invalidate(bekesahFeedProvider);
+      }
       // Badge Diskusi (#360): sinkron pesan yang masuk saat di background.
       unawaited(ref.read(chatUnreadProvider.notifier).refresh());
     });
@@ -101,28 +122,34 @@ class HomeSearchPage extends HookConsumerWidget {
     useEffect(() {
       void listener() {
         if (!scroll.hasClients) return;
-        if (scroll.position.maxScrollExtent - scroll.position.pixels < 200) {
-          ref
-              .read(activityFeedProvider(selectedCategory.value).notifier)
-              .loadMore();
+        if (scroll.position.maxScrollExtent - scroll.position.pixels >= 200) {
+          return;
+        }
+        final chip = selectedChip.value;
+        final cat = chip.activityCategory;
+        if (cat != null) {
+          ref.read(activityFeedProvider(cat).notifier).loadMore();
+        } else if (chip.isBekesahPanel) {
+          unawaited(ref.read(bekesahFeedProvider.notifier).loadMore());
         }
       }
 
       scroll.addListener(listener);
       return () => scroll.removeListener(listener);
-    }, [scroll, selectedCategory.value]);
+    }, [scroll, selectedChip.value]);
 
     final landscape = isLandscapeOf(context);
     final content = Column(
       children: [
         // Landscape: wordmark + tema + lonceng ada di header sidebar shell.
         if (!landscape)
-          const Padding(
-            padding: _hPad,
-            child: FHeader(
-              title: BrandWordmark(),
-              suffixes: [ThemeToggleHeaderAction(), NotificationHeaderAction()],
-            ),
+          const FHeader(
+            title: BrandWordmark(),
+            suffixes: [
+              ThemeToggleHeaderAction(),
+              SearchHeaderAction(),
+              NotificationHeaderAction(),
+            ],
           ),
         // Landscape: tile aksi pindah ke rail vertikal di kiri konten.
         if (!landscape)
@@ -165,19 +192,33 @@ class HomeSearchPage extends HookConsumerWidget {
             scroll,
             dayId: dayId,
             feedReady: feedReady,
-            category: selectedCategory.value,
-            onCategoryChanged: (next) {
-              if (next == selectedCategory.value) return;
-              // Feedback taktil: ganti filter terasa instan di jari.
+            chip: selectedChip.value,
+            onChipChanged: (next) {
+              if (next == selectedChip.value) return;
               HapticFeedback.selectionClick();
-              // Lazy: chip kategori hanya fetch saat PERTAMA di-tap.
-              // Kategori yang sudah pernah dimuat = nol request.
-              ref.read(activityFeedProvider(next).notifier).ensureLoaded();
+              final cat = next.activityCategory;
+              if (cat != null) {
+                // Lazy: activity chip fetch saat pertama di-tap.
+                ref.read(activityFeedProvider(cat).notifier).ensureLoaded();
+              } else if (next.isHashtagPanel) {
+                final trending = ref.read(homeHashtagTrendingProvider);
+                if (!trending.hasValue || trending.hasError) {
+                  unawaited(
+                    ref.read(homeHashtagTrendingProvider.notifier).reload(),
+                  );
+                }
+              } else if (next.isBekesahPanel) {
+                final feed = ref.read(bekesahFeedProvider);
+                if (!feed.hasValue || feed.hasError) {
+                  ref.invalidate(bekesahFeedProvider);
+                }
+                unawaited(AnalyticsService.instance.logBekesahOpen());
+              }
               AnalyticsService.instance.log(
                 AnalyticsEvents.feedFilter,
-                params: {'category': next.wire},
+                params: {'category': next.analyticsKey},
               );
-              selectedCategory.value = next;
+              selectedChip.value = next;
             },
           ),
         ),
@@ -200,35 +241,27 @@ class HomeSearchPage extends HookConsumerWidget {
     ScrollController scroll, {
     required String? dayId,
     required bool feedReady,
-    required FeedCategory category,
-    required ValueChanged<FeedCategory> onCategoryChanged,
+    required HomeFeedChip chip,
+    required ValueChanged<HomeFeedChip> onChipChanged,
   }) {
-    // #193: chip kategori SELALU dirender (bukan diganti skeleton). Dulu
-    // kategori yang belum pernah dimuat mengganti seluruh scroll view dengan
-    // skeleton yang chipnya hard-code "Semua" + disabled -> saat user pilih
-    // chip lain, pilihan terlihat "balik ke Semua" dan chips tak bisa
-    // di-tap (persis seperti error). Kini hanya BODY yang skeleton.
-    final items = feedReady
+    // Chip selalu dirender; body = activity / hashtag / bekesah panel.
+    final isHashtag = chip.isHashtagPanel;
+    final isBekesah = chip.isBekesahPanel;
+    final isCustomPanel = isHashtag || isBekesah;
+    final items = !isCustomPanel && feedReady
         ? [
             for (final item in state.items)
               if (!_isWordOfDayDuplicate(item, dayId)) item,
           ]
         : const <FeedActivityItem>[];
 
-    final hasError = state.errorMessage != null;
-    final showPlaceholder =
-        !feedReady || (items.isEmpty && state.errorMessage == null);
-    // Feed = CustomScrollView (bukan ListView) supaya baris chip kategori
-    // bisa PIN di bawah app bar saat scroll (lihat PinnedHeaderSliver).
-    final bodyCount = showPlaceholder
-        ? 1
-        : items.length + (state.isLoadingMore ? 1 : 0);
+    final hasError = !isCustomPanel && state.errorMessage != null;
+    final bodyCount = items.length + (state.isLoadingMore ? 1 : 0);
 
-    // #201: Stack + tombol kembali ke atas (muncul setelah scroll).
     return ScrollWithBackToTop(
       controller: scroll,
       child: RefreshIndicator(
-        onRefresh: () => _refresh(ref, category),
+        onRefresh: () => _refresh(ref, chip),
         child: CustomScrollView(
           controller: scroll,
           physics: const AlwaysScrollableScrollPhysics(),
@@ -238,9 +271,7 @@ class HomeSearchPage extends HookConsumerWidget {
             ),
             const SliverToBoxAdapter(child: PinnedHomeBanner()),
             const SliverToBoxAdapter(child: HotTopicsCard()),
-            // Circle tepat di atas heading Aktivitas terbaru (#399).
             const SliverToBoxAdapter(child: JinyeCircleStrip()),
-            // Judul + chip satu blok latar (sama profil publik #193).
             SliverPersistentHeader(
               pinned: true,
               delegate: ProfileActivityChipsHeader(
@@ -251,56 +282,228 @@ class HomeSearchPage extends HookConsumerWidget {
                     color: context.theme.colors.foreground,
                   ),
                 ),
-                child: _FeedCategoryChips(
-                  selected: category,
-                  onChanged: onCategoryChanged,
+                child: _HomeFeedChips(
+                  selected: chip,
+                  onChanged: onChipChanged,
                 ),
               ),
             ),
-            if (hasError)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                  child: FAlert(
-                    variant: FAlertVariant.destructive,
-                    title: Text(state.errorMessage!),
+            if (isHashtag)
+              ..._hashtagTrendingSlivers(context, ref)
+            else if (isBekesah)
+              ..._bekesahFeedSlivers(context, ref)
+            else ...[
+              if (hasError)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    child: FAlert(
+                      variant: FAlertVariant.destructive,
+                      title: Text(state.errorMessage!),
+                    ),
                   ),
                 ),
-              ),
-            if (!feedReady || !state.hasLoaded)
-              const SliverToBoxAdapter(child: _FeedListSkeleton())
-            else if (items.isEmpty && state.errorMessage == null)
-              const SliverToBoxAdapter(child: _EmptyFeed())
-            else
-              SliverList.builder(
-                itemCount: bodyCount,
-                itemBuilder: (context, bodyIndex) {
-                  if (bodyIndex >= items.length) {
-                    return const Padding(
-                      padding: EdgeInsets.only(top: 12, bottom: 8),
-                      child: Center(child: FCircularProgress()),
+              if (!feedReady || !state.hasLoaded)
+                const SliverToBoxAdapter(child: _FeedListSkeleton())
+              else if (items.isEmpty && state.errorMessage == null)
+                const SliverToBoxAdapter(child: _EmptyFeed())
+              else
+                SliverList.builder(
+                  itemCount: bodyCount,
+                  itemBuilder: (context, bodyIndex) {
+                    if (bodyIndex >= items.length) {
+                      return const Padding(
+                        padding: EdgeInsets.only(top: 12, bottom: 8),
+                        child: Center(child: FCircularProgress()),
+                      );
+                    }
+                    return Padding(
+                      padding: _hPad,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ActivityFeedTile(item: items[bodyIndex]),
+                          if (bodyIndex != items.length - 1)
+                            const ActivityFeedListDivider(),
+                        ],
+                      ),
                     );
-                  }
-                  return Padding(
-                    padding: _hPad,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ActivityFeedTile(item: items[bodyIndex]),
-                        if (bodyIndex != items.length - 1)
-                          Divider(
-                            height: 1,
-                            color: context.theme.colors.border,
-                          ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                  },
+                ),
+            ],
             const SliverToBoxAdapter(child: SizedBox(height: 16)),
           ],
         ),
       ),
+    );
+  }
+
+  List<Widget> _bekesahFeedSlivers(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final auth = ref.watch(authStatusProvider).value;
+    if (auth?.isAuth != true) {
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 24, 12, 24),
+            child: Column(
+              children: [
+                Text(
+                  l10n.bekesahLoginRequired,
+                  textAlign: TextAlign.center,
+                  style: context.theme.typography.body.md.copyWith(
+                    color: context.theme.colors.mutedForeground,
+                  ),
+                ),
+                const Gap(12),
+                FButton(
+                  onPress: () => context.push('/login'),
+                  child: Text(l10n.commonLoginRequiredShort),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ];
+    }
+
+    final async = ref.watch(bekesahFeedProvider);
+    return async.when(
+      skipLoadingOnReload: true,
+      skipLoadingOnRefresh: true,
+      loading: () => [const SliverToBoxAdapter(child: _FeedListSkeleton())],
+      error: (error, _) => [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Column(
+              children: [
+                FAlert(
+                  variant: FAlertVariant.destructive,
+                  title: Text(
+                    error is BekesahFailure
+                        ? error.message
+                        : l10n.bekesahLoadFailed,
+                  ),
+                ),
+                const Gap(8),
+                FButton(
+                  onPress: () => ref.invalidate(bekesahFeedProvider),
+                  child: Text(l10n.bekesahRetry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+      data: (feed) {
+        if (feed.items.isEmpty) {
+          return [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 48),
+                child: Text(
+                  l10n.bekesahEmptyFollowing,
+                  textAlign: TextAlign.center,
+                  style: context.theme.typography.body.md.copyWith(
+                    color: context.theme.colors.mutedForeground,
+                  ),
+                ),
+              ),
+            ),
+          ];
+        }
+        final count = feed.items.length + (feed.isLoadingMore ? 1 : 0);
+        return [
+          SliverList.builder(
+            itemCount: count,
+            itemBuilder: (context, index) {
+              if (index >= feed.items.length) {
+                return const Padding(
+                  padding: EdgeInsets.only(top: 12, bottom: 8),
+                  child: Center(child: FCircularProgress()),
+                );
+              }
+              final card = feed.items[index];
+              final last = index >= feed.items.length - 1;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BekesahCardTile(
+                    card: card,
+                    onTap: () => context.push(BekesahRouter.detailPath(card.id)),
+                  ),
+                  if (!last)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: ActivityFeedListDivider(),
+                    ),
+                ],
+              );
+            },
+          ),
+        ];
+      },
+    );
+  }
+
+  List<Widget> _hashtagTrendingSlivers(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final async = ref.watch(homeHashtagTrendingProvider);
+    return async.when(
+      loading: () => [const SliverToBoxAdapter(child: _FeedListSkeleton())],
+      error: (_, _) => [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Column(
+              children: [
+                FAlert(
+                  variant: FAlertVariant.destructive,
+                  title: Text(l10n.feedHashtagTrendingError),
+                ),
+                const Gap(8),
+                FButton(
+                  onPress: () =>
+                      ref.read(homeHashtagTrendingProvider.notifier).reload(),
+                  child: Text(l10n.commonRetry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+      data: (tags) {
+        if (tags.isEmpty) {
+          return [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 48),
+                child: Text(
+                  l10n.searchHubEmptyTrending,
+                  textAlign: TextAlign.center,
+                  style: context.theme.typography.body.md.copyWith(
+                    color: context.theme.colors.mutedForeground,
+                  ),
+                ),
+              ),
+            ),
+          ];
+        }
+        return [
+          SliverList.separated(
+            itemCount: tags.length,
+            separatorBuilder: (_, _) => const Padding(
+              padding: _hPad,
+              child: ActivityFeedListDivider(),
+            ),
+            itemBuilder: (context, i) => Padding(
+              padding: _hPad,
+              child: _HomeTrendingHashtagTile(item: tags[i]),
+            ),
+          ),
+        ];
+      },
     );
   }
 
@@ -310,7 +513,7 @@ class HomeSearchPage extends HookConsumerWidget {
     return item.target?.type == 'word' && item.target?.id == dayId;
   }
 
-  Future<void> _refresh(WidgetRef ref, FeedCategory category) async {
+  Future<void> _refresh(WidgetRef ref, HomeFeedChip chip) async {
     final store = ref.read(responseCacheStoreProvider);
     await store.delete(
       buildCacheKey(method: 'GET', path: '/api/v1/words/today'),
@@ -324,60 +527,129 @@ class HomeSearchPage extends HookConsumerWidget {
     ref.invalidate(pinnedAnnouncementsProvider);
     ref.invalidate(hotTopicsProvider);
     ref.invalidate(jinyeCirclesProvider);
+    final cat = chip.activityCategory;
+    Future<void> panelRefresh() async {
+      if (cat != null) {
+        await ref
+            .read(activityFeedProvider(cat).notifier)
+            .load(forceRefresh: true);
+      } else if (chip.isHashtagPanel) {
+        await ref.read(homeHashtagTrendingProvider.notifier).reload();
+      } else if (chip.isBekesahPanel) {
+        ref.invalidate(bekesahFeedProvider);
+        try {
+          await ref.read(bekesahFeedProvider.future);
+        } catch (_) {
+          // Error tampil di panel.
+        }
+      }
+    }
+
     await Future.wait([
-      ref
-          .read(activityFeedProvider(category).notifier)
-          .load(forceRefresh: true),
+      panelRefresh(),
       ref.read(wordOfDayProvider.future),
       ref.read(hotTopicsProvider.future),
     ]);
   }
 }
 
-/// #193: chips kategori feed beranda. Full-bleed (tanpa _hPad) + scroll
-/// horizontal: chip terakhir tidak terpotong gutter, tepi kiri rata layar.
-class _FeedCategoryChips extends StatelessWidget {
-  const _FeedCategoryChips({required this.selected, this.onChanged});
+/// Chip strip beranda: Semua / Rekomendasi / Trending / Bekesah / Pengumuman.
+class _HomeFeedChips extends StatelessWidget {
+  const _HomeFeedChips({required this.selected, this.onChanged});
 
-  final FeedCategory selected;
+  final HomeFeedChip selected;
+  final ValueChanged<HomeFeedChip>? onChanged;
 
-  /// Null = mode statis (dipakai skeleton: render tanpa aksi).
-  final ValueChanged<FeedCategory>? onChanged;
-
-  /// Tinggi baris chip (dipakai delegate pinned).
   static const double height = 32;
 
   @override
   Widget build(BuildContext context) {
+    final chips = HomeFeedChip.homeStrip;
     return SizedBox(
       height: height,
       child: ListView.separated(
-        // Key khusus test: ada ListView lain di halaman (feed vertical).
         key: const ValueKey('feed_category_chips'),
         scrollDirection: Axis.horizontal,
-        // padding asimetris: kiri/kanan 12 sejajar gutter konten, tapi chip
-        // bisa scroll melewati gutter (clamping ScrollView, bukan viewport
-        // terpotong).
         padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
-        itemCount: FeedCategory.values.length,
-        separatorBuilder: (_, _) => const Gap(6),
+        itemCount: chips.length,
+        // 5 chip: Gap 6 + padding FBadge terasa longgar; rapatkan ke 4.
+        separatorBuilder: (_, _) => const Gap(4),
         itemBuilder: (context, i) {
-          final category = FeedCategory.values[i];
-          final isSelected = category == selected;
-          // Pill rounded sama chip label Seksual ([FBadge]), bukan FButton.
+          final chip = chips[i];
+          final isSelected = chip == selected;
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: onChanged == null ? null : () => onChanged!(category),
+            onTap: onChanged == null ? null : () => onChanged!(chip),
             child: FBadge(
               variant: isSelected
                   ? FBadgeVariant.primary
                   : FBadgeVariant.secondary,
               child: Text(
-                feedCategoryLabel(AppLocalizations.of(context), category),
+                homeFeedChipLabel(AppLocalizations.of(context), chip),
               ),
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _HomeTrendingHashtagTile extends StatelessWidget {
+  const _HomeTrendingHashtagTile({required this.item});
+
+  final TrendingHashtag item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        unawaited(
+          AnalyticsService.instance.logHashtagTrendingTap(tag: item.tag),
+        );
+        openTrendingHashtag(context, item.tag);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Icon(
+              FLucideIcons.hash,
+              size: 16,
+              color: theme.colors.mutedForeground,
+            ),
+            const Gap(8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '#${item.tag}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.typography.body.md.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (item.recentAuthors > 0) ...[
+                    const Gap(2),
+                    Text(
+                      l10n.searchHubTrendingAuthors(item.recentAuthors),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.sm.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -453,8 +725,7 @@ class _FeedListSkeleton extends StatelessWidget {
               children: [
                 for (var i = 0; i < 4; i++) ...[
                   ActivityFeedTile(item: placeholder),
-                  if (i != 3)
-                    Divider(height: 1, color: context.theme.colors.border),
+                  if (i != 3) const ActivityFeedListDivider(),
                 ],
               ],
             ),

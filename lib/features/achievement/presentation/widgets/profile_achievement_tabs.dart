@@ -15,6 +15,124 @@ import 'achievement_tile.dart';
 import 'profile_achievement_badge_strip.dart';
 import '../../../../l10n/app_localizations.dart';
 
+/// Daftar lencana untuk sheet (sendiri = owned+locked, orang lain = badge).
+List<Achievement> profileAchievementSheetItems({
+  String? username,
+  required List<Achievement> items,
+}) {
+  if (username != null) {
+    final badges = items.where((e) => e.isBadge).toList(growable: false);
+    badges.sort((a, b) {
+      final at = a.awardedAt?.millisecondsSinceEpoch ?? 0;
+      final bt = b.awardedAt?.millisecondsSinceEpoch ?? 0;
+      return bt.compareTo(at);
+    });
+    return badges;
+  }
+  final owned = items.where((e) => e.isOwned).toList(growable: false);
+  final locked = items.where((e) => !e.isOwned).toList(growable: false);
+  return [...owned, ...locked];
+}
+
+void openProfileAchievementDetail(
+  BuildContext context,
+  WidgetRef ref, {
+  String? username,
+  required Achievement item,
+}) {
+  final isSelf = username == null;
+  final auth = isSelf ? ref.read(authStatusProvider).value : null;
+  showAchievementDetailSheet(
+    context,
+    item: item,
+    enableShare: isSelf && item.isOwned,
+    username: auth?.username?.trim() ?? '',
+    avatarUrl: auth?.avatarUrl,
+  );
+}
+
+Future<void> showProfileAchievementListSheet(
+  BuildContext context,
+  WidgetRef ref, {
+  String? username,
+  required List<Achievement> items,
+}) async {
+  AnalyticsService.instance.logAchievementsView(tab: 'all');
+  final list = profileAchievementSheetItems(
+    username: username,
+    items: items,
+  );
+  final l10n = AppLocalizations.of(context);
+  final sheetTitle = username == null
+      ? l10n.achievementTitle
+      : l10n.profileAchievementBadgesSection;
+  await showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    enableDrag: true,
+    backgroundColor: context.theme.colors.background,
+    builder: (sheetContext) {
+      final theme = sheetContext.theme;
+      return DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.55,
+        minChildSize: 0.35,
+        maxChildSize: 0.9,
+        builder: (context, scrollController) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: theme.colors.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    child: const SizedBox(width: 36, height: 4),
+                  ),
+                ),
+                const Gap(12),
+                Text(
+                  sheetTitle,
+                  style: theme.typography.body.md.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Gap(8),
+                Expanded(
+                  child: ListView(
+                    controller: scrollController,
+                    children: [
+                      FTileGroup(
+                        children: [
+                          for (final item in list)
+                            AchievementTile(
+                              item: item,
+                              onTap: () => openProfileAchievementDetail(
+                                sheetContext,
+                                ref,
+                                username: username,
+                                item: item,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
 /// Strip lencana di profil: judul + satu baris ikon + chevron.
 class ProfileAchievementTabs extends ConsumerWidget {
   const ProfileAchievementTabs({
@@ -27,113 +145,16 @@ class ProfileAchievementTabs extends ConsumerWidget {
   final String? username;
   final bool showTitle;
 
-  void _openDetail(BuildContext context, WidgetRef ref, Achievement item) {
-    final isSelf = username == null;
-    final auth = isSelf ? ref.read(authStatusProvider).value : null;
-    showAchievementDetailSheet(
-      context,
-      item: item,
-      enableShare: isSelf && item.isOwned,
-      username: auth?.username?.trim() ?? '',
-      avatarUrl: auth?.avatarUrl,
-    );
-  }
-
-  /// Profil sendiri: semua baris `/me/achievements` (owned + locked). Orang lain:
-  /// seluruh badge dari `GET /users/:username/achievements` (sudah owned di wire).
-  List<Achievement> _sheetAchievements(List<Achievement> items) {
-    if (username != null) {
-      final badges = items.where((e) => e.isBadge).toList(growable: false);
-      badges.sort((a, b) {
-        final at = a.awardedAt?.millisecondsSinceEpoch ?? 0;
-        final bt = b.awardedAt?.millisecondsSinceEpoch ?? 0;
-        return bt.compareTo(at);
-      });
-      return badges;
-    }
-    final owned = items.where((e) => e.isOwned).toList(growable: false);
-    final locked = items.where((e) => !e.isOwned).toList(growable: false);
-    return [...owned, ...locked];
-  }
-
   void _openBadgeList(
     BuildContext context,
     WidgetRef ref,
     List<Achievement> items,
   ) {
-    AnalyticsService.instance.logAchievementsView(tab: 'all');
-    _showAchievementListSheet(context, ref, _sheetAchievements(items));
-  }
-
-  void _showAchievementListSheet(
-    BuildContext context,
-    WidgetRef ref,
-    List<Achievement> list,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final sheetTitle = username == null
-        ? l10n.achievementTitle
-        : l10n.profileAchievementBadgesSection;
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      enableDrag: true,
-      backgroundColor: context.theme.colors.background,
-      builder: (sheetContext) {
-        final theme = sheetContext.theme;
-        return DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.55,
-          minChildSize: 0.35,
-          maxChildSize: 0.9,
-          builder: (context, scrollController) {
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: theme.colors.border,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                      child: const SizedBox(width: 36, height: 4),
-                    ),
-                  ),
-                  const Gap(12),
-                  Text(
-                    sheetTitle,
-                    style: theme.typography.body.md.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Gap(8),
-                  Expanded(
-                    child: ListView(
-                      controller: scrollController,
-                      children: [
-                        FTileGroup(
-                          children: [
-                            for (final item in list)
-                              AchievementTile(
-                                item: item,
-                                onTap: () =>
-                                    _openDetail(sheetContext, ref, item),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
+    showProfileAchievementListSheet(
+      context,
+      ref,
+      username: username,
+      items: items,
     );
   }
 

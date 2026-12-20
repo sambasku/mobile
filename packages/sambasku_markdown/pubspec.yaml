@@ -2,7 +2,7 @@ name: sambasku_markdown
 description: >-
   Shared Forui-styled Markdown editor, toolbar, visual table/link/image sheets,
   GFM renderer, and form field trigger for SambasKu mobile.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:

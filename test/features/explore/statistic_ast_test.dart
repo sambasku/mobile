@@ -304,4 +304,17 @@ void main() {
     expect(y2024['Laki-laki'], 100);
     expect(y2024['Perempuan'], 90);
   });
+
+  test('effectiveStatisticOutputKind: payload markdown bila DB chart', () {
+    final kind = effectiveStatisticOutputKind(
+      outputKind: 'chart',
+      ast: {
+        'encoding': {
+          'y': {'field': '_', 'type': 'string', 'label': '-'},
+        },
+        'payload': {'markdown': '# Judul'},
+      },
+    );
+    expect(kind, 'markdown');
+  });
 }

@@ -12,6 +12,8 @@ void main() {
     WidgetTester tester, {
     required List<TujumanGuess> guesses,
     int letterCount = 4,
+    String displayName = 'Arsa',
+    String copy = 'Menyelesaikan Tujuman harian dalam 1 tebakan',
   }) {
     return tester.pumpWidget(
       FTheme(
@@ -27,6 +29,8 @@ void main() {
             body: TujumanShareGrid(
               letterCount: letterCount,
               guesses: guesses,
+              displayName: displayName,
+              copy: copy,
             ),
           ),
         ),
@@ -60,13 +64,12 @@ void main() {
     );
 
     expect(find.byType(TujumanTileRow), findsNWidgets(2));
-    // BUKU + KATA → huruf yang pasti muncul.
     expect(find.text('B'), findsOneWidget);
     expect(find.text('T'), findsOneWidget);
-    expect(find.text('U'), findsNWidgets(2)); // B-U-K-U
+    expect(find.text('U'), findsNWidgets(2));
   });
 
-  testWidgets('#488: ukuran gambar = grid saja, tanpa padding luar', (tester) async {
+  testWidgets('#524: kartu 1:1 + header + footer brand', (tester) async {
     await pumpGrid(
       tester,
       guesses: const [
@@ -80,14 +83,38 @@ void main() {
           ],
         ),
       ],
+      displayName: 'Arsa Irfandi',
+      copy: 'Menyelesaikan Tujuman harian dalam 1 tebakan',
     );
-    final grid = tester.getSize(find.byType(TujumanShareGrid));
-    final row = tester.getSize(find.byType(TujumanTileRow));
-    expect(grid.height, row.height);
+    final size = tester.getSize(find.byType(TujumanShareGrid));
+    expect(size.width, TujumanShareGrid.logicalSize);
+    expect(size.height, TujumanShareGrid.logicalSize);
+    expect(find.text('Arsa Irfandi'), findsOneWidget);
+    expect(
+      find.text('Menyelesaikan Tujuman harian dalam 1 tebakan'),
+      findsOneWidget,
+    );
+    expect(find.text('Tujuman'), findsOneWidget);
+    expect(find.byType(Image), findsWidgets);
   });
 
-  testWidgets('kosong tebakan = tanpa baris', (tester) async {
+  testWidgets('kosong tebakan = tanpa baris tile', (tester) async {
     await pumpGrid(tester, guesses: const []);
     expect(find.byType(TujumanTileRow), findsNothing);
+  });
+
+  test('tileSizeFor 8x6 muat di area kartu', () {
+    // Area grid kasar: lebar 484, tinggi ~280 setelah header/copy/footer.
+    final size = TujumanShareGrid.tileSizeFor(
+      letterCount: 8,
+      rows: 6,
+      maxWidth: 484,
+      maxHeight: 280,
+    );
+    expect(size, greaterThanOrEqualTo(TujumanShareGrid.tileMin));
+    expect(size, lessThanOrEqualTo(TujumanShareGrid.tileMax));
+    // 8*size + 7*4 <= 484; 6*size + 5*4 <= 280
+    expect(8 * size + 7 * 4, lessThanOrEqualTo(484));
+    expect(6 * size + 5 * 4, lessThanOrEqualTo(280));
   });
 }

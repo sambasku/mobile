@@ -4,7 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../domain/oss_direct_packages.dart';
 import '../../domain/oss_license.dart';
 
@@ -12,8 +12,7 @@ import '../../domain/oss_license.dart';
 ///
 /// Nama diambil langsung dari pubspec (sync). Teks lisensi baru diload
 /// saat detail dibuka, supaya daftar tidak menunggu LicenseRegistry.
-/// List memakai [TileGroupList] seperti inbox notifikasi (kartu + divider
-/// Forui seragam).
+/// List memakai [SimpleList] seperti inbox notifikasi (divider antar baris).
 class OssLicensesPage extends StatefulWidget {
   const OssLicensesPage({super.key, this.packageNames});
 
@@ -54,18 +53,18 @@ class _OssLicensesPageState extends State<OssLicensesPage> {
       ),
       child: _names.isEmpty
           ? Center(child: Text(l10n.aboutOssEmpty, textAlign: TextAlign.center))
-          : TileGroupList<String>(
+          : SimpleList<String>(
               items: _names,
               hasMore: false,
               onLoadMore: () async {},
-              tileBuilder: (context, name) => _OssPackageTile(name: name),
+              builder: (context, name) => _OssPackageRow(name: name),
             ),
     );
   }
 }
 
-class _OssPackageTile extends StatelessWidget with FTileMixin {
-  const _OssPackageTile({required this.name});
+class _OssPackageRow extends StatelessWidget {
+  const _OssPackageRow({required this.name});
 
   final String name;
 
@@ -82,12 +81,25 @@ class _OssPackageTile extends StatelessWidget with FTileMixin {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return FTile(
-      prefix: const Icon(FLucideIcons.bookOpen),
-      title: Text(name),
+    final theme = context.theme;
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            FLucideIcons.bookOpen,
+            size: 20,
+            color: theme.colors.mutedForeground,
+          ),
+        ),
+      ),
+      title: name,
       subtitle: Text(l10n.aboutOssUnknown),
-      suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: () => _open(context),
+      onTap: () => _open(context),
     );
   }
 }

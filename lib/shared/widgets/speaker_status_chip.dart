@@ -6,9 +6,14 @@ import '../../l10n/app_localizations.dart';
 
 /// Chip kecil di header profil: Penutur Sambas / Belajar Sambas.
 class SpeakerStatusChip extends StatelessWidget {
-  const SpeakerStatusChip({super.key, required this.status});
+  const SpeakerStatusChip({
+    super.key,
+    required this.status,
+    this.compact = false,
+  });
 
   final SpeakerStatus status;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -19,16 +24,22 @@ class SpeakerStatusChip extends StatelessWidget {
       SpeakerStatus.learner => l10n.profileSpeakerLearner,
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: compact
+          ? const EdgeInsets.symmetric(horizontal: 6, vertical: 2)
+          : const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: theme.colors.secondary,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(compact ? 6 : 8),
       ),
       child: Text(
         label,
-        style: theme.typography.body.sm.copyWith(
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: (compact ? theme.typography.body.xs2 : theme.typography.body.sm)
+            .copyWith(
           color: theme.colors.secondaryForeground,
           fontWeight: FontWeight.w600,
+          height: 1.15,
         ),
       ),
     );

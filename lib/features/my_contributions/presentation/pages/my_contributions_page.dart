@@ -8,7 +8,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/my_submission.dart';
 import '../../domain/failures/my_contribution_failure.dart';
@@ -19,7 +19,7 @@ import '../widgets/submission_status_icon.dart';
 
 /// Daftar usulan milik user login - GET /api/v1/contributions/my.
 ///
-/// List pakai TileGroupList: autoload saat scroll mendekati ekor,
+/// List pakai SimpleList: autoload saat scroll mendekati ekor,
 /// tanpa tombol "Muat lagi".
 class MyContributionsPage extends ConsumerWidget {
   const MyContributionsPage({super.key});
@@ -183,18 +183,18 @@ class _ContributionsList extends ConsumerWidget {
 
     return RefreshIndicator(
       onRefresh: () => _refresh(ref),
-      child: TileGroupList<MySubmission>(
+      child: SimpleList<MySubmission>(
         items: state.items,
         hasMore: state.hasMore,
         onLoadMore: () =>
             ref.read(myContributionsListControllerProvider.notifier).loadMore(),
-        tileBuilder: (context, item) => _SubmissionTile(item: item),
+        builder: (context, item) => _SubmissionTile(item: item),
       ),
     );
   }
 }
 
-class _SubmissionTile extends StatelessWidget with FTileMixin {
+class _SubmissionTile extends StatelessWidget {
   const _SubmissionTile({required this.item});
 
   final MySubmission item;
@@ -224,12 +224,11 @@ class _SubmissionTile extends StatelessWidget with FTileMixin {
       if (short.isNotEmpty) subtitleSpans.add(TextSpan(text: ' · $short'));
     }
 
-    return FTile(
-      title: Text(mySubmissionTitle(l10n, item)),
+    return SimpleListRow(
+      leading: SubmissionStatusIcon(status: item.status),
+      title: mySubmissionTitle(l10n, item),
       subtitle: Text.rich(TextSpan(children: subtitleSpans)),
-      prefix: SubmissionStatusIcon(status: item.status),
-      suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: () => context.push(
+      onTap: () => context.push(
         MyContributionsRouter.detailPath(kind: item.kind, id: item.id),
       ),
     );

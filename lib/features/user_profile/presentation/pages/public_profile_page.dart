@@ -14,13 +14,13 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/cache/cache_providers.dart';
+import '../../../../core/models/speaker_status.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/utils/format_datetime.dart';
-import '../../../../core/widgets/image_preview.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/report/content_report_api.dart';
 import '../../../../shared/report/content_report_sheet.dart';
+import '../../../../shared/report/content_report_api.dart';
 import '../../../../shared/report/user_block_sheet.dart';
 import '../../../../shared/utils/image_sheet_drawer.dart';
 import '../../../../shared/utils/photo_pick_constants.dart';
@@ -28,12 +28,10 @@ import '../../../../shared/widgets/back_to_top_button.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/profile_identity_header.dart';
-import '../../../../shared/widgets/profile_leveling_chip.dart';
-import '../../../../shared/widgets/profile_stat_inline.dart';
+import '../../../../shared/widgets/small_button.dart';
 import '../../../achievement/presentation/providers/achievement_providers.dart';
 import '../../../achievement/presentation/widgets/border_picker_sheet.dart';
-import '../../../achievement/presentation/widgets/profile_achievement_badge_strip.dart';
-import '../../../achievement/presentation/widgets/profile_achievement_tabs.dart';
+import '../widgets/profile_cover_glass_band.dart';
 import '../../../activity/presentation/providers/activity_feed_providers.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../profile/data/avatar_upload_service.dart';
@@ -42,9 +40,10 @@ import '../../../profile/presentation/crop_profile_photo.dart';
 import '../../domain/entities/public_profile.dart';
 import '../../domain/failures/user_profile_failure.dart';
 import '../../../jinye/data/jinye_providers.dart';
-import '../../../jinye/presentation/widgets/jinye_profile_preview.dart';
 import '../providers/user_profile_providers.dart';
 import '../widgets/profile_activity_section.dart';
+import '../widgets/profile_follow_notify_drawer.dart';
+import '../widgets/profile_follow_section.dart';
 
 /// Halaman profil publik - GET /api/v1/users/:username (+ activity).
 /// Avatar bisa diganti hanya jika username = user yang sedang login.
@@ -135,10 +134,10 @@ class PublicProfilePage extends HookConsumerWidget {
 
     final l10n = AppLocalizations.of(context);
     final profile = async.asData?.value;
-    final canModerateOther = !isOwnProfile &&
+    final canModerateOther =
+        !isOwnProfile &&
         profile != null &&
         (profile.userId?.isNotEmpty ?? false);
-
     Future<void> openSafetySheet() async {
       if (profile?.userId == null || !context.mounted) return;
       final action = await showModalBottomSheet<String>(
@@ -147,6 +146,7 @@ class PublicProfilePage extends HookConsumerWidget {
         isScrollControlled: true,
         builder: (sheetContext) {
           final sheetL10n = AppLocalizations.of(sheetContext);
+          final theme = sheetContext.theme;
           return SafeArea(
             top: false,
             child: Padding(
@@ -154,25 +154,39 @@ class PublicProfilePage extends HookConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  FTileGroup(
-                    children: [
-                      FTile(
-                        prefix: const Icon(FLucideIcons.flag, size: 18),
-                        title: Text(sheetL10n.contentReportAction),
-                        onPress: () =>
-                            Navigator.pop(sheetContext, 'report'),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: theme.colors.border,
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      FTile(
-                        prefix: const Icon(FLucideIcons.ban, size: 18),
-                        title: Text(sheetL10n.userBlockAction),
-                        onPress: () =>
-                            Navigator.pop(sheetContext, 'block'),
-                      ),
-                      FTile(
-                        title: Text(sheetL10n.commonCancel),
-                        onPress: () => Navigator.pop(sheetContext),
-                      ),
-                    ],
+                      child: const SizedBox(width: 36, height: 4),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    child: FTileGroup(
+                      children: [
+                        FTile(
+                          prefix: const Icon(FLucideIcons.flag, size: 18),
+                          title: Text(sheetL10n.contentReportAction),
+                          onPress: () =>
+                              Navigator.pop(sheetContext, 'report'),
+                        ),
+                        FTile(
+                          prefix: const Icon(FLucideIcons.ban, size: 18),
+                          title: Text(sheetL10n.userBlockAction),
+                          onPress: () => Navigator.pop(sheetContext, 'block'),
+                        ),
+                        FTile(
+                          prefix: const Icon(FLucideIcons.x, size: 18),
+                          title: Text(sheetL10n.commonCancel),
+                          onPress: () => Navigator.pop(sheetContext),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -188,7 +202,9 @@ class PublicProfilePage extends HookConsumerWidget {
           targetType: ContentReportTargetType.user,
           targetId: profile!.userId!,
         );
-      } else if (action == 'block') {
+        return;
+      }
+      if (action == 'block') {
         await blockUserFromUi(
           context,
           ref,
@@ -205,31 +221,43 @@ class PublicProfilePage extends HookConsumerWidget {
       // FScaffold.childPad membungkus SELURUH scroll view, jadi chip ikut
       // terpasung 12px dari tepi + garis bawahnya tidak sampai ke tepi layar.
       childPad: false,
-      // Tanpa header: cover full-bleed sampai belakang status bar, tombol
-      // back melayang di atasnya (ProfileHeroShell).
+      // Cover inset + bar di atas bg (pola detail komunitas / CoverHero).
       child: ProfileHeroShell(
         showBack: true,
         onBack: () => context.pop(),
         backLabel: l10n.commonBack,
+        coverBleedsUnderStatusBar: false,
+        compactActions: isOwnProfile,
         actions: [
+          if (isOwnProfile)
+            ProfileHeroAction(
+              icon: FLucideIcons.settings,
+              tooltip: l10n.profileEditSemantics,
+              onPress: () => context.push('/edit-profile'),
+            ),
+          if (!isOwnProfile &&
+              me?.isAuth == true &&
+              async.asData?.value.isFollowing == true)
+            ProfileHeroAction(
+              icon: FLucideIcons.bellCheck,
+              tooltip: l10n.profileFollowNotifyAppBarSemantics,
+              onPress: () {
+                final p = async.asData?.value;
+                if (p == null) return;
+                unawaited(showProfileFollowNotifyDrawer(context, profile: p));
+              },
+            ),
           if (canModerateOther)
             ProfileHeroAction(
               icon: FLucideIcons.ellipsisVertical,
-              tooltip: l10n.contentReportAction,
+              tooltip: l10n.profileSafetyMenuSemantics,
               onPress: openSafetySheet,
             ),
         ],
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
+        coverHeight: ProfileIdentityHeader.insetCoverHeightOf(
           MediaQuery.sizeOf(context).width,
         ),
-        title: _appBarTitle(
-          l10n: l10n,
-          async: async,
-          isOwnProfile: isOwnProfile,
-          sessionDisplayName: me?.displayName,
-          initialDisplayName: initialDisplayName,
-        ),
+        title: '',
         scrollView: async.hasError
             ? _ErrorState(
                 failure: async.error is UserProfileFailure
@@ -255,29 +283,6 @@ class PublicProfilePage extends HookConsumerWidget {
       ),
     );
   }
-}
-
-/// Judul app bar: display name dari server, lalu sesi auth, lalu hint navigasi.
-/// Jangan pakai handle route sebagai judul.
-String _appBarTitle({
-  required AppLocalizations l10n,
-  required AsyncValue<PublicProfile> async,
-  required bool isOwnProfile,
-  required String? sessionDisplayName,
-  required String? initialDisplayName,
-}) {
-  final fromServer = async.asData?.value.displayName.trim();
-  if (fromServer != null && fromServer.isNotEmpty) return fromServer;
-
-  if (isOwnProfile) {
-    final fromSession = sessionDisplayName?.trim();
-    if (fromSession != null && fromSession.isNotEmpty) return fromSession;
-  }
-
-  final fromRoute = initialDisplayName?.trim();
-  if (fromRoute != null && fromRoute.isNotEmpty) return fromRoute;
-
-  return l10n.profileViewTitle;
 }
 
 class _ProfileBody extends HookConsumerWidget {
@@ -316,10 +321,14 @@ class _ProfileBody extends HookConsumerWidget {
     final borderAssetKind = profileBorderAssetKindFromWire(
       isOwnProfile ? myBorder?.assetKind : profile.activeBorderAssetKind,
     );
-    final canPreviewAvatar =
-        !isOwnProfile && avatarSrc != null && avatarSrc.trim().isNotEmpty;
     final uploadingAvatar = useState(false);
     final activityFilter = useState(ProfileActivityFilter.all);
+    final exploreSubtype = useState(ProfileExploreSubtype.all);
+    final showExploreSubtypes =
+        activityFilter.value == ProfileActivityFilter.explore;
+    final chipBlockHeight = profileActivityChipBlockHeight(
+      showExploreSubtypes: showExploreSubtypes,
+    );
     // #201: controller untuk tombol kembali ke atas (+ sync scroll).
     final scroll = useScrollController();
     // Chip pinned berhenti di bawah bar melayang (status bar + bar aksi),
@@ -344,39 +353,18 @@ class _ProfileBody extends HookConsumerWidget {
               delegate: ProfileBarClearanceHeader(height: barOffset),
             ),
             SliverToBoxAdapter(
-              // Overlap ke clearance: cover full-bleed, tanpa gap di bawah lencana.
-              child: OverlapAboveBox(
-                overlap: barOffset,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Header identitas bersama dengan tab Profil: beda
-                    // varian (compact), struktur dan ritme sama.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                    // Cover inset + identitas compact (tanpa kartu).
                     ProfileIdentityHeader(
                       variant: ProfileHeaderVariant.compact,
+                      insetRounded: true,
                       coverUrl: ref
                           .watch(profileCoversProvider)
                           .value
                           ?.publicUrl,
                       displayName: profile.displayName,
-                      nameTrailing: isOwnProfile
-                          ? FTappable(
-                              onPress: () => context.push('/edit-profile'),
-                              child: Semantics(
-                                button: true,
-                                label: AppLocalizations.of(context)
-                                    .profileEditSemantics,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(4),
-                                  child: Icon(
-                                    FLucideIcons.pencil,
-                                    size: 15,
-                                    color: context.theme.colors.mutedForeground,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : null,
                       username: profile.username,
                       userId: profile.userId,
                       onlinePresenceRing: true,
@@ -384,56 +372,46 @@ class _ProfileBody extends HookConsumerWidget {
                       borderUrl: borderUrl,
                       borderAssetKind: borderAssetKind,
                       bio: profile.bio,
-                      speakerStatus: profile.speakerStatus,
                       isVerifier: profile.isVerifier,
                       isSponsor: profile.isSponsor,
                       sponsorTier: profile.sponsorTier,
                       displayedRoleBadge: profile.displayedRoleBadge,
-                      leveling: profile.leveling == null
-                          ? null
-                          : ProfileLevelingChip(
-                              leveling: profile.leveling!,
-                              // Compact header rata kiri - jangan center.
-                              alignCenter: false,
-                              username: profile.username,
-                            ),
-                      stats: ProfileStatRow(
-                        words: profile.wordsApproved,
-                        corrections: profile.correctionsApproved,
-                        alignCenter: false,
+                      speakerStatus: profile.speakerStatus,
+                      coverBottomOverlay: ProfileCoverGlassBand(
+                        profile: profile,
+                        isOwnProfile: isOwnProfile,
                       ),
+                      identityTrailing: ProfileFollowCounts(
+                        followersCount: profile.followersCount,
+                        followingCount: profile.followingCount,
+                      ),
+                      // Leveling di app bar. CTA ikuti tetap di bawah.
+                      stats: isOwnProfile
+                          ? null
+                          : ProfileFollowSection(
+                              profile: profile,
+                              isOwnProfile: false,
+                              showCounts: false,
+                            ),
                       joinedLabel: joined,
+                      // Orang lain: tidak perbesar avatar. Sendiri: ganti foto/bingkai.
                       onAvatarTap: isOwnProfile && !uploadingAvatar.value
                           ? () => _showAvatarActions(
                               context,
                               ref,
                               uploadingAvatar,
                             )
-                          : canPreviewAvatar
-                          ? () => showImagePreview(context, urls: [avatarSrc])
                           : null,
-                      footer: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          JinyeProfileStatusLine(
-                            username: profile.username,
-                            ownerActions: isOwnProfile,
-                          ),
-                          ProfileAchievementTabs(
-                            username: isOwnProfile ? null : profile.username,
-                            showTitle: true,
-                          ),
-                        ],
-                      ),
+                      footer: null,
                     ),
-                    const Gap(8),
-                  ],
-                ),
+                ],
               ),
             ),
             SliverPersistentHeader(
               pinned: true,
               delegate: ProfileActivityChipsHeader(
+                titleGap: 4,
+                chipBlockHeight: chipBlockHeight,
                 // body.sm + w700: sama dengan heading feed beranda; jangan
                 // body.md (line height 24) - titleHeight default 18 memotong.
                 title: Text(
@@ -443,13 +421,43 @@ class _ProfileBody extends HookConsumerWidget {
                     color: theme.colors.foreground,
                   ),
                 ),
-                child: ProfileActivityChips(
-                  selected: activityFilter.value,
-                  onChanged: (next) {
-                    if (next == activityFilter.value) return;
-                    HapticFeedback.selectionClick();
-                    activityFilter.value = next;
-                  },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ProfileActivityChips(
+                      selected: activityFilter.value,
+                      onChanged: (next) {
+                        if (next == activityFilter.value) return;
+                        HapticFeedback.selectionClick();
+                        activityFilter.value = next;
+                        if (next != ProfileActivityFilter.explore) {
+                          exploreSubtype.value = ProfileExploreSubtype.all;
+                        }
+                        unawaited(
+                          AnalyticsService.instance.logProfileActivityFilterTap(
+                            filter: next.name,
+                          ),
+                        );
+                      },
+                    ),
+                    if (showExploreSubtypes) ...[
+                      const Gap(ProfileExploreSubtype.gapBelowPrimary),
+                      ProfileExploreSubChips(
+                        selected: exploreSubtype.value,
+                        onChanged: (next) {
+                          if (next == exploreSubtype.value) return;
+                          HapticFeedback.selectionClick();
+                          exploreSubtype.value = next;
+                          unawaited(
+                            AnalyticsService.instance
+                                .logProfileExploreSubtypeTap(
+                              subtype: next.wireType ?? 'all',
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
@@ -461,6 +469,7 @@ class _ProfileBody extends HookConsumerWidget {
                   username: profile.username,
                   profile: profile,
                   filter: activityFilter.value,
+                  exploreSubtype: exploreSubtype.value,
                   activityAsync: activityAsync,
                   onRetry: onRetryActivity,
                   showCta: !isOwnProfile,
@@ -554,9 +563,8 @@ class _ProfileBody extends HookConsumerWidget {
         if (visibility == null || !context.mounted) return;
         uploadingAvatar.value = true;
         try {
-          final result = await AvatarUploadService(
-            ref.read(dioProvider),
-          ).upload(cropped, visibility: visibility);
+          final result = await AvatarUploadService(ref.read(dioProvider))
+              .upload(cropped, visibility: visibility);
           if (!context.mounted) return;
           await result.match(
             (err) async {
@@ -606,22 +614,33 @@ class _PublicProfileLoadingBody extends StatelessWidget {
             delegate: ProfileBarClearanceHeader(height: barOffset),
           ),
           SliverToBoxAdapter(
-            child: OverlapAboveBox(
-              overlap: barOffset,
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ProfileIdentityHeaderSkeleton(
-                    footer: ProfileAchievementStripSkeleton(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ProfileIdentityHeaderSkeleton(
+                  insetRounded: true,
+                  speakerStatus: SpeakerStatus.native,
+                  coverBottomOverlay: const ProfileCoverGlassBandSkeleton(),
+                  identityTrailing: const ProfileFollowCounts(
+                    followersCount: 12,
+                    followingCount: 4,
                   ),
-                  Gap(8),
-                ],
-              ),
+                  joinedLabel: 'Januari 2024',
+                  stats: Align(
+                    alignment: Alignment.centerLeft,
+                    child: SmallButton(
+                      label: l10n.profileFollowAction,
+                      onPress: () {},
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           SliverPersistentHeader(
             pinned: true,
             delegate: ProfileActivityChipsHeader(
+              titleGap: 4,
               title: Text(
                 l10n.profileActivityRecent,
                 style: theme.typography.body.sm.copyWith(

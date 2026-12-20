@@ -57,6 +57,24 @@ class MarkdownEditorPage extends StatefulWidget {
     this.title,
     this.hintText,
     this.formattingEnabled = true,
+    this.showUndo = true,
+    this.showRedo = true,
+    this.showBold = true,
+    this.showItalic = true,
+    this.showStrike = true,
+    this.showHeading = true,
+    this.showList = true,
+    this.showTable = true,
+    this.showQuote = true,
+    this.showCode = true,
+    this.showHr = true,
+    this.showLink = true,
+    this.showImage = true,
+    this.showPreview = true,
+    this.trailingTools,
+    this.doneLabel,
+    this.onSubmit,
+    this.hasExternalUnsavedChanges,
     this.strings = const SambaskuMarkdownStrings(),
   });
 
@@ -74,6 +92,26 @@ class MarkdownEditorPage extends StatefulWidget {
   /// Kalau false: editor teks penuh tanpa tombol format/gambar/bar inline.
   /// Undo/redo + preview tetap. Cocok untuk cuplikan lirik/dialog.
   final bool formattingEnabled;
+  final bool showUndo;
+  final bool showRedo;
+  final bool showBold;
+  final bool showItalic;
+  final bool showStrike;
+  final bool showHeading;
+  final bool showList;
+  final bool showTable;
+  final bool showQuote;
+  final bool showCode;
+  final bool showHr;
+  final bool showLink;
+  final bool showImage;
+  final bool showPreview;
+  final List<Widget>? trailingTools;
+  final String? doneLabel;
+  final Future<void> Function(String markdown)? onSubmit;
+
+  /// Perubahan di luar editor (mis. pin lokasi) yang ikut memicu konfirmasi keluar.
+  final bool Function()? hasExternalUnsavedChanges;
   final SambaskuMarkdownStrings strings;
 
   @override
@@ -96,6 +134,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
 
   bool _previewing = false;
   bool _uploading = false;
+  bool _submitting = false;
   bool _allowPop = false;
   bool _exitSheetOpen = false;
 
@@ -167,7 +206,9 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     super.dispose();
   }
 
-  bool get _hasUnsavedChanges => _controller.text != widget.initialMarkdown;
+  bool get _hasUnsavedChanges =>
+      _controller.text != widget.initialMarkdown ||
+      (widget.hasExternalUnsavedChanges?.call() ?? false);
 
   void _done() {
     _allowPop = true;
@@ -179,7 +220,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
     Navigator.of(context).pop();
   }
 
-  Future<_EditorExitAction?> _confirmExitSheet() {
+  Future<_EditorExitAction?> _confirmExitSheet({required bool onSubmitMode}) {
     return showModalBottomSheet<_EditorExitAction>(
       context: context,
       useRootNavigator: true,
@@ -195,14 +236,28 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                 children: [
                   FTile(
                     title: Text(_s.editorExitConfirmTitle),
-                    subtitle: Text(_s.editorExitConfirmBody),
+                    subtitle: Text(
+                      onSubmitMode
+                          ? _s.editorExitDiscardConfirmBody
+                          : _s.editorExitConfirmBody,
+                    ),
                   ),
                   FTile(
                     title: const SizedBox.shrink(),
                     suffix: FButton(
-                      onPress: () => Navigator.of(sheetContext)
-                          .pop(_EditorExitAction.save),
-                      child: Text(_s.editorExitSave),
+                      variant: onSubmitMode
+                          ? FButtonVariant.destructive
+                          : FButtonVariant.primary,
+                      onPress: () => Navigator.of(sheetContext).pop(
+                        onSubmitMode
+                            ? _EditorExitAction.discard
+                            : _EditorExitAction.save,
+                      ),
+                      child: Text(
+                        onSubmitMode
+                            ? _s.editorExitDiscard
+                            : _s.editorExitSave,
+                      ),
                     ),
                   ),
                   FTile(
@@ -211,7 +266,11 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
                       variant: FButtonVariant.secondary,
                       onPress: () => Navigator.of(sheetContext)
                           .pop(_EditorExitAction.stay),
-                      child: Text(_s.editorExitStay),
+                      child: Text(
+                        onSubmitMode
+                            ? _s.editorExitContinueWriting
+                            : _s.editorExitStay,
+                      ),
                     ),
                   ),
                 ],
@@ -226,20 +285,25 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
   /// Back (header, tombol sistem, swipe iOS): tanpa perubahan langsung keluar;
   /// ada perubahan = konfirmasi, "Keluar" menyimpan draf lewat pop(teks).
   Future<void> _onBack() async {
-    if (_uploading || _exitSheetOpen) return;
+    if (_uploading || _submitting || _exitSheetOpen) return;
     if (!_hasUnsavedChanges) {
       _discardAndExit();
       return;
     }
+    final onSubmitMode = widget.onSubmit != null;
     _exitSheetOpen = true;
     final _EditorExitAction? action;
     try {
-      action = await _confirmExitSheet();
+      action = await _confirmExitSheet(onSubmitMode: onSubmitMode);
     } finally {
       _exitSheetOpen = false;
     }
     if (!mounted) return;
-    if (action == _EditorExitAction.save) _done();
+    if (onSubmitMode) {
+      if (action == _EditorExitAction.discard) _discardAndExit();
+    } else if (action == _EditorExitAction.save) {
+      _done();
+    }
   }
 
   Future<void> _openQuickPreview(Widget Function(BuildContext, String) builder) {
@@ -714,9 +778,26 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             child: FButton(
-              onPress: _uploading ? null : _done,
-              prefix: _uploading ? const FCircularProgress() : null,
-              child: Text(_s.editorDone),
+              onPress: (_uploading || _submitting)
+                  ? null
+                  : () async {
+                      final md = _controller.text;
+                      final submit = widget.onSubmit;
+                      if (submit != null) {
+                        setState(() => _submitting = true);
+                        try {
+                          await submit(md);
+                        } finally {
+                          if (mounted) setState(() => _submitting = false);
+                        }
+                      } else {
+                        _done();
+                      }
+                    },
+              prefix: (_uploading || _submitting)
+                  ? const FCircularProgress()
+                  : null,
+              child: Text(widget.doneLabel ?? _s.editorDone),
             ),
           ),
         ),
@@ -784,6 +865,21 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
               canRedo: undoValue.canRedo,
               imageEnabled: widget.onPickAndUploadImage != null,
               formattingEnabled: widget.formattingEnabled,
+              showUndo: widget.showUndo,
+              showRedo: widget.showRedo,
+              showBold: widget.showBold,
+              showItalic: widget.showItalic,
+              showStrike: widget.showStrike,
+              showHeading: widget.showHeading,
+              showList: widget.showList,
+              showTable: widget.showTable,
+              showQuote: widget.showQuote,
+              showCode: widget.showCode,
+              showHr: widget.showHr,
+              showLink: widget.showLink,
+              showImage: widget.showImage,
+              showPreview: widget.showPreview,
+              trailingTools: widget.trailingTools,
               strings: _s,
               onPreserveSelection: _preserveSelection,
               onUndo: _onUndo,
@@ -896,7 +992,7 @@ class _MarkdownEditorPageState extends State<MarkdownEditorPage> {
   }
 }
 
-enum _EditorExitAction { save, stay }
+enum _EditorExitAction { save, stay, discard }
 
 enum _InlineKind { table, link, image }
 

@@ -12,10 +12,9 @@ import '../../../explore/explore_router.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../jinye/presentation/widgets/jinye_circle_ring_frame.dart';
 import '../../data/community_org_list.dart';
 import '../../domain/community_org.dart';
@@ -80,10 +79,8 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          MediaQuery.sizeOf(context).width,
-        ),
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: l10n.exploreCategoryKomunitas,
         // Aksi kanan-atas pola usaha_list_page: riwayat usulan + usul baru.
         actions: [
@@ -106,15 +103,12 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
             controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-            // Clearance pinned: hero overlap ke sini, cover full-bleed
-            // tembus ke tepi atas layar (pola profil publik).
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: ProfileBarClearanceHeader(height: barOffset),
-            ),
-            SliverToBoxAdapter(
-              child: OverlapAboveBox(
-                overlap: barOffset,
+              // Clearance pinned: bar di atas bg; CoverHero inset di bawah.
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: ProfileBarClearanceHeader(height: barOffset),
+              ),
+              SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -125,6 +119,7 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
                       subtitle: l10n.communityListSubtitle,
                       semanticLabel: l10n.communityHeroSemantics,
                     ),
+                    const Gap(8),
                     // Sorotan: slot, gutter, dan pengisi kosong sama strip Jinye.
                     _FeaturedRow(
                       l10n: l10n,
@@ -154,68 +149,68 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
                   ],
                 ),
               ),
-            ),
-            // Search + chip pinned: menempel di bawah bar melayang saat
-            // scroll (stack, pola chip feed beranda). Tanpa clearance
-            // internal - clearance sliver sendiri di atas.
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _SearchChipsHeader(
-                searchField: _buildSearchField(l10n),
-                chips: _CategoryChips(
-                  selected: _category,
-                  onSelect: (c) => setState(() => _category = c),
+              // Search + chip pinned: menempel di bawah bar melayang saat
+              // scroll (stack, pola chip feed beranda). Tanpa clearance
+              // internal - clearance sliver sendiri di atas.
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SearchChipsHeader(
+                  searchField: _buildSearchField(l10n),
+                  chips: _CategoryChips(
+                    selected: _category,
+                    onSelect: (c) => setState(() => _category = c),
+                  ),
                 ),
               ),
-            ),
-            // Grid hasil filter.
-            ...listAsync.when(
-              loading: () => [
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(16, 48, 16, 16),
-                    child: Center(child: FCircularProgress()),
-                  ),
-                ),
-              ],
-              error: (_, _) => [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _ErrorBody(onRetry: _reload),
-                ),
-              ],
-              data: (page) {
-                final items = page.items;
-                if (items.isEmpty) {
-                  final hasQuery = _query.isNotEmpty ||
-                      _category != CommunityCategory.semua;
-                  return [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _EmptyBody(hasQuery: hasQuery),
+              // Grid hasil filter.
+              ...listAsync.when(
+                loading: () => [
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(16, 48, 16, 16),
+                      child: Center(child: FCircularProgress()),
                     ),
-                  ];
-                }
-                return [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    sliver: SliverGrid(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 8,
-                            childAspectRatio: 0.7,
-                          ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, i) => _OrgCard(org: items[i]),
-                        childCount: items.length,
+                  ),
+                ],
+                error: (_, _) => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _ErrorBody(onRetry: _reload),
+                  ),
+                ],
+                data: (page) {
+                  final items = page.items;
+                  if (items.isEmpty) {
+                    final hasQuery =
+                        _query.isNotEmpty ||
+                        _category != CommunityCategory.semua;
+                    return [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _EmptyBody(hasQuery: hasQuery),
+                      ),
+                    ];
+                  }
+                  return [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      sliver: SliverGrid(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              mainAxisSpacing: 12,
+                              crossAxisSpacing: 8,
+                              childAspectRatio: 0.7,
+                            ),
+                        delegate: SliverChildBuilderDelegate(
+                          (context, i) => _OrgCard(org: items[i]),
+                          childCount: items.length,
+                        ),
                       ),
                     ),
-                  ),
-                ];
-              },
-            ),
+                  ];
+                },
+              ),
             ],
           ),
         ),
@@ -294,7 +289,7 @@ class _FeaturedRow extends StatelessWidget {
     final theme = context.theme;
     if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 2, bottom: 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -518,11 +513,7 @@ class _FeaturedComingSoonPage extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                FLucideIcons.heart,
-                size: 48,
-                color: theme.colors.primary,
-              ),
+              Icon(FLucideIcons.heart, size: 48, color: theme.colors.primary),
               const Gap(16),
               FBadge(
                 variant: FBadgeVariant.outline,
@@ -778,8 +769,7 @@ class _EmptyBody extends StatelessWidget {
           const Gap(16),
           FButton(
             variant: FButtonVariant.outline,
-            onPress: () =>
-                context.push(ExploreRouter.communityContribute.path),
+            onPress: () => context.push(ExploreRouter.communityContribute.path),
             child: Text(l10n.communityContributeTitle),
           ),
         ],

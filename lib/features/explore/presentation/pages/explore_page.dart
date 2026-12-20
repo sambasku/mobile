@@ -73,7 +73,7 @@ class ExplorePage extends HookConsumerWidget {
     final landscape = isLandscapeOf(context);
     Widget menuSliver(double width, {int columns = _menuColumns}) {
       // Ikon 48 + gap 6 + 2 baris label (~28).
-      // Lebar sel dari area ber-padding, hero tetap full-bleed.
+      // Lebar sel dari area ber-padding; hero map inset di ExploreMapHero.
       const cellHeight = _menuIconSize + 6 + 28;
       final contentWidth = width - _contentPadH * 2;
       final cellW = (contentWidth - _menuSpacing * (columns - 1)) / columns;
@@ -153,12 +153,9 @@ class ExplorePage extends HookConsumerWidget {
       children: [
         // Landscape: wordmark + lonceng ada di header sidebar shell.
         if (!landscape)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: _contentPadH),
-            child: FHeader(
-              title: BrandWordmark(),
-              suffixes: [NotificationHeaderAction()],
-            ),
+          const FHeader(
+            title: BrandWordmark(),
+            suffixes: [NotificationHeaderAction()],
           ),
         Expanded(
           child: landscape

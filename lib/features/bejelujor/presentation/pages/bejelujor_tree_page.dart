@@ -20,6 +20,8 @@ import '../../data/gedcom_share_filename.dart';
 import '../../domain/bejelujor_data_health.dart';
 import '../../domain/bejelujor_models.dart';
 import '../../domain/bejelujor_storage_mode.dart';
+import '../../domain/bejelujor_sync_fields.dart';
+import '../../data/bejelujor_sync_api.dart';
 import '../bejelujor_data_health_sheet.dart';
 import '../bejelujor_export_living_sheet.dart';
 import '../bejelujor_gedcom_import.dart';
@@ -29,6 +31,7 @@ import '../widgets/bejelujor_delete_person_flow.dart';
 import '../widgets/bejelujor_field_diff_sheet.dart';
 import '../widgets/bejelujor_fork_flow.dart';
 import '../widgets/bejelujor_go_offline_flow.dart';
+import '../widgets/bejelujor_transfer_ownership_flow.dart';
 import '../widgets/bejelujor_go_online_flow.dart';
 import '../widgets/bejelujor_person_list_tab.dart';
 import '../widgets/bejelujor_person_menu_sheet.dart';
@@ -39,7 +42,6 @@ import '../widgets/bejelujor_rename_tree_sheet.dart';
 import '../widgets/bejelujor_sync_indicator.dart';
 import '../widgets/bejelujor_tree_overlay_bar.dart';
 import '../widgets/bejelujor_tree_view_switcher.dart';
-import '../../data/bejelujor_sync_api.dart';
 import 'package:ulid/ulid.dart';
 
 class BejelujorTreePage extends HookConsumerWidget {
@@ -288,6 +290,16 @@ class BejelujorTreePage extends HookConsumerWidget {
                         )
                       : null,
                   onFork: () => startForkTreeFlow(context, ref, graph.tree),
+                  onTransferOwnership: _canGoOffline(graph, ref)
+                      ? () => unawaited(
+                          startTransferOwnershipFlow(
+                            context,
+                            ref,
+                            graph.tree.id,
+                            entry: 'tree',
+                          ),
+                        )
+                      : null,
                   onMembers:
                       graph.tree.storageMode == BejelujorStorageMode.online
                       ? () => context.push(
@@ -368,8 +380,14 @@ class BejelujorTreePage extends HookConsumerWidget {
                             theirs: first.theirs,
                             mineLabel: l10n.bejelujorDiffMine,
                             theirsLabel: l10n.bejelujorDiffTheirs,
+                            syncEntity: first.entity,
                           );
                           if (picked == null || !context.mounted) return;
+                          final fields = filterBejelujorSyncFields(
+                            first.entity,
+                            picked,
+                          );
+                          if (fields.isEmpty) return;
                           try {
                             final api = ref.read(bejelujorSyncApiProvider);
                             final engine = await ref.read(
@@ -391,18 +409,25 @@ class BejelujorTreePage extends HookConsumerWidget {
                                 personId: isLink && parts.length == 2
                                     ? parts[1]
                                     : null,
-                                baseRev: 0,
-                                fields: picked,
+                                baseRev: first.rowRev,
+                                fields: fields,
                               ),
                             ]);
                             await engine.pull(treeId);
                             conflictItems.value = null;
                             _onGraphChanged(ref);
+                          } on BejelujorSyncException catch (e) {
+                            if (context.mounted) {
+                              await showAppErrorSheet(
+                                context,
+                                message: bejelujorSyncErrorMessage(l10n, e.code),
+                              );
+                            }
                           } catch (e) {
                             if (context.mounted) {
                               await showAppErrorSheet(
                                 context,
-                                message: e.toString(),
+                                message: l10n.bejelujorSyncErrorGeneric,
                               );
                             }
                           }
@@ -764,11 +789,8 @@ class BejelujorTreePage extends HookConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         final message = e is BejelujorSyncException
-            ? switch (e.code) {
-                'NETWORK' => l10n.bejelujorGoOnlineErrorNetwork,
-                _ => e.toString(),
-              }
-            : e.toString();
+            ? bejelujorSyncErrorMessage(l10n, e.code)
+            : l10n.bejelujorSyncErrorGeneric;
         await showAppErrorSheet(context, message: message);
       }
     }
@@ -892,6 +914,9 @@ class BejelujorTreePage extends HookConsumerWidget {
 String bejelujorSyncErrorMessage(AppLocalizations l10n, String code) =>
     switch (code) {
       'NETWORK' => l10n.bejelujorGoOnlineErrorNetwork,
+      'VALIDATION_ERROR' => l10n.bejelujorSyncErrorValidation,
+      'REV_CONFLICT' => l10n.bejelujorSyncErrorRevConflict,
+      'FORBIDDEN_ROLE' => l10n.bejelujorSyncErrorForbiddenRole,
       _ => l10n.bejelujorSyncErrorGeneric,
     };
 

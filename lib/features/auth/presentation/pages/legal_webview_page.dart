@@ -27,7 +27,7 @@ class _LegalWebViewPageState extends State<LegalWebViewPage> {
   @override
   void initState() {
     super.initState();
-    _initialUri = Uri.parse(widget.url);
+    _initialUri = withSambaskuUtm(Uri.parse(widget.url));
     _controller = WebViewController()
       // Dokumen statis - JS tidak diperlukan (#75).
       ..setJavaScriptMode(JavaScriptMode.disabled)

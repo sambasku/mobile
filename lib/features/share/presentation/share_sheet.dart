@@ -1,6 +1,12 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:dio/dio.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gal/gal.dart';
@@ -11,10 +17,20 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/services/analytics_service.dart';
+import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'share_labels.dart';
+import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/file_persist_helper.dart';
 import '../../../../shared/utils/permission_helper.dart';
+import '../../auth/auth_router.dart';
+import '../../auth/presentation/providers/auth_status_providers.dart';
+import '../../jinye/data/jinye_providers.dart';
+import '../../jinye/domain/jinye_models.dart';
+import '../../jinye/presentation/providers/jinye_create_quota_provider.dart';
+import '../../jinye/presentation/utils/jinye_quota_message.dart';
+import '../../tujuman/domain/tujuman_share.dart' show composeTujumanJinyeBody;
+import 'word_card_share_dest_sheet.dart';
 import '../../../shared/widgets/image_credit.dart';
 import '../../dictionary/domain/entities/word_detail.dart';
 import '../data/share_background_repository.dart';
@@ -148,7 +164,7 @@ String? spellingVariantsLine(WordDetail detail) {
   return parts.join(' / ');
 }
 
-class _WordShareSheetBody extends StatefulWidget {
+class _WordShareSheetBody extends ConsumerStatefulWidget {
   const _WordShareSheetBody({
     required this.detail,
     required this.backgrounds,
@@ -160,10 +176,10 @@ class _WordShareSheetBody extends StatefulWidget {
   final VoidCallback? onShared;
 
   @override
-  State<_WordShareSheetBody> createState() => _WordShareSheetBodyState();
+  ConsumerState<_WordShareSheetBody> createState() => _WordShareSheetBodyState();
 }
 
-class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
+class _WordShareSheetBodyState extends ConsumerState<_WordShareSheetBody> {
   final GlobalKey _repaintKey = GlobalKey();
   final GlobalKey _overlayKey = GlobalKey();
   final GlobalKey _pngFallbackKey = GlobalKey();
@@ -484,18 +500,180 @@ class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
 
   Future<void> _onShare() async {
     if (_sharing || _saving) return;
+
+    unawaited(
+      AnalyticsService.instance.log(AnalyticsEvents.wordCardShareSheetOpen),
+    );
+    final target = await showWordCardShareDestSheet(context);
+    if (target == null || !mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+    final template = l10n.wordCardShareJinyeTemplate(widget.detail.lemma);
+    final captionMax = wordCardShareCaptionMax(target, template);
+
+    final caption = await showWordCardShareConfirmSheet(
+      context,
+      target: target,
+      templatePreview: template,
+      captionMax: captionMax,
+    );
+    if (caption == null || !mounted) return;
+
+    final hasCaption = caption.isNotEmpty;
+    unawaited(
+      AnalyticsService.instance.log(
+        AnalyticsEvents.wordCardShareConfirm,
+        params: {
+          'target': target.name,
+          'has_caption': hasCaption ? 1 : 0,
+          'word_id': widget.detail.id,
+        },
+      ),
+    );
+
+    if (target == WordCardShareTarget.system) {
+      await _shareToSystem(extraCaption: caption);
+      return;
+    }
+
+    final authed = ref.read(authStatusProvider).value?.isAuth ?? false;
+    if (!authed) {
+      context.push(AuthRouter.login.path);
+      return;
+    }
+
+    setState(() => _sharing = true);
+    File? file;
+    try {
+      if (target == WordCardShareTarget.jinye) {
+        final quota = await _jinyeQuotaOrNull();
+        if (quota != null && !quota.isReady) {
+          if (!mounted) return;
+          final at = quota.availableAtDate?.toLocal();
+          await showAppErrorSheet(
+            context,
+            message: at == null
+                ? l10n.jinyeCreateRateLimited
+                : l10n.jinyeCreateRateLimitedUntil(formatClockLocal(at)),
+          );
+          return;
+        }
+      }
+      if (!mounted) return;
+      await _prepareCardCapture();
+      if (!mounted) return;
+      final bytes = await _captureCardPngBytes();
+      final dir = await getTemporaryDirectory();
+      file = File('${dir.path}/word-card-feed-share.png');
+      await file.writeAsBytes(bytes, flush: true);
+
+      if (target == WordCardShareTarget.jinye) {
+        final repo = ref.read(jinyeRepositoryProvider);
+        final image = await repo.uploadImage(file);
+        await repo.create(
+          body: composeTujumanJinyeBody(
+            template: template,
+            caption: caption.isEmpty ? null : caption,
+          ),
+          images: [image],
+        );
+        ref
+            .read(jinyeCreateQuotaProvider.notifier)
+            .applyAfterSuccessfulCreate();
+        unawaited(
+          AnalyticsService.instance.log(
+            AnalyticsEvents.wordCardJinyeShare,
+            params: {
+              'word_id': widget.detail.id,
+              'has_caption': hasCaption ? 1 : 0,
+            },
+          ),
+        );
+        if (!mounted) return;
+        showFToast(context: context, title: Text(l10n.wordCardShareJinyeDone));
+      } else {
+        await widget.backgrounds.shareCardToFeed(
+          wordId: widget.detail.id,
+          filePath: file.path,
+          caption: caption.isEmpty ? null : caption,
+        );
+        unawaited(
+          AnalyticsService.instance.log(
+            AnalyticsEvents.wordCardFeedShare,
+            params: {
+              'word_id': widget.detail.id,
+              'has_caption': hasCaption ? 1 : 0,
+            },
+          ),
+        );
+        if (!mounted) return;
+        showFToast(context: context, title: Text(l10n.wordCardShareFeedDone));
+      }
+      AppHaptics.success();
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final code = e.response?.data is Map
+          ? (e.response!.data as Map)['error_code']
+          : null;
+      await showAppErrorSheet(
+        context,
+        message: target == WordCardShareTarget.jinye
+            ? (code == 'RATE_LIMITED'
+                ? jinyeQuotaRateLimitedMessage(e, l10n)
+                : l10n.wordCardShareJinyeFailed)
+            : l10n.wordCardShareFeedFailed,
+      );
+    } on JinyeImageUploadUnavailable {
+      if (!mounted) return;
+      await showAppErrorSheet(context, message: l10n.jinyeStorageUnavailable);
+    } catch (e) {
+      if (!mounted) return;
+      showFToast(
+        context: context,
+        title: Text(l10n.shareFailed('$e')),
+        variant: FToastVariant.destructive,
+      );
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
+  Future<JinyeCreateQuotaStatus?> _jinyeQuotaOrNull() async {
+    try {
+      return await ref.read(jinyeRepositoryProvider).getCreateQuotaStatus();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _prepareCardCapture() async {
+    final provider = _imageProvider;
+    if (provider != null) {
+      await precacheImage(provider, context);
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+  }
+
+  GlobalKey get _pngCaptureKey =>
+      _isVideoBackground && _videoUrl != null ? _pngFallbackKey : _repaintKey;
+
+  Future<Uint8List> _captureCardPngBytes() async {
+    return captureShareCardPngBytes(_pngCaptureKey);
+  }
+
+  Future<void> _shareToSystem({String extraCaption = ''}) async {
+    if (_sharing || _saving) return;
     setState(() => _sharing = true);
     try {
-      final provider = _imageProvider;
-      if (provider != null) {
-        await precacheImage(provider, context);
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await _prepareCardCapture();
       if (!mounted) return;
       final box = context.findRenderObject() as RenderBox?;
       final origin = box != null
           ? box.localToGlobal(Offset.zero) & box.size
           : const Rect.fromLTWH(0, 0, 1, 1);
+      final trimmed = extraCaption.trim();
+      final caption =
+          trimmed.isEmpty ? _cardData.caption : '$trimmed\n${_cardData.caption}';
       final bool shared;
       if (_isVideoBackground && _videoUrl != null) {
         bool videoShared;
@@ -504,7 +682,7 @@ class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
             overlayKey: _overlayKey,
             videoUrl: _videoUrl!,
             videoIsFile: _videoIsFile,
-            caption: _cardData.caption,
+            caption: caption,
             sharePositionOrigin: origin,
           );
         } catch (e) {
@@ -519,7 +697,7 @@ class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
           }
           videoShared = await shareCardAsPng(
             repaintKey: _pngFallbackKey,
-            caption: _cardData.caption,
+            caption: caption,
             sharePositionOrigin: origin,
           );
         }
@@ -527,13 +705,16 @@ class _WordShareSheetBodyState extends State<_WordShareSheetBody> {
       } else {
         shared = await shareCardAsPng(
           repaintKey: _repaintKey,
-          caption: _cardData.caption,
+          caption: caption,
           sharePositionOrigin: origin,
         );
       }
       AnalyticsService.instance.log(
         AnalyticsEvents.shareComplete,
-        params: {'word_id': widget.detail.id},
+        params: {
+          'word_id': widget.detail.id,
+          'target': 'system',
+        },
       );
       if (shared) {
         AppHaptics.success();

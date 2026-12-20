@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 
-import 'package:sambasku_mobile/shared/widgets/tile_group_list.dart';
+import 'package:sambasku_mobile/shared/widgets/simple_list.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 
 class _Item {
@@ -21,12 +21,11 @@ Widget _host({
       home: Scaffold(
         body: SizedBox(
           height: 400,
-          child: TileGroupList<_Item>(
+          child: SimpleList<_Item>(
             items: items,
             hasMore: hasMore,
             onLoadMore: onLoadMore,
-            tileBuilder: (context, item) =>
-                FTile(title: Text('item ${item.id}')),
+            builder: (context, item) => ListTile(title: Text('item ${item.id}')),
           ),
         ),
       ),
@@ -35,7 +34,7 @@ Widget _host({
 }
 
 void main() {
-  testWidgets('merender semua tile dan tidak memuat saat hasMore false',
+  testWidgets('merender semua baris dan tidak memuat saat hasMore false',
       (tester) async {
     var loadMoreCalls = 0;
     await tester.pumpWidget(
@@ -50,6 +49,7 @@ void main() {
     expect(find.text('item a'), findsOneWidget);
     expect(find.text('item b'), findsOneWidget);
     expect(find.text('item c'), findsOneWidget);
+    expect(find.byType(Divider), findsNWidgets(2));
     expect(loadMoreCalls, 0);
   });
 

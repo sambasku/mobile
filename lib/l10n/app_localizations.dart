@@ -196,13 +196,13 @@ abstract class AppLocalizations {
   /// Chip profil: penutur asli
   ///
   /// In id, this message translates to:
-  /// **'Penutur Sambas'**
+  /// **'Penutur asli'**
   String get profileSpeakerNative;
 
   /// Chip profil: pembelajar
   ///
   /// In id, this message translates to:
-  /// **'Belajar Sambas'**
+  /// **'Sedang belajar'**
   String get profileSpeakerLearner;
 
   /// Label field edit profil speaker status
@@ -2607,6 +2607,12 @@ abstract class AppLocalizations {
   /// **'Yang mendukung operasional SambasKu.'**
   String get aboutSponsorsHeroSubtitle;
 
+  /// Label aksesibilitas cover hero halaman Sponsor
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi sponsor dan mitra SambasKu'**
+  String get aboutSponsorsHeroSemantics;
+
   /// Empty state daftar sponsor kosong
   ///
   /// In id, this message translates to:
@@ -2648,6 +2654,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Orang-orang yang merawat SambasKu.'**
   String get aboutTeamHeroSubtitle;
+
+  /// Label aksesibilitas cover hero halaman Tim Kami
+  ///
+  /// In id, this message translates to:
+  /// **'Ilustrasi tim yang merawat SambasKu'**
+  String get aboutTeamHeroSemantics;
 
   /// Judul daftar users.is_team di tab Tim Kami
   ///
@@ -3309,11 +3321,17 @@ abstract class AppLocalizations {
   /// **'Bantu nilai agar arti kata lebih akurat'**
   String get voteDeckHelper;
 
-  /// {more} = "+" bila masih ada kartu berikutnya
+  /// Landscape: dua baris di atas kolom aksi. {more} = "+" bila masih ada kartu berikutnya
   ///
   /// In id, this message translates to:
   /// **'sisa\n{count}{more}'**
   String voteDeckRemaining(String count, String more);
+
+  /// Portrait: satu baris di header deck. {more} = "+" bila masih ada kartu berikutnya
+  ///
+  /// In id, this message translates to:
+  /// **'sisa {count}{more}'**
+  String voteDeckRemainingInline(String count, String more);
 
   /// No description provided for @voteDeckSubmitFailed.
   ///
@@ -10765,6 +10783,18 @@ abstract class AppLocalizations {
   /// **'Rekomendasi'**
   String get feedCategoryForYou;
 
+  /// Chip beranda: hashtag Sedang dibicarakan (bukan FYP Rekomendasi)
+  ///
+  /// In id, this message translates to:
+  /// **'Trending'**
+  String get feedCategoryTrending;
+
+  /// Error chip Trending hashtag di beranda
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat tag yang sedang dibicarakan'**
+  String get feedHashtagTrendingError;
+
   /// Alasan item Rekomendasi: banyak dilihat belakangan
   ///
   /// In id, this message translates to:
@@ -10957,6 +10987,12 @@ abstract class AppLocalizations {
   /// **'Jinye'**
   String get feedKindJinye;
 
+  /// Label jenis aktivitas: Bekesah di chip Rekomendasi
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah'**
+  String get feedKindBekesah;
+
   /// Label jenis aktivitas: artikel ensiklopedia atau komentarnya
   ///
   /// In id, this message translates to:
@@ -11004,6 +11040,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lihat Jinye'**
   String get feedCtaSeeJinye;
+
+  /// Ajakan membuka detail Bekesah dari feed
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Bekesah'**
+  String get feedCtaSeeBekesah;
 
   /// Ajakan membuka foto
   ///
@@ -11497,23 +11539,101 @@ abstract class AppLocalizations {
   /// **'Semua'**
   String get profileActivityFilterAll;
 
-  /// Chip filter aktivitas profil publik: perbaikan
+  /// Chip filter aktivitas profil publik: Bekesah (deprecated, pakai Sosial)
   ///
   /// In id, this message translates to:
-  /// **'Perbaikan'**
-  String get profileActivityFilterCorrection;
+  /// **'Bekesah'**
+  String get profileActivityFilterBekesah;
 
-  /// Chip filter aktivitas profil publik: komentar
+  /// Chip filter aktivitas profil publik: Jinye, diskusi, Bekesah
   ///
   /// In id, this message translates to:
-  /// **'Komentar'**
-  String get profileActivityFilterComment;
+  /// **'Sosial'**
+  String get profileActivityFilterSosial;
 
-  /// Chip filter aktivitas profil publik: Jinye
+  /// Chip filter aktivitas profil publik: kamus
   ///
   /// In id, this message translates to:
-  /// **'Jinye'**
-  String get profileActivityFilterJinye;
+  /// **'Kamus'**
+  String get profileActivityFilterKamus;
+
+  /// Chip filter aktivitas profil publik: eksplorasi
+  ///
+  /// In id, this message translates to:
+  /// **'Eksplorasi'**
+  String get profileActivityFilterExplore;
+
+  /// Sub-chip eksplorasi profil: tanpa filter tipe
+  ///
+  /// In id, this message translates to:
+  /// **'Semua eksplorasi'**
+  String get profileExploreSubtypeAll;
+
+  /// No description provided for @profileExploreSubtypePlace.
+  ///
+  /// In id, this message translates to:
+  /// **'Wisata'**
+  String get profileExploreSubtypePlace;
+
+  /// No description provided for @profileExploreSubtypeUsaha.
+  ///
+  /// In id, this message translates to:
+  /// **'Usaha'**
+  String get profileExploreSubtypeUsaha;
+
+  /// No description provided for @profileExploreSubtypeCuisine.
+  ///
+  /// In id, this message translates to:
+  /// **'Kuliner'**
+  String get profileExploreSubtypeCuisine;
+
+  /// No description provided for @profileExploreSubtypeEvent.
+  ///
+  /// In id, this message translates to:
+  /// **'Acara'**
+  String get profileExploreSubtypeEvent;
+
+  /// No description provided for @profileExploreSubtypeKarya.
+  ///
+  /// In id, this message translates to:
+  /// **'Karya'**
+  String get profileExploreSubtypeKarya;
+
+  /// No description provided for @profileExploreSubtypeArticle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ensiklopedia'**
+  String get profileExploreSubtypeArticle;
+
+  /// No description provided for @profileExploreSubtypeTuturAdat.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutur adat'**
+  String get profileExploreSubtypeTuturAdat;
+
+  /// No description provided for @profileExploreSubtypeCommunity.
+  ///
+  /// In id, this message translates to:
+  /// **'Komunitas'**
+  String get profileExploreSubtypeCommunity;
+
+  /// No description provided for @profileExploreSubtypePantun.
+  ///
+  /// In id, this message translates to:
+  /// **'Pantun'**
+  String get profileExploreSubtypePantun;
+
+  /// No description provided for @profileExploreSubtypeLayanan.
+  ///
+  /// In id, this message translates to:
+  /// **'Layanan'**
+  String get profileExploreSubtypeLayanan;
+
+  /// No description provided for @profileExploreSubtypeBejelujor.
+  ///
+  /// In id, this message translates to:
+  /// **'Bejelujor'**
+  String get profileExploreSubtypeBejelujor;
 
   /// Kondisi kosong aktivitas profil publik
   ///
@@ -16225,6 +16345,24 @@ abstract class AppLocalizations {
   /// **'Lihat petunjuk lengkap'**
   String get tujumanClueOpenSemantics;
 
+  /// Label petunjuk Tujuman dari padanan bahasa Indonesia
+  ///
+  /// In id, this message translates to:
+  /// **'Terjemahan'**
+  String get tujumanClueKindTranslation;
+
+  /// Label petunjuk Tujuman dari definisi makna
+  ///
+  /// In id, this message translates to:
+  /// **'Definisi'**
+  String get tujumanClueKindDefinition;
+
+  /// Judul daftar petunjuk tambahan di sheet Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Makna lain'**
+  String get tujumanClueMoreTitle;
+
   /// Semantics tombol backspace letter pad Tujuman
   ///
   /// In id, this message translates to:
@@ -16236,6 +16374,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Cara main'**
   String get tujumanHowToCta;
+
+  /// Tombol buka pencarian kamus di letter pad Tujuman latihan
+  ///
+  /// In id, this message translates to:
+  /// **'Cari'**
+  String get tujumanPracticeSearchCta;
+
+  /// Semantik tombol cari kamus di letter pad Tujuman latihan
+  ///
+  /// In id, this message translates to:
+  /// **'Cari di kamus, Indonesia ke Sambas'**
+  String get tujumanPracticeSearchDictionarySemantics;
 
   /// Judul bottom sheet cara bermain Tujuman
   ///
@@ -16525,6 +16675,36 @@ abstract class AppLocalizations {
   /// **'Bagikan'**
   String get tujumanShareConfirmSend;
 
+  /// Hint field caption opsional di sheet konfirmasi share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Caption tambahan (opsional)'**
+  String get tujumanShareCaptionHint;
+
+  /// Judul konfirmasi share Tujuman lewat aplikasi lain
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke aplikasi lain?'**
+  String get tujumanShareConfirmSystemTitle;
+
+  /// Isi konfirmasi share Tujuman lewat aplikasi lain
+  ///
+  /// In id, this message translates to:
+  /// **'Teks tebakan dan tautan siap dibagikan. Kamu bisa menambah catatan singkat.'**
+  String get tujumanShareConfirmSystemBody;
+
+  /// Validasi caption melebihi batas di sheet konfirmasi share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Caption terlalu panjang'**
+  String get tujumanShareCaptionTooLong;
+
+  /// Label di atas teks template read-only di konfirmasi share Tujuman
+  ///
+  /// In id, this message translates to:
+  /// **'Pratinjau teks'**
+  String get tujumanShareTemplateLabel;
+
   /// Toast setelah share Tujuman jadi Jinye
   ///
   /// In id, this message translates to:
@@ -16573,6 +16753,90 @@ abstract class AppLocalizations {
   /// **'Gagal memuat share Tujuman. Coba lagi ya.'**
   String get tujumanShareDetailLoadFailed;
 
+  /// Judul sheet tujuan share kartu lemma
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan kartu'**
+  String get wordCardShareSheetTitle;
+
+  /// Subjudul opsi linimasa share kartu
+  ///
+  /// In id, this message translates to:
+  /// **'Tampil di beranda dan profilmu dengan gambar kartu'**
+  String get wordCardShareTargetLinimasaSubtitle;
+
+  /// Subjudul opsi Jinye share kartu
+  ///
+  /// In id, this message translates to:
+  /// **'Jadi status Jinye berisi gambar kartu'**
+  String get wordCardShareTargetJinyeSubtitle;
+
+  /// Judul konfirmasi share kartu ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke linimasa?'**
+  String get wordCardShareConfirmLinimasaTitle;
+
+  /// Isi konfirmasi share kartu ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar kartumu tampil publik di linimasa dan profilmu. Satu kata maksimal sekali per hari.'**
+  String get wordCardShareConfirmLinimasaBody;
+
+  /// Judul konfirmasi share kartu ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke Jinye?'**
+  String get wordCardShareConfirmJinyeTitle;
+
+  /// Isi konfirmasi share kartu ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar kartumu jadi status Jinye yang bisa dilihat semua orang.'**
+  String get wordCardShareConfirmJinyeBody;
+
+  /// Judul konfirmasi share kartu ke app lain
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ke aplikasi lain?'**
+  String get wordCardShareConfirmSystemTitle;
+
+  /// Isi konfirmasi share kartu ke app lain
+  ///
+  /// In id, this message translates to:
+  /// **'Gambar dan teks kartu siap dibagikan. Kamu bisa menambah catatan singkat.'**
+  String get wordCardShareConfirmSystemBody;
+
+  /// Toast sukses share kartu ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah masuk linimasa'**
+  String get wordCardShareFeedDone;
+
+  /// Toast sukses share kartu ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah jadi Jinye'**
+  String get wordCardShareJinyeDone;
+
+  /// Error share kartu ke linimasa
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membagikan ke linimasa. Coba lagi.'**
+  String get wordCardShareFeedFailed;
+
+  /// Error share kartu ke Jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membagikan ke Jinye. Coba lagi.'**
+  String get wordCardShareJinyeFailed;
+
+  /// Template teks Jinye saat share kartu lemma
+  ///
+  /// In id, this message translates to:
+  /// **'Membagikan kartu · \"{lemma}\"'**
+  String wordCardShareJinyeTemplate(String lemma);
+
   /// Tombol masuk mode latihan dari hasil harian
   ///
   /// In id, this message translates to:
@@ -16584,6 +16848,330 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Main lagi'**
   String get tujumanPlayAgain;
+
+  /// Nama game hex rangkai kata di hub Permainan
+  ///
+  /// In id, this message translates to:
+  /// **'Merangkai'**
+  String get merangkaiTitle;
+
+  /// Subtitle baris Merangkai di daftar permainan
+  ///
+  /// In id, this message translates to:
+  /// **'Rangkai huruf hex, temukan kata Sambas'**
+  String get merangkaiListSubtitle;
+
+  /// Tagline layar pilih mode Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Sambung hex, rangkai kata.'**
+  String get merangkaiTagline;
+
+  /// Mode Merangkai tanpa timer
+  ///
+  /// In id, this message translates to:
+  /// **'Bebas'**
+  String get merangkaiModeFree;
+
+  /// Subjudul mode bebas Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Eksplorasi tanpa batas waktu'**
+  String get merangkaiModeFreeSubtitle;
+
+  /// Mode Merangkai dengan timer
+  ///
+  /// In id, this message translates to:
+  /// **'Tantangan'**
+  String get merangkaiModeChallenge;
+
+  /// Subjudul mode tantangan Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'5 kata dalam 90 detik'**
+  String get merangkaiModeChallengeSubtitle;
+
+  /// Judul header mode bebas
+  ///
+  /// In id, this message translates to:
+  /// **'Merangkai Bebas'**
+  String get merangkaiPlayTitleFree;
+
+  /// Judul header mode tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'Merangkai Tantangan'**
+  String get merangkaiPlayTitleChallenge;
+
+  /// Progress kata tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'{found} / {target} kata'**
+  String merangkaiProgressChallenge(int found, int target);
+
+  /// Jumlah kata ketemu mode bebas
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kata'**
+  String merangkaiProgressFree(int count);
+
+  /// Preview rantai kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Tarik hex tetangga'**
+  String get merangkaiPreviewEmpty;
+
+  /// Status saat submit kata ke API (koneksi lambat)
+  ///
+  /// In id, this message translates to:
+  /// **'Ngecek kamus...'**
+  String get merangkaiCheckingWord;
+
+  /// Tombol buka sheet cara main Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Cara main'**
+  String get merangkaiHowToCta;
+
+  /// Judul sheet cara main
+  ///
+  /// In id, this message translates to:
+  /// **'Cara bermain Merangkai'**
+  String get merangkaiHowToTitle;
+
+  /// Langkah drag hex
+  ///
+  /// In id, this message translates to:
+  /// **'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).'**
+  String get merangkaiHowToStepDrag;
+
+  /// Langkah minimal panjang
+  ///
+  /// In id, this message translates to:
+  /// **'Lepas jari untuk kirim. Minimal 3 huruf jadi satu kata.'**
+  String get merangkaiHowToStepMin;
+
+  /// Langkah kamus
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya kata di kamus Sambas yang dihitung.'**
+  String get merangkaiHowToStepDict;
+
+  /// Langkah mode tantangan acak
+  ///
+  /// In id, this message translates to:
+  /// **'Mode tantangan: temukan 5 kata dalam 90 detik.'**
+  String get merangkaiHowToStepChallenge;
+
+  /// Langkah tantangan harian dan leaderboard
+  ///
+  /// In id, this message translates to:
+  /// **'Tantangan harian: grid sama untuk semua pemain (WIB). Skor masuk papan peringkat harian.'**
+  String get merangkaiHowToStepDaily;
+
+  /// Judul blok contoh rantai hex di sheet cara main
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh'**
+  String get merangkaiHowToExampleTitle;
+
+  /// Keterangan di bawah mini grid contoh
+  ///
+  /// In id, this message translates to:
+  /// **'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.'**
+  String get merangkaiHowToExampleCaption;
+
+  /// Judul legenda warna rantai Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Arti highlight'**
+  String get merangkaiHowToHighlightTitle;
+
+  /// Legenda warna rantai aktif
+  ///
+  /// In id, this message translates to:
+  /// **'Biru/teal: hex yang kamu pilih saat menarik.'**
+  String get merangkaiHowToHighlightChain;
+
+  /// Legenda flash sukses
+  ///
+  /// In id, this message translates to:
+  /// **'Flash hijau: kata valid dan masuk daftar kamu.'**
+  String get merangkaiHowToHighlightOk;
+
+  /// Legenda flash gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Flash merah: bukan kata, sudah ketemu, atau jalur tidak valid.'**
+  String get merangkaiHowToHighlightMiss;
+
+  /// Catatan panjang kata dan mode bebas di sheet cara main
+  ///
+  /// In id, this message translates to:
+  /// **'Satu kata maksimal 8 huruf. Mode bebas tidak ada timer.'**
+  String get merangkaiHowToMaxLenNote;
+
+  /// Tombol tutup sheet cara main Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Mengerti'**
+  String get merangkaiHowToClose;
+
+  /// Toast rantai bukan lemma
+  ///
+  /// In id, this message translates to:
+  /// **'Kata belum ada di kamus'**
+  String get merangkaiToastNotInDict;
+
+  /// Toast rantai terlalu pendek
+  ///
+  /// In id, this message translates to:
+  /// **'Minimal 3 huruf ya'**
+  String get merangkaiToastTooShort;
+
+  /// Toast duplikat sesi
+  ///
+  /// In id, this message translates to:
+  /// **'Kata itu sudah kamu temukan'**
+  String get merangkaiToastAlreadyFound;
+
+  /// Toast varian lemma
+  ///
+  /// In id, this message translates to:
+  /// **'Kurang tepat, coba kata dasar {lemma}'**
+  String merangkaiToastVariant(String lemma);
+
+  /// Toast rantai hex melebihi panjang kata
+  ///
+  /// In id, this message translates to:
+  /// **'Maksimal 8 huruf per kata'**
+  String get merangkaiToastTooLong;
+
+  /// Toast path tidak berdempet atau dobel
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur hex tidak valid'**
+  String get merangkaiToastBadPath;
+
+  /// Toast cap submit per jam per sesi Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Terlalu banyak submit di sesi ini. Istirahat dulu ya.'**
+  String get merangkaiToastSubmitThrottled;
+
+  /// Sheet error Merangkai umum
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat. Coba lagi ya.'**
+  String get merangkaiErrorGeneric;
+
+  /// Sheet error validasi request Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Jalur tidak valid. Tarik hex yang berdempet ya.'**
+  String get merangkaiErrorValidation;
+
+  /// Sheet error sesi Merangkai tidak ada atau expired
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi sudah berakhir. Mulai lagi dari hub Permainan.'**
+  String get merangkaiErrorSessionGone;
+
+  /// Judul menang tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'Tantangan berhasil!'**
+  String get merangkaiWinTitle;
+
+  /// Judul kalah tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu habis'**
+  String get merangkaiLoseTitle;
+
+  /// Error mulai/restore sesi
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat permainan. Coba lagi ya.'**
+  String get merangkaiLoadFailed;
+
+  /// Toast bonus waktu combo tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'+{seconds} detik bonus combo'**
+  String merangkaiToastCombo(int seconds);
+
+  /// CTA sesi tantangan selesai
+  ///
+  /// In id, this message translates to:
+  /// **'Main lagi'**
+  String get merangkaiPlayAgainCta;
+
+  /// CTA kembali ke daftar mode Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih mode'**
+  String get merangkaiBackToModesCta;
+
+  /// Mode tantangan board sama semua pemain per hari WIB
+  ///
+  /// In id, this message translates to:
+  /// **'Tantangan harian'**
+  String get merangkaiModeChallengeDaily;
+
+  /// Subtitle mode tantangan harian Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'5 kata dalam 90 detik - board hari ini sama untuk semua'**
+  String get merangkaiModeChallengeDailySubtitle;
+
+  /// Judul layar play tantangan harian
+  ///
+  /// In id, this message translates to:
+  /// **'Merangkai Tantangan harian'**
+  String get merangkaiPlayTitleChallengeDaily;
+
+  /// Judul leaderboard tantangan harian Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Papan peringkat harian'**
+  String get merangkaiDailyLeaderboardTitle;
+
+  /// Subtitle tile leaderboard di hub Merangkai
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat peringkat tantangan hari ini'**
+  String get merangkaiDailyLeaderboardHubSubtitle;
+
+  /// Empty state leaderboard harian
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada skor hari ini. Main tantangan harian dulu ya.'**
+  String get merangkaiDailyLeaderboardEmpty;
+
+  /// Label tanggal papan peringkat
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal {date}'**
+  String merangkaiDailyLeaderboardDate(String date);
+
+  /// Baris pemain di leaderboard harian
+  ///
+  /// In id, this message translates to:
+  /// **'#{rank} {name}'**
+  String merangkaiDailyLeaderboardRow(int rank, String name);
+
+  /// Skor baris leaderboard harian
+  ///
+  /// In id, this message translates to:
+  /// **'{found} kata · {seconds}s tersisa'**
+  String merangkaiDailyLeaderboardScore(int found, int seconds);
+
+  /// Nama fallback pemain tanpa username di leaderboard
+  ///
+  /// In id, this message translates to:
+  /// **'Pemain'**
+  String get merangkaiDailyLeaderboardAnonymous;
 
   /// Judul empty state hub Permainan
   ///
@@ -17082,6 +17670,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Bookmark artikel'**
   String get encyclopediaBookmarkToggleSemantics;
+
+  /// Judul tile aksi simpan bookmark di detail ensiklopedia
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan ke bookmark'**
+  String get encyclopediaBookmarkTileAdd;
+
+  /// Judul tile aksi lepas bookmark di detail ensiklopedia
+  ///
+  /// In id, this message translates to:
+  /// **'Lepas dari bookmark'**
+  String get encyclopediaBookmarkTileRemove;
 
   /// Label field sampul opsional di form usulan ensiklopedia
   ///
@@ -17605,11 +18205,95 @@ abstract class AppLocalizations {
   /// **'Data & Statistik'**
   String get exploreCategoryDataStatistik;
 
-  /// Subjudul halaman segera hadir Data & Statistik
+  /// Subjudul hub Data & Statistik
   ///
   /// In id, this message translates to:
-  /// **'Angka dan data tiap kecamatan'**
+  /// **'Angka dan data kabupaten, kecamatan, dan desa'**
   String get exploreCategoryDataStatistikSubtitle;
+
+  /// Label scope kabupaten di hub/detail statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Kabupaten'**
+  String get exploreStatistikKabupatenLabel;
+
+  /// Chip scope kecamatan di hub statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Kecamatan'**
+  String get exploreStatistikScopeKecamatan;
+
+  /// Chip scope desa di hub statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Desa'**
+  String get exploreStatistikScopeDesa;
+
+  /// Chip tampilkan semua scope di hub statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get exploreStatistikScopeSemua;
+
+  /// CTA output_kind url di detail statistik (browser eksternal, legacy)
+  ///
+  /// In id, this message translates to:
+  /// **'Buka tautan'**
+  String get exploreStatistikOpenPayloadLink;
+
+  /// Petunjuk di bawah pratinjau WebView output_kind url
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk cuplikan untuk buka halaman penuh di app.'**
+  String get exploreStatistikUrlSnippetTapHint;
+
+  /// CTA buka payload.href di in-app browser (LegalWebView)
+  ///
+  /// In id, this message translates to:
+  /// **'Buka di app'**
+  String get exploreStatistikOpenInApp;
+
+  /// CTA buka halaman dataset (source_page_url / origin_url) di detail statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber data'**
+  String get exploreStatistikOpenOrigin;
+
+  /// Isi sheet saat tautan utama ke source_page_url
+  ///
+  /// In id, this message translates to:
+  /// **'Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.'**
+  String get exploreStatistikOriginSheetBody;
+
+  /// CTA sekunder ke URL provider saat utama sudah halaman dataset
+  ///
+  /// In id, this message translates to:
+  /// **'Homepage'**
+  String get exploreStatistikOpenProviderSite;
+
+  /// Judul sheet pilih kecamatan sebelum chart
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kecamatan'**
+  String get exploreStatistikPickerKecamatanTitle;
+
+  /// Judul sheet pilih desa sebelum chart
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih desa'**
+  String get exploreStatistikPickerDesaTitle;
+
+  /// Hint cari di sheet pilih wilayah statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama wilayah'**
+  String get exploreStatistikPickerSearchHint;
+
+  /// Kosong hasil cari sheet pilih wilayah
+  ///
+  /// In id, this message translates to:
+  /// **'Wilayah tidak ketemu. Coba kata lain ya.'**
+  String get exploreStatistikPickerEmpty;
 
   /// Judul ubin Bekesah di Eksplorasi (segera hadir)
   ///
@@ -18181,6 +18865,72 @@ abstract class AppLocalizations {
   /// **'Gagal menjadikan lokal. Mode Cloud belum diubah.'**
   String get bejelujorGoOfflineErrorGeneric;
 
+  /// Menu serah pemilik silsilah online.
+  ///
+  /// In id, this message translates to:
+  /// **'Serahkan pemilik'**
+  String get bejelujorTransferOwnershipAction;
+
+  /// Judul konfirmasi serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Serahkan pemilik silsilah?'**
+  String get bejelujorTransferOwnershipTitle;
+
+  /// Penjelasan serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu menyerahkan pemilik ke {recipient}. Setelah itu kamu jadi editor dan tidak bisa kelola anggota atau undangan.'**
+  String bejelujorTransferOwnershipBody(String recipient);
+
+  /// Judul sheet pilih anggota sebagai pemilik baru.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih pemilik baru'**
+  String get bejelujorTransferOwnershipPickTitle;
+
+  /// Tidak ada anggota selain pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Undang anggota dulu sebelum menyerahkan pemilik.'**
+  String get bejelujorTransferOwnershipPickEmpty;
+
+  /// Bantuan singkat di halaman anggota untuk pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk anggota untuk aksi, atau tahan untuk langsung serahkan pemilik.'**
+  String get bejelujorTransferOwnershipMembersHint;
+
+  /// Aksi serah pemilik dari baris anggota.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan pemilik'**
+  String get bejelujorMembersMakeOwnerAction;
+
+  /// Tombol konfirmasi serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Serahkan pemilik'**
+  String get bejelujorTransferOwnershipConfirm;
+
+  /// Toast sukses serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemilik silsilah sudah diserahkan.'**
+  String get bejelujorTransferOwnershipDone;
+
+  /// Gagal verifikasi kata sandi saat serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandi salah. Coba lagi.'**
+  String get bejelujorTransferOwnershipErrorCredentials;
+
+  /// Error generik serah pemilik.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menyerahkan pemilik. Coba lagi nanti.'**
+  String get bejelujorTransferOwnershipErrorGeneric;
+
   /// Tooltip aksi gandakan silsilah.
   ///
   /// In id, this message translates to:
@@ -18304,38 +19054,272 @@ abstract class AppLocalizations {
   /// Banner konflik LWW setelah push.
   ///
   /// In id, this message translates to:
-  /// **'{count, plural, =1{1 perubahan bertabrakan dengan edit lain} other{{count} perubahan bertabrakan dengan edit lain}}'**
+  /// **'{count, plural, =1{1 bidang perlu kamu cek} other{{count} bidang perlu kamu cek}}'**
   String bejelujorConflictBanner(int count);
 
   /// No description provided for @bejelujorConflictBannerHint.
   ///
   /// In id, this message translates to:
-  /// **'Ketuk untuk pilih field. Default tetap versi server menang.'**
+  /// **'Server sudah punya versi lebih baru. Ketuk untuk pilih mana yang dipakai.'**
   String get bejelujorConflictBannerHint;
 
   /// No description provided for @bejelujorConflictDiffTitle.
   ///
   /// In id, this message translates to:
-  /// **'Perubahan bertabrakan'**
+  /// **'Pilih versi data'**
   String get bejelujorConflictDiffTitle;
+
+  /// Petunjuk sheet konflik sync Bejelujor.
+  ///
+  /// In id, this message translates to:
+  /// **'Per bidang di bawah, ketuk salah satu isi yang mau dipakai. Awalnya semua mengikuti server.'**
+  String get bejelujorConflictDiffIntro;
 
   /// No description provided for @bejelujorDiffMine.
   ///
   /// In id, this message translates to:
-  /// **'Dari HP ini'**
+  /// **'Yang kamu kirim'**
   String get bejelujorDiffMine;
 
   /// No description provided for @bejelujorDiffTheirs.
   ///
   /// In id, this message translates to:
-  /// **'Di server'**
+  /// **'Versi server'**
   String get bejelujorDiffTheirs;
+
+  /// No description provided for @bejelujorDiffPickMineAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua dari HP'**
+  String get bejelujorDiffPickMineAll;
+
+  /// No description provided for @bejelujorDiffPickTheirsAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua dari server'**
+  String get bejelujorDiffPickTheirsAll;
+
+  /// Badge opsi yang aktif di sheet konflik.
+  ///
+  /// In id, this message translates to:
+  /// **'Dipilih'**
+  String get bejelujorDiffChosen;
 
   /// No description provided for @bejelujorDiffApply.
   ///
   /// In id, this message translates to:
-  /// **'Terapkan pilihan'**
+  /// **'Simpan pilihan'**
   String get bejelujorDiffApply;
+
+  /// Push sync gagal 400 VALIDATION_ERROR.
+  ///
+  /// In id, this message translates to:
+  /// **'Data yang dikirim tidak lolos validasi. Coba pilih ulang di layar konflik ya.'**
+  String get bejelujorSyncErrorValidation;
+
+  /// No description provided for @bejelujorSyncErrorRevConflict.
+  ///
+  /// In id, this message translates to:
+  /// **'Silsilah sedang diubah dari tempat lain. Tunggu sebentar lalu sinkronkan lagi ya.'**
+  String get bejelujorSyncErrorRevConflict;
+
+  /// No description provided for @bejelujorSyncErrorForbiddenRole.
+  ///
+  /// In id, this message translates to:
+  /// **'Akunmu cuma bisa lihat silsilah ini, tidak bisa mengedit.'**
+  String get bejelujorSyncErrorForbiddenRole;
+
+  /// No description provided for @bejelujorSyncFieldEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'(kosong)'**
+  String get bejelujorSyncFieldEmpty;
+
+  /// No description provided for @bejelujorSyncFieldTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul silsilah'**
+  String get bejelujorSyncFieldTitle;
+
+  /// No description provided for @bejelujorSyncFieldName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama tampilan'**
+  String get bejelujorSyncFieldName;
+
+  /// No description provided for @bejelujorSyncFieldGiven.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama depan'**
+  String get bejelujorSyncFieldGiven;
+
+  /// No description provided for @bejelujorSyncFieldSurname.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama belakang / marga'**
+  String get bejelujorSyncFieldSurname;
+
+  /// No description provided for @bejelujorSyncFieldPrefix.
+  ///
+  /// In id, this message translates to:
+  /// **'Gelar depan'**
+  String get bejelujorSyncFieldPrefix;
+
+  /// No description provided for @bejelujorSyncFieldSuffix.
+  ///
+  /// In id, this message translates to:
+  /// **'Gelar belakang'**
+  String get bejelujorSyncFieldSuffix;
+
+  /// No description provided for @bejelujorSyncFieldNickname.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama panggilan'**
+  String get bejelujorSyncFieldNickname;
+
+  /// No description provided for @bejelujorSyncFieldSex.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis kelamin'**
+  String get bejelujorSyncFieldSex;
+
+  /// No description provided for @bejelujorSyncFieldIsLiving.
+  ///
+  /// In id, this message translates to:
+  /// **'Masih hidup'**
+  String get bejelujorSyncFieldIsLiving;
+
+  /// No description provided for @bejelujorSyncFieldLivingYes.
+  ///
+  /// In id, this message translates to:
+  /// **'Ya'**
+  String get bejelujorSyncFieldLivingYes;
+
+  /// No description provided for @bejelujorSyncFieldLivingNo.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak / sudah wafat'**
+  String get bejelujorSyncFieldLivingNo;
+
+  /// No description provided for @bejelujorSyncFieldNotes.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan'**
+  String get bejelujorSyncFieldNotes;
+
+  /// No description provided for @bejelujorSyncFieldPartner1.
+  ///
+  /// In id, this message translates to:
+  /// **'Pasangan 1'**
+  String get bejelujorSyncFieldPartner1;
+
+  /// No description provided for @bejelujorSyncFieldPartner2.
+  ///
+  /// In id, this message translates to:
+  /// **'Pasangan 2'**
+  String get bejelujorSyncFieldPartner2;
+
+  /// No description provided for @bejelujorSyncFieldRelationStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status hubungan'**
+  String get bejelujorSyncFieldRelationStatus;
+
+  /// No description provided for @bejelujorSyncFieldMarriageKind.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis perkawinan'**
+  String get bejelujorSyncFieldMarriageKind;
+
+  /// No description provided for @bejelujorSyncFieldPedigree.
+  ///
+  /// In id, this message translates to:
+  /// **'Hubungan anak'**
+  String get bejelujorSyncFieldPedigree;
+
+  /// No description provided for @bejelujorSyncFieldSortOrder.
+  ///
+  /// In id, this message translates to:
+  /// **'Urutan'**
+  String get bejelujorSyncFieldSortOrder;
+
+  /// No description provided for @bejelujorSyncFieldPersonId.
+  ///
+  /// In id, this message translates to:
+  /// **'Orang terkait'**
+  String get bejelujorSyncFieldPersonId;
+
+  /// No description provided for @bejelujorSyncFieldFamilyId.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluarga terkait'**
+  String get bejelujorSyncFieldFamilyId;
+
+  /// No description provided for @bejelujorSyncFieldEventType.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis peristiwa'**
+  String get bejelujorSyncFieldEventType;
+
+  /// No description provided for @bejelujorSyncFieldDateText.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal (teks)'**
+  String get bejelujorSyncFieldDateText;
+
+  /// No description provided for @bejelujorSyncFieldDateKind.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis tanggal'**
+  String get bejelujorSyncFieldDateKind;
+
+  /// No description provided for @bejelujorSyncFieldDateFrom.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal awal'**
+  String get bejelujorSyncFieldDateFrom;
+
+  /// No description provided for @bejelujorSyncFieldDateTo.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal akhir'**
+  String get bejelujorSyncFieldDateTo;
+
+  /// No description provided for @bejelujorSyncFieldPlace.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempat'**
+  String get bejelujorSyncFieldPlace;
+
+  /// No description provided for @bejelujorSyncFieldValue.
+  ///
+  /// In id, this message translates to:
+  /// **'Nilai'**
+  String get bejelujorSyncFieldValue;
+
+  /// No description provided for @bejelujorSyncFieldGrantedBy.
+  ///
+  /// In id, this message translates to:
+  /// **'Diberikan oleh'**
+  String get bejelujorSyncFieldGrantedBy;
+
+  /// No description provided for @bejelujorSyncFieldNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan gelar'**
+  String get bejelujorSyncFieldNote;
+
+  /// No description provided for @bejelujorSyncFieldClanId.
+  ///
+  /// In id, this message translates to:
+  /// **'Marga'**
+  String get bejelujorSyncFieldClanId;
+
+  /// No description provided for @bejelujorSyncFieldAcquiredKind.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara memperoleh marga'**
+  String get bejelujorSyncFieldAcquiredKind;
 
   /// Menu orang: buka kandidat merge skor ≥ 70.
   ///
@@ -20473,6 +21457,60 @@ abstract class AppLocalizations {
   /// **'Tidak ada statistik yang cocok. Coba kata kunci lain ya.'**
   String get regionStatisticSearchEmpty;
 
+  /// Hint pencarian lokal di tabel statistik output_kind table
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama atau alamat'**
+  String get regionStatisticTableSearchHint;
+
+  /// Empty state pencarian tabel statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada baris yang cocok. Coba kata kunci lain ya.'**
+  String get regionStatisticTableSearchEmpty;
+
+  /// Petunjuk scroll horizontal tabel statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Geser ke samping untuk lihat kolom lain'**
+  String get regionStatisticTableScrollHint;
+
+  /// Chip tampilan grid tabel di detail statistik output_kind table
+  ///
+  /// In id, this message translates to:
+  /// **'Tabel'**
+  String get exploreStatistikTableLayoutTable;
+
+  /// Chip tampilan daftar vertikal sederhana di detail statistik table
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar'**
+  String get exploreStatistikTableLayoutCards;
+
+  /// Judul drawer kanan filter dimensi statistik (tahun, dll.)
+  ///
+  /// In id, this message translates to:
+  /// **'Filter'**
+  String get regionStatisticFilterDrawerTitle;
+
+  /// Semantics tombol filter di header detail statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Buka filter statistik'**
+  String get regionStatisticFilterDrawerSemantics;
+
+  /// Placeholder field pencarian di drawer filter statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Cari {label}'**
+  String regionStatisticFilterSearchHint(String label);
+
+  /// Judul bottom sheet metadata satu baris tabel statistik
+  ///
+  /// In id, this message translates to:
+  /// **'Detail baris'**
+  String get exploreStatistikTableRowDetailTitle;
+
   /// Error load daftar statistik di profil kecamatan
   ///
   /// In id, this message translates to:
@@ -21883,10 +22921,16 @@ abstract class AppLocalizations {
   /// **'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.'**
   String get placeFormPhotoBody;
 
-  /// No description provided for @placeFormProposalBody.
+  /// Judul info di form usul wisata (kredit kontributor)
   ///
   /// In id, this message translates to:
-  /// **'Nama kamu tercantum sebagai kredit. Usulan akan ditinjau terlebih dahulu sebelum tayang ke publik.'**
+  /// **'Terima kasih sudah ikut berkontribusi!'**
+  String get placeFormProposalThanks;
+
+  /// Isi info kredit kontributor di form usul wisata
+  ///
+  /// In id, this message translates to:
+  /// **'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.'**
   String get placeFormProposalBody;
 
   /// No description provided for @placeFormStepOf.
@@ -27287,6 +28331,18 @@ abstract class AppLocalizations {
   /// **'Level {level} - {title}'**
   String levelingChipLabel(int level, String title);
 
+  /// Teks mini di badge lingkaran level (cover profil)
+  ///
+  /// In id, this message translates to:
+  /// **'Lv'**
+  String get levelingCircleCaption;
+
+  /// Label level singkat di app bar profil publik
+  ///
+  /// In id, this message translates to:
+  /// **'Lv {level}'**
+  String levelingLevelShort(int level);
+
   /// Progress poin ke level berikutnya
   ///
   /// In id, this message translates to:
@@ -31659,6 +32715,12 @@ abstract class AppLocalizations {
   /// **'Laporkan'**
   String get contentReportAction;
 
+  /// Tooltip menu titik vertikal di profil publik
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan, blokir, dan lainnya'**
+  String get profileSafetyMenuSemantics;
+
   /// Judul sheet konfirmasi blokir
   ///
   /// In id, this message translates to:
@@ -32475,6 +33537,174 @@ abstract class AppLocalizations {
   /// **'Mode gelap'**
   String get shellActionThemeToDark;
 
+  /// Tile Cari di menu titik tiga sidebar landscape (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Cari'**
+  String get shellActionSearch;
+
+  /// Judul halaman hub pencarian (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Cari'**
+  String get searchHubTitle;
+
+  /// Semantics tombol cari di header beranda (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Cari'**
+  String get searchHeaderSemantics;
+
+  /// Hint field hub pencarian (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Cari tag, orang, kata, sosial, atau eksplorasi'**
+  String get searchHubHint;
+
+  /// No description provided for @searchHubChipAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua'**
+  String get searchHubChipAll;
+
+  /// No description provided for @searchHubChipHashtag.
+  ///
+  /// In id, this message translates to:
+  /// **'Hashtag'**
+  String get searchHubChipHashtag;
+
+  /// No description provided for @searchHubChipPeople.
+  ///
+  /// In id, this message translates to:
+  /// **'Warga'**
+  String get searchHubChipPeople;
+
+  /// No description provided for @searchHubChipWord.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamus'**
+  String get searchHubChipWord;
+
+  /// Chip kind content = Jinye/chat/diskusi (label Sosial)
+  ///
+  /// In id, this message translates to:
+  /// **'Sosial'**
+  String get searchHubChipContent;
+
+  /// Chip kind explore = domain eksplorasi (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Eksplorasi'**
+  String get searchHubChipExplore;
+
+  /// Judul drawer filter jenis hasil hub Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Filter'**
+  String get searchHubFilterDrawerTitle;
+
+  /// Judul section jenis hasil di drawer filter hub Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil pencarian untuk:'**
+  String get searchHubFilterKindSection;
+
+  /// Semantics tombol buka drawer filter hub Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Filter jenis pencarian'**
+  String get searchHubFilterOpen;
+
+  /// Label ringkas filter aktif di bawah field Cari
+  ///
+  /// In id, this message translates to:
+  /// **'Filter: {kind}'**
+  String searchHubFilterActiveLabel(String kind);
+
+  /// No description provided for @searchHubSectionHashtag.
+  ///
+  /// In id, this message translates to:
+  /// **'Hashtag'**
+  String get searchHubSectionHashtag;
+
+  /// No description provided for @searchHubSectionPeople.
+  ///
+  /// In id, this message translates to:
+  /// **'Warga'**
+  String get searchHubSectionPeople;
+
+  /// No description provided for @searchHubSectionWord.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamus'**
+  String get searchHubSectionWord;
+
+  /// No description provided for @searchHubSectionContent.
+  ///
+  /// In id, this message translates to:
+  /// **'Sosial'**
+  String get searchHubSectionContent;
+
+  /// Judul section kind explore di hasil Semua
+  ///
+  /// In id, this message translates to:
+  /// **'Eksplorasi'**
+  String get searchHubSectionExplore;
+
+  /// Judul fallback item explore tanpa preview
+  ///
+  /// In id, this message translates to:
+  /// **'Eksplorasi'**
+  String get searchHubExploreFallback;
+
+  /// Judul daftar trending di empty hub (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang dibicarakan'**
+  String get searchHubTrendingTitle;
+
+  /// Empty hub saat belum ada snapshot trending (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada hal menarik yang dibahas warga'**
+  String get searchHubEmptyTrending;
+
+  /// Empty hasil pencarian hub (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ketemu. Coba kata lain.'**
+  String get searchHubEmptyResults;
+
+  /// Error hub pencarian / trending (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Pencarian gagal dimuat. Coba lagi sebentar.'**
+  String get searchHubError;
+
+  /// Tombol retry hub pencarian (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get searchHubRetry;
+
+  /// CTA ganti chip kind dari preview Semua (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat semua'**
+  String get searchHubSeeAll;
+
+  /// Subtitle item trending; count = recent_authors
+  ///
+  /// In id, this message translates to:
+  /// **'{count} warga baru-baru ini'**
+  String searchHubTrendingAuthors(int count);
+
+  /// Judul fallback item content tanpa preview (#518)
+  ///
+  /// In id, this message translates to:
+  /// **'Konten'**
+  String get searchHubContentFallback;
+
   /// Tooltip tombol pegman di peta wilayah
   ///
   /// In id, this message translates to:
@@ -32570,6 +33800,492 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Memuat batas desa'**
   String get wilayahDesaBoundaryLoading;
+
+  /// Judul header timeline hashtag; tag tanpa #
+  ///
+  /// In id, this message translates to:
+  /// **'#{tag}'**
+  String hashtagTimelineTitle(String tag);
+
+  /// Empty state timeline hashtag
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada unggahan dengan tag ini.'**
+  String get hashtagTimelineEmpty;
+
+  /// Error state timeline hashtag
+  ///
+  /// In id, this message translates to:
+  /// **'Timeline gagal dimuat. Coba lagi sebentar.'**
+  String get hashtagTimelineError;
+
+  /// Tombol retry timeline hashtag
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get hashtagTimelineRetry;
+
+  /// Label jenis item timeline: jinye
+  ///
+  /// In id, this message translates to:
+  /// **'Jinye'**
+  String get hashtagTimelineKindJinye;
+
+  /// Label jenis item timeline: chat publik
+  ///
+  /// In id, this message translates to:
+  /// **'Obrolan'**
+  String get hashtagTimelineKindChat;
+
+  /// Label jenis item timeline: komentar
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar'**
+  String get hashtagTimelineKindComment;
+
+  /// Label jenis item timeline: pantun
+  ///
+  /// In id, this message translates to:
+  /// **'Pantun'**
+  String get hashtagTimelineKindPantun;
+
+  /// Label jenis item timeline: balasan pantun
+  ///
+  /// In id, this message translates to:
+  /// **'Balasan pantun'**
+  String get hashtagTimelineKindPantunReply;
+
+  /// Label jenis item timeline: diskusi
+  ///
+  /// In id, this message translates to:
+  /// **'Diskusi'**
+  String get hashtagTimelineKindDiscussion;
+
+  /// Label jenis item timeline: balasan diskusi
+  ///
+  /// In id, this message translates to:
+  /// **'Balasan diskusi'**
+  String get hashtagTimelineKindDiscussionReply;
+
+  /// Label jenis item timeline: Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah'**
+  String get hashtagTimelineKindBekesah;
+
+  /// Tombol ikuti di profil orang lain
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti'**
+  String get profileFollowAction;
+
+  /// Tombol saat sudah mengikuti; ketuk untuk berhenti
+  ///
+  /// In id, this message translates to:
+  /// **'Mengikuti'**
+  String get profileFollowingAction;
+
+  /// Label hitungan pengikut di profil
+  ///
+  /// In id, this message translates to:
+  /// **'pengikut'**
+  String get profileFollowersLabel;
+
+  /// Label hitungan akun yang diikuti di profil
+  ///
+  /// In id, this message translates to:
+  /// **'mengikuti'**
+  String get profileFollowingLabel;
+
+  /// Judul sheet konfirmasi berhenti mengikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Berhenti mengikuti?'**
+  String get profileUnfollowConfirmTitle;
+
+  /// Isi sheet konfirmasi berhenti mengikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu tidak akan lagi mengikuti {name}.'**
+  String profileUnfollowConfirmBody(String name);
+
+  /// Tombol konfirmasi berhenti mengikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Berhenti mengikuti'**
+  String get profileUnfollowConfirmAction;
+
+  /// Judul saklar notifikasi Bekesah saat mengikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi Bekesah'**
+  String get profileFollowNotifyTitle;
+
+  /// Subjudul singkat saklar notifikasi Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Kabari saat ada Bekesah baru'**
+  String get profileFollowNotifySubtitle;
+
+  /// Tombol lonceng+gear di app bar profil publik (sudah mengikuti)
+  ///
+  /// In id, this message translates to:
+  /// **'Atur notifikasi dari profil ini'**
+  String get profileFollowNotifyAppBarSemantics;
+
+  /// Toast wajib login sebelum ikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu ya untuk mengikuti'**
+  String get profileFollowLoginFirst;
+
+  /// Error generik ikuti pengguna
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengikuti. Coba lagi.'**
+  String get profileFollowFailed;
+
+  /// Error generik berhenti mengikuti
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal berhenti mengikuti. Coba lagi.'**
+  String get profileUnfollowFailed;
+
+  /// Error generik ubah notifikasi Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengubah notifikasi Bekesah. Coba lagi.'**
+  String get profileFollowNotifyFailed;
+
+  /// No description provided for @bekesahTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah'**
+  String get bekesahTitle;
+
+  /// No description provided for @bekesahComposeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis Bekesah'**
+  String get bekesahComposeTitle;
+
+  /// Empty state feed Bekesah saat daftar following kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini'**
+  String get bekesahEmptyFollowing;
+
+  /// Guest CTA di chip Bekesah beranda
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti'**
+  String get bekesahLoginRequired;
+
+  /// No description provided for @bekesahComposeCta.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim'**
+  String get bekesahComposeCta;
+
+  /// No description provided for @bekesahSending.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim...'**
+  String get bekesahSending;
+
+  /// Hint field tulis Bekesah: tagar dan tebal markdown
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis di sini. Pakai #tag dan **tebal**.'**
+  String get bekesahComposeHint;
+
+  /// No description provided for @bekesahLocationAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah lokasi'**
+  String get bekesahLocationAdd;
+
+  /// No description provided for @bekesahLocationOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional'**
+  String get bekesahLocationOptional;
+
+  /// No description provided for @bekesahLocationPinned.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi dipilih'**
+  String get bekesahLocationPinned;
+
+  /// No description provided for @bekesahLocationLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama tempat'**
+  String get bekesahLocationLabel;
+
+  /// No description provided for @bekesahLocationLabelHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional, mis. nama pasar'**
+  String get bekesahLocationLabelHint;
+
+  /// Aksi sheet: buka ulang picker pin lokasi Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah pin'**
+  String get bekesahLocationChangePin;
+
+  /// Aksi sheet: edit nama tempat opsional Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Edit label'**
+  String get bekesahLocationEditLabel;
+
+  /// Aksi sheet: hapus pin lokasi dari draft Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus pin'**
+  String get bekesahLocationRemovePin;
+
+  /// No description provided for @bekesahHasImage.
+  ///
+  /// In id, this message translates to:
+  /// **'Ada gambar'**
+  String get bekesahHasImage;
+
+  /// Judul sheet konfirmasi hapus Bekesah milik sendiri
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Bekesah ini?'**
+  String get bekesahDeleteTitle;
+
+  /// No description provided for @bekesahDeleteBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah ini tidak akan tampil lagi.'**
+  String get bekesahDeleteBody;
+
+  /// No description provided for @bekesahDeleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah dihapus.'**
+  String get bekesahDeleted;
+
+  /// No description provided for @bekesahDeleteFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah belum terhapus. Coba lagi ya.'**
+  String get bekesahDeleteFailed;
+
+  /// No description provided for @bekesahLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah belum bisa dimuat. Coba lagi ya.'**
+  String get bekesahLoadFailed;
+
+  /// No description provided for @bekesahSendFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah belum terkirim. Coba lagi ya.'**
+  String get bekesahSendFailed;
+
+  /// No description provided for @bekesahResponseIncomplete.
+  ///
+  /// In id, this message translates to:
+  /// **'Respons Bekesah tidak lengkap.'**
+  String get bekesahResponseIncomplete;
+
+  /// No description provided for @bekesahConnectionFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Koneksi gagal. Coba lagi ya.'**
+  String get bekesahConnectionFailed;
+
+  /// No description provided for @bekesahRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba lagi'**
+  String get bekesahRetry;
+
+  /// No description provided for @bekesahOpenMap.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka lokasi di peta'**
+  String get bekesahOpenMap;
+
+  /// No description provided for @bekesahValidationBodyMax.
+  ///
+  /// In id, this message translates to:
+  /// **'Teks maksimal 4000 karakter.'**
+  String get bekesahValidationBodyMax;
+
+  /// No description provided for @bekesahValidationLabelMax.
+  ///
+  /// In id, this message translates to:
+  /// **'Label lokasi maksimal 80 karakter.'**
+  String get bekesahValidationLabelMax;
+
+  /// No description provided for @bekesahValidationPair.
+  ///
+  /// In id, this message translates to:
+  /// **'Latitude dan longitude harus diisi bersamaan.'**
+  String get bekesahValidationPair;
+
+  /// No description provided for @bekesahValidationCoords.
+  ///
+  /// In id, this message translates to:
+  /// **'Koordinat lokasi tidak valid.'**
+  String get bekesahValidationCoords;
+
+  /// No description provided for @bekesahValidationLabelNeedsPin.
+  ///
+  /// In id, this message translates to:
+  /// **'Label lokasi butuh pin di peta.'**
+  String get bekesahValidationLabelNeedsPin;
+
+  /// No description provided for @bekesahValidationHtml.
+  ///
+  /// In id, this message translates to:
+  /// **'HTML dan skrip tidak boleh dipakai di Bekesah.'**
+  String get bekesahValidationHtml;
+
+  /// No description provided for @bekesahValidationHeading.
+  ///
+  /// In id, this message translates to:
+  /// **'Judul dan tabel belum bisa dipakai di Bekesah.'**
+  String get bekesahValidationHeading;
+
+  /// No description provided for @bekesahValidationImageHost.
+  ///
+  /// In id, this message translates to:
+  /// **'Ada URL gambar yang tidak didukung.'**
+  String get bekesahValidationImageHost;
+
+  /// No description provided for @bekesahValidationEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi teks, gambar, atau pin lokasi dulu ya.'**
+  String get bekesahValidationEmpty;
+
+  /// Label footer yang membuka sheet komentar Bekesah
+  ///
+  /// In id, this message translates to:
+  /// **'{count, plural, =0{Komentar} other{Komentar ({count})}}'**
+  String bekesahCommentsEntry(int count);
+
+  /// No description provided for @bekesahCommentsEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada komentar.'**
+  String get bekesahCommentsEmpty;
+
+  /// No description provided for @bekesahCommentHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis komentar'**
+  String get bekesahCommentHint;
+
+  /// No description provided for @bekesahCommentEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi komentar dulu ya.'**
+  String get bekesahCommentEmpty;
+
+  /// No description provided for @bekesahCommentTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar maksimal 500 karakter.'**
+  String get bekesahCommentTooLong;
+
+  /// No description provided for @bekesahCommentFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Komentar belum terkirim. Coba lagi ya.'**
+  String get bekesahCommentFailed;
+
+  /// No description provided for @bekesahReactionLogin.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk dulu untuk bereaksi.'**
+  String get bekesahReactionLogin;
+
+  /// No description provided for @bekesahReactionFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Reaksi belum tersimpan. Coba lagi ya.'**
+  String get bekesahReactionFailed;
+
+  /// No description provided for @bekesahReactionLove.
+  ///
+  /// In id, this message translates to:
+  /// **'Suka'**
+  String get bekesahReactionLove;
+
+  /// No description provided for @bekesahReactionHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahan untuk pilih reaksi'**
+  String get bekesahReactionHint;
+
+  /// No description provided for @bekesahRepost.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ulang'**
+  String get bekesahRepost;
+
+  /// No description provided for @bekesahUnrepost.
+  ///
+  /// In id, this message translates to:
+  /// **'Batalkan bagikan ulang'**
+  String get bekesahUnrepost;
+
+  /// No description provided for @bekesahReposted.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah dibagikan ulang.'**
+  String get bekesahReposted;
+
+  /// No description provided for @bekesahUnreposted.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan ulang dibatalkan.'**
+  String get bekesahUnreposted;
+
+  /// No description provided for @bekesahRepostFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum bisa membagikan ulang. Coba lagi ya.'**
+  String get bekesahRepostFailed;
+
+  /// No description provided for @bekesahAlreadyReposted.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu sudah membagikan ulang Bekesah ini.'**
+  String get bekesahAlreadyReposted;
+
+  /// No description provided for @bekesahIsRepost.
+  ///
+  /// In id, this message translates to:
+  /// **'Membagikan ulang'**
+  String get bekesahIsRepost;
+
+  /// No description provided for @bekesahOpenOriginal.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Bekesah asli'**
+  String get bekesahOpenOriginal;
+
+  /// No description provided for @notificationTypeBekesah.
+  ///
+  /// In id, this message translates to:
+  /// **'Bekesah baru'**
+  String get notificationTypeBekesah;
+
+  /// Label jenis notifikasi inbox saat ada pengikut baru
+  ///
+  /// In id, this message translates to:
+  /// **'Pengikut baru'**
+  String get notificationTypeUserFollowed;
 }
 
 class _AppLocalizationsDelegate

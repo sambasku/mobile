@@ -1,0 +1,383 @@
+import 'dart:async';
+
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:forui/forui.dart';
+import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/services/analytics_service.dart';
+import '../merangkai_error_messages.dart';
+import '../merangkai_sfx.dart';
+import '../../domain/merangkai_constants.dart';
+import '../../../../core/widgets/shell_orientation.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../domain/hex_grid.dart';
+import '../../domain/merangkai_models.dart';
+import '../providers/merangkai_session_provider.dart';
+import '../widgets/merangkai_hex_board.dart';
+import '../../merangkai_router.dart';
+import '../widgets/merangkai_how_to_sheet.dart';
+
+class MerangkaiPlayPage extends HookConsumerWidget {
+  const MerangkaiPlayPage({super.key, required this.mode});
+
+  final MerangkaiPlayMode mode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(merangkaiSessionProvider(mode));
+    final notifier = ref.read(merangkaiSessionProvider(mode).notifier);
+    final session = state.session;
+    final secondsLeft = useState<int?>(session?.secondsRemaining);
+    final syncedAtZero = useRef(false);
+
+    useEffect(() {
+      syncedAtZero.value = false;
+      if (!merangkaiIsTimedChallenge(mode) ||
+          session?.endsAt == null) {
+        secondsLeft.value = session?.secondsRemaining;
+        return null;
+      }
+      final ends = session!.endsAt!;
+      void tick() {
+        final left = ends.difference(DateTime.now()).inSeconds;
+        secondsLeft.value = left < 0 ? 0 : left;
+        if (left <= 0 &&
+            !syncedAtZero.value &&
+            session.status == 'in_progress') {
+          syncedAtZero.value = true;
+          unawaited(notifier.syncFromServer());
+        }
+      }
+
+      tick();
+      final timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
+      return timer.cancel;
+    }, [session?.sessionId, session?.endsAt, session?.status]);
+
+    ref.listen(merangkaiSessionProvider(mode).select((s) => s.apiErrorCode), (
+      _,
+      code,
+    ) {
+      if (code == null || !context.mounted) return;
+      showAppErrorSheet(
+        context,
+        message: merangkaiApiErrorMessage(l10n, code),
+      ).whenComplete(() {
+        if (context.mounted) {
+          ref.read(merangkaiSessionProvider(mode).notifier).clearApiError();
+        }
+      });
+    });
+
+    Future<void> onPathCompleted(List<HexCoord> path) async {
+      if (path.isEmpty) return;
+      if (path.length < merangkaiMinWordLen) {
+        unawaited(MerangkaiSfx.wordMiss());
+        AppHaptics.light();
+        showFToast(context: context, title: Text(l10n.merangkaiToastTooShort));
+        notifier.flashPathError(path);
+        return;
+      }
+      if (path.length > merangkaiMaxWordLen) {
+        unawaited(MerangkaiSfx.wordMiss());
+        AppHaptics.light();
+        showFToast(context: context, title: Text(l10n.merangkaiToastTooLong));
+        notifier.flashPathError(path);
+        return;
+      }
+      unawaited(MerangkaiSfx.submitRelease());
+      AppHaptics.medium();
+      final result = await notifier.submitPath(path);
+      if (!context.mounted || result == null) return;
+      if (!result.ok) {
+        final code = result.code ?? '';
+        final toast = switch (code) {
+          'VARIANT_OF' when result.hint != null =>
+            l10n.merangkaiToastVariant(result.hint!),
+          'NOT_IN_DICT' ||
+          'TOO_SHORT' ||
+          'TOO_LONG' ||
+          'ALREADY_FOUND' ||
+          'BAD_PATH' ||
+          'SESSION_GONE' ||
+          'SUBMIT_THROTTLED' =>
+            merangkaiSubmitCodeMessage(l10n, code),
+          _ => null,
+        };
+        if (toast != null) {
+          showFToast(context: context, title: Text(toast));
+        }
+        return;
+      }
+      if (result.secondsRemaining != null) {
+        secondsLeft.value = result.secondsRemaining;
+      }
+      final comboBonus = result.comboBonusSeconds ?? 0;
+      if (comboBonus > 0) {
+        AppHaptics.medium();
+        showFToast(
+          context: context,
+          title: Text(l10n.merangkaiToastCombo(comboBonus)),
+        );
+      }
+    }
+
+    final title = switch (mode) {
+      MerangkaiPlayMode.challengeDaily => l10n.merangkaiPlayTitleChallengeDaily,
+      MerangkaiPlayMode.challenge => l10n.merangkaiPlayTitleChallenge,
+      MerangkaiPlayMode.free => l10n.merangkaiPlayTitleFree,
+    };
+
+    final previewPath = state.submitting && state.checkingPath.isNotEmpty
+        ? state.checkingPath
+        : state.activePath;
+    final preview = _previewText(previewPath, session?.grid ?? []);
+
+    Widget metaPanel() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (merangkaiIsTimedChallenge(mode) && secondsLeft.value != null)
+            Text(
+              '${secondsLeft.value}s',
+              style: context.theme.typography.body.md.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          if (session != null) ...[
+            const Gap(6),
+            Text(
+              merangkaiIsTimedChallenge(mode)
+                  ? l10n.merangkaiProgressChallenge(
+                      session.foundCount,
+                      session.target ?? 5,
+                    )
+                  : l10n.merangkaiProgressFree(session.foundCount),
+              style: context.theme.typography.body.sm,
+            ),
+          ],
+          if (state.submitting) ...[
+            const Gap(8),
+            Row(
+              children: [
+                const FCircularProgress(size: .sm),
+                const Gap(8),
+                Expanded(
+                  child: Text(
+                    l10n.merangkaiCheckingWord,
+                    style: context.theme.typography.body.sm.copyWith(
+                      color: context.theme.colors.mutedForeground,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const Gap(8),
+          SizedBox(
+            height: context.theme.typography.body.lg.fontSize! * 1.35,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                preview.isEmpty ? l10n.merangkaiPreviewEmpty : preview,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: (preview.isEmpty
+                        ? context.theme.typography.body.md
+                        : context.theme.typography.body.lg)
+                    .copyWith(
+                  fontWeight: preview.isEmpty ? FontWeight.w600 : FontWeight.w800,
+                  letterSpacing: preview.isEmpty ? null : 0.5,
+                  color: state.submitting
+                      ? context.theme.colors.mutedForeground
+                      : null,
+                ),
+              ),
+            ),
+          ),
+          const Gap(8),
+          if (session != null && session.found.isNotEmpty)
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final word in session.found)
+                  GestureDetector(
+                    onTap: () => unawaited(
+                      context.push(
+                        '/words/${Uri.encodeComponent(word.lemma)}',
+                      ),
+                    ),
+                    child: FBadge(child: Text(word.lemma)),
+                  ),
+              ],
+            ),
+          if (session?.status == 'won') ...[
+            const Gap(12),
+            Text(
+              l10n.merangkaiWinTitle,
+              style: context.theme.typography.body.md.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+          if (session?.status == 'lost') ...[
+            const Gap(12),
+            Text(
+              l10n.merangkaiLoseTitle,
+              style: context.theme.typography.body.md.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ],
+      );
+    }
+
+    final split = isLandscapeOf(context);
+
+    final grid = session == null
+        ? const Center(child: FCircularProgress())
+        : MerangkaiHexBoard(
+            letters: session.grid,
+            selectedPath: state.activePath,
+            flashPath: state.flashPath,
+            pathFlashKind: state.pathFlashKind,
+            checkingPath: state.checkingPath,
+            checking: state.submitting,
+            pinToBottom: !split,
+            enabled: !state.submitting && !session.isFinished,
+            onPathChanged: notifier.setActivePath,
+            onPathCompleted: onPathCompleted,
+          );
+
+    final body = state.loading
+        ? const Center(child: FCircularProgress())
+        : session == null
+        ? Center(child: Text(l10n.merangkaiLoadFailed))
+        : split
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: grid),
+              const Gap(12),
+              Expanded(child: SingleChildScrollView(child: metaPanel())),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 9,
+                child: SingleChildScrollView(child: metaPanel()),
+              ),
+              const Gap(8),
+              Expanded(
+                flex: 13,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom +
+                        merangkaiPortraitGridBottomGap,
+                  ),
+                  child: grid,
+                ),
+              ),
+            ],
+          );
+
+    final showResultFooter = merangkaiIsTimedChallenge(mode) &&
+        session != null &&
+        session.isFinished &&
+        !state.loading;
+
+    return FScaffold(
+      childPad: true,
+      header: FHeader.nested(
+        title: Text(title),
+        prefixes: [
+          FHeaderAction.back(
+            onPress: () => context.canPop()
+                ? context.pop()
+                : context.go('/entertainment/merangkai'),
+          ),
+        ],
+        suffixes: [
+          FHeaderAction(
+            icon: Icon(
+              FLucideIcons.circleHelp,
+              color: context.theme.colors.foreground,
+            ),
+            onPress: () {
+              unawaited(AnalyticsService.instance.logMerangkaiHowtoOpen());
+              unawaited(showMerangkaiHowToSheet(context));
+            },
+          ),
+        ],
+      ),
+      footer: showResultFooter
+          ? SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FButton(
+                      onPress: state.loading
+                          ? null
+                          : () => unawaited(notifier.restartSession()),
+                      child: Text(l10n.merangkaiPlayAgainCta),
+                    ),
+                    const Gap(8),
+                    if (merangkaiDailyFeaturesEnabled &&
+                        mode == MerangkaiPlayMode.challengeDaily)
+                      FButton(
+                        variant: FButtonVariant.outline,
+                        onPress: () => unawaited(
+                          context.push(
+                            MerangkaiRouter.dailyLeaderboardPath(
+                              date: session.dailyDate,
+                            ),
+                          ),
+                        ),
+                        child: Text(l10n.merangkaiDailyLeaderboardTitle),
+                      ),
+                    if (merangkaiDailyFeaturesEnabled &&
+                        mode == MerangkaiPlayMode.challengeDaily)
+                      const Gap(8),
+                    FButton(
+                      variant: FButtonVariant.outline,
+                      onPress: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go('/entertainment/merangkai');
+                        }
+                      },
+                      child: Text(l10n.merangkaiBackToModesCta),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : null,
+      child: body,
+    );
+  }
+
+  String _previewText(List<HexCoord> path, List<String> grid) {
+    if (path.isEmpty) return '';
+    final buf = StringBuffer();
+    for (final cell in path) {
+      final idx = cellIndex(cell.r, cell.c);
+      if (idx < grid.length) buf.write(grid[idx]);
+    }
+    return buf.toString();
+  }
+}

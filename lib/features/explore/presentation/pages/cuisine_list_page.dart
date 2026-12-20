@@ -14,9 +14,8 @@ import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../../usaha/usaha_router.dart';
 import '../../domain/entities/cuisine.dart';
 import '../../explore_router.dart';
@@ -95,10 +94,8 @@ class _CuisineListPageState extends ConsumerState<CuisineListPage> {
           onBack: () =>
               context.canPop() ? context.pop() : context.go('/explore'),
           backLabel: l10n.commonBack,
-          coverHeight: ProfileIdentityHeader.coverHeightOf(
-            ProfileHeaderVariant.compact,
-            MediaQuery.sizeOf(context).width,
-          ),
+          coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+          coverBleedsUnderStatusBar: false,
           title: l10n.cuisineListTitle,
           actions: [
             ProfileHeroAction(
@@ -129,14 +126,11 @@ class _CuisineListPageState extends ConsumerState<CuisineListPage> {
                   delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
                 SliverToBoxAdapter(
-                  child: OverlapAboveBox(
-                    overlap: barOffset,
-                    child: CoverHero(
-                      asset: 'assets/images/cuisine/hero.webp',
-                      title: l10n.cuisineListTitle,
-                      subtitle: l10n.cuisineListSubtitle,
-                      semanticLabel: l10n.cuisineHeroSemantics,
-                    ),
+                  child: CoverHero(
+                    asset: 'assets/images/cuisine/hero.webp',
+                    title: l10n.cuisineListTitle,
+                    subtitle: l10n.cuisineListSubtitle,
+                    semanticLabel: l10n.cuisineHeroSemantics,
                   ),
                 ),
                 // Search pinned: menempel di bawah bar melayang saat scroll.
@@ -195,10 +189,8 @@ class _CuisineListPageState extends ConsumerState<CuisineListPage> {
                                 textAlign: TextAlign.center,
                                 style: context.theme.typography.body.sm
                                     .copyWith(
-                                      color: context
-                                          .theme
-                                          .colors
-                                          .mutedForeground,
+                                      color:
+                                          context.theme.colors.mutedForeground,
                                     ),
                               ),
                             ),

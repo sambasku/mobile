@@ -13,6 +13,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/user_avatar.dart';
 import '../../../../shared/utils/image_sheet_drawer.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../data/bejelujor_repository.dart';
@@ -23,7 +24,6 @@ import '../../domain/bejelujor_person_timeline.dart';
 import 'bejelujor_child_couple_sheet.dart';
 import 'bejelujor_event_date_field.dart';
 import 'bejelujor_history_sheet.dart';
-import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_photo.dart';
 import 'bejelujor_person_tile.dart';
 import 'bejelujor_person_timeline_section.dart';
@@ -345,9 +345,9 @@ class BejelujorPersonSheet extends HookConsumerWidget {
     }
 
     Future<void> editMediaMeta(BejelujorMedia media) async {
-      final captionCtrl = TextEditingController(text: media.caption ?? '');
-      final sourceCtrl = TextEditingController(text: media.source ?? '');
-      final placeCtrl = TextEditingController(text: media.placeText ?? '');
+      var caption = media.caption ?? '';
+      var source = media.source ?? '';
+      var placeText = media.placeText ?? '';
       BejelujorEventDate Function() readTaken = () => media.takenDate;
       final saved = await showModalBottomSheet<bool>(
         context: context,
@@ -372,8 +372,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                   const Gap(12),
                   FTextField(
                     control: FTextFieldControl.managed(
-                      controller: captionCtrl,
-                      onChange: (_) {},
+                      onChange: (v) => caption = v.text,
                     ),
                     label: Text(l10n.bejelujorMediaCaptionLabel),
                     hint: l10n.bejelujorMediaCaptionHint,
@@ -381,8 +380,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                   const Gap(8),
                   FTextField(
                     control: FTextFieldControl.managed(
-                      controller: sourceCtrl,
-                      onChange: (_) {},
+                      onChange: (v) => source = v.text,
                     ),
                     label: Text(l10n.bejelujorMediaSourceLabel),
                     hint: l10n.bejelujorMediaSourceHint,
@@ -390,8 +388,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
                   const Gap(8),
                   FTextField(
                     control: FTextFieldControl.managed(
-                      controller: placeCtrl,
-                      onChange: (_) {},
+                      onChange: (v) => placeText = v.text,
                     ),
                     label: Text(l10n.bejelujorMediaPlaceLabel),
                     hint: l10n.bejelujorMediaPlaceHint,
@@ -420,13 +417,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           );
         },
       );
-      final caption = captionCtrl.text;
-      final source = sourceCtrl.text;
-      final place = placeCtrl.text;
       final taken = readTaken();
-      captionCtrl.dispose();
-      sourceCtrl.dispose();
-      placeCtrl.dispose();
       if (!context.mounted || saved != true) return;
       await runPhotoAction((repo) async {
         await repo.updateMediaMeta(
@@ -434,7 +425,7 @@ class BejelujorPersonSheet extends HookConsumerWidget {
           mediaId: media.id,
           caption: caption,
           source: source,
-          placeText: place,
+          placeText: placeText,
           takenAt: taken.from ?? taken.primaryIso(),
           takenKind: taken.kind,
         );
@@ -1358,18 +1349,18 @@ class _MediaTagPickerSheet extends HookWidget {
             ),
             const Gap(8),
             Expanded(
-              child: FTileGroup.builder(
-                scrollController: scroll,
-                count: persons.length,
-                tileBuilder: (context, index) {
+              child: ListView.separated(
+                controller: scroll,
+                itemCount: persons.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (context, index) {
                   final p = persons[index];
                   final on = selected.value.contains(p.id);
-                  return BejelujorPersonTile(
+                  return BejelujorPersonListRow(
                     graph: graph,
                     person: p,
                     selected: on,
-                    style: BejelujorPersonListCompact.searchTileStyleDelta(),
-                    onPress: () {
+                    onTap: () {
                       final next = {...selected.value};
                       if (on) {
                         next.remove(p.id);
@@ -2204,58 +2195,53 @@ class _PersonClanEditor extends HookConsumerWidget {
       if (choice != 'create') return null;
 
       if (!context.mounted) return null;
-      final nameCtrl = TextEditingController();
-      try {
-        final created = await showModalBottomSheet<bool>(
-          context: context,
-          useRootNavigator: true,
-          isScrollControlled: true,
-          builder: (sheetContext) {
-            final insets = MediaQuery.of(sheetContext).viewInsets;
-            final bottom = MediaQuery.paddingOf(sheetContext).bottom;
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                12,
-                8,
-                12,
-                8 + bottom + insets.bottom,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FTileGroup(
-                    children: [
-                      FTile(title: Text(l10n.bejelujorClanCreate)),
-                    ],
+      var clanName = '';
+      final created = await showModalBottomSheet<bool>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          final insets = MediaQuery.of(sheetContext).viewInsets;
+          final bottom = MediaQuery.paddingOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              12,
+              8,
+              12,
+              8 + bottom + insets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FTileGroup(
+                  children: [
+                    FTile(title: Text(l10n.bejelujorClanCreate)),
+                  ],
+                ),
+                const Gap(8),
+                FTextField(
+                  control: FTextFieldControl.managed(
+                    onChange: (v) => clanName = v.text,
                   ),
-                  const Gap(8),
-                  FTextField(
-                    control: FTextFieldControl.managed(
-                      controller: nameCtrl,
-                      onChange: (_) {},
-                    ),
-                    hint: l10n.bejelujorClanNameHint,
-                  ),
-                  const Gap(8),
-                  FButton(
-                    onPress: () => Navigator.pop(sheetContext, true),
-                    child: Text(l10n.bejelujorSave),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-        if (created != true) return null;
-        final name = nameCtrl.text.trim();
-        if (name.isEmpty) return null;
-        final repo = await ref.read(bejelujorRepositoryProvider.future);
-        final clan = await repo.createClan(treeId: treeId, name: name);
-        catalog.value = [...catalog.value!, clan];
-        return clan;
-      } finally {
-        nameCtrl.dispose();
-      }
+                  hint: l10n.bejelujorClanNameHint,
+                ),
+                const Gap(8),
+                FButton(
+                  onPress: () => Navigator.pop(sheetContext, true),
+                  child: Text(l10n.bejelujorSave),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      if (created != true) return null;
+      final name = clanName.trim();
+      if (name.isEmpty) return null;
+      final repo = await ref.read(bejelujorRepositoryProvider.future);
+      final clan = await repo.createClan(treeId: treeId, name: name);
+      catalog.value = [...catalog.value!, clan];
+      return clan;
     }
 
     Future<BejelujorClanAcquiredKind?> pickAcquiredKind() async {
@@ -2860,25 +2846,22 @@ class _PersonProfileLinkSection extends HookConsumerWidget {
                     ),
                   ),
                   Expanded(
-                    child: FTileGroup.builder(
-                      count: available.length,
-                      tileBuilder: (context, index) {
+                    child: ListView.separated(
+                      itemCount: available.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
                         final m = available[index];
-                        return FTile(
-                          prefix: UserAvatar(
+                        return SimpleListRow(
+                          leading: UserAvatar(
                             name: m.displayName ?? m.username,
                             imageUrl: m.avatarUrl,
                             userId: m.userId,
                             username: m.username,
                             size: 32,
                           ),
-                          title: Text(
-                            _memberPickTitle(l10n, m),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          title: _memberPickTitle(l10n, m),
                           subtitle: _memberPickSubtitle(l10n, m),
-                          onPress: () => Navigator.pop(sheetContext, m),
+                          onTap: () => Navigator.pop(sheetContext, m),
                         );
                       },
                     ),

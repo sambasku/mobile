@@ -48,7 +48,6 @@ void invalidateJinyeProfileSurfaces(WidgetRef ref, String? username) {
         .catchError((_) {})
         .whenComplete(() {
           container.invalidate(activityFeedProvider(FeedCategory.all));
-          container.invalidate(activityFeedProvider(FeedCategory.jinye));
         }),
   );
 }

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../explore/explore_router.dart';
 import '../../data/community_api.dart';
@@ -61,11 +61,11 @@ class CommunityProposalsPage extends HookConsumerWidget {
                     return RefreshIndicator(
                       onRefresh: () =>
                           ref.refresh(communityMineControllerProvider.future),
-                      child: TileGroupList<CommunityProposal>(
+                      child: SimpleList<CommunityProposal>(
                         items: items,
                         hasMore: false,
                         onLoadMore: () async {},
-                        tileBuilder: (ctx, item) => _ProposalRow(
+                        builder: (ctx, item) => _ProposalRow(
                           item: item,
                           onCancel: () => _confirmCancel(ctx, ref, item),
                         ),
@@ -139,28 +139,32 @@ class _ProposalRow extends StatelessWidget {
     final meta = _createdAtLabel(item.createdAt);
     final note = item.status == 'rejected' ? item.reviewNote : null;
 
-    return FTile(
-      prefix: Icon(
-        FLucideIcons.users,
-        color: pending ? theme.colors.foreground : theme.colors.mutedForeground,
-      ),
-      title: Text(
-        item.name.isEmpty ? l10n.communityProposalsTitle : item.name,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: pending
-              ? theme.colors.foreground
-              : theme.colors.mutedForeground,
-          fontWeight: pending ? FontWeight.w600 : FontWeight.w400,
+    final title =
+        item.name.isEmpty ? l10n.communityProposalsTitle : item.name;
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            FLucideIcons.users,
+            size: 20,
+            color: pending
+                ? theme.colors.foreground
+                : theme.colors.mutedForeground,
+          ),
         ),
       ),
+      title: title,
       subtitle: Text(
         note == null || note.isEmpty ? meta : '$meta\n$note',
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
       ),
-      suffix: Row(
+      trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           FBadge(

@@ -1,222 +1,386 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
-import '../../../../l10n/app_localizations.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/parse_mentions.dart';
 import '../providers/mention_suggest_providers.dart';
 
-/// Overlay saran @username di atas composer komentar/balasan.
+/// Overlay saran @username dekat caret composer.
 ///
-/// Dipasang di [ThreadComposer] via [ThreadComposer.suggestBuilder];
-/// listener `controller` dipasang pemilik composer (page) agar
-/// `onTextChanged` terpanggil. Insert = ganti token aktif via
-/// [insertMention], lalu [MentionSuggestController.dismiss].
+/// Listener `controller` tetap di pemilik composer agar `onTextChanged`
+/// terpanggil. Insert = ganti token aktif via [insertMention], lalu
+/// [MentionSuggestController.dismiss].
 ///
-/// ponytail: overlay Column sederhana di atas field (bukan OverlayPortal
-/// mengikuti kursor) - cukup untuk 1-2 baris suggestion; naikkan ke
-/// OverlayPortal jika butuh posisi mengikuti caret.
-class MentionSuggestOverlay extends ConsumerWidget {
+/// Posisi lewat [OverlayPortal] + caret [RenderEditable].
+class MentionSuggestOverlay extends ConsumerStatefulWidget {
   const MentionSuggestOverlay({
     super.key,
     required this.onSelect,
+    required this.controller,
   });
 
   /// Dipanggil dengan username terpilih; wajib menyisipkan ke composer.
   final void Function(String username) onSelect;
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(mentionSuggestControllerProvider);
-    if (!state.isVisible) return const SizedBox.shrink();
-
-    final theme = context.theme;
-    return _MentionSuggestOverlayContent(
-      state: state,
-      onSelect: onSelect,
-      theme: theme,
-      ref: ref,
-    );
-  }
-}
-
-class _MentionSuggestOverlayContent extends ConsumerStatefulWidget {
-  const _MentionSuggestOverlayContent({
-    required this.state,
-    required this.onSelect,
-    required this.theme,
-    required this.ref,
-  });
-
-  final MentionSuggestState state;
-  final void Function(String username) onSelect;
-  final FThemeData theme;
-  final WidgetRef ref;
+  /// Controller field yang sedang di-mention (untuk lokasi caret).
+  final TextEditingController controller;
 
   @override
-  ConsumerState<_MentionSuggestOverlayContent> createState() =>
-      _MentionSuggestOverlayContentState();
+  ConsumerState<MentionSuggestOverlay> createState() =>
+      _MentionSuggestOverlayState();
 }
 
-class _MentionSuggestOverlayContentState
-    extends ConsumerState<_MentionSuggestOverlayContent> {
+class _MentionSuggestOverlayState extends ConsumerState<MentionSuggestOverlay> {
+  final OverlayPortalController _portalController = OverlayPortalController();
   int _highlightedIndex = 0;
+  Offset? _caretGlobal;
+  double _caretHeight = 18;
 
   @override
-  void didUpdateWidget(covariant _MentionSuggestOverlayContent oldWidget) {
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onControllerTick);
+    // Portal selalu "showing"; isi kosong saat !isVisible supaya finder/test
+    // dan caret update tidak tergantung race show/hide.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_portalController.isShowing) {
+        _portalController.show();
+      }
+      _refreshCaret();
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant MentionSuggestOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.state.isVisible && _highlightedIndex >= widget.state.items.length) {
-      _highlightedIndex = widget.state.items.length - 1;
-    }
-    if (!widget.state.isVisible) {
-      _highlightedIndex = 0;
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onControllerTick);
+      widget.controller.addListener(_onControllerTick);
     }
   }
 
-  void _handleKey(KeyEvent event) {
-    final state = widget.state;
-    if (!state.isVisible) return;
-
-    if (event is KeyDownEvent) {
-      switch (event.logicalKey) {
-        case LogicalKeyboardKey.arrowDown:
-          setState(() {
-            _highlightedIndex =
-                (_highlightedIndex + 1) % state.items.length;
-          });
-          break;
-        case LogicalKeyboardKey.arrowUp:
-          setState(() {
-            _highlightedIndex =
-                (_highlightedIndex - 1 + state.items.length) % state.items.length;
-          });
-          break;
-        case LogicalKeyboardKey.enter:
-        case LogicalKeyboardKey.numpadEnter:
-          if (state.items.isNotEmpty) {
-            final selected = state.items[_highlightedIndex];
-            widget.onSelect(selected.username);
-            ref.read(mentionSuggestControllerProvider.notifier).dismiss();
-          }
-          break;
-        case LogicalKeyboardKey.escape:
-          ref.read(mentionSuggestControllerProvider.notifier).dismiss();
-          break;
-        default:
-          return;
-      }
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerTick);
+    if (_portalController.isShowing) {
+      _portalController.hide();
     }
+    super.dispose();
+  }
+
+  void _onControllerTick() {
+    _refreshCaret();
+  }
+
+  void _refreshCaret() {
+    final caret = _resolveCaretGlobal(widget.controller);
+    if (!mounted) return;
+    if (caret == null) return;
+    if (_caretGlobal == caret.offset && _caretHeight == caret.height) return;
+    setState(() {
+      _caretGlobal = caret.offset;
+      _caretHeight = caret.height;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = widget.state;
-    final theme = widget.theme;
+    final state = ref.watch(mentionSuggestControllerProvider);
+
+    ref.listen(mentionSuggestControllerProvider, (prev, next) {
+      if (next.isVisible &&
+          (prev == null ||
+              prev.items.length != next.items.length ||
+              prev.isLoading != next.isLoading)) {
+        if (next.items.isNotEmpty &&
+            _highlightedIndex >= next.items.length) {
+          _highlightedIndex = next.items.length - 1;
+        }
+        if (!next.isVisible) _highlightedIndex = 0;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (!_portalController.isShowing) _portalController.show();
+        _refreshCaret();
+      });
+    });
+
+    return OverlayPortal(
+      controller: _portalController,
+      overlayChildBuilder: (overlayContext) {
+        if (!state.isVisible) return const SizedBox.shrink();
+        return _CaretAnchoredMentionPanel(
+          caretGlobal: _caretGlobal,
+          caretHeight: _caretHeight,
+          child: _MentionSuggestPanel(
+            state: state,
+            highlightedIndex: _highlightedIndex,
+            onHighlight: (i) => setState(() => _highlightedIndex = i),
+            onSelect: (username) {
+              widget.onSelect(username);
+              ref.read(mentionSuggestControllerProvider.notifier).dismiss();
+            },
+            onKey: _handleKey,
+          ),
+        );
+      },
+      child: const SizedBox.shrink(),
+    );
+  }
+
+  void _handleKey(KeyEvent event) {
+    final state = ref.read(mentionSuggestControllerProvider);
+    if (!state.isVisible || event is! KeyDownEvent) return;
+    if (state.items.isEmpty) {
+      if (event.logicalKey == LogicalKeyboardKey.escape) {
+        ref.read(mentionSuggestControllerProvider.notifier).dismiss();
+      }
+      return;
+    }
+
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowDown) {
+      setState(() {
+        _highlightedIndex = (_highlightedIndex + 1) % state.items.length;
+      });
+      return;
+    }
+    if (key == LogicalKeyboardKey.arrowUp) {
+      setState(() {
+        _highlightedIndex =
+            (_highlightedIndex - 1 + state.items.length) % state.items.length;
+      });
+      return;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      widget.onSelect(state.items[_highlightedIndex].username);
+      ref.read(mentionSuggestControllerProvider.notifier).dismiss();
+      return;
+    }
+    if (key == LogicalKeyboardKey.escape) {
+      ref.read(mentionSuggestControllerProvider.notifier).dismiss();
+    }
+  }
+}
+
+class _CaretRect {
+  const _CaretRect({required this.offset, required this.height});
+  final Offset offset;
+  final double height;
+}
+
+_CaretRect? _resolveCaretGlobal(TextEditingController controller) {
+  final focus = FocusManager.instance.primaryFocus;
+  final element = focus?.context;
+  if (element == null) return null;
+
+  EditableTextState? editableState;
+  if (element is StatefulElement && element.state is EditableTextState) {
+    editableState = element.state as EditableTextState;
+  } else {
+    editableState = element.findAncestorStateOfType<EditableTextState>();
+  }
+  if (editableState == null) return null;
+  if (!identical(editableState.widget.controller, controller)) return null;
+
+  final render = editableState.renderEditable;
+  final rawOffset = controller.selection.isValid
+      ? controller.selection.extentOffset
+      : controller.text.length;
+  final offset = rawOffset.clamp(0, controller.text.length);
+  final local = render.getLocalRectForCaret(TextPosition(offset: offset));
+  final global = render.localToGlobal(local.topLeft);
+  return _CaretRect(offset: global, height: local.height);
+}
+
+/// Panel di atas caret; fallback bawah bila mentok status bar.
+class _CaretAnchoredMentionPanel extends StatelessWidget {
+  const _CaretAnchoredMentionPanel({
+    required this.caretGlobal,
+    required this.caretHeight,
+    required this.child,
+  });
+
+  final Offset? caretGlobal;
+  final double caretHeight;
+  final Widget child;
+
+  static const double _panelMaxWidth = 280;
+  static const double _gap = 6;
+  static const double _edge = 12;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final size = media.size;
+    final padding = media.padding;
+    final caret = caretGlobal ??
+        Offset(size.width / 2, size.height - media.viewInsets.bottom - 120);
+
+    final panelWidth =
+        (size.width - (_edge * 2)).clamp(0.0, _panelMaxWidth).toDouble();
+    var left = caret.dx - 16;
+    left = left.clamp(_edge, size.width - panelWidth - _edge);
+
+    final spaceAbove = caret.dy - _gap - padding.top - _edge;
+    final placeAbove = spaceAbove >= 48;
+    final spaceBelow = size.height -
+        media.viewInsets.bottom -
+        padding.bottom -
+        _edge -
+        (caret.dy + caretHeight + _gap);
+    final maxHeight = (placeAbove ? spaceAbove : spaceBelow)
+        .clamp(40.0, 180.0)
+        .toDouble();
+    final panel = ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: child,
+    );
+
+    if (placeAbove) {
+      return Positioned(
+        left: left,
+        width: panelWidth,
+        bottom: size.height - caret.dy + _gap,
+        child: panel,
+      );
+    }
+    return Positioned(
+      left: left,
+      width: panelWidth,
+      top: caret.dy + caretHeight + _gap,
+      child: panel,
+    );
+  }
+}
+
+class _MentionSuggestPanel extends StatelessWidget {
+  const _MentionSuggestPanel({
+    required this.state,
+    required this.highlightedIndex,
+    required this.onHighlight,
+    required this.onSelect,
+    required this.onKey,
+  });
+
+  final MentionSuggestState state;
+  final int highlightedIndex;
+  final void Function(int index) onHighlight;
+  final void Function(String username) onSelect;
+  final void Function(KeyEvent event) onKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
 
     return Focus(
-      // #129: autofocus=false - overlay tidak boleh mencuri fokus dari
-      // TextField composer. Navigasi arrow/enter/escape masih jalan lewat
-      // onKeyEvent tanpa autofocus.
+      // #129: autofocus=false - overlay tidak mencuri fokus dari TextField.
       onKeyEvent: (node, event) {
-        _handleKey(event);
+        onKey(event);
         return KeyEventResult.handled;
       },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 4),
-        decoration: BoxDecoration(
-          // Panel melayang: pakai warna card tema (bukan hardcoded).
-          color: theme.colors.card,
-          border: Border.all(color: theme.colors.border),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        constraints: const BoxConstraints(maxHeight: 180),
-        child: state.isLoading && state.items.isEmpty
-            // Indikator pencarian user: panel sama, isi spinner + teks tipis.
-            ? Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                child: Row(
-                  children: [
-                  // Warna spinner default tema sudah selaras; ukuran kecil.
-                  const FCircularProgress(size: .xs),
-                    const Gap(8),
-            Text(
-              AppLocalizations.of(context).commentMentionSearching,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-                  ],
-                ),
-              )
-            : ListView.builder(
-          shrinkWrap: true,
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          itemCount: state.items.length,
-          itemBuilder: (context, index) {
-            final item = state.items[index];
-            final isHighlighted = index == _highlightedIndex;
-            // GestureDetector, bukan InkWell: overlay ada di dalam FScaffold
-            // Forui yang tidak menyediakan ancestor Material.
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                widget.onSelect(item.username);
-                ref.read(mentionSuggestControllerProvider.notifier).dismiss();
-              },
-              child: Container(
-                // Highlight abu tipis dari token muted tema.
-                color: isHighlighted ? theme.colors.muted : Colors.transparent,
-                child: Padding(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Container(
+          decoration: BoxDecoration(
+            color: theme.colors.card,
+            border: Border.all(color: theme.colors.border),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: state.isLoading && state.items.isEmpty
+              ? Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        radius: 11,
-                        backgroundImage: item.avatarUrl != null
-                            ? NetworkImage(item.avatarUrl!)
-                            : null,
-                        child: item.avatarUrl == null
-                            ? Text(
-                                item.username.isNotEmpty
-                                    ? item.username[0].toUpperCase()
-                                    : '?',
-                                style: theme.typography.body.xs,
-                              )
-                            : null,
-                      ),
+                      const FCircularProgress(size: .xs),
                       const Gap(8),
-                      Expanded(
+                      Flexible(
                         child: Text(
-                          '@${item.username}',
+                          AppLocalizations.of(context).commentMentionSearching,
                           style: theme.typography.body.sm.copyWith(
-                            fontWeight: FontWeight.w600,
+                            color: theme.colors.mutedForeground,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      if (item.displayName != null &&
-                          item.displayName!.trim().isNotEmpty)
-                        Flexible(
-                          child: Text(
-                            item.displayName!,
-                            style: theme.typography.body.xs.copyWith(
-                              color: theme.colors.mutedForeground,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
                     ],
                   ),
+                )
+              : ListView.builder(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  itemCount: state.items.length,
+                  itemBuilder: (context, index) {
+                    final item = state.items[index];
+                    final isHighlighted = index == highlightedIndex;
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onSelect(item.username),
+                      onTapDown: (_) => onHighlight(index),
+                      child: Container(
+                        color: isHighlighted
+                            ? theme.colors.muted
+                            : Colors.transparent,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 11,
+                                backgroundImage: item.avatarUrl != null
+                                    ? NetworkImage(item.avatarUrl!)
+                                    : null,
+                                child: item.avatarUrl == null
+                                    ? Text(
+                                        item.username.isNotEmpty
+                                            ? item.username[0].toUpperCase()
+                                            : '?',
+                                        style: theme.typography.body.xs,
+                                      )
+                                    : null,
+                              ),
+                              const Gap(8),
+                              Expanded(
+                                child: Text(
+                                  '@${item.username}',
+                                  style: theme.typography.body.md.copyWith(
+                                    // Sengaja lebih berat + primary supaya beda
+                                    // jelas dari displayName (sering terlihat
+                                    // sama bila font hanya w400–w600).
+                                    fontWeight: FontWeight.w800,
+                                    color: theme.colors.primary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (item.displayName != null &&
+                                  item.displayName!.trim().isNotEmpty)
+                                Flexible(
+                                  child: Text(
+                                    item.displayName!,
+                                    style: theme.typography.body.xs.copyWith(
+                                      color: theme.colors.mutedForeground,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-              ),
-            );
-          },
         ),
       ),
     );
@@ -229,10 +393,9 @@ void insertIntoComposer(
   String username,
 ) {
   final selection = controller.selection;
-  final cursor =
-      selection.isValid && selection.baseOffset >= 0
-          ? selection.baseOffset
-          : controller.text.length;
+  final cursor = selection.isValid && selection.baseOffset >= 0
+      ? selection.baseOffset
+      : controller.text.length;
   final result = insertMention(controller.text, cursor, username);
   controller
     ..text = result.text

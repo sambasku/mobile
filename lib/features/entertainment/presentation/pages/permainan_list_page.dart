@@ -10,9 +10,8 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 
 /// Satu permainan di hub. Tambah entri baru cukup di [_items].
 /// Judul/subtitle diambil dari ARB lewat [id] saat render.
@@ -41,6 +40,12 @@ const _items = <_Permainan>[
     path: '/entertainment/tujuman',
     coverAsset: 'assets/images/explore_covers/permainan_tujuman.svg',
   ),
+  _Permainan(
+    id: 'merangkai',
+    icon: FLucideIcons.hexagon,
+    path: '/entertainment/merangkai',
+    coverAsset: 'assets/images/explore_covers/permainan_merangkai.svg',
+  ),
 ];
 
 const _permainanHeroAsset = 'assets/images/permainan/hero.webp';
@@ -52,9 +57,10 @@ const _kCoverSize = 64.0;
   AppLocalizations l10n,
   String id,
 ) => switch (id) {
-  'tujuman' => (
-    title: l10n.tujumanTitle,
-    subtitle: l10n.tujumanListSubtitle,
+  'tujuman' => (title: l10n.tujumanTitle, subtitle: l10n.tujumanListSubtitle),
+  'merangkai' => (
+    title: l10n.merangkaiTitle,
+    subtitle: l10n.merangkaiListSubtitle,
   ),
   _ => (title: id, subtitle: ''),
 };
@@ -88,10 +94,8 @@ class _PermainanListPageState extends State<PermainanListPage> {
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          MediaQuery.sizeOf(context).width,
-        ),
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: l10n.permainanTitle,
         compactActions: true,
         scrollView: CustomScrollView(
@@ -101,14 +105,11 @@ class _PermainanListPageState extends State<PermainanListPage> {
               delegate: ProfileBarClearanceHeader(height: barOffset),
             ),
             SliverToBoxAdapter(
-              child: OverlapAboveBox(
-                overlap: barOffset,
-                child: CoverHero(
-                  asset: _permainanHeroAsset,
-                  title: l10n.permainanTitle,
-                  subtitle: l10n.permainanHeroSubtitle,
-                  semanticLabel: l10n.permainanHeroSemantics,
-                ),
+              child: CoverHero(
+                asset: _permainanHeroAsset,
+                title: l10n.permainanTitle,
+                subtitle: l10n.permainanHeroSubtitle,
+                semanticLabel: l10n.permainanHeroSemantics,
               ),
             ),
             if (_items.isEmpty)
@@ -214,10 +215,7 @@ class _PermainanListTile extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: cover != null
-                    ? _PermainanCover(
-                        asset: cover,
-                        fallbackIcon: item.icon,
-                      )
+                    ? _PermainanCover(asset: cover, fallbackIcon: item.icon)
                     : ColoredBox(
                         color: theme.colors.muted,
                         child: Center(

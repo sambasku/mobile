@@ -10,7 +10,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/usaha.dart';
 import '../../usaha_router.dart';
@@ -68,11 +68,11 @@ class _UsahaProposalsPageState extends ConsumerState<UsahaProposalsPage> {
                     return RefreshIndicator(
                       onRefresh: () =>
                           ref.refresh(usahaProposalsControllerProvider.future),
-                      child: TileGroupList<UsahaContribution>(
+                      child: SimpleList<UsahaContribution>(
                         items: items,
                         hasMore: false,
                         onLoadMore: () async {},
-                        tileBuilder: (ctx, item) => _ProposalRow(
+                        builder: (ctx, item) => _ProposalRow(
                           item: item,
                           onCancel: () => _confirmCancel(ctx, ref, item),
                         ),
@@ -158,28 +158,31 @@ class _ProposalRow extends StatelessWidget {
       _ => null,
     };
 
-    return FTile(
-      prefix: Icon(
-        FLucideIcons.store,
-        color: pending ? theme.colors.foreground : theme.colors.mutedForeground,
-      ),
-      title: Text(
-        item.name ?? item.usahaName ?? l10n.usahaProposalsTitle,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: pending
-              ? theme.colors.foreground
-              : theme.colors.mutedForeground,
-          fontWeight: pending ? FontWeight.w600 : FontWeight.w400,
+    final title = item.name ?? item.usahaName ?? l10n.usahaProposalsTitle;
+    return SimpleListRow(
+      leading: SizedBox.square(
+        dimension: 40,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            FLucideIcons.store,
+            size: 20,
+            color: pending
+                ? theme.colors.foreground
+                : theme.colors.mutedForeground,
+          ),
         ),
       ),
+      title: title,
       subtitle: Text(
         note == null ? meta : '$meta\n$note',
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
       ),
-      suffix: Row(
+      trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           FBadge(

@@ -23,6 +23,7 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
     this.onGoOnline,
     this.onGoOffline,
     this.onFork,
+    this.onTransferOwnership,
     this.onGallery,
     this.onMembers,
     this.onPressTitle,
@@ -50,6 +51,9 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
 
   /// Gandakan silsilah (anggota aktif / pemilik lokal).
   final VoidCallback? onFork;
+
+  /// Serah pemilik (owner + Mode Cloud).
+  final VoidCallback? onTransferOwnership;
 
   /// Buka galeri foto tree. Null saat loading/error tanpa tree.
   final VoidCallback? onGallery;
@@ -172,6 +176,12 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
                       prefix: const Icon(FLucideIcons.copy, size: 18),
                       onPress: () => choose(_OverlayMoreAction.fork),
                     ),
+                  if (onTransferOwnership != null)
+                    FTile(
+                      title: Text(l10n.bejelujorTransferOwnershipAction),
+                      prefix: const Icon(FLucideIcons.userCog, size: 18),
+                      onPress: () => choose(_OverlayMoreAction.transferOwnership),
+                    ),
                   FTile(
                     title: Text(l10n.bejelujorExportGedcom),
                     prefix: const Icon(FLucideIcons.share2, size: 18),
@@ -209,6 +219,8 @@ class BejelujorTreeOverlayBar extends StatelessWidget {
         onGoOffline?.call();
       case _OverlayMoreAction.fork:
         onFork?.call();
+      case _OverlayMoreAction.transferOwnership:
+        onTransferOwnership?.call();
       case _OverlayMoreAction.share:
         onShare();
       case _OverlayMoreAction.delete:
@@ -304,6 +316,7 @@ enum _OverlayMoreAction {
   goOnline,
   goOffline,
   fork,
+  transferOwnership,
   share,
   delete,
 }

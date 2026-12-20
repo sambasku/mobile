@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
+import '../../../auth/auth_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/statistics_api.dart';
 import '../../domain/entities/region.dart';
@@ -14,22 +15,28 @@ import '../../domain/statistic_ast.dart';
 import '../providers/regions_providers.dart';
 import '../providers/statistics_providers.dart';
 import '../widgets/region_open_url_sheet.dart';
+import '../widgets/region_statistic_url_snippet.dart';
 import '../widgets/region_statistic_bar_chart.dart';
 import '../widgets/region_statistic_bar_vertical_chart.dart';
 import '../widgets/region_statistic_chart_chrome.dart';
 import '../widgets/region_statistic_line_chart.dart';
 import '../widgets/region_statistic_pie_chart.dart';
+import '../widgets/region_statistic_list_table.dart';
 import '../widgets/region_statistic_table_chart.dart';
+import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 
-/// Halaman chart AST satu master statistik untuk satu kecamatan.
+/// Halaman detail satu master statistik (kecamatan/desa/kabupaten).
 class RegionStatisticDetailPage extends ConsumerStatefulWidget {
   const RegionStatisticDetailPage({
     super.key,
-    required this.kecSlug,
+    this.regionSlug,
     required this.statSlug,
+    this.regionType = RegionType.kecamatan,
   });
 
-  final String kecSlug;
+  /// Null = scope kabupaten (tanpa wilayah).
+  final String? regionSlug;
+  final RegionType regionType;
   final String statSlug;
 
   @override
@@ -80,7 +87,7 @@ class _RegionStatisticDetailPageState
   @override
   void didUpdateWidget(covariant RegionStatisticDetailPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.kecSlug != widget.kecSlug ||
+    if (oldWidget.regionSlug != widget.regionSlug ||
         oldWidget.statSlug != widget.statSlug) {
       unawaited(_recordView());
       _compareRegions.clear();
@@ -114,14 +121,53 @@ class _RegionStatisticDetailPageState
     unawaited(
       AnalyticsService.instance.logWilayahStatisticChartView(
         slug: slug,
-        kecSlug: widget.kecSlug,
+        kecSlug: widget.regionSlug ?? 'kabupaten',
         view: view,
       ),
     );
   }
 
+  static const _refreshScrollPhysics = AlwaysScrollableScrollPhysics();
+  static const _detailContentPadding = EdgeInsets.fromLTRB(16, 12, 16, 24);
+  static const _staticOutputKinds = {'text', 'url', 'image', 'markdown'};
+
+  /// Konten detail: kartu provider selalu di atas (semua output_kind).
+  Widget _detailListWithProvider({
+    required StatisticDetailEnabled detail,
+    required List<Widget> children,
+  }) {
+    return ListView(
+      physics: _refreshScrollPhysics,
+      padding: _detailContentPadding,
+      children: [
+        _ProviderCredit(
+          provider: detail.provider,
+          statisticSlug: detail.slug,
+          originUrl: detail.originUrl,
+          datasetTitle: detail.metadataTitle,
+        ),
+        const Gap(12),
+        ...children,
+      ],
+    );
+  }
+
+  StatisticDetailScope get _detailScope => (
+        statSlug: widget.statSlug,
+        regionSlug: widget.regionSlug,
+      );
+
+  Future<void> _refreshDetail() async {
+    ref.invalidate(statisticDetailProvider(_detailScope));
+    try {
+      await ref.read(statisticDetailProvider(_detailScope).future);
+    } catch (_) {
+      // UI error state dari provider.
+    }
+  }
+
   void _retryDetail() {
-    ref.invalidate(statisticDetailProvider(widget.statSlug));
+    unawaited(_refreshDetail());
   }
 
   ({String title, String body, IconData icon, String? badge}) _disabledUi(
@@ -161,6 +207,89 @@ class _RegionStatisticDetailPageState
     return local['entity'] == 'kecamatan';
   }
 
+  String _regionLabel(AppLocalizations l10n, Region? region) {
+    if (region != null) return region.name;
+    return l10n.exploreStatistikKabupatenLabel;
+  }
+
+  Uri? _urlPayloadUri(StatisticDetailEnabled detail) {
+    if (detail.outputKind != 'url') return null;
+    final payload = detail.ast['payload'];
+    if (payload is! Map) return null;
+    final href = payload['href'];
+    if (href is! String) return null;
+    final uri = Uri.tryParse(href.trim());
+    if (uri == null || uri.scheme != 'https') return null;
+    return uri;
+  }
+
+  void _openStatisticUrlInApp({required String title, required Uri uri}) {
+    context.push(
+      AuthRouter.legalDocument.path,
+      extra: (url: uri.toString(), title: title),
+    );
+  }
+
+  Widget _staticPayloadBody({
+    required String outputKind,
+    required Map<String, dynamic> ast,
+    required String title,
+    required AppLocalizations l10n,
+  }) {
+    final theme = context.theme;
+    final payload = ast['payload'];
+    if (payload is! Map) {
+      return _ChartStatusPanel(
+        icon: FLucideIcons.fileWarning,
+        badge: null,
+        title: l10n.regionStatisticUnavailableTitle,
+        body: l10n.regionStatisticUnavailable,
+        hint: null,
+        datasetTitle: title,
+        onRetry: _retryDetail,
+        retryLabel: l10n.regionStatisticRetry,
+      );
+    }
+    switch (outputKind) {
+      case 'markdown':
+        final markdown = payload['markdown'];
+        if (markdown is! String || markdown.trim().isEmpty) break;
+        return AppMarkdownView(data: markdown);
+      case 'text':
+        final text = payload['text'];
+        if (text is! String || text.isEmpty) break;
+        return Text(
+          text,
+          style: theme.typography.body.md,
+        );
+      case 'url':
+        break;
+      case 'image':
+        final imageUrl = payload['image_url'];
+        if (imageUrl is! String) break;
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.network(
+            imageUrl,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => Text(l10n.regionStatisticLoadError),
+          ),
+        );
+      default:
+        break;
+    }
+    return _ChartStatusPanel(
+      icon: FLucideIcons.fileWarning,
+      badge: null,
+      title: l10n.regionStatisticUnavailableTitle,
+      body: l10n.regionStatisticUnavailable,
+      hint: null,
+      datasetTitle: title,
+      onRetry: _retryDetail,
+      retryLabel: l10n.regionStatisticRetry,
+    );
+  }
+
   Widget _chartFor({
     required String chartType,
     required String keyPrefix,
@@ -198,7 +327,7 @@ class _RegionStatisticDetailPageState
     unawaited(
       AnalyticsService.instance.logWilayahStatisticCompareOpen(
         slug: statisticSlug,
-        kecSlug: widget.kecSlug,
+        kecSlug: widget.regionSlug ?? 'kabupaten',
       ),
     );
     final initialIds = {for (final r in _compareRegions) r.id};
@@ -307,7 +436,7 @@ class _RegionStatisticDetailPageState
     unawaited(
       AnalyticsService.instance.logWilayahStatisticCompareSelect(
         slug: statisticSlug,
-        kecSlug: widget.kecSlug,
+        kecSlug: widget.regionSlug ?? 'kabupaten',
         compareCount: picked.length,
         compareKecSlugs: picked.map((r) => r.slug).join(','),
       ),
@@ -319,12 +448,22 @@ class _RegionStatisticDetailPageState
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
     final regions = ref.watch(regionsProvider).value ?? const [];
-    final region = regions.where((r) => r.slug == widget.kecSlug).firstOrNull;
-    final detailAsync = ref.watch(statisticDetailProvider(widget.statSlug));
+    final regionSlug = widget.regionSlug;
+    final Region? region;
+    if (regionSlug == null) {
+      region = null;
+    } else {
+      region = regions
+          .where((r) => r.slug == regionSlug && r.type == widget.regionType)
+          .firstOrNull;
+    }
+    final detailAsync = ref.watch(statisticDetailProvider(_detailScope));
 
-    // App bar = nama kecamatan saja. Judul dataset cukup di body chart
-    // (hindari dobel titleTemplate di header + chart).
-    final headerTitle = region?.name ?? l10n.regionTabStatistik;
+    final headerTitle = region != null
+        ? region.name
+        : (regionSlug == null
+            ? l10n.exploreStatistikKabupatenLabel
+            : l10n.regionTabStatistik);
 
     return FScaffold(
       header: FHeader.nested(
@@ -334,9 +473,20 @@ class _RegionStatisticDetailPageState
         ],
       ),
       childPad: false,
-      child: detailAsync.when(
-        loading: () => const Center(child: FCircularProgress()),
+      child: RefreshIndicator(
+        onRefresh: _refreshDetail,
+        child: detailAsync.when(
+        loading: () => ListView(
+          physics: _refreshScrollPhysics,
+          children: const [
+            SizedBox(
+              height: 200,
+              child: Center(child: FCircularProgress()),
+            ),
+          ],
+        ),
         error: (_, _) => ListView(
+          physics: _refreshScrollPhysics,
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
           children: [
             _ChartStatusPanel(
@@ -352,8 +502,9 @@ class _RegionStatisticDetailPageState
           ],
         ),
         data: (detail) {
-          if (region == null) {
+          if (regionSlug != null && region == null) {
             return ListView(
+              physics: _refreshScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
                 _ChartStatusPanel(
@@ -372,6 +523,7 @@ class _RegionStatisticDetailPageState
           if (detail is StatisticDetailDisabled) {
             final ui = _disabledUi(l10n, detail.reason);
             return ListView(
+              physics: _refreshScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
                 _ChartStatusPanel(
@@ -389,6 +541,7 @@ class _RegionStatisticDetailPageState
           }
           if (detail is! StatisticDetailEnabled) {
             return ListView(
+              physics: _refreshScrollPhysics,
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
                 _ChartStatusPanel(
@@ -405,16 +558,74 @@ class _RegionStatisticDetailPageState
             );
           }
 
-          final title = detail.titleTemplate.replaceAll(
-            '{name}',
-            region.name,
+          final regionName = _regionLabel(l10n, region);
+          final title = detail.titleTemplate.contains('{name}')
+              ? detail.titleTemplate.replaceAll('{name}', regionName)
+              : detail.metadataTitle;
+          final effectiveKind = effectiveStatisticOutputKind(
+            outputKind: detail.outputKind,
+            ast: detail.ast,
           );
+          if (_staticOutputKinds.contains(effectiveKind)) {
+            final urlUri =
+                effectiveKind == 'url' ? _urlPayloadUri(detail) : null;
+            return _detailListWithProvider(
+              detail: detail,
+              children: [
+                Text(
+                  title,
+                  style: theme.typography.body.md.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Gap(12),
+                if (urlUri != null)
+                  RegionStatisticUrlSnippet(
+                    uri: urlUri,
+                    onOpenInApp: () => _openStatisticUrlInApp(
+                      title: title,
+                      uri: urlUri,
+                    ),
+                  )
+                else
+                  _staticPayloadBody(
+                    outputKind: effectiveKind,
+                    ast: detail.ast,
+                    title: title,
+                    l10n: l10n,
+                  ),
+              ],
+            );
+          }
+
+          final listTableModel = effectiveKind == 'table'
+              ? buildListTableForKabupaten(
+                  ast: detail.ast,
+                  rows: detail.rows,
+                  titleTemplate: detail.titleTemplate.isNotEmpty
+                      ? detail.titleTemplate
+                      : detail.metadataTitle,
+                  regionName: regionName,
+                )
+              : null;
+          if (listTableModel != null) {
+            return _detailListWithProvider(
+              detail: detail,
+              children: [
+                RegionStatisticListTable(
+                  model: listTableModel,
+                  statisticSlug: detail.slug,
+                ),
+              ],
+            );
+          }
+
           final unsupportedType =
               !kStatisticRenderableChartTypes.contains(detail.chartType);
 
           if (unsupportedType) {
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+            return _detailListWithProvider(
+              detail: detail,
               children: [
                 _ChartStatusPanel(
                   icon: FLucideIcons.chartPie,
@@ -428,11 +639,6 @@ class _RegionStatisticDetailPageState
                   onRetry: null,
                   retryLabel: l10n.regionStatisticRetry,
                 ),
-                const Gap(16),
-                _ProviderCredit(
-                  provider: detail.provider,
-                  statisticSlug: detail.slug,
-                ),
               ],
             );
           }
@@ -440,14 +646,15 @@ class _RegionStatisticDetailPageState
           final model = buildChartForRegion(
             ast: detail.ast,
             rows: detail.rows,
-            regionId: region.id,
-            regionName: region.name,
+            regionId: region?.id ?? '',
+            regionName: regionName,
+            regionCode: region?.code,
             titleTemplate: detail.titleTemplate,
             chartType: detail.chartType,
           );
           if (model == null) {
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+            return _detailListWithProvider(
+              detail: detail,
               children: [
                 _ChartStatusPanel(
                   icon: FLucideIcons.chartNoAxesColumn,
@@ -459,11 +666,6 @@ class _RegionStatisticDetailPageState
                   onRetry: _retryDetail,
                   retryLabel: l10n.regionStatisticRetry,
                 ),
-                const Gap(16),
-                _ProviderCredit(
-                  provider: detail.provider,
-                  statisticSlug: detail.slug,
-                ),
               ],
             );
           }
@@ -473,12 +675,13 @@ class _RegionStatisticDetailPageState
             unawaited(
               AnalyticsService.instance.logWilayahStatisticChartShow(
                 slug: detail.slug,
-                kecSlug: widget.kecSlug,
+                kecSlug: widget.regionSlug ?? 'kabupaten',
               ),
             );
           }
 
-          final canCompare = _astJoinsKecamatan(detail.ast);
+          final canCompare =
+              region != null && _astJoinsKecamatan(detail.ast);
           final isCartesianMaster =
               kStatisticCartesianChartTypes.contains(detail.chartType);
           final isPieMaster = detail.chartType == 'pie';
@@ -486,13 +689,17 @@ class _RegionStatisticDetailPageState
           final viewOptions =
               isPieMaster ? _pieViews : _cartesianViews;
           final activeType = _activeChartType(detail.chartType);
-          final peers = regions
-              .where(
-                (r) =>
-                    r.type == RegionType.kecamatan && r.id != region.id,
-              )
-              .toList()
-            ..sort((a, b) => a.name.compareTo(b.name));
+          final currentRegion = region;
+          final peers = currentRegion == null
+              ? <Region>[]
+              : regions
+                    .where(
+                      (r) =>
+                          r.type == RegionType.kecamatan &&
+                          r.id != currentRegion.id,
+                    )
+                    .toList()
+                  ..sort((a, b) => a.name.compareTo(b.name));
 
           final compareList = List<Region>.from(_compareRegions);
           // Overlay hanya keluarga cartesian. Pie (+ tabel pie) tetap stack.
@@ -502,7 +709,7 @@ class _RegionStatisticDetailPageState
           final compareParts =
               <({String regionLabel, StatisticChartModel model})>[];
           final compareMissing = <String>[];
-          if (useOverlay) {
+          if (useOverlay && region != null) {
             compareParts.add((regionLabel: region.name, model: model));
             for (final c in compareList) {
               final m = buildChartForRegion(
@@ -527,14 +734,9 @@ class _RegionStatisticDetailPageState
                 )
               : null;
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          return _detailListWithProvider(
+            detail: detail,
             children: [
-              _ProviderCredit(
-                provider: detail.provider,
-                statisticSlug: detail.slug,
-              ),
-              const Gap(12),
               if (multiView) ...[
                 Wrap(
                   spacing: 8,
@@ -660,6 +862,7 @@ class _RegionStatisticDetailPageState
             ],
           );
         },
+        ),
       ),
     );
   }
@@ -747,23 +950,52 @@ class _ProviderCredit extends StatelessWidget {
   const _ProviderCredit({
     required this.provider,
     required this.statisticSlug,
+    this.originUrl,
+    this.datasetTitle,
   });
 
   final StatisticProviderCredit provider;
   final String statisticSlug;
+  final String? originUrl;
+  final String? datasetTitle;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final uri = Uri.tryParse(provider.url);
-    if (uri == null || !uri.isScheme('https')) {
+    final providerUri = Uri.tryParse(provider.url);
+    final origin = originUrl?.trim();
+    final originUri =
+        origin != null && origin.isNotEmpty ? Uri.tryParse(origin) : null;
+    final httpsOrigin =
+        originUri != null && originUri.scheme == 'https' ? originUri : null;
+    final httpsProvider = providerUri != null && providerUri.isScheme('https')
+        ? providerUri
+        : null;
+    final primaryUri = httpsOrigin ?? httpsProvider;
+
+    if (primaryUri == null) {
       return const SizedBox.shrink();
     }
 
     final logo = provider.logoUrl?.trim();
     final hasLogo = logo != null && logo.isNotEmpty;
     final desc = provider.description?.trim();
+    final sheetTitle = (datasetTitle != null && datasetTitle!.trim().isNotEmpty)
+        ? datasetTitle!.trim()
+        : provider.name;
+    final opensOrigin = httpsOrigin != null;
+    final sheetBody = opensOrigin
+        ? l10n.exploreStatistikOriginSheetBody
+        : ((desc != null && desc.isNotEmpty)
+            ? desc
+            : l10n.regionStatisticSourceSheetBody);
+    final sheetOpenLabel = opensOrigin
+        ? l10n.exploreStatistikOpenOrigin
+        : l10n.markdownLinkOpenBrowser;
+    final showProviderSecondary = httpsOrigin != null &&
+        httpsProvider != null &&
+        httpsOrigin.toString() != httpsProvider.toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -787,15 +1019,26 @@ class _ProviderCredit extends StatelessWidget {
                   provider: provider.name,
                 ),
               );
+              if (httpsOrigin != null) {
+                unawaited(
+                  AnalyticsService.instance.logExploreStatistikOriginTap(
+                    slug: statisticSlug,
+                  ),
+                );
+              }
               unawaited(
                 showRegionOpenUrlSheet(
                   context,
-                  title: provider.name,
-                  body: (desc != null && desc.isNotEmpty)
-                      ? desc
-                      : l10n.regionStatisticSourceSheetBody,
-                  uri: uri,
+                  title: sheetTitle,
+                  body: sheetBody,
+                  uri: primaryUri,
                   logoUrl: hasLogo ? logo : null,
+                  openButtonLabel: sheetOpenLabel,
+                  secondaryUri:
+                      showProviderSecondary ? httpsProvider : null,
+                  secondaryOpenButtonLabel: showProviderSecondary
+                      ? l10n.exploreStatistikOpenProviderSite
+                      : null,
                 ),
               );
             },
@@ -831,7 +1074,18 @@ class _ProviderCredit extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          if (desc != null && desc.isNotEmpty) ...[
+                          if (httpsOrigin != null &&
+                              sheetTitle != provider.name) ...[
+                            const Gap(2),
+                            Text(
+                              sheetTitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.typography.body.xs.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            ),
+                          ] else if (desc != null && desc.isNotEmpty) ...[
                             const Gap(2),
                             Text(
                               desc,

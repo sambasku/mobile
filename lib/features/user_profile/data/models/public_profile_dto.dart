@@ -10,6 +10,7 @@ abstract class PublicProfileDto with _$PublicProfileDto {
     required String username,
     @JsonKey(name: 'display_name') String? displayName,
     String? bio,
+
     /// `native` | `learner` | null.
     @JsonKey(name: 'speaker_status') String? speakerStatus,
     required String role,
@@ -27,6 +28,12 @@ abstract class PublicProfileDto with _$PublicProfileDto {
     String activeBorderAssetKind,
     required PublicProfileStatsDto stats,
     PublicProfileLevelingDto? leveling,
+    @JsonKey(name: 'is_following') @Default(false) bool isFollowing,
+    @JsonKey(name: 'followers_count') @Default(0) int followersCount,
+    @JsonKey(name: 'following_count') @Default(0) int followingCount,
+
+    /// `true`/`false` hanya bila viewer mengikuti. Selain itu `null`.
+    @JsonKey(name: 'notify_bekesah') bool? notifyBekesah,
   }) = _PublicProfileDto;
 
   factory PublicProfileDto.fromJson(Map<String, dynamic> json) =>
@@ -78,6 +85,7 @@ abstract class PublicActivityItemDto with _$PublicActivityItemDto {
     required String summary,
     @Default('public') String visibility,
     @JsonKey(name: 'preview_image_url') String? previewImageUrl,
+
     /// #512: mode Tujuman (`daily` | `practice`).
     String? mode,
   }) = _PublicActivityItemDto;

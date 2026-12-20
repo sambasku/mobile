@@ -7,7 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../../core/widgets/pending_review_badge_icon.dart';
 import '../../../../core/widgets/word_approved_badge_icon.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../dictionary/presentation/dictionary_labels.dart';
 import '../../domain/entities/bookmark_item.dart';
@@ -17,7 +17,7 @@ import '../providers/bookmark_providers.dart';
 /// Halaman daftar kata tersimpan milik user login - GET /api/v1/bookmarks/my
 /// (16-api-bookmark.md). Diakses dari tile Bookmark di Profil.
 ///
-/// List pakai TileGroupList: autoload saat scroll mendekati ekor,
+/// List pakai SimpleList: autoload saat scroll mendekati ekor,
 /// ekor, tanpa tombol "Muat lagi".
 class BookmarkPage extends ConsumerWidget {
   const BookmarkPage({super.key});
@@ -185,12 +185,12 @@ class _BookmarkList extends ConsumerWidget {
 
     return RefreshIndicator(
       onRefresh: () => _refresh(ref),
-      child: TileGroupList<BookmarkItem>(
+      child: SimpleList<BookmarkItem>(
         items: state.items,
         hasMore: state.hasMore,
         onLoadMore: () =>
             ref.read(bookmarkListControllerProvider.notifier).loadMore(),
-        tileBuilder: (context, item) => _BookmarkRow(item: item),
+        builder: (context, item) => _BookmarkRow(item: item),
       ),
     );
   }
@@ -204,14 +204,14 @@ class _BookmarkRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unavailable = !item.word.available;
-    return FTile(
-      title: Text(item.word.lemma),
+    return SimpleListRow(
+      title: item.word.lemma,
       subtitle: Text(
         unavailable
             ? AppLocalizations.of(context).bookmarkEntryGone
             : wordTypeLabel(item.word.wordType, AppLocalizations.of(context)),
       ),
-      suffix: Row(
+      trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (item.word.isVerified) ...[
@@ -224,7 +224,7 @@ class _BookmarkRow extends ConsumerWidget {
           _RemoveButton(wordId: item.wordId),
         ],
       ),
-      onPress: unavailable
+      onTap: unavailable
           ? () {
               showFToast(
                 context: context,

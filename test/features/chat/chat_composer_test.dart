@@ -62,6 +62,7 @@ void main() {
                 onRecordVoice: () {},
                 onLoginPrompt: () {},
                 suggestBuilder: (_) => MentionSuggestOverlay(
+                  controller: controller,
                   onSelect: (username) =>
                       insertIntoComposer(controller, username),
                 ),
@@ -75,6 +76,7 @@ void main() {
 
     await tester.enterText(find.byType(EditableText), 'halo @bu');
     await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(); // post-frame OverlayPortal + caret
 
     expect(find.text('@budi'), findsOneWidget);
     await tester.tap(find.text('@budi'));

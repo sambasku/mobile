@@ -2,48 +2,65 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/tujuman_models.dart';
+import '../utils/tujuman_clue_labels.dart';
 
 /// Kartu petunjuk arti/padanan di layar main Tujuman.
 class TujumanClueCard extends StatelessWidget {
   const TujumanClueCard({
     super.key,
-    required this.label,
+    required this.clueKind,
     required this.clue,
-    required this.sheetTitle,
+    required this.moreClues,
     required this.onOpen,
   });
 
-  final String label;
+  final String clueKind;
   final String clue;
-  final String sheetTitle;
+  final List<TujumanExtraClue> moreClues;
   final VoidCallback onOpen;
 
   Future<void> _openSheet(BuildContext context) async {
     onOpen();
+    final l10n = AppLocalizations.of(context);
+    final kindLabel = tujumanClueKindLabel(l10n, clueKind);
     await showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (sheetContext) {
         final theme = sheetContext.theme;
+        final heading = theme.typography.body.md.copyWith(
+          fontWeight: FontWeight.w600,
+        );
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  sheetTitle,
-                  style: theme.typography.body.lg.copyWith(
-                    fontWeight: FontWeight.w600,
+                Text(kindLabel, style: theme.typography.body.lg.copyWith(
+                      fontWeight: FontWeight.w600,
+                    )),
+                const SizedBox(height: 8),
+                Text(clue, style: theme.typography.body.md),
+                if (moreClues.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(l10n.tujumanClueMoreTitle, style: heading),
+                  const SizedBox(height: 6),
+                  FTileGroup(
+                    children: [
+                      for (final extra in moreClues)
+                        FTile(
+                          title: Text(
+                            tujumanClueKindLabel(l10n, extra.kind),
+                          ),
+                          subtitle: Text(extra.text),
+                        ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  clue,
-                  style: theme.typography.body.md,
-                ),
+                ],
               ],
             ),
           ),
@@ -55,6 +72,7 @@ class TujumanClueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final kindLabel = tujumanClueKindLabel(l10n, clueKind);
     return FTileGroup(
       children: [
         FTile(
@@ -64,7 +82,7 @@ class TujumanClueCard extends StatelessWidget {
               subtitleMaxLines: () => 2,
             ),
           ),
-          title: Text(label),
+          title: Text(kindLabel),
           subtitle: Text(
             clue,
             maxLines: 2,

@@ -40,11 +40,11 @@
   "@onboardingSpeakerPickRequired": {
     "description": "Toast onboarding jika lanjut tanpa memilih status penutur"
   },
-  "profileSpeakerNative": "Penutur Sambas",
+  "profileSpeakerNative": "Penutur asli",
   "@profileSpeakerNative": {
     "description": "Chip profil: penutur asli"
   },
-  "profileSpeakerLearner": "Belajar Sambas",
+  "profileSpeakerLearner": "Sedang belajar",
   "@profileSpeakerLearner": {
     "description": "Chip profil: pembelajar"
   },
@@ -1368,6 +1368,10 @@
   "@aboutSponsorsHeroSubtitle": {
     "description": "Subtitle band kaca hero halaman Sponsor"
   },
+  "aboutSponsorsHeroSemantics": "Ilustrasi sponsor dan mitra SambasKu",
+  "@aboutSponsorsHeroSemantics": {
+    "description": "Label aksesibilitas cover hero halaman Sponsor"
+  },
   "aboutSponsorsEmptyTitle": "Belum ada sponsor untuk saat ini",
   "@aboutSponsorsEmptyTitle": {
     "description": "Empty state daftar sponsor kosong"
@@ -1395,6 +1399,10 @@
   "aboutTeamHeroSubtitle": "Orang-orang yang merawat SambasKu.",
   "@aboutTeamHeroSubtitle": {
     "description": "Subtitle band kaca hero halaman Tim Kami"
+  },
+  "aboutTeamHeroSemantics": "Ilustrasi tim yang merawat SambasKu",
+  "@aboutTeamHeroSemantics": {
+    "description": "Label aksesibilitas cover hero halaman Tim Kami"
   },
   "aboutTeamCoreTitle": "Inti Tim",
   "@aboutTeamCoreTitle": {
@@ -1670,7 +1678,19 @@
   "voteDeckHelper": "Bantu nilai agar arti kata lebih akurat",
   "voteDeckRemaining": "sisa\n{count}{more}",
   "@voteDeckRemaining": {
-    "description": "{more} = \"+\" bila masih ada kartu berikutnya",
+    "description": "Landscape: dua baris di atas kolom aksi. {more} = \"+\" bila masih ada kartu berikutnya",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "voteDeckRemainingInline": "sisa {count}{more}",
+  "@voteDeckRemainingInline": {
+    "description": "Portrait: satu baris di header deck. {more} = \"+\" bila masih ada kartu berikutnya",
     "placeholders": {
       "count": {
         "type": "String"
@@ -4582,6 +4602,14 @@
   "@feedCategoryForYou": {
     "description": "Chip kategori feed: rekomendasi (trending + baru, #472)"
   },
+  "feedCategoryTrending": "Trending",
+  "@feedCategoryTrending": {
+    "description": "Chip beranda: hashtag Sedang dibicarakan (bukan FYP Rekomendasi)"
+  },
+  "feedHashtagTrendingError": "Gagal memuat tag yang sedang dibicarakan",
+  "@feedHashtagTrendingError": {
+    "description": "Error chip Trending hashtag di beranda"
+  },
   "feedReasonViewed": "Ramai dilihat",
   "@feedReasonViewed": {
     "description": "Alasan item Rekomendasi: banyak dilihat belakangan"
@@ -4705,6 +4733,10 @@
   "@feedKindJinye": {
     "description": "Label jenis aktivitas: Jinye atau balasan Jinye"
   },
+  "feedKindBekesah": "Bekesah",
+  "@feedKindBekesah": {
+    "description": "Label jenis aktivitas: Bekesah di chip Rekomendasi"
+  },
   "feedKindArticle": "Artikel",
   "@feedKindArticle": {
     "description": "Label jenis aktivitas: artikel ensiklopedia atau komentarnya"
@@ -4736,6 +4768,10 @@
   "feedCtaSeeJinye": "Lihat Jinye",
   "@feedCtaSeeJinye": {
     "description": "Ajakan membuka detail Jinye dari feed"
+  },
+  "feedCtaSeeBekesah": "Lihat Bekesah",
+  "@feedCtaSeeBekesah": {
+    "description": "Ajakan membuka detail Bekesah dari feed"
   },
   "feedCtaSeePhoto": "Lihat foto",
   "@feedCtaSeePhoto": {
@@ -5075,18 +5111,37 @@
   "@profileActivityFilterAll": {
     "description": "Chip filter aktivitas profil publik: semua"
   },
-  "profileActivityFilterCorrection": "Perbaikan",
-  "@profileActivityFilterCorrection": {
-    "description": "Chip filter aktivitas profil publik: perbaikan"
+  "profileActivityFilterBekesah": "Bekesah",
+  "@profileActivityFilterBekesah": {
+    "description": "Chip filter aktivitas profil publik: Bekesah (deprecated, pakai Sosial)"
   },
-  "profileActivityFilterComment": "Komentar",
-  "@profileActivityFilterComment": {
-    "description": "Chip filter aktivitas profil publik: komentar"
+  "profileActivityFilterSosial": "Sosial",
+  "@profileActivityFilterSosial": {
+    "description": "Chip filter aktivitas profil publik: Jinye, diskusi, Bekesah"
   },
-  "profileActivityFilterJinye": "Jinye",
-  "@profileActivityFilterJinye": {
-    "description": "Chip filter aktivitas profil publik: Jinye"
+  "profileActivityFilterKamus": "Kamus",
+  "@profileActivityFilterKamus": {
+    "description": "Chip filter aktivitas profil publik: kamus"
   },
+  "profileActivityFilterExplore": "Eksplorasi",
+  "@profileActivityFilterExplore": {
+    "description": "Chip filter aktivitas profil publik: eksplorasi"
+  },
+  "profileExploreSubtypeAll": "Semua eksplorasi",
+  "@profileExploreSubtypeAll": {
+    "description": "Sub-chip eksplorasi profil: tanpa filter tipe"
+  },
+  "profileExploreSubtypePlace": "Wisata",
+  "profileExploreSubtypeUsaha": "Usaha",
+  "profileExploreSubtypeCuisine": "Kuliner",
+  "profileExploreSubtypeEvent": "Acara",
+  "profileExploreSubtypeKarya": "Karya",
+  "profileExploreSubtypeArticle": "Ensiklopedia",
+  "profileExploreSubtypeTuturAdat": "Tutur adat",
+  "profileExploreSubtypeCommunity": "Komunitas",
+  "profileExploreSubtypePantun": "Pantun",
+  "profileExploreSubtypeLayanan": "Layanan",
+  "profileExploreSubtypeBejelujor": "Bejelujor",
   "profileActivityEmpty": "Belum ada aktivitas publik.",
   "@profileActivityEmpty": {
     "description": "Kondisi kosong aktivitas profil publik"
@@ -7198,6 +7253,18 @@
   "@tujumanClueOpenSemantics": {
     "description": "Semantics tap kartu petunjuk Tujuman"
   },
+  "tujumanClueKindTranslation": "Terjemahan",
+  "@tujumanClueKindTranslation": {
+    "description": "Label petunjuk Tujuman dari padanan bahasa Indonesia"
+  },
+  "tujumanClueKindDefinition": "Definisi",
+  "@tujumanClueKindDefinition": {
+    "description": "Label petunjuk Tujuman dari definisi makna"
+  },
+  "tujumanClueMoreTitle": "Makna lain",
+  "@tujumanClueMoreTitle": {
+    "description": "Judul daftar petunjuk tambahan di sheet Tujuman"
+  },
   "tujumanPadBackspaceSemantics": "Hapus huruf",
   "@tujumanPadBackspaceSemantics": {
     "description": "Semantics tombol backspace letter pad Tujuman"
@@ -7205,6 +7272,14 @@
   "tujumanHowToCta": "Cara main",
   "@tujumanHowToCta": {
     "description": "Tombol Cara main di samping Kirim tebakan (letter pad Tujuman)"
+  },
+  "tujumanPracticeSearchCta": "Cari",
+  "@tujumanPracticeSearchCta": {
+    "description": "Tombol buka pencarian kamus di letter pad Tujuman latihan"
+  },
+  "tujumanPracticeSearchDictionarySemantics": "Cari di kamus, Indonesia ke Sambas",
+  "@tujumanPracticeSearchDictionarySemantics": {
+    "description": "Semantik tombol cari kamus di letter pad Tujuman latihan"
   },
   "tujumanHowToTitle": "Cara bermain",
   "@tujumanHowToTitle": {
@@ -7418,6 +7493,26 @@
   "@tujumanShareConfirmSend": {
     "description": "Tombol kirim di konfirmasi share Tujuman"
   },
+  "tujumanShareCaptionHint": "Caption tambahan (opsional)",
+  "@tujumanShareCaptionHint": {
+    "description": "Hint field caption opsional di sheet konfirmasi share Tujuman"
+  },
+  "tujumanShareConfirmSystemTitle": "Bagikan ke aplikasi lain?",
+  "@tujumanShareConfirmSystemTitle": {
+    "description": "Judul konfirmasi share Tujuman lewat aplikasi lain"
+  },
+  "tujumanShareConfirmSystemBody": "Teks tebakan dan tautan siap dibagikan. Kamu bisa menambah catatan singkat.",
+  "@tujumanShareConfirmSystemBody": {
+    "description": "Isi konfirmasi share Tujuman lewat aplikasi lain"
+  },
+  "tujumanShareCaptionTooLong": "Caption terlalu panjang",
+  "@tujumanShareCaptionTooLong": {
+    "description": "Validasi caption melebihi batas di sheet konfirmasi share Tujuman"
+  },
+  "tujumanShareTemplateLabel": "Pratinjau teks",
+  "@tujumanShareTemplateLabel": {
+    "description": "Label di atas teks template read-only di konfirmasi share Tujuman"
+  },
   "tujumanShareJinyeDone": "Sudah jadi Jinye",
   "@tujumanShareJinyeDone": {
     "description": "Toast setelah share Tujuman jadi Jinye"
@@ -7460,6 +7555,68 @@
   "@tujumanShareDetailLoadFailed": {
     "description": "Error jaringan/timeout saat buka detail share Tujuman (#512)"
   },
+  "wordCardShareSheetTitle": "Bagikan kartu",
+  "@wordCardShareSheetTitle": {
+    "description": "Judul sheet tujuan share kartu lemma"
+  },
+  "wordCardShareTargetLinimasaSubtitle": "Tampil di beranda dan profilmu dengan gambar kartu",
+  "@wordCardShareTargetLinimasaSubtitle": {
+    "description": "Subjudul opsi linimasa share kartu"
+  },
+  "wordCardShareTargetJinyeSubtitle": "Jadi status Jinye berisi gambar kartu",
+  "@wordCardShareTargetJinyeSubtitle": {
+    "description": "Subjudul opsi Jinye share kartu"
+  },
+  "wordCardShareConfirmLinimasaTitle": "Bagikan ke linimasa?",
+  "@wordCardShareConfirmLinimasaTitle": {
+    "description": "Judul konfirmasi share kartu ke linimasa"
+  },
+  "wordCardShareConfirmLinimasaBody": "Gambar kartumu tampil publik di linimasa dan profilmu. Satu kata maksimal sekali per hari.",
+  "@wordCardShareConfirmLinimasaBody": {
+    "description": "Isi konfirmasi share kartu ke linimasa"
+  },
+  "wordCardShareConfirmJinyeTitle": "Bagikan ke Jinye?",
+  "@wordCardShareConfirmJinyeTitle": {
+    "description": "Judul konfirmasi share kartu ke Jinye"
+  },
+  "wordCardShareConfirmJinyeBody": "Gambar kartumu jadi status Jinye yang bisa dilihat semua orang.",
+  "@wordCardShareConfirmJinyeBody": {
+    "description": "Isi konfirmasi share kartu ke Jinye"
+  },
+  "wordCardShareConfirmSystemTitle": "Bagikan ke aplikasi lain?",
+  "@wordCardShareConfirmSystemTitle": {
+    "description": "Judul konfirmasi share kartu ke app lain"
+  },
+  "wordCardShareConfirmSystemBody": "Gambar dan teks kartu siap dibagikan. Kamu bisa menambah catatan singkat.",
+  "@wordCardShareConfirmSystemBody": {
+    "description": "Isi konfirmasi share kartu ke app lain"
+  },
+  "wordCardShareFeedDone": "Sudah masuk linimasa",
+  "@wordCardShareFeedDone": {
+    "description": "Toast sukses share kartu ke linimasa"
+  },
+  "wordCardShareJinyeDone": "Sudah jadi Jinye",
+  "@wordCardShareJinyeDone": {
+    "description": "Toast sukses share kartu ke Jinye"
+  },
+  "wordCardShareFeedFailed": "Gagal membagikan ke linimasa. Coba lagi.",
+  "@wordCardShareFeedFailed": {
+    "description": "Error share kartu ke linimasa"
+  },
+  "wordCardShareJinyeFailed": "Gagal membagikan ke Jinye. Coba lagi.",
+  "@wordCardShareJinyeFailed": {
+    "description": "Error share kartu ke Jinye"
+  },
+  "wordCardShareJinyeTemplate": "Membagikan kartu · \"{lemma}\"",
+  "@wordCardShareJinyeTemplate": {
+    "description": "Template teks Jinye saat share kartu lemma",
+    "placeholders": {
+      "lemma": {
+        "type": "String",
+        "example": "lading"
+      }
+    }
+  },
   "tujumanPractice": "Latihan",
   "@tujumanPractice": {
     "description": "Tombol masuk mode latihan dari hasil harian"
@@ -7467,6 +7624,258 @@
   "tujumanPlayAgain": "Main lagi",
   "@tujumanPlayAgain": {
     "description": "Tombol puzzle latihan baru"
+  },
+  "merangkaiTitle": "Merangkai",
+  "@merangkaiTitle": {
+    "description": "Nama game hex rangkai kata di hub Permainan"
+  },
+  "merangkaiListSubtitle": "Rangkai huruf hex, temukan kata Sambas",
+  "@merangkaiListSubtitle": {
+    "description": "Subtitle baris Merangkai di daftar permainan"
+  },
+  "merangkaiTagline": "Sambung hex, rangkai kata.",
+  "@merangkaiTagline": {
+    "description": "Tagline layar pilih mode Merangkai"
+  },
+  "merangkaiModeFree": "Bebas",
+  "@merangkaiModeFree": {
+    "description": "Mode Merangkai tanpa timer"
+  },
+  "merangkaiModeFreeSubtitle": "Eksplorasi tanpa batas waktu",
+  "@merangkaiModeFreeSubtitle": {
+    "description": "Subjudul mode bebas Merangkai"
+  },
+  "merangkaiModeChallenge": "Tantangan",
+  "@merangkaiModeChallenge": {
+    "description": "Mode Merangkai dengan timer"
+  },
+  "merangkaiModeChallengeSubtitle": "5 kata dalam 90 detik",
+  "@merangkaiModeChallengeSubtitle": {
+    "description": "Subjudul mode tantangan Merangkai"
+  },
+  "merangkaiPlayTitleFree": "Merangkai Bebas",
+  "@merangkaiPlayTitleFree": {
+    "description": "Judul header mode bebas"
+  },
+  "merangkaiPlayTitleChallenge": "Merangkai Tantangan",
+  "@merangkaiPlayTitleChallenge": {
+    "description": "Judul header mode tantangan"
+  },
+  "merangkaiProgressChallenge": "{found} / {target} kata",
+  "@merangkaiProgressChallenge": {
+    "description": "Progress kata tantangan",
+    "placeholders": {
+      "found": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "merangkaiProgressFree": "{count} kata",
+  "@merangkaiProgressFree": {
+    "description": "Jumlah kata ketemu mode bebas",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "merangkaiPreviewEmpty": "Tarik hex tetangga",
+  "@merangkaiPreviewEmpty": {
+    "description": "Preview rantai kosong"
+  },
+  "merangkaiCheckingWord": "Ngecek kamus...",
+  "@merangkaiCheckingWord": {
+    "description": "Status saat submit kata ke API (koneksi lambat)"
+  },
+  "merangkaiHowToCta": "Cara main",
+  "@merangkaiHowToCta": {
+    "description": "Tombol buka sheet cara main Merangkai"
+  },
+  "merangkaiHowToTitle": "Cara bermain Merangkai",
+  "@merangkaiHowToTitle": {
+    "description": "Judul sheet cara main"
+  },
+  "merangkaiHowToStepDrag": "Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).",
+  "@merangkaiHowToStepDrag": {
+    "description": "Langkah drag hex"
+  },
+  "merangkaiHowToStepMin": "Lepas jari untuk kirim. Minimal 3 huruf jadi satu kata.",
+  "@merangkaiHowToStepMin": {
+    "description": "Langkah minimal panjang"
+  },
+  "merangkaiHowToStepDict": "Hanya kata di kamus Sambas yang dihitung.",
+  "@merangkaiHowToStepDict": {
+    "description": "Langkah kamus"
+  },
+  "merangkaiHowToStepChallenge": "Mode tantangan: temukan 5 kata dalam 90 detik.",
+  "@merangkaiHowToStepChallenge": {
+    "description": "Langkah mode tantangan acak"
+  },
+  "merangkaiHowToStepDaily": "Tantangan harian: grid sama untuk semua pemain (WIB). Skor masuk papan peringkat harian.",
+  "@merangkaiHowToStepDaily": {
+    "description": "Langkah tantangan harian dan leaderboard"
+  },
+  "merangkaiHowToExampleTitle": "Contoh",
+  "@merangkaiHowToExampleTitle": {
+    "description": "Judul blok contoh rantai hex di sheet cara main"
+  },
+  "merangkaiHowToExampleCaption": "Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.",
+  "@merangkaiHowToExampleCaption": {
+    "description": "Keterangan di bawah mini grid contoh"
+  },
+  "merangkaiHowToHighlightTitle": "Arti highlight",
+  "@merangkaiHowToHighlightTitle": {
+    "description": "Judul legenda warna rantai Merangkai"
+  },
+  "merangkaiHowToHighlightChain": "Biru/teal: hex yang kamu pilih saat menarik.",
+  "@merangkaiHowToHighlightChain": {
+    "description": "Legenda warna rantai aktif"
+  },
+  "merangkaiHowToHighlightOk": "Flash hijau: kata valid dan masuk daftar kamu.",
+  "@merangkaiHowToHighlightOk": {
+    "description": "Legenda flash sukses"
+  },
+  "merangkaiHowToHighlightMiss": "Flash merah: bukan kata, sudah ketemu, atau jalur tidak valid.",
+  "@merangkaiHowToHighlightMiss": {
+    "description": "Legenda flash gagal"
+  },
+  "merangkaiHowToMaxLenNote": "Satu kata maksimal 8 huruf. Mode bebas tidak ada timer.",
+  "@merangkaiHowToMaxLenNote": {
+    "description": "Catatan panjang kata dan mode bebas di sheet cara main"
+  },
+  "merangkaiHowToClose": "Mengerti",
+  "@merangkaiHowToClose": {
+    "description": "Tombol tutup sheet cara main Merangkai"
+  },
+  "merangkaiToastNotInDict": "Kata belum ada di kamus",
+  "@merangkaiToastNotInDict": {
+    "description": "Toast rantai bukan lemma"
+  },
+  "merangkaiToastTooShort": "Minimal 3 huruf ya",
+  "@merangkaiToastTooShort": {
+    "description": "Toast rantai terlalu pendek"
+  },
+  "merangkaiToastAlreadyFound": "Kata itu sudah kamu temukan",
+  "@merangkaiToastAlreadyFound": {
+    "description": "Toast duplikat sesi"
+  },
+  "merangkaiToastVariant": "Kurang tepat, coba kata dasar {lemma}",
+  "@merangkaiToastVariant": {
+    "description": "Toast varian lemma",
+    "placeholders": {
+      "lemma": { "type": "String" }
+    }
+  },
+  "merangkaiToastTooLong": "Maksimal 8 huruf per kata",
+  "@merangkaiToastTooLong": {
+    "description": "Toast rantai hex melebihi panjang kata"
+  },
+  "merangkaiToastBadPath": "Jalur hex tidak valid",
+  "@merangkaiToastBadPath": {
+    "description": "Toast path tidak berdempet atau dobel"
+  },
+  "merangkaiToastSubmitThrottled": "Terlalu banyak submit di sesi ini. Istirahat dulu ya.",
+  "@merangkaiToastSubmitThrottled": {
+    "description": "Toast cap submit per jam per sesi Merangkai"
+  },
+  "merangkaiErrorGeneric": "Gagal memuat. Coba lagi ya.",
+  "@merangkaiErrorGeneric": {
+    "description": "Sheet error Merangkai umum"
+  },
+  "merangkaiErrorValidation": "Jalur tidak valid. Tarik hex yang berdempet ya.",
+  "@merangkaiErrorValidation": {
+    "description": "Sheet error validasi request Merangkai"
+  },
+  "merangkaiErrorSessionGone": "Sesi sudah berakhir. Mulai lagi dari hub Permainan.",
+  "@merangkaiErrorSessionGone": {
+    "description": "Sheet error sesi Merangkai tidak ada atau expired"
+  },
+  "merangkaiWinTitle": "Tantangan berhasil!",
+  "@merangkaiWinTitle": {
+    "description": "Judul menang tantangan"
+  },
+  "merangkaiLoseTitle": "Waktu habis",
+  "@merangkaiLoseTitle": {
+    "description": "Judul kalah tantangan"
+  },
+  "merangkaiLoadFailed": "Gagal memuat permainan. Coba lagi ya.",
+  "@merangkaiLoadFailed": {
+    "description": "Error mulai/restore sesi"
+  },
+  "merangkaiToastCombo": "+{seconds} detik bonus combo",
+  "@merangkaiToastCombo": {
+    "description": "Toast bonus waktu combo tantangan",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "merangkaiPlayAgainCta": "Main lagi",
+  "@merangkaiPlayAgainCta": {
+    "description": "CTA sesi tantangan selesai"
+  },
+  "merangkaiBackToModesCta": "Pilih mode",
+  "@merangkaiBackToModesCta": {
+    "description": "CTA kembali ke daftar mode Merangkai"
+  },
+  "merangkaiModeChallengeDaily": "Tantangan harian",
+  "@merangkaiModeChallengeDaily": {
+    "description": "Mode tantangan board sama semua pemain per hari WIB"
+  },
+  "merangkaiModeChallengeDailySubtitle": "5 kata dalam 90 detik - board hari ini sama untuk semua",
+  "@merangkaiModeChallengeDailySubtitle": {
+    "description": "Subtitle mode tantangan harian Merangkai"
+  },
+  "merangkaiPlayTitleChallengeDaily": "Merangkai Tantangan harian",
+  "@merangkaiPlayTitleChallengeDaily": {
+    "description": "Judul layar play tantangan harian"
+  },
+  "merangkaiDailyLeaderboardTitle": "Papan peringkat harian",
+  "@merangkaiDailyLeaderboardTitle": {
+    "description": "Judul leaderboard tantangan harian Merangkai"
+  },
+  "merangkaiDailyLeaderboardHubSubtitle": "Lihat peringkat tantangan hari ini",
+  "@merangkaiDailyLeaderboardHubSubtitle": {
+    "description": "Subtitle tile leaderboard di hub Merangkai"
+  },
+  "merangkaiDailyLeaderboardEmpty": "Belum ada skor hari ini. Main tantangan harian dulu ya.",
+  "@merangkaiDailyLeaderboardEmpty": {
+    "description": "Empty state leaderboard harian"
+  },
+  "merangkaiDailyLeaderboardDate": "Tanggal {date}",
+  "@merangkaiDailyLeaderboardDate": {
+    "description": "Label tanggal papan peringkat",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "merangkaiDailyLeaderboardRow": "#{rank} {name}",
+  "@merangkaiDailyLeaderboardRow": {
+    "description": "Baris pemain di leaderboard harian",
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "merangkaiDailyLeaderboardScore": "{found} kata · {seconds}s tersisa",
+  "@merangkaiDailyLeaderboardScore": {
+    "description": "Skor baris leaderboard harian",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "merangkaiDailyLeaderboardAnonymous": "Pemain",
+  "@merangkaiDailyLeaderboardAnonymous": {
+    "description": "Nama fallback pemain tanpa username di leaderboard"
   },
   "permainanEmptyTitle": "Belum ada permainan",
   "@permainanEmptyTitle": {
@@ -7661,6 +8070,14 @@
   "encyclopediaBookmarkToggleSemantics": "Bookmark artikel",
   "@encyclopediaBookmarkToggleSemantics": {
     "description": "Tooltip tombol bookmark di hero detail ensiklopedia"
+  },
+  "encyclopediaBookmarkTileAdd": "Simpan ke bookmark",
+  "@encyclopediaBookmarkTileAdd": {
+    "description": "Judul tile aksi simpan bookmark di detail ensiklopedia"
+  },
+  "encyclopediaBookmarkTileRemove": "Lepas dari bookmark",
+  "@encyclopediaBookmarkTileRemove": {
+    "description": "Judul tile aksi lepas bookmark di detail ensiklopedia"
   },
   "encyclopediaFieldCover": "Gambar sampul",
   "@encyclopediaFieldCover": {
@@ -7994,9 +8411,65 @@
   "@exploreCategoryDataStatistik": {
     "description": "Judul ubin Data & Statistik di Eksplorasi (segera hadir)"
   },
-  "exploreCategoryDataStatistikSubtitle": "Angka dan data tiap kecamatan",
+  "exploreCategoryDataStatistikSubtitle": "Angka dan data kabupaten, kecamatan, dan desa",
   "@exploreCategoryDataStatistikSubtitle": {
-    "description": "Subjudul halaman segera hadir Data & Statistik"
+    "description": "Subjudul hub Data & Statistik"
+  },
+  "exploreStatistikKabupatenLabel": "Kabupaten",
+  "@exploreStatistikKabupatenLabel": {
+    "description": "Label scope kabupaten di hub/detail statistik"
+  },
+  "exploreStatistikScopeKecamatan": "Kecamatan",
+  "@exploreStatistikScopeKecamatan": {
+    "description": "Chip scope kecamatan di hub statistik"
+  },
+  "exploreStatistikScopeDesa": "Desa",
+  "@exploreStatistikScopeDesa": {
+    "description": "Chip scope desa di hub statistik"
+  },
+  "exploreStatistikScopeSemua": "Semua",
+  "@exploreStatistikScopeSemua": {
+    "description": "Chip tampilkan semua scope di hub statistik"
+  },
+  "exploreStatistikOpenPayloadLink": "Buka tautan",
+  "@exploreStatistikOpenPayloadLink": {
+    "description": "CTA output_kind url di detail statistik (browser eksternal, legacy)"
+  },
+  "exploreStatistikUrlSnippetTapHint": "Ketuk cuplikan untuk buka halaman penuh di app.",
+  "@exploreStatistikUrlSnippetTapHint": {
+    "description": "Petunjuk di bawah pratinjau WebView output_kind url"
+  },
+  "exploreStatistikOpenInApp": "Buka di app",
+  "@exploreStatistikOpenInApp": {
+    "description": "CTA buka payload.href di in-app browser (LegalWebView)"
+  },
+  "exploreStatistikOpenOrigin": "Sumber data",
+  "@exploreStatistikOpenOrigin": {
+    "description": "CTA buka halaman dataset (source_page_url / origin_url) di detail statistik"
+  },
+  "exploreStatistikOriginSheetBody": "Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.",
+  "@exploreStatistikOriginSheetBody": {
+    "description": "Isi sheet saat tautan utama ke source_page_url"
+  },
+  "exploreStatistikOpenProviderSite": "Homepage",
+  "@exploreStatistikOpenProviderSite": {
+    "description": "CTA sekunder ke URL provider saat utama sudah halaman dataset"
+  },
+  "exploreStatistikPickerKecamatanTitle": "Pilih kecamatan",
+  "@exploreStatistikPickerKecamatanTitle": {
+    "description": "Judul sheet pilih kecamatan sebelum chart"
+  },
+  "exploreStatistikPickerDesaTitle": "Pilih desa",
+  "@exploreStatistikPickerDesaTitle": {
+    "description": "Judul sheet pilih desa sebelum chart"
+  },
+  "exploreStatistikPickerSearchHint": "Cari nama wilayah",
+  "@exploreStatistikPickerSearchHint": {
+    "description": "Hint cari di sheet pilih wilayah statistik"
+  },
+  "exploreStatistikPickerEmpty": "Wilayah tidak ketemu. Coba kata lain ya.",
+  "@exploreStatistikPickerEmpty": {
+    "description": "Kosong hasil cari sheet pilih wilayah"
   },
   "exploreCategoryBekesah": "Bekesah",
   "@exploreCategoryBekesah": {
@@ -8270,6 +8743,55 @@
   "bejelujorGoOfflineErrorNetwork": "Tidak ada koneksi. Mode Cloud belum diubah.",
   "bejelujorGoOfflineErrorForbidden": "Hanya pemilik yang bisa menjadikan silsilah lokal.",
   "bejelujorGoOfflineErrorGeneric": "Gagal menjadikan lokal. Mode Cloud belum diubah.",
+  "bejelujorTransferOwnershipAction": "Serahkan pemilik",
+  "@bejelujorTransferOwnershipAction": {
+    "description": "Menu serah pemilik silsilah online."
+  },
+  "bejelujorTransferOwnershipTitle": "Serahkan pemilik silsilah?",
+  "@bejelujorTransferOwnershipTitle": {
+    "description": "Judul konfirmasi serah pemilik."
+  },
+  "bejelujorTransferOwnershipBody": "Kamu menyerahkan pemilik ke {recipient}. Setelah itu kamu jadi editor dan tidak bisa kelola anggota atau undangan.",
+  "@bejelujorTransferOwnershipBody": {
+    "description": "Penjelasan serah pemilik.",
+    "placeholders": {
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
+  "bejelujorTransferOwnershipPickTitle": "Pilih pemilik baru",
+  "@bejelujorTransferOwnershipPickTitle": {
+    "description": "Judul sheet pilih anggota sebagai pemilik baru."
+  },
+  "bejelujorTransferOwnershipPickEmpty": "Undang anggota dulu sebelum menyerahkan pemilik.",
+  "bejelujorTransferOwnershipMembersHint": "Ketuk anggota untuk aksi, atau tahan untuk langsung serahkan pemilik.",
+  "@bejelujorTransferOwnershipMembersHint": {
+    "description": "Bantuan singkat di halaman anggota untuk pemilik."
+  },
+  "bejelujorMembersMakeOwnerAction": "Jadikan pemilik",
+  "@bejelujorMembersMakeOwnerAction": {
+    "description": "Aksi serah pemilik dari baris anggota."
+  },
+  "@bejelujorTransferOwnershipPickEmpty": {
+    "description": "Tidak ada anggota selain pemilik."
+  },
+  "bejelujorTransferOwnershipConfirm": "Serahkan pemilik",
+  "@bejelujorTransferOwnershipConfirm": {
+    "description": "Tombol konfirmasi serah pemilik."
+  },
+  "bejelujorTransferOwnershipDone": "Pemilik silsilah sudah diserahkan.",
+  "@bejelujorTransferOwnershipDone": {
+    "description": "Toast sukses serah pemilik."
+  },
+  "bejelujorTransferOwnershipErrorCredentials": "Kata sandi salah. Coba lagi.",
+  "@bejelujorTransferOwnershipErrorCredentials": {
+    "description": "Gagal verifikasi kata sandi saat serah pemilik."
+  },
+  "bejelujorTransferOwnershipErrorGeneric": "Gagal menyerahkan pemilik. Coba lagi nanti.",
+  "@bejelujorTransferOwnershipErrorGeneric": {
+    "description": "Error generik serah pemilik."
+  },
   "bejelujorForkTooltip": "Gandakan",
   "@bejelujorForkTooltip": {
     "description": "Tooltip aksi gandakan silsilah."
@@ -8305,7 +8827,7 @@
   "bejelujorHistoryRestoreConfirm": "Kembalikan",
   "bejelujorHistoryRestoreDone": "Versi sebelumnya dikembalikan.",
   "bejelujorHistoryRestoreFailed": "Gagal mengembalikan versi. Coba lagi.",
-  "bejelujorConflictBanner": "{count, plural, =1{1 perubahan bertabrakan dengan edit lain} other{{count} perubahan bertabrakan dengan edit lain}}",
+  "bejelujorConflictBanner": "{count, plural, =1{1 bidang perlu kamu cek} other{{count} bidang perlu kamu cek}}",
   "@bejelujorConflictBanner": {
     "description": "Banner konflik LWW setelah push.",
     "placeholders": {
@@ -8314,11 +8836,59 @@
       }
     }
   },
-  "bejelujorConflictBannerHint": "Ketuk untuk pilih field. Default tetap versi server menang.",
-  "bejelujorConflictDiffTitle": "Perubahan bertabrakan",
-  "bejelujorDiffMine": "Dari HP ini",
-  "bejelujorDiffTheirs": "Di server",
-  "bejelujorDiffApply": "Terapkan pilihan",
+  "bejelujorConflictBannerHint": "Server sudah punya versi lebih baru. Ketuk untuk pilih mana yang dipakai.",
+  "bejelujorConflictDiffTitle": "Pilih versi data",
+  "bejelujorConflictDiffIntro": "Per bidang di bawah, ketuk salah satu isi yang mau dipakai. Awalnya semua mengikuti server.",
+  "@bejelujorConflictDiffIntro": {
+    "description": "Petunjuk sheet konflik sync Bejelujor."
+  },
+  "bejelujorDiffMine": "Yang kamu kirim",
+  "bejelujorDiffTheirs": "Versi server",
+  "bejelujorDiffPickMineAll": "Semua dari HP",
+  "bejelujorDiffPickTheirsAll": "Semua dari server",
+  "bejelujorDiffChosen": "Dipilih",
+  "@bejelujorDiffChosen": {
+    "description": "Badge opsi yang aktif di sheet konflik."
+  },
+  "bejelujorDiffApply": "Simpan pilihan",
+  "bejelujorSyncErrorValidation": "Data yang dikirim tidak lolos validasi. Coba pilih ulang di layar konflik ya.",
+  "@bejelujorSyncErrorValidation": {
+    "description": "Push sync gagal 400 VALIDATION_ERROR."
+  },
+  "bejelujorSyncErrorRevConflict": "Silsilah sedang diubah dari tempat lain. Tunggu sebentar lalu sinkronkan lagi ya.",
+  "bejelujorSyncErrorForbiddenRole": "Akunmu cuma bisa lihat silsilah ini, tidak bisa mengedit.",
+  "bejelujorSyncFieldEmpty": "(kosong)",
+  "bejelujorSyncFieldTitle": "Judul silsilah",
+  "bejelujorSyncFieldName": "Nama tampilan",
+  "bejelujorSyncFieldGiven": "Nama depan",
+  "bejelujorSyncFieldSurname": "Nama belakang / marga",
+  "bejelujorSyncFieldPrefix": "Gelar depan",
+  "bejelujorSyncFieldSuffix": "Gelar belakang",
+  "bejelujorSyncFieldNickname": "Nama panggilan",
+  "bejelujorSyncFieldSex": "Jenis kelamin",
+  "bejelujorSyncFieldIsLiving": "Masih hidup",
+  "bejelujorSyncFieldLivingYes": "Ya",
+  "bejelujorSyncFieldLivingNo": "Tidak / sudah wafat",
+  "bejelujorSyncFieldNotes": "Catatan",
+  "bejelujorSyncFieldPartner1": "Pasangan 1",
+  "bejelujorSyncFieldPartner2": "Pasangan 2",
+  "bejelujorSyncFieldRelationStatus": "Status hubungan",
+  "bejelujorSyncFieldMarriageKind": "Jenis perkawinan",
+  "bejelujorSyncFieldPedigree": "Hubungan anak",
+  "bejelujorSyncFieldSortOrder": "Urutan",
+  "bejelujorSyncFieldPersonId": "Orang terkait",
+  "bejelujorSyncFieldFamilyId": "Keluarga terkait",
+  "bejelujorSyncFieldEventType": "Jenis peristiwa",
+  "bejelujorSyncFieldDateText": "Tanggal (teks)",
+  "bejelujorSyncFieldDateKind": "Jenis tanggal",
+  "bejelujorSyncFieldDateFrom": "Tanggal awal",
+  "bejelujorSyncFieldDateTo": "Tanggal akhir",
+  "bejelujorSyncFieldPlace": "Tempat",
+  "bejelujorSyncFieldValue": "Nilai",
+  "bejelujorSyncFieldGrantedBy": "Diberikan oleh",
+  "bejelujorSyncFieldNote": "Catatan gelar",
+  "bejelujorSyncFieldClanId": "Marga",
+  "bejelujorSyncFieldAcquiredKind": "Cara memperoleh marga",
   "bejelujorMergeAction": "Gabungkan duplikat",
   "@bejelujorMergeAction": {
     "description": "Menu orang: buka kandidat merge skor ≥ 70."
@@ -9337,6 +9907,47 @@
   "@regionStatisticSearchEmpty": {
     "description": "Empty state tab Statistik saat pencarian tanpa hasil"
   },
+  "regionStatisticTableSearchHint": "Cari nama atau alamat",
+  "@regionStatisticTableSearchHint": {
+    "description": "Hint pencarian lokal di tabel statistik output_kind table"
+  },
+  "regionStatisticTableSearchEmpty": "Tidak ada baris yang cocok. Coba kata kunci lain ya.",
+  "@regionStatisticTableSearchEmpty": {
+    "description": "Empty state pencarian tabel statistik"
+  },
+  "regionStatisticTableScrollHint": "Geser ke samping untuk lihat kolom lain",
+  "@regionStatisticTableScrollHint": {
+    "description": "Petunjuk scroll horizontal tabel statistik"
+  },
+  "exploreStatistikTableLayoutTable": "Tabel",
+  "@exploreStatistikTableLayoutTable": {
+    "description": "Chip tampilan grid tabel di detail statistik output_kind table"
+  },
+  "exploreStatistikTableLayoutCards": "Daftar",
+  "@exploreStatistikTableLayoutCards": {
+    "description": "Chip tampilan daftar vertikal sederhana di detail statistik table"
+  },
+  "regionStatisticFilterDrawerTitle": "Filter",
+  "@regionStatisticFilterDrawerTitle": {
+    "description": "Judul drawer kanan filter dimensi statistik (tahun, dll.)"
+  },
+  "regionStatisticFilterDrawerSemantics": "Buka filter statistik",
+  "@regionStatisticFilterDrawerSemantics": {
+    "description": "Semantics tombol filter di header detail statistik"
+  },
+  "regionStatisticFilterSearchHint": "Cari {label}",
+  "@regionStatisticFilterSearchHint": {
+    "description": "Placeholder field pencarian di drawer filter statistik",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreStatistikTableRowDetailTitle": "Detail baris",
+  "@exploreStatistikTableRowDetailTitle": {
+    "description": "Judul bottom sheet metadata satu baris tabel statistik"
+  },
   "regionStatisticLoadError": "Statistik gagal dimuat. Coba buka lagi nanti ya.",
   "@regionStatisticLoadError": {
     "description": "Error load daftar statistik di profil kecamatan"
@@ -9855,7 +10466,14 @@
   "placeFormPointOutside": "Titik harus di dalam Kabupaten Sambas.",
   "placeFormPhotoToast": "Foto langsung tampil",
   "placeFormPhotoBody": "Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.",
-  "placeFormProposalBody": "Nama kamu tercantum sebagai kredit. Usulan akan ditinjau terlebih dahulu sebelum tayang ke publik.",
+  "placeFormProposalThanks": "Terima kasih sudah ikut berkontribusi!",
+  "@placeFormProposalThanks": {
+    "description": "Judul info di form usul wisata (kredit kontributor)"
+  },
+  "placeFormProposalBody": "Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.",
+  "@placeFormProposalBody": {
+    "description": "Isi info kredit kontributor di form usul wisata"
+  },
   "placeFormStepOf": "Langkah {step} dari {total}: {label}",
   "@placeFormStepOf": {
     "placeholders": {
@@ -12323,6 +12941,20 @@
       },
       "title": {
         "type": "String"
+      }
+    }
+  },
+  "levelingCircleCaption": "Lv",
+  "@levelingCircleCaption": {
+    "description": "Teks mini di badge lingkaran level (cover profil)"
+  },
+  "levelingLevelShort": "Lv {level}",
+  "@levelingLevelShort": {
+    "description": "Label level singkat di app bar profil publik",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -15401,6 +16033,10 @@
   "@contentReportAction": {
     "description": "Semantics/label aksi laporkan di thread"
   },
+  "profileSafetyMenuSemantics": "Laporkan, blokir, dan lainnya",
+  "@profileSafetyMenuSemantics": {
+    "description": "Tooltip menu titik vertikal di profil publik"
+  },
   "userBlockConfirmTitle": "Blokir pengguna?",
   "@userBlockConfirmTitle": {
     "description": "Judul sheet konfirmasi blokir"
@@ -15833,6 +16469,104 @@
   "shellActionRefresh": "Muat ulang",
   "shellActionThemeToLight": "Mode terang",
   "shellActionThemeToDark": "Mode gelap",
+  "shellActionSearch": "Cari",
+  "@shellActionSearch": {
+    "description": "Tile Cari di menu titik tiga sidebar landscape (#518)"
+  },
+  "searchHubTitle": "Cari",
+  "@searchHubTitle": {
+    "description": "Judul halaman hub pencarian (#518)"
+  },
+  "searchHeaderSemantics": "Cari",
+  "@searchHeaderSemantics": {
+    "description": "Semantics tombol cari di header beranda (#518)"
+  },
+  "searchHubHint": "Cari tag, orang, kata, sosial, atau eksplorasi",
+  "@searchHubHint": {
+    "description": "Hint field hub pencarian (#518)"
+  },
+  "searchHubChipAll": "Semua",
+  "searchHubChipHashtag": "Hashtag",
+  "searchHubChipPeople": "Warga",
+  "searchHubChipWord": "Kamus",
+  "searchHubChipContent": "Sosial",
+  "@searchHubChipContent": {
+    "description": "Chip kind content = Jinye/chat/diskusi (label Sosial)"
+  },
+  "searchHubChipExplore": "Eksplorasi",
+  "@searchHubChipExplore": {
+    "description": "Chip kind explore = domain eksplorasi (#518)"
+  },
+  "searchHubFilterDrawerTitle": "Filter",
+  "@searchHubFilterDrawerTitle": {
+    "description": "Judul drawer filter jenis hasil hub Cari"
+  },
+  "searchHubFilterKindSection": "Hasil pencarian untuk:",
+  "@searchHubFilterKindSection": {
+    "description": "Judul section jenis hasil di drawer filter hub Cari"
+  },
+  "searchHubFilterOpen": "Filter jenis pencarian",
+  "@searchHubFilterOpen": {
+    "description": "Semantics tombol buka drawer filter hub Cari"
+  },
+  "searchHubFilterActiveLabel": "Filter: {kind}",
+  "@searchHubFilterActiveLabel": {
+    "description": "Label ringkas filter aktif di bawah field Cari",
+    "placeholders": {
+      "kind": { "type": "String" }
+    }
+  },
+
+  "searchHubSectionHashtag": "Hashtag",
+  "searchHubSectionPeople": "Warga",
+  "searchHubSectionWord": "Kamus",
+  "searchHubSectionContent": "Sosial",
+  "searchHubSectionExplore": "Eksplorasi",
+  "@searchHubSectionExplore": {
+    "description": "Judul section kind explore di hasil Semua"
+  },
+  "searchHubExploreFallback": "Eksplorasi",
+  "@searchHubExploreFallback": {
+    "description": "Judul fallback item explore tanpa preview"
+  },
+  "searchHubTrendingTitle": "Sedang dibicarakan",
+  "@searchHubTrendingTitle": {
+    "description": "Judul daftar trending di empty hub (#518)"
+  },
+  "searchHubEmptyTrending": "Belum ada hal menarik yang dibahas warga",
+  "@searchHubEmptyTrending": {
+    "description": "Empty hub saat belum ada snapshot trending (#518)"
+  },
+  "searchHubEmptyResults": "Tidak ketemu. Coba kata lain.",
+  "@searchHubEmptyResults": {
+    "description": "Empty hasil pencarian hub (#518)"
+  },
+  "searchHubError": "Pencarian gagal dimuat. Coba lagi sebentar.",
+  "@searchHubError": {
+    "description": "Error hub pencarian / trending (#518)"
+  },
+  "searchHubRetry": "Coba lagi",
+  "@searchHubRetry": {
+    "description": "Tombol retry hub pencarian (#518)"
+  },
+  "searchHubSeeAll": "Lihat semua",
+  "@searchHubSeeAll": {
+    "description": "CTA ganti chip kind dari preview Semua (#518)"
+  },
+  "searchHubTrendingAuthors": "{count} warga baru-baru ini",
+  "@searchHubTrendingAuthors": {
+    "description": "Subtitle item trending; count = recent_authors",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "searchHubContentFallback": "Konten",
+  "@searchHubContentFallback": {
+    "description": "Judul fallback item content tanpa preview (#518)"
+  },
   "exploreStreetViewTooltip": "Seret ke peta untuk Street View",
   "@exploreStreetViewTooltip": {
     "description": "Tooltip tombol pegman di peta wilayah"
@@ -15908,5 +16642,206 @@
   "wilayahDesaBoundaryLoading": "Memuat batas desa",
   "@wilayahDesaBoundaryLoading": {
     "description": "Badge dengan spinner di peta Wilayah saat batas desa kecamatan terpilih sedang dimuat"
+  },
+  "hashtagTimelineTitle": "#{tag}",
+  "@hashtagTimelineTitle": {
+    "description": "Judul header timeline hashtag; tag tanpa #",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "hashtagTimelineEmpty": "Belum ada unggahan dengan tag ini.",
+  "@hashtagTimelineEmpty": {
+    "description": "Empty state timeline hashtag"
+  },
+  "hashtagTimelineError": "Timeline gagal dimuat. Coba lagi sebentar.",
+  "@hashtagTimelineError": {
+    "description": "Error state timeline hashtag"
+  },
+  "hashtagTimelineRetry": "Coba lagi",
+  "@hashtagTimelineRetry": {
+    "description": "Tombol retry timeline hashtag"
+  },
+  "hashtagTimelineKindJinye": "Jinye",
+  "@hashtagTimelineKindJinye": {
+    "description": "Label jenis item timeline: jinye"
+  },
+  "hashtagTimelineKindChat": "Obrolan",
+  "@hashtagTimelineKindChat": {
+    "description": "Label jenis item timeline: chat publik"
+  },
+  "hashtagTimelineKindComment": "Komentar",
+  "@hashtagTimelineKindComment": {
+    "description": "Label jenis item timeline: komentar"
+  },
+  "hashtagTimelineKindPantun": "Pantun",
+  "@hashtagTimelineKindPantun": {
+    "description": "Label jenis item timeline: pantun"
+  },
+  "hashtagTimelineKindPantunReply": "Balasan pantun",
+  "@hashtagTimelineKindPantunReply": {
+    "description": "Label jenis item timeline: balasan pantun"
+  },
+  "hashtagTimelineKindDiscussion": "Diskusi",
+  "@hashtagTimelineKindDiscussion": {
+    "description": "Label jenis item timeline: diskusi"
+  },
+  "hashtagTimelineKindDiscussionReply": "Balasan diskusi",
+  "@hashtagTimelineKindDiscussionReply": {
+    "description": "Label jenis item timeline: balasan diskusi"
+  },
+  "hashtagTimelineKindBekesah": "Bekesah",
+  "@hashtagTimelineKindBekesah": {
+    "description": "Label jenis item timeline: Bekesah"
+  },
+  "profileFollowAction": "Ikuti",
+  "@profileFollowAction": {
+    "description": "Tombol ikuti di profil orang lain"
+  },
+  "profileFollowingAction": "Mengikuti",
+  "@profileFollowingAction": {
+    "description": "Tombol saat sudah mengikuti; ketuk untuk berhenti"
+  },
+  "profileFollowersLabel": "pengikut",
+  "@profileFollowersLabel": {
+    "description": "Label hitungan pengikut di profil"
+  },
+  "profileFollowingLabel": "mengikuti",
+  "@profileFollowingLabel": {
+    "description": "Label hitungan akun yang diikuti di profil"
+  },
+  "profileUnfollowConfirmTitle": "Berhenti mengikuti?",
+  "@profileUnfollowConfirmTitle": {
+    "description": "Judul sheet konfirmasi berhenti mengikuti"
+  },
+  "profileUnfollowConfirmBody": "Kamu tidak akan lagi mengikuti {name}.",
+  "@profileUnfollowConfirmBody": {
+    "description": "Isi sheet konfirmasi berhenti mengikuti",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUnfollowConfirmAction": "Berhenti mengikuti",
+  "@profileUnfollowConfirmAction": {
+    "description": "Tombol konfirmasi berhenti mengikuti"
+  },
+  "profileFollowNotifyTitle": "Notifikasi Bekesah",
+  "@profileFollowNotifyTitle": {
+    "description": "Judul saklar notifikasi Bekesah saat mengikuti"
+  },
+  "profileFollowNotifySubtitle": "Kabari saat ada Bekesah baru",
+  "@profileFollowNotifySubtitle": {
+    "description": "Subjudul singkat saklar notifikasi Bekesah"
+  },
+  "profileFollowNotifyAppBarSemantics": "Atur notifikasi dari profil ini",
+  "@profileFollowNotifyAppBarSemantics": {
+    "description": "Tombol lonceng+gear di app bar profil publik (sudah mengikuti)"
+  },
+  "profileFollowLoginFirst": "Masuk dulu ya untuk mengikuti",
+  "@profileFollowLoginFirst": {
+    "description": "Toast wajib login sebelum ikuti"
+  },
+  "profileFollowFailed": "Gagal mengikuti. Coba lagi.",
+  "@profileFollowFailed": {
+    "description": "Error generik ikuti pengguna"
+  },
+  "profileUnfollowFailed": "Gagal berhenti mengikuti. Coba lagi.",
+  "@profileUnfollowFailed": {
+    "description": "Error generik berhenti mengikuti"
+  },
+  "profileFollowNotifyFailed": "Gagal mengubah notifikasi Bekesah. Coba lagi.",
+  "@profileFollowNotifyFailed": {
+    "description": "Error generik ubah notifikasi Bekesah"
+  },
+  "bekesahTitle": "Bekesah",
+  "bekesahComposeTitle": "Tulis Bekesah",
+  "bekesahEmptyFollowing": "Ikuti seseorang dulu supaya Bekesah-nya muncul di sini",
+  "@bekesahEmptyFollowing": {
+    "description": "Empty state feed Bekesah saat daftar following kosong"
+  },
+  "bekesahLoginRequired": "Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti",
+  "@bekesahLoginRequired": {
+    "description": "Guest CTA di chip Bekesah beranda"
+  },
+  "bekesahComposeCta": "Kirim",
+  "bekesahSending": "Mengirim...",
+  "bekesahComposeHint": "Tulis di sini. Pakai #tag dan **tebal**.",
+  "@bekesahComposeHint": {
+    "description": "Hint field tulis Bekesah: tagar dan tebal markdown"
+  },
+  "bekesahLocationAdd": "Tambah lokasi",
+  "bekesahLocationOptional": "Opsional",
+  "bekesahLocationPinned": "Lokasi dipilih",
+  "bekesahLocationLabel": "Nama tempat",
+  "bekesahLocationLabelHint": "Opsional, mis. nama pasar",
+  "bekesahLocationChangePin": "Ubah pin",
+  "@bekesahLocationChangePin": {
+    "description": "Aksi sheet: buka ulang picker pin lokasi Bekesah"
+  },
+  "bekesahLocationEditLabel": "Edit label",
+  "@bekesahLocationEditLabel": {
+    "description": "Aksi sheet: edit nama tempat opsional Bekesah"
+  },
+  "bekesahLocationRemovePin": "Hapus pin",
+  "@bekesahLocationRemovePin": {
+    "description": "Aksi sheet: hapus pin lokasi dari draft Bekesah"
+  },
+  "bekesahHasImage": "Ada gambar",
+  "bekesahDeleteTitle": "Hapus Bekesah ini?",
+  "@bekesahDeleteTitle": {
+    "description": "Judul sheet konfirmasi hapus Bekesah milik sendiri"
+  },
+  "bekesahDeleteBody": "Bekesah ini tidak akan tampil lagi.",
+  "bekesahDeleted": "Bekesah dihapus.",
+  "bekesahDeleteFailed": "Bekesah belum terhapus. Coba lagi ya.",
+  "bekesahLoadFailed": "Bekesah belum bisa dimuat. Coba lagi ya.",
+  "bekesahSendFailed": "Bekesah belum terkirim. Coba lagi ya.",
+  "bekesahResponseIncomplete": "Respons Bekesah tidak lengkap.",
+  "bekesahConnectionFailed": "Koneksi gagal. Coba lagi ya.",
+  "bekesahRetry": "Coba lagi",
+  "bekesahOpenMap": "Buka lokasi di peta",
+  "bekesahValidationBodyMax": "Teks maksimal 4000 karakter.",
+  "bekesahValidationLabelMax": "Label lokasi maksimal 80 karakter.",
+  "bekesahValidationPair": "Latitude dan longitude harus diisi bersamaan.",
+  "bekesahValidationCoords": "Koordinat lokasi tidak valid.",
+  "bekesahValidationLabelNeedsPin": "Label lokasi butuh pin di peta.",
+  "bekesahValidationHtml": "HTML dan skrip tidak boleh dipakai di Bekesah.",
+  "bekesahValidationHeading": "Judul dan tabel belum bisa dipakai di Bekesah.",
+  "bekesahValidationImageHost": "Ada URL gambar yang tidak didukung.",
+  "bekesahValidationEmpty": "Isi teks, gambar, atau pin lokasi dulu ya.",
+  "bekesahCommentsEntry": "{count, plural, =0{Komentar} other{Komentar ({count})}}",
+  "@bekesahCommentsEntry": {
+    "description": "Label footer yang membuka sheet komentar Bekesah",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bekesahCommentsEmpty": "Belum ada komentar.",
+  "bekesahCommentHint": "Tulis komentar",
+  "bekesahCommentEmpty": "Isi komentar dulu ya.",
+  "bekesahCommentTooLong": "Komentar maksimal 500 karakter.",
+  "bekesahCommentFailed": "Komentar belum terkirim. Coba lagi ya.",
+  "bekesahReactionLogin": "Masuk dulu untuk bereaksi.",
+  "bekesahReactionFailed": "Reaksi belum tersimpan. Coba lagi ya.",
+  "bekesahReactionLove": "Suka",
+  "bekesahReactionHint": "Tahan untuk pilih reaksi",
+  "bekesahRepost": "Bagikan ulang",
+  "bekesahUnrepost": "Batalkan bagikan ulang",
+  "bekesahReposted": "Bekesah dibagikan ulang.",
+  "bekesahUnreposted": "Bagikan ulang dibatalkan.",
+  "bekesahRepostFailed": "Belum bisa membagikan ulang. Coba lagi ya.",
+  "bekesahAlreadyReposted": "Kamu sudah membagikan ulang Bekesah ini.",
+  "bekesahIsRepost": "Membagikan ulang",
+  "bekesahOpenOriginal": "Lihat Bekesah asli",
+  "notificationTypeBekesah": "Bekesah baru",
+  "notificationTypeUserFollowed": "Pengikut baru",
+  "@notificationTypeUserFollowed": {
+    "description": "Label jenis notifikasi inbox saat ada pengikut baru"
   }
 }

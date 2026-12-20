@@ -104,8 +104,9 @@ void main() {
       ),
     );
 
-    expect(find.text('Lihat pantun'), findsOneWidget);
-    await tester.tap(find.text('Lihat pantun'));
+    // CTA "Lihat pantun" disembunyikan bila mengulang label jenis "Pantun".
+    expect(find.text('Lihat pantun'), findsNothing);
+    await tester.tap(find.byType(ActivityFeedTile));
     await tester.pumpAndSettle();
 
     expect(_currentLocation(router), '/entertainment/pantun/$pantunId');
@@ -126,7 +127,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Ikut diskusi'));
+      await tester.tap(find.byType(ActivityFeedTile));
       await tester.pumpAndSettle();
 
       expect(_currentLocation(router), '/entertainment/pantun/$pantunId');

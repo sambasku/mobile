@@ -81,7 +81,7 @@ void main() {
     await tester.tap(find.text('Kirim'));
     await tester.pumpAndSettle();
     expect(haptics, [
-      'HapticFeedbackType.lightImpact',
+      'HapticFeedbackType.selectionClick',
       'HapticFeedbackType.lightImpact',
     ]);
 
@@ -91,6 +91,39 @@ void main() {
     await tester.tap(find.text('Kirim'));
     await tester.pumpAndSettle();
     expect(haptics, isEmpty);
+  });
+
+  testWidgets('search button shows beside help and fires onSearch', (
+    tester,
+  ) async {
+    var searches = 0;
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: (_) {},
+              onBackspace: () {},
+              onSubmit: () {},
+              submitLabel: 'Kirim',
+              helpLabel: 'Bantu',
+              onHelp: () {},
+              searchSemanticsLabel: 'Cari kamus',
+              onSearch: () => searches++,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byIcon(FLucideIcons.search));
+    await tester.pumpAndSettle();
+    expect(searches, 1);
+    expect(find.text('Bantu'), findsOneWidget);
+    expect(find.text('Kirim'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('help button shows beside submit and fires onHelp', (
@@ -120,6 +153,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(helps, 1);
     expect(find.text('Kirim'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('help search and submit fit 360dp without overflow', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: (_) {},
+              onBackspace: () {},
+              onSubmit: () {},
+              submitLabel: 'Kirim tebakan',
+              helpLabel: 'Cara main',
+              onHelp: () {},
+              searchSemanticsLabel: 'Cari kamus',
+              onSearch: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 
@@ -238,6 +299,70 @@ void main() {
 
     await gesture.up();
     await tester.pump();
+  });
+
+  testWidgets('holding one letter only fires once until release', (tester) async {
+    final letters = <String>[];
+
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: letters.add,
+              onBackspace: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final key = find.text('A');
+    final gesture = await tester.startGesture(tester.getCenter(key));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(letters, ['A']);
+    await gesture.up();
+    await tester.pump();
+    expect(letters, ['A']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rapid burst taps enqueue all letters without exception', (
+    tester,
+  ) async {
+    final letters = <String>[];
+
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      FTheme(
+        data: FTheme.neutral.light.touch,
+        child: MaterialApp(
+          home: Scaffold(
+            body: SambaskuLetterPad(
+              onLetter: letters.add,
+              onBackspace: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    const burst = 'QWERTYUIOP';
+    for (final ch in burst.split('')) {
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text(ch)),
+      );
+      await tester.pump(const Duration(milliseconds: 12));
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 4));
+    }
+
+    expect(letters.join(), burst);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('colored keyStates still tappable', (tester) async {

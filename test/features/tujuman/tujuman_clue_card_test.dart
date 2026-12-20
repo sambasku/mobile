@@ -2,11 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
+import 'package:sambasku_mobile/features/tujuman/domain/tujuman_models.dart';
 import 'package:sambasku_mobile/features/tujuman/presentation/widgets/tujuman_clue_card.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('tampil label Petunjuk dan teks clue', (tester) async {
+  testWidgets('tampil label Terjemahan dan teks clue', (tester) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('id'));
     await tester.pumpWidget(
       FTheme(
         data: foruiPalettes['zinc']!.light.touch,
@@ -19,9 +21,9 @@ void main() {
           locale: const Locale('id'),
           home: Scaffold(
             body: TujumanClueCard(
-              label: 'Petunjuk',
-              sheetTitle: 'Petunjuk',
+              clueKind: 'translation',
               clue: 'tempat menyimpan uang',
+              moreClues: const [],
               onOpen: () {},
             ),
           ),
@@ -29,15 +31,13 @@ void main() {
       ),
     );
 
-    expect(find.text('Petunjuk'), findsOneWidget);
+    expect(find.text(l10n.tujumanClueKindTranslation), findsOneWidget);
     expect(find.text('tempat menyimpan uang'), findsOneWidget);
   });
 
-  testWidgets('tap kartu membuka sheet dengan clue penuh', (tester) async {
+  testWidgets('tap sheet menampilkan makna lain', (tester) async {
     var opened = 0;
-    const longClue =
-        'frasa panjang yang biasanya terpotong di subtitle tile supaya '
-        'pemain tidak bisa baca penuh tanpa membuka sheet';
+    final l10n = await AppLocalizations.delegate.load(const Locale('id'));
 
     await tester.pumpWidget(
       FTheme(
@@ -51,9 +51,14 @@ void main() {
           locale: const Locale('id'),
           home: Scaffold(
             body: TujumanClueCard(
-              label: 'Petunjuk',
-              sheetTitle: 'Petunjuk',
-              clue: longClue,
+              clueKind: 'translation',
+              clue: 'tempat menyimpan tulisan',
+              moreClues: const [
+                TujumanExtraClue(
+                  kind: 'definition',
+                  text: 'benda untuk baca',
+                ),
+              ],
               onOpen: () => opened++,
             ),
           ),
@@ -61,10 +66,12 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Petunjuk').first);
+    await tester.tap(find.text(l10n.tujumanClueKindTranslation).first);
     await tester.pumpAndSettle();
 
     expect(opened, 1);
-    expect(find.text(longClue), findsWidgets);
+    expect(find.text(l10n.tujumanClueMoreTitle), findsOneWidget);
+    expect(find.text('benda untuk baca'), findsOneWidget);
+    expect(find.text(l10n.tujumanClueKindDefinition), findsOneWidget);
   });
 }

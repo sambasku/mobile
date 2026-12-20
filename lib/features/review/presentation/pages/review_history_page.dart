@@ -9,7 +9,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../core/utils/format_datetime.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../domain/entities/review_contribution.dart';
 import '../../domain/failures/review_failure.dart';
 import '../../review_router.dart';
@@ -17,7 +17,7 @@ import '../providers/review_history_providers.dart';
 
 /// Riwayat keputusan verifikasi milik user auth (GET mine=true).
 ///
-/// List pakai TileGroupList: autoload saat scroll mendekati ekor,
+/// List pakai SimpleList: autoload saat scroll mendekati ekor,
 /// tanpa tombol "Muat lagi".
 class ReviewHistoryPage extends ConsumerStatefulWidget {
   const ReviewHistoryPage({super.key});
@@ -142,13 +142,13 @@ class _ReviewHistoryPageState extends ConsumerState<ReviewHistoryPage> {
 
                 return RefreshIndicator(
                   onRefresh: refresh,
-                  child: TileGroupList<ReviewItem>(
+                  child: SimpleList<ReviewItem>(
                     items: state.items,
                     hasMore: state.hasMore,
                     onLoadMore: () => ref
                         .read(reviewHistoryControllerProvider.notifier)
                         .loadMore(),
-                    tileBuilder: (context, item) => _HistoryTile(item: item),
+                    builder: (context, item) => _HistoryTile(item: item),
                   ),
                 );
               },
@@ -160,7 +160,7 @@ class _ReviewHistoryPageState extends ConsumerState<ReviewHistoryPage> {
   }
 }
 
-class _HistoryTile extends StatelessWidget with FTileMixin {
+class _HistoryTile extends StatelessWidget {
   const _HistoryTile({required this.item});
 
   final ReviewItem item;
@@ -177,8 +177,8 @@ class _HistoryTile extends StatelessWidget with FTileMixin {
       _ => theme.colors.warning,
     };
 
-    return FTile(
-      title: Text(reviewTitle(item, AppLocalizations.of(context))),
+    return SimpleListRow(
+      title: reviewTitle(item, AppLocalizations.of(context)),
       subtitle: Text.rich(
         TextSpan(
           children: [
@@ -190,8 +190,7 @@ class _HistoryTile extends StatelessWidget with FTileMixin {
           ],
         ),
       ),
-      suffix: const Icon(FLucideIcons.chevronRight),
-      onPress: () => context.push(ReviewRouter.historyDetailPath(item.id)),
+      onTap: () => context.push(ReviewRouter.historyDetailPath(item.id)),
     );
   }
 }

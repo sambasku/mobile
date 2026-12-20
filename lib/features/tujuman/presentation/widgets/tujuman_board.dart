@@ -48,26 +48,19 @@ class TujumanBoard extends StatelessWidget {
 
         return Semantics(
           label: semanticsLabel,
-          child: ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) {
-              final draft = controller.text;
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < kTujumanMaxGuesses; i++) ...[
-                    if (i > 0) Gap(gap),
-                    _buildRow(
-                      index: i,
-                      draftIndex: draftIndex,
-                      draft: draft,
-                      tileSize: tile,
-                      spacing: gap,
-                    ),
-                  ],
-                ],
-              );
-            },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < kTujumanMaxGuesses; i++) ...[
+                if (i > 0) Gap(gap),
+                _buildRow(
+                  index: i,
+                  draftIndex: draftIndex,
+                  tileSize: tile,
+                  spacing: gap,
+                ),
+              ],
+            ],
           ),
         );
       },
@@ -77,7 +70,6 @@ class TujumanBoard extends StatelessWidget {
   Widget _buildRow({
     required int index,
     required int draftIndex,
-    required String draft,
     required double tileSize,
     required double spacing,
   }) {
@@ -93,13 +85,18 @@ class TujumanBoard extends StatelessWidget {
       );
     }
     if (index == draftIndex) {
-      return TujumanTileRow(
-        kind: TujumanRowKind.draft,
-        letterCount: letterCount,
-        letters: draft,
-        shake: shake,
-        tileSize: tileSize,
-        spacing: spacing,
+      return ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          return TujumanTileRow(
+            kind: TujumanRowKind.draft,
+            letterCount: letterCount,
+            letters: controller.text,
+            shake: shake,
+            tileSize: tileSize,
+            spacing: spacing,
+          );
+        },
       );
     }
     return TujumanTileRow(

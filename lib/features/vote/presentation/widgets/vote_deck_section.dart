@@ -24,6 +24,7 @@ import '../../../dictionary/presentation/providers/word_detail_providers.dart';
 import '../../domain/entities/vote_deck_item.dart';
 import '../providers/vote_deck_providers.dart';
 import '../providers/vote_submit_queue.dart';
+import '../utils/refresh_vote_deck.dart';
 import 'vote_deck_class_shortcut.dart';
 import 'vote_deck_pronunciation.dart';
 import 'vote_deck_swipe_card.dart';
@@ -66,13 +67,13 @@ class _VoteDeckSectionState extends ConsumerState<VoteDeckSection> {
     final deck = ref.watch(voteDeckControllerProvider).value;
     final remaining = deck == null || deck.items.isEmpty
         ? null
-        : l10n.voteDeckRemaining(
+        : l10n.voteDeckRemainingInline(
             formatRibuan(deck.items.length),
             deck.hasMore ? '+' : '',
           );
 
     // Landscape: tinggi sempit, header dibuang total supaya kartu lebih
-    // tinggi; sisa kartu pindah ke atas kolom tombol aksi.
+    // tinggi; sisa kartu pindah ke atas kolom tombol aksi (dua baris).
     final landscape = isLandscapeOf(context);
 
     return Column(
@@ -94,21 +95,13 @@ class _VoteDeckSectionState extends ConsumerState<VoteDeckSection> {
               ),
               if (remaining != null) ...[
                 const Gap(8),
-                // Tinggi dikunci setinggi satu baris label: teks 2 baris
-                // meluap visual (tanpa clip) supaya kartu tidak menyusut
-                // dan swipe tetap enak.
-                SizedBox(
-                  height: 20,
-                  child: Center(
-                    child: Text(
-                      remaining,
-                      textAlign: TextAlign.center,
-                      style: theme.typography.body.xs.copyWith(
-                        color: theme.colors.mutedForeground,
-                        fontWeight: FontWeight.w600,
-                        height: 1.1,
-                      ),
-                    ),
+                Text(
+                  remaining,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.xs.copyWith(
+                    color: theme.colors.mutedForeground,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -297,6 +290,7 @@ class _AuthDeckState extends ConsumerState<_AuthDeck> {
                   _VoteDeckActionBar(
                     pendingAction: widget.pendingAction,
                     canRewind: true,
+                    onRefresh: () => refreshVoteDeck(ref),
                     onDisagree: null,
                     onSkip: null,
                     onAgree: null,
@@ -369,6 +363,7 @@ class _AuthDeckState extends ConsumerState<_AuthDeck> {
           ),
           pendingAction: widget.pendingAction,
           canRewind: state.canRewind,
+          onRefresh: () => refreshVoteDeck(ref),
           onDisagree: _rewinding
               ? null
               : () => _castBar(
@@ -552,6 +547,7 @@ class _VoteDeckActionBar extends StatelessWidget {
     required this.onSkip,
     required this.onAgree,
     required this.onRewind,
+    required this.onRefresh,
     this.onFix,
     this.vertical = false,
     this.remainingLabel,
@@ -567,6 +563,7 @@ class _VoteDeckActionBar extends StatelessWidget {
 
   /// Buka form usul perubahan untuk kartu aktif; null = tombol disembunyikan.
   final VoidCallback? onFix;
+  final VoidCallback onRefresh;
   final VoidCallback? onDisagree;
   final VoidCallback? onSkip;
   final VoidCallback? onAgree;
@@ -617,6 +614,14 @@ class _VoteDeckActionBar extends StatelessWidget {
                     ),
                     const Gap(8),
                   ],
+                  FButton.icon(
+                    variant: FButtonVariant.outline,
+                    size: FButtonSizeVariant.sm,
+                    semanticsLabel: l10n.shellActionRefresh,
+                    onPress: _rewinding ? null : onRefresh,
+                    child: const Icon(FLucideIcons.refreshCw),
+                  ),
+                  const Gap(8),
                   FButton.icon(
                     variant: FButtonVariant.outline,
                     size: FButtonSizeVariant.sm,
@@ -680,33 +685,46 @@ class _VoteDeckActionBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: onFix == null
-                  ? const SizedBox.shrink()
-                  // Layar sempit (sekitar 320dp): ikon saja, bukan "P...".
-                  : LayoutBuilder(
-                      builder: (context, constraints) =>
-                          constraints.maxWidth < 100
-                          ? Align(
-                              alignment: Alignment.centerLeft,
-                              child: FButton.icon(
+              child: Row(
+                children: [
+                  if (onFix != null)
+                    Flexible(
+                      // Layar sempit (sekitar 320dp): ikon saja, bukan "P...".
+                      child: LayoutBuilder(
+                        builder: (context, constraints) =>
+                            constraints.maxWidth < 100
+                            ? Align(
+                                alignment: Alignment.centerLeft,
+                                child: FButton.icon(
+                                  variant: FButtonVariant.outline,
+                                  size: FButtonSizeVariant.sm,
+                                  semanticsLabel: 'Perbaiki kata ini',
+                                  onPress: _rewinding ? null : onFix,
+                                  child: const Icon(FLucideIcons.pencil),
+                                ),
+                              )
+                            : FButton(
                                 variant: FButtonVariant.outline,
                                 size: FButtonSizeVariant.sm,
                                 semanticsLabel: 'Perbaiki kata ini',
                                 onPress: _rewinding ? null : onFix,
-                                child: const Icon(FLucideIcons.pencil),
+                                prefix: const Icon(FLucideIcons.pencil),
+                                child: Text(
+                                  AppLocalizations.of(context).voteFixAction,
+                                ),
                               ),
-                            )
-                          : FButton(
-                              variant: FButtonVariant.outline,
-                              size: FButtonSizeVariant.sm,
-                              semanticsLabel: 'Perbaiki kata ini',
-                              onPress: _rewinding ? null : onFix,
-                              prefix: const Icon(FLucideIcons.pencil),
-                              child: Text(
-                                AppLocalizations.of(context).voteFixAction,
-                              ),
-                            ),
+                      ),
                     ),
+                  if (onFix != null) const Gap(8),
+                  FButton.icon(
+                    variant: FButtonVariant.outline,
+                    size: FButtonSizeVariant.sm,
+                    semanticsLabel: l10n.shellActionRefresh,
+                    onPress: _rewinding ? null : onRefresh,
+                    child: const Icon(FLucideIcons.refreshCw),
+                  ),
+                ],
+              ),
             ),
             const Gap(8),
             FButton.icon(

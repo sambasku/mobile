@@ -57,8 +57,12 @@ import '../../features/vote/periksa_kata_router.dart';
 import '../../features/activity/activity_router.dart';
 import '../../features/discussion/discussion_router.dart';
 import '../../features/jinye/jinye_router.dart';
+import '../../features/bekesah/bekesah_router.dart';
+import '../../features/hashtag/hashtag_router.dart';
+import '../../features/search_hub/search_hub_router.dart';
 import '../../features/entertainment/entertainment_router.dart';
 import '../../features/tujuman/tujuman_router.dart';
+import '../../features/merangkai/merangkai_router.dart';
 import '../../features/bejelujor/bejelujor_router.dart';
 import '../../features/user_profile/user_profile_router.dart';
 import '../../features/voice/presentation/providers/voice_room_provider.dart';
@@ -112,8 +116,12 @@ class AppRouter {
       ...ReportBugRouter.routes,
       ...DiscussionRouter.routes,
       ...JinyeRouter.routes,
+      ...BekesahRouter.routes,
+      ...HashtagRouter.routes,
+      ...SearchHubRouter.routes,
       ...EntertainmentRouter.routes,
       ...TujumanRouter.routes,
+      ...MerangkaiRouter.routes,
       ...BejelujorRouter.routes,
       ...ReviewRouter.routes,
       ...AdminAnalyticsRouter.routes,
@@ -330,6 +338,18 @@ class AppRouter {
       }
     }
 
+    // Feed dan tulis Bekesah butuh sesi. Detail tetap bisa dibuka tamu.
+    if (loc == BekesahRouter.feed.path ||
+        path == BekesahRouter.feed.path ||
+        loc == BekesahRouter.compose.path ||
+        path == BekesahRouter.compose.path) {
+      final isAuth = await _tokenStorage.getIsAuthForGate();
+      if (!isAuth) {
+        tfLog('redirect $loc -> ${AuthRouter.login.path} auth=false');
+        return AuthRouter.login.path;
+      }
+    }
+
     return null;
   }
 
@@ -353,6 +373,7 @@ class AppRouter {
     if (path.startsWith('/usaha/')) return true;
     if (path.startsWith('/discussions')) return true;
     if (path.startsWith('/jinye')) return true;
+    if (path.startsWith('/bekesah')) return true;
     if (path.startsWith('/entertainment')) return true;
     if (path.startsWith('/bejelujor/invite/') ||
         path.startsWith('/bejelujur/invite/')) {
@@ -524,11 +545,10 @@ class _HomeShell extends ConsumerWidget {
                 children: [
                   // Landscape: header halaman hilang (pindah ke sidebar), jadi
                   // konten sendiri yang jaga inset status bar / notch kanan /
-                  // gesture bar. Profil full-bleed (cover) urus inset atasnya.
+                  // gesture bar.
                   if (isLandscape)
                     SafeArea(
                       left: false,
-                      top: navigationShell.currentIndex != 4,
                       child: navigationShell,
                     )
                   else

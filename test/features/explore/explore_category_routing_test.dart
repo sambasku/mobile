@@ -62,12 +62,12 @@ void main() {
     expect(find.text('Segera hadir'), findsOneWidget);
   });
 
-  testWidgets('kategori statistik membuka halaman segera hadir', (
+  testWidgets('kategori statistik membuka hub Data & Statistik', (
     tester,
   ) async {
     await pump(tester, 'statistik');
 
-    expect(find.text('Segera hadir'), findsOneWidget);
+    expect(find.text('Segera hadir'), findsNothing);
     expect(find.text('Data & Statistik'), findsWidgets);
   });
 

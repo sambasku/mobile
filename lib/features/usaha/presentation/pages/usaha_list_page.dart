@@ -11,10 +11,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../explore/presentation/providers/regions_providers.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../domain/entities/usaha.dart';
 import '../../usaha_router.dart';
 import '../providers/usaha_browse_providers.dart';
@@ -148,10 +147,8 @@ class _UsahaListPageState extends ConsumerState<UsahaListPage> {
           onBack: () =>
               context.canPop() ? context.pop() : context.go('/explore'),
           backLabel: l10n.commonBack,
-          coverHeight: ProfileIdentityHeader.coverHeightOf(
-            ProfileHeaderVariant.compact,
-            MediaQuery.sizeOf(context).width,
-          ),
+          coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+          coverBleedsUnderStatusBar: false,
           title: l10n.usahaTitle,
           actions: [
             ProfileHeroAction(
@@ -177,22 +174,18 @@ class _UsahaListPageState extends ConsumerState<UsahaListPage> {
             child: CustomScrollView(
               controller: _scroll,
               physics: const AlwaysScrollableScrollPhysics(),
-              keyboardDismissBehavior:
-                  ScrollViewKeyboardDismissBehavior.onDrag,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
                 SliverToBoxAdapter(
-                  child: OverlapAboveBox(
-                    overlap: barOffset,
-                    child: CoverHero(
-                      asset: 'assets/images/usaha/hero.webp',
-                      title: l10n.usahaTitle,
-                      subtitle: l10n.usahaListSubtitle,
-                      semanticLabel: l10n.usahaHeroSemantics,
-                    ),
+                  child: CoverHero(
+                    asset: 'assets/images/usaha/hero.webp',
+                    title: l10n.usahaTitle,
+                    subtitle: l10n.usahaListSubtitle,
+                    semanticLabel: l10n.usahaHeroSemantics,
                   ),
                 ),
                 if (_regionId != null && regionName != null)
@@ -206,9 +199,7 @@ class _UsahaListPageState extends ConsumerState<UsahaListPage> {
                         children: [
                           FBadge(
                             variant: FBadgeVariant.secondary,
-                            child: Text(
-                              l10n.usahaFilterRegionChip(regionName),
-                            ),
+                            child: Text(l10n.usahaFilterRegionChip(regionName)),
                           ),
                           GestureDetector(
                             onTap: _clearRegionFilter,
@@ -288,9 +279,7 @@ class _UsahaListPageState extends ConsumerState<UsahaListPage> {
                         const SliverToBoxAdapter(
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: FCircularProgress(size: .sm),
-                            ),
+                            child: Center(child: FCircularProgress(size: .sm)),
                           ),
                         ),
                       if (page.loadMoreFailed)
@@ -302,9 +291,7 @@ class _UsahaListPageState extends ConsumerState<UsahaListPage> {
                                 variant: FButtonVariant.outline,
                                 onPress: () => ref
                                     .read(
-                                      usahaBrowseProvider(
-                                        browseQuery,
-                                      ).notifier,
+                                      usahaBrowseProvider(browseQuery).notifier,
                                     )
                                     .loadMore(),
                                 child: Text(l10n.commonRetry),

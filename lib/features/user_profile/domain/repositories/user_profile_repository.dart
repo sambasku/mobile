@@ -14,7 +14,13 @@ abstract interface class UserProfileRepository {
       ({List<PublicActivityItem> items, String? nextCursor})
     >
   >
-  getActivity(String username, {String? kind, int? limit, String? cursor});
+  getActivity(
+    String username, {
+    String? kind,
+    String? exploreType,
+    int? limit,
+    String? cursor,
+  });
 
   Future<Either<UserProfileFailure, List<MentionSuggestion>>> suggestMentions(
     String query,

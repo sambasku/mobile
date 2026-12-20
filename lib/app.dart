@@ -24,6 +24,7 @@ import 'core/theme/forui_palette_controller.dart';
 import 'core/theme/forui_palettes.dart';
 import 'core/theme/font_scale_controller.dart';
 import 'core/theme/theme_mode_controller.dart';
+import 'core/theme/tile_styles_delta.dart';
 import 'core/widgets/version_banner.dart';
 import 'features/app_update/presentation/update_banner.dart';
 import 'flavors.dart';
@@ -107,6 +108,9 @@ class App extends ConsumerWidget {
                 .copyWith(
                   // Tombol ringkas ala Facebook small (mobile#411).
                   buttonStyles: compactButtonStylesDelta(),
+                  // FTile / FTileGroup: padding = FButton md (12x8), seperti Profil.
+                  tileStyles: compactTileStylesDelta(),
+                  tileGroupStyle: compactTileGroupStyleDelta(),
                   headerStyles: FVariantsDelta.delta([
                     FVariantOperation.all(
                       FHeaderStyleDelta.delta(

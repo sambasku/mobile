@@ -3,7 +3,6 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:sambasku_markdown/sambasku_markdown.dart';
 
 import 'dart:async';
 
@@ -13,10 +12,11 @@ import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../../shared/widgets/back_to_top_button.dart'
     show ScrollWithBackToTop;
 import '../../../../shared/widgets/markdown/app_markdown_view.dart';
+import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../../../explore/explore_router.dart';
 import '../../domain/community_org.dart';
 import '../providers/community_providers.dart';
@@ -74,9 +74,7 @@ class _CommunityDetailPageState extends ConsumerState<CommunityDetailPage> {
         if (org != null && !_openLogged) {
           _openLogged = true;
           final slug = org.slug.isNotEmpty ? org.slug : widget.orgId;
-          unawaited(
-            AnalyticsService.instance.logCommunityOpen(slug: slug),
-          );
+          unawaited(AnalyticsService.instance.logCommunityOpen(slug: slug));
         }
         if (org == null) {
           return FScaffold(
@@ -144,10 +142,8 @@ class _OrgDetailBody extends ConsumerWidget {
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          MediaQuery.sizeOf(context).width,
-        ),
+        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+        coverBleedsUnderStatusBar: false,
         title: org.name,
         scrollView: ScrollWithBackToTop(
           controller: scroll,
@@ -163,41 +159,39 @@ class _OrgDetailBody extends ConsumerWidget {
                   delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
                 SliverToBoxAdapter(
-                  child: OverlapAboveBox(
-                    overlap: barOffset,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ProfileIdentityHeader(
-                          variant: ProfileHeaderVariant.compact,
-                          displayName: org.name,
-                          avatarUrl: org.logoUrl,
-                          avatarAsset: _detailAvatarFor(org),
-                          // Sama stack profil publik: global publicUrl →
-                          // defaultCoverAsset compact (bukan org.coverUrl /
-                          // asset featuredKind).
-                          coverUrl: ref
-                              .watch(profileCoversProvider)
-                              .value
-                              ?.publicUrl,
-                          bio: stripMarkdownToPlainText(org.description),
-                          footer: org.featuredKind == null
-                              ? null
-                              : Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    FBadge(
-                                      variant: FBadgeVariant.secondary,
-                                      child: Text(
-                                        l10n.communityBadgeOfficialPartner,
-                                      ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ProfileIdentityHeader(
+                        variant: ProfileHeaderVariant.compact,
+                        insetRounded: true,
+                        displayName: org.name,
+                        secondaryLabel: _categoryLabel(l10n),
+                        avatarUrl: org.logoUrl,
+                        avatarAsset: _detailAvatarFor(org),
+                        // Sama stack profil publik: global publicUrl →
+                        // defaultCoverAsset compact (bukan org.coverUrl /
+                        // asset featuredKind).
+                        coverUrl: ref
+                            .watch(profileCoversProvider)
+                            .value
+                            ?.publicUrl,
+                        footer: org.featuredKind == null
+                            ? null
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  FBadge(
+                                    variant: FBadgeVariant.secondary,
+                                    child: Text(
+                                      l10n.communityBadgeOfficialPartner,
                                     ),
-                                  ],
-                                ),
-                        ),
-                        const Gap(8),
-                      ],
-                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                      const Gap(8),
+                    ],
                   ),
                 ),
                 SliverPadding(

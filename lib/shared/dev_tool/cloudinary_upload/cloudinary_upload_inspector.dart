@@ -10,7 +10,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/network_providers.dart';
+import '../../widgets/simple_list.dart';
 import '../dev_tool_inspector.dart';
+import '../dev_tool_list_section.dart';
 
 /// Uji unggah foto privat Bejelujor (Cloudinary, type=authenticated) lewat
 /// endpoint dev API. Hanya staging; endpoint tidak ada di production.
@@ -239,13 +241,18 @@ class _CloudinaryUploadPageState extends ConsumerState<_CloudinaryUploadPage> {
         ],
         const Gap(16),
         if (_results.isNotEmpty)
-          FTileGroup(
-            label: const Text('Unggahan sesi ini'),
-            physics: const NeverScrollableScrollPhysics(),
+          devToolListSection(
+            context,
+            label: 'Unggahan sesi ini',
             children: [
               for (final item in _results)
-                FTile(
-                  prefix: ClipRRect(
+                SimpleListRow(
+                  title: item.publicId,
+                  subtitle: Text(
+                    '${_kb(item.bytes)} - ${item.width}x${item.height} '
+                    '${item.format}',
+                  ),
+                  leading: ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: Image.network(
                       item.downloadUrl,
@@ -260,16 +267,7 @@ class _CloudinaryUploadPageState extends ConsumerState<_CloudinaryUploadPage> {
                       ),
                     ),
                   ),
-                  title: Text(
-                    item.publicId,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    '${_kb(item.bytes)} - ${item.width}x${item.height} '
-                    '${item.format}',
-                  ),
-                  suffix: Row(
+                  trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       FButton.icon(
@@ -283,6 +281,7 @@ class _CloudinaryUploadPageState extends ConsumerState<_CloudinaryUploadPage> {
                       ),
                     ],
                   ),
+                  showChevron: false,
                 ),
             ],
           ),

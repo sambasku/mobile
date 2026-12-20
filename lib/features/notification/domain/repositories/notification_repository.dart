@@ -7,6 +7,7 @@ abstract interface class NotificationRepository {
   Future<Either<NotificationFailure, InboxNotificationPage>> listMine({
     int limit = 20,
     String? cursor,
+    bool unreadOnly = false,
   });
 
   Future<Either<NotificationFailure, int>> unreadCount();

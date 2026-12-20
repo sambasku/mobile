@@ -64,10 +64,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Pilih dulu penutur asli atau sedang belajar.';
 
   @override
-  String get profileSpeakerNative => 'Penutur Sambas';
+  String get profileSpeakerNative => 'Penutur asli';
 
   @override
-  String get profileSpeakerLearner => 'Belajar Sambas';
+  String get profileSpeakerLearner => 'Sedang belajar';
 
   @override
   String get profileSpeakerLabel => 'Status bahasa';
@@ -1442,6 +1442,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Yang mendukung operasional SambasKu.';
 
   @override
+  String get aboutSponsorsHeroSemantics =>
+      'Ilustrasi sponsor dan mitra SambasKu';
+
+  @override
   String get aboutSponsorsEmptyTitle => 'Belum ada sponsor untuk saat ini';
 
   @override
@@ -1463,6 +1467,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aboutTeamHeroSubtitle => 'Orang-orang yang merawat SambasKu.';
+
+  @override
+  String get aboutTeamHeroSemantics => 'Ilustrasi tim yang merawat SambasKu';
 
   @override
   String get aboutTeamCoreTitle => 'Inti Tim';
@@ -1833,6 +1840,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String voteDeckRemaining(String count, String more) {
     return 'sisa\n$count$more';
+  }
+
+  @override
+  String voteDeckRemainingInline(String count, String more) {
+    return 'sisa $count$more';
   }
 
   @override
@@ -6160,6 +6172,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedCategoryForYou => 'Rekomendasi';
 
   @override
+  String get feedCategoryTrending => 'Trending';
+
+  @override
+  String get feedHashtagTrendingError =>
+      'Gagal memuat tag yang sedang dibicarakan';
+
+  @override
   String get feedReasonViewed => 'Ramai dilihat';
 
   @override
@@ -6256,6 +6275,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedKindJinye => 'Jinye';
 
   @override
+  String get feedKindBekesah => 'Bekesah';
+
+  @override
   String get feedKindArticle => 'Artikel';
 
   @override
@@ -6278,6 +6300,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get feedCtaSeeJinye => 'Lihat Jinye';
+
+  @override
+  String get feedCtaSeeBekesah => 'Lihat Bekesah';
 
   @override
   String get feedCtaSeePhoto => 'Lihat foto';
@@ -6545,13 +6570,52 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileActivityFilterAll => 'Semua';
 
   @override
-  String get profileActivityFilterCorrection => 'Perbaikan';
+  String get profileActivityFilterBekesah => 'Bekesah';
 
   @override
-  String get profileActivityFilterComment => 'Komentar';
+  String get profileActivityFilterSosial => 'Sosial';
 
   @override
-  String get profileActivityFilterJinye => 'Jinye';
+  String get profileActivityFilterKamus => 'Kamus';
+
+  @override
+  String get profileActivityFilterExplore => 'Eksplorasi';
+
+  @override
+  String get profileExploreSubtypeAll => 'Semua eksplorasi';
+
+  @override
+  String get profileExploreSubtypePlace => 'Wisata';
+
+  @override
+  String get profileExploreSubtypeUsaha => 'Usaha';
+
+  @override
+  String get profileExploreSubtypeCuisine => 'Kuliner';
+
+  @override
+  String get profileExploreSubtypeEvent => 'Acara';
+
+  @override
+  String get profileExploreSubtypeKarya => 'Karya';
+
+  @override
+  String get profileExploreSubtypeArticle => 'Ensiklopedia';
+
+  @override
+  String get profileExploreSubtypeTuturAdat => 'Tutur adat';
+
+  @override
+  String get profileExploreSubtypeCommunity => 'Komunitas';
+
+  @override
+  String get profileExploreSubtypePantun => 'Pantun';
+
+  @override
+  String get profileExploreSubtypeLayanan => 'Layanan';
+
+  @override
+  String get profileExploreSubtypeBejelujor => 'Bejelujor';
 
   @override
   String get profileActivityEmpty => 'Belum ada aktivitas publik.';
@@ -9070,10 +9134,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get tujumanClueOpenSemantics => 'Lihat petunjuk lengkap';
 
   @override
+  String get tujumanClueKindTranslation => 'Terjemahan';
+
+  @override
+  String get tujumanClueKindDefinition => 'Definisi';
+
+  @override
+  String get tujumanClueMoreTitle => 'Makna lain';
+
+  @override
   String get tujumanPadBackspaceSemantics => 'Hapus huruf';
 
   @override
   String get tujumanHowToCta => 'Cara main';
+
+  @override
+  String get tujumanPracticeSearchCta => 'Cari';
+
+  @override
+  String get tujumanPracticeSearchDictionarySemantics =>
+      'Cari di kamus, Indonesia ke Sambas';
 
   @override
   String get tujumanHowToTitle => 'Cara bermain';
@@ -9244,6 +9324,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get tujumanShareConfirmSend => 'Bagikan';
 
   @override
+  String get tujumanShareCaptionHint => 'Caption tambahan (opsional)';
+
+  @override
+  String get tujumanShareConfirmSystemTitle => 'Bagikan ke aplikasi lain?';
+
+  @override
+  String get tujumanShareConfirmSystemBody =>
+      'Teks tebakan dan tautan siap dibagikan. Kamu bisa menambah catatan singkat.';
+
+  @override
+  String get tujumanShareCaptionTooLong => 'Caption terlalu panjang';
+
+  @override
+  String get tujumanShareTemplateLabel => 'Pratinjau teks';
+
+  @override
   String get tujumanShareJinyeDone => 'Sudah jadi Jinye';
 
   @override
@@ -9274,10 +9370,253 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal memuat share Tujuman. Coba lagi ya.';
 
   @override
+  String get wordCardShareSheetTitle => 'Bagikan kartu';
+
+  @override
+  String get wordCardShareTargetLinimasaSubtitle =>
+      'Tampil di beranda dan profilmu dengan gambar kartu';
+
+  @override
+  String get wordCardShareTargetJinyeSubtitle =>
+      'Jadi status Jinye berisi gambar kartu';
+
+  @override
+  String get wordCardShareConfirmLinimasaTitle => 'Bagikan ke linimasa?';
+
+  @override
+  String get wordCardShareConfirmLinimasaBody =>
+      'Gambar kartumu tampil publik di linimasa dan profilmu. Satu kata maksimal sekali per hari.';
+
+  @override
+  String get wordCardShareConfirmJinyeTitle => 'Bagikan ke Jinye?';
+
+  @override
+  String get wordCardShareConfirmJinyeBody =>
+      'Gambar kartumu jadi status Jinye yang bisa dilihat semua orang.';
+
+  @override
+  String get wordCardShareConfirmSystemTitle => 'Bagikan ke aplikasi lain?';
+
+  @override
+  String get wordCardShareConfirmSystemBody =>
+      'Gambar dan teks kartu siap dibagikan. Kamu bisa menambah catatan singkat.';
+
+  @override
+  String get wordCardShareFeedDone => 'Sudah masuk linimasa';
+
+  @override
+  String get wordCardShareJinyeDone => 'Sudah jadi Jinye';
+
+  @override
+  String get wordCardShareFeedFailed =>
+      'Gagal membagikan ke linimasa. Coba lagi.';
+
+  @override
+  String get wordCardShareJinyeFailed =>
+      'Gagal membagikan ke Jinye. Coba lagi.';
+
+  @override
+  String wordCardShareJinyeTemplate(String lemma) {
+    return 'Membagikan kartu · \"$lemma\"';
+  }
+
+  @override
   String get tujumanPractice => 'Latihan';
 
   @override
   String get tujumanPlayAgain => 'Main lagi';
+
+  @override
+  String get merangkaiTitle => 'Merangkai';
+
+  @override
+  String get merangkaiListSubtitle => 'Rangkai huruf hex, temukan kata Sambas';
+
+  @override
+  String get merangkaiTagline => 'Sambung hex, rangkai kata.';
+
+  @override
+  String get merangkaiModeFree => 'Bebas';
+
+  @override
+  String get merangkaiModeFreeSubtitle => 'Eksplorasi tanpa batas waktu';
+
+  @override
+  String get merangkaiModeChallenge => 'Tantangan';
+
+  @override
+  String get merangkaiModeChallengeSubtitle => '5 kata dalam 90 detik';
+
+  @override
+  String get merangkaiPlayTitleFree => 'Merangkai Bebas';
+
+  @override
+  String get merangkaiPlayTitleChallenge => 'Merangkai Tantangan';
+
+  @override
+  String merangkaiProgressChallenge(int found, int target) {
+    return '$found / $target kata';
+  }
+
+  @override
+  String merangkaiProgressFree(int count) {
+    return '$count kata';
+  }
+
+  @override
+  String get merangkaiPreviewEmpty => 'Tarik hex tetangga';
+
+  @override
+  String get merangkaiCheckingWord => 'Ngecek kamus...';
+
+  @override
+  String get merangkaiHowToCta => 'Cara main';
+
+  @override
+  String get merangkaiHowToTitle => 'Cara bermain Merangkai';
+
+  @override
+  String get merangkaiHowToStepDrag =>
+      'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).';
+
+  @override
+  String get merangkaiHowToStepMin =>
+      'Lepas jari untuk kirim. Minimal 3 huruf jadi satu kata.';
+
+  @override
+  String get merangkaiHowToStepDict =>
+      'Hanya kata di kamus Sambas yang dihitung.';
+
+  @override
+  String get merangkaiHowToStepChallenge =>
+      'Mode tantangan: temukan 5 kata dalam 90 detik.';
+
+  @override
+  String get merangkaiHowToStepDaily =>
+      'Tantangan harian: grid sama untuk semua pemain (WIB). Skor masuk papan peringkat harian.';
+
+  @override
+  String get merangkaiHowToExampleTitle => 'Contoh';
+
+  @override
+  String get merangkaiHowToExampleCaption =>
+      'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.';
+
+  @override
+  String get merangkaiHowToHighlightTitle => 'Arti highlight';
+
+  @override
+  String get merangkaiHowToHighlightChain =>
+      'Biru/teal: hex yang kamu pilih saat menarik.';
+
+  @override
+  String get merangkaiHowToHighlightOk =>
+      'Flash hijau: kata valid dan masuk daftar kamu.';
+
+  @override
+  String get merangkaiHowToHighlightMiss =>
+      'Flash merah: bukan kata, sudah ketemu, atau jalur tidak valid.';
+
+  @override
+  String get merangkaiHowToMaxLenNote =>
+      'Satu kata maksimal 8 huruf. Mode bebas tidak ada timer.';
+
+  @override
+  String get merangkaiHowToClose => 'Mengerti';
+
+  @override
+  String get merangkaiToastNotInDict => 'Kata belum ada di kamus';
+
+  @override
+  String get merangkaiToastTooShort => 'Minimal 3 huruf ya';
+
+  @override
+  String get merangkaiToastAlreadyFound => 'Kata itu sudah kamu temukan';
+
+  @override
+  String merangkaiToastVariant(String lemma) {
+    return 'Kurang tepat, coba kata dasar $lemma';
+  }
+
+  @override
+  String get merangkaiToastTooLong => 'Maksimal 8 huruf per kata';
+
+  @override
+  String get merangkaiToastBadPath => 'Jalur hex tidak valid';
+
+  @override
+  String get merangkaiToastSubmitThrottled =>
+      'Terlalu banyak submit di sesi ini. Istirahat dulu ya.';
+
+  @override
+  String get merangkaiErrorGeneric => 'Gagal memuat. Coba lagi ya.';
+
+  @override
+  String get merangkaiErrorValidation =>
+      'Jalur tidak valid. Tarik hex yang berdempet ya.';
+
+  @override
+  String get merangkaiErrorSessionGone =>
+      'Sesi sudah berakhir. Mulai lagi dari hub Permainan.';
+
+  @override
+  String get merangkaiWinTitle => 'Tantangan berhasil!';
+
+  @override
+  String get merangkaiLoseTitle => 'Waktu habis';
+
+  @override
+  String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';
+
+  @override
+  String merangkaiToastCombo(int seconds) {
+    return '+$seconds detik bonus combo';
+  }
+
+  @override
+  String get merangkaiPlayAgainCta => 'Main lagi';
+
+  @override
+  String get merangkaiBackToModesCta => 'Pilih mode';
+
+  @override
+  String get merangkaiModeChallengeDaily => 'Tantangan harian';
+
+  @override
+  String get merangkaiModeChallengeDailySubtitle =>
+      '5 kata dalam 90 detik - board hari ini sama untuk semua';
+
+  @override
+  String get merangkaiPlayTitleChallengeDaily => 'Merangkai Tantangan harian';
+
+  @override
+  String get merangkaiDailyLeaderboardTitle => 'Papan peringkat harian';
+
+  @override
+  String get merangkaiDailyLeaderboardHubSubtitle =>
+      'Lihat peringkat tantangan hari ini';
+
+  @override
+  String get merangkaiDailyLeaderboardEmpty =>
+      'Belum ada skor hari ini. Main tantangan harian dulu ya.';
+
+  @override
+  String merangkaiDailyLeaderboardDate(String date) {
+    return 'Tanggal $date';
+  }
+
+  @override
+  String merangkaiDailyLeaderboardRow(int rank, String name) {
+    return '#$rank $name';
+  }
+
+  @override
+  String merangkaiDailyLeaderboardScore(int found, int seconds) {
+    return '$found kata · ${seconds}s tersisa';
+  }
+
+  @override
+  String get merangkaiDailyLeaderboardAnonymous => 'Pemain';
 
   @override
   String get permainanEmptyTitle => 'Belum ada permainan';
@@ -9553,6 +9892,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get encyclopediaBookmarkToggleSemantics => 'Bookmark artikel';
+
+  @override
+  String get encyclopediaBookmarkTileAdd => 'Simpan ke bookmark';
+
+  @override
+  String get encyclopediaBookmarkTileRemove => 'Lepas dari bookmark';
 
   @override
   String get encyclopediaFieldCover => 'Gambar sampul';
@@ -9832,7 +10177,52 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get exploreCategoryDataStatistikSubtitle =>
-      'Angka dan data tiap kecamatan';
+      'Angka dan data kabupaten, kecamatan, dan desa';
+
+  @override
+  String get exploreStatistikKabupatenLabel => 'Kabupaten';
+
+  @override
+  String get exploreStatistikScopeKecamatan => 'Kecamatan';
+
+  @override
+  String get exploreStatistikScopeDesa => 'Desa';
+
+  @override
+  String get exploreStatistikScopeSemua => 'Semua';
+
+  @override
+  String get exploreStatistikOpenPayloadLink => 'Buka tautan';
+
+  @override
+  String get exploreStatistikUrlSnippetTapHint =>
+      'Ketuk cuplikan untuk buka halaman penuh di app.';
+
+  @override
+  String get exploreStatistikOpenInApp => 'Buka di app';
+
+  @override
+  String get exploreStatistikOpenOrigin => 'Sumber data';
+
+  @override
+  String get exploreStatistikOriginSheetBody =>
+      'Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.';
+
+  @override
+  String get exploreStatistikOpenProviderSite => 'Homepage';
+
+  @override
+  String get exploreStatistikPickerKecamatanTitle => 'Pilih kecamatan';
+
+  @override
+  String get exploreStatistikPickerDesaTitle => 'Pilih desa';
+
+  @override
+  String get exploreStatistikPickerSearchHint => 'Cari nama wilayah';
+
+  @override
+  String get exploreStatistikPickerEmpty =>
+      'Wilayah tidak ketemu. Coba kata lain ya.';
 
   @override
   String get exploreCategoryBekesah => 'Bekesah';
@@ -10202,6 +10592,46 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal menjadikan lokal. Mode Cloud belum diubah.';
 
   @override
+  String get bejelujorTransferOwnershipAction => 'Serahkan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipTitle => 'Serahkan pemilik silsilah?';
+
+  @override
+  String bejelujorTransferOwnershipBody(String recipient) {
+    return 'Kamu menyerahkan pemilik ke $recipient. Setelah itu kamu jadi editor dan tidak bisa kelola anggota atau undangan.';
+  }
+
+  @override
+  String get bejelujorTransferOwnershipPickTitle => 'Pilih pemilik baru';
+
+  @override
+  String get bejelujorTransferOwnershipPickEmpty =>
+      'Undang anggota dulu sebelum menyerahkan pemilik.';
+
+  @override
+  String get bejelujorTransferOwnershipMembersHint =>
+      'Ketuk anggota untuk aksi, atau tahan untuk langsung serahkan pemilik.';
+
+  @override
+  String get bejelujorMembersMakeOwnerAction => 'Jadikan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipConfirm => 'Serahkan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipDone =>
+      'Pemilik silsilah sudah diserahkan.';
+
+  @override
+  String get bejelujorTransferOwnershipErrorCredentials =>
+      'Kata sandi salah. Coba lagi.';
+
+  @override
+  String get bejelujorTransferOwnershipErrorGeneric =>
+      'Gagal menyerahkan pemilik. Coba lagi nanti.';
+
+  @override
   String get bejelujorForkTooltip => 'Gandakan';
 
   @override
@@ -10271,27 +10701,148 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count perubahan bertabrakan dengan edit lain',
-      one: '1 perubahan bertabrakan dengan edit lain',
+      other: '$count bidang perlu kamu cek',
+      one: '1 bidang perlu kamu cek',
     );
     return '$_temp0';
   }
 
   @override
   String get bejelujorConflictBannerHint =>
-      'Ketuk untuk pilih field. Default tetap versi server menang.';
+      'Server sudah punya versi lebih baru. Ketuk untuk pilih mana yang dipakai.';
 
   @override
-  String get bejelujorConflictDiffTitle => 'Perubahan bertabrakan';
+  String get bejelujorConflictDiffTitle => 'Pilih versi data';
 
   @override
-  String get bejelujorDiffMine => 'Dari HP ini';
+  String get bejelujorConflictDiffIntro =>
+      'Per bidang di bawah, ketuk salah satu isi yang mau dipakai. Awalnya semua mengikuti server.';
 
   @override
-  String get bejelujorDiffTheirs => 'Di server';
+  String get bejelujorDiffMine => 'Yang kamu kirim';
 
   @override
-  String get bejelujorDiffApply => 'Terapkan pilihan';
+  String get bejelujorDiffTheirs => 'Versi server';
+
+  @override
+  String get bejelujorDiffPickMineAll => 'Semua dari HP';
+
+  @override
+  String get bejelujorDiffPickTheirsAll => 'Semua dari server';
+
+  @override
+  String get bejelujorDiffChosen => 'Dipilih';
+
+  @override
+  String get bejelujorDiffApply => 'Simpan pilihan';
+
+  @override
+  String get bejelujorSyncErrorValidation =>
+      'Data yang dikirim tidak lolos validasi. Coba pilih ulang di layar konflik ya.';
+
+  @override
+  String get bejelujorSyncErrorRevConflict =>
+      'Silsilah sedang diubah dari tempat lain. Tunggu sebentar lalu sinkronkan lagi ya.';
+
+  @override
+  String get bejelujorSyncErrorForbiddenRole =>
+      'Akunmu cuma bisa lihat silsilah ini, tidak bisa mengedit.';
+
+  @override
+  String get bejelujorSyncFieldEmpty => '(kosong)';
+
+  @override
+  String get bejelujorSyncFieldTitle => 'Judul silsilah';
+
+  @override
+  String get bejelujorSyncFieldName => 'Nama tampilan';
+
+  @override
+  String get bejelujorSyncFieldGiven => 'Nama depan';
+
+  @override
+  String get bejelujorSyncFieldSurname => 'Nama belakang / marga';
+
+  @override
+  String get bejelujorSyncFieldPrefix => 'Gelar depan';
+
+  @override
+  String get bejelujorSyncFieldSuffix => 'Gelar belakang';
+
+  @override
+  String get bejelujorSyncFieldNickname => 'Nama panggilan';
+
+  @override
+  String get bejelujorSyncFieldSex => 'Jenis kelamin';
+
+  @override
+  String get bejelujorSyncFieldIsLiving => 'Masih hidup';
+
+  @override
+  String get bejelujorSyncFieldLivingYes => 'Ya';
+
+  @override
+  String get bejelujorSyncFieldLivingNo => 'Tidak / sudah wafat';
+
+  @override
+  String get bejelujorSyncFieldNotes => 'Catatan';
+
+  @override
+  String get bejelujorSyncFieldPartner1 => 'Pasangan 1';
+
+  @override
+  String get bejelujorSyncFieldPartner2 => 'Pasangan 2';
+
+  @override
+  String get bejelujorSyncFieldRelationStatus => 'Status hubungan';
+
+  @override
+  String get bejelujorSyncFieldMarriageKind => 'Jenis perkawinan';
+
+  @override
+  String get bejelujorSyncFieldPedigree => 'Hubungan anak';
+
+  @override
+  String get bejelujorSyncFieldSortOrder => 'Urutan';
+
+  @override
+  String get bejelujorSyncFieldPersonId => 'Orang terkait';
+
+  @override
+  String get bejelujorSyncFieldFamilyId => 'Keluarga terkait';
+
+  @override
+  String get bejelujorSyncFieldEventType => 'Jenis peristiwa';
+
+  @override
+  String get bejelujorSyncFieldDateText => 'Tanggal (teks)';
+
+  @override
+  String get bejelujorSyncFieldDateKind => 'Jenis tanggal';
+
+  @override
+  String get bejelujorSyncFieldDateFrom => 'Tanggal awal';
+
+  @override
+  String get bejelujorSyncFieldDateTo => 'Tanggal akhir';
+
+  @override
+  String get bejelujorSyncFieldPlace => 'Tempat';
+
+  @override
+  String get bejelujorSyncFieldValue => 'Nilai';
+
+  @override
+  String get bejelujorSyncFieldGrantedBy => 'Diberikan oleh';
+
+  @override
+  String get bejelujorSyncFieldNote => 'Catatan gelar';
+
+  @override
+  String get bejelujorSyncFieldClanId => 'Marga';
+
+  @override
+  String get bejelujorSyncFieldAcquiredKind => 'Cara memperoleh marga';
 
   @override
   String get bejelujorMergeAction => 'Gabungkan duplikat';
@@ -11545,6 +12096,37 @@ class AppLocalizationsId extends AppLocalizations {
       'Tidak ada statistik yang cocok. Coba kata kunci lain ya.';
 
   @override
+  String get regionStatisticTableSearchHint => 'Cari nama atau alamat';
+
+  @override
+  String get regionStatisticTableSearchEmpty =>
+      'Tidak ada baris yang cocok. Coba kata kunci lain ya.';
+
+  @override
+  String get regionStatisticTableScrollHint =>
+      'Geser ke samping untuk lihat kolom lain';
+
+  @override
+  String get exploreStatistikTableLayoutTable => 'Tabel';
+
+  @override
+  String get exploreStatistikTableLayoutCards => 'Daftar';
+
+  @override
+  String get regionStatisticFilterDrawerTitle => 'Filter';
+
+  @override
+  String get regionStatisticFilterDrawerSemantics => 'Buka filter statistik';
+
+  @override
+  String regionStatisticFilterSearchHint(String label) {
+    return 'Cari $label';
+  }
+
+  @override
+  String get exploreStatistikTableRowDetailTitle => 'Detail baris';
+
+  @override
   String get regionStatisticLoadError =>
       'Statistik gagal dimuat. Coba buka lagi nanti ya.';
 
@@ -12338,8 +12920,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.';
 
   @override
+  String get placeFormProposalThanks =>
+      'Terima kasih sudah ikut berkontribusi!';
+
+  @override
   String get placeFormProposalBody =>
-      'Nama kamu tercantum sebagai kredit. Usulan akan ditinjau terlebih dahulu sebelum tayang ke publik.';
+      'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.';
 
   @override
   String placeFormStepOf(int step, int total, String label) {
@@ -15594,6 +16180,18 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get levelingCircleCaption => 'Lv';
+
+  @override
+  String levelingLevelShort(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Lv $levelString';
+  }
+
+  @override
   String levelingProgress(int points, int next) {
     final intl.NumberFormat pointsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -18114,6 +18712,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get contentReportAction => 'Laporkan';
 
   @override
+  String get profileSafetyMenuSemantics => 'Laporkan, blokir, dan lainnya';
+
+  @override
   String get userBlockConfirmTitle => 'Blokir pengguna?';
 
   @override
@@ -18565,6 +19166,99 @@ class AppLocalizationsId extends AppLocalizations {
   String get shellActionThemeToDark => 'Mode gelap';
 
   @override
+  String get shellActionSearch => 'Cari';
+
+  @override
+  String get searchHubTitle => 'Cari';
+
+  @override
+  String get searchHeaderSemantics => 'Cari';
+
+  @override
+  String get searchHubHint => 'Cari tag, orang, kata, sosial, atau eksplorasi';
+
+  @override
+  String get searchHubChipAll => 'Semua';
+
+  @override
+  String get searchHubChipHashtag => 'Hashtag';
+
+  @override
+  String get searchHubChipPeople => 'Warga';
+
+  @override
+  String get searchHubChipWord => 'Kamus';
+
+  @override
+  String get searchHubChipContent => 'Sosial';
+
+  @override
+  String get searchHubChipExplore => 'Eksplorasi';
+
+  @override
+  String get searchHubFilterDrawerTitle => 'Filter';
+
+  @override
+  String get searchHubFilterKindSection => 'Hasil pencarian untuk:';
+
+  @override
+  String get searchHubFilterOpen => 'Filter jenis pencarian';
+
+  @override
+  String searchHubFilterActiveLabel(String kind) {
+    return 'Filter: $kind';
+  }
+
+  @override
+  String get searchHubSectionHashtag => 'Hashtag';
+
+  @override
+  String get searchHubSectionPeople => 'Warga';
+
+  @override
+  String get searchHubSectionWord => 'Kamus';
+
+  @override
+  String get searchHubSectionContent => 'Sosial';
+
+  @override
+  String get searchHubSectionExplore => 'Eksplorasi';
+
+  @override
+  String get searchHubExploreFallback => 'Eksplorasi';
+
+  @override
+  String get searchHubTrendingTitle => 'Sedang dibicarakan';
+
+  @override
+  String get searchHubEmptyTrending =>
+      'Belum ada hal menarik yang dibahas warga';
+
+  @override
+  String get searchHubEmptyResults => 'Tidak ketemu. Coba kata lain.';
+
+  @override
+  String get searchHubError => 'Pencarian gagal dimuat. Coba lagi sebentar.';
+
+  @override
+  String get searchHubRetry => 'Coba lagi';
+
+  @override
+  String get searchHubSeeAll => 'Lihat semua';
+
+  @override
+  String searchHubTrendingAuthors(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString warga baru-baru ini';
+  }
+
+  @override
+  String get searchHubContentFallback => 'Konten';
+
+  @override
   String get exploreStreetViewTooltip => 'Seret ke peta untuk Street View';
 
   @override
@@ -18627,6 +19321,274 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get wilayahDesaBoundaryLoading => 'Memuat batas desa';
+
+  @override
+  String hashtagTimelineTitle(String tag) {
+    return '#$tag';
+  }
+
+  @override
+  String get hashtagTimelineEmpty => 'Belum ada unggahan dengan tag ini.';
+
+  @override
+  String get hashtagTimelineError =>
+      'Timeline gagal dimuat. Coba lagi sebentar.';
+
+  @override
+  String get hashtagTimelineRetry => 'Coba lagi';
+
+  @override
+  String get hashtagTimelineKindJinye => 'Jinye';
+
+  @override
+  String get hashtagTimelineKindChat => 'Obrolan';
+
+  @override
+  String get hashtagTimelineKindComment => 'Komentar';
+
+  @override
+  String get hashtagTimelineKindPantun => 'Pantun';
+
+  @override
+  String get hashtagTimelineKindPantunReply => 'Balasan pantun';
+
+  @override
+  String get hashtagTimelineKindDiscussion => 'Diskusi';
+
+  @override
+  String get hashtagTimelineKindDiscussionReply => 'Balasan diskusi';
+
+  @override
+  String get hashtagTimelineKindBekesah => 'Bekesah';
+
+  @override
+  String get profileFollowAction => 'Ikuti';
+
+  @override
+  String get profileFollowingAction => 'Mengikuti';
+
+  @override
+  String get profileFollowersLabel => 'pengikut';
+
+  @override
+  String get profileFollowingLabel => 'mengikuti';
+
+  @override
+  String get profileUnfollowConfirmTitle => 'Berhenti mengikuti?';
+
+  @override
+  String profileUnfollowConfirmBody(String name) {
+    return 'Kamu tidak akan lagi mengikuti $name.';
+  }
+
+  @override
+  String get profileUnfollowConfirmAction => 'Berhenti mengikuti';
+
+  @override
+  String get profileFollowNotifyTitle => 'Notifikasi Bekesah';
+
+  @override
+  String get profileFollowNotifySubtitle => 'Kabari saat ada Bekesah baru';
+
+  @override
+  String get profileFollowNotifyAppBarSemantics =>
+      'Atur notifikasi dari profil ini';
+
+  @override
+  String get profileFollowLoginFirst => 'Masuk dulu ya untuk mengikuti';
+
+  @override
+  String get profileFollowFailed => 'Gagal mengikuti. Coba lagi.';
+
+  @override
+  String get profileUnfollowFailed => 'Gagal berhenti mengikuti. Coba lagi.';
+
+  @override
+  String get profileFollowNotifyFailed =>
+      'Gagal mengubah notifikasi Bekesah. Coba lagi.';
+
+  @override
+  String get bekesahTitle => 'Bekesah';
+
+  @override
+  String get bekesahComposeTitle => 'Tulis Bekesah';
+
+  @override
+  String get bekesahEmptyFollowing =>
+      'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini';
+
+  @override
+  String get bekesahLoginRequired =>
+      'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti';
+
+  @override
+  String get bekesahComposeCta => 'Kirim';
+
+  @override
+  String get bekesahSending => 'Mengirim...';
+
+  @override
+  String get bekesahComposeHint => 'Tulis di sini. Pakai #tag dan **tebal**.';
+
+  @override
+  String get bekesahLocationAdd => 'Tambah lokasi';
+
+  @override
+  String get bekesahLocationOptional => 'Opsional';
+
+  @override
+  String get bekesahLocationPinned => 'Lokasi dipilih';
+
+  @override
+  String get bekesahLocationLabel => 'Nama tempat';
+
+  @override
+  String get bekesahLocationLabelHint => 'Opsional, mis. nama pasar';
+
+  @override
+  String get bekesahLocationChangePin => 'Ubah pin';
+
+  @override
+  String get bekesahLocationEditLabel => 'Edit label';
+
+  @override
+  String get bekesahLocationRemovePin => 'Hapus pin';
+
+  @override
+  String get bekesahHasImage => 'Ada gambar';
+
+  @override
+  String get bekesahDeleteTitle => 'Hapus Bekesah ini?';
+
+  @override
+  String get bekesahDeleteBody => 'Bekesah ini tidak akan tampil lagi.';
+
+  @override
+  String get bekesahDeleted => 'Bekesah dihapus.';
+
+  @override
+  String get bekesahDeleteFailed => 'Bekesah belum terhapus. Coba lagi ya.';
+
+  @override
+  String get bekesahLoadFailed => 'Bekesah belum bisa dimuat. Coba lagi ya.';
+
+  @override
+  String get bekesahSendFailed => 'Bekesah belum terkirim. Coba lagi ya.';
+
+  @override
+  String get bekesahResponseIncomplete => 'Respons Bekesah tidak lengkap.';
+
+  @override
+  String get bekesahConnectionFailed => 'Koneksi gagal. Coba lagi ya.';
+
+  @override
+  String get bekesahRetry => 'Coba lagi';
+
+  @override
+  String get bekesahOpenMap => 'Buka lokasi di peta';
+
+  @override
+  String get bekesahValidationBodyMax => 'Teks maksimal 4000 karakter.';
+
+  @override
+  String get bekesahValidationLabelMax => 'Label lokasi maksimal 80 karakter.';
+
+  @override
+  String get bekesahValidationPair =>
+      'Latitude dan longitude harus diisi bersamaan.';
+
+  @override
+  String get bekesahValidationCoords => 'Koordinat lokasi tidak valid.';
+
+  @override
+  String get bekesahValidationLabelNeedsPin =>
+      'Label lokasi butuh pin di peta.';
+
+  @override
+  String get bekesahValidationHtml =>
+      'HTML dan skrip tidak boleh dipakai di Bekesah.';
+
+  @override
+  String get bekesahValidationHeading =>
+      'Judul dan tabel belum bisa dipakai di Bekesah.';
+
+  @override
+  String get bekesahValidationImageHost =>
+      'Ada URL gambar yang tidak didukung.';
+
+  @override
+  String get bekesahValidationEmpty =>
+      'Isi teks, gambar, atau pin lokasi dulu ya.';
+
+  @override
+  String bekesahCommentsEntry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Komentar ($count)',
+      zero: 'Komentar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bekesahCommentsEmpty => 'Belum ada komentar.';
+
+  @override
+  String get bekesahCommentHint => 'Tulis komentar';
+
+  @override
+  String get bekesahCommentEmpty => 'Isi komentar dulu ya.';
+
+  @override
+  String get bekesahCommentTooLong => 'Komentar maksimal 500 karakter.';
+
+  @override
+  String get bekesahCommentFailed => 'Komentar belum terkirim. Coba lagi ya.';
+
+  @override
+  String get bekesahReactionLogin => 'Masuk dulu untuk bereaksi.';
+
+  @override
+  String get bekesahReactionFailed => 'Reaksi belum tersimpan. Coba lagi ya.';
+
+  @override
+  String get bekesahReactionLove => 'Suka';
+
+  @override
+  String get bekesahReactionHint => 'Tahan untuk pilih reaksi';
+
+  @override
+  String get bekesahRepost => 'Bagikan ulang';
+
+  @override
+  String get bekesahUnrepost => 'Batalkan bagikan ulang';
+
+  @override
+  String get bekesahReposted => 'Bekesah dibagikan ulang.';
+
+  @override
+  String get bekesahUnreposted => 'Bagikan ulang dibatalkan.';
+
+  @override
+  String get bekesahRepostFailed =>
+      'Belum bisa membagikan ulang. Coba lagi ya.';
+
+  @override
+  String get bekesahAlreadyReposted =>
+      'Kamu sudah membagikan ulang Bekesah ini.';
+
+  @override
+  String get bekesahIsRepost => 'Membagikan ulang';
+
+  @override
+  String get bekesahOpenOriginal => 'Lihat Bekesah asli';
+
+  @override
+  String get notificationTypeBekesah => 'Bekesah baru';
+
+  @override
+  String get notificationTypeUserFollowed => 'Pengikut baru';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -18688,10 +19650,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Pilih dulu penutur asli atau sedang belajar.';
 
   @override
-  String get profileSpeakerNative => 'Penutur Sambas';
+  String get profileSpeakerNative => 'Penutur asli';
 
   @override
-  String get profileSpeakerLearner => 'Belajar Sambas';
+  String get profileSpeakerLearner => 'Sedang belajar';
 
   @override
   String get profileSpeakerLabel => 'Status bahasa';
@@ -20066,6 +21028,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Yang mendukung operasional SambasKu.';
 
   @override
+  String get aboutSponsorsHeroSemantics =>
+      'Ilustrasi sponsor dan mitra SambasKu';
+
+  @override
   String get aboutSponsorsEmptyTitle => 'Belum ada sponsor untuk saat ini';
 
   @override
@@ -20087,6 +21053,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get aboutTeamHeroSubtitle => 'Orang-orang yang merawat SambasKu.';
+
+  @override
+  String get aboutTeamHeroSemantics => 'Ilustrasi tim yang merawat SambasKu';
 
   @override
   String get aboutTeamCoreTitle => 'Inti Tim';
@@ -20457,6 +21426,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String voteDeckRemaining(String count, String more) {
     return 'sisa\n$count$more';
+  }
+
+  @override
+  String voteDeckRemainingInline(String count, String more) {
+    return 'sisa $count$more';
   }
 
   @override
@@ -24700,6 +25674,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedCategoryForYou => 'Rekomendasi';
 
   @override
+  String get feedCategoryTrending => 'Trending';
+
+  @override
+  String get feedHashtagTrendingError =>
+      'Gagal memuat tag yang sedang dibicarakan';
+
+  @override
   String get feedReasonViewed => 'Ramai dilihat';
 
   @override
@@ -24796,6 +25777,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedKindJinye => 'Jinye';
 
   @override
+  String get feedKindBekesah => 'Bekesah';
+
+  @override
   String get feedKindArticle => 'Artikel';
 
   @override
@@ -24818,6 +25802,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get feedCtaSeeJinye => 'Lihat Jinye';
+
+  @override
+  String get feedCtaSeeBekesah => 'Lihat Bekesah';
 
   @override
   String get feedCtaSeePhoto => 'Lihat foto';
@@ -25085,13 +26072,52 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get profileActivityFilterAll => 'Semua';
 
   @override
-  String get profileActivityFilterCorrection => 'Perbaikan';
+  String get profileActivityFilterBekesah => 'Bekesah';
 
   @override
-  String get profileActivityFilterComment => 'Komentar';
+  String get profileActivityFilterSosial => 'Sosial';
 
   @override
-  String get profileActivityFilterJinye => 'Jinye';
+  String get profileActivityFilterKamus => 'Kamus';
+
+  @override
+  String get profileActivityFilterExplore => 'Eksplorasi';
+
+  @override
+  String get profileExploreSubtypeAll => 'Semua eksplorasi';
+
+  @override
+  String get profileExploreSubtypePlace => 'Wisata';
+
+  @override
+  String get profileExploreSubtypeUsaha => 'Usaha';
+
+  @override
+  String get profileExploreSubtypeCuisine => 'Kuliner';
+
+  @override
+  String get profileExploreSubtypeEvent => 'Acara';
+
+  @override
+  String get profileExploreSubtypeKarya => 'Karya';
+
+  @override
+  String get profileExploreSubtypeArticle => 'Ensiklopedia';
+
+  @override
+  String get profileExploreSubtypeTuturAdat => 'Tutur adat';
+
+  @override
+  String get profileExploreSubtypeCommunity => 'Komunitas';
+
+  @override
+  String get profileExploreSubtypePantun => 'Pantun';
+
+  @override
+  String get profileExploreSubtypeLayanan => 'Layanan';
+
+  @override
+  String get profileExploreSubtypeBejelujor => 'Bejelujor';
 
   @override
   String get profileActivityEmpty => 'Belum ada aktivitas publik.';
@@ -27610,10 +28636,26 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get tujumanClueOpenSemantics => 'Lihat petunjuk lengkap';
 
   @override
+  String get tujumanClueKindTranslation => 'Terjemahan';
+
+  @override
+  String get tujumanClueKindDefinition => 'Definisi';
+
+  @override
+  String get tujumanClueMoreTitle => 'Makna lain';
+
+  @override
   String get tujumanPadBackspaceSemantics => 'Hapus huruf';
 
   @override
   String get tujumanHowToCta => 'Cara main';
+
+  @override
+  String get tujumanPracticeSearchCta => 'Cari';
+
+  @override
+  String get tujumanPracticeSearchDictionarySemantics =>
+      'Cari di kamus, Indonesia ke Sambas';
 
   @override
   String get tujumanHowToTitle => 'Cara bermain';
@@ -27784,6 +28826,22 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get tujumanShareConfirmSend => 'Bagikan';
 
   @override
+  String get tujumanShareCaptionHint => 'Caption tambahan (opsional)';
+
+  @override
+  String get tujumanShareConfirmSystemTitle => 'Bagikan ke aplikasi lain?';
+
+  @override
+  String get tujumanShareConfirmSystemBody =>
+      'Teks tebakan dan tautan siap dibagikan. Kamu bisa menambah catatan singkat.';
+
+  @override
+  String get tujumanShareCaptionTooLong => 'Caption terlalu panjang';
+
+  @override
+  String get tujumanShareTemplateLabel => 'Pratinjau teks';
+
+  @override
   String get tujumanShareJinyeDone => 'Sudah jadi Jinye';
 
   @override
@@ -27814,10 +28872,253 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Gagal memuat share Tujuman. Coba lagi ya.';
 
   @override
+  String get wordCardShareSheetTitle => 'Bagikan kartu';
+
+  @override
+  String get wordCardShareTargetLinimasaSubtitle =>
+      'Tampil di beranda dan profilmu dengan gambar kartu';
+
+  @override
+  String get wordCardShareTargetJinyeSubtitle =>
+      'Jadi status Jinye berisi gambar kartu';
+
+  @override
+  String get wordCardShareConfirmLinimasaTitle => 'Bagikan ke linimasa?';
+
+  @override
+  String get wordCardShareConfirmLinimasaBody =>
+      'Gambar kartumu tampil publik di linimasa dan profilmu. Satu kata maksimal sekali per hari.';
+
+  @override
+  String get wordCardShareConfirmJinyeTitle => 'Bagikan ke Jinye?';
+
+  @override
+  String get wordCardShareConfirmJinyeBody =>
+      'Gambar kartumu jadi status Jinye yang bisa dilihat semua orang.';
+
+  @override
+  String get wordCardShareConfirmSystemTitle => 'Bagikan ke aplikasi lain?';
+
+  @override
+  String get wordCardShareConfirmSystemBody =>
+      'Gambar dan teks kartu siap dibagikan. Kamu bisa menambah catatan singkat.';
+
+  @override
+  String get wordCardShareFeedDone => 'Sudah masuk linimasa';
+
+  @override
+  String get wordCardShareJinyeDone => 'Sudah jadi Jinye';
+
+  @override
+  String get wordCardShareFeedFailed =>
+      'Gagal membagikan ke linimasa. Coba lagi.';
+
+  @override
+  String get wordCardShareJinyeFailed =>
+      'Gagal membagikan ke Jinye. Coba lagi.';
+
+  @override
+  String wordCardShareJinyeTemplate(String lemma) {
+    return 'Membagikan kartu · \"$lemma\"';
+  }
+
+  @override
   String get tujumanPractice => 'Latihan';
 
   @override
   String get tujumanPlayAgain => 'Main lagi';
+
+  @override
+  String get merangkaiTitle => 'Merangkai';
+
+  @override
+  String get merangkaiListSubtitle => 'Rangkai huruf hex, temukan kata Sambas';
+
+  @override
+  String get merangkaiTagline => 'Sambung hex, rangkai kata.';
+
+  @override
+  String get merangkaiModeFree => 'Bebas';
+
+  @override
+  String get merangkaiModeFreeSubtitle => 'Eksplorasi tanpa batas waktu';
+
+  @override
+  String get merangkaiModeChallenge => 'Tantangan';
+
+  @override
+  String get merangkaiModeChallengeSubtitle => '5 kata dalam 90 detik';
+
+  @override
+  String get merangkaiPlayTitleFree => 'Merangkai Bebas';
+
+  @override
+  String get merangkaiPlayTitleChallenge => 'Merangkai Tantangan';
+
+  @override
+  String merangkaiProgressChallenge(int found, int target) {
+    return '$found / $target kata';
+  }
+
+  @override
+  String merangkaiProgressFree(int count) {
+    return '$count kata';
+  }
+
+  @override
+  String get merangkaiPreviewEmpty => 'Tarik hex tetangga';
+
+  @override
+  String get merangkaiCheckingWord => 'Ngecek kamus...';
+
+  @override
+  String get merangkaiHowToCta => 'Cara main';
+
+  @override
+  String get merangkaiHowToTitle => 'Cara bermain Merangkai';
+
+  @override
+  String get merangkaiHowToStepDrag =>
+      'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).';
+
+  @override
+  String get merangkaiHowToStepMin =>
+      'Lepas jari untuk kirim. Minimal 3 huruf jadi satu kata.';
+
+  @override
+  String get merangkaiHowToStepDict =>
+      'Hanya kata di kamus Sambas yang dihitung.';
+
+  @override
+  String get merangkaiHowToStepChallenge =>
+      'Mode tantangan: temukan 5 kata dalam 90 detik.';
+
+  @override
+  String get merangkaiHowToStepDaily =>
+      'Tantangan harian: grid sama untuk semua pemain (WIB). Skor masuk papan peringkat harian.';
+
+  @override
+  String get merangkaiHowToExampleTitle => 'Contoh';
+
+  @override
+  String get merangkaiHowToExampleCaption =>
+      'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.';
+
+  @override
+  String get merangkaiHowToHighlightTitle => 'Arti highlight';
+
+  @override
+  String get merangkaiHowToHighlightChain =>
+      'Biru/teal: hex yang kamu pilih saat menarik.';
+
+  @override
+  String get merangkaiHowToHighlightOk =>
+      'Flash hijau: kata valid dan masuk daftar kamu.';
+
+  @override
+  String get merangkaiHowToHighlightMiss =>
+      'Flash merah: bukan kata, sudah ketemu, atau jalur tidak valid.';
+
+  @override
+  String get merangkaiHowToMaxLenNote =>
+      'Satu kata maksimal 8 huruf. Mode bebas tidak ada timer.';
+
+  @override
+  String get merangkaiHowToClose => 'Mengerti';
+
+  @override
+  String get merangkaiToastNotInDict => 'Kata belum ada di kamus';
+
+  @override
+  String get merangkaiToastTooShort => 'Minimal 3 huruf ya';
+
+  @override
+  String get merangkaiToastAlreadyFound => 'Kata itu sudah kamu temukan';
+
+  @override
+  String merangkaiToastVariant(String lemma) {
+    return 'Kurang tepat, coba kata dasar $lemma';
+  }
+
+  @override
+  String get merangkaiToastTooLong => 'Maksimal 8 huruf per kata';
+
+  @override
+  String get merangkaiToastBadPath => 'Jalur hex tidak valid';
+
+  @override
+  String get merangkaiToastSubmitThrottled =>
+      'Terlalu banyak submit di sesi ini. Istirahat dulu ya.';
+
+  @override
+  String get merangkaiErrorGeneric => 'Gagal memuat. Coba lagi ya.';
+
+  @override
+  String get merangkaiErrorValidation =>
+      'Jalur tidak valid. Tarik hex yang berdempet ya.';
+
+  @override
+  String get merangkaiErrorSessionGone =>
+      'Sesi sudah berakhir. Mulai lagi dari hub Permainan.';
+
+  @override
+  String get merangkaiWinTitle => 'Tantangan berhasil!';
+
+  @override
+  String get merangkaiLoseTitle => 'Waktu habis';
+
+  @override
+  String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';
+
+  @override
+  String merangkaiToastCombo(int seconds) {
+    return '+$seconds detik bonus combo';
+  }
+
+  @override
+  String get merangkaiPlayAgainCta => 'Main lagi';
+
+  @override
+  String get merangkaiBackToModesCta => 'Pilih mode';
+
+  @override
+  String get merangkaiModeChallengeDaily => 'Tantangan harian';
+
+  @override
+  String get merangkaiModeChallengeDailySubtitle =>
+      '5 kata dalam 90 detik - board hari ini sama untuk semua';
+
+  @override
+  String get merangkaiPlayTitleChallengeDaily => 'Merangkai Tantangan harian';
+
+  @override
+  String get merangkaiDailyLeaderboardTitle => 'Papan peringkat harian';
+
+  @override
+  String get merangkaiDailyLeaderboardHubSubtitle =>
+      'Lihat peringkat tantangan hari ini';
+
+  @override
+  String get merangkaiDailyLeaderboardEmpty =>
+      'Belum ada skor hari ini. Main tantangan harian dulu ya.';
+
+  @override
+  String merangkaiDailyLeaderboardDate(String date) {
+    return 'Tanggal $date';
+  }
+
+  @override
+  String merangkaiDailyLeaderboardRow(int rank, String name) {
+    return '#$rank $name';
+  }
+
+  @override
+  String merangkaiDailyLeaderboardScore(int found, int seconds) {
+    return '$found kata · ${seconds}s tersisa';
+  }
+
+  @override
+  String get merangkaiDailyLeaderboardAnonymous => 'Pemain';
 
   @override
   String get permainanEmptyTitle => 'Belum ada permainan';
@@ -28093,6 +29394,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get encyclopediaBookmarkToggleSemantics => 'Bookmark artikel';
+
+  @override
+  String get encyclopediaBookmarkTileAdd => 'Simpan ke bookmark';
+
+  @override
+  String get encyclopediaBookmarkTileRemove => 'Lepas dari bookmark';
 
   @override
   String get encyclopediaFieldCover => 'Gambar sampul';
@@ -28372,7 +29679,52 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get exploreCategoryDataStatistikSubtitle =>
-      'Angka dan data tiap kecamatan';
+      'Angka dan data kabupaten, kecamatan, dan desa';
+
+  @override
+  String get exploreStatistikKabupatenLabel => 'Kabupaten';
+
+  @override
+  String get exploreStatistikScopeKecamatan => 'Kecamatan';
+
+  @override
+  String get exploreStatistikScopeDesa => 'Desa';
+
+  @override
+  String get exploreStatistikScopeSemua => 'Semua';
+
+  @override
+  String get exploreStatistikOpenPayloadLink => 'Buka tautan';
+
+  @override
+  String get exploreStatistikUrlSnippetTapHint =>
+      'Ketuk cuplikan untuk buka halaman penuh di app.';
+
+  @override
+  String get exploreStatistikOpenInApp => 'Buka di app';
+
+  @override
+  String get exploreStatistikOpenOrigin => 'Sumber data';
+
+  @override
+  String get exploreStatistikOriginSheetBody =>
+      'Ini halaman dataset asli di portal penyedia, bukan file JSON mentah.';
+
+  @override
+  String get exploreStatistikOpenProviderSite => 'Homepage';
+
+  @override
+  String get exploreStatistikPickerKecamatanTitle => 'Pilih kecamatan';
+
+  @override
+  String get exploreStatistikPickerDesaTitle => 'Pilih desa';
+
+  @override
+  String get exploreStatistikPickerSearchHint => 'Cari nama wilayah';
+
+  @override
+  String get exploreStatistikPickerEmpty =>
+      'Wilayah tidak ketemu. Coba kata lain ya.';
 
   @override
   String get exploreCategoryBekesah => 'Bekesah';
@@ -28742,6 +30094,46 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Gagal menjadikan lokal. Mode Cloud belum diubah.';
 
   @override
+  String get bejelujorTransferOwnershipAction => 'Serahkan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipTitle => 'Serahkan pemilik silsilah?';
+
+  @override
+  String bejelujorTransferOwnershipBody(String recipient) {
+    return 'Kamu menyerahkan pemilik ke $recipient. Setelah itu kamu jadi editor dan tidak bisa kelola anggota atau undangan.';
+  }
+
+  @override
+  String get bejelujorTransferOwnershipPickTitle => 'Pilih pemilik baru';
+
+  @override
+  String get bejelujorTransferOwnershipPickEmpty =>
+      'Undang anggota dulu sebelum menyerahkan pemilik.';
+
+  @override
+  String get bejelujorTransferOwnershipMembersHint =>
+      'Ketuk anggota untuk aksi, atau tahan untuk langsung serahkan pemilik.';
+
+  @override
+  String get bejelujorMembersMakeOwnerAction => 'Jadikan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipConfirm => 'Serahkan pemilik';
+
+  @override
+  String get bejelujorTransferOwnershipDone =>
+      'Pemilik silsilah sudah diserahkan.';
+
+  @override
+  String get bejelujorTransferOwnershipErrorCredentials =>
+      'Kata sandi salah. Coba lagi.';
+
+  @override
+  String get bejelujorTransferOwnershipErrorGeneric =>
+      'Gagal menyerahkan pemilik. Coba lagi nanti.';
+
+  @override
   String get bejelujorForkTooltip => 'Gandakan';
 
   @override
@@ -28811,27 +30203,148 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count perubahan bertabrakan dengan edit lain',
-      one: '1 perubahan bertabrakan dengan edit lain',
+      other: '$count bidang perlu kamu cek',
+      one: '1 bidang perlu kamu cek',
     );
     return '$_temp0';
   }
 
   @override
   String get bejelujorConflictBannerHint =>
-      'Ketuk untuk pilih field. Default tetap versi server menang.';
+      'Server sudah punya versi lebih baru. Ketuk untuk pilih mana yang dipakai.';
 
   @override
-  String get bejelujorConflictDiffTitle => 'Perubahan bertabrakan';
+  String get bejelujorConflictDiffTitle => 'Pilih versi data';
 
   @override
-  String get bejelujorDiffMine => 'Dari HP ini';
+  String get bejelujorConflictDiffIntro =>
+      'Per bidang di bawah, ketuk salah satu isi yang mau dipakai. Awalnya semua mengikuti server.';
 
   @override
-  String get bejelujorDiffTheirs => 'Di server';
+  String get bejelujorDiffMine => 'Yang kamu kirim';
 
   @override
-  String get bejelujorDiffApply => 'Terapkan pilihan';
+  String get bejelujorDiffTheirs => 'Versi server';
+
+  @override
+  String get bejelujorDiffPickMineAll => 'Semua dari HP';
+
+  @override
+  String get bejelujorDiffPickTheirsAll => 'Semua dari server';
+
+  @override
+  String get bejelujorDiffChosen => 'Dipilih';
+
+  @override
+  String get bejelujorDiffApply => 'Simpan pilihan';
+
+  @override
+  String get bejelujorSyncErrorValidation =>
+      'Data yang dikirim tidak lolos validasi. Coba pilih ulang di layar konflik ya.';
+
+  @override
+  String get bejelujorSyncErrorRevConflict =>
+      'Silsilah sedang diubah dari tempat lain. Tunggu sebentar lalu sinkronkan lagi ya.';
+
+  @override
+  String get bejelujorSyncErrorForbiddenRole =>
+      'Akunmu cuma bisa lihat silsilah ini, tidak bisa mengedit.';
+
+  @override
+  String get bejelujorSyncFieldEmpty => '(kosong)';
+
+  @override
+  String get bejelujorSyncFieldTitle => 'Judul silsilah';
+
+  @override
+  String get bejelujorSyncFieldName => 'Nama tampilan';
+
+  @override
+  String get bejelujorSyncFieldGiven => 'Nama depan';
+
+  @override
+  String get bejelujorSyncFieldSurname => 'Nama belakang / marga';
+
+  @override
+  String get bejelujorSyncFieldPrefix => 'Gelar depan';
+
+  @override
+  String get bejelujorSyncFieldSuffix => 'Gelar belakang';
+
+  @override
+  String get bejelujorSyncFieldNickname => 'Nama panggilan';
+
+  @override
+  String get bejelujorSyncFieldSex => 'Jenis kelamin';
+
+  @override
+  String get bejelujorSyncFieldIsLiving => 'Masih hidup';
+
+  @override
+  String get bejelujorSyncFieldLivingYes => 'Ya';
+
+  @override
+  String get bejelujorSyncFieldLivingNo => 'Tidak / sudah wafat';
+
+  @override
+  String get bejelujorSyncFieldNotes => 'Catatan';
+
+  @override
+  String get bejelujorSyncFieldPartner1 => 'Pasangan 1';
+
+  @override
+  String get bejelujorSyncFieldPartner2 => 'Pasangan 2';
+
+  @override
+  String get bejelujorSyncFieldRelationStatus => 'Status hubungan';
+
+  @override
+  String get bejelujorSyncFieldMarriageKind => 'Jenis perkawinan';
+
+  @override
+  String get bejelujorSyncFieldPedigree => 'Hubungan anak';
+
+  @override
+  String get bejelujorSyncFieldSortOrder => 'Urutan';
+
+  @override
+  String get bejelujorSyncFieldPersonId => 'Orang terkait';
+
+  @override
+  String get bejelujorSyncFieldFamilyId => 'Keluarga terkait';
+
+  @override
+  String get bejelujorSyncFieldEventType => 'Jenis peristiwa';
+
+  @override
+  String get bejelujorSyncFieldDateText => 'Tanggal (teks)';
+
+  @override
+  String get bejelujorSyncFieldDateKind => 'Jenis tanggal';
+
+  @override
+  String get bejelujorSyncFieldDateFrom => 'Tanggal awal';
+
+  @override
+  String get bejelujorSyncFieldDateTo => 'Tanggal akhir';
+
+  @override
+  String get bejelujorSyncFieldPlace => 'Tempat';
+
+  @override
+  String get bejelujorSyncFieldValue => 'Nilai';
+
+  @override
+  String get bejelujorSyncFieldGrantedBy => 'Diberikan oleh';
+
+  @override
+  String get bejelujorSyncFieldNote => 'Catatan gelar';
+
+  @override
+  String get bejelujorSyncFieldClanId => 'Marga';
+
+  @override
+  String get bejelujorSyncFieldAcquiredKind => 'Cara memperoleh marga';
 
   @override
   String get bejelujorMergeAction => 'Gabungkan duplikat';
@@ -30085,6 +31598,37 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tidak ada statistik yang cocok. Coba kata kunci lain ya.';
 
   @override
+  String get regionStatisticTableSearchHint => 'Cari nama atau alamat';
+
+  @override
+  String get regionStatisticTableSearchEmpty =>
+      'Tidak ada baris yang cocok. Coba kata kunci lain ya.';
+
+  @override
+  String get regionStatisticTableScrollHint =>
+      'Geser ke samping untuk lihat kolom lain';
+
+  @override
+  String get exploreStatistikTableLayoutTable => 'Tabel';
+
+  @override
+  String get exploreStatistikTableLayoutCards => 'Daftar';
+
+  @override
+  String get regionStatisticFilterDrawerTitle => 'Filter';
+
+  @override
+  String get regionStatisticFilterDrawerSemantics => 'Buka filter statistik';
+
+  @override
+  String regionStatisticFilterSearchHint(String label) {
+    return 'Cari $label';
+  }
+
+  @override
+  String get exploreStatistikTableRowDetailTitle => 'Detail baris';
+
+  @override
   String get regionStatisticLoadError =>
       'Statistik gagal dimuat. Coba buka lagi nanti ya.';
 
@@ -30878,8 +32422,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.';
 
   @override
+  String get placeFormProposalThanks =>
+      'Terima kasih sudah ikut berkontribusi!';
+
+  @override
   String get placeFormProposalBody =>
-      'Nama kamu tercantum sebagai kredit. Usulan akan ditinjau terlebih dahulu sebelum tayang ke publik.';
+      'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.';
 
   @override
   String placeFormStepOf(int step, int total, String label) {
@@ -34134,6 +35682,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
+  String get levelingCircleCaption => 'Lv';
+
+  @override
+  String levelingLevelShort(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Lv $levelString';
+  }
+
+  @override
   String levelingProgress(int points, int next) {
     final intl.NumberFormat pointsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -36654,6 +38214,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contentReportAction => 'Laporkan';
 
   @override
+  String get profileSafetyMenuSemantics => 'Laporkan, blokir, dan lainnya';
+
+  @override
   String get userBlockConfirmTitle => 'Blokir pengguna?';
 
   @override
@@ -37105,6 +38668,99 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get shellActionThemeToDark => 'Mode gelap';
 
   @override
+  String get shellActionSearch => 'Cari';
+
+  @override
+  String get searchHubTitle => 'Cari';
+
+  @override
+  String get searchHeaderSemantics => 'Cari';
+
+  @override
+  String get searchHubHint => 'Cari tag, orang, kata, sosial, atau eksplorasi';
+
+  @override
+  String get searchHubChipAll => 'Semua';
+
+  @override
+  String get searchHubChipHashtag => 'Hashtag';
+
+  @override
+  String get searchHubChipPeople => 'Warga';
+
+  @override
+  String get searchHubChipWord => 'Kamus';
+
+  @override
+  String get searchHubChipContent => 'Sosial';
+
+  @override
+  String get searchHubChipExplore => 'Eksplorasi';
+
+  @override
+  String get searchHubFilterDrawerTitle => 'Filter';
+
+  @override
+  String get searchHubFilterKindSection => 'Hasil pencarian untuk:';
+
+  @override
+  String get searchHubFilterOpen => 'Filter jenis pencarian';
+
+  @override
+  String searchHubFilterActiveLabel(String kind) {
+    return 'Filter: $kind';
+  }
+
+  @override
+  String get searchHubSectionHashtag => 'Hashtag';
+
+  @override
+  String get searchHubSectionPeople => 'Warga';
+
+  @override
+  String get searchHubSectionWord => 'Kamus';
+
+  @override
+  String get searchHubSectionContent => 'Sosial';
+
+  @override
+  String get searchHubSectionExplore => 'Eksplorasi';
+
+  @override
+  String get searchHubExploreFallback => 'Eksplorasi';
+
+  @override
+  String get searchHubTrendingTitle => 'Sedang dibicarakan';
+
+  @override
+  String get searchHubEmptyTrending =>
+      'Belum ada hal menarik yang dibahas warga';
+
+  @override
+  String get searchHubEmptyResults => 'Tidak ketemu. Coba kata lain.';
+
+  @override
+  String get searchHubError => 'Pencarian gagal dimuat. Coba lagi sebentar.';
+
+  @override
+  String get searchHubRetry => 'Coba lagi';
+
+  @override
+  String get searchHubSeeAll => 'Lihat semua';
+
+  @override
+  String searchHubTrendingAuthors(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString warga baru-baru ini';
+  }
+
+  @override
+  String get searchHubContentFallback => 'Konten';
+
+  @override
   String get exploreStreetViewTooltip => 'Seret ke peta untuk Street View';
 
   @override
@@ -37167,4 +38823,272 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get wilayahDesaBoundaryLoading => 'Memuat batas desa';
+
+  @override
+  String hashtagTimelineTitle(String tag) {
+    return '#$tag';
+  }
+
+  @override
+  String get hashtagTimelineEmpty => 'Belum ada unggahan dengan tag ini.';
+
+  @override
+  String get hashtagTimelineError =>
+      'Timeline gagal dimuat. Coba lagi sebentar.';
+
+  @override
+  String get hashtagTimelineRetry => 'Coba lagi';
+
+  @override
+  String get hashtagTimelineKindJinye => 'Jinye';
+
+  @override
+  String get hashtagTimelineKindChat => 'Obrolan';
+
+  @override
+  String get hashtagTimelineKindComment => 'Komentar';
+
+  @override
+  String get hashtagTimelineKindPantun => 'Pantun';
+
+  @override
+  String get hashtagTimelineKindPantunReply => 'Balasan pantun';
+
+  @override
+  String get hashtagTimelineKindDiscussion => 'Diskusi';
+
+  @override
+  String get hashtagTimelineKindDiscussionReply => 'Balasan diskusi';
+
+  @override
+  String get hashtagTimelineKindBekesah => 'Bekesah';
+
+  @override
+  String get profileFollowAction => 'Ikuti';
+
+  @override
+  String get profileFollowingAction => 'Mengikuti';
+
+  @override
+  String get profileFollowersLabel => 'pengikut';
+
+  @override
+  String get profileFollowingLabel => 'mengikuti';
+
+  @override
+  String get profileUnfollowConfirmTitle => 'Berhenti mengikuti?';
+
+  @override
+  String profileUnfollowConfirmBody(String name) {
+    return 'Kamu tidak akan lagi mengikuti $name.';
+  }
+
+  @override
+  String get profileUnfollowConfirmAction => 'Berhenti mengikuti';
+
+  @override
+  String get profileFollowNotifyTitle => 'Notifikasi Bekesah';
+
+  @override
+  String get profileFollowNotifySubtitle => 'Kabari saat ada Bekesah baru';
+
+  @override
+  String get profileFollowNotifyAppBarSemantics =>
+      'Atur notifikasi dari profil ini';
+
+  @override
+  String get profileFollowLoginFirst => 'Masuk dulu ya untuk mengikuti';
+
+  @override
+  String get profileFollowFailed => 'Gagal mengikuti. Coba lagi.';
+
+  @override
+  String get profileUnfollowFailed => 'Gagal berhenti mengikuti. Coba lagi.';
+
+  @override
+  String get profileFollowNotifyFailed =>
+      'Gagal mengubah notifikasi Bekesah. Coba lagi.';
+
+  @override
+  String get bekesahTitle => 'Bekesah';
+
+  @override
+  String get bekesahComposeTitle => 'Tulis Bekesah';
+
+  @override
+  String get bekesahEmptyFollowing =>
+      'Ikuti seseorang dulu supaya Bekesah-nya muncul di sini';
+
+  @override
+  String get bekesahLoginRequired =>
+      'Masuk dulu untuk melihat Bekesah dari orang yang kamu ikuti';
+
+  @override
+  String get bekesahComposeCta => 'Kirim';
+
+  @override
+  String get bekesahSending => 'Mengirim...';
+
+  @override
+  String get bekesahComposeHint => 'Tulis di sini. Pakai #tag dan **tebal**.';
+
+  @override
+  String get bekesahLocationAdd => 'Tambah lokasi';
+
+  @override
+  String get bekesahLocationOptional => 'Opsional';
+
+  @override
+  String get bekesahLocationPinned => 'Lokasi dipilih';
+
+  @override
+  String get bekesahLocationLabel => 'Nama tempat';
+
+  @override
+  String get bekesahLocationLabelHint => 'Opsional, mis. nama pasar';
+
+  @override
+  String get bekesahLocationChangePin => 'Ubah pin';
+
+  @override
+  String get bekesahLocationEditLabel => 'Edit label';
+
+  @override
+  String get bekesahLocationRemovePin => 'Hapus pin';
+
+  @override
+  String get bekesahHasImage => 'Ada gambar';
+
+  @override
+  String get bekesahDeleteTitle => 'Hapus Bekesah ini?';
+
+  @override
+  String get bekesahDeleteBody => 'Bekesah ini tidak akan tampil lagi.';
+
+  @override
+  String get bekesahDeleted => 'Bekesah dihapus.';
+
+  @override
+  String get bekesahDeleteFailed => 'Bekesah belum terhapus. Coba lagi ya.';
+
+  @override
+  String get bekesahLoadFailed => 'Bekesah belum bisa dimuat. Coba lagi ya.';
+
+  @override
+  String get bekesahSendFailed => 'Bekesah belum terkirim. Coba lagi ya.';
+
+  @override
+  String get bekesahResponseIncomplete => 'Respons Bekesah tidak lengkap.';
+
+  @override
+  String get bekesahConnectionFailed => 'Koneksi gagal. Coba lagi ya.';
+
+  @override
+  String get bekesahRetry => 'Coba lagi';
+
+  @override
+  String get bekesahOpenMap => 'Buka lokasi di peta';
+
+  @override
+  String get bekesahValidationBodyMax => 'Teks maksimal 4000 karakter.';
+
+  @override
+  String get bekesahValidationLabelMax => 'Label lokasi maksimal 80 karakter.';
+
+  @override
+  String get bekesahValidationPair =>
+      'Latitude dan longitude harus diisi bersamaan.';
+
+  @override
+  String get bekesahValidationCoords => 'Koordinat lokasi tidak valid.';
+
+  @override
+  String get bekesahValidationLabelNeedsPin =>
+      'Label lokasi butuh pin di peta.';
+
+  @override
+  String get bekesahValidationHtml =>
+      'HTML dan skrip tidak boleh dipakai di Bekesah.';
+
+  @override
+  String get bekesahValidationHeading =>
+      'Judul dan tabel belum bisa dipakai di Bekesah.';
+
+  @override
+  String get bekesahValidationImageHost =>
+      'Ada URL gambar yang tidak didukung.';
+
+  @override
+  String get bekesahValidationEmpty =>
+      'Isi teks, gambar, atau pin lokasi dulu ya.';
+
+  @override
+  String bekesahCommentsEntry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Komentar ($count)',
+      zero: 'Komentar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bekesahCommentsEmpty => 'Belum ada komentar.';
+
+  @override
+  String get bekesahCommentHint => 'Tulis komentar';
+
+  @override
+  String get bekesahCommentEmpty => 'Isi komentar dulu ya.';
+
+  @override
+  String get bekesahCommentTooLong => 'Komentar maksimal 500 karakter.';
+
+  @override
+  String get bekesahCommentFailed => 'Komentar belum terkirim. Coba lagi ya.';
+
+  @override
+  String get bekesahReactionLogin => 'Masuk dulu untuk bereaksi.';
+
+  @override
+  String get bekesahReactionFailed => 'Reaksi belum tersimpan. Coba lagi ya.';
+
+  @override
+  String get bekesahReactionLove => 'Suka';
+
+  @override
+  String get bekesahReactionHint => 'Tahan untuk pilih reaksi';
+
+  @override
+  String get bekesahRepost => 'Bagikan ulang';
+
+  @override
+  String get bekesahUnrepost => 'Batalkan bagikan ulang';
+
+  @override
+  String get bekesahReposted => 'Bekesah dibagikan ulang.';
+
+  @override
+  String get bekesahUnreposted => 'Bagikan ulang dibatalkan.';
+
+  @override
+  String get bekesahRepostFailed =>
+      'Belum bisa membagikan ulang. Coba lagi ya.';
+
+  @override
+  String get bekesahAlreadyReposted =>
+      'Kamu sudah membagikan ulang Bekesah ini.';
+
+  @override
+  String get bekesahIsRepost => 'Membagikan ulang';
+
+  @override
+  String get bekesahOpenOriginal => 'Lihat Bekesah asli';
+
+  @override
+  String get notificationTypeBekesah => 'Bekesah baru';
+
+  @override
+  String get notificationTypeUserFollowed => 'Pengikut baru';
 }

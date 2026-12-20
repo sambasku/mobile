@@ -2,6 +2,9 @@ import '../../../core/constants/env.dart';
 import '../../../core/models/external_link.dart';
 import 'tujuman_models.dart';
 
+const kTujumanShareCaptionMax = 140;
+const kJinyeBodyMax = 500;
+
 String tujumanTileEmoji(TujumanTileState state) => switch (state) {
       TujumanTileState.correct => '🟩',
       TujumanTileState.present => '🟨',
@@ -12,6 +15,7 @@ String buildTujumanShareText({
   required TujumanMode mode,
   required List<TujumanGuess> guesses,
   String? date,
+  String? caption,
 }) {
   final header = mode == TujumanMode.practice
       ? 'Tujuman Latihan'
@@ -24,5 +28,19 @@ String buildTujumanShareText({
   final parts = <String>[header];
   if (rows.isNotEmpty) parts.add(rows);
   parts.add(link);
-  return parts.join('\n');
+  var body = parts.join('\n');
+  final trimmedCaption = caption?.trim() ?? '';
+  if (trimmedCaption.isNotEmpty) {
+    body = '$trimmedCaption\n$body';
+  }
+  return body;
+}
+
+String composeTujumanJinyeBody({
+  required String template,
+  String? caption,
+}) {
+  final trimmedCaption = caption?.trim() ?? '';
+  if (trimmedCaption.isEmpty) return template;
+  return '$template\n\n$trimmedCaption';
 }

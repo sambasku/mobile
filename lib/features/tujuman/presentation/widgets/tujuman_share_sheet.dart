@@ -62,54 +62,159 @@ Future<TujumanShareTarget?> showTujumanShareSheet(BuildContext context) {
   );
 }
 
-/// Konfirmasi sebelum kirim publik (antisipasi salah tap).
-Future<bool> showTujumanShareConfirmSheet(
+/// Konfirmasi sebelum share publik atau sistem. Null = batal; string = caption trimmed.
+Future<String?> showTujumanShareConfirmSheet(
   BuildContext context, {
   required TujumanShareTarget target,
-}) async {
-  final l10n = AppLocalizations.of(context);
-  final isJinye = target == TujumanShareTarget.jinye;
-  final ok = await showModalBottomSheet<bool>(
+  required String templatePreview,
+  required int captionMax,
+}) {
+  return showModalBottomSheet<String?>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
-    builder: (sheetContext) => SafeArea(
+    builder: (sheetContext) => _TujumanShareConfirmSheet(
+      target: target,
+      templatePreview: templatePreview,
+      captionMax: captionMax,
+    ),
+  );
+}
+
+class _TujumanShareConfirmSheet extends StatefulWidget {
+  const _TujumanShareConfirmSheet({
+    required this.target,
+    required this.templatePreview,
+    required this.captionMax,
+  });
+
+  final TujumanShareTarget target;
+  final String templatePreview;
+  final int captionMax;
+
+  @override
+  State<_TujumanShareConfirmSheet> createState() =>
+      _TujumanShareConfirmSheetState();
+}
+
+class _TujumanShareConfirmSheetState extends State<_TujumanShareConfirmSheet> {
+  late final TextEditingController _captionCtrl;
+  var _captionTooLong = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _captionCtrl = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _captionCtrl.dispose();
+    super.dispose();
+  }
+
+  void _onSend() {
+    final trimmed = _captionCtrl.text.trim();
+    if (trimmed.length > widget.captionMax) {
+      setState(() => _captionTooLong = true);
+      return;
+    }
+    Navigator.pop(context, trimmed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final canEditCaption = widget.captionMax > 0;
+
+    final title = switch (widget.target) {
+      TujumanShareTarget.linimasa => l10n.tujumanShareConfirmLinimasaTitle,
+      TujumanShareTarget.jinye => l10n.tujumanShareConfirmJinyeTitle,
+      TujumanShareTarget.system => l10n.tujumanShareConfirmSystemTitle,
+    };
+    final body = switch (widget.target) {
+      TujumanShareTarget.linimasa => l10n.tujumanShareConfirmLinimasaBody,
+      TujumanShareTarget.jinye => l10n.tujumanShareConfirmJinyeBody,
+      TujumanShareTarget.system => l10n.tujumanShareConfirmSystemBody,
+    };
+
+    return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+        padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + bottomInset),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              isJinye
-                  ? l10n.tujumanShareConfirmJinyeTitle
-                  : l10n.tujumanShareConfirmLinimasaTitle,
-              style: sheetContext.theme.typography.body.lg.copyWith(
+              title,
+              style: theme.typography.body.md.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const Gap(8),
+            const Gap(6),
             Text(
-              isJinye
-                  ? l10n.tujumanShareConfirmJinyeBody
-                  : l10n.tujumanShareConfirmLinimasaBody,
-              style: sheetContext.theme.typography.body.sm,
+              body,
+              style: theme.typography.body.sm,
             ),
-            const Gap(16),
+            if (widget.templatePreview.isNotEmpty) ...[
+              const Gap(12),
+              Text(
+                l10n.tujumanShareTemplateLabel,
+                style: theme.typography.body.xs.copyWith(
+                  color: theme.colors.mutedForeground,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Gap(2),
+              Text(
+                widget.templatePreview,
+                style: theme.typography.body.sm.copyWith(
+                  color: theme.colors.mutedForeground,
+                ),
+              ),
+            ],
+            if (canEditCaption) ...[
+              const Gap(12),
+              FTextField(
+                control: FTextFieldControl.managed(
+                  controller: _captionCtrl,
+                  onChange: (_) {
+                    if (_captionTooLong) {
+                      setState(() => _captionTooLong = false);
+                    }
+                  },
+                ),
+                hint: l10n.tujumanShareCaptionHint,
+                maxLines: 3,
+                maxLength: widget.captionMax,
+              ),
+              if (_captionTooLong)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    l10n.tujumanShareCaptionTooLong,
+                    style: theme.typography.body.xs.copyWith(
+                      color: theme.colors.destructive,
+                    ),
+                  ),
+                ),
+            ],
+            const Gap(12),
             FButton(
-              onPress: () => Navigator.pop(sheetContext, true),
+              onPress: _onSend,
               child: Text(l10n.tujumanShareConfirmSend),
             ),
-            const Gap(8),
+            const Gap(6),
             FButton(
               variant: FButtonVariant.outline,
-              onPress: () => Navigator.pop(sheetContext, false),
+              onPress: () => Navigator.pop(context, null),
               child: Text(l10n.commonCancel),
             ),
           ],
         ),
       ),
-    ),
-  );
-  return ok ?? false;
+    );
+  }
 }

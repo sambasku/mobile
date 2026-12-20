@@ -43,18 +43,14 @@ Future<AppLocalizations> _pumpTile(
         builder: (context, _) {
           l10n = AppLocalizations.of(context);
           return Scaffold(
-            body: FTileGroup(
-              children: [
-                BejelujorTreeListTile(
-                  item: item,
-                  l10n: l10n,
-                  onDelete: onDelete,
-                  onFork: onFork,
-                  onRename: onRename,
-                  onGoOnline: onGoOnline,
-                  onGoOffline: onGoOffline,
-                ),
-              ],
+            body: BejelujorTreeListTile(
+              item: item,
+              l10n: l10n,
+              onDelete: onDelete,
+              onFork: onFork,
+              onRename: onRename,
+              onGoOnline: onGoOnline,
+              onGoOffline: onGoOffline,
             ),
           );
         },

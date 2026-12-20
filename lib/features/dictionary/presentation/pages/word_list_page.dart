@@ -11,6 +11,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../domain/entities/word_detail.dart';
+import '../../domain/entities/word_summary.dart';
 import '../models/word_list_state.dart';
 import '../providers/search_history_provider.dart';
 import '../providers/categories_provider.dart';
@@ -22,6 +23,7 @@ import '../widgets/dict_search_direction_toggle.dart';
 import '../widgets/lemma_merge_selection_bar.dart';
 import '../widgets/lemma_merge_word_tile.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/simple_list.dart';
 
 /// Daftar kata. q kosong di mode Sambas = A-Z (`GET /words`).
 /// Setelah jeda ketikan (~700 ms) fetch + boleh rekam miss; Enter/blur
@@ -31,6 +33,7 @@ class WordListPage extends HookConsumerWidget {
     super.key,
     this.autofocus = false,
     this.initialLetter,
+    this.initialSearchIn,
   });
 
   /// true saat dibuka dari kolom cari beranda (`?focus=1`).
@@ -38,6 +41,9 @@ class WordListPage extends HookConsumerWidget {
 
   /// Huruf dari query `?letter=` atau redirect `/huruf/:letter`.
   final String? initialLetter;
+
+  /// Arah cari awal dari query `?search_in=` (`lemma` | `translation`).
+  final String? initialSearchIn;
 
   static const _blurIdleMs = 600;
 
@@ -76,6 +82,18 @@ class WordListPage extends HookConsumerWidget {
       return null;
     }, [initialLetter, notifier]);
 
+    final initialSearchInApplied = useRef(false);
+    useEffect(() {
+      final searchIn = initialSearchIn;
+      if (searchIn == null || initialSearchInApplied.value) return null;
+      initialSearchInApplied.value = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        notifier.onSearchInChanged(searchIn);
+      });
+      return null;
+    }, [initialSearchIn, notifier]);
+
     // Blur idle: setelah field kehilangan fokus, commit miss.
     useEffect(() {
       Timer? blurTimer;
@@ -97,44 +115,8 @@ class WordListPage extends HookConsumerWidget {
       };
     }, [focusNode, notifier]);
 
-    useEffect(() {
-      void listener() {
-        if (!scroll.hasClients) return;
-        if (scroll.position.maxScrollExtent - scroll.position.pixels < 200) {
-          notifier.loadMore();
-        }
-      }
-
-      scroll.addListener(listener);
-      return () => scroll.removeListener(listener);
-    }, [scroll]);
-
-    // Halaman pertama yang lebih pendek dari layar tidak memicu scroll,
-    // jadi sisa halaman tidak pernah dimuat.
-    useEffect(
-      () {
-        if (state.isLoading ||
-            state.isLoadingMore ||
-            !state.hasMore ||
-            state.errorMessage != null) {
-          return null;
-        }
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!scroll.hasClients) return;
-          if (scroll.position.maxScrollExtent - scroll.position.pixels < 200) {
-            notifier.loadMore();
-          }
-        });
-        return null;
-      },
-      [
-        state.items.length,
-        state.hasMore,
-        state.isLoading,
-        state.isLoadingMore,
-        state.errorMessage,
-      ],
-    );
+    // Autoload (scroll ekor < 200px + fill-check list pendek) ditangani
+    // SimpleList lewat onLoadMore. Listener scroll manual dihapus.
 
     final theme = context.theme;
 
@@ -418,12 +400,14 @@ class WordListPage extends HookConsumerWidget {
                   FocusManager.instance.primaryFocus?.unfocus();
                   return false;
                 },
-                child: FTileGroup.builder(
-                  scrollController: scroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  count: state.items.length,
-                  tileBuilder: (context, index) => LemmaMergeWordTile(
-                    item: state.items[index],
+                child: SimpleList<WordSummary>(
+                  items: state.items,
+                  hasMore: state.hasMore,
+                  onLoadMore: () =>
+                      ref.read(wordListProvider.notifier).loadMore(),
+                  controller: scroll,
+                  builder: (context, item) => LemmaMergeWordTile(
+                    item: item,
                     fromSearch: state.viaSearch && state.q.trim().isNotEmpty,
                     subtitleBuilder: (ctx, item) {
                       final gloss = item.sense?.trim();
@@ -487,16 +471,11 @@ class _ListSkeleton extends StatelessWidget {
       child: IgnorePointer(
         child: Skeletonizer(
           enabled: true,
-          child: ListView(
+          child: ListView.separated(
             padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              FTileGroup(
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  for (var i = 0; i < itemCount; i++) const _SkeletonTile(),
-                ],
-              ),
-            ],
+            itemCount: itemCount,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (_, _) => const _SkeletonTile(),
           ),
         ),
       ),
@@ -504,14 +483,14 @@ class _ListSkeleton extends StatelessWidget {
   }
 }
 
-class _SkeletonTile extends StatelessWidget with FTileMixin {
+class _SkeletonTile extends StatelessWidget {
   const _SkeletonTile();
 
   @override
   Widget build(BuildContext context) {
-    return FTile(
-      title: Text(AppLocalizations.of(context).dictSkeletonWord),
-      suffix: Icon(
+    return SimpleListRow(
+      title: AppLocalizations.of(context).dictSkeletonWord,
+      trailing: Icon(
         FLucideIcons.circleDashedCheck,
         size: 18,
         color: context.theme.colors.mutedForeground,
@@ -605,14 +584,14 @@ class _SearchHistorySection extends StatelessWidget {
               itemCount: history.length,
               itemBuilder: (context, index) {
                 final q = history[index];
-                return FTile(
-                  prefix: const Icon(FLucideIcons.history, size: 16),
-                  title: Text(q),
-                  suffix: GestureDetector(
+                return SimpleListRow(
+                  leading: const Icon(FLucideIcons.history, size: 16),
+                  title: q,
+                  trailing: GestureDetector(
                     onTap: () => onRemove(q),
                     child: const Icon(FLucideIcons.x, size: 16),
                   ),
-                  onPress: () => onPick(q),
+                  onTap: () => onPick(q),
                 );
               },
             ),

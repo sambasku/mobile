@@ -9,7 +9,6 @@ import 'package:sambasku_mobile/features/jinye/data/jinye_providers.dart';
 import 'package:sambasku_mobile/features/jinye/domain/jinye_models.dart';
 import 'package:sambasku_mobile/features/jinye/presentation/widgets/jinye_profile_preview.dart';
 import 'package:sambasku_mobile/features/user_profile/domain/entities/public_profile.dart';
-import 'package:sambasku_mobile/shared/widgets/profile_identity_header.dart';
 import 'package:sambasku_mobile/features/user_profile/presentation/pages/public_profile_page.dart';
 import 'package:sambasku_mobile/features/user_profile/presentation/models/public_activity_category_state.dart';
 import 'package:sambasku_mobile/features/user_profile/presentation/providers/user_profile_providers.dart';
@@ -27,6 +26,7 @@ class _FakeAuthStatus extends AuthStatusNotifier {
 }
 
 const _profile = PublicProfile(
+  userId: '01JTESTUSER000000000000001',
   username: 'budi',
   displayName: 'Budi',
   role: 'contributor',
@@ -80,11 +80,9 @@ Future<void> _pump(
             .overrideWith((ref) async => latestJinye),
         publicActivityProvider('budi').overrideWith((ref) async => _activity),
         // Chip Perbaikan/Komentar baca family kind - override dua kind aktif.
-        for (final kind in ['contribution', 'comment'])
-          publicActivityByKindProvider(
-            'budi',
-            kind,
-          ).overrideWith((ref) async => _categoryPage),
+        for (final kind in ['kamus', 'sosial', 'explore'])
+          publicActivityByKindProvider('budi', kind)
+              .overrideWith((ref) async => _categoryPage),
       ],
       child: MaterialApp(
         localizationsDelegates: [
@@ -130,11 +128,15 @@ void main() {
     expect(find.textContaining('bagus nih'), findsOneWidget);
   });
 
-  testWidgets('stat profil dirender inline, bukan kartu', (tester) async {
+  testWidgets('follow counts + CTA ikuti di header, bukan kartu', (
+    tester,
+  ) async {
     await _pump(tester);
 
-    expect(find.textContaining('usul kata'), findsOneWidget);
-    expect(find.textContaining('perbaikan'), findsOneWidget);
+    expect(find.textContaining('pengikut', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('mengikuti', skipOffstage: false), findsOneWidget);
+    expect(find.text('Laporkan'), findsOneWidget);
+    expect(find.text('Ikuti'), findsOneWidget);
   });
 
   testWidgets('chips kategori aktivitas tampil dan filter per kind', (
@@ -145,19 +147,19 @@ void main() {
     // Semua kategori ada, "Semua" terpilih default. Cari khusus chips:
     // label kind yang sama juga muncul di tile feed.
     final chips = find.byKey(const ValueKey('profile_activity_chips'));
-    // #193: selaras feed beranda - hanya Semua | Perbaikan | Komentar.
-    for (final label in ['Semua', 'Perbaikan', 'Komentar']) {
+    // #562: Semua | Sosial | Kamus | Eksplorasi.
+    for (final label in ['Semua', 'Sosial', 'Kamus', 'Eksplorasi']) {
       expect(
         find.descendant(of: chips, matching: find.text(label)),
         findsOneWidget,
         reason: 'chip $label hilang',
       );
     }
-    for (final gone in ['Kontribusi', 'Verifikasi', 'Penilaian']) {
+    for (final gone in ['Perbaikan', 'Komentar', 'Jinye', 'Kontribusi']) {
       expect(
         find.descendant(of: chips, matching: find.text(gone)),
         findsNothing,
-        reason: 'chip $gone harus dihapus (tidak ada di feed utama)',
+        reason: 'chip lama $gone harus hilang',
       );
     }
     final allChip = tester.widget<FBadge>(
@@ -168,20 +170,25 @@ void main() {
     );
     expect(allChip.variant, FBadgeVariant.primary);
 
-    // Tap "Komentar" -> provider kind comment dipanggil, chip ikut terpilih.
-    await tester.tap(
-      find.descendant(of: chips, matching: find.text('Komentar')),
-    );
+    final exploreLabel = find.descendant(of: chips, matching: find.text('Eksplorasi'));
+    await tester.ensureVisible(exploreLabel);
+    await tester.pump();
+    await tester.tap(exploreLabel);
     await tester.pump();
 
-    final commentChip = tester.widget<FBadge>(
+    expect(
+      find.byKey(const ValueKey('profile_explore_sub_chips')),
+      findsOneWidget,
+    );
+
+    final exploreChip = tester.widget<FBadge>(
       find.ancestor(
-        of: find.descendant(of: chips, matching: find.text('Komentar')),
+        of: find.descendant(of: chips, matching: find.text('Eksplorasi')),
         matching: find.byType(FBadge),
       ),
     );
     expect(
-      commentChip.variant,
+      exploreChip.variant,
       FBadgeVariant.primary,
       reason: 'chip yang di-tap harus tampil terpilih, bukan balik ke Semua',
     );
@@ -230,12 +237,14 @@ void main() {
   });
 
   testWidgets(
-    'profil sendiri: ikon Edit di samping nama, CTA tile disembunyikan',
+    'profil sendiri: edit di app bar, CTA tile disembunyikan',
     (tester) async {
       await _pump(tester, sessionUsername: 'budi');
 
-      expect(find.byIcon(FLucideIcons.pencil), findsOneWidget);
-      expect(find.bySemanticsLabel('Edit profil'), findsOneWidget);
+      expect(find.byIcon(FLucideIcons.settings), findsOneWidget);
+      expect(find.text('Ikuti'), findsNothing);
+      expect(find.text('Mengikuti'), findsNothing);
+      expect(find.text('Laporkan'), findsNothing);
       expect(find.byIcon(FLucideIcons.chevronRight), findsNothing);
       expect(find.text('Lihat arti'), findsNothing);
       // Body tetap dirender (header identitas + cover membuat aktivitas
@@ -249,32 +258,21 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Jinye tampil sebagai status line di area profil tanpa bubble overlay avatar',
-    (tester) async {
-      await _pump(
-        tester,
-        latestJinye: JinyeItem(
-          id: '01JINYE00000000000000001',
-          userId: 'u1',
-          username: 'budi',
-          body: 'Kopi pagi di Sambas',
-          status: 'published',
-          createdAt: DateTime.utc(2026, 10, 1, 8),
-        ),
-      );
+  testWidgets('profil publik: Jinye tidak di header identitas', (tester) async {
+    await _pump(
+      tester,
+      latestJinye: JinyeItem(
+        id: '01JINYE00000000000000001',
+        userId: 'u1',
+        username: 'budi',
+        body: 'Kopi pagi di Sambas',
+        status: 'published',
+        createdAt: DateTime.utc(2026, 10, 1, 8),
+      ),
+    );
 
-      final header = tester.widget<ProfileIdentityHeader>(
-        find.byType(ProfileIdentityHeader),
-      );
-      expect(
-        header.avatarOverlay,
-        isNull,
-        reason: 'bubble Jinye tidak boleh menimpa border avatar',
-      );
-      expect(find.byType(JinyeProfilePreview), findsNothing);
-      expect(find.byType(JinyeProfileStatusLine), findsOneWidget);
-      expect(find.text('Kopi pagi di Sambas'), findsOneWidget);
-    },
-  );
+    expect(find.byType(JinyeProfilePreview), findsNothing);
+    expect(find.byType(JinyeProfileStatusLine), findsNothing);
+    expect(find.text('Kopi pagi di Sambas'), findsNothing);
+  });
 }

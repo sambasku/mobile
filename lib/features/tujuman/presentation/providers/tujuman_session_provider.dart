@@ -95,14 +95,17 @@ class TujumanSessionNotifier extends Notifier<TujumanSessionState> {
         loading: false,
       );
       if (puzzle != null) {
-        unawaited(
-          AnalyticsService.instance.log(
-            AnalyticsEvents.tujumanStart,
-            params: {
-              'mode': mode == TujumanMode.daily ? 'daily' : 'practice',
-            },
-          ),
-        );
+        final logStart = mode == TujumanMode.daily || !puzzle.resumed;
+        if (logStart) {
+          unawaited(
+            AnalyticsService.instance.log(
+              AnalyticsEvents.tujumanStart,
+              params: {
+                'mode': mode == TujumanMode.daily ? 'daily' : 'practice',
+              },
+            ),
+          );
+        }
       }
     } on TujumanApiException catch (e) {
       if (!ref.mounted) return;

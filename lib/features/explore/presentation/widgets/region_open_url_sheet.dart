@@ -16,6 +16,9 @@ Future<void> showRegionOpenUrlSheet(
   required Uri uri,
   String? body,
   String? logoUrl,
+  String? openButtonLabel,
+  Uri? secondaryUri,
+  String? secondaryOpenButtonLabel,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -24,7 +27,6 @@ Future<void> showRegionOpenUrlSheet(
     enableDrag: true,
     builder: (sheetContext) {
       final maxH = MediaQuery.sizeOf(sheetContext).height;
-      // Konten pendek tidak perlu full; max ~70% layar.
       final maxFraction = (0.7).clamp(0.4, 0.9);
       return DraggableScrollableSheet(
         expand: false,
@@ -36,6 +38,10 @@ Future<void> showRegionOpenUrlSheet(
           final l10n = AppLocalizations.of(ctx);
           final theme = ctx.theme;
           final hasLogo = logoUrl != null && logoUrl.trim().isNotEmpty;
+          final showSecondary = secondaryUri != null &&
+              secondaryOpenButtonLabel != null &&
+              secondaryOpenButtonLabel.trim().isNotEmpty;
+          final primaryLabel = openButtonLabel ?? l10n.exploreStatistikOpenOrigin;
 
           return Material(
             color: Theme.of(ctx).colorScheme.surface,
@@ -103,8 +109,6 @@ Future<void> showRegionOpenUrlSheet(
                             ),
                           ),
                         ],
-                        // Ruang ekstra supaya scroll-overscroll ke bawah
-                        // tetap terasa (tutup sheet) meski konten pendek.
                         SizedBox(height: maxH * 0.08),
                       ],
                     ),
@@ -114,13 +118,35 @@ Future<void> showRegionOpenUrlSheet(
                   top: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                    child: FButton(
-                      prefix: const Icon(FLucideIcons.externalLink),
-                      onPress: () {
-                        Navigator.pop(ctx);
-                        unawaited(launchInAppBrowserUrl(uri));
-                      },
-                      child: Text(l10n.markdownLinkOpenBrowser),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: FButton(
+                            variant: showSecondary
+                                ? FButtonVariant.outline
+                                : FButtonVariant.primary,
+                            prefix: const Icon(FLucideIcons.externalLink),
+                            onPress: () {
+                              Navigator.pop(ctx);
+                              unawaited(launchInAppBrowserUrl(uri));
+                            },
+                            child: Text(primaryLabel),
+                          ),
+                        ),
+                        if (showSecondary) ...[
+                          const Gap(8),
+                          Expanded(
+                            child: FButton(
+                              prefix: const Icon(FLucideIcons.globe),
+                              onPress: () {
+                                Navigator.pop(ctx);
+                                unawaited(launchExternalUrl(secondaryUri));
+                              },
+                              child: Text(secondaryOpenButtonLabel),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
@@ -152,7 +178,6 @@ class RegionProviderLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    // Tanpa border: inset lebih tipis biar logo isi kotak.
     final inset = showBorder
         ? (size * 0.08).clamp(2.0, 6.0)
         : (size * 0.04).clamp(1.0, 3.0);
@@ -166,7 +191,6 @@ class RegionProviderLogo extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        // Inset proporsional - logo lebih besar tetap tidak kepotong.
         padding: EdgeInsets.all(inset),
         child: Image.network(
           url,

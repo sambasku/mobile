@@ -12,14 +12,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/cover_hero.dart';
 import '../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../shared/widgets/profile_hero_shell.dart';
-import '../../../shared/widgets/profile_identity_header.dart';
 import '../../../shared/widgets/public_browse_list_divider.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
 import '../../explore/domain/entities/region.dart';
 import '../../explore/explore_router.dart';
 import '../../explore/presentation/providers/regions_providers.dart';
 import '../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show OverlapAboveBox, ProfileBarClearanceHeader;
+    show ProfileBarClearanceHeader;
 import '../domain/layanan.dart';
 import '../layanan_router.dart';
 import 'layanan_logo.dart';
@@ -130,10 +129,8 @@ class _LayananPageState extends ConsumerState<LayananPage> {
               ? context.pop()
               : context.go(ExploreRouter.hub.path),
           backLabel: l10n.commonBack,
-          coverHeight: ProfileIdentityHeader.coverHeightOf(
-            ProfileHeaderVariant.compact,
-            MediaQuery.sizeOf(context).width,
-          ),
+          coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+          coverBleedsUnderStatusBar: false,
           title: l10n.layananTitle,
           compactActions: true,
           actions: [
@@ -174,14 +171,11 @@ class _LayananPageState extends ConsumerState<LayananPage> {
                   delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
                 SliverToBoxAdapter(
-                  child: OverlapAboveBox(
-                    overlap: barOffset,
-                    child: CoverHero(
-                      asset: _layananHeroAsset,
-                      title: l10n.layananTitle,
-                      subtitle: l10n.layananListSubtitle,
-                      semanticLabel: l10n.layananHeroSemantics,
-                    ),
+                  child: CoverHero(
+                    asset: _layananHeroAsset,
+                    title: l10n.layananTitle,
+                    subtitle: l10n.layananListSubtitle,
+                    semanticLabel: l10n.layananHeroSemantics,
                   ),
                 ),
                 if (_regionId != null && regionName != null)
@@ -264,7 +258,8 @@ class _LayananPageState extends ConsumerState<LayananPage> {
                         SliverFillRemaining(
                           hasScrollBody: false,
                           child: _EmptyBody(
-                            hasFilter: _regionId != null ||
+                            hasFilter:
+                                _regionId != null ||
                                 _category != null ||
                                 _q.trim().isNotEmpty,
                             onPropose: _propose,
@@ -330,7 +325,8 @@ class _LayananListTile extends StatelessWidget {
           children: [
             LayananLogo(
               logoUrl: item.logoUrl,
-              iconKey: layananCategoryById(categories, item.category)?.icon ??
+              iconKey:
+                  layananCategoryById(categories, item.category)?.icon ??
                   'siren',
               size: _kCoverSize,
             ),
@@ -470,10 +466,7 @@ class _CategoryBar extends StatelessWidget {
 }
 
 class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({
-    required this.hasFilter,
-    required this.onPropose,
-  });
+  const _EmptyBody({required this.hasFilter, required this.onPropose});
 
   final bool hasFilter;
   final VoidCallback onPropose;

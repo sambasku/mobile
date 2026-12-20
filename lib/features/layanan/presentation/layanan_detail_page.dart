@@ -16,9 +16,12 @@ import '../../../shared/profile/profile_covers_provider.dart';
 import '../../../shared/widgets/contributor_appreciation.dart';
 import '../../../shared/widgets/content_related_section.dart';
 import '../../../shared/widgets/markdown/app_markdown_view.dart';
+import '../../../shared/widgets/cover_hero.dart';
 import '../../../shared/widgets/profile_hero_shell.dart';
 import '../../../shared/widgets/profile_identity_header.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
+import '../../user_profile/presentation/widgets/profile_activity_section.dart'
+    show ProfileBarClearanceHeader;
 import '../domain/layanan.dart';
 import '../layanan_router.dart';
 import 'layanan_phone_actions.dart';
@@ -94,10 +97,7 @@ class _LayananDetailSkeleton extends StatelessWidget {
                         ),
                       ),
                       const Gap(6),
-                      Bone.text(
-                        words: 4,
-                        style: theme.typography.body.sm,
-                      ),
+                      Bone.text(words: 4, style: theme.typography.body.sm),
                       const Gap(10),
                       Bone.multiText(lines: 2),
                     ],
@@ -168,11 +168,13 @@ class _LayananDetailBodyState extends ConsumerState<_LayananDetailBody> {
     final address = (item.addressText ?? '').trim();
     final note = (item.note ?? '').trim();
     final description = (item.description ?? '').trim();
-    final mapUrl = item.mapsUrl ??
+    final mapUrl =
+        item.mapsUrl ??
         (item.lat != null && item.lng != null
             ? 'https://maps.google.com/?q=${item.lat},${item.lng}'
             : null);
-    final categoryLabel = layananCategoryById(
+    final categoryLabel =
+        layananCategoryById(
           ref.watch(layananCategoriesProvider).value,
           item.category,
         )?.name ??
@@ -184,24 +186,30 @@ class _LayananDetailBodyState extends ConsumerState<_LayananDetailBody> {
         ? address
         : (region.isNotEmpty ? region : null);
 
+    final barOffset =
+        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
+
     return FScaffold(
-      // Full-bleed cover seperti profil publik.
+      // Cover inset rounded (#527) - bukan full-bleed.
       childPad: false,
       child: ProfileHeroShell(
         showBack: true,
         onBack: () => context.pop(),
         backLabel: l10n.commonBack,
-        coverHeight: ProfileIdentityHeader.coverHeightOf(
-          ProfileHeaderVariant.compact,
-          width,
-        ),
+        coverHeight: CoverHero.heightOf(width),
+        coverBleedsUnderStatusBar: false,
         title: item.name,
         scrollView: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: ProfileBarClearanceHeader(height: barOffset),
+            ),
             SliverToBoxAdapter(
               child: ProfileIdentityHeader(
                 variant: ProfileHeaderVariant.compact,
+                insetRounded: true,
                 displayName: item.name,
                 avatarUrl: hasLogo ? logoUrl : null,
                 coverUrl: coverUrl,
@@ -215,10 +223,7 @@ class _LayananDetailBodyState extends ConsumerState<_LayananDetailBody> {
                     child: Text(categoryLabel),
                   ),
                   if (region.isNotEmpty && address.isNotEmpty)
-                    FBadge(
-                      variant: FBadgeVariant.outline,
-                      child: Text(region),
-                    ),
+                    FBadge(variant: FBadgeVariant.outline, child: Text(region)),
                 ],
                 footer: note.isEmpty
                     ? null
@@ -240,22 +245,22 @@ class _LayananDetailBodyState extends ConsumerState<_LayananDetailBody> {
                       AppMarkdownView(data: description),
                     ],
                     const Gap(18),
-if (item.author case final author?)
-ContributorAppreciationSection(
-label: l10n.usahaContributorProposedBy,
-contributors: [
-ContributorCredit(
-username: author.username,
-displayName: author.displayName,
-),
-],
-),
-ContentRelatedSection(
+                    if (item.author case final author?)
+                      ContributorAppreciationSection(
+                        label: l10n.usahaContributorProposedBy,
+                        contributors: [
+                          ContributorCredit(
+                            username: author.username,
+                            displayName: author.displayName,
+                          ),
+                        ],
+                      ),
+                    ContentRelatedSection(
                       items: item.related,
                       fromKind: 'layanan',
                     ),
-const Gap(18),
-FTileGroup(
+                    const Gap(18),
+                    FTileGroup(
                       children: [
                         if (mapUrl != null)
                           FTile(
@@ -270,8 +275,7 @@ FTileGroup(
                               size: 16,
                               color: theme.colors.mutedForeground,
                             ),
-                            onPress: () =>
-                                launchExternalUrl(Uri.parse(mapUrl)),
+                            onPress: () => launchExternalUrl(Uri.parse(mapUrl)),
                           ),
                         FTile(
                           prefix: Icon(
@@ -286,10 +290,8 @@ FTileGroup(
                             color: theme.colors.mutedForeground,
                           ),
                           onPress: () {
-                            final authed = ref
-                                    .read(authStatusProvider)
-                                    .value
-                                    ?.isAuth ??
+                            final authed =
+                                ref.read(authStatusProvider).value?.isAuth ??
                                 false;
                             if (!authed) {
                               context.push('/login');
@@ -309,8 +311,13 @@ FTileGroup(
                           prefix: const Icon(FLucideIcons.history, size: 18),
                           title: Text(l10n.historyTitle),
                           subtitle: Text(l10n.layananHistoryBody),
-                          suffix: const Icon(FLucideIcons.chevronRight, size: 16),
-                          onPress: () => context.push(LayananRouter.historyPath(item.slug)),
+                          suffix: const Icon(
+                            FLucideIcons.chevronRight,
+                            size: 16,
+                          ),
+                          onPress: () => context.push(
+                            LayananRouter.historyPath(item.slug),
+                          ),
                         ),
                       ],
                     ),

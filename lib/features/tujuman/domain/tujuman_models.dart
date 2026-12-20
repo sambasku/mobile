@@ -82,6 +82,23 @@ TujumanPlayStatus _playStatusFromWire(String raw) => switch (raw) {
       _ => TujumanPlayStatus.inProgress,
     };
 
+class TujumanExtraClue {
+  const TujumanExtraClue({
+    required this.kind,
+    required this.text,
+  });
+
+  final String kind;
+  final String text;
+
+  factory TujumanExtraClue.fromJson(Map<String, dynamic> json) {
+    return TujumanExtraClue(
+      kind: '${json['kind'] ?? 'translation'}',
+      text: '${json['text'] ?? ''}',
+    );
+  }
+}
+
 class TujumanPuzzle {
   const TujumanPuzzle({
     required this.mode,
@@ -91,20 +108,27 @@ class TujumanPuzzle {
     required this.clueKind,
     required this.play,
     this.date,
+    this.moreClues = const [],
+    this.resumed = false,
   });
 
   final TujumanMode mode;
+  /// Latihan: true bila server melanjutkan sesi in_progress (bukan puzzle baru).
+  final bool resumed;
   final String puzzleId;
   final int letterCount;
   final String clue;
   final String clueKind;
   final TujumanPlay play;
   final String? date;
+  final List<TujumanExtraClue> moreClues;
 
   factory TujumanPuzzle.fromJson(Map<String, dynamic> json) {
     final modeWire = '${json['mode'] ?? 'daily'}';
+    final rawMore = json['more_clues'] as List? ?? [];
     return TujumanPuzzle(
       mode: modeWire == 'practice' ? TujumanMode.practice : TujumanMode.daily,
+      resumed: json['resumed'] == true,
       puzzleId: '${json['puzzle_id'] ?? ''}',
       letterCount: (json['letter_count'] as num?)?.toInt() ?? 0,
       clue: '${json['clue'] ?? ''}',
@@ -113,6 +137,10 @@ class TujumanPuzzle {
         Map<String, dynamic>.from(json['play'] as Map? ?? {}),
       ),
       date: json['date'] as String?,
+      moreClues: rawMore
+          .whereType<Map>()
+          .map((e) => TujumanExtraClue.fromJson(Map<String, dynamic>.from(e)))
+          .toList(growable: false),
     );
   }
 
@@ -125,6 +153,7 @@ class TujumanPuzzle {
       clueKind: clueKind,
       play: play ?? this.play,
       date: date,
+      moreClues: moreClues,
     );
   }
 }

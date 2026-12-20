@@ -282,6 +282,149 @@ void main() {
     });
   });
 
+  testWidgets('onSubmit dipanggil dengan markdown; tidak auto-pop', (
+    tester,
+  ) async {
+    String? submitted;
+    await tester.pumpWidget(
+      _host(
+        MarkdownEditorPage(
+          initialMarkdown: 'halo',
+          doneLabel: 'Kirim',
+          onSubmit: (md) async {
+            submitted = md;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Kirim'), findsOneWidget);
+    await tester.tap(find.text('Kirim'));
+    await tester.pumpAndSettle();
+    expect(submitted, 'halo');
+    expect(find.byType(MarkdownEditorPage), findsOneWidget);
+  });
+
+  testWidgets(
+    'onSubmit mode: Back buang keluar tanpa pop markdown',
+    (tester) async {
+      String? popped = '__unset__';
+
+      await tester.pumpWidget(
+        _host(
+          Builder(
+            builder: (context) => FButton(
+              onPress: () async {
+                popped = await Navigator.of(context).push<String>(
+                  MaterialPageRoute<String>(
+                    builder: (_) => MarkdownEditorPage(
+                      initialMarkdown: 'Awal',
+                      doneLabel: 'Kirim',
+                      onSubmit: (_) async {},
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Buka'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Buka'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Belum terkirim');
+      await tester.pump();
+
+      await tester.tap(find.byType(FHeaderAction).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Keluar dari editor?'), findsOneWidget);
+      expect(find.text('Buang'), findsOneWidget);
+      expect(find.text('Keluar dan simpan draf'), findsNothing);
+
+      await tester.tap(find.text('Buang'));
+      await tester.pumpAndSettle();
+
+      expect(popped, isNull);
+      expect(find.byType(MarkdownEditorPage), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'hasExternalUnsavedChanges memicu konfirmasi meski teks sama',
+    (tester) async {
+      String? popped = '__unset__';
+
+      await tester.pumpWidget(
+        _host(
+          Builder(
+            builder: (context) => FButton(
+              onPress: () async {
+                popped = await Navigator.of(context).push<String>(
+                  MaterialPageRoute<String>(
+                    builder: (_) => MarkdownEditorPage(
+                      initialMarkdown: 'Awal',
+                      doneLabel: 'Kirim',
+                      hasExternalUnsavedChanges: () => true,
+                      onSubmit: (_) async {},
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Buka'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Buka'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(FHeaderAction).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Keluar dari editor?'), findsOneWidget);
+      expect(find.text('Buang'), findsOneWidget);
+
+      await tester.tap(find.text('Buang'));
+      await tester.pumpAndSettle();
+
+      expect(popped, isNull);
+      expect(find.byType(MarkdownEditorPage), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'showHeading false menyembunyikan tombol heading; trailingTools tampil',
+    (tester) async {
+      final headingLabel = const SambaskuMarkdownStrings().editorHeading;
+
+      await tester.pumpWidget(
+        _host(
+          MarkdownEditorPage(
+            initialMarkdown: 'x',
+            showHeading: false,
+            showTable: false,
+            showCode: false,
+            showHr: false,
+            trailingTools: [
+              FButton.icon(
+                key: const ValueKey('trailing_pin'),
+                variant: .ghost,
+                size: .sm,
+                onPress: () {},
+                child: const Icon(FLucideIcons.mapPin, size: 18),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('trailing_pin')), findsOneWidget);
+      expect(find.bySemanticsLabel(headingLabel), findsNothing);
+    },
+  );
+
   testWidgets(
     'formattingEnabled false quick preview sheet uses plain text',
     (tester) async {

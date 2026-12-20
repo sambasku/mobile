@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
 import '../../core/theme/icon_button_shapes.dart';
+import '../../core/widgets/notification_header_action.dart' show UnreadBadge;
 import 'floating_overlay_icon_button.dart';
 import 'profile_identity_header.dart' show ProfileIdentityHeader;
 
@@ -27,18 +28,20 @@ class ProfileHeroAction {
 /// terbaca. Saat bar solid (t→1) fill jadi 0 lewat `(1 - t) * peak`.
 const double _overlayFillPeak = 0.3;
 
-/// Halaman profil dengan cover full-bleed dan bar aksi melayang di atasnya.
+/// Halaman dengan cover + bar aksi melayang di atasnya.
 ///
-/// Cover tembus ke belakang status bar; tombol (back/edit/notifikasi) mengambang
-/// dengan gaya sama peta eksplorasi (square rounded + elevation), lalu melebur
-/// jadi bar solid berjudul saat cover tergulir habis. Hanya bar yang bergantung
-/// pada posisi scroll - isi halaman ([scrollView]) dikirim sebagai widget utuh
-/// supaya subtree-nya tidak ikut rebuild per frame.
+/// Default ([coverBleedsUnderStatusBar] = true): cover tembus status bar
+/// (profil). Saat false (list [CoverHero] inset): bar di atas bg halaman;
+/// status bar icon ikut tema. Tombol mengambang lalu melebur jadi bar solid
+/// berjudul saat cover tergulir. Hanya bar yang bergantung posisi scroll -
+/// isi ([scrollView]) dikirim utuh supaya tidak rebuild per frame.
 class ProfileHeroShell extends StatefulWidget {
   const ProfileHeroShell({
     super.key,
     required this.scrollView,
     required this.title,
+    this.titleWidget,
+    this.barAccessory,
     this.actions = const [],
     this.headerTrailing,
     this.showBack = false,
@@ -46,18 +49,27 @@ class ProfileHeroShell extends StatefulWidget {
     this.backLabel = '',
     this.coverHeight = 160,
     this.compactActions = false,
+    this.coverBleedsUnderStatusBar = true,
   });
 
   /// Isi halaman (scroll view). Harus mulai dari offset 0 di tepi atas layar.
   final Widget scrollView;
 
-  /// Judul bar saat solid (nama tampilan profil).
+  /// Judul bar saat solid (nama tampilan profil). Diabaikan bila
+  /// [titleWidget] non-null.
   final String title;
+
+  /// Judul kustom selalu tampil (mis. [BrandWordmark] di tab Profil).
+  /// Rata kiri, tanpa fade scroll.
+  final Widget? titleWidget;
+
+  /// Widget di antara judul dan aksi kanan (mis. leveling compact).
+  final Widget? barAccessory;
 
   final List<ProfileHeroAction> actions;
 
   /// Widget kanan pola [FHeader] suffixes (mis. [NotificationHeaderAction]).
-  /// Dibungkus [FHeaderData] + inset kanan 24 supaya sejajar tab Home/Explore.
+  /// Dibungkus [FHeaderData]; inset horizontal sama padding tema FHeader.
   final Widget? headerTrailing;
 
   final bool showBack;
@@ -67,12 +79,16 @@ class ProfileHeroShell extends StatefulWidget {
   final String backLabel;
 
   /// Tinggi cover penuh (lebar / rasio asset). Sama dengan
-  /// [ProfileIdentityHeader.coverHeightOf] varian + lebar layar.
+  /// [ProfileIdentityHeader.coverHeightOf] atau [CoverHero.heightOf].
   final double coverHeight;
 
   /// Kecilkan tombol aksi ke ukuran `FHeaderAction` supaya seragam dengan
   /// halaman ber-`FHeader` biasa. Default `false` (ukuran sentuh 48).
   final bool compactActions;
+
+  /// true = cover full-bleed di bawah status bar (profil). false = cover
+  /// inset di bawah clearance; ikon status bar ikut brightness tema.
+  final bool coverBleedsUnderStatusBar;
 
   /// Tinggi bar di luar status bar.
   static const double barHeight = ProfileIdentityHeader.actionBarHeight;
@@ -115,7 +131,12 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
   }
 
   SystemUiOverlayStyle _overlayStyle(BuildContext context, double t) {
-    // Di atas cover: paksa ikon terang (cover selalu digelapkan scrim atas).
+    if (!widget.coverBleedsUnderStatusBar) {
+      // Bar di atas bg halaman: ikon status bar ikut tema.
+      final darkBg = context.theme.colors.background.computeLuminance() < 0.5;
+      return darkBg ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
+    }
+    // Di atas cover full-bleed: paksa ikon terang.
     final light =
         t < 0.5 || context.theme.colors.background.computeLuminance() < 0.5;
     return light ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
@@ -149,16 +170,15 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
   Widget _buildBar(BuildContext context, double t) {
     final theme = context.theme;
     final topInset = MediaQuery.paddingOf(context).top;
-    // Kanan: 12 + FHeader pad 12 = 24 dari tepi layar (sama Home/Explore).
-    // Vertikal: pad atas 4 / bawah 6 sama FHeader (app.dart) supaya pusat
-    // ikon lonceng sejajar tab Home - dulu bar 52 tanpa pad = lonceng turun.
-    final rightPad = widget.headerTrailing != null ? 24.0 : 12.0;
+    // Kiri/kanan 12 = padding tema FHeader (app.dart), sama tab Home/Explore.
+    // Vertikal: pad atas 4 / bawah 6 sama FHeader supaya pusat ikon sejajar.
+    const horizontalPad = 12.0;
     return Container(
       height: topInset + ProfileHeroShell.barHeight,
       padding: EdgeInsets.only(
         top: topInset + 4,
-        left: 12,
-        right: rightPad,
+        left: horizontalPad,
+        right: horizontalPad,
         bottom: 6,
       ),
       alignment: Alignment.centerLeft,
@@ -166,7 +186,10 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
       // publik), garis di sini menempel di atas chip dan terlihat seperti
       // hairline ganda. Latar opaque sudah cukup memisahkan bar dari isi.
       decoration: BoxDecoration(
-        color: theme.colors.background.withValues(alpha: t),
+        // Inset / FHeader-like: bar selalu solid. Full-bleed: fade saat scroll.
+        color: theme.colors.background.withValues(
+          alpha: widget.coverBleedsUnderStatusBar ? t : 1,
+        ),
       ),
       child: Row(
         children: [
@@ -178,30 +201,15 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
               tooltip: widget.backLabel,
               onPress: widget.onBack ?? () {},
             ),
-          Expanded(
-            // Selalu Opacity (bukan swap shrink): ganti widget di t==0
-            // bikin bar/aksi loncat 1 frame. Semantik off saat cover penuh
-            // (nama sudah di header identitas).
-            child: ExcludeSemantics(
-              excluding: t < 0.05,
-              child: Opacity(
-                opacity: t,
-                child: Text(
-                  widget.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.typography.body.md.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          Expanded(child: _buildTitleSlot(context, theme, t)),
+          if (widget.barAccessory != null && !_expandBarAccessory) ...[
+            const SizedBox(width: 8),
+            widget.barAccessory!,
+          ],
           if (widget.headerTrailing != null) _headerTrailing(context),
           if (widget.actions.isNotEmpty)
             widget.compactActions
-                ? _ActionGroup(t: t, actions: widget.actions)
+                ? _ActionGroup(fill: _overlayFill(t), actions: widget.actions)
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -221,6 +229,61 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
     );
   }
 
+  /// Judul kosong + accessory = accessory isi Expanded (Lv lebih lebar).
+  bool get _expandBarAccessory =>
+      widget.barAccessory != null &&
+      widget.titleWidget == null &&
+      widget.title.trim().isEmpty;
+
+  Widget _buildTitleSlot(BuildContext context, FThemeData theme, double t) {
+    if (_expandBarAccessory) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: widget.barAccessory!,
+      );
+    }
+    if (widget.titleWidget != null) {
+      // Sama FHeader root: BETA di BrandWordmark mewarisi titleTextStyle
+      // (display.xl2). Tanpa ini font BETA beda dari tab Home/Explore.
+      final headerStyle = theme.headerStyles.resolve({
+        FHeaderVariant.root,
+        context.platformVariant,
+      });
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: DefaultTextStyle.merge(
+          overflow: TextOverflow.ellipsis,
+          maxLines: 1,
+          softWrap: false,
+          style: headerStyle.titleTextStyle,
+          textHeightBehavior: const TextHeightBehavior(
+            applyHeightToFirstAscent: false,
+            applyHeightToLastDescent: false,
+          ),
+          child: widget.titleWidget!,
+        ),
+      );
+    }
+    // Selalu Opacity (bukan swap shrink): ganti widget di t==0
+    // bikin bar/aksi loncat 1 frame. Semantik off saat cover penuh
+    // (nama sudah di header identitas).
+    return ExcludeSemantics(
+      excluding: t < 0.05,
+      child: Opacity(
+        opacity: t,
+        child: Text(
+          widget.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: theme.typography.body.md.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
   /// [FHeaderAction] butuh ancestor [FHeaderData] (sama ChatPingAction).
   Widget _headerTrailing(BuildContext context) {
     final style = context.theme.headerStyles.resolve({
@@ -233,6 +296,13 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
     );
   }
 
+  /// Fill overlay tombol: 0 bila cover tidak tembus status bar (bar di atas
+  /// bg halaman = gaya FHeader home). Peak hanya untuk cover full-bleed.
+  double _overlayFill(double t) {
+    if (!widget.coverBleedsUnderStatusBar) return 0;
+    return (1 - t) * _overlayFillPeak;
+  }
+
   Widget _button(
     BuildContext context,
     double t, {
@@ -241,8 +311,12 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
     required VoidCallback onPress,
     int badgeCount = 0,
   }) {
-    final theme = context.theme;
-    final iconSize = widget.compactActions ? 22.0 : 20.0;
+    // Inset cover / FHeader-like: selalu compact (ikon 22, tap ~44) seperti
+    // actionStyle home (app.dart padding 5).
+    final likeHeader =
+        widget.compactActions || !widget.coverBleedsUnderStatusBar;
+    final iconSize = likeHeader ? 22.0 : 20.0;
+    final fill = _overlayFill(t);
     final showBadge = badgeCount > 0;
     final iconChild = SizedBox(
       width: iconSize,
@@ -254,48 +328,33 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
           Icon(icon, size: iconSize),
           if (showBadge)
             Positioned(
-              top: -1,
-              right: -1,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: theme.colors.destructive,
-                  shape: BoxShape.circle,
-                ),
-              ),
+              top: -6,
+              right: -8,
+              child: UnreadBadge(count: badgeCount),
             ),
         ],
       ),
     );
 
-    // IconButton + style shared dengan peta: padding 8, elevation 2,
-    // shadow Material - bukan BoxShadow manual / ukuran 40 tetap.
-    // Peak fill dibatasi supaya cover tembus (pins/wilayah tetap fill: 1).
+    // IconButton + style shared dengan peta saat cover bleed. Saat inset,
+    // fill 0 = tampak FHeaderAction (tanpa kartu melayang).
     return IconButton(
       tooltip: tooltip,
       onPressed: onPress,
-      // compactActions: kecilkan ke ukuran FHeaderAction Forui (44dp =
-      // ikon 22 + padding 11 per sisi) supaya seragam dengan halaman
-      // ber-FHeader biasa. shrinkWrap memotong tap target 48dp Material.
-      visualDensity: widget.compactActions
+      visualDensity: likeHeader
           ? VisualDensity.compact
           : VisualDensity.standard,
-      padding: widget.compactActions
-          ? const EdgeInsets.all(11)
-          : const EdgeInsets.all(8),
-      constraints: widget.compactActions
+      padding: likeHeader ? const EdgeInsets.all(5) : const EdgeInsets.all(8),
+      constraints: likeHeader
           ? const BoxConstraints(minWidth: 44, minHeight: 44)
           : null,
-      style:
-          floatingOverlayIconButtonStyle(
-            context,
-            fill: (1 - t) * _overlayFillPeak,
-          ).copyWith(
-            tapTargetSize: widget.compactActions
-                ? MaterialTapTargetSize.shrinkWrap
-                : MaterialTapTargetSize.padded,
-          ),
+      style: floatingOverlayIconButtonStyle(context, fill: fill).copyWith(
+        tapTargetSize: likeHeader
+            ? MaterialTapTargetSize.shrinkWrap
+            : MaterialTapTargetSize.padded,
+        elevation: WidgetStatePropertyAll(fill > 0 ? 2 * fill : 0),
+        shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
       icon: iconChild,
     );
   }
@@ -306,59 +365,58 @@ class _ProfileHeroShellState extends State<ProfileHeroShell> {
 /// terpisah. Saat bar solid (t = 1) fill memudar, tampak seperti suffixes
 /// `FHeader` biasa.
 class _ActionGroup extends StatelessWidget {
-  const _ActionGroup({required this.t, required this.actions});
+  const _ActionGroup({required this.fill, required this.actions});
 
-  final double t;
+  /// 0 = gaya FHeader (tanpa kartu melayang). >0 = overlay di atas cover.
+  final double fill;
   final List<ProfileHeroAction> actions;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final fill = (1 - t) * _overlayFillPeak;
-    return Material(
-      // Latar grup: gaya tombol back (square rounded + radius 10 + fill
-      // memudar saat bar solid) - sekali untuk semua aksi.
-      color: theme.colors.background.withValues(alpha: fill),
-      elevation: 2 * fill,
-      shadowColor: Colors.black26,
-      borderRadius: BorderRadius.circular(kIconButtonOverlayRadius),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final action in actions)
-            IconButton(
-              tooltip: action.tooltip,
-              onPressed: action.onPress,
-              visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.all(8),
-              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-              style: const ButtonStyle(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              icon: action.badgeCount > 0
-                  ? Stack(
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final action in actions)
+          IconButton(
+            tooltip: action.tooltip,
+            onPressed: action.onPress,
+            visualDensity: VisualDensity.compact,
+            // Padding 5 = FHeaderAction home (app.dart).
+            padding: const EdgeInsets.all(5),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            style: const ButtonStyle(
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: action.badgeCount > 0
+                ? SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: Stack(
                       clipBehavior: Clip.none,
                       alignment: Alignment.center,
                       children: [
                         Icon(action.icon, size: 22),
                         Positioned(
-                          top: 0,
-                          right: 0,
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: theme.colors.destructive,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
+                          top: -6,
+                          right: -8,
+                          child: UnreadBadge(count: action.badgeCount),
                         ),
                       ],
-                    )
-                  : Icon(action.icon, size: 22),
-            ),
-        ],
-      ),
+                    ),
+                  )
+                : Icon(action.icon, size: 22),
+          ),
+      ],
+    );
+    if (fill <= 0) return row;
+    return Material(
+      // Latar grup: square rounded + fill memudar saat bar solid.
+      color: theme.colors.background.withValues(alpha: fill),
+      elevation: 2 * fill,
+      shadowColor: Colors.black26,
+      borderRadius: BorderRadius.circular(kIconButtonOverlayRadius),
+      child: row,
     );
   }
 }

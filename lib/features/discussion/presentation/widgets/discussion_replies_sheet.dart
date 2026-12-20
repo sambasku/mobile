@@ -178,6 +178,7 @@ class _DiscussionRepliesSheetState extends ConsumerState<DiscussionRepliesSheet>
 
   Widget _buildReplyMentionSuggest(BuildContext context) {
     return MentionSuggestOverlay(
+      controller: _replyCtrl,
       onSelect: (username) {
         insertIntoComposer(_replyCtrl, username);
       },

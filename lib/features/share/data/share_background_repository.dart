@@ -14,6 +14,31 @@ class ShareBackgroundRepository {
         .catchError((_) => Response<void>(requestOptions: RequestOptions()));
   }
 
+  /// Bagikan kartu ke linimasa dengan PNG hasil render.
+  Future<void> shareCardToFeed({
+    required String wordId,
+    required String filePath,
+    String? caption,
+  }) async {
+    final trimmedCaption = caption?.trim();
+    final form = FormData.fromMap({
+      'file': await MultipartFile.fromFile(
+        filePath,
+        filename: 'word-card.png',
+      ),
+      if (trimmedCaption != null && trimmedCaption.isNotEmpty)
+        'caption': trimmedCaption,
+    });
+    await _dio.post<Map<String, dynamic>>(
+      '/api/v1/words/${Uri.encodeComponent(wordId)}/card-shares/feed',
+      data: form,
+      options: Options(
+        contentType: Headers.multipartFormDataContentType,
+        headers: {Headers.contentTypeHeader: null},
+      ),
+    );
+  }
+
   /// Unsplash API Guidelines: catat download saat user memilih foto.
   /// Fire-and-forget: gagal tidak mengganggu user.
   void trackUnsplashDownload(String id) {

@@ -12,7 +12,6 @@ import '../../../../shared/utils/public_account_name.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
 import '../../../../shared/widgets/content_related_section.dart';
 import '../../../../shared/widgets/contributor_appreciation.dart';
-import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/sambasku_markdown.dart';
 import '../../data/encyclopedia_providers.dart';
 import '../../domain/encyclopedia.entity.dart';
@@ -157,23 +156,22 @@ class _EncyclopediaArticleDetailPageState
     final bookmarked = _bookmarked ?? false;
     final coverUrl = article.coverUrl?.trim();
     final hasCover = coverUrl != null && coverUrl.isNotEmpty;
-    final width = MediaQuery.sizeOf(context).width;
-    final coverHeight = hasCover ? width / encyclopediaHeroAspect : 0.0;
+    final muted = theme.colors.mutedForeground;
+    // Ikon tile = ukuran FHeaderAction home (22) supaya seragam.
+    const tileIconSize = 22.0;
 
     final bodyColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ArticleTopMeta(article: article, l10n: l10n),
-        if (!hasCover) ...[
-          Text(
-            article.title,
-            style: theme.typography.display.lg.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
+        // Judul + excerpt + meta di bawah cover (bukan overlay foto).
+        Text(
+          article.title,
+          style: theme.typography.display.lg.copyWith(
+            fontWeight: FontWeight.w800,
           ),
+        ),
+        if (article.excerpt.isNotEmpty) ...[
           const Gap(12),
-        ],
-        if (!hasCover && article.excerpt.isNotEmpty) ...[
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
@@ -188,16 +186,50 @@ class _EncyclopediaArticleDetailPageState
               ),
             ),
           ),
-          const Gap(16),
         ],
+        const Gap(12),
+        _ArticleTopMeta(article: article, l10n: l10n),
         FTileGroup(
           label: Text(l10n.encyclopediaDetailActions),
           children: [
             FTile(
-              prefix: const Icon(FLucideIcons.pencil, size: 18),
+              prefix: const Icon(FLucideIcons.pencil, size: tileIconSize),
               title: Text(l10n.encyclopediaProposeEdit),
-              suffix: const Icon(FLucideIcons.chevronRight, size: 16),
+              suffix: Icon(
+                FLucideIcons.chevronRight,
+                size: 16,
+                color: muted,
+              ),
               onPress: () => unawaited(_openSuggestEdit(article)),
+            ),
+            FTile(
+              prefix: const Icon(FLucideIcons.history, size: tileIconSize),
+              title: Text(l10n.historyTitle),
+              suffix: Icon(
+                FLucideIcons.chevronRight,
+                size: 16,
+                color: muted,
+              ),
+              onPress: () =>
+                  context.push(EncyclopediaRouter.historyPath(article.slug)),
+            ),
+            FTile(
+              prefix: Icon(
+                _busyBookmark
+                    ? FLucideIcons.loaderCircle
+                    : bookmarked
+                    ? FLucideIcons.bookmarkCheck
+                    : FLucideIcons.bookmark,
+                size: tileIconSize,
+              ),
+              title: Text(
+                bookmarked
+                    ? l10n.encyclopediaBookmarkTileRemove
+                    : l10n.encyclopediaBookmarkTileAdd,
+              ),
+              onPress: _busyBookmark
+                  ? null
+                  : () => unawaited(_toggleBookmark(article)),
             ),
           ],
         ),
@@ -229,64 +261,43 @@ class _EncyclopediaArticleDetailPageState
       ],
     );
 
-    final bookmarkIcon = _busyBookmark
-        ? FLucideIcons.loaderCircle
-        : bookmarked
-            ? FLucideIcons.bookmarkCheck
-            : FLucideIcons.bookmark;
-
     return FScaffold(
       childPad: false,
-      footer: EntityCommentEntryBar(target: EntityCommentTarget.article, entityId: article.id),
-      child: ProfileHeroShell(
-        showBack: true,
-        onBack: () => encyclopediaPopOrGoExplore(context),
-        backLabel: l10n.commonBack,
-        title: article.title,
-        coverHeight: coverHeight,
-        actions: [
-          ProfileHeroAction(
-            icon: FLucideIcons.history,
-            tooltip: l10n.historyTitle,
-            onPress: () =>
-                context.push(EncyclopediaRouter.historyPath(article.slug)),
-          ),
-          ProfileHeroAction(
-            icon: bookmarkIcon,
-            tooltip: l10n.encyclopediaBookmarkToggleSemantics,
-            onPress: _busyBookmark
-                ? () {}
-                : () => unawaited(_toggleBookmark(article)),
+      header: FHeader.nested(
+        title: Text(
+          article.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        prefixes: [
+          FHeaderAction.back(
+            onPress: () => encyclopediaPopOrGoExplore(context),
           ),
         ],
-        scrollView: ScrollWithBackToTop(
+      ),
+      footer: EntityCommentEntryBar(
+        target: EntityCommentTarget.article,
+        entityId: article.id,
+      ),
+      child: ScrollWithBackToTop(
+        controller: _scroll,
+        bottom: _kBackToTopAboveFooter,
+        child: CustomScrollView(
           controller: _scroll,
-          bottom: _kBackToTopAboveFooter,
-          child: CustomScrollView(
-            controller: _scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              if (hasCover)
-                SliverToBoxAdapter(
-                  child: EncyclopediaArticleHero(
-                    coverUrl: coverUrl,
-                    coverOri: article.coverOri,
-                    title: article.title,
-                    excerpt: article.excerpt,
-                  ),
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            if (hasCover)
+              SliverToBoxAdapter(
+                child: EncyclopediaArticleHero(
+                  coverUrl: coverUrl,
+                  coverOri: article.coverOri,
                 ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  12,
-                  hasCover ? 12 : MediaQuery.paddingOf(context).top +
-                      ProfileHeroShell.barHeight + 8,
-                  12,
-                  24,
-                ),
-                sliver: SliverToBoxAdapter(child: bodyColumn),
               ),
-            ],
-          ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(12, hasCover ? 12 : 8, 12, 24),
+              sliver: SliverToBoxAdapter(child: bodyColumn),
+            ),
+          ],
         ),
       ),
     );
@@ -308,8 +319,7 @@ class _ArticleTopMeta extends StatelessWidget {
     ];
     final categoryName = article.category.name.trim();
     final showBadges = categoryName.isNotEmpty || tags.isNotEmpty;
-    final showContributor =
-        isLinkablePublicUsername(article.author.username);
+    final showContributor = isLinkablePublicUsername(article.author.username);
 
     if (!showContributor && !showBadges) return const SizedBox.shrink();
 
@@ -338,10 +348,7 @@ class _ArticleTopMeta extends StatelessWidget {
                   child: Text(categoryName),
                 ),
               for (final tag in tags)
-                FBadge(
-                  variant: FBadgeVariant.outline,
-                  child: Text(tag),
-                ),
+                FBadge(variant: FBadgeVariant.outline, child: Text(tag)),
             ],
           ),
         ],

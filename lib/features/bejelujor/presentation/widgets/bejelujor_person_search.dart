@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
-import '../../../../shared/widgets/tile_group_list.dart';
+import '../../../../shared/widgets/simple_list.dart';
 import '../../domain/bejelujor_models.dart';
 import 'bejelujor_person_list_compact.dart';
 import 'bejelujor_person_tile.dart';
@@ -46,16 +46,13 @@ class BejelujorPersonSearchField extends HookWidget {
       hint: hint,
       textInputAction: TextInputAction.search,
       clearable: (value) => value.text.isNotEmpty,
-      prefixBuilder: (context, style, variants) {
-        return Padding(
-          padding: const EdgeInsets.only(left: 2),
-          child: Icon(
-            FLucideIcons.search,
-            size: 16,
-            color: context.theme.colors.mutedForeground,
+      prefixBuilder: (context, style, variants) =>
+          FTextField.prefixIconBuilder(
+            context,
+            style,
+            variants,
+            const Icon(FLucideIcons.search),
           ),
-        );
-      },
     );
   }
 }
@@ -150,15 +147,14 @@ class _BejelujorPersonSearchSheet extends HookWidget {
                         ),
                       ),
                     )
-                  : TileGroupList<BejelujorPerson>(
+                  : SimpleList<BejelujorPerson>(
                       items: filtered,
                       hasMore: false,
                       onLoadMore: () async {},
-                      tileBuilder: (context, person) => BejelujorPersonTile(
+                      builder: (context, person) => BejelujorPersonListRow(
                         graph: graph,
                         person: person,
-                        style: BejelujorPersonListCompact.searchTileStyleDelta(),
-                        onPress: () => onPersonChosen(person),
+                        onTap: () => onPersonChosen(person),
                       ),
                     ),
             ),
