@@ -2,6 +2,7 @@
 ///
 /// Daftar lisensi About hanya menampilkan paket ini, bukan transitive /
 /// engine Flutter. Perbarui saat menambah/menghapus dependency langsung.
+/// Font lokal ikut di sini, lisensinya didaftarkan `AppFonts`.
 const Set<String> kDirectOssPackages = {
   'app_links',
   'awesome_notifications',
@@ -35,7 +36,6 @@ const Set<String> kDirectOssPackages = {
   'gal',
   'gap',
   'go_router',
-  'google_fonts',
   'google_sign_in',
   'hive_ce',
   'hive_ce_flutter',
@@ -67,4 +67,14 @@ const Set<String> kDirectOssPackages = {
   'url_launcher',
   'video_player',
   'webview_flutter',
+  // Font lokal (assets/fonts/).
+  'Charis SIL',
+  'DM Sans',
+  'Fraunces',
+  'Inter',
+  'Orbitron',
+  'Outfit',
+  'Playfair Display',
+  'Plus Jakarta Sans',
+  'Source Sans 3',
 };

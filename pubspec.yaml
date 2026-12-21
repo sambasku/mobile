@@ -58,7 +58,6 @@ dependencies:
   awesome_notifications: ^1.0.0
   flutter_udid: ^4.1.6
   share_plus: ^13.3.0
-  google_fonts: ^9.0.0
   gal: ^3.0.1
   video_player: ^2.10.0
   google_sign_in: ^7.2.0
@@ -187,6 +186,16 @@ flutter:
     - assets/emoji/
     # Sample logo PNG transparan untuk DevTool splash sponsor.
     - assets/dev/splash_sponsors/
+    # Lisensi font untuk halaman lisensi About.
+    - assets/fonts/CharisSIL/OFL.txt
+    - assets/fonts/Inter/OFL.txt
+    - assets/fonts/Orbitron/OFL.txt
+    - assets/fonts/PlayfairDisplay/OFL.txt
+    - assets/fonts/Fraunces/OFL.txt
+    - assets/fonts/Outfit/OFL.txt
+    - assets/fonts/PlusJakartaSans/OFL.txt
+    - assets/fonts/SourceSans3/OFL.txt
+    - assets/fonts/DMSans/OFL.txt
   # Font teks stiker (SIL OFL, lisensi di assets/fonts/OFL.txt).
   # Noto Sans: PDF Bejelujor (SIL OFL, assets/fonts/NotoSans-OFL.txt).
   fonts:
@@ -198,3 +207,46 @@ flutter:
         - asset: assets/fonts/NotoSans-Regular.ttf
         - asset: assets/fonts/NotoSans-Bold.ttf
           weight: 700
+    # Font tampilan (SIL OFL, lisensi di assets/fonts/<Family>/OFL.txt).
+    # Hanya bobot yang dipakai. Lihat lib/core/theme/app_fonts.dart.
+    - family: CharisSIL
+      fonts:
+        - asset: assets/fonts/CharisSIL/CharisSIL-Regular.ttf
+        - asset: assets/fonts/CharisSIL/CharisSIL-Italic.ttf
+          style: italic
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter/Inter-Regular.ttf
+        - asset: assets/fonts/Inter/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter/Inter-Bold.ttf
+          weight: 700
+    - family: Orbitron
+      fonts:
+        - asset: assets/fonts/Orbitron/Orbitron-Regular.ttf
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-Bold.ttf
+          weight: 700
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces/Fraunces-Bold.ttf
+          weight: 700
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit/Outfit-Bold.ttf
+          weight: 700
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans/PlusJakartaSans-Medium.ttf
+          weight: 500
+    - family: SourceSans3
+      fonts:
+        - asset: assets/fonts/SourceSans3/SourceSans3-Medium.ttf
+          weight: 500
+    - family: DMSans
+      fonts:
+        - asset: assets/fonts/DMSans/DMSans-Medium.ttf
+          weight: 500

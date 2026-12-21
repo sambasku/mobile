@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -19,6 +18,7 @@ import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/services/in_app_review_service.dart';
+import '../../../../core/theme/app_fonts.dart';
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../shared/utils/info_bottom_sheet.dart';
 import '../../../activity/data/activity_feed_repository.dart' show FeedCategory;
@@ -968,7 +968,7 @@ class _ContributePageState extends ConsumerState<ContributePage>
                 contentTextStyle: .delta([
                   .all(
                     .delta(
-                      fontFamily: GoogleFonts.charisSil().fontFamily,
+                      fontFamily: AppFonts.charisSilFamily,
                       fontSize: theme.typography.body.md.fontSize,
                       height: 1.3,
                     ),

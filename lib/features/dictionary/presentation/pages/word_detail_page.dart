@@ -6,11 +6,11 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/theme/app_fonts.dart';
 import '../../../../core/utils/ulid.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../review/domain/entities/review_contribution.dart';
@@ -2227,7 +2227,7 @@ class _DetailSkeleton extends StatelessWidget {
                               const Gap(4),
                               Text(
                                 '/ma.kan/',
-                                style: GoogleFonts.charisSil(
+                                style: AppFonts.charisSil(
                                   fontSize: theme.typography.body.sm.fontSize,
                                   fontWeight: FontWeight.w400,
                                   fontStyle: FontStyle.italic,

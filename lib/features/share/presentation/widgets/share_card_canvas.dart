@@ -2,8 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_fonts.dart';
 import '../../domain/share_models.dart';
 import 'share_layout_edit_layer.dart';
 import 'share_video_layer.dart';
@@ -196,19 +196,19 @@ TextStyle _lemmaStyle({
   required Color color,
 }) {
   final base = switch (pair) {
-    ShareFontPair.classic => GoogleFonts.fraunces(
+    ShareFontPair.classic => AppFonts.fraunces(
       fontSize: size,
       fontWeight: FontWeight.w700,
       height: 1.05,
       letterSpacing: -0.5,
     ),
-    ShareFontPair.editorial => GoogleFonts.playfairDisplay(
+    ShareFontPair.editorial => AppFonts.playfairDisplay(
       fontSize: size,
       fontWeight: FontWeight.w700,
       height: 1.05,
       letterSpacing: -0.3,
     ),
-    ShareFontPair.modern => GoogleFonts.outfit(
+    ShareFontPair.modern => AppFonts.outfit(
       fontSize: size,
       fontWeight: FontWeight.w700,
       height: 1.05,
@@ -224,17 +224,17 @@ TextStyle _bodyStyle({
   required Color color,
 }) {
   final base = switch (pair) {
-    ShareFontPair.classic => GoogleFonts.plusJakartaSans(
+    ShareFontPair.classic => AppFonts.plusJakartaSans(
       fontSize: size,
       fontWeight: FontWeight.w500,
       height: 1.35,
     ),
-    ShareFontPair.editorial => GoogleFonts.sourceSans3(
+    ShareFontPair.editorial => AppFonts.sourceSans3(
       fontSize: size,
       fontWeight: FontWeight.w500,
       height: 1.35,
     ),
-    ShareFontPair.modern => GoogleFonts.dmSans(
+    ShareFontPair.modern => AppFonts.dmSans(
       fontSize: size,
       fontWeight: FontWeight.w500,
       height: 1.35,

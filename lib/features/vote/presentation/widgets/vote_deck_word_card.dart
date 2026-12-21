@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/gestures/swipe_exempt.dart';
+import '../../../../core/theme/app_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../dictionary/presentation/utils/pronunciation_format.dart';
 import '../../domain/entities/vote_deck_item.dart';
@@ -181,7 +181,7 @@ class VoteDeckMeaningFace extends StatelessWidget {
             Text(
               ipa,
               textAlign: TextAlign.center,
-              style: GoogleFonts.charisSil(
+              style: AppFonts.charisSil(
                 fontSize: theme.typography.body.sm.fontSize,
                 fontWeight: FontWeight.w400,
                 fontStyle: FontStyle.italic,
