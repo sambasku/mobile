@@ -186,18 +186,59 @@ void main() {
       find.byKey(const ValueKey('https://example.com/photo-a.jpg')),
       findsWidgets,
     );
+    final photoPager = find.byKey(
+      const ValueKey<String>('jinye-photo-pager:jinye-multi-photo'),
+    );
+    expect(photoPager, findsOneWidget);
 
-    final center = tester.getCenter(find.byType(PageView));
-    final finger = await tester.startGesture(center);
-    await finger.moveBy(const Offset(-72, 4));
-    await finger.up();
+    final pagerBox = tester.getRect(photoPager);
+    await tester.tapAt(
+      Offset(pagerBox.right - 20, pagerBox.center.dy),
+    );
     await tester.pumpAndSettle();
 
     expect(
       find.byKey(const ValueKey('https://example.com/photo-b.jpg')),
       findsWidgets,
     );
-    expect(find.byType(PageView), findsOneWidget);
+    expect(find.byType(PageView), findsNWidgets(2));
+  });
+
+  testWidgets('dua posting teks: tap kanan pindah ke index berikutnya', (
+    tester,
+  ) async {
+    const idA = 'jinye-tap-a';
+    const idB = 'jinye-tap-b';
+    final entries = const [
+      JinyeCircleViewerEntry(
+        userId: _ownerId,
+        displayName: 'Owner',
+        avatarUrl: null,
+        jinyeId: idA,
+        username: 'owner',
+      ),
+      JinyeCircleViewerEntry(
+        userId: _ownerId,
+        displayName: 'Owner',
+        avatarUrl: null,
+        jinyeId: idB,
+        username: 'owner',
+      ),
+    ];
+    await _pumpViewer(
+      tester,
+      entries: entries,
+      detailsById: {
+        idA: _textJinye(id: idA, body: 'Posting A'),
+        idB: _textJinye(id: idB, body: 'Posting B'),
+      },
+    );
+    final box = tester.getRect(find.byType(PageView).first);
+    await tester.tapAt(
+      Offset(box.center.dx + box.width * 0.35, box.top + box.height * 0.4),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Posting B'), findsOneWidget);
   });
 
   testWidgets('geser diagonal dominan horizontal tidak lock pull vertikal', (
@@ -217,7 +258,10 @@ void main() {
       ],
       detailsById: {id: _multiPhotoJinye(id)},
     );
-    final center = tester.getCenter(find.byType(PageView));
+    final photoPager = find.byKey(
+      const ValueKey<String>('jinye-photo-pager:jinye-pull-test'),
+    );
+    final center = tester.getCenter(photoPager);
     final finger = await tester.startGesture(center);
     await finger.moveBy(const Offset(-80, 6));
     await tester.pump();
