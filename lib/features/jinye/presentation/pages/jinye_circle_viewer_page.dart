@@ -141,6 +141,12 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
   /// Pointer di layar viewer (pinch dua jari = jangan dismiss).
   int _activePhotoPointers = 0;
 
+  /// Akumulasi geser (axis-lock vs pull-down / PageView).
+  double _photoAccumDx = 0;
+  double _photoAccumDy = 0;
+  static const _photoAxisSlop = 12.0;
+  static const _photoSwipeCommit = 44.0;
+
   /// Tarik horizontal melewati Jinye terakhir (ValueNotifier = tanpa
   /// setState full-tree → animasi tidak patah-patah).
   late final ValueNotifier<double> _endSwipePullN;
@@ -151,6 +157,46 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
 
   bool get _photoGesturesBlocked =>
       _photoPinchZoomed || _photoGestureLocked || _activePhotoPointers >= 2;
+
+  void _resetPhotoSwipeAccum() {
+    _photoAccumDx = 0;
+    _photoAccumDy = 0;
+  }
+
+  /// Multi-foto di tengah: hanya geser antar foto; PageView di tepi frame.
+  bool _outerPageScrollLockedForPhotos() {
+    final frames = _jinyeFrameCount(_detailFor(_index));
+    if (frames <= 1) return false;
+    return _imageIndex > 0 && _imageIndex < frames - 1;
+  }
+
+  void _finishHorizPhotoNav() {
+    if (_photoGesturesBlocked || _commentFocus.hasFocus) {
+      _resetPhotoSwipeAccum();
+      return;
+    }
+    final frames = _jinyeFrameCount(_detailFor(_index));
+    if (frames <= 1) {
+      _resetPhotoSwipeAccum();
+      return;
+    }
+    final ax = _photoAccumDx.abs();
+    final ay = _photoAccumDy.abs();
+    if (ax < _photoAxisSlop || ax <= ay) {
+      _resetPhotoSwipeAccum();
+      return;
+    }
+    if (_photoAccumDx < -_photoSwipeCommit) {
+      if (_imageIndex < frames - 1) {
+        setState(() => _imageIndex++);
+      }
+    } else if (_photoAccumDx > _photoSwipeCommit) {
+      if (_imageIndex > 0) {
+        setState(() => _imageIndex--);
+      }
+    }
+    _resetPhotoSwipeAccum();
+  }
 
   bool _atLastStoryBoundary(JinyeItem? detail) {
     if (_entries.isEmpty || _index < _entries.length - 1) return false;
@@ -308,6 +354,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
   }
 
   void _onPhotoPointerDown() {
+    _resetPhotoSwipeAccum();
     _activePhotoPointers++;
     if (_activePhotoPointers >= 2) {
       _pullDismiss.clearSlop();
@@ -325,7 +372,21 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
       _photoGestureLocked = false;
     }
     setState(() {});
-    if (willBeEmpty) _finishPullGesture();
+    if (willBeEmpty) {
+      _finishHorizPhotoNav();
+      _finishPullGesture();
+    }
+  }
+
+  void _onPhotoPointerMove(double dx, double dy) {
+    _photoAccumDx += dx;
+    _photoAccumDy += dy;
+    final ax = _photoAccumDx.abs();
+    final ay = _photoAccumDy.abs();
+    if (ax < _photoAxisSlop && ay < _photoAxisSlop) return;
+    if (ay > ax) {
+      _onPhotoPullDelta(dy);
+    }
   }
 
   /// Dismiss lewat Listener (bukan VerticalDrag) supaya pinch cepat tidak kalah arena.
@@ -728,7 +789,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
               )) {
                 return;
               }
-              _onPhotoPullDelta(event.delta.dy);
+              _onPhotoPointerMove(event.delta.dx, event.delta.dy);
             },
             child: Stack(
               fit: StackFit.expand,
@@ -805,7 +866,8 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                             builder: (context, _) {
                               final lockScroll = _pullDy > 0 ||
                                   _photoGesturesBlocked ||
-                                  _commentFocus.hasFocus;
+                                  _commentFocus.hasFocus ||
+                                  _outerPageScrollLockedForPhotos();
                               return PageView.builder(
                                 controller: _pageController,
                                 itemCount: _entries.length,
@@ -818,6 +880,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                                 itemBuilder: (context, pageIndex) {
                                   final pageEntry = _entries[pageIndex];
                                   return _JinyeCirclePageBody(
+                                    key: ValueKey(pageEntry.jinyeId),
                                     jinyeId: pageEntry.jinyeId,
                                     isAuth: isAuth,
                                     topPad: topPad,
@@ -1015,6 +1078,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
 
 class _JinyeCirclePageBody extends ConsumerWidget {
   const _JinyeCirclePageBody({
+    super.key,
     required this.jinyeId,
     required this.isAuth,
     required this.topPad,
