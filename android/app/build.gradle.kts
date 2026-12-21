@@ -38,7 +38,6 @@ android {
         // di flavorizr.gradle.kts.
         manifestPlaceholders["deepLinkHost"] = "sambasku-web-staging.ibnuul.workers.dev"
         manifestPlaceholders["oauthDeepLinkScheme"] = "sambasku-staging"
-        manifestPlaceholders["appAuthRedirectScheme"] = "com.iamutaki.sambasku.staging"
     }
 
     if (keystorePropertiesFile.exists()) {
