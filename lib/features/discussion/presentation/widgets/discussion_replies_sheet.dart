@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/entity_comments/comments_sheet_scroll.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../../../../shared/report/content_report_api.dart';
 import '../../../../shared/report/content_report_sheet.dart';
@@ -571,16 +572,70 @@ class _DiscussionRepliesSheetState extends ConsumerState<DiscussionRepliesSheet>
     );
   }
 
-  Widget _repliesBodyScroll({required Widget child}) {
-    return SingleChildScrollView(
-      controller: widget.scrollController,
-      physics: widget.scrollController == null
-          ? null
-          : const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
+  List<Widget> _replyListSlivers({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required AsyncValue<DiscussionDetailState> async,
+    required List<DiscussionReply> replies,
+    required bool canReply,
+    required bool isAuth,
+    required dynamic auth,
+  }) {
+    final theme = context.theme;
+    return async.when(
+      loading: () => [
+        const SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(child: FCircularProgress()),
+        ),
+      ],
+      error: (_, _) => [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(child: Text(l10n.discussionDetailLoadFailed)),
+        ),
+      ],
+      data: (state) {
+        final item = state.item;
+        if (replies.isEmpty) {
+          return [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              sliver: SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text(
+                    l10n.discussionRepliesEmpty,
+                    textAlign: TextAlign.center,
+                    style: theme.typography.body.sm.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                ),
+              ),
             ),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: child,
+          ];
+        }
+        _syncSeenReplies(replies);
+        return [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) => _replyRow(
+                  context,
+                  item: item,
+                  reply: replies[index],
+                  auth: auth,
+                  isAuth: isAuth,
+                  canReply: canReply,
+                ),
+                childCount: replies.length,
+              ),
+            ),
+          ),
+        ];
+      },
     );
   }
 
@@ -595,60 +650,33 @@ class _DiscussionRepliesSheetState extends ConsumerState<DiscussionRepliesSheet>
     final item = data?.item;
     final replies = item?.orderedReplies ?? const <DiscussionReply>[];
     final canReply = item?.isPublished ?? false;
+    final headerTitle = '${l10n.discussionRepliesLabel} (${replies.length})';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CommentsSheetHeader(
-          title: '${l10n.discussionRepliesLabel} (${replies.length})',
-        ),
         Expanded(
-          child: async.when(
-            loading: () => _repliesBodyScroll(
-              child: const SizedBox(
-                height: 240,
-                child: Center(child: FCircularProgress()),
-              ),
-            ),
-            error: (_, _) => _repliesBodyScroll(
-              child: SizedBox(
-                height: 240,
-                child: Center(child: Text(l10n.discussionDetailLoadFailed)),
-              ),
-            ),
-            data: (state) {
-              if (replies.isEmpty) {
-                return _repliesBodyScroll(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Text(
-                      l10n.discussionRepliesEmpty,
-                      textAlign: TextAlign.center,
-                      style: theme.typography.body.sm.copyWith(
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                  ),
-                );
-              }
-              _syncSeenReplies(replies);
-              return _repliesBodyScroll(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final reply in replies)
-                      _replyRow(
-                        context,
-                        item: state.item,
-                        reply: reply,
-                        auth: auth,
-                        isAuth: isAuth,
-                        canReply: canReply,
-                      ),
-                  ],
+          child: CustomScrollView(
+            controller: widget.scrollController,
+            physics: commentsSheetScrollPhysicsFor(widget.scrollController),
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: CommentsSheetPinnedHeaderDelegate(
+                  title: headerTitle,
+                  backgroundColor: theme.colors.background,
                 ),
-              );
-            },
+              ),
+              ..._replyListSlivers(
+                context: context,
+                l10n: l10n,
+                async: async,
+                replies: replies,
+                canReply: canReply,
+                isAuth: isAuth,
+                auth: auth,
+              ),
+            ],
           ),
         ),
         if (canReply)

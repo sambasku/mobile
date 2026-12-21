@@ -15,6 +15,7 @@ import '../../domain/statistic_ast.dart';
 import '../providers/regions_providers.dart';
 import '../providers/statistics_providers.dart';
 import '../widgets/region_open_url_sheet.dart';
+import '../widgets/region_statistic_enum_filter_drawer.dart';
 import '../widgets/region_statistic_url_snippet.dart';
 import '../widgets/region_statistic_bar_chart.dart';
 import '../widgets/region_statistic_bar_vertical_chart.dart';
@@ -23,6 +24,7 @@ import '../widgets/region_statistic_line_chart.dart';
 import '../widgets/region_statistic_pie_chart.dart';
 import '../widgets/region_statistic_list_table.dart';
 import '../widgets/region_statistic_table_chart.dart';
+import '../widgets/statistic_category_badge.dart';
 import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 
 /// Halaman detail satu master statistik (kecamatan/desa/kabupaten).
@@ -93,7 +95,41 @@ class _RegionStatisticDetailPageState
       _compareRegions.clear();
       _loggedChart = false;
       _viewChartType = null;
+      ref.read(statisticDetailFiltersProvider(widget.statSlug).notifier).clear();
     }
+  }
+
+  Map<String, String> get _consumerFilters =>
+      ref.watch(statisticDetailFiltersProvider(widget.statSlug));
+
+  void _applyConsumerFilters(Map<String, String> filters) {
+    ref
+        .read(statisticDetailFiltersProvider(widget.statSlug).notifier)
+        .replace(filters);
+  }
+
+  bool _supportsDrawerFilter(StatisticDetailEnabled detail) {
+    final kind = effectiveStatisticOutputKind(
+      outputKind: detail.outputKind,
+      ast: detail.ast,
+    );
+    return switch (kind) {
+      'text' || 'url' || 'image' || 'markdown' => false,
+      _ => parseStatisticDrawerFilters(detail.ast).isNotEmpty,
+    };
+  }
+
+  void _openFilterDrawer(StatisticDetailEnabled detail) {
+    unawaited(
+      showStatisticFilterDrawer(
+        context,
+        statisticSlug: detail.slug,
+        specs: parseStatisticDrawerFilters(detail.ast),
+        activeFilters: Map.unmodifiable(_consumerFilters),
+        filterOptions: detail.filterOptions,
+        onApply: _applyConsumerFilters,
+      ),
+    );
   }
 
   String _activeChartType(String master) {
@@ -146,6 +182,10 @@ class _RegionStatisticDetailPageState
           originUrl: detail.originUrl,
           datasetTitle: detail.metadataTitle,
         ),
+        if (detail.category != null) ...[
+          const Gap(8),
+          StatisticCategoryBadge(category: detail.category!),
+        ],
         const Gap(12),
         ...children,
       ],
@@ -458,6 +498,8 @@ class _RegionStatisticDetailPageState
           .firstOrNull;
     }
     final detailAsync = ref.watch(statisticDetailProvider(_detailScope));
+    final detailForHeader =
+        detailAsync.hasValue ? detailAsync.value : null;
 
     final headerTitle = region != null
         ? region.name
@@ -471,11 +513,21 @@ class _RegionStatisticDetailPageState
         prefixes: [
           FHeaderAction.back(onPress: () => context.pop()),
         ],
+        suffixes: [
+          if (detailForHeader is StatisticDetailEnabled &&
+              _supportsDrawerFilter(detailForHeader))
+            FHeaderAction(
+              icon: const Icon(FLucideIcons.slidersHorizontal),
+              onPress: () => _openFilterDrawer(detailForHeader),
+              semanticsLabel: l10n.regionStatisticFilterDrawerSemantics,
+            ),
+        ],
       ),
       childPad: false,
       child: RefreshIndicator(
         onRefresh: _refreshDetail,
         child: detailAsync.when(
+        skipLoadingOnReload: true,
         loading: () => ListView(
           physics: _refreshScrollPhysics,
           children: const [

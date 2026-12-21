@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../entities/lemma_search_match_mode.dart';
 import '../entities/word_enrichment_filters.dart';
 import '../entities/word_summary.dart';
 import '../failures/dictionary_failure.dart';
@@ -19,6 +20,7 @@ class SearchWordsUseCase {
       limit: params.limit,
       cursor: params.cursor,
       searchIn: params.searchIn,
+      qMatch: params.qMatch,
       recordMiss: params.recordMiss,
       filters: params.filters,
       cancelToken: params.cancelToken,
@@ -32,6 +34,7 @@ class SearchWordsParams {
     this.limit = 20,
     this.cursor,
     this.searchIn = 'lemma',
+    this.qMatch = LemmaSearchMatchMode.contains,
     this.recordMiss = true,
     this.filters = WordEnrichmentFilters.empty,
     this.cancelToken,
@@ -41,6 +44,7 @@ class SearchWordsParams {
   final int limit;
   final String? cursor;
   final String searchIn;
+  final LemmaSearchMatchMode qMatch;
 
   /// false = explore/typeahead; true = Enter / Cari / blur idle.
   final bool recordMiss;

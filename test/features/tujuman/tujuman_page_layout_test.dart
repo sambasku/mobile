@@ -1,0 +1,81 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:forui/forui.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
+import 'package:sambasku_mobile/features/tujuman/data/tujuman_streak_prefs.dart';
+import 'package:sambasku_mobile/features/tujuman/domain/tujuman_models.dart';
+import 'package:sambasku_mobile/features/tujuman/presentation/pages/tujuman_page.dart';
+import 'package:sambasku_mobile/features/tujuman/presentation/providers/tujuman_session_provider.dart';
+import 'package:sambasku_mobile/l10n/app_localizations_id.dart';
+
+import '../../helpers/l10n_delegates.dart';
+
+class _PracticeStubSession extends TujumanSessionNotifier {
+  _PracticeStubSession() : super(TujumanMode.practice);
+
+  @override
+  TujumanSessionState build() {
+    return TujumanSessionState(
+      mode: TujumanMode.practice,
+      puzzle: TujumanPuzzle(
+        mode: TujumanMode.practice,
+        puzzleId: 'practice-test',
+        letterCount: 4,
+        clue: 'Makanan',
+        clueKind: 'translation',
+        play: const TujumanPlay(
+          status: TujumanPlayStatus.inProgress,
+          remaining: 6,
+          guesses: [],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('latihan: cari + cara main di header, pad hanya kirim tebakan', (
+    tester,
+  ) async {
+    final l10n = AppLocalizationsId();
+    await TujumanHowToPrefs.markSeen();
+
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tujumanSessionProvider(TujumanMode.practice).overrideWith(
+            _PracticeStubSession.new,
+          ),
+        ],
+        child: MaterialApp(
+          locale: appTestLocale,
+          localizationsDelegates: appLocalizationDelegates,
+          supportedLocales: appTestSupportedLocales,
+          builder: (context, child) => FTheme(
+            data: foruiPalettes[defaultPalette]!.light.touch,
+            child: child!,
+          ),
+          home: const TujumanPage(mode: TujumanMode.practice),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byIcon(FLucideIcons.search), findsOneWidget);
+    expect(find.byIcon(FLucideIcons.circleHelp), findsOneWidget);
+    expect(find.text(l10n.tujumanSubmitCta), findsOneWidget);
+    expect(find.text(l10n.tujumanHowToCta), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+}

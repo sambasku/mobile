@@ -32,6 +32,7 @@ import '../../domain/tujuman_models.dart';
 import '../../domain/tujuman_share.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../tujuman_router.dart';
+import '../tujuman_layout.dart';
 import '../tujuman_letter_pad_states.dart';
 import '../providers/tujuman_session_provider.dart';
 import '../widgets/tujuman_board.dart';
@@ -166,62 +167,74 @@ class TujumanPage extends HookConsumerWidget {
         ? l10n.tujumanTitle
         : l10n.tujumanPracticeTitle;
 
-    final footerWidget = state.loading || puzzle == null
+    void openPracticeDictionary() {
+      unawaited(
+        AnalyticsService.instance.log(
+          AnalyticsEvents.tujumanPracticeDictOpen,
+          params: {'mode': 'practice'},
+        ),
+      );
+      context.push(
+        wordListPath(
+          focus: true,
+          searchIn: 'translation',
+        ),
+      );
+    }
+
+    Widget wrapFooterBottomGap(Widget child) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          child,
+          const SizedBox(height: kTujumanPadBottomGap),
+        ],
+      );
+    }
+
+    final letterPadFooter = puzzle == null
         ? null
-        : finished
-        ? _ResultFooter(
-            l10n: l10n,
-            onLearn: () {
-              final lemma = puzzle.play.solution;
-              if (lemma == null || lemma.isEmpty) return;
-              context.push('/words/${Uri.encodeComponent(lemma)}');
-            },
-            onShare: () => _openShareSheet(context, ref, puzzle, sharingFeed),
-            shareBusy: sharingFeed.value,
-            onPractice: mode == TujumanMode.daily
-                ? () => context.push(TujumanRouter.practice.path)
-                : null,
-            onPlayAgain: mode == TujumanMode.practice ? notifier.reload : null,
-          )
         : SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
-              child: SambaskuLetterPad(
-                enabled: !state.submitting && !finished,
-                draftController: guessController,
-                keyStates: tujumanLetterPadKeyStates(puzzle.play.guesses),
-                onLetter: appendLetter,
-                onBackspace: backspace,
-                onSubmit: state.submitting ? null : submit,
-                helpLabel: l10n.tujumanHowToCta,
-                onHelp: () => unawaited(openHowTo('button')),
-                searchSemanticsLabel: mode == TujumanMode.practice
-                    ? l10n.tujumanPracticeSearchDictionarySemantics
-                    : null,
-                onSearch: mode == TujumanMode.practice
-                    ? () {
-                        unawaited(
-                          AnalyticsService.instance.log(
-                            AnalyticsEvents.tujumanPracticeDictOpen,
-                            params: {'mode': 'practice'},
-                          ),
-                        );
-                        context.push(
-                          wordListPath(
-                            focus: true,
-                            searchIn: 'translation',
-                          ),
-                        );
-                      }
-                    : null,
-                submitLabel: state.submitting
-                    ? l10n.tujumanSubmitting
-                    : l10n.tujumanSubmitCta,
-                backspaceSemanticsLabel: l10n.tujumanPadBackspaceSemantics,
+              padding: const EdgeInsets.fromLTRB(2, 4, 2, 0),
+              child: wrapFooterBottomGap(
+                SambaskuLetterPad(
+                  enabled: !state.submitting && !finished,
+                  draftController: guessController,
+                  keyStates: tujumanLetterPadKeyStates(puzzle.play.guesses),
+                  onLetter: appendLetter,
+                  onBackspace: backspace,
+                  onSubmit: state.submitting ? null : submit,
+                  submitLabel: state.submitting
+                      ? l10n.tujumanSubmitting
+                      : l10n.tujumanSubmitCta,
+                  backspaceSemanticsLabel: l10n.tujumanPadBackspaceSemantics,
+                ),
               ),
             ),
           );
+
+    final footerWidget = state.loading || puzzle == null
+        ? null
+        : finished
+        ? wrapFooterBottomGap(
+            _ResultFooter(
+              l10n: l10n,
+              onLearn: () {
+                final lemma = puzzle.play.solution;
+                if (lemma == null || lemma.isEmpty) return;
+                context.push('/words/${Uri.encodeComponent(lemma)}');
+              },
+              onShare: () => _openShareSheet(context, ref, puzzle, sharingFeed),
+              shareBusy: sharingFeed.value,
+              onPractice: mode == TujumanMode.daily
+                  ? () => context.push(TujumanRouter.practice.path)
+                  : null,
+              onPlayAgain: mode == TujumanMode.practice ? notifier.reload : null,
+            ),
+          )
+        : letterPadFooter;
     // Landscape: layar dibagi dua - kiri streak + grid, kanan petunjuk +
     // letter pad (atau aksi hasil), supaya grid tidak tertekan tinggi layar.
     final split = isLandscapeOf(context) && footerWidget != null;
@@ -286,6 +299,7 @@ class TujumanPage extends HookConsumerWidget {
               if (finished) ...[
                 const Gap(16),
                 _ResultSummary(puzzle: puzzle, l10n: l10n),
+                const Gap(12),
               ],
             ],
           );
@@ -300,6 +314,27 @@ class TujumanPage extends HookConsumerWidget {
           ),
         ],
         suffixes: [
+          if (puzzle != null && !finished) ...[
+            if (mode == TujumanMode.practice)
+              Semantics(
+                label: l10n.tujumanPracticeSearchDictionarySemantics,
+                button: true,
+                child: FHeaderAction(
+                  icon: Icon(
+                    FLucideIcons.search,
+                    color: context.theme.colors.foreground,
+                  ),
+                  onPress: openPracticeDictionary,
+                ),
+              ),
+            FHeaderAction(
+              icon: Icon(
+                FLucideIcons.circleHelp,
+                color: context.theme.colors.foreground,
+              ),
+              onPress: () => unawaited(openHowTo('header')),
+            ),
+          ],
           if (puzzle != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
@@ -674,7 +709,7 @@ class _ResultFooter extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
         child: Row(
           children: [
             Expanded(

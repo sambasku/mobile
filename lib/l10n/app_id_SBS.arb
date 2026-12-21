@@ -2520,6 +2520,26 @@
   "@dictFilterDrawerTitle": {
     "description": "Judul drawer filter cari kata (kategori + kelengkapan)"
   },
+  "dictSearchMatchSection": "Mode pencarian",
+  "@dictSearchMatchSection": {
+    "description": "Judul section mode cocok teks di drawer filter kata"
+  },
+  "dictSearchMatchContainsTitle": "Teks utuh",
+  "@dictSearchMatchContainsTitle": {
+    "description": "Label mode contains: substring sesuai ketikan"
+  },
+  "dictSearchMatchContainsSubtitle": "Cari lemma yang memuat tulisan kamu berurutan.",
+  "@dictSearchMatchContainsSubtitle": {
+    "description": "Deskripsi mode contains"
+  },
+  "dictSearchMatchTokensAnyTitle": "Salah satu kata",
+  "@dictSearchMatchTokensAnyTitle": {
+    "description": "Label mode tokens_any (OR per token)"
+  },
+  "dictSearchMatchTokensAnySubtitle": "Cocok kalau ada kata yang kamu ketik (boleh tidak berurutan).",
+  "@dictSearchMatchTokensAnySubtitle": {
+    "description": "Deskripsi mode tokens_any"
+  },
   "dictFilterCategorySheetTitle": "Pilih kategori",
   "@dictFilterCategorySheetTitle": {
     "description": "Judul bottomsheet multi-check kategori"

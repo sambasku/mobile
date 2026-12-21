@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:forui/forui.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'package:sambasku_mobile/features/dictionary/data/providers/dictionary_da
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_detail.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_of_day.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_summary.dart';
+import 'package:sambasku_mobile/features/dictionary/domain/entities/lemma_search_match_mode.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_enrichment_filters.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/failures/dictionary_failure.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/repositories/dictionary_repository.dart';
@@ -101,6 +103,7 @@ class _StubDictionaryRepository implements DictionaryRepository {
     required int limit,
     String? cursor,
     String searchIn = 'lemma',
+    LemmaSearchMatchMode qMatch = LemmaSearchMatchMode.contains,
     bool recordMiss = true,
     WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
@@ -118,6 +121,10 @@ class _StubDictionaryRepository implements DictionaryRepository {
 }
 
 void main() {
+  setUpAll(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('render item + header huruf (A/B/#) - tap buka detail', (
     tester,
   ) async {

@@ -1,3 +1,4 @@
+import '../../domain/entities/lemma_search_match_mode.dart';
 import '../../domain/entities/word_enrichment_filters.dart';
 import '../../domain/entities/word_summary.dart';
 
@@ -10,6 +11,7 @@ class WordListState {
     this.filters = WordEnrichmentFilters.empty,
     this.letter,
     this.searchIn = 'lemma',
+    this.qMatch = LemmaSearchMatchMode.contains,
     this.viaSearch = false,
     this.items = const [],
     this.nextCursor,
@@ -31,6 +33,9 @@ class WordListState {
   /// `lemma` = Sambas, `translation` = Indonesia.
   final String searchIn;
 
+  /// Cara cocok teks `q` saat panggil `/words/search`.
+  final LemmaSearchMatchMode qMatch;
+
   /// Halaman ini datang dari `/words/search` (cursor id), bukan list A-Z.
   final bool viaSearch;
 
@@ -50,6 +55,7 @@ class WordListState {
     String? letter,
     bool clearLetter = false,
     String? searchIn,
+    LemmaSearchMatchMode? qMatch,
     bool? viaSearch,
     List<WordSummary>? items,
     String? nextCursor,
@@ -67,6 +73,7 @@ class WordListState {
       filters: filters ?? this.filters,
       letter: clearLetter ? null : letter ?? this.letter,
       searchIn: searchIn ?? this.searchIn,
+      qMatch: qMatch ?? this.qMatch,
       viaSearch: viaSearch ?? this.viaSearch,
       items: items ?? this.items,
       nextCursor: clearNextCursor ? null : nextCursor ?? this.nextCursor,

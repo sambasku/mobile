@@ -7,6 +7,7 @@ import '../../../../core/cache/cached_json_client.dart';
 import '../../../../core/models/api_response.dart';
 import '../../../../core/models/image_attribution.dart';
 import '../../../../shared/models/content_related_link.dart';
+import '../../domain/entities/lemma_search_match_mode.dart';
 import '../../domain/entities/word_detail.dart';
 import '../../domain/entities/meaning_visibility.dart';
 import '../../domain/entities/word_enrichment_filters.dart';
@@ -55,6 +56,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     required int limit,
     String? cursor,
     String searchIn = 'lemma',
+    LemmaSearchMatchMode qMatch = LemmaSearchMatchMode.contains,
     bool recordMiss = true,
     WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
@@ -68,6 +70,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
         limit: limit,
         cursor: cursor,
         searchIn: searchIn,
+        qMatch: qMatch,
         recordMiss: recordMiss,
         filters: filters,
         cancelToken: cancelToken,
@@ -80,6 +83,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           limit: limit,
           cursor: cursor,
           searchIn: searchIn,
+          qMatch: qMatch,
           filters: filters,
         );
       },
@@ -93,6 +97,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     required int limit,
     String? cursor,
     String searchIn = 'lemma',
+    LemmaSearchMatchMode qMatch = LemmaSearchMatchMode.contains,
     bool recordMiss = true,
     WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,
@@ -104,6 +109,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           'limit': limit,
           'cursor': ?cursor,
           'search_in': searchIn,
+          'q_match': qMatch.wireValue,
           'record_miss': recordMiss ? '1' : '0',
           ...filters.toQueryParams(),
         },

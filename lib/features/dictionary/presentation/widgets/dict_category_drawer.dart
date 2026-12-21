@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/lemma_search_match_mode.dart';
 import '../../domain/entities/word_detail.dart';
 import '../../domain/entities/word_enrichment_filters.dart';
 import 'dict_category_picker_sheet.dart';
@@ -14,7 +15,9 @@ Future<void> showDictFilterDrawer(
   BuildContext context, {
   required List<WordCategory> categories,
   required WordEnrichmentFilters filters,
-  required ValueChanged<WordEnrichmentFilters> onApply,
+  required LemmaSearchMatchMode qMatch,
+  required ValueChanged<WordEnrichmentFilters> onFiltersApply,
+  required ValueChanged<LemmaSearchMatchMode> onQMatchApply,
 }) {
   final l10n = AppLocalizations.of(context);
   return showGeneralDialog<void>(
@@ -37,7 +40,9 @@ Future<void> showDictFilterDrawer(
               child: _DictFilterDrawerPanel(
                 categories: categories,
                 initialFilters: filters,
-                onApply: onApply,
+                initialQMatch: qMatch,
+                onFiltersApply: onFiltersApply,
+                onQMatchApply: onQMatchApply,
               ),
             ),
           ),
@@ -65,12 +70,16 @@ class _DictFilterDrawerPanel extends StatefulWidget {
   const _DictFilterDrawerPanel({
     required this.categories,
     required this.initialFilters,
-    required this.onApply,
+    required this.initialQMatch,
+    required this.onFiltersApply,
+    required this.onQMatchApply,
   });
 
   final List<WordCategory> categories;
   final WordEnrichmentFilters initialFilters;
-  final ValueChanged<WordEnrichmentFilters> onApply;
+  final LemmaSearchMatchMode initialQMatch;
+  final ValueChanged<WordEnrichmentFilters> onFiltersApply;
+  final ValueChanged<LemmaSearchMatchMode> onQMatchApply;
 
   @override
   State<_DictFilterDrawerPanel> createState() => _DictFilterDrawerPanelState();
@@ -78,11 +87,13 @@ class _DictFilterDrawerPanel extends StatefulWidget {
 
 class _DictFilterDrawerPanelState extends State<_DictFilterDrawerPanel> {
   late WordEnrichmentFilters _draft;
+  late LemmaSearchMatchMode _draftQMatch;
 
   @override
   void initState() {
     super.initState();
     _draft = widget.initialFilters;
+    _draftQMatch = widget.initialQMatch;
   }
 
   bool get _draftDirty => _draft.isActive;
@@ -139,6 +150,20 @@ class _DictFilterDrawerPanelState extends State<_DictFilterDrawerPanel> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             children: [
+              Text(
+                l10n.dictSearchMatchSection,
+                style: context.theme.typography.body.sm.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Gap(8),
+              FTileGroup(
+                children: [
+                  for (final mode in kLemmaSearchMatchModes)
+                    _qMatchTile(l10n: l10n, mode: mode),
+                ],
+              ),
+              const Gap(16),
               FTileGroup(
                 children: [
                   FTile(
@@ -207,7 +232,10 @@ class _DictFilterDrawerPanelState extends State<_DictFilterDrawerPanel> {
                 const Gap(8),
                 FButton(
                   onPress: () {
-                    widget.onApply(_draft);
+                    if (_draftQMatch != widget.initialQMatch) {
+                      widget.onQMatchApply(_draftQMatch);
+                    }
+                    widget.onFiltersApply(_draft);
                     Navigator.of(context).pop();
                   },
                   child: Text(l10n.dictCategoryDrawerApply),
@@ -217,6 +245,35 @@ class _DictFilterDrawerPanelState extends State<_DictFilterDrawerPanel> {
           ),
         ),
       ],
+    );
+  }
+
+  FTile _qMatchTile({
+    required AppLocalizations l10n,
+    required LemmaSearchMatchMode mode,
+  }) {
+    final selected = _draftQMatch == mode;
+    final (title, subtitle) = switch (mode) {
+      LemmaSearchMatchMode.contains => (
+          l10n.dictSearchMatchContainsTitle,
+          l10n.dictSearchMatchContainsSubtitle,
+        ),
+      LemmaSearchMatchMode.tokensAny => (
+          l10n.dictSearchMatchTokensAnyTitle,
+          l10n.dictSearchMatchTokensAnySubtitle,
+        ),
+    };
+    return FTile(
+      title: Text(title),
+      subtitle: Text(subtitle),
+      suffix: selected
+          ? Icon(
+              FLucideIcons.check,
+              size: 18,
+              color: context.theme.colors.primary,
+            )
+          : null,
+      onPress: () => setState(() => _draftQMatch = mode),
     );
   }
 

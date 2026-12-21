@@ -5325,6 +5325,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictFilterDrawerTitle => 'Filter';
 
   @override
+  String get dictSearchMatchSection => 'Mode pencarian';
+
+  @override
+  String get dictSearchMatchContainsTitle => 'Teks utuh';
+
+  @override
+  String get dictSearchMatchContainsSubtitle =>
+      'Cari lemma yang memuat tulisan kamu berurutan.';
+
+  @override
+  String get dictSearchMatchTokensAnyTitle => 'Salah satu kata';
+
+  @override
+  String get dictSearchMatchTokensAnySubtitle =>
+      'Cocok kalau ada kata yang kamu ketik (boleh tidak berurutan).';
+
+  @override
   String get dictFilterCategorySheetTitle => 'Pilih kategori';
 
   @override
@@ -24922,6 +24939,23 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get dictFilterDrawerTitle => 'Filter';
+
+  @override
+  String get dictSearchMatchSection => 'Mode pencarian';
+
+  @override
+  String get dictSearchMatchContainsTitle => 'Teks utuh';
+
+  @override
+  String get dictSearchMatchContainsSubtitle =>
+      'Cari lemma yang memuat tulisan kamu berurutan.';
+
+  @override
+  String get dictSearchMatchTokensAnyTitle => 'Salah satu kata';
+
+  @override
+  String get dictSearchMatchTokensAnySubtitle =>
+      'Cocok kalau ada kata yang kamu ketik (boleh tidak berurutan).';
 
   @override
   String get dictFilterCategorySheetTitle => 'Pilih kategori';

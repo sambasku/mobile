@@ -437,12 +437,14 @@ class AnalyticsService {
   Future<void> logSearchSubmit({
     required int queryLen,
     required String searchIn,
+    required String qMatch,
     required bool hasResults,
   }) => log(
     AnalyticsEvents.searchSubmit,
     params: {
       'query_len': queryLen,
       'search_in': searchIn,
+      'q_match': qMatch,
       'has_results': hasResults ? 1 : 0,
     },
   );

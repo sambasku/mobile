@@ -159,7 +159,9 @@ class WordListPage extends HookConsumerWidget {
                     context,
                     categories: categoryItems,
                     filters: state.filters,
-                    onApply: notifier.onFiltersChanged,
+                    qMatch: state.qMatch,
+                    onFiltersApply: notifier.onFiltersChanged,
+                    onQMatchApply: notifier.onQMatchChanged,
                   );
                 },
                 semanticsLabel:

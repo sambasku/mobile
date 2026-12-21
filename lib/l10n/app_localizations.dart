@@ -9331,6 +9331,36 @@ abstract class AppLocalizations {
   /// **'Filter'**
   String get dictFilterDrawerTitle;
 
+  /// Judul section mode cocok teks di drawer filter kata
+  ///
+  /// In id, this message translates to:
+  /// **'Mode pencarian'**
+  String get dictSearchMatchSection;
+
+  /// Label mode contains: substring sesuai ketikan
+  ///
+  /// In id, this message translates to:
+  /// **'Teks utuh'**
+  String get dictSearchMatchContainsTitle;
+
+  /// Deskripsi mode contains
+  ///
+  /// In id, this message translates to:
+  /// **'Cari lemma yang memuat tulisan kamu berurutan.'**
+  String get dictSearchMatchContainsSubtitle;
+
+  /// Label mode tokens_any (OR per token)
+  ///
+  /// In id, this message translates to:
+  /// **'Salah satu kata'**
+  String get dictSearchMatchTokensAnyTitle;
+
+  /// Deskripsi mode tokens_any
+  ///
+  /// In id, this message translates to:
+  /// **'Cocok kalau ada kata yang kamu ketik (boleh tidak berurutan).'**
+  String get dictSearchMatchTokensAnySubtitle;
+
   /// Judul bottomsheet multi-check kategori
   ///
   /// In id, this message translates to:

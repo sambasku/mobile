@@ -13,8 +13,9 @@ class JinyeCreatePhotoCaptionLayer extends StatelessWidget {
     required this.textColorHex,
     required this.maxLength,
     required this.enabled,
-    required this.bodyLength,
-    required this.countStyle,
+    required this.bodyCountWarnAt,
+    required this.countMutedColor,
+    required this.destructiveColor,
   });
 
   final TextEditingController controller;
@@ -22,8 +23,9 @@ class JinyeCreatePhotoCaptionLayer extends StatelessWidget {
   final String textColorHex;
   final int maxLength;
   final bool enabled;
-  final int bodyLength;
-  final TextStyle countStyle;
+  final int bodyCountWarnAt;
+  final Color countMutedColor;
+  final Color destructiveColor;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +41,13 @@ class JinyeCreatePhotoCaptionLayer extends StatelessWidget {
         Shadow(color: Color(0x66000000), blurRadius: 4),
       ],
     );
+
+    TextStyle countStyleFor(int bodyLength) =>
+        theme.typography.body.xs3.copyWith(
+          color: bodyLength >= bodyCountWarnAt
+              ? destructiveColor
+              : countMutedColor,
+        );
 
     return Positioned(
       left: 0,
@@ -89,23 +98,27 @@ class JinyeCreatePhotoCaptionLayer extends StatelessWidget {
                         color: textColor.withValues(alpha: 0.65),
                         fontWeight: FontWeight.w500,
                       ),
-                      contentPadding: const EdgeInsets.fromLTRB(
-                        4,
-                        6,
-                        4,
-                        22,
-                      ),
+                      contentPadding: const EdgeInsets.fromLTRB(4, 6, 4, 22),
                     ),
                   ),
-                  PositionedDirectional(
-                    end: 0,
-                    bottom: 0,
-                    child: IgnorePointer(
-                      child: Text(
-                        l10n.jinyeCreateBodyCharCount(bodyLength, maxLength),
-                        style: countStyle,
-                      ),
-                    ),
+                  ListenableBuilder(
+                    listenable: controller,
+                    builder: (context, _) {
+                      final bodyLength = controller.text.characters.length;
+                      return PositionedDirectional(
+                        end: 0,
+                        bottom: 0,
+                        child: IgnorePointer(
+                          child: Text(
+                            l10n.jinyeCreateBodyCharCount(
+                              bodyLength,
+                              maxLength,
+                            ),
+                            style: countStyleFor(bodyLength),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
