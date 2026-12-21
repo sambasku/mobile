@@ -1,9 +1,9 @@
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/word_detail.dart';
@@ -23,7 +23,7 @@ class WrittenPronunciationLine extends ConsumerWidget {
   final WordDetail detail;
 
   TextStyle _ipaStyle(FThemeData theme) {
-    return GoogleFonts.charisSil(
+    return AppFonts.charisSil(
       fontSize: theme.typography.body.sm.fontSize,
       fontWeight: FontWeight.w400,
       fontStyle: FontStyle.italic,

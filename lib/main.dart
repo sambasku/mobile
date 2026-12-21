@@ -25,6 +25,7 @@ import 'core/services/notification_service.dart';
 import 'core/services/notification_navigation.dart';
 import 'core/services/analytics_service.dart';
 import 'core/services/crashlytics_service.dart';
+import 'core/theme/app_fonts.dart';
 import 'core/theme/forui_palette_controller.dart';
 import 'core/theme/font_scale_controller.dart';
 import 'core/theme/theme_mode_controller.dart';
@@ -68,6 +69,8 @@ Future<void> main() async {
   // Tahan native splash sampai SplashPage siap navigasi (lihat splash_page.dart).
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   debugPrint('MILESTONE main-start'); // ignore: avoid_print
+
+  AppFonts.registerLicenses();
 
   // Play Product Requirements (memory, Feb 2027): batasi image decode
   // cache Flutter. Default = 1000 entri / 100 MiB - terlalu longgar di

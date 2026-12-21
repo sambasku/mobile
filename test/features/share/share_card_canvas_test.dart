@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/features/share/domain/share_models.dart';
 import 'package:sambasku_mobile/features/share/presentation/widgets/share_card_canvas.dart';
@@ -94,8 +93,6 @@ Future<void> pumpCanvas(
 }
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   testWidgets('unsplash + foto + watermark + kredit', (tester) async {
     await pumpCanvas(tester, imageProvider: memoryImage());
     expect(tester.takeException(), isNull);
