@@ -78,7 +78,7 @@ dependencies:
   sqflite: ^2.4.7
   # Bejelujor at-rest encrypt (Phase 7E). Kamus tetap pakai sqflite polos.
   sqflite_sqlcipher: ^3.4.1
-  supabase_flutter: ^2.18.3
+  supabase: ^2.16.6
   livekit_client: ^2.15.0
   livekit_noise_filter: 0.3.0
   lottie: ^3.8.2
