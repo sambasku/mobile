@@ -100,11 +100,6 @@ class LocalNotifications {
     return permissions?.isEnabled ?? false;
   }
 
-  Future<void> requestPermission() async {
-    await _android?.requestNotificationsPermission();
-    await _ios?.requestPermissions(alert: true, badge: true, sound: true);
-  }
-
   /// Tampilkan banner. Gambar yang gagal dimuat tidak menggagalkan banner:
   /// versi teks tetap tampil.
   Future<void> show({

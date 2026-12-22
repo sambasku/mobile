@@ -117,11 +117,14 @@ class _LocalNotifTestPageState extends State<LocalNotifTestPage> {
   }
 
   Future<String> _readPermission() async =>
-      switch (await NotificationService.currentAllowAction()) {
-        NotificationAllowAction.alreadyAllowed => 'Diizinkan',
-        NotificationAllowAction.request => 'Belum diizinkan',
-        NotificationAllowAction.openSettings => 'Ditolak permanen',
-      };
+      _describe(await NotificationService.currentAllowAction());
+
+  String _describe(NotificationAllowAction action) => switch (action) {
+    NotificationAllowAction.alreadyAllowed => 'Diizinkan',
+    NotificationAllowAction.request => 'Belum diizinkan',
+    NotificationAllowAction.openSettings =>
+      'Dialog tidak muncul lagi, pakai Buka Pengaturan',
+  };
 
   Future<String> _readChannel() async {
     final channels = await _local.channels();
@@ -161,15 +164,12 @@ class _LocalNotifTestPageState extends State<LocalNotifTestPage> {
   }
 
   Future<void> _requestPermission() => _run('Izin', () async {
-    if (await NotificationService.currentAllowAction() ==
-        NotificationAllowAction.openSettings) {
-      return await openAppSettings()
-          ? 'ditolak permanen, Pengaturan dibuka'
-          : 'ditolak permanen, Pengaturan gagal dibuka';
+    var action = await NotificationService.currentAllowAction();
+    if (action == NotificationAllowAction.request) {
+      action = await NotificationService.requestPermissions();
     }
-    await NotificationService.requestPermissions();
     _refreshStatus();
-    return _readPermission();
+    return _describe(action);
   });
 
   Future<void> _openSettings() => _run(

@@ -114,18 +114,33 @@ class NotificationService {
     );
   }
 
-  /// Dipanggil dari onboarding slide 3 dan shortcut profil.
-  static Future<void> requestPermissions() async {
+  /// Dipanggil dari onboarding slide 3 dan shortcut profil. Mengembalikan
+  /// langkah berikutnya setelah dialog sistem dijawab.
+  static Future<NotificationAllowAction> requestPermissions() async {
     await FirebaseMessaging.instance.requestPermission(
       alert: true,
       badge: true,
       sound: true,
     );
-    final allowed = await localNotifications.isAllowed();
-    if (!allowed) {
-      await localNotifications.requestPermission();
-    }
+    final action = await actionAfterRequest();
     await DeviceRegistrationHolder.instance?.refreshFcmTokenAndRegister();
+    return action;
+  }
+
+  /// Di Android, [currentAllowAction] tidak bisa mengenali "ditolak permanen".
+  /// Setelah izin diminta baru ketahuan: masih ditolak dan OS tidak menyarankan
+  /// penjelasan berarti dialog tidak akan muncul lagi. Android 12 ke bawah
+  /// selalu masuk sini karena tidak punya dialog izin notifikasi.
+  @visibleForTesting
+  static Future<NotificationAllowAction> actionAfterRequest() async {
+    final action = await currentAllowAction();
+    if (action != NotificationAllowAction.request ||
+        defaultTargetPlatform != TargetPlatform.android) {
+      return action;
+    }
+    return await Permission.notification.shouldShowRequestRationale
+        ? NotificationAllowAction.request
+        : NotificationAllowAction.openSettings;
   }
 
   static bool _handleBadgeSyncMessage(RemoteMessage message) {

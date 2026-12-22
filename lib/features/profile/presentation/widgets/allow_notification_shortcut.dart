@@ -61,8 +61,7 @@ AllowNotificationShortcut useAllowNotificationShortcut() {
     try {
       var action = await NotificationService.currentAllowAction();
       if (action == NotificationAllowAction.request) {
-        await NotificationService.requestPermissions();
-        action = await NotificationService.currentAllowAction();
+        action = await NotificationService.requestPermissions();
       }
       if (!alive.value || !context.mounted) return;
       switch (action) {
