@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:timezone/timezone.dart' show TZDateTime, UTC;
 
 /// Adapter tipis di atas `flutter_local_notifications`: channel, izin, banner
 /// foreground, dan tap banner. Notifikasi background/terminated ditampilkan
@@ -139,6 +140,35 @@ class LocalNotifications {
       await _deleteQuietly(image);
     }
   }
+
+  /// Jadwalkan banner teks lewat OS, jadi tetap tampil walau app sudah mati.
+  /// Hanya untuk dev tool: receiver Android-nya cuma ada di manifest debug.
+  /// Alarm inexact dipakai supaya tidak perlu izin exact alarm.
+  Future<void> schedule({
+    required int id,
+    required String title,
+    required String body,
+    required Map<String, String?> payload,
+    required Duration delay,
+  }) => _plugin.zonedSchedule(
+    id: id,
+    title: title,
+    body: body,
+    scheduledDate: TZDateTime.now(UTC).add(delay),
+    notificationDetails: _details(title, body, null),
+    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    payload: jsonEncode(payload),
+  );
+
+  /// ID banner yang sedang ada di tray menurut OS.
+  Future<Set<int>> activeIds() async {
+    final active = await _plugin.getActiveNotifications();
+    return {for (final n in active) ?n.id};
+  }
+
+  /// Channel yang terdaftar di Android. Null di platform tanpa channel.
+  Future<List<AndroidNotificationChannel>?> channels() async =>
+      _android?.getNotificationChannels();
 
   NotificationDetails _details(String title, String body, String? imagePath) {
     return NotificationDetails(

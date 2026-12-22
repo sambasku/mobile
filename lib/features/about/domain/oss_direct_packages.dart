@@ -59,6 +59,7 @@ const Set<String> kDirectOssPackages = {
   'skeletonizer',
   'sqflite',
   'supabase_flutter',
+  'timezone',
   'url_launcher',
   'video_player',
   'webview_flutter',

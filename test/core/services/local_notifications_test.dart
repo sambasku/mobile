@@ -230,6 +230,42 @@ void main() {
     });
   });
 
+  test('schedule: UTC, tanpa exact alarm, payload utuh', () async {
+    useAndroid();
+    await build().schedule(
+      id: 9,
+      title: 'Judul',
+      body: 'Isi',
+      payload: {'type': 'word'},
+      delay: const Duration(minutes: 1),
+    );
+
+    final args = argsOf('zonedSchedule');
+    expect(args['id'], 9);
+    expect(args['timeZoneName'], 'Etc/UTC');
+    final scheduled = DateTime.parse('${args['scheduledDateTime']}Z');
+    final wait = scheduled.difference(DateTime.now().toUtc()).inSeconds;
+    expect(wait, inInclusiveRange(50, 60));
+    expect(jsonDecode(args['payload']! as String), {'type': 'word'});
+    final android = args['platformSpecifics']! as Map;
+    expect(android['channelId'], 'sambasku_notifications');
+    expect(android['scheduleMode'], 'inexactAllowWhileIdle');
+  });
+
+  test('activeIds berisi ID dari OS', () async {
+    useAndroid();
+    reply = (_) => [
+      {'id': 3, 'channelId': 'sambasku_notifications'},
+      {'id': 4, 'channelId': 'sambasku_notifications'},
+    ];
+    expect(await build().activeIds(), {3, 4});
+  });
+
+  test('channels null di iOS', () async {
+    useIos();
+    expect(await build().channels(), isNull);
+  });
+
   test('isAllowed mengikuti status OS', () async {
     useAndroid();
     reply = (_) => false;

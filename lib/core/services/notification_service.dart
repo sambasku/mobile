@@ -45,7 +45,7 @@ NotificationAllowAction notificationAllowAction({
 class NotificationService {
   NotificationService._();
 
-  @visibleForTesting
+  /// Diganti di tes. Dev tool Local Notif Test memakai instance yang sama.
   static LocalNotifications localNotifications = LocalNotifications();
 
   /// Dipanggil saat FCM foreground / tap / resume dari background.
@@ -136,7 +136,8 @@ class NotificationService {
     return true;
   }
 
-  @visibleForTesting
+  /// Listener [FirebaseMessaging.onMessage]. Dipanggil juga oleh dev tool
+  /// Local Notif Test dengan pesan tiruan.
   static Future<void> showForegroundNotification(RemoteMessage message) async {
     if (_handleBadgeSyncMessage(message)) return;
 
