@@ -1461,14 +1461,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.0"
-  passkeys_platform_interface:
-    dependency: transitive
-    description:
-      name: passkeys_platform_interface
-      sha256: "1a4a39920a737dfacfb7d4bb8f03bb0d95e9fdb6c3ff2010cfeb7fc5d087eeb1"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.11.0"
   path:
     dependency: "direct main"
     description:
@@ -2135,7 +2127,7 @@ packages:
     source: hosted
     version: "4.0.0"
   supabase:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: supabase
       sha256: c8ecf972d446f45aaf9431920d8d55e6b404d40a6b0a94549665585ac0cf6fd6
@@ -2150,14 +2142,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.1.2"
-  supabase_flutter:
-    dependency: "direct main"
-    description:
-      name: supabase_flutter
-      sha256: "32a677e518840e9add0ddf6b44425809ff69bbb73c310187dfe56c5764afe8a9"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.18.5"
   synchronized:
     dependency: transitive
     description:
