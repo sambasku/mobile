@@ -526,6 +526,9 @@ class _InMemoryCacheStore implements ResponseCacheStore {
   CacheEntry? peek(String key) => _entries[key];
 
   @override
+  Future<CacheEntry?> peekAsync(String key) async => peek(key);
+
+  @override
   int get entryCount => _entries.length;
 
   @override

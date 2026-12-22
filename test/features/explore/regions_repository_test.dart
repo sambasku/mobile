@@ -30,6 +30,8 @@ class _MemStore implements ResponseCacheStore {
   @override
   CacheEntry? peek(String key) => null;
   @override
+  Future<CacheEntry?> peekAsync(String key) async => peek(key);
+  @override
   int get entryCount => 0;
   @override
   int get totalBytes => 0;

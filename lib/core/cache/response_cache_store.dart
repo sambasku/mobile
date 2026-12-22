@@ -1,6 +1,6 @@
 import 'cache_entry.dart';
 
-/// Kontrak L1 - implementasi Hive di [ResponseCacheStoreImpl].
+/// Kontrak L1 - implementasi sqflite di [ResponseCacheStoreImpl].
 abstract class ResponseCacheStore {
   Future<void> open();
 
@@ -25,7 +25,12 @@ abstract class ResponseCacheStore {
   List<CacheEntryMeta> listMeta();
 
   /// Dev / diagnostics: baca entry tanpa menyentuh lastAccess (bukan hot path).
+  /// Body hanya tersedia untuk entry yang baru dibaca/ditulis; `null` belum
+  /// tentu berarti entry tidak ada. Pakai [peekAsync] untuk kepastian.
   CacheEntry? peek(String key);
+
+  /// Dev / diagnostics: seperti [peek], tapi body dibaca dari disk.
+  Future<CacheEntry?> peekAsync(String key);
 
   int get entryCount;
 

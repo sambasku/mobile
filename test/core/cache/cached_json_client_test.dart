@@ -56,6 +56,9 @@ class _FakeStore implements ResponseCacheStore {
   CacheEntry? peek(String key) => entries[key];
 
   @override
+  Future<CacheEntry?> peekAsync(String key) async => peek(key);
+
+  @override
   int get entryCount => entries.length;
 
   @override

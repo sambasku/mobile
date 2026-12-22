@@ -15,13 +15,13 @@ import '../../widgets/simple_list.dart';
 import '../dev_tool_inspector.dart';
 import '../dev_tool_list_section.dart';
 
-/// Explorer box Hive L1 (`response_cache_index` / `response_cache_body`).
+/// Explorer cache L1 (tabel `cache_entry` di `response_cache.db`).
 class ResponseCacheInspector extends DevToolInspector {
   @override
   Color get color => const Color(0xFF0D9488);
 
   @override
-  String get description => 'Hive L1: key, TTL age, body, wipe';
+  String get description => 'L1 sqflite: key, TTL age, body, wipe';
 
   @override
   IconData get icon => FLucideIcons.hardDrive;
@@ -177,8 +177,9 @@ class _ResponseCachePageState extends State<_ResponseCachePage> {
     );
   }
 
-  void _openDetail(CacheEntryMeta meta) {
-    final entry = _store.peek(meta.key);
+  Future<void> _openDetail(CacheEntryMeta meta) async {
+    final entry = await _store.peekAsync(meta.key);
+    if (!mounted) return;
     if (entry == null) {
       showFToast(
         context: context,
@@ -189,7 +190,7 @@ class _ResponseCachePageState extends State<_ResponseCachePage> {
       _reload();
       return;
     }
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => _ResponseCacheDetailPage(
           entry: entry,
