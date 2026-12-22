@@ -6,10 +6,10 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:printing/printing.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/utils/share_pdf.dart';
 import '../../bejelujor_router.dart';
 import '../../data/bejelujor_pdf.dart';
 import '../../data/bejelujor_providers.dart';
@@ -269,7 +269,9 @@ Future<void> _shareDescendantBook(
       title: '${l10n.bejelujorDescendantBookAction}: $name',
     );
     final safe = name.replaceAll(RegExp(r'[^\w\-]+'), '_');
-    await Printing.sharePdf(
+    if (!context.mounted) return;
+    await sharePdfBytes(
+      context: context,
       bytes: bytes,
       filename: 'keturunan_$safe.pdf',
     );
@@ -441,7 +443,9 @@ Future<void> _sharePersonProfile(
       ),
     );
     final safe = name.replaceAll(RegExp(r'[^\w\-]+'), '_');
-    await Printing.sharePdf(
+    if (!context.mounted) return;
+    await sharePdfBytes(
+      context: context,
       bytes: bytes,
       filename: 'profil_$safe.pdf',
     );
