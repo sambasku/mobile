@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedigree_view/pedigree_view.dart';
-import 'package:printing/printing.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/utils/share_pdf.dart';
 import '../../data/bejelujor_pdf.dart';
 import '../../data/bejelujor_providers.dart';
 import '../../domain/bejelujor_living.dart';
@@ -82,7 +82,9 @@ class _BejelujorFanChartPageState extends ConsumerState<BejelujorFanChartPage> {
         graph: pedigree,
         title: title,
       );
-      await Printing.sharePdf(
+      if (!mounted) return;
+      await sharePdfBytes(
+        context: context,
         bytes: bytes,
         filename: 'bagan_leluhur.pdf',
       );

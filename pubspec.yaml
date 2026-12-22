@@ -86,7 +86,6 @@ dependencies:
   lottie: ^3.8.2
   ulid: ^2.2.1
   pdf: ^3.13.1
-  printing: ^5.15.1
   flutter_chat_reactions: ^1.0.0
 dev_dependencies:
   flutter_test:
