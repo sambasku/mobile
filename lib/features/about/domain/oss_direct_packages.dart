@@ -58,7 +58,7 @@ const Set<String> kDirectOssPackages = {
   'shared_preferences',
   'skeletonizer',
   'sqflite',
-  'supabase_flutter',
+  'supabase',
   'timezone',
   'url_launcher',
   'video_player',
