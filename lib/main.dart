@@ -126,7 +126,7 @@ Future<void> main() async {
   await HotTopicsPrefs.preload(prefs);
   await SpeakerStatusPrefs.preload(prefs);
 
-  // L1 response cache (hive_ce) sebelum frame pertama - cold start
+  // L1 response cache (sqflite) sebelum frame pertama - cold start
   // boleh menyajikan reference/WOTD dari disk.
   debugPrint('MILESTONE before-cache'); // ignore: avoid_print
   await initResponseCacheStore();

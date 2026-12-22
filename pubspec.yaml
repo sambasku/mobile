@@ -63,8 +63,6 @@ dependencies:
   just_audio: ^0.10.6
   maplibre_gl: ^0.28.1
   firebase_analytics: ^13.0.0
-  hive_ce: ^2.20.0
-  hive_ce_flutter: ^2.3.4
   webview_flutter: ^4.14.1
   url_launcher: ^6.3.1
   fl_chart: ^1.2.0

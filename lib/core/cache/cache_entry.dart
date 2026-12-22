@@ -43,25 +43,58 @@ class CacheEntryMeta {
   final CacheScope scope;
   final int schemaVersion;
 
-  static CacheEntryMeta? fromIndexMap(String key, dynamic indexRaw) {
-    if (indexRaw is! Map) return null;
-    final cachedAt = DateTime.tryParse('${indexRaw['cachedAt']}');
-    final lastAccess = DateTime.tryParse('${indexRaw['lastAccess']}');
-    if (cachedAt == null || lastAccess == null) return null;
-    final scopeName = '${indexRaw['scope']}';
-    final scope = CacheScope.values.firstWhere(
-      (s) => s.name == scopeName,
-      orElse: () => CacheScope.public,
-    );
-    final size = indexRaw['size'];
-    final schema = indexRaw['schemaVersion'];
+  /// Kolom tabel cache tanpa `body`.
+  static const columns = [
+    'key',
+    'cached_at',
+    'last_access',
+    'size_bytes',
+    'scope',
+    'schema_version',
+  ];
+
+  CacheEntryMeta copyWith({DateTime? lastAccess}) => CacheEntryMeta(
+    key: key,
+    cachedAt: cachedAt,
+    lastAccess: lastAccess ?? this.lastAccess,
+    sizeBytes: sizeBytes,
+    scope: scope,
+    schemaVersion: schemaVersion,
+  );
+
+  Map<String, Object?> toRow() => {
+    'key': key,
+    'cached_at': cachedAt.millisecondsSinceEpoch,
+    'last_access': lastAccess.millisecondsSinceEpoch,
+    'size_bytes': sizeBytes,
+    'scope': scope.name,
+    'schema_version': schemaVersion,
+  };
+
+  /// `null` jika baris korup (tipe kolom tidak sesuai).
+  static CacheEntryMeta? fromRow(Map<String, Object?> row) {
+    final key = row['key'];
+    final cachedAt = row['cached_at'];
+    final lastAccess = row['last_access'];
+    final sizeBytes = row['size_bytes'];
+    final schemaVersion = row['schema_version'];
+    if (key is! String ||
+        cachedAt is! int ||
+        lastAccess is! int ||
+        sizeBytes is! int ||
+        schemaVersion is! int) {
+      return null;
+    }
     return CacheEntryMeta(
       key: key,
-      cachedAt: cachedAt.toUtc(),
-      lastAccess: lastAccess.toUtc(),
-      sizeBytes: size is int ? size : int.tryParse('$size') ?? 0,
-      scope: scope,
-      schemaVersion: schema is int ? schema : int.tryParse('$schema') ?? 0,
+      cachedAt: DateTime.fromMillisecondsSinceEpoch(cachedAt, isUtc: true),
+      lastAccess: DateTime.fromMillisecondsSinceEpoch(lastAccess, isUtc: true),
+      sizeBytes: sizeBytes,
+      scope: CacheScope.values.firstWhere(
+        (s) => s.name == row['scope'],
+        orElse: () => CacheScope.public,
+      ),
+      schemaVersion: schemaVersion,
     );
   }
 }
@@ -77,6 +110,14 @@ class CacheEntry {
     required this.scope,
     required this.schemaVersion,
   });
+
+  CacheEntry.fromMeta(CacheEntryMeta meta, this.body)
+    : key = meta.key,
+      cachedAt = meta.cachedAt,
+      lastAccess = meta.lastAccess,
+      sizeBytes = meta.sizeBytes,
+      scope = meta.scope,
+      schemaVersion = meta.schemaVersion;
 
   final String key;
   final String body;
@@ -95,42 +136,7 @@ class CacheEntry {
     schemaVersion: schemaVersion,
   );
 
-  Map<String, dynamic> toIndexMap() => {
-    'cachedAt': cachedAt.toIso8601String(),
-    'lastAccess': lastAccess.toIso8601String(),
-    'size': sizeBytes,
-    'scope': scope.name,
-    'schemaVersion': schemaVersion,
-  };
-
-  static CacheEntry? fromBoxes({
-    required String key,
-    required dynamic indexRaw,
-    required dynamic bodyRaw,
-  }) {
-    if (indexRaw is! Map || bodyRaw is! String || bodyRaw.isEmpty) {
-      return null;
-    }
-    final cachedAt = DateTime.tryParse('${indexRaw['cachedAt']}');
-    final lastAccess = DateTime.tryParse('${indexRaw['lastAccess']}');
-    if (cachedAt == null || lastAccess == null) return null;
-    final scopeName = '${indexRaw['scope']}';
-    final scope = CacheScope.values.firstWhere(
-      (s) => s.name == scopeName,
-      orElse: () => CacheScope.public,
-    );
-    final size = indexRaw['size'];
-    final schema = indexRaw['schemaVersion'];
-    return CacheEntry(
-      key: key,
-      body: bodyRaw,
-      cachedAt: cachedAt.toUtc(),
-      lastAccess: lastAccess.toUtc(),
-      sizeBytes: size is int ? size : int.tryParse('$size') ?? bodyRaw.length,
-      scope: scope,
-      schemaVersion: schema is int ? schema : int.tryParse('$schema') ?? 0,
-    );
-  }
+  Map<String, Object?> toRow() => {...meta.toRow(), 'body': body};
 }
 
 enum CacheFreshness {

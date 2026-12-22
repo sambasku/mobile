@@ -33,8 +33,6 @@ const Set<String> kDirectOssPackages = {
   'gap',
   'go_router',
   'google_sign_in',
-  'hive_ce',
-  'hive_ce_flutter',
   'hooks_riverpod',
   'image_picker',
   'image_picker_android',
