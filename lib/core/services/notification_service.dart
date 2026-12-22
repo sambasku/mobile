@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +7,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import 'app_icon_badge.dart';
 import 'device_registration_holder.dart';
+import 'local_notifications.dart';
 import 'notification_navigation.dart';
 
 const _fcmDataBadgeSync = 'badge_sync';
@@ -24,7 +24,7 @@ enum NotificationAllowAction {
   openSettings,
 }
 
-/// [osAllowed] dari channel Awesome Notifications.
+/// [osAllowed] dari [LocalNotifications.isAllowed].
 /// [permanentlyDenied] dari status OS (ditolak permanen atau restricted).
 NotificationAllowAction notificationAllowAction({
   required bool osAllowed,
@@ -35,7 +35,7 @@ NotificationAllowAction notificationAllowAction({
   return NotificationAllowAction.request;
 }
 
-/// Foreground FCM → Awesome Notifications (in-app saat app dibuka).
+/// Foreground FCM → [LocalNotifications] (banner saat app dibuka).
 /// Permission diminta dari onboarding slide 3 atau shortcut profil,
 /// bukan di cold start.
 ///
@@ -45,7 +45,8 @@ NotificationAllowAction notificationAllowAction({
 class NotificationService {
   NotificationService._();
 
-  static const _channelKey = 'sambasku_notifications';
+  @visibleForTesting
+  static LocalNotifications localNotifications = LocalNotifications();
 
   /// Dipanggil saat FCM foreground / tap / resume dari background.
   static VoidCallback? onNotificationsMayHaveChanged;
@@ -59,21 +60,10 @@ class NotificationService {
 
   /// Init channel + listener tanpa meminta izin OS.
   static Future<void> init() async {
-    await AwesomeNotifications().initialize(null, [
-      NotificationChannel(
-        channelKey: _channelKey,
-        channelName: 'SambasKu',
-        channelDescription: 'Notifikasi dari SambasKu',
-        defaultColor: const Color(0xFF0F766E),
-        ledColor: Colors.white,
-        importance: NotificationImportance.High,
-        channelShowBadge: true,
-        playSound: true,
-      ),
-    ], debug: kDebugMode);
+    await localNotifications.init(onTap: onLocalNotificationTap);
 
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-      // Foreground banner di-render konsisten via AwesomeNotifications (onMessage),
+      // Foreground banner di-render konsisten via LocalNotifications (onMessage),
       // jadi matikan alert/sound bawaan APNs saat app di foreground agar tidak ganda.
       await FirebaseMessaging.instance
           .setForegroundNotificationPresentationOptions(
@@ -83,24 +73,24 @@ class NotificationService {
           );
     }
 
-    FirebaseMessaging.onMessage.listen(_showForegroundNotification);
+    FirebaseMessaging.onMessage.listen(showForegroundNotification);
     FirebaseMessaging.onMessageOpenedApp.listen(_onRemoteMessageOpened);
 
-    AwesomeNotifications().setListeners(
-      onActionReceivedMethod: _onActionReceived,
-    );
-
-    debugPrint('NotificationService initialized (awesome_notifications)');
+    debugPrint('NotificationService initialized');
   }
 
-  /// Cold start dari tap notifikasi (FCM). Panggil setelah [runApp].
+  /// Cold start dari tap notifikasi (FCM atau banner lokal). Panggil setelah
+  /// [runApp].
   static Future<void> handleInitialMessage() async {
     if (_initialMessageHandled) return;
     _initialMessageHandled = true;
     final initial = await FirebaseMessaging.instance.getInitialMessage();
     if (initial != null) {
       _onRemoteMessageOpened(initial);
+      return;
     }
+    final launchPayload = await localNotifications.launchPayload();
+    if (launchPayload != null) onLocalNotificationTap(launchPayload);
   }
 
   /// Pasang observer resume setelah [ProviderContainer] siap.
@@ -115,7 +105,7 @@ class NotificationService {
   /// supaya tile tidak muncul (FCM tidak dipakai di preview web).
   static Future<NotificationAllowAction> currentAllowAction() async {
     if (kIsWeb) return NotificationAllowAction.alreadyAllowed;
-    final osAllowed = await AwesomeNotifications().isNotificationAllowed();
+    final osAllowed = await localNotifications.isAllowed();
     if (osAllowed) return NotificationAllowAction.alreadyAllowed;
     final status = await Permission.notification.status;
     return notificationAllowAction(
@@ -131,9 +121,9 @@ class NotificationService {
       badge: true,
       sound: true,
     );
-    final allowed = await AwesomeNotifications().isNotificationAllowed();
+    final allowed = await localNotifications.isAllowed();
     if (!allowed) {
-      await AwesomeNotifications().requestPermissionToSendNotifications();
+      await localNotifications.requestPermission();
     }
     await DeviceRegistrationHolder.instance?.refreshFcmTokenAndRegister();
   }
@@ -146,7 +136,8 @@ class NotificationService {
     return true;
   }
 
-  static Future<void> _showForegroundNotification(RemoteMessage message) async {
+  @visibleForTesting
+  static Future<void> showForegroundNotification(RemoteMessage message) async {
     if (_handleBadgeSyncMessage(message)) return;
 
     final notification = message.notification;
@@ -155,7 +146,7 @@ class NotificationService {
     if (title == null && body == null) return;
 
     // Cek izin - bila tidak ada, skip buat hindari INSUFFICIENT_PERMISSIONS
-    final isAllowed = await AwesomeNotifications().isNotificationAllowed();
+    final isAllowed = await localNotifications.isAllowed();
     if (!isAllowed) {
       debugPrint('Foreground notification skipped (notifications not allowed)');
       _notifyCachesStale(); // Invalidasi inbox walau tidak tampil notifikasi
@@ -167,20 +158,12 @@ class NotificationService {
         notification?.android?.imageUrl ??
         notification?.apple?.imageUrl;
 
-    final hasImage = imageUrl != null && imageUrl.isNotEmpty;
-
-    await AwesomeNotifications().createNotification(
-      content: NotificationContent(
-        id: message.hashCode.abs() % 100000,
-        channelKey: _channelKey,
-        title: title ?? 'SambasKu',
-        body: body ?? '',
-        payload: message.data.map((k, v) => MapEntry(k, v.toString())),
-        notificationLayout: hasImage
-            ? NotificationLayout.BigPicture
-            : NotificationLayout.Default,
-        bigPicture: hasImage ? imageUrl : null,
-      ),
+    await localNotifications.show(
+      id: message.hashCode.abs() % 100000,
+      title: title ?? 'SambasKu',
+      body: body ?? '',
+      payload: message.data.map((k, v) => MapEntry(k, v.toString())),
+      imageUrl: imageUrl,
     );
 
     final badgeUnread = unreadCountFromFcmData(message.data);
@@ -209,12 +192,11 @@ class NotificationService {
     }
   }
 
-  @pragma('vm:entry-point')
-  static Future<void> _onActionReceived(ReceivedAction action) async {
-    debugPrint('Notification tapped: ${action.payload}');
+  @visibleForTesting
+  static void onLocalNotificationTap(Map<String, String?> payload) {
+    debugPrint('Notification tapped: $payload');
     _notifyCachesStale();
-    final payload = action.payload;
-    if (payload == null || payload.isEmpty) return;
+    if (payload.isEmpty) return;
     final handler = onNotificationOpened;
     if (handler != null) {
       handler(payload);

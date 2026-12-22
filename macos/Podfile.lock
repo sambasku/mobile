@@ -4,7 +4,6 @@ PODS:
   - FMDB/SQLCipher (2.7.12):
     - FMDB/Core
     - SQLCipher (~> 4.6)
-  - IosAwnCore (1.0.0)
   - sqflite_sqlcipher (0.0.1):
     - FlutterMacOS
     - FMDB/SQLCipher (~> 2.7.5)
@@ -17,7 +16,6 @@ PODS:
 
 DEPENDENCIES:
   - FlutterMacOS (from `Flutter/ephemeral`)
-  - IosAwnCore (from `Flutter/ephemeral/.symlinks/plugins/awesome_notifications/ios`)
   - sqflite_sqlcipher (from `Flutter/ephemeral/.symlinks/plugins/sqflite_sqlcipher/macos`)
 
 SPEC REPOS:
@@ -28,18 +26,15 @@ SPEC REPOS:
 EXTERNAL SOURCES:
   FlutterMacOS:
     :path: Flutter/ephemeral
-  IosAwnCore:
-    :path: Flutter/ephemeral/.symlinks/plugins/awesome_notifications/ios
   sqflite_sqlcipher:
     :path: Flutter/ephemeral/.symlinks/plugins/sqflite_sqlcipher/macos
 
 SPEC CHECKSUMS:
   FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
   FMDB: 728731dd336af3936ce00f91d9d8495f5718a0e6
-  IosAwnCore: c2e28f850c50d602cbf2850c120fd3b8d2606d29
   sqflite_sqlcipher: a4c2f17db76d2f86dfe044937d3a851d8880cbb9
   SQLCipher: eb79c64049cb002b4e9fcb30edb7979bf4706dfc
 
-PODFILE CHECKSUM: e8a1945fd4f9711fcf1d854e88f63ca1894a4f47
+PODFILE CHECKSUM: 106e709febc050831087de1444a07dc501eaa07f
 
 COCOAPODS: 1.16.2
