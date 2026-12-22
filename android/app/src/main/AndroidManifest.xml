@@ -137,7 +137,7 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/notification_color" />
-        <!-- Channel dibuat di NotificationService.init (AwesomeNotifications).
+        <!-- Channel dibuat di LocalNotifications.init.
              Tanpa ini, FCM background memakai fallback channel Firebase. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"

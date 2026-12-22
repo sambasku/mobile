@@ -42,6 +42,7 @@ import 'features/verifier_application/presentation/providers/verifier_applicatio
 import 'flavors.dart';
 import 'shared/dev_tool/dev_tool_overlay.dart';
 import 'shared/dev_tool/exception_log/exception_log.dart';
+import 'shared/dev_tool/local_notif_test/local_notif_test_log.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -194,6 +195,7 @@ Future<void> main() async {
     container.invalidate(verifierApplicationProvider);
   };
   NotificationService.onNotificationOpened = (payload) {
+    if (devToolsEnabled) LocalNotifTestLog.add('Tap diterima: $payload');
     // Tunggu frame supaya GoRouter sudah punya navigator.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       navigateFromNotificationPayload(payload);

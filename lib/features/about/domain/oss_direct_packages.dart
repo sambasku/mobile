@@ -4,8 +4,8 @@
 /// engine Flutter. Perbarui saat menambah/menghapus dependency langsung.
 /// Font lokal ikut di sini, lisensinya didaftarkan `AppFonts`.
 const Set<String> kDirectOssPackages = {
+  'app_badge_plus',
   'app_links',
-  'awesome_notifications',
   'cached_network_image_ce',
   'connectivity_plus',
   'crypto',
@@ -20,6 +20,7 @@ const Set<String> kDirectOssPackages = {
   'fl_chart',
   'flutter_hooks',
   'flutter_image_compress',
+  'flutter_local_notifications',
   'flutter_markdown_plus',
   'flutter_native_splash',
   'flutter_riverpod',
@@ -58,6 +59,7 @@ const Set<String> kDirectOssPackages = {
   'skeletonizer',
   'sqflite',
   'supabase',
+  'timezone',
   'url_launcher',
   'video_player',
   'webview_flutter',
