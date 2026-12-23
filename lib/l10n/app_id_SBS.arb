@@ -8238,7 +8238,7 @@
       }
     }
   },
-  "achievementCategoryKohort": "Kohort",
+  "achievementCategoryKohort": "Keanggotaan",
   "@achievementCategoryKohort": {
     "description": "Chip kategori kartu share pencapaian"
   },
@@ -8579,65 +8579,85 @@
   "@devToolOtherUi": {
     "description": "Deskripsi grup inspector UI di overlay staging"
   },
-  "levelingTitlePeninjau": "Peninjau",
+  "levelingTitlePeninjau": "Pemula",
   "@levelingTitlePeninjau": {
     "description": "Gelar leveling L1"
   },
-  "levelingTitlePencatat": "Pencatat",
+  "levelingTitlePencatat": "Pemula",
   "@levelingTitlePencatat": {
     "description": "Gelar leveling L2"
   },
-  "levelingTitlePenyumbang": "Penyumbang",
+  "levelingTitlePenyumbang": "Pemula",
   "@levelingTitlePenyumbang": {
     "description": "Gelar leveling L3"
   },
-  "levelingTitlePengumpul": "Pengumpul",
+  "levelingTitlePengumpul": "Penyumbang",
   "@levelingTitlePengumpul": {
     "description": "Gelar leveling L4"
   },
-  "levelingTitlePenggiat": "Penggiat",
+  "levelingTitlePenggiat": "Penyumbang",
   "@levelingTitlePenggiat": {
     "description": "Gelar leveling L5"
   },
-  "levelingTitlePenjagaJejak": "Penjaga Jejak",
+  "levelingTitlePenjagaJejak": "Penyumbang",
   "@levelingTitlePenjagaJejak": {
     "description": "Gelar leveling L6"
   },
-  "levelingTitlePenghubung": "Penghubung",
+  "levelingTitlePenghubung": "Andalan",
   "@levelingTitlePenghubung": {
     "description": "Gelar leveling L7"
   },
-  "levelingTitlePewaris": "Pewaris",
+  "levelingTitlePewaris": "Andalan",
   "@levelingTitlePewaris": {
     "description": "Gelar leveling L8"
   },
-  "levelingTitlePenjagaWarisan": "Penjaga Warisan",
+  "levelingTitlePenjagaWarisan": "Andalan",
   "@levelingTitlePenjagaWarisan": {
     "description": "Gelar leveling L9"
   },
-  "levelingTitleSesepuh": "Sesepuh",
+  "levelingTitleSesepuh": "Ahli",
   "@levelingTitleSesepuh": {
     "description": "Gelar leveling L10"
   },
-  "levelingTitleTetua": "Tetua",
+  "levelingTitleTetua": "Ahli",
   "@levelingTitleTetua": {
     "description": "Gelar leveling L11"
   },
-  "levelingTitlePengayom": "Pengayom",
+  "levelingTitlePengayom": "Ahli",
   "@levelingTitlePengayom": {
     "description": "Gelar leveling L12"
   },
-  "levelingTitlePelestari": "Pelestari",
+  "levelingTitlePelestari": "Legenda",
   "@levelingTitlePelestari": {
     "description": "Gelar leveling L13"
   },
-  "levelingTitleEmpu": "Empu",
+  "levelingTitleEmpu": "Legenda",
   "@levelingTitleEmpu": {
     "description": "Gelar leveling L14"
   },
   "levelingTitleLegenda": "Legenda",
   "@levelingTitleLegenda": {
     "description": "Gelar leveling L15"
+  },
+  "levelingGroupDescPemula": "Baru mulai berkontribusi di SambasKu.",
+  "@levelingGroupDescPemula": {
+    "description": "Deskripsi kelompok level Pemula (L1-3) di sheet leveling"
+  },
+  "levelingGroupDescPenyumbang": "Sudah rutin menyumbang karya.",
+  "@levelingGroupDescPenyumbang": {
+    "description": "Deskripsi kelompok level Penyumbang (L4-6) di sheet leveling"
+  },
+  "levelingGroupDescAndalan": "Kontribusinya banyak dan bisa diandalkan.",
+  "@levelingGroupDescAndalan": {
+    "description": "Deskripsi kelompok level Andalan (L7-9) di sheet leveling"
+  },
+  "levelingGroupDescAhli": "Termasuk kontributor paling berpengalaman.",
+  "@levelingGroupDescAhli": {
+    "description": "Deskripsi kelompok level Ahli (L10-12) di sheet leveling"
+  },
+  "levelingGroupDescLegenda": "Berjasa besar melestarikan bahasa dan budaya Sambas.",
+  "@levelingGroupDescLegenda": {
+    "description": "Deskripsi kelompok level Legenda (L13-15) di sheet leveling"
   },
   "levelingChipLabel": "Level {level} - {title}",
   "@levelingChipLabel": {
@@ -8697,7 +8717,7 @@
       }
     }
   },
-  "levelingSheetHint": "Poin dihitung dari karya yang sudah disetujui. Kalau karya dicabut, poin bisa turun.",
+  "levelingSheetHint": "Poin bertambah saat karyamu disetujui atau mendapat suara. Kalau karya dihapus, poinnya ikut berkurang.",
   "@levelingSheetHint": {
     "description": "Penjelasan singkat leveling di sheet"
   },
@@ -8721,9 +8741,9 @@
       }
     }
   },
-  "levelingStreakWindowHint": "Streak dihitung dari aktivitas 90 hari terakhir (WIB), dengan 1 hari grace.",
+  "levelingStreakWindowHint": "Streak bertambah setiap hari kamu beraktivitas, misalnya berkomentar, memberi suara, atau memverifikasi. Bolong 1 hari masih aman, tapi kalau 2 hari berturut-turut, streak mulai lagi dari awal. Pergantian hari mengikuti WIB.",
   "@levelingStreakWindowHint": {
-    "description": "Penjelasan window streak di sheet leveling"
+    "description": "Penjelasan aturan streak di sheet leveling"
   },
   "settingsGroupNotifications": "Notifikasi",
   "@settingsGroupNotifications": {

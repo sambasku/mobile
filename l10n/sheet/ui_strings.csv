@@ -1192,27 +1192,32 @@ kbbiSourceNotice,Definisi diambil dari KBBI pihak ketiga. Yang kamu pilih mengis
 languagePickerNote,Mengubah bahasa antarmuka. Arah pencarian kamus tidak ikut berubah.,,Catatan di picker bahasa: locale UI beda dari arah pencarian kamus
 languagePickerTitle,Bahasa aplikasi,,Judul halaman pilih bahasa di Pengaturan
 levelingChipLabel,Level {level} - {title},,"Chip level di header profil | Pertahankan placeholder: {level}, {title}"
+levelingGroupDescAhli,Termasuk kontributor paling berpengalaman.,,Deskripsi kelompok level Ahli (L10-12) di sheet leveling
+levelingGroupDescAndalan,Kontribusinya banyak dan bisa diandalkan.,,Deskripsi kelompok level Andalan (L7-9) di sheet leveling
+levelingGroupDescLegenda,Berjasa besar melestarikan bahasa dan budaya Sambas.,,Deskripsi kelompok level Legenda (L13-15) di sheet leveling
+levelingGroupDescPemula,Baru mulai berkontribusi di SambasKu.,,Deskripsi kelompok level Pemula (L1-3) di sheet leveling
+levelingGroupDescPenyumbang,Sudah rutin menyumbang karya.,,Deskripsi kelompok level Penyumbang (L4-6) di sheet leveling
 levelingMaxReached,Level tertinggi sudah tercapai,,Progress saat Level 15
 levelingProgress,{points} / {next},,"Progress poin ke level berikutnya | Pertahankan placeholder: {points}, {next}"
-levelingSheetHint,"Poin dihitung dari karya yang sudah disetujui. Kalau karya dicabut, poin bisa turun.",,Penjelasan singkat leveling di sheet
+levelingSheetHint,"Poin bertambah saat karyamu disetujui atau mendapat suara. Kalau karya dihapus, poinnya ikut berkurang.",,Penjelasan singkat leveling di sheet
 levelingSheetTitle,Level {level} - {title},,"Judul bottom sheet leveling | Pertahankan placeholder: {level}, {title}"
 levelingStreakBadge,streak {days},,Badge streak kecil di chip | Pertahankan placeholder: {days}
 levelingStreakDays,Streak {days} hari,,Streak di sheet leveling | Pertahankan placeholder: {days}
-levelingTitleEmpu,Empu,,Gelar leveling L14
+levelingTitleEmpu,Legenda,,Gelar leveling L14
 levelingTitleLegenda,Legenda,,Gelar leveling L15
-levelingTitlePelestari,Pelestari,,Gelar leveling L13
-levelingTitlePencatat,Pencatat,,Gelar leveling L2
-levelingTitlePengayom,Pengayom,,Gelar leveling L12
-levelingTitlePenggiat,Penggiat,,Gelar leveling L5
-levelingTitlePenghubung,Penghubung,,Gelar leveling L7
-levelingTitlePengumpul,Pengumpul,,Gelar leveling L4
-levelingTitlePeninjau,Peninjau,,Gelar leveling L1
-levelingTitlePenjagaJejak,Penjaga Jejak,,Gelar leveling L6
-levelingTitlePenjagaWarisan,Penjaga Warisan,,Gelar leveling L9
-levelingTitlePenyumbang,Penyumbang,,Gelar leveling L3
-levelingTitlePewaris,Pewaris,,Gelar leveling L8
-levelingTitleSesepuh,Sesepuh,,Gelar leveling L10
-levelingTitleTetua,Tetua,,Gelar leveling L11
+levelingTitlePelestari,Legenda,,Gelar leveling L13
+levelingTitlePencatat,Pemula,,Gelar leveling L2
+levelingTitlePengayom,Ahli,,Gelar leveling L12
+levelingTitlePenggiat,Penyumbang,,Gelar leveling L5
+levelingTitlePenghubung,Andalan,,Gelar leveling L7
+levelingTitlePengumpul,Penyumbang,,Gelar leveling L4
+levelingTitlePeninjau,Pemula,,Gelar leveling L1
+levelingTitlePenjagaJejak,Penyumbang,,Gelar leveling L6
+levelingTitlePenjagaWarisan,Andalan,,Gelar leveling L9
+levelingTitlePenyumbang,Pemula,,Gelar leveling L3
+levelingTitlePewaris,Andalan,,Gelar leveling L8
+levelingTitleSesepuh,Ahli,,Gelar leveling L10
+levelingTitleTetua,Ahli,,Gelar leveling L11
 linkedAccountsAdded,Berhasil ditambahkan ke akun terhubung.,,Pesan sukses menambah akun terhubung
 linkedAccountsLinkFailed,Gagal menambahkan ke akun terhubung,,
 linkedAccountsLinked,Terhubung,,Keterangan status akun terhubung
