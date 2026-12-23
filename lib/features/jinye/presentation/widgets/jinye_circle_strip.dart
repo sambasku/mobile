@@ -247,15 +247,15 @@ class _CircleTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final showAddBadge = isOwn && !hasJinye;
-    // Unseen = hijau success. Own tanpa Jinye = muted + badge +.
-    // Own dengan Jinye = sama orang lain (hijau → muted setelah dibuka).
+    // Unseen = warna logo (jinyeUnseen). Own tanpa Jinye = muted + badge +.
+    // Own dengan Jinye = sama orang lain (warna logo → muted setelah dibuka).
     final Color ringColor;
     if (showAddBadge) {
       ringColor = theme.colors.mutedForeground.withValues(alpha: 0.45);
     } else if (seen) {
       ringColor = theme.colors.mutedForeground.withValues(alpha: 0.45);
     } else {
-      ringColor = theme.colors.success;
+      ringColor = theme.colors.jinyeUnseen;
     }
     return Padding(
       padding: const EdgeInsets.only(right: 8),
@@ -272,7 +272,7 @@ class _CircleTile extends ConsumerWidget {
                 avatarUrl: avatarUrl,
                 ringColor: ringColor,
                 segmentSeen: segmentSeen,
-                segmentUnseenColor: theme.colors.success,
+                segmentUnseenColor: theme.colors.jinyeUnseen,
                 segmentSeenColor:
                     theme.colors.mutedForeground.withValues(alpha: 0.45),
                 showAddBadge: showAddBadge,
