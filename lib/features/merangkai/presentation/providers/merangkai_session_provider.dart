@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/haptics/game_sfx.dart';
 import '../../../../core/services/analytics_service.dart';
-import '../merangkai_sfx.dart';
 import '../../data/merangkai_api.dart';
 import '../../data/merangkai_providers.dart';
 import '../../data/merangkai_session_prefs.dart';
@@ -144,7 +144,7 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
           clearChecking: true,
         );
         _pulsePath(path, MerangkaiPathFlashKind.success);
-        unawaited(MerangkaiSfx.wordSuccess());
+        unawaited(GameSfx.success());
         AppHaptics.success();
         unawaited(
           AnalyticsService.instance.logMerangkaiWordFound(
@@ -152,7 +152,7 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
           ),
         );
         if (result.status == 'won') {
-          unawaited(MerangkaiSfx.challengeWon());
+          unawaited(GameSfx.win());
           unawaited(AppHaptics.celebrate());
           unawaited(AnalyticsService.instance.logMerangkaiChallengeWin());
           unawaited(clearSavedSession());
@@ -164,7 +164,7 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
       } else {
         _pulsePath(path, MerangkaiPathFlashKind.error);
         state = state.copyWith(submitting: false, clearChecking: true);
-        unawaited(MerangkaiSfx.wordMiss());
+        unawaited(GameSfx.miss());
         AppHaptics.light();
         if (result.code == 'NOT_IN_DICT') {
           unawaited(

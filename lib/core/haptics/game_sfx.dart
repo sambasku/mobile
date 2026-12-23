@@ -3,9 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
-/// SFX Merangkai (`assets/sounds/merangkai_*.wav`). Regenerate: `mobile/tool/generate_merangkai_sfx.py`.
-abstract final class MerangkaiSfx {
-  static const _hexTapAsset = 'assets/sounds/merangkai_hex_tap.wav';
+/// SFX permainan, dipakai Merangkai dan Tujuman (`assets/sounds/merangkai_*.wav`). Regenerate: `mobile/tool/generate_merangkai_sfx.py`.
+abstract final class GameSfx {
+  /// `merangkai_step_1..8.wav`: tangga nada naik mengikuti panjang rantai.
+  static const _stepCount = 8;
   static const _submitAsset = 'assets/sounds/merangkai_submit.wav';
   static const _wordOkAsset = 'assets/sounds/merangkai_word_ok.wav';
   static const _wordMissAsset = 'assets/sounds/merangkai_word_miss.wav';
@@ -20,19 +21,22 @@ abstract final class MerangkaiSfx {
   static AudioPlayer? _player;
   static Future<void>? _chain;
 
-  /// Hex baru masuk rantai saat drag.
-  static Future<void> pathStep() => _play(_hexTapAsset, _tapVolume);
+  /// Huruf ke-[n] (mulai 1): makin panjang makin tinggi nadanya.
+  static Future<void> step(int n) => _play(
+    'assets/sounds/merangkai_step_${n.clamp(1, _stepCount)}.wav',
+    _tapVolume,
+  );
 
   /// Rantai dilepas untuk submit.
   static Future<void> submitRelease() => _play(_submitAsset, _submitVolume);
 
   /// Kata valid dari API.
-  static Future<void> wordSuccess() => _play(_wordOkAsset, _successVolume);
+  static Future<void> success() => _play(_wordOkAsset, _successVolume);
 
   /// Bukan kata / terlalu pendek.
-  static Future<void> wordMiss() => _play(_wordMissAsset, _failVolume);
+  static Future<void> miss() => _play(_wordMissAsset, _failVolume);
 
-  static Future<void> challengeWon() => _play(_winAsset, _winVolume);
+  static Future<void> win() => _play(_winAsset, _winVolume);
 
   static Future<void> _play(String asset, double volume) {
     final next = () async {
@@ -45,7 +49,7 @@ abstract final class MerangkaiSfx {
         await player.seek(Duration.zero);
         unawaited(player.play());
       } catch (e, st) {
-        debugPrint('MerangkaiSfx failed ($asset): $e\n$st');
+        debugPrint('GameSfx failed ($asset): $e\n$st');
       }
     }();
     _chain = next;

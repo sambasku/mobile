@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/haptics/game_sfx.dart';
 import '../../domain/hex_grid.dart';
 import '../../domain/merangkai_constants.dart';
 import '../../domain/merangkai_path_flash.dart';
-import '../merangkai_sfx.dart';
 
 typedef MerangkaiPathChanged = void Function(List<HexCoord> path);
 typedef MerangkaiPathCompleted = void Function(List<HexCoord> path);
@@ -53,6 +53,11 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
   Offset? _dragLocal;
   late final AnimationController _checkPulse;
 
+  /// Satu kali jalan per hasil: goyang saat salah, riak hex saat benar.
+  late final AnimationController _resultFx;
+  List<HexCoord> _burstPath = const [];
+  bool _shaking = false;
+
   @override
   void initState() {
     super.initState();
@@ -61,11 +66,16 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
       vsync: this,
       duration: const Duration(milliseconds: 650),
     );
+    _resultFx = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+    );
   }
 
   @override
   void dispose() {
     _checkPulse.dispose();
+    _resultFx.dispose();
     for (final c in _refillAnims.values) {
       c.dispose();
     }
@@ -79,6 +89,17 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
       _scheduleRefillAnims();
     }
     _syncCheckPulse(oldWidget.checking);
+    if (widget.flashPath.isNotEmpty &&
+        !listEquals(oldWidget.flashPath, widget.flashPath)) {
+      _playResultFx();
+    }
+  }
+
+  void _playResultFx() {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    _shaking = widget.pathFlashKind == MerangkaiPathFlashKind.error;
+    _burstPath = _shaking ? const [] : widget.flashPath;
+    _resultFx.forward(from: 0);
   }
 
   void _syncCheckPulse(bool wasChecking) {
@@ -113,7 +134,7 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
       _refillAnims[i]?.dispose();
       final c = AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 250),
+        duration: const Duration(milliseconds: 320),
       );
       _refillAnims[i] = c;
       c.addListener(() {
@@ -154,7 +175,7 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
     }
     if (feedback) {
       if (path.length > prevLen) {
-        unawaited(MerangkaiSfx.pathStep());
+        unawaited(GameSfx.step(path.length));
         if (path.length == 1) {
           AppHaptics.selection();
         } else {
@@ -267,6 +288,12 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
             onPanUpdate: widget.enabled ? (d) => _onPanUpdate(d, size) : null,
             onPanEnd: widget.enabled ? (_) => _onPanEnd(size) : null,
             child: CustomPaint(
+              foregroundPainter: _BurstPainter(
+                cells: _burstPath,
+                animation: _resultFx,
+                size: size,
+                color: colors.primary,
+              ),
               painter: _HexPainter(
                 letters: widget.letters,
                 prevLetters: _prevLetters,
@@ -295,14 +322,78 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
     );
     }
 
-    if (!isChecking) {
-      return paintBoard(0);
-    }
+    final board = isChecking
+        ? AnimatedBuilder(
+            animation: _checkPulse,
+            builder: (context, _) => paintBoard(_checkPulse.value),
+          )
+        : paintBoard(0);
     return AnimatedBuilder(
-      animation: _checkPulse,
-      builder: (context, _) => paintBoard(_checkPulse.value),
+      animation: _resultFx,
+      builder: (context, child) {
+        final t = _resultFx.value;
+        final dx = _shaking && _resultFx.isAnimating
+            ? math.sin(t * math.pi * 6) * 8 * (1 - t)
+            : 0.0;
+        return Transform.translate(offset: Offset(dx, 0), child: child);
+      },
+      child: board,
     );
   }
+}
+
+Path _hexPathOf(Offset center, double radius) {
+  final path = Path();
+  for (var i = 0; i < 6; i++) {
+    final angle = math.pi / 180 * (60 * i - 30);
+    final x = center.dx + radius * math.cos(angle);
+    final y = center.dy + radius * math.sin(angle);
+    if (i == 0) {
+      path.moveTo(x, y);
+    } else {
+      path.lineTo(x, y);
+    }
+  }
+  return path..close();
+}
+
+/// Riak hex yang melebar lalu hilang, berurutan mengikuti kata yang ditemukan.
+class _BurstPainter extends CustomPainter {
+  _BurstPainter({
+    required this.cells,
+    required this.animation,
+    required this.size,
+    required this.color,
+  }) : super(repaint: animation);
+
+  final List<HexCoord> cells;
+  final Animation<double> animation;
+  final double size;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size _) {
+    if (!animation.isAnimating) return;
+    for (var i = 0; i < cells.length; i++) {
+      final begin = 0.4 * i / cells.length;
+      final t = ((animation.value - begin) / (1 - begin)).clamp(0.0, 1.0);
+      if (t == 0) continue;
+      canvas.drawPath(
+        _hexPathOf(
+          hexCenter(cells[i].r, cells[i].c, size),
+          size * (1 + 0.55 * Curves.easeOut.transform(t)),
+        ),
+        Paint()
+          ..color = color.withValues(alpha: 0.8 * (1 - t))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3 * (1 - t) + 0.5,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BurstPainter old) =>
+      old.cells != cells || old.size != size || old.color != color;
 }
 
 class _HexPainter extends CustomPainter {
@@ -338,21 +429,7 @@ class _HexPainter extends CustomPainter {
   final Color flashStroke;
   final Color textColor;
 
-  Path _hexPath(Offset center) {
-    final path = Path();
-    for (var i = 0; i < 6; i++) {
-      final angle = math.pi / 180 * (60 * i - 30);
-      final x = center.dx + size * math.cos(angle);
-      final y = center.dy + size * math.sin(angle);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    path.close();
-    return path;
-  }
+  Path _hexPath(Offset center) => _hexPathOf(center, size);
 
   void _drawLetter(
     Canvas canvas,
@@ -360,6 +437,7 @@ class _HexPainter extends CustomPainter {
     Offset center,
     String letter, {
     double opacity = 1,
+    double scale = 1,
   }) {
     if (letter.isEmpty || opacity <= 0) return;
     tp.text = TextSpan(
@@ -367,7 +445,7 @@ class _HexPainter extends CustomPainter {
       style: TextStyle(
         color: textColor.withValues(alpha: opacity),
         fontWeight: FontWeight.w800,
-        fontSize: size * 0.64,
+        fontSize: size * 0.64 * scale,
       ),
     );
     tp.layout();
@@ -449,10 +527,18 @@ class _HexPainter extends CustomPainter {
         );
         final t = refillProgress[idx] ?? 1.0;
         if (t < 1.0 && idx < prevLetters.length) {
-          _drawLetter(canvas, tp, center, prevLetters[idx]);
-          _drawLetter(canvas, tp, center, letter, opacity: t);
+          // Huruf lama memudar, huruf baru jatuh dari atas.
+          final eased = Curves.easeOutBack.transform(t);
+          _drawLetter(canvas, tp, center, prevLetters[idx], opacity: 1 - t);
+          _drawLetter(
+            canvas,
+            tp,
+            center.translate(0, -size * 0.7 * (1 - eased)),
+            letter,
+            opacity: t,
+          );
         } else {
-          _drawLetter(canvas, tp, center, letter);
+          _drawLetter(canvas, tp, center, letter, scale: onChain ? 1.18 : 1);
         }
       }
     }

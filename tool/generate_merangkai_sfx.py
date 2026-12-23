@@ -68,12 +68,16 @@ def write_wav(name: str, samples: list[float]) -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
 
-    # Hex tap: click kayu + denting ringan
-    hex_tap = concat(
-        noise_burst(0.018, 0.06),
-        sine(740, 0.045, vol=0.22, release_ms=18),
-        sine(1180, 0.028, vol=0.1, release_ms=12),
-    )
+    # Langkah 1-8: klik kayu + denting, naik per nada pentatonik (C D E G A)
+    for step, semitone in enumerate([0, 2, 4, 7, 9, 12, 14, 16], start=1):
+        ratio = 2 ** (semitone / 12)
+        write_wav(
+            f"merangkai_step_{step}.wav",
+            concat(
+                noise_burst(0.012, 0.05),
+                sine(523.25 * ratio, 0.06, vol=0.22, release_ms=30),
+            ),
+        )
 
     # Lepas jari: nada turun singkat
     submit = concat(
@@ -102,7 +106,6 @@ def main() -> None:
         sine(1046.5, 0.16, vol=0.22, release_ms=80),
     )
 
-    write_wav("merangkai_hex_tap.wav", hex_tap)
     write_wav("merangkai_submit.wav", submit)
     write_wav("merangkai_word_ok.wav", word_ok)
     write_wav("merangkai_word_miss.wav", word_miss)

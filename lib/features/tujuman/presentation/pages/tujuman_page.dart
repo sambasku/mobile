@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
-import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:forui/forui.dart';
 import 'package:sambasku_letter_pad/sambasku_letter_pad.dart';
@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/haptics/game_sfx.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/services/analytics_service.dart'
@@ -33,6 +34,7 @@ import '../../domain/tujuman_share.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../tujuman_router.dart';
 import '../tujuman_layout.dart';
+import '../tujuman_motion.dart';
 import '../tujuman_letter_pad_states.dart';
 import '../tujuman_error_messages.dart';
 import '../providers/tujuman_session_provider.dart';
@@ -57,15 +59,9 @@ class TujumanPage extends HookConsumerWidget {
     final shakeToken = useState(0);
     final sharingFeed = useState(false);
 
-    useEffect(() {
-      if (!state.shakeInput) return null;
-      shakeToken.value++;
-      // clearShake setelah frame - jangan mutate provider di lifecycle sinkron.
-      Future(() {
-        if (context.mounted) notifier.clearShake();
-      });
-      return null;
-    }, [state.shakeInput]);
+    // Ubin tebakan terakhir masih terbuka: tahan warna tombol dan hasil akhir
+    // supaya tidak membocorkan jawaban.
+    final revealing = useState(false);
 
     ref.listen(session.select((s) => (s.errorMessage, s.errorCode)), (_, next) {
       final (msg, code) = next;
@@ -79,6 +75,7 @@ class TujumanPage extends HookConsumerWidget {
 
     final puzzle = state.puzzle;
     final finished = puzzle?.play.finished ?? false;
+    final showResult = finished && !revealing.value;
 
     Future<void> openHowTo(String source) {
       unawaited(
@@ -137,7 +134,7 @@ class TujumanPage extends HookConsumerWidget {
 
     Future<void> submit() async {
       final raw = guessController.text;
-      if (state.submitting || state.puzzle?.play.finished == true) return;
+      if (state.submitting || revealing.value || finished) return;
       final result = await notifier.submitGuess(raw);
       if (!context.mounted) return;
       if (result == null) return;
@@ -146,19 +143,43 @@ class TujumanPage extends HookConsumerWidget {
         if (msg != null) {
           showFToast(context: context, title: Text(msg));
         }
-        if (result.reason == 'WRONG_LENGTH') {
-          HapticFeedback.lightImpact();
-        }
+        shakeToken.value++;
+        AppHaptics.medium();
+        unawaited(GameSfx.miss());
         return;
+      }
+      guessController.clear();
+      final letterCount = puzzle?.letterCount ?? 0;
+      if (letterCount > 0 && !MediaQuery.disableAnimationsOf(context)) {
+        revealing.value = true;
+        for (var i = 0; i < letterCount; i++) {
+          await Future<void>.delayed(
+            i == 0 ? kTujumanFlipDuration ~/ 2 : kTujumanFlipStagger,
+          );
+          if (!context.mounted) return;
+          AppHaptics.selection();
+          unawaited(GameSfx.step(i + 1));
+        }
+        await Future<void>.delayed(kTujumanFlipDuration ~/ 2);
+        if (!context.mounted) return;
+        if (result.playStatus != TujumanPlayStatus.won) {
+          revealing.value = false;
+        }
       }
       if (result.notInDict) {
         showFToast(context: context, title: Text(l10n.tujumanToastNotInDict));
       }
-      guessController.clear();
       if (result.playStatus == TujumanPlayStatus.won) {
+        unawaited(GameSfx.win());
         unawaited(AppHaptics.celebrate());
+        if (revealing.value) {
+          await Future<void>.delayed(tujumanBounceDuration(letterCount));
+          if (!context.mounted) return;
+          revealing.value = false;
+        }
       } else if (result.playStatus == TujumanPlayStatus.lost) {
-        AppHaptics.selection();
+        unawaited(GameSfx.miss());
+        AppHaptics.medium();
       } else {
         AppHaptics.medium();
       }
@@ -203,7 +224,13 @@ class TujumanPage extends HookConsumerWidget {
                 SambaskuLetterPad(
                   enabled: !state.submitting && !finished,
                   draftController: guessController,
-                  keyStates: tujumanLetterPadKeyStates(puzzle.play.guesses),
+                  keyStates: tujumanLetterPadKeyStates(
+                    revealing.value
+                        ? puzzle.play.guesses
+                              .take(math.max(0, puzzle.play.guesses.length - 1))
+                              .toList()
+                        : puzzle.play.guesses,
+                  ),
                   onLetter: appendLetter,
                   onBackspace: backspace,
                   onSubmit: state.submitting ? null : submit,
@@ -218,7 +245,7 @@ class TujumanPage extends HookConsumerWidget {
 
     final footerWidget = state.loading || puzzle == null
         ? null
-        : finished
+        : showResult
         ? wrapFooterBottomGap(
             _ResultFooter(
               l10n: l10n,
@@ -287,17 +314,12 @@ class TujumanPage extends HookConsumerWidget {
                       controller: guessController,
                       semanticsLabel: l10n.tujumanGuessHint,
                       finished: finished,
-                      shake: state.shakeInput,
+                      shakeToken: shakeToken.value,
                     ),
                   ),
                 ),
               ),
-              if (state.shakeInput)
-                KeyedSubtree(
-                  key: ValueKey(shakeToken.value),
-                  child: const SizedBox.shrink(),
-                ),
-              if (finished) ...[
+              if (showResult) ...[
                 const Gap(16),
                 _ResultSummary(puzzle: puzzle, l10n: l10n),
                 const Gap(12),

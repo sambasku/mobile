@@ -8,9 +8,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/haptics/game_sfx.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../merangkai_error_messages.dart';
-import '../merangkai_sfx.dart';
 import '../../domain/merangkai_constants.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -47,6 +47,9 @@ class MerangkaiPlayPage extends HookConsumerWidget {
       void tick() {
         final left = ends.difference(DateTime.now()).inSeconds;
         secondsLeft.value = left < 0 ? 0 : left;
+        if (left > 0 && left <= 5 && session.status == 'in_progress') {
+          AppHaptics.selection();
+        }
         if (left <= 0 &&
             !syncedAtZero.value &&
             session.status == 'in_progress') {
@@ -78,20 +81,20 @@ class MerangkaiPlayPage extends HookConsumerWidget {
     Future<void> onPathCompleted(List<HexCoord> path) async {
       if (path.isEmpty) return;
       if (path.length < merangkaiMinWordLen) {
-        unawaited(MerangkaiSfx.wordMiss());
+        unawaited(GameSfx.miss());
         AppHaptics.light();
         showFToast(context: context, title: Text(l10n.merangkaiToastTooShort));
         notifier.flashPathError(path);
         return;
       }
       if (path.length > merangkaiMaxWordLen) {
-        unawaited(MerangkaiSfx.wordMiss());
+        unawaited(GameSfx.miss());
         AppHaptics.light();
         showFToast(context: context, title: Text(l10n.merangkaiToastTooLong));
         notifier.flashPathError(path);
         return;
       }
-      unawaited(MerangkaiSfx.submitRelease());
+      unawaited(GameSfx.submitRelease());
       AppHaptics.medium();
       final result = await notifier.submitPath(path);
       if (!context.mounted || result == null) return;
@@ -148,20 +151,28 @@ class MerangkaiPlayPage extends HookConsumerWidget {
           if (merangkaiIsTimedChallenge(mode) && secondsLeft.value != null) ...[
             Text(
               '${secondsLeft.value}s',
-              style: typography.body.md.copyWith(fontWeight: FontWeight.w700),
+              style: typography.body.lg.copyWith(
+                fontWeight: FontWeight.w800,
+                color: secondsLeft.value! <= 10
+                    ? context.theme.colors.destructive
+                    : null,
+              ),
             ),
             const Gap(6),
           ],
           if (session != null)
-            Text(
-              merangkaiIsTimedChallenge(mode)
-                  ? l10n.merangkaiProgressChallenge(
-                      session.foundCount,
-                      session.target ?? 5,
-                    )
-                  : l10n.merangkaiProgressFree(session.foundCount),
-              textAlign: TextAlign.center,
-              style: typography.body.sm,
+            _PopIn(
+              key: ValueKey(session.foundCount),
+              child: Text(
+                merangkaiIsTimedChallenge(mode)
+                    ? l10n.merangkaiProgressChallenge(
+                        session.foundCount,
+                        session.target ?? 5,
+                      )
+                    : l10n.merangkaiProgressFree(session.foundCount),
+                textAlign: TextAlign.center,
+                style: typography.body.sm,
+              ),
             ),
           const Gap(8),
           Text(
@@ -203,13 +214,16 @@ class MerangkaiPlayPage extends HookConsumerWidget {
               runSpacing: 6,
               children: [
                 for (final word in session.found)
-                  GestureDetector(
-                    onTap: () => unawaited(
-                      context.push(
-                        '/words/${Uri.encodeComponent(word.lemma)}',
+                  _PopIn(
+                    key: ValueKey(word.normalized),
+                    child: GestureDetector(
+                      onTap: () => unawaited(
+                        context.push(
+                          '/words/${Uri.encodeComponent(word.lemma)}',
+                        ),
                       ),
+                      child: FBadge(child: Text(word.lemma)),
                     ),
-                    child: FBadge(child: Text(word.lemma)),
                   ),
               ],
             ),
@@ -380,5 +394,25 @@ class MerangkaiPlayPage extends HookConsumerWidget {
       if (idx < grid.length) buf.write(grid[idx]);
     }
     return buf.toString();
+  }
+}
+
+/// Membal sekali saat pertama muncul (kata baru, hitungan naik).
+class _PopIn extends StatelessWidget {
+  const _PopIn({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.7, end: 1),
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutBack,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: child,
+    );
   }
 }

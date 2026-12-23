@@ -33,6 +33,32 @@ class _PracticeStubSession extends TujumanSessionNotifier {
       ),
     );
   }
+
+  @override
+  Future<TujumanGuessResult?> submitGuess(String rawGuess) async {
+    const tiles = [
+      TujumanTileState.correct,
+      TujumanTileState.correct,
+      TujumanTileState.correct,
+      TujumanTileState.correct,
+    ];
+    final puzzle = state.puzzle!;
+    state = state.copyWith(
+      puzzle: puzzle.copyWith(
+        play: puzzle.play.copyWith(
+          status: TujumanPlayStatus.won,
+          guesses: [TujumanGuess(guess: rawGuess, tiles: tiles)],
+          solution: rawGuess,
+        ),
+      ),
+    );
+    return const TujumanGuessResult(
+      status: 'ok',
+      remaining: 6,
+      playStatus: TujumanPlayStatus.won,
+      tiles: tiles,
+    );
+  }
 }
 
 void main() {
@@ -76,6 +102,54 @@ void main() {
     expect(find.byIcon(FLucideIcons.circleHelp), findsOneWidget);
     expect(find.text(l10n.tujumanSubmitCta), findsOneWidget);
     expect(find.text(l10n.tujumanHowToCta), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('menang: hasil baru muncul setelah semua ubin terbuka', (
+    tester,
+  ) async {
+    final l10n = AppLocalizationsId();
+    await TujumanHowToPrefs.markSeen();
+
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tujumanSessionProvider(TujumanMode.practice).overrideWith(
+            _PracticeStubSession.new,
+          ),
+        ],
+        child: MaterialApp(
+          locale: appTestLocale,
+          localizationsDelegates: appLocalizationDelegates,
+          supportedLocales: appTestSupportedLocales,
+          builder: (context, child) => FTheme(
+            data: foruiPalettes[defaultPalette]!.light.touch,
+            child: child!,
+          ),
+          home: const TujumanPage(mode: TujumanMode.practice),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    for (final ch in 'BUKU'.split('')) {
+      await tester.tap(find.text(ch).last, warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    await tester.tap(find.text(l10n.tujumanSubmitCta));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text(l10n.tujumanWinTitle), findsNothing);
+
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text(l10n.tujumanWinTitle), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
