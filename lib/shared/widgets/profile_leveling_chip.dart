@@ -47,17 +47,43 @@ class ProfileLevelingChip extends StatelessWidget {
     };
   }
 
-  Future<void> _openSheet(BuildContext context) => showProfileLevelingSheet(
-    context,
-    leveling: leveling,
-    username: username,
-  );
+  /// Deskripsi kelompok gelar (3 level per kelompok); null bila kode tak dikenal.
+  static String? groupDescriptionForCode(AppLocalizations l10n, String code) {
+    return switch (code) {
+      'peninjau' || 'pencatat' || 'penyumbang' => l10n.levelingGroupDescPemula,
+      'pengumpul' ||
+      'penggiat' ||
+      'penjaga-jejak' => l10n.levelingGroupDescPenyumbang,
+      'penghubung' ||
+      'pewaris' ||
+      'penjaga-warisan' => l10n.levelingGroupDescAndalan,
+      'sesepuh' || 'tetua' || 'pengayom' => l10n.levelingGroupDescAhli,
+      'pelestari' || 'empu' || 'legenda' => l10n.levelingGroupDescLegenda,
+      _ => null,
+    };
+  }
+
+  Future<void> _openSheet(BuildContext context) =>
+      showProfileLevelingSheet(context, leveling: leveling, username: username);
 
   /// Ambang bawah level saat ini - mirror `LEVEL_THRESHOLDS` API.
   static int prevThreshold(int level) {
     const thresholds = [
-      0, 20, 80, 200, 600, 1400, 2800, 5000, 8000, 12000, 18000, 27000, 40000,
-      60000, 90000,
+      0,
+      20,
+      80,
+      200,
+      600,
+      1400,
+      2800,
+      5000,
+      8000,
+      12000,
+      18000,
+      27000,
+      40000,
+      60000,
+      90000,
     ];
     final idx = (level - 1).clamp(0, thresholds.length - 1);
     return thresholds[idx];
@@ -271,6 +297,10 @@ Future<void> showProfileLevelingSheet(
 }) async {
   final l10n = appL10n(context);
   final title = ProfileLevelingChip.titleForCode(l10n, leveling.titleCode);
+  final groupDescription = ProfileLevelingChip.groupDescriptionForCode(
+    l10n,
+    leveling.titleCode,
+  );
   final next = leveling.nextLevelPoints;
   final progressLabel = next == null
       ? l10n.levelingMaxReached
@@ -301,6 +331,10 @@ Future<void> showProfileLevelingSheet(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                if (groupDescription != null) ...[
+                  const Gap(4),
+                  Text(groupDescription, style: theme.typography.body.sm),
+                ],
                 const Gap(8),
                 Text(
                   progressLabel,
@@ -319,10 +353,7 @@ Future<void> showProfileLevelingSheet(
                   ),
                 ],
                 const Gap(12),
-                Text(
-                  l10n.levelingSheetHint,
-                  style: theme.typography.body.sm,
-                ),
+                Text(l10n.levelingSheetHint, style: theme.typography.body.sm),
                 if (leveling.streakDays > 0) ...[
                   const Gap(8),
                   Text(

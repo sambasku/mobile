@@ -15708,7 +15708,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get achievementCategoryKohort => 'Kohort';
+  String get achievementCategoryKohort => 'Keanggotaan';
 
   @override
   String get achievementCategoryKontribusi => 'Kontribusi';
@@ -16156,49 +16156,67 @@ class AppLocalizationsId extends AppLocalizations {
   String get devToolOtherUi => 'Tool UI lainnya';
 
   @override
-  String get levelingTitlePeninjau => 'Peninjau';
+  String get levelingTitlePeninjau => 'Pemula';
 
   @override
-  String get levelingTitlePencatat => 'Pencatat';
+  String get levelingTitlePencatat => 'Pemula';
 
   @override
-  String get levelingTitlePenyumbang => 'Penyumbang';
+  String get levelingTitlePenyumbang => 'Pemula';
 
   @override
-  String get levelingTitlePengumpul => 'Pengumpul';
+  String get levelingTitlePengumpul => 'Penyumbang';
 
   @override
-  String get levelingTitlePenggiat => 'Penggiat';
+  String get levelingTitlePenggiat => 'Penyumbang';
 
   @override
-  String get levelingTitlePenjagaJejak => 'Penjaga Jejak';
+  String get levelingTitlePenjagaJejak => 'Penyumbang';
 
   @override
-  String get levelingTitlePenghubung => 'Penghubung';
+  String get levelingTitlePenghubung => 'Andalan';
 
   @override
-  String get levelingTitlePewaris => 'Pewaris';
+  String get levelingTitlePewaris => 'Andalan';
 
   @override
-  String get levelingTitlePenjagaWarisan => 'Penjaga Warisan';
+  String get levelingTitlePenjagaWarisan => 'Andalan';
 
   @override
-  String get levelingTitleSesepuh => 'Sesepuh';
+  String get levelingTitleSesepuh => 'Ahli';
 
   @override
-  String get levelingTitleTetua => 'Tetua';
+  String get levelingTitleTetua => 'Ahli';
 
   @override
-  String get levelingTitlePengayom => 'Pengayom';
+  String get levelingTitlePengayom => 'Ahli';
 
   @override
-  String get levelingTitlePelestari => 'Pelestari';
+  String get levelingTitlePelestari => 'Legenda';
 
   @override
-  String get levelingTitleEmpu => 'Empu';
+  String get levelingTitleEmpu => 'Legenda';
 
   @override
   String get levelingTitleLegenda => 'Legenda';
+
+  @override
+  String get levelingGroupDescPemula => 'Baru mulai berkontribusi di SambasKu.';
+
+  @override
+  String get levelingGroupDescPenyumbang => 'Sudah rutin menyumbang karya.';
+
+  @override
+  String get levelingGroupDescAndalan =>
+      'Kontribusinya banyak dan bisa diandalkan.';
+
+  @override
+  String get levelingGroupDescAhli =>
+      'Termasuk kontributor paling berpengalaman.';
+
+  @override
+  String get levelingGroupDescLegenda =>
+      'Berjasa besar melestarikan bahasa dan budaya Sambas.';
 
   @override
   String levelingChipLabel(int level, String title) {
@@ -16248,7 +16266,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get levelingSheetHint =>
-      'Poin dihitung dari karya yang sudah disetujui. Kalau karya dicabut, poin bisa turun.';
+      'Poin bertambah saat karyamu disetujui atau mendapat suara. Kalau karya dihapus, poinnya ikut berkurang.';
 
   @override
   String levelingStreakDays(int days) {
@@ -16272,7 +16290,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get levelingStreakWindowHint =>
-      'Streak dihitung dari aktivitas 90 hari terakhir (WIB), dengan 1 hari grace.';
+      'Streak bertambah setiap hari kamu beraktivitas, misalnya berkomentar, memberi suara, atau memverifikasi. Bolong 1 hari masih aman, tapi kalau 2 hari berturut-turut, streak mulai lagi dari awal. Pergantian hari mengikuti WIB.';
 
   @override
   String get settingsGroupNotifications => 'Notifikasi';
@@ -35240,7 +35258,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get achievementCategoryKohort => 'Kohort';
+  String get achievementCategoryKohort => 'Keanggotaan';
 
   @override
   String get achievementCategoryKontribusi => 'Kontribusi';
@@ -35688,49 +35706,67 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get devToolOtherUi => 'Tool UI lainnya';
 
   @override
-  String get levelingTitlePeninjau => 'Peninjau';
+  String get levelingTitlePeninjau => 'Pemula';
 
   @override
-  String get levelingTitlePencatat => 'Pencatat';
+  String get levelingTitlePencatat => 'Pemula';
 
   @override
-  String get levelingTitlePenyumbang => 'Penyumbang';
+  String get levelingTitlePenyumbang => 'Pemula';
 
   @override
-  String get levelingTitlePengumpul => 'Pengumpul';
+  String get levelingTitlePengumpul => 'Penyumbang';
 
   @override
-  String get levelingTitlePenggiat => 'Penggiat';
+  String get levelingTitlePenggiat => 'Penyumbang';
 
   @override
-  String get levelingTitlePenjagaJejak => 'Penjaga Jejak';
+  String get levelingTitlePenjagaJejak => 'Penyumbang';
 
   @override
-  String get levelingTitlePenghubung => 'Penghubung';
+  String get levelingTitlePenghubung => 'Andalan';
 
   @override
-  String get levelingTitlePewaris => 'Pewaris';
+  String get levelingTitlePewaris => 'Andalan';
 
   @override
-  String get levelingTitlePenjagaWarisan => 'Penjaga Warisan';
+  String get levelingTitlePenjagaWarisan => 'Andalan';
 
   @override
-  String get levelingTitleSesepuh => 'Sesepuh';
+  String get levelingTitleSesepuh => 'Ahli';
 
   @override
-  String get levelingTitleTetua => 'Tetua';
+  String get levelingTitleTetua => 'Ahli';
 
   @override
-  String get levelingTitlePengayom => 'Pengayom';
+  String get levelingTitlePengayom => 'Ahli';
 
   @override
-  String get levelingTitlePelestari => 'Pelestari';
+  String get levelingTitlePelestari => 'Legenda';
 
   @override
-  String get levelingTitleEmpu => 'Empu';
+  String get levelingTitleEmpu => 'Legenda';
 
   @override
   String get levelingTitleLegenda => 'Legenda';
+
+  @override
+  String get levelingGroupDescPemula => 'Baru mulai berkontribusi di SambasKu.';
+
+  @override
+  String get levelingGroupDescPenyumbang => 'Sudah rutin menyumbang karya.';
+
+  @override
+  String get levelingGroupDescAndalan =>
+      'Kontribusinya banyak dan bisa diandalkan.';
+
+  @override
+  String get levelingGroupDescAhli =>
+      'Termasuk kontributor paling berpengalaman.';
+
+  @override
+  String get levelingGroupDescLegenda =>
+      'Berjasa besar melestarikan bahasa dan budaya Sambas.';
 
   @override
   String levelingChipLabel(int level, String title) {
@@ -35780,7 +35816,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get levelingSheetHint =>
-      'Poin dihitung dari karya yang sudah disetujui. Kalau karya dicabut, poin bisa turun.';
+      'Poin bertambah saat karyamu disetujui atau mendapat suara. Kalau karya dihapus, poinnya ikut berkurang.';
 
   @override
   String levelingStreakDays(int days) {
@@ -35804,7 +35840,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get levelingStreakWindowHint =>
-      'Streak dihitung dari aktivitas 90 hari terakhir (WIB), dengan 1 hari grace.';
+      'Streak bertambah setiap hari kamu beraktivitas, misalnya berkomentar, memberi suara, atau memverifikasi. Bolong 1 hari masih aman, tapi kalau 2 hari berturut-turut, streak mulai lagi dari awal. Pergantian hari mengikuti WIB.';
 
   @override
   String get settingsGroupNotifications => 'Notifikasi';

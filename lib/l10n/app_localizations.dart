@@ -27494,7 +27494,7 @@ abstract class AppLocalizations {
   /// Chip kategori kartu share pencapaian
   ///
   /// In id, this message translates to:
-  /// **'Kohort'**
+  /// **'Keanggotaan'**
   String get achievementCategoryKohort;
 
   /// Chip kategori kartu share pencapaian
@@ -28280,85 +28280,85 @@ abstract class AppLocalizations {
   /// Gelar leveling L1
   ///
   /// In id, this message translates to:
-  /// **'Peninjau'**
+  /// **'Pemula'**
   String get levelingTitlePeninjau;
 
   /// Gelar leveling L2
   ///
   /// In id, this message translates to:
-  /// **'Pencatat'**
+  /// **'Pemula'**
   String get levelingTitlePencatat;
 
   /// Gelar leveling L3
   ///
   /// In id, this message translates to:
-  /// **'Penyumbang'**
+  /// **'Pemula'**
   String get levelingTitlePenyumbang;
 
   /// Gelar leveling L4
   ///
   /// In id, this message translates to:
-  /// **'Pengumpul'**
+  /// **'Penyumbang'**
   String get levelingTitlePengumpul;
 
   /// Gelar leveling L5
   ///
   /// In id, this message translates to:
-  /// **'Penggiat'**
+  /// **'Penyumbang'**
   String get levelingTitlePenggiat;
 
   /// Gelar leveling L6
   ///
   /// In id, this message translates to:
-  /// **'Penjaga Jejak'**
+  /// **'Penyumbang'**
   String get levelingTitlePenjagaJejak;
 
   /// Gelar leveling L7
   ///
   /// In id, this message translates to:
-  /// **'Penghubung'**
+  /// **'Andalan'**
   String get levelingTitlePenghubung;
 
   /// Gelar leveling L8
   ///
   /// In id, this message translates to:
-  /// **'Pewaris'**
+  /// **'Andalan'**
   String get levelingTitlePewaris;
 
   /// Gelar leveling L9
   ///
   /// In id, this message translates to:
-  /// **'Penjaga Warisan'**
+  /// **'Andalan'**
   String get levelingTitlePenjagaWarisan;
 
   /// Gelar leveling L10
   ///
   /// In id, this message translates to:
-  /// **'Sesepuh'**
+  /// **'Ahli'**
   String get levelingTitleSesepuh;
 
   /// Gelar leveling L11
   ///
   /// In id, this message translates to:
-  /// **'Tetua'**
+  /// **'Ahli'**
   String get levelingTitleTetua;
 
   /// Gelar leveling L12
   ///
   /// In id, this message translates to:
-  /// **'Pengayom'**
+  /// **'Ahli'**
   String get levelingTitlePengayom;
 
   /// Gelar leveling L13
   ///
   /// In id, this message translates to:
-  /// **'Pelestari'**
+  /// **'Legenda'**
   String get levelingTitlePelestari;
 
   /// Gelar leveling L14
   ///
   /// In id, this message translates to:
-  /// **'Empu'**
+  /// **'Legenda'**
   String get levelingTitleEmpu;
 
   /// Gelar leveling L15
@@ -28366,6 +28366,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Legenda'**
   String get levelingTitleLegenda;
+
+  /// Deskripsi kelompok level Pemula (L1-3) di sheet leveling
+  ///
+  /// In id, this message translates to:
+  /// **'Baru mulai berkontribusi di SambasKu.'**
+  String get levelingGroupDescPemula;
+
+  /// Deskripsi kelompok level Penyumbang (L4-6) di sheet leveling
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah rutin menyumbang karya.'**
+  String get levelingGroupDescPenyumbang;
+
+  /// Deskripsi kelompok level Andalan (L7-9) di sheet leveling
+  ///
+  /// In id, this message translates to:
+  /// **'Kontribusinya banyak dan bisa diandalkan.'**
+  String get levelingGroupDescAndalan;
+
+  /// Deskripsi kelompok level Ahli (L10-12) di sheet leveling
+  ///
+  /// In id, this message translates to:
+  /// **'Termasuk kontributor paling berpengalaman.'**
+  String get levelingGroupDescAhli;
+
+  /// Deskripsi kelompok level Legenda (L13-15) di sheet leveling
+  ///
+  /// In id, this message translates to:
+  /// **'Berjasa besar melestarikan bahasa dan budaya Sambas.'**
+  String get levelingGroupDescLegenda;
 
   /// Chip level di header profil
   ///
@@ -28406,7 +28436,7 @@ abstract class AppLocalizations {
   /// Penjelasan singkat leveling di sheet
   ///
   /// In id, this message translates to:
-  /// **'Poin dihitung dari karya yang sudah disetujui. Kalau karya dicabut, poin bisa turun.'**
+  /// **'Poin bertambah saat karyamu disetujui atau mendapat suara. Kalau karya dihapus, poinnya ikut berkurang.'**
   String get levelingSheetHint;
 
   /// Streak di sheet leveling
@@ -28421,10 +28451,10 @@ abstract class AppLocalizations {
   /// **'streak {days}'**
   String levelingStreakBadge(int days);
 
-  /// Penjelasan window streak di sheet leveling
+  /// Penjelasan aturan streak di sheet leveling
   ///
   /// In id, this message translates to:
-  /// **'Streak dihitung dari aktivitas 90 hari terakhir (WIB), dengan 1 hari grace.'**
+  /// **'Streak bertambah setiap hari kamu beraktivitas, misalnya berkomentar, memberi suara, atau memverifikasi. Bolong 1 hari masih aman, tapi kalau 2 hari berturut-turut, streak mulai lagi dari awal. Pergantian hari mengikuti WIB.'**
   String get levelingStreakWindowHint;
 
   /// Grup preferensi notifikasi di settings
