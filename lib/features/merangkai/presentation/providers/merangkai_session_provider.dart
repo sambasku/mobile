@@ -134,33 +134,27 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
       );
       if (!ref.mounted) return result;
       if (result.ok) {
-        // Kata sudah diterima server. Gagal menarik sesi terbaru bukan
-        // kegagalan submit, jadi pakai hasil submit sebagai cadangan.
-        final refreshed = await _fetchSessionOrNull(session.sessionId);
-        if (!ref.mounted) return result;
+        // Papan dibuka dari hasil submit; sesi lengkap menyusul di belakang
+        // supaya waktu tantangan tidak habis menunggu jaringan.
+        final next = _applyResult(state.session ?? session, path, result);
         state = state.copyWith(
-          session: refreshed ?? _applyResult(session, path, result),
+          session: next,
           submitting: false,
           clearChecking: true,
         );
         _pulsePath(path, MerangkaiPathFlashKind.success);
-        unawaited(GameSfx.success());
-        AppHaptics.success();
         unawaited(
           AnalyticsService.instance.logMerangkaiWordFound(
             length: result.wordLength ?? 0,
           ),
         );
-        if (result.status == 'won') {
-          unawaited(GameSfx.win());
-          unawaited(AppHaptics.celebrate());
-          unawaited(AnalyticsService.instance.logMerangkaiChallengeWin());
-          unawaited(clearSavedSession());
-        } else if (result.status == 'lost') {
-          AppHaptics.medium();
-          unawaited(AnalyticsService.instance.logMerangkaiChallengeLose());
-          unawaited(clearSavedSession());
+        if (next.isFinished) {
+          _onFinished(next);
+        } else {
+          unawaited(GameSfx.success());
+          AppHaptics.success();
         }
+        unawaited(_reconcile(session.sessionId));
       } else {
         _pulsePath(path, MerangkaiPathFlashKind.error);
         state = state.copyWith(submitting: false, clearChecking: true);
@@ -194,13 +188,14 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
         clearChecking: true,
         apiErrorCode: accepted
             ? null
-            : e is MerangkaiApiException
-            ? e.errorCode
-            : 'MERANGKAI_REQUEST_FAILED',
+            : _errorCodeOf(e),
       );
       return null;
     }
   }
+
+  String _errorCodeOf(Object e) =>
+      e is MerangkaiApiException ? e.errorCode : 'MERANGKAI_REQUEST_FAILED';
 
   Future<MerangkaiSession?> _fetchSessionOrNull(String sessionId) async {
     try {
@@ -208,6 +203,39 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Lemma asli dan huruf papan versi server menggantikan perkiraan lokal.
+  /// Dilewati bila kata berikutnya sudah masuk; kata itu menyamakan sendiri.
+  Future<void> _reconcile(String sessionId) async {
+    final refreshed = await _fetchSessionOrNull(sessionId);
+    if (!ref.mounted || refreshed == null) return;
+    final current = state.session;
+    if (current == null ||
+        current.sessionId != refreshed.sessionId ||
+        current.foundCount != refreshed.foundCount) {
+      return;
+    }
+    if (current.isFinished) {
+      // Sisa waktu saat menang jangan ikut berkurang.
+      state = state.copyWith(session: current.copyWith(found: refreshed.found));
+      return;
+    }
+    state = state.copyWith(session: refreshed);
+    if (refreshed.isFinished) _onFinished(refreshed);
+  }
+
+  void _onFinished(MerangkaiSession session) {
+    if (session.status == 'won') {
+      unawaited(GameSfx.win());
+      unawaited(AppHaptics.celebrate());
+      unawaited(AnalyticsService.instance.logMerangkaiChallengeWin());
+    } else {
+      unawaited(GameSfx.lose());
+      AppHaptics.medium();
+      unawaited(AnalyticsService.instance.logMerangkaiChallengeLose());
+    }
+    unawaited(clearSavedSession());
   }
 
   MerangkaiSession _applyResult(
@@ -220,15 +248,17 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
     for (final rep in result.replacements ?? const <MerangkaiReplacement>[]) {
       grid[cellIndex(rep.r, rep.c)] = rep.letter;
     }
+    final bonus = result.comboBonusSeconds ?? 0;
     return session.copyWith(
       grid: grid,
+      endsAt: session.endsAt?.add(Duration(seconds: bonus)),
       foundCount: result.foundCount,
       status: result.status,
       secondsRemaining: result.secondsRemaining,
       found: [
         ...session.found,
         MerangkaiFoundWord(
-          normalized: word,
+          normalized: word.toLowerCase(),
           wordId: '',
           lemma: word.toLowerCase(),
         ),
@@ -260,10 +290,16 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
           mode: merangkaiAnalyticsMode(mode),
         ),
       );
-    } on MerangkaiApiException catch (e) {
+    } catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(loading: false, apiErrorCode: e.errorCode);
+      state = state.copyWith(loading: false, apiErrorCode: _errorCodeOf(e));
     }
+  }
+
+  /// Tombol coba lagi saat sesi gagal dibuka.
+  Future<void> retryStart() async {
+    if (state.loading) return;
+    await _start();
   }
 
   Future<void> clearSavedSession() =>
@@ -284,9 +320,9 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
           mode: merangkaiAnalyticsMode(mode),
         ),
       );
-    } on MerangkaiApiException catch (e) {
+    } catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(loading: false, apiErrorCode: e.errorCode);
+      state = state.copyWith(loading: false, apiErrorCode: _errorCodeOf(e));
     }
   }
 
@@ -298,15 +334,9 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
     try {
       final refreshed = await _api.fetchSession(session.sessionId);
       if (!ref.mounted) return;
+      final wasFinished = state.session?.isFinished ?? false;
       state = state.copyWith(session: refreshed);
-      if (refreshed.isFinished) {
-        unawaited(clearSavedSession());
-        if (refreshed.status == 'lost') {
-          unawaited(AnalyticsService.instance.logMerangkaiChallengeLose());
-        } else if (refreshed.status == 'won') {
-          unawaited(AnalyticsService.instance.logMerangkaiChallengeWin());
-        }
-      }
+      if (refreshed.isFinished && !wasFinished) _onFinished(refreshed);
     } on MerangkaiApiException catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(apiErrorCode: e.errorCode);

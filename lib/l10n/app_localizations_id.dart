@@ -9260,11 +9260,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Puzzle hari ini belum tersedia. Coba lagi nanti ya.';
 
   @override
+  String get tujumanEmptyPractice =>
+      'Puzzle latihan belum tersedia. Coba lagi nanti ya.';
+
+  @override
   String get tujumanErrorConnection =>
       'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.';
 
   @override
   String get tujumanWinTitle => 'Pas. Kata hari ini kebuka.';
+
+  @override
+  String get tujumanWinTitlePractice => 'Pas. Kata latihannya kebuka.';
 
   @override
   String tujumanWinSubtitle(int tries) {
@@ -9277,6 +9284,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get tujumanLoseSubtitle =>
       'Besok ada puzzle baru. Kamu masih bisa latihan.';
+
+  @override
+  String get tujumanLoseSubtitlePractice => 'Main lagi buat coba kata lain.';
 
   @override
   String get tujumanSolutionLabel => 'Jawaban';
@@ -9445,13 +9455,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get tujumanPlayAgain => 'Main lagi';
 
   @override
+  String get gameSoundOnSemantics => 'Nyalakan suara permainan';
+
+  @override
+  String get gameSoundOffSemantics => 'Matikan suara permainan';
+
+  @override
   String get merangkaiTitle => 'Merangkai';
 
   @override
-  String get merangkaiListSubtitle => 'Rangkai huruf hex, temukan kata Sambas';
+  String get merangkaiListSubtitle => 'Rangkai huruf, temukan kata Sambas';
 
   @override
-  String get merangkaiTagline => 'Sambung hex, rangkai kata.';
+  String get merangkaiTagline => 'Sambung huruf, rangkai kata.';
 
   @override
   String get merangkaiModeFree => 'Bebas';
@@ -9589,7 +9605,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get merangkaiWinTitle => 'Tantangan berhasil!';
 
   @override
+  String merangkaiWinSubtitle(int found, int seconds) {
+    return '$found kata ketemu, sisa waktu $seconds detik';
+  }
+
+  @override
   String get merangkaiLoseTitle => 'Waktu habis';
+
+  @override
+  String merangkaiLoseSubtitle(int found, int target) {
+    return 'Kamu menemukan $found dari $target kata. Coba lagi yuk.';
+  }
 
   @override
   String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';
@@ -28801,11 +28827,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Puzzle hari ini belum tersedia. Coba lagi nanti ya.';
 
   @override
+  String get tujumanEmptyPractice =>
+      'Puzzle latihan belum tersedia. Coba lagi nanti ya.';
+
+  @override
   String get tujumanErrorConnection =>
       'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.';
 
   @override
   String get tujumanWinTitle => 'Pas. Kata hari ini kebuka.';
+
+  @override
+  String get tujumanWinTitlePractice => 'Pas. Kata latihannya kebuka.';
 
   @override
   String tujumanWinSubtitle(int tries) {
@@ -28818,6 +28851,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get tujumanLoseSubtitle =>
       'Besok ada puzzle baru. Kamu masih bisa latihan.';
+
+  @override
+  String get tujumanLoseSubtitlePractice => 'Main lagi buat coba kata lain.';
 
   @override
   String get tujumanSolutionLabel => 'Jawaban';
@@ -28986,13 +29022,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get tujumanPlayAgain => 'Main lagi';
 
   @override
+  String get gameSoundOnSemantics => 'Nyalakan suara permainan';
+
+  @override
+  String get gameSoundOffSemantics => 'Matikan suara permainan';
+
+  @override
   String get merangkaiTitle => 'Merangkai';
 
   @override
-  String get merangkaiListSubtitle => 'Rangkai huruf hex, temukan kata Sambas';
+  String get merangkaiListSubtitle => 'Rangkai huruf, temukan kata Sambas';
 
   @override
-  String get merangkaiTagline => 'Sambung hex, rangkai kata.';
+  String get merangkaiTagline => 'Sambung huruf, rangkai kata.';
 
   @override
   String get merangkaiModeFree => 'Bebas';
@@ -29130,7 +29172,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get merangkaiWinTitle => 'Tantangan berhasil!';
 
   @override
+  String merangkaiWinSubtitle(int found, int seconds) {
+    return '$found kata ketemu, sisa waktu $seconds detik';
+  }
+
+  @override
   String get merangkaiLoseTitle => 'Waktu habis';
+
+  @override
+  String merangkaiLoseSubtitle(int found, int target) {
+    return 'Kamu menemukan $found dari $target kata. Coba lagi yuk.';
+  }
 
   @override
   String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';

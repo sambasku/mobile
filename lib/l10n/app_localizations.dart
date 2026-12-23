@@ -16561,6 +16561,12 @@ abstract class AppLocalizations {
   /// **'Puzzle hari ini belum tersedia. Coba lagi nanti ya.'**
   String get tujumanEmptyToday;
 
+  /// Empty state saat pool latihan kosong
+  ///
+  /// In id, this message translates to:
+  /// **'Puzzle latihan belum tersedia. Coba lagi nanti ya.'**
+  String get tujumanEmptyPractice;
+
   /// Sheet error Tujuman saat server tidak terjangkau
   ///
   /// In id, this message translates to:
@@ -16572,6 +16578,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pas. Kata hari ini kebuka.'**
   String get tujumanWinTitle;
+
+  /// Judul hasil menang mode latihan
+  ///
+  /// In id, this message translates to:
+  /// **'Pas. Kata latihannya kebuka.'**
+  String get tujumanWinTitlePractice;
 
   /// Subjudul hasil menang
   ///
@@ -16590,6 +16602,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Besok ada puzzle baru. Kamu masih bisa latihan.'**
   String get tujumanLoseSubtitle;
+
+  /// Subjudul hasil kalah mode latihan
+  ///
+  /// In id, this message translates to:
+  /// **'Main lagi buat coba kata lain.'**
+  String get tujumanLoseSubtitlePractice;
 
   /// Label lemma di kartu hasil
   ///
@@ -16879,6 +16897,18 @@ abstract class AppLocalizations {
   /// **'Main lagi'**
   String get tujumanPlayAgain;
 
+  /// Label tombol header saat suara game mati
+  ///
+  /// In id, this message translates to:
+  /// **'Nyalakan suara permainan'**
+  String get gameSoundOnSemantics;
+
+  /// Label tombol header saat suara game menyala
+  ///
+  /// In id, this message translates to:
+  /// **'Matikan suara permainan'**
+  String get gameSoundOffSemantics;
+
   /// Nama game hex rangkai kata di hub Permainan
   ///
   /// In id, this message translates to:
@@ -16888,13 +16918,13 @@ abstract class AppLocalizations {
   /// Subtitle baris Merangkai di daftar permainan
   ///
   /// In id, this message translates to:
-  /// **'Rangkai huruf hex, temukan kata Sambas'**
+  /// **'Rangkai huruf, temukan kata Sambas'**
   String get merangkaiListSubtitle;
 
   /// Tagline layar pilih mode Merangkai
   ///
   /// In id, this message translates to:
-  /// **'Sambung hex, rangkai kata.'**
+  /// **'Sambung huruf, rangkai kata.'**
   String get merangkaiTagline;
 
   /// Mode Merangkai tanpa timer
@@ -17125,11 +17155,23 @@ abstract class AppLocalizations {
   /// **'Tantangan berhasil!'**
   String get merangkaiWinTitle;
 
+  /// Subjudul menang tantangan
+  ///
+  /// In id, this message translates to:
+  /// **'{found} kata ketemu, sisa waktu {seconds} detik'**
+  String merangkaiWinSubtitle(int found, int seconds);
+
   /// Judul kalah tantangan
   ///
   /// In id, this message translates to:
   /// **'Waktu habis'**
   String get merangkaiLoseTitle;
+
+  /// Subjudul waktu tantangan habis
+  ///
+  /// In id, this message translates to:
+  /// **'Kamu menemukan {found} dari {target} kata. Coba lagi yuk.'**
+  String merangkaiLoseSubtitle(int found, int target);
 
   /// Error mulai/restore sesi
   ///

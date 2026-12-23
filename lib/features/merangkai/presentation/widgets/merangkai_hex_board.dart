@@ -85,7 +85,7 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
   @override
   void didUpdateWidget(MerangkaiHexBoard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.letters != widget.letters) {
+    if (!listEquals(oldWidget.letters, widget.letters)) {
       _scheduleRefillAnims();
     }
     _syncCheckPulse(oldWidget.checking);

@@ -201,6 +201,7 @@ abstract final class AnalyticsEvents {
   static const tujumanHowToOpen = 'tujuman_howto_open';
   static const tujumanPracticeDictOpen = 'tujuman_practice_dict_open';
 
+  static const gameSoundToggle = 'game_sound_toggle';
   static const merangkaiOpen = 'merangkai_open';
   static const merangkaiWordFound = 'merangkai_word_found';
   static const merangkaiChallengeWin = 'merangkai_challenge_win';
@@ -1160,6 +1161,14 @@ class AnalyticsService {
   Future<void> logPantunFeedOpen() => log(AnalyticsEvents.pantunFeedOpen);
 
   Future<void> logPermainanListOpen() => log(AnalyticsEvents.permainanListOpen);
+
+  Future<void> logGameSoundToggle({
+    required String game,
+    required bool enabled,
+  }) => log(
+    AnalyticsEvents.gameSoundToggle,
+    params: {'game': game, 'enabled': enabled ? 1 : 0},
+  );
 
   Future<void> logMerangkaiOpen({required String mode}) =>
       log(AnalyticsEvents.merangkaiOpen, params: {'mode': mode});

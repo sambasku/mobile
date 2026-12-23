@@ -12,6 +12,7 @@ import '../../../../core/haptics/game_sfx.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../merangkai_error_messages.dart';
 import '../../domain/merangkai_constants.dart';
+import '../../../../core/widgets/game_header.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -21,6 +22,7 @@ import '../providers/merangkai_session_provider.dart';
 import '../widgets/merangkai_hex_board.dart';
 import '../../merangkai_router.dart';
 import '../widgets/merangkai_how_to_sheet.dart';
+import '../widgets/merangkai_result_panel.dart';
 
 class MerangkaiPlayPage extends HookConsumerWidget {
   const MerangkaiPlayPage({super.key, required this.mode});
@@ -37,13 +39,19 @@ class MerangkaiPlayPage extends HookConsumerWidget {
     final syncedAtZero = useRef(false);
 
     useEffect(() {
+      unawaited(GameSfx.acquire());
+      return GameSfx.release;
+    }, const []);
+
+    useEffect(() {
       syncedAtZero.value = false;
       if (!merangkaiIsTimedChallenge(mode) ||
-          session?.endsAt == null) {
+          session?.endsAt == null ||
+          session!.isFinished) {
         secondsLeft.value = session?.secondsRemaining;
         return null;
       }
-      final ends = session!.endsAt!;
+      final ends = session.endsAt!;
       void tick() {
         final left = ends.difference(DateTime.now()).inSeconds;
         secondsLeft.value = left < 0 ? 0 : left;
@@ -68,6 +76,8 @@ class MerangkaiPlayPage extends HookConsumerWidget {
       code,
     ) {
       if (code == null || !context.mounted) return;
+      // Gagal membuka sesi tampil di halaman beserta tombol coba lagi.
+      if (ref.read(merangkaiSessionProvider(mode)).session == null) return;
       showAppErrorSheet(
         context,
         message: merangkaiApiErrorMessage(l10n, code),
@@ -145,67 +155,72 @@ class MerangkaiPlayPage extends HookConsumerWidget {
     Widget metaPanel() {
       final typography = context.theme.typography;
       final muted = context.theme.colors.mutedForeground;
+      final finished = session?.isFinished ?? false;
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (merangkaiIsTimedChallenge(mode) && secondsLeft.value != null) ...[
-            Text(
-              '${secondsLeft.value}s',
-              style: typography.body.lg.copyWith(
-                fontWeight: FontWeight.w800,
-                color: secondsLeft.value! <= 10
-                    ? context.theme.colors.destructive
-                    : null,
-              ),
-            ),
-            const Gap(6),
-          ],
-          if (session != null)
-            _PopIn(
-              key: ValueKey(session.foundCount),
-              child: Text(
-                merangkaiIsTimedChallenge(mode)
-                    ? l10n.merangkaiProgressChallenge(
-                        session.foundCount,
-                        session.target ?? 5,
-                      )
-                    : l10n.merangkaiProgressFree(session.foundCount),
-                textAlign: TextAlign.center,
-                style: typography.body.sm,
-              ),
-            ),
-          const Gap(8),
-          Text(
-            preview.isEmpty ? l10n.merangkaiPreviewEmpty : preview,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: typography.body.lg.copyWith(
-              fontWeight: preview.isEmpty ? FontWeight.w600 : FontWeight.w800,
-              letterSpacing: preview.isEmpty ? null : 0.5,
-              color: state.submitting ? muted : null,
-            ),
-          ),
-          const Gap(4),
-          // Status cek memakai baris petunjuk supaya blok tidak melompat.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (state.submitting) ...[
-                const FCircularProgress(size: .sm),
-                const Gap(8),
-              ],
-              Flexible(
-                child: Text(
-                  state.submitting
-                      ? l10n.merangkaiCheckingWord
-                      : l10n.merangkaiPreviewHint,
-                  textAlign: TextAlign.center,
-                  style: typography.body.sm.copyWith(color: muted),
+          if (session != null && finished)
+            MerangkaiResultPanel(session: session),
+          if (!finished) ...[
+            if (merangkaiIsTimedChallenge(mode) && secondsLeft.value != null) ...[
+              Text(
+                '${secondsLeft.value}s',
+                style: typography.body.lg.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: secondsLeft.value! <= 10
+                      ? context.theme.colors.destructive
+                      : null,
                 ),
               ),
+              const Gap(6),
             ],
-          ),
+            if (session != null)
+              _PopIn(
+                key: ValueKey(session.foundCount),
+                child: Text(
+                  merangkaiIsTimedChallenge(mode)
+                      ? l10n.merangkaiProgressChallenge(
+                          session.foundCount,
+                          session.target ?? 5,
+                        )
+                      : l10n.merangkaiProgressFree(session.foundCount),
+                  textAlign: TextAlign.center,
+                  style: typography.body.sm,
+                ),
+              ),
+            const Gap(8),
+            Text(
+              preview.isEmpty ? l10n.merangkaiPreviewEmpty : preview,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: typography.body.lg.copyWith(
+                fontWeight: preview.isEmpty ? FontWeight.w600 : FontWeight.w800,
+                letterSpacing: preview.isEmpty ? null : 0.5,
+                color: state.submitting ? muted : null,
+              ),
+            ),
+            const Gap(4),
+            // Status cek memakai baris petunjuk supaya blok tidak melompat.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (state.submitting) ...[
+                  const FCircularProgress(size: .sm),
+                  const Gap(8),
+                ],
+                Flexible(
+                  child: Text(
+                    state.submitting
+                        ? l10n.merangkaiCheckingWord
+                        : l10n.merangkaiPreviewHint,
+                    textAlign: TextAlign.center,
+                    style: typography.body.sm.copyWith(color: muted),
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (session != null && session.found.isNotEmpty) ...[
             const Gap(12),
             Wrap(
@@ -226,16 +241,6 @@ class MerangkaiPlayPage extends HookConsumerWidget {
                     ),
                   ),
               ],
-            ),
-          ],
-          if (session?.status == 'won' || session?.status == 'lost') ...[
-            const Gap(12),
-            Text(
-              session?.status == 'won'
-                  ? l10n.merangkaiWinTitle
-                  : l10n.merangkaiLoseTitle,
-              textAlign: TextAlign.center,
-              style: typography.body.md.copyWith(fontWeight: FontWeight.w700),
             ),
           ],
         ],
@@ -275,7 +280,12 @@ class MerangkaiPlayPage extends HookConsumerWidget {
     final body = state.loading
         ? const Center(child: FCircularProgress())
         : session == null
-        ? Center(child: Text(l10n.merangkaiLoadFailed))
+        ? _LoadFailed(
+            message: state.apiErrorCode == null
+                ? l10n.merangkaiLoadFailed
+                : merangkaiApiErrorMessage(l10n, state.apiErrorCode),
+            onRetry: () => unawaited(notifier.retryStart()),
+          )
         : split
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -314,7 +324,7 @@ class MerangkaiPlayPage extends HookConsumerWidget {
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(title),
+        title: GameHeaderTitle(title),
         prefixes: [
           FHeaderAction.back(
             onPress: () => context.canPop()
@@ -323,6 +333,7 @@ class MerangkaiPlayPage extends HookConsumerWidget {
           ),
         ],
         suffixes: [
+          const GameSoundAction(game: 'merangkai'),
           FHeaderAction(
             icon: Icon(
               FLucideIcons.circleHelp,
@@ -394,6 +405,37 @@ class MerangkaiPlayPage extends HookConsumerWidget {
       if (idx < grid.length) buf.write(grid[idx]);
     }
     return buf.toString();
+  }
+}
+
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: context.theme.typography.body.md,
+            ),
+            const Gap(12),
+            FButton(
+              onPress: onRetry,
+              child: Text(AppLocalizations.of(context).commonRetry),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

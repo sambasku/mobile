@@ -7412,6 +7412,10 @@
   "@tujumanEmptyToday": {
     "description": "Empty state when daily puzzle pool kosong"
   },
+  "tujumanEmptyPractice": "Puzzle latihan belum tersedia. Coba lagi nanti ya.",
+  "@tujumanEmptyPractice": {
+    "description": "Empty state saat pool latihan kosong"
+  },
   "tujumanErrorConnection": "Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.",
   "@tujumanErrorConnection": {
     "description": "Sheet error Tujuman saat server tidak terjangkau"
@@ -7419,6 +7423,10 @@
   "tujumanWinTitle": "Pas. Kata hari ini kebuka.",
   "@tujumanWinTitle": {
     "description": "Judul hasil menang"
+  },
+  "tujumanWinTitlePractice": "Pas. Kata latihannya kebuka.",
+  "@tujumanWinTitlePractice": {
+    "description": "Judul hasil menang mode latihan"
   },
   "tujumanWinSubtitle": "Terbuka dalam {tries} tebakan",
   "@tujumanWinSubtitle": {
@@ -7436,6 +7444,10 @@
   "tujumanLoseSubtitle": "Besok ada puzzle baru. Kamu masih bisa latihan.",
   "@tujumanLoseSubtitle": {
     "description": "Subjudul hasil kalah"
+  },
+  "tujumanLoseSubtitlePractice": "Main lagi buat coba kata lain.",
+  "@tujumanLoseSubtitlePractice": {
+    "description": "Subjudul hasil kalah mode latihan"
   },
   "tujumanSolutionLabel": "Jawaban",
   "@tujumanSolutionLabel": {
@@ -7645,15 +7657,23 @@
   "@tujumanPlayAgain": {
     "description": "Tombol puzzle latihan baru"
   },
+  "gameSoundOnSemantics": "Nyalakan suara permainan",
+  "@gameSoundOnSemantics": {
+    "description": "Label tombol header saat suara game mati"
+  },
+  "gameSoundOffSemantics": "Matikan suara permainan",
+  "@gameSoundOffSemantics": {
+    "description": "Label tombol header saat suara game menyala"
+  },
   "merangkaiTitle": "Merangkai",
   "@merangkaiTitle": {
     "description": "Nama game hex rangkai kata di hub Permainan"
   },
-  "merangkaiListSubtitle": "Rangkai huruf hex, temukan kata Sambas",
+  "merangkaiListSubtitle": "Rangkai huruf, temukan kata Sambas",
   "@merangkaiListSubtitle": {
     "description": "Subtitle baris Merangkai di daftar permainan"
   },
-  "merangkaiTagline": "Sambung hex, rangkai kata.",
+  "merangkaiTagline": "Sambung huruf, rangkai kata.",
   "@merangkaiTagline": {
     "description": "Tagline layar pilih mode Merangkai"
   },
@@ -7819,9 +7839,33 @@
   "@merangkaiWinTitle": {
     "description": "Judul menang tantangan"
   },
+  "merangkaiWinSubtitle": "{found} kata ketemu, sisa waktu {seconds} detik",
+  "@merangkaiWinSubtitle": {
+    "description": "Subjudul menang tantangan",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "merangkaiLoseTitle": "Waktu habis",
   "@merangkaiLoseTitle": {
     "description": "Judul kalah tantangan"
+  },
+  "merangkaiLoseSubtitle": "Kamu menemukan {found} dari {target} kata. Coba lagi yuk.",
+  "@merangkaiLoseSubtitle": {
+    "description": "Subjudul waktu tantangan habis",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
   },
   "merangkaiLoadFailed": "Gagal memuat permainan. Coba lagi ya.",
   "@merangkaiLoadFailed": {

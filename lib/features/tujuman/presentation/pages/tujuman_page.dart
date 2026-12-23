@@ -15,6 +15,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/haptics/game_sfx.dart';
+import '../../../../core/widgets/game_header.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/services/analytics_service.dart'
@@ -59,6 +60,11 @@ class TujumanPage extends HookConsumerWidget {
     final shakeToken = useState(0);
     final sharingFeed = useState(false);
 
+    useEffect(() {
+      unawaited(GameSfx.acquire());
+      return GameSfx.release;
+    }, const []);
+
     // Ubin tebakan terakhir masih terbuka: tahan warna tombol dan hasil akhir
     // supaya tidak membocorkan jawaban.
     final revealing = useState(false);
@@ -67,6 +73,8 @@ class TujumanPage extends HookConsumerWidget {
       final (msg, code) = next;
       if (!context.mounted) return;
       if (msg == null && code == null) return;
+      // Gagal membuka puzzle tampil di halaman beserta tombol coba lagi.
+      if (ref.read(session).puzzle == null) return;
       final text = tujumanErrorMessage(l10n, code: code, message: msg);
       showAppErrorSheet(context, message: text).whenComplete(() {
         if (context.mounted) notifier.clearError();
@@ -178,7 +186,7 @@ class TujumanPage extends HookConsumerWidget {
           revealing.value = false;
         }
       } else if (result.playStatus == TujumanPlayStatus.lost) {
-        unawaited(GameSfx.miss());
+        unawaited(GameSfx.lose());
         AppHaptics.medium();
       } else {
         AppHaptics.medium();
@@ -288,7 +296,18 @@ class TujumanPage extends HookConsumerWidget {
     final content = state.loading
         ? const Center(child: FCircularProgress())
         : puzzle == null
-        ? _EmptyToday(l10n: l10n, onRetry: notifier.reload)
+        ? _EmptyPuzzle(
+            message: state.errorCode != null || state.errorMessage != null
+                ? tujumanErrorMessage(
+                    l10n,
+                    code: state.errorCode,
+                    message: state.errorMessage,
+                  )
+                : mode == TujumanMode.daily
+                ? l10n.tujumanEmptyToday
+                : l10n.tujumanEmptyPractice,
+            onRetry: notifier.reload,
+          )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -329,7 +348,7 @@ class TujumanPage extends HookConsumerWidget {
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(title),
+        title: GameHeaderTitle(title),
         prefixes: [
           FHeaderAction.back(
             onPress: () =>
@@ -337,6 +356,7 @@ class TujumanPage extends HookConsumerWidget {
           ),
         ],
         suffixes: [
+          if (puzzle != null) const GameSoundAction(game: 'tujuman'),
           if (puzzle != null && !finished) ...[
             if (mode == TujumanMode.practice)
               Semantics(
@@ -659,10 +679,10 @@ class TujumanPage extends HookConsumerWidget {
   }
 }
 
-class _EmptyToday extends StatelessWidget {
-  const _EmptyToday({required this.l10n, required this.onRetry});
+class _EmptyPuzzle extends StatelessWidget {
+  const _EmptyPuzzle({required this.message, required this.onRetry});
 
-  final AppLocalizations l10n;
+  final String message;
   final Future<void> Function() onRetry;
 
   @override
@@ -674,12 +694,15 @@ class _EmptyToday extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              l10n.tujumanEmptyToday,
+              message,
               textAlign: TextAlign.center,
               style: context.theme.typography.body.md,
             ),
             const Gap(12),
-            FButton(onPress: onRetry, child: Text(l10n.commonRetry)),
+            FButton(
+              onPress: onRetry,
+              child: Text(AppLocalizations.of(context).commonRetry),
+            ),
           ],
         ),
       ),
@@ -698,12 +721,19 @@ class _ResultSummary extends StatelessWidget {
     final won = puzzle.play.status == TujumanPlayStatus.won;
     final tries = puzzle.play.guesses.length;
     final lemma = puzzle.play.solution;
+    final daily = puzzle.mode == TujumanMode.daily;
+    final winTitle = daily
+        ? l10n.tujumanWinTitle
+        : l10n.tujumanWinTitlePractice;
+    final loseSubtitle = daily
+        ? l10n.tujumanLoseSubtitle
+        : l10n.tujumanLoseSubtitlePractice;
     return FTileGroup(
       children: [
         FTile(
-          title: Text(won ? l10n.tujumanWinTitle : l10n.tujumanLoseTitle),
+          title: Text(won ? winTitle : l10n.tujumanLoseTitle),
           subtitle: Text(
-            won ? l10n.tujumanWinSubtitle(tries) : l10n.tujumanLoseSubtitle,
+            won ? l10n.tujumanWinSubtitle(tries) : loseSubtitle,
           ),
         ),
         if (lemma != null && lemma.isNotEmpty)

@@ -106,10 +106,18 @@ def main() -> None:
         sine(1046.5, 0.16, vol=0.22, release_ms=80),
     )
 
+    # Waktu / nyawa habis: tiga nada turun, lembut
+    lose = concat(
+        sine(392.0, 0.12, vol=0.22, release_ms=40),
+        sine(329.63, 0.12, vol=0.2, release_ms=40),
+        sine(261.63, 0.24, vol=0.2, release_ms=140),
+    )
+
     write_wav("merangkai_submit.wav", submit)
     write_wav("merangkai_word_ok.wav", word_ok)
     write_wav("merangkai_word_miss.wav", word_miss)
     write_wav("merangkai_win.wav", win)
+    write_wav("merangkai_lose.wav", lose)
 
 
 if __name__ == "__main__":
