@@ -18,7 +18,6 @@ class TujumanSessionState {
     this.submitting = false,
     this.errorCode,
     this.errorMessage,
-    this.shakeInput = false,
   });
 
   final TujumanMode mode;
@@ -28,7 +27,6 @@ class TujumanSessionState {
   final bool submitting;
   final String? errorCode;
   final String? errorMessage;
-  final bool shakeInput;
 
   TujumanSessionState copyWith({
     TujumanMode? mode,
@@ -39,7 +37,6 @@ class TujumanSessionState {
     String? errorCode,
     String? errorMessage,
     bool clearError = false,
-    bool? shakeInput,
   }) {
     return TujumanSessionState(
       mode: mode ?? this.mode,
@@ -49,7 +46,6 @@ class TujumanSessionState {
       submitting: submitting ?? this.submitting,
       errorCode: clearError ? null : errorCode ?? this.errorCode,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
-      shakeInput: shakeInput ?? this.shakeInput,
     );
   }
 }
@@ -79,7 +75,7 @@ class TujumanSessionNotifier extends Notifier<TujumanSessionState> {
 
   Future<void> _load() async {
     if (!ref.mounted) return;
-    state = state.copyWith(loading: true, clearError: true, shakeInput: false);
+    state = state.copyWith(loading: true, clearError: true);
     try {
       var streak = state.streak;
       if (mode == TujumanMode.daily) {
@@ -128,11 +124,6 @@ class TujumanSessionNotifier extends Notifier<TujumanSessionState> {
     state = state.copyWith(clearError: true);
   }
 
-  void clearShake() {
-    if (!state.shakeInput) return;
-    state = state.copyWith(shakeInput: false);
-  }
-
   Future<TujumanGuessResult?> submitGuess(String rawGuess) async {
     final puzzle = state.puzzle;
     if (puzzle == null || puzzle.play.finished) return null;
@@ -159,10 +150,7 @@ class TujumanSessionNotifier extends Notifier<TujumanSessionState> {
       );
 
       if (!result.isOk) {
-        state = state.copyWith(
-          submitting: false,
-          shakeInput: result.reason == 'WRONG_LENGTH',
-        );
+        state = state.copyWith(submitting: false);
         return result;
       }
 
@@ -220,7 +208,6 @@ class TujumanSessionNotifier extends Notifier<TujumanSessionState> {
         puzzle: puzzle.copyWith(play: play),
         streak: streak,
         submitting: false,
-        shakeInput: false,
       );
       return result;
     } on TujumanApiException catch (e) {

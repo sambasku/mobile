@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/features/tujuman/domain/tujuman_models.dart';
+import 'package:sambasku_mobile/features/tujuman/presentation/tujuman_motion.dart';
 import 'package:sambasku_mobile/features/tujuman/presentation/widgets/tujuman_board.dart';
 import 'package:sambasku_mobile/features/tujuman/presentation/widgets/tujuman_tile_row.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
@@ -14,6 +15,8 @@ void main() {
     List<TujumanGuess> guesses = const [],
     bool finished = false,
     int letterCount = 4,
+    int shakeToken = 0,
+    bool reduceMotion = false,
   }) {
     return tester.pumpWidget(
       FTheme(
@@ -25,6 +28,12 @@ void main() {
           ],
           supportedLocales: const [Locale('id')],
           locale: const Locale('id'),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(disableAnimations: reduceMotion),
+            child: child!,
+          ),
           home: Scaffold(
             body: TujumanBoard(
               letterCount: letterCount,
@@ -32,6 +41,7 @@ void main() {
               controller: controller,
               semanticsLabel: 'Tebak',
               finished: finished,
+              shakeToken: shakeToken,
             ),
           ),
         ),
@@ -189,5 +199,72 @@ void main() {
     // gap 4 (N≥7) → lebar tile ≤ (200 - 7*4) / 8 = 21.5
     expect(rowSize.height, lessThanOrEqualTo(21.6));
     expect(rowSize.width, lessThanOrEqualTo(200));
+  });
+
+  const won = TujumanGuess(
+    guess: 'BUKU',
+    tiles: [
+      TujumanTileState.correct,
+      TujumanTileState.correct,
+      TujumanTileState.correct,
+      TujumanTileState.correct,
+    ],
+  );
+
+  int greenTiles(WidgetTester tester) => tester
+      .widgetList<Container>(find.byType(Container))
+      .where(
+        (c) =>
+            c.decoration is BoxDecoration &&
+            (c.decoration! as BoxDecoration).color == const Color(0xFF6AAA64),
+      )
+      .length;
+
+  testWidgets('tebakan baru dibuka satu per satu', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await pumpBoard(tester, controller: controller);
+    await pumpBoard(tester, controller: controller, guesses: const [won]);
+
+    expect(greenTiles(tester), 0);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(greenTiles(tester), inInclusiveRange(1, 3));
+    await tester.pump(tujumanRevealDuration(4));
+    expect(greenTiles(tester), 4);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('riwayat dan mode kurangi gerak langsung terbuka', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await pumpBoard(tester, controller: controller, guesses: const [won]);
+    expect(greenTiles(tester), 4);
+
+    await pumpBoard(
+      tester,
+      controller: controller,
+      guesses: const [won, won],
+      reduceMotion: true,
+    );
+    expect(greenTiles(tester), 8);
+  });
+
+  testWidgets('tebakan ditolak menggoyang baris aktif lalu diam', (
+    tester,
+  ) async {
+    final controller = TextEditingController(text: 'AB');
+    addTearDown(controller.dispose);
+    await pumpBoard(tester, controller: controller);
+    await tester.pumpAndSettle();
+    final rest = tester.getCenter(find.text('A')).dx;
+
+    await pumpBoard(tester, controller: controller, shakeToken: 1);
+    await tester.pump(const Duration(milliseconds: 35));
+    expect(tester.getCenter(find.text('A')).dx, isNot(closeTo(rest, 1)));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(find.text('A')).dx, closeTo(rest, 0.01));
   });
 }

@@ -9260,10 +9260,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Puzzle hari ini belum tersedia. Coba lagi nanti ya.';
 
   @override
-  String get tujumanLoadFailed => 'Gagal memuat Tujuman';
+  String get tujumanEmptyPractice =>
+      'Puzzle latihan belum tersedia. Coba lagi nanti ya.';
+
+  @override
+  String get tujumanErrorConnection =>
+      'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.';
 
   @override
   String get tujumanWinTitle => 'Pas. Kata hari ini kebuka.';
+
+  @override
+  String get tujumanWinTitlePractice => 'Pas. Kata latihannya kebuka.';
 
   @override
   String tujumanWinSubtitle(int tries) {
@@ -9276,6 +9284,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get tujumanLoseSubtitle =>
       'Besok ada puzzle baru. Kamu masih bisa latihan.';
+
+  @override
+  String get tujumanLoseSubtitlePractice => 'Main lagi buat coba kata lain.';
 
   @override
   String get tujumanSolutionLabel => 'Jawaban';
@@ -9444,13 +9455,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get tujumanPlayAgain => 'Main lagi';
 
   @override
+  String get gameSoundOnSemantics => 'Nyalakan suara permainan';
+
+  @override
+  String get gameSoundOffSemantics => 'Matikan suara permainan';
+
+  @override
   String get merangkaiTitle => 'Merangkai';
 
   @override
-  String get merangkaiListSubtitle => 'Rangkai huruf hex, temukan kata Sambas';
+  String get merangkaiListSubtitle => 'Rangkai huruf, temukan kata Sambas';
 
   @override
-  String get merangkaiTagline => 'Sambung hex, rangkai kata.';
+  String get merangkaiTagline => 'Sambung huruf, rangkai kata.';
 
   @override
   String get merangkaiModeFree => 'Bebas';
@@ -9472,16 +9489,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String merangkaiProgressChallenge(int found, int target) {
-    return '$found / $target kata';
+    return '$found dari $target kata ditemukan';
   }
 
   @override
   String merangkaiProgressFree(int count) {
-    return '$count kata';
+    return '$count kata ditemukan';
   }
 
   @override
-  String get merangkaiPreviewEmpty => 'Tarik hex tetangga';
+  String get merangkaiPreviewEmpty => 'Sambungkan huruf jadi kata';
+
+  @override
+  String get merangkaiPreviewHint =>
+      'Geser jari ke huruf di sebelahnya, minimal 3 huruf';
 
   @override
   String get merangkaiCheckingWord => 'Ngecek kamus...';
@@ -9494,7 +9515,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get merangkaiHowToStepDrag =>
-      'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).';
+      'Geser jari dari satu huruf ke huruf di sebelahnya. Boleh ke segala arah, asal kotaknya menempel.';
 
   @override
   String get merangkaiHowToStepMin =>
@@ -9517,14 +9538,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get merangkaiHowToExampleCaption =>
-      'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.';
+      'Geser jari lewat A-R-A, lalu lepas.';
 
   @override
   String get merangkaiHowToHighlightTitle => 'Arti highlight';
 
   @override
   String get merangkaiHowToHighlightChain =>
-      'Biru/teal: hex yang kamu pilih saat menarik.';
+      'Biru/teal: huruf yang sedang kamu pilih.';
 
   @override
   String get merangkaiHowToHighlightOk =>
@@ -9559,7 +9580,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get merangkaiToastTooLong => 'Maksimal 8 huruf per kata';
 
   @override
-  String get merangkaiToastBadPath => 'Jalur hex tidak valid';
+  String get merangkaiToastBadPath => 'Hurufnya harus bersebelahan ya';
 
   @override
   String get merangkaiToastSubmitThrottled =>
@@ -9569,8 +9590,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get merangkaiErrorGeneric => 'Gagal memuat. Coba lagi ya.';
 
   @override
+  String get merangkaiErrorConnection =>
+      'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.';
+
+  @override
   String get merangkaiErrorValidation =>
-      'Jalur tidak valid. Tarik hex yang berdempet ya.';
+      'Hurufnya belum tersambung. Geser jari ke huruf yang bersebelahan ya.';
 
   @override
   String get merangkaiErrorSessionGone =>
@@ -9580,7 +9605,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get merangkaiWinTitle => 'Tantangan berhasil!';
 
   @override
+  String merangkaiWinSubtitle(int found, int seconds) {
+    return '$found kata ketemu, sisa waktu $seconds detik';
+  }
+
+  @override
   String get merangkaiLoseTitle => 'Waktu habis';
+
+  @override
+  String merangkaiLoseSubtitle(int found, int target) {
+    return 'Kamu menemukan $found dari $target kata. Coba lagi yuk.';
+  }
 
   @override
   String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';
@@ -28810,10 +28845,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Puzzle hari ini belum tersedia. Coba lagi nanti ya.';
 
   @override
-  String get tujumanLoadFailed => 'Gagal memuat Tujuman';
+  String get tujumanEmptyPractice =>
+      'Puzzle latihan belum tersedia. Coba lagi nanti ya.';
+
+  @override
+  String get tujumanErrorConnection =>
+      'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.';
 
   @override
   String get tujumanWinTitle => 'Pas. Kata hari ini kebuka.';
+
+  @override
+  String get tujumanWinTitlePractice => 'Pas. Kata latihannya kebuka.';
 
   @override
   String tujumanWinSubtitle(int tries) {
@@ -28826,6 +28869,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get tujumanLoseSubtitle =>
       'Besok ada puzzle baru. Kamu masih bisa latihan.';
+
+  @override
+  String get tujumanLoseSubtitlePractice => 'Main lagi buat coba kata lain.';
 
   @override
   String get tujumanSolutionLabel => 'Jawaban';
@@ -28994,13 +29040,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get tujumanPlayAgain => 'Main lagi';
 
   @override
+  String get gameSoundOnSemantics => 'Nyalakan suara permainan';
+
+  @override
+  String get gameSoundOffSemantics => 'Matikan suara permainan';
+
+  @override
   String get merangkaiTitle => 'Merangkai';
 
   @override
-  String get merangkaiListSubtitle => 'Rangkai huruf hex, temukan kata Sambas';
+  String get merangkaiListSubtitle => 'Rangkai huruf, temukan kata Sambas';
 
   @override
-  String get merangkaiTagline => 'Sambung hex, rangkai kata.';
+  String get merangkaiTagline => 'Sambung huruf, rangkai kata.';
 
   @override
   String get merangkaiModeFree => 'Bebas';
@@ -29022,16 +29074,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String merangkaiProgressChallenge(int found, int target) {
-    return '$found / $target kata';
+    return '$found dari $target kata ditemukan';
   }
 
   @override
   String merangkaiProgressFree(int count) {
-    return '$count kata';
+    return '$count kata ditemukan';
   }
 
   @override
-  String get merangkaiPreviewEmpty => 'Tarik hex tetangga';
+  String get merangkaiPreviewEmpty => 'Sambungkan huruf jadi kata';
+
+  @override
+  String get merangkaiPreviewHint =>
+      'Geser jari ke huruf di sebelahnya, minimal 3 huruf';
 
   @override
   String get merangkaiCheckingWord => 'Ngecek kamus...';
@@ -29044,7 +29100,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get merangkaiHowToStepDrag =>
-      'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).';
+      'Geser jari dari satu huruf ke huruf di sebelahnya. Boleh ke segala arah, asal kotaknya menempel.';
 
   @override
   String get merangkaiHowToStepMin =>
@@ -29067,14 +29123,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get merangkaiHowToExampleCaption =>
-      'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.';
+      'Geser jari lewat A-R-A, lalu lepas.';
 
   @override
   String get merangkaiHowToHighlightTitle => 'Arti highlight';
 
   @override
   String get merangkaiHowToHighlightChain =>
-      'Biru/teal: hex yang kamu pilih saat menarik.';
+      'Biru/teal: huruf yang sedang kamu pilih.';
 
   @override
   String get merangkaiHowToHighlightOk =>
@@ -29109,7 +29165,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get merangkaiToastTooLong => 'Maksimal 8 huruf per kata';
 
   @override
-  String get merangkaiToastBadPath => 'Jalur hex tidak valid';
+  String get merangkaiToastBadPath => 'Hurufnya harus bersebelahan ya';
 
   @override
   String get merangkaiToastSubmitThrottled =>
@@ -29119,8 +29175,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get merangkaiErrorGeneric => 'Gagal memuat. Coba lagi ya.';
 
   @override
+  String get merangkaiErrorConnection =>
+      'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.';
+
+  @override
   String get merangkaiErrorValidation =>
-      'Jalur tidak valid. Tarik hex yang berdempet ya.';
+      'Hurufnya belum tersambung. Geser jari ke huruf yang bersebelahan ya.';
 
   @override
   String get merangkaiErrorSessionGone =>
@@ -29130,7 +29190,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get merangkaiWinTitle => 'Tantangan berhasil!';
 
   @override
+  String merangkaiWinSubtitle(int found, int seconds) {
+    return '$found kata ketemu, sisa waktu $seconds detik';
+  }
+
+  @override
   String get merangkaiLoseTitle => 'Waktu habis';
+
+  @override
+  String merangkaiLoseSubtitle(int found, int target) {
+    return 'Kamu menemukan $found dari $target kata. Coba lagi yuk.';
+  }
 
   @override
   String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';

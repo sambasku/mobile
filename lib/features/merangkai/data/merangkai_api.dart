@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error_text.dart';
+import '../../../core/network/idempotent_retry.dart';
 import '../domain/hex_grid.dart';
 import '../domain/merangkai_models.dart';
 
@@ -47,12 +48,15 @@ class MerangkaiApi {
     required List<HexCoord> path,
   }) async {
     try {
-      final res = await _dio.post<Map<String, dynamic>>(
-        '$_base/sessions/${Uri.encodeComponent(sessionId)}/submit',
-        data: {
-          'submit_id': submitId,
-          'cells': path.map((c) => [c.r, c.c]).toList(),
-        },
+      // submit_id sama di tiap percobaan: server membalas hasil pertama.
+      final res = await retryIdempotent(
+        () => _dio.post<Map<String, dynamic>>(
+          '$_base/sessions/${Uri.encodeComponent(sessionId)}/submit',
+          data: {
+            'submit_id': submitId,
+            'cells': path.map((c) => [c.r, c.c]).toList(),
+          },
+        ),
       );
       final data = _unwrap(res.data);
       if (data == null) {
