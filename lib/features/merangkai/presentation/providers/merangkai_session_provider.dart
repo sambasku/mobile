@@ -134,14 +134,12 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
       );
       if (!ref.mounted) return result;
       if (result.ok) {
-        var grid = [...session.grid];
-        for (final rep in result.replacements ?? const []) {
-          grid[cellIndex(rep.r, rep.c)] = rep.letter;
-        }
-        final refreshed = await _api.fetchSession(session.sessionId);
+        // Kata sudah diterima server. Gagal menarik sesi terbaru bukan
+        // kegagalan submit, jadi pakai hasil submit sebagai cadangan.
+        final refreshed = await _fetchSessionOrNull(session.sessionId);
         if (!ref.mounted) return result;
         state = state.copyWith(
-          session: refreshed.copyWith(grid: grid),
+          session: refreshed ?? _applyResult(session, path, result),
           submitting: false,
           clearChecking: true,
         );
@@ -177,16 +175,65 @@ class MerangkaiSessionNotifier extends Notifier<MerangkaiSessionState> {
         }
       }
       return result;
-    } on MerangkaiApiException catch (e) {
+    } catch (e) {
+      // Jawaban bisa hilang setelah server menyimpan kata: samakan papan dulu
+      // supaya jalur berikutnya tidak dibaca dari huruf yang sudah berubah.
+      final refreshed = await _fetchSessionOrNull(session.sessionId);
       if (!ref.mounted) return null;
-      _pulsePath(path, MerangkaiPathFlashKind.error);
+      final accepted =
+          refreshed != null && refreshed.foundCount > session.foundCount;
+      _pulsePath(
+        path,
+        accepted
+            ? MerangkaiPathFlashKind.success
+            : MerangkaiPathFlashKind.error,
+      );
       state = state.copyWith(
+        session: refreshed,
         submitting: false,
         clearChecking: true,
-        apiErrorCode: e.errorCode,
+        apiErrorCode: accepted
+            ? null
+            : e is MerangkaiApiException
+            ? e.errorCode
+            : 'MERANGKAI_REQUEST_FAILED',
       );
       return null;
     }
+  }
+
+  Future<MerangkaiSession?> _fetchSessionOrNull(String sessionId) async {
+    try {
+      return await _api.fetchSession(sessionId);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  MerangkaiSession _applyResult(
+    MerangkaiSession session,
+    List<HexCoord> path,
+    MerangkaiSubmitResult result,
+  ) {
+    final word = path.map((c) => session.grid[cellIndex(c.r, c.c)]).join();
+    final grid = [...session.grid];
+    for (final rep in result.replacements ?? const <MerangkaiReplacement>[]) {
+      grid[cellIndex(rep.r, rep.c)] = rep.letter;
+    }
+    return session.copyWith(
+      grid: grid,
+      foundCount: result.foundCount,
+      status: result.status,
+      secondsRemaining: result.secondsRemaining,
+      found: [
+        ...session.found,
+        MerangkaiFoundWord(
+          normalized: word,
+          wordId: '',
+          lemma: word.toLowerCase(),
+        ),
+      ],
+    );
   }
 
   Future<void> _start() async {

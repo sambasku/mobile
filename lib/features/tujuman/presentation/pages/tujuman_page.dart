@@ -34,6 +34,7 @@ import '../../../dictionary/dictionary_router.dart';
 import '../../tujuman_router.dart';
 import '../tujuman_layout.dart';
 import '../tujuman_letter_pad_states.dart';
+import '../tujuman_error_messages.dart';
 import '../providers/tujuman_session_provider.dart';
 import '../widgets/tujuman_board.dart';
 import '../widgets/tujuman_clue_card.dart';
@@ -70,7 +71,7 @@ class TujumanPage extends HookConsumerWidget {
       final (msg, code) = next;
       if (!context.mounted) return;
       if (msg == null && code == null) return;
-      final text = msg ?? l10n.tujumanLoadFailed;
+      final text = tujumanErrorMessage(l10n, code: code, message: msg);
       showAppErrorSheet(context, message: text).whenComplete(() {
         if (context.mounted) notifier.clearError();
       });
@@ -598,7 +599,10 @@ class TujumanPage extends HookConsumerWidget {
       );
     } on TujumanApiException catch (e) {
       if (!context.mounted) return;
-      await showAppErrorSheet(context, message: e.message);
+      await showAppErrorSheet(
+        context,
+        message: tujumanErrorMessage(l10n, code: e.code, message: e.message),
+      );
     } on JinyeImageUploadUnavailable {
       if (!context.mounted) return;
       await showAppErrorSheet(context, message: l10n.jinyeStorageUnavailable);

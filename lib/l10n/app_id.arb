@@ -7412,9 +7412,9 @@
   "@tujumanEmptyToday": {
     "description": "Empty state when daily puzzle pool kosong"
   },
-  "tujumanLoadFailed": "Gagal memuat Tujuman",
-  "@tujumanLoadFailed": {
-    "description": "Pesan error muat puzzle"
+  "tujumanErrorConnection": "Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.",
+  "@tujumanErrorConnection": {
+    "description": "Sheet error Tujuman saat server tidak terjangkau"
   },
   "tujumanWinTitle": "Pas. Kata hari ini kebuka.",
   "@tujumanWinTitle": {
@@ -7681,7 +7681,7 @@
   "@merangkaiPlayTitleChallenge": {
     "description": "Judul header mode tantangan"
   },
-  "merangkaiProgressChallenge": "{found} / {target} kata",
+  "merangkaiProgressChallenge": "{found} dari {target} kata ditemukan",
   "@merangkaiProgressChallenge": {
     "description": "Progress kata tantangan",
     "placeholders": {
@@ -7689,16 +7689,20 @@
       "target": { "type": "int" }
     }
   },
-  "merangkaiProgressFree": "{count} kata",
+  "merangkaiProgressFree": "{count} kata ditemukan",
   "@merangkaiProgressFree": {
     "description": "Jumlah kata ketemu mode bebas",
     "placeholders": {
       "count": { "type": "int" }
     }
   },
-  "merangkaiPreviewEmpty": "Tarik hex tetangga",
+  "merangkaiPreviewEmpty": "Sambungkan huruf jadi kata",
   "@merangkaiPreviewEmpty": {
     "description": "Preview rantai kosong"
+  },
+  "merangkaiPreviewHint": "Geser jari ke huruf di sebelahnya, minimal 3 huruf",
+  "@merangkaiPreviewHint": {
+    "description": "Petunjuk kecil di bawah preview rantai"
   },
   "merangkaiCheckingWord": "Ngecek kamus...",
   "@merangkaiCheckingWord": {
@@ -7712,7 +7716,7 @@
   "@merangkaiHowToTitle": {
     "description": "Judul sheet cara main"
   },
-  "merangkaiHowToStepDrag": "Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).",
+  "merangkaiHowToStepDrag": "Geser jari dari satu huruf ke huruf di sebelahnya. Boleh ke segala arah, asal kotaknya menempel.",
   "@merangkaiHowToStepDrag": {
     "description": "Langkah drag hex"
   },
@@ -7736,7 +7740,7 @@
   "@merangkaiHowToExampleTitle": {
     "description": "Judul blok contoh rantai hex di sheet cara main"
   },
-  "merangkaiHowToExampleCaption": "Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.",
+  "merangkaiHowToExampleCaption": "Geser jari lewat A-R-A, lalu lepas.",
   "@merangkaiHowToExampleCaption": {
     "description": "Keterangan di bawah mini grid contoh"
   },
@@ -7744,7 +7748,7 @@
   "@merangkaiHowToHighlightTitle": {
     "description": "Judul legenda warna rantai Merangkai"
   },
-  "merangkaiHowToHighlightChain": "Biru/teal: hex yang kamu pilih saat menarik.",
+  "merangkaiHowToHighlightChain": "Biru/teal: huruf yang sedang kamu pilih.",
   "@merangkaiHowToHighlightChain": {
     "description": "Legenda warna rantai aktif"
   },
@@ -7787,7 +7791,7 @@
   "@merangkaiToastTooLong": {
     "description": "Toast rantai hex melebihi panjang kata"
   },
-  "merangkaiToastBadPath": "Jalur hex tidak valid",
+  "merangkaiToastBadPath": "Hurufnya harus bersebelahan ya",
   "@merangkaiToastBadPath": {
     "description": "Toast path tidak berdempet atau dobel"
   },
@@ -7799,7 +7803,11 @@
   "@merangkaiErrorGeneric": {
     "description": "Sheet error Merangkai umum"
   },
-  "merangkaiErrorValidation": "Jalur tidak valid. Tarik hex yang berdempet ya.",
+  "merangkaiErrorConnection": "Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.",
+  "@merangkaiErrorConnection": {
+    "description": "Sheet error Merangkai saat server tidak terjangkau"
+  },
+  "merangkaiErrorValidation": "Hurufnya belum tersambung. Geser jari ke huruf yang bersebelahan ya.",
   "@merangkaiErrorValidation": {
     "description": "Sheet error validasi request Merangkai"
   },

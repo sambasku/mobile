@@ -16561,11 +16561,11 @@ abstract class AppLocalizations {
   /// **'Puzzle hari ini belum tersedia. Coba lagi nanti ya.'**
   String get tujumanEmptyToday;
 
-  /// Pesan error muat puzzle
+  /// Sheet error Tujuman saat server tidak terjangkau
   ///
   /// In id, this message translates to:
-  /// **'Gagal memuat Tujuman'**
-  String get tujumanLoadFailed;
+  /// **'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.'**
+  String get tujumanErrorConnection;
 
   /// Judul hasil menang
   ///
@@ -16936,20 +16936,26 @@ abstract class AppLocalizations {
   /// Progress kata tantangan
   ///
   /// In id, this message translates to:
-  /// **'{found} / {target} kata'**
+  /// **'{found} dari {target} kata ditemukan'**
   String merangkaiProgressChallenge(int found, int target);
 
   /// Jumlah kata ketemu mode bebas
   ///
   /// In id, this message translates to:
-  /// **'{count} kata'**
+  /// **'{count} kata ditemukan'**
   String merangkaiProgressFree(int count);
 
   /// Preview rantai kosong
   ///
   /// In id, this message translates to:
-  /// **'Tarik hex tetangga'**
+  /// **'Sambungkan huruf jadi kata'**
   String get merangkaiPreviewEmpty;
+
+  /// Petunjuk kecil di bawah preview rantai
+  ///
+  /// In id, this message translates to:
+  /// **'Geser jari ke huruf di sebelahnya, minimal 3 huruf'**
+  String get merangkaiPreviewHint;
 
   /// Status saat submit kata ke API (koneksi lambat)
   ///
@@ -16972,7 +16978,7 @@ abstract class AppLocalizations {
   /// Langkah drag hex
   ///
   /// In id, this message translates to:
-  /// **'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).'**
+  /// **'Geser jari dari satu huruf ke huruf di sebelahnya. Boleh ke segala arah, asal kotaknya menempel.'**
   String get merangkaiHowToStepDrag;
 
   /// Langkah minimal panjang
@@ -17008,7 +17014,7 @@ abstract class AppLocalizations {
   /// Keterangan di bawah mini grid contoh
   ///
   /// In id, this message translates to:
-  /// **'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.'**
+  /// **'Geser jari lewat A-R-A, lalu lepas.'**
   String get merangkaiHowToExampleCaption;
 
   /// Judul legenda warna rantai Merangkai
@@ -17020,7 +17026,7 @@ abstract class AppLocalizations {
   /// Legenda warna rantai aktif
   ///
   /// In id, this message translates to:
-  /// **'Biru/teal: hex yang kamu pilih saat menarik.'**
+  /// **'Biru/teal: huruf yang sedang kamu pilih.'**
   String get merangkaiHowToHighlightChain;
 
   /// Legenda flash sukses
@@ -17080,7 +17086,7 @@ abstract class AppLocalizations {
   /// Toast path tidak berdempet atau dobel
   ///
   /// In id, this message translates to:
-  /// **'Jalur hex tidak valid'**
+  /// **'Hurufnya harus bersebelahan ya'**
   String get merangkaiToastBadPath;
 
   /// Toast cap submit per jam per sesi Merangkai
@@ -17095,10 +17101,16 @@ abstract class AppLocalizations {
   /// **'Gagal memuat. Coba lagi ya.'**
   String get merangkaiErrorGeneric;
 
+  /// Sheet error Merangkai saat server tidak terjangkau
+  ///
+  /// In id, this message translates to:
+  /// **'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.'**
+  String get merangkaiErrorConnection;
+
   /// Sheet error validasi request Merangkai
   ///
   /// In id, this message translates to:
-  /// **'Jalur tidak valid. Tarik hex yang berdempet ya.'**
+  /// **'Hurufnya belum tersambung. Geser jari ke huruf yang bersebelahan ya.'**
   String get merangkaiErrorValidation;
 
   /// Sheet error sesi Merangkai tidak ada atau expired

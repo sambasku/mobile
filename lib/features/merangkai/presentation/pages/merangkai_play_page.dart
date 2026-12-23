@@ -140,18 +140,19 @@ class MerangkaiPlayPage extends HookConsumerWidget {
     final preview = _previewText(previewPath, session?.grid ?? []);
 
     Widget metaPanel() {
+      final typography = context.theme.typography;
+      final muted = context.theme.colors.mutedForeground;
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (merangkaiIsTimedChallenge(mode) && secondsLeft.value != null)
+          if (merangkaiIsTimedChallenge(mode) && secondsLeft.value != null) ...[
             Text(
               '${secondsLeft.value}s',
-              style: context.theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: typography.body.md.copyWith(fontWeight: FontWeight.w700),
             ),
-          if (session != null) ...[
             const Gap(6),
+          ],
+          if (session != null)
             Text(
               merangkaiIsTimedChallenge(mode)
                   ? l10n.merangkaiProgressChallenge(
@@ -159,51 +160,45 @@ class MerangkaiPlayPage extends HookConsumerWidget {
                       session.target ?? 5,
                     )
                   : l10n.merangkaiProgressFree(session.foundCount),
-              style: context.theme.typography.body.sm,
+              textAlign: TextAlign.center,
+              style: typography.body.sm,
             ),
-          ],
-          if (state.submitting) ...[
-            const Gap(8),
-            Row(
-              children: [
-                const FCircularProgress(size: .sm),
-                const Gap(8),
-                Expanded(
-                  child: Text(
-                    l10n.merangkaiCheckingWord,
-                    style: context.theme.typography.body.sm.copyWith(
-                      color: context.theme.colors.mutedForeground,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
           const Gap(8),
-          SizedBox(
-            height: context.theme.typography.body.lg.fontSize! * 1.35,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                preview.isEmpty ? l10n.merangkaiPreviewEmpty : preview,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: (preview.isEmpty
-                        ? context.theme.typography.body.md
-                        : context.theme.typography.body.lg)
-                    .copyWith(
-                  fontWeight: preview.isEmpty ? FontWeight.w600 : FontWeight.w800,
-                  letterSpacing: preview.isEmpty ? null : 0.5,
-                  color: state.submitting
-                      ? context.theme.colors.mutedForeground
-                      : null,
-                ),
-              ),
+          Text(
+            preview.isEmpty ? l10n.merangkaiPreviewEmpty : preview,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: typography.body.lg.copyWith(
+              fontWeight: preview.isEmpty ? FontWeight.w600 : FontWeight.w800,
+              letterSpacing: preview.isEmpty ? null : 0.5,
+              color: state.submitting ? muted : null,
             ),
           ),
-          const Gap(8),
-          if (session != null && session.found.isNotEmpty)
+          const Gap(4),
+          // Status cek memakai baris petunjuk supaya blok tidak melompat.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (state.submitting) ...[
+                const FCircularProgress(size: .sm),
+                const Gap(8),
+              ],
+              Flexible(
+                child: Text(
+                  state.submitting
+                      ? l10n.merangkaiCheckingWord
+                      : l10n.merangkaiPreviewHint,
+                  textAlign: TextAlign.center,
+                  style: typography.body.sm.copyWith(color: muted),
+                ),
+              ),
+            ],
+          ),
+          if (session != null && session.found.isNotEmpty) ...[
+            const Gap(12),
             Wrap(
+              alignment: WrapAlignment.center,
               spacing: 6,
               runSpacing: 6,
               children: [
@@ -218,27 +213,33 @@ class MerangkaiPlayPage extends HookConsumerWidget {
                   ),
               ],
             ),
-          if (session?.status == 'won') ...[
-            const Gap(12),
-            Text(
-              l10n.merangkaiWinTitle,
-              style: context.theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
           ],
-          if (session?.status == 'lost') ...[
+          if (session?.status == 'won' || session?.status == 'lost') ...[
             const Gap(12),
             Text(
-              l10n.merangkaiLoseTitle,
-              style: context.theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              session?.status == 'won'
+                  ? l10n.merangkaiWinTitle
+                  : l10n.merangkaiLoseTitle,
+              textAlign: TextAlign.center,
+              style: typography.body.md.copyWith(fontWeight: FontWeight.w700),
             ),
           ],
         ],
       );
     }
+
+    // Di tengah ruang kosong; tetap bisa digulir saat kata sudah banyak.
+    Widget centeredMetaPanel() => LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: constraints.maxHeight,
+            minWidth: constraints.maxWidth,
+          ),
+          child: Center(child: metaPanel()),
+        ),
+      ),
+    );
 
     final split = isLandscapeOf(context);
 
@@ -267,7 +268,7 @@ class MerangkaiPlayPage extends HookConsumerWidget {
             children: [
               Expanded(child: grid),
               const Gap(12),
-              Expanded(child: SingleChildScrollView(child: metaPanel())),
+              Expanded(child: centeredMetaPanel()),
             ],
           )
         : Column(
@@ -275,7 +276,7 @@ class MerangkaiPlayPage extends HookConsumerWidget {
             children: [
               Expanded(
                 flex: 9,
-                child: SingleChildScrollView(child: metaPanel()),
+                child: centeredMetaPanel(),
               ),
               const Gap(8),
               Expanded(
