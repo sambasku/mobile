@@ -25,7 +25,7 @@ abstract final class JinyeCircleRingMetrics {
   }) =>
       avatarSize + 2 * innerPad;
 
-  /// Jari-jari garis tengah stroke cincin (lingkaran hijau/abu).
+  /// Jari-jari garis tengah stroke cincin (lingkaran warna logo/abu).
   static double ringStrokeCenterRadius({
     required double frameDiameter,
     double borderWidth = defaultBorderWidth,
