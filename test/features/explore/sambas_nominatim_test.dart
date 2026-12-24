@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sambasku_mobile/features/explore/data/sambas_nominatim.dart';
+import 'package:sambasku_mobile/shared/data/sambas_nominatim.dart';
 
 void main() {
   group('cleanNominatimQuery', () {

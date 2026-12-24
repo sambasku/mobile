@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/reference/reference_data.dart';
-import '../../../dictionary/presentation/utils/pronunciation_format.dart';
+import '../../../dictionary/domain/pronunciation_format.dart';
 import '../providers/contribute_reference_providers.dart';
 import 'contribute_form_fields.dart';
 import 'contribute_sheet_scaffold.dart';

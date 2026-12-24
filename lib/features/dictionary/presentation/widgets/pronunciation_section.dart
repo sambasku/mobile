@@ -10,7 +10,7 @@ import '../../../../shared/utils/public_account_name.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/word_detail.dart';
 import '../providers/pronunciation_providers.dart';
-import '../utils/ensure_microphone_ready.dart';
+import '../../../../shared/microphone/ensure_microphone_ready.dart';
 import 'audio_player_tile.dart';
 import 'record_pronunciation_sheet.dart';
 

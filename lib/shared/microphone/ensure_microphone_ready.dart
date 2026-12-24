@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../shared/utils/microphone_permission.dart';
-import '../pages/mic_permission_onboarding_page.dart';
+import '../utils/microphone_permission.dart';
+import 'mic_permission_onboarding_page.dart';
 
 /// Pastikan izin mikrofon siap sebelum membuka sheet rekam.
 ///

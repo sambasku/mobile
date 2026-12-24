@@ -1,4 +1,4 @@
-import '../../features/comment/domain/entities/comment_image.dart';
+import 'comment_image.dart';
 import '../../features/jinye/domain/jinye_models.dart';
 import '../span_lemma/lemma_links_parse.dart';
 

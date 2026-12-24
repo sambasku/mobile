@@ -31,7 +31,7 @@ import '../../../contribution/presentation/widgets/word_class_picker_sheet.dart'
 import '../../../dictionary/domain/entities/word_detail.dart';
 import '../../../dictionary/presentation/providers/categories_provider.dart';
 import '../../../dictionary/presentation/providers/word_detail_providers.dart';
-import '../../../dictionary/presentation/utils/pronunciation_format.dart';
+import '../../../dictionary/domain/pronunciation_format.dart';
 import '../../../dictionary/presentation/widgets/usage_label_chips.dart';
 import '../../../review/domain/entities/word_suggestion_review.dart';
 import '../../../review/presentation/providers/review_suggestions_providers.dart';

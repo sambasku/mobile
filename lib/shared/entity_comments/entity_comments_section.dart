@@ -13,7 +13,7 @@ import '../../core/utils/format_datetime.dart';
 import '../../features/auth/auth_router.dart';
 import '../../features/auth/presentation/providers/auth_status_providers.dart';
 import '../../features/comment/data/providers/comment_data_providers.dart';
-import '../../features/comment/domain/entities/comment_image.dart';
+import 'comment_image.dart';
 import '../../features/comment/presentation/providers/mention_suggest_providers.dart';
 import '../../features/comment/presentation/widgets/mention_suggest_overlay.dart';
 import '../../features/jinye/data/jinye_providers.dart';

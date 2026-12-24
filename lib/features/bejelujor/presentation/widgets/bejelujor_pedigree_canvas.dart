@@ -5,7 +5,6 @@ import 'package:pedigree_view/pedigree_view.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/bejelujor_models.dart';
-import '../../domain/bejelujor_pedigree_layout.dart';
 import '../pedigree/bejelujor_pedigree_graph_adapter.dart';
 import '../pedigree/bejelujor_pedigree_layout_facade.dart';
 import '../pedigree/bejelujor_pedigree_theme.dart';

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:sambasku_mobile/features/comment/domain/entities/comment_edit_history.dart';
-import 'package:sambasku_mobile/features/comment/domain/entities/comment_image.dart';
+import 'package:sambasku_mobile/shared/entity_comments/comment_image.dart';
 import 'package:sambasku_mobile/features/comment/domain/entities/comment_page.dart';
 import 'package:sambasku_mobile/features/comment/domain/entities/word_comment.dart';
 import 'package:sambasku_mobile/features/comment/domain/failures/comment_failure.dart';

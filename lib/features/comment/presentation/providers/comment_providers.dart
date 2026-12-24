@@ -6,7 +6,7 @@ import '../../../../core/i18n/l10n.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../vote/domain/providers/vote_domain_providers.dart';
-import '../../domain/entities/comment_image.dart';
+import '../../../../shared/entity_comments/comment_image.dart';
 import '../../domain/entities/word_comment.dart';
 import '../../domain/failures/comment_failure.dart';
 import '../../domain/providers/comment_domain_providers.dart';

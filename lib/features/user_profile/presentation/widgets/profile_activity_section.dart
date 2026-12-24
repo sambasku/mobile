@@ -11,7 +11,7 @@ import '../../../activity/domain/entities/feed_activity_item.dart';
 import '../../../activity/presentation/providers/activity_feed_providers.dart';
 import '../../../activity/presentation/widgets/activity_feed_list_divider.dart';
 import '../../../activity/presentation/widgets/activity_feed_tile.dart';
-import '../../../profile/data/avatar_upload_service.dart';
+import '../../../../shared/profile/avatar_upload_service.dart';
 import '../../domain/entities/public_profile.dart';
 import '../../domain/failures/user_profile_failure.dart';
 import '../../domain/public_activity_mapper.dart';

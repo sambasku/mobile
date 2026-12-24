@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../../../../core/models/api_response.dart';
-import '../models/upload_credentials_dto.dart';
+import '../../../../shared/upload/upload_credentials_dto.dart';
 
 part 'image_remote_datasource.g.dart';
 

@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 
-import '../../features/contribution/data/datasources/imagekit_uploader.dart';
-import '../../features/contribution/data/models/upload_credentials_dto.dart';
+import '../upload/imagekit_uploader.dart';
+import '../upload/upload_credentials_dto.dart';
 import '../widgets/attachment_images_field.dart';
 import 'content_report_api.dart';
 

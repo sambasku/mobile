@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
 
-import '../../contribution/data/datasources/imagekit_uploader.dart';
-import '../../contribution/data/models/upload_credentials_dto.dart';
+import '../../../shared/upload/imagekit_uploader.dart';
+import '../../../shared/upload/upload_credentials_dto.dart';
 import '../domain/discussion_models.dart';
 import 'discussion_repository.dart';
 

@@ -8,8 +8,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../features/contribution/data/datasources/imagekit_uploader.dart';
-import '../../features/contribution/data/models/upload_credentials_dto.dart';
+import '../upload/imagekit_uploader.dart';
+import '../upload/upload_credentials_dto.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/error_bottom_sheet.dart';
 import '../utils/image_sheet_drawer.dart';

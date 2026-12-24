@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
-import '../../features/comment/domain/entities/comment_image.dart';
+import 'comment_image.dart';
 import 'entity_comment.dart';
 
 /// Client komentar seragam untuk semua 8 target (teks + stiker + foto + VN + 2-level reply + edit history).

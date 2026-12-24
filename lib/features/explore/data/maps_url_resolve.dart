@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/i18n/l10n.dart';
 import '../../../core/network/api_error_text.dart';
-import 'sambas_nominatim.dart';
+import '../../../shared/data/sambas_nominatim.dart';
 
 /// Hasil resolve tautan Google Maps.
 class MapsUrlResolveHit {

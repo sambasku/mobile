@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart' show Either, Left;
 
 import '../../../../core/i18n/l10n.dart';
-import '../entities/comment_image.dart';
+import '../../../../shared/entity_comments/comment_image.dart';
 import '../entities/word_comment.dart';
 import '../failures/comment_failure.dart';
 import '../repositories/comment_repository.dart';

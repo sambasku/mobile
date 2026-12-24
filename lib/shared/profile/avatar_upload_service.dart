@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
-import '../../../core/i18n/l10n.dart';
-import '../../../core/network/api_error_text.dart';
+import '../../core/i18n/l10n.dart';
+import '../../core/network/api_error_text.dart';
 
 /// Upload / hapus avatar milik user login.
 class AvatarUploadService {

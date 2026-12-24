@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
-import '../models/upload_credentials_dto.dart';
-import '../../../../core/i18n/l10n.dart';
+import 'upload_credentials_dto.dart';
+import '../../core/i18n/l10n.dart';
 
 /// Hasil upload langsung ke CDN ImageKit (bukan envelope sambasku).
 class UploadedImageResult {

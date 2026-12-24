@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:fpdart/fpdart.dart';
 
 import '../entities/comment_edit_history.dart';
-import '../entities/comment_image.dart';
+import '../../../../shared/entity_comments/comment_image.dart';
 import '../entities/comment_page.dart';
 import '../entities/word_comment.dart';
 import '../failures/comment_failure.dart';
