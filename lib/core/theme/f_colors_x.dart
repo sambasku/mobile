@@ -18,15 +18,11 @@ extension FColorsX on FColors {
       ? const Color(0xFF09090B)
       : const Color(0xFFFAFAFA);
 
-  /// Cincin Jinye yang belum dilihat - warna diambil dari logo SambasKu.
+  /// Cincin Jinye yang belum dilihat - emas logo (`#E8C256`).
   ///
-  /// Light: biru logo (`#224395`) ~9:1 di atas putih; emas logo hanya ~2:1.
-  /// Dark: emas logo (`#E8C256`) ~10:1 di atas kartu zinc `#18181B`; biru
-  /// logo hanya ~2:1.
+  /// Sama di tema terang dan gelap. Acuan: warna tema gelap.
   /// Tidak mengikuti palet primary supaya identitas logo tetap sama.
-  Color get jinyeUnseen => brightness == Brightness.dark
-      ? const Color(0xFFE8C256)
-      : const Color(0xFF224395);
+  Color get jinyeUnseen => const Color(0xFFE8C256);
 
   /// Amber warning adaptif - status menunggu pengecekan / perhatian.
   ///

@@ -96,12 +96,10 @@ void main() {
     expect(find.byType(ListView), findsNothing);
   });
 
-  for (final (dark, unseenColor) in const [
-    (false, Color(0xFF224395)),
-    (true, Color(0xFFE8C256)),
-  ]) {
+  const unseenColor = Color(0xFFE8C256);
+  for (final dark in const [false, true]) {
     testWidgets(
-      'cincin belum dilihat pakai warna logo (${dark ? 'gelap' : 'terang'})',
+      'cincin belum dilihat pakai emas logo (${dark ? 'gelap' : 'terang'})',
       (tester) async {
         JinyeCircleItem item(String name, {required bool seen}) =>
             JinyeCircleItem(

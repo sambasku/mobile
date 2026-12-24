@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -27,8 +28,13 @@ class _AuthOverride extends AuthStatusNotifier {
 }
 
 class _FakeRepo extends JinyeRepository {
-  _FakeRepo({this.detail, this.pending, this.quoteError, this.repostError, this.resolveError})
-    : super(Dio());
+  _FakeRepo({
+    this.detail,
+    this.pending,
+    this.quoteError,
+    this.repostError,
+    this.resolveError,
+  }) : super(Dio());
   JinyeItem? detail;
   Completer<JinyeItem>? pending;
   int calls = 0;
@@ -53,7 +59,6 @@ class _FakeRepo extends JinyeRepository {
 
   @override
   Future<JinyeItem> pin(String id) => getDetail(id);
-
 
   @override
   Future<JinyeItem> archive(String id) => getDetail(id);
@@ -103,7 +108,10 @@ class _FakeRepo extends JinyeRepository {
   }
 
   @override
-  Future<JinyeItem> quote({required String id, required String quoteBody}) async {
+  Future<JinyeItem> quote({
+    required String id,
+    required String quoteBody,
+  }) async {
     if (quoteError != null) throw quoteError!;
     quoteCalls.add((id, quoteBody));
     return JinyeItem(
@@ -201,8 +209,7 @@ Future<void> pump(
       ),
       GoRoute(
         path: '/jinye/:id',
-        builder: (_, state) =>
-            JinyeDetailPage(id: state.pathParameters['id']!),
+        builder: (_, state) => JinyeDetailPage(id: state.pathParameters['id']!),
       ),
     ],
   );
@@ -234,22 +241,21 @@ JinyeItem make({
   String status = 'published',
   bool isEdited = false,
   bool isPinned = false,
-}) =>
-    JinyeItem(
-      id: _id,
-      userId: _authorId,
-      body: body,
-      status: status,
-      createdAt: DateTime.utc(2026, 6, 1),
-      username: 'budi',
-      displayName: 'Budi',
-      images: images,
-      repostOfId: repostOfId,
-      quoteBody: quoteBody,
-      askLemma: askLemma,
-      isEdited: isEdited,
-      isPinned: isPinned,
-    );
+}) => JinyeItem(
+  id: _id,
+  userId: _authorId,
+  body: body,
+  status: status,
+  createdAt: DateTime.utc(2026, 6, 1),
+  username: 'budi',
+  displayName: 'Budi',
+  images: images,
+  repostOfId: repostOfId,
+  quoteBody: quoteBody,
+  askLemma: askLemma,
+  isEdited: isEdited,
+  isPinned: isPinned,
+);
 
 Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
   for (var i = 0; i < 40; i++) {
@@ -319,7 +325,10 @@ void main() {
   });
 
   testWidgets('repost polos: label tampil', (tester) async {
-    await pump(tester, item: make(body: '', repostOfId: 'jinye-asal'));
+    await pump(
+      tester,
+      item: make(body: '', repostOfId: 'jinye-asal'),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Membagikan ulang'), findsOneWidget);
   });
@@ -335,7 +344,10 @@ void main() {
   });
 
   testWidgets('ask: lemma pertanyaan tampil', (tester) async {
-    await pump(tester, item: make(body: '', askLemma: 'apam'));
+    await pump(
+      tester,
+      item: make(body: '', askLemma: 'apam'),
+    );
     await tester.pumpAndSettle();
     expect(find.textContaining('apam'), findsWidgets);
   });
@@ -348,10 +360,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.text('Foto masih dicek sebelum tayang publik'),
-      findsOneWidget,
-    );
+    expect(find.text('Foto masih dicek sebelum tayang publik'), findsOneWidget);
   });
 
   testWidgets('draft kosong: strip', (tester) async {
@@ -699,5 +708,98 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(CachedNetworkImageWithFallback), findsNWidgets(2));
+  });
+
+  testWidgets('swipe kanan pop ke halaman awal', (tester) async {
+    await pump(tester, item: make());
+    await tester.pumpAndSettle();
+    expect(find.text('Halo dari Jinye'), findsOneWidget);
+    await tester.fling(
+      find.text('Halo dari Jinye'),
+      const Offset(300, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('awal'), findsOneWidget);
+    expect(find.text('Halo dari Jinye'), findsNothing);
+  });
+
+  testWidgets('swipe kiri tidak pop detail', (tester) async {
+    await pump(tester, item: make());
+    await tester.pumpAndSettle();
+    await tester.fling(
+      find.text('Halo dari Jinye'),
+      const Offset(-300, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Halo dari Jinye'), findsOneWidget);
+    expect(find.text('awal'), findsNothing);
+  });
+
+  testWidgets('drag vertikal tidak pop detail', (tester) async {
+    await pump(tester, item: make());
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Halo dari Jinye'), const Offset(6, -220));
+    await tester.pumpAndSettle();
+    expect(find.text('Halo dari Jinye'), findsOneWidget);
+  });
+
+  testWidgets('swipe kanan dari stack circle kembali ke circle', (
+    tester,
+  ) async {
+    final repo = _FakeRepo(detail: make());
+    final container = ProviderContainer(
+      overrides: [
+        authStatusProvider.overrideWith(
+          () => _AuthOverride(const AuthStatusState(isAuth: false)),
+        ),
+        jinyeRepositoryProvider.overrideWithValue(repo),
+        jinyeTranslationsProvider(_id).overrideWith((ref) => const []),
+      ],
+    );
+    addTearDown(container.dispose);
+    final router = GoRouter(
+      initialLocation: '/circle',
+      routes: [
+        GoRoute(
+          path: '/circle',
+          builder: (_, _) => const Scaffold(body: Text('circle-bawah')),
+        ),
+        GoRoute(
+          path: '/jinye/:id',
+          builder: (_, state) =>
+              JinyeDetailPage(id: state.pathParameters['id']!),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          locale: appTestLocale,
+          localizationsDelegates: appLocalizationDelegates,
+          supportedLocales: appTestSupportedLocales,
+          routerConfig: router,
+          builder: (context, child) => FTheme(
+            data: foruiPalettes['zinc']!.light.touch,
+            child: FToaster(child: child!),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    router.push('/jinye/$_id');
+    await tester.pumpAndSettle();
+    expect(find.text('Halo dari Jinye'), findsOneWidget);
+    await tester.fling(
+      find.text('Halo dari Jinye'),
+      const Offset(300, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('circle-bawah'), findsOneWidget);
+    expect(find.text('Halo dari Jinye'), findsNothing);
   });
 }
