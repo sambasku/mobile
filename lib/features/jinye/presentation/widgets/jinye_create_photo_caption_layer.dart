@@ -36,10 +36,9 @@ class JinyeCreatePhotoCaptionLayer extends StatelessWidget {
       color: textColor,
       height: 1.35,
       fontWeight: FontWeight.w600,
-      shadows: const [
-        Shadow(color: Color(0x99000000), blurRadius: 12),
-        Shadow(color: Color(0x66000000), blurRadius: 4),
-      ],
+      // Tanpa blurRadius: blur teks digambar ulang tiap ketikan dan bikin
+      // lag di HP kelas bawah. Kontras sudah dari scrim gradien di bawah.
+      shadows: const [Shadow(color: Color(0x99000000), offset: Offset(0, 1))],
     );
 
     TextStyle countStyleFor(int bodyLength) =>

@@ -20,6 +20,7 @@ import '../../../../shared/widgets/thread_message.dart';
 import '../../../../shared/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../../shared/widgets/floating_overlay_icon_button.dart';
 import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
+import '../../../../shared/widgets/listenable_selector_builder.dart';
 import '../../../../shared/widgets/record_thread_audio_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../comment/presentation/providers/mention_suggest_providers.dart';
@@ -152,8 +153,9 @@ class CreateJinyePage extends HookConsumerWidget {
 
     useEffect(() {
       // Capture before cleanup: ref is unsafe once the widget unmounts.
-      final mentionSuggest =
-          ref.read(mentionSuggestControllerProvider.notifier);
+      final mentionSuggest = ref.read(
+        mentionSuggestControllerProvider.notifier,
+      );
       var askPreviewLive = true;
 
       void scheduleAskPreview() {
@@ -170,13 +172,16 @@ class CreateJinyePage extends HookConsumerWidget {
           () async {
             if (!askPreviewLive) return;
             try {
-              final result =
-                  await ref.read(jinyeRepositoryProvider).previewAsk(q);
+              final result = await ref
+                  .read(jinyeRepositoryProvider)
+                  .previewAsk(q);
               if (askPreviewLive) askPreview.value = result;
             } catch (_) {
               if (askPreviewLive) {
-                askPreview.value =
-                    const JinyeAskPreview(found: false, lemma: '');
+                askPreview.value = const JinyeAskPreview(
+                  found: false,
+                  lemma: '',
+                );
               }
             }
           },
@@ -184,10 +189,7 @@ class CreateJinyePage extends HookConsumerWidget {
       }
 
       void onBodyChanged() {
-        mentionSuggest.onTextChanged(
-          body.text,
-          body.selection.baseOffset,
-        );
+        mentionSuggest.onTextChanged(body.text, body.selection.baseOffset);
         scheduleAskPreview();
       }
 
@@ -218,13 +220,13 @@ class CreateJinyePage extends HookConsumerWidget {
         const Duration(milliseconds: 400),
         () async {
           try {
-            final result =
-                await ref.read(jinyeRepositoryProvider).previewAsk(q);
+            final result = await ref
+                .read(jinyeRepositoryProvider)
+                .previewAsk(q);
             if (live) askPreview.value = result;
           } catch (_) {
             if (live) {
-              askPreview.value =
-                  const JinyeAskPreview(found: false, lemma: '');
+              askPreview.value = const JinyeAskPreview(found: false, lemma: '');
             }
           }
         },
@@ -645,11 +647,9 @@ class CreateJinyePage extends HookConsumerWidget {
 
     final storyBodyStyle = bodyFieldStyle.copyWith(
       fontWeight: FontWeight.w600,
+      // Tanpa blurRadius: blur teks digambar ulang tiap ketikan (lag).
       shadows: hasStoryPhoto
-          ? const [
-              Shadow(color: Color(0x8C000000), blurRadius: 10),
-              Shadow(color: Color(0x59000000), blurRadius: 4),
-            ]
+          ? const [Shadow(color: Color(0x8C000000), offset: Offset(0, 1))]
           : null,
     );
 
@@ -736,34 +736,32 @@ class CreateJinyePage extends HookConsumerWidget {
                 ),
               ],
               const Gap(8),
-              ListenableBuilder(
+              // Rebuild tombol hanya saat boleh-kirim berubah, bukan tiap
+              // ketikan.
+              ListenableSelectorBuilder<bool>(
                 listenable: body,
-                builder: (context, _) {
+                selector: () {
                   final trimmed = body.text.trim();
-                  final askLemma = trimmed.replaceAll(RegExp(r'\s+'), ' ');
-                  final hasImagesReady =
-                      readyAttachmentImages(images.value).isNotEmpty;
-                  final quotaReady = !isAuth || quota.isReady;
-                  final canSubmit = _jinyeCreateCanSubmit(
+                  return _jinyeCreateCanSubmit(
                     isAuth: isAuth,
-                    quotaReady: quotaReady,
+                    quotaReady: !isAuth || quota.isReady,
                     submitting: submitting.value,
-                    anyImageUploading:
-                        images.value.any((e) => e.uploading),
+                    anyImageUploading: images.value.any((e) => e.uploading),
                     askMode: askMode.value,
                     trimmed: trimmed,
-                    askLemma: askLemma,
-                    hasImagesReady: hasImagesReady,
+                    askLemma: trimmed.replaceAll(RegExp(r'\s+'), ' '),
+                    hasImagesReady: readyAttachmentImages(images.value)
+                        .isNotEmpty,
                     hasAudio: audio != null,
                     maxBody: _maxBody,
                   );
+                },
+                builder: (context, canSubmit) {
                   return FButton(
                     onPress: canSubmit
                         ? () => submit()
                         : (!isAuth ? promptLogin : null),
-                    prefix: submitting.value
-                        ? const FCircularProgress()
-                        : null,
+                    prefix: submitting.value ? const FCircularProgress() : null,
                     child: Text(
                       submitting.value
                           ? l10n.jinyeCreateSubmitting
@@ -864,18 +862,28 @@ class CreateJinyePage extends HookConsumerWidget {
                                     ),
                                   )
                                 else
-                                  ListenableBuilder(
+                                  // Saat fokus, teks tidak tampil di
+                                  // pratinjau: jangan rebuild tiap ketikan.
+                                  ListenableSelectorBuilder<
+                                    ({String previewText, bool hasText})
+                                  >(
                                     listenable: Listenable.merge([
                                       body,
                                       bodyFocus,
                                     ]),
-                                    builder: (context, _) {
+                                    selector: () {
                                       final trimmed = body.text.trim();
-                                      final showBodyOnPreview =
-                                          !bodyFocus.hasFocus;
+                                      return (
+                                        previewText: bodyFocus.hasFocus
+                                            ? ''
+                                            : trimmed,
+                                        hasText: trimmed.isNotEmpty,
+                                      );
+                                    },
+                                    builder: (context, sel) {
                                       return Semantics(
-                                        button: trimmed.isNotEmpty,
-                                        label: trimmed.isNotEmpty
+                                        button: sel.hasText,
+                                        label: sel.hasText
                                             ? l10n.jinyeCreateTapPreviewToEdit
                                             : (askMode.value
                                                   ? l10n.jinyeAskModeHint
@@ -887,9 +895,7 @@ class CreateJinyePage extends HookConsumerWidget {
                                             child: _JinyeCreateStoryPreview(
                                               bodyText: askMode.value
                                                   ? ''
-                                                  : (showBodyOnPreview
-                                                        ? trimmed
-                                                        : ''),
+                                                  : sel.previewText,
                                               images: images.value,
                                               hasAudio: audio != null,
                                               audioSeconds: audioSec,
@@ -904,10 +910,11 @@ class CreateJinyePage extends HookConsumerWidget {
                                     },
                                   ),
                                 if (askMode.value)
-                                  ListenableBuilder(
+                                  ListenableSelectorBuilder<bool>(
                                     listenable: body,
-                                    builder: (context, _) {
-                                      if (body.text.trim().isEmpty) {
+                                    selector: () => body.text.trim().isEmpty,
+                                    builder: (context, isEmpty) {
+                                      if (isEmpty) {
                                         return const SizedBox.shrink();
                                       }
                                       return Positioned(
@@ -950,8 +957,9 @@ class CreateJinyePage extends HookConsumerWidget {
                                     maxLength: _maxBody,
                                     enabled: !submitting.value,
                                     bodyCountWarnAt: _bodyCountWarnAt,
-                                    countMutedColor:
-                                        Colors.white.withValues(alpha: 0.55),
+                                    countMutedColor: Colors.white.withValues(
+                                      alpha: 0.55,
+                                    ),
                                     destructiveColor: theme.colors.destructive,
                                   )
                                 else if (askMode.value)
@@ -978,7 +986,8 @@ class CreateJinyePage extends HookConsumerWidget {
                                     maxBody: _maxBody,
                                     bodyCountWarnAt: _bodyCountWarnAt,
                                     hint: l10n.jinyeCreateBodyHint,
-                                    countStyleForLength: canvasCountStyleForLength,
+                                    countStyleForLength:
+                                        canvasCountStyleForLength,
                                   ),
                                 if (isAuth &&
                                     !askMode.value &&
@@ -1010,13 +1019,13 @@ class CreateJinyePage extends HookConsumerWidget {
                                           child: IconButton(
                                             style:
                                                 floatingOverlayIconButtonStyle(
-                                              context,
-                                            ),
+                                                  context,
+                                                ),
                                             tooltip: l10n.jinyeComposeAddText,
                                             onPressed: () =>
                                                 focusComposerForEdit(
-                                              fromFloatingAddText: true,
-                                            ),
+                                                  fromFloatingAddText: true,
+                                                ),
                                             icon: Icon(
                                               FLucideIcons.type,
                                               size: 20,
@@ -1146,8 +1155,7 @@ class _JinyeCreatePlainBodyField extends StatelessWidget {
                     ListenableBuilder(
                       listenable: controller,
                       builder: (context, _) {
-                        final bodyLength =
-                            controller.text.characters.length;
+                        final bodyLength = controller.text.characters.length;
                         return PositionedDirectional(
                           end: 0,
                           bottom: 0,
@@ -1284,9 +1292,7 @@ class _JinyeCreateStoryPreview extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Positioned.fill(
-            child: RepaintBoundary(child: photoLayer),
-          ),
+          Positioned.fill(child: RepaintBoundary(child: photoLayer)),
           if (slot.uploading)
             Positioned.fill(
               child: ColoredBox(
