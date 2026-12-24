@@ -208,7 +208,7 @@ void main() {
     await tester.enterText(panelField(3), 'menyantap hidangan');
     await tester.pumpAndSettle();
     await tapText(tester, 'Simpan');
-    expect(find.text('2 makna'), findsOneWidget);
+    expect(find.text('2 makna · makan, menyantap hidangan'), findsOneWidget);
 
     final meanings = (await submit(tester, usecase)).meanings;
     expect(meanings, hasLength(2));

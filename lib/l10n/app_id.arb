@@ -2202,14 +2202,14 @@
   "@suggestRelationPickHint": {
     "description": "Hint di bawah label field relasi lemma (#265)"
   },
-  "lemmaSearchSheetTitle": "Pilih lemma",
+  "lemmaSearchSheetTitle": "Pilih kata",
   "@lemmaSearchSheetTitle": {
     "description": "Judul bottomsheet cari lemma existing (#265)"
   },
   "lemmaSearchSheetIntro": "Ketik minimal 2 huruf, lalu pilih dari daftar.",
-  "lemmaSearchSheetHint": "Cari lemma…",
-  "lemmaSearchSheetPrompt": "Mulai ketik untuk mencari lemma di kamus",
-  "lemmaSearchSheetEmpty": "Tidak ada lemma yang cocok. Coba ejaan lain, atau pakai lemma baru di bawah.",
+  "lemmaSearchSheetHint": "Cari kata…",
+  "lemmaSearchSheetPrompt": "Mulai ketik untuk mencari kata di kamus",
+  "lemmaSearchSheetEmpty": "Kata ini belum ada di kamus. Coba ejaan lain, atau pakai sebagai kata baru.",
   "lemmaSearchSheetCount": "{count} hasil",
   "@lemmaSearchSheetCount": {
     "placeholders": {
@@ -2218,7 +2218,7 @@
       }
     }
   },
-  "lemmaSearchSheetUseNew": "Pakai \"{lemma}\" sebagai lemma baru",
+  "lemmaSearchSheetUseNew": "Pakai \"{lemma}\" sebagai kata baru",
   "@lemmaSearchSheetUseNew": {
     "description": "CTA bila query belum ada di hasil search",
     "placeholders": {

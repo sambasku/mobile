@@ -4956,7 +4956,7 @@ abstract class AppLocalizations {
   /// Judul bottomsheet cari lemma existing (#265)
   ///
   /// In id, this message translates to:
-  /// **'Pilih lemma'**
+  /// **'Pilih kata'**
   String get lemmaSearchSheetTitle;
 
   /// No description provided for @lemmaSearchSheetIntro.
@@ -4968,19 +4968,19 @@ abstract class AppLocalizations {
   /// No description provided for @lemmaSearchSheetHint.
   ///
   /// In id, this message translates to:
-  /// **'Cari lemma…'**
+  /// **'Cari kata…'**
   String get lemmaSearchSheetHint;
 
   /// No description provided for @lemmaSearchSheetPrompt.
   ///
   /// In id, this message translates to:
-  /// **'Mulai ketik untuk mencari lemma di kamus'**
+  /// **'Mulai ketik untuk mencari kata di kamus'**
   String get lemmaSearchSheetPrompt;
 
   /// No description provided for @lemmaSearchSheetEmpty.
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada lemma yang cocok. Coba ejaan lain, atau pakai lemma baru di bawah.'**
+  /// **'Kata ini belum ada di kamus. Coba ejaan lain, atau pakai sebagai kata baru.'**
   String get lemmaSearchSheetEmpty;
 
   /// No description provided for @lemmaSearchSheetCount.
@@ -4992,7 +4992,7 @@ abstract class AppLocalizations {
   /// CTA bila query belum ada di hasil search
   ///
   /// In id, this message translates to:
-  /// **'Pakai \"{lemma}\" sebagai lemma baru'**
+  /// **'Pakai \"{lemma}\" sebagai kata baru'**
   String lemmaSearchSheetUseNew(String lemma);
 
   /// Tombol buka bottomsheet saat belum ada lemma terpilih
