@@ -263,14 +263,10 @@ class CulinaryContributionApi {
     try {
       return await call();
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map) {
-        throw CulinaryException(
-          apiErrorText(data, l10n.exploreSubmitFailed),
-          code: data['error_code'] as String?,
-        );
-      }
-      throw CulinaryException(l10n.exploreSubmitFailed);
+      throw CulinaryException(
+        e.errorText(l10n.exploreSubmitFailed, withDetails: true),
+        code: e.apiCode,
+      );
     }
   }
 }

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 import '../../jinye/domain/jinye_models.dart';
 import '../domain/chat_models.dart';
 
@@ -364,24 +365,8 @@ class ChatRepository {
     return ChatMessage.fromJson(Map<String, dynamic>.from(data));
   }
 
-  ChatFailure _mapDio(DioException error, String fallback) {
-    final data = error.response?.data;
-    if (data is Map) {
-      var message = data['message']?.toString() ?? fallback;
-      if (error.response?.statusCode == 429) {
-        final retry = error.response?.headers.value('retry-after');
-        if (retry != null && retry.isNotEmpty) {
-          message = '$message ($retry)';
-        }
-      }
-      return ChatFailure(message, errorCode: data['error_code']?.toString());
-    }
-    return ChatFailure(switch (error.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout => l10n.chatServerTimeout,
-      DioExceptionType.connectionError => l10n.chatConnectionFailed,
-      _ => fallback,
-    });
-  }
+  ChatFailure _mapDio(DioException error, String fallback) => ChatFailure(
+    error.errorText(fallback, withRetryAfter: true),
+    errorCode: error.apiCode,
+  );
 }

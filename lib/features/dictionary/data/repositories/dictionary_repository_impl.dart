@@ -25,6 +25,7 @@ import '../models/word_audio_dto.dart';
 import '../models/word_detail_dto.dart';
 import '../models/word_summary_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class DictionaryRepositoryImpl implements DictionaryRepository {
   DictionaryRepositoryImpl(
@@ -722,8 +723,8 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     } on DioException catch (e) {
       return Either.left(
         DictionaryFailure(
-          e.message ?? l10n.dictCategoryLoadFailed,
-          errorCode: e.response?.data?['error_code'] as String?,
+          e.errorText(l10n.dictCategoryLoadFailed),
+          errorCode: e.apiCode,
         ),
       );
     }
@@ -1041,23 +1042,17 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     required String fallback,
     String? notFoundMessage,
   }) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final code = data['error_code'] as String?;
-      final message = data['message'];
-      if (error.response?.statusCode == 404) {
-        return DictionaryFailure(
-          message is String && message.isNotEmpty
-              ? message
-              : (notFoundMessage ?? 'Tidak ditemukan'),
-          errorCode: code ?? 'WORD_NOT_FOUND',
-        );
-      }
-      if (message is String && message.isNotEmpty) {
-        return DictionaryFailure(message, errorCode: code);
-      }
+    // 404 tanpa envelope berasal dari host/CDN, bukan "kata tidak ada".
+    if (error.response?.statusCode == 404 && error.response?.data is Map) {
+      return DictionaryFailure(
+        error.apiMessage ?? notFoundMessage ?? 'Tidak ditemukan',
+        errorCode: error.apiCode ?? 'WORD_NOT_FOUND',
+      );
     }
-    return DictionaryFailure(fallback);
+    return DictionaryFailure(
+      error.errorText(fallback),
+      errorCode: error.apiCode,
+    );
   }
 
   @override

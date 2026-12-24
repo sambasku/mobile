@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../dictionary/domain/entities/word_detail.dart';
@@ -278,14 +279,9 @@ class _JinyeWordMeaningSheetState
     } on DioException catch (e) {
       if (!mounted) return;
       setState(() => _linking = false);
-      final msg = e.response?.data is Map
-          ? (e.response!.data as Map)['message']
-          : null;
       await showAppErrorSheet(
         context,
-        message: msg is String && msg.isNotEmpty
-            ? msg
-            : l10n.jinyeLemmaLinkFailed,
+        message: e.errorText(l10n.jinyeLemmaLinkFailed),
       );
     } catch (_) {
       if (!mounted) return;

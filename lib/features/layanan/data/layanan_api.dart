@@ -110,14 +110,10 @@ Future<List<LayananEntry>> list({
       }
       return url;
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map) {
-        throw LayananException(
-          apiErrorText(data, l10n.layananUploadImageFailed),
-          code: data['error_code'] as String?,
-        );
-      }
-      throw LayananException(l10n.layananUploadImageFailed);
+      throw LayananException(
+        e.errorText(l10n.layananUploadImageFailed, withDetails: true),
+        code: e.apiCode,
+      );
     }
   }
 

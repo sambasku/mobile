@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/network/api_error_text.dart';
+
 class MeaningModerationFailure implements Exception {
   const MeaningModerationFailure(this.message);
 
@@ -19,14 +21,8 @@ class MeaningModerationRepository {
     try {
       await _dio.delete<void>('/api/v1/words/$wordId/meanings/$meaningId');
     } on DioException catch (error) {
-      final data = error.response?.data;
-      if (data is Map &&
-          data['message'] is String &&
-          (data['message'] as String).isNotEmpty) {
-        throw MeaningModerationFailure(data['message'] as String);
-      }
-      throw const MeaningModerationFailure(
-        'Gagal menghapus makna. Coba lagi.',
+      throw MeaningModerationFailure(
+        error.errorText('Gagal menghapus makna. Coba lagi.'),
       );
     }
   }

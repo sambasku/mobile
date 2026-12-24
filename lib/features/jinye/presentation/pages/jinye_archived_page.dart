@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -77,14 +78,9 @@ class _JinyeArchivedPageState extends ConsumerState<JinyeArchivedPage> {
       showFToast(context: context, title: Text(l10n.jinyeUnarchiveSuccess));
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = e.response?.data is Map
-          ? (e.response!.data as Map)['message']
-          : null;
       await showAppErrorSheet(
         context,
-        message: msg is String && msg.isNotEmpty
-            ? msg
-            : l10n.jinyeUnarchiveFailed,
+        message: e.errorText(l10n.jinyeUnarchiveFailed),
       );
     } catch (_) {
       if (!mounted) return;

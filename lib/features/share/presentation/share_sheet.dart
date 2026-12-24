@@ -15,6 +15,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../core/network/api_error_text.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
@@ -612,9 +613,7 @@ class _WordShareSheetBodyState extends ConsumerState<_WordShareSheetBody> {
       AppHaptics.success();
     } on DioException catch (e) {
       if (!mounted) return;
-      final code = e.response?.data is Map
-          ? (e.response!.data as Map)['error_code']
-          : null;
+      final code = e.apiCode;
       await showAppErrorSheet(
         context,
         message: target == WordCardShareTarget.jinye

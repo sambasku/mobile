@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/l10n.dart';
+import '../../core/network/api_error_text.dart';
 import '../../core/network/network_providers.dart';
 
 class UserFollowFailure implements Exception {
@@ -48,15 +49,8 @@ class UserFollowApi {
   String _path(String username) =>
       '/api/v1/users/${Uri.encodeComponent(username)}/follow';
 
-  UserFollowFailure _failure(DioException error, String fallback) {
-    final data = error.response?.data;
-    final msg = data is Map ? data['message'] : null;
-    final code = data is Map ? data['error_code'] : null;
-    return UserFollowFailure(
-      msg is String && msg.isNotEmpty ? msg : fallback,
-      errorCode: code is String && code.isNotEmpty ? code : null,
-    );
-  }
+  UserFollowFailure _failure(DioException error, String fallback) =>
+      UserFollowFailure(error.errorText(fallback), errorCode: error.apiCode);
 }
 
 final userFollowApiProvider = Provider<UserFollowApi>(

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../domain/entities/exploration_proposal.dart';
 import '../../domain/failures/review_failure.dart';
@@ -215,17 +216,7 @@ String _formatCreatedAt(Object? raw) {
   return formatDateTimeIso(text);
 }
 
-ReviewFailure _mapDio(DioException error, String fallback) {
-  final data = error.response?.data;
-  if (data is Map) {
-    final message = data['message']?.toString();
-    final code = data['error_code']?.toString() ?? data['code']?.toString();
-    if (message != null && message.isNotEmpty) {
-      return ReviewFailure(message, errorCode: code);
-    }
-  }
-  return ReviewFailure(
-    fallback,
-    errorCode: error.response?.statusCode?.toString(),
-  );
-}
+ReviewFailure _mapDio(DioException error, String fallback) => ReviewFailure(
+  error.errorText(fallback),
+  errorCode: error.apiCode ?? error.response?.statusCode?.toString(),
+);

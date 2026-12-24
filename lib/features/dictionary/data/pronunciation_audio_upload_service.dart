@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 
 class PronunciationUploadFailure {
   const PronunciationUploadFailure(this.message, {this.errorCode});
@@ -81,15 +82,11 @@ class PronunciationAudioUploadService {
       return Either.right(null);
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      final data = e.response?.data;
-      if (data is Map<String, dynamic>) {
-        final code = data['error_code']?.toString();
-        final message = data['message']?.toString();
-        if (message != null && message.isNotEmpty) {
-          return Either.left(
-            PronunciationUploadFailure(message, errorCode: code),
-          );
-        }
+      final message = e.apiMessage;
+      if (message != null) {
+        return Either.left(
+          PronunciationUploadFailure(message, errorCode: e.apiCode),
+        );
       }
       if (status == 503) {
         return Either.left(
@@ -101,7 +98,7 @@ class PronunciationAudioUploadService {
       }
       return Either.left(
         PronunciationUploadFailure(
-          e.message ?? l10n.dictAudioUploadFailedRetry,
+          e.errorText(l10n.dictAudioUploadFailedRetry),
         ),
       );
     } catch (e) {

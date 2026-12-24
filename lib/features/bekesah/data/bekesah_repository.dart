@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 import '../../jinye/domain/jinye_models.dart';
 import '../domain/bekesah_models.dart';
 
@@ -299,21 +300,6 @@ class BekesahRepository {
     return BekesahCard.fromJson(Map<String, dynamic>.from(data));
   }
 
-  BekesahFailure _mapDio(DioException error, String fallback) {
-    final data = error.response?.data;
-    if (data is Map) {
-      final message = data['message']?.toString();
-      return BekesahFailure(
-        message == null || message.isEmpty ? fallback : message,
-        errorCode: data['error_code']?.toString(),
-      );
-    }
-    return BekesahFailure(switch (error.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout ||
-      DioExceptionType.connectionError => l10n.bekesahConnectionFailed,
-      _ => fallback,
-    });
-  }
+  BekesahFailure _mapDio(DioException error, String fallback) =>
+      BekesahFailure(error.errorText(fallback), errorCode: error.apiCode);
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 
 /// Upload / hapus avatar milik user login.
 class AvatarUploadService {
@@ -33,11 +34,7 @@ class AvatarUploadService {
       }
       return Either.left(l10n.profilePhotoUploadFailed);
     } on DioException catch (e) {
-      final msg = e.response?.data;
-      if (msg is Map && msg['message'] is String) {
-        return Either.left(msg['message'] as String);
-      }
-      return Either.left(l10n.profilePhotoUploadFailed);
+      return Either.left(e.errorText(l10n.profilePhotoUploadFailed));
     } catch (_) {
       return Either.left(l10n.profilePhotoUploadFailed);
     }
@@ -55,11 +52,7 @@ class AvatarUploadService {
       );
       return Either.right(visibility);
     } on DioException catch (e) {
-      final msg = e.response?.data;
-      if (msg is Map && msg['message'] is String) {
-        return Either.left(msg['message'] as String);
-      }
-      return Either.left(l10n.profileAvatarVisibilityUpdateFailed);
+      return Either.left(e.errorText(l10n.profileAvatarVisibilityUpdateFailed));
     } catch (_) {
       return Either.left(l10n.profileAvatarVisibilityUpdateFailed);
     }
@@ -70,11 +63,7 @@ class AvatarUploadService {
       await _dio.delete<void>('/api/v1/users/me/avatar');
       return Either.right(null);
     } on DioException catch (e) {
-      final msg = e.response?.data;
-      if (msg is Map && msg['message'] is String) {
-        return Either.left(msg['message'] as String);
-      }
-      return Either.left(l10n.profilePhotoDeleteFailed);
+      return Either.left(e.errorText(l10n.profilePhotoDeleteFailed));
     } catch (_) {
       return Either.left(l10n.profilePhotoDeleteFailed);
     }

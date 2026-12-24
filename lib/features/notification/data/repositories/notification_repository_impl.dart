@@ -7,6 +7,7 @@ import '../../domain/entities/inbox_notification_page.dart';
 import '../../domain/failures/notification_failure.dart';
 import '../../domain/repositories/notification_repository.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 InboxNotification parseInboxNotification(Map<String, dynamic> map) {
   final rawImage = map['image_url']?.toString();
@@ -118,14 +119,6 @@ class NotificationRepositoryImpl implements NotificationRepository {
     }
   }
 
-  NotificationFailure _mapDio(DioException error, String fallback) {
-    final data = error.response?.data;
-    if (data is Map) {
-      return NotificationFailure(
-        data['message']?.toString() ?? fallback,
-        errorCode: data['error_code']?.toString(),
-      );
-    }
-    return NotificationFailure(fallback);
-  }
+  NotificationFailure _mapDio(DioException error, String fallback) =>
+      NotificationFailure(error.errorText(fallback), errorCode: error.apiCode);
 }

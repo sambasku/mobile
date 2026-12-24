@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'sticker_models.dart';
 
+import '../../core/network/api_error_text.dart';
+
 const _kStickerCacheKey = 'stickers_catalog_v2';
 const _kStickerByIdPrefix = 'sticker_by_id_v1_';
 const _kStickerFavPrefix = 'stickers_favorites_v1_';
@@ -24,8 +26,8 @@ class StickerRepository {
       final data = err.response?.data;
       if (data is Map) {
         return StickerApiException(
-          errorCode: data['error_code']?.toString(),
-          message: data['message']?.toString(),
+          errorCode: err.apiCode,
+          message: err.apiMessage,
         );
       }
       if (err.response?.statusCode == 429) {

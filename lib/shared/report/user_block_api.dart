@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/l10n.dart';
+import '../../core/network/api_error_text.dart';
 import '../../core/network/network_providers.dart';
 
 class UserBlockFailure implements Exception {
@@ -59,10 +60,7 @@ class UserBlockApi {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
         _base,
-        queryParameters: {
-          'limit': limit,
-          'cursor': ?cursor,
-        },
+        queryParameters: {'limit': limit, 'cursor': ?cursor},
       );
       final data = res.data?['data'];
       final meta = res.data?['meta'];
@@ -78,28 +76,15 @@ class UserBlockApi {
         nextCursor: meta is Map ? meta['next_cursor'] as String? : null,
       );
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final msg = data is Map ? data['message'] : null;
-      throw UserBlockFailure(
-        msg is String && msg.isNotEmpty
-            ? msg
-            : l10n.userBlockListFailed,
-      );
+      throw UserBlockFailure(e.errorText(l10n.userBlockListFailed));
     }
   }
 
   Future<void> block(String userId) async {
     try {
-      await _dio.post<Map<String, dynamic>>(
-        _base,
-        data: {'user_id': userId},
-      );
+      await _dio.post<Map<String, dynamic>>(_base, data: {'user_id': userId});
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final msg = data is Map ? data['message'] : null;
-      throw UserBlockFailure(
-        msg is String && msg.isNotEmpty ? msg : l10n.userBlockFailed,
-      );
+      throw UserBlockFailure(e.errorText(l10n.userBlockFailed));
     }
   }
 
@@ -109,11 +94,7 @@ class UserBlockApi {
         '$_base/${Uri.encodeComponent(userId)}',
       );
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final msg = data is Map ? data['message'] : null;
-      throw UserBlockFailure(
-        msg is String && msg.isNotEmpty ? msg : l10n.userUnblockFailed,
-      );
+      throw UserBlockFailure(e.errorText(l10n.userUnblockFailed));
     }
   }
 }

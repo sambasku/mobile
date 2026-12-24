@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../shared/domain/word_type_options.dart';
@@ -1222,10 +1223,8 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   Future<void> _handleDioError(DioException e) async {
     if (!mounted) return;
     final data = e.response?.data;
-    final code = data is Map ? data['error_code'] as String? : null;
-    final message = data is Map && data['message'] is String
-        ? data['message'] as String
-        : _l10n.suggestSubmitFailed;
+    final code = e.apiCode;
+    final message = e.errorText(_l10n.suggestSubmitFailed);
 
     if (code == 'RATE_LIMITED') {
       showFToast(context: context, title: Text(message));

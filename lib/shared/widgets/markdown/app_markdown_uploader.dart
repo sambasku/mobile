@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sambasku_markdown/sambasku_markdown.dart';
 
+import '../../../core/network/api_error_text.dart';
 import '../../../core/network/network_providers.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../utils/image_sheet_drawer.dart';
@@ -55,17 +56,10 @@ class AppMarkdownImageUploader {
       }
       return url;
     } on DioException catch (e) {
-      final payload = e.response?.data;
-      if (payload is Map) {
-        final message = payload['message'];
-        throw AppMarkdownUploadException(
-          message is String && message.isNotEmpty
-              ? message
-              : _l10n.mdEditorUploadFailed,
-          code: payload['error_code'] as String?,
-        );
-      }
-      throw AppMarkdownUploadException(_l10n.mdEditorUploadFailed);
+      throw AppMarkdownUploadException(
+        e.errorText(_l10n.mdEditorUploadFailed),
+        code: e.apiCode,
+      );
     }
   }
 

@@ -10,6 +10,7 @@ import '../datasources/edit_profile_remote_datasource.dart';
 import '../models/my_profile_dto.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/models/speaker_status.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class EditProfileRepositoryImpl implements EditProfileRepository {
   EditProfileRepositoryImpl(this._remote);
@@ -166,26 +167,8 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
     return DateTime.tryParse(raw);
   }
 
-  EditProfileFailure _mapDio(DioException error) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final message = data['message'];
-      final code = data['error_code'];
-      if (message is String && message.isNotEmpty) {
-        return EditProfileFailure(
-          message,
-          errorCode: code is String ? code : null,
-        );
-      }
-    }
-    return EditProfileFailure(switch (error.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout =>
-        'Server lama merespons. Coba lagi dalam beberapa saat.',
-      DioExceptionType.connectionError =>
-        'Gagal terhubung ke server. Coba lagi dalam beberapa saat.',
-      _ => 'Terjadi kesalahan, coba lagi',
-    });
-  }
+  EditProfileFailure _mapDio(DioException error) => EditProfileFailure(
+    error.errorText(l10n.commonGenericError),
+    errorCode: error.apiCode,
+  );
 }

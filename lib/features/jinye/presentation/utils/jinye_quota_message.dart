@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -28,9 +29,5 @@ String jinyeQuotaRateLimitedMessage(
     final at = DateTime.now().add(Duration(seconds: seconds));
     return l10n.jinyeCreateRateLimitedUntil(formatClockLocal(at));
   }
-  final msg = error.response?.data is Map
-      ? (error.response!.data as Map)['message']
-      : null;
-  if (msg is String && msg.trim().isNotEmpty) return msg;
-  return l10n.jinyeCreateRateLimited;
+  return error.errorText(l10n.jinyeCreateRateLimited);
 }

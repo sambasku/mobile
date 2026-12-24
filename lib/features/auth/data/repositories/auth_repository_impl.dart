@@ -19,6 +19,7 @@ import '../models/resend_otp_request_dto.dart';
 import '../models/reset_password_dto.dart';
 import '../models/verify_email_request_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(
@@ -71,7 +72,7 @@ class AuthRepositoryImpl implements AuthRepository {
       );
     } on DioException catch (error) {
       return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+        AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
     } catch (error) {
       return Either.left(AuthFailure(error.toString()));
@@ -101,7 +102,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return await _persistSession(payload);
     } on DioException catch (error) {
       return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+        AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
     } catch (error) {
       return Either.left(AuthFailure(error.toString()));
@@ -138,7 +139,7 @@ class AuthRepositoryImpl implements AuthRepository {
         return await _loginWithGoogleOnce(idToken, consents);
       }
       return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+        AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
     } catch (error) {
       return Either.left(AuthFailure(error.toString()));
@@ -168,7 +169,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return await _persistSession(payload);
     } on DioException catch (error) {
       return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+        AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
     } catch (error) {
       return Either.left(AuthFailure(error.toString()));
@@ -209,7 +210,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return await _persistSession(payload);
     } on DioException catch (error) {
       return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+        AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
     } catch (error) {
       return Either.left(AuthFailure(error.toString()));
@@ -251,7 +252,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return await _persistSession(payload);
     } on DioException catch (error) {
       return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+        AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
     } catch (error) {
       return Either.left(AuthFailure(error.toString()));
@@ -279,7 +280,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return await _persistSession(payload);
     } on DioException catch (error) {
       return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+        AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
     } catch (error) {
       return Either.left(AuthFailure(error.toString()));
@@ -293,7 +294,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.right(null);
     } on DioException catch (error) {
       return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+        AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
     } catch (error) {
       return Either.left(AuthFailure(error.toString()));
@@ -314,7 +315,7 @@ class AuthRepositoryImpl implements AuthRepository {
       );
     } on DioException catch (error) {
       return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+        AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
     } catch (error) {
       return Either.left(AuthFailure(error.toString()));
@@ -340,7 +341,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.right(response.data?.message ?? l10n.authResetDone);
     } on DioException catch (error) {
       return Either.left(
-        AuthFailure(_mapDioError(error), errorCode: _mapErrorCode(error)),
+        AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
     } catch (error) {
       return Either.left(AuthFailure(error.toString()));
@@ -420,38 +421,6 @@ class AuthRepositoryImpl implements AuthRepository {
     return Either.right(null);
   }
 
-  /// Baca envelope error dari body 4xx (error_code + message sudah
-  /// ramah user dari backend - jangan ditimpa)
-  String _mapDioError(DioException error) {
-    final data = error.response?.data;
-    if (data is Map) {
-      final message = data['message'];
-      if (message is String && message.isNotEmpty) {
-        if (error.response?.statusCode == 429) {
-          final retry = error.response?.headers.value('retry-after');
-          if (retry != null && retry.isNotEmpty) {
-            return '$message Coba lagi dalam $retry detik.';
-          }
-        }
-        return message;
-      }
-    }
-    return switch (error.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout =>
-        'Server lama merespons. Coba lagi dalam beberapa saat.',
-      DioExceptionType.connectionError => l10n.authServerUnreachable,
-      _ => 'Terjadi kesalahan, coba lagi',
-    };
-  }
-
-  String? _mapErrorCode(DioException error) {
-    final data = error.response?.data;
-    if (data is Map) {
-      final code = data['error_code'];
-      if (code is String && code.isNotEmpty) return code;
-    }
-    return null;
-  }
+  String _errorText(DioException error) =>
+      error.errorText(l10n.commonGenericError, withRetryAfter: true);
 }

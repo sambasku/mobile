@@ -274,14 +274,8 @@ class ReviewRepositoryImpl implements ReviewRepository {
     }
   }
 
-  ReviewFailure _mapDio(DioException error, String fallback) {
-    final data = error.response?.data;
-    if (data is Map) {
-      return ReviewFailure(
-        apiErrorText(data, fallback),
-        errorCode: data['error_code']?.toString(),
-      );
-    }
-    return ReviewFailure(fallback);
-  }
+  ReviewFailure _mapDio(DioException error, String fallback) => ReviewFailure(
+    error.errorText(fallback, withDetails: true),
+    errorCode: error.apiCode,
+  );
 }

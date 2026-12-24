@@ -6,6 +6,7 @@ import '../../domain/entities/my_submission_page.dart';
 import '../../domain/failures/my_contribution_failure.dart';
 import '../../domain/repositories/my_contribution_repository.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 MySubmission parseMySubmission(Map<String, dynamic> map) {
   return MySubmission(
@@ -86,14 +87,9 @@ class MyContributionRepositoryImpl implements MyContributionRepository {
     }
   }
 
-  MyContributionFailure _mapDio(DioException error, String fallback) {
-    final data = error.response?.data;
-    if (data is Map) {
-      return MyContributionFailure(
-        data['message']?.toString() ?? fallback,
-        errorCode: data['error_code']?.toString(),
+  MyContributionFailure _mapDio(DioException error, String fallback) =>
+      MyContributionFailure(
+        error.errorText(fallback),
+        errorCode: error.apiCode,
       );
-    }
-    return MyContributionFailure(fallback);
-  }
 }

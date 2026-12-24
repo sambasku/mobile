@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/compact_search_hit_tile.dart';
 
@@ -171,14 +172,12 @@ class _KbbiDefinitionSheetBodyState extends State<_KbbiDefinitionSheetBody> {
       });
     } on DioException catch (e) {
       if (!mounted || reqId != _reqId) return;
-      final body = e.response?.data;
       final l10n = AppLocalizations.of(context);
-      String message = l10n.contributeKbbiSheetLoadFailed;
-      if (body is Map && body['message'] is String) {
-        message = body['message'] as String;
-      } else if (e.response?.statusCode == 401) {
-        message = l10n.contributeKbbiSheetSessionExpired;
-      }
+      final message = e.errorText(
+        e.response?.statusCode == 401
+            ? l10n.contributeKbbiSheetSessionExpired
+            : l10n.contributeKbbiSheetLoadFailed,
+      );
       setState(() {
         _loading = false;
         _error = message;
