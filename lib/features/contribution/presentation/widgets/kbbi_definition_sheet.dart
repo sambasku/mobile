@@ -8,34 +8,15 @@ import 'package:gap/gap.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/compact_search_hit_tile.dart';
-
-/// Satu pilihan dari GET /api/v1/lemma-definitions/lookup → suggestions[].
-class KbbiSuggestion {
-  const KbbiSuggestion({
-    required this.id,
-    required this.lemma,
-    required this.homonymIndex,
-    required this.senseIndex,
-    required this.definition,
-    this.wordClassCode,
-    this.wordClassLabel,
-  });
-
-  final String id;
-  final String lemma;
-  final int homonymIndex;
-  final int senseIndex;
-  final String definition;
-  final String? wordClassCode;
-  final String? wordClassLabel;
-}
+import '../../data/kbbi_lookup_api.dart';
+import '../../domain/entities/kbbi_suggestion.dart';
 
 /// Bottom sheet: cari lemma Indonesia via API kita, pilih satu definisi.
 /// Pencarian debounce 400 ms (tanpa tombol Cari). List di-scroll (bisa
 /// 100+ sense) - header tetap, body `Expanded` + ListView.builder.
 Future<KbbiSuggestion?> showKbbiDefinitionSheet(
   BuildContext context, {
-  required Dio dio,
+  required KbbiLookupApi api,
   String initialLemma = '',
 }) {
   return showModalBottomSheet<KbbiSuggestion>(
@@ -44,18 +25,18 @@ Future<KbbiSuggestion?> showKbbiDefinitionSheet(
     isScrollControlled: true,
     useSafeArea: true,
     builder: (sheetContext) {
-      return _KbbiDefinitionSheetBody(dio: dio, initialLemma: initialLemma);
+      return _KbbiDefinitionSheetBody(api: api, initialLemma: initialLemma);
     },
   );
 }
 
 class _KbbiDefinitionSheetBody extends StatefulWidget {
   const _KbbiDefinitionSheetBody({
-    required this.dio,
+    required this.api,
     required this.initialLemma,
   });
 
-  final Dio dio;
+  final KbbiLookupApi api;
   final String initialLemma;
 
   @override
@@ -107,10 +88,7 @@ class _KbbiDefinitionSheetBodyState extends State<_KbbiDefinitionSheetBody> {
       });
       return;
     }
-    _debounce = Timer(
-      const Duration(milliseconds: _debounceMs),
-      _search,
-    );
+    _debounce = Timer(const Duration(milliseconds: _debounceMs), _search);
   }
 
   Future<void> _search() async {
@@ -125,46 +103,8 @@ class _KbbiDefinitionSheetBodyState extends State<_KbbiDefinitionSheetBody> {
     });
 
     try {
-      final resp = await widget.dio.get<dynamic>(
-        '/api/v1/lemma-definitions/lookup',
-        queryParameters: <String, dynamic>{'lemma': q},
-      );
+      final list = await widget.api.lookup(q);
       if (!mounted || reqId != _reqId) return;
-
-      final data = resp.data;
-      if (data is! Map<String, dynamic>) {
-        throw StateError('invalid_response');
-      }
-      if (data['success'] != true) {
-        final msg = data['message']?.toString();
-        throw StateError(
-          (msg != null && msg.isNotEmpty) ? msg : 'kbbi_lookup_failed',
-        );
-      }
-      final payload = data['data'];
-      if (payload is! Map<String, dynamic>) {
-        throw StateError('invalid_response');
-      }
-      final suggestions = payload['suggestions'];
-      final list = <KbbiSuggestion>[];
-      if (suggestions is List) {
-        for (final raw in suggestions) {
-          if (raw is! Map<String, dynamic>) continue;
-          final definition = raw['definition']?.toString().trim() ?? '';
-          if (definition.isEmpty) continue;
-          list.add(
-            KbbiSuggestion(
-              id: raw['id']?.toString() ?? '',
-              lemma: raw['lemma']?.toString() ?? q,
-              homonymIndex: (raw['homonym_index'] as num?)?.toInt() ?? 1,
-              senseIndex: (raw['sense_index'] as num?)?.toInt() ?? 1,
-              definition: definition,
-              wordClassCode: raw['word_class_code']?.toString(),
-              wordClassLabel: raw['word_class_label']?.toString(),
-            ),
-          );
-        }
-      }
       setState(() {
         _items = list;
         _loading = false;
@@ -186,14 +126,10 @@ class _KbbiDefinitionSheetBodyState extends State<_KbbiDefinitionSheetBody> {
     } catch (e) {
       if (!mounted || reqId != _reqId) return;
       final l10n = AppLocalizations.of(context);
-      final raw = e is StateError ? e.message : null;
-      // Sentinel kode internal -> teks UI; pesan server diteruskan apa adanya.
-      final mapped = switch (raw) {
-        'invalid_response' || 'kbbi_lookup_failed' =>
-          l10n.contributeKbbiSheetLoadFailed,
-        final String msg => msg,
-        _ => l10n.contributeKbbiSheetLoadFailed,
-      };
+      // Pesan server diteruskan apa adanya.
+      final mapped =
+          (e is KbbiLookupException ? e.serverMessage : null) ??
+          l10n.contributeKbbiSheetLoadFailed;
       setState(() {
         _loading = false;
         _error = mapped;
@@ -254,7 +190,8 @@ class _KbbiDefinitionSheetBodyState extends State<_KbbiDefinitionSheetBody> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: FTextField(
                 control: FTextFieldControl.managed(controller: _lemmaCtrl),
-                hint: AppLocalizations.of(context).contributeKbbiSheetSearchHint,
+                hint: AppLocalizations.of(context)
+                    .contributeKbbiSheetSearchHint,
                 textInputAction: TextInputAction.search,
                 // Enter = cari sekarang (skip sisa debounce).
                 onSubmit: (_) {
@@ -287,9 +224,8 @@ class _KbbiDefinitionSheetBodyState extends State<_KbbiDefinitionSheetBody> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: Text(
-                  AppLocalizations.of(
-                    context,
-                  ).contributeKbbiSheetCount(_items.length),
+                  AppLocalizations.of(context)
+                      .contributeKbbiSheetCount(_items.length),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.typography.body.sm.copyWith(
@@ -307,7 +243,8 @@ class _KbbiDefinitionSheetBodyState extends State<_KbbiDefinitionSheetBody> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Text(
-                          AppLocalizations.of(context).contributeKbbiSheetPrompt,
+                          AppLocalizations.of(context)
+                              .contributeKbbiSheetPrompt,
                           textAlign: TextAlign.center,
                           style: theme.typography.body.sm.copyWith(
                             color: theme.colors.mutedForeground,

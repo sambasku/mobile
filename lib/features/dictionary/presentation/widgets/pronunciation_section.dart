@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../shared/reference/reference_data.dart';
 import '../../../../shared/utils/public_account_name.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/word_detail.dart';
@@ -51,9 +52,9 @@ class PronunciationSection extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final dialectsAsync = ref.watch(wordDialectsProvider(languageId));
+    final dialectsAsync = ref.watch(referenceDialectsProvider(languageId));
     final dialectMap = {
-      for (final d in dialectsAsync.value ?? const <DialectOption>[])
+      for (final d in dialectsAsync.value ?? const <ReferenceItem>[])
         d.id: d.name,
     };
 

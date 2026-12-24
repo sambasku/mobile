@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
 import '../../../core/models/api_response.dart';
@@ -23,6 +25,14 @@ abstract interface class EncyclopediaRepository {
     String id,
     Map<String, dynamic> body,
   );
+
+  /// Komentar suara. False bila server tidak mengembalikan komentarnya.
+  Future<bool> postAudioComment(
+    String articleId, {
+    required File audioFile,
+    required int durationMs,
+    String? body,
+  });
   Future<ApiResponse<ArticleComment>> updateComment(
     String id,
     Map<String, dynamic> body,
@@ -120,6 +130,29 @@ class EncyclopediaRepositoryImpl implements EncyclopediaRepository {
   Future<ApiResponse<MyContributionPage>> getMyContributions(
     Map<String, dynamic> query,
   ) => _remote.getMyContributions(query);
+
+  @override
+  Future<bool> postAudioComment(
+    String articleId, {
+    required File audioFile,
+    required int durationMs,
+    String? body,
+  }) async {
+    final text = body?.trim() ?? '';
+    final res = await _dio.post<dynamic>(
+      '/api/v1/encyclopedia/articles/${Uri.encodeComponent(articleId)}/comments/audio',
+      data: FormData.fromMap({
+        'audio': await MultipartFile.fromFile(
+          audioFile.path,
+          filename: audioFile.uri.pathSegments.last,
+        ),
+        'duration_ms': durationMs,
+        if (text.isNotEmpty) 'body': text,
+      }),
+    );
+    final data = res.data;
+    return data is Map && data['data'] != null;
+  }
 
   @override
   Future<void> recordView(String slug) async {

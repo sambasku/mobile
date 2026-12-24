@@ -5,14 +5,13 @@ import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/network/network_providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../data/content_related_api.dart';
 import '../models/content_related_link.dart';
 import '../utils/content_related_nav.dart';
 import 'option_picker_sheet.dart';
 
 const _kContentRelatedMax = 12;
-const _kPageLimit = 12;
 
 /// Pilih satu tautan terkait (kind lalu cari). Null = batal / penuh.
 Future<ContentRelatedLink?> showContentRelatedPickerSheet(
@@ -161,10 +160,14 @@ class _ContentRelatedSearchBodyState
       }
     });
     try {
-      final page = await _fetchPage(
-        q: q,
-        cursor: reset ? null : _nextCursor,
-      );
+      final page = await ref
+          .read(contentRelatedApiProvider)
+          .search(
+            kind: widget.kind,
+            query: q,
+            exclude: widget.excludeIds,
+            cursor: reset ? null : _nextCursor,
+          );
       if (!mounted || seq != _seq) return;
       setState(() {
         _hits = reset ? page.items : [..._hits, ...page.items];
@@ -181,203 +184,6 @@ class _ContentRelatedSearchBodyState
         });
       }
     }
-  }
-
-  Future<({List<ContentRelatedLink> items, String? nextCursor})> _fetchPage({
-    required String q,
-    String? cursor,
-  }) async {
-    final dio = ref.read(dioProvider);
-    final exclude = widget.excludeIds;
-    switch (widget.kind) {
-      case 'word':
-        final res = await dio.get<Map<String, dynamic>>(
-          '/api/v1/words',
-          queryParameters: {
-            if (q.isNotEmpty) 'q': q,
-            'limit': _kPageLimit,
-            'reference_eligible': true,
-            if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
-          },
-        );
-        return _mapResponse(
-          res.data,
-          kind: 'word',
-          exclude: exclude,
-          titleKeys: const ['lemma', 'title', 'name'],
-        );
-      case 'article':
-        final res = await dio.get<Map<String, dynamic>>(
-          '/api/v1/encyclopedia/articles',
-          queryParameters: {
-            if (q.isNotEmpty) 'q': q,
-            'limit': _kPageLimit,
-            if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
-          },
-        );
-        return _mapResponse(res.data, kind: 'article', exclude: exclude);
-      case 'place':
-        final res = await dio.get<Map<String, dynamic>>(
-          '/api/v1/places',
-          queryParameters: {
-            if (q.isNotEmpty) 'q': q,
-            'limit': _kPageLimit,
-            if (cursor != null && cursor.isNotEmpty) 'before': cursor,
-          },
-        );
-        return _mapResponse(res.data, kind: 'place', exclude: exclude);
-      case 'event':
-        final res = await dio.get<Map<String, dynamic>>(
-          '/api/v1/events',
-          queryParameters: {
-            if (q.isNotEmpty) 'q': q,
-            'limit': _kPageLimit,
-            if (cursor != null && cursor.isNotEmpty) 'before': cursor,
-          },
-        );
-        return _mapResponse(res.data, kind: 'event', exclude: exclude);
-      case 'usaha':
-        final res = await dio.get<Map<String, dynamic>>(
-          '/api/v1/usahas',
-          queryParameters: {
-            if (q.isNotEmpty) 'q': q,
-            'limit': _kPageLimit,
-            if (cursor != null && cursor.isNotEmpty) 'before': cursor,
-          },
-        );
-        return _mapResponse(res.data, kind: 'usaha', exclude: exclude);
-      case 'karya':
-        // API list karya belum kirim next_cursor; paginasi client dari batch.
-        // Jangan kirim `limit`: validator API maks 50 (400 jika 200), repo
-        // sudah kembalikan maks 200 sendiri (#487).
-        final res = await dio.get<Map<String, dynamic>>(
-          '/api/v1/karyas',
-          queryParameters: {if (q.isNotEmpty) 'q': q},
-        );
-        final all = _mapResponse(
-          res.data,
-          kind: 'karya',
-          exclude: exclude,
-        ).items;
-        final offset = int.tryParse(cursor ?? '0') ?? 0;
-        final page = all.skip(offset).take(_kPageLimit).toList();
-        final nextOffset = offset + page.length;
-        return (
-          items: page,
-          nextCursor: nextOffset < all.length ? '$nextOffset' : null,
-        );
-      case 'cuisine':
-        final cuisineRes = await dio.get<Map<String, dynamic>>(
-          '/api/v1/culinary/cuisines',
-          queryParameters: {
-            if (q.isNotEmpty) 'q': q,
-            'limit': _kPageLimit,
-            if (cursor != null && cursor.isNotEmpty) 'before': cursor,
-          },
-        );
-        return _mapResponse(
-          cuisineRes.data,
-          kind: 'cuisine',
-          exclude: exclude,
-          titleKeys: const ['name', 'title'],
-        );
-      case 'layanan':
-        // List layanan publik tanpa cursor; paginasi client (maks 200).
-        final layananRes = await dio.get<Map<String, dynamic>>(
-          '/api/v1/layanan',
-          queryParameters: {if (q.isNotEmpty) 'q': q},
-        );
-        final layananAll = _mapResponse(
-          layananRes.data,
-          kind: 'layanan',
-          exclude: exclude,
-          titleKeys: const ['name', 'title'],
-        ).items;
-        final layananOffset = int.tryParse(cursor ?? '0') ?? 0;
-        final layananPage =
-            layananAll.skip(layananOffset).take(_kPageLimit).toList();
-        final layananNext = layananOffset + layananPage.length;
-        return (
-          items: layananPage,
-          nextCursor:
-              layananNext < layananAll.length ? '$layananNext' : null,
-        );
-      case 'kreator':
-        // API kreator maks ~50; paginasi client dari batch.
-        final kreatorRes = await dio.get<Map<String, dynamic>>(
-          '/api/v1/kreators',
-          queryParameters: {if (q.isNotEmpty) 'q': q},
-        );
-        final kreatorAll = _mapResponse(
-          kreatorRes.data,
-          kind: 'kreator',
-          exclude: exclude,
-          titleKeys: const ['display_name', 'name', 'title'],
-        ).items;
-        final kreatorOffset = int.tryParse(cursor ?? '0') ?? 0;
-        final kreatorPage =
-            kreatorAll.skip(kreatorOffset).take(_kPageLimit).toList();
-        final kreatorNext = kreatorOffset + kreatorPage.length;
-        return (
-          items: kreatorPage,
-          nextCursor:
-              kreatorNext < kreatorAll.length ? '$kreatorNext' : null,
-        );
-      default:
-        return (items: const <ContentRelatedLink>[], nextCursor: null);
-    }
-  }
-
-  /// Wire: `data: []` + `meta.next_cursor` (words) ATAU
-  /// `data: { items, next_cursor }` (artikel/tempat/acara/usaha/kuliner/karya).
-  ({List<ContentRelatedLink> items, String? nextCursor}) _mapResponse(
-    Map<String, dynamic>? body, {
-    required String kind,
-    required Set<String> exclude,
-    List<String> titleKeys = const ['title', 'name', 'lemma'],
-  }) {
-    final data = body?['data'];
-    final meta = body?['meta'];
-    late final List list;
-    String? next;
-    if (data is List) {
-      list = data;
-      next = meta is Map ? meta['next_cursor']?.toString() : null;
-    } else if (data is Map) {
-      list = data['items'] is List ? data['items'] as List : const [];
-      next = data['next_cursor']?.toString() ??
-          (meta is Map ? meta['next_cursor']?.toString() : null);
-    } else {
-      list = const [];
-    }
-    final out = <ContentRelatedLink>[];
-    for (final item in list) {
-      if (item is! Map) continue;
-      final id = item['id']?.toString() ?? '';
-      String title = '';
-      for (final key in titleKeys) {
-        final v = item[key]?.toString().trim() ?? '';
-        if (v.isNotEmpty) {
-          title = v;
-          break;
-        }
-      }
-      final slug = item['slug']?.toString().trim();
-      if (id.isEmpty || title.isEmpty || exclude.contains(id)) continue;
-      out.add(
-        ContentRelatedLink(
-          kind: kind,
-          id: id,
-          title: title,
-          slug: (slug == null || slug.isEmpty) ? null : slug,
-          coverUrl: item['cover_url']?.toString(),
-        ),
-      );
-    }
-    return (
-      items: out,
-      nextCursor: (next == null || next.isEmpty) ? null : next,
-    );
   }
 
   double _sheetHeight(BuildContext context) {

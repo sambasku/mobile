@@ -4,7 +4,6 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/network/api_error_text.dart';
-import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/reference/reference_data.dart';
@@ -12,6 +11,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../contribution/presentation/utils/invalidate_word_detail.dart';
 import '../../../contribution/presentation/widgets/word_class_picker_sheet.dart';
+import '../../../suggest_edit/data/suggest_edit_api.dart';
 import '../../../suggest_edit/domain/suggest_category.dart';
 import '../../../suggest_edit/domain/suggest_edit_feedback.dart';
 import '../../../suggest_edit/presentation/suggest_edit_labels.dart';
@@ -62,20 +62,19 @@ Future<void> pickAndSubmitVoteDeckWordClass({
   );
   if (proposal == null) return;
 
-  final dio = ref.read(dioProvider);
   try {
-    final response = await dio.post<Map<String, dynamic>>(
-      '/api/v1/words/${item.wordId}/suggest-edit',
-      data: {
-        'proposed_changes': proposal,
-        'reason_code': 'change_word_class',
-        'reason_text': l10n.voteDeckWordClassReason,
-      },
-    );
+    final status = await ref
+        .read(suggestEditApiProvider)
+        .submit(
+          wordId: item.wordId,
+          proposedChanges: proposal,
+          reasonCode: 'change_word_class',
+          reasonText: l10n.voteDeckWordClassReason,
+        );
     if (!context.mounted) return;
 
     final selfApplied = suggestEditWasSelfApplied(
-      responseStatus: suggestEditStatusFromResponse(response.data),
+      responseStatus: status,
       actorRole: ref.read(authStatusProvider).value?.role,
     );
     showFToast(

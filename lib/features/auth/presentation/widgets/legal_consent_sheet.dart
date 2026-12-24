@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../core/network/api_error_text.dart';
-import '../../../../core/network/network_providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../auth_router.dart';
+import '../../data/legal_api.dart';
 import '../providers/auth_status_providers.dart';
 
 /// Satu dokumen legal yang harus disetujui (versi aktif dari API).
@@ -78,27 +78,24 @@ Future<void> _show(BuildContext context, WidgetRef ref) async {
 
   Future<void> loadVersions() async {
     try {
-      final res = await ref
-          .read(dioProvider)
-          .get<Map<String, dynamic>>('/api/v1/legal/current');
-      final data = res.data?['data'] as Map<String, dynamic>?;
-      final terms = data?['terms'] as Map<String, dynamic>?;
-      final privacy = data?['privacy'] as Map<String, dynamic>?;
-      final termsVersion = terms?['version'] as String?;
-      final privacyVersion = privacy?['version'] as String?;
+      final current = await ref.read(legalApiProvider).current();
+      final terms = current?.terms;
+      final privacy = current?.privacy;
+      final termsVersion = terms?.version;
+      final privacyVersion = privacy?.version;
       if (termsVersion != null && privacyVersion != null) {
         docs = [
           (
             documentType: 'terms',
             documentVersion: termsVersion,
-            title: (terms?['title'] as String?) ?? l10n.authTermsTitle,
-            url: (terms?['url'] as String?) ?? AuthRouter.termsDocumentUrl,
+            title: terms?.title ?? l10n.authTermsTitle,
+            url: terms?.url ?? AuthRouter.termsDocumentUrl,
           ),
           (
             documentType: 'privacy',
             documentVersion: privacyVersion,
-            title: (privacy?['title'] as String?) ?? l10n.authPrivacyTitle,
-            url: (privacy?['url'] as String?) ?? AuthRouter.privacyDocumentUrl,
+            title: privacy?.title ?? l10n.authPrivacyTitle,
+            url: privacy?.url ?? AuthRouter.privacyDocumentUrl,
           ),
         ];
         loadError = null;
@@ -129,22 +126,13 @@ Future<void> _show(BuildContext context, WidgetRef ref) async {
           if (active == null || submitting) return;
           setState(() => submitting = true);
           try {
-            await ref
-                .read(dioProvider)
-                .post<Map<String, dynamic>>(
-                  '/api/v1/auth/accept-legal',
-                  data: {
-                    'consents': [
-                      for (final c in active)
-                        {
-                          'document_type': c.documentType,
-                          'document_version': c.documentVersion,
-                        },
-                    ],
-                    'client_id': 'sambasku-mobile',
-                    'source': 'social_gate',
-                  },
-                );
+            await ref.read(legalApiProvider).accept([
+              for (final c in active)
+                (
+                  documentType: c.documentType,
+                  documentVersion: c.documentVersion,
+                ),
+            ]);
             // Tunggu sinkronisasi server DULU (/users/me -> requires_consent
             // false), baru pop. Kalau pop dulu, dispose sheet melepas guard
             // dan post-frame trigger di shell langsung buka sheet kedua
