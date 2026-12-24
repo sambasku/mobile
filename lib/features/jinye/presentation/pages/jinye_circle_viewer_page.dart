@@ -10,6 +10,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../core/widgets/pull_down_dismissible.dart';
@@ -554,9 +555,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     } on DioException catch (e) {
       if (!mounted) return;
       if (sendGen != _commentSendGen) return;
-      final code = e.response?.data is Map
-          ? (e.response!.data as Map)['error_code']
-          : null;
+      final code = e.apiCode;
       final mapped = _mapCircleCommentDio(e, l10n);
       if (code == 'RATE_LIMITED') {
         showFToast(context: context, title: Text(mapped));
@@ -2042,15 +2041,9 @@ class _SegmentProgress extends StatelessWidget {
 }
 
 String _mapCircleCommentDio(DioException error, AppLocalizations l10n) {
-  final code = error.response?.data is Map
-      ? (error.response!.data as Map)['error_code']
-      : null;
+  final code = error.apiCode;
   if (code == 'RATE_LIMITED') {
     return jinyeQuotaRateLimitedMessage(error, l10n);
   }
-  final msg = error.response?.data is Map
-      ? (error.response!.data as Map)['message']
-      : null;
-  if (msg is String && msg.trim().isNotEmpty) return msg;
-  return l10n.jinyeCommentFailed;
+  return error.errorText(l10n.jinyeCommentFailed);
 }

@@ -4,6 +4,7 @@ import 'package:fpdart/fpdart.dart';
 import '../../domain/entities/review_search_miss.dart';
 import '../../domain/failures/review_failure.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 const _base = '/api/v1/admin/search-misses';
 
@@ -121,14 +122,6 @@ class ReviewSearchMissRepositoryImpl {
     }
   }
 
-  ReviewFailure _mapDio(DioException error, String fallback) {
-    final data = error.response?.data;
-    if (data is Map) {
-      return ReviewFailure(
-        data['message']?.toString() ?? fallback,
-        errorCode: data['error_code']?.toString(),
-      );
-    }
-    return ReviewFailure(fallback);
-  }
+  ReviewFailure _mapDio(DioException error, String fallback) =>
+      ReviewFailure(error.errorText(fallback), errorCode: error.apiCode);
 }

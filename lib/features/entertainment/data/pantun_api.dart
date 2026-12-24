@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 import '../../../core/network/network_providers.dart';
 import '../../jinye/domain/jinye_models.dart' show JinyeReactionSummary;
 import '../domain/pantun_models.dart';
@@ -346,20 +347,9 @@ PantunPage _pageFromJson(Map<String, dynamic>? envelope) {
 }
 
 /// Pesan error dari envelope API (`message`) atau fallback status.
-String _messageFrom(DioException e) {
-  final data = e.response?.data;
-  if (data is Map<String, dynamic>) {
-    final message = data['message'];
-    if (message is String && message.isNotEmpty) return message;
-  }
-  final status = e.response?.statusCode;
-  if (status == 401) return 'Sesi berakhir, silakan masuk kembali';
-  if (status == 429) return l10n.pantunRateLimited;
-  if (status != null && status >= 500) {
-    return l10n.pantunServerError;
-  }
-  return l10n.pantunRequestFailed;
-}
+String _messageFrom(DioException e) => e.errorText(
+  e.statusText(rateLimited: l10n.pantunRateLimited) ?? l10n.pantunRequestFailed,
+);
 
 final pantunApiProvider = Provider<PantunApi>(
   (ref) => PantunApi(ref.watch(dioProvider)),

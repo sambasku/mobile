@@ -16,6 +16,7 @@ import '../models/create_word_request_dto.dart';
 import '../models/create_word_translation_dto.dart';
 import '../models/create_word_variant_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class ContributionRepositoryImpl implements ContributionRepository {
   ContributionRepositoryImpl(this._remoteDatasource);
@@ -201,62 +202,23 @@ class ContributionRepositoryImpl implements ContributionRepository {
 
   ContributionFailure _mapDio(DioException error) {
     final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final code = data['error_code'] as String?;
-      final message = data['message'];
-      final rawDetails = data['details'];
-      final details = rawDetails is List
+    final rawDetails = data is Map ? data['details'] : null;
+    final payload = data is Map ? data['data'] : null;
+    return ContributionFailure(
+      error.errorText(
+        error.response?.statusCode == 400
+            ? l10n.contributeValidationFailed
+            : error.statusText(rateLimited: l10n.contributeRateLimited) ??
+                  l10n.contributeGenericFailed,
+      ),
+      errorCode: error.apiCode,
+      details: rawDetails is List
           ? rawDetails
                 .whereType<Map<String, dynamic>>()
                 .map(ApiErrorDetail.fromJson)
                 .toList(growable: false)
-          : const <ApiErrorDetail>[];
-      final payload = data['data'];
-      final extra = payload is Map<String, dynamic> ? payload : null;
-
-      if (message is String && message.isNotEmpty) {
-        return ContributionFailure(
-          message,
-          errorCode: code,
-          details: details,
-          data: extra,
-        );
-      }
-      return ContributionFailure(
-        _fallbackForStatus(error.response?.statusCode, code),
-        errorCode: code,
-        details: details,
-        data: extra,
-      );
-    }
-    switch (error.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        return ContributionFailure(l10n.contributeServerOutdated);
-      case DioExceptionType.connectionError:
-        return ContributionFailure(l10n.contributeConnectionFailed);
-      case DioExceptionType.badCertificate:
-      case DioExceptionType.cancel:
-      case DioExceptionType.badResponse:
-      case DioExceptionType.unknown:
-      default:
-        return ContributionFailure(
-          _fallbackForStatus(error.response?.statusCode, null),
-        );
-    }
-  }
-
-  String _fallbackForStatus(int? statusCode, String? errorCode) {
-    if (statusCode == 429 || errorCode == 'RATE_LIMITED') {
-      return l10n.contributeRateLimited;
-    }
-    if (statusCode == 400) {
-      return l10n.contributeValidationFailed;
-    }
-    if (statusCode != null && statusCode >= 500) {
-      return l10n.contributeServerTrouble;
-    }
-    return l10n.contributeGenericFailed;
+          : const <ApiErrorDetail>[],
+      data: payload is Map<String, dynamic> ? payload : null,
+    );
   }
 }

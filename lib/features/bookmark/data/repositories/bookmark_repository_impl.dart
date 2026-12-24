@@ -11,6 +11,7 @@ import '../datasources/bookmark_remote_datasource.dart';
 import '../models/bookmark_item_dto.dart';
 import '../models/toggle_bookmark_request_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class BookmarkRepositoryImpl implements BookmarkRepository {
   BookmarkRepositoryImpl(this._remoteDatasource);
@@ -120,44 +121,24 @@ class BookmarkRepositoryImpl implements BookmarkRepository {
   }
 
   BookmarkItem _mapItem(BookmarkItemDto dto) => BookmarkItem(
-        wordId: dto.wordId,
-        bookmarkedAt: dto.bookmarkedAt,
-        word: BookmarkWord(
-          id: dto.word.id,
-          lemma: dto.word.lemma,
-          wordType: dto.word.wordType,
-          isVerified: dto.word.isVerified,
-          available: dto.word.available,
-        ),
-      );
+    wordId: dto.wordId,
+    bookmarkedAt: dto.bookmarkedAt,
+    word: BookmarkWord(
+      id: dto.word.id,
+      lemma: dto.word.lemma,
+      wordType: dto.word.wordType,
+      isVerified: dto.word.isVerified,
+      available: dto.word.available,
+    ),
+  );
 
   BookmarkFailure _mapDio(DioException error) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final code = data['error_code'] as String?;
-      final message = data['message'];
-      if (message is String && message.isNotEmpty) {
-        final proper = code == 'WORD_NOT_FOUND'
-            ? l10n.bookmarkWordGone
-            : message;
-        return BookmarkFailure(proper, errorCode: code);
-      }
-      final fallback = _fallbackForStatus(error.response?.statusCode, code);
-      return BookmarkFailure(fallback, errorCode: code);
-    }
-    return BookmarkFailure(_fallbackForStatus(error.response?.statusCode, null));
-  }
-
-  String _fallbackForStatus(int? statusCode, String? errorCode) {
-    if (statusCode == 429 || errorCode == 'RATE_LIMITED') {
-      return l10n.commonRateLimited;
-    }
-    if (statusCode == 401) {
-      return l10n.commonSessionExpired;
-    }
-    if (statusCode != null && statusCode >= 500) {
-      return l10n.commonServerError;
-    }
-    return l10n.bookmarkLoadFailed;
+    final code = error.apiCode;
+    return BookmarkFailure(
+      code == 'WORD_NOT_FOUND'
+          ? l10n.bookmarkWordGone
+          : error.errorText(error.statusText() ?? l10n.bookmarkLoadFailed),
+      errorCode: code,
+    );
   }
 }

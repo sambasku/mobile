@@ -157,14 +157,10 @@ class PlaceContributionApi {
     try {
       return await call();
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map) {
-        throw PlaceContributionException(
-          apiErrorText(data, l10n.placeSaveFailed),
-          code: data['error_code'] as String?,
-        );
-      }
-      throw PlaceContributionException(l10n.placeSaveFailed);
+      throw PlaceContributionException(
+        e.errorText(l10n.placeSaveFailed, withDetails: true),
+        code: e.apiCode,
+      );
     }
   }
 }

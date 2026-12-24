@@ -6,6 +6,7 @@ import '../../domain/entities/word_suggestion_review.dart';
 import '../../domain/failures/review_failure.dart';
 import '../../domain/repositories/word_suggestion_review_repository.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 import 'review_repository_impl.dart';
 
 const _base = '/api/v1/admin/word-suggestions';
@@ -147,10 +148,7 @@ WordSuggestionDetail _parseDetail(Map<String, dynamic> data) {
     ),
     meanings: _parseItemDiffs(diff['meanings'], 'meaning_id', meaning: true),
     examples: _parseItemDiffs(diff['examples'], 'example_id'),
-    pronunciations: _parseItemDiffs(
-      diff['pronunciations'],
-      'pronunciation_id',
-    ),
+    pronunciations: _parseItemDiffs(diff['pronunciations'], 'pronunciation_id'),
     categoriesAdded: countList(categories, 'added').length,
     categoriesRemoved: countList(categories, 'removed').length,
     relations: WordSuggestionListDiff(
@@ -250,7 +248,9 @@ class WordSuggestionReviewRepositoryImpl
       );
       return Either.right(unit);
     } on DioException catch (error) {
-      return Either.left(_mapDio(error, l10n.reviewRepoSuggestionApproveFailed));
+      return Either.left(
+        _mapDio(error, l10n.reviewRepoSuggestionApproveFailed),
+      );
     } catch (error) {
       return Either.left(ReviewFailure(error.toString()));
     }
@@ -293,21 +293,16 @@ class WordSuggestionReviewRepositoryImpl
       );
       return Either.right(unit);
     } on DioException catch (error) {
-      return Either.left(_mapDio(error, l10n.reviewRepoSuggestionCorrectFailed));
+      return Either.left(
+        _mapDio(error, l10n.reviewRepoSuggestionCorrectFailed),
+      );
     } catch (error) {
       return Either.left(ReviewFailure(error.toString()));
     }
   }
 }
 
-ReviewFailure _mapDio(DioException error, String fallback) {
-  final data = error.response?.data;
-  if (data is Map) {
-    final message = data['message']?.toString();
-    final code = data['error_code']?.toString() ?? data['code']?.toString();
-    if (message != null && message.isNotEmpty) {
-      return ReviewFailure(message, errorCode: code);
-    }
-  }
-  return ReviewFailure(fallback, errorCode: error.response?.statusCode?.toString());
-}
+ReviewFailure _mapDio(DioException error, String fallback) => ReviewFailure(
+  error.errorText(fallback),
+  errorCode: error.apiCode ?? error.response?.statusCode?.toString(),
+);

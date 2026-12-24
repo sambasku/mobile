@@ -8,6 +8,7 @@ import '../datasources/user_profile_remote_datasource.dart';
 import '../models/public_profile_dto.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/models/speaker_status.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class UserProfileRepositoryImpl implements UserProfileRepository {
   UserProfileRepositoryImpl(this._remoteDatasource);
@@ -166,31 +167,12 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   }
 
   UserProfileFailure _mapDio(DioException error) {
-    final response = error.response?.data;
-    if (response != null && response['error_code'] == 'USER_NOT_FOUND') {
-      return UserProfileFailure(
-        'Pengguna tidak ditemukan',
-        errorCode: 'USER_NOT_FOUND',
-      );
-    }
-    final message = response?['message'];
-    if (message != null && message.isNotEmpty) {
-      return UserProfileFailure(message, errorCode: response?['error_code']);
-    }
+    final code = error.apiCode;
     return UserProfileFailure(
-      _fallbackForStatus(error.response?.statusCode, error),
-      errorCode: response?['error_code'],
+      code == 'USER_NOT_FOUND'
+          ? 'Pengguna tidak ditemukan'
+          : error.errorText(error.statusText() ?? l10n.userProfileGenericError),
+      errorCode: code,
     );
-  }
-
-  String _fallbackForStatus(int? statusCode, DioException error) {
-    if (statusCode == 429 ||
-        error.response?.data?['error_code'] == 'RATE_LIMITED') {
-      return l10n.commonRateLimited;
-    }
-    if (statusCode != null && statusCode >= 500) {
-      return l10n.commonServerError;
-    }
-    return l10n.userProfileGenericError;
   }
 }

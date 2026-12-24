@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_error_text.dart';
 import '../../../core/network/network_providers.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -42,17 +43,10 @@ class EncyclopediaMarkdownUpload {
       }
       return url;
     } on DioException catch (e) {
-      final payload = e.response?.data;
-      if (payload is Map) {
-        final message = payload['message'];
-        throw EncyclopediaMarkdownUploadException(
-          message is String && message.isNotEmpty
-              ? message
-              : _l10n.mdEditorUploadFailed,
-          code: payload['error_code'] as String?,
-        );
-      }
-      throw EncyclopediaMarkdownUploadException(_l10n.mdEditorUploadFailed);
+      throw EncyclopediaMarkdownUploadException(
+        e.errorText(_l10n.mdEditorUploadFailed),
+        code: e.apiCode,
+      );
     }
   }
 }

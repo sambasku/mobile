@@ -6,6 +6,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -390,10 +391,7 @@ Future<void> _editJiku(
         await repo.updateBody(id: item.id, body: body);
         return null;
       } on DioException catch (e) {
-        final msg = e.response?.data is Map
-            ? (e.response!.data as Map)['message']
-            : null;
-        return msg is String && msg.isNotEmpty ? msg : l10n.jinyeEditFailed;
+        return e.errorText(l10n.jinyeEditFailed);
       } catch (_) {
         return l10n.jinyeEditFailed;
       }
@@ -452,14 +450,9 @@ Future<void> _confirmAndClearJinye(
     showFToast(context: context, title: Text(l10n.jinyeClearedSuccess));
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty
-          ? msg
-          : l10n.jinyeOwnerActionFailed,
+      message: e.errorText(l10n.jinyeOwnerActionFailed),
     );
   } catch (_) {
     if (!context.mounted) return;

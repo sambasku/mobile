@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 import 'sambas_nominatim.dart';
 
 /// Hasil resolve tautan Google Maps.
@@ -385,8 +386,7 @@ class MapsUrlResolveApi {
       }
       final data = e.response?.data;
       if (data is Map) {
-        final code = data['error_code'] as String?;
-        final message = data['message'];
+        final code = e.apiCode;
         // API gagal expand/Nominatim → coba Nominatim lokal sekali lagi
         // dengan URL kerja (mungkin API host cadangan yang blokir Google).
         if (code == 'MAPS_URL_NO_COORDS' ||
@@ -395,9 +395,7 @@ class MapsUrlResolveApi {
           if (local != null) return local;
         }
         throw MapsUrlResolveException(
-          message is String && message.isNotEmpty
-              ? message
-              : _fallbackMessage(code),
+          e.apiMessage ?? _fallbackMessage(code),
           code: code,
         );
       }

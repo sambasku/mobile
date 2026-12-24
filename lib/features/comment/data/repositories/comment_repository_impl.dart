@@ -16,6 +16,7 @@ import '../models/comment_image_dto.dart';
 import '../models/create_comment_request_dto.dart';
 import '../models/update_comment_request_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class CommentRepositoryImpl implements CommentRepository {
   CommentRepositoryImpl(this._remoteDatasource, this._dio);
@@ -30,13 +31,10 @@ class CommentRepositoryImpl implements CommentRepository {
     String? cursor,
   }) async {
     try {
-      final response = await _remoteDatasource.listByWord(
-        wordId,
-        {
-          'limit': limit,
-          'cursor': ?cursor,
-        },
-      );
+      final response = await _remoteDatasource.listByWord(wordId, {
+        'limit': limit,
+        'cursor': ?cursor,
+      });
 
       if (response.success == false) {
         return Either.left(
@@ -83,9 +81,7 @@ class CommentRepositoryImpl implements CommentRepository {
       );
     } on DioException catch (e) {
       if (e.response?.statusCode == 503) {
-        final code = (e.response?.data is Map)
-            ? (e.response!.data as Map)['error_code']
-            : null;
+        final code = e.apiCode;
         if (code == 'IMAGE_UPLOAD_UNAVAILABLE') {
           throw const CommentImageUploadUnavailable();
         }
@@ -183,9 +179,7 @@ class CommentRepositoryImpl implements CommentRepository {
       }
       final data = envelope['data'];
       if (data is! Map) {
-        return Either.left(
-          const CommentFailure('Balasan suara tidak lengkap'),
-        );
+        return Either.left(const CommentFailure('Balasan suara tidak lengkap'));
       }
       return Either.right(
         _toEntity(CommentDto.fromJson(Map<String, dynamic>.from(data))),
@@ -241,13 +235,9 @@ class CommentRepositoryImpl implements CommentRepository {
       }
       final raw = response.data;
       if (raw is! Map) {
-        return Either.left(
-          CommentFailure(l10n.commentEditHistoryFailed),
-        );
+        return Either.left(CommentFailure(l10n.commentEditHistoryFailed));
       }
-      return Either.right(
-        _parseEditHistory(Map<String, dynamic>.from(raw)),
-      );
+      return Either.right(_parseEditHistory(Map<String, dynamic>.from(raw)));
     } on DioException catch (error) {
       return Either.left(
         _mapDio(error, fallback: l10n.commentEditHistoryFailed),
@@ -310,70 +300,47 @@ class CommentRepositoryImpl implements CommentRepository {
   }
 
   WordComment _toEntity(CommentDto dto) => WordComment(
-        id: dto.id,
-        wordId: dto.wordId,
-        userId: dto.userId,
-        username: dto.username,
-        displayName: dto.displayName,
-        avatarUrl: dto.avatarUrl,
-        isVerifier: dto.isVerifier,
-        isSponsor: dto.isSponsor,
-        sponsorTier: dto.sponsorTier,
-        displayedRoleBadge: dto.displayedRoleBadge,
-        body: dto.body,
-        audioUrl: dto.audioUrl,
-        audioMimeType: dto.audioMimeType,
-        audioDurationMs: dto.audioDurationMs,
-        image: dto.image == null
-            ? null
-            : CommentImage(
-                status: dto.image!.status,
-                publicUrl: dto.image!.publicUrl,
-                contentWarnings: dto.image!.contentWarnings,
-              ),
-        stickerId: dto.stickerId,
-        createdAt: dto.createdAt,
-        status: dto.status,
-        upvotes: dto.upvotes,
-        downvotes: dto.downvotes,
-        isEdited: dto.isEdited,
-        updatedAt: dto.updatedAt,
-        lemmaLinks: parseLemmaLinksWire(dto.lemmaLinks),
-      );
+    id: dto.id,
+    wordId: dto.wordId,
+    userId: dto.userId,
+    username: dto.username,
+    displayName: dto.displayName,
+    avatarUrl: dto.avatarUrl,
+    isVerifier: dto.isVerifier,
+    isSponsor: dto.isSponsor,
+    sponsorTier: dto.sponsorTier,
+    displayedRoleBadge: dto.displayedRoleBadge,
+    body: dto.body,
+    audioUrl: dto.audioUrl,
+    audioMimeType: dto.audioMimeType,
+    audioDurationMs: dto.audioDurationMs,
+    image: dto.image == null
+        ? null
+        : CommentImage(
+            status: dto.image!.status,
+            publicUrl: dto.image!.publicUrl,
+            contentWarnings: dto.image!.contentWarnings,
+          ),
+    stickerId: dto.stickerId,
+    createdAt: dto.createdAt,
+    status: dto.status,
+    upvotes: dto.upvotes,
+    downvotes: dto.downvotes,
+    isEdited: dto.isEdited,
+    updatedAt: dto.updatedAt,
+    lemmaLinks: parseLemmaLinksWire(dto.lemmaLinks),
+  );
 
   CommentFailure _mapDio(DioException error, {required String fallback}) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final code = data['error_code'] as String?;
-      final message = data['message'];
-      if (message is String && message.isNotEmpty) {
-        final proper = switch (code) {
-          'WORD_NOT_FOUND' => 'Kata tidak ditemukan',
-          'COMMENT_NOT_FOUND' => 'Komentar tidak ditemukan',
-          'FORBIDDEN' => 'Kamu tidak bisa menghapus komentar ini',
-          _ => message,
-        };
-        return CommentFailure(proper, errorCode: code);
-      }
-      return CommentFailure(_fallbackForStatus(error.response?.statusCode, code),
-          errorCode: code);
-    }
-    return CommentFailure(_fallbackForStatus(error.response?.statusCode, null));
-  }
-
-  String _fallbackForStatus(int? statusCode, String? errorCode) {
-    if (statusCode == 429 || errorCode == 'RATE_LIMITED') {
-      return l10n.commentRateLimited;
-    }
-    if (statusCode == 401) {
-      return 'Sesi berakhir, silakan masuk kembali';
-    }
-    if (statusCode == 403) {
-      return 'Kamu tidak bisa menghapus komentar ini';
-    }
-    if (statusCode != null && statusCode >= 500) {
-      return l10n.commonServerError;
-    }
-    return l10n.commonGenericError;
+    final code = error.apiCode;
+    final message = switch (code) {
+      'WORD_NOT_FOUND' => 'Kata tidak ditemukan',
+      'COMMENT_NOT_FOUND' => 'Komentar tidak ditemukan',
+      'FORBIDDEN' => 'Kamu tidak bisa menghapus komentar ini',
+      _ => error.errorText(
+        error.statusText(rateLimited: l10n.commentRateLimited) ?? fallback,
+      ),
+    };
+    return CommentFailure(message, errorCode: code);
   }
 }

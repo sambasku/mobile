@@ -6,6 +6,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../domain/discussion_models.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 
 class DiscussionRepository {
   DiscussionRepository(this._dio);
@@ -30,9 +31,7 @@ class DiscussionRepository {
       return DiscussionUploadCredentials.fromJson(data);
     } on DioException catch (e) {
       if (e.response?.statusCode == 503) {
-        final code = (e.response?.data is Map)
-            ? (e.response!.data as Map)['error_code']
-            : null;
+        final code = e.apiCode;
         if (code == 'IMAGE_UPLOAD_UNAVAILABLE') {
           throw const ImageUploadUnavailable();
         }
@@ -678,27 +677,9 @@ class DiscussionRepository {
     );
   }
 
-  DiscussionFailure _mapDio(DioException error, String fallback) {
-    final data = error.response?.data;
-    if (data is Map) {
-      var message = data['message']?.toString() ?? fallback;
-      if (error.response?.statusCode == 429) {
-        final retry = error.response?.headers.value('retry-after');
-        if (retry != null && retry.isNotEmpty) {
-          message = l10n.discussionRetryAfter(message, retry);
-        }
-      }
-      return DiscussionFailure(
-        message,
-        errorCode: data['error_code']?.toString(),
+  DiscussionFailure _mapDio(DioException error, String fallback) =>
+      DiscussionFailure(
+        error.errorText(fallback, withRetryAfter: true),
+        errorCode: error.apiCode,
       );
-    }
-    return DiscussionFailure(switch (error.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout => l10n.discussionServerOutdated,
-      DioExceptionType.connectionError => l10n.discussionConnectionFailed,
-      _ => fallback,
-    });
-  }
 }

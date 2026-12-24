@@ -1653,19 +1653,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get reportBugGenericError => 'Terjadi kesalahan, coba lagi';
 
   @override
-  String get reportBugTimeout =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get reportBugConnectionError =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
-  String reportBugRateLimited(String message, String seconds) {
-    return '$message Coba lagi dalam $seconds detik.';
-  }
-
-  @override
   String get reportEntryTitle => 'Laporkan entri';
 
   @override
@@ -6161,10 +6148,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get authResetDone => 'Password berhasil direset';
 
   @override
-  String get authServerUnreachable =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
   String get feedCategoryAll => 'Semua';
 
   @override
@@ -7297,6 +7280,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get commonSessionExpired => 'Sesi berakhir, silakan masuk kembali';
+
+  @override
+  String get commonServerTimeout =>
+      'Server lama merespons. Coba lagi dalam beberapa saat.';
+
+  @override
+  String get commonConnectionFailed =>
+      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
+
+  @override
+  String commonRetryAfter(String message, String seconds) {
+    return '$message Coba lagi dalam $seconds detik.';
+  }
 
   @override
   String get commonServerError =>
@@ -13801,24 +13797,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Terima kasih. Kamu tercatat di riwayat perubahan.';
 
   @override
-  String get contributeServerOutdated =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get contributeConnectionFailed =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
   String get contributeRateLimited =>
       'Terlalu banyak usulan dikirim. Coba lagi dalam beberapa saat.';
 
   @override
   String get contributeValidationFailed =>
       'Periksa kembali isianmu (beberapa kolom perlu diperbaiki).';
-
-  @override
-  String get contributeServerTrouble =>
-      'Server sedang gangguan. Coba lagi dalam beberapa saat.';
 
   @override
   String get contributeGenericFailed =>
@@ -13964,19 +13948,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get discussionSendCta => 'Kirim';
-
-  @override
-  String discussionRetryAfter(String message, String retry) {
-    return '$message Coba lagi dalam $retry detik.';
-  }
-
-  @override
-  String get discussionServerOutdated =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get discussionConnectionFailed =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
 
   @override
   String get discussionUploadCredsIncomplete =>
@@ -15787,10 +15758,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Terlalu banyak permintaan. Coba lagi sebentar.';
 
   @override
-  String get pantunServerError =>
-      'Server sedang gangguan. Coba lagi sebentar ya.';
-
-  @override
   String get reportBugUploadCredsIncomplete =>
       'Kredensial upload tidak lengkap';
 
@@ -17518,12 +17485,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get chatReactionFailed => 'Reaksi belum tersimpan, coba lagi';
-
-  @override
-  String get chatConnectionFailed => 'Koneksi terputus. Coba lagi ya.';
-
-  @override
-  String get chatServerTimeout => 'Server lambat merespons. Coba lagi ya.';
 
   @override
   String get settingsGroupExperiments => 'Eksperimen';
@@ -19482,9 +19443,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get bekesahResponseIncomplete => 'Respons Bekesah tidak lengkap.';
 
   @override
-  String get bekesahConnectionFailed => 'Koneksi gagal. Coba lagi ya.';
-
-  @override
   String get bekesahRetry => 'Coba lagi';
 
   @override
@@ -21240,19 +21198,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get reportBugGenericError => 'Terjadi kesalahan, coba lagi';
-
-  @override
-  String get reportBugTimeout =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get reportBugConnectionError =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
-  String reportBugRateLimited(String message, String seconds) {
-    return '$message Coba lagi dalam $seconds detik.';
-  }
 
   @override
   String get reportEntryTitle => 'Laporkan entri';
@@ -25666,10 +25611,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get authResetDone => 'Password berhasil direset';
 
   @override
-  String get authServerUnreachable =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
   String get feedCategoryAll => 'Semua';
 
   @override
@@ -26802,6 +26743,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get commonSessionExpired => 'Sesi berakhir, silakan masuk kembali';
+
+  @override
+  String get commonServerTimeout =>
+      'Server lama merespons. Coba lagi dalam beberapa saat.';
+
+  @override
+  String get commonConnectionFailed =>
+      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
+
+  @override
+  String commonRetryAfter(String message, String seconds) {
+    return '$message Coba lagi dalam $seconds detik.';
+  }
 
   @override
   String get commonServerError =>
@@ -33306,24 +33260,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Terima kasih. Kamu tercatat di riwayat perubahan.';
 
   @override
-  String get contributeServerOutdated =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get contributeConnectionFailed =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
   String get contributeRateLimited =>
       'Terlalu banyak usulan dikirim. Coba lagi dalam beberapa saat.';
 
   @override
   String get contributeValidationFailed =>
       'Periksa kembali isianmu (beberapa kolom perlu diperbaiki).';
-
-  @override
-  String get contributeServerTrouble =>
-      'Server sedang gangguan. Coba lagi dalam beberapa saat.';
 
   @override
   String get contributeGenericFailed =>
@@ -33469,19 +33411,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get discussionSendCta => 'Kirim';
-
-  @override
-  String discussionRetryAfter(String message, String retry) {
-    return '$message Coba lagi dalam $retry detik.';
-  }
-
-  @override
-  String get discussionServerOutdated =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get discussionConnectionFailed =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
 
   @override
   String get discussionUploadCredsIncomplete =>
@@ -35292,10 +35221,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Terlalu banyak permintaan. Coba lagi sebentar.';
 
   @override
-  String get pantunServerError =>
-      'Server sedang gangguan. Coba lagi sebentar ya.';
-
-  @override
   String get reportBugUploadCredsIncomplete =>
       'Kredensial upload tidak lengkap';
 
@@ -37023,12 +36948,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get chatReactionFailed => 'Reaksi belum tersimpan, coba lagi';
-
-  @override
-  String get chatConnectionFailed => 'Koneksi terputus. Coba lagi ya.';
-
-  @override
-  String get chatServerTimeout => 'Server lambat merespons. Coba lagi ya.';
 
   @override
   String get settingsGroupExperiments => 'Eksperimen';
@@ -38985,9 +38904,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bekesahResponseIncomplete => 'Respons Bekesah tidak lengkap.';
-
-  @override
-  String get bekesahConnectionFailed => 'Koneksi gagal. Coba lagi ya.';
 
   @override
   String get bekesahRetry => 'Coba lagi';

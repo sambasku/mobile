@@ -6,6 +6,7 @@ import '../../domain/entities/my_comment_page.dart';
 import '../../domain/failures/my_comment_failure.dart';
 import '../../domain/repositories/my_comment_repository.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 MyCommentItem parseMyCommentItem(Map<String, dynamic> map) {
   final lemma = map['word_lemma']?.toString();
@@ -63,14 +64,8 @@ class MyCommentRepositoryImpl implements MyCommentRepository {
     }
   }
 
-  MyCommentFailure _mapDio(DioException error) {
-    final data = error.response?.data;
-    if (data is Map) {
-      return MyCommentFailure(
-        data['message']?.toString() ?? l10n.myCommentsLoadFailed,
-        errorCode: data['error_code']?.toString(),
-      );
-    }
-    return MyCommentFailure(l10n.myCommentsLoadFailed);
-  }
+  MyCommentFailure _mapDio(DioException error) => MyCommentFailure(
+    error.errorText(l10n.myCommentsLoadFailed),
+    errorCode: error.apiCode,
+  );
 }

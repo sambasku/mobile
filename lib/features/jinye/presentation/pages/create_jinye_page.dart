@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -557,9 +558,7 @@ class CreateJinyePage extends HookConsumerWidget {
         });
       } on DioException catch (e) {
         if (!context.mounted) return;
-        final code = e.response?.data is Map
-            ? (e.response!.data as Map)['error_code']
-            : null;
+        final code = e.apiCode;
         if (code == 'RATE_LIMITED') {
           final seconds = retryAfterSecondsFromDio(e);
           if (seconds != null) {
@@ -1360,15 +1359,9 @@ class _JinyeCreateStoryPreview extends StatelessWidget {
 }
 
 String _mapDio(DioException error, AppLocalizations l10n) {
-  final code = error.response?.data is Map
-      ? (error.response!.data as Map)['error_code']
-      : null;
+  final code = error.apiCode;
   if (code == 'RATE_LIMITED') {
     return jinyeQuotaRateLimitedMessage(error, l10n);
   }
-  final msg = error.response?.data is Map
-      ? (error.response!.data as Map)['message']
-      : null;
-  if (msg is String && msg.trim().isNotEmpty) return msg;
-  return l10n.jinyeCreateFailed;
+  return error.errorText(l10n.jinyeCreateFailed);
 }

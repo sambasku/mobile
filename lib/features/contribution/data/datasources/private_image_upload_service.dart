@@ -8,6 +8,7 @@ import '../datasources/image_remote_datasource.dart';
 import '../datasources/imagekit_uploader.dart';
 import '../models/create_word_image_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 /// Upload bukti ImageKit (folder privat). Dipakai pengajuan verifikator.
 /// Gambar kata kontributor: [WordImageUploadService] → ImageKit `/words`.
@@ -49,32 +50,23 @@ class PrivateImageUploadService {
         ),
       );
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map<String, dynamic>) {
-        final code = data['error_code'] as String?;
-        final message = data['message'];
-        if (code == 'IMAGE_UPLOAD_UNAVAILABLE' ||
-            e.response?.statusCode == 503) {
-          return Either.left(
-            ContributionFailure(
-              message is String && message.isNotEmpty
-                  ? message
-                  : l10n.contributeStorageUnavailable,
-              errorCode: 'IMAGE_UPLOAD_UNAVAILABLE',
-            ),
-          );
-        }
-        if (message is String && message.isNotEmpty) {
-          return Either.left(ContributionFailure(message, errorCode: code));
-        }
+      final code = e.apiCode;
+      if (code == 'IMAGE_UPLOAD_UNAVAILABLE' || e.response?.statusCode == 503) {
+        return Either.left(
+          ContributionFailure(
+            e.apiMessage ?? l10n.contributeStorageUnavailable,
+            errorCode: 'IMAGE_UPLOAD_UNAVAILABLE',
+          ),
+        );
       }
       return Either.left(
-        ContributionFailure(l10n.contributeImageUploadFailed),
+        ContributionFailure(
+          e.errorText(l10n.contributeImageUploadFailed),
+          errorCode: code,
+        ),
       );
     } catch (_) {
-      return Either.left(
-        ContributionFailure(l10n.contributeImageUploadFailed),
-      );
+      return Either.left(ContributionFailure(l10n.contributeImageUploadFailed));
     }
   }
 }

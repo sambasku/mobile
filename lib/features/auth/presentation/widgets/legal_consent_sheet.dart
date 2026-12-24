@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -153,11 +155,9 @@ Future<void> _show(BuildContext context, WidgetRef ref) async {
           } on DioException catch (error) {
             setState(() => submitting = false);
             if (!sheetContext.mounted) return;
-            final data = error.response?.data;
-            final message =
-                (data is Map<String, dynamic> && data['message'] is String)
-                ? data['message'] as String
-                : AppLocalizations.of(sheetContext).authConsentSaveFailed;
+            final message = error.errorText(
+              AppLocalizations.of(sheetContext).authConsentSaveFailed,
+            );
             await showAppErrorSheet(sheetContext, message: message);
           }
         }
@@ -200,12 +200,10 @@ Future<void> _show(BuildContext context, WidgetRef ref) async {
                           FTile(
                             title: _DocLink(
                               label: doc.documentType == 'terms'
-                                  ? AppLocalizations.of(
-                                      sheetContext,
-                                    ).authReadTerms
-                                  : AppLocalizations.of(
-                                      sheetContext,
-                                    ).authReadPrivacy,
+                                  ? AppLocalizations.of(sheetContext)
+                                        .authReadTerms
+                                  : AppLocalizations.of(sheetContext)
+                                        .authReadPrivacy,
                               onTap: () => context.push(
                                 AuthRouter.legalDocument.path,
                                 extra: (url: doc.url, title: doc.title),
@@ -215,14 +213,11 @@ Future<void> _show(BuildContext context, WidgetRef ref) async {
                               doc.documentType == 'terms'
                                   ? AppLocalizations.of(
                                       sheetContext,
-                                    ).authTermsTileSubtitle(
-                                      doc.documentVersion,
-                                    )
-                                  : AppLocalizations.of(
-                                      sheetContext,
-                                    ).authPrivacyTileSubtitle(
-                                      doc.documentVersion,
-                                    ),
+                                    ).authTermsTileSubtitle(doc.documentVersion)
+                                  : AppLocalizations.of(sheetContext)
+                                        .authPrivacyTileSubtitle(
+                                          doc.documentVersion,
+                                        ),
                             ),
                           ),
                       ],
@@ -232,15 +227,13 @@ Future<void> _show(BuildContext context, WidgetRef ref) async {
                       children: [
                         FTile(
                           title: Text(
-                            AppLocalizations.of(
-                              sheetContext,
-                            ).authDocsUnavailableTitle,
+                            AppLocalizations.of(sheetContext)
+                                .authDocsUnavailableTitle,
                           ),
                           subtitle: Text(
                             loadError ??
-                                AppLocalizations.of(
-                                  sheetContext,
-                                ).authDocsUnavailableBody,
+                                AppLocalizations.of(sheetContext)
+                                    .authDocsUnavailableBody,
                           ),
                           suffix: FButton(
                             variant: FButtonVariant.outline,
@@ -274,9 +267,8 @@ Future<void> _show(BuildContext context, WidgetRef ref) async {
                     child: Text(
                       submitting
                           ? AppLocalizations.of(sheetContext).authSaving
-                          : AppLocalizations.of(
-                              sheetContext,
-                            ).authAcceptAndContinue,
+                          : AppLocalizations.of(sheetContext)
+                                .authAcceptAndContinue,
                     ),
                   ),
                   const SizedBox(height: 8),
