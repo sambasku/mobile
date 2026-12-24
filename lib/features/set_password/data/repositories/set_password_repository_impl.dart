@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../domain/failures/set_password_failure.dart';
@@ -48,8 +49,8 @@ class SetPasswordRepositoryImpl implements SetPasswordRepository {
       return Either.left(
         SetPasswordFailure(error.errorText(l10n.commonGenericError)),
       );
-    } catch (error) {
-      return Either.left(SetPasswordFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(SetPasswordFailure(unexpectedErrorText(error, stack)));
     }
   }
 }

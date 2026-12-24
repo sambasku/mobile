@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/models/api_response.dart';
 import '../../domain/entities/verifier_application.dart';
 import '../../domain/failures/verifier_application_failure.dart';
@@ -37,8 +38,10 @@ class VerifierApplicationRepositoryImpl
       final failure = _mapDio(error);
       if (failure.isNotFound) return Either.right(null);
       return Either.left(failure);
-    } catch (error) {
-      return Either.left(VerifierApplicationFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        VerifierApplicationFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 
@@ -112,8 +115,10 @@ class VerifierApplicationRepositoryImpl
       return Either.right(_map(response.data!));
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(VerifierApplicationFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        VerifierApplicationFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 

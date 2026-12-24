@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/my_comment_item.dart';
 import '../../domain/entities/my_comment_page.dart';
 import '../../domain/failures/my_comment_failure.dart';
@@ -59,8 +60,8 @@ class MyCommentRepositoryImpl implements MyCommentRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(MyCommentFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(MyCommentFailure(unexpectedErrorText(error, stack)));
     }
   }
 

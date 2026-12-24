@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/review_search_miss.dart';
 import '../../domain/failures/review_failure.dart';
 import '../../../../core/i18n/l10n.dart';
@@ -27,7 +28,7 @@ class ReviewSearchMissRepositoryImpl {
   final Dio _dio;
 
   /// `fulfilled=false` = default panel: miss yang belum jadi kata.
-  Future<Either<ReviewFailure,ReviewSearchMissPageData>> list({
+  Future<Either<ReviewFailure, ReviewSearchMissPageData>> list({
     bool? fulfilled,
     bool? visible,
     int limit = 50,
@@ -51,8 +52,7 @@ class ReviewSearchMissRepositoryImpl {
           items: [
             if (data is List)
               for (final raw in data)
-                if (raw is Map)
-                  _parse(Map<String, dynamic>.from(raw)),
+                if (raw is Map) _parse(Map<String, dynamic>.from(raw)),
           ],
           nextCursor: meta is Map ? meta['next_cursor']?.toString() : null,
           hasMore: meta is Map && meta['has_more'] == true,
@@ -60,14 +60,25 @@ class ReviewSearchMissRepositoryImpl {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoSearchMissLoadFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSearchMissLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
   /// Toggle tayang beranda publik. API emit event feed search_miss
   /// show/hide otomatis — tidak ada kerjaan feed tambahan di sisi mobile.
-  Future<Either<ReviewFailure, Unit>> setVisible(String id, bool visible) async {
+  Future<Either<ReviewFailure, Unit>> setVisible(
+    String id,
+    bool visible,
+  ) async {
     try {
       await _dio.patch<Map<String, dynamic>>(
         '$_base/$id',
@@ -75,9 +86,19 @@ class ReviewSearchMissRepositoryImpl {
       );
       return Either.right(unit);
     } on DioException catch (error) {
-      return Either.left(_mapDio(error, l10n.reviewRepoSearchMissPublishFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+      return Either.left(
+        _mapDio(error, l10n.reviewRepoSearchMissPublishFailed),
+      );
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSearchMissPublishFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -91,9 +112,19 @@ class ReviewSearchMissRepositoryImpl {
       );
       return Either.right(unit);
     } on DioException catch (error) {
-      return Either.left(_mapDio(error, l10n.reviewRepoSearchMissCorrectFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+      return Either.left(
+        _mapDio(error, l10n.reviewRepoSearchMissCorrectFailed),
+      );
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSearchMissCorrectFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -103,9 +134,19 @@ class ReviewSearchMissRepositoryImpl {
       await _dio.post<Map<String, dynamic>>('$_base/$id/dismiss');
       return Either.right(unit);
     } on DioException catch (error) {
-      return Either.left(_mapDio(error, l10n.reviewRepoSearchMissDismissFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+      return Either.left(
+        _mapDio(error, l10n.reviewRepoSearchMissDismissFailed),
+      );
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSearchMissDismissFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -117,8 +158,16 @@ class ReviewSearchMissRepositoryImpl {
       return Either.right(unit);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoSearchMissSkipFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSearchMissSkipFailed,
+          ),
+        ),
+      );
     }
   }
 

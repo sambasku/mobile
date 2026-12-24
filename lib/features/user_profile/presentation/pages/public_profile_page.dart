@@ -15,6 +15,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../core/cache/cache_providers.dart';
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/models/speaker_status.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../../core/utils/format_datetime.dart';
@@ -263,7 +264,7 @@ class PublicProfilePage extends HookConsumerWidget {
             ? _ErrorState(
                 failure: async.error is UserProfileFailure
                     ? async.error! as UserProfileFailure
-                    : UserProfileFailure(async.error.toString()),
+                    : UserProfileFailure(safeErrorText(async.error!)),
                 onRetry: () {
                   ref.invalidate(publicProfileProvider(handle));
                   invalidateJinyeProfileSurfaces(ref, handle);

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/models/api_response.dart';
 import '../../domain/entities/achievement.dart';
 import '../../domain/failures/achievement_failure.dart';
@@ -61,8 +62,8 @@ class AchievementRepositoryImpl implements AchievementRepository {
       return Either.right(response.data!.activeBorderId);
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(AchievementFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AchievementFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -92,8 +93,8 @@ class AchievementRepositoryImpl implements AchievementRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(AchievementFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AchievementFailure(unexpectedErrorText(error, stack)));
     }
   }
 

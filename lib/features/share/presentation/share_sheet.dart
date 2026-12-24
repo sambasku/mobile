@@ -24,6 +24,7 @@ import 'share_labels.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/file_persist_helper.dart';
 import '../../../../shared/utils/permission_helper.dart';
+import '../../../core/error/unexpected_error.dart';
 import '../../auth/auth_router.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
 import '../../jinye/data/jinye_providers.dart';
@@ -625,11 +626,11 @@ class _WordShareSheetBodyState extends ConsumerState<_WordShareSheetBody> {
     } on JinyeImageUploadUnavailable {
       if (!mounted) return;
       await showAppErrorSheet(context, message: l10n.jinyeStorageUnavailable);
-    } catch (e) {
+    } catch (e, stack) {
       if (!mounted) return;
       showFToast(
         context: context,
-        title: Text(l10n.shareFailed('$e')),
+        title: Text(l10n.shareFailed(unexpectedErrorText(e, stack))),
         variant: FToastVariant.destructive,
       );
     } finally {
@@ -719,11 +720,14 @@ class _WordShareSheetBodyState extends ConsumerState<_WordShareSheetBody> {
         AppHaptics.success();
         widget.onShared?.call();
       }
-    } catch (e) {
+    } catch (e, stack) {
       if (!mounted) return;
       showFToast(
         context: context,
-        title: Text(AppLocalizations.of(context).shareFailed('$e')),
+        title: Text(
+          AppLocalizations.of(context)
+              .shareFailed(unexpectedErrorText(e, stack)),
+        ),
         variant: FToastVariant.destructive,
       );
     } finally {
@@ -786,11 +790,14 @@ class _WordShareSheetBodyState extends ConsumerState<_WordShareSheetBody> {
         title: Text(AppLocalizations.of(context).shareSaveFailed(e.type.message)),
         variant: FToastVariant.destructive,
       );
-    } catch (e) {
+    } catch (e, stack) {
       if (!mounted) return;
       showFToast(
         context: context,
-        title: Text(AppLocalizations.of(context).shareSaveFailed('$e')),
+        title: Text(
+          AppLocalizations.of(context)
+              .shareSaveFailed(unexpectedErrorText(e, stack)),
+        ),
         variant: FToastVariant.destructive,
       );
     } finally {

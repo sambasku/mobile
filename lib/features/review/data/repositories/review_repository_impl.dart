@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../domain/entities/review_contribution.dart';
 import '../../domain/failures/review_failure.dart';
@@ -49,7 +50,6 @@ List<ReviewPriorDecision> parsePriorReviews(Object? raw) {
   }
   return out;
 }
-
 
 ReviewItem _withLemmaFallback(ReviewItem item, Map<String, dynamic> entity) {
   final existing = item.wordLemma?.trim();
@@ -128,8 +128,16 @@ class ReviewRepositoryImpl implements ReviewRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoQueueLoadFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoQueueLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -138,7 +146,9 @@ class ReviewRepositoryImpl implements ReviewRepository {
     try {
       final res = await _dio.get<Map<String, dynamic>>('$_base/$id');
       final data = asStringKeyMap(res.data?['data']);
-      final contribution = parseReviewItem(asStringKeyMap(data['contribution']));
+      final contribution = parseReviewItem(
+        asStringKeyMap(data['contribution']),
+      );
       final entity = asStringKeyMap(data['entity']);
       final review = data['review'];
       // Lemma antrean kadang null; entity anak biasanya punya wordLemma.
@@ -152,9 +162,19 @@ class ReviewRepositoryImpl implements ReviewRepository {
         ),
       );
     } on DioException catch (error) {
-      return Either.left(_mapDio(error, l10n.reviewRepoSuggestionDetailLoadFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+      return Either.left(
+        _mapDio(error, l10n.reviewRepoSuggestionDetailLoadFailed),
+      );
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSuggestionDetailLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -164,7 +184,8 @@ class ReviewRepositoryImpl implements ReviewRepository {
     String? comment,
   }) {
     return _decide(id, 'approve', {
-      if (comment != null && comment.trim().isNotEmpty) 'comment': comment.trim(),
+      if (comment != null && comment.trim().isNotEmpty)
+        'comment': comment.trim(),
     });
   }
 
@@ -197,8 +218,16 @@ class ReviewRepositoryImpl implements ReviewRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoReopenFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoReopenFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -209,8 +238,16 @@ class ReviewRepositoryImpl implements ReviewRepository {
       return Either.right(unit);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoSkipFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSkipFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -221,20 +258,38 @@ class ReviewRepositoryImpl implements ReviewRepository {
       return Either.right(unit);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoRestoreFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoRestoreFailed,
+          ),
+        ),
+      );
     }
   }
 
   @override
   Future<Either<ReviewFailure, Unit>> unverifyWord(String wordId) async {
     try {
-      await _dio.post<Map<String, dynamic>>('/api/v1/admin/words/$wordId/unverify');
+      await _dio.post<Map<String, dynamic>>(
+        '/api/v1/admin/words/$wordId/unverify',
+      );
       return Either.right(unit);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoUnverifyFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoUnverifyFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -247,8 +302,16 @@ class ReviewRepositoryImpl implements ReviewRepository {
       return Either.right(unit);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoVerifyMeaningFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoVerifyMeaningFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -258,7 +321,10 @@ class ReviewRepositoryImpl implements ReviewRepository {
     Map<String, dynamic> body,
   ) async {
     try {
-      final res = await _dio.post<Map<String, dynamic>>('$_base/$id/$action', data: body);
+      final res = await _dio.post<Map<String, dynamic>>(
+        '$_base/$id/$action',
+        data: body,
+      );
       final data = asStringKeyMap(res.data?['data']);
       return Either.right(
         ReviewDecisionResult(
@@ -269,8 +335,16 @@ class ReviewRepositoryImpl implements ReviewRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoDecisionSaveFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoDecisionSaveFailed,
+          ),
+        ),
+      );
     }
   }
 

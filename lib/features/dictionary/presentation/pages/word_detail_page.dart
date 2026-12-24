@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/error/unexpected_error.dart';
 import '../dictionary_labels.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -199,7 +200,7 @@ class WordDetailPage extends HookConsumerWidget {
           error: (error, _) {
             final failure = error is DictionaryFailure
                 ? error
-                : DictionaryFailure(error.toString());
+                : DictionaryFailure(safeErrorText(error));
             final isNotFound = failure.errorCode == 'WORD_NOT_FOUND';
             return Center(
               child: Padding(

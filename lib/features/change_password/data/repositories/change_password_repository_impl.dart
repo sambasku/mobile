@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../domain/failures/change_password_failure.dart';
@@ -38,8 +39,10 @@ class ChangePasswordRepositoryImpl implements ChangePasswordRepository {
           errorCode: error.apiCode,
         ),
       );
-    } catch (error) {
-      return Either.left(ChangePasswordFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ChangePasswordFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 }

@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -219,9 +220,10 @@ class BejelujorPersonSheet extends HookConsumerWidget {
         await action(repo);
         await reloadAlbum();
         onChanged();
-      } catch (e) {
+      } catch (e, stack) {
+        final message = unexpectedErrorText(e, stack);
         if (context.mounted) {
-          await showAppErrorSheet(context, message: e.toString());
+          await showAppErrorSheet(context, message: message);
         }
       } finally {
         if (context.mounted) busy.value = false;

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/models/api_response.dart';
 import '../../../dictionary/presentation/utils/pronunciation_format.dart';
 import '../../domain/entities/submit_word_result.dart';
@@ -163,8 +164,10 @@ class ContributionRepositoryImpl implements ContributionRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(ContributionFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ContributionFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 
@@ -195,8 +198,10 @@ class ContributionRepositoryImpl implements ContributionRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(ContributionFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ContributionFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 

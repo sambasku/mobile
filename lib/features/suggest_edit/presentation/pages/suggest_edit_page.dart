@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../../../core/network/network_providers.dart';
@@ -42,6 +43,8 @@ import '../../domain/suggest_edit_feedback.dart';
 import '../suggest_edit_labels.dart';
 import '../widgets/lemma_picker_field.dart';
 import '../../../../shared/change_history/change_history_controller.dart';
+import '../../../dictionary/domain/failures/dictionary_failure.dart';
+import '../../../review/domain/failures/review_failure.dart';
 
 /// Form usul perubahan: pilih kategori dulu, lalu isi field kategori itu saja.
 /// Draft tiap kategori tetap di memori selama halaman terbuka.
@@ -1397,12 +1400,12 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
               : null,
           child: detailAsync.when(
             loading: () => const Center(child: FCircularProgress()),
-            error: (e, _) => Center(child: Text('$e')),
+            error: (e, _) => Center(child: Text(_loadErrorText(e))),
             data: (detail) {
               _prefillOnce(detail);
               return reviewAsync!.when(
                 loading: () => const Center(child: FCircularProgress()),
-                error: (e, _) => Center(child: Text('$e')),
+                error: (e, _) => Center(child: Text(_loadErrorText(e))),
                 data: (suggestion) {
                   _seedReview(detail, suggestion);
                   return _category == null
@@ -1433,7 +1436,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
         ),
         error: (e, _) => _scaffold(
           title: headerTitle,
-          child: Center(child: Text('$e')),
+          child: Center(child: Text(_loadErrorText(e))),
         ),
         data: (detail) {
           _prefillOnce(detail);
@@ -2486,3 +2489,9 @@ String? _matchWordClassId(List<_RefItem> classes, String? code, String? label) {
   }
   return null;
 }
+
+String _loadErrorText(Object error) => switch (error) {
+  DictionaryFailure() => error.message,
+  ReviewFailure() => error.message,
+  _ => safeErrorText(error),
+};

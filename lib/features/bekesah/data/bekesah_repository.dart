@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../core/error/unexpected_error.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/network/api_error_text.dart';
 import '../../jinye/domain/jinye_models.dart';
@@ -30,8 +31,12 @@ class BekesahRepository {
       return Either.left(_mapDio(e, l10n.bekesahLoadFailed));
     } on BekesahFailure catch (e) {
       return Either.left(e);
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahLoadFailed),
+        ),
+      );
     }
   }
 
@@ -43,8 +48,12 @@ class BekesahRepository {
       return Either.left(_mapDio(e, l10n.bekesahLoadFailed));
     } on BekesahFailure catch (e) {
       return Either.left(e);
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahLoadFailed),
+        ),
+      );
     }
   }
 
@@ -70,8 +79,12 @@ class BekesahRepository {
       return Either.left(_mapDio(e, l10n.bekesahSendFailed));
     } on BekesahFailure catch (e) {
       return Either.left(e);
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahSendFailed),
+        ),
+      );
     }
   }
 
@@ -93,8 +106,12 @@ class BekesahRepository {
       return Either.left(_mapDio(e, l10n.bekesahLoadFailed));
     } on BekesahFailure catch (e) {
       return Either.left(e);
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahLoadFailed),
+        ),
+      );
     }
   }
 
@@ -116,8 +133,12 @@ class BekesahRepository {
       );
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.bekesahCommentFailed));
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahCommentFailed),
+        ),
+      );
     }
   }
 
@@ -132,8 +153,12 @@ class BekesahRepository {
       return Either.right(unit);
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.commentDeleteFailed));
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.commentDeleteFailed),
+        ),
+      );
     }
   }
 
@@ -150,8 +175,12 @@ class BekesahRepository {
       return Either.left(_mapDio(e, l10n.bekesahReactionFailed));
     } on BekesahFailure catch (e) {
       return Either.left(e);
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahReactionFailed),
+        ),
+      );
     }
   }
 
@@ -170,8 +199,12 @@ class BekesahRepository {
       return Either.left(_mapDio(e, l10n.bekesahReactionFailed));
     } on BekesahFailure catch (e) {
       return Either.left(e);
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahReactionFailed),
+        ),
+      );
     }
   }
 
@@ -188,8 +221,12 @@ class BekesahRepository {
       return Either.left(_mapDio(e, l10n.bekesahReactionFailed));
     } on BekesahFailure catch (e) {
       return Either.left(e);
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahReactionFailed),
+        ),
+      );
     }
   }
 
@@ -203,8 +240,12 @@ class BekesahRepository {
       return Either.left(_mapDio(e, l10n.bekesahRepostFailed));
     } on BekesahFailure catch (e) {
       return Either.left(e);
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahRepostFailed),
+        ),
+      );
     }
   }
 
@@ -216,8 +257,12 @@ class BekesahRepository {
       return Either.right(unit);
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.bekesahRepostFailed));
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahRepostFailed),
+        ),
+      );
     }
   }
 
@@ -227,8 +272,12 @@ class BekesahRepository {
       return Either.right(unit);
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.bekesahDeleteFailed));
-    } catch (e) {
-      return Either.left(BekesahFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        BekesahFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.bekesahDeleteFailed),
+        ),
+      );
     }
   }
 

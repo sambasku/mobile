@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../auth/data/providers/auth_data_providers.dart';
 import '../../domain/providers/set_password_domain_providers.dart';
 import '../../domain/usecases/set_password_use_case.dart';
@@ -31,8 +32,11 @@ class SetPasswordNotifier extends _$SetPasswordNotifier {
         newPassword: newPassword,
         confirmPassword: confirmPassword,
       );
-    } catch (error) {
-      state = state.copyWith(isSubmitting: false, errorMessage: _clean(error));
+    } catch (error, stack) {
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: _clean(error, stack),
+      );
       return;
     }
     if (params == null) {
@@ -93,7 +97,7 @@ class SetPasswordNotifier extends _$SetPasswordNotifier {
     }
   }
 
-  String _clean(Object error) {
-    return error.toString().replaceFirst('Bad state: ', '');
-  }
+  /// Adapter masuk melempar [StateError] berisi pesan yang sudah ramah.
+  String _clean(Object error, StackTrace stack) =>
+      error is StateError ? error.message : unexpectedErrorText(error, stack);
 }

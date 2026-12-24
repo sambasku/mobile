@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
+
+import '../../../core/error/unexpected_error.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/network/api_error_text.dart';
 
@@ -101,8 +103,10 @@ class PronunciationAudioUploadService {
           e.errorText(l10n.dictAudioUploadFailedRetry),
         ),
       );
-    } catch (e) {
-      return Either.left(PronunciationUploadFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        PronunciationUploadFailure(unexpectedErrorText(e, stack)),
+      );
     }
   }
 }

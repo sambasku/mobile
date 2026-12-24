@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../core/error/unexpected_error.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/network/api_error_text.dart';
 
@@ -204,8 +205,8 @@ class VoiceRepository {
         );
       }
       return Either.left(VoiceFailure(l10n.voiceJoinFailed, errorCode: code));
-    } catch (e) {
-      return Either.left(VoiceFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(VoiceFailure(unexpectedErrorText(e, stack)));
     }
   }
 
@@ -289,8 +290,8 @@ class VoiceRepository {
           errorCode: code,
         ),
       );
-    } catch (e) {
-      return Either.left(VoiceFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(VoiceFailure(unexpectedErrorText(e, stack)));
     }
   }
 }

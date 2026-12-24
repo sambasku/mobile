@@ -6,6 +6,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../domain/discussion_models.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../core/error/unexpected_error.dart';
 import '../../../core/network/api_error_text.dart';
 
 class DiscussionRepository {
@@ -102,8 +103,16 @@ class DiscussionRepository {
       return Either.right(unit);
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionAudioSendFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionAudioSendFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -127,8 +136,16 @@ class DiscussionRepository {
       return Either.right(_parsePage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionFeedLoadFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionFeedLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -149,8 +166,16 @@ class DiscussionRepository {
       return Either.right(_parsePage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionHistoryLoadFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionHistoryLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -167,8 +192,16 @@ class DiscussionRepository {
       return Either.right(DiscussionItem.fromJson(data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionDetailLoadFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionDetailLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -196,8 +229,16 @@ class DiscussionRepository {
       );
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionReplySendFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionReplySendFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -250,8 +291,16 @@ class DiscussionRepository {
       );
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionAudioSendFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionAudioSendFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -286,8 +335,12 @@ class DiscussionRepository {
       );
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionEditFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.discussionEditFailed),
+        ),
+      );
     }
   }
 
@@ -299,8 +352,16 @@ class DiscussionRepository {
       return Either.right(unit);
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionWithdrawFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionWithdrawFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -328,8 +389,16 @@ class DiscussionRepository {
       return Either.right(_parseReplyEditHistory(Map<String, dynamic>.from(data)));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionEditHistoryFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionEditHistoryFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -361,8 +430,16 @@ class DiscussionRepository {
       );
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionReplyEditFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionReplyEditFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -391,8 +468,16 @@ class DiscussionRepository {
       return Either.right(_parseReplyEditHistory(Map<String, dynamic>.from(data)));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionReplyEditHistoryFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionReplyEditHistoryFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -433,8 +518,16 @@ class DiscussionRepository {
       return Either.right(unit);
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionReplyDeleteFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionReplyDeleteFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -459,8 +552,16 @@ class DiscussionRepository {
       return Either.right(_parsePage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionQueueLoadFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionQueueLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -480,8 +581,16 @@ class DiscussionRepository {
       );
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionDetailLoadFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(
+            e,
+            stack,
+            fallback: l10n.discussionDetailLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -557,8 +666,12 @@ class DiscussionRepository {
       );
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionApproveFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.discussionApproveFailed),
+        ),
+      );
     }
   }
 
@@ -582,8 +695,12 @@ class DiscussionRepository {
       );
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.discussionRejectFailed));
-    } catch (e) {
-      return Either.left(DiscussionFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        DiscussionFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.discussionRejectFailed),
+        ),
+      );
     }
   }
 
