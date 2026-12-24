@@ -16382,7 +16382,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get jinyeCreateQuotaTitle => 'Jeda buat Jinye baru';
+  String get jinyeCreateQuotaTitle => 'Tunggu sebentar';
 
   @override
   String jinyeCreateQuotaCountdown(String minutes, String seconds) {
@@ -16391,7 +16391,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeCreateQuotaHint =>
-      'Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.';
+      'Kamu baru kirim Jinye. Bisa kirim lagi setelah timer habis. Ketuk Kembali kalau mau keluar dulu.';
 
   @override
   String get jinyeCreateQuotaReady => 'Sudah bisa buat Jinye lagi';
@@ -35852,7 +35852,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get jinyeCreateQuotaTitle => 'Jeda buat Jinye baru';
+  String get jinyeCreateQuotaTitle => 'Tunggu sebentar';
 
   @override
   String jinyeCreateQuotaCountdown(String minutes, String seconds) {
@@ -35861,7 +35861,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeCreateQuotaHint =>
-      'Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.';
+      'Kamu baru kirim Jinye. Bisa kirim lagi setelah timer habis. Ketuk Kembali kalau mau keluar dulu.';
 
   @override
   String get jinyeCreateQuotaReady => 'Sudah bisa buat Jinye lagi';

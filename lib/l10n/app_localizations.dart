@@ -28643,10 +28643,10 @@ abstract class AppLocalizations {
   /// **'Kamu sudah membuat Jinye dalam 5 menit terakhir. Bisa lagi pukul {time}.'**
   String jinyeCreateRateLimitedUntil(String time);
 
-  /// Judul gate kuota di halaman create Jinye
+  /// Judul gate jeda kirim Jinye saat timer masih jalan
   ///
   /// In id, this message translates to:
-  /// **'Jeda buat Jinye baru'**
+  /// **'Tunggu sebentar'**
   String get jinyeCreateQuotaTitle;
 
   /// Timer MM:SS gate kuota create Jinye
@@ -28655,10 +28655,10 @@ abstract class AppLocalizations {
   /// **'{minutes}:{seconds}'**
   String jinyeCreateQuotaCountdown(String minutes, String seconds);
 
-  /// Penjelasan mekanisme kuota create di gate halaman compose
+  /// Penjelasan jeda kirim Jinye di gate halaman compose
   ///
   /// In id, this message translates to:
-  /// **'Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.'**
+  /// **'Kamu baru kirim Jinye. Bisa kirim lagi setelah timer habis. Ketuk Kembali kalau mau keluar dulu.'**
   String get jinyeCreateQuotaHint;
 
   /// Kuota habis, form compose aktif

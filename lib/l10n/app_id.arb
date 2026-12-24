@@ -13306,9 +13306,9 @@
       }
     }
   },
-  "jinyeCreateQuotaTitle": "Jeda buat Jinye baru",
+  "jinyeCreateQuotaTitle": "Tunggu sebentar",
   "@jinyeCreateQuotaTitle": {
-    "description": "Judul gate kuota di halaman create Jinye"
+    "description": "Judul gate jeda kirim Jinye saat timer masih jalan"
   },
   "jinyeCreateQuotaCountdown": "{minutes}:{seconds}",
   "@jinyeCreateQuotaCountdown": {
@@ -13324,9 +13324,9 @@
       }
     }
   },
-  "jinyeCreateQuotaHint": "Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.",
+  "jinyeCreateQuotaHint": "Kamu baru kirim Jinye. Bisa kirim lagi setelah timer habis. Ketuk Kembali kalau mau keluar dulu.",
   "@jinyeCreateQuotaHint": {
-    "description": "Penjelasan mekanisme kuota create di gate halaman compose"
+    "description": "Penjelasan jeda kirim Jinye di gate halaman compose"
   },
   "jinyeCreateQuotaReady": "Sudah bisa buat Jinye lagi",
   "@jinyeCreateQuotaReady": {
