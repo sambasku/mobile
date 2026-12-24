@@ -9,10 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
-import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/services/in_app_review_service.dart';
 import '../../../../core/theme/f_colors_x.dart';
+import '../../../../shared/reference/reference_data.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -29,6 +29,7 @@ import '../../../dictionary/domain/entities/word_detail.dart';
 import '../../../my_contributions/presentation/providers/my_contributions_providers.dart';
 import '../../../review/presentation/providers/review_search_miss_providers.dart';
 import '../../../search_miss/presentation/providers/search_miss_list_providers.dart';
+import '../../data/kbbi_lookup_api.dart';
 import '../../data/providers/contribution_data_providers.dart';
 import '../../domain/failures/contribution_failure.dart';
 import '../../domain/repositories/contribution_repository.dart';
@@ -436,7 +437,7 @@ class _ContributePageState extends ConsumerState<ContributePage>
   Future<void> _openKbbiSheet() async {
     final picked = await showKbbiDefinitionSheet(
       context,
-      dio: ref.read(dioProvider),
+      api: ref.read(kbbiLookupApiProvider),
       initialLemma: _translationCtrl.text.trim(),
     );
     if (!mounted || picked == null) return;
@@ -444,7 +445,7 @@ class _ContributePageState extends ConsumerState<ContributePage>
       lemma: picked.lemma,
       definition: picked.definition,
       wordClassId: matchContributeWordClassId(
-        ref.read(contributeWordClassesProvider).value ?? const [],
+        ref.read(referenceWordClassesProvider).value ?? const [],
         picked.wordClassCode,
         picked.wordClassLabel,
       ),
@@ -465,12 +466,12 @@ class _ContributePageState extends ConsumerState<ContributePage>
     SubmitWordNotifier notifier, {
     required bool isAuth,
   }) {
-    final wordClasses = ref.watch(contributeWordClassesProvider).value;
+    final wordClasses = ref.watch(referenceWordClassesProvider).value;
     final dialects = ref.watch(contributeSambasDialectsProvider).value;
     final categories = ref.watch(categoriesProvider).value;
 
     String? nameOf(
-      List<ContributeOptionItem>? items,
+      List<ReferenceItem>? items,
       String? id,
       String? fallbackId,
     ) => id == null || id == fallbackId
@@ -611,7 +612,7 @@ class _ContributePageState extends ConsumerState<ContributePage>
     final theme = context.theme;
     final isAuth = ref.watch(authStatusProvider).value?.isAuth ?? false;
     // Dibutuhkan saat kirim: muat sejak form dibuka.
-    ref.watch(contributeLanguagesProvider);
+    ref.watch(referenceLanguagesProvider);
     _hadContent = draftHasContent;
 
     ref.listen<SubmitWordState>(submitWordProvider, (prev, next) {
@@ -864,8 +865,8 @@ class _ContributePageState extends ConsumerState<ContributePage>
       return;
     }
 
-    final languages = ref.read(contributeLanguagesProvider).value;
-    final wordClasses = ref.read(contributeWordClassesProvider).value;
+    final languages = ref.read(referenceLanguagesProvider).value;
+    final wordClasses = ref.read(referenceWordClassesProvider).value;
     final dialects = ref.read(contributeSambasDialectsProvider).value;
     final defaultWordClassId = wordClasses == null
         ? null

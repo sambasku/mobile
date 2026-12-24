@@ -7,13 +7,10 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../../../core/cache/cache_entry.dart';
-import '../../../../core/cache/cache_key.dart';
-import '../../../../core/cache/cache_providers.dart';
-import '../../../../core/network/network_providers.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/reference/reference_data.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
@@ -273,15 +270,11 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage>
 
   Future<void> _submit() async {
     final languages =
-        ref.read(_bulkLanguagesProvider).value ?? const <_BulkOption>[];
+        ref.read(referenceLanguagesProvider).value ?? const <ReferenceItem>[];
     final wordClasses =
-        ref.read(_bulkWordClassesProvider).value ?? const <_BulkOption>[];
-    final languageId =
-        languages.where((e) => e.code.toUpperCase() == 'SBS').firstOrNull?.id ??
-        '';
-    final translationLanguageId =
-        languages.where((e) => e.code.toUpperCase() == 'IDN').firstOrNull?.id ??
-        '';
+        ref.read(referenceWordClassesProvider).value ?? const <ReferenceItem>[];
+    final languageId = referenceLanguageId(languages, 'SBS') ?? '';
+    final translationLanguageId = referenceLanguageId(languages, 'IDN') ?? '';
     final wordClassId =
         wordClasses
             .where((e) => e.code.toLowerCase() == 'umum')
@@ -292,7 +285,7 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage>
 
     String? dialectId;
     if (languageId.isNotEmpty) {
-      final dialects = ref.read(_bulkDialectsProvider(languageId)).value;
+      final dialects = ref.read(referenceDialectsProvider(languageId)).value;
       dialectId =
           dialects?.where((e) => e.isDefault).firstOrNull?.id ??
           dialects
@@ -421,15 +414,12 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage>
     });
 
     // Prefetch dialek setelah bahasa SBS diketahui.
-    final languagesAsync = ref.watch(_bulkLanguagesProvider);
-    final sambasId = languagesAsync.value
-        ?.where((e) => e.code.toUpperCase() == 'SBS')
-        .firstOrNull
-        ?.id;
+    final languagesAsync = ref.watch(referenceLanguagesProvider);
+    final sambasId = referenceLanguageId(languagesAsync.value, 'SBS');
     if (sambasId != null) {
-      ref.watch(_bulkDialectsProvider(sambasId));
+      ref.watch(referenceDialectsProvider(sambasId));
     }
-    ref.watch(_bulkWordClassesProvider);
+    ref.watch(referenceWordClassesProvider);
 
     final sendingNow = state.rows.any(
       (r) => r.status == BulkRowSubmitStatus.sending,
@@ -846,126 +836,3 @@ FTextFieldStyleDelta _bulkCellStyle(Color focusColor) {
     ),
   );
 }
-
-class _BulkOption {
-  const _BulkOption({
-    required this.id,
-    required this.name,
-    required this.code,
-    this.isDefault = false,
-  });
-
-  final String id;
-  final String name;
-  final String code;
-  final bool isDefault;
-}
-
-final _bulkLanguagesProvider = FutureProvider<List<_BulkOption>>((ref) async {
-  final cache = ref.watch(cachedJsonClientProvider);
-  final dio = ref.watch(dioProvider);
-  final key = buildCacheKey(
-    method: 'GET',
-    path: '/api/v1/languages',
-    query: const {'is_active': 'true'},
-  );
-  final data = await cache.getOrFetch(
-    key: key,
-    cacheClass: CacheClass.referenceStatic,
-    fetch: () async {
-      final resp = await dio.get<dynamic>('/api/v1/languages?is_active=true');
-      final body = resp.data;
-      if (body is! Map) {
-        throw StateError('Envelope languages tidak valid');
-      }
-      return Map<String, dynamic>.from(body);
-    },
-  );
-  final arr = data['data'];
-  if (arr is! List) return [];
-  return arr
-      .whereType<Map>()
-      .map(
-        (e) => _BulkOption(
-          id: e['id']?.toString() ?? '',
-          name: e['name']?.toString() ?? '(?)',
-          code: e['code']?.toString() ?? '',
-        ),
-      )
-      .where((e) => e.id.isNotEmpty)
-      .toList(growable: false);
-});
-
-final _bulkWordClassesProvider = FutureProvider<List<_BulkOption>>((ref) async {
-  final cache = ref.watch(cachedJsonClientProvider);
-  final dio = ref.watch(dioProvider);
-  final key = buildCacheKey(method: 'GET', path: '/api/v1/word-classes');
-  final data = await cache.getOrFetch(
-    key: key,
-    cacheClass: CacheClass.referenceStatic,
-    fetch: () async {
-      final resp = await dio.get<dynamic>('/api/v1/word-classes');
-      final body = resp.data;
-      if (body is! Map) {
-        throw StateError('Envelope word-classes tidak valid');
-      }
-      return Map<String, dynamic>.from(body);
-    },
-  );
-  final arr = data['data'];
-  if (arr is! List) return [];
-  return arr
-      .whereType<Map>()
-      .map(
-        (e) => _BulkOption(
-          id: e['id']?.toString() ?? '',
-          name: e['name']?.toString() ?? '(?)',
-          code: e['code']?.toString() ?? '',
-        ),
-      )
-      .where((e) => e.id.isNotEmpty)
-      .toList(growable: false);
-});
-
-final _bulkDialectsProvider = FutureProvider.family<List<_BulkOption>, String>((
-  ref,
-  languageId,
-) async {
-  final cache = ref.watch(cachedJsonClientProvider);
-  final dio = ref.watch(dioProvider);
-  final query = <String, dynamic>{'language_id': languageId};
-  final key = buildCacheKey(
-    method: 'GET',
-    path: '/api/v1/dialects',
-    query: query,
-  );
-  final data = await cache.getOrFetch(
-    key: key,
-    cacheClass: CacheClass.referenceStatic,
-    fetch: () async {
-      final resp = await dio.get<dynamic>(
-        '/api/v1/dialects',
-        queryParameters: query,
-      );
-      final body = resp.data;
-      if (body is! Map) {
-        throw StateError('Envelope dialects tidak valid');
-      }
-      return Map<String, dynamic>.from(body);
-    },
-  );
-  final arr = data['data'];
-  if (arr is! List) return [];
-  return arr
-      .whereType<Map>()
-      .map(
-        (e) => _BulkOption(
-          id: e['id']?.toString() ?? '',
-          name: e['name']?.toString() ?? '(?)',
-          code: e['code']?.toString() ?? '',
-          isDefault: e['is_default'] == true,
-        ),
-      )
-      .where((e) => e.id.isNotEmpty)
-      .toList(growable: false);
-});

@@ -1,14 +1,13 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/network/network_providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/compact_search_hit_tile.dart';
+import '../../data/suggest_edit_api.dart';
 
 /// Satu hasil cari lemma di kamus (untuk chip / list sheet).
 class LemmaSearchHit {
@@ -125,28 +124,15 @@ class _LemmaSearchPickerSheetBodyState
       _searched = true;
     });
     try {
-      final res = await ref.read(dioProvider).get<Map<String, dynamic>>(
-            '/api/v1/words/search',
-            queryParameters: {'q': q, 'limit': 12},
-          );
+      final found = await ref.read(suggestEditApiProvider).searchLemmas(q);
       if (!mounted || seq != _seq) return;
-      final data = res.data?['data'];
       final hits = <LemmaSearchHit>[];
       final seen = <String>{};
-      for (final item in data is List ? data : const []) {
-        if (item is! Map) continue;
-        final lemma = item['lemma']?.toString().trim() ?? '';
-        if (lemma.isEmpty) continue;
-        final key = lemma.toLowerCase();
+      for (final hit in found) {
+        final key = hit.lemma.toLowerCase();
         if (widget.excludeLemmas.contains(key) || !seen.add(key)) continue;
         hits.add(
-          LemmaSearchHit(
-            id: item['id']?.toString() ?? lemma,
-            lemma: lemma,
-            sense: item['sense']?.toString() ??
-                item['definition']?.toString() ??
-                item['matched_translation']?.toString(),
-          ),
+          LemmaSearchHit(id: hit.id, lemma: hit.lemma, sense: hit.sense),
         );
       }
       setState(() {
@@ -154,14 +140,6 @@ class _LemmaSearchPickerSheetBodyState
         _searched = true;
         _loading = false;
       });
-    } on DioException {
-      if (mounted && seq == _seq) {
-        setState(() {
-          _hits = const [];
-          _searched = true;
-          _loading = false;
-        });
-      }
     } on Object {
       if (mounted && seq == _seq) {
         setState(() {

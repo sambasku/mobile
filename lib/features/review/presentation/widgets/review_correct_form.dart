@@ -5,11 +5,11 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../../../core/network/network_providers.dart';
 import '../../../../shared/reference/reference_data.dart';
 import '../../../../shared/utils/public_account_name.dart';
 import '../../../../shared/widgets/kbbi_source_notice.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../contribution/data/kbbi_lookup_api.dart';
 import '../../../contribution/domain/meaning_source.dart';
 import '../../../contribution/presentation/widgets/kbbi_definition_sheet.dart';
 import '../../../contribution/presentation/widgets/kbbi_translation_field.dart';
@@ -919,7 +919,7 @@ class _ReviewCorrectFormState extends ConsumerState<ReviewCorrectForm> {
     final current = meaning.translationCtrl.text.trim();
     final picked = await showKbbiDefinitionSheet(
       context,
-      dio: ref.read(dioProvider),
+      api: ref.read(kbbiLookupApiProvider),
       initialLemma: current == '-' ? '' : current,
     );
     if (!mounted || picked == null) return;

@@ -1,9 +1,7 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/network/network_providers.dart';
 import '../../data/encyclopedia_providers.dart';
 import '../../domain/encyclopedia.entity.dart';
 
@@ -114,22 +112,16 @@ class ArticleCommentListController
     if (current == null || current.isSubmitting) return null;
     state = AsyncData(current.copyWith(isSubmitting: true));
     try {
-      final form = FormData.fromMap({
-        'audio': await MultipartFile.fromFile(
-          audioFile.path,
-          filename: audioFile.uri.pathSegments.last,
-        ),
-        'duration_ms': durationMs,
-        if (body != null && body.trim().isNotEmpty) 'body': body.trim(),
-      });
-      final dio = ref.read(dioProvider);
-      final res = await dio.post<dynamic>(
-        '/api/v1/encyclopedia/articles/${Uri.encodeComponent(articleId)}/comments/audio',
-        data: form,
-      );
+      final created = await ref
+          .read(encyclopediaRepositoryProvider)
+          .postAudioComment(
+            articleId,
+            audioFile: audioFile,
+            durationMs: durationMs,
+            body: body,
+          );
       if (!ref.mounted) return null;
-      final data = res.data;
-      if (data is! Map || data['data'] == null) {
+      if (!created) {
         state = AsyncData(current.copyWith(isSubmitting: false));
         return 'failed';
       }

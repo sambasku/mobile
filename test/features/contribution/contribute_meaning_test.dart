@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/contribution/domain/meaning_source.dart';
 import 'package:sambasku_mobile/features/contribution/presentation/models/contribute_meaning.dart';
 import 'package:sambasku_mobile/features/contribution/presentation/providers/contribute_reference_providers.dart';
+import 'package:sambasku_mobile/shared/reference/reference_data.dart';
 
 void main() {
   const verbId = 'wc-v';
@@ -47,8 +48,8 @@ void main() {
 
   test('kelas KBBI yang umum atau tidak dikenal tidak dianggap pilihan', () {
     const classes = [
-      ContributeOptionItem(id: 'wc-umum', name: 'Umum', code: 'umum'),
-      ContributeOptionItem(id: verbId, name: 'Verba', code: 'v'),
+      ReferenceItem(id: 'wc-umum', name: 'Umum', code: 'umum'),
+      ReferenceItem(id: verbId, name: 'Verba', code: 'v'),
     ];
     expect(matchContributeWordClassId(classes, 'umum', 'Umum'), isNull);
     expect(matchContributeWordClassId(classes, 'xyz', null), isNull);

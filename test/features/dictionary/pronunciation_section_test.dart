@@ -4,10 +4,10 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_detail.dart';
-import 'package:sambasku_mobile/features/dictionary/presentation/providers/pronunciation_providers.dart';
 import 'package:sambasku_mobile/features/dictionary/presentation/widgets/audio_player_tile.dart';
 import 'package:sambasku_mobile/features/dictionary/presentation/widgets/pronunciation_section.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
+import 'package:sambasku_mobile/shared/reference/reference_data.dart';
 
 Future<void> _pumpSection(
   WidgetTester tester, {
@@ -18,8 +18,8 @@ Future<void> _pumpSection(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        wordDialectsProvider('lang-1').overrideWith(
-          (ref) async => const <DialectOption>[],
+        referenceDialectsProvider('lang-1').overrideWith(
+          (ref) async => const <ReferenceItem>[],
         ),
       ],
       child: MaterialApp(

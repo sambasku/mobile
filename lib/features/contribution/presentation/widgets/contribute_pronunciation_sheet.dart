@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/reference/reference_data.dart';
 import '../../../dictionary/presentation/utils/pronunciation_format.dart';
 import '../providers/contribute_reference_providers.dart';
 import 'contribute_form_fields.dart';
@@ -62,7 +63,7 @@ class _PronunciationSheetState extends ConsumerState<_PronunciationSheet> {
       ..selection = TextSelection.collapsed(offset: raw.length);
   }
 
-  Future<void> _pickDialect(List<ContributeOptionItem> items) async {
+  Future<void> _pickDialect(List<ReferenceItem> items) async {
     final fallback = defaultContributeDialectId(items);
     final picked = await showDialectPickerSheet(
       context,
@@ -127,8 +128,8 @@ class _PronunciationSheetState extends ConsumerState<_PronunciationSheet> {
               error: (_, _) => ContributeReferenceError(
                 message: l10n.contributeDialectLoadFailed,
                 onRetry: () {
-                  ref.invalidate(contributeLanguagesProvider);
-                  ref.invalidate(contributeDialectsProvider);
+                  ref.invalidate(referenceLanguagesProvider);
+                  ref.invalidate(referenceDialectsProvider);
                 },
               ),
               data: (items) {

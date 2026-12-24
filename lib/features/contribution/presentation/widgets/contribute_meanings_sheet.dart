@@ -3,8 +3,9 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/network/network_providers.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/reference/reference_data.dart';
+import '../../data/kbbi_lookup_api.dart';
 import '../../domain/usecases/submit_anon_word_use_case.dart';
 import '../models/contribute_meaning.dart';
 import '../providers/contribute_reference_providers.dart';
@@ -105,7 +106,7 @@ class _MeaningsSheetState extends ConsumerState<_MeaningsSheet> {
   Future<void> _pickKbbi(_MeaningEditor editor) async {
     final picked = await showKbbiDefinitionSheet(
       context,
-      dio: ref.read(dioProvider),
+      api: ref.read(kbbiLookupApiProvider),
       initialLemma: editor.translation.text.trim(),
     );
     if (!mounted || picked == null) return;
@@ -113,7 +114,7 @@ class _MeaningsSheetState extends ConsumerState<_MeaningsSheet> {
       lemma: picked.lemma,
       definition: picked.definition,
       wordClassId: matchContributeWordClassId(
-        ref.read(contributeWordClassesProvider).value ?? const [],
+        ref.read(referenceWordClassesProvider).value ?? const [],
         picked.wordClassCode,
         picked.wordClassLabel,
       ),
@@ -128,7 +129,7 @@ class _MeaningsSheetState extends ConsumerState<_MeaningsSheet> {
 
   Future<void> _pickWordClass(
     _MeaningEditor editor,
-    List<ContributeOptionItem> items,
+    List<ReferenceItem> items,
   ) async {
     final fallback = defaultContributeWordClassId(items);
     final picked = await showWordClassPickerSheet(
@@ -218,7 +219,7 @@ class _MeaningCard extends ConsumerWidget {
   final _MeaningEditor editor;
   final VoidCallback? onRemove;
   final VoidCallback onOpenKbbi;
-  final ValueChanged<List<ContributeOptionItem>> onPickWordClass;
+  final ValueChanged<List<ReferenceItem>> onPickWordClass;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -284,13 +285,12 @@ class _MeaningCard extends ConsumerWidget {
             const Gap(12),
             ContributeFieldLabel(l10n.contributeWordClassLabel),
             ref
-                .watch(contributeWordClassesProvider)
+                .watch(referenceWordClassesProvider)
                 .when(
                   loading: () => const ContributeSelectFieldSkeleton(),
                   error: (_, _) => ContributeReferenceError(
                     message: l10n.contributeWordClassLoadFailed,
-                    onRetry: () =>
-                        ref.invalidate(contributeWordClassesProvider),
+                    onRetry: () => ref.invalidate(referenceWordClassesProvider),
                   ),
                   data: (items) {
                     final id =
