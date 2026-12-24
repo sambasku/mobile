@@ -87,13 +87,15 @@ class PlacesBrowse extends AsyncNotifier<PlacesBrowseState> {
 
   /// Muat ulang halaman pertama. [keepItems] menahan daftar yang sudah ada
   /// saat pull-to-refresh gagal.
-  Future<void> reload({bool keepItems = false}) async {
-    if (!ref.mounted) return;
+  /// Hasil `false` = gagal memuat ulang.
+  Future<bool> reload({bool keepItems = false}) async {
+    if (!ref.mounted) return true;
     if (!keepItems) state = const AsyncLoading();
     final next = await AsyncValue.guard(_fetchState);
-    if (!ref.mounted) return;
-    if (keepItems && next.hasError) return;
+    if (!ref.mounted) return true;
+    if (keepItems && next.hasError) return false;
     state = next;
+    return !next.hasError;
   }
 
   Future<void> loadMore() async {

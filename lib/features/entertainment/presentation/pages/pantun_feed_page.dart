@@ -16,9 +16,8 @@ import '../../../../shared/providers/thread_audio_player_provider.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
 import '../../../../shared/widgets/cover_hero.dart';
+import '../../../../shared/widgets/hero_refresh_scroll_view.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show ProfileBarClearanceHeader;
 import '../../domain/pantun_models.dart';
 import '../providers/pantun_providers.dart';
 import '../widgets/pantun_card.dart';
@@ -95,16 +94,13 @@ class PantunFeedPage extends HookConsumerWidget {
         ? ref.watch(pantunSearchProvider(query.value))
         : null;
 
-    Future<void> refresh() async {
+    Future<bool> refresh() {
       if (query.value.isNotEmpty) {
         final q = query.value;
         ref.invalidate(pantunSearchProvider(q));
-        try {
-          await ref.read(pantunSearchProvider(q).future);
-        } catch (_) {}
-        return;
+        return refreshSucceeded(ref.read(pantunSearchProvider(q).future));
       }
-      await ref.read(pantunFeedProvider.notifier).refresh();
+      return refreshSucceeded(ref.read(pantunFeedProvider.notifier).refresh());
     }
 
     final content = searching
@@ -160,37 +156,34 @@ class PantunFeedPage extends HookConsumerWidget {
             // Sedikit lebih tinggi: footer "Tulis pantun" di bawah body.
             controller: scroll,
             bottom: 8,
-            child: RefreshIndicator(
+            child: HeroRefreshScrollView(
               onRefresh: refresh,
-              child: CustomScrollView(
-                controller: scroll,
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  ..._pantunCoverSlivers(context, l10n),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                      child: FTextField(
-                        control: FTextFieldControl.managed(
-                          controller: searchController,
-                          onChange: (value) => rawQuery.value = value.text,
-                        ),
-                        hint: l10n.pantunSearchHint,
-                        clearable: (value) => value.text.isNotEmpty,
-                        textInputAction: TextInputAction.search,
-                        prefixBuilder: (context, style, variants) =>
-                            FTextField.prefixIconBuilder(
-                              context,
-                              style,
-                              variants,
-                              const Icon(FLucideIcons.search),
-                            ),
+              controller: scroll,
+              slivers: [
+                ..._pantunCoverSlivers(context, l10n),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    child: FTextField(
+                      control: FTextFieldControl.managed(
+                        controller: searchController,
+                        onChange: (value) => rawQuery.value = value.text,
                       ),
+                      hint: l10n.pantunSearchHint,
+                      clearable: (value) => value.text.isNotEmpty,
+                      textInputAction: TextInputAction.search,
+                      prefixBuilder: (context, style, variants) =>
+                          FTextField.prefixIconBuilder(
+                            context,
+                            style,
+                            variants,
+                            const Icon(FLucideIcons.search),
+                          ),
                     ),
                   ),
-                  ...content,
-                ],
-              ),
+                ),
+                ...content,
+              ],
             ),
           ),
         ),
@@ -200,13 +193,7 @@ class PantunFeedPage extends HookConsumerWidget {
 }
 
 List<Widget> _pantunCoverSlivers(BuildContext context, AppLocalizations l10n) {
-  final barOffset =
-      MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
   return [
-    SliverPersistentHeader(
-      pinned: true,
-      delegate: ProfileBarClearanceHeader(height: barOffset),
-    ),
     SliverToBoxAdapter(
       child: CoverHero(
         asset: 'assets/images/pantun_hero.webp',
@@ -225,6 +212,8 @@ List<Widget> _searchSlivers(
   AsyncValue<List<Pantun>> async,
 ) {
   return async.when(
+    // Refresh gagal: daftar lama tetap tampil.
+    skipError: true,
     loading: () => const [SliverToBoxAdapter(child: _FeedSkeleton())],
     error: (e, _) => [
       SliverFillRemaining(
@@ -292,6 +281,8 @@ List<Widget> _feedSlivers(
   required Future<void> Function(Pantun pantun) onDelete,
 }) {
   return async.when(
+    // Refresh gagal: daftar lama tetap tampil.
+    skipError: true,
     loading: () => const [SliverToBoxAdapter(child: _FeedSkeleton())],
     error: (e, _) => [
       SliverFillRemaining(
