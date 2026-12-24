@@ -67,10 +67,13 @@ void main() {
     expect(find.text('Bubur Pedas'), findsNothing);
   });
 
-  testWidgets('data null (offline) menampilkan error + retry', (tester) async {
+  testWidgets('gagal memuat menampilkan error + retry', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [cuisineProvider.overrideWith((ref) async => null)],
+        retry: (_, _) => null,
+        overrides: [
+          cuisineProvider.overrideWith((ref) async => throw Exception('offline')),
+        ],
         child: MaterialApp(
       localizationsDelegates: appLocalizationDelegates,
       locale: appTestLocale,
@@ -103,4 +106,43 @@ void _typeCheck(PlaceImage img) {
     tags: const [],
     sources: const [],
   );
+
+  testWidgets('refresh gagal: daftar lama tetap tampil + pesan, satu fetch', (
+    tester,
+  ) async {
+    var calls = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          cuisineProvider.overrideWith((ref) async {
+            if (++calls > 1) throw Exception('offline');
+            return _items;
+          }),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationDelegates,
+          locale: appTestLocale,
+          supportedLocales: appTestSupportedLocales,
+          home: FTheme(
+            data: foruiPalettes['zinc']!.light.touch,
+            child: const FToaster(child: CuisineListPage()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 200));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(calls, 2);
+    expect(find.text('Bubur Pedas'), findsOneWidget);
+    expect(
+      find.text('Gagal memperbarui. Coba lagi dalam beberapa saat.'),
+      findsOneWidget,
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+  });
 }

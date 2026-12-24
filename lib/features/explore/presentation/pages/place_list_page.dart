@@ -19,9 +19,8 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/hero_refresh_scroll_view.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show ProfileBarClearanceHeader;
 import '../../domain/entities/place.dart';
 import '../../explore_router.dart';
 import '../place_ui.dart';
@@ -146,10 +145,10 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
     });
   }
 
-  Future<void> _reload({bool keepItems = false}) async {
+  Future<bool> _reload({bool keepItems = false}) async {
     setState(() => _refreshing = true);
     try {
-      await ref
+      return await ref
           .read(placesBrowseProvider(_browseQuery).notifier)
           .reload(keepItems: keepItems);
     } finally {
@@ -197,8 +196,6 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
     AsyncValue<PlacesBrowseState> placesAsync,
   ) {
     final theme = context.theme;
-    final barOffset =
-        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
     return FScaffold(
       childPad: false,
@@ -222,133 +219,124 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
           ),
         ],
         compactActions: true,
-        scrollView: RefreshIndicator(
+        scrollView: HeroRefreshScrollView(
           onRefresh: () => _reload(keepItems: true),
-          child: CustomScrollView(
-            controller: _scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: ProfileBarClearanceHeader(height: barOffset),
+          controller: _scroll,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverToBoxAdapter(
+              child: CoverHero(
+                asset: 'assets/images/place/hero.webp',
+                title: l10n.exploreCategoryWisata,
+                subtitle: l10n.placeListSubtitle,
+                semanticLabel: l10n.placeHeroSemantics,
               ),
-              SliverToBoxAdapter(
-                child: CoverHero(
-                  asset: 'assets/images/place/hero.webp',
-                  title: l10n.exploreCategoryWisata,
-                  subtitle: l10n.placeListSubtitle,
-                  semanticLabel: l10n.placeHeroSemantics,
+            ),
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _PlaceSearchFilterHeader(
+                searchField: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                  child: _SearchField(onChanged: _onSearchChanged),
                 ),
-              ),
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _PlaceSearchFilterHeader(
-                  searchField: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                    child: _SearchField(onChanged: _onSearchChanged),
-                  ),
-                  filterBar: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                    child: _PlaceFilterBar(
-                      selected: _filter,
-                      onSelect: (f) {
-                        setState(() => _filter = f);
-                        if (_scroll.hasClients) _scroll.jumpTo(0);
-                      },
-                    ),
+                filterBar: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                  child: _PlaceFilterBar(
+                    selected: _filter,
+                    onSelect: (f) {
+                      setState(() => _filter = f);
+                      if (_scroll.hasClients) _scroll.jumpTo(0);
+                    },
                   ),
                 ),
               ),
-              ...placesAsync.when(
-                loading: () => [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      child: _SkeletonList(
-                        refreshing: _refreshing,
-                        grid: true,
-                        shrinkWrap: true,
-                      ),
+            ),
+            ...placesAsync.when(
+              loading: () => [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: _SkeletonList(
+                      refreshing: _refreshing,
+                      grid: true,
+                      shrinkWrap: true,
                     ),
                   ),
-                ],
-                error: (_, _) => [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: LoadErrorView(
-                      title: l10n.culinaryLoadFailed,
-                      message: l10n.culinaryConnectionFailed,
-                      onRetry: () => _reload(),
-                    ),
+                ),
+              ],
+              error: (_, _) => [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: LoadErrorView(
+                    title: l10n.culinaryLoadFailed,
+                    message: l10n.culinaryConnectionFailed,
+                    onRetry: () => _reload(),
                   ),
-                ],
-                data: (page) {
-                  if (page.items.isEmpty) {
-                    return [
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text(
-                              l10n.exploreEmptyDestinations,
-                              textAlign: TextAlign.center,
-                              style: theme.typography.body.sm.copyWith(
-                                color: theme.colors.mutedForeground,
-                              ),
+                ),
+              ],
+              data: (page) {
+                if (page.items.isEmpty) {
+                  return [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            l10n.exploreEmptyDestinations,
+                            textAlign: TextAlign.center,
+                            style: theme.typography.body.sm.copyWith(
+                              color: theme.colors.mutedForeground,
                             ),
                           ),
                         ),
                       ),
-                    ];
-                  }
-                  final fillToken = Object.hash(
-                    browseQuery,
-                    page.items.length,
-                    page.hasMore,
-                  );
-                  if (page.hasMore && fillToken != _fillToken) {
-                    _fillToken = fillToken;
-                    _scheduleFillCheck();
-                  }
-                  return [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      sliver: SliverGrid(
-                        gridDelegate: _placeGridDelegate,
-                        delegate: SliverChildBuilderDelegate(
-                          (context, i) => _PlaceGridTile(place: page.items[i]),
-                          childCount: page.items.length,
+                    ),
+                  ];
+                }
+                final fillToken = Object.hash(
+                  browseQuery,
+                  page.items.length,
+                  page.hasMore,
+                );
+                if (page.hasMore && fillToken != _fillToken) {
+                  _fillToken = fillToken;
+                  _scheduleFillCheck();
+                }
+                return [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    sliver: SliverGrid(
+                      gridDelegate: _placeGridDelegate,
+                      delegate: SliverChildBuilderDelegate(
+                        (context, i) => _PlaceGridTile(place: page.items[i]),
+                        childCount: page.items.length,
+                      ),
+                    ),
+                  ),
+                  if (page.isLoadingMore)
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Center(child: FCircularProgress()),
+                      ),
+                    ),
+                  if (page.loadMoreFailed)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: FButton(
+                          onPress: () => ref
+                              .read(placesBrowseProvider(browseQuery).notifier)
+                              .loadMore(),
+                          child: Text(l10n.commonRetry),
                         ),
                       ),
                     ),
-                    if (page.isLoadingMore)
-                      const SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
-                          child: Center(child: FCircularProgress()),
-                        ),
-                      ),
-                    if (page.loadMoreFailed)
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: FButton(
-                            onPress: () => ref
-                                .read(
-                                  placesBrowseProvider(browseQuery).notifier,
-                                )
-                                .loadMore(),
-                            child: Text(l10n.commonRetry),
-                          ),
-                        ),
-                      ),
-                  ];
-                },
-              ),
-            ],
-          ),
+                ];
+              },
+            ),
+          ],
         ),
       ),
     );

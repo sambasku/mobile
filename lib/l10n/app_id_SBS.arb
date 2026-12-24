@@ -3236,6 +3236,10 @@
   "commonRateLimited": "Terlalu banyak permintaan. Coba lagi dalam beberapa saat.",
   "commonSessionExpired": "Sesi berakhir, silakan masuk kembali",
   "commonServerTimeout": "Server lama merespons. Coba lagi dalam beberapa saat.",
+  "commonRefreshFailed": "Gagal memperbarui. Coba lagi dalam beberapa saat.",
+  "@commonRefreshFailed": {
+    "description": "Toast saat tarik-untuk-memuat-ulang gagal"
+  },
   "commonConnectionFailed": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
   "commonRetryAfter": "{message} Coba lagi dalam {seconds} detik.",
   "commonServerError": "Server sedang gangguan. Coba lagi dalam beberapa saat.",

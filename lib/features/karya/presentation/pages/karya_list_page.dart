@@ -11,12 +11,11 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/hero_refresh_scroll_view.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../explore/explore_router.dart';
-import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show ProfileBarClearanceHeader;
 import '../../karya_router.dart';
 import '../../domain/karya.dart';
 import '../karya_providers.dart';
@@ -123,17 +122,15 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
     context.push(KaryaRouter.contributePath(kind: path));
   }
 
-  Future<void> _reload() async {
+  Future<bool> _reload() {
     ref.invalidate(karyaBrowseProvider(_query));
-    await ref.read(karyaBrowseProvider(_query).future);
+    return refreshSucceeded(ref.read(karyaBrowseProvider(_query).future));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final listAsync = ref.watch(karyaBrowseProvider(_query));
-    final barOffset =
-        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
     return ExcludeSemanticsOnExit(
       child: FScaffold(
@@ -168,121 +165,116 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
               onPress: _propose,
             ),
           ],
-          scrollView: RefreshIndicator(
+          scrollView: HeroRefreshScrollView(
             onRefresh: _reload,
-            child: CustomScrollView(
-              controller: _scroll,
-              physics: const AlwaysScrollableScrollPhysics(),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: ProfileBarClearanceHeader(height: barOffset),
+            controller: _scroll,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverToBoxAdapter(
+                child: CoverHero(
+                  asset: _karyaHeroAsset,
+                  title: l10n.karyaTitle,
+                  subtitle: l10n.karyaListSubtitle,
+                  semanticLabel: l10n.karyaHeroSemantics,
                 ),
-                SliverToBoxAdapter(
-                  child: CoverHero(
-                    asset: _karyaHeroAsset,
-                    title: l10n.karyaTitle,
-                    subtitle: l10n.karyaListSubtitle,
-                    semanticLabel: l10n.karyaHeroSemantics,
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                sliver: SliverToBoxAdapter(
+                  child: FTextField(
+                    control: FTextFieldControl.managed(
+                      onChange: (value) => _onSearchChanged(value.text),
+                    ),
+                    hint: l10n.karyaSearchPlaceholder,
+                    textInputAction: TextInputAction.search,
+                    clearable: (value) => value.text.isNotEmpty,
+                    prefixBuilder: (context, style, variants) =>
+                        FTextField.prefixIconBuilder(
+                          context,
+                          style,
+                          variants,
+                          const Icon(FLucideIcons.search),
+                        ),
                   ),
                 ),
-                SliverPadding(
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: FTextField(
-                      control: FTextFieldControl.managed(
-                        onChange: (value) => _onSearchChanged(value.text),
-                      ),
-                      hint: l10n.karyaSearchPlaceholder,
-                      textInputAction: TextInputAction.search,
-                      clearable: (value) => value.text.isNotEmpty,
-                      prefixBuilder: (context, style, variants) =>
-                          FTextField.prefixIconBuilder(
-                            context,
-                            style,
-                            variants,
-                            const Icon(FLucideIcons.search),
-                          ),
-                    ),
+                  child: _KindBar(
+                    selected: _kind,
+                    onSelect: (value) => setState(() => _kind = value),
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                    child: _KindBar(
-                      selected: _kind,
-                      onSelect: (value) => setState(() => _kind = value),
-                    ),
+              ),
+              ...listAsync.when(
+                // Refresh gagal: daftar lama tetap tampil.
+                skipError: true,
+                loading: () => [
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: FCircularProgress()),
                   ),
-                ),
-                ...listAsync.when(
-                  loading: () => [
-                    const SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(child: FCircularProgress()),
-                    ),
-                  ],
-                  error: (_, _) => [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(child: Text(l10n.karyaLoadFailed)),
-                    ),
-                  ],
-                  data: (items) {
-                    if (items.isEmpty) {
-                      return [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: AppStateView(
-                            icon: FLucideIcons.clapperboard,
-                            title: _kind != null || _q.trim().isNotEmpty
-                                ? l10n.karyaEmptyFilter
-                                : l10n.karyaEmpty,
-                            message: _kind != null || _q.trim().isNotEmpty
-                                ? l10n.karyaEmptyFilterHint
-                                : l10n.karyaEmptyHint,
-                            actionLabel: l10n.karyaContribute,
-                            onAction: _propose,
-                          ),
-                        ),
-                      ];
-                    }
+                ],
+                error: (_, _) => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: Text(l10n.karyaLoadFailed)),
+                  ),
+                ],
+                data: (items) {
+                  if (items.isEmpty) {
                     return [
-                      SliverPadding(
-                        padding: EdgeInsets.fromLTRB(
-                          12,
-                          8,
-                          12,
-                          MediaQuery.paddingOf(context).bottom + 16,
-                        ),
-                        sliver: SliverList.separated(
-                          itemCount: items.length,
-                          separatorBuilder: (context, _) =>
-                              const PublicBrowseListDivider(),
-                          itemBuilder: (context, i) {
-                            final item = items[i];
-                            if (_kind == 'music' && item.isMusic) {
-                              return KaryaMusicTrackTile(item: item);
-                            }
-                            if (_kind == 'film' && item.isFilm) {
-                              return KaryaFilmPosterTile(item: item);
-                            }
-                            if (_kind == 'book' && item.isBook) {
-                              return KaryaBookPosterTile(item: item);
-                            }
-                            return _KaryaListTile(
-                              item: item,
-                              showKind: _kind == null,
-                            );
-                          },
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: AppStateView(
+                          icon: FLucideIcons.clapperboard,
+                          title: _kind != null || _q.trim().isNotEmpty
+                              ? l10n.karyaEmptyFilter
+                              : l10n.karyaEmpty,
+                          message: _kind != null || _q.trim().isNotEmpty
+                              ? l10n.karyaEmptyFilterHint
+                              : l10n.karyaEmptyHint,
+                          actionLabel: l10n.karyaContribute,
+                          onAction: _propose,
                         ),
                       ),
                     ];
-                  },
-                ),
-              ],
-            ),
+                  }
+                  return [
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        8,
+                        12,
+                        MediaQuery.paddingOf(context).bottom + 16,
+                      ),
+                      sliver: SliverList.separated(
+                        itemCount: items.length,
+                        separatorBuilder: (context, _) =>
+                            const PublicBrowseListDivider(),
+                        itemBuilder: (context, i) {
+                          final item = items[i];
+                          if (_kind == 'music' && item.isMusic) {
+                            return KaryaMusicTrackTile(item: item);
+                          }
+                          if (_kind == 'film' && item.isFilm) {
+                            return KaryaFilmPosterTile(item: item);
+                          }
+                          if (_kind == 'book' && item.isBook) {
+                            return KaryaBookPosterTile(item: item);
+                          }
+                          return _KaryaListTile(
+                            item: item,
+                            showKind: _kind == null,
+                          );
+                        },
+                      ),
+                    ),
+                  ];
+                },
+              ),
+            ],
           ),
         ),
       ),
