@@ -8,7 +8,7 @@ import '../../../../shared/utils/public_account_name.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../../dictionary/presentation/providers/pronunciation_providers.dart';
-import '../../../dictionary/presentation/utils/ensure_microphone_ready.dart';
+import '../../../../shared/microphone/ensure_microphone_ready.dart';
 import '../../../dictionary/presentation/widgets/add_written_pronunciation_sheet.dart';
 import '../../../dictionary/presentation/widgets/record_pronunciation_sheet.dart';
 import '../../domain/entities/vote_deck_item.dart';

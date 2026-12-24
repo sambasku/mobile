@@ -3,7 +3,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../../../core/i18n/l10n.dart';
 import '../../../core/network/api_error_text.dart';
-import '../presentation/utils/pronunciation_format.dart';
+import '../domain/pronunciation_format.dart';
 
 class WrittenPronunciationFailure {
   const WrittenPronunciationFailure(this.message, {this.errorCode});

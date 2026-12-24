@@ -6,7 +6,7 @@ import 'package:gap/gap.dart';
 
 import '../../core/utils/display_image_url.dart';
 import '../../core/widgets/image_preview.dart';
-import '../../features/comment/domain/entities/comment_image.dart';
+import '../entity_comments/comment_image.dart';
 import '../../l10n/app_localizations.dart';
 import 'cached_network_image_with_fallback.dart';
 import 'word_image_view.dart';

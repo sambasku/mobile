@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../../../../core/models/api_response.dart';
-import '../../../contribution/data/models/upload_credentials_dto.dart';
+import '../../../../shared/upload/upload_credentials_dto.dart';
 import '../models/comment_dto.dart';
 import '../models/create_comment_request_dto.dart';
 import '../models/update_comment_request_dto.dart';

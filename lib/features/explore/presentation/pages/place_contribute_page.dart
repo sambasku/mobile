@@ -23,7 +23,7 @@ import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/place_contribution_api.dart';
-import '../../data/sambas_nominatim.dart';
+import '../../../../shared/data/sambas_nominatim.dart';
 import '../../domain/entities/place.dart';
 import '../../domain/place_hours.dart';
 import '../../domain/sambas_map_config.dart';

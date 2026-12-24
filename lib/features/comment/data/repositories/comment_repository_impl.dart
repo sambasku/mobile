@@ -5,7 +5,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/comment_edit_history.dart';
-import '../../domain/entities/comment_image.dart';
+import '../../../../shared/entity_comments/comment_image.dart';
 import '../../domain/entities/comment_page.dart';
 import '../../domain/entities/word_comment.dart';
 import '../../domain/failures/comment_failure.dart';

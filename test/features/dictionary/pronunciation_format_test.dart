@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sambasku_mobile/features/dictionary/presentation/utils/pronunciation_format.dart';
+import 'package:sambasku_mobile/features/dictionary/domain/pronunciation_format.dart';
 
 void main() {
   group('pronunciationRaw', () {

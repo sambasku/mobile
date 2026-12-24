@@ -1,6 +1,6 @@
 import '../../../vote/domain/entities/vote_target.dart';
 import '../../../jinye/domain/jinye_models.dart';
-import 'comment_image.dart';
+import '../../../../shared/entity_comments/comment_image.dart';
 
 /// Komentar pada lemma (09-api-comment.md). Post-moderation:
 /// published | taken_down | deleted_by_author.

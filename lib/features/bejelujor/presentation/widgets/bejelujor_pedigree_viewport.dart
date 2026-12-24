@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pedigree_view/pedigree_view.dart';
 
-import '../../domain/bejelujor_pedigree_layout.dart';
+import '../pedigree/bejelujor_pedigree_layout_facade.dart';
 
 double bejelujorPedigreeFitScale({
   required BejelujorPedigreeLayout layout,

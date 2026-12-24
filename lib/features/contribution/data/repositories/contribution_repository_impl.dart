@@ -3,7 +3,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/models/api_response.dart';
-import '../../../dictionary/presentation/utils/pronunciation_format.dart';
+import '../../../dictionary/domain/pronunciation_format.dart';
 import '../../domain/entities/submit_word_result.dart';
 import '../../domain/failures/contribution_failure.dart';
 import '../../domain/repositories/contribution_repository.dart';

@@ -5,9 +5,9 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
-import '../../../shared/utils/compress_image_for_upload.dart';
-import '../../../shared/utils/photo_pick_constants.dart';
-import '../../../../l10n/app_localizations.dart';
+import '../utils/compress_image_for_upload.dart';
+import '../utils/photo_pick_constants.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Crop 1:1 di dalam Flutter supaya warna ikut [FTheme] (terang/gelap + palet).
 /// Batal → null. Berkas yang diunggah WebP persegi [kAvatarExportSize]×sama

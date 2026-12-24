@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
-import '../../../../shared/utils/microphone_permission.dart';
-import '../../../../shared/utils/permission_helper.dart';
+import '../utils/microphone_permission.dart';
+import '../utils/permission_helper.dart';
 
 /// Halaman edukasi sebelum dialog izin mikrofon sistem.
 /// Ditampilkan hanya jika izin belum diberikan.

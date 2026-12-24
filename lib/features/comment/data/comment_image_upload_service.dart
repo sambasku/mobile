@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
 
-import '../../contribution/data/datasources/imagekit_uploader.dart';
-import '../../contribution/data/models/upload_credentials_dto.dart';
-import '../domain/entities/comment_image.dart';
+import '../../../shared/upload/imagekit_uploader.dart';
+import '../../../shared/upload/upload_credentials_dto.dart';
+import '../../../shared/entity_comments/comment_image.dart';
 import '../domain/repositories/comment_repository.dart';
 
 /// Token folder `/comments` → upload CDN (ImageKit staging).
