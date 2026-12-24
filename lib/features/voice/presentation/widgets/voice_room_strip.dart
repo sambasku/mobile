@@ -10,7 +10,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/permission_helper.dart';
-import '../../../dictionary/presentation/utils/ensure_microphone_ready.dart';
+import '../../../../shared/microphone/ensure_microphone_ready.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../chat/data/chat_providers.dart';
 import '../../../settings/settings_router.dart';

@@ -9,7 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../contribution/presentation/utils/invalidate_word_detail.dart';
 import '../providers/pronunciation_providers.dart';
-import '../utils/pronunciation_format.dart';
+import '../../domain/pronunciation_format.dart';
 
 /// Sheet paste-first untuk menambah pelafalan tertulis (notation=ipa).
 /// Selesai dengan value raw (tanpa slash) bila tersimpan; null bila batal.

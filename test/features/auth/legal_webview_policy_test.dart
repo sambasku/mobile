@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sambasku_mobile/features/auth/presentation/pages/legal_webview_policy.dart';
+import 'package:sambasku_mobile/shared/utils/legal_webview_policy.dart';
 
 /// WebView legal: JS off + hanya navigasi same-host in-app (#75).
 void main() {

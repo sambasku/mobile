@@ -13,7 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/floating_overlay_icon_button.dart';
 import '../../data/maps_url_resolve.dart';
-import '../../data/sambas_nominatim.dart';
+import '../../../../shared/data/sambas_nominatim.dart';
 import '../../domain/sambas_map_config.dart';
 import '../widgets/sambas_map_view.dart';
 

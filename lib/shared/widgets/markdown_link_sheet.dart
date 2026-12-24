@@ -10,7 +10,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/haptics/app_haptics.dart';
 import '../../core/models/external_link.dart';
-import '../../features/auth/presentation/pages/legal_webview_policy.dart';
+import '../utils/legal_webview_policy.dart';
 import '../../l10n/app_localizations.dart';
 import 'small_button.dart';
 

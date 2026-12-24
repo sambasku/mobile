@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sambasku_mobile/features/dictionary/application/wav_trim.dart';
+import 'package:sambasku_mobile/shared/audio/wav_trim.dart';
 
 Uint8List _pcm16MonoWav({
   required int sampleRate,

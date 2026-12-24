@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import '../../../core/i18n/l10n.dart';
+import '../../core/i18n/l10n.dart';
 
 /// Batas produk Kabupaten Sambas. Hasil di luar ini tidak dipakai.
 ///

@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import '../../explore/data/sambas_nominatim.dart' show cleanNominatimQuery;
+import '../../../shared/data/sambas_nominatim.dart' show cleanNominatimQuery;
 
 /// Bounds Indonesia untuk bias soft Nominatim (left, top, right, bottom).
 /// `bounded=0` → viewbox hanya bias urutan, bukan dinding.

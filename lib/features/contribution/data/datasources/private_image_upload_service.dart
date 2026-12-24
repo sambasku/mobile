@@ -5,7 +5,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../../domain/failures/contribution_failure.dart';
 import '../datasources/image_remote_datasource.dart';
-import '../datasources/imagekit_uploader.dart';
+import '../../../../shared/upload/imagekit_uploader.dart';
 import '../models/create_word_image_dto.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/network/api_error_text.dart';

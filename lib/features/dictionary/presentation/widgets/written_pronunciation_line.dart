@@ -7,7 +7,7 @@ import '../../../../core/theme/app_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/word_detail.dart';
-import '../utils/pronunciation_format.dart';
+import '../../domain/pronunciation_format.dart';
 import 'add_written_pronunciation_sheet.dart';
 
 /// Baris pelafalan tertulis di bawah lemma (Charis SIL, wrapped `/.../`),

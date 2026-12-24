@@ -10,8 +10,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import '../../core/utils/format_number.dart';
-import '../../features/dictionary/application/wav_trim.dart';
-import '../../features/dictionary/presentation/utils/ensure_microphone_ready.dart';
+import '../audio/wav_trim.dart';
+import '../microphone/ensure_microphone_ready.dart';
 import '../../../l10n/app_localizations.dart';
 import '../utils/error_bottom_sheet.dart';
 import '../utils/microphone_permission.dart';

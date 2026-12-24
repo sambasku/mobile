@@ -15,7 +15,7 @@ import '../../../contribution/presentation/widgets/kbbi_definition_sheet.dart';
 import '../../../contribution/presentation/widgets/kbbi_translation_field.dart';
 import '../../../contribution/presentation/widgets/word_class_picker_sheet.dart';
 import '../../../dictionary/domain/entities/word_detail.dart';
-import '../../../dictionary/presentation/utils/ensure_microphone_ready.dart';
+import '../../../../shared/microphone/ensure_microphone_ready.dart';
 import '../../../dictionary/presentation/widgets/record_pronunciation_sheet.dart';
 import '../../data/review_correct_body.dart';
 import '../../domain/entities/review_contribution.dart';

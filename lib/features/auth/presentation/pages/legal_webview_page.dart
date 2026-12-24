@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/models/external_link.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import 'legal_webview_policy.dart';
+import '../../../../shared/utils/legal_webview_policy.dart';
 
 /// WebView dokumen legal publik (Syarat dan Ketentuan).
 /// JS dimatikan + navigasi dibatasi same-host; host lain dibuka

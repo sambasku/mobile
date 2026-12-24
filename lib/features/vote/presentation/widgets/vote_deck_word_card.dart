@@ -6,7 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../../core/gestures/swipe_exempt.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../dictionary/presentation/utils/pronunciation_format.dart';
+import '../../../dictionary/domain/pronunciation_format.dart';
 import '../../domain/entities/vote_deck_item.dart';
 
 /// Isi kartu deck (0101: per makna): lemma + definisi makna yang dinilai +
