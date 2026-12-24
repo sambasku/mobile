@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 // Flavor aplikasi
 enum Flavor { staging, production }
 
@@ -16,9 +18,11 @@ class F {
   /// `flutter run --flavor staging --dart-define=SCREENSHOT_MODE=true`
   static const hideDevChrome = bool.fromEnvironment('SCREENSHOT_MODE');
 
-  /// Label "BETA" di samping wordmark header. Hanya staging: App Store 2.2
-  /// menolak build produksi berlabel beta.
-  static bool get isBeta => isStaging;
+  /// Label "BETA" di samping wordmark header: semua build staging, dan semua
+  /// build iOS termasuk produksi. App Store 2.2 bisa menolak build berlabel
+  /// beta: kembalikan ke `isStaging` sebelum kirim ke App Store.
+  static bool get isBeta =>
+      isStaging || (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
 
   static String get title => isStaging ? 'SambasKu' : 'SambasKu';
 
