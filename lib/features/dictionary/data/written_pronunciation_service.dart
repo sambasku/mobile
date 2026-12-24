@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 import '../presentation/utils/pronunciation_format.dart';
 
 class WrittenPronunciationFailure {
@@ -47,20 +48,11 @@ class WrittenPronunciationService {
       }
       return Either.right(null);
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map<String, dynamic>) {
-        final message = data['message']?.toString();
-        if (message != null && message.isNotEmpty) {
-          return Either.left(
-            WrittenPronunciationFailure(
-              message,
-              errorCode: data['error_code']?.toString(),
-            ),
-          );
-        }
-      }
       return Either.left(
-        WrittenPronunciationFailure(l10n.dictAddPronunciationFailed),
+        WrittenPronunciationFailure(
+          e.errorText(l10n.dictAddPronunciationFailed),
+          errorCode: e.apiCode,
+        ),
       );
     } catch (_) {
       return Either.left(

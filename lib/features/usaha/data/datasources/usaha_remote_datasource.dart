@@ -171,14 +171,10 @@ class UsahaRemoteDatasource {
         data: {'urls': urls},
       );
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map) {
-        throw UsahaException(
-          apiErrorText(data, l10n.usahaSaveFailed),
-          code: data['error_code'] as String?,
-        );
-      }
-      throw UsahaException(l10n.usahaSaveFailed);
+      throw UsahaException(
+        e.errorText(l10n.usahaSaveFailed, withDetails: true),
+        code: e.apiCode,
+      );
     }
   }
 
@@ -206,14 +202,10 @@ class UsahaRemoteDatasource {
       }
       return url;
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map) {
-        throw UsahaException(
-          apiErrorText(data, l10n.usahaUploadImageFailed),
-          code: data['error_code'] as String?,
-        );
-      }
-      throw UsahaException(l10n.usahaUploadImageFailed);
+      throw UsahaException(
+        e.errorText(l10n.usahaUploadImageFailed, withDetails: true),
+        code: e.apiCode,
+      );
     }
   }
 }
@@ -384,14 +376,10 @@ class UsahaContributionApi {
     try {
       return await call();
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map) {
-        throw UsahaException(
-          apiErrorText(data, l10n.usahaSaveFailed),
-          code: data['error_code'] as String?,
-        );
-      }
-      throw UsahaException(l10n.usahaSaveFailed);
+      throw UsahaException(
+        e.errorText(l10n.usahaSaveFailed, withDetails: true),
+        code: e.apiCode,
+      );
     }
   }
 }

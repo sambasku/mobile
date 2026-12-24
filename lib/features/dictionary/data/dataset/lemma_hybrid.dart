@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/network/failover/infra_failure.dart';
 import '../../domain/failures/dictionary_failure.dart';
 import 'lemma_data_source_kind.dart';
@@ -104,13 +105,11 @@ class LemmaHybridGate {
         sticky.activate();
         return fromLocal();
       }
-      final code = e.response?.data is Map
-          ? (e.response!.data as Map)['error_code']?.toString()
-          : null;
+      final code = e.apiCode;
       if (_isBusinessFailureCode(code)) {
         return Either.left(
           DictionaryFailure(
-            e.message ?? localUnavailableMessage,
+            e.errorText(localUnavailableMessage),
             errorCode: code,
           ),
         );

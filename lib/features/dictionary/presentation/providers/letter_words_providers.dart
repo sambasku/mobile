@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/word_summary.dart';
 import '../../domain/providers/dictionary_domain_providers.dart';
 import '../../domain/usecases/list_words_use_case.dart';
@@ -77,9 +78,12 @@ class LetterWordsNotifier extends _$LetterWordsNotifier {
           hasMore: page.hasMore,
         ),
       );
-    } catch (e) {
+    } catch (e, stack) {
       if (ref.mounted && reqId == _loadReqId) {
-        state = state.copyWith(isLoading: false, errorMessage: e.toString());
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: unexpectedErrorText(e, stack),
+        );
       }
     } finally {
       if (reqId == _loadReqId) {
@@ -131,11 +135,11 @@ class LetterWordsNotifier extends _$LetterWordsNotifier {
           );
         },
       );
-    } catch (e) {
+    } catch (e, stack) {
       if (ref.mounted && reqId == _loadMoreReqId) {
         state = state.copyWith(
           isLoadingMore: false,
-          errorMessage: e.toString(),
+          errorMessage: unexpectedErrorText(e, stack),
         );
       }
     } finally {

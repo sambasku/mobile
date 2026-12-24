@@ -222,14 +222,10 @@ class EventContributionApi {
     try {
       return await call();
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map) {
-        throw EventContributionException(
-          apiErrorText(data, l10n.eventSaveFailed),
-          code: data['error_code'] as String?,
-        );
-      }
-      throw EventContributionException(l10n.eventSaveFailed);
+      throw EventContributionException(
+        e.errorText(l10n.eventSaveFailed, withDetails: true),
+        code: e.apiCode,
+      );
     }
   }
 }

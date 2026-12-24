@@ -1,12 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/search_miss.dart';
 import '../../domain/failures/search_miss_failure.dart';
 import '../../domain/repositories/search_miss_repository.dart';
 import '../datasources/search_miss_remote_datasource.dart';
 import '../models/search_miss_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class SearchMissRepositoryImpl implements SearchMissRepository {
   SearchMissRepositoryImpl(this._remoteDatasource);
@@ -50,8 +52,8 @@ class SearchMissRepositoryImpl implements SearchMissRepository {
           fallback: 'Gagal memuat. Coba lagi dalam beberapa saat.',
         ),
       );
-    } catch (error) {
-      return Either.left(SearchMissFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(SearchMissFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -63,32 +65,6 @@ class SearchMissRepositoryImpl implements SearchMissRepository {
     lastSearchedAt: dto.lastSearchedAt,
   );
 
-  SearchMissFailure _mapDio(DioException error, {required String fallback}) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final code = data['error_code'] as String?;
-      final message = data['message'];
-      if (message is String && message.isNotEmpty) {
-        return SearchMissFailure(message, errorCode: code);
-      }
-    }
-    switch (error.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        return const SearchMissFailure(
-          'Server lama merespons. Coba lagi dalam beberapa saat.',
-        );
-      case DioExceptionType.connectionError:
-        return const SearchMissFailure(
-          'Gagal terhubung ke server. Coba lagi dalam beberapa saat.',
-        );
-      case DioExceptionType.badCertificate:
-      case DioExceptionType.badResponse:
-      case DioExceptionType.cancel:
-      case DioExceptionType.unknown:
-      default:
-        return SearchMissFailure(fallback);
-    }
-  }
+  SearchMissFailure _mapDio(DioException error, {required String fallback}) =>
+      SearchMissFailure(error.errorText(fallback), errorCode: error.apiCode);
 }

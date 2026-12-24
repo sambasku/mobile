@@ -7,10 +7,12 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_markdown/sambasku_markdown.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -274,7 +276,11 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
                 error: (_, _) => [
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _ErrorBody(onRetry: () => _reload()),
+                    child: LoadErrorView(
+                      title: l10n.culinaryLoadFailed,
+                      message: l10n.culinaryConnectionFailed,
+                      onRetry: () => _reload(),
+                    ),
                   ),
                 ],
                 data: (page) {
@@ -372,7 +378,11 @@ class _PlaceListPageState extends ConsumerState<PlaceListPage> {
             ),
           ],
         ),
-        error: (_, _) => _ErrorBody(onRetry: () => _reload()),
+        error: (_, _) => LoadErrorView(
+          title: l10n.culinaryLoadFailed,
+          message: l10n.culinaryConnectionFailed,
+          onRetry: () => _reload(),
+        ),
         data: (page) {
           if (page.items.isEmpty && _query.trim().isEmpty) {
             return _EmptyWithSearch(
@@ -551,7 +561,13 @@ class _EmptyWithSearch extends StatelessWidget {
       children: [
         search,
         const Gap(8),
-        const Expanded(child: _EmptyBody()),
+        Expanded(
+          child: AppStateView(
+            icon: FLucideIcons.compass,
+            title: AppLocalizations.of(context).placeEmptyTitle,
+            message: AppLocalizations.of(context).placeEmptyBody,
+          ),
+        ),
       ],
     );
   }
@@ -763,33 +779,6 @@ class _PlaceCard extends StatelessWidget {
   }
 }
 
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({required this.onRetry});
-
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FAlert(
-              title: Text(l10n.culinaryLoadFailed),
-              subtitle: Text(l10n.culinaryConnectionFailed),
-            ),
-            const Gap(16),
-            FButton(onPress: onRetry, child: Text(l10n.commonRetry)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Skeleton kartu Place saat loading - bentuknya mirip konten asli supaya
 /// transisi loading → konten/gagal tidak "loncat".
 class _SkeletonList extends StatelessWidget {
@@ -877,42 +866,6 @@ class _SkeletonList extends StatelessWidget {
                 ),
               ),
             ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(FLucideIcons.compass, size: 48, color: theme.colors.primary),
-            const Gap(16),
-            Text(
-              l10n.placeEmptyTitle,
-              style: theme.typography.body.lg.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const Gap(8),
-            Text(
-              l10n.placeEmptyBody,
-              textAlign: TextAlign.center,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

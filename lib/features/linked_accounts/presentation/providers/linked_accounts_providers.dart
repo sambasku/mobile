@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../auth/data/providers/auth_data_providers.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../auth/domain/ports/github_sign_in_port.dart';
@@ -67,10 +68,12 @@ class LinkedAccountsNotifier extends _$LinkedAccountsNotifier {
           clearError: true,
         ),
       );
-    } catch (error) {
+    } catch (error, stack) {
       state = state.copyWith(
         isBusy: false,
-        errorMessage: error.toString().replaceFirst('Bad state: ', ''),
+        errorMessage: error is StateError
+            ? error.message
+            : unexpectedErrorText(error, stack),
       );
     }
   }
@@ -129,10 +132,12 @@ class LinkedAccountsNotifier extends _$LinkedAccountsNotifier {
           clearError: true,
         ),
       );
-    } catch (error) {
+    } catch (error, stack) {
       state = state.copyWith(
         isBusy: false,
-        errorMessage: error.toString().replaceFirst('Bad state: ', ''),
+        errorMessage: error is StateError
+            ? error.message
+            : unexpectedErrorText(error, stack),
       );
     }
   }

@@ -3,8 +3,10 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/my_vote_item.dart';
@@ -31,45 +33,16 @@ class MyVotesPage extends ConsumerWidget {
       ),
       child: auth.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (_, _) => const _GuestState(),
-        data: (status) =>
-            status.isAuth ? const _VotesList() : const _GuestState(),
-      ),
-    );
-  }
-}
-
-class _GuestState extends StatelessWidget {
-  const _GuestState();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.arrowBigUp,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              AppLocalizations.of(context).myVotesLoginRequired,
-              style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push('/login'),
-              child: Text(AppLocalizations.of(context).commonLoginRequiredShort),
-            ),
-          ],
+        error: (_, _) => LoginRequiredView(
+          icon: FLucideIcons.arrowBigUp,
+          title: AppLocalizations.of(context).myVotesLoginRequired,
         ),
+        data: (status) => status.isAuth
+            ? const _VotesList()
+            : LoginRequiredView(
+                icon: FLucideIcons.arrowBigUp,
+                title: AppLocalizations.of(context).myVotesLoginRequired,
+              ),
       ),
     );
   }
@@ -104,8 +77,8 @@ class _VotesList extends ConsumerWidget {
               const Gap(10),
               Text(
                 error is MyVoteFailure
-              ? error.message
-              : AppLocalizations.of(context).myVotesLoadFailed,
+                    ? error.message
+                    : AppLocalizations.of(context).myVotesLoadFailed,
                 style: theme.typography.body.sm.copyWith(
                   color: theme.colors.mutedForeground,
                 ),
@@ -140,8 +113,8 @@ class _VotesList extends ConsumerWidget {
               SizedBox(
                 height: constraints.maxHeight,
                 child: Center(
-                child: Text(AppLocalizations.of(context).myVotesEmpty),
-              ),
+                  child: Text(AppLocalizations.of(context).myVotesEmpty),
+                ),
               ),
             ],
           ),

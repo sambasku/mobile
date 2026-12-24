@@ -1,11 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/my_vote_item.dart';
 import '../../domain/entities/my_vote_page.dart';
 import '../../domain/failures/my_vote_failure.dart';
 import '../../domain/repositories/my_vote_repository.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 MyVoteItem parseMyVoteItem(Map<String, dynamic> map) {
   final rawWord = map['word'];
@@ -95,19 +97,13 @@ class MyVoteRepositoryImpl implements MyVoteRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(MyVoteFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(MyVoteFailure(unexpectedErrorText(error, stack)));
     }
   }
 
-  MyVoteFailure _mapDio(DioException error) {
-    final data = error.response?.data;
-    if (data is Map) {
-      return MyVoteFailure(
-        data['message']?.toString() ?? l10n.myVotesLoadFailed,
-        errorCode: data['error_code']?.toString(),
-      );
-    }
-    return MyVoteFailure(l10n.myVotesLoadFailed);
-  }
+  MyVoteFailure _mapDio(DioException error) => MyVoteFailure(
+    error.errorText(l10n.myVotesLoadFailed),
+    errorCode: error.apiCode,
+  );
 }

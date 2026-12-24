@@ -11,6 +11,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/utils/https_url.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -81,9 +82,9 @@ class CreateDiscussionPage extends HookConsumerWidget {
       if (text.isEmpty) {
         if (!context.mounted) return;
         showFToast(
-        context: context,
-        title: Text(AppLocalizations.of(context).discussionClipboardEmpty),
-      );
+          context: context,
+          title: Text(AppLocalizations.of(context).discussionClipboardEmpty),
+        );
         return;
       }
       final next = body.text.isEmpty ? text : '${body.text.trim()}\n$text';
@@ -504,27 +505,5 @@ class CreateDiscussionPage extends HookConsumerWidget {
   }
 }
 
-String _mapDio(DioException error, AppLocalizations l10n) {
-  final data = error.response?.data;
-  if (data is Map &&
-      data['message'] is String &&
-      (data['message'] as String).isNotEmpty) {
-    final message = data['message'] as String;
-    if (error.response?.statusCode == 429) {
-      final retry = error.response?.headers.value('retry-after');
-      if (retry != null && retry.isNotEmpty) {
-        return l10n.discussionRetryAfter(message, retry);
-      }
-    }
-    return message;
-  }
-  return switch (error.type) {
-    DioExceptionType.connectionTimeout ||
-    DioExceptionType.sendTimeout ||
-    DioExceptionType.receiveTimeout =>
-      l10n.discussionServerOutdated,
-    DioExceptionType.connectionError =>
-      l10n.discussionConnectionFailed,
-    _ => l10n.discussionGenericError,
-  };
-}
+String _mapDio(DioException error, AppLocalizations l10n) =>
+    error.errorText(l10n.discussionGenericError, withRetryAfter: true);

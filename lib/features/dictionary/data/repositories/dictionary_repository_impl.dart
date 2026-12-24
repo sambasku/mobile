@@ -4,6 +4,7 @@ import 'package:fpdart/fpdart.dart';
 import '../../../../core/cache/cache_entry.dart';
 import '../../../../core/cache/cache_key.dart';
 import '../../../../core/cache/cached_json_client.dart';
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/models/api_response.dart';
 import '../../../../core/models/image_attribution.dart';
 import '../../../../shared/models/content_related_link.dart';
@@ -25,6 +26,7 @@ import '../models/word_audio_dto.dart';
 import '../models/word_detail_dto.dart';
 import '../models/word_summary_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class DictionaryRepositoryImpl implements DictionaryRepository {
   DictionaryRepositoryImpl(
@@ -170,8 +172,8 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           fallback: 'Pencarian gagal. Coba lagi dalam beberapa saat.',
         ),
       );
-    } catch (error) {
-      return Either.left(DictionaryFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(DictionaryFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -287,8 +289,8 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           fallback: 'Daftar kata gagal dimuat. Coba lagi dalam beberapa saat.',
         ),
       );
-    } catch (error) {
-      return Either.left(DictionaryFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(DictionaryFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -415,8 +417,8 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           fallback: 'Feed gagal dimuat. Coba lagi dalam beberapa saat.',
         ),
       );
-    } catch (error) {
-      return Either.left(DictionaryFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(DictionaryFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -544,8 +546,8 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           notFoundMessage: 'Kata tidak ditemukan',
         ),
       );
-    } catch (error) {
-      return Either.left(DictionaryFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(DictionaryFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -673,8 +675,8 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
           notFoundMessage: 'Kata tidak ditemukan',
         ),
       );
-    } catch (error) {
-      return Either.left(DictionaryFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(DictionaryFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -722,8 +724,8 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     } on DioException catch (e) {
       return Either.left(
         DictionaryFailure(
-          e.message ?? l10n.dictCategoryLoadFailed,
-          errorCode: e.response?.data?['error_code'] as String?,
+          e.errorText(l10n.dictCategoryLoadFailed),
+          errorCode: e.apiCode,
         ),
       );
     }
@@ -816,8 +818,8 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
       return Either.left(
         _mapDio(error, fallback: 'Gagal memuat kata hari ini'),
       );
-    } catch (error) {
-      return Either.left(DictionaryFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(DictionaryFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -1041,23 +1043,17 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     required String fallback,
     String? notFoundMessage,
   }) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final code = data['error_code'] as String?;
-      final message = data['message'];
-      if (error.response?.statusCode == 404) {
-        return DictionaryFailure(
-          message is String && message.isNotEmpty
-              ? message
-              : (notFoundMessage ?? 'Tidak ditemukan'),
-          errorCode: code ?? 'WORD_NOT_FOUND',
-        );
-      }
-      if (message is String && message.isNotEmpty) {
-        return DictionaryFailure(message, errorCode: code);
-      }
+    // 404 tanpa envelope berasal dari host/CDN, bukan "kata tidak ada".
+    if (error.response?.statusCode == 404 && error.response?.data is Map) {
+      return DictionaryFailure(
+        error.apiMessage ?? notFoundMessage ?? 'Tidak ditemukan',
+        errorCode: error.apiCode ?? 'WORD_NOT_FOUND',
+      );
     }
-    return DictionaryFailure(fallback);
+    return DictionaryFailure(
+      error.errorText(fallback),
+      errorCode: error.apiCode,
+    );
   }
 
   @override

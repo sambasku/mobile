@@ -13,6 +13,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/haptics/game_sfx.dart';
 import '../../../../core/widgets/game_header.dart';
@@ -650,9 +651,7 @@ class TujumanPage extends HookConsumerWidget {
       await showAppErrorSheet(context, message: l10n.jinyeStorageUnavailable);
     } on DioException catch (e) {
       if (!context.mounted) return;
-      final code = e.response?.data is Map
-          ? (e.response!.data as Map)['error_code']
-          : null;
+      final code = e.apiCode;
       await showAppErrorSheet(
         context,
         message: code == 'RATE_LIMITED'

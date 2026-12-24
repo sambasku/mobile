@@ -11,7 +11,9 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/models/speaker_status.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/services/analytics_service.dart';
@@ -252,7 +254,7 @@ class PublicProfilePage extends HookConsumerWidget {
             ? _ErrorState(
                 failure: async.error is UserProfileFailure
                     ? async.error! as UserProfileFailure
-                    : UserProfileFailure(async.error.toString()),
+                    : UserProfileFailure(safeErrorText(async.error!)),
                 onRetry: () {
                   ref.invalidate(publicProfileProvider(handle));
                   invalidateJinyeProfileSurfaces(ref, handle);
@@ -553,48 +555,17 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        // Gutter horizontal manual (childPad false di FScaffold).
-        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              failure.isNotFound
-                  ? FLucideIcons.searchX
-                  : FLucideIcons.circleAlert,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              failure.isNotFound
-                  ? AppLocalizations.of(context).profileUserNotFound
-                  : AppLocalizations.of(context).profileLoadFailed,
-              style: theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(6),
-            Text(
-              failure.message,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: onRetry,
-              child: Text(AppLocalizations.of(context).commonRetry),
-            ),
-          ],
-        ),
-      ),
+    final l10n = AppLocalizations.of(context);
+    return AppStateView(
+      icon: failure.isNotFound
+          ? FLucideIcons.searchX
+          : FLucideIcons.circleAlert,
+      title: failure.isNotFound
+          ? l10n.profileUserNotFound
+          : l10n.profileLoadFailed,
+      message: failure.message,
+      actionLabel: l10n.commonRetry,
+      onAction: onRetry,
     );
   }
 }

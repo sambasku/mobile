@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../core/error/unexpected_error.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 import '../../jinye/domain/jinye_models.dart';
 import '../domain/chat_models.dart';
 
@@ -30,8 +32,12 @@ class ChatRepository {
       );
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatLoadFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatLoadFailed),
+        ),
+      );
     }
   }
 
@@ -65,8 +71,12 @@ class ChatRepository {
       return Either.right(_parsePage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatLoadFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatLoadFailed),
+        ),
+      );
     }
   }
 
@@ -87,8 +97,12 @@ class ChatRepository {
       return Either.right(_parseSearchPage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatLoadFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatLoadFailed),
+        ),
+      );
     }
   }
 
@@ -109,8 +123,12 @@ class ChatRepository {
       return Either.right(_parseMessage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatSendFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatSendFailed),
+        ),
+      );
     }
   }
 
@@ -131,8 +149,12 @@ class ChatRepository {
       return Either.right(_parseMessage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatSendFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatSendFailed),
+        ),
+      );
     }
   }
 
@@ -175,8 +197,12 @@ class ChatRepository {
       return Either.right(_parseMessage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatVoiceSendFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatVoiceSendFailed),
+        ),
+      );
     }
   }
 
@@ -192,8 +218,12 @@ class ChatRepository {
       return Either.right(_parseMessage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatEditFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatEditFailed),
+        ),
+      );
     }
   }
 
@@ -212,8 +242,12 @@ class ChatRepository {
       ]);
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatEditHistoryFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatEditHistoryFailed),
+        ),
+      );
     }
   }
 
@@ -225,8 +259,12 @@ class ChatRepository {
       return Either.right(_parseMessage(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatDeleteFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatDeleteFailed),
+        ),
+      );
     }
   }
 
@@ -243,8 +281,12 @@ class ChatRepository {
       return Either.right(_parseReactionSummary(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatReactionFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatReactionFailed),
+        ),
+      );
     }
   }
 
@@ -258,8 +300,12 @@ class ChatRepository {
       return Either.right(_parseReactionSummary(res.data));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatReactionFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatReactionFailed),
+        ),
+      );
     }
   }
 
@@ -283,8 +329,12 @@ class ChatRepository {
       );
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatLoadFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatLoadFailed),
+        ),
+      );
     }
   }
 
@@ -307,8 +357,12 @@ class ChatRepository {
       ));
     } on DioException catch (e) {
       return Either.left(_mapDio(e, l10n.chatSendFailed));
-    } catch (e) {
-      return Either.left(ChatFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(
+        ChatFailure(
+          unexpectedErrorText(e, stack, fallback: l10n.chatSendFailed),
+        ),
+      );
     }
   }
 
@@ -364,24 +418,8 @@ class ChatRepository {
     return ChatMessage.fromJson(Map<String, dynamic>.from(data));
   }
 
-  ChatFailure _mapDio(DioException error, String fallback) {
-    final data = error.response?.data;
-    if (data is Map) {
-      var message = data['message']?.toString() ?? fallback;
-      if (error.response?.statusCode == 429) {
-        final retry = error.response?.headers.value('retry-after');
-        if (retry != null && retry.isNotEmpty) {
-          message = '$message ($retry)';
-        }
-      }
-      return ChatFailure(message, errorCode: data['error_code']?.toString());
-    }
-    return ChatFailure(switch (error.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout => l10n.chatServerTimeout,
-      DioExceptionType.connectionError => l10n.chatConnectionFailed,
-      _ => fallback,
-    });
-  }
+  ChatFailure _mapDio(DioException error, String fallback) => ChatFailure(
+    error.errorText(fallback, withRetryAfter: true),
+    errorCode: error.apiCode,
+  );
 }

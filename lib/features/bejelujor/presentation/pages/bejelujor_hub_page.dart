@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/services/analytics_service.dart';
 
 import 'package:skeletonizer/skeletonizer.dart';
@@ -224,7 +225,7 @@ class BejelujorHubPage extends HookConsumerWidget {
             error: (e, _) => scrollBody(
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(child: Text(e.toString())),
+                child: Center(child: Text(safeErrorText(e))),
               ),
             ),
             data: (trees) => scrollBody(
@@ -397,14 +398,11 @@ class BejelujorHubPage extends HookConsumerWidget {
       if (context.mounted) {
         showFToast(context: context, title: Text(l10n.bejelujorDeleteTreeDone));
       }
-    } catch (e) {
+    } catch (e, stack) {
+      final message = e is BejelujorSyncException && e.code == 'NETWORK'
+          ? l10n.bejelujorGoOnlineErrorNetwork
+          : unexpectedErrorText(e, stack);
       if (context.mounted) {
-        final message = e is BejelujorSyncException
-            ? switch (e.code) {
-                'NETWORK' => l10n.bejelujorGoOnlineErrorNetwork,
-                _ => e.toString(),
-              }
-            : e.toString();
         showAppErrorSheet(context, message: message);
       }
     }

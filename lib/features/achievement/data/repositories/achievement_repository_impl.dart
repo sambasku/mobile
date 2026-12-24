@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/models/api_response.dart';
 import '../../domain/entities/achievement.dart';
 import '../../domain/failures/achievement_failure.dart';
@@ -8,6 +9,7 @@ import '../../domain/repositories/achievement_repository.dart';
 import '../datasources/achievement_remote_datasource.dart';
 import '../models/achievement_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class AchievementRepositoryImpl implements AchievementRepository {
   AchievementRepositoryImpl(this._remote);
@@ -60,8 +62,8 @@ class AchievementRepositoryImpl implements AchievementRepository {
       return Either.right(response.data!.activeBorderId);
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(AchievementFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AchievementFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -91,8 +93,8 @@ class AchievementRepositoryImpl implements AchievementRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(AchievementFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AchievementFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -127,26 +129,8 @@ class AchievementRepositoryImpl implements AchievementRepository {
     repeatCount: dto.repeatCount,
   );
 
-  AchievementFailure _mapDio(DioException error) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final message = data['message'];
-      final code = data['error_code'];
-      if (message is String && message.isNotEmpty) {
-        return AchievementFailure(
-          message,
-          errorCode: code is String ? code : null,
-        );
-      }
-    }
-    return AchievementFailure(switch (error.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout =>
-        'Server lama merespons. Coba lagi dalam beberapa saat.',
-      DioExceptionType.connectionError =>
-        'Gagal terhubung ke server. Coba lagi dalam beberapa saat.',
-      _ => 'Terjadi kesalahan, coba lagi',
-    });
-  }
+  AchievementFailure _mapDio(DioException error) => AchievementFailure(
+    error.errorText(l10n.commonGenericError),
+    errorCode: error.apiCode,
+  );
 }

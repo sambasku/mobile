@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../core/error/unexpected_error.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 
 class VoiceToken {
   const VoiceToken({
@@ -203,8 +205,8 @@ class VoiceRepository {
         );
       }
       return Either.left(VoiceFailure(l10n.voiceJoinFailed, errorCode: code));
-    } catch (e) {
-      return Either.left(VoiceFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(VoiceFailure(unexpectedErrorText(e, stack)));
     }
   }
 
@@ -231,8 +233,7 @@ class VoiceRepository {
       final code = data is Map
           ? (data['error_code'] ?? data['error'])?.toString()
           : null;
-      final msg = data is Map ? data['message'] : null;
-      final fromServer = msg is String && msg.isNotEmpty ? msg : null;
+      final fromServer = e.apiMessage;
       final status = e.response?.statusCode;
 
       if (code == 'CANNOT_MODERATE_SELF') {
@@ -289,8 +290,8 @@ class VoiceRepository {
           errorCode: code,
         ),
       );
-    } catch (e) {
-      return Either.left(VoiceFailure(e.toString()));
+    } catch (e, stack) {
+      return Either.left(VoiceFailure(unexpectedErrorText(e, stack)));
     }
   }
 }

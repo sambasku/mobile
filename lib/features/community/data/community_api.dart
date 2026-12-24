@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 import '../domain/community_org.dart';
 
 class CommunityException implements Exception {
@@ -69,17 +70,10 @@ class CommunityApi {
       return CommunityOrgDto.fromJson(_dataMap(res.data)).toDomain();
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) return null;
-      final data = e.response?.data;
-      if (data is Map) {
-        final message = data['message'];
-        throw CommunityException(
-          message is String && message.isNotEmpty
-              ? message
-              : l10n.communitySaveFailed,
-          code: data['error_code'] as String?,
-        );
-      }
-      throw CommunityException(l10n.communitySaveFailed);
+      throw CommunityException(
+        e.errorText(l10n.communitySaveFailed),
+        code: e.apiCode,
+      );
     }
   }
 
@@ -159,17 +153,10 @@ class CommunityApi {
     try {
       return await call();
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map) {
-        final message = data['message'];
-        throw CommunityException(
-          message is String && message.isNotEmpty
-              ? message
-              : l10n.communitySaveFailed,
-          code: data['error_code'] as String?,
-        );
-      }
-      throw CommunityException(l10n.communitySaveFailed);
+      throw CommunityException(
+        e.errorText(l10n.communitySaveFailed),
+        code: e.apiCode,
+      );
     }
   }
 }

@@ -5,11 +5,13 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
@@ -301,7 +303,11 @@ class _EventListPageState extends ConsumerState<EventListPage> {
                   error: (_, _) => [
                     SliverFillRemaining(
                       hasScrollBody: false,
-                      child: _ErrorBody(onRetry: _reload),
+                      child: LoadErrorView(
+                        title: l10n.eventDetailLoadFailed,
+                        message: l10n.eventListLoadFailedSub,
+                        onRetry: _reload,
+                      ),
                     ),
                   ],
                   data: (page) {
@@ -309,7 +315,18 @@ class _EventListPageState extends ConsumerState<EventListPage> {
                       return [
                         SliverFillRemaining(
                           hasScrollBody: false,
-                          child: _EmptyBody(hasQuery: _query.trim().isNotEmpty),
+                          child: AppStateView(
+                            icon: FLucideIcons.calendarDays,
+                            title: _query.trim().isNotEmpty
+                                ? l10n.eventListEmptyQuery
+                                : l10n.eventListEmptyNoQuery,
+                            message: _query.trim().isNotEmpty
+                                ? l10n.eventListEmptyTryOther
+                                : l10n.eventListEmptyProposePrompt,
+                            actionLabel: l10n.eventListProposeAction,
+                            onAction: () =>
+                                context.push(EventRouter.contribute.path),
+                          ),
                         ),
                       ];
                     }
@@ -678,79 +695,6 @@ class _SkeletonGrid extends StatelessWidget {
             Bone(width: 72, height: 12),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.hasQuery});
-
-  final bool hasQuery;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.calendarDays,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            hasQuery ? l10n.eventListEmptyQuery : l10n.eventListEmptyNoQuery,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            hasQuery
-                ? l10n.eventListEmptyTryOther
-                : l10n.eventListEmptyProposePrompt,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(16),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: () => context.push(EventRouter.contribute.path),
-            child: Text(l10n.eventListProposeAction),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          FAlert(
-            title: Text(l10n.eventDetailLoadFailed),
-            subtitle: Text(l10n.eventListLoadFailedSub),
-          ),
-          const Gap(16),
-          FButton(onPress: onRetry, child: Text(l10n.commonRetry)),
-        ],
       ),
     );
   }

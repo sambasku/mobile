@@ -8,7 +8,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
@@ -18,6 +20,7 @@ import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../contribution/presentation/utils/open_verifier_contribute.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../domain/entities/vote_deck_item.dart';
+import '../../domain/failures/vote_failure.dart';
 import '../../periksa_kata_router.dart';
 import '../providers/periksa_kata_providers.dart';
 import '../widgets/meaning_vote_row.dart';
@@ -91,7 +94,10 @@ class _PeriksaKataPageState extends ConsumerState<PeriksaKataPage> {
           ..._periksaKataCoverSlivers(context, l10n),
           SliverFillRemaining(
             hasScrollBody: false,
-            child: _LoginGate(l10n: l10n),
+            child: LoginRequiredView(
+              icon: FLucideIcons.clipboardCheck,
+              title: l10n.periksaKataLoginPrompt,
+            ),
           ),
         ],
       );
@@ -146,45 +152,6 @@ class _PeriksaKataPageState extends ConsumerState<PeriksaKataPage> {
                   onRefresh: _refresh,
                 )
               : loginScroll(),
-        ),
-      ),
-    );
-  }
-}
-
-class _LoginGate extends StatelessWidget {
-  const _LoginGate({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.clipboardCheck,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(12),
-            Text(
-              l10n.periksaKataLoginPrompt,
-              textAlign: TextAlign.center,
-              style: theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Gap(16),
-            FButton(
-              onPress: () => context.push('/login'),
-              child: Text(l10n.voteDeckLoginCta),
-            ),
-          ],
         ),
       ),
     );
@@ -276,7 +243,7 @@ class _FeedBody extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        err.toString(),
+                        err is VoteFailure ? err.message : safeErrorText(err),
                         textAlign: TextAlign.center,
                         style: theme.typography.body.sm.copyWith(
                           color: theme.colors.mutedForeground,

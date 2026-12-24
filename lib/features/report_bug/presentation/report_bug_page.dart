@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../core/network/api_error_text.dart';
 import '../../../shared/widgets/attachment_images_field.dart';
 import '../../../shared/widgets/cover_hero.dart';
 import '../../user_profile/presentation/widgets/profile_activity_section.dart'
@@ -390,25 +391,5 @@ class ReportBugPage extends HookConsumerWidget {
   }
 }
 
-String _mapDio(DioException error, AppLocalizations l10n) {
-  final data = error.response?.data;
-  if (data is Map &&
-      data['message'] is String &&
-      (data['message'] as String).isNotEmpty) {
-    final message = data['message'] as String;
-    if (error.response?.statusCode == 429) {
-      final retry = error.response?.headers.value('retry-after');
-      if (retry != null && retry.isNotEmpty) {
-        return l10n.reportBugRateLimited(message, retry);
-      }
-    }
-    return message;
-  }
-  return switch (error.type) {
-    DioExceptionType.connectionTimeout ||
-    DioExceptionType.sendTimeout ||
-    DioExceptionType.receiveTimeout => l10n.reportBugTimeout,
-    DioExceptionType.connectionError => l10n.reportBugConnectionError,
-    _ => l10n.reportBugGenericError,
-  };
-}
+String _mapDio(DioException error, AppLocalizations l10n) =>
+    error.errorText(l10n.reportBugGenericError, withRetryAfter: true);

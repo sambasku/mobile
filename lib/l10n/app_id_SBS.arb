@@ -1245,9 +1245,6 @@
   "reportBugSendWithoutImages": "Kirim tanpa gambar",
   "reportBugCancel": "Batal",
   "reportBugGenericError": "Terjadi kesalahan, coba lagi",
-  "reportBugTimeout": "Server lama merespons. Coba lagi dalam beberapa saat.",
-  "reportBugConnectionError": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
-  "reportBugRateLimited": "{message} Coba lagi dalam {seconds} detik.",
   "reportEntryTitle": "Laporkan entri",
   "reportPhotoTitle": "Laporkan foto",
   "reportMeaningTitle": "Laporkan makna",
@@ -1653,11 +1650,11 @@
   "suggestReferenceLabel": "kata rujukan",
   "suggestAddRelation": "Tambah {category}",
   "suggestRelationPickHint": "Cari kata di kamus atau tulis yang baru",
-  "lemmaSearchSheetTitle": "Pilih lemma",
+  "lemmaSearchSheetTitle": "Pilih kata",
   "lemmaSearchSheetIntro": "Ketik minimal 2 huruf, lalu pilih dari daftar.",
-  "lemmaSearchSheetHint": "Cari lemma…",
-  "lemmaSearchSheetPrompt": "Mulai ketik untuk mencari lemma di kamus",
-  "lemmaSearchSheetEmpty": "Tidak ada lemma yang cocok. Coba ejaan lain, atau pakai lemma baru di bawah.",
+  "lemmaSearchSheetHint": "Cari kata…",
+  "lemmaSearchSheetPrompt": "Mulai ketik untuk mencari kata di kamus",
+  "lemmaSearchSheetEmpty": "Kata ini belum ada di kamus. Coba ejaan lain, atau pakai sebagai kata baru.",
   "lemmaSearchSheetCount": "{count} hasil",
   "@lemmaSearchSheetCount": {
     "placeholders": {
@@ -1666,7 +1663,7 @@
       }
     }
   },
-  "lemmaSearchSheetUseNew": "Pakai \"{lemma}\" sebagai lemma baru",
+  "lemmaSearchSheetUseNew": "Pakai \"{lemma}\" sebagai kata baru",
   "@lemmaSearchSheetUseNew": {
     "placeholders": {
       "lemma": {
@@ -2877,7 +2874,6 @@
   "authLoginFailed": "Login gagal",
   "authVerifyFailed": "Verifikasi gagal",
   "authResetDone": "Password berhasil direset",
-  "authServerUnreachable": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
   "feedCategoryAll": "Semua",
   "feedCategorySearchMiss": "Pencarian warga",
   "feedCategoryCorrection": "Perbaikan",
@@ -3239,6 +3235,9 @@
   "bookmarkWordGone": "Kata tidak ditemukan atau sudah dihapus",
   "commonRateLimited": "Terlalu banyak permintaan. Coba lagi dalam beberapa saat.",
   "commonSessionExpired": "Sesi berakhir, silakan masuk kembali",
+  "commonServerTimeout": "Server lama merespons. Coba lagi dalam beberapa saat.",
+  "commonConnectionFailed": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
+  "commonRetryAfter": "{message} Coba lagi dalam {seconds} detik.",
   "commonServerError": "Server sedang gangguan. Coba lagi dalam beberapa saat.",
   "usahaOperationalUnknown": "Belum ada info buka",
   "usahaOperationalOpen": "Buka",
@@ -6776,11 +6775,8 @@
   "contributeSubmitNoWordId": "Server tidak mengembalikan word_id, coba lagi nanti",
   "contributeConfirmFailed": "Gagal mencatat dukungan",
   "contributeConfirmThanks": "Terima kasih. Kamu tercatat di riwayat perubahan.",
-  "contributeServerOutdated": "Server lama merespons. Coba lagi dalam beberapa saat.",
-  "contributeConnectionFailed": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
   "contributeRateLimited": "Terlalu banyak usulan dikirim. Coba lagi dalam beberapa saat.",
   "contributeValidationFailed": "Periksa kembali isianmu (beberapa kolom perlu diperbaiki).",
-  "contributeServerTrouble": "Server sedang gangguan. Coba lagi dalam beberapa saat.",
   "contributeGenericFailed": "Terjadi kesalahan saat mengirim usulan, coba lagi",
   "contributeUploadTokenFailed": "Gagal mendapat token upload",
   "contributeStorageUnavailable": "Penyimpanan gambar belum tersedia",
@@ -6871,21 +6867,6 @@
   "@discussionSending": {},
   "discussionSendCta": "Kirim",
   "@discussionSendCta": {},
-  "discussionRetryAfter": "{message} Coba lagi dalam {retry} detik.",
-  "@discussionRetryAfter": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "retry": {
-        "type": "String"
-      }
-    }
-  },
-  "discussionServerOutdated": "Server lama merespons. Coba lagi dalam beberapa saat.",
-  "@discussionServerOutdated": {},
-  "discussionConnectionFailed": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
-  "@discussionConnectionFailed": {},
   "discussionUploadCredsIncomplete": "Kredensial upload tidak lengkap",
   "@discussionUploadCredsIncomplete": {},
   "discussionResponseIncomplete": "Response diskusi tidak lengkap",
@@ -8363,8 +8344,6 @@
   "@pantunComingSoon": {},
   "pantunRateLimited": "Terlalu banyak permintaan. Coba lagi sebentar.",
   "@pantunRateLimited": {},
-  "pantunServerError": "Server sedang gangguan. Coba lagi sebentar ya.",
-  "@pantunServerError": {},
   "reportBugUploadCredsIncomplete": "Kredensial upload tidak lengkap",
   "@reportBugUploadCredsIncomplete": {},
   "reportBugResponseIncomplete": "Response laporan tidak lengkap",
@@ -9483,8 +9462,6 @@
   "@chatReactionFailed": {
     "description": "Toast gagal PUT/DELETE reaksi chat"
   },
-  "chatConnectionFailed": "Koneksi terputus. Coba lagi ya.",
-  "chatServerTimeout": "Server lambat merespons. Coba lagi ya.",
   "settingsGroupExperiments": "Eksperimen",
   "settingsVoiceRoomOptIn": "Voice room",
   "@settingsVoiceRoomOptIn": {
@@ -11238,7 +11215,6 @@
   "bekesahLoadFailed": "Bekesah belum bisa dimuat. Coba lagi ya.",
   "bekesahSendFailed": "Bekesah belum terkirim. Coba lagi ya.",
   "bekesahResponseIncomplete": "Respons Bekesah tidak lengkap.",
-  "bekesahConnectionFailed": "Koneksi gagal. Coba lagi ya.",
   "bekesahRetry": "Coba lagi",
   "bekesahOpenMap": "Buka lokasi di peta",
   "bekesahValidationBodyMax": "Teks maksimal 4000 karakter.",

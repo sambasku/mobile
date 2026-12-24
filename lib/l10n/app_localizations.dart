@@ -2985,24 +2985,6 @@ abstract class AppLocalizations {
   /// **'Terjadi kesalahan, coba lagi'**
   String get reportBugGenericError;
 
-  /// No description provided for @reportBugTimeout.
-  ///
-  /// In id, this message translates to:
-  /// **'Server lama merespons. Coba lagi dalam beberapa saat.'**
-  String get reportBugTimeout;
-
-  /// No description provided for @reportBugConnectionError.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal terhubung ke server. Coba lagi dalam beberapa saat.'**
-  String get reportBugConnectionError;
-
-  /// Pesan server + sisa detik
-  ///
-  /// In id, this message translates to:
-  /// **'{message} Coba lagi dalam {seconds} detik.'**
-  String reportBugRateLimited(String message, String seconds);
-
   /// No description provided for @reportEntryTitle.
   ///
   /// In id, this message translates to:
@@ -4956,7 +4938,7 @@ abstract class AppLocalizations {
   /// Judul bottomsheet cari lemma existing (#265)
   ///
   /// In id, this message translates to:
-  /// **'Pilih lemma'**
+  /// **'Pilih kata'**
   String get lemmaSearchSheetTitle;
 
   /// No description provided for @lemmaSearchSheetIntro.
@@ -4968,19 +4950,19 @@ abstract class AppLocalizations {
   /// No description provided for @lemmaSearchSheetHint.
   ///
   /// In id, this message translates to:
-  /// **'Cari lemma…'**
+  /// **'Cari kata…'**
   String get lemmaSearchSheetHint;
 
   /// No description provided for @lemmaSearchSheetPrompt.
   ///
   /// In id, this message translates to:
-  /// **'Mulai ketik untuk mencari lemma di kamus'**
+  /// **'Mulai ketik untuk mencari kata di kamus'**
   String get lemmaSearchSheetPrompt;
 
   /// No description provided for @lemmaSearchSheetEmpty.
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada lemma yang cocok. Coba ejaan lain, atau pakai lemma baru di bawah.'**
+  /// **'Kata ini belum ada di kamus. Coba ejaan lain, atau pakai sebagai kata baru.'**
   String get lemmaSearchSheetEmpty;
 
   /// No description provided for @lemmaSearchSheetCount.
@@ -4992,7 +4974,7 @@ abstract class AppLocalizations {
   /// CTA bila query belum ada di hasil search
   ///
   /// In id, this message translates to:
-  /// **'Pakai \"{lemma}\" sebagai lemma baru'**
+  /// **'Pakai \"{lemma}\" sebagai kata baru'**
   String lemmaSearchSheetUseNew(String lemma);
 
   /// Tombol buka bottomsheet saat belum ada lemma terpilih
@@ -10759,12 +10741,6 @@ abstract class AppLocalizations {
   /// **'Password berhasil direset'**
   String get authResetDone;
 
-  /// Pesan saat tidak ada koneksi ke API
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal terhubung ke server. Coba lagi dalam beberapa saat.'**
-  String get authServerUnreachable;
-
   /// Chip kategori feed: semua aktivitas
   ///
   /// In id, this message translates to:
@@ -12924,6 +12900,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Sesi berakhir, silakan masuk kembali'**
   String get commonSessionExpired;
+
+  /// Error jaringan: server terlalu lama menjawab
+  ///
+  /// In id, this message translates to:
+  /// **'Server lama merespons. Coba lagi dalam beberapa saat.'**
+  String get commonServerTimeout;
+
+  /// Error jaringan: server tidak terjangkau
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal terhubung ke server. Coba lagi dalam beberapa saat.'**
+  String get commonConnectionFailed;
+
+  /// Pesan server ditambah sisa waktu tunggu (429)
+  ///
+  /// In id, this message translates to:
+  /// **'{message} Coba lagi dalam {seconds} detik.'**
+  String commonRetryAfter(String message, String seconds);
 
   /// Pesan error generik M3
   ///
@@ -24259,18 +24253,6 @@ abstract class AppLocalizations {
   /// **'Terima kasih. Kamu tercatat di riwayat perubahan.'**
   String get contributeConfirmThanks;
 
-  /// No description provided for @contributeServerOutdated.
-  ///
-  /// In id, this message translates to:
-  /// **'Server lama merespons. Coba lagi dalam beberapa saat.'**
-  String get contributeServerOutdated;
-
-  /// No description provided for @contributeConnectionFailed.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal terhubung ke server. Coba lagi dalam beberapa saat.'**
-  String get contributeConnectionFailed;
-
   /// No description provided for @contributeRateLimited.
   ///
   /// In id, this message translates to:
@@ -24282,12 +24264,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Periksa kembali isianmu (beberapa kolom perlu diperbaiki).'**
   String get contributeValidationFailed;
-
-  /// No description provided for @contributeServerTrouble.
-  ///
-  /// In id, this message translates to:
-  /// **'Server sedang gangguan. Coba lagi dalam beberapa saat.'**
-  String get contributeServerTrouble;
 
   /// No description provided for @contributeGenericFailed.
   ///
@@ -24528,24 +24504,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kirim'**
   String get discussionSendCta;
-
-  /// No description provided for @discussionRetryAfter.
-  ///
-  /// In id, this message translates to:
-  /// **'{message} Coba lagi dalam {retry} detik.'**
-  String discussionRetryAfter(String message, String retry);
-
-  /// No description provided for @discussionServerOutdated.
-  ///
-  /// In id, this message translates to:
-  /// **'Server lama merespons. Coba lagi dalam beberapa saat.'**
-  String get discussionServerOutdated;
-
-  /// No description provided for @discussionConnectionFailed.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal terhubung ke server. Coba lagi dalam beberapa saat.'**
-  String get discussionConnectionFailed;
 
   /// No description provided for @discussionUploadCredsIncomplete.
   ///
@@ -27647,12 +27605,6 @@ abstract class AppLocalizations {
   /// **'Terlalu banyak permintaan. Coba lagi sebentar.'**
   String get pantunRateLimited;
 
-  /// No description provided for @pantunServerError.
-  ///
-  /// In id, this message translates to:
-  /// **'Server sedang gangguan. Coba lagi sebentar ya.'**
-  String get pantunServerError;
-
   /// No description provided for @reportBugUploadCredsIncomplete.
   ///
   /// In id, this message translates to:
@@ -30670,18 +30622,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Reaksi belum tersimpan, coba lagi'**
   String get chatReactionFailed;
-
-  /// No description provided for @chatConnectionFailed.
-  ///
-  /// In id, this message translates to:
-  /// **'Koneksi terputus. Coba lagi ya.'**
-  String get chatConnectionFailed;
-
-  /// No description provided for @chatServerTimeout.
-  ///
-  /// In id, this message translates to:
-  /// **'Server lambat merespons. Coba lagi ya.'**
-  String get chatServerTimeout;
 
   /// No description provided for @settingsGroupExperiments.
   ///
@@ -34106,12 +34046,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Respons Bekesah tidak lengkap.'**
   String get bekesahResponseIncomplete;
-
-  /// No description provided for @bekesahConnectionFailed.
-  ///
-  /// In id, this message translates to:
-  /// **'Koneksi gagal. Coba lagi ya.'**
-  String get bekesahConnectionFailed;
 
   /// No description provided for @bekesahRetry.
   ///

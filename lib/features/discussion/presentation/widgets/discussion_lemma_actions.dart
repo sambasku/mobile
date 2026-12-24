@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../jinye/domain/jinye_models.dart';
@@ -212,19 +213,13 @@ mixin DiscussionLemmaActions<T extends ConsumerStatefulWidget>
       ref.invalidate(discussionDetailProvider(discussionId));
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = e.response?.data is Map
-          ? (e.response!.data as Map)['message']
-          : null;
       final fallback = switch (action) {
         'correct' => l10n.jinyeLemmaCorrectionFailed,
         'approve' || 'reject' => l10n.jinyeLemmaResolveFailed,
         'delete' => l10n.jinyeLemmaDeleteFailed,
         _ => l10n.jinyeOwnerActionFailed,
       };
-      await showAppErrorSheet(
-        context,
-        message: msg is String && msg.isNotEmpty ? msg : fallback,
-      );
+      await showAppErrorSheet(context, message: e.errorText(fallback));
     } catch (_) {
       if (!mounted) return;
       await showAppErrorSheet(

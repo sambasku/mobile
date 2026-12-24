@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/network/api_error_text.dart';
 import '../domain/bug_report_models.dart';
 import '../../../core/i18n/l10n.dart';
 
@@ -24,9 +25,7 @@ class BugReportRepository {
       return UploadCredentials.fromJson(data);
     } on DioException catch (e) {
       if (e.response?.statusCode == 503) {
-        final code = (e.response?.data is Map)
-            ? (e.response!.data as Map)['error_code']
-            : null;
+        final code = e.apiCode;
         if (code == 'IMAGE_UPLOAD_UNAVAILABLE') {
           throw const ImageUploadUnavailable();
         }

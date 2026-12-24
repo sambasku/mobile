@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import 'dart:async';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -539,12 +540,9 @@ Future<void> _promoteExampleFromUi(
     showFToast(context: context, title: Text(l10n.jinyePromoteSuccess));
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty ? msg : l10n.jinyePromoteFailed,
+      message: e.errorText(l10n.jinyePromoteFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -593,14 +591,9 @@ Future<void> _promoteImageFromUi(
     );
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty
-          ? msg
-          : l10n.jinyePromoteImageFailed,
+      message: e.errorText(l10n.jinyePromoteImageFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -625,14 +618,9 @@ Future<void> _translateJinyeFromUi(
     showFToast(context: context, title: Text(l10n.jinyeTranslateSuccess));
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty
-          ? msg
-          : l10n.jinyeTranslateFailed,
+      message: e.errorText(l10n.jinyeTranslateFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -756,19 +744,13 @@ Future<void> _showLemmaLinkActions(
     ref.invalidate(jinyeDetailProvider(item.id));
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     final fallback = switch (action) {
       'correct' => l10n.jinyeLemmaCorrectionFailed,
       'approve' || 'reject' => l10n.jinyeLemmaResolveFailed,
       'delete' => l10n.jinyeLemmaDeleteFailed,
       _ => l10n.jinyeOwnerActionFailed,
     };
-    await showAppErrorSheet(
-      context,
-      message: msg is String && msg.isNotEmpty ? msg : fallback,
-    );
+    await showAppErrorSheet(context, message: e.errorText(fallback));
   } catch (_) {
     if (!context.mounted) return;
     await showAppErrorSheet(
@@ -936,14 +918,9 @@ Future<void> _showOwnerActions(
     invalidateJinyeProfileSurfaces(ref, item.username);
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty
-          ? msg
-          : l10n.jinyeOwnerActionFailed,
+      message: e.errorText(l10n.jinyeOwnerActionFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -1052,10 +1029,7 @@ Future<void> _editJinyeFromUi(
         await repo.updateBody(id: item.id, body: body);
         return null;
       } on DioException catch (e) {
-        final msg = e.response?.data is Map
-            ? (e.response!.data as Map)['message']
-            : null;
-        return msg is String && msg.isNotEmpty ? msg : l10n.jinyeEditFailed;
+        return e.errorText(l10n.jinyeEditFailed);
       } catch (_) {
         return l10n.jinyeEditFailed;
       }
@@ -1092,14 +1066,9 @@ Future<void> _showJinyeEditHistory(
     );
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty
-          ? msg
-          : l10n.jinyeEditHistoryFailed,
+      message: e.errorText(l10n.jinyeEditHistoryFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -1122,12 +1091,9 @@ Future<void> _repostJinyeFromUi(
     showFToast(context: context, title: Text(l10n.jinyeRepostSuccess));
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty ? msg : l10n.jinyeRepostFailed,
+      message: e.errorText(l10n.jinyeRepostFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -1159,18 +1125,11 @@ Future<void> _quoteJinyeFromUi(
     context.push('/jinye/${created.id}');
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final code = e.response?.data is Map
-        ? (e.response!.data as Map)['error_code']
-        : null;
+    final code = e.apiCode;
     final msg = code == 'RATE_LIMITED'
         ? jinyeQuotaRateLimitedMessage(e, l10n)
-        : (e.response?.data is Map
-              ? (e.response!.data as Map)['message']
-              : null);
-    await showAppErrorSheet(
-      context,
-      message: msg is String && msg.isNotEmpty ? msg : l10n.jinyeQuoteFailed,
-    );
+        : e.errorText(l10n.jinyeQuoteFailed);
+    await showAppErrorSheet(context, message: msg);
   } catch (_) {
     if (!context.mounted) return;
     await showAppErrorSheet(context, message: l10n.jinyeQuoteFailed);
@@ -1445,14 +1404,9 @@ class _JinyeTranslationsBlockState
       );
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = e.response?.data is Map
-          ? (e.response!.data as Map)['message']
-          : null;
       await showAppErrorSheet(
         context,
-        message: msg is String && msg.isNotEmpty
-            ? msg
-            : l10n.jinyeTranslateResolveFailed,
+        message: e.errorText(l10n.jinyeTranslateResolveFailed),
       );
     } catch (_) {
       if (!mounted) return;

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/my_profile.dart';
 import '../../domain/entities/username_availability.dart';
 import '../../domain/entities/username_history_item.dart';
@@ -10,6 +11,7 @@ import '../datasources/edit_profile_remote_datasource.dart';
 import '../models/my_profile_dto.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/models/speaker_status.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class EditProfileRepositoryImpl implements EditProfileRepository {
   EditProfileRepositoryImpl(this._remote);
@@ -31,8 +33,8 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
       return Either.right(_map(response.data!));
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(EditProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(EditProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -58,8 +60,8 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(EditProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(EditProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -90,8 +92,8 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
       return Either.right(items);
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(EditProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(EditProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -134,8 +136,8 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
       return Either.right(_map(response.data!));
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(EditProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(EditProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -166,26 +168,8 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
     return DateTime.tryParse(raw);
   }
 
-  EditProfileFailure _mapDio(DioException error) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final message = data['message'];
-      final code = data['error_code'];
-      if (message is String && message.isNotEmpty) {
-        return EditProfileFailure(
-          message,
-          errorCode: code is String ? code : null,
-        );
-      }
-    }
-    return EditProfileFailure(switch (error.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout =>
-        'Server lama merespons. Coba lagi dalam beberapa saat.',
-      DioExceptionType.connectionError =>
-        'Gagal terhubung ke server. Coba lagi dalam beberapa saat.',
-      _ => 'Terjadi kesalahan, coba lagi',
-    });
-  }
+  EditProfileFailure _mapDio(DioException error) => EditProfileFailure(
+    error.errorText(l10n.commonGenericError),
+    errorCode: error.apiCode,
+  );
 }

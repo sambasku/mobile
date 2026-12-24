@@ -5,9 +5,11 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
@@ -243,7 +245,11 @@ class _UsahaListPageState extends ConsumerState<UsahaListPage> {
                   error: (_, _) => [
                     SliverFillRemaining(
                       hasScrollBody: false,
-                      child: _ErrorBody(onRetry: _reload),
+                      child: LoadErrorView(
+                        title: l10n.usahaLoadFailed,
+                        message: l10n.usahaLoadFailedBody,
+                        onRetry: _reload,
+                      ),
                     ),
                   ],
                   data: (page) {
@@ -251,7 +257,18 @@ class _UsahaListPageState extends ConsumerState<UsahaListPage> {
                       return [
                         SliverFillRemaining(
                           hasScrollBody: false,
-                          child: _EmptyBody(hasQuery: hasActiveFilter),
+                          child: AppStateView(
+                            icon: FLucideIcons.store,
+                            title: hasActiveFilter
+                                ? l10n.usahaListEmptyQuery
+                                : l10n.usahaListEmptyRegistered,
+                            message: hasActiveFilter
+                                ? l10n.usahaListEmptyQueryHint
+                                : l10n.usahaListEmptyHint,
+                            actionLabel: l10n.usahaContributeAction,
+                            onAction: () =>
+                                context.push(UsahaRouter.contribute.path),
+                          ),
                         ),
                       ];
                     }
@@ -452,77 +469,6 @@ class _SkeletonGrid extends StatelessWidget {
             Bone(width: 72, height: 12),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.hasQuery});
-
-  final bool hasQuery;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.store,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            hasQuery ? l10n.usahaListEmptyQuery : l10n.usahaListEmptyRegistered,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            hasQuery ? l10n.usahaListEmptyQueryHint : l10n.usahaListEmptyHint,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(16),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: () => context.push(UsahaRouter.contribute.path),
-            child: Text(l10n.usahaContributeAction),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({required this.onRetry});
-
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          FAlert(
-            title: Text(l10n.usahaLoadFailed),
-            subtitle: Text(l10n.usahaLoadFailedBody),
-          ),
-          const Gap(16),
-          FButton(onPress: () => onRetry(), child: Text(l10n.commonRetry)),
-        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/models/api_response.dart';
 import '../../domain/entities/verifier_application.dart';
 import '../../domain/failures/verifier_application_failure.dart';
@@ -8,6 +9,7 @@ import '../../domain/repositories/verifier_application_repository.dart';
 import '../datasources/verifier_application_remote_datasource.dart';
 import '../models/verifier_application_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 class VerifierApplicationRepositoryImpl
     implements VerifierApplicationRepository {
@@ -36,8 +38,10 @@ class VerifierApplicationRepositoryImpl
       final failure = _mapDio(error);
       if (failure.isNotFound) return Either.right(null);
       return Either.left(failure);
-    } catch (error) {
-      return Either.left(VerifierApplicationFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        VerifierApplicationFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 
@@ -111,8 +115,10 @@ class VerifierApplicationRepositoryImpl
       return Either.right(_map(response.data!));
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(VerifierApplicationFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        VerifierApplicationFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 
@@ -186,36 +192,12 @@ class VerifierApplicationRepositoryImpl
   );
 
   VerifierApplicationFailure _mapDio(DioException error) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final code = data['error_code'] as String?;
-      final message = data['message'];
-      if (code == 'VERIFIER_APPLICATION_NOT_FOUND') {
-        return VerifierApplicationFailure(
-          l10n.verifierApplicationNotFound,
-          errorCode: code,
-        );
-      }
-      if (message is String && message.isNotEmpty) {
-        return VerifierApplicationFailure(message, errorCode: code);
-      }
-      return VerifierApplicationFailure(
-        _fallback(error.response?.statusCode, code),
-        errorCode: code,
-      );
-    }
+    final code = error.apiCode;
     return VerifierApplicationFailure(
-      _fallback(error.response?.statusCode, null),
+      code == 'VERIFIER_APPLICATION_NOT_FOUND'
+          ? l10n.verifierApplicationNotFound
+          : error.errorText(error.statusText() ?? l10n.commonGenericError),
+      errorCode: code,
     );
-  }
-
-  String _fallback(int? statusCode, String? errorCode) {
-    if (statusCode == 429 || errorCode == 'RATE_LIMITED') {
-      return l10n.commonRateLimited;
-    }
-    if (statusCode != null && statusCode >= 500) {
-      return l10n.commonServerError;
-    }
-    return l10n.commonGenericError;
   }
 }

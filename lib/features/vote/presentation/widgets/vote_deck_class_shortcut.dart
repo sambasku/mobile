@@ -113,9 +113,11 @@ Future<void> pickAndSubmitVoteDeckWordClass({
     }
   } on DioException catch (error) {
     if (!context.mounted) return;
-    final data = error.response?.data;
-    final code = data is Map ? data['error_code']?.toString() : null;
-    final message = apiErrorText(data, l10n.voteDeckWordClassSubmitFailed);
+    final code = error.apiCode;
+    final message = error.errorText(
+      l10n.voteDeckWordClassSubmitFailed,
+      withDetails: true,
+    );
     if (code == 'RATE_LIMITED') {
       showFToast(context: context, title: Text(message));
     } else {

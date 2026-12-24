@@ -16,6 +16,7 @@ import '../../../../shared/models/content_related_link.dart';
 import '../../../../shared/utils/content_related_nav.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
@@ -736,7 +737,10 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
       child: auth.isLoading
           ? const Center(child: FCircularProgress())
           : !loggedIn
-          ? _LoginGate(onLogin: () => context.push('/login'))
+          ? LoginRequiredView(
+              icon: FLucideIcons.mapPin,
+              title: l10n.placeFormLoginGate,
+            )
           : widget.mode == PlaceContributeMode.photo
           ? _photoBody(l10n)
           : _stepperBody(l10n),
@@ -1109,30 +1113,6 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
 
   Widget _choice(String label, String value, VoidCallback onPress) {
     return FTile(title: Text(label), subtitle: Text(value), onPress: onPress);
-  }
-}
-
-class _LoginGate extends StatelessWidget {
-  const _LoginGate({required this.onLogin});
-
-  final VoidCallback onLogin;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          AppLocalizations.of(context).placeFormLoginGate,
-          style: context.theme.typography.body.sm,
-        ),
-        const Gap(16),
-        FButton(
-          onPress: onLogin,
-          child: Text(AppLocalizations.of(context).commonLoginRequiredShort),
-        ),
-      ],
-    );
   }
 }
 

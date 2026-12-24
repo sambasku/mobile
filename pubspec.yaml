@@ -14,6 +14,8 @@ dependencies:
     path: packages/sambasku_markdown
   sambasku_letter_pad:
     path: packages/sambasku_letter_pad
+  sambasku_ui:
+    path: packages/sambasku_ui
   flutter:
     sdk: flutter
   flutter_localizations:

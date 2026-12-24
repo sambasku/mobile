@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../data/jinye_providers.dart';
@@ -46,14 +47,9 @@ class _JinyeTranslationReviewPageState
       );
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = e.response?.data is Map
-          ? (e.response!.data as Map)['message']
-          : null;
       await showAppErrorSheet(
         context,
-        message: msg is String && msg.isNotEmpty
-            ? msg
-            : l10n.jinyeTranslateResolveFailed,
+        message: e.errorText(l10n.jinyeTranslateResolveFailed),
       );
     } catch (_) {
       if (!mounted) return;

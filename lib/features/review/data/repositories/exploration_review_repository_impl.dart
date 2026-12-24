@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../domain/entities/exploration_proposal.dart';
 import '../../domain/failures/review_failure.dart';
@@ -49,8 +51,16 @@ class ExplorationReviewRepositoryImpl implements ExplorationReviewRepository {
       return Either.right(items);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewExploreLoadFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewExploreLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -64,8 +74,16 @@ class ExplorationReviewRepositoryImpl implements ExplorationReviewRepository {
       return Either.right(unit);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewExploreApproveFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewExploreApproveFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -88,8 +106,16 @@ class ExplorationReviewRepositoryImpl implements ExplorationReviewRepository {
       return Either.right(unit);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewExploreRejectFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewExploreRejectFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -110,8 +136,16 @@ class ExplorationReviewRepositoryImpl implements ExplorationReviewRepository {
       return Either.right(unit);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewExploreRevisionFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewExploreRevisionFailed,
+          ),
+        ),
+      );
     }
   }
 }
@@ -215,17 +249,7 @@ String _formatCreatedAt(Object? raw) {
   return formatDateTimeIso(text);
 }
 
-ReviewFailure _mapDio(DioException error, String fallback) {
-  final data = error.response?.data;
-  if (data is Map) {
-    final message = data['message']?.toString();
-    final code = data['error_code']?.toString() ?? data['code']?.toString();
-    if (message != null && message.isNotEmpty) {
-      return ReviewFailure(message, errorCode: code);
-    }
-  }
-  return ReviewFailure(
-    fallback,
-    errorCode: error.response?.statusCode?.toString(),
-  );
-}
+ReviewFailure _mapDio(DioException error, String fallback) => ReviewFailure(
+  error.errorText(fallback),
+  errorCode: error.apiCode ?? error.response?.statusCode?.toString(),
+);
