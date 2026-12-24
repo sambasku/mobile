@@ -190,7 +190,11 @@ class CreateJinyePage extends HookConsumerWidget {
       }
 
       void onBodyChanged() {
-        mentionSuggest.onTextChanged(body.text, body.selection.baseOffset);
+        // Baca ulang tiap ketikan: provider autoDispose, jadi notifier dari
+        // build awal sudah dibuang saat overlay baru mount (setelah cek kuota).
+        ref
+            .read(mentionSuggestControllerProvider.notifier)
+            .onTextChanged(body.text, body.selection.baseOffset);
         scheduleAskPreview();
       }
 
