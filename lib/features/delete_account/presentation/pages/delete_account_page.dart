@@ -27,6 +27,7 @@ class DeleteAccountPage extends HookConsumerWidget {
 
     ref.listen(deleteAccountProvider.select((s) => s.successMessage), (_, next) async {
       if (next == null || !context.mounted) return;
+      final auth = ref.read(authStatusProvider.notifier);
       await showModalBottomSheet<void>(
         context: context,
         useRootNavigator: true,
@@ -48,11 +49,7 @@ class DeleteAccountPage extends HookConsumerWidget {
                   FTile(
                     title: const Text(''),
                     suffix: FButton(
-                      onPress: () async {
-                        Navigator.of(sheetContext).pop();
-                        await ref.read(authStatusProvider.notifier).logout();
-                        if (context.mounted) context.go('/');
-                      },
+                      onPress: () => Navigator.of(sheetContext).pop(),
                       child: Text(
                         AppLocalizations.of(sheetContext).commonClose,
                       ),
@@ -64,6 +61,10 @@ class DeleteAccountPage extends HookConsumerWidget {
           ),
         ),
       );
+      // Sesi sudah dicabut server, jadi keluar juga bila sheet ditutup
+      // tanpa menekan tombolnya.
+      await auth.logout();
+      if (context.mounted) context.go('/');
     });
 
     ref.listen(deleteAccountProvider.select((s) => s.errorMessage), (_, next) {

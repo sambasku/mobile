@@ -46,4 +46,31 @@ class AppleSignInAdapter implements AppleSignInPort {
       rethrow;
     }
   }
+
+  @override
+  Future<String?> requestAuthorizationCode() async {
+    if (!await SignInWithApple.isAvailable()) {
+      throw StateError(l10n.authAppleUnavailable);
+    }
+    try {
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: const [AppleIDAuthorizationScopes.email],
+      );
+      final code = credential.authorizationCode.trim();
+      if (code.isEmpty) throw StateError(l10n.authAppleFailed);
+      return code;
+    } on SignInWithAppleException catch (error, stack) {
+      if (error is SignInWithAppleAuthorizationException &&
+          error.code == AuthorizationErrorCode.canceled) {
+        return null;
+      }
+      developer.log(
+        'Konfirmasi ulang Apple gagal',
+        name: 'auth.apple',
+        error: error,
+        stackTrace: stack,
+      );
+      throw StateError(l10n.authAppleFailed);
+    }
+  }
 }

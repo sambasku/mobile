@@ -9,6 +9,8 @@ abstract class DeleteAccountRequestDto with _$DeleteAccountRequestDto {
   const factory DeleteAccountRequestDto({
     @JsonKey(includeIfNull: false) String? password,
     required String confirmation,
+    @JsonKey(name: 'apple_authorization_code', includeIfNull: false)
+    String? appleAuthorizationCode,
   }) = _DeleteAccountRequestDto;
 
   factory DeleteAccountRequestDto.fromJson(Map<String, dynamic> json) =>

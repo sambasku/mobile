@@ -18,6 +18,7 @@ class DeleteAccountRepositoryImpl implements DeleteAccountRepository {
   Future<Either<DeleteAccountFailure, String>> deleteAccount({
     String? password,
     required String confirmation,
+    String? appleAuthorizationCode,
   }) async {
     try {
       final trimmed = password?.trim();
@@ -25,6 +26,7 @@ class DeleteAccountRepositoryImpl implements DeleteAccountRepository {
         DeleteAccountRequestDto(
           password: (trimmed == null || trimmed.isEmpty) ? null : trimmed,
           confirmation: confirmation,
+          appleAuthorizationCode: appleAuthorizationCode,
         ),
       );
       return Either.right(
