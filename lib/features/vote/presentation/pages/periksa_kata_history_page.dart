@@ -7,10 +7,12 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../../my_votes/domain/entities/my_vote_item.dart';
+import '../../domain/failures/vote_failure.dart';
 import '../providers/periksa_kata_providers.dart';
 import '../widgets/meaning_vote_row.dart';
 import '../widgets/periksa_kata_card_shell.dart';
@@ -252,7 +254,10 @@ class _PeriksaKataHistoryPageState
             SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
-                child: Text(err.toString(), textAlign: TextAlign.center),
+                child: Text(
+                  err is VoteFailure ? err.message : safeErrorText(err),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
           ],

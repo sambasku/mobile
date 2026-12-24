@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/bookmark_item.dart';
 import '../../domain/entities/bookmark_page.dart';
 import '../../domain/entities/bookmark_status.dart';
@@ -44,8 +45,8 @@ class BookmarkRepositoryImpl implements BookmarkRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(BookmarkFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(BookmarkFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -81,8 +82,8 @@ class BookmarkRepositoryImpl implements BookmarkRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(BookmarkFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(BookmarkFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -115,8 +116,8 @@ class BookmarkRepositoryImpl implements BookmarkRepository {
       return Either.right(result);
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(BookmarkFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(BookmarkFailure(unexpectedErrorText(error, stack)));
     }
   }
 

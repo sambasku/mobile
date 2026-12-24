@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../data/dict_search_q_match_prefs.dart';
 import '../../domain/entities/lemma_search_match_mode.dart';
@@ -337,11 +338,11 @@ class WordListNotifier extends _$WordListNotifier {
           );
         },
       );
-    } catch (e) {
+    } catch (e, stack) {
       if (ref.mounted && reqId == _loadMoreReqId) {
         state = state.copyWith(
           isLoadingMore: false,
-          errorMessage: e.toString(),
+          errorMessage: unexpectedErrorText(e, stack),
         );
       }
     } finally {
@@ -485,9 +486,12 @@ class WordListNotifier extends _$WordListNotifier {
       }
 
       _applyPage(found, viaSearch: false);
-    } catch (e) {
+    } catch (e, stack) {
       if (ref.mounted && reqId == _loadReqId) {
-        state = state.copyWith(isLoading: false, errorMessage: e.toString());
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: unexpectedErrorText(e, stack),
+        );
       }
     } finally {
       if (reqId == _loadReqId) {

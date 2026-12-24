@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
@@ -19,6 +20,7 @@ import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../contribution/presentation/utils/open_verifier_contribute.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../domain/entities/vote_deck_item.dart';
+import '../../domain/failures/vote_failure.dart';
 import '../../periksa_kata_router.dart';
 import '../providers/periksa_kata_providers.dart';
 import '../widgets/meaning_vote_row.dart';
@@ -241,7 +243,7 @@ class _FeedBody extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        err.toString(),
+                        err is VoteFailure ? err.message : safeErrorText(err),
                         textAlign: TextAlign.center,
                         style: theme.typography.body.sm.copyWith(
                           color: theme.colors.mutedForeground,

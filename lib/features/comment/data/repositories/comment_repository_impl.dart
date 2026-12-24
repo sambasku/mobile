@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/comment_edit_history.dart';
 import '../../domain/entities/comment_image.dart';
 import '../../domain/entities/comment_page.dart';
@@ -56,8 +57,8 @@ class CommentRepositoryImpl implements CommentRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error, fallback: 'Gagal memuat komentar'));
-    } catch (error) {
-      return Either.left(CommentFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(CommentFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -124,8 +125,8 @@ class CommentRepositoryImpl implements CommentRepository {
       return Either.right(_toEntity(response.data!));
     } on DioException catch (error) {
       return Either.left(_mapDio(error, fallback: 'Gagal mengirim komentar'));
-    } catch (error) {
-      return Either.left(CommentFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(CommentFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -188,8 +189,8 @@ class CommentRepositoryImpl implements CommentRepository {
       return Either.left(
         _mapDio(error, fallback: 'Gagal mengirim rekaman suara'),
       );
-    } catch (error) {
-      return Either.left(CommentFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(CommentFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -214,8 +215,12 @@ class CommentRepositoryImpl implements CommentRepository {
       return Either.right(_toEntity(response.data!));
     } on DioException catch (error) {
       return Either.left(_mapDio(error, fallback: l10n.commentEditFailed));
-    } catch (error) {
-      return Either.left(CommentFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        CommentFailure(
+          unexpectedErrorText(error, stack, fallback: l10n.commentEditFailed),
+        ),
+      );
     }
   }
 
@@ -242,8 +247,16 @@ class CommentRepositoryImpl implements CommentRepository {
       return Either.left(
         _mapDio(error, fallback: l10n.commentEditHistoryFailed),
       );
-    } catch (error) {
-      return Either.left(CommentFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        CommentFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.commentEditHistoryFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -294,8 +307,8 @@ class CommentRepositoryImpl implements CommentRepository {
       return Either.right(null);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, fallback: 'Gagal menghapus komentar'));
-    } catch (error) {
-      return Either.left(CommentFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(CommentFailure(unexpectedErrorText(error, stack)));
     }
   }
 

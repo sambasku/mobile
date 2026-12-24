@@ -210,7 +210,9 @@ class AppRouter {
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Text(AppLocalizations.of(context).routerNotFound(state.error.toString())),
+          child: Text(
+            AppLocalizations.of(context).routerNotFound(state.uri.path),
+          ),
         ),
       ),
     ),

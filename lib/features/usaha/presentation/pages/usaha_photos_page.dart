@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -120,12 +121,16 @@ class _UsahaPhotosPageState extends ConsumerState<UsahaPhotosPage> {
         _loadedSlug = null;
         _extra.clear();
       });
-    } catch (e) {
+    } catch (e, stack) {
+      final message = e is UsahaException
+          ? e.message
+          : unexpectedErrorText(
+              e,
+              stack,
+              fallback: l10n.usahaUploadImageFailed,
+            );
       if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        message: e is Exception ? e.toString() : l10n.usahaUploadImageFailed,
-      );
+      await showAppErrorSheet(context, message: message);
     } finally {
       if (mounted) setState(() => _uploading = false);
     }

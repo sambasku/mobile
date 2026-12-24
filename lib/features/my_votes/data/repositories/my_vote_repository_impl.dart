@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/my_vote_item.dart';
 import '../../domain/entities/my_vote_page.dart';
 import '../../domain/failures/my_vote_failure.dart';
@@ -96,8 +97,8 @@ class MyVoteRepositoryImpl implements MyVoteRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(MyVoteFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(MyVoteFailure(unexpectedErrorText(error, stack)));
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../domain/failures/delete_account_failure.dart';
@@ -36,8 +37,10 @@ class DeleteAccountRepositoryImpl implements DeleteAccountRepository {
           errorCode: error.apiCode,
         ),
       );
-    } catch (error) {
-      return Either.left(DeleteAccountFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        DeleteAccountFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 }

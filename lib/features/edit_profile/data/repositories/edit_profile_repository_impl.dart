@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/my_profile.dart';
 import '../../domain/entities/username_availability.dart';
 import '../../domain/entities/username_history_item.dart';
@@ -32,8 +33,8 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
       return Either.right(_map(response.data!));
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(EditProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(EditProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -59,8 +60,8 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(EditProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(EditProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -91,8 +92,8 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
       return Either.right(items);
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(EditProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(EditProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -135,8 +136,8 @@ class EditProfileRepositoryImpl implements EditProfileRepository {
       return Either.right(_map(response.data!));
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(EditProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(EditProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 

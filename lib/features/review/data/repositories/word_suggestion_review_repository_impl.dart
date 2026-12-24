@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../shared/domain/word_type_options.dart';
 import '../../domain/entities/word_suggestion_review.dart';
 import '../../domain/failures/review_failure.dart';
@@ -215,8 +216,16 @@ class WordSuggestionReviewRepositoryImpl
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoSuggestionsLoadFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSuggestionsLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -228,8 +237,16 @@ class WordSuggestionReviewRepositoryImpl
       return Either.right(_parseDetail(data));
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoSuggestionLoadFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSuggestionLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -251,8 +268,16 @@ class WordSuggestionReviewRepositoryImpl
       return Either.left(
         _mapDio(error, l10n.reviewRepoSuggestionApproveFailed),
       );
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSuggestionApproveFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -269,8 +294,16 @@ class WordSuggestionReviewRepositoryImpl
       return Either.right(unit);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewRepoSuggestionRejectFailed));
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSuggestionRejectFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -296,8 +329,16 @@ class WordSuggestionReviewRepositoryImpl
       return Either.left(
         _mapDio(error, l10n.reviewRepoSuggestionCorrectFailed),
       );
-    } catch (error) {
-      return Either.left(ReviewFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        ReviewFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.reviewRepoSuggestionCorrectFailed,
+          ),
+        ),
+      );
     }
   }
 }

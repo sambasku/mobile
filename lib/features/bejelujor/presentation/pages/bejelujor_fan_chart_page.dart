@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pedigree_view/pedigree_view.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/share_pdf.dart';
@@ -117,7 +118,7 @@ class _BejelujorFanChartPageState extends ConsumerState<BejelujorFanChartPage> {
       ),
       child: graphAsync.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (e, _) => Center(child: Text(e.toString())),
+        error: (e, _) => Center(child: Text(safeErrorText(e))),
         data: (snapshot) {
           final focal = snapshot.personById(widget.focalPersonId);
           if (focal == null) {

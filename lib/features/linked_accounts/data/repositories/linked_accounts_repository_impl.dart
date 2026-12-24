@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/failures/linked_accounts_failure.dart';
 import '../../domain/repositories/linked_accounts_repository.dart';
 import '../datasources/linked_accounts_remote_datasource.dart';
@@ -41,8 +42,10 @@ class LinkedAccountsRepositoryImpl implements LinkedAccountsRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(LinkedAccountsFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        LinkedAccountsFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 
@@ -63,8 +66,10 @@ class LinkedAccountsRepositoryImpl implements LinkedAccountsRepository {
       return Either.right(null);
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(LinkedAccountsFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        LinkedAccountsFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 
@@ -85,8 +90,10 @@ class LinkedAccountsRepositoryImpl implements LinkedAccountsRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(LinkedAccountsFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        LinkedAccountsFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 
@@ -115,8 +122,10 @@ class LinkedAccountsRepositoryImpl implements LinkedAccountsRepository {
       return Either.right(null);
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(LinkedAccountsFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        LinkedAccountsFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 
@@ -137,8 +146,10 @@ class LinkedAccountsRepositoryImpl implements LinkedAccountsRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(LinkedAccountsFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        LinkedAccountsFailure(unexpectedErrorText(error, stack)),
+      );
     }
   }
 

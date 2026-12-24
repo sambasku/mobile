@@ -377,14 +377,14 @@ Uri? playStoreMarketUri(Uri uri) {
   return Uri(scheme: 'market', host: 'details', queryParameters: {'id': id});
 }
 
-/// `null` bila tautan terbuka. Selain itu pesan gagal, termasuk teks exception.
+/// `null` bila tautan terbuka. Selain itu pesan gagal.
 Future<String?> openHttpsUrl(String raw) async {
   final trimmed = raw.trim();
   Uri? uri;
   try {
     uri = Uri.parse(trimmed);
-  } catch (e) {
-    return e.toString();
+  } catch (_) {
+    return 'Tautan tidak valid.';
   }
   if (uri.scheme.toLowerCase() != 'https') {
     return 'Tautan harus https.';

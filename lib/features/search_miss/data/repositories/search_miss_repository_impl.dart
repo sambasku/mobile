@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/search_miss.dart';
 import '../../domain/failures/search_miss_failure.dart';
 import '../../domain/repositories/search_miss_repository.dart';
@@ -51,8 +52,8 @@ class SearchMissRepositoryImpl implements SearchMissRepository {
           fallback: 'Gagal memuat. Coba lagi dalam beberapa saat.',
         ),
       );
-    } catch (error) {
-      return Either.left(SearchMissFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(SearchMissFailure(unexpectedErrorText(error, stack)));
     }
   }
 

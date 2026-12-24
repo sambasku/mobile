@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_ui/sambasku_ui.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -86,7 +87,9 @@ class MyContributionDetailPage extends ConsumerWidget {
       );
     }
     return LoadErrorView(
-      title: error is MyContributionFailure ? error.message : error.toString(),
+      title: error is MyContributionFailure
+          ? error.message
+          : safeErrorText(error),
       onRetry: () => ref.invalidate(myContributionDetailProvider(kind, id)),
     );
   }

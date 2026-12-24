@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/public_profile.dart';
 import '../../domain/failures/user_profile_failure.dart';
 import '../../domain/repositories/user_profile_repository.dart';
@@ -32,8 +33,8 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       return Either.right(_mapProfile(response.data!));
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(UserProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(UserProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -74,8 +75,8 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       ));
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(UserProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(UserProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -161,8 +162,8 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error));
-    } catch (error) {
-      return Either.left(UserProfileFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(UserProfileFailure(unexpectedErrorText(error, stack)));
     }
   }
 

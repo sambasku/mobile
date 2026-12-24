@@ -3,6 +3,8 @@ import 'dart:developer' as developer;
 
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
+import '../../../../core/i18n/l10n.dart';
 import '../entities/auth_session.dart';
 import '../failures/auth_failure.dart';
 import '../ports/apple_sign_in_port.dart';
@@ -57,7 +59,14 @@ class LoginWithAppleUseCase {
       );
       return Either.left(
         AuthFailure(
-          error.toString().replaceFirst('StateError: ', ''),
+          // Adapter melempar StateError berisi pesan yang sudah ramah.
+          error is StateError
+              ? error.message
+              : unexpectedErrorText(
+                  error,
+                  stack,
+                  fallback: l10n.authAppleFailed,
+                ),
           errorCode: 'APPLE_AUTH_UNAVAILABLE',
         ),
       );

@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/cache/cache_entry.dart';
 import '../../../../core/cache/response_cache_store.dart';
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/network/auth_token_storage.dart';
 import '../../domain/entities/auth_session.dart';
 import '../../domain/failures/auth_failure.dart';
@@ -74,8 +75,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.left(
         AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AuthFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -104,8 +105,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.left(
         AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AuthFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -141,8 +142,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.left(
         AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AuthFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -171,8 +172,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.left(
         AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AuthFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -212,8 +213,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.left(
         AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AuthFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -254,8 +255,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.left(
         AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AuthFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -282,8 +283,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.left(
         AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AuthFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -296,8 +297,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.left(
         AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AuthFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -317,8 +318,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.left(
         AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AuthFailure(unexpectedErrorText(error, stack)));
     }
   }
 
@@ -343,8 +344,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Either.left(
         AuthFailure(_errorText(error), errorCode: error.apiCode),
       );
-    } catch (error) {
-      return Either.left(AuthFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(AuthFailure(unexpectedErrorText(error, stack)));
     }
   }
 

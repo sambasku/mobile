@@ -2,6 +2,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../share/presentation/share_card_renderer.dart';
@@ -99,9 +100,12 @@ class _AchievementShareSheetBodyState extends State<_AchievementShareSheetBody> 
         );
         if (mounted) Navigator.of(context).pop();
       }
-    } catch (e) {
+    } catch (e, stack) {
       if (mounted) {
-        showFToast(context: context, title: Text(l10n.shareFailed('$e')));
+        showFToast(
+          context: context,
+          title: Text(l10n.shareFailed(unexpectedErrorText(e, stack))),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -119,9 +123,12 @@ class _AchievementShareSheetBodyState extends State<_AchievementShareSheetBody> 
       if (ok) {
         showFToast(context: context, title: Text(l10n.shareSavedToGallery));
       }
-    } catch (e) {
+    } catch (e, stack) {
       if (mounted) {
-        showFToast(context: context, title: Text(l10n.shareSaveFailed('$e')));
+        showFToast(
+          context: context,
+          title: Text(l10n.shareSaveFailed(unexpectedErrorText(e, stack))),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
