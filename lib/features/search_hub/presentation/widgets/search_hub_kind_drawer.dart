@@ -48,54 +48,34 @@ class _SearchHubKindDrawerPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-          child: FHeader.nested(
-            title: Text(l10n.searchHubFilterDrawerTitle),
-            suffixes: [
-              FHeaderAction(
-                icon: const Icon(FLucideIcons.x),
-                onPress: () => Navigator.of(context).pop(),
-              ),
-            ],
+    return AppSideDrawerPanel(
+      title: l10n.searchHubFilterDrawerTitle,
+      content: [
+        Text(
+          l10n.searchHubFilterKindSection,
+          style: theme.typography.body.sm.copyWith(
+            fontWeight: FontWeight.w600,
           ),
         ),
         const Gap(8),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            children: [
-              Text(
-                l10n.searchHubFilterKindSection,
-                style: theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+        FTileGroup(
+          children: [
+            for (final chip in SearchHubChip.values)
+              FTile(
+                title: Text(searchHubChipLabel(l10n, chip)),
+                suffix: chip == selected
+                    ? Icon(
+                        FLucideIcons.check,
+                        size: 18,
+                        color: theme.colors.primary,
+                      )
+                    : null,
+                onPress: () {
+                  onSelect(chip);
+                  Navigator.of(context).pop();
+                },
               ),
-              const Gap(8),
-              FTileGroup(
-                children: [
-                  for (final chip in SearchHubChip.values)
-                    FTile(
-                      title: Text(searchHubChipLabel(l10n, chip)),
-                      suffix: chip == selected
-                          ? Icon(
-                              FLucideIcons.check,
-                              size: 18,
-                              color: theme.colors.primary,
-                            )
-                          : null,
-                      onPress: () {
-                        onSelect(chip);
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ),
+          ],
         ),
       ],
     );

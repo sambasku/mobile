@@ -96,119 +96,89 @@ class _DictFilterDrawerPanelState extends State<_DictFilterDrawerPanel> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-          child: FHeader.nested(
-            title: Text(l10n.dictFilterDrawerTitle),
-            suffixes: [
-              FHeaderAction(
-                icon: const Icon(FLucideIcons.x),
-                onPress: () => Navigator.of(context).pop(),
-              ),
-            ],
+    return AppSideDrawerPanel(
+      title: l10n.dictFilterDrawerTitle,
+      content: [
+        Text(
+          l10n.dictSearchMatchSection,
+          style: context.theme.typography.body.sm.copyWith(
+            fontWeight: FontWeight.w600,
           ),
         ),
         const Gap(8),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            children: [
-              Text(
-                l10n.dictSearchMatchSection,
-                style: context.theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Gap(8),
-              FTileGroup(
-                children: [
-                  for (final mode in kLemmaSearchMatchModes)
-                    _qMatchTile(l10n: l10n, mode: mode),
-                ],
-              ),
-              const Gap(16),
-              FTileGroup(
-                children: [
-                  FTile(
-                    title: Text(l10n.dictCategory),
-                    subtitle: Text(_categorySubtitle(l10n)),
-                    suffix: const Icon(FLucideIcons.chevronRight, size: 18),
-                    onPress: _openCategorySheet,
-                  ),
-                ],
-              ),
-              const Gap(16),
-              Text(
-                l10n.dictFilterEnrichmentSection,
-                style: context.theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Gap(8),
-              FTileGroup(
-                children: [
-                  _mediaTile(
-                    title: l10n.dictFilterHasAudio,
-                    value: _draft.hasAudio,
-                    onChange: (v) => setState(
-                      () => _draft = _draft.copyWith(hasAudio: v),
-                    ),
-                  ),
-                  _mediaTile(
-                    title: l10n.dictFilterHasImage,
-                    value: _draft.hasImage,
-                    onChange: (v) => setState(
-                      () => _draft = _draft.copyWith(hasImage: v),
-                    ),
-                  ),
-                  _mediaTile(
-                    title: l10n.dictFilterHasExample,
-                    value: _draft.hasExample,
-                    onChange: (v) => setState(
-                      () => _draft = _draft.copyWith(hasExample: v),
-                    ),
-                  ),
-                  _mediaTile(
-                    title: l10n.dictFilterHasPronunciation,
-                    value: _draft.hasPronunciation,
-                    onChange: (v) => setState(
-                      () => _draft = _draft.copyWith(hasPronunciation: v),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+        FTileGroup(
+          children: [
+            for (final mode in kLemmaSearchMatchModes)
+              _qMatchTile(l10n: l10n, mode: mode),
+          ],
+        ),
+        const Gap(16),
+        FTileGroup(
+          children: [
+            FTile(
+              title: Text(l10n.dictCategory),
+              subtitle: Text(_categorySubtitle(l10n)),
+              suffix: const Icon(FLucideIcons.chevronRight, size: 18),
+              onPress: _openCategorySheet,
+            ),
+          ],
+        ),
+        const Gap(16),
+        Text(
+          l10n.dictFilterEnrichmentSection,
+          style: context.theme.typography.body.sm.copyWith(
+            fontWeight: FontWeight.w600,
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FButton(
-                  variant: FButtonVariant.outline,
-                  onPress: _draftDirty ? _reset : null,
-                  child: Text(l10n.dictFilterReset),
-                ),
-                const Gap(8),
-                FButton(
-                  onPress: () {
-                    if (_draftQMatch != widget.initialQMatch) {
-                      widget.onQMatchApply(_draftQMatch);
-                    }
-                    widget.onFiltersApply(_draft);
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(l10n.dictCategoryDrawerApply),
-                ),
-              ],
+        const Gap(8),
+        FTileGroup(
+          children: [
+            _mediaTile(
+              title: l10n.dictFilterHasAudio,
+              value: _draft.hasAudio,
+              onChange: (v) => setState(
+                () => _draft = _draft.copyWith(hasAudio: v),
+              ),
             ),
-          ),
+            _mediaTile(
+              title: l10n.dictFilterHasImage,
+              value: _draft.hasImage,
+              onChange: (v) => setState(
+                () => _draft = _draft.copyWith(hasImage: v),
+              ),
+            ),
+            _mediaTile(
+              title: l10n.dictFilterHasExample,
+              value: _draft.hasExample,
+              onChange: (v) => setState(
+                () => _draft = _draft.copyWith(hasExample: v),
+              ),
+            ),
+            _mediaTile(
+              title: l10n.dictFilterHasPronunciation,
+              value: _draft.hasPronunciation,
+              onChange: (v) => setState(
+                () => _draft = _draft.copyWith(hasPronunciation: v),
+              ),
+            ),
+          ],
+        ),
+      ],
+      footer: [
+        FButton(
+          variant: FButtonVariant.outline,
+          onPress: _draftDirty ? _reset : null,
+          child: Text(l10n.dictFilterReset),
+        ),
+        FButton(
+          onPress: () {
+            if (_draftQMatch != widget.initialQMatch) {
+              widget.onQMatchApply(_draftQMatch);
+            }
+            widget.onFiltersApply(_draft);
+            Navigator.of(context).pop();
+          },
+          child: Text(l10n.dictCategoryDrawerApply),
         ),
       ],
     );

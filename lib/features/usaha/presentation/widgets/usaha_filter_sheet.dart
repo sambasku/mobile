@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
-import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
@@ -22,15 +22,10 @@ Future<UsahaFilterSelection?> showUsahaFilterSheet(
   BuildContext context, {
   required String? selectedRegionId,
 }) {
-  return showFSheet<UsahaFilterSelection>(
-    context: context,
-    useRootNavigator: true,
-    side: FLayout.rtl,
-    mainAxisMaxRatio: 0.86,
-    useSafeArea: true,
-    builder: (sheetContext) => _UsahaFilterSheetBody(
-      selectedRegionId: selectedRegionId,
-    ),
+  return showAppSideDrawer<UsahaFilterSelection>(
+    context,
+    barrierLabel: AppLocalizations.of(context).usahaFilterTitle,
+    builder: (_) => _UsahaFilterSheetBody(selectedRegionId: selectedRegionId),
   );
 }
 
@@ -90,75 +85,30 @@ class _UsahaFilterSheetBodyState extends ConsumerState<_UsahaFilterSheetBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
     final kecamatan = ref.watch(regionsKecamatanProvider).value ?? const [];
 
-    return ColoredBox(
-      color: theme.colors.background,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
-            child: Row(
-              children: [
-                Icon(
-                  FLucideIcons.listFilter,
-                  size: 18,
-                  color: theme.colors.primary,
-                ),
-                const Gap(8),
-                Expanded(
-                  child: Text(
-                    l10n.usahaFilterTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.lg.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(FLucideIcons.x),
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                ),
-              ],
+    return AppSideDrawerPanel(
+      title: l10n.usahaFilterTitle,
+      content: [
+        FTileGroup(
+          children: [
+            FTile(
+              prefix: const Icon(FLucideIcons.mapPin, size: 18),
+              title: Text(l10n.usahaFilterKecamatan),
+              subtitle: Text(_kecamatanSubtitle(l10n, kecamatan)),
+              onPress: _pickKecamatan,
             ),
+          ],
+        ),
+      ],
+      footer: [
+        FButton(
+          onPress: () => Navigator.of(context).pop(
+            UsahaFilterSelection(regionId: _draftRegionId),
           ),
-          const Gap(8),
-          const Divider(height: 1),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-              children: [
-                FTileGroup(
-                  children: [
-                    FTile(
-                      prefix: const Icon(FLucideIcons.mapPin, size: 18),
-                      title: Text(l10n.usahaFilterKecamatan),
-                      subtitle: Text(_kecamatanSubtitle(l10n, kecamatan)),
-                      onPress: _pickKecamatan,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-              child: FButton(
-                onPress: () => Navigator.of(context).pop(
-                  UsahaFilterSelection(regionId: _draftRegionId),
-                ),
-                child: Text(l10n.usahaFilterApply),
-              ),
-            ),
-          ),
-        ],
-      ),
+          child: Text(l10n.usahaFilterApply),
+        ),
+      ],
     );
   }
 }
