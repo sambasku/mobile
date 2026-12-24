@@ -118,7 +118,7 @@ class LocalNotifications {
         id: id,
         title: title,
         body: body,
-        notificationDetails: _details(title, body, image?.path),
+        notificationDetails: _details(id, title, body, image?.path),
         payload: encodedPayload,
       );
     } catch (e, st) {
@@ -128,7 +128,7 @@ class LocalNotifications {
         id: id,
         title: title,
         body: body,
-        notificationDetails: _details(title, body, null),
+        notificationDetails: _details(id, title, body, null),
         payload: encodedPayload,
       );
     } finally {
@@ -150,7 +150,7 @@ class LocalNotifications {
     title: title,
     body: body,
     scheduledDate: TZDateTime.now(UTC).add(delay),
-    notificationDetails: _details(title, body, null),
+    notificationDetails: _details(id, title, body, null),
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     payload: jsonEncode(payload),
   );
@@ -165,12 +165,21 @@ class LocalNotifications {
   Future<List<AndroidNotificationChannel>?> channels() async =>
       _android?.getNotificationChannels();
 
-  NotificationDetails _details(String title, String body, String? imagePath) {
+  NotificationDetails _details(
+    int id,
+    String title,
+    String body,
+    String? imagePath,
+  ) {
     return NotificationDetails(
       android: AndroidNotificationDetails(
         channelId,
         _channelName,
         channelDescription: _channelDescription,
+        // Tanpa grup sendiri, Android 16 mengelompokkan notif otomatis dan
+        // membisukan notif ke-2 dst, jadi bannernya tidak muncul selama masih
+        // ada notif SambasKu di tray.
+        groupKey: 'sambasku_$id',
         importance: Importance.high,
         priority: Priority.high,
         color: _accentColor,
