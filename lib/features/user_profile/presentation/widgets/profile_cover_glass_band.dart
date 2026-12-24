@@ -28,7 +28,10 @@ class ProfileCoverGlassBand extends StatelessWidget {
 
     final theme = context.theme;
     final l10n = appL10n(context);
-    final levelTitle = ProfileLevelingChip.titleForCode(l10n, leveling.titleCode);
+    final levelTitle = ProfileLevelingChip.titleForCode(
+      l10n,
+      leveling.titleCode,
+    );
 
     void openLevelingSheet() => showProfileLevelingSheet(
       context,
@@ -91,7 +94,9 @@ class ProfileCoverGlassBand extends StatelessWidget {
             streak: ProfileCoverIconMetric(
               icon: FLucideIcons.flame,
               count: leveling.streakDays,
-              iconColor: theme.colors.destructive,
+              iconColor: leveling.isStreakActive
+                  ? theme.colors.destructive
+                  : theme.colors.mutedForeground,
               semanticsLabel: l10n.profileCoverStreakSemantics(
                 leveling.streakDays,
               ),
@@ -171,17 +176,13 @@ class ProfileCoverGlassBandSkeleton extends StatelessWidget {
             streak: ProfileCoverIconMetric(
               icon: FLucideIcons.flame,
               count: 0,
-              iconColor: theme.colors.destructive,
+              iconColor: theme.colors.mutedForeground,
               semanticsLabel: l10n.profileCoverStreakSemantics(0),
             ),
             achievement: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  FLucideIcons.medal,
-                  size: 18,
-                  color: theme.colors.primary,
-                ),
+                Icon(FLucideIcons.medal, size: 18, color: theme.colors.primary),
                 const Gap(2),
                 Text(
                   '0',
