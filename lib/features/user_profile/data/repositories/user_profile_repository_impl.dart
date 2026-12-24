@@ -117,6 +117,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
             accuracy: dto.leveling!.accuracy,
             depth: dto.leveling!.depth,
             streakDays: dto.leveling!.streakDays,
+            streakActiveToday: dto.leveling!.streakActiveToday,
           ),
   );
 

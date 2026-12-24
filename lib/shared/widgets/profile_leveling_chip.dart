@@ -95,6 +95,9 @@ class ProfileLevelingChip extends StatelessWidget {
     final theme = context.theme;
     final title = titleForCode(l10n, leveling.titleCode);
     final next = leveling.nextLevelPoints;
+    final streakColor = leveling.isStreakActive
+        ? theme.colors.destructive
+        : theme.colors.mutedForeground;
     final cross = alignCenter
         ? CrossAxisAlignment.center
         : CrossAxisAlignment.start;
@@ -126,17 +129,13 @@ class ProfileLevelingChip extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        FLucideIcons.flame,
-                        size: 14,
-                        color: theme.colors.destructive,
-                      ),
+                      Icon(FLucideIcons.flame, size: 14, color: streakColor),
                       const SizedBox(width: 2),
                       Text(
                         '${leveling.streakDays}',
                         style: theme.typography.body.sm.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: theme.colors.destructive,
+                          color: streakColor,
                         ),
                       ),
                     ],

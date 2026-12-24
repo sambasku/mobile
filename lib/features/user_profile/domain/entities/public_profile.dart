@@ -10,6 +10,7 @@ class PublicProfileLeveling {
     required this.accuracy,
     required this.depth,
     required this.streakDays,
+    this.streakActiveToday,
     this.nextLevelPoints,
   });
 
@@ -21,6 +22,12 @@ class PublicProfileLeveling {
   final int accuracy;
   final int depth;
   final int streakDays;
+
+  /// Hari ini (WIB) sudah ada aktivitas. Null = API lama belum mengirimnya.
+  final bool? streakActiveToday;
+
+  /// true = streak merah, false = abu-abu. API lama: ikut jumlah hari saja.
+  bool get isStreakActive => streakDays > 0 && (streakActiveToday ?? true);
 }
 
 /// Profil publik by username (19-api-profil-publik.md).

@@ -90,6 +90,7 @@ _PublicProfileLevelingDto _$PublicProfileLevelingDtoFromJson(
   accuracy: (json['accuracy'] as num?)?.toInt() ?? 0,
   depth: (json['depth'] as num?)?.toInt() ?? 0,
   streakDays: (json['streak_days'] as num?)?.toInt() ?? 0,
+  streakActiveToday: json['streak_active_today'] as bool?,
 );
 
 Map<String, dynamic> _$PublicProfileLevelingDtoToJson(
@@ -103,6 +104,7 @@ Map<String, dynamic> _$PublicProfileLevelingDtoToJson(
   'accuracy': instance.accuracy,
   'depth': instance.depth,
   'streak_days': instance.streakDays,
+  'streak_active_today': instance.streakActiveToday,
 };
 
 _PublicActivityItemDto _$PublicActivityItemDtoFromJson(

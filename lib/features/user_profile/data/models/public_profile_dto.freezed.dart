@@ -675,7 +675,7 @@ as int,
 /// @nodoc
 mixin _$PublicProfileLevelingDto {
 
- int get points; int get level;@JsonKey(name: 'next_level_points') int? get nextLevelPoints;@JsonKey(name: 'title_code') String get titleCode; int get exploration; int get accuracy; int get depth;@JsonKey(name: 'streak_days') int get streakDays;
+ int get points; int get level;@JsonKey(name: 'next_level_points') int? get nextLevelPoints;@JsonKey(name: 'title_code') String get titleCode; int get exploration; int get accuracy; int get depth;@JsonKey(name: 'streak_days') int get streakDays;@JsonKey(name: 'streak_active_today') bool? get streakActiveToday;
 /// Create a copy of PublicProfileLevelingDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -689,20 +689,20 @@ $PublicProfileLevelingDtoCopyWith<PublicProfileLevelingDto> get copyWith => _$Pu
 @override
 bool operator ==(Object other) {
   final _this = this as PublicProfileLevelingDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicProfileLevelingDto&&(identical(other.points, _this.points) || other.points == _this.points)&&(identical(other.level, _this.level) || other.level == _this.level)&&(identical(other.nextLevelPoints, _this.nextLevelPoints) || other.nextLevelPoints == _this.nextLevelPoints)&&(identical(other.titleCode, _this.titleCode) || other.titleCode == _this.titleCode)&&(identical(other.exploration, _this.exploration) || other.exploration == _this.exploration)&&(identical(other.accuracy, _this.accuracy) || other.accuracy == _this.accuracy)&&(identical(other.depth, _this.depth) || other.depth == _this.depth)&&(identical(other.streakDays, _this.streakDays) || other.streakDays == _this.streakDays));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicProfileLevelingDto&&(identical(other.points, _this.points) || other.points == _this.points)&&(identical(other.level, _this.level) || other.level == _this.level)&&(identical(other.nextLevelPoints, _this.nextLevelPoints) || other.nextLevelPoints == _this.nextLevelPoints)&&(identical(other.titleCode, _this.titleCode) || other.titleCode == _this.titleCode)&&(identical(other.exploration, _this.exploration) || other.exploration == _this.exploration)&&(identical(other.accuracy, _this.accuracy) || other.accuracy == _this.accuracy)&&(identical(other.depth, _this.depth) || other.depth == _this.depth)&&(identical(other.streakDays, _this.streakDays) || other.streakDays == _this.streakDays)&&(identical(other.streakActiveToday, _this.streakActiveToday) || other.streakActiveToday == _this.streakActiveToday));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PublicProfileLevelingDto;
-  return Object.hash(runtimeType,_this.points,_this.level,_this.nextLevelPoints,_this.titleCode,_this.exploration,_this.accuracy,_this.depth,_this.streakDays);
+  return Object.hash(runtimeType,_this.points,_this.level,_this.nextLevelPoints,_this.titleCode,_this.exploration,_this.accuracy,_this.depth,_this.streakDays,_this.streakActiveToday);
 }
 
 @override
 String toString() {
   final _this = this as PublicProfileLevelingDto;
-  return 'PublicProfileLevelingDto(points: ${_this.points}, level: ${_this.level}, nextLevelPoints: ${_this.nextLevelPoints}, titleCode: ${_this.titleCode}, exploration: ${_this.exploration}, accuracy: ${_this.accuracy}, depth: ${_this.depth}, streakDays: ${_this.streakDays})';
+  return 'PublicProfileLevelingDto(points: ${_this.points}, level: ${_this.level}, nextLevelPoints: ${_this.nextLevelPoints}, titleCode: ${_this.titleCode}, exploration: ${_this.exploration}, accuracy: ${_this.accuracy}, depth: ${_this.depth}, streakDays: ${_this.streakDays}, streakActiveToday: ${_this.streakActiveToday})';
 }
 
 
@@ -713,7 +713,7 @@ abstract mixin class $PublicProfileLevelingDtoCopyWith<$Res>  {
   factory $PublicProfileLevelingDtoCopyWith(PublicProfileLevelingDto value, $Res Function(PublicProfileLevelingDto) _then) = _$PublicProfileLevelingDtoCopyWithImpl;
 @useResult
 $Res call({
- int points, int level,@JsonKey(name: 'next_level_points') int? nextLevelPoints,@JsonKey(name: 'title_code') String titleCode, int exploration, int accuracy, int depth,@JsonKey(name: 'streak_days') int streakDays
+ int points, int level,@JsonKey(name: 'next_level_points') int? nextLevelPoints,@JsonKey(name: 'title_code') String titleCode, int exploration, int accuracy, int depth,@JsonKey(name: 'streak_days') int streakDays,@JsonKey(name: 'streak_active_today') bool? streakActiveToday
 });
 
 
@@ -730,7 +730,7 @@ class _$PublicProfileLevelingDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicProfileLevelingDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? points = null,Object? level = null,Object? nextLevelPoints = freezed,Object? titleCode = null,Object? exploration = null,Object? accuracy = null,Object? depth = null,Object? streakDays = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? points = null,Object? level = null,Object? nextLevelPoints = freezed,Object? titleCode = null,Object? exploration = null,Object? accuracy = null,Object? depth = null,Object? streakDays = null,Object? streakActiveToday = freezed,}) {
   return _then(PublicProfileLevelingDto(
 points: null == points ? _self.points : points // ignore: cast_nullable_to_non_nullable
 as int,level: null == level ? _self.level : level // ignore: cast_nullable_to_non_nullable
@@ -740,7 +740,8 @@ as String,exploration: null == exploration ? _self.exploration : exploration // 
 as int,accuracy: null == accuracy ? _self.accuracy : accuracy // ignore: cast_nullable_to_non_nullable
 as int,depth: null == depth ? _self.depth : depth // ignore: cast_nullable_to_non_nullable
 as int,streakDays: null == streakDays ? _self.streakDays : streakDays // ignore: cast_nullable_to_non_nullable
-as int,
+as int,streakActiveToday: freezed == streakActiveToday ? _self.streakActiveToday : streakActiveToday // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -825,10 +826,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int points,  int level, @JsonKey(name: 'next_level_points')  int? nextLevelPoints, @JsonKey(name: 'title_code')  String titleCode,  int exploration,  int accuracy,  int depth, @JsonKey(name: 'streak_days')  int streakDays)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int points,  int level, @JsonKey(name: 'next_level_points')  int? nextLevelPoints, @JsonKey(name: 'title_code')  String titleCode,  int exploration,  int accuracy,  int depth, @JsonKey(name: 'streak_days')  int streakDays, @JsonKey(name: 'streak_active_today')  bool? streakActiveToday)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PublicProfileLevelingDto() when $default != null:
-return $default(_that.points,_that.level,_that.nextLevelPoints,_that.titleCode,_that.exploration,_that.accuracy,_that.depth,_that.streakDays);case _:
+return $default(_that.points,_that.level,_that.nextLevelPoints,_that.titleCode,_that.exploration,_that.accuracy,_that.depth,_that.streakDays,_that.streakActiveToday);case _:
   return orElse();
 
 }
@@ -846,10 +847,10 @@ return $default(_that.points,_that.level,_that.nextLevelPoints,_that.titleCode,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int points,  int level, @JsonKey(name: 'next_level_points')  int? nextLevelPoints, @JsonKey(name: 'title_code')  String titleCode,  int exploration,  int accuracy,  int depth, @JsonKey(name: 'streak_days')  int streakDays)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int points,  int level, @JsonKey(name: 'next_level_points')  int? nextLevelPoints, @JsonKey(name: 'title_code')  String titleCode,  int exploration,  int accuracy,  int depth, @JsonKey(name: 'streak_days')  int streakDays, @JsonKey(name: 'streak_active_today')  bool? streakActiveToday)  $default,) {final _that = this;
 switch (_that) {
 case _PublicProfileLevelingDto():
-return $default(_that.points,_that.level,_that.nextLevelPoints,_that.titleCode,_that.exploration,_that.accuracy,_that.depth,_that.streakDays);case _:
+return $default(_that.points,_that.level,_that.nextLevelPoints,_that.titleCode,_that.exploration,_that.accuracy,_that.depth,_that.streakDays,_that.streakActiveToday);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -866,10 +867,10 @@ return $default(_that.points,_that.level,_that.nextLevelPoints,_that.titleCode,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int points,  int level, @JsonKey(name: 'next_level_points')  int? nextLevelPoints, @JsonKey(name: 'title_code')  String titleCode,  int exploration,  int accuracy,  int depth, @JsonKey(name: 'streak_days')  int streakDays)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int points,  int level, @JsonKey(name: 'next_level_points')  int? nextLevelPoints, @JsonKey(name: 'title_code')  String titleCode,  int exploration,  int accuracy,  int depth, @JsonKey(name: 'streak_days')  int streakDays, @JsonKey(name: 'streak_active_today')  bool? streakActiveToday)?  $default,) {final _that = this;
 switch (_that) {
 case _PublicProfileLevelingDto() when $default != null:
-return $default(_that.points,_that.level,_that.nextLevelPoints,_that.titleCode,_that.exploration,_that.accuracy,_that.depth,_that.streakDays);case _:
+return $default(_that.points,_that.level,_that.nextLevelPoints,_that.titleCode,_that.exploration,_that.accuracy,_that.depth,_that.streakDays,_that.streakActiveToday);case _:
   return null;
 
 }
@@ -881,7 +882,7 @@ return $default(_that.points,_that.level,_that.nextLevelPoints,_that.titleCode,_
 @JsonSerializable()
 
 class _PublicProfileLevelingDto implements PublicProfileLevelingDto {
-  const _PublicProfileLevelingDto({this.points = 0, this.level = 1, @JsonKey(name: 'next_level_points') this.nextLevelPoints, @JsonKey(name: 'title_code') this.titleCode = 'peninjau', this.exploration = 0, this.accuracy = 0, this.depth = 0, @JsonKey(name: 'streak_days') this.streakDays = 0});
+  const _PublicProfileLevelingDto({this.points = 0, this.level = 1, @JsonKey(name: 'next_level_points') this.nextLevelPoints, @JsonKey(name: 'title_code') this.titleCode = 'peninjau', this.exploration = 0, this.accuracy = 0, this.depth = 0, @JsonKey(name: 'streak_days') this.streakDays = 0, @JsonKey(name: 'streak_active_today') this.streakActiveToday});
   factory _PublicProfileLevelingDto.fromJson(Map<String, dynamic> json) => _$PublicProfileLevelingDtoFromJson(json);
 
 @override@JsonKey() final  int points;
@@ -892,6 +893,7 @@ class _PublicProfileLevelingDto implements PublicProfileLevelingDto {
 @override@JsonKey() final  int accuracy;
 @override@JsonKey() final  int depth;
 @override@JsonKey(name: 'streak_days') final  int streakDays;
+@override@JsonKey(name: 'streak_active_today') final  bool? streakActiveToday;
 
 /// Create a copy of PublicProfileLevelingDto
 /// with the given fields replaced by the non-null parameter values.
@@ -906,18 +908,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicProfileLevelingDto&&(identical(other.points, points) || other.points == points)&&(identical(other.level, level) || other.level == level)&&(identical(other.nextLevelPoints, nextLevelPoints) || other.nextLevelPoints == nextLevelPoints)&&(identical(other.titleCode, titleCode) || other.titleCode == titleCode)&&(identical(other.exploration, exploration) || other.exploration == exploration)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy)&&(identical(other.depth, depth) || other.depth == depth)&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicProfileLevelingDto&&(identical(other.points, points) || other.points == points)&&(identical(other.level, level) || other.level == level)&&(identical(other.nextLevelPoints, nextLevelPoints) || other.nextLevelPoints == nextLevelPoints)&&(identical(other.titleCode, titleCode) || other.titleCode == titleCode)&&(identical(other.exploration, exploration) || other.exploration == exploration)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy)&&(identical(other.depth, depth) || other.depth == depth)&&(identical(other.streakDays, streakDays) || other.streakDays == streakDays)&&(identical(other.streakActiveToday, streakActiveToday) || other.streakActiveToday == streakActiveToday));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,points,level,nextLevelPoints,titleCode,exploration,accuracy,depth,streakDays);
+    return Object.hash(runtimeType,points,level,nextLevelPoints,titleCode,exploration,accuracy,depth,streakDays,streakActiveToday);
 }
 
 @override
 String toString() {
-    return 'PublicProfileLevelingDto(points: $points, level: $level, nextLevelPoints: $nextLevelPoints, titleCode: $titleCode, exploration: $exploration, accuracy: $accuracy, depth: $depth, streakDays: $streakDays)';
+    return 'PublicProfileLevelingDto(points: $points, level: $level, nextLevelPoints: $nextLevelPoints, titleCode: $titleCode, exploration: $exploration, accuracy: $accuracy, depth: $depth, streakDays: $streakDays, streakActiveToday: $streakActiveToday)';
 }
 
 
@@ -928,7 +930,7 @@ abstract mixin class _$PublicProfileLevelingDtoCopyWith<$Res> implements $Public
   factory _$PublicProfileLevelingDtoCopyWith(_PublicProfileLevelingDto value, $Res Function(_PublicProfileLevelingDto) _then) = __$PublicProfileLevelingDtoCopyWithImpl;
 @override @useResult
 $Res call({
- int points, int level,@JsonKey(name: 'next_level_points') int? nextLevelPoints,@JsonKey(name: 'title_code') String titleCode, int exploration, int accuracy, int depth,@JsonKey(name: 'streak_days') int streakDays
+ int points, int level,@JsonKey(name: 'next_level_points') int? nextLevelPoints,@JsonKey(name: 'title_code') String titleCode, int exploration, int accuracy, int depth,@JsonKey(name: 'streak_days') int streakDays,@JsonKey(name: 'streak_active_today') bool? streakActiveToday
 });
 
 
@@ -945,7 +947,7 @@ class __$PublicProfileLevelingDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicProfileLevelingDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? points = null,Object? level = null,Object? nextLevelPoints = freezed,Object? titleCode = null,Object? exploration = null,Object? accuracy = null,Object? depth = null,Object? streakDays = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? points = null,Object? level = null,Object? nextLevelPoints = freezed,Object? titleCode = null,Object? exploration = null,Object? accuracy = null,Object? depth = null,Object? streakDays = null,Object? streakActiveToday = freezed,}) {
   return _then(_PublicProfileLevelingDto(
 points: null == points ? _self.points : points // ignore: cast_nullable_to_non_nullable
 as int,level: null == level ? _self.level : level // ignore: cast_nullable_to_non_nullable
@@ -955,7 +957,8 @@ as String,exploration: null == exploration ? _self.exploration : exploration // 
 as int,accuracy: null == accuracy ? _self.accuracy : accuracy // ignore: cast_nullable_to_non_nullable
 as int,depth: null == depth ? _self.depth : depth // ignore: cast_nullable_to_non_nullable
 as int,streakDays: null == streakDays ? _self.streakDays : streakDays // ignore: cast_nullable_to_non_nullable
-as int,
+as int,streakActiveToday: freezed == streakActiveToday ? _self.streakActiveToday : streakActiveToday // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
