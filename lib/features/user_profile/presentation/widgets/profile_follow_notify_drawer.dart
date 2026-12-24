@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
-import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_ui/sambasku_ui.dart';
 
@@ -79,41 +78,25 @@ class _ProfileFollowNotifyDrawerPanel extends HookConsumerWidget {
       }
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-          child: FHeader.nested(
-            title: Text(l10n.profileFollowNotifyTitle),
-            suffixes: [
-              FHeaderAction(
-                icon: const Icon(FLucideIcons.x),
-                onPress: () => Navigator.of(context).pop(),
+    return AppSideDrawerPanel(
+      title: l10n.profileFollowNotifyTitle,
+      content: [
+        FTileGroup(
+          children: [
+            FTile(
+              title: Text(l10n.profileFollowNotifyTitle),
+              subtitle: Text(l10n.profileFollowNotifySubtitle),
+              suffix: FSwitch(
+                value: notifyOn.value,
+                enabled: !busy.value,
+                semanticsLabel: l10n.profileFollowNotifyTitle,
+                onChange: (value) {
+                  AppHaptics.selection();
+                  unawaited(onNotify(value));
+                },
               ),
-            ],
-          ),
-        ),
-        const Gap(8),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: FTileGroup(
-            children: [
-              FTile(
-                title: Text(l10n.profileFollowNotifyTitle),
-                subtitle: Text(l10n.profileFollowNotifySubtitle),
-                suffix: FSwitch(
-                  value: notifyOn.value,
-                  enabled: !busy.value,
-                  semanticsLabel: l10n.profileFollowNotifyTitle,
-                  onChange: (value) {
-                    AppHaptics.selection();
-                    unawaited(onNotify(value));
-                  },
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ],
     );
