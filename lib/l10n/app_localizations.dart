@@ -4950,7 +4950,7 @@ abstract class AppLocalizations {
   /// Hint di bawah label field relasi lemma (#265)
   ///
   /// In id, this message translates to:
-  /// **'Cari lemma yang sudah ada lewat bottomsheet, atau pakai lemma baru dari hasil cari'**
+  /// **'Cari kata di kamus atau tulis yang baru'**
   String get suggestRelationPickHint;
 
   /// Judul bottomsheet cari lemma existing (#265)
@@ -4998,13 +4998,13 @@ abstract class AppLocalizations {
   /// Tombol buka bottomsheet saat belum ada lemma terpilih
   ///
   /// In id, this message translates to:
-  /// **'Pilih lemma'**
+  /// **'Pilih kata'**
   String get lemmaPickerPickButton;
 
   /// Tombol buka bottomsheet saat sudah ada chip lemma
   ///
   /// In id, this message translates to:
-  /// **'Tambah lemma lain'**
+  /// **'Tambah kata lain'**
   String get lemmaPickerAddAnother;
 
   /// No description provided for @suggestDerivedHint.
@@ -5160,7 +5160,7 @@ abstract class AppLocalizations {
   /// Isi popover/tooltip info sumber KBBI: pihak ketiga dan efek pilihan ke kolom definisi + terjemahan
   ///
   /// In id, this message translates to:
-  /// **'Definisi diambil dari KBBI pihak ketiga. Yang kamu pilih mengisi kolom definisi dan terjemahan - periksa sebelum kirim.'**
+  /// **'Isian ini dari KBBI, lewat layanan pihak ketiga. Cek lagi sebelum dikirim.'**
   String get kbbiSourceNotice;
 
   /// semanticsLabel tombol info yang membuka penjelasan sumber KBBI
@@ -23368,13 +23368,13 @@ abstract class AppLocalizations {
   /// No description provided for @contributeTitle.
   ///
   /// In id, this message translates to:
-  /// **'Usulkan'**
+  /// **'Tambah kata'**
   String get contributeTitle;
 
   /// No description provided for @contributeCheckFieldsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Periksa kembali isian yang ditandai merah'**
+  /// **'Ada isian yang perlu diperbaiki. Cek yang bertanda merah.'**
   String get contributeCheckFieldsTitle;
 
   /// No description provided for @contributeSubmitting.
@@ -23383,76 +23383,130 @@ abstract class AppLocalizations {
   /// **'Mengirim...'**
   String get contributeSubmitting;
 
+  /// No description provided for @contributeMoreInfoTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah info lain'**
+  String get contributeMoreInfoTitle;
+
+  /// No description provided for @contributeMoreInfoOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Boleh dilewati'**
+  String get contributeMoreInfoOptional;
+
+  /// No description provided for @contributeMeaningRowHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Penjelasan arti, kelas kata, makna lain'**
+  String get contributeMeaningRowHint;
+
+  /// No description provided for @contributeMeaningCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} makna'**
+  String contributeMeaningCount(int count);
+
+  /// No description provided for @contributeKindCategoryLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis dan kategori'**
+  String get contributeKindCategoryLabel;
+
+  /// No description provided for @contributeKindCategoryHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata atau peribahasa, dan topiknya'**
+  String get contributeKindCategoryHint;
+
+  /// No description provided for @contributeRegisterRowHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Misalnya halus, kasar, atau sensitif'**
+  String get contributeRegisterRowHint;
+
+  /// No description provided for @contributePronunciationDialectLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara baca dan dialek'**
+  String get contributePronunciationDialectLabel;
+
+  /// No description provided for @contributePronunciationDialectHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Bunyi kata dan daerah pemakaiannya'**
+  String get contributePronunciationDialectHint;
+
+  /// No description provided for @contributeImagesRowHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Bisa sampai 3 gambar'**
+  String get contributeImagesRowHint;
+
+  /// No description provided for @contributeImagesCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} gambar'**
+  String contributeImagesCount(int count);
+
+  /// No description provided for @contributeTranslationFieldLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Terjemahan Indonesia'**
+  String get contributeTranslationFieldLabel;
+
   /// No description provided for @contributeSubmitCta.
   ///
   /// In id, this message translates to:
-  /// **'Kirim Usulan'**
+  /// **'Kirim'**
   String get contributeSubmitCta;
 
   /// No description provided for @contributeSentPending.
   ///
   /// In id, this message translates to:
-  /// **'Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.'**
+  /// **'Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.'**
   String get contributeSentPending;
 
   /// No description provided for @contributeSentGuest.
   ///
   /// In id, this message translates to:
-  /// **'Dikirim sebagai tamu. Katanya sudah tayang, menunggu pengecekan warga.'**
+  /// **'Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.'**
   String get contributeSentGuest;
 
   /// No description provided for @contributeBulkTitle.
   ///
   /// In id, this message translates to:
-  /// **'Usulkan banyak sekaligus'**
+  /// **'Tambah beberapa kata sekaligus'**
   String get contributeBulkTitle;
-
-  /// No description provided for @contributeBulkSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Isi beberapa kata dan terjemahan dalam satu layar'**
-  String get contributeBulkSubtitle;
-
-  /// No description provided for @contributeHowToFill.
-  ///
-  /// In id, this message translates to:
-  /// **'Cara mengisi'**
-  String get contributeHowToFill;
-
-  /// No description provided for @contributeMultiClassHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Kata bisa punya lebih dari satu kelas (mis. kata benda sekaligus kata kerja)? Aktifkan mode Lengkap, lalu Tambah makna.'**
-  String get contributeMultiClassHint;
 
   /// No description provided for @contributeLemmaLabel.
   ///
   /// In id, this message translates to:
-  /// **'Kata / ungkapan Sambas *'**
+  /// **'Kata Sambas *'**
   String get contributeLemmaLabel;
 
   /// No description provided for @contributeLemmaHint.
   ///
   /// In id, this message translates to:
-  /// **'Isi kata, peribahasa, atau ungkapan'**
+  /// **'Kata, peribahasa, atau ungkapan'**
   String get contributeLemmaHint;
 
   /// Label field IPA di form usul kata baru
   ///
   /// In id, this message translates to:
-  /// **'Pelafalan (opsional)'**
+  /// **'Cara baca'**
   String get contributePronunciationLabel;
 
   /// Info tip field pelafalan di usul kata
   ///
   /// In id, this message translates to:
-  /// **'Opsional. Tempel teks IPA dari kamus atau generator. Disimpan tanpa garis miring.'**
+  /// **'Tulis dengan simbol IPA, seperti di kamus. Boleh dikosongkan.'**
   String get contributePronunciationHint;
 
   /// Hint input IPA di form usul kata
   ///
   /// In id, this message translates to:
-  /// **'Contoh: sa.dap atau /sa.dap/'**
+  /// **'Contoh: sa.dap'**
   String get contributePronunciationFieldHint;
 
   /// No description provided for @contributeTranslationLabel.
@@ -23464,14 +23518,8 @@ abstract class AppLocalizations {
   /// No description provided for @contributeTranslationHint.
   ///
   /// In id, this message translates to:
-  /// **'Satu kata/frasa setara di Indonesia'**
+  /// **'Contoh: makan'**
   String get contributeTranslationHint;
-
-  /// No description provided for @contributeKbbiHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Tekan icon buku untuk mencari definisi di KBBI'**
-  String get contributeKbbiHint;
 
   /// No description provided for @contributeDefinitionLabel.
   ///
@@ -23479,23 +23527,11 @@ abstract class AppLocalizations {
   /// **'Penjelasan arti'**
   String get contributeDefinitionLabel;
 
-  /// No description provided for @contributeDefinitionHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Muncul setelah satu makna dipilih dari KBBI. Tetap jika terjemahan dikosongkan; hilang jika terjemahan diganti kata lain.'**
-  String get contributeDefinitionHint;
-
   /// No description provided for @contributeKindLabel.
   ///
   /// In id, this message translates to:
   /// **'Jenis'**
   String get contributeKindLabel;
-
-  /// No description provided for @contributeKindHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Opsional. Pilih Idiom/Peribahasa/Ungkapan bila usulan berupa frasa; kata tunggal tidak perlu dipilih.'**
-  String get contributeKindHint;
 
   /// Label field kategori topik lemma di form usul kata
   ///
@@ -23506,7 +23542,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeCategoryHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional. Tag topik lemma (hewan, budaya, buah-buahan). Satu kata boleh lebih dari satu.'**
+  /// **'Kata ini tentang apa? Misalnya hewan atau budaya. Boleh pilih beberapa.'**
   String get contributeCategoryHint;
 
   /// No description provided for @contributeCategoryPick.
@@ -23524,7 +23560,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeCategorySheetSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Boleh lebih dari satu. Chip muncul di atas detail kata.'**
+  /// **'Boleh lebih dari satu'**
   String get contributeCategorySheetSubtitle;
 
   /// No description provided for @contributeCategorySheetDone.
@@ -23554,25 +23590,25 @@ abstract class AppLocalizations {
   /// No description provided for @contributeRegisterLabel.
   ///
   /// In id, this message translates to:
-  /// **'Register'**
+  /// **'Gaya bahasa'**
   String get contributeRegisterLabel;
 
   /// No description provided for @contributeRegisterHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional. Gaya atau pantangan berbahasa. Halus dan Kasar tidak bisa dipilih bersamaan.'**
+  /// **'Pilih gaya yang cocok. Halus dan Kasar tidak bisa dipilih bersamaan.'**
   String get contributeRegisterHint;
 
   /// No description provided for @contributeWarningLabel.
   ///
   /// In id, this message translates to:
-  /// **'Peringatan'**
+  /// **'Konten sensitif'**
   String get contributeWarningLabel;
 
   /// No description provided for @contributeWarningHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional. Sensitivitas isi makna.'**
+  /// **'Tandai kalau maknanya bisa membuat orang tidak nyaman.'**
   String get contributeWarningHint;
 
   /// No description provided for @contributeDialectLabel.
@@ -23596,14 +23632,8 @@ abstract class AppLocalizations {
   /// No description provided for @contributeMeaningLabel.
   ///
   /// In id, this message translates to:
-  /// **'Makna *'**
+  /// **'Makna'**
   String get contributeMeaningLabel;
-
-  /// No description provided for @contributeMeaningGuide.
-  ///
-  /// In id, this message translates to:
-  /// **'Satu kata bisa punya beberapa arti.\n\nTiap blok: centang Penjelasan arti dan/atau Terjemahan, isi kelas kata.\n\nKelas kata mengikuti tiap makna - kata bisa jadi kata benda di makna pertama, kata kerja di makna kedua. Pakai Tambah makna.'**
-  String get contributeMeaningGuide;
 
   /// No description provided for @contributeAddMeaning.
   ///
@@ -23614,26 +23644,20 @@ abstract class AppLocalizations {
   /// No description provided for @contributeMaxMeanings.
   ///
   /// In id, this message translates to:
-  /// **'Maksimal {max} makna per usulan.'**
+  /// **'Satu kata bisa diisi sampai {max} makna.'**
   String contributeMaxMeanings(int max);
 
   /// No description provided for @contributeCompletenessLabel.
   ///
   /// In id, this message translates to:
-  /// **'Kelengkapan'**
+  /// **'Ejaan lain dan sinonim'**
   String get contributeCompletenessLabel;
 
   /// No description provided for @contributeCompletenessHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional: variasi ejaan, sinonim, antonim. Dibuka di bottomsheet.'**
+  /// **'Tulisan lain atau kata yang artinya mirip'**
   String get contributeCompletenessHint;
-
-  /// No description provided for @contributeCompletenessHintField.
-  ///
-  /// In id, this message translates to:
-  /// **'Tambah variasi, sinonim, antonim…'**
-  String get contributeCompletenessHintField;
 
   /// No description provided for @contributeImagesLabel.
   ///
@@ -23644,43 +23668,43 @@ abstract class AppLocalizations {
   /// No description provided for @contributeImagesHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional. Media Explorer tanpa login; kamera/galeri perlu masuk. Maks 3.'**
+  /// **'Bisa sampai 3 gambar. Masuk dulu kalau mau pakai kamera atau galeri.'**
   String get contributeImagesHint;
 
   /// No description provided for @contributeRegisterConflict.
   ///
   /// In id, this message translates to:
-  /// **'Halus dan Kasar tidak bisa dipilih bersamaan'**
+  /// **'Pilih salah satu saja, Halus atau Kasar'**
   String get contributeRegisterConflict;
 
   /// No description provided for @contributeKbbiFilled.
   ///
   /// In id, this message translates to:
-  /// **'{parts} diisi dari KBBI - silakan review'**
-  String contributeKbbiFilled(String parts);
+  /// **'Sudah terisi dari KBBI. Cek lagi sebelum dikirim.'**
+  String get contributeKbbiFilled;
 
   /// No description provided for @contributeTranslationMissingTitle.
   ///
   /// In id, this message translates to:
-  /// **'Isi terjemahan bahasa Indonesia'**
+  /// **'Terjemahannya belum diisi'**
   String get contributeTranslationMissingTitle;
 
   /// No description provided for @contributeMeaningIncomplete.
   ///
   /// In id, this message translates to:
-  /// **'Makna {index}: centang dulu Penjelasan arti dan/atau Terjemahan'**
+  /// **'Makna {index} belum lengkap. Isi terjemahan atau penjelasan arti.'**
   String contributeMeaningIncomplete(int index);
 
   /// No description provided for @contributeWaitUpload.
   ///
   /// In id, this message translates to:
-  /// **'Tunggu upload gambar selesai'**
+  /// **'Tunggu sebentar, gambar masih diunggah'**
   String get contributeWaitUpload;
 
   /// No description provided for @contributeRemoveFailedImage.
   ///
   /// In id, this message translates to:
-  /// **'Hapus gambar yang gagal diunggah dulu'**
+  /// **'Ada gambar yang gagal diunggah. Hapus dulu, ya.'**
   String get contributeRemoveFailedImage;
 
   /// No description provided for @contributeHistoryRecorded.
@@ -23698,19 +23722,19 @@ abstract class AppLocalizations {
   /// No description provided for @contributeSentTitle.
   ///
   /// In id, this message translates to:
-  /// **'Usulan terkirim'**
+  /// **'Terima kasih, katamu terkirim!'**
   String get contributeSentTitle;
 
   /// No description provided for @contributeSentPublishedBody.
   ///
   /// In id, this message translates to:
-  /// **'\"{lemma}\" sudah tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.'**
+  /// **'\"{lemma}\" sudah bisa dilihat di kamus. Nanti warga ikut memeriksanya.'**
   String contributeSentPublishedBody(String lemma);
 
   /// No description provided for @contributeSentPublishedNoLemma.
   ///
   /// In id, this message translates to:
-  /// **'Kata sudah tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.'**
+  /// **'Katamu sudah bisa dilihat di kamus. Nanti warga ikut memeriksanya.'**
   String get contributeSentPublishedNoLemma;
 
   /// No description provided for @contributeAddAnother.
@@ -23734,19 +23758,19 @@ abstract class AppLocalizations {
   /// No description provided for @contributeChecking.
   ///
   /// In id, this message translates to:
-  /// **'Memeriksa ketersediaan kata...'**
+  /// **'Memeriksa...'**
   String get contributeChecking;
 
   /// No description provided for @contributeDuplicateExists.
   ///
   /// In id, this message translates to:
-  /// **'Kata ini sudah ada di kamus. Kamu tetap boleh kirim usulan untuk menambah makna baru.'**
+  /// **'Kata ini sudah ada di kamus. Kamu masih bisa menambah makna lain.'**
   String get contributeDuplicateExists;
 
   /// No description provided for @contributeLemmaAvailable.
   ///
   /// In id, this message translates to:
-  /// **'Kata belum terdaftar di kamus. Silakan lanjut kirim usulan.'**
+  /// **'Kata ini belum ada di kamus. Yuk, tambahkan!'**
   String get contributeLemmaAvailable;
 
   /// No description provided for @contributeMeaningN.
@@ -23761,42 +23785,6 @@ abstract class AppLocalizations {
   /// **'Hapus'**
   String get contributeRemove;
 
-  /// No description provided for @contributeWhatYouKnow.
-  ///
-  /// In id, this message translates to:
-  /// **'Apa yang kamu ketahui? *'**
-  String get contributeWhatYouKnow;
-
-  /// No description provided for @contributeWhatYouKnowGuide.
-  ///
-  /// In id, this message translates to:
-  /// **'Centang yang kamu tahu (boleh keduanya).\n\n• Penjelasan arti - uraian makna berbahasa Indonesia.\n• Terjemahan - satu kata/frasa setara.\n\nForm di bawah muncul sesuai centangan.'**
-  String get contributeWhatYouKnowGuide;
-
-  /// No description provided for @contributeTranslationSbsLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Terjemahan Sambas *'**
-  String get contributeTranslationSbsLabel;
-
-  /// No description provided for @contributeTranslationSbsHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Satu kata/frasa Sambas yang setara - bukan uraian panjang.'**
-  String get contributeTranslationSbsHint;
-
-  /// No description provided for @contributeTranslationIdnGuide.
-  ///
-  /// In id, this message translates to:
-  /// **'Satu kata/frasa Indonesia yang setara dengan kata Sambas.\n\nContoh: “makan”. Beda dari penjelasan arti (“aktivitas memasukkan makanan ke mulut”).'**
-  String get contributeTranslationIdnGuide;
-
-  /// No description provided for @contributeTranslationSbsHintField.
-  ///
-  /// In id, this message translates to:
-  /// **'Terjemahan dalam bahasa Sambas'**
-  String get contributeTranslationSbsHintField;
-
   /// No description provided for @contributeWordClassLoadFailed.
   ///
   /// In id, this message translates to:
@@ -23806,14 +23794,8 @@ abstract class AppLocalizations {
   /// No description provided for @contributeWordClassLabel.
   ///
   /// In id, this message translates to:
-  /// **'Kelas kata *'**
+  /// **'Kelas kata'**
   String get contributeWordClassLabel;
-
-  /// No description provided for @contributeWordClassHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Nomina, verba, adjektiva, dsb. Bisa dibantu isi lewat ikon buku di kolom terjemahan.'**
-  String get contributeWordClassHint;
 
   /// No description provided for @contributeWordClassPick.
   ///
@@ -23821,47 +23803,17 @@ abstract class AppLocalizations {
   /// **'Pilih kelas kata…'**
   String get contributeWordClassPick;
 
-  /// No description provided for @contributeDefinitionFieldLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Penjelasan arti *'**
-  String get contributeDefinitionFieldLabel;
-
-  /// No description provided for @contributeDefinitionGuide.
-  ///
-  /// In id, this message translates to:
-  /// **'Uraian makna berbahasa Indonesia - bukan terjemahan satu kata.\n\nContoh: “aktivitas memasukkan makanan ke mulut”.'**
-  String get contributeDefinitionGuide;
-
   /// No description provided for @contributeDefinitionHintField.
   ///
   /// In id, this message translates to:
   /// **'Jelaskan arti kata ini'**
   String get contributeDefinitionHintField;
 
-  /// No description provided for @contributeDialectLoading.
-  ///
-  /// In id, this message translates to:
-  /// **'Memuat dialek'**
-  String get contributeDialectLoading;
-
   /// No description provided for @contributeRetry.
   ///
   /// In id, this message translates to:
   /// **'Ulangi'**
   String get contributeRetry;
-
-  /// No description provided for @contributeModeSimple.
-  ///
-  /// In id, this message translates to:
-  /// **'Sederhana'**
-  String get contributeModeSimple;
-
-  /// No description provided for @contributeModeComplete.
-  ///
-  /// In id, this message translates to:
-  /// **'Lengkap'**
-  String get contributeModeComplete;
 
   /// No description provided for @contributeBulkSentTitle.
   ///
@@ -23878,19 +23830,19 @@ abstract class AppLocalizations {
   /// No description provided for @contributeBulkSentOne.
   ///
   /// In id, this message translates to:
-  /// **'1 kata berhasil dikirim.'**
+  /// **'1 kata terkirim. Terima kasih!'**
   String get contributeBulkSentOne;
 
   /// No description provided for @contributeBulkSentMany.
   ///
   /// In id, this message translates to:
-  /// **'{sent} kata berhasil dikirim.'**
+  /// **'{sent} kata terkirim. Terima kasih!'**
   String contributeBulkSentMany(int sent);
 
   /// No description provided for @contributeBulkPartialBody.
   ///
   /// In id, this message translates to:
-  /// **'{sent} terkirim, {failed} gagal. Perbaiki baris yang gagal lalu kirim ulang.'**
+  /// **'{sent} kata terkirim, {failed} gagal. Perbaiki yang gagal, lalu kirim lagi.'**
   String contributeBulkPartialBody(int sent, int failed);
 
   /// No description provided for @contributeBulkFix.
@@ -23908,7 +23860,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeBulkResendPending.
   ///
   /// In id, this message translates to:
-  /// **'Kirim ulang yang belum terkirim'**
+  /// **'Kirim ulang'**
   String get contributeBulkResendPending;
 
   /// No description provided for @contributeBulkSendAll.
@@ -23920,25 +23872,25 @@ abstract class AppLocalizations {
   /// No description provided for @contributeBulkHeader.
   ///
   /// In id, this message translates to:
-  /// **'Usulkan banyak'**
+  /// **'Tambah beberapa kata'**
   String get contributeBulkHeader;
 
   /// No description provided for @contributeBulkSentPending.
   ///
   /// In id, this message translates to:
-  /// **'Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.'**
+  /// **'Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.'**
   String get contributeBulkSentPending;
 
   /// No description provided for @contributeBulkSentGuest.
   ///
   /// In id, this message translates to:
-  /// **'Dikirim sebagai tamu. Kata sudah tayang, menunggu pengecekan warga.'**
+  /// **'Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.'**
   String get contributeBulkSentGuest;
 
   /// No description provided for @contributeBulkMaxRowsHint.
   ///
   /// In id, this message translates to:
-  /// **'Maksimal {max} kata. Isi kata Sambas dan terjemahan Indonesia.'**
+  /// **'Kamu bisa mengisi sampai {max} kata sekaligus.'**
   String contributeBulkMaxRowsHint(int max);
 
   /// No description provided for @contributeBulkAddRow.
@@ -23950,7 +23902,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeBulkMaxRows.
   ///
   /// In id, this message translates to:
-  /// **'Maksimal {max} baris per sesi.'**
+  /// **'Sudah {max} kata. Kirim dulu, lalu tambah lagi.'**
   String contributeBulkMaxRows(int max);
 
   /// No description provided for @contributeBulkColumnSambas.
@@ -23998,7 +23950,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeRelationsSummaryVariants.
   ///
   /// In id, this message translates to:
-  /// **'{count} variasi'**
+  /// **'{count} ejaan lain'**
   String contributeRelationsSummaryVariants(int count);
 
   /// No description provided for @contributeRelationsSummarySynonyms.
@@ -24018,12 +23970,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'catatan'**
   String get contributeRelationsSummaryNotes;
-
-  /// No description provided for @contributeRelationsEmptySummary.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum ada'**
-  String get contributeRelationsEmptySummary;
 
   /// No description provided for @contributeRelationsMaxItems.
   ///
@@ -24046,7 +23992,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeRelationsLabelVariants.
   ///
   /// In id, this message translates to:
-  /// **'variasi'**
+  /// **'ejaan lain'**
   String get contributeRelationsLabelVariants;
 
   /// No description provided for @contributeRelationsLabelSynonyms.
@@ -24064,7 +24010,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeRelationsRelatedMax.
   ///
   /// In id, this message translates to:
-  /// **'Sinonim + antonim maksimal 5 total'**
+  /// **'Sinonim dan antonim paling banyak 5'**
   String get contributeRelationsRelatedMax;
 
   /// No description provided for @contributeRelationsSynAntonymConflict.
@@ -24076,25 +24022,19 @@ abstract class AppLocalizations {
   /// No description provided for @contributeRelationsSheetTitle.
   ///
   /// In id, this message translates to:
-  /// **'Kelengkapan opsional'**
+  /// **'Ejaan lain dan sinonim'**
   String get contributeRelationsSheetTitle;
-
-  /// No description provided for @contributeRelationsSheetIntro.
-  ///
-  /// In id, this message translates to:
-  /// **'Beberapa item: pisahkan dengan koma. Contoh: ketex, kettek, kete\''**
-  String get contributeRelationsSheetIntro;
 
   /// No description provided for @contributeRelationsVariantsLabel.
   ///
   /// In id, this message translates to:
-  /// **'Variasi penulisan'**
+  /// **'Ejaan lain'**
   String get contributeRelationsVariantsLabel;
 
   /// No description provided for @contributeRelationsVariantsHint.
   ///
   /// In id, this message translates to:
-  /// **'ketex, kettek, kete\' - dipisah koma'**
+  /// **'ketex, kettek (pisahkan dengan koma)'**
   String get contributeRelationsVariantsHint;
 
   /// No description provided for @contributeRelationsSynonymsLabel.
@@ -24124,25 +24064,19 @@ abstract class AppLocalizations {
   /// No description provided for @contributeRelationsNotesHint.
   ///
   /// In id, this message translates to:
-  /// **'Contoh pemakaian, etimologi, dll.'**
+  /// **'Contoh kalimat, asal kata'**
   String get contributeRelationsNotesHint;
-
-  /// No description provided for @contributeRelationsSave.
-  ///
-  /// In id, this message translates to:
-  /// **'Simpan'**
-  String get contributeRelationsSave;
 
   /// No description provided for @contributeImagesGuestHint.
   ///
   /// In id, this message translates to:
-  /// **'Masuk untuk lampirkan gambar (opsional).'**
+  /// **'Masuk dulu kalau mau menambah gambar sendiri.'**
   String get contributeImagesGuestHint;
 
   /// No description provided for @contributeImagesStockHint.
   ///
   /// In id, this message translates to:
-  /// **'Pilih foto stock lewat Media Explorer (opsional).'**
+  /// **'Cari foto yang cocok di Media Explorer.'**
   String get contributeImagesStockHint;
 
   /// No description provided for @contributeImagesAltText.
@@ -24157,12 +24091,6 @@ abstract class AppLocalizations {
   /// **'Pilih dialek'**
   String get contributeDialectSheetTitle;
 
-  /// No description provided for @contributeDialectSheetAuto.
-  ///
-  /// In id, this message translates to:
-  /// **'Default otomatis · bisa diganti'**
-  String get contributeDialectSheetAuto;
-
   /// No description provided for @contributeDialectSheetEmpty.
   ///
   /// In id, this message translates to:
@@ -24172,50 +24100,44 @@ abstract class AppLocalizations {
   /// No description provided for @contributeDuplicateSheetTitle.
   ///
   /// In id, this message translates to:
-  /// **'Kata ini sudah ditemukan'**
+  /// **'Makna ini sudah ada'**
   String get contributeDuplicateSheetTitle;
 
   /// No description provided for @contributeDuplicateSheetBody.
   ///
   /// In id, this message translates to:
-  /// **'Pilih dukunganmu agar tercatat di riwayat perubahan {lemma}.'**
+  /// **'Menurutmu, makna \"{lemma}\" ini sudah tepat?'**
   String contributeDuplicateSheetBody(String lemma);
 
   /// No description provided for @contributeDuplicateSheetGuestBody.
   ///
   /// In id, this message translates to:
-  /// **'Masuk dulu untuk mendukung atau menolak makna yang sudah ada.'**
+  /// **'Masuk dulu untuk ikut menilai makna ini.'**
   String get contributeDuplicateSheetGuestBody;
 
   /// No description provided for @contributeDuplicateSheetLoginCta.
   ///
   /// In id, this message translates to:
-  /// **'Masuk untuk mendukung'**
+  /// **'Masuk'**
   String get contributeDuplicateSheetLoginCta;
 
   /// No description provided for @contributeDuplicateSheetSupport.
   ///
   /// In id, this message translates to:
-  /// **'Dukung makna ini'**
+  /// **'Dukung'**
   String get contributeDuplicateSheetSupport;
 
   /// No description provided for @contributeDuplicateSheetOppose.
   ///
   /// In id, this message translates to:
-  /// **'Tidak mendukung'**
+  /// **'Tolak'**
   String get contributeDuplicateSheetOppose;
 
   /// No description provided for @contributeKbbiSheetTitle.
   ///
   /// In id, this message translates to:
-  /// **'Ambil definisi dari KBBI'**
+  /// **'Cari di KBBI'**
   String get contributeKbbiSheetTitle;
-
-  /// No description provided for @contributeKbbiSheetIntro.
-  ///
-  /// In id, this message translates to:
-  /// **'Ketik kata Indonesia - hasil muncul otomatis. Pilih satu untuk mengisi form.'**
-  String get contributeKbbiSheetIntro;
 
   /// No description provided for @contributeKbbiSheetSearchHint.
   ///
@@ -24226,13 +24148,13 @@ abstract class AppLocalizations {
   /// No description provided for @contributeKbbiSheetCount.
   ///
   /// In id, this message translates to:
-  /// **'{count} definisi - gulir untuk melihat semua'**
+  /// **'{count} hasil'**
   String contributeKbbiSheetCount(int count);
 
   /// No description provided for @contributeKbbiSheetPrompt.
   ///
   /// In id, this message translates to:
-  /// **'Ketik kata untuk mencari di KBBI'**
+  /// **'Ketik kata Indonesia yang mau dicari'**
   String get contributeKbbiSheetPrompt;
 
   /// No description provided for @contributeKbbiSheetEmpty.
@@ -24250,62 +24172,20 @@ abstract class AppLocalizations {
   /// No description provided for @contributeKbbiSheetLoadFailed.
   ///
   /// In id, this message translates to:
-  /// **'Gagal mengambil definisi KBBI'**
+  /// **'KBBI belum bisa dibuka. Coba lagi, ya.'**
   String get contributeKbbiSheetLoadFailed;
 
   /// No description provided for @contributeKbbiSheetSessionExpired.
   ///
   /// In id, this message translates to:
-  /// **'Sesi berakhir - masuk lagi untuk memakai KBBI'**
+  /// **'Sesimu berakhir. Masuk lagi untuk memakai KBBI.'**
   String get contributeKbbiSheetSessionExpired;
-
-  /// No description provided for @contributeKnowledgeToggleTranslation.
-  ///
-  /// In id, this message translates to:
-  /// **'Terjemahan'**
-  String get contributeKnowledgeToggleTranslation;
-
-  /// No description provided for @contributeKnowledgeToggleDefinition.
-  ///
-  /// In id, this message translates to:
-  /// **'Penjelasan arti'**
-  String get contributeKnowledgeToggleDefinition;
-
-  /// No description provided for @contributeKnowledgeHintBothMissing.
-  ///
-  /// In id, this message translates to:
-  /// **'Centang Penjelasan arti dan/atau Terjemahan. Form makna muncul setelah itu.'**
-  String get contributeKnowledgeHintBothMissing;
-
-  /// No description provided for @contributeKnowledgeHintBoth.
-  ///
-  /// In id, this message translates to:
-  /// **'Isi terjemahan dan penjelasan arti.'**
-  String get contributeKnowledgeHintBoth;
-
-  /// No description provided for @contributeKnowledgeHintDefinition.
-  ///
-  /// In id, this message translates to:
-  /// **'Isi uraian makna. Terjemahan bisa dilengkapi nanti.'**
-  String get contributeKnowledgeHintDefinition;
-
-  /// No description provided for @contributeKnowledgeHintTranslation.
-  ///
-  /// In id, this message translates to:
-  /// **'Isi terjemahan saja. Penjelasan arti bisa dilengkapi nanti.'**
-  String get contributeKnowledgeHintTranslation;
 
   /// No description provided for @contributeWordClassSheetTitle.
   ///
   /// In id, this message translates to:
   /// **'Pilih kelas kata'**
   String get contributeWordClassSheetTitle;
-
-  /// No description provided for @contributeWordClassSheetCount.
-  ///
-  /// In id, this message translates to:
-  /// **'{count} pilihan - ketuk untuk memilih'**
-  String contributeWordClassSheetCount(int count);
 
   /// No description provided for @contributeWordClassSheetEmpty.
   ///
@@ -26416,13 +26296,13 @@ abstract class AppLocalizations {
   /// Judul sheet konfirmasi reset form usulan
   ///
   /// In id, this message translates to:
-  /// **'Kosongkan form usulan?'**
+  /// **'Kosongkan form?'**
   String get contributeFormResetTitle;
 
   /// Isi sheet konfirmasi reset form usulan
   ///
   /// In id, this message translates to:
-  /// **'Isi yang sudah kamu ketik hilang. Draft halaman lain tidak ikut terhapus.'**
+  /// **'Semua isian di form ini akan hilang.'**
   String get contributeFormResetBody;
 
   /// Tombol konfirmasi kosongkan form usulan

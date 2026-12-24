@@ -132,8 +132,8 @@ void main() {
   tearDown(AnalyticsService.debugReset);
 
   void tallSurface(WidgetTester tester) {
-    // Form usul + field IPA opsional: viewport default test terlalu pendek
-    // sehingga ListView lazy melepas EditableText terjemahan.
+    // Viewport default test terlalu pendek: ListView lazy melepas
+    // EditableText terjemahan.
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -177,12 +177,12 @@ void main() {
   }
 
   Future<void> submitForm(WidgetTester tester) async {
-    // Mode sederhana: 0=lemma, 1=terjemahan (pelafalan disembunyikan).
+    // 0=lemma, 1=terjemahan.
     final fields = find.byType(EditableText);
     expect(fields, findsAtLeastNWidgets(2));
     await tester.enterText(fields.at(1), 'aktivitas makan');
     await tester.pump();
-    await tester.tap(find.text('Kirim Usulan'));
+    await tester.tap(find.text('Kirim'));
     await tester.pump(const Duration(milliseconds: 400));
   }
 
@@ -227,7 +227,9 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(FToast),
-        matching: find.text('Periksa kembali isian yang ditandai merah'),
+        matching: find.text(
+          'Ada isian yang perlu diperbaiki. Cek yang bertanda merah.',
+        ),
       ),
       findsOneWidget,
     );
@@ -245,7 +247,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   });
 
-  testWidgets('mode standar mengirim lemma dan terjemahan', (tester) async {
+  testWidgets('cukup lemma dan terjemahan untuk mengirim', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tallSurface(tester);
     final usecase = _CapturingSubmit();
@@ -275,35 +277,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
 
-    expect(find.text('Kata / ungkapan Sambas *'), findsOneWidget);
+    expect(find.text('Kata Sambas *'), findsOneWidget);
     expect(find.text('Terjemahan Indonesia *'), findsOneWidget);
-    // "Jenis" ada di bawah fold (ListView lazy) - scroll dulu sebelum cek.
-    await tester.drag(find.byType(ListView), const Offset(0, -400));
-    await tester.pump();
-    expect(find.text('Jenis'), findsOneWidget);
+    // Info lain cuma baris, isinya ada di panel masing-masing.
+    expect(find.text('Boleh dilewati'), findsOneWidget);
+    expect(find.text('Jenis dan kategori'), findsOneWidget);
+    expect(find.text('Cara baca dan dialek'), findsOneWidget);
+    expect(find.text('Cara baca'), findsNothing);
     expect(find.text('Dialek'), findsNothing);
-    expect(find.text('Contoh'), findsNothing);
-    expect(find.text('Pelafalan (opsional)'), findsNothing);
-
-    // Kembali ke atas: notice KBBI menambah tinggi, field terjemahan bisa
-    // ter-unmount oleh ListView lazy kalau tetap di posisi scroll bawah.
-    await tester.drag(find.byType(ListView), const Offset(0, 400));
-    await tester.pump();
 
     final fields = find.byType(EditableText);
     expect(fields, findsAtLeastNWidgets(2));
     await tester.enterText(fields.at(0), 'makatn');
     await tester.enterText(fields.at(1), 'makan');
-    await tester.tap(find.text('Kirim Usulan'));
+    await tester.tap(find.text('Kirim'));
     await tester.pump(const Duration(milliseconds: 400));
 
     final params = usecase.params;
     expect(params, isNotNull);
     expect(params!.lemma, 'makatn');
     expect(params.wordType, 'word');
-    // Mode Dasar tetap kirim dialek umum (API menolak dialect_id: null).
+    // Dialek umum tetap dikirim (API menolak dialect_id: null).
     expect(params.dialectId, 'd-umum');
-    // Mode sederhana: pelafalan tidak dikirim.
     expect(params.pronunciationValue, isNull);
     expect(params.meanings, hasLength(1));
     expect(params.meanings.first.definition, '-');
@@ -315,48 +310,6 @@ void main() {
 
     await tester.pump(const Duration(seconds: 6));
     await tester.pump(const Duration(milliseconds: 300));
-  });
-
-  testWidgets('mode Lengkap menampilkan field pelafalan', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    FlutterSecureStorage.setMockInitialValues({});
-    tallSurface(tester);
-    final dio = Dio()..httpClientAdapter = _ReferenceAdapter();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          dioProvider.overrideWithValue(dio),
-          submitAnonWordUseCaseProvider.overrideWithValue(_CapturingSubmit()),
-        ],
-        child: MaterialApp(
-          theme: foruiPalettes['zinc']!.light.touch.toApproximateMaterialTheme(),
-          localizationsDelegates: [
-            ...AppLocalizations.localizationsDelegates,
-            ...FLocalizations.localizationsDelegates,
-          ],
-          supportedLocales: const [Locale('id')],
-          locale: const Locale('id'),
-          home: FTheme(
-            data: foruiPalettes['zinc']!.light.touch,
-            child: const FToaster(child: ContributePage()),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(find.text('Pelafalan (opsional)'), findsNothing);
-    await tester.tap(find.text('Lengkap'));
-    // Swap mode ditunda Future.delayed(Duration.zero).
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.scrollUntilVisible(
-      find.text('Pelafalan (opsional)'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Pelafalan (opsional)'), findsOneWidget);
   });
 
   testWidgets('submit sukses menghapus cache L1 + invalidate detail (issue #28)', (
@@ -445,12 +398,12 @@ void main() {
     expect(fields, findsAtLeastNWidgets(2));
     await tester.enterText(fields.at(0), lemma);
     await tester.enterText(fields.at(1), 'makan');
-    await tester.tap(find.text('Kirim Usulan'));
+    await tester.tap(find.text('Kirim'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
     // Bottom sheet sukses muncul, tutup lewat "Tambah lagi" (tanpa navigasi).
-    expect(find.text('Usulan terkirim'), findsOneWidget);
+    expect(find.text('Terima kasih, katamu terkirim!'), findsOneWidget);
     await tester.tap(find.text('Tambah lagi'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

@@ -90,7 +90,8 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage>
   void _refreshDraftCache([List<BulkContributeRow>? rows]) {
     final source = rows ?? ref.read(bulkSubmitWordProvider).rows;
     _draftRowsCache = [
-      for (final row in source) (lemma: row.lemma, translation: row.translation),
+      for (final row in source)
+        (lemma: row.lemma, translation: row.translation),
     ];
   }
 
@@ -155,7 +156,9 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage>
         },
       );
       // G3b: prefill baris pertama dari miss / koreksi ejaan.
-      ref.read(bulkSubmitWordProvider.notifier).seedFromMiss(
+      ref
+          .read(bulkSubmitWordProvider.notifier)
+          .seedFromMiss(
             lemma: widget.initialLemma,
             searchIn: widget.initialSearchIn,
             searchMissId: widget.initialSearchMissId,
@@ -318,7 +321,9 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage>
         ? l10n.contributeBulkSentTitle
         : l10n.contributeBulkPartialTitle;
     final body = allOk
-        ? (sent == 1 ? l10n.contributeBulkSentOne : l10n.contributeBulkSentMany(sent))
+        ? (sent == 1
+              ? l10n.contributeBulkSentOne
+              : l10n.contributeBulkSentMany(sent))
         : l10n.contributeBulkPartialBody(sent, failed);
 
     final choice = await showFMessageDialog<String>(
@@ -478,7 +483,9 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage>
         padding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
         children: [
           Text(
-            isAuth ? l10n.contributeBulkSentPending : l10n.contributeBulkSentGuest,
+            isAuth
+                ? l10n.contributeBulkSentPending
+                : l10n.contributeBulkSentGuest,
             style: theme.typography.body.sm.copyWith(
               color: theme.colors.mutedForeground,
             ),
@@ -486,9 +493,7 @@ class _BulkContributePageState extends ConsumerState<BulkContributePage>
           const Gap(4),
           Text(
             l10n.contributeBulkMaxRowsHint(BulkSubmitWordState.maxRows),
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
+            style: theme.typography.body.sm,
           ),
           const Gap(10),
           _BulkTable(
@@ -536,7 +541,8 @@ class _BulkDraft {
   );
 }
 
-const _bulkActionWidth = 36.0;
+/// Lebar kolom hapus = tinggi baris, supaya tombolnya mudah diketuk.
+const _bulkActionWidth = 44.0;
 
 class _BulkTable extends StatelessWidget {
   const _BulkTable({
@@ -734,7 +740,7 @@ class _BulkTableRow extends ConsumerWidget {
                 decoration: BoxDecoration(border: divider),
                 child: SizedBox(
                   width: _bulkActionWidth,
-                  height: 40,
+                  height: _bulkActionWidth,
                   child: Center(child: _action(context, theme)),
                 ),
               ),
@@ -745,7 +751,9 @@ class _BulkTableRow extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
               child: Text(
                 error,
-                style: theme.typography.body.xs.copyWith(color: theme.colors.error),
+                style: theme.typography.body.xs.copyWith(
+                  color: theme.colors.error,
+                ),
               ),
             ),
         ],
@@ -802,15 +810,17 @@ class _BulkTableRow extends ConsumerWidget {
       case BulkRowSubmitStatus.idle:
       case BulkRowSubmitStatus.failed:
         if (!canRemove) return const SizedBox.shrink();
-        return FButton.icon(
-          variant: FButtonVariant.ghost,
-          size: FButtonSizeVariant.xs,
-          onPress: onRemove,
-          child: Icon(
-            FLucideIcons.trash2,
-            size: 16,
-            color: failed ? theme.colors.error : theme.colors.mutedForeground,
-            semanticLabel: l10n.contributeBulkRemoveRow(index + 1),
+        return SizedBox.expand(
+          child: FButton.icon(
+            variant: FButtonVariant.ghost,
+            size: FButtonSizeVariant.xs,
+            onPress: onRemove,
+            child: Icon(
+              FLucideIcons.trash2,
+              size: 16,
+              color: failed ? theme.colors.error : theme.colors.mutedForeground,
+              semanticLabel: l10n.contributeBulkRemoveRow(index + 1),
+            ),
           ),
         );
     }

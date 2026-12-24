@@ -1,8 +1,7 @@
-// Reproduksi assert "Invisible SemanticsNodes should not be added to the
-// tree" saat toggle chip Sederhana -> Lengkap di form kontribusi.
+// Penjaga assert "Invisible SemanticsNodes should not be added to the tree"
+// saat isi form berubah selagi field terjemahan fokus.
 //
-// Node yang dilaporkan: suffix icon "Ambil dari KBBI" (FTextField
-// suffixBuilder) di bawah MergeSemantics bawaan forui 0.22.x.
+// Dulu terpicu saat ganti mode form. Sekarang jalurnya membuka panel info lain.
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -66,7 +65,7 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
   });
 
-  testWidgets('toggle sederhana -> lengkap tidak menambah semantics node kosong', (
+  testWidgets('buka panel makna tidak menambah semantics node kosong', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -87,10 +86,12 @@ void main() {
       ],
           supportedLocales: const [Locale('id')],
       locale: const Locale('id'),
-          home: FTheme(
+          // Seperti app.dart: tema di atas Navigator supaya panel ikut.
+          builder: (_, child) => FTheme(
             data: foruiPalettes['zinc']!.light.touch,
-            child: const FToaster(child: ContributePage()),
+            child: FToaster(child: child!),
           ),
+          home: const ContributePage(),
         ),
       ),
     );
@@ -98,21 +99,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     // Isi terjemahan dulu supaya isi form menyerupai laporan user.
-    // Mode sederhana: 0=lemma, 1=terjemahan (pelafalan hanya di Lengkap).
+    // 0=lemma, 1=terjemahan.
     final fields = find.byType(EditableText);
     expect(fields, findsAtLeastNWidgets(2));
     await tester.enterText(fields.at(1), 'makan');
     await tester.pump();
     // Fokuskan field terjemahan seperti user asli (keyboard terbuka saat tap
-    // chip).
+    // baris).
     await tester.tap(find.text('Terjemahan Indonesia *').last, warnIfMissed: false);
     await tester.pump();
 
-    await tester.tap(find.text('Lengkap'));
-    // Frame ini menjalankan unfocus; Future.delayed(Duration.zero)
-    // dijadwalkan. Frame berikutnya mengeksekusi timer + rebuild.
-    await tester.pump();
-    await tester.pump();
+    await tester.tap(find.text('Makna'));
+    await tester.pumpAndSettle();
+    expect(find.text('Makna 1'), findsOneWidget);
+    await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
 
     // sendSemanticsUpdate melempar FlutterError via assert; takeException

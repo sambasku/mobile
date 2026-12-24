@@ -87,18 +87,7 @@ class _DialectPickerSheetBody extends StatelessWidget {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Text(
-              AppLocalizations.of(context).contributeDialectSheetAuto,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-                fontSize: 12,
-              ),
-            ),
-          ),
+          const Gap(8),
           const Divider(height: 1),
           Expanded(
             child: items.isEmpty
