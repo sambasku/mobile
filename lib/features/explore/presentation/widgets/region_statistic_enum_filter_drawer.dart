@@ -4,12 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/statistic_ast.dart';
-
-const _kDrawerAnim = Duration(milliseconds: 250);
 
 /// Drawer kanan: filter enum + boolean (checkbox) dari AST.
 Future<void> showStatisticFilterDrawer(
@@ -21,49 +20,16 @@ Future<void> showStatisticFilterDrawer(
   required void Function(Map<String, String> filters) onApply,
 }) {
   final l10n = AppLocalizations.of(context);
-  return showGeneralDialog<void>(
-    context: context,
-    barrierDismissible: true,
+  return showAppSideDrawer<void>(
+    context,
     barrierLabel: l10n.regionStatisticFilterDrawerTitle,
-    transitionDuration: _kDrawerAnim,
-    pageBuilder: (context, animation, secondaryAnimation) {
-      final width = MediaQuery.sizeOf(context).width;
-      final panelWidth = width < 360 ? width * 0.88 : 320.0;
-      return Align(
-        alignment: Alignment.centerRight,
-        child: Material(
-          color: context.theme.colors.background,
-          elevation: 12,
-          child: SafeArea(
-            child: SizedBox(
-              width: panelWidth,
-              height: double.infinity,
-              child: _StatisticFilterDrawerPanel(
-                statisticSlug: statisticSlug,
-                specs: specs,
-                activeFilters: activeFilters,
-                filterOptions: filterOptions,
-                onApply: onApply,
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
-      );
-    },
+    builder: (_) => _StatisticFilterDrawerPanel(
+      statisticSlug: statisticSlug,
+      specs: specs,
+      activeFilters: activeFilters,
+      filterOptions: filterOptions,
+      onApply: onApply,
+    ),
   );
 }
 

@@ -11,6 +11,7 @@ import '../providers/achievement_providers.dart';
 import '../share/achievement_detail_sheet.dart';
 import '../widgets/achievement_tile.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 
 /// Semua pencapaian milik user login: ringkasan progres + katalog
 /// (dimiliki / belum dibuka).
@@ -29,8 +30,8 @@ class MyAchievementsPage extends ConsumerWidget {
       ),
       child: async.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (err, _) => _ErrorState(
-          message: err is AchievementFailure
+        error: (err, _) => LoadErrorView(
+          title: err is AchievementFailure
               ? err.message
               : l10n.achievementLoadFailed,
           onRetry: () => ref.invalidate(myAchievementsProvider),
@@ -158,34 +159,6 @@ class _UnlockProgressBar extends StatelessWidget {
               alignment: Alignment.centerLeft,
               widthFactor: clamped,
               child: ColoredBox(color: theme.colors.primary),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FAlert(variant: FAlertVariant.destructive, title: Text(message)),
-            const Gap(8),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: onRetry,
-              child: Text(AppLocalizations.of(context).commonRetry),
             ),
           ],
         ),

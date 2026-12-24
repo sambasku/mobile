@@ -14,6 +14,7 @@ import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -87,45 +88,16 @@ class NotificationInboxPage extends HookConsumerWidget {
       ),
       child: auth.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (_, _) => const _GuestState(),
-        data: (status) =>
-            status.isAuth ? const _InboxList() : const _GuestState(),
-      ),
-    );
-  }
-}
-
-class _GuestState extends StatelessWidget {
-  const _GuestState();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.bell,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              AppLocalizations.of(context).notificationLoginRequired,
-              style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push('/login'),
-              child: Text(AppLocalizations.of(context).commonLoginRequiredShort),
-            ),
-          ],
+        error: (_, _) => LoginRequiredView(
+          icon: FLucideIcons.bell,
+          title: l10n.notificationLoginRequired,
         ),
+        data: (status) => status.isAuth
+            ? const _InboxList()
+            : LoginRequiredView(
+                icon: FLucideIcons.bell,
+                title: l10n.notificationLoginRequired,
+              ),
       ),
     );
   }
@@ -276,17 +248,14 @@ class _NotificationTile extends ConsumerWidget {
         final result = await ref.read(markNotificationReadUseCaseProvider)(
           notificationId,
         );
-        result.match(
-          (_) {
-            ref
-                .read(notificationInboxListControllerProvider.notifier)
-                .revertLocalUnread(notificationId);
-            ref
-                .read(unreadNotificationCountControllerProvider.notifier)
-                .setCount(previousUnread);
-          },
-          (_) {},
-        );
+        result.match((_) {
+          ref
+              .read(notificationInboxListControllerProvider.notifier)
+              .revertLocalUnread(notificationId);
+          ref
+              .read(unreadNotificationCountControllerProvider.notifier)
+              .setCount(previousUnread);
+        }, (_) {});
       }());
     }
     if (!context.mounted) return;

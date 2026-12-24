@@ -5,9 +5,11 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
 import '../../../dictionary/dictionary_router.dart';
@@ -48,9 +50,9 @@ class _PhraseTypeListPageState extends ConsumerState<PhraseTypeListPage> {
       PhraseListQuery(wordType: widget.wordType, q: _query.trim());
 
   String _title(AppLocalizations l10n) => switch (widget.wordType) {
-        TuturAdatRouter.phraseIdiom => l10n.wordTypeIdiom,
-        _ => l10n.wordTypePeribahasa,
-      };
+    TuturAdatRouter.phraseIdiom => l10n.wordTypeIdiom,
+    _ => l10n.wordTypePeribahasa,
+  };
 
   void _onSearchChanged(String value) {
     _debounce?.cancel();
@@ -140,16 +142,16 @@ class _PhraseTypeListPageState extends ConsumerState<PhraseTypeListPage> {
             Expanded(
               child: listAsync.when(
                 loading: () => const _SkeletonList(),
-                error: (_, _) => _ErrorBody(
-                  msg: l10n.tuturAdatPhraseLoadFailed,
-                  retryLabel: l10n.tuturAdatRetry,
+                error: (_, _) => LoadErrorView(
+                  title: l10n.tuturAdatPhraseLoadFailed,
                   onRetry: _reload,
                 ),
                 data: (state) {
                   if (state.items.isEmpty) {
-                    return _EmptyBody(
+                    return AppStateView.scrollable(
+                      icon: FLucideIcons.quote,
                       title: l10n.tuturAdatPhraseEmptyTitle(title),
-                      body: l10n.tuturAdatPhraseEmptyBody(title),
+                      message: l10n.tuturAdatPhraseEmptyBody(title),
                       onRefresh: _reload,
                     );
                   }
@@ -171,9 +173,7 @@ class _PhraseTypeListPageState extends ConsumerState<PhraseTypeListPage> {
                         if (i >= state.items.length) {
                           return const Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: FCircularProgress(size: .sm),
-                            ),
+                            child: Center(child: FCircularProgress(size: .sm)),
                           );
                         }
                         return _PhraseTile(item: state.items[i]);
@@ -289,9 +289,7 @@ class _SkeletonList extends StatelessWidget {
       ),
       child: ListView.separated(
         physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         itemCount: 8,
         separatorBuilder: (context, _) => const PublicBrowseListDivider(),
         itemBuilder: (_, _) => const Padding(
@@ -305,84 +303,6 @@ class _SkeletonList extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({
-    required this.title,
-    required this.body,
-    required this.onRefresh,
-  });
-
-  final String title;
-  final String body;
-  final Future<void> Function() onRefresh;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom,
-        ),
-        children: [
-          const Gap(48),
-          Center(
-            child: Icon(
-              FLucideIcons.quote,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(10),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            body,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({
-    required this.msg,
-    required this.retryLabel,
-    required this.onRetry,
-  });
-
-  final String msg;
-  final String retryLabel;
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          FAlert(title: Text(msg)),
-          const Gap(16),
-          FButton(onPress: () => onRetry(), child: Text(retryLabel)),
-        ],
       ),
     );
   }

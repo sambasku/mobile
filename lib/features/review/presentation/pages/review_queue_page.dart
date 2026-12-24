@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/utils/format_number.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/simple_list.dart';
 import '../../domain/entities/review_contribution.dart';
 import '../../domain/failures/review_failure.dart';
@@ -65,8 +66,8 @@ class ReviewQueuePage extends ConsumerWidget {
             final skeletonPerPage = (viewportHeight ~/ 80) + 2;
             return _ListSkeleton(itemCount: skeletonPerPage);
           },
-          error: (error, _) => _ErrorState(
-            message: error is ReviewFailure
+          error: (error, _) => LoadErrorView(
+            title: error is ReviewFailure
                 ? error.message
                 : AppLocalizations.of(context).reviewQueueLoadFailed,
             onRetry: () => ref.invalidate(reviewQueueProvider(query)),
@@ -221,47 +222,6 @@ class _ReviewTile extends StatelessWidget {
         ].join(' · '),
       ),
       onTap: onPress,
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.circleAlert,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              message,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: onRetry,
-              child: Text(AppLocalizations.of(context).commonRetry),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

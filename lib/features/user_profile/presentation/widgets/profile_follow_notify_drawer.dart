@@ -5,7 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show Material, showGeneralDialog;
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/services/analytics_service.dart';
@@ -15,50 +15,15 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../domain/entities/public_profile.dart';
 import '../providers/user_profile_providers.dart';
 
-const _kDrawerAnim = Duration(milliseconds: 250);
-
 Future<void> showProfileFollowNotifyDrawer(
   BuildContext context, {
   required PublicProfile profile,
 }) {
   final l10n = AppLocalizations.of(context);
-  return showGeneralDialog<void>(
-    context: context,
-    barrierDismissible: true,
+  return showAppSideDrawer<void>(
+    context,
     barrierLabel: l10n.profileFollowNotifyTitle,
-    transitionDuration: _kDrawerAnim,
-    pageBuilder: (context, animation, secondaryAnimation) {
-      final width = MediaQuery.sizeOf(context).width;
-      final panelWidth = width < 360 ? width * 0.88 : 320.0;
-      return Align(
-        alignment: Alignment.centerRight,
-        child: Material(
-          color: context.theme.colors.background,
-          elevation: 12,
-          child: SafeArea(
-            child: SizedBox(
-              width: panelWidth,
-              height: double.infinity,
-              child: _ProfileFollowNotifyDrawerPanel(profile: profile),
-            ),
-          ),
-        ),
-      );
-    },
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
-      );
-    },
+    builder: (_) => _ProfileFollowNotifyDrawerPanel(profile: profile),
   );
 }
 

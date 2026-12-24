@@ -11,6 +11,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/place_contribution_api.dart';
@@ -84,9 +85,7 @@ class _PlaceProposalsPageState extends ConsumerState<PlaceProposalsPage> {
                 title: Text(l10n.placeProposalsCancelTitle),
                 subtitle: Text(item.name),
               ),
-              FTile(
-                title: Text(l10n.placeProposalsCancelBody),
-              ),
+              FTile(title: Text(l10n.placeProposalsCancelBody)),
               FTile(
                 title: Text(l10n.placeProposalsCancelAction),
                 onPress: () => Navigator.pop(ctx, true),
@@ -157,14 +156,16 @@ class _PlaceProposalsPageState extends ConsumerState<PlaceProposalsPage> {
             )
           : _loading
           ? const Center(child: FCircularProgress())
-        : _error != null
-            ? _ErrorSheetOnce(
-                message: _error is PlaceContributionException
-                    ? (_error! as PlaceContributionException).message
-                    : l10n.placeProposalsLoadFailedBody,
-                onRetry: _load,
-              )
-            : RefreshIndicator(
+          : _error != null
+          ? LoadErrorView(
+              title: l10n.placeProposalsLoadFailedTitle,
+              message: _error is PlaceContributionException
+                  ? (_error! as PlaceContributionException).message
+                  : l10n.placeProposalsLoadFailedBody,
+              scrollable: true,
+              onRetry: _load,
+            )
+          : RefreshIndicator(
               onRefresh: _load,
               child: _items == null || _items!.isEmpty
                   ? ListView(
@@ -228,16 +229,16 @@ String _kindLabel(AppLocalizations l10n, PlaceProposal item) =>
     : l10n.placeProposalsKindEdit;
 
 String _typeLabel(AppLocalizations l10n, String? type) => switch (type) {
-      'sejarah' => l10n.placeTypeSejarah,
-      'alam' => l10n.placeTypeAlam,
-      'religi' => l10n.placeTypeReligi,
-      'tirta' => l10n.placeTypeTirta,
-      'agro' => l10n.placeTypeAgro,
-      'bahari' => l10n.placeTypeBahari,
-      'budaya' => l10n.placeTypeBudaya,
-      null || '' => '',
-      _ => type,
-    };
+  'sejarah' => l10n.placeTypeSejarah,
+  'alam' => l10n.placeTypeAlam,
+  'religi' => l10n.placeTypeReligi,
+  'tirta' => l10n.placeTypeTirta,
+  'agro' => l10n.placeTypeAgro,
+  'bahari' => l10n.placeTypeBahari,
+  'budaya' => l10n.placeTypeBudaya,
+  null || '' => '',
+  _ => type,
+};
 
 String _date(int seconds) {
   if (seconds <= 0) return '';
@@ -304,45 +305,6 @@ class _ProposalRow extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Error muat data: bottom sheet (sekali per error) + pull-to-refresh di
-/// belakangnya supaya tetap bisa mencoba lagi setelah sheet ditutup.
-class _ErrorSheetOnce extends StatefulWidget {
-  const _ErrorSheetOnce({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  State<_ErrorSheetOnce> createState() => _ErrorSheetOnceState();
-}
-
-class _ErrorSheetOnceState extends State<_ErrorSheetOnce> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        message: widget.message,
-        title: AppLocalizations.of(context).placeProposalsLoadFailedTitle,
-        onRetry: widget.onRetry,
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: () async => widget.onRetry(),
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: const [SizedBox(height: 240)],
       ),
     );
   }

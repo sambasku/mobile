@@ -5,10 +5,13 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
+
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/culinary_contribution_api.dart';
@@ -53,20 +56,33 @@ class _CulinaryProposalsPageState extends ConsumerState<CulinaryProposalsPage> {
         ],
       ),
       child: !authed
-          ? const _LoginGate()
+          ? LoginRequiredView(
+              icon: FLucideIcons.utensilsCrossed,
+              title: l10n.culinaryProposalsLoginGate,
+            )
           : ref
                 .watch(culinaryProposalsProvider)
                 .when(
                   loading: () =>
                       const Center(child: FCircularProgress(size: .sm)),
-                  error: (err, _) => _ErrorBody(
-                    onRetry: () => ref.invalidate(culinaryProposalsProvider),
+                  error: (err, _) => LoadErrorView(
+                    title: l10n.culinaryProposalsLoadFailedTitle,
                     message: err is CulinaryException
                         ? err.message
                         : l10n.culinaryProposalsLoadFailed,
+                    scrollable: true,
+                    onRetry: () => ref.invalidate(culinaryProposalsProvider),
                   ),
                   data: (items) {
-                    if (items.isEmpty) return const _EmptyBody();
+                    if (items.isEmpty) {
+                      return AppStateView.scrollable(
+                        icon: FLucideIcons.utensilsCrossed,
+                        title: l10n.culinaryProposalsEmpty,
+                        message: l10n.culinaryProposalsEmptyHint,
+                        actionLabel: l10n.culinaryProposalsEmptyCta,
+                        onAction: () => context.push('/explore/cuisine/usul'),
+                      );
+                    }
                     return RefreshIndicator(
                       onRefresh: () =>
                           ref.refresh(culinaryProposalsProvider.future),
@@ -162,8 +178,7 @@ class _ProposalRow extends StatelessWidget {
             text: item.rejectReasonText,
           )
         : null;
-    final title =
-        item.title.isEmpty ? l10n.culinaryProposalsTitle : item.title;
+    final title = item.title.isEmpty ? l10n.culinaryProposalsTitle : item.title;
     return SimpleListRow(
       leading: SizedBox.square(
         dimension: 40,
@@ -215,124 +230,3 @@ FBadgeVariant _statusVariant(String status) => switch (status) {
   'needs_revision' => FBadgeVariant.secondary,
   _ => FBadgeVariant.outline,
 };
-
-class _LoginGate extends StatelessWidget {
-  const _LoginGate();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.utensilsCrossed,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              l10n.culinaryProposalsLoginGate,
-              style: theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push('/login'),
-              child: Text(l10n.commonLoginRequiredShort),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        const Gap(48),
-        Center(
-          child: Icon(
-            FLucideIcons.utensilsCrossed,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-        ),
-        const Gap(10),
-        Text(
-          l10n.culinaryProposalsEmpty,
-          textAlign: TextAlign.center,
-          style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const Gap(4),
-        Text(
-          l10n.culinaryProposalsEmptyHint,
-          textAlign: TextAlign.center,
-          style: theme.typography.body.sm.copyWith(
-            color: theme.colors.mutedForeground,
-          ),
-        ),
-        const Gap(16),
-        Center(
-          child: FButton(
-            variant: FButtonVariant.outline,
-            onPress: () => context.push('/explore/cuisine/usul'),
-            child: Text(l10n.culinaryProposalsEmptyCta),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ErrorBody extends StatefulWidget {
-  const _ErrorBody({required this.onRetry, required this.message});
-
-  final VoidCallback onRetry;
-  final String message;
-
-  @override
-  State<_ErrorBody> createState() => _ErrorBodyState();
-}
-
-class _ErrorBodyState extends State<_ErrorBody> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        message: widget.message,
-        title: AppLocalizations.of(context).culinaryProposalsLoadFailedTitle,
-        onRetry: widget.onRetry,
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: () async => widget.onRetry(),
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: const [SizedBox(height: 240)],
-      ),
-    );
-  }
-}

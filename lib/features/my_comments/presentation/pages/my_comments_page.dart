@@ -7,6 +7,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/my_comment_item.dart';
@@ -33,45 +34,16 @@ class MyCommentsPage extends ConsumerWidget {
       ),
       child: auth.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (_, _) => const _GuestState(),
-        data: (status) =>
-            status.isAuth ? const _CommentsList() : const _GuestState(),
-      ),
-    );
-  }
-}
-
-class _GuestState extends StatelessWidget {
-  const _GuestState();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.messageSquare,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              AppLocalizations.of(context).myCommentsLoginRequired,
-              style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push('/login'),
-              child: Text(AppLocalizations.of(context).commonLoginRequiredShort),
-            ),
-          ],
+        error: (_, _) => LoginRequiredView(
+          icon: FLucideIcons.messageSquare,
+          title: AppLocalizations.of(context).myCommentsLoginRequired,
         ),
+        data: (status) => status.isAuth
+            ? const _CommentsList()
+            : LoginRequiredView(
+                icon: FLucideIcons.messageSquare,
+                title: AppLocalizations.of(context).myCommentsLoginRequired,
+              ),
       ),
     );
   }
@@ -226,8 +198,9 @@ class _CommentsList extends ConsumerWidget {
             child: SimpleList<MyCommentItem>(
               items: state.items,
               hasMore: state.hasMore,
-              onLoadMore: () =>
-                  ref.read(myCommentsListControllerProvider.notifier).loadMore(),
+              onLoadMore: () => ref
+                  .read(myCommentsListControllerProvider.notifier)
+                  .loadMore(),
               builder: (context, item) => _CommentTile(item: item),
             ),
           ),
@@ -249,9 +222,7 @@ class _CommentTile extends StatelessWidget {
     return SimpleListRow(
       title: myCommentTitle(l10n, item),
       subtitle: Text(myCommentSubtitle(l10n, item, date)),
-      onTap: item.canOpen
-          ? () => context.push('/words/${item.wordId}')
-          : null,
+      onTap: item.canOpen ? () => context.push('/words/${item.wordId}') : null,
     );
   }
 }

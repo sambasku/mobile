@@ -17,6 +17,7 @@ import '../../../../shared/utils/compress_image_for_upload.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/utils/image_sheet_drawer.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
@@ -281,7 +282,10 @@ class _CommunityContributePageState
           : null,
       child: auth.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (_, _) => _LoginGate(l10n: l10n),
+        error: (_, _) => LoginRequiredView(
+          icon: FLucideIcons.users,
+          title: l10n.communityContributeLoginGate,
+        ),
         data: (_) => authed
             ? _FormBody(
                 theme: theme,
@@ -308,7 +312,10 @@ class _CommunityContributePageState
                   setState(() {});
                 },
               )
-            : _LoginGate(l10n: l10n),
+            : LoginRequiredView(
+                icon: FLucideIcons.users,
+                title: l10n.communityContributeLoginGate,
+              ),
       ),
     );
   }
@@ -464,46 +471,6 @@ class _FormBody extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _LoginGate extends StatelessWidget {
-  const _LoginGate({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.users,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              l10n.communityContributeLoginGate,
-              style: theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push('/login'),
-              child: Text(l10n.commonLoginRequiredShort),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

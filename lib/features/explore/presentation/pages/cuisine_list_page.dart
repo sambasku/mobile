@@ -5,11 +5,13 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
@@ -151,7 +153,11 @@ class _CuisineListPageState extends ConsumerState<CuisineListPage> {
                   error: (_, _) => [
                     SliverFillRemaining(
                       hasScrollBody: false,
-                      child: _ErrorBody(onRetry: _reload),
+                      child: LoadErrorView(
+                        title: l10n.culinaryLoadFailed,
+                        message: l10n.culinaryConnectionFailed,
+                        onRetry: _reload,
+                      ),
                     ),
                   ],
                   data: (items) {
@@ -159,15 +165,23 @@ class _CuisineListPageState extends ConsumerState<CuisineListPage> {
                       return [
                         SliverFillRemaining(
                           hasScrollBody: false,
-                          child: _ErrorBody(onRetry: _reload),
+                          child: LoadErrorView(
+                            title: l10n.culinaryLoadFailed,
+                            message: l10n.culinaryConnectionFailed,
+                            onRetry: _reload,
+                          ),
                         ),
                       ];
                     }
                     if (items.isEmpty) {
                       return [
-                        const SliverFillRemaining(
+                        SliverFillRemaining(
                           hasScrollBody: false,
-                          child: _EmptyBody(),
+                          child: AppStateView(
+                            icon: FLucideIcons.utensilsCrossed,
+                            title: l10n.cuisineListEmptyTitle,
+                            message: l10n.cuisineListEmptyBody,
+                          ),
                         ),
                       ];
                     }
@@ -326,33 +340,6 @@ class _CuisineGridTile extends StatelessWidget {
   }
 }
 
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({required this.onRetry});
-
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FAlert(
-              title: Text(l10n.culinaryLoadFailed),
-              subtitle: Text(l10n.culinaryConnectionFailed),
-            ),
-            const Gap(16),
-            FButton(onPress: onRetry, child: Text(l10n.commonRetry)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Skeleton grid kuliner - bentuk mirip konten asli supaya transisi
 /// loading → konten/gagal tidak "loncat".
 class _SkeletonGrid extends StatelessWidget {
@@ -396,45 +383,6 @@ class _SkeletonGrid extends StatelessWidget {
             Bone(width: 72, height: 12),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.utensilsCrossed,
-            size: 48,
-            color: theme.colors.primary,
-          ),
-          const Gap(16),
-          Text(
-            l10n.cuisineListEmptyTitle,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.lg.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const Gap(8),
-          Text(
-            l10n.cuisineListEmptyBody,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-        ],
       ),
     );
   }
