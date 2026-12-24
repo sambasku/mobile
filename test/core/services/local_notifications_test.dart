@@ -186,6 +186,20 @@ void main() {
       expect(temp.listSync(), isEmpty);
     });
 
+    test('Android: tiap notif punya grup sendiri', () async {
+      useAndroid();
+      final target = build();
+      for (final id in [5, 6]) {
+        await target.show(id: id, title: 'Judul', body: 'Isi', payload: {});
+      }
+
+      final groups = [
+        for (final call in calls.where((c) => c.method == 'show'))
+          ((call.arguments as Map)['platformSpecifics'] as Map)['groupKey'],
+      ];
+      expect(groups, ['sambasku_5', 'sambasku_6']);
+    });
+
     test('gambar besar dikecilkan sebelum sampai ke native', () async {
       useIos();
       final image = await _png(2560, 640);
