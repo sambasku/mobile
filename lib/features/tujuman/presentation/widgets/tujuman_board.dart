@@ -5,7 +5,7 @@ import '../../domain/tujuman_models.dart';
 import 'tujuman_tile_row.dart';
 
 /// Grid Wordle 6×N: history berwarna, draft di baris aktif, sisa kosong.
-class TujumanBoard extends StatelessWidget {
+class TujumanBoard extends StatefulWidget {
   const TujumanBoard({
     super.key,
     required this.letterCount,
@@ -13,7 +13,7 @@ class TujumanBoard extends StatelessWidget {
     required this.controller,
     required this.semanticsLabel,
     this.finished = false,
-    this.shake = false,
+    this.shakeToken = 0,
   });
 
   final int letterCount;
@@ -21,12 +21,37 @@ class TujumanBoard extends StatelessWidget {
   final TextEditingController controller;
   final String semanticsLabel;
   final bool finished;
-  final bool shake;
+
+  /// Naik tiap tebakan ditolak: baris aktif bergoyang sekali.
+  final int shakeToken;
+
+  @override
+  State<TujumanBoard> createState() => _TujumanBoardState();
+}
+
+class _TujumanBoardState extends State<TujumanBoard> {
+  /// Baris yang baru dinilai. Riwayat saat halaman dibuka tidak dianimasikan.
+  int _revealIndex = -1;
+  int _shakeIndex = -1;
+
+  @override
+  void didUpdateWidget(TujumanBoard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final count = widget.guesses.length;
+    if (count == oldWidget.guesses.length + 1) {
+      _revealIndex = count - 1;
+    } else if (count != oldWidget.guesses.length) {
+      _revealIndex = -1;
+    }
+    if (widget.shakeToken != oldWidget.shakeToken) _shakeIndex = count;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final letterCount = widget.letterCount;
+    final guesses = widget.guesses;
     final draftIndex =
-        !finished && guesses.length < kTujumanMaxGuesses ? guesses.length : -1;
+        !widget.finished && guesses.length < kTujumanMaxGuesses ? guesses.length : -1;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -47,7 +72,7 @@ class TujumanBoard extends StatelessWidget {
         if (tile < 1) tile = 1;
 
         return Semantics(
-          label: semanticsLabel,
+          label: widget.semanticsLabel,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -73,26 +98,28 @@ class TujumanBoard extends StatelessWidget {
     required double tileSize,
     required double spacing,
   }) {
-    if (index < guesses.length) {
-      final g = guesses[index];
+    final letterCount = widget.letterCount;
+    if (index < widget.guesses.length) {
+      final g = widget.guesses[index];
       return TujumanTileRow(
         kind: TujumanRowKind.evaluated,
         letterCount: letterCount,
         letters: g.guess,
         tiles: g.tiles,
+        reveal: index == _revealIndex,
         tileSize: tileSize,
         spacing: spacing,
       );
     }
     if (index == draftIndex) {
       return ListenableBuilder(
-        listenable: controller,
+        listenable: widget.controller,
         builder: (context, _) {
           return TujumanTileRow(
             kind: TujumanRowKind.draft,
             letterCount: letterCount,
-            letters: controller.text,
-            shake: shake,
+            letters: widget.controller.text,
+            shakeToken: index == _shakeIndex ? widget.shakeToken : 0,
             tileSize: tileSize,
             spacing: spacing,
           );

@@ -46,6 +46,7 @@ import 'comment_reaction_api.dart';
 import 'comment_reactions_wrap.dart';
 import 'entity_comment.dart';
 import 'open_comments_query.dart';
+import 'comments_sheet_scroll.dart';
 import 'entity_comment_providers.dart';
 
 typedef EntityCommentCopy = ({
@@ -134,9 +135,10 @@ Future<void> showCommentsSheet(
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
-    enableDrag: true,
+    enableDrag: false,
     builder: (sheetContext) {
       final media = MediaQuery.of(sheetContext);
+      final background = sheetContext.theme.colors.background;
       const maxFraction = 0.88;
       return Padding(
         padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
@@ -146,7 +148,10 @@ Future<void> showCommentsSheet(
           minChildSize: 0.25,
           maxChildSize: maxFraction,
           shouldCloseOnMinExtent: true,
-          builder: (ctx, scrollController) => builder(ctx, scrollController),
+          builder: (ctx, scrollController) => Material(
+            color: background,
+            child: builder(ctx, scrollController),
+          ),
         ),
       );
     },
@@ -214,6 +219,50 @@ class CommentsSheetHeader extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// Tinggi [CommentsSheetHeader] (handle + judul + tombol tutup).
+const kCommentsSheetHeaderExtent = 80.0;
+
+/// Header sheet komentar pin di atas [CustomScrollView] supaya swipe-turun
+/// di area header ikut [scrollController] DSS.
+class CommentsSheetPinnedHeaderDelegate extends SliverPersistentHeaderDelegate {
+  CommentsSheetPinnedHeaderDelegate({
+    required this.title,
+    required this.backgroundColor,
+  });
+
+  final String title;
+  final Color backgroundColor;
+
+  @override
+  double get minExtent => kCommentsSheetHeaderExtent;
+
+  @override
+  double get maxExtent => kCommentsSheetHeaderExtent;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return ColoredBox(
+      color: backgroundColor,
+      child: SizedBox(
+        height: kCommentsSheetHeaderExtent,
+        child: ClipRect(
+          child: CommentsSheetHeader(title: title),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant CommentsSheetPinnedHeaderDelegate oldDelegate) {
+    return oldDelegate.title != title ||
+        oldDelegate.backgroundColor != backgroundColor;
   }
 }
 
@@ -1146,16 +1195,103 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     );
   }
 
-  Widget _commentsBodyScroll({required Widget child}) {
-    return SingleChildScrollView(
-      controller: widget.scrollController,
-      physics: widget.scrollController == null
-          ? null
-          : const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
+  List<Widget> _commentListSlivers({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required EntityCommentCopy copy,
+    required AsyncValue<EntityCommentListState> async,
+    required String? myUserId,
+    required bool isAuth,
+    required Set<String> blockedIds,
+  }) {
+    final theme = context.theme;
+    return async.when(
+      loading: () => [
+        const SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(child: FCircularProgress()),
+        ),
+      ],
+      error: (_, _) => [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(child: Text(l10n.commentLoadFailed)),
+        ),
+      ],
+      data: (state) {
+        if (state.items.isEmpty) {
+          return [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              sliver: SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text(
+                    copy.empty,
+                    textAlign: TextAlign.center,
+                    style: theme.typography.body.sm.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                ),
+              ),
             ),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: child,
+          ];
+        }
+        _syncSeenIds(state.items, isLoadingMore: state.isLoadingMore);
+        return [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  if (index < state.items.length) {
+                    final comment = state.items[index];
+                    return SlideFadeIn(
+                      key: ValueKey('entity-comment-${comment.id}'),
+                      animate: _justAddedIds.contains(comment.id),
+                      child: _buildThreadTile(
+                        context,
+                        comment: comment,
+                        myUserId: myUserId,
+                        isAuth: isAuth,
+                        blockedIds: blockedIds,
+                      ),
+                    );
+                  }
+                  if (!state.hasMore) return null;
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FButton(
+                        variant: FButtonVariant.ghost,
+                        onPress: state.isLoadingMore
+                            ? null
+                            : () => ref
+                                  .read(
+                                    entityCommentListControllerProvider(_key)
+                                        .notifier,
+                                  )
+                                  .loadMore(),
+                        prefix: state.isLoadingMore
+                            ? const FCircularProgress(size: .sm)
+                            : null,
+                        child: Text(
+                          state.isLoadingMore
+                              ? l10n.commentLoading
+                              : l10n.commentLoadMore,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                childCount: state.items.length + (state.hasMore ? 1 : 0),
+              ),
+            ),
+          ),
+        ];
+      },
     );
   }
 
@@ -1172,90 +1308,33 @@ class _EntityCommentsSectionState extends ConsumerState<EntityCommentsSection> {
     final blockedIds =
         ref.watch(blockedUserIdsProvider).asData?.value ?? const <String>{};
     final totalCount = listState?.totalLoadedCount ?? 0;
+    final headerTitle = '${copy.title(totalCount)} ($totalCount)';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CommentsSheetHeader(title: '${copy.title(totalCount)} ($totalCount)'),
         Expanded(
-          child: async.when(
-            loading: () => _commentsBodyScroll(
-              child: const SizedBox(
-                height: 240,
-                child: Center(child: FCircularProgress()),
+          child: CustomScrollView(
+            controller: widget.scrollController,
+            physics: commentsSheetScrollPhysicsFor(widget.scrollController),
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: CommentsSheetPinnedHeaderDelegate(
+                  title: headerTitle,
+                  backgroundColor: theme.colors.background,
+                ),
               ),
-            ),
-            error: (_, _) => _commentsBodyScroll(
-              child: SizedBox(
-                height: 240,
-                child: Center(child: Text(l10n.commentLoadFailed)),
+              ..._commentListSlivers(
+                context: context,
+                l10n: l10n,
+                copy: copy,
+                async: async,
+                myUserId: myUserId,
+                isAuth: isAuth,
+                blockedIds: blockedIds,
               ),
-            ),
-            data: (state) => _commentsBodyScroll(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (state.items.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Text(
-                        copy.empty,
-                        textAlign: TextAlign.center,
-                        style: theme.typography.body.sm.copyWith(
-                          color: theme.colors.mutedForeground,
-                        ),
-                      ),
-                    )
-                  else ...[
-                    ...() {
-                      _syncSeenIds(
-                        state.items,
-                        isLoadingMore: state.isLoadingMore,
-                      );
-                      return state.items.map(
-                        (comment) => SlideFadeIn(
-                          key: ValueKey('entity-comment-${comment.id}'),
-                          animate: _justAddedIds.contains(comment.id),
-                          child: _buildThreadTile(
-                            context,
-                            comment: comment,
-                            myUserId: myUserId,
-                            isAuth: isAuth,
-                            blockedIds: blockedIds,
-                          ),
-                        ),
-                      );
-                    }(),
-                  ],
-                  if (state.hasMore)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: FButton(
-                          variant: FButtonVariant.ghost,
-                          onPress: state.isLoadingMore
-                              ? null
-                              : () => ref
-                                    .read(
-                                      entityCommentListControllerProvider(_key)
-                                          .notifier,
-                                    )
-                                    .loadMore(),
-                          prefix: state.isLoadingMore
-                              ? const FCircularProgress(size: .sm)
-                              : null,
-                          child: Text(
-                            state.isLoadingMore
-                                ? l10n.commentLoading
-                                : l10n.commentLoadMore,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            ],
           ),
         ),
         SafeArea(

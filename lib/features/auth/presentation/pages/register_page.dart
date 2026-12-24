@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
@@ -8,7 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../../../core/network/network_providers.dart';
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -19,6 +18,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/app_password_field.dart';
 import '../../../../shared/widgets/phone_country_flag.dart';
 import '../../auth_router.dart';
+import '../../data/legal_api.dart';
 import '../../domain/failures/auth_failure.dart';
 import '../providers/auth_login_providers.dart';
 import '../providers/auth_register_providers.dart';
@@ -65,24 +65,17 @@ class RegisterPage extends HookConsumerWidget {
       var cancelled = false;
       () async {
         try {
-          final dio = ref.read(dioProvider);
-          final res = await dio.get<Map<String, dynamic>>(
-            '/api/v1/legal/current',
-          );
-          final data = res.data?['data'] as Map<String, dynamic>?;
-          if (cancelled || data == null) return;
-          final terms = data['terms'] as Map<String, dynamic>?;
-          final privacy = data['privacy'] as Map<String, dynamic>?;
-          termsVersion.value = terms?['version'] as String?;
-          privacyVersion.value = privacy?['version'] as String?;
+          final docs = await ref.read(legalApiProvider).current();
+          if (cancelled || docs == null) return;
+          termsVersion.value = docs.terms.version;
+          privacyVersion.value = docs.privacy.version;
           legalLoadError.value = null;
-        } on DioException catch (e) {
+        } catch (e) {
           if (!cancelled) {
-            legalLoadError.value = e.message ?? l10n.authLegalLoadFailed;
-          }
-        } catch (_) {
-          if (!cancelled) {
-            legalLoadError.value = l10n.authLegalLoadFailed;
+            legalLoadError.value = safeErrorText(
+              e,
+              fallback: l10n.authLegalLoadFailed,
+            );
           }
         }
       }();

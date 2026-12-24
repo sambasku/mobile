@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../shared/utils/public_account_name.dart';
+import '../../../../shared/widgets/vote_voter_list_tile.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../data/providers/vote_data_providers.dart';
 import '../../domain/entities/vote_target.dart';
@@ -156,19 +157,17 @@ class _VoteVotersSheetState extends ConsumerState<VoteVotersSheet> {
                       FTileGroup(
                         children: [
                           for (final voter in _items)
-                            FTile(
-                              prefix: _VoterAvatar(url: voter.avatarUrl),
-                              title: Text(
-                                displayPublicAccountLabel(
-                                  displayName: voter.displayName,
-                                  username: voter.username,
-                                ),
+                            VoteVoterListTile(
+                              displayLabel: displayPublicAccountLabel(
+                                displayName: voter.displayName,
+                                username: voter.username,
                               ),
-                              subtitle: Text(
-                                voter.value == 1
-                                    ? l10n.voteDeckAgree
-                                    : l10n.voteDeckDisagree,
-                              ),
+                              subtitle: voter.value == 1
+                                  ? l10n.voteDeckAgree
+                                  : l10n.voteDeckDisagree,
+                              imageUrl: voter.avatarUrl,
+                              userId: voter.id,
+                              username: voter.username,
                               onPress: isLinkablePublicUsername(voter.username)
                                   ? () => Navigator.of(context).pop(
                                         voter.username,
@@ -204,33 +203,6 @@ class _VoteVotersSheetState extends ConsumerState<VoteVotersSheet> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _VoterAvatar extends StatelessWidget {
-  const _VoterAvatar({this.url});
-
-  final String? url;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final fallback = Icon(
-      FLucideIcons.user,
-      size: 16,
-      color: theme.colors.mutedForeground,
-    );
-    final imageUrl = url;
-    if (imageUrl == null || imageUrl.isEmpty) return fallback;
-    return ClipOval(
-      child: Image.network(
-        imageUrl,
-        width: 28,
-        height: 28,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback,
       ),
     );
   }

@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/theme/app_fonts.dart';
 import '../otp_code.dart';
 
 /// Slot [FOtpField] untuk OTP 6 karakter: XXX | YYY.
@@ -20,15 +20,13 @@ const otpFieldChildren = <Widget>[
 ///
 /// Warna per-variant (disabled/error) tetap dari tema; hanya tipografi diganti.
 FOtpFieldStyleDelta otpFieldStyle() {
-  // Side-effect: daftarkan face ke FontLoader google_fonts.
-  final digital = GoogleFonts.orbitron();
   return .delta(
     itemSize: const Size(40, 48),
     itemStyles: .delta([
       .all(
         .delta(
           contentTextStyle: .delta(
-            fontFamily: digital.fontFamily,
+            fontFamily: AppFonts.orbitronFamily,
             fontSize: 20,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.5,

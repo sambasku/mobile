@@ -12,6 +12,7 @@ import '../../domain/discussion_models.dart';
 import '../../discussion_router.dart';
 import '../providers/discussion_list_providers.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 
 const _statusFilters = <String?>[
   null,
@@ -53,45 +54,16 @@ class MyDiscussionsPage extends ConsumerWidget {
       ),
       child: auth.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (_, _) => const _GuestState(),
-        data: (status) =>
-            status.isAuth ? const _MineList() : const _GuestState(),
-      ),
-    );
-  }
-}
-
-class _GuestState extends StatelessWidget {
-  const _GuestState();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.messagesSquare,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              AppLocalizations.of(context).discussionMyLoginFirst,
-              style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push('/login'),
-              child: Text(AppLocalizations.of(context).commonLoginRequiredShort),
-            ),
-          ],
+        error: (_, _) => LoginRequiredView(
+          icon: FLucideIcons.messagesSquare,
+          title: AppLocalizations.of(context).discussionMyLoginFirst,
         ),
+        data: (status) => status.isAuth
+            ? const _MineList()
+            : LoginRequiredView(
+                icon: FLucideIcons.messagesSquare,
+                title: AppLocalizations.of(context).discussionMyLoginFirst,
+              ),
       ),
     );
   }
@@ -153,7 +125,8 @@ class _MineList extends ConsumerWidget {
                   Text(
                     error is DiscussionFailure
                         ? error.message
-                        : AppLocalizations.of(context).discussionMyHistoryLoadFailed,
+                        : AppLocalizations.of(context)
+                              .discussionMyHistoryLoadFailed,
                     textAlign: TextAlign.center,
                     style: theme.typography.body.sm.copyWith(
                       color: theme.colors.mutedForeground,
@@ -182,7 +155,8 @@ class _MineList extends ConsumerWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  AppLocalizations.of(context).discussionMyEmpty,
+                                  AppLocalizations.of(context)
+                                      .discussionMyEmpty,
                                   textAlign: TextAlign.center,
                                   style: theme.typography.body.md.copyWith(
                                     fontWeight: FontWeight.w600,
@@ -190,9 +164,8 @@ class _MineList extends ConsumerWidget {
                                 ),
                                 const Gap(8),
                                 Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  ).discussionMyEmptyBody,
+                                  AppLocalizations.of(context)
+                                      .discussionMyEmptyBody,
                                   textAlign: TextAlign.center,
                                   style: theme.typography.body.sm.copyWith(
                                     color: theme.colors.mutedForeground,
@@ -200,12 +173,12 @@ class _MineList extends ConsumerWidget {
                                 ),
                                 const Gap(16),
                                 FButton(
-                                  onPress: () =>
-                                      context.push(DiscussionRouter.create.path),
+                                  onPress: () => context.push(
+                                    DiscussionRouter.create.path,
+                                  ),
                                   child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    ).discussionMyStartCta,
+                                    AppLocalizations.of(context)
+                                        .discussionMyStartCta,
                                   ),
                                 ),
                               ],
@@ -245,9 +218,8 @@ class _DiscussionTile extends StatelessWidget {
         ? item.body!.trim()
         : (item.images.isEmpty
               ? AppLocalizations.of(context).discussionMyNoText
-              : AppLocalizations.of(
-                  context,
-                ).discussionFeedPhotos(item.images.length));
+              : AppLocalizations.of(context)
+                    .discussionFeedPhotos(item.images.length));
     return SimpleListRow(
       title: preview,
       subtitle: Text(
@@ -256,9 +228,7 @@ class _DiscussionTile extends StatelessWidget {
           if (when.isNotEmpty) when,
         ].join(' · '),
       ),
-      onTap: () => context.push(
-        DiscussionRouter.detailPath(item.id),
-      ),
+      onTap: () => context.push(DiscussionRouter.detailPath(item.id)),
     );
   }
 }
@@ -276,11 +246,7 @@ class _MineSkeleton extends StatelessWidget {
           padding: EdgeInsets.only(bottom: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Bone.text(words: 4),
-              Gap(6),
-              Bone.text(words: 2),
-            ],
+            children: [Bone.text(words: 4), Gap(6), Bone.text(words: 2)],
           ),
         ),
       ),

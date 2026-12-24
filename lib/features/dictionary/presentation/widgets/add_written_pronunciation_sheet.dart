@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../contribution/presentation/utils/invalidate_word_detail.dart';
@@ -115,8 +115,6 @@ class _AddWrittenPronunciationSheetState
   Widget build(BuildContext context) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
-    // Daftarkan face Charis SIL (sama pola OTP Orbitron).
-    final charis = GoogleFonts.charisSil();
 
     return Material(
       color: theme.colors.background,
@@ -160,7 +158,7 @@ class _AddWrittenPronunciationSheetState
                   contentTextStyle: .delta([
                     .all(
                       .delta(
-                        fontFamily: charis.fontFamily,
+                        fontFamily: AppFonts.charisSilFamily,
                         fontSize: theme.typography.body.md.fontSize,
                         height: 1.3,
                       ),

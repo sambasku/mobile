@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../data/lemma_merge_remote.dart';
 import '../../domain/entities/word_summary.dart';
@@ -81,11 +82,11 @@ class _LemmaMergeSubmitSheet extends HookConsumerWidget {
       } catch (e) {
         busy.value = false;
         if (!context.mounted) return;
-        final data = e is DioException ? e.response?.data : null;
-        final msg = data is Map ? data['message'] as String? : null;
         await showAppErrorSheet(
           context,
-          message: msg ?? l10n.lemmaDatasetUpdateFailed,
+          message: e is DioException
+              ? e.errorText(l10n.lemmaDatasetUpdateFailed)
+              : l10n.lemmaDatasetUpdateFailed,
         );
       }
     }

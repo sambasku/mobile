@@ -18,6 +18,12 @@ extension FColorsX on FColors {
       ? const Color(0xFF09090B)
       : const Color(0xFFFAFAFA);
 
+  /// Cincin Jinye yang belum dilihat - emas logo (`#E8C256`).
+  ///
+  /// Sama di tema terang dan gelap. Acuan: warna tema gelap.
+  /// Tidak mengikuti palet primary supaya identitas logo tetap sama.
+  Color get jinyeUnseen => const Color(0xFFE8C256);
+
   /// Amber warning adaptif - status menunggu pengecekan / perhatian.
   ///
   /// Light: Tailwind amber-500 (`#F59E0B`).

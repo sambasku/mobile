@@ -13,7 +13,6 @@ android.apply {
             manifestPlaceholders["deepLinkHost"] = "sambasku-web-staging.ibnuul.workers.dev"
             // GitHub OAuth custom scheme (terpisah dari prod supaya tidak bentrok).
             manifestPlaceholders["oauthDeepLinkScheme"] = "sambasku-staging"
-            manifestPlaceholders["appAuthRedirectScheme"] = "com.iamutaki.sambasku.staging"
         }
         create("production") {
             dimension = "flavor-type"
@@ -21,7 +20,6 @@ android.apply {
             resValue(type = "string", name = "app_name", value = "SambasKu")
             manifestPlaceholders["deepLinkHost"] = "sambasku.com"
             manifestPlaceholders["oauthDeepLinkScheme"] = "sambasku"
-            manifestPlaceholders["appAuthRedirectScheme"] = "com.iamutaki.sambasku"
         }
     }
 

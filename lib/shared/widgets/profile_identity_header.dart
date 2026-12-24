@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +8,9 @@ import 'package:gap/gap.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../core/models/speaker_status.dart';
+import '../../core/services/analytics_service.dart';
 import '../../core/theme/f_colors_x.dart';
+import '../../core/widgets/image_preview.dart';
 import '../../features/auth/presentation/providers/auth_status_providers.dart';
 import '../../features/presence/presentation/online_presence_provider.dart';
 import '../../core/utils/display_image_url.dart';
@@ -71,9 +75,11 @@ class ProfileIdentityHeader extends StatelessWidget {
     this.coverUrl,
     this.coverAsset,
     this.onAvatarTap,
+    this.onCoverTap,
     this.onNameTap,
     this.avatarOverlay,
     this.identityTrailing,
+
     /// Overlay di dasar cover inset (kartu hero), mis. usul/perbaikan/bergabung.
     this.coverBottomOverlay,
 
@@ -147,6 +153,9 @@ class ProfileIdentityHeader extends StatelessWidget {
   /// Null = [defaultCoverAsset] varian.
   final String? coverAsset;
   final VoidCallback? onAvatarTap;
+
+  /// Ketuk cover. Null = preview fullscreen (#601).
+  final VoidCallback? onCoverTap;
 
   /// Ketuk nama tampilan (mis. buka profil publik dari tab Profil).
   final VoidCallback? onNameTap;
@@ -230,6 +239,34 @@ class ProfileIdentityHeader extends StatelessWidget {
   double get _avatarSize => _glassIdentity
       ? avatarSizeCompactGlass
       : (_isHero ? avatarSizeHero : avatarSizeCompact);
+  String? get _avatarPreviewSrc =>
+      previewableMediaSrc(url: avatarUrl, asset: avatarAsset);
+
+  String? get _coverPreviewSrc => previewableMediaSrc(
+    url: coverUrl,
+    asset: coverAsset ?? defaultCoverAsset(variant),
+  );
+
+  VoidCallback? _avatarTapOf(BuildContext context) {
+    if (onAvatarTap != null) return onAvatarTap;
+    final src = _avatarPreviewSrc;
+    if (src == null) return null;
+    return () {
+      unawaited(AnalyticsService.instance.logProfilePhotoPreview());
+      unawaited(showImagePreview(context, urls: [src]));
+    };
+  }
+
+  VoidCallback? _coverTapOf(BuildContext context) {
+    if (onCoverTap != null) return onCoverTap;
+    final src = _coverPreviewSrc;
+    if (src == null) return null;
+    return () {
+      unawaited(AnalyticsService.instance.logProfileCoverPreview());
+      unawaited(showImagePreview(context, urls: [src]));
+    };
+  }
+
   // AvatarBorderOverlay menggambar cincin di dalam kotak frame yang lebih
   // besar dari fotonya; tinggi art harus ikut frame supaya cincin tidak
   // terpotong tepi atas cover.
@@ -309,9 +346,12 @@ class ProfileIdentityHeader extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      _ProfileCover(
-                        url: coverUrl,
-                        asset: coverAsset ?? defaultCoverAsset(variant),
+                      GestureDetector(
+                        onTap: _coverTapOf(context),
+                        child: _ProfileCover(
+                          url: coverUrl,
+                          asset: coverAsset ?? defaultCoverAsset(variant),
+                        ),
                       ),
                       if (insetRounded && coverTopOverlay != null)
                         Positioned(
@@ -532,10 +572,7 @@ class ProfileIdentityHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               nameRow,
-              if (subtitleLine != null) ...[
-                const Gap(1),
-                subtitleLine,
-              ],
+              if (subtitleLine != null) ...[const Gap(1), subtitleLine],
               const Gap(4),
               identityTrailing!,
               if (joinedLabel != null && joinedLabel!.trim().isNotEmpty) ...[
@@ -563,10 +600,7 @@ class ProfileIdentityHeader extends StatelessWidget {
         if (identityTrailing == null) ...[
           const Gap(6),
           nameRow,
-          if (subtitleLine != null) ...[
-            const Gap(1),
-            subtitleLine,
-          ],
+          if (subtitleLine != null) ...[const Gap(1), subtitleLine],
         ],
         if (bioText != null && bioText.isNotEmpty) ...[
           const Gap(4),
@@ -585,17 +619,17 @@ class ProfileIdentityHeader extends StatelessWidget {
   }
 
   Widget _profileAvatarOnly(BuildContext context) {
+    final avatarTap = _avatarTapOf(context);
     return SizedBox(
       width: _avatarExtent,
       height: _avatarExtent,
       child: Center(
         child: Semantics(
-          button: onAvatarTap != null,
-          label: AppLocalizations.of(
-            context,
-          ).profilePhotoSemantics(displayName),
+          button: avatarTap != null,
+          label: AppLocalizations.of(context)
+              .profilePhotoSemantics(displayName),
           child: GestureDetector(
-            onTap: onAvatarTap,
+            onTap: avatarTap,
             child: AvatarBorderOverlay(
               size: _avatarSize,
               borderUrl: borderUrl,

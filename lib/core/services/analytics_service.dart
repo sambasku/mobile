@@ -201,6 +201,7 @@ abstract final class AnalyticsEvents {
   static const tujumanHowToOpen = 'tujuman_howto_open';
   static const tujumanPracticeDictOpen = 'tujuman_practice_dict_open';
 
+  static const gameSoundToggle = 'game_sound_toggle';
   static const merangkaiOpen = 'merangkai_open';
   static const merangkaiWordFound = 'merangkai_word_found';
   static const merangkaiChallengeWin = 'merangkai_challenge_win';
@@ -343,6 +344,15 @@ abstract final class AnalyticsEvents {
 
   static const userProfileOpen = 'user_profile_open';
 
+  /// #601: preview foto profil (avatar).
+  static const profilePhotoPreview = 'profile_photo_preview';
+
+  /// #601: preview cover profil / identitas.
+  static const profileCoverPreview = 'profile_cover_preview';
+
+  /// #601: preview CoverHero daftar.
+  static const coverHeroPreview = 'cover_hero_preview';
+
   /// #562: chip filter aktivitas profil publik (`filter`: all|bekesah|kamus|explore).
   static const profileActivityFilterTap = 'profile_activity_filter_tap';
 
@@ -437,12 +447,14 @@ class AnalyticsService {
   Future<void> logSearchSubmit({
     required int queryLen,
     required String searchIn,
+    required String qMatch,
     required bool hasResults,
   }) => log(
     AnalyticsEvents.searchSubmit,
     params: {
       'query_len': queryLen,
       'search_in': searchIn,
+      'q_match': qMatch,
       'has_results': hasResults ? 1 : 0,
     },
   );
@@ -1159,6 +1171,14 @@ class AnalyticsService {
 
   Future<void> logPermainanListOpen() => log(AnalyticsEvents.permainanListOpen);
 
+  Future<void> logGameSoundToggle({
+    required String game,
+    required bool enabled,
+  }) => log(
+    AnalyticsEvents.gameSoundToggle,
+    params: {'game': game, 'enabled': enabled ? 1 : 0},
+  );
+
   Future<void> logMerangkaiOpen({required String mode}) =>
       log(AnalyticsEvents.merangkaiOpen, params: {'mode': mode});
 
@@ -1331,6 +1351,14 @@ class AnalyticsService {
 
   Future<void> logUserProfileOpen({required String username}) =>
       log(AnalyticsEvents.userProfileOpen, params: {'username': username});
+
+  Future<void> logProfilePhotoPreview() =>
+      log(AnalyticsEvents.profilePhotoPreview);
+
+  Future<void> logProfileCoverPreview() =>
+      log(AnalyticsEvents.profileCoverPreview);
+
+  Future<void> logCoverHeroPreview() => log(AnalyticsEvents.coverHeroPreview);
 
   Future<void> logProfileActivityFilterTap({required String filter}) => log(
     AnalyticsEvents.profileActivityFilterTap,

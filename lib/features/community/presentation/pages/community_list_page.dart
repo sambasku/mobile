@@ -5,15 +5,16 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../about/about_router.dart';
 import '../../../explore/explore_router.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show ProfileBarClearanceHeader;
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/cover_hero.dart';
+import '../../../../shared/widgets/hero_refresh_scroll_view.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../jinye/presentation/widgets/jinye_circle_ring_frame.dart';
 import '../../data/community_org_list.dart';
@@ -59,19 +60,16 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
     });
   }
 
-  Future<void> _reload() async {
+  Future<bool> _reload() {
     final provider = communityOrgListProvider(_category.id, _query);
     ref.invalidate(provider);
-    await ref.read(provider.future);
+    return refreshSucceeded(ref.read(provider.future));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final listAsync = ref.watch(communityOrgListProvider(_category.id, _query));
-    // Chip pinned berhenti di bawah bar melayang (pola profil publik).
-    final barOffset =
-        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
     return FScaffold(
       childPad: false,
@@ -97,122 +95,131 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
         ],
         // Tombol aksi seragam dengan halaman ber-FHeader biasa (bukan 48dp).
         compactActions: true,
-        scrollView: RefreshIndicator(
+        scrollView: HeroRefreshScrollView(
           onRefresh: _reload,
-          child: CustomScrollView(
-            controller: _scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              // Clearance pinned: bar di atas bg; CoverHero inset di bawah.
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: ProfileBarClearanceHeader(height: barOffset),
-              ),
-              SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Hero pola pantun (CoverHero kartu inset).
-                    CoverHero(
-                      asset: 'assets/images/community/hero.webp',
-                      title: l10n.exploreCategoryKomunitas,
-                      subtitle: l10n.communityListSubtitle,
-                      semanticLabel: l10n.communityHeroSemantics,
-                    ),
-                    const Gap(8),
-                    // Sorotan: slot, gutter, dan pengisi kosong sama strip Jinye.
-                    _FeaturedRow(
-                      l10n: l10n,
-                      items: communityTopList,
-                      onTap: (org) {
-                        final kind = org.featuredKind ?? 'lain';
-                        unawaited(
-                          AnalyticsService.instance.logCommunityFeaturedOpen(
-                            kind: kind,
+          controller: _scroll,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Hero pola pantun (CoverHero kartu inset).
+                  CoverHero(
+                    asset: 'assets/images/community/hero.webp',
+                    title: l10n.exploreCategoryKomunitas,
+                    subtitle: l10n.communityListSubtitle,
+                    semanticLabel: l10n.communityHeroSemantics,
+                  ),
+                  const Gap(8),
+                  // Sorotan: slot, gutter, dan pengisi kosong sama strip Jinye.
+                  _FeaturedRow(
+                    l10n: l10n,
+                    items: communityTopList,
+                    onTap: (org) {
+                      final kind = org.featuredKind ?? 'lain';
+                      unawaited(
+                        AnalyticsService.instance.logCommunityFeaturedOpen(
+                          kind: kind,
+                        ),
+                      );
+                      if (kind == 'donatur') {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                _FeaturedComingSoonPage(title: org.name),
                           ),
                         );
-                        if (kind == 'donatur') {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  _FeaturedComingSoonPage(title: org.name),
-                            ),
-                          );
-                          return;
-                        }
-                        final tab = kind == 'tim' ? 'team' : 'sponsors';
-                        context.push(
-                          '${AboutRouter.sponsorshipTeam.path}?tab=$tab',
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              // Search + chip pinned: menempel di bawah bar melayang saat
-              // scroll (stack, pola chip feed beranda). Tanpa clearance
-              // internal - clearance sliver sendiri di atas.
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _SearchChipsHeader(
-                  searchField: _buildSearchField(l10n),
-                  chips: _CategoryChips(
-                    selected: _category,
-                    onSelect: (c) => setState(() => _category = c),
-                  ),
-                ),
-              ),
-              // Grid hasil filter.
-              ...listAsync.when(
-                loading: () => [
-                  const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(16, 48, 16, 16),
-                      child: Center(child: FCircularProgress()),
-                    ),
+                        return;
+                      }
+                      final tab = kind == 'tim' ? 'team' : 'sponsors';
+                      context.push(
+                        '${AboutRouter.sponsorshipTeam.path}?tab=$tab',
+                      );
+                    },
                   ),
                 ],
-                error: (_, _) => [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: _ErrorBody(onRetry: _reload),
+              ),
+            ),
+            // Search + chip pinned: menempel di bawah bar melayang saat
+            // scroll (stack, pola chip feed beranda). Tanpa clearance
+            // internal - clearance sliver sendiri di atas.
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SearchChipsHeader(
+                searchField: _buildSearchField(l10n),
+                chips: _CategoryChips(
+                  selected: _category,
+                  onSelect: (c) => setState(() => _category = c),
+                ),
+              ),
+            ),
+            // Grid hasil filter.
+            ...listAsync.when(
+              // Refresh gagal: daftar lama tetap tampil.
+              skipError: true,
+              loading: () => [
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16, 48, 16, 16),
+                    child: Center(child: FCircularProgress()),
                   ),
-                ],
-                data: (page) {
-                  final items = page.items;
-                  if (items.isEmpty) {
-                    final hasQuery =
-                        _query.isNotEmpty ||
-                        _category != CommunityCategory.semua;
-                    return [
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: _EmptyBody(hasQuery: hasQuery),
-                      ),
-                    ];
-                  }
+                ),
+              ],
+              error: (_, _) => [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: LoadErrorView(
+                    title: l10n.communityLoadFailed,
+                    message: l10n.communityLoadFailedBody,
+                    onRetry: _reload,
+                  ),
+                ),
+              ],
+              data: (page) {
+                final items = page.items;
+                if (items.isEmpty) {
+                  final hasQuery =
+                      _query.isNotEmpty || _category != CommunityCategory.semua;
                   return [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      sliver: SliverGrid(
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 3,
-                              mainAxisSpacing: 12,
-                              crossAxisSpacing: 8,
-                              childAspectRatio: 0.7,
-                            ),
-                        delegate: SliverChildBuilderDelegate(
-                          (context, i) => _OrgCard(org: items[i]),
-                          childCount: items.length,
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: AppStateView(
+                        icon: FLucideIcons.users,
+                        title: hasQuery
+                            ? l10n.communityOrgEmptyQuery
+                            : l10n.communityOrgEmpty,
+                        message: hasQuery
+                            ? l10n.communityOrgEmptyQueryHint
+                            : l10n.communityOrgEmptyHint,
+                        actionLabel: l10n.communityContributeTitle,
+                        onAction: () => context.push(
+                          ExploreRouter.communityContribute.path,
                         ),
                       ),
                     ),
                   ];
-                },
-              ),
-            ],
-          ),
+                }
+                return [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    sliver: SliverGrid(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 0.7,
+                          ),
+                      delegate: SliverChildBuilderDelegate(
+                        (context, i) => _OrgCard(org: items[i]),
+                        childCount: items.length,
+                      ),
+                    ),
+                  ),
+                ];
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -726,101 +733,5 @@ class _OrgCover extends StatelessWidget {
     // ponytail: proto - mock belum punya logo asli, pakai placeholder_512.
     // Saat data nyata: hapus fallback ini, logoUrl wajib terisi.
     return Image.asset('assets/images/placeholder_512.png', fit: BoxFit.cover);
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.hasQuery});
-
-  final bool hasQuery;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.users,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            hasQuery ? l10n.communityOrgEmptyQuery : l10n.communityOrgEmpty,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            hasQuery
-                ? l10n.communityOrgEmptyQueryHint
-                : l10n.communityOrgEmptyHint,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(16),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: () => context.push(ExploreRouter.communityContribute.path),
-            child: Text(l10n.communityContributeTitle),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({required this.onRetry});
-
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.circleAlert,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            l10n.communityLoadFailed,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            l10n.communityLoadFailedBody,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(16),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: () => onRetry(),
-            child: Text(l10n.commonRetry),
-          ),
-        ],
-      ),
-    );
   }
 }

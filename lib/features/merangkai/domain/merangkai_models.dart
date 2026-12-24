@@ -73,6 +73,7 @@ class MerangkaiSession {
     List<String>? grid,
     int? foundCount,
     String? status,
+    DateTime? endsAt,
     int? secondsRemaining,
     List<MerangkaiFoundWord>? found,
   }) {
@@ -83,7 +84,7 @@ class MerangkaiSession {
       foundCount: foundCount ?? this.foundCount,
       status: status ?? this.status,
       target: target,
-      endsAt: endsAt,
+      endsAt: endsAt ?? this.endsAt,
       secondsRemaining: secondsRemaining ?? this.secondsRemaining,
       found: found ?? this.found,
       dailyDate: dailyDate,

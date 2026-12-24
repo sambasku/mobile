@@ -73,9 +73,10 @@ class _RefreshBrowse extends PlacesBrowse {
       PlacesBrowseState(items: _visible(query));
 
   @override
-  Future<void> reload({bool keepItems = false}) async {
+  Future<bool> reload({bool keepItems = false}) async {
     onReload();
     await gate;
+    return true;
   }
 }
 

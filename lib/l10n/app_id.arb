@@ -1559,20 +1559,6 @@
   "reportBugSendWithoutImages": "Kirim tanpa gambar",
   "reportBugCancel": "Batal",
   "reportBugGenericError": "Terjadi kesalahan, coba lagi",
-  "reportBugTimeout": "Server lama merespons. Coba lagi dalam beberapa saat.",
-  "reportBugConnectionError": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
-  "reportBugRateLimited": "{message} Coba lagi dalam {seconds} detik.",
-  "@reportBugRateLimited": {
-    "description": "Pesan server + sisa detik",
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
   "reportEntryTitle": "Laporkan entri",
   "reportPhotoTitle": "Laporkan foto",
   "reportMeaningTitle": "Laporkan makna",
@@ -2198,18 +2184,18 @@
       }
     }
   },
-  "suggestRelationPickHint": "Cari lemma yang sudah ada lewat bottomsheet, atau pakai lemma baru dari hasil cari",
+  "suggestRelationPickHint": "Cari kata di kamus atau tulis yang baru",
   "@suggestRelationPickHint": {
     "description": "Hint di bawah label field relasi lemma (#265)"
   },
-  "lemmaSearchSheetTitle": "Pilih lemma",
+  "lemmaSearchSheetTitle": "Pilih kata",
   "@lemmaSearchSheetTitle": {
     "description": "Judul bottomsheet cari lemma existing (#265)"
   },
   "lemmaSearchSheetIntro": "Ketik minimal 2 huruf, lalu pilih dari daftar.",
-  "lemmaSearchSheetHint": "Cari lemma…",
-  "lemmaSearchSheetPrompt": "Mulai ketik untuk mencari lemma di kamus",
-  "lemmaSearchSheetEmpty": "Tidak ada lemma yang cocok. Coba ejaan lain, atau pakai lemma baru di bawah.",
+  "lemmaSearchSheetHint": "Cari kata…",
+  "lemmaSearchSheetPrompt": "Mulai ketik untuk mencari kata di kamus",
+  "lemmaSearchSheetEmpty": "Kata ini belum ada di kamus. Coba ejaan lain, atau pakai sebagai kata baru.",
   "lemmaSearchSheetCount": "{count} hasil",
   "@lemmaSearchSheetCount": {
     "placeholders": {
@@ -2218,7 +2204,7 @@
       }
     }
   },
-  "lemmaSearchSheetUseNew": "Pakai \"{lemma}\" sebagai lemma baru",
+  "lemmaSearchSheetUseNew": "Pakai \"{lemma}\" sebagai kata baru",
   "@lemmaSearchSheetUseNew": {
     "description": "CTA bila query belum ada di hasil search",
     "placeholders": {
@@ -2227,11 +2213,11 @@
       }
     }
   },
-  "lemmaPickerPickButton": "Pilih lemma",
+  "lemmaPickerPickButton": "Pilih kata",
   "@lemmaPickerPickButton": {
     "description": "Tombol buka bottomsheet saat belum ada lemma terpilih"
   },
-  "lemmaPickerAddAnother": "Tambah lemma lain",
+  "lemmaPickerAddAnother": "Tambah kata lain",
   "@lemmaPickerAddAnother": {
     "description": "Tombol buka bottomsheet saat sudah ada chip lemma"
   },
@@ -2277,7 +2263,7 @@
   "@kbbiSourceNoticeShort": {
     "description": "Label singkat notice sumber KBBI di bawah field terjemahan; detail di popover info"
   },
-  "kbbiSourceNotice": "Definisi diambil dari KBBI pihak ketiga. Yang kamu pilih mengisi kolom definisi dan terjemahan - periksa sebelum kirim.",
+  "kbbiSourceNotice": "Isian ini dari KBBI, lewat layanan pihak ketiga. Cek lagi sebelum dikirim.",
   "@kbbiSourceNotice": {
     "description": "Isi popover/tooltip info sumber KBBI: pihak ketiga dan efek pilihan ke kolom definisi + terjemahan"
   },
@@ -2400,6 +2386,10 @@
     "description": "Tooltip/semantics tombol scroll ke atas di feed panjang (#201)"
   },
   "commonRetry": "Coba lagi",
+  "commonRefreshFailed": "Gagal memperbarui. Coba lagi dalam beberapa saat.",
+  "@commonRefreshFailed": {
+    "description": "Toast saat tarik-untuk-memuat-ulang gagal"
+  },
   "commonSave": "Simpan",
   "commonReject": "Tolak",
   "commonApprove": "Setujui",
@@ -3732,6 +3722,26 @@
   "@dictFilterDrawerTitle": {
     "description": "Judul drawer filter cari kata (kategori + kelengkapan)"
   },
+  "dictSearchMatchSection": "Mode pencarian",
+  "@dictSearchMatchSection": {
+    "description": "Judul section mode cocok teks di drawer filter kata"
+  },
+  "dictSearchMatchContainsTitle": "Teks utuh",
+  "@dictSearchMatchContainsTitle": {
+    "description": "Label mode contains: substring sesuai ketikan"
+  },
+  "dictSearchMatchContainsSubtitle": "Cari lemma yang memuat tulisan kamu berurutan.",
+  "@dictSearchMatchContainsSubtitle": {
+    "description": "Deskripsi mode contains"
+  },
+  "dictSearchMatchTokensAnyTitle": "Salah satu kata",
+  "@dictSearchMatchTokensAnyTitle": {
+    "description": "Label mode tokens_any (OR per token)"
+  },
+  "dictSearchMatchTokensAnySubtitle": "Cocok kalau ada kata yang kamu ketik (boleh tidak berurutan).",
+  "@dictSearchMatchTokensAnySubtitle": {
+    "description": "Deskripsi mode tokens_any"
+  },
   "dictFilterCategorySheetTitle": "Pilih kategori",
   "@dictFilterCategorySheetTitle": {
     "description": "Judul bottomsheet multi-check kategori"
@@ -4566,10 +4576,6 @@
   "@authResetDone": {
     "description": "Pesan cadangan setelah reset password tanpa pesan server"
   },
-  "authServerUnreachable": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
-  "@authServerUnreachable": {
-    "description": "Pesan saat tidak ada koneksi ke API"
-  },
   "feedCategoryAll": "Semua",
   "@feedCategoryAll": {
     "description": "Chip kategori feed: semua aktivitas"
@@ -5186,6 +5192,10 @@
   "profilePhotoUpdated": "Foto profil diperbarui",
   "@profilePhotoUpdated": {
     "description": "Toast setelah foto profil berhasil diganti"
+  },
+  "profileViewPhoto": "Lihat foto",
+  "@profileViewPhoto": {
+    "description": "Aksi sheet avatar sendiri: buka preview foto profil"
   },
   "profileChangePhoto": "Ganti foto profil",
   "@profileChangePhoto": {
@@ -6025,6 +6035,26 @@
   "commonSessionExpired": "Sesi berakhir, silakan masuk kembali",
   "@commonSessionExpired": {
     "description": "Pesan error generik M3"
+  },
+  "commonServerTimeout": "Server lama merespons. Coba lagi dalam beberapa saat.",
+  "@commonServerTimeout": {
+    "description": "Error jaringan: server terlalu lama menjawab"
+  },
+  "commonConnectionFailed": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
+  "@commonConnectionFailed": {
+    "description": "Error jaringan: server tidak terjangkau"
+  },
+  "commonRetryAfter": "{message} Coba lagi dalam {seconds} detik.",
+  "@commonRetryAfter": {
+    "description": "Pesan server ditambah sisa waktu tunggu (429)",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
   },
   "commonServerError": "Server sedang gangguan. Coba lagi dalam beberapa saat.",
   "@commonServerError": {
@@ -7392,13 +7422,21 @@
   "@tujumanEmptyToday": {
     "description": "Empty state when daily puzzle pool kosong"
   },
-  "tujumanLoadFailed": "Gagal memuat Tujuman",
-  "@tujumanLoadFailed": {
-    "description": "Pesan error muat puzzle"
+  "tujumanEmptyPractice": "Puzzle latihan belum tersedia. Coba lagi nanti ya.",
+  "@tujumanEmptyPractice": {
+    "description": "Empty state saat pool latihan kosong"
+  },
+  "tujumanErrorConnection": "Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.",
+  "@tujumanErrorConnection": {
+    "description": "Sheet error Tujuman saat server tidak terjangkau"
   },
   "tujumanWinTitle": "Pas. Kata hari ini kebuka.",
   "@tujumanWinTitle": {
     "description": "Judul hasil menang"
+  },
+  "tujumanWinTitlePractice": "Pas. Kata latihannya kebuka.",
+  "@tujumanWinTitlePractice": {
+    "description": "Judul hasil menang mode latihan"
   },
   "tujumanWinSubtitle": "Terbuka dalam {tries} tebakan",
   "@tujumanWinSubtitle": {
@@ -7416,6 +7454,10 @@
   "tujumanLoseSubtitle": "Besok ada puzzle baru. Kamu masih bisa latihan.",
   "@tujumanLoseSubtitle": {
     "description": "Subjudul hasil kalah"
+  },
+  "tujumanLoseSubtitlePractice": "Main lagi buat coba kata lain.",
+  "@tujumanLoseSubtitlePractice": {
+    "description": "Subjudul hasil kalah mode latihan"
   },
   "tujumanSolutionLabel": "Jawaban",
   "@tujumanSolutionLabel": {
@@ -7625,15 +7667,23 @@
   "@tujumanPlayAgain": {
     "description": "Tombol puzzle latihan baru"
   },
+  "gameSoundOnSemantics": "Nyalakan suara permainan",
+  "@gameSoundOnSemantics": {
+    "description": "Label tombol header saat suara game mati"
+  },
+  "gameSoundOffSemantics": "Matikan suara permainan",
+  "@gameSoundOffSemantics": {
+    "description": "Label tombol header saat suara game menyala"
+  },
   "merangkaiTitle": "Merangkai",
   "@merangkaiTitle": {
     "description": "Nama game hex rangkai kata di hub Permainan"
   },
-  "merangkaiListSubtitle": "Rangkai huruf hex, temukan kata Sambas",
+  "merangkaiListSubtitle": "Rangkai huruf, temukan kata Sambas",
   "@merangkaiListSubtitle": {
     "description": "Subtitle baris Merangkai di daftar permainan"
   },
-  "merangkaiTagline": "Sambung hex, rangkai kata.",
+  "merangkaiTagline": "Sambung huruf, rangkai kata.",
   "@merangkaiTagline": {
     "description": "Tagline layar pilih mode Merangkai"
   },
@@ -7661,7 +7711,7 @@
   "@merangkaiPlayTitleChallenge": {
     "description": "Judul header mode tantangan"
   },
-  "merangkaiProgressChallenge": "{found} / {target} kata",
+  "merangkaiProgressChallenge": "{found} dari {target} kata ditemukan",
   "@merangkaiProgressChallenge": {
     "description": "Progress kata tantangan",
     "placeholders": {
@@ -7669,16 +7719,20 @@
       "target": { "type": "int" }
     }
   },
-  "merangkaiProgressFree": "{count} kata",
+  "merangkaiProgressFree": "{count} kata ditemukan",
   "@merangkaiProgressFree": {
     "description": "Jumlah kata ketemu mode bebas",
     "placeholders": {
       "count": { "type": "int" }
     }
   },
-  "merangkaiPreviewEmpty": "Tarik hex tetangga",
+  "merangkaiPreviewEmpty": "Sambungkan huruf jadi kata",
   "@merangkaiPreviewEmpty": {
     "description": "Preview rantai kosong"
+  },
+  "merangkaiPreviewHint": "Geser jari ke huruf di sebelahnya, minimal 3 huruf",
+  "@merangkaiPreviewHint": {
+    "description": "Petunjuk kecil di bawah preview rantai"
   },
   "merangkaiCheckingWord": "Ngecek kamus...",
   "@merangkaiCheckingWord": {
@@ -7692,7 +7746,7 @@
   "@merangkaiHowToTitle": {
     "description": "Judul sheet cara main"
   },
-  "merangkaiHowToStepDrag": "Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).",
+  "merangkaiHowToStepDrag": "Geser jari dari satu huruf ke huruf di sebelahnya. Boleh ke segala arah, asal kotaknya menempel.",
   "@merangkaiHowToStepDrag": {
     "description": "Langkah drag hex"
   },
@@ -7716,7 +7770,7 @@
   "@merangkaiHowToExampleTitle": {
     "description": "Judul blok contoh rantai hex di sheet cara main"
   },
-  "merangkaiHowToExampleCaption": "Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.",
+  "merangkaiHowToExampleCaption": "Geser jari lewat A-R-A, lalu lepas.",
   "@merangkaiHowToExampleCaption": {
     "description": "Keterangan di bawah mini grid contoh"
   },
@@ -7724,7 +7778,7 @@
   "@merangkaiHowToHighlightTitle": {
     "description": "Judul legenda warna rantai Merangkai"
   },
-  "merangkaiHowToHighlightChain": "Biru/teal: hex yang kamu pilih saat menarik.",
+  "merangkaiHowToHighlightChain": "Biru/teal: huruf yang sedang kamu pilih.",
   "@merangkaiHowToHighlightChain": {
     "description": "Legenda warna rantai aktif"
   },
@@ -7767,7 +7821,7 @@
   "@merangkaiToastTooLong": {
     "description": "Toast rantai hex melebihi panjang kata"
   },
-  "merangkaiToastBadPath": "Jalur hex tidak valid",
+  "merangkaiToastBadPath": "Hurufnya harus bersebelahan ya",
   "@merangkaiToastBadPath": {
     "description": "Toast path tidak berdempet atau dobel"
   },
@@ -7779,7 +7833,11 @@
   "@merangkaiErrorGeneric": {
     "description": "Sheet error Merangkai umum"
   },
-  "merangkaiErrorValidation": "Jalur tidak valid. Tarik hex yang berdempet ya.",
+  "merangkaiErrorConnection": "Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.",
+  "@merangkaiErrorConnection": {
+    "description": "Sheet error Merangkai saat server tidak terjangkau"
+  },
+  "merangkaiErrorValidation": "Hurufnya belum tersambung. Geser jari ke huruf yang bersebelahan ya.",
   "@merangkaiErrorValidation": {
     "description": "Sheet error validasi request Merangkai"
   },
@@ -7791,9 +7849,33 @@
   "@merangkaiWinTitle": {
     "description": "Judul menang tantangan"
   },
+  "merangkaiWinSubtitle": "{found} kata ketemu, sisa waktu {seconds} detik",
+  "@merangkaiWinSubtitle": {
+    "description": "Subjudul menang tantangan",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "merangkaiLoseTitle": "Waktu habis",
   "@merangkaiLoseTitle": {
     "description": "Judul kalah tantangan"
+  },
+  "merangkaiLoseSubtitle": "Kamu menemukan {found} dari {target} kata. Coba lagi yuk.",
+  "@merangkaiLoseSubtitle": {
+    "description": "Subjudul waktu tantangan habis",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
   },
   "merangkaiLoadFailed": "Gagal memuat permainan. Coba lagi ya.",
   "@merangkaiLoadFailed": {
@@ -10616,60 +10698,79 @@
   "placeSaveFailed": "Gagal menyimpan. Coba lagi ya.",
   "nominatimSearchFailed": "Pencarian gagal. Coba lagi sebentar.",
   "placeFormPhotoRequired": "Pilih minimal satu foto.",
-  "contributeTitle": "Usulkan",
-  "contributeCheckFieldsTitle": "Periksa kembali isian yang ditandai merah",
+  "contributeTitle": "Tambah kata",
+  "contributeCheckFieldsTitle": "Ada isian yang perlu diperbaiki. Cek yang bertanda merah.",
   "contributeSubmitting": "Mengirim...",
-  "contributeSubmitCta": "Kirim Usulan",
-  "contributeSentPending": "Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.",
-  "contributeSentGuest": "Dikirim sebagai tamu. Katanya sudah tayang, menunggu pengecekan warga.",
-  "contributeBulkTitle": "Usulkan banyak sekaligus",
-  "contributeBulkSubtitle": "Isi beberapa kata dan terjemahan dalam satu layar",
-  "contributeHowToFill": "Cara mengisi",
-  "contributeMultiClassHint": "Kata bisa punya lebih dari satu kelas (mis. kata benda sekaligus kata kerja)? Aktifkan mode Lengkap, lalu Tambah makna.",
-  "contributeLemmaLabel": "Kata / ungkapan Sambas *",
-  "contributeLemmaHint": "Isi kata, peribahasa, atau ungkapan",
-  "contributePronunciationLabel": "Pelafalan (opsional)",
+  "contributeMoreInfoTitle": "Tambah info lain",
+  "contributeMoreInfoOptional": "Boleh dilewati",
+  "contributeMeaningRowHint": "Penjelasan arti, kelas kata, makna lain",
+  "contributeMeaningCount": "{count} makna",
+  "@contributeMeaningCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contributeKindCategoryLabel": "Jenis dan kategori",
+  "contributeKindCategoryHint": "Kata atau peribahasa, dan topiknya",
+  "contributeRegisterRowHint": "Misalnya halus, kasar, atau sensitif",
+  "contributePronunciationDialectLabel": "Cara baca dan dialek",
+  "contributePronunciationDialectHint": "Bunyi kata dan daerah pemakaiannya",
+  "contributeImagesRowHint": "Bisa sampai 3 gambar",
+  "contributeImagesCount": "{count} gambar",
+  "@contributeImagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contributeTranslationFieldLabel": "Terjemahan Indonesia",
+  "contributeSubmitCta": "Kirim",
+  "contributeSentPending": "Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.",
+  "contributeSentGuest": "Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.",
+  "contributeBulkTitle": "Tambah beberapa kata sekaligus",
+  "contributeLemmaLabel": "Kata Sambas *",
+  "contributeLemmaHint": "Kata, peribahasa, atau ungkapan",
+  "contributePronunciationLabel": "Cara baca",
   "@contributePronunciationLabel": {
     "description": "Label field IPA di form usul kata baru"
   },
-  "contributePronunciationHint": "Opsional. Tempel teks IPA dari kamus atau generator. Disimpan tanpa garis miring.",
+  "contributePronunciationHint": "Tulis dengan simbol IPA, seperti di kamus. Boleh dikosongkan.",
   "@contributePronunciationHint": {
     "description": "Info tip field pelafalan di usul kata"
   },
-  "contributePronunciationFieldHint": "Contoh: sa.dap atau /sa.dap/",
+  "contributePronunciationFieldHint": "Contoh: sa.dap",
   "@contributePronunciationFieldHint": {
     "description": "Hint input IPA di form usul kata"
   },
   "contributeTranslationLabel": "Terjemahan Indonesia *",
-  "contributeTranslationHint": "Satu kata/frasa setara di Indonesia",
-  "contributeKbbiHint": "Tekan icon buku untuk mencari definisi di KBBI",
+  "contributeTranslationHint": "Contoh: makan",
   "contributeDefinitionLabel": "Penjelasan arti",
-  "contributeDefinitionHint": "Muncul setelah satu makna dipilih dari KBBI. Tetap jika terjemahan dikosongkan; hilang jika terjemahan diganti kata lain.",
   "contributeKindLabel": "Jenis",
-  "contributeKindHint": "Opsional. Pilih Idiom/Peribahasa/Ungkapan bila usulan berupa frasa; kata tunggal tidak perlu dipilih.",
   "contributeCategoryLabel": "Kategori",
   "@contributeCategoryLabel": {
     "description": "Label field kategori topik lemma di form usul kata"
   },
-  "contributeCategoryHint": "Opsional. Tag topik lemma (hewan, budaya, buah-buahan). Satu kata boleh lebih dari satu.",
+  "contributeCategoryHint": "Kata ini tentang apa? Misalnya hewan atau budaya. Boleh pilih beberapa.",
   "contributeCategoryPick": "Pilih kategori",
   "contributeCategorySheetTitle": "Pilih kategori",
-  "contributeCategorySheetSubtitle": "Boleh lebih dari satu. Chip muncul di atas detail kata.",
+  "contributeCategorySheetSubtitle": "Boleh lebih dari satu",
   "contributeCategorySheetDone": "Simpan",
   "contributeCategorySearchHint": "Cari kategori",
   "contributeCategoryEmpty": "Tidak ada kategori yang cocok",
   "contributeCategoryLoadFailed": "Gagal memuat kategori",
-  "contributeRegisterLabel": "Register",
-  "contributeRegisterHint": "Opsional. Gaya atau pantangan berbahasa. Halus dan Kasar tidak bisa dipilih bersamaan.",
-  "contributeWarningLabel": "Peringatan",
-  "contributeWarningHint": "Opsional. Sensitivitas isi makna.",
+  "contributeRegisterLabel": "Gaya bahasa",
+  "contributeRegisterHint": "Pilih gaya yang cocok. Halus dan Kasar tidak bisa dipilih bersamaan.",
+  "contributeWarningLabel": "Konten sensitif",
+  "contributeWarningHint": "Tandai kalau maknanya bisa membuat orang tidak nyaman.",
   "contributeDialectLabel": "Dialek",
   "contributeDialectLoadFailed": "Gagal muat dialek",
   "contributeDialectPick": "Pilih dialek…",
-  "contributeMeaningLabel": "Makna *",
-  "contributeMeaningGuide": "Satu kata bisa punya beberapa arti.\n\nTiap blok: centang Penjelasan arti dan/atau Terjemahan, isi kelas kata.\n\nKelas kata mengikuti tiap makna - kata bisa jadi kata benda di makna pertama, kata kerja di makna kedua. Pakai Tambah makna.",
+  "contributeMeaningLabel": "Makna",
   "contributeAddMeaning": "Tambah makna",
-  "contributeMaxMeanings": "Maksimal {max} makna per usulan.",
+  "contributeMaxMeanings": "Satu kata bisa diisi sampai {max} makna.",
   "@contributeMaxMeanings": {
     "placeholders": {
       "max": {
@@ -10678,22 +10779,14 @@
       }
     }
   },
-  "contributeCompletenessLabel": "Kelengkapan",
-  "contributeCompletenessHint": "Opsional: variasi ejaan, sinonim, antonim. Dibuka di bottomsheet.",
-  "contributeCompletenessHintField": "Tambah variasi, sinonim, antonim…",
+  "contributeCompletenessLabel": "Ejaan lain dan sinonim",
+  "contributeCompletenessHint": "Tulisan lain atau kata yang artinya mirip",
   "contributeImagesLabel": "Gambar",
-  "contributeImagesHint": "Opsional. Media Explorer tanpa login; kamera/galeri perlu masuk. Maks 3.",
-  "contributeRegisterConflict": "Halus dan Kasar tidak bisa dipilih bersamaan",
-  "contributeKbbiFilled": "{parts} diisi dari KBBI - silakan review",
-  "@contributeKbbiFilled": {
-    "placeholders": {
-      "parts": {
-        "type": "String"
-      }
-    }
-  },
-  "contributeTranslationMissingTitle": "Isi terjemahan bahasa Indonesia",
-  "contributeMeaningIncomplete": "Makna {index}: centang dulu Penjelasan arti dan/atau Terjemahan",
+  "contributeImagesHint": "Bisa sampai 3 gambar. Masuk dulu kalau mau pakai kamera atau galeri.",
+  "contributeRegisterConflict": "Pilih salah satu saja, Halus atau Kasar",
+  "contributeKbbiFilled": "Sudah terisi dari KBBI. Cek lagi sebelum dikirim.",
+  "contributeTranslationMissingTitle": "Terjemahannya belum diisi",
+  "contributeMeaningIncomplete": "Makna {index} belum lengkap. Isi terjemahan atau penjelasan arti.",
   "@contributeMeaningIncomplete": {
     "placeholders": {
       "index": {
@@ -10702,12 +10795,12 @@
       }
     }
   },
-  "contributeWaitUpload": "Tunggu upload gambar selesai",
-  "contributeRemoveFailedImage": "Hapus gambar yang gagal diunggah dulu",
+  "contributeWaitUpload": "Tunggu sebentar, gambar masih diunggah",
+  "contributeRemoveFailedImage": "Ada gambar yang gagal diunggah. Hapus dulu, ya.",
   "contributeHistoryRecorded": "Tercatat di riwayat",
   "contributeSeeHistory": "Lihat riwayat",
-  "contributeSentTitle": "Usulan terkirim",
-  "contributeSentPublishedBody": "\"{lemma}\" sudah tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.",
+  "contributeSentTitle": "Terima kasih, katamu terkirim!",
+  "contributeSentPublishedBody": "\"{lemma}\" sudah bisa dilihat di kamus. Nanti warga ikut memeriksanya.",
   "@contributeSentPublishedBody": {
     "placeholders": {
       "lemma": {
@@ -10715,13 +10808,13 @@
       }
     }
   },
-  "contributeSentPublishedNoLemma": "Kata sudah tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.",
+  "contributeSentPublishedNoLemma": "Katamu sudah bisa dilihat di kamus. Nanti warga ikut memeriksanya.",
   "contributeAddAnother": "Tambah lagi",
   "contributeSeeProposals": "Lihat usulan",
   "contributeGoHome": "Ke beranda",
-  "contributeChecking": "Memeriksa ketersediaan kata...",
-  "contributeDuplicateExists": "Kata ini sudah ada di kamus. Kamu tetap boleh kirim usulan untuk menambah makna baru.",
-  "contributeLemmaAvailable": "Kata belum terdaftar di kamus. Silakan lanjut kirim usulan.",
+  "contributeChecking": "Memeriksa...",
+  "contributeDuplicateExists": "Kata ini sudah ada di kamus. Kamu masih bisa menambah makna lain.",
+  "contributeLemmaAvailable": "Kata ini belum ada di kamus. Yuk, tambahkan!",
   "contributeMeaningN": "Makna {index}",
   "@contributeMeaningN": {
     "placeholders": {
@@ -10732,27 +10825,15 @@
     }
   },
   "contributeRemove": "Hapus",
-  "contributeWhatYouKnow": "Apa yang kamu ketahui? *",
-  "contributeWhatYouKnowGuide": "Centang yang kamu tahu (boleh keduanya).\n\n• Penjelasan arti - uraian makna berbahasa Indonesia.\n• Terjemahan - satu kata/frasa setara.\n\nForm di bawah muncul sesuai centangan.",
-  "contributeTranslationSbsLabel": "Terjemahan Sambas *",
-  "contributeTranslationSbsHint": "Satu kata/frasa Sambas yang setara - bukan uraian panjang.",
-  "contributeTranslationIdnGuide": "Satu kata/frasa Indonesia yang setara dengan kata Sambas.\n\nContoh: “makan”. Beda dari penjelasan arti (“aktivitas memasukkan makanan ke mulut”).",
-  "contributeTranslationSbsHintField": "Terjemahan dalam bahasa Sambas",
   "contributeWordClassLoadFailed": "Gagal muat kelas kata",
-  "contributeWordClassLabel": "Kelas kata *",
-  "contributeWordClassHint": "Nomina, verba, adjektiva, dsb. Bisa dibantu isi lewat ikon buku di kolom terjemahan.",
+  "contributeWordClassLabel": "Kelas kata",
   "contributeWordClassPick": "Pilih kelas kata…",
-  "contributeDefinitionFieldLabel": "Penjelasan arti *",
-  "contributeDefinitionGuide": "Uraian makna berbahasa Indonesia - bukan terjemahan satu kata.\n\nContoh: “aktivitas memasukkan makanan ke mulut”.",
   "contributeDefinitionHintField": "Jelaskan arti kata ini",
-  "contributeDialectLoading": "Memuat dialek",
   "contributeRetry": "Ulangi",
-  "contributeModeSimple": "Sederhana",
-  "contributeModeComplete": "Lengkap",
   "contributeBulkSentTitle": "Usulan terkirim",
   "contributeBulkPartialTitle": "Sebagian terkirim",
-  "contributeBulkSentOne": "1 kata berhasil dikirim.",
-  "contributeBulkSentMany": "{sent} kata berhasil dikirim.",
+  "contributeBulkSentOne": "1 kata terkirim. Terima kasih!",
+  "contributeBulkSentMany": "{sent} kata terkirim. Terima kasih!",
   "@contributeBulkSentMany": {
     "placeholders": {
       "sent": {
@@ -10761,7 +10842,7 @@
       }
     }
   },
-  "contributeBulkPartialBody": "{sent} terkirim, {failed} gagal. Perbaiki baris yang gagal lalu kirim ulang.",
+  "contributeBulkPartialBody": "{sent} kata terkirim, {failed} gagal. Perbaiki yang gagal, lalu kirim lagi.",
   "@contributeBulkPartialBody": {
     "placeholders": {
       "sent": {
@@ -10788,12 +10869,12 @@
       }
     }
   },
-  "contributeBulkResendPending": "Kirim ulang yang belum terkirim",
+  "contributeBulkResendPending": "Kirim ulang",
   "contributeBulkSendAll": "Kirim semua",
-  "contributeBulkHeader": "Usulkan banyak",
-  "contributeBulkSentPending": "Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.",
-  "contributeBulkSentGuest": "Dikirim sebagai tamu. Kata sudah tayang, menunggu pengecekan warga.",
-  "contributeBulkMaxRowsHint": "Maksimal {max} kata. Isi kata Sambas dan terjemahan Indonesia.",
+  "contributeBulkHeader": "Tambah beberapa kata",
+  "contributeBulkSentPending": "Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.",
+  "contributeBulkSentGuest": "Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.",
+  "contributeBulkMaxRowsHint": "Kamu bisa mengisi sampai {max} kata sekaligus.",
   "@contributeBulkMaxRowsHint": {
     "placeholders": {
       "max": {
@@ -10803,7 +10884,7 @@
     }
   },
   "contributeBulkAddRow": "Tambah baris",
-  "contributeBulkMaxRows": "Maksimal {max} baris per sesi.",
+  "contributeBulkMaxRows": "Sudah {max} kata. Kirim dulu, lalu tambah lagi.",
   "@contributeBulkMaxRows": {
     "placeholders": {
       "max": {
@@ -10851,7 +10932,7 @@
       }
     }
   },
-  "contributeRelationsSummaryVariants": "{count} variasi",
+  "contributeRelationsSummaryVariants": "{count} ejaan lain",
   "@contributeRelationsSummaryVariants": {
     "placeholders": {
       "count": {
@@ -10879,7 +10960,6 @@
     }
   },
   "contributeRelationsSummaryNotes": "catatan",
-  "contributeRelationsEmptySummary": "Belum ada",
   "contributeRelationsMaxItems": "Maksimal {max} {label}",
   "@contributeRelationsMaxItems": {
     "placeholders": {
@@ -10908,10 +10988,10 @@
       }
     }
   },
-  "contributeRelationsLabelVariants": "variasi",
+  "contributeRelationsLabelVariants": "ejaan lain",
   "contributeRelationsLabelSynonyms": "sinonim",
   "contributeRelationsLabelAntonyms": "antonim",
-  "contributeRelationsRelatedMax": "Sinonim + antonim maksimal 5 total",
+  "contributeRelationsRelatedMax": "Sinonim dan antonim paling banyak 5",
   "contributeRelationsSynAntonymConflict": "\"{item}\" tidak boleh sinonim dan antonim sekaligus",
   "@contributeRelationsSynAntonymConflict": {
     "placeholders": {
@@ -10920,18 +11000,16 @@
       }
     }
   },
-  "contributeRelationsSheetTitle": "Kelengkapan opsional",
-  "contributeRelationsSheetIntro": "Beberapa item: pisahkan dengan koma. Contoh: ketex, kettek, kete'",
-  "contributeRelationsVariantsLabel": "Variasi penulisan",
-  "contributeRelationsVariantsHint": "ketex, kettek, kete' - dipisah koma",
+  "contributeRelationsSheetTitle": "Ejaan lain dan sinonim",
+  "contributeRelationsVariantsLabel": "Ejaan lain",
+  "contributeRelationsVariantsHint": "ketex, kettek (pisahkan dengan koma)",
   "contributeRelationsSynonymsLabel": "Sinonim",
   "contributeRelationsAntonymsLabel": "Antonim",
   "contributeRelationsListHint": "kata1, kata2 - dipisah koma",
   "contributeRelationsNotesLabel": "Catatan",
-  "contributeRelationsNotesHint": "Contoh pemakaian, etimologi, dll.",
-  "contributeRelationsSave": "Simpan",
-  "contributeImagesGuestHint": "Masuk untuk lampirkan gambar (opsional).",
-  "contributeImagesStockHint": "Pilih foto stock lewat Media Explorer (opsional).",
+  "contributeRelationsNotesHint": "Contoh kalimat, asal kata",
+  "contributeImagesGuestHint": "Masuk dulu kalau mau menambah gambar sendiri.",
+  "contributeImagesStockHint": "Cari foto yang cocok di Media Explorer.",
   "contributeImagesAltText": "Foto: {name} / {provider}",
   "@contributeImagesAltText": {
     "placeholders": {
@@ -10944,10 +11022,9 @@
     }
   },
   "contributeDialectSheetTitle": "Pilih dialek",
-  "contributeDialectSheetAuto": "Default otomatis · bisa diganti",
   "contributeDialectSheetEmpty": "Tidak ada dialek",
-  "contributeDuplicateSheetTitle": "Kata ini sudah ditemukan",
-  "contributeDuplicateSheetBody": "Pilih dukunganmu agar tercatat di riwayat perubahan {lemma}.",
+  "contributeDuplicateSheetTitle": "Makna ini sudah ada",
+  "contributeDuplicateSheetBody": "Menurutmu, makna \"{lemma}\" ini sudah tepat?",
   "@contributeDuplicateSheetBody": {
     "placeholders": {
       "lemma": {
@@ -10955,14 +11032,13 @@
       }
     }
   },
-  "contributeDuplicateSheetGuestBody": "Masuk dulu untuk mendukung atau menolak makna yang sudah ada.",
-  "contributeDuplicateSheetLoginCta": "Masuk untuk mendukung",
-  "contributeDuplicateSheetSupport": "Dukung makna ini",
-  "contributeDuplicateSheetOppose": "Tidak mendukung",
-  "contributeKbbiSheetTitle": "Ambil definisi dari KBBI",
-  "contributeKbbiSheetIntro": "Ketik kata Indonesia - hasil muncul otomatis. Pilih satu untuk mengisi form.",
+  "contributeDuplicateSheetGuestBody": "Masuk dulu untuk ikut menilai makna ini.",
+  "contributeDuplicateSheetLoginCta": "Masuk",
+  "contributeDuplicateSheetSupport": "Dukung",
+  "contributeDuplicateSheetOppose": "Tolak",
+  "contributeKbbiSheetTitle": "Cari di KBBI",
   "contributeKbbiSheetSearchHint": "mis. makan, rumah",
-  "contributeKbbiSheetCount": "{count} definisi - gulir untuk melihat semua",
+  "contributeKbbiSheetCount": "{count} hasil",
   "@contributeKbbiSheetCount": {
     "placeholders": {
       "count": {
@@ -10971,7 +11047,7 @@
       }
     }
   },
-  "contributeKbbiSheetPrompt": "Ketik kata untuk mencari di KBBI",
+  "contributeKbbiSheetPrompt": "Ketik kata Indonesia yang mau dicari",
   "contributeKbbiSheetEmpty": "Tidak ditemukan di KBBI",
   "contributeKbbiSheetSense": "makna {homonym}.{sense}",
   "@contributeKbbiSheetSense": {
@@ -10986,24 +11062,9 @@
       }
     }
   },
-  "contributeKbbiSheetLoadFailed": "Gagal mengambil definisi KBBI",
-  "contributeKbbiSheetSessionExpired": "Sesi berakhir - masuk lagi untuk memakai KBBI",
-  "contributeKnowledgeToggleTranslation": "Terjemahan",
-  "contributeKnowledgeToggleDefinition": "Penjelasan arti",
-  "contributeKnowledgeHintBothMissing": "Centang Penjelasan arti dan/atau Terjemahan. Form makna muncul setelah itu.",
-  "contributeKnowledgeHintBoth": "Isi terjemahan dan penjelasan arti.",
-  "contributeKnowledgeHintDefinition": "Isi uraian makna. Terjemahan bisa dilengkapi nanti.",
-  "contributeKnowledgeHintTranslation": "Isi terjemahan saja. Penjelasan arti bisa dilengkapi nanti.",
+  "contributeKbbiSheetLoadFailed": "KBBI belum bisa dibuka. Coba lagi, ya.",
+  "contributeKbbiSheetSessionExpired": "Sesimu berakhir. Masuk lagi untuk memakai KBBI.",
   "contributeWordClassSheetTitle": "Pilih kelas kata",
-  "contributeWordClassSheetCount": "{count} pilihan - ketuk untuk memilih",
-  "@contributeWordClassSheetCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "contributeWordClassSheetEmpty": "Tidak ada kelas kata",
   "contributeWordClassFallbackWork": "kata kerja",
   "contributeWordClassFallbackAdj": "kata sifat",
@@ -11015,11 +11076,8 @@
   "contributeSubmitNoWordId": "Server tidak mengembalikan word_id, coba lagi nanti",
   "contributeConfirmFailed": "Gagal mencatat dukungan",
   "contributeConfirmThanks": "Terima kasih. Kamu tercatat di riwayat perubahan.",
-  "contributeServerOutdated": "Server lama merespons. Coba lagi dalam beberapa saat.",
-  "contributeConnectionFailed": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
   "contributeRateLimited": "Terlalu banyak usulan dikirim. Coba lagi dalam beberapa saat.",
   "contributeValidationFailed": "Periksa kembali isianmu (beberapa kolom perlu diperbaiki).",
-  "contributeServerTrouble": "Server sedang gangguan. Coba lagi dalam beberapa saat.",
   "contributeGenericFailed": "Terjadi kesalahan saat mengirim usulan, coba lagi",
   "contributeUploadTokenFailed": "Gagal mendapat token upload",
   "contributeStorageUnavailable": "Penyimpanan gambar belum tersedia",
@@ -11110,21 +11168,6 @@
   "@discussionSending": {},
   "discussionSendCta": "Kirim",
   "@discussionSendCta": {},
-  "discussionRetryAfter": "{message} Coba lagi dalam {retry} detik.",
-  "@discussionRetryAfter": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "retry": {
-        "type": "String"
-      }
-    }
-  },
-  "discussionServerOutdated": "Server lama merespons. Coba lagi dalam beberapa saat.",
-  "@discussionServerOutdated": {},
-  "discussionConnectionFailed": "Gagal terhubung ke server. Coba lagi dalam beberapa saat.",
-  "@discussionConnectionFailed": {},
   "discussionUploadCredsIncomplete": "Kredensial upload tidak lengkap",
   "@discussionUploadCredsIncomplete": {},
   "discussionResponseIncomplete": "Response diskusi tidak lengkap",
@@ -11932,11 +11975,11 @@
   "@contributeFormResetTooltip": {
     "description": "Tooltip ikon reset di header form usulan"
   },
-  "contributeFormResetTitle": "Kosongkan form usulan?",
+  "contributeFormResetTitle": "Kosongkan form?",
   "@contributeFormResetTitle": {
     "description": "Judul sheet konfirmasi reset form usulan"
   },
-  "contributeFormResetBody": "Isi yang sudah kamu ketik hilang. Draft halaman lain tidak ikut terhapus.",
+  "contributeFormResetBody": "Semua isian di form ini akan hilang.",
   "@contributeFormResetBody": {
     "description": "Isi sheet konfirmasi reset form usulan"
   },
@@ -12535,7 +12578,7 @@
       }
     }
   },
-  "achievementCategoryKohort": "Kohort",
+  "achievementCategoryKohort": "Keanggotaan",
   "@achievementCategoryKohort": {
     "description": "Chip kategori kartu share pencapaian"
   },
@@ -12628,8 +12671,6 @@
   "@pantunComingSoon": {},
   "pantunRateLimited": "Terlalu banyak permintaan. Coba lagi sebentar.",
   "@pantunRateLimited": {},
-  "pantunServerError": "Server sedang gangguan. Coba lagi sebentar ya.",
-  "@pantunServerError": {},
   "reportBugUploadCredsIncomplete": "Kredensial upload tidak lengkap",
   "@reportBugUploadCredsIncomplete": {},
   "reportBugResponseIncomplete": "Response laporan tidak lengkap",
@@ -12885,65 +12926,85 @@
   "@devToolOtherUi": {
     "description": "Deskripsi grup inspector UI di overlay staging"
   },
-  "levelingTitlePeninjau": "Peninjau",
+  "levelingTitlePeninjau": "Pemula",
   "@levelingTitlePeninjau": {
     "description": "Gelar leveling L1"
   },
-  "levelingTitlePencatat": "Pencatat",
+  "levelingTitlePencatat": "Pemula",
   "@levelingTitlePencatat": {
     "description": "Gelar leveling L2"
   },
-  "levelingTitlePenyumbang": "Penyumbang",
+  "levelingTitlePenyumbang": "Pemula",
   "@levelingTitlePenyumbang": {
     "description": "Gelar leveling L3"
   },
-  "levelingTitlePengumpul": "Pengumpul",
+  "levelingTitlePengumpul": "Penyumbang",
   "@levelingTitlePengumpul": {
     "description": "Gelar leveling L4"
   },
-  "levelingTitlePenggiat": "Penggiat",
+  "levelingTitlePenggiat": "Penyumbang",
   "@levelingTitlePenggiat": {
     "description": "Gelar leveling L5"
   },
-  "levelingTitlePenjagaJejak": "Penjaga Jejak",
+  "levelingTitlePenjagaJejak": "Penyumbang",
   "@levelingTitlePenjagaJejak": {
     "description": "Gelar leveling L6"
   },
-  "levelingTitlePenghubung": "Penghubung",
+  "levelingTitlePenghubung": "Andalan",
   "@levelingTitlePenghubung": {
     "description": "Gelar leveling L7"
   },
-  "levelingTitlePewaris": "Pewaris",
+  "levelingTitlePewaris": "Andalan",
   "@levelingTitlePewaris": {
     "description": "Gelar leveling L8"
   },
-  "levelingTitlePenjagaWarisan": "Penjaga Warisan",
+  "levelingTitlePenjagaWarisan": "Andalan",
   "@levelingTitlePenjagaWarisan": {
     "description": "Gelar leveling L9"
   },
-  "levelingTitleSesepuh": "Sesepuh",
+  "levelingTitleSesepuh": "Ahli",
   "@levelingTitleSesepuh": {
     "description": "Gelar leveling L10"
   },
-  "levelingTitleTetua": "Tetua",
+  "levelingTitleTetua": "Ahli",
   "@levelingTitleTetua": {
     "description": "Gelar leveling L11"
   },
-  "levelingTitlePengayom": "Pengayom",
+  "levelingTitlePengayom": "Ahli",
   "@levelingTitlePengayom": {
     "description": "Gelar leveling L12"
   },
-  "levelingTitlePelestari": "Pelestari",
+  "levelingTitlePelestari": "Legenda",
   "@levelingTitlePelestari": {
     "description": "Gelar leveling L13"
   },
-  "levelingTitleEmpu": "Empu",
+  "levelingTitleEmpu": "Legenda",
   "@levelingTitleEmpu": {
     "description": "Gelar leveling L14"
   },
   "levelingTitleLegenda": "Legenda",
   "@levelingTitleLegenda": {
     "description": "Gelar leveling L15"
+  },
+  "levelingGroupDescPemula": "Baru mulai berkontribusi di SambasKu.",
+  "@levelingGroupDescPemula": {
+    "description": "Deskripsi kelompok level Pemula (L1-3) di sheet leveling"
+  },
+  "levelingGroupDescPenyumbang": "Sudah rutin menyumbang karya.",
+  "@levelingGroupDescPenyumbang": {
+    "description": "Deskripsi kelompok level Penyumbang (L4-6) di sheet leveling"
+  },
+  "levelingGroupDescAndalan": "Kontribusinya banyak dan bisa diandalkan.",
+  "@levelingGroupDescAndalan": {
+    "description": "Deskripsi kelompok level Andalan (L7-9) di sheet leveling"
+  },
+  "levelingGroupDescAhli": "Termasuk kontributor paling berpengalaman.",
+  "@levelingGroupDescAhli": {
+    "description": "Deskripsi kelompok level Ahli (L10-12) di sheet leveling"
+  },
+  "levelingGroupDescLegenda": "Berjasa besar melestarikan bahasa dan budaya Sambas.",
+  "@levelingGroupDescLegenda": {
+    "description": "Deskripsi kelompok level Legenda (L13-15) di sheet leveling"
   },
   "levelingChipLabel": "Level {level} - {title}",
   "@levelingChipLabel": {
@@ -13003,7 +13064,7 @@
       }
     }
   },
-  "levelingSheetHint": "Poin dihitung dari karya yang sudah disetujui. Kalau karya dicabut, poin bisa turun.",
+  "levelingSheetHint": "Poin bertambah saat karyamu disetujui atau mendapat suara. Kalau karya dihapus, poinnya ikut berkurang.",
   "@levelingSheetHint": {
     "description": "Penjelasan singkat leveling di sheet"
   },
@@ -13027,9 +13088,9 @@
       }
     }
   },
-  "levelingStreakWindowHint": "Streak dihitung dari aktivitas 90 hari terakhir (WIB), dengan 1 hari grace.",
+  "levelingStreakWindowHint": "Streak bertambah setiap hari kamu beraktivitas, misalnya berkomentar, memberi suara, atau memverifikasi. Bolong 1 hari masih aman, tapi kalau 2 hari berturut-turut, streak mulai lagi dari awal. Pergantian hari mengikuti WIB.",
   "@levelingStreakWindowHint": {
-    "description": "Penjelasan window streak di sheet leveling"
+    "description": "Penjelasan aturan streak di sheet leveling"
   },
   "settingsGroupNotifications": "Notifikasi",
   "@settingsGroupNotifications": {
@@ -14545,8 +14606,6 @@
   "@chatReactionFailed": {
     "description": "Toast gagal PUT/DELETE reaksi chat"
   },
-  "chatConnectionFailed": "Koneksi terputus. Coba lagi ya.",
-  "chatServerTimeout": "Server lambat merespons. Coba lagi ya.",
   "settingsGroupExperiments": "Eksperimen",
   "settingsVoiceRoomOptIn": "Voice room",
   "@settingsVoiceRoomOptIn": {
@@ -16815,7 +16874,6 @@
   "bekesahLoadFailed": "Bekesah belum bisa dimuat. Coba lagi ya.",
   "bekesahSendFailed": "Bekesah belum terkirim. Coba lagi ya.",
   "bekesahResponseIncomplete": "Respons Bekesah tidak lengkap.",
-  "bekesahConnectionFailed": "Koneksi gagal. Coba lagi ya.",
   "bekesahRetry": "Coba lagi",
   "bekesahOpenMap": "Buka lokasi di peta",
   "bekesahValidationBodyMax": "Teks maksimal 4000 karakter.",

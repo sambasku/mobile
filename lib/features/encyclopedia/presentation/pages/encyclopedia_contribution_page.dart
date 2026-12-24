@@ -8,6 +8,7 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/https_url.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -811,12 +812,5 @@ String _encyclopediaSubmitErrorMessage(
   AppLocalizations l10n, {
   required String fallback,
 }) {
-  final data = error.response?.data;
-  if (data is Map) {
-    final message = data['message'];
-    if (message is String && message.trim().isNotEmpty) {
-      return message.trim();
-    }
-  }
-  return fallback;
+  return error.errorText(fallback);
 }

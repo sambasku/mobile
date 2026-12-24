@@ -27,7 +27,7 @@ import '../../shared/utils/error_bottom_sheet.dart';
 import '../router/app_router.dart';
 import '../i18n/l10n.dart';
 
-/// Map payload FCM / AwesomeNotifications / inbox tile → rute atau URL eksternal.
+/// Map payload FCM / banner lokal / inbox tile → rute atau URL eksternal.
 ///
 /// `router` untuk test (inject router dummy); default router app.
 Future<void> navigateFromNotificationPayload(
@@ -377,14 +377,14 @@ Uri? playStoreMarketUri(Uri uri) {
   return Uri(scheme: 'market', host: 'details', queryParameters: {'id': id});
 }
 
-/// `null` bila tautan terbuka. Selain itu pesan gagal, termasuk teks exception.
+/// `null` bila tautan terbuka. Selain itu pesan gagal.
 Future<String?> openHttpsUrl(String raw) async {
   final trimmed = raw.trim();
   Uri? uri;
   try {
     uri = Uri.parse(trimmed);
-  } catch (e) {
-    return e.toString();
+  } catch (_) {
+    return 'Tautan tidak valid.';
   }
   if (uri.scheme.toLowerCase() != 'https') {
     return 'Tautan harus https.';

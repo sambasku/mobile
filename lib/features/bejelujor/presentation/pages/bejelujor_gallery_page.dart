@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/widgets/pull_down_dismissible.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/bejelujor_providers.dart';
@@ -37,7 +38,7 @@ class BejelujorGalleryPage extends ConsumerWidget {
       ),
       child: mediaAsync.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (e, _) => Center(child: Text(e.toString())),
+        error: (e, _) => Center(child: Text(safeErrorText(e))),
         data: (items) {
           if (items.isEmpty) {
             return Center(

@@ -7,8 +7,9 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/haptics/app_haptics.dart';
-import '../../../../core/network/network_providers.dart';
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../shared/domain/word_type_options.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
@@ -41,6 +42,11 @@ import '../../domain/suggest_edit_feedback.dart';
 import '../suggest_edit_labels.dart';
 import '../widgets/lemma_picker_field.dart';
 import '../../../../shared/change_history/change_history_controller.dart';
+import '../../../../shared/reference/reference_data.dart';
+import '../../../contribution/data/kbbi_lookup_api.dart';
+import '../../../dictionary/domain/failures/dictionary_failure.dart';
+import '../../../review/domain/failures/review_failure.dart';
+import '../../data/suggest_edit_api.dart';
 
 /// Form usul perubahan: pilih kategori dulu, lalu isi field kategori itu saja.
 /// Draft tiap kategori tetap di memori selama halaman terbuka.
@@ -647,26 +653,17 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     });
   }
 
-  Future<String?> _resolveIdnLanguageId(Dio dio, WordMeaning? meaning) async {
+  Future<String?> _resolveIdnLanguageId(WordMeaning? meaning) async {
     final known = meaning?.translations.firstOrNull?.languageId;
     if (known != null && known.isNotEmpty) return known;
-    final res = await dio.get<Map<String, dynamic>>(
-      '/api/v1/languages',
-      queryParameters: {'is_active': true},
+    return referenceLanguageId(
+      await ref.read(referenceLanguagesProvider.future),
+      'IDN',
     );
-    final data = res.data?['data'];
-    if (data is! List) return null;
-    for (final item in data) {
-      if (item is! Map) continue;
-      if (item['code']?.toString().toUpperCase() == 'IDN') {
-        return item['id']?.toString();
-      }
-    }
-    return null;
   }
 
   Future<void> _pickWordClass(
-    List<_RefItem> items, {
+    List<ReferenceItem> items, {
     required bool forAdd,
   }) async {
     final picked = await showWordClassPickerSheet(
@@ -733,18 +730,17 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     required bool forAdd,
     ({TextEditingController def, TextEditingController pad})? draft,
   }) async {
-    final dio = ref.read(dioProvider);
     final padCtrl = forAdd ? _addPadananCtrl : draft!.pad;
     final picked = await showKbbiDefinitionSheet(
       context,
-      dio: dio,
+      api: ref.read(kbbiLookupApiProvider),
       initialLemma: padCtrl.text.trim().isNotEmpty
           ? padCtrl.text.trim()
           : _lemmaCtrl.text.trim(),
     );
     if (!mounted || picked == null) return;
     final classes =
-        ref.read(_suggestWordClassesProvider).value ?? const <_RefItem>[];
+        ref.read(referenceWordClassesProvider).value ?? const <ReferenceItem>[];
     // Ubah makna tidak boleh membawa kelas kata (kategori sendiri).
     final matched = forAdd
         ? _matchWordClassId(
@@ -768,10 +764,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
 
   /// Susun proposed_changes kategori aktif. `null` = belum ada perubahan;
   /// [StateError] = isian tidak bisa dipakai (pesan untuk user).
-  Future<Map<String, dynamic>?> _buildProposed(
-    WordDetail detail,
-    Dio dio,
-  ) async {
+  Future<Map<String, dynamic>?> _buildProposed(WordDetail detail) async {
     final meaning = _meaningOf(detail);
     switch (_category!) {
       case SuggestCategory.changeMeaning:
@@ -791,7 +784,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
               ),
           ],
           padananLanguageId: anyPadChanged
-              ? await _resolveIdnLanguageId(dio, detail.meanings.firstOrNull)
+              ? await _resolveIdnLanguageId(detail.meanings.firstOrNull)
               : null,
         );
       case SuggestCategory.changeWordClass:
@@ -812,7 +805,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
           padanan: _addPadananCtrl.text,
           padananLanguageId: _addPadananCtrl.text.trim().isEmpty
               ? null
-              : await _resolveIdnLanguageId(dio, meaning),
+              : await _resolveIdnLanguageId(meaning),
         );
       case SuggestCategory.addPhoto:
         final images = _imageAdds(_addImages);
@@ -1053,7 +1046,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       _fieldErrors = const {};
     });
     try {
-      final proposed = await _buildProposed(detail, ref.read(dioProvider));
+      final proposed = await _buildProposed(detail);
       if (!mounted) return;
       if (proposed == null) {
         await _showError(
@@ -1110,13 +1103,12 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       _submitting = true;
       _fieldErrors = const {};
     });
-    final dio = ref.read(dioProvider);
     try {
       if (_category == SuggestCategory.addExample) {
-        await _submitExample(detail, dio);
+        await _submitExample(detail);
         return;
       }
-      final proposed = await _buildProposed(detail, dio);
+      final proposed = await _buildProposed(detail);
       if (!mounted) return;
       if (proposed == null) {
         await _showError(
@@ -1127,22 +1119,21 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
         );
         return;
       }
-      final reasonText = _reasonTextCtrl.text.trim();
-      final response = await dio.post<Map<String, dynamic>>(
-        '/api/v1/words/${widget.wordId}/suggest-edit',
-        data: {
-          'proposed_changes': proposed,
-          'reason_code': _category!.code,
-          if (reasonText.isNotEmpty) 'reason_text': reasonText,
-        },
-      );
+      final status = await ref
+          .read(suggestEditApiProvider)
+          .submit(
+            wordId: widget.wordId,
+            proposedChanges: proposed,
+            reasonCode: _category!.code,
+            reasonText: _reasonTextCtrl.text.trim(),
+          );
       if (!mounted) return;
       AnalyticsService.instance.log(
         AnalyticsEvents.suggestEditSubmit,
         params: {'word_id': widget.wordId, 'category': _category!.code},
       );
       final selfApplied = suggestEditWasSelfApplied(
-        responseStatus: suggestEditStatusFromResponse(response.data),
+        responseStatus: status,
         actorRole: ref.read(authStatusProvider).value?.role,
       );
       AppHaptics.success();
@@ -1181,7 +1172,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     }
   }
 
-  Future<void> _submitExample(WordDetail detail, Dio dio) async {
+  Future<void> _submitExample(WordDetail detail) async {
     final meaning = _meaningOf(detail)!;
     final sentence = _sentenceCtrl.text.trim();
     final translation = _sentenceTranslationCtrl.text.trim();
@@ -1191,24 +1182,21 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     }
     final targetLang = translation.isEmpty
         ? null
-        : await _resolveIdnLanguageId(dio, meaning);
-    final res = await dio.post<Map<String, dynamic>>(
-      '/api/v1/meanings/${meaning.id}/examples',
-      data: {
-        'source_language_id': detail.languageId,
-        'source_sentence': sentence,
-        if (targetLang != null) ...{
-          'target_language_id': targetLang,
-          'target_sentence': translation,
-        },
-      },
-    );
+        : await _resolveIdnLanguageId(meaning);
+    final published = await ref
+        .read(suggestEditApiProvider)
+        .addExample(
+          meaningId: meaning.id,
+          sourceLanguageId: detail.languageId,
+          sentence: sentence,
+          targetLanguageId: targetLang,
+          translation: translation,
+        );
     if (!mounted) return;
-    final status = (res.data?['data'] as Map?)?['status'];
     showFToast(
       context: context,
       title: Text(
-        status == 'published'
+        published
             ? _l10n.suggestExamplePublishedToast
             : _l10n.suggestExampleQueuedToast,
       ),
@@ -1222,10 +1210,8 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   Future<void> _handleDioError(DioException e) async {
     if (!mounted) return;
     final data = e.response?.data;
-    final code = data is Map ? data['error_code'] as String? : null;
-    final message = data is Map && data['message'] is String
-        ? data['message'] as String
-        : _l10n.suggestSubmitFailed;
+    final code = e.apiCode;
+    final message = e.errorText(_l10n.suggestSubmitFailed);
 
     if (code == 'RATE_LIMITED') {
       showFToast(context: context, title: Text(message));
@@ -1398,12 +1384,12 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
               : null,
           child: detailAsync.when(
             loading: () => const Center(child: FCircularProgress()),
-            error: (e, _) => Center(child: Text('$e')),
+            error: (e, _) => Center(child: Text(_loadErrorText(e))),
             data: (detail) {
               _prefillOnce(detail);
               return reviewAsync!.when(
                 loading: () => const Center(child: FCircularProgress()),
-                error: (e, _) => Center(child: Text('$e')),
+                error: (e, _) => Center(child: Text(_loadErrorText(e))),
                 data: (suggestion) {
                   _seedReview(detail, suggestion);
                   return _category == null
@@ -1434,7 +1420,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
         ),
         error: (e, _) => _scaffold(
           title: headerTitle,
-          child: Center(child: Text('$e')),
+          child: Center(child: Text(_loadErrorText(e))),
         ),
         data: (detail) {
           _prefillOnce(detail);
@@ -2097,7 +2083,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   Widget _wordClassField({required bool forAdd}) {
     final selectedId = forAdd ? _addWordClassId : _wordClassId;
     return ref
-        .watch(_suggestWordClassesProvider)
+        .watch(referenceWordClassesProvider)
         .when(
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
@@ -2105,7 +2091,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
           ),
           error: (_, _) => FButton(
             variant: .outline,
-            onPress: () => ref.invalidate(_suggestWordClassesProvider),
+            onPress: () => ref.invalidate(referenceWordClassesProvider),
             child: Text(_l10n.suggestWordClassLoadFailed),
           ),
           data: (items) {
@@ -2426,45 +2412,11 @@ class _InfoTip extends StatelessWidget {
   }
 }
 
-class _RefItem {
-  const _RefItem({
-    required this.id,
-    required this.name,
-    required this.code,
-    this.alias,
-  });
-
-  final String id;
-  final String name;
-  final String code;
-  final String? alias;
-
-  String get displayLabel =>
-      (alias == null || alias!.isEmpty) ? name : '$name ($alias)';
-}
-
-final _suggestWordClassesProvider = FutureProvider<List<_RefItem>>((ref) async {
-  final dio = ref.watch(dioProvider);
-  final resp = await dio.get<dynamic>('/api/v1/word-classes');
-  final data = resp.data;
-  if (data is! Map<String, dynamic>) return [];
-  final arr = data['data'];
-  if (arr is! List) return [];
-  return arr
-      .whereType<Map<String, dynamic>>()
-      .map(
-        (e) => _RefItem(
-          id: e['id']?.toString() ?? '',
-          name: e['name']?.toString() ?? '(?)',
-          code: e['code']?.toString() ?? '',
-          alias: e['alias']?.toString(),
-        ),
-      )
-      .where((e) => e.id.isNotEmpty)
-      .toList(growable: false);
-});
-
-String? _matchWordClassId(List<_RefItem> classes, String? code, String? label) {
+String? _matchWordClassId(
+  List<ReferenceItem> classes,
+  String? code,
+  String? label,
+) {
   final normalizedCode = code?.trim().toLowerCase();
   if (normalizedCode != null && normalizedCode.isNotEmpty) {
     final byCode = classes
@@ -2487,3 +2439,9 @@ String? _matchWordClassId(List<_RefItem> classes, String? code, String? label) {
   }
   return null;
 }
+
+String _loadErrorText(Object error) => switch (error) {
+  DictionaryFailure() => error.message,
+  ReviewFailure() => error.message,
+  _ => safeErrorText(error),
+};

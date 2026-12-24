@@ -12,6 +12,7 @@ import '../models/my_vote_dto.dart';
 import '../models/vote_count_dto.dart';
 import '../models/vote_toggle_request_dto.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 VoteDeckItem parseVoteDeckItem(Map<String, dynamic> map) {
   return VoteDeckItem(
@@ -366,32 +367,15 @@ class VoteRepositoryImpl implements VoteRepository {
   };
 
   VoteFailure _mapDio(DioException error) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final code = data['error_code'] as String?;
-      final message = data['message'];
-      if (message is String && message.isNotEmpty) {
-        final proper = code == 'VOTE_TARGET_NOT_FOUND'
-            ? 'Target vote tidak ditemukan atau sudah dihapus'
-            : message;
-        return VoteFailure(proper, errorCode: code);
-      }
-      final fallback = _fallbackForStatus(error.response?.statusCode, code);
-      return VoteFailure(fallback, errorCode: code);
-    }
-    return VoteFailure(_fallbackForStatus(error.response?.statusCode, null));
-  }
-
-  String _fallbackForStatus(int? statusCode, String? errorCode) {
-    if (statusCode == 429 || errorCode == 'RATE_LIMITED') {
-      return l10n.voteRateLimited;
-    }
-    if (statusCode == 401) {
-      return 'Sesi berakhir, silakan masuk kembali';
-    }
-    if (statusCode != null && statusCode >= 500) {
-      return l10n.commonServerError;
-    }
-    return l10n.voteGenericError;
+    final code = error.apiCode;
+    return VoteFailure(
+      code == 'VOTE_TARGET_NOT_FOUND'
+          ? 'Target vote tidak ditemukan atau sudah dihapus'
+          : error.errorText(
+              error.statusText(rateLimited: l10n.voteRateLimited) ??
+                  l10n.voteGenericError,
+            ),
+      errorCode: code,
+    );
   }
 }

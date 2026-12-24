@@ -7,7 +7,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import 'dart:async';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -45,6 +47,7 @@ import '../widgets/jinye_report_sheet.dart';
 import '../widgets/jinye_translation_sheet.dart';
 import '../widgets/jinye_word_meaning_sheet.dart';
 import '../widgets/jinye_word_picker_sheet.dart';
+import '../widgets/jinye_detail_swipe_pop.dart';
 import '../widgets/jinye_op_reactions.dart';
 import '../widgets/jinye_viewer_count_control.dart';
 
@@ -75,380 +78,396 @@ class JinyeDetailPage extends HookConsumerWidget {
       final uid = auth?.userId;
       if (uid == null || uid == loadedItem.userId) return null;
       unawaited(
-        ref
-            .read(jinyeRepositoryProvider)
-            .recordView(id)
-            .catchError((_) {}),
+        ref.read(jinyeRepositoryProvider).recordView(id).catchError((_) {}),
       );
       return null;
     }, [id, isAuth, auth?.userId, loadedItem?.userId]);
 
-    return StopThreadAudioOnLeave(
-      child: FScaffold(
-        header: FHeader.nested(
-          title: Text(
-            isOwner ? l10n.jinyeProfileJikuLabel : l10n.jinyeDetailTitle,
-          ),
-          prefixes: [
-            FHeaderAction.back(
-              onPress: () => context.canPop() ? context.pop() : context.go('/'),
+    return JinyeDetailSwipePop(
+      onPop: () => _popJinyeDetail(context),
+      child: StopThreadAudioOnLeave(
+        child: FScaffold(
+          header: FHeader.nested(
+            title: Text(
+              isOwner ? l10n.jinyeProfileJikuLabel : l10n.jinyeDetailTitle,
             ),
-          ],
-          suffixes: [
-            if (async.hasValue && isAuth)
-              FHeaderAction(
-                icon: const Icon(FLucideIcons.ellipsisVertical),
-                onPress: () {
-                  final item = async.requireValue;
-                  final isVerifier = _isVerifierRole(auth?.role);
-                  if (auth?.userId == item.userId) {
-                    _showOwnerActions(
-                      context,
-                      ref,
-                      item: item,
-                      isVerifier: isVerifier,
-                    );
-                  } else {
-                    _showVisitorActions(
-                      context,
-                      ref,
-                      item: item,
-                      isVerifier: isVerifier,
-                    );
-                  }
-                },
-              ),
-          ],
-        ),
-        footer: EntityCommentEntryBar(
-          target: EntityCommentTarget.jinye,
-          entityId: id,
-        ),
-        child: async.when(
-          loading: () => Skeletonizer(
-            enabled: true,
-            child: ListView(
-              // Horizontal dari childPad FScaffold. Jangan dobel.
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              children: [
-                Text('xxxxxxxx', style: theme.typography.body.md),
-                const Gap(8),
-                Text('yyyyyyyyyyyyyyyy', style: theme.typography.body.sm),
-              ],
-            ),
+            prefixes: [
+              FHeaderAction.back(onPress: () => _popJinyeDetail(context)),
+            ],
+            suffixes: [
+              if (async.hasValue && isAuth)
+                FHeaderAction(
+                  icon: const Icon(FLucideIcons.ellipsisVertical),
+                  onPress: () {
+                    final item = async.requireValue;
+                    final isVerifier = _isVerifierRole(auth?.role);
+                    if (auth?.userId == item.userId) {
+                      _showOwnerActions(
+                        context,
+                        ref,
+                        item: item,
+                        isVerifier: isVerifier,
+                      );
+                    } else {
+                      _showVisitorActions(
+                        context,
+                        ref,
+                        item: item,
+                        isVerifier: isVerifier,
+                      );
+                    }
+                  },
+                ),
+            ],
           ),
-          error: (_, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+          footer: EntityCommentEntryBar(
+            target: EntityCommentTarget.jinye,
+            entityId: id,
+          ),
+          child: async.when(
+            loading: () => Skeletonizer(
+              enabled: true,
+              child: ListView(
+                // Horizontal dari childPad FScaffold. Jangan dobel.
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 children: [
-                  Text(l10n.jinyeDetailLoadFailed),
-                  const Gap(12),
-                  FButton(
-                    onPress: () => ref.invalidate(jinyeDetailProvider(id)),
-                    child: Text(l10n.commonRetry),
-                  ),
+                  Text('xxxxxxxx', style: theme.typography.body.md),
+                  const Gap(8),
+                  Text('yyyyyyyyyyyyyyyy', style: theme.typography.body.sm),
                 ],
               ),
             ),
-          ),
-          data: (item) {
-            // Header sama gaya ActivityFeedTile: nama + waktu relatif + @handle.
-            final actorLabel = displayPublicAccountLabel(
-              displayName: item.displayName,
-              username: item.username,
-            );
-            final canOpenProfile = isLinkablePublicUsername(item.username);
-            final dateLabel = formatRelativeCompact(item.createdAt);
-            return ListView(
-              // Horizontal dari childPad FScaffold (12). Top longgar dari header.
-              padding: const EdgeInsets.fromLTRB(0, 14, 0, 24),
-              children: [
-                if (item.askLemma != null) ...[
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: JinyeCanvasColors.toColor(item.canvasColor),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: JinyeAskCenterQuote(
-                        lemma: item.askLemma!,
-                        onCanvas: true,
-                        textColor: JinyeHexColor.toColor(item.textColor),
-                        horizontalPadding: 16,
-                      ),
-                    ),
-                  ),
-                  const Gap(12),
-                ],
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            error: (_, _) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: canOpenProfile
-                          ? () =>
-                                UserProfileRouter.open(context, item.username!)
-                          : null,
-                      child: ActivityKindAvatar(
-                        kind: FeedActivityKind.jinye,
-                        imageUrl: item.avatarUrl,
-                        name: actorLabel,
-                        username: item.username,
-                        size: 40,
+                    Text(l10n.jinyeDetailLoadFailed),
+                    const Gap(12),
+                    FButton(
+                      onPress: () => ref.invalidate(jinyeDetailProvider(id)),
+                      child: Text(l10n.commonRetry),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            data: (item) {
+              // Header sama gaya ActivityFeedTile: nama + waktu relatif + @handle.
+              final actorLabel = displayPublicAccountLabel(
+                displayName: item.displayName,
+                username: item.username,
+              );
+              final canOpenProfile = isLinkablePublicUsername(item.username);
+              final dateLabel = formatRelativeCompact(item.createdAt);
+              return ListView(
+                // Horizontal dari childPad FScaffold (12). Top longgar dari header.
+                padding: const EdgeInsets.fromLTRB(0, 14, 0, 24),
+                children: [
+                  if (item.askLemma != null) ...[
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: JinyeCanvasColors.toColor(item.canvasColor),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: JinyeAskCenterQuote(
+                          lemma: item.askLemma!,
+                          onCanvas: true,
+                          textColor: JinyeHexColor.toColor(item.textColor),
+                          horizontalPadding: 16,
+                        ),
                       ),
                     ),
                     const Gap(12),
-                    Expanded(
+                  ],
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: canOpenProfile
+                            ? () => UserProfileRouter.open(
+                                context,
+                                item.username!,
+                              )
+                            : null,
+                        child: ActivityKindAvatar(
+                          kind: FeedActivityKind.jinye,
+                          imageUrl: item.avatarUrl,
+                          name: actorLabel,
+                          username: item.username,
+                          size: 40,
+                        ),
+                      ),
+                      const Gap(12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: PublicAccountName(
+                                    label: actorLabel,
+                                    isVerifier: item.isVerifier,
+                                    isSponsor: item.isSponsor,
+                                    sponsorTier: item.sponsorTier,
+                                    displayedRoleBadge: item.displayedRoleBadge,
+                                    onTap: canOpenProfile
+                                        ? () => UserProfileRouter.open(
+                                            context,
+                                            item.username!,
+                                          )
+                                        : null,
+                                    style: theme.typography.body.sm.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.25,
+                                      color: canOpenProfile
+                                          ? theme.colors.primary
+                                          : theme.colors.foreground,
+                                    ),
+                                  ),
+                                ),
+                                if (dateLabel.isNotEmpty) ...[
+                                  const Gap(8),
+                                  Text(
+                                    dateLabel,
+                                    style: theme.typography.body.xs.copyWith(
+                                      color: theme.colors.mutedForeground,
+                                      height: 1.25,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            if (canOpenProfile)
+                              GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => UserProfileRouter.open(
+                                  context,
+                                  item.username!,
+                                ),
+                                child: Text(
+                                  '@${item.username}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.typography.body.xs.copyWith(
+                                    color: theme.colors.mutedForeground,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1.25,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Gap(12),
+                  if (item.isPlainRepost) ...[
+                    Text(
+                      l10n.jinyeRepostLabel,
+                      style: theme.typography.body.sm.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
+                    const Gap(8),
+                    if (item.repostOfId != null)
+                      _JinyeQuotedOriginalCard(originalId: item.repostOfId!),
+                  ] else if (item.isQuote) ...[
+                    Text(item.quoteBody!, style: theme.typography.body.sm),
+                    const Gap(8),
+                    if (item.repostOfId != null)
+                      _JinyeQuotedOriginalCard(originalId: item.repostOfId!),
+                  ],
+                  if (!item.isPlainRepost)
+                    JinyeOpReactionsWrap(
+                      jinyeId: item.id,
+                      isAuth: isAuth,
+                      initialSummary: item.reactionSummary,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: PublicAccountName(
-                                  label: actorLabel,
-                                  isVerifier: item.isVerifier,
-                                  isSponsor: item.isSponsor,
-                                  sponsorTier: item.sponsorTier,
-                                  displayedRoleBadge: item.displayedRoleBadge,
-                                  onTap: canOpenProfile
-                                      ? () => UserProfileRouter.open(
-                                          context,
-                                          item.username!,
-                                        )
-                                      : null,
-                                  style: theme.typography.body.sm.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.25,
-                                    color: canOpenProfile
-                                        ? theme.colors.primary
-                                        : theme.colors.foreground,
-                                  ),
-                                ),
+                          if (item.myAnswer != null) ...[
+                            JinyeMyAnswerBanner(answer: item.myAnswer!),
+                            const Gap(8),
+                          ],
+                          if (item.askLemma != null) ...[
+                            if (item.answers.isNotEmpty)
+                              JinyeAskCard(
+                                lemma: item.askLemma!,
+                                answers: item.answers,
+                                showHero: false,
                               ),
-                              if (dateLabel.isNotEmpty) ...[
-                                const Gap(8),
-                                Text(
-                                  dateLabel,
-                                  style: theme.typography.body.xs.copyWith(
-                                    color: theme.colors.mutedForeground,
-                                    height: 1.25,
+                          ] else if (item.body.trim().isNotEmpty) ...[
+                            JinyeLemmaBody(
+                              body: item.body,
+                              links: item.lemmaLinks
+                                  .where((l) => l.commentId == null)
+                                  .toList(),
+                              style: theme.typography.body.sm,
+                              onMentionTap: (mentionedUsername) =>
+                                  UserProfileRouter.open(
+                                    context,
+                                    mentionedUsername,
                                   ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          if (canOpenProfile)
-                            GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => UserProfileRouter.open(
+                              onLinkLongPress: (link) => _showLemmaLinkActions(
                                 context,
-                                item.username!,
+                                ref,
+                                item: item,
+                                link: link,
+                                isAuth: isAuth,
+                                isOwner: isAuth && auth?.userId == item.userId,
+                                isVerifier: _isVerifierRole(auth?.role),
                               ),
-                              child: Text(
-                                '@${item.username}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.typography.body.xs.copyWith(
-                                  color: theme.colors.mutedForeground,
-                                  fontWeight: FontWeight.w500,
-                                  height: 1.25,
+                              onWordTap: item.status == 'published'
+                                  ? (span, link) => _showWordMeaningFromUi(
+                                      context,
+                                      ref,
+                                      item: item,
+                                      span: span,
+                                      link: link,
+                                      isAuth: isAuth,
+                                    )
+                                  : null,
+                            ),
+                            if (item.isEdited) ...[
+                              const Gap(4),
+                              GestureDetector(
+                                onTap: () =>
+                                    _showJinyeEditHistory(context, ref, item),
+                                child: Text(
+                                  l10n.commentEdited,
+                                  style: theme.typography.body.sm.copyWith(
+                                    color: theme.colors.mutedForeground,
+                                    decoration: TextDecoration.underline,
+                                  ),
                                 ),
                               ),
+                            ],
+                            ref
+                                .watch(jinyeTranslationsProvider(id))
+                                .when(
+                                  data: (rows) => _JinyeTranslationsBlock(
+                                    jinyeId: id,
+                                    rows: rows,
+                                    isVerifier: _isVerifierRole(auth?.role),
+                                  ),
+                                  loading: () => const SizedBox.shrink(),
+                                  error: (_, _) => const SizedBox.shrink(),
+                                ),
+                          ] else if (!item.hasAudio &&
+                              !item.hasDisplayableImages &&
+                              !item.isQuote)
+                            Text('-', style: theme.typography.body.md),
+                          if (item.hasAudio) ...[
+                            const Gap(12),
+                            ThreadAudioPlayer(
+                              url: item.audio!.url,
+                              audioId: 'jinye:${item.id}',
+                              durationMs: item.audio!.durationMs,
                             ),
+                          ],
+                          if (item.hasDisplayableImages) ...[
+                            const Gap(12),
+                            _JinyeImageRow(images: item.images),
+                          ] else if (item.images.isNotEmpty) ...[
+                            const Gap(12),
+                            _JinyePendingPhotosBanner(
+                              label: l10n.jinyePhotosPendingReview,
+                            ),
+                          ],
                         ],
                       ),
                     ),
-                  ],
-                ),
-                const Gap(12),
-                if (item.isPlainRepost) ...[
-                  Text(
-                    l10n.jinyeRepostLabel,
-                    style: theme.typography.body.sm.copyWith(
-                      color: theme.colors.mutedForeground,
-                    ),
-                  ),
-                  const Gap(8),
-                  if (item.repostOfId != null)
-                    _JinyeQuotedOriginalCard(originalId: item.repostOfId!),
-                ] else if (item.isQuote) ...[
-                  Text(item.quoteBody!, style: theme.typography.body.sm),
-                  const Gap(8),
-                  if (item.repostOfId != null)
-                    _JinyeQuotedOriginalCard(originalId: item.repostOfId!),
-                ],
-                if (!item.isPlainRepost)
-                  JinyeOpReactionsWrap(
-                    jinyeId: item.id,
-                    isAuth: isAuth,
-                    initialSummary: item.reactionSummary,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (item.myAnswer != null) ...[
-                          JinyeMyAnswerBanner(answer: item.myAnswer!),
-                          const Gap(8),
-                        ],
-                        if (item.askLemma != null) ...[
-                          if (item.answers.isNotEmpty)
-                            JinyeAskCard(
-                              lemma: item.askLemma!,
-                              answers: item.answers,
-                              showHero: false,
-                            ),
-                        ] else if (item.body.trim().isNotEmpty) ...[
-                          JinyeLemmaBody(
-                            body: item.body,
-                            links: item.lemmaLinks
-                                .where((l) => l.commentId == null)
-                                .toList(),
-                            style: theme.typography.body.sm,
-                            onMentionTap: (mentionedUsername) =>
-                                UserProfileRouter.open(
-                                  context,
-                                  mentionedUsername,
-                                ),
-                            onLinkLongPress: (link) => _showLemmaLinkActions(
-                              context,
-                              ref,
-                              item: item,
-                              link: link,
-                              isAuth: isAuth,
-                              isOwner: isAuth && auth?.userId == item.userId,
-                              isVerifier: _isVerifierRole(auth?.role),
-                            ),
-                            onWordTap: item.status == 'published'
-                                ? (span, link) => _showWordMeaningFromUi(
+                  const Gap(12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          if (isOwner)
+                            JinyeViewerCountControl(
+                              jinyeId: item.id,
+                              count: item.viewerCount ?? 0,
+                            )
+                          else
+                            const SizedBox.shrink(),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              if (!(isAuth && auth?.userId == item.userId)) ...[
+                                FButton(
+                                  size: .xs,
+                                  variant: FButtonVariant.ghost,
+                                  prefix: const Icon(
+                                    FLucideIcons.volumeX,
+                                    size: 14,
+                                  ),
+                                  onPress: () => muteJinyeAuthorFromUi(
                                     context,
                                     ref,
-                                    item: item,
-                                    span: span,
-                                    link: link,
-                                    isAuth: isAuth,
-                                  )
-                                : null,
-                          ),
-                          if (item.isEdited) ...[
-                            const Gap(4),
-                            GestureDetector(
-                              onTap: () =>
-                                  _showJinyeEditHistory(context, ref, item),
-                              child: Text(
-                                l10n.commentEdited,
-                                style: theme.typography.body.sm.copyWith(
-                                  color: theme.colors.mutedForeground,
-                                  decoration: TextDecoration.underline,
+                                    userId: item.userId,
+                                    username: item.username,
+                                    displayName: item.displayName,
+                                  ),
+                                  child: Text(l10n.jinyeMuteAction),
                                 ),
-                              ),
-                            ),
-                          ],
-                          ref.watch(jinyeTranslationsProvider(id)).when(
-                                data: (rows) => _JinyeTranslationsBlock(
-                                  jinyeId: id,
-                                  rows: rows,
-                                  isVerifier: _isVerifierRole(auth?.role),
+                                FButton(
+                                  size: .xs,
+                                  variant: FButtonVariant.ghost,
+                                  prefix: const Icon(
+                                    FLucideIcons.ban,
+                                    size: 14,
+                                  ),
+                                  onPress: () => blockUserFromUi(
+                                    context,
+                                    ref,
+                                    userId: item.userId,
+                                    username: item.username,
+                                    displayName: item.displayName,
+                                  ),
+                                  child: Text(l10n.userBlockAction),
                                 ),
-                                loading: () => const SizedBox.shrink(),
-                                error: (_, _) => const SizedBox.shrink(),
+                              ],
+                              FButton(
+                                size: .xs,
+                                variant: FButtonVariant.ghost,
+                                // Sama pantun/lemma: flag = aksi laporkan.
+                                prefix: const Icon(FLucideIcons.flag, size: 14),
+                                onPress: () => reportJinyeFromUi(
+                                  context,
+                                  ref,
+                                  targetType: 'jinye',
+                                  targetId: item.id,
+                                ),
+                                child: Text(l10n.reportJinyeAction),
                               ),
-                        ] else if (!item.hasAudio &&
-                            !item.hasDisplayableImages &&
-                            !item.isQuote)
-                          Text('-', style: theme.typography.body.md),
-                        if (item.hasAudio) ...[
-                          const Gap(12),
-                          ThreadAudioPlayer(
-                            url: item.audio!.url,
-                            audioId: 'jinye:${item.id}',
-                            durationMs: item.audio!.durationMs,
+                            ],
                           ),
                         ],
-                        if (item.hasDisplayableImages) ...[
-                          const Gap(12),
-                          _JinyeImageRow(images: item.images),
-                        ] else if (item.images.isNotEmpty) ...[
-                          const Gap(12),
-                          _JinyePendingPhotosBanner(
-                            label: l10n.jinyePhotosPendingReview,
-                          ),
-                        ],
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                const Gap(12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        if (isOwner)
-                          JinyeViewerCountControl(
-                            jinyeId: item.id,
-                            count: item.viewerCount ?? 0,
-                          )
-                        else
-                          const SizedBox.shrink(),
-                        Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        if (!(isAuth && auth?.userId == item.userId)) ...[
-                          FButton(
-                            size: .xs,
-                            variant: FButtonVariant.ghost,
-                            prefix: const Icon(FLucideIcons.volumeX, size: 14),
-                            onPress: () => muteJinyeAuthorFromUi(
-                              context,
-                              ref,
-                              userId: item.userId,
-                              username: item.username,
-                              displayName: item.displayName,
-                            ),
-                            child: Text(l10n.jinyeMuteAction),
-                          ),
-                          FButton(
-                            size: .xs,
-                            variant: FButtonVariant.ghost,
-                            prefix: const Icon(FLucideIcons.ban, size: 14),
-                            onPress: () => blockUserFromUi(
-                              context,
-                              ref,
-                              userId: item.userId,
-                              username: item.username,
-                              displayName: item.displayName,
-                            ),
-                            child: Text(l10n.userBlockAction),
-                          ),
-                        ],
-                        FButton(
-                          size: .xs,
-                          variant: FButtonVariant.ghost,
-                          // Sama pantun/lemma: flag = aksi laporkan.
-                          prefix: const Icon(FLucideIcons.flag, size: 14),
-                          onPress: () => reportJinyeFromUi(
-                            context,
-                            ref,
-                            targetType: 'jinye',
-                            targetId: item.id,
-                          ),
-                          child: Text(l10n.reportJinyeAction),
-                        ),
-                      ],
-                    ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
+  }
+}
+
+void _popJinyeDetail(BuildContext context) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go('/');
   }
 }
 
@@ -539,12 +558,9 @@ Future<void> _promoteExampleFromUi(
     showFToast(context: context, title: Text(l10n.jinyePromoteSuccess));
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty ? msg : l10n.jinyePromoteFailed,
+      message: e.errorText(l10n.jinyePromoteFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -593,14 +609,9 @@ Future<void> _promoteImageFromUi(
     );
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty
-          ? msg
-          : l10n.jinyePromoteImageFailed,
+      message: e.errorText(l10n.jinyePromoteImageFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -625,14 +636,9 @@ Future<void> _translateJinyeFromUi(
     showFToast(context: context, title: Text(l10n.jinyeTranslateSuccess));
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty
-          ? msg
-          : l10n.jinyeTranslateFailed,
+      message: e.errorText(l10n.jinyeTranslateFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -756,19 +762,13 @@ Future<void> _showLemmaLinkActions(
     ref.invalidate(jinyeDetailProvider(item.id));
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     final fallback = switch (action) {
       'correct' => l10n.jinyeLemmaCorrectionFailed,
       'approve' || 'reject' => l10n.jinyeLemmaResolveFailed,
       'delete' => l10n.jinyeLemmaDeleteFailed,
       _ => l10n.jinyeOwnerActionFailed,
     };
-    await showAppErrorSheet(
-      context,
-      message: msg is String && msg.isNotEmpty ? msg : fallback,
-    );
+    await showAppErrorSheet(context, message: e.errorText(fallback));
   } catch (_) {
     if (!context.mounted) return;
     await showAppErrorSheet(
@@ -936,14 +936,9 @@ Future<void> _showOwnerActions(
     invalidateJinyeProfileSurfaces(ref, item.username);
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty
-          ? msg
-          : l10n.jinyeOwnerActionFailed,
+      message: e.errorText(l10n.jinyeOwnerActionFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -1052,10 +1047,7 @@ Future<void> _editJinyeFromUi(
         await repo.updateBody(id: item.id, body: body);
         return null;
       } on DioException catch (e) {
-        final msg = e.response?.data is Map
-            ? (e.response!.data as Map)['message']
-            : null;
-        return msg is String && msg.isNotEmpty ? msg : l10n.jinyeEditFailed;
+        return e.errorText(l10n.jinyeEditFailed);
       } catch (_) {
         return l10n.jinyeEditFailed;
       }
@@ -1092,14 +1084,9 @@ Future<void> _showJinyeEditHistory(
     );
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty
-          ? msg
-          : l10n.jinyeEditHistoryFailed,
+      message: e.errorText(l10n.jinyeEditHistoryFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -1122,12 +1109,9 @@ Future<void> _repostJinyeFromUi(
     showFToast(context: context, title: Text(l10n.jinyeRepostSuccess));
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final msg = e.response?.data is Map
-        ? (e.response!.data as Map)['message']
-        : null;
     await showAppErrorSheet(
       context,
-      message: msg is String && msg.isNotEmpty ? msg : l10n.jinyeRepostFailed,
+      message: e.errorText(l10n.jinyeRepostFailed),
     );
   } catch (_) {
     if (!context.mounted) return;
@@ -1159,18 +1143,11 @@ Future<void> _quoteJinyeFromUi(
     context.push('/jinye/${created.id}');
   } on DioException catch (e) {
     if (!context.mounted) return;
-    final code = e.response?.data is Map
-        ? (e.response!.data as Map)['error_code']
-        : null;
+    final code = e.apiCode;
     final msg = code == 'RATE_LIMITED'
         ? jinyeQuotaRateLimitedMessage(e, l10n)
-        : (e.response?.data is Map
-              ? (e.response!.data as Map)['message']
-              : null);
-    await showAppErrorSheet(
-      context,
-      message: msg is String && msg.isNotEmpty ? msg : l10n.jinyeQuoteFailed,
-    );
+        : e.errorText(l10n.jinyeQuoteFailed);
+    await showAppErrorSheet(context, message: msg);
   } catch (_) {
     if (!context.mounted) return;
     await showAppErrorSheet(context, message: l10n.jinyeQuoteFailed);
@@ -1445,14 +1422,9 @@ class _JinyeTranslationsBlockState
       );
     } on DioException catch (e) {
       if (!mounted) return;
-      final msg = e.response?.data is Map
-          ? (e.response!.data as Map)['message']
-          : null;
       await showAppErrorSheet(
         context,
-        message: msg is String && msg.isNotEmpty
-            ? msg
-            : l10n.jinyeTranslateResolveFailed,
+        message: e.errorText(l10n.jinyeTranslateResolveFailed),
       );
     } catch (_) {
       if (!mounted) return;

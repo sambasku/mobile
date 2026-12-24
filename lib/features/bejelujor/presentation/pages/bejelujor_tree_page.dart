@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -168,7 +169,7 @@ class BejelujorTreePage extends HookConsumerWidget {
           error: (e, _) => Stack(
             fit: StackFit.expand,
             children: [
-              Center(child: Text(e.toString())),
+              Center(child: Text(safeErrorText(e))),
               BejelujorTreeOverlayBar(
                 title: l10n.bejelujorHubTitle,
                 showTitle: true,
@@ -903,9 +904,10 @@ class BejelujorTreePage extends HookConsumerWidget {
       if (context.mounted) {
         showFToast(context: context, title: Text(l10n.bejelujorExportSuccess));
       }
-    } catch (e) {
+    } catch (e, stack) {
+      final message = unexpectedErrorText(e, stack);
       if (context.mounted) {
-        await showAppErrorSheet(context, message: e.toString());
+        await showAppErrorSheet(context, message: message);
       }
     }
   }

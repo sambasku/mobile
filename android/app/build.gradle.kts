@@ -24,6 +24,8 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Wajib untuk flutter_local_notifications.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -38,7 +40,6 @@ android {
         // di flavorizr.gradle.kts.
         manifestPlaceholders["deepLinkHost"] = "sambasku-web-staging.ibnuul.workers.dev"
         manifestPlaceholders["oauthDeepLinkScheme"] = "sambasku-staging"
-        manifestPlaceholders["appAuthRedirectScheme"] = "com.iamutaki.sambasku.staging"
     }
 
     if (keystorePropertiesFile.exists()) {
@@ -95,6 +96,7 @@ flutter {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("androidx.media3:media3-transformer:1.5.1")
     implementation("androidx.media3:media3-effect:1.5.1")
     implementation("com.google.guava:guava:33.3.1-android")

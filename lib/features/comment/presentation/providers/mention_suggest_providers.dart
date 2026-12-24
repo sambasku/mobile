@@ -21,19 +21,17 @@ class MentionSuggestState {
   final bool isLoading;
 
   /// Tampil saat query aktif: loading (spinner) atau ada hasil.
-  bool get isVisible =>
-      query.length >= 2 && (isLoading || items.isNotEmpty);
+  bool get isVisible => query.length >= 2 && (isLoading || items.isNotEmpty);
 
   MentionSuggestState copyWith({
     List<MentionSuggestion>? items,
     String? query,
     bool? isLoading,
-  }) =>
-      MentionSuggestState(
-        items: items ?? this.items,
-        query: query ?? this.query,
-        isLoading: isLoading ?? this.isLoading,
-      );
+  }) => MentionSuggestState(
+    items: items ?? this.items,
+    query: query ?? this.query,
+    isLoading: isLoading ?? this.isLoading,
+  );
 }
 
 /// Autocomplete mention @username: debounce 300ms, hanya query >= 2 char.
@@ -56,6 +54,8 @@ class MentionSuggestController extends _$MentionSuggestController {
 
   /// Dipanggil tiap perubahan teks composer.
   void onTextChanged(String text, int cursor) {
+    // Composer listener masih bisa notify setelah autoDispose (fokus/unmount).
+    if (!ref.mounted) return;
     final active = parseMentionCandidates(text, cursor: cursor).firstOrNull;
     if (active == null || active.length < 2) {
       _debounce?.cancel();
@@ -66,15 +66,18 @@ class MentionSuggestController extends _$MentionSuggestController {
     _debounce?.cancel();
     _abortController.cancel();
     _abortController = _AbortController();
-    _debounce = Timer(_debounceDuration, () => _fetch(active, _abortController.signal));
+    _debounce = Timer(
+      _debounceDuration,
+      () => _fetch(active, _abortController.signal),
+    );
     // Reset items supaya spinner tampil (bukan sisa query lama).
     state = MentionSuggestState(query: active, isLoading: true);
   }
 
   Future<void> _fetch(String query, _AbortSignal signal) async {
-    if (signal.aborted) return;
+    if (!ref.mounted || signal.isAborted) return;
     final result = await ref.read(suggestMentionsUseCaseProvider)(query);
-    if (signal.aborted) return;
+    if (!ref.mounted || signal.isAborted) return;
     result.match(
       (failure) {
         // Diam: suggestion disembunyikan saat gagal (rate limit / offline).

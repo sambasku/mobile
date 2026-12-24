@@ -21,18 +21,20 @@ Achievement _ownedBadge(int i) => Achievement(
   userAchievementId: 'ua$i',
 );
 
-const _leveling = PublicProfileLeveling(
-  points: 100,
-  level: 3,
-  nextLevelPoints: 200,
-  titleCode: 'pencatat',
-  exploration: 0,
-  accuracy: 0,
-  depth: 0,
-  streakDays: 5,
-);
+PublicProfileLeveling _leveling({int days = 5, bool? activeToday}) =>
+    PublicProfileLeveling(
+      points: 100,
+      level: 3,
+      nextLevelPoints: 200,
+      titleCode: 'pencatat',
+      exploration: 0,
+      accuracy: 0,
+      depth: 0,
+      streakDays: days,
+      streakActiveToday: activeToday,
+    );
 
-const _profile = PublicProfile(
+PublicProfile _profile(PublicProfileLeveling leveling) => PublicProfile(
   username: 'budi',
   displayName: 'Budi',
   role: 'user',
@@ -43,10 +45,13 @@ const _profile = PublicProfile(
   correctionsApproved: 0,
   verificationsDone: 0,
   commentsPublished: 0,
-  leveling: _leveling,
+  leveling: leveling,
 );
 
-Future<void> _pumpBand(WidgetTester tester) async {
+Future<void> _pumpBand(
+  WidgetTester tester, {
+  PublicProfileLeveling? leveling,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -60,9 +65,9 @@ Future<void> _pumpBand(WidgetTester tester) async {
         localizationsDelegates: appLocalizationDelegates,
         home: FTheme(
           data: foruiPalettes['zinc']!.light.touch,
-          child: const FScaffold(
+          child: FScaffold(
             child: ProfileCoverGlassBand(
-              profile: _profile,
+              profile: _profile(leveling ?? _leveling()),
               isOwnProfile: true,
             ),
           ),
@@ -85,4 +90,21 @@ void main() {
     expect(find.byIcon(FLucideIcons.flame), findsOneWidget);
     expect(find.byIcon(FLucideIcons.medal), findsOneWidget);
   });
+
+  final colors = foruiPalettes['zinc']!.light.touch.colors;
+  for (final (name, leveling, color) in [
+    ('aktif hari ini: merah', _leveling(activeToday: true), colors.destructive),
+    (
+      'belum aktif hari ini: abu-abu',
+      _leveling(activeToday: false),
+      colors.mutedForeground,
+    ),
+    ('streak 0: abu-abu', _leveling(days: 0), colors.mutedForeground),
+    ('API lama tanpa status: merah', _leveling(), colors.destructive),
+  ]) {
+    testWidgets('warna streak $name', (tester) async {
+      await _pumpBand(tester, leveling: leveling);
+      expect(tester.widget<Icon>(find.byIcon(FLucideIcons.flame)).color, color);
+    });
+  }
 }

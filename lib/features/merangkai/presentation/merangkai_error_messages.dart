@@ -6,6 +6,7 @@ String merangkaiApiErrorMessage(AppLocalizations l10n, String? errorCode) {
     'VALIDATION_ERROR' => l10n.merangkaiErrorValidation,
     'SESSION_NOT_FOUND' || 'SESSION_GONE' => l10n.merangkaiErrorSessionGone,
     'RATE_LIMITED' => l10n.commonRateLimited,
+    'MERANGKAI_REQUEST_FAILED' => l10n.merangkaiErrorConnection,
     _ => l10n.merangkaiErrorGeneric,
   };
 }

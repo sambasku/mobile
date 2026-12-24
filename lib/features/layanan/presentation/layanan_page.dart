@@ -5,20 +5,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/services/analytics_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/cover_hero.dart';
 import '../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../shared/widgets/hero_refresh_scroll_view.dart';
 import '../../../shared/widgets/profile_hero_shell.dart';
 import '../../../shared/widgets/public_browse_list_divider.dart';
 import '../../auth/presentation/providers/auth_status_providers.dart';
 import '../../explore/domain/entities/region.dart';
 import '../../explore/explore_router.dart';
 import '../../explore/presentation/providers/regions_providers.dart';
-import '../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show ProfileBarClearanceHeader;
 import '../domain/layanan.dart';
 import '../layanan_router.dart';
 import 'layanan_logo.dart';
@@ -95,9 +95,9 @@ class _LayananPageState extends ConsumerState<LayananPage> {
     context.push(LayananRouter.contributePath(regionId: _regionId));
   }
 
-  Future<void> _reload() async {
+  Future<bool> _reload() {
     ref.invalidate(layananBrowseProvider(_query));
-    await ref.read(layananBrowseProvider(_query).future);
+    return refreshSucceeded(ref.read(layananBrowseProvider(_query).future));
   }
 
   String? _regionName(List<Region> kecamatan) {
@@ -117,8 +117,6 @@ class _LayananPageState extends ConsumerState<LayananPage> {
     final listAsync = ref.watch(layananBrowseProvider(_query));
     final categoriesAsync = ref.watch(layananCategoriesProvider);
     final regionName = _regionName(kecamatan);
-    final barOffset =
-        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
     return ExcludeSemanticsOnExit(
       child: FScaffold(
@@ -159,138 +157,143 @@ class _LayananPageState extends ConsumerState<LayananPage> {
               onPress: _propose,
             ),
           ],
-          scrollView: RefreshIndicator(
+          scrollView: HeroRefreshScrollView(
             onRefresh: _reload,
-            child: CustomScrollView(
-              controller: _scroll,
-              physics: const AlwaysScrollableScrollPhysics(),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: ProfileBarClearanceHeader(height: barOffset),
+            controller: _scroll,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverToBoxAdapter(
+                child: CoverHero(
+                  asset: _layananHeroAsset,
+                  title: l10n.layananTitle,
+                  subtitle: l10n.layananListSubtitle,
+                  semanticLabel: l10n.layananHeroSemantics,
                 ),
-                SliverToBoxAdapter(
-                  child: CoverHero(
-                    asset: _layananHeroAsset,
-                    title: l10n.layananTitle,
-                    subtitle: l10n.layananListSubtitle,
-                    semanticLabel: l10n.layananHeroSemantics,
-                  ),
-                ),
-                if (_regionId != null && regionName != null)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          FBadge(
-                            variant: FBadgeVariant.secondary,
-                            child: Text(l10n.usahaFilterRegionChip(regionName)),
-                          ),
-                          GestureDetector(
-                            onTap: _clearRegionFilter,
-                            child: Text(
-                              l10n.usahaFilterClear,
-                              style: theme.typography.body.sm.copyWith(
-                                color: theme.colors.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: FTextField(
-                      control: FTextFieldControl.managed(
-                        onChange: (value) => _onSearchChanged(value.text),
-                      ),
-                      hint: l10n.layananSearchPlaceholder,
-                      textInputAction: TextInputAction.search,
-                      clearable: (value) => value.text.isNotEmpty,
-                      prefixBuilder: (context, style, variants) =>
-                          FTextField.prefixIconBuilder(
-                            context,
-                            style,
-                            variants,
-                            const Icon(FLucideIcons.search),
-                          ),
-                    ),
-                  ),
-                ),
+              ),
+              if (_regionId != null && regionName != null)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                    child: _CategoryBar(
-                      categories: categoriesAsync,
-                      selected: _category,
-                      onSelect: (value) => setState(() => _category = value),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        FBadge(
+                          variant: FBadgeVariant.secondary,
+                          child: Text(l10n.usahaFilterRegionChip(regionName)),
+                        ),
+                        GestureDetector(
+                          onTap: _clearRegionFilter,
+                          child: Text(
+                            l10n.usahaFilterClear,
+                            style: theme.typography.body.sm.copyWith(
+                              color: theme.colors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                ...listAsync.when(
-                  loading: () => [
-                    const SliverPadding(
-                      padding: EdgeInsets.fromLTRB(12, 8, 12, 16),
-                      sliver: SliverToBoxAdapter(child: _LayananListSkeleton()),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                sliver: SliverToBoxAdapter(
+                  child: FTextField(
+                    control: FTextFieldControl.managed(
+                      onChange: (value) => _onSearchChanged(value.text),
                     ),
-                  ],
-                  error: (_, _) => [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(child: Text(l10n.layananLoadFailed)),
-                    ),
-                  ],
-                  data: (items) {
-                    final visible = _category == null
-                        ? items
-                        : items.where((e) => e.category == _category).toList();
-                    final categories = categoriesAsync.value;
-                    if (visible.isEmpty) {
-                      return [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: _EmptyBody(
-                            hasFilter:
-                                _regionId != null ||
-                                _category != null ||
-                                _q.trim().isNotEmpty,
-                            onPropose: _propose,
-                          ),
+                    hint: l10n.layananSearchPlaceholder,
+                    textInputAction: TextInputAction.search,
+                    clearable: (value) => value.text.isNotEmpty,
+                    prefixBuilder: (context, style, variants) =>
+                        FTextField.prefixIconBuilder(
+                          context,
+                          style,
+                          variants,
+                          const Icon(FLucideIcons.search),
                         ),
-                      ];
-                    }
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: _CategoryBar(
+                    categories: categoriesAsync,
+                    selected: _category,
+                    onSelect: (value) => setState(() => _category = value),
+                  ),
+                ),
+              ),
+              ...listAsync.when(
+                // Refresh gagal: daftar lama tetap tampil.
+                skipError: true,
+                loading: () => [
+                  const SliverPadding(
+                    padding: EdgeInsets.fromLTRB(12, 8, 12, 16),
+                    sliver: SliverToBoxAdapter(child: _LayananListSkeleton()),
+                  ),
+                ],
+                error: (_, _) => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: Text(l10n.layananLoadFailed)),
+                  ),
+                ],
+                data: (items) {
+                  final visible = _category == null
+                      ? items
+                      : items.where((e) => e.category == _category).toList();
+                  final categories = categoriesAsync.value;
+                  if (visible.isEmpty) {
                     return [
-                      SliverPadding(
-                        padding: EdgeInsets.fromLTRB(
-                          12,
-                          8,
-                          12,
-                          MediaQuery.paddingOf(context).bottom + 16,
-                        ),
-                        sliver: SliverList.separated(
-                          itemCount: visible.length,
-                          separatorBuilder: (context, _) =>
-                              const PublicBrowseListDivider(),
-                          itemBuilder: (context, i) => _LayananListTile(
-                            item: visible[i],
-                            showCategory: _category == null,
-                            categories: categories,
-                          ),
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: AppStateView(
+                          icon: FLucideIcons.phone,
+                          title:
+                              _regionId != null ||
+                                  _category != null ||
+                                  _q.trim().isNotEmpty
+                              ? l10n.layananEmptyFilter
+                              : l10n.layananEmpty,
+                          message:
+                              _regionId != null ||
+                                  _category != null ||
+                                  _q.trim().isNotEmpty
+                              ? l10n.layananEmptyFilterHint
+                              : l10n.layananEmptyHint,
+                          actionLabel: l10n.layananPropose,
+                          onAction: _propose,
                         ),
                       ),
                     ];
-                  },
-                ),
-              ],
-            ),
+                  }
+                  return [
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        8,
+                        12,
+                        MediaQuery.paddingOf(context).bottom + 16,
+                      ),
+                      sliver: SliverList.separated(
+                        itemCount: visible.length,
+                        separatorBuilder: (context, _) =>
+                            const PublicBrowseListDivider(),
+                        itemBuilder: (context, i) => _LayananListTile(
+                          item: visible[i],
+                          showCategory: _category == null,
+                          categories: categories,
+                        ),
+                      ),
+                    ),
+                  ];
+                },
+              ),
+            ],
           ),
         ),
       ),
@@ -460,54 +463,6 @@ class _CategoryBar extends StatelessWidget {
       child: FBadge(
         variant: active ? FBadgeVariant.primary : FBadgeVariant.secondary,
         child: Text(label),
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.hasFilter, required this.onPropose});
-
-  final bool hasFilter;
-  final VoidCallback onPropose;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.phone,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            hasFilter ? l10n.layananEmptyFilter : l10n.layananEmpty,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            hasFilter ? l10n.layananEmptyFilterHint : l10n.layananEmptyHint,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(16),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: onPropose,
-            child: Text(l10n.layananPropose),
-          ),
-        ],
       ),
     );
   }

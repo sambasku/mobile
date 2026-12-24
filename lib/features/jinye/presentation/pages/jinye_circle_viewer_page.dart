@@ -10,6 +10,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/widgets/image_preview.dart';
 import '../../../../core/widgets/pull_down_dismissible.dart';
@@ -110,6 +111,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
   static const _endSwipeOverscrollGain = 1.15;
 
   late final PageController _pageController;
+  late final PageController _photoPageController;
   late final AnimationController _endSwipeAnim;
   late final TextEditingController _commentController;
   late final FocusNode _commentFocus;
@@ -141,6 +143,11 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
   /// Pointer di layar viewer (pinch dua jari = jangan dismiss).
   int _activePhotoPointers = 0;
 
+  /// Akumulasi geser pull-down (axis-lock vs horizontal pager).
+  double _pullAxisAccumDx = 0;
+  double _pullAxisAccumDy = 0;
+  static const _pullAxisSlop = 12.0;
+
   /// Tarik horizontal melewati Jinye terakhir (ValueNotifier = tanpa
   /// setState full-tree → animasi tidak patah-patah).
   late final ValueNotifier<double> _endSwipePullN;
@@ -151,6 +158,31 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
 
   bool get _photoGesturesBlocked =>
       _photoPinchZoomed || _photoGestureLocked || _activePhotoPointers >= 2;
+
+  void _resetPullAxisAccum() {
+    _pullAxisAccumDx = 0;
+    _pullAxisAccumDy = 0;
+  }
+
+  /// Multi-foto: pager dalam di tengah frame; luar hanya di tepi posting.
+  bool _outerPageScrollLockedForPhotos() {
+    final frames = _jinyeFrameCount(_detailFor(_index));
+    if (frames <= 1) return false;
+    return _imageIndex > 0 && _imageIndex < frames - 1;
+  }
+
+  void _onPhotoPageChanged(int photoIndex) {
+    if (!mounted || photoIndex == _imageIndex) return;
+    setState(() => _imageIndex = photoIndex);
+  }
+
+  void _jumpPhotoPage(int index) {
+    if (!_photoPageController.hasClients) return;
+    final frames = _jinyeFrameCount(_detailFor(_index));
+    final target = index.clamp(0, frames > 0 ? frames - 1 : 0);
+    if (_photoPageController.page?.round() == target) return;
+    _photoPageController.jumpToPage(target);
+  }
 
   bool _atLastStoryBoundary(JinyeItem? detail) {
     if (_entries.isEmpty || _index < _entries.length - 1) return false;
@@ -308,6 +340,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
   }
 
   void _onPhotoPointerDown() {
+    _resetPullAxisAccum();
     _activePhotoPointers++;
     if (_activePhotoPointers >= 2) {
       _pullDismiss.clearSlop();
@@ -326,6 +359,16 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     }
     setState(() {});
     if (willBeEmpty) _finishPullGesture();
+  }
+
+  void _onPhotoPointerMove(double dx, double dy) {
+    _pullAxisAccumDx += dx;
+    _pullAxisAccumDy += dy;
+    final ax = _pullAxisAccumDx.abs();
+    final ay = _pullAxisAccumDy.abs();
+    if (ax < _pullAxisSlop && ay < _pullAxisSlop) return;
+    if (ay <= ax) return;
+    _onPhotoPullDelta(dy);
   }
 
   /// Dismiss lewat Listener (bukan VerticalDrag) supaya pinch cepat tidak kalah arena.
@@ -360,6 +403,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     final max = (_entries.isEmpty ? 1 : _entries.length) - 1;
     _index = widget.args.initialIndex.clamp(0, max < 0 ? 0 : max);
     _pageController = PageController(initialPage: _index);
+    _photoPageController = PageController(initialPage: _imageIndex);
     _endSwipeAnim = AnimationController(vsync: this);
     _endSwipePullN = ValueNotifier<double>(0);
     _commentController = TextEditingController();
@@ -380,6 +424,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     _endSwipeAnim.dispose();
     _endSwipePullN.dispose();
     _pageController.dispose();
+    _photoPageController.dispose();
     _commentController.dispose();
     _commentFocus.dispose();
     super.dispose();
@@ -510,9 +555,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     } on DioException catch (e) {
       if (!mounted) return;
       if (sendGen != _commentSendGen) return;
-      final code = e.response?.data is Map
-          ? (e.response!.data as Map)['error_code']
-          : null;
+      final code = e.apiCode;
       final mapped = _mapCircleCommentDio(e, l10n);
       if (code == 'RATE_LIMITED') {
         showFToast(context: context, title: Text(mapped));
@@ -630,7 +673,16 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     if (_entries.isEmpty) return;
     final frames = _jinyeFrameCount(_detailFor(_index));
     if (_imageIndex < frames - 1) {
-      setState(() => _imageIndex++);
+      if (_photoPageController.hasClients) {
+        unawaited(
+          _photoPageController.nextPage(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      } else {
+        setState(() => _imageIndex++);
+      }
       return;
     }
     _goTo(_index + 1);
@@ -638,7 +690,16 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
 
   void _prev() {
     if (_imageIndex > 0) {
-      setState(() => _imageIndex--);
+      if (_photoPageController.hasClients) {
+        unawaited(
+          _photoPageController.previousPage(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      } else {
+        setState(() => _imageIndex--);
+      }
       return;
     }
     _goTo(_index - 1);
@@ -653,10 +714,15 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
     _stopAudio();
     _resetCommentComposer();
     _clearEndSwipePull();
+    final nextImageIndex = goingBack ? frames - 1 : 0;
     setState(() {
       _index = page;
       // Mundur ke Jinye sebelumnya: landas di frame terakhir (pola IG).
-      _imageIndex = goingBack ? frames - 1 : 0;
+      _imageIndex = nextImageIndex;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _jumpPhotoPage(nextImageIndex);
     });
     unawaited(_flushSeenForIndex(leaving));
     _scheduleForCurrent();
@@ -694,6 +760,10 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
         ?.value;
     final frameCount = _jinyeFrameCount(currentDetail);
     final imageIndex = _imageIndex.clamp(0, frameCount - 1);
+    final segmentCount =
+        frameCount > 1 ? frameCount : _userSlideCount(entry.userId);
+    final segmentActive =
+        frameCount > 1 ? imageIndex : _userSlideIndex(entry.userId);
     final topPad = MediaQuery.paddingOf(context).top + 52;
     final detailAsync = ref.watch(jinyeDetailProvider(entry.jinyeId));
 
@@ -728,7 +798,7 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
               )) {
                 return;
               }
-              _onPhotoPullDelta(event.delta.dy);
+              _onPhotoPointerMove(event.delta.dx, event.delta.dy);
             },
             child: Stack(
               fit: StackFit.expand,
@@ -805,6 +875,10 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                             builder: (context, _) {
                               final lockScroll = _pullDy > 0 ||
                                   _photoGesturesBlocked ||
+                                  _commentFocus.hasFocus ||
+                                  _outerPageScrollLockedForPhotos();
+                              final lockPhotoPager = _pullDy > 0 ||
+                                  _photoGesturesBlocked ||
                                   _commentFocus.hasFocus;
                               return PageView.builder(
                                 controller: _pageController,
@@ -817,14 +891,20 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                                       ),
                                 itemBuilder: (context, pageIndex) {
                                   final pageEntry = _entries[pageIndex];
+                                  final pageActive = pageIndex == _index;
                                   return _JinyeCirclePageBody(
+                                    key: ValueKey(pageEntry.jinyeId),
                                     jinyeId: pageEntry.jinyeId,
                                     isAuth: isAuth,
                                     topPad: topPad,
-                                    imageIndex: pageIndex == _index
-                                        ? imageIndex
-                                        : 0,
-                                    zoomReportingEnabled: pageIndex == _index,
+                                    imageIndex: pageActive ? imageIndex : 0,
+                                    photoPageController:
+                                        pageActive ? _photoPageController : null,
+                                    onPhotoPageChanged: pageActive
+                                        ? _onPhotoPageChanged
+                                        : null,
+                                    photoPagerLocked: lockPhotoPager,
+                                    zoomReportingEnabled: pageActive,
                                     onPhotoZoomActiveChanged:
                                         _onPhotoZoomActiveChanged,
                                     onPhotoInteractionStart:
@@ -871,8 +951,8 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
                     child: Column(
                       children: [
                         _SegmentProgress(
-                          count: _userSlideCount(entry.userId),
-                          activeIndex: _userSlideIndex(entry.userId),
+                          count: segmentCount,
+                          activeIndex: segmentActive,
                         ),
                         const Gap(6),
                         Row(
@@ -1015,10 +1095,14 @@ class _JinyeCircleViewerPageState extends ConsumerState<JinyeCircleViewerPage>
 
 class _JinyeCirclePageBody extends ConsumerWidget {
   const _JinyeCirclePageBody({
+    super.key,
     required this.jinyeId,
     required this.isAuth,
     required this.topPad,
     required this.imageIndex,
+    this.photoPageController,
+    this.onPhotoPageChanged,
+    this.photoPagerLocked = false,
     required this.zoomReportingEnabled,
     required this.onPhotoZoomActiveChanged,
     required this.onPhotoInteractionStart,
@@ -1029,6 +1113,9 @@ class _JinyeCirclePageBody extends ConsumerWidget {
   final bool isAuth;
   final double topPad;
   final int imageIndex;
+  final PageController? photoPageController;
+  final ValueChanged<int>? onPhotoPageChanged;
+  final bool photoPagerLocked;
   final bool zoomReportingEnabled;
   final ValueChanged<bool> onPhotoZoomActiveChanged;
   final VoidCallback onPhotoInteractionStart;
@@ -1055,8 +1142,12 @@ class _JinyeCirclePageBody extends ConsumerWidget {
           child: ColoredBox(
             color: JinyeCanvasColors.toColor(detail.canvasColor),
             child: _JinyeCirclePhotoStage(
+              jinyeId: jinyeId,
               urls: urls,
               imageIndex: imageIndex,
+              photoPageController: photoPageController,
+              onPhotoPageChanged: onPhotoPageChanged,
+              photoPagerLocked: photoPagerLocked,
               bodyFallback: body,
               emptyLabel: l10n.jinyePreviewEmpty,
               topPad: topPad,
@@ -1077,11 +1168,15 @@ class _JinyeCirclePageBody extends ConsumerWidget {
   }
 }
 
-/// Hanya area foto. [imageIndex] ganti di sini; caption/VN tidak ikut.
+/// Hanya area foto. Multi-foto = PageView dalam; caption/VN tidak ikut.
 class _JinyeCirclePhotoStage extends StatelessWidget {
   const _JinyeCirclePhotoStage({
+    required this.jinyeId,
     required this.urls,
     required this.imageIndex,
+    this.photoPageController,
+    this.onPhotoPageChanged,
+    this.photoPagerLocked = false,
     required this.bodyFallback,
     required this.emptyLabel,
     required this.topPad,
@@ -1094,8 +1189,12 @@ class _JinyeCirclePhotoStage extends StatelessWidget {
     required this.onPhotoInteractionEnd,
   });
 
+  final String jinyeId;
   final List<String> urls;
   final int imageIndex;
+  final PageController? photoPageController;
+  final ValueChanged<int>? onPhotoPageChanged;
+  final bool photoPagerLocked;
   final String bodyFallback;
   final String emptyLabel;
   final double topPad;
@@ -1106,6 +1205,9 @@ class _JinyeCirclePhotoStage extends StatelessWidget {
   final ValueChanged<bool> onPhotoZoomActiveChanged;
   final VoidCallback onPhotoInteractionStart;
   final VoidCallback onPhotoInteractionEnd;
+
+  static Key photoPagerKey(String jinyeId) =>
+      ValueKey<String>('jinye-photo-pager:$jinyeId');
 
   @override
   Widget build(BuildContext context) {
@@ -1145,22 +1247,43 @@ class _JinyeCirclePhotoStage extends StatelessWidget {
     }
 
     final safeIndex = imageIndex.clamp(0, urls.length - 1);
+    final usePhotoPager =
+        urls.length > 1 &&
+        photoPageController != null &&
+        onPhotoPageChanged != null;
+
+    if (!usePhotoPager) {
+      return ColoredBox(
+        color: canvasColor,
+        child: _JinyeStoryPhotoFrame(
+          key: ValueKey(urls[safeIndex]),
+          url: urls[safeIndex],
+          zoomReportingEnabled: zoomReportingEnabled,
+          onZoomActiveChanged: onPhotoZoomActiveChanged,
+          onInteractionStart: onPhotoInteractionStart,
+          onInteractionEnd: onPhotoInteractionEnd,
+        ),
+      );
+    }
+
     return ColoredBox(
       color: canvasColor,
-      child: IndexedStack(
-        index: safeIndex,
-        sizing: StackFit.expand,
-        children: [
-          for (var i = 0; i < urls.length; i++)
-            _JinyeStoryPhotoFrame(
-              key: ValueKey(urls[i]),
-              url: urls[i],
-              zoomReportingEnabled: zoomReportingEnabled && i == safeIndex,
-              onZoomActiveChanged: onPhotoZoomActiveChanged,
-              onInteractionStart: onPhotoInteractionStart,
-              onInteractionEnd: onPhotoInteractionEnd,
-            ),
-        ],
+      child: PageView.builder(
+        key: photoPagerKey(jinyeId),
+        controller: photoPageController,
+        onPageChanged: onPhotoPageChanged,
+        physics: photoPagerLocked
+            ? const NeverScrollableScrollPhysics()
+            : const PageScrollPhysics(parent: BouncingScrollPhysics()),
+        itemCount: urls.length,
+        itemBuilder: (context, i) => _JinyeStoryPhotoFrame(
+          key: ValueKey(urls[i]),
+          url: urls[i],
+          zoomReportingEnabled: zoomReportingEnabled && i == imageIndex,
+          onZoomActiveChanged: onPhotoZoomActiveChanged,
+          onInteractionStart: onPhotoInteractionStart,
+          onInteractionEnd: onPhotoInteractionEnd,
+        ),
       ),
     );
   }
@@ -1918,15 +2041,9 @@ class _SegmentProgress extends StatelessWidget {
 }
 
 String _mapCircleCommentDio(DioException error, AppLocalizations l10n) {
-  final code = error.response?.data is Map
-      ? (error.response!.data as Map)['error_code']
-      : null;
+  final code = error.apiCode;
   if (code == 'RATE_LIMITED') {
     return jinyeQuotaRateLimitedMessage(error, l10n);
   }
-  final msg = error.response?.data is Map
-      ? (error.response!.data as Map)['message']
-      : null;
-  if (msg is String && msg.trim().isNotEmpty) return msg;
-  return l10n.jinyeCommentFailed;
+  return error.errorText(l10n.jinyeCommentFailed);
 }

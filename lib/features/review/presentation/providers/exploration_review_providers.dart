@@ -138,9 +138,6 @@ Future<void> invalidateExplorationPublishedCatalog(
       ref.invalidate(placesProvider);
       ref.invalidate(placesBrowseProvider);
     case ExplorationReviewDomain.culinary:
-      try {
-        await ref.read(cuisineRefreshProvider.future);
-      } catch (_) {}
       ref.invalidate(cuisineProvider);
     case ExplorationReviewDomain.usaha:
       ref.invalidate(usahaBrowseProvider);

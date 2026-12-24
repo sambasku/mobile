@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../entities/lemma_search_match_mode.dart';
 import '../entities/word_detail.dart';
 import '../entities/word_enrichment_filters.dart';
 import '../entities/word_of_day.dart';
@@ -15,6 +16,7 @@ abstract interface class DictionaryRepository {
     required int limit,
     String? cursor,
     String searchIn = 'lemma',
+    LemmaSearchMatchMode qMatch = LemmaSearchMatchMode.contains,
     /// false = ketikan/explore (jangan rekam miss). true = commit.
     bool recordMiss = true,
     WordEnrichmentFilters filters = WordEnrichmentFilters.empty,

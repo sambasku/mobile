@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/services/analytics_service.dart';
+import '../../data/dict_search_q_match_prefs.dart';
+import '../../domain/entities/lemma_search_match_mode.dart';
 import '../../domain/entities/word_enrichment_filters.dart';
 import '../../domain/entities/word_summary.dart';
 import '../../domain/failures/dictionary_failure.dart';
@@ -68,8 +71,13 @@ class WordListNotifier extends _$WordListNotifier {
       });
     });
 
-    // Muat halaman pertama segera (juga setelah invalidate/pull-to-refresh).
-    scheduleMicrotask(load);
+    scheduleMicrotask(() async {
+      final saved = await DictSearchQMatchPrefs.read();
+      if (ref.mounted && saved != state.qMatch) {
+        state = state.copyWith(qMatch: saved);
+      }
+      if (ref.mounted) await load();
+    });
     return const WordListState(isLoading: true);
   }
 
@@ -232,7 +240,24 @@ class WordListNotifier extends _$WordListNotifier {
   void clearSearchSession() {
     _debounce?.cancel();
     _dropInFlight();
-    state = const WordListState(isLoading: true);
+    state = WordListState(isLoading: true, qMatch: state.qMatch);
+    scheduleMicrotask(load);
+  }
+
+  void onQMatchChanged(LemmaSearchMatchMode qMatch) {
+    if (qMatch == state.qMatch) return;
+    unawaited(DictSearchQMatchPrefs.write(qMatch));
+    _debounce?.cancel();
+    _dropInFlight();
+    state = state.copyWith(
+      qMatch: qMatch,
+      items: const [],
+      clearNextCursor: true,
+      hasMore: false,
+      isLoading: true,
+      isLoadingMore: false,
+      clearErrorMessage: true,
+    );
     scheduleMicrotask(load);
   }
 
@@ -281,6 +306,7 @@ class WordListNotifier extends _$WordListNotifier {
                 query: state.q,
                 cursor: state.nextCursor,
                 searchIn: state.searchIn,
+                qMatch: state.qMatch,
                 recordMiss: false,
                 filters: state.filters,
               ),
@@ -312,11 +338,11 @@ class WordListNotifier extends _$WordListNotifier {
           );
         },
       );
-    } catch (e) {
+    } catch (e, stack) {
       if (ref.mounted && reqId == _loadMoreReqId) {
         state = state.copyWith(
           isLoadingMore: false,
-          errorMessage: e.toString(),
+          errorMessage: unexpectedErrorText(e, stack),
         );
       }
     } finally {
@@ -342,6 +368,7 @@ class WordListNotifier extends _$WordListNotifier {
       AnalyticsService.instance.logSearchSubmit(
         queryLen: state.q.trim().length,
         searchIn: state.searchIn,
+        qMatch: state.qMatch.wireValue,
         hasResults: page.items.isNotEmpty,
       );
       // Riwayat hanya untuk query bermakna (bukan browse A-Z) dan ada
@@ -392,6 +419,7 @@ class WordListNotifier extends _$WordListNotifier {
           SearchWordsParams(
             query: q,
             searchIn: 'translation',
+            qMatch: state.qMatch,
             recordMiss: recordMiss,
             filters: state.filters,
             cancelToken: token,
@@ -440,6 +468,7 @@ class WordListNotifier extends _$WordListNotifier {
           SearchWordsParams(
             query: q,
             searchIn: 'lemma',
+            qMatch: state.qMatch,
             recordMiss: recordMiss,
             filters: state.filters,
             cancelToken: token,
@@ -457,9 +486,12 @@ class WordListNotifier extends _$WordListNotifier {
       }
 
       _applyPage(found, viaSearch: false);
-    } catch (e) {
+    } catch (e, stack) {
       if (ref.mounted && reqId == _loadReqId) {
-        state = state.copyWith(isLoading: false, errorMessage: e.toString());
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: unexpectedErrorText(e, stack),
+        );
       }
     } finally {
       if (reqId == _loadReqId) {

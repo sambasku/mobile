@@ -5,16 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/hero_refresh_scroll_view.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/public_browse_list_divider.dart';
-import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show ProfileBarClearanceHeader;
 import '../../domain/tutur_adat.entity.dart';
 import '../../tutur_adat_router.dart';
 import '../providers/tutur_adat_list_providers.dart';
@@ -100,7 +101,7 @@ class _TuturAdatListPageState extends ConsumerState<TuturAdatListPage> {
     });
   }
 
-  Future<void> _reload() => ref
+  Future<bool> _reload() => ref
       .read(tuturAdatListProvider(_queryKey).notifier)
       .reload(keepItems: true);
 
@@ -123,8 +124,6 @@ class _TuturAdatListPageState extends ConsumerState<TuturAdatListPage> {
     final categories = sortTuturAdatCategories(
       ref.watch(tuturAdatCategoriesProvider).value ?? [],
     );
-    final barOffset =
-        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
     return ExcludeSemanticsOnExit(
       child: FScaffold(
@@ -144,138 +143,131 @@ class _TuturAdatListPageState extends ConsumerState<TuturAdatListPage> {
               onPress: _openMyContributions,
             ),
           ],
-          scrollView: RefreshIndicator(
+          scrollView: HeroRefreshScrollView(
             onRefresh: _reload,
-            child: CustomScrollView(
-              controller: _scroll,
-              physics: const AlwaysScrollableScrollPhysics(),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: ProfileBarClearanceHeader(height: barOffset),
+            controller: _scroll,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverToBoxAdapter(
+                child: CoverHero(
+                  asset: _tuturAdatHeroAsset,
+                  title: l10n.tuturAdatTitle,
+                  subtitle: l10n.tuturAdatHeroSubtitle,
+                  semanticLabel: l10n.tuturAdatHeroSemantics,
                 ),
+              ),
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.only(top: 8, bottom: 4),
+                  child: TuturAdatActionChips(),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                sliver: SliverToBoxAdapter(
+                  child: FTextField(
+                    control: FTextFieldControl.managed(
+                      onChange: (value) => _onSearchChanged(value.text),
+                    ),
+                    hint: l10n.tuturAdatSearchPlaceholder,
+                    textInputAction: TextInputAction.search,
+                    clearable: (value) => value.text.isNotEmpty,
+                    prefixBuilder: (context, style, variants) =>
+                        FTextField.prefixIconBuilder(
+                          context,
+                          style,
+                          variants,
+                          const Icon(FLucideIcons.search),
+                        ),
+                  ),
+                ),
+              ),
+              if (categories.isNotEmpty)
                 SliverToBoxAdapter(
-                  child: CoverHero(
-                    asset: _tuturAdatHeroAsset,
-                    title: l10n.tuturAdatTitle,
-                    subtitle: l10n.tuturAdatHeroSubtitle,
-                    semanticLabel: l10n.tuturAdatHeroSemantics,
-                  ),
-                ),
-                const SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.only(top: 8, bottom: 4),
-                    child: TuturAdatActionChips(),
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: FTextField(
-                      control: FTextFieldControl.managed(
-                        onChange: (value) => _onSearchChanged(value.text),
-                      ),
-                      hint: l10n.tuturAdatSearchPlaceholder,
-                      textInputAction: TextInputAction.search,
-                      clearable: (value) => value.text.isNotEmpty,
-                      prefixBuilder: (context, style, variants) =>
-                          FTextField.prefixIconBuilder(
-                            context,
-                            style,
-                            variants,
-                            const Icon(FLucideIcons.search),
-                          ),
+                    // Hanya jarak vertikal; gutter horizontal di dalam scroll
+                    // (pola chip filter beranda - full-bleed).
+                    padding: const EdgeInsets.only(top: 8),
+                    child: _CategoryBar(
+                      categories: categories,
+                      selectedId: _categoryId,
+                      allLabel: l10n.tuturAdatFilterAll,
+                      onSelect: (id) {
+                        setState(() => _categoryId = id);
+                        if (_scroll.hasClients) _scroll.jumpTo(0);
+                      },
                     ),
                   ),
                 ),
-                if (categories.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      // Hanya jarak vertikal; gutter horizontal di dalam scroll
-                      // (pola chip filter beranda - full-bleed).
-                      padding: const EdgeInsets.only(top: 8),
-                      child: _CategoryBar(
-                        categories: categories,
-                        selectedId: _categoryId,
-                        allLabel: l10n.tuturAdatFilterAll,
-                        onSelect: (id) {
-                          setState(() => _categoryId = id);
-                          if (_scroll.hasClients) _scroll.jumpTo(0);
-                        },
-                      ),
+              ...listAsync.when(
+                loading: () => [
+                  const SliverPadding(
+                    padding: EdgeInsets.fromLTRB(12, 8, 12, 16),
+                    sliver: SliverToBoxAdapter(child: _SkeletonList()),
+                  ),
+                ],
+                error: (_, _) => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: LoadErrorView(
+                      title: l10n.tuturAdatLoadFailed,
+                      onRetry: _reload,
                     ),
                   ),
-                ...listAsync.when(
-                  loading: () => [
-                    const SliverPadding(
-                      padding: EdgeInsets.fromLTRB(12, 8, 12, 16),
-                      sliver: SliverToBoxAdapter(child: _SkeletonList()),
-                    ),
-                  ],
-                  error: (_, _) => [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _ErrorBody(
-                        msg: l10n.tuturAdatLoadFailed,
-                        retryLabel: l10n.tuturAdatRetry,
-                        onRetry: _reload,
-                      ),
-                    ),
-                  ],
-                  data: (state) {
-                    if (state.items.isEmpty) {
-                      return [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: _EmptyBody(
-                            title: l10n.tuturAdatEmptyTitle,
-                            body: l10n.tuturAdatEmptyBody,
-                          ),
-                        ),
-                      ];
-                    }
-                    final fillToken = Object.hash(
-                      queryKey,
-                      state.items.length,
-                      state.hasMore,
-                    );
-                    if (state.hasMore && fillToken != _fillToken) {
-                      _fillToken = fillToken;
-                      _scheduleFillCheck();
-                    }
-                    final count =
-                        state.items.length + (state.isLoadingMore ? 1 : 0);
+                ],
+                data: (state) {
+                  if (state.items.isEmpty) {
                     return [
-                      SliverPadding(
-                        padding: EdgeInsets.fromLTRB(
-                          12,
-                          8,
-                          12,
-                          MediaQuery.paddingOf(context).bottom + 16,
-                        ),
-                        sliver: SliverList.separated(
-                          itemCount: count,
-                          separatorBuilder: (context, _) =>
-                              const PublicBrowseListDivider(),
-                          itemBuilder: (context, i) {
-                            if (i >= state.items.length) {
-                              return const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 16),
-                                child: Center(
-                                  child: FCircularProgress(size: .sm),
-                                ),
-                              );
-                            }
-                            return _EntryListTile(item: state.items[i]);
-                          },
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: AppStateView(
+                          icon: FLucideIcons.scrollText,
+                          title: l10n.tuturAdatEmptyTitle,
+                          message: l10n.tuturAdatEmptyBody,
                         ),
                       ),
                     ];
-                  },
-                ),
-              ],
-            ),
+                  }
+                  final fillToken = Object.hash(
+                    queryKey,
+                    state.items.length,
+                    state.hasMore,
+                  );
+                  if (state.hasMore && fillToken != _fillToken) {
+                    _fillToken = fillToken;
+                    _scheduleFillCheck();
+                  }
+                  final count =
+                      state.items.length + (state.isLoadingMore ? 1 : 0);
+                  return [
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        8,
+                        12,
+                        MediaQuery.paddingOf(context).bottom + 16,
+                      ),
+                      sliver: SliverList.separated(
+                        itemCount: count,
+                        separatorBuilder: (context, _) =>
+                            const PublicBrowseListDivider(),
+                        itemBuilder: (context, i) {
+                          if (i >= state.items.length) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Center(
+                                child: FCircularProgress(size: .sm),
+                              ),
+                            );
+                          }
+                          return _EntryListTile(item: state.items[i]);
+                        },
+                      ),
+                    ),
+                  ];
+                },
+              ),
+            ],
           ),
         ),
       ),
@@ -452,73 +444,6 @@ class _SkeletonList extends StatelessWidget {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.title, required this.body});
-
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.scrollText,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            body,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({
-    required this.msg,
-    required this.retryLabel,
-    required this.onRetry,
-  });
-
-  final String msg;
-  final String retryLabel;
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          FAlert(title: Text(msg)),
-          const Gap(16),
-          FButton(onPress: () => onRetry(), child: Text(retryLabel)),
         ],
       ),
     );

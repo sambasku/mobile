@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/l10n.dart';
+import '../../core/network/api_error_text.dart';
 import '../../core/network/network_providers.dart';
 import '../../features/report_bug/domain/bug_report_models.dart';
 
@@ -65,13 +66,7 @@ class ContentReportApi {
         },
       );
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final msg = data is Map ? data['message'] : null;
-      throw ContentReportFailure(
-        msg is String && msg.isNotEmpty
-            ? msg
-            : l10n.contentReportFailed,
-      );
+      throw ContentReportFailure(e.errorText(l10n.contentReportFailed));
     }
   }
 }

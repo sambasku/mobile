@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -20,6 +21,7 @@ import '../../../../shared/widgets/thread_message.dart';
 import '../../../../shared/widgets/dismiss_keyboard_on_tap.dart';
 import '../../../../shared/widgets/floating_overlay_icon_button.dart';
 import '../../../../shared/widgets/keyboard_dismiss_exclusion.dart';
+import '../../../../shared/widgets/listenable_selector_builder.dart';
 import '../../../../shared/widgets/record_thread_audio_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../comment/presentation/providers/mention_suggest_providers.dart';
@@ -37,6 +39,30 @@ import '../widgets/jinye_ask_card.dart';
 import '../widgets/jinye_create_story_dock.dart';
 import '../../domain/jinye_canvas_colors.dart';
 import '../../domain/jinye_hex_color.dart';
+
+bool _jinyeCreateCanSubmit({
+  required bool isAuth,
+  required bool quotaReady,
+  required bool submitting,
+  required bool anyImageUploading,
+  required bool askMode,
+  required String trimmed,
+  required String askLemma,
+  required bool hasImagesReady,
+  required bool hasAudio,
+  required int maxBody,
+}) {
+  if (!isAuth || !quotaReady || submitting || anyImageUploading) {
+    return false;
+  }
+  if (askMode) {
+    return askLemma.isNotEmpty &&
+        askLemma.length <= 80 &&
+        !askLemma.contains('\n');
+  }
+  return trimmed.length <= maxBody &&
+      (trimmed.isNotEmpty || hasImagesReady || hasAudio);
+}
 
 /// Form kirim Jinye (teks / suara / foto). CTA di [FScaffold.footer].
 class CreateJinyePage extends HookConsumerWidget {
@@ -57,8 +83,6 @@ class CreateJinyePage extends HookConsumerWidget {
     final body = useMemoized(MentionTextEditingController.new);
     useEffect(() => body.dispose, [body]);
     final bodyFocus = useFocusNode();
-    useListenable(body);
-    useListenable(bodyFocus);
     final images = useState<List<AttachmentImageSlot>>(const []);
     final photoPickerKey = useMemoized(
       GlobalKey<AttachmentImagesFieldState>.new,
@@ -106,12 +130,6 @@ class CreateJinyePage extends HookConsumerWidget {
       return null;
     }, [images.value, isAuth]);
 
-    final bodyLength = body.text.characters.length;
-    final countStyle = theme.typography.body.xs3.copyWith(
-      color: bodyLength >= _bodyCountWarnAt
-          ? theme.colors.destructive
-          : Colors.white.withValues(alpha: 0.55),
-    );
     final attachmentsEnabled = useState(true);
     final pendingAudio = useState<RecordedThreadAudio?>(null);
     final submitting = useState(false);
@@ -127,6 +145,7 @@ class CreateJinyePage extends HookConsumerWidget {
     );
     final askMode = useState(false);
     final askPreview = useState<JinyeAskPreview?>(null);
+    final askPreviewDebounce = useRef<Timer?>(null);
 
     useEffect(() {
       unawaited(AnalyticsService.instance.logJinyeCreateOpen());
@@ -135,42 +154,63 @@ class CreateJinyePage extends HookConsumerWidget {
 
     useEffect(() {
       // Capture before cleanup: ref is unsafe once the widget unmounts.
-      final mentionSuggest =
-          ref.read(mentionSuggestControllerProvider.notifier);
-      void onBodyChanged() {
-        mentionSuggest.onTextChanged(
-          body.text,
-          body.selection.baseOffset,
+      final mentionSuggest = ref.read(
+        mentionSuggestControllerProvider.notifier,
+      );
+      var askPreviewLive = true;
+
+      void scheduleAskPreview() {
+        askPreviewDebounce.value?.cancel();
+        if (!askMode.value) return;
+        final q = body.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+        if (q.isEmpty) {
+          askPreview.value = null;
+          return;
+        }
+        askPreview.value = null;
+        askPreviewDebounce.value = Timer(
+          const Duration(milliseconds: 400),
+          () async {
+            if (!askPreviewLive) return;
+            try {
+              final result = await ref
+                  .read(jinyeRepositoryProvider)
+                  .previewAsk(q);
+              if (askPreviewLive) askPreview.value = result;
+            } catch (_) {
+              if (askPreviewLive) {
+                askPreview.value = const JinyeAskPreview(
+                  found: false,
+                  lemma: '',
+                );
+              }
+            }
+          },
         );
+      }
+
+      void onBodyChanged() {
+        // Baca ulang tiap ketikan: provider autoDispose, jadi notifier dari
+        // build awal sudah dibuang saat overlay baru mount (setelah cek kuota).
+        ref
+            .read(mentionSuggestControllerProvider.notifier)
+            .onTextChanged(body.text, body.selection.baseOffset);
+        scheduleAskPreview();
       }
 
       body.addListener(onBodyChanged);
       return () {
+        askPreviewLive = false;
+        askPreviewDebounce.value?.cancel();
         body.removeListener(onBodyChanged);
         mentionSuggest.dismiss();
       };
     }, [body]);
 
-    final trimmed = body.text.trim();
-    final askLemma = trimmed.replaceAll(RegExp(r'\s+'), ' ');
-    final hasImagesReady = readyAttachmentImages(images.value).isNotEmpty;
-    final hasAudio = pendingAudio.value != null;
-    final quotaReady = !isAuth || quota.isReady;
-    final canSubmit =
-        isAuth &&
-        quotaReady &&
-        !submitting.value &&
-        !images.value.any((e) => e.uploading) &&
-        (askMode.value
-            ? askLemma.isNotEmpty &&
-                  askLemma.length <= 80 &&
-                  !askLemma.contains('\n')
-            : trimmed.length <= _maxBody &&
-                  (trimmed.isNotEmpty || hasImagesReady || hasAudio));
-
     useEffect(() {
       if (!askMode.value) {
         askPreview.value = null;
+        askPreviewDebounce.value?.cancel();
         return null;
       }
       final q = body.text.trim().replaceAll(RegExp(r'\s+'), ' ');
@@ -178,22 +218,29 @@ class CreateJinyePage extends HookConsumerWidget {
         askPreview.value = null;
         return null;
       }
+      askPreview.value = null;
       var live = true;
-      final timer = Timer(const Duration(milliseconds: 400), () async {
-        try {
-          final result = await ref.read(jinyeRepositoryProvider).previewAsk(q);
-          if (live) askPreview.value = result;
-        } catch (_) {
-          if (live) {
-            askPreview.value = const JinyeAskPreview(found: false, lemma: '');
+      askPreviewDebounce.value?.cancel();
+      askPreviewDebounce.value = Timer(
+        const Duration(milliseconds: 400),
+        () async {
+          try {
+            final result = await ref
+                .read(jinyeRepositoryProvider)
+                .previewAsk(q);
+            if (live) askPreview.value = result;
+          } catch (_) {
+            if (live) {
+              askPreview.value = const JinyeAskPreview(found: false, lemma: '');
+            }
           }
-        }
-      });
+        },
+      );
       return () {
         live = false;
-        timer.cancel();
+        askPreviewDebounce.value?.cancel();
       };
-    }, [askMode.value, body.text]);
+    }, [askMode.value]);
 
     void promptLogin() {
       showFToast(context: context, title: Text(l10n.jinyeLoginFirst));
@@ -334,6 +381,23 @@ class CreateJinyePage extends HookConsumerWidget {
         promptLogin();
         return;
       }
+      final trimmed = body.text.trim();
+      final askLemma = trimmed.replaceAll(RegExp(r'\s+'), ' ');
+      final hasImagesReady = readyAttachmentImages(images.value).isNotEmpty;
+      final hasAudio = pendingAudio.value != null;
+      final quotaReady = !isAuth || quota.isReady;
+      final canSubmit = _jinyeCreateCanSubmit(
+        isAuth: isAuth,
+        quotaReady: quotaReady,
+        submitting: submitting.value,
+        anyImageUploading: images.value.any((e) => e.uploading),
+        askMode: askMode.value,
+        trimmed: trimmed,
+        askLemma: askLemma,
+        hasImagesReady: hasImagesReady,
+        hasAudio: hasAudio,
+        maxBody: _maxBody,
+      );
       if (!canSubmit && !skipImages) return;
 
       if (!skipImages &&
@@ -498,9 +562,7 @@ class CreateJinyePage extends HookConsumerWidget {
         });
       } on DioException catch (e) {
         if (!context.mounted) return;
-        final code = e.response?.data is Map
-            ? (e.response!.data as Map)['error_code']
-            : null;
+        final code = e.apiCode;
         if (code == 'RATE_LIMITED') {
           final seconds = retryAfterSecondsFromDio(e);
           if (seconds != null) {
@@ -529,18 +591,18 @@ class CreateJinyePage extends HookConsumerWidget {
         ? 0
         : (audio.durationMs / 1000).round().clamp(1, 60);
 
-    final showBodyOnPreview = !bodyFocus.hasFocus;
     final hasStoryPhoto = images.value.any(
       (s) => s.localPath.isNotEmpty || s.uploaded != null,
     );
     final canvasColor = JinyeCanvasColors.toColor(canvasColorHex.value);
     final textColor = JinyeHexColor.toColor(textColorHex.value);
     final canvasIsLight = canvasColor.computeLuminance() > 0.5;
-    final canvasCountStyle = theme.typography.body.xs3.copyWith(
-      color: bodyLength >= _bodyCountWarnAt
-          ? theme.colors.destructive
-          : textColor.withValues(alpha: 0.55),
-    );
+    TextStyle canvasCountStyleForLength(int bodyLength) =>
+        theme.typography.body.xs3.copyWith(
+          color: bodyLength >= _bodyCountWarnAt
+              ? theme.colors.destructive
+              : textColor.withValues(alpha: 0.55),
+        );
     final bodyFieldStyle = theme.typography.body.md.copyWith(
       color: textColor,
       height: 1.35,
@@ -588,11 +650,9 @@ class CreateJinyePage extends HookConsumerWidget {
 
     final storyBodyStyle = bodyFieldStyle.copyWith(
       fontWeight: FontWeight.w600,
+      // Tanpa blurRadius: blur teks digambar ulang tiap ketikan (lag).
       shadows: hasStoryPhoto
-          ? const [
-              Shadow(color: Color(0x8C000000), blurRadius: 10),
-              Shadow(color: Color(0x59000000), blurRadius: 4),
-            ]
+          ? const [Shadow(color: Color(0x8C000000), offset: Offset(0, 1))]
           : null,
     );
 
@@ -647,42 +707,71 @@ class CreateJinyePage extends HookConsumerWidget {
                     enabled: isAuth && !submitting.value,
                     onRemove: removePhoto,
                   ),
-                JinyeCreateStoryDock(
-                  enabled: isAuth && !submitting.value,
-                  photoCount: photoCount,
-                  canvasColor: canvasColor,
-                  audioSelected: showAudioPanel.value || audio != null,
-                  photoSemanticsLabel: photoCount == 0
-                      ? l10n.jinyeCreateDockPhotoSemantics
-                      : l10n.jinyeCreateChipPhotoCount(photoCount),
-                  colorSemanticsLabel: l10n.jinyeCreateDockColorSemantics,
-                  audioSemanticsLabel: audio != null
-                      ? l10n.jinyeCreateChipAudioReady(audioSec)
-                      : l10n.jinyeCreateDockAudioSemantics,
-                  onPhotoTap: askMode.value ? null : openPhotoSheet,
-                  onColorTap: openColorPicker,
-                  onAudioTap: askMode.value ? null : toggleAudioChip,
-                  onAskTap: toggleAskMode,
-                  askSelected: askMode.value,
-                  askSemanticsLabel: l10n.jinyeAskMode,
-                  onCaptionTap: askMode.value || photoCount == 0
-                      ? null
-                      : () => focusComposerForEdit(),
-                  captionActive: bodyFocus.hasFocus,
-                  captionSemanticsLabel: l10n.jinyeCreateDockCaptionSemantics,
+                ListenableBuilder(
+                  listenable: bodyFocus,
+                  builder: (context, _) {
+                    return JinyeCreateStoryDock(
+                      enabled: isAuth && !submitting.value,
+                      photoCount: photoCount,
+                      canvasColor: canvasColor,
+                      audioSelected: showAudioPanel.value || audio != null,
+                      photoSemanticsLabel: photoCount == 0
+                          ? l10n.jinyeCreateDockPhotoSemantics
+                          : l10n.jinyeCreateChipPhotoCount(photoCount),
+                      colorSemanticsLabel: l10n.jinyeCreateDockColorSemantics,
+                      audioSemanticsLabel: audio != null
+                          ? l10n.jinyeCreateChipAudioReady(audioSec)
+                          : l10n.jinyeCreateDockAudioSemantics,
+                      onPhotoTap: askMode.value ? null : openPhotoSheet,
+                      onColorTap: openColorPicker,
+                      onAudioTap: askMode.value ? null : toggleAudioChip,
+                      onAskTap: toggleAskMode,
+                      askSelected: askMode.value,
+                      askSemanticsLabel: l10n.jinyeAskMode,
+                      onCaptionTap: askMode.value || photoCount == 0
+                          ? null
+                          : () => focusComposerForEdit(),
+                      captionActive: bodyFocus.hasFocus,
+                      captionSemanticsLabel:
+                          l10n.jinyeCreateDockCaptionSemantics,
+                    );
+                  },
                 ),
               ],
               const Gap(8),
-              FButton(
-                onPress: canSubmit
-                    ? () => submit()
-                    : (!isAuth ? promptLogin : null),
-                prefix: submitting.value ? const FCircularProgress() : null,
-                child: Text(
-                  submitting.value
-                      ? l10n.jinyeCreateSubmitting
-                      : l10n.jinyeCreateSubmit,
-                ),
+              // Rebuild tombol hanya saat boleh-kirim berubah, bukan tiap
+              // ketikan.
+              ListenableSelectorBuilder<bool>(
+                listenable: body,
+                selector: () {
+                  final trimmed = body.text.trim();
+                  return _jinyeCreateCanSubmit(
+                    isAuth: isAuth,
+                    quotaReady: !isAuth || quota.isReady,
+                    submitting: submitting.value,
+                    anyImageUploading: images.value.any((e) => e.uploading),
+                    askMode: askMode.value,
+                    trimmed: trimmed,
+                    askLemma: trimmed.replaceAll(RegExp(r'\s+'), ' '),
+                    hasImagesReady: readyAttachmentImages(images.value)
+                        .isNotEmpty,
+                    hasAudio: audio != null,
+                    maxBody: _maxBody,
+                  );
+                },
+                builder: (context, canSubmit) {
+                  return FButton(
+                    onPress: canSubmit
+                        ? () => submit()
+                        : (!isAuth ? promptLogin : null),
+                    prefix: submitting.value ? const FCircularProgress() : null,
+                    child: Text(
+                      submitting.value
+                          ? l10n.jinyeCreateSubmitting
+                          : l10n.jinyeCreateSubmit,
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -756,62 +845,90 @@ class CreateJinyePage extends HookConsumerWidget {
                               fit: StackFit.expand,
                               children: [
                                 if (hasStoryPhoto)
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: onCanvasTapForKeyboard,
-                                    child: _JinyeCreateStoryPreview(
-                                      // Caption live di
-                                      // JinyeCreatePhotoCaptionLayer;
-                                      // jangan dobel di preview.
-                                      bodyText: '',
-                                      images: images.value,
-                                      hasAudio: audio != null,
-                                      audioSeconds: audioSec,
-                                      emptyLabel: '',
-                                      topPad: 8,
-                                      canvasColor: canvasColor,
-                                      textColor: textColor,
-                                    ),
-                                  )
-                                else
-                                  Semantics(
-                                    button: trimmed.isNotEmpty,
-                                    label: trimmed.isNotEmpty
-                                        ? l10n.jinyeCreateTapPreviewToEdit
-                                        : (askMode.value
-                                              ? l10n.jinyeAskModeHint
-                                              : l10n.jinyeCreateBodyHint),
+                                  RepaintBoundary(
                                     child: GestureDetector(
                                       behavior: HitTestBehavior.opaque,
                                       onTap: onCanvasTapForKeyboard,
-                                      child: IgnorePointer(
-                                        child: _JinyeCreateStoryPreview(
-                                          // Ask: teks di overlay quote, jangan
-                                          // dobel di preview polos.
-                                          bodyText: askMode.value
-                                              ? ''
-                                              : (showBodyOnPreview
-                                                    ? trimmed
-                                                    : ''),
-                                          images: images.value,
-                                          hasAudio: audio != null,
-                                          audioSeconds: audioSec,
-                                          emptyLabel: '',
-                                          topPad: 8,
-                                          canvasColor: canvasColor,
-                                          textColor: textColor,
-                                        ),
+                                      child: _JinyeCreateStoryPreview(
+                                        // Caption live di
+                                        // JinyeCreatePhotoCaptionLayer;
+                                        // jangan dobel di preview.
+                                        bodyText: '',
+                                        images: images.value,
+                                        hasAudio: audio != null,
+                                        audioSeconds: audioSec,
+                                        emptyLabel: '',
+                                        topPad: 8,
+                                        canvasColor: canvasColor,
+                                        textColor: textColor,
                                       ),
                                     ),
+                                  )
+                                else
+                                  // Saat fokus, teks tidak tampil di
+                                  // pratinjau: jangan rebuild tiap ketikan.
+                                  ListenableSelectorBuilder<
+                                    ({String previewText, bool hasText})
+                                  >(
+                                    listenable: Listenable.merge([
+                                      body,
+                                      bodyFocus,
+                                    ]),
+                                    selector: () {
+                                      final trimmed = body.text.trim();
+                                      return (
+                                        previewText: bodyFocus.hasFocus
+                                            ? ''
+                                            : trimmed,
+                                        hasText: trimmed.isNotEmpty,
+                                      );
+                                    },
+                                    builder: (context, sel) {
+                                      return Semantics(
+                                        button: sel.hasText,
+                                        label: sel.hasText
+                                            ? l10n.jinyeCreateTapPreviewToEdit
+                                            : (askMode.value
+                                                  ? l10n.jinyeAskModeHint
+                                                  : l10n.jinyeCreateBodyHint),
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: onCanvasTapForKeyboard,
+                                          child: IgnorePointer(
+                                            child: _JinyeCreateStoryPreview(
+                                              bodyText: askMode.value
+                                                  ? ''
+                                                  : sel.previewText,
+                                              images: images.value,
+                                              hasAudio: audio != null,
+                                              audioSeconds: audioSec,
+                                              emptyLabel: '',
+                                              topPad: 8,
+                                              canvasColor: canvasColor,
+                                              textColor: textColor,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                if (askMode.value && trimmed.isNotEmpty)
-                                  Positioned(
-                                    left: 20,
-                                    right: 20,
-                                    bottom: 12,
-                                    child: JinyeAskLemmaPreview(
-                                      preview: askPreview.value,
-                                    ),
+                                if (askMode.value)
+                                  ListenableSelectorBuilder<bool>(
+                                    listenable: body,
+                                    selector: () => body.text.trim().isEmpty,
+                                    builder: (context, isEmpty) {
+                                      if (isEmpty) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return Positioned(
+                                        left: 20,
+                                        right: 20,
+                                        bottom: 12,
+                                        child: JinyeAskLemmaPreview(
+                                          preview: askPreview.value,
+                                        ),
+                                      );
+                                    },
                                   ),
                                 if (!isAuth)
                                   SafeArea(
@@ -836,131 +953,44 @@ class CreateJinyePage extends HookConsumerWidget {
                                     ),
                                   )
                                 else if (hasStoryPhoto)
-                                  ListenableBuilder(
-                                    listenable: bodyFocus,
-                                    builder: (context, _) {
-                                      return JinyeCreatePhotoCaptionLayer(
-                                        controller: body,
-                                        focusNode: bodyFocus,
-                                        textColorHex: textColorHex.value,
-                                        maxLength: _maxBody,
-                                        enabled: !submitting.value,
-                                        bodyLength: bodyLength,
-                                        countStyle: countStyle,
-                                      );
-                                    },
+                                  JinyeCreatePhotoCaptionLayer(
+                                    controller: body,
+                                    focusNode: bodyFocus,
+                                    textColorHex: textColorHex.value,
+                                    maxLength: _maxBody,
+                                    enabled: !submitting.value,
+                                    bodyCountWarnAt: _bodyCountWarnAt,
+                                    countMutedColor: Colors.white.withValues(
+                                      alpha: 0.55,
+                                    ),
+                                    destructiveColor: theme.colors.destructive,
                                   )
                                 else if (askMode.value)
                                   Align(
                                     alignment: Alignment.center,
-                                    child: ListenableBuilder(
-                                      listenable: bodyFocus,
-                                      builder: (context, _) {
-                                        return JinyeAskComposeOverlay(
-                                          controller: body,
-                                          focusNode: bodyFocus,
-                                          textColor: textColor,
-                                          enabled: !submitting.value && isAuth,
-                                          bodyLength: bodyLength,
-                                          maxLength: 80,
-                                          countStyle: canvasCountStyle,
-                                          hint: l10n.jinyeAskModeHint,
-                                        );
-                                      },
+                                    child: JinyeAskComposeOverlay(
+                                      controller: body,
+                                      focusNode: bodyFocus,
+                                      textColor: textColor,
+                                      enabled: !submitting.value && isAuth,
+                                      maxLength: 80,
+                                      countStyleForLength:
+                                          canvasCountStyleForLength,
+                                      hint: l10n.jinyeAskModeHint,
                                     ),
                                   )
                                 else
-                                  Align(
-                                    alignment: Alignment.center,
-                                    child: Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        24,
-                                        16,
-                                        24,
-                                        8,
-                                      ),
-                                      child: Material(
-                                        type: MaterialType.transparency,
-                                        child: Stack(
-                                          clipBehavior: Clip.none,
-                                          children: [
-                                            TextField(
-                                              controller: body,
-                                              focusNode: bodyFocus,
-                                              maxLines: 8,
-                                              minLines: 1,
-                                              maxLength: _maxBody,
-                                              textAlign: TextAlign.center,
-                                              enabled:
-                                                  !submitting.value && isAuth,
-                                              // Preview: field di atas, teks
-                                              // disembunyikan; tap field/canvas
-                                              // buka IME. Saat fokus, field
-                                              // tampil penuh (preview kosong).
-                                              style: storyBodyStyle.copyWith(
-                                                color: bodyFocus.hasFocus
-                                                    ? textColor
-                                                    : textColor.withValues(
-                                                        alpha: 0,
-                                                      ),
-                                              ),
-                                              cursorColor: textColor,
-                                              showCursor: bodyFocus.hasFocus,
-                                              keyboardType:
-                                                  TextInputType.multiline,
-                                              textInputAction:
-                                                  TextInputAction.newline,
-                                              decoration: InputDecoration(
-                                                isDense: true,
-                                                counterText: '',
-                                                border: InputBorder.none,
-                                                filled: false,
-                                                hintText: bodyFocus.hasFocus
-                                                    ? l10n.jinyeCreateBodyHint
-                                                    : null,
-                                                hintStyle: storyBodyStyle
-                                                    .copyWith(
-                                                      color: textColor
-                                                          .withValues(
-                                                            alpha: 0.45,
-                                                          ),
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                    ),
-                                                contentPadding:
-                                                    const EdgeInsets.fromLTRB(
-                                                      4,
-                                                      8,
-                                                      4,
-                                                      22,
-                                                    ),
-                                              ),
-                                            ),
-                                            if (bodyFocus.hasFocus)
-                                              PositionedDirectional(
-                                                end: 0,
-                                                bottom: 0,
-                                                child: IgnorePointer(
-                                                  child: Semantics(
-                                                    label: l10n
-                                                        .jinyeCreateBodyCharCount(
-                                                          bodyLength,
-                                                          _maxBody,
-                                                        ),
-                                                    child: Text(
-                                                      l10n.jinyeCreateBodyCharCount(
-                                                        bodyLength,
-                                                        _maxBody,
-                                                      ),
-                                                      style: canvasCountStyle,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
+                                  _JinyeCreatePlainBodyField(
+                                    controller: body,
+                                    focusNode: bodyFocus,
+                                    storyBodyStyle: storyBodyStyle,
+                                    textColor: textColor,
+                                    enabled: !submitting.value && isAuth,
+                                    maxBody: _maxBody,
+                                    bodyCountWarnAt: _bodyCountWarnAt,
+                                    hint: l10n.jinyeCreateBodyHint,
+                                    countStyleForLength:
+                                        canvasCountStyleForLength,
                                   ),
                                 if (isAuth &&
                                     !askMode.value &&
@@ -977,28 +1007,37 @@ class CreateJinyePage extends HookConsumerWidget {
                                   ),
                                 if (hasStoryPhoto &&
                                     isAuth &&
-                                    !submitting.value &&
-                                    !bodyFocus.hasFocus)
-                                  Positioned(
-                                    right: 12,
-                                    bottom: 12,
-                                    child: SafeArea(
-                                      top: false,
-                                      child: IconButton(
-                                        style: floatingOverlayIconButtonStyle(
-                                          context,
+                                    !submitting.value)
+                                  ListenableBuilder(
+                                    listenable: bodyFocus,
+                                    builder: (context, _) {
+                                      if (bodyFocus.hasFocus) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return Positioned(
+                                        right: 12,
+                                        bottom: 12,
+                                        child: SafeArea(
+                                          top: false,
+                                          child: IconButton(
+                                            style:
+                                                floatingOverlayIconButtonStyle(
+                                                  context,
+                                                ),
+                                            tooltip: l10n.jinyeComposeAddText,
+                                            onPressed: () =>
+                                                focusComposerForEdit(
+                                                  fromFloatingAddText: true,
+                                                ),
+                                            icon: Icon(
+                                              FLucideIcons.type,
+                                              size: 20,
+                                              color: theme.colors.foreground,
+                                            ),
+                                          ),
                                         ),
-                                        tooltip: l10n.jinyeComposeAddText,
-                                        onPressed: () => focusComposerForEdit(
-                                          fromFloatingAddText: true,
-                                        ),
-                                        icon: Icon(
-                                          FLucideIcons.type,
-                                          size: 20,
-                                          color: theme.colors.foreground,
-                                        ),
-                                      ),
-                                    ),
+                                      );
+                                    },
                                   ),
                               ],
                             ),
@@ -1038,6 +1077,113 @@ class CreateJinyePage extends HookConsumerWidget {
                       ),
                   ],
                 ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Teks polos: rebuild hanya subtree ini (fokus / counter), bukan seluruh page.
+class _JinyeCreatePlainBodyField extends StatelessWidget {
+  const _JinyeCreatePlainBodyField({
+    required this.controller,
+    required this.focusNode,
+    required this.storyBodyStyle,
+    required this.textColor,
+    required this.enabled,
+    required this.maxBody,
+    required this.bodyCountWarnAt,
+    required this.hint,
+    required this.countStyleForLength,
+  });
+
+  final MentionTextEditingController controller;
+  final FocusNode focusNode;
+  final TextStyle storyBodyStyle;
+  final Color textColor;
+  final bool enabled;
+  final int maxBody;
+  final int bodyCountWarnAt;
+  final String hint;
+  final TextStyle Function(int bodyLength) countStyleForLength;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Align(
+      alignment: Alignment.center,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListenableBuilder(
+            listenable: focusNode,
+            builder: (context, _) {
+              final focused = focusNode.hasFocus;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    maxLines: 8,
+                    minLines: 1,
+                    maxLength: maxBody,
+                    textAlign: TextAlign.center,
+                    enabled: enabled,
+                    style: storyBodyStyle.copyWith(
+                      color: focused
+                          ? textColor
+                          : textColor.withValues(alpha: 0),
+                    ),
+                    cursorColor: textColor,
+                    showCursor: focused,
+                    keyboardType: TextInputType.multiline,
+                    textInputAction: TextInputAction.newline,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      counterText: '',
+                      border: InputBorder.none,
+                      filled: false,
+                      hintText: focused ? hint : null,
+                      hintStyle: storyBodyStyle.copyWith(
+                        color: textColor.withValues(alpha: 0.45),
+                        fontWeight: FontWeight.w500,
+                      ),
+                      contentPadding: const EdgeInsets.fromLTRB(4, 8, 4, 22),
+                    ),
+                  ),
+                  if (focused)
+                    ListenableBuilder(
+                      listenable: controller,
+                      builder: (context, _) {
+                        final bodyLength = controller.text.characters.length;
+                        return PositionedDirectional(
+                          end: 0,
+                          bottom: 0,
+                          child: IgnorePointer(
+                            child: Semantics(
+                              label: l10n.jinyeCreateBodyCharCount(
+                                bodyLength,
+                                maxBody,
+                              ),
+                              child: Text(
+                                l10n.jinyeCreateBodyCharCount(
+                                  bodyLength,
+                                  maxBody,
+                                ),
+                                style: countStyleForLength(bodyLength),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -1134,12 +1280,14 @@ class _JinyeCreateStoryPreview extends StatelessWidget {
             fit: BoxFit.cover,
             width: double.infinity,
             height: double.infinity,
+            gaplessPlayback: true,
           )
         : Image.network(
             slot.uploaded!.url,
             fit: BoxFit.cover,
             width: double.infinity,
             height: double.infinity,
+            gaplessPlayback: true,
           );
 
     return ColoredBox(
@@ -1147,7 +1295,7 @@ class _JinyeCreateStoryPreview extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Positioned.fill(child: photoLayer),
+          Positioned.fill(child: RepaintBoundary(child: photoLayer)),
           if (slot.uploading)
             Positioned.fill(
               child: ColoredBox(
@@ -1215,15 +1363,9 @@ class _JinyeCreateStoryPreview extends StatelessWidget {
 }
 
 String _mapDio(DioException error, AppLocalizations l10n) {
-  final code = error.response?.data is Map
-      ? (error.response!.data as Map)['error_code']
-      : null;
+  final code = error.apiCode;
   if (code == 'RATE_LIMITED') {
     return jinyeQuotaRateLimitedMessage(error, l10n);
   }
-  final msg = error.response?.data is Map
-      ? (error.response!.data as Map)['message']
-      : null;
-  if (msg is String && msg.trim().isNotEmpty) return msg;
-  return l10n.jinyeCreateFailed;
+  return error.errorText(l10n.jinyeCreateFailed);
 }

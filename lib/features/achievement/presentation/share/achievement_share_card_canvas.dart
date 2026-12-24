@@ -1,7 +1,7 @@
 import 'package:forui/forui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/utils/profile_border_asset.dart';
 import '../../../../shared/widgets/avatar_border_overlay.dart';
 import 'achievement_share_brand.dart';
@@ -89,7 +89,7 @@ class AchievementShareCardCanvas extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
+                      style: AppFonts.inter(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
                         height: 1.15,
@@ -102,7 +102,7 @@ class AchievementShareCardCanvas extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
+                      style: AppFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.w400,
                         height: 1.35,
@@ -113,7 +113,7 @@ class AchievementShareCardCanvas extends StatelessWidget {
                     Text(
                       '@${data.username}',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
+                      style: AppFonts.inter(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: palette.usernameColor,
@@ -134,7 +134,7 @@ class AchievementShareCardCanvas extends StatelessWidget {
                         ),
                         child: Text(
                           '${data.repeatCount}x',
-                          style: GoogleFonts.inter(
+                          style: AppFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: palette.repeatPillText,
@@ -199,7 +199,7 @@ class _CategoryChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Text(
           label,
-          style: GoogleFonts.inter(
+          style: AppFonts.inter(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: palette.chipForeground,
@@ -311,7 +311,7 @@ class _BorderSlot extends StatelessWidget {
       ),
       child: Text(
         initial,
-        style: GoogleFonts.inter(
+        style: AppFonts.inter(
           fontSize: 40,
           fontWeight: FontWeight.w700,
           color: AchievementShareBrand.gold,

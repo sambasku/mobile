@@ -5,13 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:dio/dio.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
-import '../../../../core/network/network_providers.dart';
 import '../../../../core/widgets/pending_review_badge_icon.dart';
 import '../../../../core/widgets/word_approved_badge_icon.dart';
 import '../../../../shared/widgets/simple_list.dart';
+import '../../data/word_view_api.dart';
 import '../../dictionary_router.dart';
 import '../../domain/entities/word_summary.dart';
 import '../dictionary_labels.dart';
@@ -52,7 +51,7 @@ class LemmaMergeWordTile extends ConsumerWidget {
         onChange: (_) => notifier.toggle(item),
       );
     } else {
-      trailing = item.isVerified
+      trailing = item.showsAsVerified
           ? const WordApprovedBadgeIcon()
           : const PendingReviewBadgeIcon();
     }
@@ -89,15 +88,9 @@ class LemmaMergeWordTile extends ConsumerWidget {
   }
 }
 
-/// `POST /words/:id/view?src=search` - view + sinyal dicari (dedupe harian di
-/// server). Detail kata mengirim view biasa lagi; itu no-op karena dedupe.
 Future<void> _recordSearchHit(WidgetRef ref, String wordId) async {
   try {
-    await ref.read(dioProvider).post<dynamic>(
-      '/api/v1/words/${Uri.encodeComponent(wordId)}/view',
-      queryParameters: {'src': 'search'},
-      options: Options(sendTimeout: const Duration(seconds: 5)),
-    );
+    await ref.read(wordViewApiProvider).recordSearchHit(wordId);
   } catch (_) {
     // best-effort
   }

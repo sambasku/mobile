@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../domain/entities/word_summary.dart';
 import '../../domain/providers/dictionary_domain_providers.dart';
 import '../../domain/usecases/search_words_use_case.dart';
@@ -77,9 +78,12 @@ class WordCompleteNotifier extends _$WordCompleteNotifier {
         ),
         (page) => state = state.copyWith(isLoading: false, items: page.items),
       );
-    } catch (e) {
+    } catch (e, stack) {
       if (!ref.mounted || generation != _generation) return;
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: unexpectedErrorText(e, stack),
+      );
     }
   }
 }

@@ -25,6 +25,7 @@ import 'core/services/notification_service.dart';
 import 'core/services/notification_navigation.dart';
 import 'core/services/analytics_service.dart';
 import 'core/services/crashlytics_service.dart';
+import 'core/theme/app_fonts.dart';
 import 'core/theme/forui_palette_controller.dart';
 import 'core/theme/font_scale_controller.dart';
 import 'core/theme/theme_mode_controller.dart';
@@ -41,6 +42,7 @@ import 'features/verifier_application/presentation/providers/verifier_applicatio
 import 'flavors.dart';
 import 'shared/dev_tool/dev_tool_overlay.dart';
 import 'shared/dev_tool/exception_log/exception_log.dart';
+import 'shared/dev_tool/local_notif_test/local_notif_test_log.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -68,6 +70,8 @@ Future<void> main() async {
   // Tahan native splash sampai SplashPage siap navigasi (lihat splash_page.dart).
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   debugPrint('MILESTONE main-start'); // ignore: avoid_print
+
+  AppFonts.registerLicenses();
 
   // Play Product Requirements (memory, Feb 2027): batasi image decode
   // cache Flutter. Default = 1000 entri / 100 MiB - terlalu longgar di
@@ -123,7 +127,7 @@ Future<void> main() async {
   await HotTopicsPrefs.preload(prefs);
   await SpeakerStatusPrefs.preload(prefs);
 
-  // L1 response cache (hive_ce) sebelum frame pertama - cold start
+  // L1 response cache (sqflite) sebelum frame pertama - cold start
   // boleh menyajikan reference/WOTD dari disk.
   debugPrint('MILESTONE before-cache'); // ignore: avoid_print
   await initResponseCacheStore();
@@ -191,6 +195,7 @@ Future<void> main() async {
     container.invalidate(verifierApplicationProvider);
   };
   NotificationService.onNotificationOpened = (payload) {
+    if (devToolsEnabled) LocalNotifTestLog.add('Tap diterima: $payload');
     // Tunggu frame supaya GoRouter sudah punya navigator.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       navigateFromNotificationPayload(payload);

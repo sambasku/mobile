@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_error_text.dart';
+import '../../../core/network/idempotent_retry.dart';
 import '../domain/tujuman_models.dart';
 import '../domain/tujuman_share_detail.dart';
 import '../domain/tujuman_share_id.dart';
@@ -41,13 +42,16 @@ class TujumanApi {
     required String guessId,
   }) async {
     try {
-      final res = await _dio.post<Map<String, dynamic>>(
-        '$_base/guess',
-        data: {
-          'puzzle_id': puzzleId,
-          'guess': guess,
-          'guess_id': guessId,
-        },
+      // guess_id sama di tiap percobaan: server membalas hasil pertama.
+      final res = await retryIdempotent(
+        () => _dio.post<Map<String, dynamic>>(
+          '$_base/guess',
+          data: {
+            'puzzle_id': puzzleId,
+            'guess': guess,
+            'guess_id': guessId,
+          },
+        ),
       );
       final data = _unwrap(res.data);
       if (data == null) {

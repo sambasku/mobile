@@ -72,6 +72,7 @@ class _MentionSuggestOverlayState extends ConsumerState<MentionSuggestOverlay> {
   }
 
   void _onControllerTick() {
+    if (!ref.read(mentionSuggestControllerProvider).isVisible) return;
     _refreshCaret();
   }
 

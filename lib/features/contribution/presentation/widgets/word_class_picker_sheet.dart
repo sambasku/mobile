@@ -88,18 +88,7 @@ class _WordClassPickerSheetBody extends StatelessWidget {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Text(
-              l10n.contributeWordClassSheetCount(items.length),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-                fontSize: 12,
-              ),
-            ),
-          ),
+          const Gap(8),
           if (_shortcuts(items) case final shortcuts when shortcuts.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),

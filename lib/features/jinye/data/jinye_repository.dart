@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import '../../../core/i18n/l10n.dart';
+import '../../../core/network/api_error_text.dart';
 import '../domain/jinye_models.dart';
 
 class JinyeRepository {
@@ -33,7 +34,10 @@ class JinyeRepository {
       final data = res.data?['data'];
       final url = data is Map ? data['url'] : null;
       final fileId = data is Map ? data['provider_file_id'] : null;
-      if (url is! String || url.isEmpty || fileId is! String || fileId.isEmpty) {
+      if (url is! String ||
+          url.isEmpty ||
+          fileId is! String ||
+          fileId.isEmpty) {
         throw DioException(
           requestOptions: res.requestOptions,
           message: l10n.jinyeResponseIncomplete,
@@ -74,13 +78,11 @@ class JinyeRepository {
       data: {
         if (lemma != null && lemma.isNotEmpty) 'ask_lemma': lemma,
         'body': body.trim(),
-        if (images.isNotEmpty)
-          'images': [for (final i in images) i.toJson()],
+        if (images.isNotEmpty) 'images': [for (final i in images) i.toJson()],
         if (hasPendingAudio) 'has_pending_audio': true,
         if (canvasColor != null && canvasColor.isNotEmpty)
           'canvas_color': canvasColor,
-        if (textColor != null && textColor.isNotEmpty)
-          'text_color': textColor,
+        if (textColor != null && textColor.isNotEmpty) 'text_color': textColor,
       },
     );
     final data = res.data?['data'];
@@ -121,12 +123,12 @@ class JinyeRepository {
             name.endsWith('.wav') ? name : 'recording.wav',
           )
         : lower.endsWith('.webm')
-            ? (DioMediaType('audio', 'webm'), 'recording.webm')
-            : lower.endsWith('.ogg')
-                ? (DioMediaType('audio', 'ogg'), 'recording.ogg')
-                : lower.endsWith('.mp3')
-                    ? (DioMediaType('audio', 'mpeg'), 'recording.mp3')
-                    : (DioMediaType('audio', 'mp4'), 'recording.m4a');
+        ? (DioMediaType('audio', 'webm'), 'recording.webm')
+        : lower.endsWith('.ogg')
+        ? (DioMediaType('audio', 'ogg'), 'recording.ogg')
+        : lower.endsWith('.mp3')
+        ? (DioMediaType('audio', 'mpeg'), 'recording.mp3')
+        : (DioMediaType('audio', 'mp4'), 'recording.m4a');
 
     final formData = FormData.fromMap({
       'audio': await MultipartFile.fromFile(
@@ -456,10 +458,7 @@ class JinyeRepository {
   Future<List<JinyeTranslation>> listTranslations(String jinyeId) async {
     final res = await _dio.get<Map<String, dynamic>>(
       _translationsBase,
-      queryParameters: {
-        'reff': 'jinye',
-        'reff_id': jinyeId,
-      },
+      queryParameters: {'reff': 'jinye', 'reff_id': jinyeId},
     );
     final raw = res.data?['data'];
     if (raw is! List) {
@@ -481,11 +480,7 @@ class JinyeRepository {
   }) async {
     final res = await _dio.get<Map<String, dynamic>>(
       _translationsBase,
-      queryParameters: {
-        'reff': 'jinye',
-        'status': status,
-        'limit': limit,
-      },
+      queryParameters: {'reff': 'jinye', 'status': status, 'limit': limit},
     );
     final raw = res.data?['data'];
     if (raw is! List) {
@@ -506,11 +501,7 @@ class JinyeRepository {
   }) async {
     final res = await _dio.post<Map<String, dynamic>>(
       _translationsBase,
-      data: {
-        'reff': 'jinye',
-        'reff_id': jinyeId,
-        'body': body.trim(),
-      },
+      data: {'reff': 'jinye', 'reff_id': jinyeId, 'body': body.trim()},
     );
     final data = res.data?['data'];
     if (data is! Map<String, dynamic>) {
@@ -573,8 +564,7 @@ class JinyeRepository {
         if (asAnswer) 'as_answer': true,
         if (parentId != null && parentId.isNotEmpty) 'parent_id': parentId,
         if (sid != null && sid.isNotEmpty) 'sticker_id': sid,
-        if (images.isNotEmpty)
-          'images': [for (final i in images) i.toJson()],
+        if (images.isNotEmpty) 'images': [for (final i in images) i.toJson()],
       },
     );
     final data = res.data?['data'];
@@ -650,13 +640,7 @@ class JinyeRepository {
         },
       );
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final msg = data is Map ? data['message'] : null;
-      throw JinyeFailure(
-        msg is String && msg.isNotEmpty
-            ? msg
-            : l10n.jinyeReportFailed,
-      );
+      throw JinyeFailure(e.errorText(l10n.jinyeReportFailed));
     }
   }
 
@@ -679,9 +663,7 @@ class JinyeRepository {
   }
 
   Future<JinyeEditHistory> editHistory(String id) async {
-    final res = await _dio.get<Map<String, dynamic>>(
-      '$_base/$id/edit-history',
-    );
+    final res = await _dio.get<Map<String, dynamic>>('$_base/$id/edit-history');
     final data = res.data?['data'];
     if (data is! Map<String, dynamic>) {
       throw DioException(

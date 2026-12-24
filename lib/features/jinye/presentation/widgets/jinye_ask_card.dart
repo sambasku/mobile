@@ -166,9 +166,8 @@ class JinyeAskComposeOverlay extends StatelessWidget {
     required this.focusNode,
     required this.textColor,
     required this.enabled,
-    required this.bodyLength,
     required this.maxLength,
-    required this.countStyle,
+    required this.countStyleForLength,
     required this.hint,
   });
 
@@ -176,9 +175,8 @@ class JinyeAskComposeOverlay extends StatelessWidget {
   final FocusNode focusNode;
   final Color textColor;
   final bool enabled;
-  final int bodyLength;
   final int maxLength;
-  final TextStyle countStyle;
+  final TextStyle Function(int bodyLength) countStyleForLength;
   final String hint;
 
   @override
@@ -190,6 +188,35 @@ class JinyeAskComposeOverlay extends StatelessWidget {
       color: textColor,
       fontWeight: FontWeight.w700,
       height: 1.1,
+    );
+    final hintStyle = quoteStyle.copyWith(
+      color: textColor.withValues(alpha: 0.45),
+      fontWeight: FontWeight.w500,
+    );
+
+    final textField = TextField(
+      controller: controller,
+      focusNode: focusNode,
+      maxLines: 1,
+      maxLength: maxLength,
+      inputFormatters: [
+        FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
+      ],
+      textAlign: TextAlign.center,
+      enabled: enabled,
+      style: quoteStyle,
+      cursorColor: textColor,
+      keyboardType: TextInputType.text,
+      textInputAction: TextInputAction.done,
+      decoration: InputDecoration(
+        isDense: true,
+        counterText: '',
+        border: InputBorder.none,
+        filled: false,
+        hintText: hint,
+        hintStyle: hintStyle,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+      ),
     );
 
     return Padding(
@@ -215,11 +242,7 @@ class JinyeAskComposeOverlay extends StatelessWidget {
               children: [
                 ListenableBuilder(
                   listenable: controller,
-                  builder: (context, _) {
-                    final hintStyle = quoteStyle.copyWith(
-                      color: textColor.withValues(alpha: 0.45),
-                      fontWeight: FontWeight.w500,
-                    );
+                  builder: (context, child) {
                     final fieldWidth = jinyeAskComposeFieldWidth(
                       text: controller.text,
                       hint: hint,
@@ -235,61 +258,42 @@ class JinyeAskComposeOverlay extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text('\u201C', style: quoteStyle),
-                          SizedBox(
-                            width: fieldWidth,
-                            child: TextField(
-                              controller: controller,
-                              focusNode: focusNode,
-                              maxLines: 1,
-                              maxLength: maxLength,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.deny(
-                                  RegExp(r'[\r\n]'),
-                                ),
-                              ],
-                              textAlign: TextAlign.center,
-                              enabled: enabled,
-                              style: quoteStyle,
-                              cursorColor: textColor,
-                              keyboardType: TextInputType.text,
-                              textInputAction: TextInputAction.done,
-                              decoration: InputDecoration(
-                                isDense: true,
-                                counterText: '',
-                                border: InputBorder.none,
-                                filled: false,
-                                hintText: hint,
-                                hintStyle: hintStyle,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 2,
-                                  vertical: 4,
-                                ),
-                              ),
-                            ),
-                          ),
+                          SizedBox(width: fieldWidth, child: child),
                           Text('\u201D', style: quoteStyle),
                         ],
                       ),
                     );
                   },
+                  child: textField,
                 ),
-                if (focusNode.hasFocus)
-                  PositionedDirectional(
-                    end: 0,
-                    bottom: -18,
-                    child: IgnorePointer(
-                      child: Semantics(
-                        label: l10n.jinyeCreateBodyCharCount(
-                          bodyLength,
-                          maxLength,
-                        ),
-                        child: Text(
-                          l10n.jinyeCreateBodyCharCount(bodyLength, maxLength),
-                          style: countStyle,
+                ListenableBuilder(
+                  listenable: Listenable.merge([focusNode, controller]),
+                  builder: (context, _) {
+                    if (!focusNode.hasFocus) {
+                      return const SizedBox.shrink();
+                    }
+                    final bodyLength = controller.text.characters.length;
+                    return PositionedDirectional(
+                      end: 0,
+                      bottom: -18,
+                      child: IgnorePointer(
+                        child: Semantics(
+                          label: l10n.jinyeCreateBodyCharCount(
+                            bodyLength,
+                            maxLength,
+                          ),
+                          child: Text(
+                            l10n.jinyeCreateBodyCharCount(
+                              bodyLength,
+                              maxLength,
+                            ),
+                            style: countStyleForLength(bodyLength),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
+                ),
               ],
             ),
           ),

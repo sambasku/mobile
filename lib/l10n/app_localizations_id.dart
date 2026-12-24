@@ -1653,19 +1653,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get reportBugGenericError => 'Terjadi kesalahan, coba lagi';
 
   @override
-  String get reportBugTimeout =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get reportBugConnectionError =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
-  String reportBugRateLimited(String message, String seconds) {
-    return '$message Coba lagi dalam $seconds detik.';
-  }
-
-  @override
   String get reportEntryTitle => 'Laporkan entri';
 
   @override
@@ -2744,25 +2731,25 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestRelationPickHint =>
-      'Cari lemma yang sudah ada lewat bottomsheet, atau pakai lemma baru dari hasil cari';
+      'Cari kata di kamus atau tulis yang baru';
 
   @override
-  String get lemmaSearchSheetTitle => 'Pilih lemma';
+  String get lemmaSearchSheetTitle => 'Pilih kata';
 
   @override
   String get lemmaSearchSheetIntro =>
       'Ketik minimal 2 huruf, lalu pilih dari daftar.';
 
   @override
-  String get lemmaSearchSheetHint => 'Cari lemma…';
+  String get lemmaSearchSheetHint => 'Cari kata…';
 
   @override
   String get lemmaSearchSheetPrompt =>
-      'Mulai ketik untuk mencari lemma di kamus';
+      'Mulai ketik untuk mencari kata di kamus';
 
   @override
   String get lemmaSearchSheetEmpty =>
-      'Tidak ada lemma yang cocok. Coba ejaan lain, atau pakai lemma baru di bawah.';
+      'Kata ini belum ada di kamus. Coba ejaan lain, atau pakai sebagai kata baru.';
 
   @override
   String lemmaSearchSheetCount(int count) {
@@ -2771,14 +2758,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String lemmaSearchSheetUseNew(String lemma) {
-    return 'Pakai \"$lemma\" sebagai lemma baru';
+    return 'Pakai \"$lemma\" sebagai kata baru';
   }
 
   @override
-  String get lemmaPickerPickButton => 'Pilih lemma';
+  String get lemmaPickerPickButton => 'Pilih kata';
 
   @override
-  String get lemmaPickerAddAnother => 'Tambah lemma lain';
+  String get lemmaPickerAddAnother => 'Tambah kata lain';
 
   @override
   String suggestDerivedHint(String target) {
@@ -2873,7 +2860,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get kbbiSourceNotice =>
-      'Definisi diambil dari KBBI pihak ketiga. Yang kamu pilih mengisi kolom definisi dan terjemahan - periksa sebelum kirim.';
+      'Isian ini dari KBBI, lewat layanan pihak ketiga. Cek lagi sebelum dikirim.';
 
   @override
   String get kbbiSourceNoticeInfoSemantics => 'Info sumber KBBI';
@@ -3092,6 +3079,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get commonRetry => 'Coba lagi';
+
+  @override
+  String get commonRefreshFailed =>
+      'Gagal memperbarui. Coba lagi dalam beberapa saat.';
 
   @override
   String get commonSave => 'Simpan';
@@ -5325,6 +5316,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictFilterDrawerTitle => 'Filter';
 
   @override
+  String get dictSearchMatchSection => 'Mode pencarian';
+
+  @override
+  String get dictSearchMatchContainsTitle => 'Teks utuh';
+
+  @override
+  String get dictSearchMatchContainsSubtitle =>
+      'Cari lemma yang memuat tulisan kamu berurutan.';
+
+  @override
+  String get dictSearchMatchTokensAnyTitle => 'Salah satu kata';
+
+  @override
+  String get dictSearchMatchTokensAnySubtitle =>
+      'Cocok kalau ada kata yang kamu ketik (boleh tidak berurutan).';
+
+  @override
   String get dictFilterCategorySheetTitle => 'Pilih kategori';
 
   @override
@@ -6144,10 +6152,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get authResetDone => 'Password berhasil direset';
 
   @override
-  String get authServerUnreachable =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
   String get feedCategoryAll => 'Semua';
 
   @override
@@ -6648,6 +6652,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profilePhotoUpdated => 'Foto profil diperbarui';
+
+  @override
+  String get profileViewPhoto => 'Lihat foto';
 
   @override
   String get profileChangePhoto => 'Ganti foto profil';
@@ -7280,6 +7287,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get commonSessionExpired => 'Sesi berakhir, silakan masuk kembali';
+
+  @override
+  String get commonServerTimeout =>
+      'Server lama merespons. Coba lagi dalam beberapa saat.';
+
+  @override
+  String get commonConnectionFailed =>
+      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
+
+  @override
+  String commonRetryAfter(String message, String seconds) {
+    return '$message Coba lagi dalam $seconds detik.';
+  }
 
   @override
   String get commonServerError =>
@@ -9243,10 +9263,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Puzzle hari ini belum tersedia. Coba lagi nanti ya.';
 
   @override
-  String get tujumanLoadFailed => 'Gagal memuat Tujuman';
+  String get tujumanEmptyPractice =>
+      'Puzzle latihan belum tersedia. Coba lagi nanti ya.';
+
+  @override
+  String get tujumanErrorConnection =>
+      'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.';
 
   @override
   String get tujumanWinTitle => 'Pas. Kata hari ini kebuka.';
+
+  @override
+  String get tujumanWinTitlePractice => 'Pas. Kata latihannya kebuka.';
 
   @override
   String tujumanWinSubtitle(int tries) {
@@ -9259,6 +9287,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get tujumanLoseSubtitle =>
       'Besok ada puzzle baru. Kamu masih bisa latihan.';
+
+  @override
+  String get tujumanLoseSubtitlePractice => 'Main lagi buat coba kata lain.';
 
   @override
   String get tujumanSolutionLabel => 'Jawaban';
@@ -9427,13 +9458,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get tujumanPlayAgain => 'Main lagi';
 
   @override
+  String get gameSoundOnSemantics => 'Nyalakan suara permainan';
+
+  @override
+  String get gameSoundOffSemantics => 'Matikan suara permainan';
+
+  @override
   String get merangkaiTitle => 'Merangkai';
 
   @override
-  String get merangkaiListSubtitle => 'Rangkai huruf hex, temukan kata Sambas';
+  String get merangkaiListSubtitle => 'Rangkai huruf, temukan kata Sambas';
 
   @override
-  String get merangkaiTagline => 'Sambung hex, rangkai kata.';
+  String get merangkaiTagline => 'Sambung huruf, rangkai kata.';
 
   @override
   String get merangkaiModeFree => 'Bebas';
@@ -9455,16 +9492,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String merangkaiProgressChallenge(int found, int target) {
-    return '$found / $target kata';
+    return '$found dari $target kata ditemukan';
   }
 
   @override
   String merangkaiProgressFree(int count) {
-    return '$count kata';
+    return '$count kata ditemukan';
   }
 
   @override
-  String get merangkaiPreviewEmpty => 'Tarik hex tetangga';
+  String get merangkaiPreviewEmpty => 'Sambungkan huruf jadi kata';
+
+  @override
+  String get merangkaiPreviewHint =>
+      'Geser jari ke huruf di sebelahnya, minimal 3 huruf';
 
   @override
   String get merangkaiCheckingWord => 'Ngecek kamus...';
@@ -9477,7 +9518,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get merangkaiHowToStepDrag =>
-      'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).';
+      'Geser jari dari satu huruf ke huruf di sebelahnya. Boleh ke segala arah, asal kotaknya menempel.';
 
   @override
   String get merangkaiHowToStepMin =>
@@ -9500,14 +9541,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get merangkaiHowToExampleCaption =>
-      'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.';
+      'Geser jari lewat A-R-A, lalu lepas.';
 
   @override
   String get merangkaiHowToHighlightTitle => 'Arti highlight';
 
   @override
   String get merangkaiHowToHighlightChain =>
-      'Biru/teal: hex yang kamu pilih saat menarik.';
+      'Biru/teal: huruf yang sedang kamu pilih.';
 
   @override
   String get merangkaiHowToHighlightOk =>
@@ -9542,7 +9583,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get merangkaiToastTooLong => 'Maksimal 8 huruf per kata';
 
   @override
-  String get merangkaiToastBadPath => 'Jalur hex tidak valid';
+  String get merangkaiToastBadPath => 'Hurufnya harus bersebelahan ya';
 
   @override
   String get merangkaiToastSubmitThrottled =>
@@ -9552,8 +9593,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get merangkaiErrorGeneric => 'Gagal memuat. Coba lagi ya.';
 
   @override
+  String get merangkaiErrorConnection =>
+      'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.';
+
+  @override
   String get merangkaiErrorValidation =>
-      'Jalur tidak valid. Tarik hex yang berdempet ya.';
+      'Hurufnya belum tersambung. Geser jari ke huruf yang bersebelahan ya.';
 
   @override
   String get merangkaiErrorSessionGone =>
@@ -9563,7 +9608,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get merangkaiWinTitle => 'Tantangan berhasil!';
 
   @override
+  String merangkaiWinSubtitle(int found, int seconds) {
+    return '$found kata ketemu, sisa waktu $seconds detik';
+  }
+
+  @override
   String get merangkaiLoseTitle => 'Waktu habis';
+
+  @override
+  String merangkaiLoseSubtitle(int found, int target) {
+    return 'Kamu menemukan $found dari $target kata. Coba lagi yuk.';
+  }
 
   @override
   String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';
@@ -13132,86 +13187,106 @@ class AppLocalizationsId extends AppLocalizations {
   String get placeFormPhotoRequired => 'Pilih minimal satu foto.';
 
   @override
-  String get contributeTitle => 'Usulkan';
+  String get contributeTitle => 'Tambah kata';
 
   @override
   String get contributeCheckFieldsTitle =>
-      'Periksa kembali isian yang ditandai merah';
+      'Ada isian yang perlu diperbaiki. Cek yang bertanda merah.';
 
   @override
   String get contributeSubmitting => 'Mengirim...';
 
   @override
-  String get contributeSubmitCta => 'Kirim Usulan';
+  String get contributeMoreInfoTitle => 'Tambah info lain';
+
+  @override
+  String get contributeMoreInfoOptional => 'Boleh dilewati';
+
+  @override
+  String get contributeMeaningRowHint =>
+      'Penjelasan arti, kelas kata, makna lain';
+
+  @override
+  String contributeMeaningCount(int count) {
+    return '$count makna';
+  }
+
+  @override
+  String get contributeKindCategoryLabel => 'Jenis dan kategori';
+
+  @override
+  String get contributeKindCategoryHint => 'Kata atau peribahasa, dan topiknya';
+
+  @override
+  String get contributeRegisterRowHint =>
+      'Misalnya halus, kasar, atau sensitif';
+
+  @override
+  String get contributePronunciationDialectLabel => 'Cara baca dan dialek';
+
+  @override
+  String get contributePronunciationDialectHint =>
+      'Bunyi kata dan daerah pemakaiannya';
+
+  @override
+  String get contributeImagesRowHint => 'Bisa sampai 3 gambar';
+
+  @override
+  String contributeImagesCount(int count) {
+    return '$count gambar';
+  }
+
+  @override
+  String get contributeTranslationFieldLabel => 'Terjemahan Indonesia';
+
+  @override
+  String get contributeSubmitCta => 'Kirim';
 
   @override
   String get contributeSentPending =>
-      'Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.';
+      'Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.';
 
   @override
   String get contributeSentGuest =>
-      'Dikirim sebagai tamu. Katanya sudah tayang, menunggu pengecekan warga.';
+      'Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.';
 
   @override
-  String get contributeBulkTitle => 'Usulkan banyak sekaligus';
+  String get contributeBulkTitle => 'Tambah beberapa kata sekaligus';
 
   @override
-  String get contributeBulkSubtitle =>
-      'Isi beberapa kata dan terjemahan dalam satu layar';
+  String get contributeLemmaLabel => 'Kata Sambas *';
 
   @override
-  String get contributeHowToFill => 'Cara mengisi';
+  String get contributeLemmaHint => 'Kata, peribahasa, atau ungkapan';
 
   @override
-  String get contributeMultiClassHint =>
-      'Kata bisa punya lebih dari satu kelas (mis. kata benda sekaligus kata kerja)? Aktifkan mode Lengkap, lalu Tambah makna.';
-
-  @override
-  String get contributeLemmaLabel => 'Kata / ungkapan Sambas *';
-
-  @override
-  String get contributeLemmaHint => 'Isi kata, peribahasa, atau ungkapan';
-
-  @override
-  String get contributePronunciationLabel => 'Pelafalan (opsional)';
+  String get contributePronunciationLabel => 'Cara baca';
 
   @override
   String get contributePronunciationHint =>
-      'Opsional. Tempel teks IPA dari kamus atau generator. Disimpan tanpa garis miring.';
+      'Tulis dengan simbol IPA, seperti di kamus. Boleh dikosongkan.';
 
   @override
-  String get contributePronunciationFieldHint => 'Contoh: sa.dap atau /sa.dap/';
+  String get contributePronunciationFieldHint => 'Contoh: sa.dap';
 
   @override
   String get contributeTranslationLabel => 'Terjemahan Indonesia *';
 
   @override
-  String get contributeTranslationHint => 'Satu kata/frasa setara di Indonesia';
-
-  @override
-  String get contributeKbbiHint =>
-      'Tekan icon buku untuk mencari definisi di KBBI';
+  String get contributeTranslationHint => 'Contoh: makan';
 
   @override
   String get contributeDefinitionLabel => 'Penjelasan arti';
 
   @override
-  String get contributeDefinitionHint =>
-      'Muncul setelah satu makna dipilih dari KBBI. Tetap jika terjemahan dikosongkan; hilang jika terjemahan diganti kata lain.';
-
-  @override
   String get contributeKindLabel => 'Jenis';
-
-  @override
-  String get contributeKindHint =>
-      'Opsional. Pilih Idiom/Peribahasa/Ungkapan bila usulan berupa frasa; kata tunggal tidak perlu dipilih.';
 
   @override
   String get contributeCategoryLabel => 'Kategori';
 
   @override
   String get contributeCategoryHint =>
-      'Opsional. Tag topik lemma (hewan, budaya, buah-buahan). Satu kata boleh lebih dari satu.';
+      'Kata ini tentang apa? Misalnya hewan atau budaya. Boleh pilih beberapa.';
 
   @override
   String get contributeCategoryPick => 'Pilih kategori';
@@ -13220,8 +13295,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeCategorySheetTitle => 'Pilih kategori';
 
   @override
-  String get contributeCategorySheetSubtitle =>
-      'Boleh lebih dari satu. Chip muncul di atas detail kata.';
+  String get contributeCategorySheetSubtitle => 'Boleh lebih dari satu';
 
   @override
   String get contributeCategorySheetDone => 'Simpan';
@@ -13236,17 +13310,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeCategoryLoadFailed => 'Gagal memuat kategori';
 
   @override
-  String get contributeRegisterLabel => 'Register';
+  String get contributeRegisterLabel => 'Gaya bahasa';
 
   @override
   String get contributeRegisterHint =>
-      'Opsional. Gaya atau pantangan berbahasa. Halus dan Kasar tidak bisa dipilih bersamaan.';
+      'Pilih gaya yang cocok. Halus dan Kasar tidak bisa dipilih bersamaan.';
 
   @override
-  String get contributeWarningLabel => 'Peringatan';
+  String get contributeWarningLabel => 'Konten sensitif';
 
   @override
-  String get contributeWarningHint => 'Opsional. Sensitivitas isi makna.';
+  String get contributeWarningHint =>
+      'Tandai kalau maknanya bisa membuat orang tidak nyaman.';
 
   @override
   String get contributeDialectLabel => 'Dialek';
@@ -13258,11 +13333,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeDialectPick => 'Pilih dialek…';
 
   @override
-  String get contributeMeaningLabel => 'Makna *';
-
-  @override
-  String get contributeMeaningGuide =>
-      'Satu kata bisa punya beberapa arti.\n\nTiap blok: centang Penjelasan arti dan/atau Terjemahan, isi kelas kata.\n\nKelas kata mengikuti tiap makna - kata bisa jadi kata benda di makna pertama, kata kerja di makna kedua. Pakai Tambah makna.';
+  String get contributeMeaningLabel => 'Makna';
 
   @override
   String get contributeAddMeaning => 'Tambah makna';
@@ -13274,39 +13345,33 @@ class AppLocalizationsId extends AppLocalizations {
     );
     final String maxString = maxNumberFormat.format(max);
 
-    return 'Maksimal $maxString makna per usulan.';
+    return 'Satu kata bisa diisi sampai $maxString makna.';
   }
 
   @override
-  String get contributeCompletenessLabel => 'Kelengkapan';
+  String get contributeCompletenessLabel => 'Ejaan lain dan sinonim';
 
   @override
   String get contributeCompletenessHint =>
-      'Opsional: variasi ejaan, sinonim, antonim. Dibuka di bottomsheet.';
-
-  @override
-  String get contributeCompletenessHintField =>
-      'Tambah variasi, sinonim, antonim…';
+      'Tulisan lain atau kata yang artinya mirip';
 
   @override
   String get contributeImagesLabel => 'Gambar';
 
   @override
   String get contributeImagesHint =>
-      'Opsional. Media Explorer tanpa login; kamera/galeri perlu masuk. Maks 3.';
+      'Bisa sampai 3 gambar. Masuk dulu kalau mau pakai kamera atau galeri.';
 
   @override
   String get contributeRegisterConflict =>
-      'Halus dan Kasar tidak bisa dipilih bersamaan';
+      'Pilih salah satu saja, Halus atau Kasar';
 
   @override
-  String contributeKbbiFilled(String parts) {
-    return '$parts diisi dari KBBI - silakan review';
-  }
+  String get contributeKbbiFilled =>
+      'Sudah terisi dari KBBI. Cek lagi sebelum dikirim.';
 
   @override
-  String get contributeTranslationMissingTitle =>
-      'Isi terjemahan bahasa Indonesia';
+  String get contributeTranslationMissingTitle => 'Terjemahannya belum diisi';
 
   @override
   String contributeMeaningIncomplete(int index) {
@@ -13314,15 +13379,15 @@ class AppLocalizationsId extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String indexString = indexNumberFormat.format(index);
 
-    return 'Makna $indexString: centang dulu Penjelasan arti dan/atau Terjemahan';
+    return 'Makna $indexString belum lengkap. Isi terjemahan atau penjelasan arti.';
   }
 
   @override
-  String get contributeWaitUpload => 'Tunggu upload gambar selesai';
+  String get contributeWaitUpload => 'Tunggu sebentar, gambar masih diunggah';
 
   @override
   String get contributeRemoveFailedImage =>
-      'Hapus gambar yang gagal diunggah dulu';
+      'Ada gambar yang gagal diunggah. Hapus dulu, ya.';
 
   @override
   String get contributeHistoryRecorded => 'Tercatat di riwayat';
@@ -13331,16 +13396,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeSeeHistory => 'Lihat riwayat';
 
   @override
-  String get contributeSentTitle => 'Usulan terkirim';
+  String get contributeSentTitle => 'Terima kasih, katamu terkirim!';
 
   @override
   String contributeSentPublishedBody(String lemma) {
-    return '\"$lemma\" sudah tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.';
+    return '\"$lemma\" sudah bisa dilihat di kamus. Nanti warga ikut memeriksanya.';
   }
 
   @override
   String get contributeSentPublishedNoLemma =>
-      'Kata sudah tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.';
+      'Katamu sudah bisa dilihat di kamus. Nanti warga ikut memeriksanya.';
 
   @override
   String get contributeAddAnother => 'Tambah lagi';
@@ -13352,15 +13417,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeGoHome => 'Ke beranda';
 
   @override
-  String get contributeChecking => 'Memeriksa ketersediaan kata...';
+  String get contributeChecking => 'Memeriksa...';
 
   @override
   String get contributeDuplicateExists =>
-      'Kata ini sudah ada di kamus. Kamu tetap boleh kirim usulan untuk menambah makna baru.';
+      'Kata ini sudah ada di kamus. Kamu masih bisa menambah makna lain.';
 
   @override
   String get contributeLemmaAvailable =>
-      'Kata belum terdaftar di kamus. Silakan lanjut kirim usulan.';
+      'Kata ini belum ada di kamus. Yuk, tambahkan!';
 
   @override
   String contributeMeaningN(int index) {
@@ -13375,61 +13440,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeRemove => 'Hapus';
 
   @override
-  String get contributeWhatYouKnow => 'Apa yang kamu ketahui? *';
-
-  @override
-  String get contributeWhatYouKnowGuide =>
-      'Centang yang kamu tahu (boleh keduanya).\n\n• Penjelasan arti - uraian makna berbahasa Indonesia.\n• Terjemahan - satu kata/frasa setara.\n\nForm di bawah muncul sesuai centangan.';
-
-  @override
-  String get contributeTranslationSbsLabel => 'Terjemahan Sambas *';
-
-  @override
-  String get contributeTranslationSbsHint =>
-      'Satu kata/frasa Sambas yang setara - bukan uraian panjang.';
-
-  @override
-  String get contributeTranslationIdnGuide =>
-      'Satu kata/frasa Indonesia yang setara dengan kata Sambas.\n\nContoh: “makan”. Beda dari penjelasan arti (“aktivitas memasukkan makanan ke mulut”).';
-
-  @override
-  String get contributeTranslationSbsHintField =>
-      'Terjemahan dalam bahasa Sambas';
-
-  @override
   String get contributeWordClassLoadFailed => 'Gagal muat kelas kata';
 
   @override
-  String get contributeWordClassLabel => 'Kelas kata *';
-
-  @override
-  String get contributeWordClassHint =>
-      'Nomina, verba, adjektiva, dsb. Bisa dibantu isi lewat ikon buku di kolom terjemahan.';
+  String get contributeWordClassLabel => 'Kelas kata';
 
   @override
   String get contributeWordClassPick => 'Pilih kelas kata…';
 
   @override
-  String get contributeDefinitionFieldLabel => 'Penjelasan arti *';
-
-  @override
-  String get contributeDefinitionGuide =>
-      'Uraian makna berbahasa Indonesia - bukan terjemahan satu kata.\n\nContoh: “aktivitas memasukkan makanan ke mulut”.';
-
-  @override
   String get contributeDefinitionHintField => 'Jelaskan arti kata ini';
 
   @override
-  String get contributeDialectLoading => 'Memuat dialek';
-
-  @override
   String get contributeRetry => 'Ulangi';
-
-  @override
-  String get contributeModeSimple => 'Sederhana';
-
-  @override
-  String get contributeModeComplete => 'Lengkap';
 
   @override
   String get contributeBulkSentTitle => 'Usulan terkirim';
@@ -13438,7 +13461,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeBulkPartialTitle => 'Sebagian terkirim';
 
   @override
-  String get contributeBulkSentOne => '1 kata berhasil dikirim.';
+  String get contributeBulkSentOne => '1 kata terkirim. Terima kasih!';
 
   @override
   String contributeBulkSentMany(int sent) {
@@ -13447,7 +13470,7 @@ class AppLocalizationsId extends AppLocalizations {
     );
     final String sentString = sentNumberFormat.format(sent);
 
-    return '$sentString kata berhasil dikirim.';
+    return '$sentString kata terkirim. Terima kasih!';
   }
 
   @override
@@ -13460,7 +13483,7 @@ class AppLocalizationsId extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String failedString = failedNumberFormat.format(failed);
 
-    return '$sentString terkirim, $failedString gagal. Perbaiki baris yang gagal lalu kirim ulang.';
+    return '$sentString kata terkirim, $failedString gagal. Perbaiki yang gagal, lalu kirim lagi.';
   }
 
   @override
@@ -13480,21 +13503,21 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get contributeBulkResendPending => 'Kirim ulang yang belum terkirim';
+  String get contributeBulkResendPending => 'Kirim ulang';
 
   @override
   String get contributeBulkSendAll => 'Kirim semua';
 
   @override
-  String get contributeBulkHeader => 'Usulkan banyak';
+  String get contributeBulkHeader => 'Tambah beberapa kata';
 
   @override
   String get contributeBulkSentPending =>
-      'Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.';
+      'Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.';
 
   @override
   String get contributeBulkSentGuest =>
-      'Dikirim sebagai tamu. Kata sudah tayang, menunggu pengecekan warga.';
+      'Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.';
 
   @override
   String contributeBulkMaxRowsHint(int max) {
@@ -13503,7 +13526,7 @@ class AppLocalizationsId extends AppLocalizations {
     );
     final String maxString = maxNumberFormat.format(max);
 
-    return 'Maksimal $maxString kata. Isi kata Sambas dan terjemahan Indonesia.';
+    return 'Kamu bisa mengisi sampai $maxString kata sekaligus.';
   }
 
   @override
@@ -13516,7 +13539,7 @@ class AppLocalizationsId extends AppLocalizations {
     );
     final String maxString = maxNumberFormat.format(max);
 
-    return 'Maksimal $maxString baris per sesi.';
+    return 'Sudah $maxString kata. Kirim dulu, lalu tambah lagi.';
   }
 
   @override
@@ -13573,7 +13596,7 @@ class AppLocalizationsId extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString variasi';
+    return '$countString ejaan lain';
   }
 
   @override
@@ -13598,9 +13621,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeRelationsSummaryNotes => 'catatan';
 
   @override
-  String get contributeRelationsEmptySummary => 'Belum ada';
-
-  @override
   String contributeRelationsMaxItems(int max, String label) {
     final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,
@@ -13621,7 +13641,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get contributeRelationsLabelVariants => 'variasi';
+  String get contributeRelationsLabelVariants => 'ejaan lain';
 
   @override
   String get contributeRelationsLabelSynonyms => 'sinonim';
@@ -13631,7 +13651,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get contributeRelationsRelatedMax =>
-      'Sinonim + antonim maksimal 5 total';
+      'Sinonim dan antonim paling banyak 5';
 
   @override
   String contributeRelationsSynAntonymConflict(String item) {
@@ -13639,18 +13659,14 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get contributeRelationsSheetTitle => 'Kelengkapan opsional';
+  String get contributeRelationsSheetTitle => 'Ejaan lain dan sinonim';
 
   @override
-  String get contributeRelationsSheetIntro =>
-      'Beberapa item: pisahkan dengan koma. Contoh: ketex, kettek, kete\'';
-
-  @override
-  String get contributeRelationsVariantsLabel => 'Variasi penulisan';
+  String get contributeRelationsVariantsLabel => 'Ejaan lain';
 
   @override
   String get contributeRelationsVariantsHint =>
-      'ketex, kettek, kete\' - dipisah koma';
+      'ketex, kettek (pisahkan dengan koma)';
 
   @override
   String get contributeRelationsSynonymsLabel => 'Sinonim';
@@ -13665,19 +13681,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeRelationsNotesLabel => 'Catatan';
 
   @override
-  String get contributeRelationsNotesHint =>
-      'Contoh pemakaian, etimologi, dll.';
-
-  @override
-  String get contributeRelationsSave => 'Simpan';
+  String get contributeRelationsNotesHint => 'Contoh kalimat, asal kata';
 
   @override
   String get contributeImagesGuestHint =>
-      'Masuk untuk lampirkan gambar (opsional).';
+      'Masuk dulu kalau mau menambah gambar sendiri.';
 
   @override
   String get contributeImagesStockHint =>
-      'Pilih foto stock lewat Media Explorer (opsional).';
+      'Cari foto yang cocok di Media Explorer.';
 
   @override
   String contributeImagesAltText(String name, String provider) {
@@ -13688,38 +13700,31 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeDialectSheetTitle => 'Pilih dialek';
 
   @override
-  String get contributeDialectSheetAuto => 'Default otomatis · bisa diganti';
-
-  @override
   String get contributeDialectSheetEmpty => 'Tidak ada dialek';
 
   @override
-  String get contributeDuplicateSheetTitle => 'Kata ini sudah ditemukan';
+  String get contributeDuplicateSheetTitle => 'Makna ini sudah ada';
 
   @override
   String contributeDuplicateSheetBody(String lemma) {
-    return 'Pilih dukunganmu agar tercatat di riwayat perubahan $lemma.';
+    return 'Menurutmu, makna \"$lemma\" ini sudah tepat?';
   }
 
   @override
   String get contributeDuplicateSheetGuestBody =>
-      'Masuk dulu untuk mendukung atau menolak makna yang sudah ada.';
+      'Masuk dulu untuk ikut menilai makna ini.';
 
   @override
-  String get contributeDuplicateSheetLoginCta => 'Masuk untuk mendukung';
+  String get contributeDuplicateSheetLoginCta => 'Masuk';
 
   @override
-  String get contributeDuplicateSheetSupport => 'Dukung makna ini';
+  String get contributeDuplicateSheetSupport => 'Dukung';
 
   @override
-  String get contributeDuplicateSheetOppose => 'Tidak mendukung';
+  String get contributeDuplicateSheetOppose => 'Tolak';
 
   @override
-  String get contributeKbbiSheetTitle => 'Ambil definisi dari KBBI';
-
-  @override
-  String get contributeKbbiSheetIntro =>
-      'Ketik kata Indonesia - hasil muncul otomatis. Pilih satu untuk mengisi form.';
+  String get contributeKbbiSheetTitle => 'Cari di KBBI';
 
   @override
   String get contributeKbbiSheetSearchHint => 'mis. makan, rumah';
@@ -13730,11 +13735,12 @@ class AppLocalizationsId extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString definisi - gulir untuk melihat semua';
+    return '$countString hasil';
   }
 
   @override
-  String get contributeKbbiSheetPrompt => 'Ketik kata untuk mencari di KBBI';
+  String get contributeKbbiSheetPrompt =>
+      'Ketik kata Indonesia yang mau dicari';
 
   @override
   String get contributeKbbiSheetEmpty => 'Tidak ditemukan di KBBI';
@@ -13752,45 +13758,15 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get contributeKbbiSheetLoadFailed => 'Gagal mengambil definisi KBBI';
+  String get contributeKbbiSheetLoadFailed =>
+      'KBBI belum bisa dibuka. Coba lagi, ya.';
 
   @override
   String get contributeKbbiSheetSessionExpired =>
-      'Sesi berakhir - masuk lagi untuk memakai KBBI';
-
-  @override
-  String get contributeKnowledgeToggleTranslation => 'Terjemahan';
-
-  @override
-  String get contributeKnowledgeToggleDefinition => 'Penjelasan arti';
-
-  @override
-  String get contributeKnowledgeHintBothMissing =>
-      'Centang Penjelasan arti dan/atau Terjemahan. Form makna muncul setelah itu.';
-
-  @override
-  String get contributeKnowledgeHintBoth =>
-      'Isi terjemahan dan penjelasan arti.';
-
-  @override
-  String get contributeKnowledgeHintDefinition =>
-      'Isi uraian makna. Terjemahan bisa dilengkapi nanti.';
-
-  @override
-  String get contributeKnowledgeHintTranslation =>
-      'Isi terjemahan saja. Penjelasan arti bisa dilengkapi nanti.';
+      'Sesimu berakhir. Masuk lagi untuk memakai KBBI.';
 
   @override
   String get contributeWordClassSheetTitle => 'Pilih kelas kata';
-
-  @override
-  String contributeWordClassSheetCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString pilihan - ketuk untuk memilih';
-  }
 
   @override
   String get contributeWordClassSheetEmpty => 'Tidak ada kelas kata';
@@ -13828,24 +13804,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Terima kasih. Kamu tercatat di riwayat perubahan.';
 
   @override
-  String get contributeServerOutdated =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get contributeConnectionFailed =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
   String get contributeRateLimited =>
       'Terlalu banyak usulan dikirim. Coba lagi dalam beberapa saat.';
 
   @override
   String get contributeValidationFailed =>
       'Periksa kembali isianmu (beberapa kolom perlu diperbaiki).';
-
-  @override
-  String get contributeServerTrouble =>
-      'Server sedang gangguan. Coba lagi dalam beberapa saat.';
 
   @override
   String get contributeGenericFailed =>
@@ -13991,19 +13955,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get discussionSendCta => 'Kirim';
-
-  @override
-  String discussionRetryAfter(String message, String retry) {
-    return '$message Coba lagi dalam $retry detik.';
-  }
-
-  @override
-  String get discussionServerOutdated =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get discussionConnectionFailed =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
 
   @override
   String get discussionUploadCredsIncomplete =>
@@ -14979,11 +14930,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get contributeFormResetTooltip => 'Kosongkan form';
 
   @override
-  String get contributeFormResetTitle => 'Kosongkan form usulan?';
+  String get contributeFormResetTitle => 'Kosongkan form?';
 
   @override
-  String get contributeFormResetBody =>
-      'Isi yang sudah kamu ketik hilang. Draft halaman lain tidak ikut terhapus.';
+  String get contributeFormResetBody => 'Semua isian di form ini akan hilang.';
 
   @override
   String get contributeFormResetConfirm => 'Kosongkan';
@@ -15691,7 +15641,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get achievementCategoryKohort => 'Kohort';
+  String get achievementCategoryKohort => 'Keanggotaan';
 
   @override
   String get achievementCategoryKontribusi => 'Kontribusi';
@@ -15813,10 +15763,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get pantunRateLimited =>
       'Terlalu banyak permintaan. Coba lagi sebentar.';
-
-  @override
-  String get pantunServerError =>
-      'Server sedang gangguan. Coba lagi sebentar ya.';
 
   @override
   String get reportBugUploadCredsIncomplete =>
@@ -16139,49 +16085,67 @@ class AppLocalizationsId extends AppLocalizations {
   String get devToolOtherUi => 'Tool UI lainnya';
 
   @override
-  String get levelingTitlePeninjau => 'Peninjau';
+  String get levelingTitlePeninjau => 'Pemula';
 
   @override
-  String get levelingTitlePencatat => 'Pencatat';
+  String get levelingTitlePencatat => 'Pemula';
 
   @override
-  String get levelingTitlePenyumbang => 'Penyumbang';
+  String get levelingTitlePenyumbang => 'Pemula';
 
   @override
-  String get levelingTitlePengumpul => 'Pengumpul';
+  String get levelingTitlePengumpul => 'Penyumbang';
 
   @override
-  String get levelingTitlePenggiat => 'Penggiat';
+  String get levelingTitlePenggiat => 'Penyumbang';
 
   @override
-  String get levelingTitlePenjagaJejak => 'Penjaga Jejak';
+  String get levelingTitlePenjagaJejak => 'Penyumbang';
 
   @override
-  String get levelingTitlePenghubung => 'Penghubung';
+  String get levelingTitlePenghubung => 'Andalan';
 
   @override
-  String get levelingTitlePewaris => 'Pewaris';
+  String get levelingTitlePewaris => 'Andalan';
 
   @override
-  String get levelingTitlePenjagaWarisan => 'Penjaga Warisan';
+  String get levelingTitlePenjagaWarisan => 'Andalan';
 
   @override
-  String get levelingTitleSesepuh => 'Sesepuh';
+  String get levelingTitleSesepuh => 'Ahli';
 
   @override
-  String get levelingTitleTetua => 'Tetua';
+  String get levelingTitleTetua => 'Ahli';
 
   @override
-  String get levelingTitlePengayom => 'Pengayom';
+  String get levelingTitlePengayom => 'Ahli';
 
   @override
-  String get levelingTitlePelestari => 'Pelestari';
+  String get levelingTitlePelestari => 'Legenda';
 
   @override
-  String get levelingTitleEmpu => 'Empu';
+  String get levelingTitleEmpu => 'Legenda';
 
   @override
   String get levelingTitleLegenda => 'Legenda';
+
+  @override
+  String get levelingGroupDescPemula => 'Baru mulai berkontribusi di SambasKu.';
+
+  @override
+  String get levelingGroupDescPenyumbang => 'Sudah rutin menyumbang karya.';
+
+  @override
+  String get levelingGroupDescAndalan =>
+      'Kontribusinya banyak dan bisa diandalkan.';
+
+  @override
+  String get levelingGroupDescAhli =>
+      'Termasuk kontributor paling berpengalaman.';
+
+  @override
+  String get levelingGroupDescLegenda =>
+      'Berjasa besar melestarikan bahasa dan budaya Sambas.';
 
   @override
   String levelingChipLabel(int level, String title) {
@@ -16231,7 +16195,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get levelingSheetHint =>
-      'Poin dihitung dari karya yang sudah disetujui. Kalau karya dicabut, poin bisa turun.';
+      'Poin bertambah saat karyamu disetujui atau mendapat suara. Kalau karya dihapus, poinnya ikut berkurang.';
 
   @override
   String levelingStreakDays(int days) {
@@ -16255,7 +16219,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get levelingStreakWindowHint =>
-      'Streak dihitung dari aktivitas 90 hari terakhir (WIB), dengan 1 hari grace.';
+      'Streak bertambah setiap hari kamu beraktivitas, misalnya berkomentar, memberi suara, atau memverifikasi. Bolong 1 hari masih aman, tapi kalau 2 hari berturut-turut, streak mulai lagi dari awal. Pergantian hari mengikuti WIB.';
 
   @override
   String get settingsGroupNotifications => 'Notifikasi';
@@ -17528,12 +17492,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get chatReactionFailed => 'Reaksi belum tersimpan, coba lagi';
-
-  @override
-  String get chatConnectionFailed => 'Koneksi terputus. Coba lagi ya.';
-
-  @override
-  String get chatServerTimeout => 'Server lambat merespons. Coba lagi ya.';
 
   @override
   String get settingsGroupExperiments => 'Eksperimen';
@@ -19492,9 +19450,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get bekesahResponseIncomplete => 'Respons Bekesah tidak lengkap.';
 
   @override
-  String get bekesahConnectionFailed => 'Koneksi gagal. Coba lagi ya.';
-
-  @override
   String get bekesahRetry => 'Coba lagi';
 
   @override
@@ -21252,19 +21207,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get reportBugGenericError => 'Terjadi kesalahan, coba lagi';
 
   @override
-  String get reportBugTimeout =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get reportBugConnectionError =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
-  String reportBugRateLimited(String message, String seconds) {
-    return '$message Coba lagi dalam $seconds detik.';
-  }
-
-  @override
   String get reportEntryTitle => 'Laporkan entri';
 
   @override
@@ -22343,25 +22285,25 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestRelationPickHint =>
-      'Cari lemma yang sudah ada lewat bottomsheet, atau pakai lemma baru dari hasil cari';
+      'Cari kata di kamus atau tulis yang baru';
 
   @override
-  String get lemmaSearchSheetTitle => 'Pilih lemma';
+  String get lemmaSearchSheetTitle => 'Pilih kata';
 
   @override
   String get lemmaSearchSheetIntro =>
       'Ketik minimal 2 huruf, lalu pilih dari daftar.';
 
   @override
-  String get lemmaSearchSheetHint => 'Cari lemma…';
+  String get lemmaSearchSheetHint => 'Cari kata…';
 
   @override
   String get lemmaSearchSheetPrompt =>
-      'Mulai ketik untuk mencari lemma di kamus';
+      'Mulai ketik untuk mencari kata di kamus';
 
   @override
   String get lemmaSearchSheetEmpty =>
-      'Tidak ada lemma yang cocok. Coba ejaan lain, atau pakai lemma baru di bawah.';
+      'Kata ini belum ada di kamus. Coba ejaan lain, atau pakai sebagai kata baru.';
 
   @override
   String lemmaSearchSheetCount(int count) {
@@ -22370,14 +22312,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String lemmaSearchSheetUseNew(String lemma) {
-    return 'Pakai \"$lemma\" sebagai lemma baru';
+    return 'Pakai \"$lemma\" sebagai kata baru';
   }
 
   @override
-  String get lemmaPickerPickButton => 'Pilih lemma';
+  String get lemmaPickerPickButton => 'Pilih kata';
 
   @override
-  String get lemmaPickerAddAnother => 'Tambah lemma lain';
+  String get lemmaPickerAddAnother => 'Tambah kata lain';
 
   @override
   String suggestDerivedHint(String target) {
@@ -22472,7 +22414,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get kbbiSourceNotice =>
-      'Definisi diambil dari KBBI pihak ketiga. Yang kamu pilih mengisi kolom definisi dan terjemahan - periksa sebelum kirim.';
+      'Isian ini dari KBBI, lewat layanan pihak ketiga. Cek lagi sebelum dikirim.';
 
   @override
   String get kbbiSourceNoticeInfoSemantics => 'Info sumber KBBI';
@@ -22691,6 +22633,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get commonRetry => 'Coba lagi';
+
+  @override
+  String get commonRefreshFailed =>
+      'Gagal memperbarui. Coba lagi dalam beberapa saat.';
 
   @override
   String get commonSave => 'Simpan';
@@ -24924,6 +24870,23 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get dictFilterDrawerTitle => 'Filter';
 
   @override
+  String get dictSearchMatchSection => 'Mode pencarian';
+
+  @override
+  String get dictSearchMatchContainsTitle => 'Teks utuh';
+
+  @override
+  String get dictSearchMatchContainsSubtitle =>
+      'Cari lemma yang memuat tulisan kamu berurutan.';
+
+  @override
+  String get dictSearchMatchTokensAnyTitle => 'Salah satu kata';
+
+  @override
+  String get dictSearchMatchTokensAnySubtitle =>
+      'Cocok kalau ada kata yang kamu ketik (boleh tidak berurutan).';
+
+  @override
   String get dictFilterCategorySheetTitle => 'Pilih kategori';
 
   @override
@@ -25659,10 +25622,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get authResetDone => 'Password berhasil direset';
 
   @override
-  String get authServerUnreachable =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
   String get feedCategoryAll => 'Semua';
 
   @override
@@ -26163,6 +26122,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get profilePhotoUpdated => 'Foto profil diperbarui';
+
+  @override
+  String get profileViewPhoto => 'Lihat foto';
 
   @override
   String get profileChangePhoto => 'Ganti foto profil';
@@ -26795,6 +26757,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get commonSessionExpired => 'Sesi berakhir, silakan masuk kembali';
+
+  @override
+  String get commonServerTimeout =>
+      'Server lama merespons. Coba lagi dalam beberapa saat.';
+
+  @override
+  String get commonConnectionFailed =>
+      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
+
+  @override
+  String commonRetryAfter(String message, String seconds) {
+    return '$message Coba lagi dalam $seconds detik.';
+  }
 
   @override
   String get commonServerError =>
@@ -28758,10 +28733,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Puzzle hari ini belum tersedia. Coba lagi nanti ya.';
 
   @override
-  String get tujumanLoadFailed => 'Gagal memuat Tujuman';
+  String get tujumanEmptyPractice =>
+      'Puzzle latihan belum tersedia. Coba lagi nanti ya.';
+
+  @override
+  String get tujumanErrorConnection =>
+      'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.';
 
   @override
   String get tujumanWinTitle => 'Pas. Kata hari ini kebuka.';
+
+  @override
+  String get tujumanWinTitlePractice => 'Pas. Kata latihannya kebuka.';
 
   @override
   String tujumanWinSubtitle(int tries) {
@@ -28774,6 +28757,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get tujumanLoseSubtitle =>
       'Besok ada puzzle baru. Kamu masih bisa latihan.';
+
+  @override
+  String get tujumanLoseSubtitlePractice => 'Main lagi buat coba kata lain.';
 
   @override
   String get tujumanSolutionLabel => 'Jawaban';
@@ -28942,13 +28928,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get tujumanPlayAgain => 'Main lagi';
 
   @override
+  String get gameSoundOnSemantics => 'Nyalakan suara permainan';
+
+  @override
+  String get gameSoundOffSemantics => 'Matikan suara permainan';
+
+  @override
   String get merangkaiTitle => 'Merangkai';
 
   @override
-  String get merangkaiListSubtitle => 'Rangkai huruf hex, temukan kata Sambas';
+  String get merangkaiListSubtitle => 'Rangkai huruf, temukan kata Sambas';
 
   @override
-  String get merangkaiTagline => 'Sambung hex, rangkai kata.';
+  String get merangkaiTagline => 'Sambung huruf, rangkai kata.';
 
   @override
   String get merangkaiModeFree => 'Bebas';
@@ -28970,16 +28962,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String merangkaiProgressChallenge(int found, int target) {
-    return '$found / $target kata';
+    return '$found dari $target kata ditemukan';
   }
 
   @override
   String merangkaiProgressFree(int count) {
-    return '$count kata';
+    return '$count kata ditemukan';
   }
 
   @override
-  String get merangkaiPreviewEmpty => 'Tarik hex tetangga';
+  String get merangkaiPreviewEmpty => 'Sambungkan huruf jadi kata';
+
+  @override
+  String get merangkaiPreviewHint =>
+      'Geser jari ke huruf di sebelahnya, minimal 3 huruf';
 
   @override
   String get merangkaiCheckingWord => 'Ngecek kamus...';
@@ -28992,7 +28988,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get merangkaiHowToStepDrag =>
-      'Tarik jari lewat hex yang berdempet (6 arah sisi, bukan lompat).';
+      'Geser jari dari satu huruf ke huruf di sebelahnya. Boleh ke segala arah, asal kotaknya menempel.';
 
   @override
   String get merangkaiHowToStepMin =>
@@ -29015,14 +29011,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get merangkaiHowToExampleCaption =>
-      'Tarik A-R-A lewat sisi hex berdempet, lalu lepas jari.';
+      'Geser jari lewat A-R-A, lalu lepas.';
 
   @override
   String get merangkaiHowToHighlightTitle => 'Arti highlight';
 
   @override
   String get merangkaiHowToHighlightChain =>
-      'Biru/teal: hex yang kamu pilih saat menarik.';
+      'Biru/teal: huruf yang sedang kamu pilih.';
 
   @override
   String get merangkaiHowToHighlightOk =>
@@ -29057,7 +29053,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get merangkaiToastTooLong => 'Maksimal 8 huruf per kata';
 
   @override
-  String get merangkaiToastBadPath => 'Jalur hex tidak valid';
+  String get merangkaiToastBadPath => 'Hurufnya harus bersebelahan ya';
 
   @override
   String get merangkaiToastSubmitThrottled =>
@@ -29067,8 +29063,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get merangkaiErrorGeneric => 'Gagal memuat. Coba lagi ya.';
 
   @override
+  String get merangkaiErrorConnection =>
+      'Koneksi lagi bermasalah. Cek internet kamu, lalu coba lagi ya.';
+
+  @override
   String get merangkaiErrorValidation =>
-      'Jalur tidak valid. Tarik hex yang berdempet ya.';
+      'Hurufnya belum tersambung. Geser jari ke huruf yang bersebelahan ya.';
 
   @override
   String get merangkaiErrorSessionGone =>
@@ -29078,7 +29078,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get merangkaiWinTitle => 'Tantangan berhasil!';
 
   @override
+  String merangkaiWinSubtitle(int found, int seconds) {
+    return '$found kata ketemu, sisa waktu $seconds detik';
+  }
+
+  @override
   String get merangkaiLoseTitle => 'Waktu habis';
+
+  @override
+  String merangkaiLoseSubtitle(int found, int target) {
+    return 'Kamu menemukan $found dari $target kata. Coba lagi yuk.';
+  }
 
   @override
   String get merangkaiLoadFailed => 'Gagal memuat permainan. Coba lagi ya.';
@@ -32647,86 +32657,106 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get placeFormPhotoRequired => 'Pilih minimal satu foto.';
 
   @override
-  String get contributeTitle => 'Usulkan';
+  String get contributeTitle => 'Tambah kata';
 
   @override
   String get contributeCheckFieldsTitle =>
-      'Periksa kembali isian yang ditandai merah';
+      'Ada isian yang perlu diperbaiki. Cek yang bertanda merah.';
 
   @override
   String get contributeSubmitting => 'Mengirim...';
 
   @override
-  String get contributeSubmitCta => 'Kirim Usulan';
+  String get contributeMoreInfoTitle => 'Tambah info lain';
+
+  @override
+  String get contributeMoreInfoOptional => 'Boleh dilewati';
+
+  @override
+  String get contributeMeaningRowHint =>
+      'Penjelasan arti, kelas kata, makna lain';
+
+  @override
+  String contributeMeaningCount(int count) {
+    return '$count makna';
+  }
+
+  @override
+  String get contributeKindCategoryLabel => 'Jenis dan kategori';
+
+  @override
+  String get contributeKindCategoryHint => 'Kata atau peribahasa, dan topiknya';
+
+  @override
+  String get contributeRegisterRowHint =>
+      'Misalnya halus, kasar, atau sensitif';
+
+  @override
+  String get contributePronunciationDialectLabel => 'Cara baca dan dialek';
+
+  @override
+  String get contributePronunciationDialectHint =>
+      'Bunyi kata dan daerah pemakaiannya';
+
+  @override
+  String get contributeImagesRowHint => 'Bisa sampai 3 gambar';
+
+  @override
+  String contributeImagesCount(int count) {
+    return '$count gambar';
+  }
+
+  @override
+  String get contributeTranslationFieldLabel => 'Terjemahan Indonesia';
+
+  @override
+  String get contributeSubmitCta => 'Kirim';
 
   @override
   String get contributeSentPending =>
-      'Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.';
+      'Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.';
 
   @override
   String get contributeSentGuest =>
-      'Dikirim sebagai tamu. Katanya sudah tayang, menunggu pengecekan warga.';
+      'Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.';
 
   @override
-  String get contributeBulkTitle => 'Usulkan banyak sekaligus';
+  String get contributeBulkTitle => 'Tambah beberapa kata sekaligus';
 
   @override
-  String get contributeBulkSubtitle =>
-      'Isi beberapa kata dan terjemahan dalam satu layar';
+  String get contributeLemmaLabel => 'Kata Sambas *';
 
   @override
-  String get contributeHowToFill => 'Cara mengisi';
+  String get contributeLemmaHint => 'Kata, peribahasa, atau ungkapan';
 
   @override
-  String get contributeMultiClassHint =>
-      'Kata bisa punya lebih dari satu kelas (mis. kata benda sekaligus kata kerja)? Aktifkan mode Lengkap, lalu Tambah makna.';
-
-  @override
-  String get contributeLemmaLabel => 'Kata / ungkapan Sambas *';
-
-  @override
-  String get contributeLemmaHint => 'Isi kata, peribahasa, atau ungkapan';
-
-  @override
-  String get contributePronunciationLabel => 'Pelafalan (opsional)';
+  String get contributePronunciationLabel => 'Cara baca';
 
   @override
   String get contributePronunciationHint =>
-      'Opsional. Tempel teks IPA dari kamus atau generator. Disimpan tanpa garis miring.';
+      'Tulis dengan simbol IPA, seperti di kamus. Boleh dikosongkan.';
 
   @override
-  String get contributePronunciationFieldHint => 'Contoh: sa.dap atau /sa.dap/';
+  String get contributePronunciationFieldHint => 'Contoh: sa.dap';
 
   @override
   String get contributeTranslationLabel => 'Terjemahan Indonesia *';
 
   @override
-  String get contributeTranslationHint => 'Satu kata/frasa setara di Indonesia';
-
-  @override
-  String get contributeKbbiHint =>
-      'Tekan icon buku untuk mencari definisi di KBBI';
+  String get contributeTranslationHint => 'Contoh: makan';
 
   @override
   String get contributeDefinitionLabel => 'Penjelasan arti';
 
   @override
-  String get contributeDefinitionHint =>
-      'Muncul setelah satu makna dipilih dari KBBI. Tetap jika terjemahan dikosongkan; hilang jika terjemahan diganti kata lain.';
-
-  @override
   String get contributeKindLabel => 'Jenis';
-
-  @override
-  String get contributeKindHint =>
-      'Opsional. Pilih Idiom/Peribahasa/Ungkapan bila usulan berupa frasa; kata tunggal tidak perlu dipilih.';
 
   @override
   String get contributeCategoryLabel => 'Kategori';
 
   @override
   String get contributeCategoryHint =>
-      'Opsional. Tag topik lemma (hewan, budaya, buah-buahan). Satu kata boleh lebih dari satu.';
+      'Kata ini tentang apa? Misalnya hewan atau budaya. Boleh pilih beberapa.';
 
   @override
   String get contributeCategoryPick => 'Pilih kategori';
@@ -32735,8 +32765,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeCategorySheetTitle => 'Pilih kategori';
 
   @override
-  String get contributeCategorySheetSubtitle =>
-      'Boleh lebih dari satu. Chip muncul di atas detail kata.';
+  String get contributeCategorySheetSubtitle => 'Boleh lebih dari satu';
 
   @override
   String get contributeCategorySheetDone => 'Simpan';
@@ -32751,17 +32780,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeCategoryLoadFailed => 'Gagal memuat kategori';
 
   @override
-  String get contributeRegisterLabel => 'Register';
+  String get contributeRegisterLabel => 'Gaya bahasa';
 
   @override
   String get contributeRegisterHint =>
-      'Opsional. Gaya atau pantangan berbahasa. Halus dan Kasar tidak bisa dipilih bersamaan.';
+      'Pilih gaya yang cocok. Halus dan Kasar tidak bisa dipilih bersamaan.';
 
   @override
-  String get contributeWarningLabel => 'Peringatan';
+  String get contributeWarningLabel => 'Konten sensitif';
 
   @override
-  String get contributeWarningHint => 'Opsional. Sensitivitas isi makna.';
+  String get contributeWarningHint =>
+      'Tandai kalau maknanya bisa membuat orang tidak nyaman.';
 
   @override
   String get contributeDialectLabel => 'Dialek';
@@ -32773,11 +32803,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeDialectPick => 'Pilih dialek…';
 
   @override
-  String get contributeMeaningLabel => 'Makna *';
-
-  @override
-  String get contributeMeaningGuide =>
-      'Satu kata bisa punya beberapa arti.\n\nTiap blok: centang Penjelasan arti dan/atau Terjemahan, isi kelas kata.\n\nKelas kata mengikuti tiap makna - kata bisa jadi kata benda di makna pertama, kata kerja di makna kedua. Pakai Tambah makna.';
+  String get contributeMeaningLabel => 'Makna';
 
   @override
   String get contributeAddMeaning => 'Tambah makna';
@@ -32789,39 +32815,33 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
     );
     final String maxString = maxNumberFormat.format(max);
 
-    return 'Maksimal $maxString makna per usulan.';
+    return 'Satu kata bisa diisi sampai $maxString makna.';
   }
 
   @override
-  String get contributeCompletenessLabel => 'Kelengkapan';
+  String get contributeCompletenessLabel => 'Ejaan lain dan sinonim';
 
   @override
   String get contributeCompletenessHint =>
-      'Opsional: variasi ejaan, sinonim, antonim. Dibuka di bottomsheet.';
-
-  @override
-  String get contributeCompletenessHintField =>
-      'Tambah variasi, sinonim, antonim…';
+      'Tulisan lain atau kata yang artinya mirip';
 
   @override
   String get contributeImagesLabel => 'Gambar';
 
   @override
   String get contributeImagesHint =>
-      'Opsional. Media Explorer tanpa login; kamera/galeri perlu masuk. Maks 3.';
+      'Bisa sampai 3 gambar. Masuk dulu kalau mau pakai kamera atau galeri.';
 
   @override
   String get contributeRegisterConflict =>
-      'Halus dan Kasar tidak bisa dipilih bersamaan';
+      'Pilih salah satu saja, Halus atau Kasar';
 
   @override
-  String contributeKbbiFilled(String parts) {
-    return '$parts diisi dari KBBI - silakan review';
-  }
+  String get contributeKbbiFilled =>
+      'Sudah terisi dari KBBI. Cek lagi sebelum dikirim.';
 
   @override
-  String get contributeTranslationMissingTitle =>
-      'Isi terjemahan bahasa Indonesia';
+  String get contributeTranslationMissingTitle => 'Terjemahannya belum diisi';
 
   @override
   String contributeMeaningIncomplete(int index) {
@@ -32829,15 +32849,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
         intl.NumberFormat.decimalPattern(localeName);
     final String indexString = indexNumberFormat.format(index);
 
-    return 'Makna $indexString: centang dulu Penjelasan arti dan/atau Terjemahan';
+    return 'Makna $indexString belum lengkap. Isi terjemahan atau penjelasan arti.';
   }
 
   @override
-  String get contributeWaitUpload => 'Tunggu upload gambar selesai';
+  String get contributeWaitUpload => 'Tunggu sebentar, gambar masih diunggah';
 
   @override
   String get contributeRemoveFailedImage =>
-      'Hapus gambar yang gagal diunggah dulu';
+      'Ada gambar yang gagal diunggah. Hapus dulu, ya.';
 
   @override
   String get contributeHistoryRecorded => 'Tercatat di riwayat';
@@ -32846,16 +32866,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeSeeHistory => 'Lihat riwayat';
 
   @override
-  String get contributeSentTitle => 'Usulan terkirim';
+  String get contributeSentTitle => 'Terima kasih, katamu terkirim!';
 
   @override
   String contributeSentPublishedBody(String lemma) {
-    return '\"$lemma\" sudah tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.';
+    return '\"$lemma\" sudah bisa dilihat di kamus. Nanti warga ikut memeriksanya.';
   }
 
   @override
   String get contributeSentPublishedNoLemma =>
-      'Kata sudah tayang dengan label Menunggu pengecekan. Tim kami cek kemudian.';
+      'Katamu sudah bisa dilihat di kamus. Nanti warga ikut memeriksanya.';
 
   @override
   String get contributeAddAnother => 'Tambah lagi';
@@ -32867,15 +32887,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeGoHome => 'Ke beranda';
 
   @override
-  String get contributeChecking => 'Memeriksa ketersediaan kata...';
+  String get contributeChecking => 'Memeriksa...';
 
   @override
   String get contributeDuplicateExists =>
-      'Kata ini sudah ada di kamus. Kamu tetap boleh kirim usulan untuk menambah makna baru.';
+      'Kata ini sudah ada di kamus. Kamu masih bisa menambah makna lain.';
 
   @override
   String get contributeLemmaAvailable =>
-      'Kata belum terdaftar di kamus. Silakan lanjut kirim usulan.';
+      'Kata ini belum ada di kamus. Yuk, tambahkan!';
 
   @override
   String contributeMeaningN(int index) {
@@ -32890,61 +32910,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeRemove => 'Hapus';
 
   @override
-  String get contributeWhatYouKnow => 'Apa yang kamu ketahui? *';
-
-  @override
-  String get contributeWhatYouKnowGuide =>
-      'Centang yang kamu tahu (boleh keduanya).\n\n• Penjelasan arti - uraian makna berbahasa Indonesia.\n• Terjemahan - satu kata/frasa setara.\n\nForm di bawah muncul sesuai centangan.';
-
-  @override
-  String get contributeTranslationSbsLabel => 'Terjemahan Sambas *';
-
-  @override
-  String get contributeTranslationSbsHint =>
-      'Satu kata/frasa Sambas yang setara - bukan uraian panjang.';
-
-  @override
-  String get contributeTranslationIdnGuide =>
-      'Satu kata/frasa Indonesia yang setara dengan kata Sambas.\n\nContoh: “makan”. Beda dari penjelasan arti (“aktivitas memasukkan makanan ke mulut”).';
-
-  @override
-  String get contributeTranslationSbsHintField =>
-      'Terjemahan dalam bahasa Sambas';
-
-  @override
   String get contributeWordClassLoadFailed => 'Gagal muat kelas kata';
 
   @override
-  String get contributeWordClassLabel => 'Kelas kata *';
-
-  @override
-  String get contributeWordClassHint =>
-      'Nomina, verba, adjektiva, dsb. Bisa dibantu isi lewat ikon buku di kolom terjemahan.';
+  String get contributeWordClassLabel => 'Kelas kata';
 
   @override
   String get contributeWordClassPick => 'Pilih kelas kata…';
 
   @override
-  String get contributeDefinitionFieldLabel => 'Penjelasan arti *';
-
-  @override
-  String get contributeDefinitionGuide =>
-      'Uraian makna berbahasa Indonesia - bukan terjemahan satu kata.\n\nContoh: “aktivitas memasukkan makanan ke mulut”.';
-
-  @override
   String get contributeDefinitionHintField => 'Jelaskan arti kata ini';
 
   @override
-  String get contributeDialectLoading => 'Memuat dialek';
-
-  @override
   String get contributeRetry => 'Ulangi';
-
-  @override
-  String get contributeModeSimple => 'Sederhana';
-
-  @override
-  String get contributeModeComplete => 'Lengkap';
 
   @override
   String get contributeBulkSentTitle => 'Usulan terkirim';
@@ -32953,7 +32931,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeBulkPartialTitle => 'Sebagian terkirim';
 
   @override
-  String get contributeBulkSentOne => '1 kata berhasil dikirim.';
+  String get contributeBulkSentOne => '1 kata terkirim. Terima kasih!';
 
   @override
   String contributeBulkSentMany(int sent) {
@@ -32962,7 +32940,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
     );
     final String sentString = sentNumberFormat.format(sent);
 
-    return '$sentString kata berhasil dikirim.';
+    return '$sentString kata terkirim. Terima kasih!';
   }
 
   @override
@@ -32975,7 +32953,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
         intl.NumberFormat.decimalPattern(localeName);
     final String failedString = failedNumberFormat.format(failed);
 
-    return '$sentString terkirim, $failedString gagal. Perbaiki baris yang gagal lalu kirim ulang.';
+    return '$sentString kata terkirim, $failedString gagal. Perbaiki yang gagal, lalu kirim lagi.';
   }
 
   @override
@@ -32995,21 +32973,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get contributeBulkResendPending => 'Kirim ulang yang belum terkirim';
+  String get contributeBulkResendPending => 'Kirim ulang';
 
   @override
   String get contributeBulkSendAll => 'Kirim semua';
 
   @override
-  String get contributeBulkHeader => 'Usulkan banyak';
+  String get contributeBulkHeader => 'Tambah beberapa kata';
 
   @override
   String get contributeBulkSentPending =>
-      'Setiap kosakata yang diajukan akan melalui proses voting warga untuk ditinjau dan divalidasi bersama, demi menjaga kualitas data komunitas.';
+      'Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.';
 
   @override
   String get contributeBulkSentGuest =>
-      'Dikirim sebagai tamu. Kata sudah tayang, menunggu pengecekan warga.';
+      'Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.';
 
   @override
   String contributeBulkMaxRowsHint(int max) {
@@ -33018,7 +32996,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
     );
     final String maxString = maxNumberFormat.format(max);
 
-    return 'Maksimal $maxString kata. Isi kata Sambas dan terjemahan Indonesia.';
+    return 'Kamu bisa mengisi sampai $maxString kata sekaligus.';
   }
 
   @override
@@ -33031,7 +33009,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
     );
     final String maxString = maxNumberFormat.format(max);
 
-    return 'Maksimal $maxString baris per sesi.';
+    return 'Sudah $maxString kata. Kirim dulu, lalu tambah lagi.';
   }
 
   @override
@@ -33088,7 +33066,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString variasi';
+    return '$countString ejaan lain';
   }
 
   @override
@@ -33113,9 +33091,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeRelationsSummaryNotes => 'catatan';
 
   @override
-  String get contributeRelationsEmptySummary => 'Belum ada';
-
-  @override
   String contributeRelationsMaxItems(int max, String label) {
     final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,
@@ -33136,7 +33111,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get contributeRelationsLabelVariants => 'variasi';
+  String get contributeRelationsLabelVariants => 'ejaan lain';
 
   @override
   String get contributeRelationsLabelSynonyms => 'sinonim';
@@ -33146,7 +33121,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get contributeRelationsRelatedMax =>
-      'Sinonim + antonim maksimal 5 total';
+      'Sinonim dan antonim paling banyak 5';
 
   @override
   String contributeRelationsSynAntonymConflict(String item) {
@@ -33154,18 +33129,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get contributeRelationsSheetTitle => 'Kelengkapan opsional';
+  String get contributeRelationsSheetTitle => 'Ejaan lain dan sinonim';
 
   @override
-  String get contributeRelationsSheetIntro =>
-      'Beberapa item: pisahkan dengan koma. Contoh: ketex, kettek, kete\'';
-
-  @override
-  String get contributeRelationsVariantsLabel => 'Variasi penulisan';
+  String get contributeRelationsVariantsLabel => 'Ejaan lain';
 
   @override
   String get contributeRelationsVariantsHint =>
-      'ketex, kettek, kete\' - dipisah koma';
+      'ketex, kettek (pisahkan dengan koma)';
 
   @override
   String get contributeRelationsSynonymsLabel => 'Sinonim';
@@ -33180,19 +33151,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeRelationsNotesLabel => 'Catatan';
 
   @override
-  String get contributeRelationsNotesHint =>
-      'Contoh pemakaian, etimologi, dll.';
-
-  @override
-  String get contributeRelationsSave => 'Simpan';
+  String get contributeRelationsNotesHint => 'Contoh kalimat, asal kata';
 
   @override
   String get contributeImagesGuestHint =>
-      'Masuk untuk lampirkan gambar (opsional).';
+      'Masuk dulu kalau mau menambah gambar sendiri.';
 
   @override
   String get contributeImagesStockHint =>
-      'Pilih foto stock lewat Media Explorer (opsional).';
+      'Cari foto yang cocok di Media Explorer.';
 
   @override
   String contributeImagesAltText(String name, String provider) {
@@ -33203,38 +33170,31 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeDialectSheetTitle => 'Pilih dialek';
 
   @override
-  String get contributeDialectSheetAuto => 'Default otomatis · bisa diganti';
-
-  @override
   String get contributeDialectSheetEmpty => 'Tidak ada dialek';
 
   @override
-  String get contributeDuplicateSheetTitle => 'Kata ini sudah ditemukan';
+  String get contributeDuplicateSheetTitle => 'Makna ini sudah ada';
 
   @override
   String contributeDuplicateSheetBody(String lemma) {
-    return 'Pilih dukunganmu agar tercatat di riwayat perubahan $lemma.';
+    return 'Menurutmu, makna \"$lemma\" ini sudah tepat?';
   }
 
   @override
   String get contributeDuplicateSheetGuestBody =>
-      'Masuk dulu untuk mendukung atau menolak makna yang sudah ada.';
+      'Masuk dulu untuk ikut menilai makna ini.';
 
   @override
-  String get contributeDuplicateSheetLoginCta => 'Masuk untuk mendukung';
+  String get contributeDuplicateSheetLoginCta => 'Masuk';
 
   @override
-  String get contributeDuplicateSheetSupport => 'Dukung makna ini';
+  String get contributeDuplicateSheetSupport => 'Dukung';
 
   @override
-  String get contributeDuplicateSheetOppose => 'Tidak mendukung';
+  String get contributeDuplicateSheetOppose => 'Tolak';
 
   @override
-  String get contributeKbbiSheetTitle => 'Ambil definisi dari KBBI';
-
-  @override
-  String get contributeKbbiSheetIntro =>
-      'Ketik kata Indonesia - hasil muncul otomatis. Pilih satu untuk mengisi form.';
+  String get contributeKbbiSheetTitle => 'Cari di KBBI';
 
   @override
   String get contributeKbbiSheetSearchHint => 'mis. makan, rumah';
@@ -33245,11 +33205,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString definisi - gulir untuk melihat semua';
+    return '$countString hasil';
   }
 
   @override
-  String get contributeKbbiSheetPrompt => 'Ketik kata untuk mencari di KBBI';
+  String get contributeKbbiSheetPrompt =>
+      'Ketik kata Indonesia yang mau dicari';
 
   @override
   String get contributeKbbiSheetEmpty => 'Tidak ditemukan di KBBI';
@@ -33267,45 +33228,15 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get contributeKbbiSheetLoadFailed => 'Gagal mengambil definisi KBBI';
+  String get contributeKbbiSheetLoadFailed =>
+      'KBBI belum bisa dibuka. Coba lagi, ya.';
 
   @override
   String get contributeKbbiSheetSessionExpired =>
-      'Sesi berakhir - masuk lagi untuk memakai KBBI';
-
-  @override
-  String get contributeKnowledgeToggleTranslation => 'Terjemahan';
-
-  @override
-  String get contributeKnowledgeToggleDefinition => 'Penjelasan arti';
-
-  @override
-  String get contributeKnowledgeHintBothMissing =>
-      'Centang Penjelasan arti dan/atau Terjemahan. Form makna muncul setelah itu.';
-
-  @override
-  String get contributeKnowledgeHintBoth =>
-      'Isi terjemahan dan penjelasan arti.';
-
-  @override
-  String get contributeKnowledgeHintDefinition =>
-      'Isi uraian makna. Terjemahan bisa dilengkapi nanti.';
-
-  @override
-  String get contributeKnowledgeHintTranslation =>
-      'Isi terjemahan saja. Penjelasan arti bisa dilengkapi nanti.';
+      'Sesimu berakhir. Masuk lagi untuk memakai KBBI.';
 
   @override
   String get contributeWordClassSheetTitle => 'Pilih kelas kata';
-
-  @override
-  String contributeWordClassSheetCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString pilihan - ketuk untuk memilih';
-  }
 
   @override
   String get contributeWordClassSheetEmpty => 'Tidak ada kelas kata';
@@ -33343,24 +33274,12 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Terima kasih. Kamu tercatat di riwayat perubahan.';
 
   @override
-  String get contributeServerOutdated =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get contributeConnectionFailed =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
-
-  @override
   String get contributeRateLimited =>
       'Terlalu banyak usulan dikirim. Coba lagi dalam beberapa saat.';
 
   @override
   String get contributeValidationFailed =>
       'Periksa kembali isianmu (beberapa kolom perlu diperbaiki).';
-
-  @override
-  String get contributeServerTrouble =>
-      'Server sedang gangguan. Coba lagi dalam beberapa saat.';
 
   @override
   String get contributeGenericFailed =>
@@ -33506,19 +33425,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get discussionSendCta => 'Kirim';
-
-  @override
-  String discussionRetryAfter(String message, String retry) {
-    return '$message Coba lagi dalam $retry detik.';
-  }
-
-  @override
-  String get discussionServerOutdated =>
-      'Server lama merespons. Coba lagi dalam beberapa saat.';
-
-  @override
-  String get discussionConnectionFailed =>
-      'Gagal terhubung ke server. Coba lagi dalam beberapa saat.';
 
   @override
   String get discussionUploadCredsIncomplete =>
@@ -34494,11 +34400,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get contributeFormResetTooltip => 'Kosongkan form';
 
   @override
-  String get contributeFormResetTitle => 'Kosongkan form usulan?';
+  String get contributeFormResetTitle => 'Kosongkan form?';
 
   @override
-  String get contributeFormResetBody =>
-      'Isi yang sudah kamu ketik hilang. Draft halaman lain tidak ikut terhapus.';
+  String get contributeFormResetBody => 'Semua isian di form ini akan hilang.';
 
   @override
   String get contributeFormResetConfirm => 'Kosongkan';
@@ -35206,7 +35111,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get achievementCategoryKohort => 'Kohort';
+  String get achievementCategoryKohort => 'Keanggotaan';
 
   @override
   String get achievementCategoryKontribusi => 'Kontribusi';
@@ -35328,10 +35233,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get pantunRateLimited =>
       'Terlalu banyak permintaan. Coba lagi sebentar.';
-
-  @override
-  String get pantunServerError =>
-      'Server sedang gangguan. Coba lagi sebentar ya.';
 
   @override
   String get reportBugUploadCredsIncomplete =>
@@ -35654,49 +35555,67 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get devToolOtherUi => 'Tool UI lainnya';
 
   @override
-  String get levelingTitlePeninjau => 'Peninjau';
+  String get levelingTitlePeninjau => 'Pemula';
 
   @override
-  String get levelingTitlePencatat => 'Pencatat';
+  String get levelingTitlePencatat => 'Pemula';
 
   @override
-  String get levelingTitlePenyumbang => 'Penyumbang';
+  String get levelingTitlePenyumbang => 'Pemula';
 
   @override
-  String get levelingTitlePengumpul => 'Pengumpul';
+  String get levelingTitlePengumpul => 'Penyumbang';
 
   @override
-  String get levelingTitlePenggiat => 'Penggiat';
+  String get levelingTitlePenggiat => 'Penyumbang';
 
   @override
-  String get levelingTitlePenjagaJejak => 'Penjaga Jejak';
+  String get levelingTitlePenjagaJejak => 'Penyumbang';
 
   @override
-  String get levelingTitlePenghubung => 'Penghubung';
+  String get levelingTitlePenghubung => 'Andalan';
 
   @override
-  String get levelingTitlePewaris => 'Pewaris';
+  String get levelingTitlePewaris => 'Andalan';
 
   @override
-  String get levelingTitlePenjagaWarisan => 'Penjaga Warisan';
+  String get levelingTitlePenjagaWarisan => 'Andalan';
 
   @override
-  String get levelingTitleSesepuh => 'Sesepuh';
+  String get levelingTitleSesepuh => 'Ahli';
 
   @override
-  String get levelingTitleTetua => 'Tetua';
+  String get levelingTitleTetua => 'Ahli';
 
   @override
-  String get levelingTitlePengayom => 'Pengayom';
+  String get levelingTitlePengayom => 'Ahli';
 
   @override
-  String get levelingTitlePelestari => 'Pelestari';
+  String get levelingTitlePelestari => 'Legenda';
 
   @override
-  String get levelingTitleEmpu => 'Empu';
+  String get levelingTitleEmpu => 'Legenda';
 
   @override
   String get levelingTitleLegenda => 'Legenda';
+
+  @override
+  String get levelingGroupDescPemula => 'Baru mulai berkontribusi di SambasKu.';
+
+  @override
+  String get levelingGroupDescPenyumbang => 'Sudah rutin menyumbang karya.';
+
+  @override
+  String get levelingGroupDescAndalan =>
+      'Kontribusinya banyak dan bisa diandalkan.';
+
+  @override
+  String get levelingGroupDescAhli =>
+      'Termasuk kontributor paling berpengalaman.';
+
+  @override
+  String get levelingGroupDescLegenda =>
+      'Berjasa besar melestarikan bahasa dan budaya Sambas.';
 
   @override
   String levelingChipLabel(int level, String title) {
@@ -35746,7 +35665,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get levelingSheetHint =>
-      'Poin dihitung dari karya yang sudah disetujui. Kalau karya dicabut, poin bisa turun.';
+      'Poin bertambah saat karyamu disetujui atau mendapat suara. Kalau karya dihapus, poinnya ikut berkurang.';
 
   @override
   String levelingStreakDays(int days) {
@@ -35770,7 +35689,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get levelingStreakWindowHint =>
-      'Streak dihitung dari aktivitas 90 hari terakhir (WIB), dengan 1 hari grace.';
+      'Streak bertambah setiap hari kamu beraktivitas, misalnya berkomentar, memberi suara, atau memverifikasi. Bolong 1 hari masih aman, tapi kalau 2 hari berturut-turut, streak mulai lagi dari awal. Pergantian hari mengikuti WIB.';
 
   @override
   String get settingsGroupNotifications => 'Notifikasi';
@@ -37043,12 +36962,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get chatReactionFailed => 'Reaksi belum tersimpan, coba lagi';
-
-  @override
-  String get chatConnectionFailed => 'Koneksi terputus. Coba lagi ya.';
-
-  @override
-  String get chatServerTimeout => 'Server lambat merespons. Coba lagi ya.';
 
   @override
   String get settingsGroupExperiments => 'Eksperimen';
@@ -39005,9 +38918,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bekesahResponseIncomplete => 'Respons Bekesah tidak lengkap.';
-
-  @override
-  String get bekesahConnectionFailed => 'Koneksi gagal. Coba lagi ya.';
 
   @override
   String get bekesahRetry => 'Coba lagi';

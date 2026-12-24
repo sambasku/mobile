@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
-import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:forui/forui.dart';
 import 'package:sambasku_letter_pad/sambasku_letter_pad.dart';
@@ -13,7 +13,10 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/network/api_error_text.dart';
 import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/haptics/game_sfx.dart';
+import '../../../../core/widgets/game_header.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/services/analytics_service.dart'
@@ -32,7 +35,10 @@ import '../../domain/tujuman_models.dart';
 import '../../domain/tujuman_share.dart';
 import '../../../dictionary/dictionary_router.dart';
 import '../../tujuman_router.dart';
+import '../tujuman_layout.dart';
+import '../tujuman_motion.dart';
 import '../tujuman_letter_pad_states.dart';
+import '../tujuman_error_messages.dart';
 import '../providers/tujuman_session_provider.dart';
 import '../widgets/tujuman_board.dart';
 import '../widgets/tujuman_clue_card.dart';
@@ -56,20 +62,21 @@ class TujumanPage extends HookConsumerWidget {
     final sharingFeed = useState(false);
 
     useEffect(() {
-      if (!state.shakeInput) return null;
-      shakeToken.value++;
-      // clearShake setelah frame - jangan mutate provider di lifecycle sinkron.
-      Future(() {
-        if (context.mounted) notifier.clearShake();
-      });
-      return null;
-    }, [state.shakeInput]);
+      unawaited(GameSfx.acquire());
+      return GameSfx.release;
+    }, const []);
+
+    // Ubin tebakan terakhir masih terbuka: tahan warna tombol dan hasil akhir
+    // supaya tidak membocorkan jawaban.
+    final revealing = useState(false);
 
     ref.listen(session.select((s) => (s.errorMessage, s.errorCode)), (_, next) {
       final (msg, code) = next;
       if (!context.mounted) return;
       if (msg == null && code == null) return;
-      final text = msg ?? l10n.tujumanLoadFailed;
+      // Gagal membuka puzzle tampil di halaman beserta tombol coba lagi.
+      if (ref.read(session).puzzle == null) return;
+      final text = tujumanErrorMessage(l10n, code: code, message: msg);
       showAppErrorSheet(context, message: text).whenComplete(() {
         if (context.mounted) notifier.clearError();
       });
@@ -77,6 +84,7 @@ class TujumanPage extends HookConsumerWidget {
 
     final puzzle = state.puzzle;
     final finished = puzzle?.play.finished ?? false;
+    final showResult = finished && !revealing.value;
 
     Future<void> openHowTo(String source) {
       unawaited(
@@ -135,7 +143,7 @@ class TujumanPage extends HookConsumerWidget {
 
     Future<void> submit() async {
       final raw = guessController.text;
-      if (state.submitting || state.puzzle?.play.finished == true) return;
+      if (state.submitting || revealing.value || finished) return;
       final result = await notifier.submitGuess(raw);
       if (!context.mounted) return;
       if (result == null) return;
@@ -144,19 +152,43 @@ class TujumanPage extends HookConsumerWidget {
         if (msg != null) {
           showFToast(context: context, title: Text(msg));
         }
-        if (result.reason == 'WRONG_LENGTH') {
-          HapticFeedback.lightImpact();
-        }
+        shakeToken.value++;
+        AppHaptics.medium();
+        unawaited(GameSfx.miss());
         return;
+      }
+      guessController.clear();
+      final letterCount = puzzle?.letterCount ?? 0;
+      if (letterCount > 0 && !MediaQuery.disableAnimationsOf(context)) {
+        revealing.value = true;
+        for (var i = 0; i < letterCount; i++) {
+          await Future<void>.delayed(
+            i == 0 ? kTujumanFlipDuration ~/ 2 : kTujumanFlipStagger,
+          );
+          if (!context.mounted) return;
+          AppHaptics.selection();
+          unawaited(GameSfx.step(i + 1));
+        }
+        await Future<void>.delayed(kTujumanFlipDuration ~/ 2);
+        if (!context.mounted) return;
+        if (result.playStatus != TujumanPlayStatus.won) {
+          revealing.value = false;
+        }
       }
       if (result.notInDict) {
         showFToast(context: context, title: Text(l10n.tujumanToastNotInDict));
       }
-      guessController.clear();
       if (result.playStatus == TujumanPlayStatus.won) {
+        unawaited(GameSfx.win());
         unawaited(AppHaptics.celebrate());
+        if (revealing.value) {
+          await Future<void>.delayed(tujumanBounceDuration(letterCount));
+          if (!context.mounted) return;
+          revealing.value = false;
+        }
       } else if (result.playStatus == TujumanPlayStatus.lost) {
-        AppHaptics.selection();
+        unawaited(GameSfx.lose());
+        AppHaptics.medium();
       } else {
         AppHaptics.medium();
       }
@@ -166,62 +198,80 @@ class TujumanPage extends HookConsumerWidget {
         ? l10n.tujumanTitle
         : l10n.tujumanPracticeTitle;
 
-    final footerWidget = state.loading || puzzle == null
+    void openPracticeDictionary() {
+      unawaited(
+        AnalyticsService.instance.log(
+          AnalyticsEvents.tujumanPracticeDictOpen,
+          params: {'mode': 'practice'},
+        ),
+      );
+      context.push(
+        wordListPath(
+          focus: true,
+          searchIn: 'translation',
+        ),
+      );
+    }
+
+    Widget wrapFooterBottomGap(Widget child) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          child,
+          const SizedBox(height: kTujumanPadBottomGap),
+        ],
+      );
+    }
+
+    final letterPadFooter = puzzle == null
         ? null
-        : finished
-        ? _ResultFooter(
-            l10n: l10n,
-            onLearn: () {
-              final lemma = puzzle.play.solution;
-              if (lemma == null || lemma.isEmpty) return;
-              context.push('/words/${Uri.encodeComponent(lemma)}');
-            },
-            onShare: () => _openShareSheet(context, ref, puzzle, sharingFeed),
-            shareBusy: sharingFeed.value,
-            onPractice: mode == TujumanMode.daily
-                ? () => context.push(TujumanRouter.practice.path)
-                : null,
-            onPlayAgain: mode == TujumanMode.practice ? notifier.reload : null,
-          )
         : SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
-              child: SambaskuLetterPad(
-                enabled: !state.submitting && !finished,
-                draftController: guessController,
-                keyStates: tujumanLetterPadKeyStates(puzzle.play.guesses),
-                onLetter: appendLetter,
-                onBackspace: backspace,
-                onSubmit: state.submitting ? null : submit,
-                helpLabel: l10n.tujumanHowToCta,
-                onHelp: () => unawaited(openHowTo('button')),
-                searchSemanticsLabel: mode == TujumanMode.practice
-                    ? l10n.tujumanPracticeSearchDictionarySemantics
-                    : null,
-                onSearch: mode == TujumanMode.practice
-                    ? () {
-                        unawaited(
-                          AnalyticsService.instance.log(
-                            AnalyticsEvents.tujumanPracticeDictOpen,
-                            params: {'mode': 'practice'},
-                          ),
-                        );
-                        context.push(
-                          wordListPath(
-                            focus: true,
-                            searchIn: 'translation',
-                          ),
-                        );
-                      }
-                    : null,
-                submitLabel: state.submitting
-                    ? l10n.tujumanSubmitting
-                    : l10n.tujumanSubmitCta,
-                backspaceSemanticsLabel: l10n.tujumanPadBackspaceSemantics,
+              padding: const EdgeInsets.fromLTRB(2, 4, 2, 0),
+              child: wrapFooterBottomGap(
+                SambaskuLetterPad(
+                  enabled: !state.submitting && !finished,
+                  draftController: guessController,
+                  keyStates: tujumanLetterPadKeyStates(
+                    revealing.value
+                        ? puzzle.play.guesses
+                              .take(math.max(0, puzzle.play.guesses.length - 1))
+                              .toList()
+                        : puzzle.play.guesses,
+                  ),
+                  onLetter: appendLetter,
+                  onBackspace: backspace,
+                  onSubmit: state.submitting ? null : submit,
+                  submitLabel: state.submitting
+                      ? l10n.tujumanSubmitting
+                      : l10n.tujumanSubmitCta,
+                  backspaceSemanticsLabel: l10n.tujumanPadBackspaceSemantics,
+                ),
               ),
             ),
           );
+
+    final footerWidget = state.loading || puzzle == null
+        ? null
+        : showResult
+        ? wrapFooterBottomGap(
+            _ResultFooter(
+              l10n: l10n,
+              onLearn: () {
+                final lemma = puzzle.play.solution;
+                if (lemma == null || lemma.isEmpty) return;
+                context.push('/words/${Uri.encodeComponent(lemma)}');
+              },
+              onShare: () => _openShareSheet(context, ref, puzzle, sharingFeed),
+              shareBusy: sharingFeed.value,
+              onPractice: mode == TujumanMode.daily
+                  ? () => context.push(TujumanRouter.practice.path)
+                  : null,
+              onPlayAgain: mode == TujumanMode.practice ? notifier.reload : null,
+            ),
+          )
+        : letterPadFooter;
     // Landscape: layar dibagi dua - kiri streak + grid, kanan petunjuk +
     // letter pad (atau aksi hasil), supaya grid tidak tertekan tinggi layar.
     final split = isLandscapeOf(context) && footerWidget != null;
@@ -247,7 +297,18 @@ class TujumanPage extends HookConsumerWidget {
     final content = state.loading
         ? const Center(child: FCircularProgress())
         : puzzle == null
-        ? _EmptyToday(l10n: l10n, onRetry: notifier.reload)
+        ? _EmptyPuzzle(
+            message: state.errorCode != null || state.errorMessage != null
+                ? tujumanErrorMessage(
+                    l10n,
+                    code: state.errorCode,
+                    message: state.errorMessage,
+                  )
+                : mode == TujumanMode.daily
+                ? l10n.tujumanEmptyToday
+                : l10n.tujumanEmptyPractice,
+            onRetry: notifier.reload,
+          )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -273,26 +334,22 @@ class TujumanPage extends HookConsumerWidget {
                       controller: guessController,
                       semanticsLabel: l10n.tujumanGuessHint,
                       finished: finished,
-                      shake: state.shakeInput,
+                      shakeToken: shakeToken.value,
                     ),
                   ),
                 ),
               ),
-              if (state.shakeInput)
-                KeyedSubtree(
-                  key: ValueKey(shakeToken.value),
-                  child: const SizedBox.shrink(),
-                ),
-              if (finished) ...[
+              if (showResult) ...[
                 const Gap(16),
                 _ResultSummary(puzzle: puzzle, l10n: l10n),
+                const Gap(12),
               ],
             ],
           );
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(title),
+        title: GameHeaderTitle(title),
         prefixes: [
           FHeaderAction.back(
             onPress: () =>
@@ -300,6 +357,28 @@ class TujumanPage extends HookConsumerWidget {
           ),
         ],
         suffixes: [
+          if (puzzle != null) const GameSoundAction(game: 'tujuman'),
+          if (puzzle != null && !finished) ...[
+            if (mode == TujumanMode.practice)
+              Semantics(
+                label: l10n.tujumanPracticeSearchDictionarySemantics,
+                button: true,
+                child: FHeaderAction(
+                  icon: Icon(
+                    FLucideIcons.search,
+                    color: context.theme.colors.foreground,
+                  ),
+                  onPress: openPracticeDictionary,
+                ),
+              ),
+            FHeaderAction(
+              icon: Icon(
+                FLucideIcons.circleHelp,
+                color: context.theme.colors.foreground,
+              ),
+              onPress: () => unawaited(openHowTo('header')),
+            ),
+          ],
           if (puzzle != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
@@ -563,15 +642,16 @@ class TujumanPage extends HookConsumerWidget {
       );
     } on TujumanApiException catch (e) {
       if (!context.mounted) return;
-      await showAppErrorSheet(context, message: e.message);
+      await showAppErrorSheet(
+        context,
+        message: tujumanErrorMessage(l10n, code: e.code, message: e.message),
+      );
     } on JinyeImageUploadUnavailable {
       if (!context.mounted) return;
       await showAppErrorSheet(context, message: l10n.jinyeStorageUnavailable);
     } on DioException catch (e) {
       if (!context.mounted) return;
-      final code = e.response?.data is Map
-          ? (e.response!.data as Map)['error_code']
-          : null;
+      final code = e.apiCode;
       await showAppErrorSheet(
         context,
         message: code == 'RATE_LIMITED'
@@ -598,10 +678,10 @@ class TujumanPage extends HookConsumerWidget {
   }
 }
 
-class _EmptyToday extends StatelessWidget {
-  const _EmptyToday({required this.l10n, required this.onRetry});
+class _EmptyPuzzle extends StatelessWidget {
+  const _EmptyPuzzle({required this.message, required this.onRetry});
 
-  final AppLocalizations l10n;
+  final String message;
   final Future<void> Function() onRetry;
 
   @override
@@ -613,12 +693,15 @@ class _EmptyToday extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              l10n.tujumanEmptyToday,
+              message,
               textAlign: TextAlign.center,
               style: context.theme.typography.body.md,
             ),
             const Gap(12),
-            FButton(onPress: onRetry, child: Text(l10n.commonRetry)),
+            FButton(
+              onPress: onRetry,
+              child: Text(AppLocalizations.of(context).commonRetry),
+            ),
           ],
         ),
       ),
@@ -637,12 +720,19 @@ class _ResultSummary extends StatelessWidget {
     final won = puzzle.play.status == TujumanPlayStatus.won;
     final tries = puzzle.play.guesses.length;
     final lemma = puzzle.play.solution;
+    final daily = puzzle.mode == TujumanMode.daily;
+    final winTitle = daily
+        ? l10n.tujumanWinTitle
+        : l10n.tujumanWinTitlePractice;
+    final loseSubtitle = daily
+        ? l10n.tujumanLoseSubtitle
+        : l10n.tujumanLoseSubtitlePractice;
     return FTileGroup(
       children: [
         FTile(
-          title: Text(won ? l10n.tujumanWinTitle : l10n.tujumanLoseTitle),
+          title: Text(won ? winTitle : l10n.tujumanLoseTitle),
           subtitle: Text(
-            won ? l10n.tujumanWinSubtitle(tries) : l10n.tujumanLoseSubtitle,
+            won ? l10n.tujumanWinSubtitle(tries) : loseSubtitle,
           ),
         ),
         if (lemma != null && lemma.isNotEmpty)
@@ -674,7 +764,7 @@ class _ResultFooter extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
         child: Row(
           children: [
             Expanded(

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../../core/models/image_attribution.dart';
+import '../../domain/entities/lemma_search_match_mode.dart';
 import '../../domain/entities/word_detail.dart';
 import '../../domain/entities/word_enrichment_filters.dart';
 import '../../domain/entities/word_summary.dart';
@@ -19,9 +20,10 @@ class DictionaryLocalDatasource {
     required int limit,
     String? cursor,
     String searchIn = 'lemma',
+    LemmaSearchMatchMode qMatch = LemmaSearchMatchMode.contains,
     WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
   }) async {
-    final tokens = sanitizeFtsMatchQuery(query);
+    final tokens = sanitizeFtsMatchQuery(query, qMatch: qMatch);
     if (tokens.isEmpty) {
       return const WordSearchPage(items: [], hasMore: false);
     }

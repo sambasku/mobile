@@ -5,17 +5,18 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/hero_refresh_scroll_view.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show ProfileBarClearanceHeader;
 import '../../../usaha/usaha_router.dart';
 import '../../domain/entities/cuisine.dart';
 import '../../explore_router.dart';
@@ -71,20 +72,15 @@ class _CuisineListPageState extends ConsumerState<CuisineListPage> {
     });
   }
 
-  Future<void> _reload() async {
-    // Fetch dulu, baru invalidate - skipLoadingOnReload menjaga grid
-    // (dan RefreshIndicator) tetap terpasang selama reload.
-    await ref.read(cuisineRefreshProvider.future);
+  Future<bool> _reload() {
     ref.invalidate(cuisineProvider);
-    await ref.read(cuisineProvider.future);
+    return refreshSucceeded(ref.read(cuisineProvider.future));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cuisineAsync = ref.watch(cuisineProvider);
-    final barOffset =
-        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
     return ExcludeSemanticsOnExit(
       child: FScaffold(
@@ -115,106 +111,99 @@ class _CuisineListPageState extends ConsumerState<CuisineListPage> {
             ),
           ],
           compactActions: true,
-          scrollView: RefreshIndicator(
+          scrollView: HeroRefreshScrollView(
             onRefresh: _reload,
-            child: CustomScrollView(
-              controller: _scroll,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: ProfileBarClearanceHeader(height: barOffset),
+            controller: _scroll,
+            slivers: [
+              SliverToBoxAdapter(
+                child: CoverHero(
+                  asset: 'assets/images/cuisine/hero.webp',
+                  title: l10n.cuisineListTitle,
+                  subtitle: l10n.cuisineListSubtitle,
+                  semanticLabel: l10n.cuisineHeroSemantics,
                 ),
-                SliverToBoxAdapter(
-                  child: CoverHero(
-                    asset: 'assets/images/cuisine/hero.webp',
-                    title: l10n.cuisineListTitle,
-                    subtitle: l10n.cuisineListSubtitle,
-                    semanticLabel: l10n.cuisineHeroSemantics,
+              ),
+              // Search pinned: menempel di bawah bar melayang saat scroll.
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SearchHeader(searchField: _buildSearchField(l10n)),
+              ),
+              ...cuisineAsync.when(
+                skipLoadingOnReload: true,
+                // Refresh gagal: daftar lama tetap tampil.
+                skipError: true,
+                loading: () => [
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: _SkeletonGrid(),
+                    ),
                   ),
-                ),
-                // Search pinned: menempel di bawah bar melayang saat scroll.
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _SearchHeader(searchField: _buildSearchField(l10n)),
-                ),
-                ...cuisineAsync.when(
-                  skipLoadingOnReload: true,
-                  loading: () => [
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        child: _SkeletonGrid(),
+                ],
+                error: (_, _) => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: LoadErrorView(
+                      title: l10n.culinaryLoadFailed,
+                      message: l10n.culinaryConnectionFailed,
+                      onRetry: _reload,
+                    ),
+                  ),
+                ],
+                data: (items) {
+                  if (items.isEmpty) {
+                    return [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: AppStateView(
+                          icon: FLucideIcons.utensilsCrossed,
+                          title: l10n.cuisineListEmptyTitle,
+                          message: l10n.cuisineListEmptyBody,
+                        ),
                       ),
-                    ),
-                  ],
-                  error: (_, _) => [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _ErrorBody(onRetry: _reload),
-                    ),
-                  ],
-                  data: (items) {
-                    if (items == null) {
-                      return [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: _ErrorBody(onRetry: _reload),
-                        ),
-                      ];
-                    }
-                    if (items.isEmpty) {
-                      return [
-                        const SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: _EmptyBody(),
-                        ),
-                      ];
-                    }
-                    final q = _query.trim().toLowerCase();
-                    final filtered = q.isEmpty
-                        ? items
-                        : items
-                              .where((k) => k.name.toLowerCase().contains(q))
-                              .toList();
-                    if (filtered.isEmpty) {
-                      return [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Text(
-                                l10n.cuisineListNoMatch,
-                                textAlign: TextAlign.center,
-                                style: context.theme.typography.body.sm
-                                    .copyWith(
-                                      color:
-                                          context.theme.colors.mutedForeground,
-                                    ),
+                    ];
+                  }
+                  final q = _query.trim().toLowerCase();
+                  final filtered = q.isEmpty
+                      ? items
+                      : items
+                            .where((k) => k.name.toLowerCase().contains(q))
+                            .toList();
+                  if (filtered.isEmpty) {
+                    return [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              l10n.cuisineListNoMatch,
+                              textAlign: TextAlign.center,
+                              style: context.theme.typography.body.sm.copyWith(
+                                color: context.theme.colors.mutedForeground,
                               ),
                             ),
                           ),
                         ),
-                      ];
-                    }
-                    return [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        sliver: SliverGrid(
-                          gridDelegate: _cuisineGridDelegate,
-                          delegate: SliverChildBuilderDelegate(
-                            (context, i) =>
-                                _CuisineGridTile(cuisine: filtered[i]),
-                            childCount: filtered.length,
-                          ),
-                        ),
                       ),
                     ];
-                  },
-                ),
-              ],
-            ),
+                  }
+                  return [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      sliver: SliverGrid(
+                        gridDelegate: _cuisineGridDelegate,
+                        delegate: SliverChildBuilderDelegate(
+                          (context, i) =>
+                              _CuisineGridTile(cuisine: filtered[i]),
+                          childCount: filtered.length,
+                        ),
+                      ),
+                    ),
+                  ];
+                },
+              ),
+            ],
           ),
         ),
       ),
@@ -326,33 +315,6 @@ class _CuisineGridTile extends StatelessWidget {
   }
 }
 
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({required this.onRetry});
-
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FAlert(
-              title: Text(l10n.culinaryLoadFailed),
-              subtitle: Text(l10n.culinaryConnectionFailed),
-            ),
-            const Gap(16),
-            FButton(onPress: onRetry, child: Text(l10n.commonRetry)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Skeleton grid kuliner - bentuk mirip konten asli supaya transisi
 /// loading → konten/gagal tidak "loncat".
 class _SkeletonGrid extends StatelessWidget {
@@ -396,45 +358,6 @@ class _SkeletonGrid extends StatelessWidget {
             Bone(width: 72, height: 12),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.utensilsCrossed,
-            size: 48,
-            color: theme.colors.primary,
-          ),
-          const Gap(16),
-          Text(
-            l10n.cuisineListEmptyTitle,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.lg.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const Gap(8),
-          Text(
-            l10n.cuisineListEmptyBody,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-        ],
       ),
     );
   }

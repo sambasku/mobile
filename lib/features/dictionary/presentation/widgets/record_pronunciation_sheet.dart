@@ -13,6 +13,7 @@ import 'package:record/record.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/reference/reference_data.dart';
 import '../../../../shared/utils/microphone_permission.dart';
 import '../../../../shared/utils/permission_helper.dart';
 import '../utils/ensure_microphone_ready.dart';
@@ -184,8 +185,8 @@ class _RecordPronunciationSheetState
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dialects =
-          ref.read(wordDialectsProvider(widget.languageId)).value ??
-          const <DialectOption>[];
+          ref.read(referenceDialectsProvider(widget.languageId)).value ??
+          const <ReferenceItem>[];
       final def = dialects.where((d) => d.isDefault).firstOrNull;
       if (def != null && mounted) {
         setState(() => _dialectId = def.id);
@@ -793,7 +794,7 @@ class _RecordPronunciationSheetState
 
   Widget _dialectChips(
     FThemeData theme,
-    AsyncValue<List<DialectOption>> async,
+    AsyncValue<List<ReferenceItem>> async,
   ) {
     return async.when(
       loading: () => const SizedBox.shrink(),
@@ -845,7 +846,9 @@ class _RecordPronunciationSheetState
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final dialectsAsync = ref.watch(wordDialectsProvider(widget.languageId));
+    final dialectsAsync = ref.watch(
+      referenceDialectsProvider(widget.languageId),
+    );
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final isExample = widget.exampleId != null;
     final l10n = AppLocalizations.of(context);

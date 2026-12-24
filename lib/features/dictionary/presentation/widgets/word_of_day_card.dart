@@ -3,12 +3,12 @@ import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/services/analytics_service.dart';
+import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../dictionary_router.dart';
@@ -225,7 +225,7 @@ class _WordOfDayBody extends ConsumerWidget {
                       child: Text(
                         dateLabel,
                         softWrap: false,
-                        style: GoogleFonts.playfairDisplay(
+                        style: AppFonts.playfairDisplay(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           height: 1.1,

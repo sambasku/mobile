@@ -7,20 +7,29 @@ class WordSummary {
     required this.wordType,
     required this.status,
     required this.isVerified,
+    bool? showsAsVerified,
     this.matchedTranslation,
     this.matchedVariant,
     this.matchType,
     this.sense,
     this.approvedAt,
     this.usageLabels = const [],
-  });
+  }) : showsAsVerified = showsAsVerified ?? isVerified;
 
   final String id;
   final String lemma;
   final String languageCode;
   final String wordType;
   final String status;
+
+  /// Status lemma dari API: true hanya bila SEMUA makna terverifikasi.
   final bool isVerified;
+
+  /// Status untuk ikon daftar, mengikuti makna yang dilihat pembaca di detail.
+  /// Pembaca umum hanya melihat makna terverifikasi, jadi kata bermakna
+  /// campuran tetap centang. Verifikator melihat semua makna, jadi sama
+  /// dengan [isVerified].
+  final bool showsAsVerified;
 
   /// Relasi terjemahan yang cocok (hanya search_in=translation):
   /// tampilkan sebagai "makan → makatn".

@@ -1,7 +1,6 @@
 import '../../../../shared/utils/profile_border_asset.dart';
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart'
     show RefreshIndicator, showModalBottomSheet;
@@ -12,31 +11,25 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
-import '../../../../core/cache/cache_providers.dart';
+import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/models/speaker_status.dart';
-import '../../../../core/network/network_providers.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/report/content_report_sheet.dart';
 import '../../../../shared/report/content_report_api.dart';
 import '../../../../shared/report/user_block_sheet.dart';
-import '../../../../shared/utils/image_sheet_drawer.dart';
-import '../../../../shared/utils/photo_pick_constants.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
+import '../../../../shared/profile/own_avatar_actions.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/widgets/profile_identity_header.dart';
 import '../../../../shared/widgets/small_button.dart';
 import '../../../achievement/presentation/providers/achievement_providers.dart';
-import '../../../achievement/presentation/widgets/border_picker_sheet.dart';
 import '../widgets/profile_cover_glass_band.dart';
-import '../../../activity/presentation/providers/activity_feed_providers.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
-import '../../../profile/data/avatar_upload_service.dart';
-import '../widgets/avatar_visibility_sheet.dart';
-import '../../../profile/presentation/crop_profile_photo.dart';
 import '../../domain/entities/public_profile.dart';
 import '../../domain/failures/user_profile_failure.dart';
 import '../../../jinye/data/jinye_providers.dart';
@@ -172,8 +165,7 @@ class PublicProfilePage extends HookConsumerWidget {
                         FTile(
                           prefix: const Icon(FLucideIcons.flag, size: 18),
                           title: Text(sheetL10n.contentReportAction),
-                          onPress: () =>
-                              Navigator.pop(sheetContext, 'report'),
+                          onPress: () => Navigator.pop(sheetContext, 'report'),
                         ),
                         FTile(
                           prefix: const Icon(FLucideIcons.ban, size: 18),
@@ -262,7 +254,7 @@ class PublicProfilePage extends HookConsumerWidget {
             ? _ErrorState(
                 failure: async.error is UserProfileFailure
                     ? async.error! as UserProfileFailure
-                    : UserProfileFailure(async.error.toString()),
+                    : UserProfileFailure(safeErrorText(async.error!)),
                 onRetry: () {
                   ref.invalidate(publicProfileProvider(handle));
                   invalidateJinyeProfileSurfaces(ref, handle);
@@ -356,54 +348,54 @@ class _ProfileBody extends HookConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                    // Cover inset + identitas compact (tanpa kartu).
-                    ProfileIdentityHeader(
-                      variant: ProfileHeaderVariant.compact,
-                      insetRounded: true,
-                      coverUrl: ref
-                          .watch(profileCoversProvider)
-                          .value
-                          ?.publicUrl,
-                      displayName: profile.displayName,
-                      username: profile.username,
-                      userId: profile.userId,
-                      onlinePresenceRing: true,
-                      avatarUrl: avatarSrc,
-                      borderUrl: borderUrl,
-                      borderAssetKind: borderAssetKind,
-                      bio: profile.bio,
-                      isVerifier: profile.isVerifier,
-                      isSponsor: profile.isSponsor,
-                      sponsorTier: profile.sponsorTier,
-                      displayedRoleBadge: profile.displayedRoleBadge,
-                      speakerStatus: profile.speakerStatus,
-                      coverBottomOverlay: ProfileCoverGlassBand(
-                        profile: profile,
-                        isOwnProfile: isOwnProfile,
-                      ),
-                      identityTrailing: ProfileFollowCounts(
-                        followersCount: profile.followersCount,
-                        followingCount: profile.followingCount,
-                      ),
-                      // Leveling di app bar. CTA ikuti tetap di bawah.
-                      stats: isOwnProfile
-                          ? null
-                          : ProfileFollowSection(
-                              profile: profile,
-                              isOwnProfile: false,
-                              showCounts: false,
-                            ),
-                      joinedLabel: joined,
-                      // Orang lain: tidak perbesar avatar. Sendiri: ganti foto/bingkai.
-                      onAvatarTap: isOwnProfile && !uploadingAvatar.value
-                          ? () => _showAvatarActions(
-                              context,
-                              ref,
-                              uploadingAvatar,
-                            )
-                          : null,
-                      footer: null,
+                  // Cover inset + identitas compact (tanpa kartu).
+                  ProfileIdentityHeader(
+                    variant: ProfileHeaderVariant.compact,
+                    insetRounded: true,
+                    coverUrl: ref.watch(profileCoversProvider).value?.publicUrl,
+                    displayName: profile.displayName,
+                    username: profile.username,
+                    userId: profile.userId,
+                    onlinePresenceRing: true,
+                    avatarUrl: avatarSrc,
+                    borderUrl: borderUrl,
+                    borderAssetKind: borderAssetKind,
+                    bio: profile.bio,
+                    isVerifier: profile.isVerifier,
+                    isSponsor: profile.isSponsor,
+                    sponsorTier: profile.sponsorTier,
+                    displayedRoleBadge: profile.displayedRoleBadge,
+                    speakerStatus: profile.speakerStatus,
+                    coverBottomOverlay: ProfileCoverGlassBand(
+                      profile: profile,
+                      isOwnProfile: isOwnProfile,
                     ),
+                    identityTrailing: ProfileFollowCounts(
+                      followersCount: profile.followersCount,
+                      followingCount: profile.followingCount,
+                    ),
+                    // Leveling di app bar. CTA ikuti tetap di bawah.
+                    stats: isOwnProfile
+                        ? null
+                        : ProfileFollowSection(
+                            profile: profile,
+                            isOwnProfile: false,
+                            showCounts: false,
+                          ),
+                    joinedLabel: joined,
+                    // Sendiri: sheet (lihat/ganti foto, bingkai). Orang lain:
+                    // onAvatarTap null = header preview (#601).
+                    onAvatarTap: isOwnProfile && !uploadingAvatar.value
+                        ? () => showOwnAvatarActions(
+                            context: context,
+                            ref: ref,
+                            uploadingAvatar: uploadingAvatar,
+                            username: profile.username,
+                            avatarUrl: avatarSrc,
+                          )
+                        : null,
+                    footer: null,
+                  ),
                 ],
               ),
             ),
@@ -451,8 +443,8 @@ class _ProfileBody extends HookConsumerWidget {
                           unawaited(
                             AnalyticsService.instance
                                 .logProfileExploreSubtypeTap(
-                              subtype: next.wireType ?? 'all',
-                            ),
+                                  subtype: next.wireType ?? 'all',
+                                ),
                           );
                         },
                       ),
@@ -480,115 +472,6 @@ class _ProfileBody extends HookConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-
-  /// Bottom sheet tap avatar sendiri: ganti foto atau ubah bingkai.
-  Future<void> _showAvatarActions(
-    BuildContext context,
-    WidgetRef ref,
-    ValueNotifier<bool> uploadingAvatar,
-  ) async {
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FTileGroup(
-              children: [
-                FTile(
-                  prefix: const Icon(FLucideIcons.camera),
-                  title: Text(
-                    AppLocalizations.of(sheetContext).profileChangePhoto,
-                  ),
-                  onPress: () => Navigator.of(sheetContext).pop('photo'),
-                ),
-                FTile(
-                  prefix: const Icon(FLucideIcons.frame),
-                  title: Text(
-                    AppLocalizations.of(sheetContext).profileChangeFrame,
-                  ),
-                  onPress: () => Navigator.of(sheetContext).pop('border'),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-    if (!context.mounted) return;
-    if (action == 'photo') {
-      await _pickAndUploadAvatar(context, ref, uploadingAvatar);
-    } else if (action == 'border') {
-      // Tunggu sheet aksi avatar selesai close sebelum buka picker bingkai.
-      await Future<void>.delayed(Duration.zero);
-      if (!context.mounted) return;
-      await showBorderPickerSheet(context);
-    }
-  }
-
-  Future<void> _pickAndUploadAvatar(
-    BuildContext context,
-    WidgetRef ref,
-    ValueNotifier<bool> uploadingAvatar,
-  ) async {
-    showImageSheetDrawer(
-      context,
-      filePicker: false,
-      // Hanya ProfilePhotoCropPage - jangan ImageCropPage dulu (double crop).
-      cropEnabled: false,
-      maxWidth: kAvatarPickMaxWidth,
-      maxHeight: kAvatarPickMaxHeight,
-      imageQuality: kPhotoPickQuality,
-      onPicked: (file) async {
-        // Sheet sumber ditutup dulu supaya activity crop tidak bentrok.
-        await Future<void>.delayed(Duration.zero);
-        if (!context.mounted) return;
-        final File? cropped;
-        try {
-          cropped = await cropProfilePhoto(context, file.path);
-        } catch (_) {
-          if (!context.mounted) return;
-          showFToast(
-            context: context,
-            title: Text(AppLocalizations.of(context).profilePhotoPickerFailed),
-          );
-          return;
-        }
-        if (cropped == null || !context.mounted) return;
-        final visibility = await showAvatarUploadVisibilitySheet(context);
-        if (visibility == null || !context.mounted) return;
-        uploadingAvatar.value = true;
-        try {
-          final result = await AvatarUploadService(ref.read(dioProvider))
-              .upload(cropped, visibility: visibility);
-          if (!context.mounted) return;
-          await result.match(
-            (err) async {
-              showFToast(context: context, title: Text(err));
-            },
-            (url) async {
-              await ref.read(authStatusProvider.notifier).setAvatarUrl(url);
-              ref.invalidate(publicProfileProvider(profile.username));
-              ref.invalidate(publicActivityProvider(profile.username));
-              await ref
-                  .read(responseCacheStoreProvider)
-                  .deleteByPrefix('GET|/api/v1/activity');
-              ref.invalidate(activityFeedProvider);
-              if (!context.mounted) return;
-              showFToast(
-                context: context,
-                title: Text(AppLocalizations.of(context).profilePhotoUpdated),
-              );
-            },
-          );
-        } finally {
-          if (context.mounted) uploadingAvatar.value = false;
-        }
-      },
     );
   }
 }
@@ -672,48 +555,17 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        // Gutter horizontal manual (childPad false di FScaffold).
-        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              failure.isNotFound
-                  ? FLucideIcons.searchX
-                  : FLucideIcons.circleAlert,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              failure.isNotFound
-                  ? AppLocalizations.of(context).profileUserNotFound
-                  : AppLocalizations.of(context).profileLoadFailed,
-              style: theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(6),
-            Text(
-              failure.message,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: onRetry,
-              child: Text(AppLocalizations.of(context).commonRetry),
-            ),
-          ],
-        ),
-      ),
+    final l10n = AppLocalizations.of(context);
+    return AppStateView(
+      icon: failure.isNotFound
+          ? FLucideIcons.searchX
+          : FLucideIcons.circleAlert,
+      title: failure.isNotFound
+          ? l10n.profileUserNotFound
+          : l10n.profileLoadFailed,
+      message: failure.message,
+      actionLabel: l10n.commonRetry,
+      onAction: onRetry,
     );
   }
 }

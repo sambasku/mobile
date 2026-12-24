@@ -6,10 +6,12 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../explore/explore_router.dart';
@@ -43,21 +45,35 @@ class CommunityProposalsPage extends HookConsumerWidget {
         ],
       ),
       child: !authed
-          ? const _LoginGate()
+          ? LoginRequiredView(
+              icon: FLucideIcons.users,
+              title: l10n.communityProposalsLoginGate,
+            )
           : ref
                 .watch(communityMineControllerProvider)
                 .when(
                   loading: () =>
                       const Center(child: FCircularProgress(size: .sm)),
-                  error: (err, _) => _ErrorBody(
-                    message: err is CommunityException
+                  error: (err, _) => LoadErrorView(
+                    title: err is CommunityException
                         ? err.message
                         : l10n.communityProposalsLoadFailed,
+                    scrollable: true,
                     onRetry: () =>
                         ref.invalidate(communityMineControllerProvider),
                   ),
                   data: (items) {
-                    if (items.isEmpty) return const _EmptyBody();
+                    if (items.isEmpty) {
+                      return AppStateView.scrollable(
+                        icon: FLucideIcons.clipboardList,
+                        title: l10n.communityProposalsEmpty,
+                        message: l10n.communityProposalsEmptyHint,
+                        actionLabel: l10n.communityProposalsEmptyCta,
+                        onAction: () => context.push(
+                          ExploreRouter.communityContribute.path,
+                        ),
+                      );
+                    }
                     return RefreshIndicator(
                       onRefresh: () =>
                           ref.refresh(communityMineControllerProvider.future),
@@ -139,8 +155,7 @@ class _ProposalRow extends StatelessWidget {
     final meta = _createdAtLabel(item.createdAt);
     final note = item.status == 'rejected' ? item.reviewNote : null;
 
-    final title =
-        item.name.isEmpty ? l10n.communityProposalsTitle : item.name;
+    final title = item.name.isEmpty ? l10n.communityProposalsTitle : item.name;
     return SimpleListRow(
       leading: SizedBox.square(
         dimension: 40,
@@ -206,127 +221,3 @@ FBadgeVariant _statusVariant(String status) => switch (status) {
   'cancelled' => FBadgeVariant.secondary,
   _ => FBadgeVariant.outline,
 };
-
-class _LoginGate extends StatelessWidget {
-  const _LoginGate();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.users,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              l10n.communityProposalsLoginGate,
-              style: theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push('/login'),
-              child: Text(l10n.commonLoginRequiredShort),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        const Gap(48),
-        Center(
-          child: Icon(
-            FLucideIcons.clipboardList,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-        ),
-        const Gap(10),
-        Text(
-          l10n.communityProposalsEmpty,
-          textAlign: TextAlign.center,
-          style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const Gap(4),
-        Text(
-          l10n.communityProposalsEmptyHint,
-          textAlign: TextAlign.center,
-          style: theme.typography.body.sm.copyWith(
-            color: theme.colors.mutedForeground,
-          ),
-        ),
-        const Gap(16),
-        Center(
-          child: FButton(
-            variant: FButtonVariant.outline,
-            onPress: () => context.push(ExploreRouter.communityContribute.path),
-            child: Text(l10n.communityProposalsEmptyCta),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              FLucideIcons.triangleAlert,
-              size: 40,
-              color: theme.colors.destructive,
-            ),
-            const Gap(10),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.typography.body.md,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: onRetry,
-              child: Text(l10n.commonRetry),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

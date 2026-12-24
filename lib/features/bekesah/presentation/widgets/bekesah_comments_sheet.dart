@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/entity_comments/comments_sheet_scroll.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/public_account_name.dart';
@@ -208,125 +209,131 @@ class _BekesahCommentsSheetState extends ConsumerState<BekesahCommentsSheet> {
     final isAuth = auth?.isAuth ?? false;
     final myId = auth?.userId;
 
-    return Material(
-      color: theme.colors.background,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 4, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.bekesahCommentsEntry(_items.length),
-                    style: theme.typography.body.md.copyWith(
-                      fontWeight: FontWeight.w600,
+    final headerTitle = l10n.bekesahCommentsEntry(_items.length);
+
+    return Column(
+      children: [
+        Expanded(
+          child: CustomScrollView(
+            controller: widget.scrollController,
+            physics: commentsSheetScrollPhysicsFor(widget.scrollController),
+            slivers: [
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: CommentsSheetPinnedHeaderDelegate(
+                  title: headerTitle,
+                  backgroundColor: theme.colors.background,
+                ),
+              ),
+              if (_loading)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: FCircularProgress()),
+                )
+              else if (_loadError != null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: FAlert(
+                      variant: FAlertVariant.destructive,
+                      title: Text(_loadError!),
                     ),
                   ),
-                ),
-                FTappable(
-                  onPress: () => Navigator.of(context).pop(),
-                  child: Semantics(
-                    button: true,
-                    label: l10n.commonClose,
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Icon(FLucideIcons.x, size: 18),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              controller: widget.scrollController,
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-              children: [
-                if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Center(child: FCircularProgress()),
-                  )
-                else if (_loadError != null)
-                  FAlert(variant: .destructive, title: Text(_loadError!))
-                else if (_items.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Text(
-                      l10n.bekesahCommentsEmpty,
-                      textAlign: TextAlign.center,
-                      style: theme.typography.body.sm.copyWith(
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                  )
-                else
-                  for (final comment in _items)
-                    _CommentTile(
-                      comment: comment,
-                      bekesahId: widget.bekesahId,
-                      mine: myId != null && myId == comment.userId,
-                      onDelete: () => _confirmDelete(comment),
-                    ),
-                if (_hasMore)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: FButton(
-                      variant: FButtonVariant.ghost,
-                      onPress: _loadingMore ? null : _loadMore,
-                      prefix: _loadingMore
-                          ? const FCircularProgress(size: .sm)
-                          : null,
+                )
+              else if (_items.isEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                  sliver: SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Text(
-                        _loadingMore
-                            ? l10n.commentLoading
-                            : l10n.commentLoadMore,
+                        l10n.bekesahCommentsEmpty,
+                        textAlign: TextAlign.center,
+                        style: theme.typography.body.sm.copyWith(
+                          color: theme.colors.mutedForeground,
+                        ),
                       ),
                     ),
                   ),
-              ],
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-              child: !isAuth
-                  ? FButton(
-                      onPress: () => context.push('/login'),
-                      child: Text(l10n.commentLoginComposerPrompt),
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        FTextField(
-                          control: FTextFieldControl.managed(controller: _body),
-                          enabled: !_sending,
-                          hint: l10n.bekesahCommentHint,
-                          keyboardType: TextInputType.multiline,
-                          textInputAction: TextInputAction.newline,
-                          minLines: 1,
-                          maxLines: 4,
-                          maxLength: bekesahCommentMax,
-                        ),
-                        const Gap(8),
-                        FButton(
-                          onPress: _sending ? null : _send,
-                          prefix: _sending ? const FCircularProgress() : null,
-                          child: Text(
-                            _sending
-                                ? l10n.bekesahSending
-                                : l10n.bekesahComposeCta,
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        if (index < _items.length) {
+                          final comment = _items[index];
+                          return _CommentTile(
+                            comment: comment,
+                            bekesahId: widget.bekesahId,
+                            mine: myId != null && myId == comment.userId,
+                            onDelete: () => _confirmDelete(comment),
+                          );
+                        }
+                        if (!_hasMore) return null;
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: FButton(
+                            variant: FButtonVariant.ghost,
+                            onPress: _loadingMore ? null : _loadMore,
+                            prefix: _loadingMore
+                                ? const FCircularProgress(size: .sm)
+                                : null,
+                            child: Text(
+                              _loadingMore
+                                  ? l10n.commentLoading
+                                  : l10n.commentLoadMore,
+                            ),
                           ),
-                        ),
-                      ],
+                        );
+                      },
+                      childCount: _items.length + (_hasMore ? 1 : 0),
                     ),
-            ),
+                  ),
+                ),
+            ],
           ),
-        ],
-      ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: !isAuth
+                ? FButton(
+                    onPress: () => context.push('/login'),
+                    child: Text(l10n.commentLoginComposerPrompt),
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FTextField(
+                        control: FTextFieldControl.managed(controller: _body),
+                        enabled: !_sending,
+                        hint: l10n.bekesahCommentHint,
+                        keyboardType: TextInputType.multiline,
+                        textInputAction: TextInputAction.newline,
+                        minLines: 1,
+                        maxLines: 4,
+                        maxLength: bekesahCommentMax,
+                      ),
+                      const Gap(8),
+                      FButton(
+                        onPress: _sending ? null : _send,
+                        prefix: _sending ? const FCircularProgress() : null,
+                        child: Text(
+                          _sending
+                              ? l10n.bekesahSending
+                              : l10n.bekesahComposeCta,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }

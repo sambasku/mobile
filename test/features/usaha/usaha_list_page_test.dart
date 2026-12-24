@@ -40,9 +40,10 @@ class _RefreshBrowse extends UsahaBrowse {
       const UsahaBrowseState(items: [_usaha]);
 
   @override
-  Future<void> reload({bool keepItems = false}) async {
+  Future<bool> reload({bool keepItems = false}) async {
     onReload();
     await gate;
+    return true;
   }
 }
 

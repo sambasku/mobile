@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../activity_router.dart';
 import '../../domain/entities/feed_activity_item.dart';
 import '../providers/announcement_detail_provider.dart';
@@ -209,10 +210,8 @@ class _PinnedAnnouncementsPageState
               ),
             ),
             const Gap(4),
-            // Detail error ringkas, bukan toString() penuh (bisa sangat
-            // panjang di DioException dan overflow layar kecil).
             Text(
-              _errorBrief(error),
+              safeErrorText(error),
               textAlign: TextAlign.center,
               style: theme.typography.body.sm.copyWith(
                 color: theme.colors.mutedForeground,
@@ -232,12 +231,6 @@ class _PinnedAnnouncementsPageState
   Future<void> _refresh(WidgetRef ref) async {
     ref.invalidate(pinnedAnnouncementsProvider);
     await ref.read(pinnedAnnouncementsProvider(const {}).future);
-  }
-
-  /// Error singkat yang aman ditampilkan: tanpa stack Dio panjang.
-  static String _errorBrief(Object error) {
-    final raw = error.toString();
-    return raw.length <= 120 ? raw : '${raw.substring(0, 120)}...';
   }
 }
 

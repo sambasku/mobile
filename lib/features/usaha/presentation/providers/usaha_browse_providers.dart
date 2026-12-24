@@ -161,15 +161,17 @@ class UsahaBrowse extends AsyncNotifier<UsahaBrowseState> {
   /// Tanpa `keepItems` layar pindah ke skeleton; dengan `keepItems` grid tetap
   /// terpasang sehingga `ScrollController` tidak lepas dan `RefreshIndicator`
   /// tidak ter-unmount saat pull-to-refresh.
-  Future<void> reload({bool keepItems = false}) async {
-    if (!ref.mounted) return;
+  /// Hasil `false` = gagal memuat ulang.
+  Future<bool> reload({bool keepItems = false}) async {
+    if (!ref.mounted) return true;
     final previous = state.value;
     if (!keepItems) state = const AsyncLoading();
     final next = await AsyncValue.guard(_fetchState);
-    if (!ref.mounted) return;
+    if (!ref.mounted) return true;
     // Refresh gagal: pertahankan data lama (jangan ganti layar jadi error).
     state = keepItems && next.hasError && previous != null
         ? AsyncData(previous)
         : next;
+    return !next.hasError;
   }
 }

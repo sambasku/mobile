@@ -4,12 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/statistic_ast.dart';
-
-const _kDrawerAnim = Duration(milliseconds: 250);
 
 /// Drawer kanan: filter enum + boolean (checkbox) dari AST.
 Future<void> showStatisticFilterDrawer(
@@ -21,49 +20,16 @@ Future<void> showStatisticFilterDrawer(
   required void Function(Map<String, String> filters) onApply,
 }) {
   final l10n = AppLocalizations.of(context);
-  return showGeneralDialog<void>(
-    context: context,
-    barrierDismissible: true,
+  return showAppSideDrawer<void>(
+    context,
     barrierLabel: l10n.regionStatisticFilterDrawerTitle,
-    transitionDuration: _kDrawerAnim,
-    pageBuilder: (context, animation, secondaryAnimation) {
-      final width = MediaQuery.sizeOf(context).width;
-      final panelWidth = width < 360 ? width * 0.88 : 320.0;
-      return Align(
-        alignment: Alignment.centerRight,
-        child: Material(
-          color: context.theme.colors.background,
-          elevation: 12,
-          child: SafeArea(
-            child: SizedBox(
-              width: panelWidth,
-              height: double.infinity,
-              child: _StatisticFilterDrawerPanel(
-                statisticSlug: statisticSlug,
-                specs: specs,
-                activeFilters: activeFilters,
-                filterOptions: filterOptions,
-                onApply: onApply,
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
-      );
-    },
+    builder: (_) => _StatisticFilterDrawerPanel(
+      statisticSlug: statisticSlug,
+      specs: specs,
+      activeFilters: activeFilters,
+      filterOptions: filterOptions,
+      onApply: onApply,
+    ),
   );
 }
 
@@ -138,53 +104,23 @@ class _StatisticFilterDrawerPanelState extends State<_StatisticFilterDrawerPanel
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-          child: FHeader.nested(
-            title: Text(l10n.regionStatisticFilterDrawerTitle),
-            suffixes: [
-              FHeaderAction(
-                icon: const Icon(FLucideIcons.x, size: 18),
-                onPress: () => Navigator.pop(context),
-              ),
-            ],
-          ),
+    return AppSideDrawerPanel(
+      title: l10n.regionStatisticFilterDrawerTitle,
+      content: [
+        for (var i = 0; i < widget.specs.length; i++) ...[
+          if (i > 0) const Gap(12),
+          _section(widget.specs[i]),
+        ],
+      ],
+      footer: [
+        FButton(
+          variant: FButtonVariant.outline,
+          onPress: _canReset ? _resetDraft : null,
+          child: Text(l10n.dictFilterReset),
         ),
-        const Gap(8),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            children: [
-              for (var i = 0; i < widget.specs.length; i++) ...[
-                if (i > 0) const Gap(12),
-                _section(widget.specs[i]),
-              ],
-            ],
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FButton(
-                  variant: FButtonVariant.outline,
-                  onPress: _canReset ? _resetDraft : null,
-                  child: Text(l10n.dictFilterReset),
-                ),
-                const Gap(8),
-                FButton(
-                  onPress: _dirty ? _commit : null,
-                  child: Text(l10n.dictCategoryDrawerApply),
-                ),
-              ],
-            ),
-          ),
+        FButton(
+          onPress: _dirty ? _commit : null,
+          child: Text(l10n.dictCategoryDrawerApply),
         ),
       ],
     );

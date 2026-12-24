@@ -1,12 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
+import '../../../../core/error/unexpected_error.dart';
 import '../../../activity/domain/entities/feed_activity_item.dart';
 import '../../domain/entities/inbox_notification.dart';
 import '../../domain/entities/inbox_notification_page.dart';
 import '../../domain/failures/notification_failure.dart';
 import '../../domain/repositories/notification_repository.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/network/api_error_text.dart';
 
 InboxNotification parseInboxNotification(Map<String, dynamic> map) {
   final rawImage = map['image_url']?.toString();
@@ -64,8 +66,16 @@ class NotificationRepositoryImpl implements NotificationRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.notificationLoadFailed));
-    } catch (error) {
-      return Either.left(NotificationFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        NotificationFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.notificationLoadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -80,8 +90,16 @@ class NotificationRepositoryImpl implements NotificationRepository {
       return Either.right(count is int ? count : int.tryParse('$count') ?? 0);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.notificationUnreadCountFailed));
-    } catch (error) {
-      return Either.left(NotificationFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        NotificationFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.notificationUnreadCountFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -95,8 +113,16 @@ class NotificationRepositoryImpl implements NotificationRepository {
       return Either.right(data is Map && data['already_read'] == true);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.notificationMarkReadFailed));
-    } catch (error) {
-      return Either.left(NotificationFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        NotificationFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.notificationMarkReadFailed,
+          ),
+        ),
+      );
     }
   }
 
@@ -113,19 +139,19 @@ class NotificationRepositoryImpl implements NotificationRepository {
       );
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.notificationMarkAllReadFailed));
-    } catch (error) {
-      return Either.left(NotificationFailure(error.toString()));
+    } catch (error, stack) {
+      return Either.left(
+        NotificationFailure(
+          unexpectedErrorText(
+            error,
+            stack,
+            fallback: l10n.notificationMarkAllReadFailed,
+          ),
+        ),
+      );
     }
   }
 
-  NotificationFailure _mapDio(DioException error, String fallback) {
-    final data = error.response?.data;
-    if (data is Map) {
-      return NotificationFailure(
-        data['message']?.toString() ?? fallback,
-        errorCode: data['error_code']?.toString(),
-      );
-    }
-    return NotificationFailure(fallback);
-  }
+  NotificationFailure _mapDio(DioException error, String fallback) =>
+      NotificationFailure(error.errorText(fallback), errorCode: error.apiCode);
 }

@@ -67,6 +67,7 @@ abstract class PublicProfileLevelingDto with _$PublicProfileLevelingDto {
     @Default(0) int accuracy,
     @Default(0) int depth,
     @JsonKey(name: 'streak_days') @Default(0) int streakDays,
+    @JsonKey(name: 'streak_active_today') bool? streakActiveToday,
   }) = _PublicProfileLevelingDto;
 
   factory PublicProfileLevelingDto.fromJson(Map<String, dynamic> json) =>

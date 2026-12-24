@@ -4,4 +4,12 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Dev tool Local Notif Test: menampilkan notifikasi terjadwal. Tanpa izin
+         baru, dan sengaja tidak ada di manifest main. -->
+    <application>
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
+    </application>
 </manifest>

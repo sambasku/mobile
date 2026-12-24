@@ -21,6 +21,7 @@ import 'package:sambasku_mobile/features/dictionary/domain/usecases/list_latest_
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_detail.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_of_day.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_summary.dart';
+import 'package:sambasku_mobile/features/dictionary/domain/entities/lemma_search_match_mode.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/entities/word_enrichment_filters.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/failures/dictionary_failure.dart';
 import 'package:sambasku_mobile/features/dictionary/domain/repositories/dictionary_repository.dart';
@@ -105,6 +106,7 @@ class _EmptyLatestRepository implements DictionaryRepository {
     required int limit,
     String? cursor,
     String searchIn = 'lemma',
+    LemmaSearchMatchMode qMatch = LemmaSearchMatchMode.contains,
     bool recordMiss = true,
     WordEnrichmentFilters filters = WordEnrichmentFilters.empty,
     CancelToken? cancelToken,

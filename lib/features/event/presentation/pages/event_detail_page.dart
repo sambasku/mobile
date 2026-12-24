@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../core/models/external_link.dart';
 import '../../../../core/services/analytics_service.dart';
@@ -64,7 +65,12 @@ class EventDetailPage extends ConsumerWidget {
             ),
       child: eventAsync.when(
         loading: () => const Center(child: FCircularProgress(size: .sm)),
-        error: (_, _) => const _ErrorBody(),
+        error: (_, _) => AppStateView(
+          icon: FLucideIcons.circleAlert,
+          title: l10n.eventDetailLoadFailed,
+          actionLabel: l10n.eventDetailSeeList,
+          onAction: () => context.go(EventRouter.list.path),
+        ),
         data: (event) {
           if (event == null) return const _NotFoundBody();
           return _Body(event: event);
@@ -601,45 +607,6 @@ class _NotFoundBody extends StatelessWidget {
             const Gap(10),
             Text(
               l10n.eventDetailNotFound,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.go(EventRouter.list.path),
-              child: Text(l10n.eventDetailSeeList),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.circleAlert,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              l10n.eventDetailLoadFailed,
               style: theme.typography.body.sm.copyWith(
                 color: theme.colors.mutedForeground,
               ),

@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../domain/tutur_adat.entity.dart';
 import '../../tutur_adat_router.dart';
 import '../providers/tutur_adat_contribution_providers.dart';
@@ -73,10 +74,9 @@ class _TuturAdatMyContributionsPageState
       ),
       child: contributionsAsync.when(
         loading: () => const Center(child: FCircularProgress(size: .sm)),
-        error: (_, _) => _ErrorState(
+        error: (_, _) => LoadErrorView(
           title: l10n.tuturAdatLoadFailed,
-          retry: () => ref.invalidate(myTuturAdatContributionsProvider),
-          retryLabel: l10n.tuturAdatRetry,
+          onRetry: () => ref.invalidate(myTuturAdatContributionsProvider),
         ),
         data: (items) {
           if (items.isEmpty) {
@@ -187,28 +187,3 @@ String _statusLabel(AppLocalizations l10n, String status) => switch (status) {
   'needs_revision' => l10n.tuturAdatStatusNeedsRevision,
   _ => l10n.tuturAdatStatusPending,
 };
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({
-    required this.title,
-    required this.retry,
-    required this.retryLabel,
-  });
-  final String title;
-  final VoidCallback retry;
-  final String retryLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title, textAlign: TextAlign.center),
-          const Gap(12),
-          FButton(onPress: retry, child: Text(retryLabel)),
-        ],
-      ),
-    );
-  }
-}

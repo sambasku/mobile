@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/network/api_error_text.dart';
+
 class WordReportFailure implements Exception {
   const WordReportFailure(this.message);
 
@@ -15,8 +17,10 @@ class WordReportRepository {
     required String wordId,
     required String reasonCode,
     String? note,
+
     /// Saat diisi, laporan dikaitkan ke gambar tertentu (reason: violent_image).
     String? imageId,
+
     /// Saat diisi, laporan dikaitkan ke satu makna (#253).
     String? meaningId,
   }) async {
@@ -33,11 +37,9 @@ class WordReportRepository {
         },
       );
     } on DioException catch (error) {
-      final data = error.response?.data;
-      if (data is Map && data['message'] is String && (data['message'] as String).isNotEmpty) {
-        throw WordReportFailure(data['message'] as String);
-      }
-      throw const WordReportFailure('Gagal mengirim laporan. Coba lagi.');
+      throw WordReportFailure(
+        error.errorText('Gagal mengirim laporan. Coba lagi.'),
+      );
     }
   }
 }

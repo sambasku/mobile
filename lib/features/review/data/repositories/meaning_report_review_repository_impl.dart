@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/api_error_text.dart';
+
 class MeaningReportReviewFailure implements Exception {
   const MeaningReportReviewFailure(this.message);
   final String message;
@@ -141,13 +143,6 @@ class MeaningReportReviewRepository {
     }
   }
 
-  String _message(DioException error) {
-    final data = error.response?.data;
-    if (data is Map &&
-        data['message'] is String &&
-        (data['message'] as String).isNotEmpty) {
-      return data['message'] as String;
-    }
-    return 'Gagal memproses laporan makna. Coba lagi.';
-  }
+  String _message(DioException error) =>
+      error.errorText('Gagal memproses laporan makna. Coba lagi.');
 }
