@@ -3,9 +3,11 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
 import '../../../../core/theme/f_colors_x.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/my_submission.dart';
@@ -34,45 +36,17 @@ class MyContributionsPage extends ConsumerWidget {
       ),
       child: auth.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (_, _) => const _GuestState(),
-        data: (status) =>
-            status.isAuth ? const _ContributionsList() : const _GuestState(),
-      ),
-    );
-  }
-}
-
-class _GuestState extends StatelessWidget {
-  const _GuestState();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.filePenLine,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              AppLocalizations.of(context).myContributionsLoginRequired,
-              style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push('/login'),
-              child: Text(AppLocalizations.of(context).commonLoginRequiredShort),
-            ),
-          ],
+        error: (_, _) => LoginRequiredView(
+          icon: FLucideIcons.filePenLine,
+          title: AppLocalizations.of(context).myContributionsLoginRequired,
         ),
+        data: (status) => status.isAuth
+            ? const _ContributionsList()
+            : LoginRequiredView(
+                icon: FLucideIcons.filePenLine,
+                title: AppLocalizations.of(context)
+                    .myContributionsLoginRequired,
+              ),
       ),
     );
   }

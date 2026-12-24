@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/models/external_link.dart';
@@ -73,7 +74,12 @@ class UsahaDetailPage extends ConsumerWidget {
             ),
       child: usahaAsync.when(
         loading: () => const Center(child: FCircularProgress(size: .sm)),
-        error: (_, _) => const _ErrorBody(),
+        error: (_, _) => AppStateView(
+          icon: FLucideIcons.circleAlert,
+          title: l10n.usahaLoadFailed,
+          actionLabel: l10n.usahaSeeList,
+          onAction: () => context.go(UsahaRouter.list.path),
+        ),
         data: (usaha) {
           if (usaha == null) return const _NotFoundBody();
           return _Body(
@@ -884,44 +890,6 @@ class _NotFoundBody extends StatelessWidget {
                 color: theme.colors.mutedForeground,
               ),
               textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.go(UsahaRouter.list.path),
-              child: Text(l10n.usahaSeeList),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.circleAlert,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              l10n.usahaLoadFailed,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
             ),
             const Gap(16),
             FButton(

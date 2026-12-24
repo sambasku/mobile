@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/services/analytics_service.dart';
@@ -257,12 +258,22 @@ class _LayananPageState extends ConsumerState<LayananPage> {
                       return [
                         SliverFillRemaining(
                           hasScrollBody: false,
-                          child: _EmptyBody(
-                            hasFilter:
+                          child: AppStateView(
+                            icon: FLucideIcons.phone,
+                            title:
                                 _regionId != null ||
-                                _category != null ||
-                                _q.trim().isNotEmpty,
-                            onPropose: _propose,
+                                    _category != null ||
+                                    _q.trim().isNotEmpty
+                                ? l10n.layananEmptyFilter
+                                : l10n.layananEmpty,
+                            message:
+                                _regionId != null ||
+                                    _category != null ||
+                                    _q.trim().isNotEmpty
+                                ? l10n.layananEmptyFilterHint
+                                : l10n.layananEmptyHint,
+                            actionLabel: l10n.layananPropose,
+                            onAction: _propose,
                           ),
                         ),
                       ];
@@ -460,54 +471,6 @@ class _CategoryBar extends StatelessWidget {
       child: FBadge(
         variant: active ? FBadgeVariant.primary : FBadgeVariant.secondary,
         child: Text(label),
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.hasFilter, required this.onPropose});
-
-  final bool hasFilter;
-  final VoidCallback onPropose;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.phone,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            hasFilter ? l10n.layananEmptyFilter : l10n.layananEmpty,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            hasFilter ? l10n.layananEmptyFilterHint : l10n.layananEmptyHint,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(16),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: onPropose,
-            child: Text(l10n.layananPropose),
-          ),
-        ],
       ),
     );
   }

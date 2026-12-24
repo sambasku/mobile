@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_markdown/sambasku_markdown.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -81,7 +82,13 @@ class PlaceDetailPage extends ConsumerWidget {
       header: FHeader.nested(
         prefixes: [FHeaderAction.back(onPress: () => _back(context))],
       ),
-      child: placeAsync.isLoading ? const _Skeleton() : const _ErrorBody(),
+      child: placeAsync.isLoading
+          ? const _Skeleton()
+          : AppStateView(
+              icon: FLucideIcons.searchX,
+              title: AppLocalizations.of(context).exploreNotFoundTitle,
+              message: AppLocalizations.of(context).exploreNotFoundBody,
+            ),
     );
   }
 }
@@ -122,26 +129,6 @@ class _Skeleton extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: FAlert(
-          title: Text(AppLocalizations.of(context).exploreNotFoundTitle),
-          subtitle: Text(
-            AppLocalizations.of(context).exploreNotFoundBody,
-            style: context.theme.typography.body.sm,
-          ),
-        ),
       ),
     );
   }

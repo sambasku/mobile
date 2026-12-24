@@ -5,12 +5,14 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../about/about_router.dart';
 import '../../../explore/explore_router.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
     show ProfileBarClearanceHeader;
 import '../../../../shared/widgets/cover_hero.dart';
@@ -175,7 +177,11 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
                 error: (_, _) => [
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: _ErrorBody(onRetry: _reload),
+                    child: LoadErrorView(
+                      title: l10n.communityLoadFailed,
+                      message: l10n.communityLoadFailedBody,
+                      onRetry: _reload,
+                    ),
                   ),
                 ],
                 data: (page) {
@@ -187,7 +193,19 @@ class _CommunityListPageState extends ConsumerState<CommunityListPage> {
                     return [
                       SliverFillRemaining(
                         hasScrollBody: false,
-                        child: _EmptyBody(hasQuery: hasQuery),
+                        child: AppStateView(
+                          icon: FLucideIcons.users,
+                          title: hasQuery
+                              ? l10n.communityOrgEmptyQuery
+                              : l10n.communityOrgEmpty,
+                          message: hasQuery
+                              ? l10n.communityOrgEmptyQueryHint
+                              : l10n.communityOrgEmptyHint,
+                          actionLabel: l10n.communityContributeTitle,
+                          onAction: () => context.push(
+                            ExploreRouter.communityContribute.path,
+                          ),
+                        ),
                       ),
                     ];
                   }
@@ -726,101 +744,5 @@ class _OrgCover extends StatelessWidget {
     // ponytail: proto - mock belum punya logo asli, pakai placeholder_512.
     // Saat data nyata: hapus fallback ini, logoUrl wajib terisi.
     return Image.asset('assets/images/placeholder_512.png', fit: BoxFit.cover);
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.hasQuery});
-
-  final bool hasQuery;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.users,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            hasQuery ? l10n.communityOrgEmptyQuery : l10n.communityOrgEmpty,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            hasQuery
-                ? l10n.communityOrgEmptyQueryHint
-                : l10n.communityOrgEmptyHint,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(16),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: () => context.push(ExploreRouter.communityContribute.path),
-            child: Text(l10n.communityContributeTitle),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({required this.onRetry});
-
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.circleAlert,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            l10n.communityLoadFailed,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            l10n.communityLoadFailedBody,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(16),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: () => onRetry(),
-            child: Text(l10n.commonRetry),
-          ),
-        ],
-      ),
-    );
   }
 }

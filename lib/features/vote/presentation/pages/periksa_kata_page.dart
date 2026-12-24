@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/back_to_top_button.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
@@ -91,7 +92,10 @@ class _PeriksaKataPageState extends ConsumerState<PeriksaKataPage> {
           ..._periksaKataCoverSlivers(context, l10n),
           SliverFillRemaining(
             hasScrollBody: false,
-            child: _LoginGate(l10n: l10n),
+            child: LoginRequiredView(
+              icon: FLucideIcons.clipboardCheck,
+              title: l10n.periksaKataLoginPrompt,
+            ),
           ),
         ],
       );
@@ -146,45 +150,6 @@ class _PeriksaKataPageState extends ConsumerState<PeriksaKataPage> {
                   onRefresh: _refresh,
                 )
               : loginScroll(),
-        ),
-      ),
-    );
-  }
-}
-
-class _LoginGate extends StatelessWidget {
-  const _LoginGate({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.clipboardCheck,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(12),
-            Text(
-              l10n.periksaKataLoginPrompt,
-              textAlign: TextAlign.center,
-              style: theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Gap(16),
-            FButton(
-              onPress: () => context.push('/login'),
-              child: Text(l10n.voteDeckLoginCta),
-            ),
-          ],
         ),
       ),
     );

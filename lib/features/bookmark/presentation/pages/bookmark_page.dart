@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../../core/widgets/pending_review_badge_icon.dart';
 import '../../../../core/widgets/word_approved_badge_icon.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/simple_list.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../dictionary/presentation/dictionary_labels.dart';
@@ -35,47 +36,16 @@ class BookmarkPage extends ConsumerWidget {
       // Auth error → treat as guest (jangan spinner abadi lewat orElse).
       child: auth.when(
         loading: () => const Center(child: FCircularProgress()),
-        error: (_, _) => const _GuestState(),
-        data: (status) =>
-            status.isAuth ? const _BookmarkList() : const _GuestState(),
-      ),
-    );
-  }
-}
-
-class _GuestState extends StatelessWidget {
-  const _GuestState();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              FLucideIcons.bookmark,
-              size: 40,
-              color: theme.colors.mutedForeground,
-            ),
-            const Gap(10),
-            Text(
-              AppLocalizations.of(context).bookmarkLoginRequired,
-              style: theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push('/login'),
-              child: Text(AppLocalizations.of(context).commonLoginRequiredShort),
-            ),
-          ],
+        error: (_, _) => LoginRequiredView(
+          icon: FLucideIcons.bookmark,
+          title: AppLocalizations.of(context).bookmarkLoginRequired,
         ),
+        data: (status) => status.isAuth
+            ? const _BookmarkList()
+            : LoginRequiredView(
+                icon: FLucideIcons.bookmark,
+                title: AppLocalizations.of(context).bookmarkLoginRequired,
+              ),
       ),
     );
   }
@@ -123,8 +93,7 @@ class _BookmarkList extends ConsumerWidget {
               const Gap(16),
               FButton(
                 variant: FButtonVariant.outline,
-                onPress: () =>
-                    ref.invalidate(bookmarkListControllerProvider),
+                onPress: () => ref.invalidate(bookmarkListControllerProvider),
                 child: Text(AppLocalizations.of(context).commonRetry),
               ),
             ],

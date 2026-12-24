@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_state_views.dart';
 import '../../domain/encyclopedia.entity.dart';
 import '../../encyclopedia_router.dart';
 import '../providers/encyclopedia_contribution_providers.dart';
@@ -73,10 +74,9 @@ class _EncyclopediaMyContributionsPageState
       ),
       child: contributionsAsync.when(
         loading: () => const Center(child: FCircularProgress(size: .sm)),
-        error: (_, _) => _ErrorState(
+        error: (_, _) => LoadErrorView(
           title: l10n.encyclopediaLoadFailed,
-          retry: () => ref.invalidate(myEncyclopediaContributionsProvider),
-          retryLabel: l10n.encyclopediaRetry,
+          onRetry: () => ref.invalidate(myEncyclopediaContributionsProvider),
         ),
         data: (items) {
           if (items.isEmpty) {
@@ -188,28 +188,3 @@ String _statusLabel(AppLocalizations l10n, String status) => switch (status) {
   'needs_revision' => l10n.encyclopediaStatusNeedsRevision,
   _ => l10n.encyclopediaStatusPending,
 };
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({
-    required this.title,
-    required this.retry,
-    required this.retryLabel,
-  });
-  final String title;
-  final VoidCallback retry;
-  final String retryLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title, textAlign: TextAlign.center),
-          const Gap(12),
-          FButton(onPress: retry, child: Text(retryLabel)),
-        ],
-      ),
-    );
-  }
-}

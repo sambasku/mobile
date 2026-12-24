@@ -1,14 +1,13 @@
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/lemma_search_match_mode.dart';
 import '../../domain/entities/word_detail.dart';
 import '../../domain/entities/word_enrichment_filters.dart';
 import 'dict_category_picker_sheet.dart';
-
-const _kDrawerAnim = Duration(milliseconds: 250);
 
 /// Drawer kanan: filter kategori (via sheet) + kelengkapan media.
 Future<void> showDictFilterDrawer(
@@ -20,49 +19,16 @@ Future<void> showDictFilterDrawer(
   required ValueChanged<LemmaSearchMatchMode> onQMatchApply,
 }) {
   final l10n = AppLocalizations.of(context);
-  return showGeneralDialog<void>(
-    context: context,
-    barrierDismissible: true,
+  return showAppSideDrawer<void>(
+    context,
     barrierLabel: l10n.dictFilterDrawerTitle,
-    transitionDuration: _kDrawerAnim,
-    pageBuilder: (context, animation, secondaryAnimation) {
-      final width = MediaQuery.sizeOf(context).width;
-      final panelWidth = width < 360 ? width * 0.88 : 320.0;
-      return Align(
-        alignment: Alignment.centerRight,
-        child: Material(
-          color: context.theme.colors.background,
-          elevation: 12,
-          child: SafeArea(
-            child: SizedBox(
-              width: panelWidth,
-              height: double.infinity,
-              child: _DictFilterDrawerPanel(
-                categories: categories,
-                initialFilters: filters,
-                initialQMatch: qMatch,
-                onFiltersApply: onFiltersApply,
-                onQMatchApply: onQMatchApply,
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
-      );
-    },
+    builder: (_) => _DictFilterDrawerPanel(
+      categories: categories,
+      initialFilters: filters,
+      initialQMatch: qMatch,
+      onFiltersApply: onFiltersApply,
+      onQMatchApply: onQMatchApply,
+    ),
   );
 }
 

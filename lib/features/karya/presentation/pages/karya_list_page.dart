@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sambasku_ui/sambasku_ui.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -233,9 +234,16 @@ class _KaryaListPageState extends ConsumerState<KaryaListPage> {
                       return [
                         SliverFillRemaining(
                           hasScrollBody: false,
-                          child: _EmptyBody(
-                            hasFilter: _kind != null || _q.trim().isNotEmpty,
-                            onPropose: _propose,
+                          child: AppStateView(
+                            icon: FLucideIcons.clapperboard,
+                            title: _kind != null || _q.trim().isNotEmpty
+                                ? l10n.karyaEmptyFilter
+                                : l10n.karyaEmpty,
+                            message: _kind != null || _q.trim().isNotEmpty
+                                ? l10n.karyaEmptyFilterHint
+                                : l10n.karyaEmptyHint,
+                            actionLabel: l10n.karyaContribute,
+                            onAction: _propose,
                           ),
                         ),
                       ];
@@ -412,54 +420,6 @@ class _KindBar extends StatelessWidget {
       child: FBadge(
         variant: active ? FBadgeVariant.primary : FBadgeVariant.secondary,
         child: Text(label),
-      ),
-    );
-  }
-}
-
-class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.hasFilter, required this.onPropose});
-
-  final bool hasFilter;
-  final VoidCallback onPropose;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            FLucideIcons.clapperboard,
-            size: 40,
-            color: theme.colors.mutedForeground,
-          ),
-          const Gap(10),
-          Text(
-            hasFilter ? l10n.karyaEmptyFilter : l10n.karyaEmpty,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            hasFilter ? l10n.karyaEmptyFilterHint : l10n.karyaEmptyHint,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(16),
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: onPropose,
-            child: Text(l10n.karyaContribute),
-          ),
-        ],
       ),
     );
   }
