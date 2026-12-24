@@ -5,8 +5,10 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../suggest_edit/presentation/widgets/lemma_picker_field.dart';
+import 'contribute_form_fields.dart';
+import 'contribute_sheet_scaffold.dart';
 
-/// Hasil bottomsheet kelengkapan opsional (variasi / sinonim / antonim / catatan).
+/// Hasil panel ejaan lain, sinonim, antonim, dan catatan.
 class ContributeRelationsDraft {
   const ContributeRelationsDraft({
     this.variantsText = '',
@@ -26,7 +28,7 @@ class ContributeRelationsDraft {
       antonymsText.trim().isEmpty &&
       notesText.trim().isEmpty;
 
-  /// Ringkasan singkat untuk chip di form utama.
+  /// Ringkasan singkat untuk baris di form utama. Kosong bila [isEmpty].
   String summaryLabelOf(AppLocalizations l10n) {
     final parts = <String>[];
     final v = _commaCount(variantsText);
@@ -38,29 +40,23 @@ class ContributeRelationsDraft {
     if (notesText.trim().isNotEmpty) {
       parts.add(l10n.contributeRelationsSummaryNotes);
     }
-    return parts.isEmpty
-        ? l10n.contributeRelationsEmptySummary
-        : parts.join(' · ');
+    return parts.join(' · ');
   }
 
   static int _commaCount(String raw) =>
       raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).length;
 }
 
-/// Bottom sheet isi kelengkapan opsional - form utama tetap slim (required only).
+/// Panel ejaan lain, sinonim, antonim, dan catatan.
 Future<ContributeRelationsDraft?> showContributeRelationsSheet(
   BuildContext context, {
   required ContributeRelationsDraft initial,
   required String lemma,
 }) {
-  return showModalBottomSheet<ContributeRelationsDraft>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (sheetContext) {
-      return _ContributeRelationsSheetBody(initial: initial, lemma: lemma);
-    },
+  return showContributeSheet<ContributeRelationsDraft>(
+    context,
+    builder: (_) =>
+        _ContributeRelationsSheetBody(initial: initial, lemma: lemma),
   );
 }
 
@@ -173,9 +169,9 @@ class _ContributeRelationsSheetBodyState
       errors.add(l10n.contributeRelationsRelatedMax);
     }
     // Cross-duplikat antar sinonim/antonim
-    final syn = _parseCsv(
-      _synonymsCtrl.text,
-    ).map((e) => e.toLowerCase()).toSet();
+    final syn = _parseCsv(_synonymsCtrl.text)
+        .map((e) => e.toLowerCase())
+        .toSet();
     for (final a in _parseCsv(_antonymsCtrl.text)) {
       if (syn.contains(a.toLowerCase())) {
         errors.add(l10n.contributeRelationsSynAntonymConflict(a));
@@ -185,11 +181,6 @@ class _ContributeRelationsSheetBodyState
   }
 
   void _save() {
-    final errors = _allErrors();
-    if (errors.isNotEmpty) {
-      setState(() {});
-      return;
-    }
     Navigator.of(context).pop(
       ContributeRelationsDraft(
         variantsText: _variantsCtrl.text,
@@ -203,125 +194,56 @@ class _ContributeRelationsSheetBodyState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    final media = MediaQuery.of(context);
-    final height = (media.size.height - media.viewInsets.bottom) * 0.85;
     final errors = _allErrors();
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-      child: SizedBox(
-        height: height.clamp(320.0, media.size.height),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
-              child: Row(
-                children: [
-                  Icon(
-                    FLucideIcons.link,
-                    size: 18,
-                    color: theme.colors.primary,
-                  ),
-                  const Gap(8),
-                  Expanded(
-                    child: Text(
-                      l10n.contributeRelationsSheetTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.lg.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Text(
-                l10n.contributeRelationsSheetIntro,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                children: [
-                  FTextField(
-                    control: FTextFieldControl.managed(
-                      controller: _variantsCtrl,
-                    ),
-                    label: Text(l10n.contributeRelationsVariantsLabel),
-                    hint: l10n.contributeRelationsVariantsHint,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const Gap(12),
-                  // #265: sinonim/antonim = pilih lemma existing via bottomsheet.
-                  LemmaPickerField(
-                    controller: _synonymsCtrl,
-                    label: l10n.contributeRelationsSynonymsLabel,
-                    hint: l10n.suggestRelationPickHint,
-                    excludeLemmas: {
-                      if (widget.lemma.trim().isNotEmpty) widget.lemma.trim(),
-                      ..._parseCsv(_antonymsCtrl.text),
-                    },
-                  ),
-                  const Gap(12),
-                  LemmaPickerField(
-                    controller: _antonymsCtrl,
-                    label: l10n.contributeRelationsAntonymsLabel,
-                    hint: l10n.suggestRelationPickHint,
-                    excludeLemmas: {
-                      if (widget.lemma.trim().isNotEmpty) widget.lemma.trim(),
-                      ..._parseCsv(_synonymsCtrl.text),
-                    },
-                  ),
-                  const Gap(12),
-                  FTextField(
-                    control: FTextFieldControl.managed(controller: _notesCtrl),
-                    label: Text(l10n.contributeRelationsNotesLabel),
-                    hint: l10n.contributeRelationsNotesHint,
-                    keyboardType: TextInputType.multiline,
-                    maxLines: 3,
-                    minLines: 1,
-                  ),
-                  if (errors.isNotEmpty) ...[
-                    const Gap(12),
-                    for (final e in errors)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          e,
-                          style: theme.typography.body.sm.copyWith(
-                            color: theme.colors.error,
-                          ),
-                        ),
-                      ),
-                  ],
-                ],
-              ),
-            ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: FButton(
-                  onPress: errors.isEmpty ? _save : null,
-                  child: Text(l10n.contributeRelationsSave),
-                ),
-              ),
-            ),
-          ],
+    return ContributeSheetScaffold(
+      title: l10n.contributeRelationsSheetTitle,
+      error: errors.isEmpty ? null : errors.join('\n'),
+      onSave: errors.isEmpty ? _save : null,
+      children: [
+        ContributeFieldLabel(l10n.contributeRelationsVariantsLabel),
+        Semantics(
+          label: l10n.contributeRelationsVariantsLabel,
+          child: FTextField(
+            control: FTextFieldControl.managed(controller: _variantsCtrl),
+            hint: l10n.contributeRelationsVariantsHint,
+            textInputAction: TextInputAction.next,
+          ),
         ),
-      ),
+        const Gap(12),
+        // #265: sinonim/antonim = pilih lemma existing via bottomsheet.
+        LemmaPickerField(
+          controller: _synonymsCtrl,
+          label: l10n.contributeRelationsSynonymsLabel,
+          hint: l10n.suggestRelationPickHint,
+          excludeLemmas: {
+            if (widget.lemma.trim().isNotEmpty) widget.lemma.trim(),
+            ..._parseCsv(_antonymsCtrl.text),
+          },
+        ),
+        const Gap(12),
+        LemmaPickerField(
+          controller: _antonymsCtrl,
+          label: l10n.contributeRelationsAntonymsLabel,
+          hint: l10n.suggestRelationPickHint,
+          excludeLemmas: {
+            if (widget.lemma.trim().isNotEmpty) widget.lemma.trim(),
+            ..._parseCsv(_synonymsCtrl.text),
+          },
+        ),
+        const Gap(12),
+        ContributeFieldLabel(l10n.contributeRelationsNotesLabel),
+        Semantics(
+          label: l10n.contributeRelationsNotesLabel,
+          child: FTextField(
+            control: FTextFieldControl.managed(controller: _notesCtrl),
+            hint: l10n.contributeRelationsNotesHint,
+            keyboardType: TextInputType.multiline,
+            maxLines: 3,
+            minLines: 1,
+          ),
+        ),
+      ],
     );
   }
 }

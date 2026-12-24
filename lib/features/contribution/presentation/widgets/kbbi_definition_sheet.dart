@@ -250,17 +250,7 @@ class _KbbiDefinitionSheetBodyState extends State<_KbbiDefinitionSheetBody> {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Text(
-                AppLocalizations.of(context).contributeKbbiSheetIntro,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-            ),
+            const Gap(8),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: FTextField(
