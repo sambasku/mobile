@@ -94,6 +94,11 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
     );
   }
 
+  /// API hanya mengirim kata yang punya minimal satu makna terverifikasi ke
+  /// pembaca umum, dan detail menyembunyikan makna yang masih menunggu.
+  bool _showsAsVerified(WordSummaryDto dto) =>
+      dto.isVerified || (!_isVerifier() && dto.status == 'published');
+
   Future<Either<DictionaryFailure, WordSearchPage>> _searchWordsRemote({
     required String query,
     required int limit,
@@ -149,6 +154,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
                   wordType: dto.wordType,
                   status: dto.status,
                   isVerified: dto.isVerified,
+                  showsAsVerified: _showsAsVerified(dto),
                   matchedTranslation: dto.matchedTranslation,
                   sense: dto.sense,
                   usageLabels: List<String>.from(dto.usageLabels),
@@ -268,6 +274,7 @@ class DictionaryRepositoryImpl implements DictionaryRepository {
                   wordType: dto.wordType,
                   status: dto.status,
                   isVerified: dto.isVerified,
+                  showsAsVerified: _showsAsVerified(dto),
                   sense: dto.sense,
                   usageLabels: List<String>.from(dto.usageLabels),
                 ),

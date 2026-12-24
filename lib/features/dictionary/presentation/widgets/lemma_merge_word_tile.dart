@@ -52,7 +52,7 @@ class LemmaMergeWordTile extends ConsumerWidget {
         onChange: (_) => notifier.toggle(item),
       );
     } else {
-      trailing = item.isVerified
+      trailing = item.showsAsVerified
           ? const WordApprovedBadgeIcon()
           : const PendingReviewBadgeIcon();
     }
