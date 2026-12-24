@@ -104,25 +104,25 @@ final class CuisineRepositoryProvider
 
 String _$cuisineRepositoryHash() => r'9b14634a1c9892f6853059b8f2eec1ab011f87b9';
 
-/// Katalog kuliner dari API. Null = offline/error (soft-fail) supaya UI
-/// menampilkan tombol coba lagi, bukan crash.
+/// Katalog kuliner dari API. Gagal = error, supaya daftar lama tetap ada
+/// sebagai nilai sebelumnya saat pull-to-refresh gagal.
 
 @ProviderFor(cuisine)
 final cuisineProvider = CuisineProvider._();
 
-/// Katalog kuliner dari API. Null = offline/error (soft-fail) supaya UI
-/// menampilkan tombol coba lagi, bukan crash.
+/// Katalog kuliner dari API. Gagal = error, supaya daftar lama tetap ada
+/// sebagai nilai sebelumnya saat pull-to-refresh gagal.
 
 final class CuisineProvider
     extends
         $FunctionalProvider<
-          AsyncValue<List<Cuisine>?>,
-          List<Cuisine>?,
-          FutureOr<List<Cuisine>?>
+          AsyncValue<List<Cuisine>>,
+          List<Cuisine>,
+          FutureOr<List<Cuisine>>
         >
-    with $FutureModifier<List<Cuisine>?>, $FutureProvider<List<Cuisine>?> {
-  /// Katalog kuliner dari API. Null = offline/error (soft-fail) supaya UI
-  /// menampilkan tombol coba lagi, bukan crash.
+    with $FutureModifier<List<Cuisine>>, $FutureProvider<List<Cuisine>> {
+  /// Katalog kuliner dari API. Gagal = error, supaya daftar lama tetap ada
+  /// sebagai nilai sebelumnya saat pull-to-refresh gagal.
   CuisineProvider._()
     : super(
         from: null,
@@ -139,61 +139,17 @@ final class CuisineProvider
 
   @$internal
   @override
-  $FutureProviderElement<List<Cuisine>?> $createElement(
+  $FutureProviderElement<List<Cuisine>> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<List<Cuisine>?> create(Ref ref) {
+  FutureOr<List<Cuisine>> create(Ref ref) {
     return cuisine(ref);
   }
 }
 
-String _$cuisineHash() => r'673178f44b72f647de6ce6ef0794b6ce46bd1034';
-
-/// Pull-to-refresh / tombol muat ulang: fetch ulang penuh dari API.
-
-@ProviderFor(cuisineRefresh)
-final cuisineRefreshProvider = CuisineRefreshProvider._();
-
-/// Pull-to-refresh / tombol muat ulang: fetch ulang penuh dari API.
-
-final class CuisineRefreshProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<Cuisine>?>,
-          List<Cuisine>?,
-          FutureOr<List<Cuisine>?>
-        >
-    with $FutureModifier<List<Cuisine>?>, $FutureProvider<List<Cuisine>?> {
-  /// Pull-to-refresh / tombol muat ulang: fetch ulang penuh dari API.
-  CuisineRefreshProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'cuisineRefreshProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$cuisineRefreshHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<List<Cuisine>?> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<List<Cuisine>?> create(Ref ref) {
-    return cuisineRefresh(ref);
-  }
-}
-
-String _$cuisineRefreshHash() => r'411cb4584aac5052ce2035aee830a8efc712a16b';
+String _$cuisineHash() => r'a29fc5d5910fdba31efa0dc1db79d6d4eeaab30d';
 
 /// Detail satu kuliner by slug + daftar tempat penyedia.
 

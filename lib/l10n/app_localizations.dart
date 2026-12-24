@@ -5553,6 +5553,12 @@ abstract class AppLocalizations {
   /// **'Coba lagi'**
   String get commonRetry;
 
+  /// Toast saat tarik-untuk-memuat-ulang gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memperbarui. Coba lagi dalam beberapa saat.'**
+  String get commonRefreshFailed;
+
   /// No description provided for @commonSave.
   ///
   /// In id, this message translates to:

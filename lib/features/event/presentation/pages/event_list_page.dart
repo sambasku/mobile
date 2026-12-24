@@ -15,9 +15,8 @@ import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/exclude_semantics_on_exit.dart';
+import '../../../../shared/widgets/hero_refresh_scroll_view.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
-import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
-    show ProfileBarClearanceHeader;
 import '../../domain/entities/event.dart';
 import '../../domain/event_calendar.dart';
 import '../../event_router.dart';
@@ -159,9 +158,18 @@ class _EventListPageState extends ConsumerState<EventListPage> {
     }
   }
 
-  Future<void> _reload() => ref
-      .read(eventBrowseProvider(_browseQuery).notifier)
-      .reload(keepItems: true);
+  Future<bool> _reload() async {
+    ref.invalidate(eventCalendarMonthProvider);
+    final month = _visibleMonth;
+    final results = await Future.wait([
+      ref
+          .read(eventBrowseProvider(_browseQuery).notifier)
+          .reload(keepItems: true),
+      if (_calendarExpanded && month != null)
+        refreshSucceeded(ref.read(eventCalendarMonthProvider(month).future)),
+    ]);
+    return !results.contains(false);
+  }
 
   Future<void> _openDaySheet(DateTime day) async {
     final month = _visibleMonth;
@@ -184,9 +192,6 @@ class _EventListPageState extends ConsumerState<EventListPage> {
     final dateKeys = calendarAsync?.value?.dateKeys ?? const <String>{};
     final l10n = AppLocalizations.of(context);
     final calendarController = _calendarController;
-
-    final barOffset =
-        MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
 
     return ExcludeSemanticsOnExit(
       child: FScaffold(
@@ -212,174 +217,165 @@ class _EventListPageState extends ConsumerState<EventListPage> {
             ),
           ],
           compactActions: true,
-          scrollView: RefreshIndicator(
+          scrollView: HeroRefreshScrollView(
             onRefresh: _reload,
-            child: CustomScrollView(
-              controller: _scroll,
-              physics: const AlwaysScrollableScrollPhysics(),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                // Clearance pinned: hero overlap ke sini (pola komunitas).
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: ProfileBarClearanceHeader(height: barOffset),
+            controller: _scroll,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverToBoxAdapter(
+                child: CoverHero(
+                  asset: 'assets/images/event/hero.webp',
+                  title: l10n.eventListTitle,
+                  subtitle: l10n.eventListSubtitle,
+                  semanticLabel: l10n.eventHeroSemantics,
                 ),
-                SliverToBoxAdapter(
-                  child: CoverHero(
-                    asset: 'assets/images/event/hero.webp',
-                    title: l10n.eventListTitle,
-                    subtitle: l10n.eventListSubtitle,
-                    semanticLabel: l10n.eventHeroSemantics,
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        FButton(
-                          variant: FButtonVariant.outline,
-                          onPress: _toggleCalendar,
-                          prefix: Icon(
-                            _calendarExpanded
-                                ? FLucideIcons.chevronUp
-                                : FLucideIcons.calendarDays,
-                          ),
-                          child: Text(
-                            _calendarExpanded
-                                ? l10n.eventCalendarHide
-                                : l10n.eventCalendarShow,
-                          ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FButton(
+                        variant: FButtonVariant.outline,
+                        onPress: _toggleCalendar,
+                        prefix: Icon(
+                          _calendarExpanded
+                              ? FLucideIcons.chevronUp
+                              : FLucideIcons.calendarDays,
                         ),
-                        AnimatedSize(
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeInOut,
-                          alignment: Alignment.topCenter,
-                          child: _calendarExpanded && calendarController != null
-                              ? Padding(
-                                  padding: const EdgeInsets.only(top: 8),
-                                  child: _EventMonthCalendar(
-                                    controller: calendarController,
-                                    dateKeys: dateKeys,
-                                    hasEventsLabel:
-                                        l10n.eventCalendarDayHasEventsSemantics,
-                                    onDayPress: _openDaySheet,
-                                  ),
-                                )
-                              : const SizedBox.shrink(),
+                        child: Text(
+                          _calendarExpanded
+                              ? l10n.eventCalendarHide
+                              : l10n.eventCalendarShow,
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                // Search + chip pinned di bawah bar melayang.
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _SearchChipsHeader(
-                    searchField: _buildSearchField(l10n),
-                    chips: categories.isEmpty
-                        ? null
-                        : _CategoryBar(
-                            categories: categories,
-                            selectedId: _categoryId,
-                            onSelect: (id) {
-                              if (id == _categoryId) return;
-                              setState(() => _categoryId = id);
-                              _resetScroll();
-                            },
-                          ),
-                  ),
-                ),
-                ...browseAsync.when(
-                  loading: () => [
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        child: _SkeletonGrid(),
                       ),
-                    ),
-                  ],
-                  error: (_, _) => [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: LoadErrorView(
-                        title: l10n.eventDetailLoadFailed,
-                        message: l10n.eventListLoadFailedSub,
-                        onRetry: _reload,
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeInOut,
+                        alignment: Alignment.topCenter,
+                        child: _calendarExpanded && calendarController != null
+                            ? Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: _EventMonthCalendar(
+                                  controller: calendarController,
+                                  dateKeys: dateKeys,
+                                  hasEventsLabel:
+                                      l10n.eventCalendarDayHasEventsSemantics,
+                                  onDayPress: _openDaySheet,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
                       ),
-                    ),
-                  ],
-                  data: (page) {
-                    if (page.items.isEmpty) {
-                      return [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: AppStateView(
-                            icon: FLucideIcons.calendarDays,
-                            title: _query.trim().isNotEmpty
-                                ? l10n.eventListEmptyQuery
-                                : l10n.eventListEmptyNoQuery,
-                            message: _query.trim().isNotEmpty
-                                ? l10n.eventListEmptyTryOther
-                                : l10n.eventListEmptyProposePrompt,
-                            actionLabel: l10n.eventListProposeAction,
-                            onAction: () =>
-                                context.push(EventRouter.contribute.path),
-                          ),
+                    ],
+                  ),
+                ),
+              ),
+              // Search + chip pinned di bawah bar melayang.
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SearchChipsHeader(
+                  searchField: _buildSearchField(l10n),
+                  chips: categories.isEmpty
+                      ? null
+                      : _CategoryBar(
+                          categories: categories,
+                          selectedId: _categoryId,
+                          onSelect: (id) {
+                            if (id == _categoryId) return;
+                            setState(() => _categoryId = id);
+                            _resetScroll();
+                          },
                         ),
-                      ];
-                    }
-                    final fillToken = Object.hash(
-                      browseQuery,
-                      page.items.length,
-                      page.hasMore,
-                    );
-                    if (page.hasMore && fillToken != _fillToken) {
-                      _fillToken = fillToken;
-                      _scheduleFillCheck();
-                    }
+                ),
+              ),
+              ...browseAsync.when(
+                loading: () => [
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: _SkeletonGrid(),
+                    ),
+                  ),
+                ],
+                error: (_, _) => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: LoadErrorView(
+                      title: l10n.eventDetailLoadFailed,
+                      message: l10n.eventListLoadFailedSub,
+                      onRetry: _reload,
+                    ),
+                  ),
+                ],
+                data: (page) {
+                  if (page.items.isEmpty) {
                     return [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        sliver: SliverGrid(
-                          gridDelegate: _eventGridDelegate,
-                          delegate: SliverChildBuilderDelegate(
-                            (context, i) =>
-                                _EventGridTile(event: page.items[i]),
-                            childCount: page.items.length,
-                          ),
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: AppStateView(
+                          icon: FLucideIcons.calendarDays,
+                          title: _query.trim().isNotEmpty
+                              ? l10n.eventListEmptyQuery
+                              : l10n.eventListEmptyNoQuery,
+                          message: _query.trim().isNotEmpty
+                              ? l10n.eventListEmptyTryOther
+                              : l10n.eventListEmptyProposePrompt,
+                          actionLabel: l10n.eventListProposeAction,
+                          onAction: () =>
+                              context.push(EventRouter.contribute.path),
                         ),
                       ),
-                      if (page.isLoadingMore)
-                        const SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(child: FCircularProgress()),
-                          ),
+                    ];
+                  }
+                  final fillToken = Object.hash(
+                    browseQuery,
+                    page.items.length,
+                    page.hasMore,
+                  );
+                  if (page.hasMore && fillToken != _fillToken) {
+                    _fillToken = fillToken;
+                    _scheduleFillCheck();
+                  }
+                  return [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      sliver: SliverGrid(
+                        gridDelegate: _eventGridDelegate,
+                        delegate: SliverChildBuilderDelegate(
+                          (context, i) => _EventGridTile(event: page.items[i]),
+                          childCount: page.items.length,
                         ),
-                      if (page.loadMoreFailed)
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: Center(
-                              child: FButton(
-                                variant: FButtonVariant.outline,
-                                onPress: () => ref
-                                    .read(
-                                      eventBrowseProvider(browseQuery).notifier,
-                                    )
-                                    .loadMore(),
-                                child: Text(l10n.commonRetry),
-                              ),
+                      ),
+                    ),
+                    if (page.isLoadingMore)
+                      const SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Center(child: FCircularProgress()),
+                        ),
+                      ),
+                    if (page.loadMoreFailed)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Center(
+                            child: FButton(
+                              variant: FButtonVariant.outline,
+                              onPress: () => ref
+                                  .read(
+                                    eventBrowseProvider(browseQuery).notifier,
+                                  )
+                                  .loadMore(),
+                              child: Text(l10n.commonRetry),
                             ),
                           ),
                         ),
-                    ];
-                  },
-                ),
-              ],
-            ),
+                      ),
+                  ];
+                },
+              ),
+            ],
           ),
         ),
       ),

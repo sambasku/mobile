@@ -2386,6 +2386,10 @@
     "description": "Tooltip/semantics tombol scroll ke atas di feed panjang (#201)"
   },
   "commonRetry": "Coba lagi",
+  "commonRefreshFailed": "Gagal memperbarui. Coba lagi dalam beberapa saat.",
+  "@commonRefreshFailed": {
+    "description": "Toast saat tarik-untuk-memuat-ulang gagal"
+  },
   "commonSave": "Simpan",
   "commonReject": "Tolak",
   "commonApprove": "Setujui",

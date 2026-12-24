@@ -86,8 +86,9 @@ class TuturAdatList extends AsyncNotifier<TuturAdatListState> {
     );
   }
 
-  Future<void> reload({bool keepItems = false}) async {
-    if (!ref.mounted) return;
+  /// Hasil `false` = gagal memuat ulang.
+  Future<bool> reload({bool keepItems = false}) async {
+    if (!ref.mounted) return true;
     final previous = state.value;
     if (!keepItems) state = const AsyncLoading();
     final next = await AsyncValue.guard(() async {
@@ -100,10 +101,11 @@ class TuturAdatList extends AsyncNotifier<TuturAdatListState> {
         hasMore: page.data?.hasMore ?? false,
       );
     });
-    if (!ref.mounted) return;
+    if (!ref.mounted) return true;
     state = keepItems && next.hasError && previous != null
         ? AsyncData(previous)
         : next;
+    return !next.hasError;
   }
 
   Future<void> loadMore() async {

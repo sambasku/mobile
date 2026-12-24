@@ -14,25 +14,11 @@ CuisineRemoteDatasource(ref.watch(dioProvider));
 @riverpod
 CuisineRepositoryImpl cuisineRepository(Ref ref) =>
 CuisineRepositoryImpl(ref.watch(cuisineRemoteDatasourceProvider));
-/// Katalog kuliner dari API. Null = offline/error (soft-fail) supaya UI
-/// menampilkan tombol coba lagi, bukan crash.
+/// Katalog kuliner dari API. Gagal = error, supaya daftar lama tetap ada
+/// sebagai nilai sebelumnya saat pull-to-refresh gagal.
 @riverpod
-Future<List<Cuisine>?> cuisine(Ref ref) async {
-try {
-return await ref.watch(cuisineRepositoryProvider).getAll();
-} catch (_) {
-return null;
-}
-}
-/// Pull-to-refresh / tombol muat ulang: fetch ulang penuh dari API.
-@riverpod
-Future<List<Cuisine>?> cuisineRefresh(Ref ref) async {
-try {
-return await ref.watch(cuisineRepositoryProvider).getAll();
-} catch (_) {
-return null;
-}
-}
+Future<List<Cuisine>> cuisine(Ref ref) =>
+    ref.watch(cuisineRepositoryProvider).getAll();
 /// Detail satu kuliner by slug + daftar tempat penyedia.
 @riverpod
 Future<CuisineDtoItem?> cuisineBySlug(Ref ref, String slug) =>
