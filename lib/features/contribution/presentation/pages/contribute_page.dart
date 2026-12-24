@@ -514,12 +514,21 @@ class _ContributePageState extends ConsumerState<ContributePage>
       ContributeInfoRow(
         title: l10n.contributeMeaningLabel,
         hint: l10n.contributeMeaningRowHint,
-        summary: _join([
-          ?wordClass,
-          if (first.hasDefinition) first.definition.trim(),
-          if (_meanings.length > 1)
-            l10n.contributeMeaningCount(_meanings.length),
-        ]),
+        // Beberapa makna: sebut semuanya, karena form utama hanya memuat
+        // terjemahan makna pertama.
+        summary: _meanings.length > 1
+            ? _join([
+                l10n.contributeMeaningCount(_meanings.length),
+                [
+                  for (final m in _meanings)
+                    if (!m.isEmpty)
+                      (m.hasTranslation ? m.translation : m.definition).trim(),
+                ].join(', '),
+              ])
+            : _join([
+                ?wordClass,
+                if (first.hasDefinition) first.definition.trim(),
+              ]),
         error: _join(meaningErrors),
         onTap: _openMeaningsSheet,
       ),

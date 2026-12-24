@@ -2747,22 +2747,22 @@ class AppLocalizationsId extends AppLocalizations {
       'Cari kata di kamus atau tulis yang baru';
 
   @override
-  String get lemmaSearchSheetTitle => 'Pilih lemma';
+  String get lemmaSearchSheetTitle => 'Pilih kata';
 
   @override
   String get lemmaSearchSheetIntro =>
       'Ketik minimal 2 huruf, lalu pilih dari daftar.';
 
   @override
-  String get lemmaSearchSheetHint => 'Cari lemma…';
+  String get lemmaSearchSheetHint => 'Cari kata…';
 
   @override
   String get lemmaSearchSheetPrompt =>
-      'Mulai ketik untuk mencari lemma di kamus';
+      'Mulai ketik untuk mencari kata di kamus';
 
   @override
   String get lemmaSearchSheetEmpty =>
-      'Tidak ada lemma yang cocok. Coba ejaan lain, atau pakai lemma baru di bawah.';
+      'Kata ini belum ada di kamus. Coba ejaan lain, atau pakai sebagai kata baru.';
 
   @override
   String lemmaSearchSheetCount(int count) {
@@ -2771,7 +2771,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String lemmaSearchSheetUseNew(String lemma) {
-    return 'Pakai \"$lemma\" sebagai lemma baru';
+    return 'Pakai \"$lemma\" sebagai kata baru';
   }
 
   @override
@@ -22336,22 +22336,22 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Cari kata di kamus atau tulis yang baru';
 
   @override
-  String get lemmaSearchSheetTitle => 'Pilih lemma';
+  String get lemmaSearchSheetTitle => 'Pilih kata';
 
   @override
   String get lemmaSearchSheetIntro =>
       'Ketik minimal 2 huruf, lalu pilih dari daftar.';
 
   @override
-  String get lemmaSearchSheetHint => 'Cari lemma…';
+  String get lemmaSearchSheetHint => 'Cari kata…';
 
   @override
   String get lemmaSearchSheetPrompt =>
-      'Mulai ketik untuk mencari lemma di kamus';
+      'Mulai ketik untuk mencari kata di kamus';
 
   @override
   String get lemmaSearchSheetEmpty =>
-      'Tidak ada lemma yang cocok. Coba ejaan lain, atau pakai lemma baru di bawah.';
+      'Kata ini belum ada di kamus. Coba ejaan lain, atau pakai sebagai kata baru.';
 
   @override
   String lemmaSearchSheetCount(int count) {
@@ -22360,7 +22360,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String lemmaSearchSheetUseNew(String lemma) {
-    return 'Pakai \"$lemma\" sebagai lemma baru';
+    return 'Pakai \"$lemma\" sebagai kata baru';
   }
 
   @override
