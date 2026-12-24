@@ -11725,6 +11725,12 @@ abstract class AppLocalizations {
   /// **'Foto profil diperbarui'**
   String get profilePhotoUpdated;
 
+  /// Aksi sheet avatar sendiri: buka preview foto profil
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat foto'**
+  String get profileViewPhoto;
+
   /// Aksi mengganti foto profil
   ///
   /// In id, this message translates to:

@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
+import 'package:sambasku_mobile/core/widgets/image_preview.dart';
 import 'package:sambasku_mobile/shared/widgets/profile_identity_header.dart';
 import 'package:sambasku_mobile/shared/widgets/profile_stat_inline.dart';
 import 'package:sambasku_mobile/shared/widgets/user_avatar.dart';
@@ -13,13 +15,15 @@ const _stats = ProfileStatRow(words: 3, corrections: 2);
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
-    FTheme(
-      data: foruiPalettes['zinc']!.light.touch,
-      child: MaterialApp(
-        localizationsDelegates: appLocalizationDelegates,
-        supportedLocales: appTestSupportedLocales,
-        locale: appTestLocale,
-        home: FScaffold(child: SingleChildScrollView(child: child)),
+    ProviderScope(
+      child: FTheme(
+        data: foruiPalettes['zinc']!.light.touch,
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationDelegates,
+          supportedLocales: appTestSupportedLocales,
+          locale: appTestLocale,
+          home: FScaffold(child: SingleChildScrollView(child: child)),
+        ),
       ),
     ),
   );
@@ -53,16 +57,11 @@ void main() {
 
     final avatar = find.byType(UserAvatar);
     expect(avatar, findsOneWidget);
-    expect(
-      tester.getSize(avatar).width,
-      ProfileIdentityHeader.avatarSizeHero,
-    );
+    expect(tester.getSize(avatar).width, ProfileIdentityHeader.avatarSizeHero);
 
     // Tinggi art = cover (rasio asset) + separuh frame avatar.
     // Foto di tengah frame (bukan nempel bawah) supaya selaras saat ada border.
-    final headerTop = tester
-        .getTopLeft(find.byType(ProfileIdentityHeader))
-        .dy;
+    final headerTop = tester.getTopLeft(find.byType(ProfileIdentityHeader)).dy;
     final coverH = ProfileIdentityHeader.coverHeightOf(
       ProfileHeaderVariant.hero,
       surfaceWidth,
@@ -234,4 +233,153 @@ void main() {
       expect(avatarCenter.dx, closeTo(headerBox.center.dx, 0.5));
     },
   );
+
+  testWidgets('#601 tap cover default buka preview', (tester) async {
+    await _pump(
+      tester,
+      const ProfileIdentityHeader(
+        variant: ProfileHeaderVariant.compact,
+        displayName: 'Budi',
+      ),
+    );
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            w.image is AssetImage &&
+            (w.image as AssetImage).assetName ==
+                ProfileIdentityHeader.defaultCoverAsset(
+                  ProfileHeaderVariant.compact,
+                ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(ImagePreview), findsOneWidget);
+  });
+
+  testWidgets('#601 tap avatar berfoto tanpa onAvatarTap buka preview', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const ProfileIdentityHeader(
+        variant: ProfileHeaderVariant.compact,
+        displayName: 'Budi',
+        avatarUrl: 'https://example.com/avatar.jpg',
+      ),
+    );
+
+    await tester.tap(find.byType(UserAvatar));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(ImagePreview), findsOneWidget);
+  });
+
+  testWidgets('#601 onAvatarTap caller menang, bukan preview otomatis', (
+    tester,
+  ) async {
+    var taps = 0;
+    await _pump(
+      tester,
+      ProfileIdentityHeader(
+        variant: ProfileHeaderVariant.compact,
+        displayName: 'Budi',
+        avatarUrl: 'https://example.com/avatar.jpg',
+        onAvatarTap: () => taps++,
+      ),
+    );
+
+    await tester.tap(find.byType(UserAvatar));
+    await tester.pump();
+    expect(taps, 1);
+    expect(find.byType(ImagePreview), findsNothing);
+  });
+
+  testWidgets('#601 avatar tanpa foto tidak buka preview', (tester) async {
+    await _pump(
+      tester,
+      const ProfileIdentityHeader(
+        variant: ProfileHeaderVariant.compact,
+        displayName: 'Budi',
+      ),
+    );
+
+    await tester.tap(find.byType(UserAvatar));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(ImagePreview), findsNothing);
+  });
+
+  testWidgets('#601 tap overlay cover tidak buka preview', (tester) async {
+    var overlayTaps = 0;
+    await _pump(
+      tester,
+      ProfileIdentityHeader(
+        variant: ProfileHeaderVariant.compact,
+        insetRounded: true,
+        displayName: 'Budi',
+        coverTopOverlay: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => overlayTaps++,
+          child: const SizedBox(
+            height: 36,
+            width: double.infinity,
+            child: Text('overlay-cover'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('overlay-cover'));
+    await tester.pump();
+    expect(overlayTaps, 1);
+    expect(find.byType(ImagePreview), findsNothing);
+  });
+
+  testWidgets('#601 tap avatar aset lokal buka preview', (tester) async {
+    await _pump(
+      tester,
+      const ProfileIdentityHeader(
+        variant: ProfileHeaderVariant.compact,
+        displayName: 'Komunitas',
+        avatarAsset: 'assets/images/place/hero.webp',
+      ),
+    );
+
+    await tester.tap(find.byType(UserAvatar));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(ImagePreview), findsOneWidget);
+  });
+
+  testWidgets('#601 onCoverTap caller menang, bukan preview otomatis', (
+    tester,
+  ) async {
+    var taps = 0;
+    await _pump(
+      tester,
+      ProfileIdentityHeader(
+        variant: ProfileHeaderVariant.compact,
+        displayName: 'Budi',
+        onCoverTap: () => taps++,
+      ),
+    );
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            w.image is AssetImage &&
+            (w.image as AssetImage).assetName ==
+                ProfileIdentityHeader.defaultCoverAsset(
+                  ProfileHeaderVariant.compact,
+                ),
+      ),
+    );
+    await tester.pump();
+    expect(taps, 1);
+    expect(find.byType(ImagePreview), findsNothing);
+  });
 }

@@ -6667,6 +6667,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get profilePhotoUpdated => 'Foto profil diperbarui';
 
   @override
+  String get profileViewPhoto => 'Lihat foto';
+
+  @override
   String get profileChangePhoto => 'Ganti foto profil';
 
   @override
@@ -26170,6 +26173,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get profilePhotoUpdated => 'Foto profil diperbarui';
+
+  @override
+  String get profileViewPhoto => 'Lihat foto';
 
   @override
   String get profileChangePhoto => 'Ganti foto profil';

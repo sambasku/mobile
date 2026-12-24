@@ -33,6 +33,7 @@ import '../../../../core/widgets/brand_logo.dart';
 import '../../../../core/widgets/notification_header_action.dart';
 import '../../../../core/widgets/shell_orientation.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/profile/own_avatar_actions.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../../shared/utils/profile_border_asset.dart';
@@ -483,13 +484,14 @@ FTile _navTile(
 const Widget _chevron = Icon(FLucideIcons.chevronRight, size: 16);
 
 /// Header identitas tab Profil: avatar besar + cover + stat ringkas.
-class _IdentitySection extends ConsumerWidget {
+class _IdentitySection extends HookConsumerWidget {
   const _IdentitySection({required this.status});
 
   final AuthStatusState status;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final uploadingAvatar = useState(false);
     final l10n = AppLocalizations.of(context);
     final isAuth = status.isAuth;
     final username = status.username?.trim();
@@ -552,7 +554,15 @@ class _IdentitySection extends ConsumerWidget {
           isSponsor: profile?.isSponsor ?? false,
           sponsorTier: profile?.sponsorTier,
           displayedRoleBadge: profile?.displayedRoleBadge,
-          onAvatarTap: isAuth ? openPublicProfile : null,
+          onAvatarTap: isAuth && !uploadingAvatar.value
+              ? () => showOwnAvatarActions(
+                  context: context,
+                  ref: ref,
+                  uploadingAvatar: uploadingAvatar,
+                  username: username ?? '',
+                  avatarUrl: status.avatarUrl,
+                )
+              : null,
           onNameTap: isAuth ? openPublicProfile : null,
         ),
       ],

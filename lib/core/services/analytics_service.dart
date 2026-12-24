@@ -344,6 +344,15 @@ abstract final class AnalyticsEvents {
 
   static const userProfileOpen = 'user_profile_open';
 
+  /// #601: preview foto profil (avatar).
+  static const profilePhotoPreview = 'profile_photo_preview';
+
+  /// #601: preview cover profil / identitas.
+  static const profileCoverPreview = 'profile_cover_preview';
+
+  /// #601: preview CoverHero daftar.
+  static const coverHeroPreview = 'cover_hero_preview';
+
   /// #562: chip filter aktivitas profil publik (`filter`: all|bekesah|kamus|explore).
   static const profileActivityFilterTap = 'profile_activity_filter_tap';
 
@@ -1342,6 +1351,14 @@ class AnalyticsService {
 
   Future<void> logUserProfileOpen({required String username}) =>
       log(AnalyticsEvents.userProfileOpen, params: {'username': username});
+
+  Future<void> logProfilePhotoPreview() =>
+      log(AnalyticsEvents.profilePhotoPreview);
+
+  Future<void> logProfileCoverPreview() =>
+      log(AnalyticsEvents.profileCoverPreview);
+
+  Future<void> logCoverHeroPreview() => log(AnalyticsEvents.coverHeroPreview);
 
   Future<void> logProfileActivityFilterTap({required String filter}) => log(
     AnalyticsEvents.profileActivityFilterTap,

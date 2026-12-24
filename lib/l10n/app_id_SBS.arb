@@ -3049,6 +3049,7 @@
   "profilePhotoDeleteFailed": "Gagal menghapus foto profil",
   "profilePhotoPickerFailed": "Gagal membuka pemotong foto",
   "profilePhotoUpdated": "Foto profil diperbarui",
+  "profileViewPhoto": "Lihat foto",
   "profileChangePhoto": "Ganti foto profil",
   "profileChangeFrame": "Ubah bingkai profil",
   "profileAllowNotifGranted": "Notifikasi diizinkan",

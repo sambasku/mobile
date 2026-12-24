@@ -1,9 +1,12 @@
+import 'dart:async' show unawaited;
 import 'dart:ui' show ImageFilter;
 
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/services/analytics_service.dart';
+import '../../core/widgets/image_preview.dart';
 import 'profile_identity_header.dart';
 
 /// Cover hero inset rounded (iOS-style): gambar dalam kartu + kartu kaca di
@@ -70,50 +73,60 @@ class CoverHero extends StatelessWidget {
           horizontalInset,
           0,
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(radius),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(
-                asset,
-                fit: BoxFit.cover,
-                semanticLabel: semanticLabel,
-              ),
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: 12,
-                child: CoverGlassBand(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.typography.body.sm.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: titleColor,
-                          height: 1.2,
-                        ),
-                      ),
-                      const Gap(1),
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.typography.body.xs2.copyWith(
-                          color: subtitleColor,
-                          height: 1.3,
-                        ),
-                      ),
-                    ],
+        child: GestureDetector(
+          onTap: () {
+            unawaited(AnalyticsService.instance.logCoverHeroPreview());
+            unawaited(showImagePreview(context, urls: [asset]));
+          },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Semantics(
+                  button: true,
+                  label: semanticLabel,
+                  child: Image.asset(
+                    asset,
+                    fit: BoxFit.cover,
+                    semanticLabel: semanticLabel,
                   ),
                 ),
-              ),
-            ],
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 12,
+                  child: CoverGlassBand(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.sm.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: titleColor,
+                            height: 1.2,
+                          ),
+                        ),
+                        const Gap(1),
+                        Text(
+                          subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.typography.body.xs2.copyWith(
+                            color: subtitleColor,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -125,11 +138,7 @@ class CoverHero extends StatelessWidget {
 ///
 /// Alpha sedang + blur kuat; light 0.60 supaya teks kecil tetap terbaca (#490).
 class CoverGlassBand extends StatelessWidget {
-  const CoverGlassBand({
-    super.key,
-    required this.child,
-    this.dense = false,
-  });
+  const CoverGlassBand({super.key, required this.child, this.dense = false});
 
   static const double radius = 14;
 
@@ -177,10 +186,7 @@ class CoverGlassBand extends StatelessWidget {
                 width: stripW,
                 child: ColoredBox(color: theme.colors.primary),
               ),
-              Padding(
-                padding: contentPad,
-                child: child,
-              ),
+              Padding(padding: contentPad, child: child),
             ],
           ),
         ),

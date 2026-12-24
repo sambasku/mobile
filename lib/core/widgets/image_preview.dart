@@ -19,6 +19,18 @@ import '../utils/format_number.dart';
 import '../utils/display_image_url.dart';
 import 'pull_down_dismissible.dart';
 
+/// Path aset Flutter (`assets/...`), bukan URL jaringan.
+bool isLocalAssetImagePath(String path) => path.trim().startsWith('assets/');
+
+/// URL jaringan atau aset lokal yang bisa dibuka di [showImagePreview].
+String? previewableMediaSrc({String? url, String? asset}) {
+  final network = url?.trim();
+  if (network != null && network.isNotEmpty) return network;
+  final local = asset?.trim();
+  if (local != null && local.isNotEmpty) return local;
+  return null;
+}
+
 /// Buka preview fullscreen dengan pinch-zoom.
 ///
 /// [urls] boleh satu atau banyak; [initialIndex] memilih halaman awal.
@@ -174,7 +186,11 @@ class _ImagePreviewState extends ConsumerState<ImagePreview> {
                   child: IconButton(
                     tooltip: AppLocalizations.of(context).commonClose,
                     onPressed: _close,
-                    icon: const Icon(Icons.close, color: Colors.white, size: 20),
+                    icon: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ),
                 ),
               ),
@@ -261,8 +277,9 @@ class _ZoomableNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final asset = isLocalAssetImagePath(url);
     return ZoomableNetworkImage(
-      imageUrl: displayImageUrl(url, width: 1200) ?? url,
+      imageUrl: asset ? url : (displayImageUrl(url, width: 1200) ?? url),
       fallbackUrl: url,
       onZoomActiveChanged: onZoomActiveChanged,
       onInteractionStart: onInteractionStart,
@@ -392,13 +409,20 @@ class _ZoomableNetworkImageState extends State<ZoomableNetworkImage> {
       onInteractionUpdate: _handleInteractionUpdate,
       onInteractionEnd: _handleInteractionEnd,
       child: SizedBox.expand(
-        child: CachedNetworkImageWithFallback(
-          imageUrl: widget.imageUrl,
-          fallbackUrl: widget.fallbackUrl ?? widget.imageUrl,
-          fit: widget.fit,
-          showLoadingSpinner: widget.showLoadingSpinner,
-          fallback: widget.fallback ?? const ImagePlaceholder256(),
-        ),
+        child: isLocalAssetImagePath(widget.imageUrl)
+            ? Image.asset(
+                widget.imageUrl,
+                fit: widget.fit,
+                errorBuilder: (_, _, _) =>
+                    widget.fallback ?? const ImagePlaceholder256(),
+              )
+            : CachedNetworkImageWithFallback(
+                imageUrl: widget.imageUrl,
+                fallbackUrl: widget.fallbackUrl ?? widget.imageUrl,
+                fit: widget.fit,
+                showLoadingSpinner: widget.showLoadingSpinner,
+                fallback: widget.fallback ?? const ImagePlaceholder256(),
+              ),
       ),
     );
   }
@@ -462,7 +486,8 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
       await _promptLogin();
       return;
     }
-    final current = ref.read(photoLoveCacheProvider)[widget.photoKey] ??
+    final current =
+        ref.read(photoLoveCacheProvider)[widget.photoKey] ??
         const PhotoLoveState(count: 0, lovedByMe: false);
     // Samakan reaksi: getar hanya saat love, diam saat unreact.
     if (!current.lovedByMe) AppHaptics.light();
@@ -476,10 +501,7 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
     cache.setLocal(widget.photoKey, optimistic);
     setState(() => _busy = true);
     try {
-      await cache.toggle(
-        widget.photoKey,
-        currentlyLoved: current.lovedByMe,
-      );
+      await cache.toggle(widget.photoKey, currentlyLoved: current.lovedByMe);
     } catch (_) {
       cache.setLocal(widget.photoKey, current);
       if (mounted) {
@@ -495,7 +517,8 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final state = ref.watch(photoLoveCacheProvider)[widget.photoKey] ??
+    final state =
+        ref.watch(photoLoveCacheProvider)[widget.photoKey] ??
         const PhotoLoveState(count: 0, lovedByMe: false);
     final loved = state.lovedByMe;
     return Semantics(
@@ -559,7 +582,8 @@ class _PhotoCommentButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final key = EntityCommentListKey(EntityCommentTarget.photo, photoKey);
-    final count = ref
+    final count =
+        ref
             .watch(entityCommentListControllerProvider(key))
             .value
             ?.totalLoadedCount ??

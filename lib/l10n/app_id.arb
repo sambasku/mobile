@@ -5207,6 +5207,10 @@
   "@profilePhotoUpdated": {
     "description": "Toast setelah foto profil berhasil diganti"
   },
+  "profileViewPhoto": "Lihat foto",
+  "@profileViewPhoto": {
+    "description": "Aksi sheet avatar sendiri: buka preview foto profil"
+  },
   "profileChangePhoto": "Ganti foto profil",
   "@profileChangePhoto": {
     "description": "Aksi mengganti foto profil"
