@@ -22632,6 +22632,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get commonRetry => 'Coba lagi';
 
   @override
+  String get commonRefreshFailed =>
+      'Gagal memperbarui. Coba lagi dalam beberapa saat.';
+
+  @override
   String get commonSave => 'Simpan';
 
   @override
