@@ -15,6 +15,7 @@ import '../../../search_miss/presentation/widgets/search_miss_skeleton_list.dart
 import '../../domain/entities/review_search_miss.dart';
 import '../../domain/failures/review_failure.dart';
 import '../providers/review_search_miss_providers.dart';
+import '../utils/leave_review.dart';
 import '../../../../shared/utils/message_dialog.dart';
 
 /// Panel pencarian kosong verifikator (#88): semua miss yang belum
@@ -52,6 +53,15 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
 
   bool get _deckDone => _deck != null && _pos >= _deck!.length;
 
+  void _onBack() {
+    // Masih di sesi swipe → kembali ke daftar dulu.
+    if (_session) {
+      setState(() => _session = false);
+      return;
+    }
+    context.pop();
+  }
+
   Future<void> _refresh() async {
     setState(() {
       _deck = null;
@@ -66,100 +76,109 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
     final theme = context.theme;
     final missesAsync = ref.watch(reviewSearchMissProvider);
 
-    return missesAsync.when(
-      loading: () => _scaffold(
-        SearchMissSkeletonList(
-          itemCount: 8,
-          padding: const EdgeInsets.only(bottom: 32),
-        ),
-      ),
-      error: (error, _) => _scaffold(
-        ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 32),
-          children: [
-            FAlert(
-              variant: FAlertVariant.destructive,
-              title: Text(
-                AppLocalizations.of(context).reviewSearchMissLoadFailed,
-              ),
-              icon: Icon(FLucideIcons.circleAlert),
+    final canPop = !_session && reviewCanPop(context);
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: reviewIosEdgeBackIfNeeded(
+        canPop: canPop,
+        onBack: _onBack,
+        child: missesAsync.when(
+          loading: () => _scaffold(
+            SearchMissSkeletonList(
+              itemCount: 8,
+              padding: const EdgeInsets.only(bottom: 32),
             ),
-            const Gap(12),
-            Center(
-              child: FButton(
-                variant: FButtonVariant.outline,
-                onPress: () => ref.invalidate(reviewSearchMissProvider),
-                child: Text(AppLocalizations.of(context).commonRetry),
-              ),
-            ),
-          ],
-        ),
-      ),
-      data: (items) {
-        _deck ??= List.of(items);
-
-        if (items.isEmpty) {
-          return _scaffold(
-            _emptyText(AppLocalizations.of(context).reviewSearchMissEmpty),
-          );
-        }
-
-        // Sesi selesai / belum masuk sesi → daftar.
-        if (!_session || _deckDone) {
-          return _scaffold(_list(_deckDone));
-        }
-
-        final item = _deck![_pos];
-        return _scaffold(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                AppLocalizations.of(context).reviewSearchMissSwipeHint,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
+          ),
+          error: (error, _) => _scaffold(
+            ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 32),
+              children: [
+                FAlert(
+                  variant: FAlertVariant.destructive,
+                  title: Text(
+                    AppLocalizations.of(context).reviewSearchMissLoadFailed,
+                  ),
+                  icon: Icon(FLucideIcons.circleAlert),
                 ),
-              ),
-              const Gap(12),
-              Expanded(
-                // Jarak minimum card ↔ action bar (#97: tanpa padding ini
-                // card menempel footer + bottomNav, terasa padat).
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Center(
-                    child: SwipeDecisionCard(
-                      itemKey: item.id,
-                      enabled: true,
-                      onSwiped: (direction) => _onSwiped(item, direction),
-                      // Samakan pendahulu (verifikasi/vote): overlay ikon,
-                      // bukan teks label - ikon sudah dipass di bawah.
-                      overlayStyle: SwipeDecisionOverlayStyle.icon,
-                      positiveLabel: AppLocalizations.of(
-                        context,
-                      ).reviewSearchMissPublish,
-                      negativeLabel: AppLocalizations.of(
-                        context,
-                      ).reviewSearchMissDismiss,
-                      skipLabel: AppLocalizations.of(context).commonSkip,
-                      positiveIcon: FLucideIcons.eye,
-                      negativeIcon: FLucideIcons.x,
-                      skipIcon: FLucideIcons.skipForward,
-                      positiveColor: theme.colors.success,
-                      negativeColor: theme.colors.destructive,
-                      child: _MissCardBody(
-                        item: item,
-                        onTap: () => _openContribute(item),
+                const Gap(12),
+                Center(
+                  child: FButton(
+                    variant: FButtonVariant.outline,
+                    onPress: () => ref.invalidate(reviewSearchMissProvider),
+                    child: Text(AppLocalizations.of(context).commonRetry),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          data: (items) {
+            _deck ??= List.of(items);
+
+            if (items.isEmpty) {
+              return _scaffold(
+                _emptyText(AppLocalizations.of(context).reviewSearchMissEmpty),
+              );
+            }
+
+            // Sesi selesai / belum masuk sesi → daftar.
+            if (!_session || _deckDone) {
+              return _scaffold(_list(_deckDone));
+            }
+
+            final item = _deck![_pos];
+            return _scaffold(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    AppLocalizations.of(context).reviewSearchMissSwipeHint,
+                    style: theme.typography.body.sm.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                  const Gap(12),
+                  Expanded(
+                    // Jarak minimum card ↔ action bar (#97: tanpa padding ini
+                    // card menempel footer + bottomNav, terasa padat).
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Center(
+                        child: SwipeDecisionCard(
+                          itemKey: item.id,
+                          enabled: true,
+                          onSwiped: (direction) => _onSwiped(item, direction),
+                          // Samakan pendahulu (verifikasi/vote): overlay ikon,
+                          // bukan teks label - ikon sudah dipass di bawah.
+                          overlayStyle: SwipeDecisionOverlayStyle.icon,
+                          positiveLabel: AppLocalizations.of(context)
+                              .reviewSearchMissPublish,
+                          negativeLabel: AppLocalizations.of(context)
+                              .reviewSearchMissDismiss,
+                          skipLabel: AppLocalizations.of(context).commonSkip,
+                          positiveIcon: FLucideIcons.eye,
+                          negativeIcon: FLucideIcons.x,
+                          skipIcon: FLucideIcons.skipForward,
+                          positiveColor: theme.colors.success,
+                          negativeColor: theme.colors.destructive,
+                          child: _MissCardBody(
+                            item: item,
+                            onTap: () => _openContribute(item),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-          footer: _actionBar(item),
-        );
-      },
+              footer: _actionBar(item),
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -189,9 +208,8 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
             // Tanpa prefix icon: icon+spacing+label melebihi lebar layar
             // 320px (overflow 6px).
             child: Text(
-              AppLocalizations.of(
-                context,
-              ).reviewQueueStartCount(formatRibuan(items.length)),
+              AppLocalizations.of(context)
+                  .reviewQueueStartCount(formatRibuan(items.length)),
             ),
           ),
           const Gap(12),
@@ -222,18 +240,7 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
     footer: footer,
     header: FHeader.nested(
       title: Text(AppLocalizations.of(context).reviewSearchMissTitle),
-      prefixes: [
-        FHeaderAction.back(
-          onPress: () {
-            // Masih di sesi swipe → kembali ke daftar dulu.
-            if (_session) {
-              setState(() => _session = false);
-            } else {
-              context.pop();
-            }
-          },
-        ),
-      ],
+      prefixes: [FHeaderAction.back(onPress: _onBack)],
     ),
     child: child,
   );
@@ -277,7 +284,8 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
                 variant: FButtonVariant.outline,
                 size: FButtonSizeVariant.sm,
                 semanticsLabel: AppLocalizations.of(context).commonSkip,
-                onPress: () => _decideFromButton(item, SwipeDecisionDirection.skip),
+                onPress: () =>
+                    _decideFromButton(item, SwipeDecisionDirection.skip),
                 child: const Icon(FLucideIcons.skipForward),
               ),
             ),
@@ -286,10 +294,10 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
               child: FButton.icon(
                 variant: FButtonVariant.outline,
                 size: FButtonSizeVariant.sm,
-                semanticsLabel: AppLocalizations.of(
-                  context,
-                ).reviewSearchMissDismiss,
-                onPress: () => _decideFromButton(item, SwipeDecisionDirection.negative),
+                semanticsLabel: AppLocalizations.of(context)
+                    .reviewSearchMissDismiss,
+                onPress: () =>
+                    _decideFromButton(item, SwipeDecisionDirection.negative),
                 child: Icon(FLucideIcons.x, color: theme.colors.destructive),
               ),
             ),
@@ -298,9 +306,8 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
               child: FButton.icon(
                 variant: FButtonVariant.outline,
                 size: FButtonSizeVariant.sm,
-                semanticsLabel: AppLocalizations.of(
-                  context,
-                ).reviewSearchMissCorrect,
+                semanticsLabel: AppLocalizations.of(context)
+                    .reviewSearchMissCorrect,
                 onPress: () => _openEditTerm(item),
                 child: const Icon(FLucideIcons.pencil),
               ),
@@ -310,13 +317,15 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
               child: FButton.icon(
                 variant: FButtonVariant.outline,
                 size: FButtonSizeVariant.sm,
-                semanticsLabel: AppLocalizations.of(
-                  context,
-                ).reviewSearchMissPublish,
+                semanticsLabel: AppLocalizations.of(context)
+                    .reviewSearchMissPublish,
                 // Sudah tayang → tombol nonaktif (swipe kanan = lewati, #137).
                 onPress: item.isVisible
                     ? null
-                    : () => _decideFromButton(item, SwipeDecisionDirection.positive),
+                    : () => _decideFromButton(
+                        item,
+                        SwipeDecisionDirection.positive,
+                      ),
                 child: Icon(FLucideIcons.eye, color: theme.colors.success),
               ),
             ),
@@ -359,9 +368,8 @@ class _ReviewSearchMissPageState extends ConsumerState<ReviewSearchMissPage> {
         if (!mounted) return;
         if (direction == SwipeDecisionDirection.positive) {
           _toast(
-            AppLocalizations.of(
-              context,
-            ).reviewSearchMissPublishedToast(item.term),
+            AppLocalizations.of(context)
+                .reviewSearchMissPublishedToast(item.term),
           );
         }
       });
@@ -559,9 +567,8 @@ class _MissCardBody extends StatelessWidget {
                 _MetaChip(icon: FLucideIcons.languages, label: direction),
                 _MetaChip(
                   icon: FLucideIcons.search,
-                  label: AppLocalizations.of(
-                    context,
-                  ).reviewSearchMissHitsText(hits),
+                  label: AppLocalizations.of(context)
+                      .reviewSearchMissHitsText(hits),
                 ),
                 _MetaChip(
                   icon: item.isVisible ? FLucideIcons.eye : FLucideIcons.eyeOff,

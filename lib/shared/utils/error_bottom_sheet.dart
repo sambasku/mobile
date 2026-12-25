@@ -3,6 +3,8 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import '../../l10n/app_localizations.dart';
 
+import '../widgets/interaction_motion.dart';
+
 /// Bottom sheet error form-level (submit gagal) atau error muat data.
 ///
 /// Jangan pakai untuk `RATE_LIMITED` (toast) atau validasi per-field (inline).
@@ -31,6 +33,7 @@ Future<void> showAppErrorSheet(
   late final Future<void> future;
   future = showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: AppMotion.sheet(context),
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,

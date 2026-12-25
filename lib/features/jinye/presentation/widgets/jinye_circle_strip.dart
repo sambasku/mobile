@@ -259,9 +259,8 @@ class _CircleTile extends ConsumerWidget {
     }
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+      child: FTappable(
+        onPress: onTap,
         child: SizedBox(
           width: _kSlotWidth - 8,
           child: Column(

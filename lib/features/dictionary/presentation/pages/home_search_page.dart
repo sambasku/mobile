@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../shared/widgets/interaction_motion.dart';
 import '../../../../core/cache/cache_key.dart';
 import '../../../../core/cache/cache_providers.dart';
 import '../../../../core/services/analytics_service.dart';
@@ -79,10 +80,11 @@ class HomeSearchPage extends HookConsumerWidget {
     // Animation, bukan double: halaman tidak rebuild tiap frame scroll.
     // Align.heightFactor hanya mengubah ukuran slot; constraint anak tetap
     // longgar, jadi FTileGroup tidak di-layout ulang tiap frame.
+    final reduced = MediaQuery.disableAnimationsOf(context);
     final collapse = useScrollCollapse(
       scroll,
       distance: _headerCollapseDistance,
-      duration: _headerAnimDuration,
+      duration: reduced ? Duration.zero : _headerAnimDuration,
     );
 
     final lastDayId = useRef<String?>(null);
@@ -157,16 +159,19 @@ class HomeSearchPage extends HookConsumerWidget {
             animation: collapse,
             builder: (context, child) {
               final t = collapse.value;
-              return Align(
-                key: _headerCollapseKey,
-                alignment: Alignment.topCenter,
-                heightFactor: 1 - t,
-                child: ClipRect(
-                  child: IgnorePointer(
-                    ignoring: t > 0.5,
-                    child: Opacity(
-                      opacity: (1 - t * 1.4).clamp(0.0, 1.0),
-                      child: child,
+              return ClipRect(
+                child: Align(
+                  key: _headerCollapseKey,
+                  alignment: Alignment.topCenter,
+                  heightFactor: 1 - t,
+                  child: Transform.translate(
+                    offset: Offset(0, reduced ? 0 : -12 * t),
+                    child: IgnorePointer(
+                      ignoring: t > 0.5,
+                      child: Opacity(
+                        opacity: reduced ? 1 : (1 - t * 1.4).clamp(0.0, 1.0),
+                        child: child,
+                      ),
                     ),
                   ),
                 ),
@@ -577,17 +582,10 @@ class _HomeFeedChips extends StatelessWidget {
         itemBuilder: (context, i) {
           final chip = chips[i];
           final isSelected = chip == selected;
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onChanged == null ? null : () => onChanged!(chip),
-            child: FBadge(
-              variant: isSelected
-                  ? FBadgeVariant.primary
-                  : FBadgeVariant.secondary,
-              child: Text(
-                homeFeedChipLabel(AppLocalizations.of(context), chip),
-              ),
-            ),
+          return MotionFilterChip(
+            selected: isSelected,
+            onPress: onChanged == null ? null : () => onChanged!(chip),
+            label: homeFeedChipLabel(AppLocalizations.of(context), chip),
           );
         },
       ),
@@ -604,9 +602,8 @@ class _HomeTrendingHashtagTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
+    return FTappable(
+      onPress: () {
         unawaited(
           AnalyticsService.instance.logHashtagTrendingTap(tag: item.tag),
         );

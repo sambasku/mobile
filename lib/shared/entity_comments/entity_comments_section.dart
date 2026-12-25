@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../widgets/interaction_motion.dart';
 import '../../core/layout/shell_bottom_nav_inset.dart';
 import '../../core/services/analytics_service.dart';
 import '../../core/utils/display_image_url.dart';
@@ -133,6 +134,7 @@ Future<void> showCommentsSheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: AppMotion.sheet(context),
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,

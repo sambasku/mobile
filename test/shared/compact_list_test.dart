@@ -50,5 +50,7 @@ void main() {
 
     await tester.tap(find.text('Pengguna'));
     expect(taps, 1);
+    await tester.pumpAndSettle();
+    expect(taps, 1);
   });
 }

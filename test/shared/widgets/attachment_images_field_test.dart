@@ -62,6 +62,49 @@ void main() {
     expect(find.text('Tambah'), findsOneWidget);
   });
 
+  testWidgets('centang hanya muncul sesaat setelah lampiran selesai diunggah', (
+    tester,
+  ) async {
+    Future<void> show(bool uploading) => tester.pumpWidget(
+      _wrap(
+        AttachmentImagesField(
+          images: [
+            AttachmentImageSlot(
+              id: 'slot-1',
+              localPath: photo.path,
+              uploading: uploading,
+              uploaded: uploading
+                  ? null
+                  : const AttachmentUploadedImage(
+                      url: 'https://example.com/a.jpg',
+                      providerFileId: 'a',
+                    ),
+            ),
+          ],
+          onChanged: (_) {},
+          upload: _unusedUpload,
+        ),
+      ),
+    );
+    final check = find.byIcon(FLucideIcons.circleCheck);
+    double opacity() => tester
+        .widget<FadeTransition>(
+          find.ancestor(of: check, matching: find.byType(FadeTransition)).first,
+        )
+        .opacity
+        .value;
+    await show(true);
+    expect(check, findsNothing);
+    await show(false);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(opacity(), 1);
+    await tester.pump(const Duration(milliseconds: 650));
+    expect(opacity(), 0);
+    await show(false);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(opacity(), 0);
+  });
+
   testWidgets('hapus saat upload tidak menghidupkan slot lagi', (tester) async {
     final gate =
         Completer<Either<AttachmentUploadFailure, AttachmentUploadedImage>>();

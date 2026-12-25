@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shared/widgets/interaction_motion.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -138,7 +139,10 @@ class BekesahReactionsBar extends HookConsumerWidget {
           semanticLabel: l10n.bekesahReactionLove,
           onReactionSelected: (emoji) => unawaited(onEmoji(emoji)),
           child: _LoveButton(
-            selected: resolved.myKind == loveKind,
+            key: ValueKey((bekesahId, commentId)),
+            selected: remote.value == null && optimistic.value == null
+                ? null
+                : resolved.myKind == loveKind,
             semanticsLabel: l10n.bekesahReactionLove,
             loveCount: loveCount,
             onTap: () => unawaited(onEmoji(loveEmoji)),
@@ -205,13 +209,14 @@ class BekesahReactionsBar extends HookConsumerWidget {
 
 class _LoveButton extends StatelessWidget {
   const _LoveButton({
+    super.key,
     required this.selected,
     required this.semanticsLabel,
     required this.loveCount,
     required this.onTap,
   });
 
-  final bool selected;
+  final bool? selected;
   final String semanticsLabel;
   final int loveCount;
   final VoidCallback onTap;
@@ -229,18 +234,23 @@ class _LoveButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              jinyeLoveIcon(context, selected: selected, size: 18),
-              if (loveCount > 0) ...[
-                const Gap(4),
-                Text(
-                  '$loveCount',
-                  style: theme.typography.body.xs.copyWith(
-                    color: selected
-                        ? theme.colors.primary
-                        : theme.colors.mutedForeground,
-                  ),
+              SelectionPop(
+                selected: selected,
+                child: jinyeLoveIcon(
+                  context,
+                  selected: selected == true,
+                  size: 18,
                 ),
-              ],
+              ),
+              AnimatedCount(
+                gap: 4,
+                label: loveCount > 0 ? '$loveCount' : '',
+                style: theme.typography.body.xs.copyWith(
+                  color: selected == true
+                      ? theme.colors.primary
+                      : theme.colors.mutedForeground,
+                ),
+              ),
             ],
           ),
         ),

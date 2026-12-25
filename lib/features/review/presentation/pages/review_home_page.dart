@@ -45,161 +45,161 @@ class ReviewHomePage extends ConsumerWidget {
         : false;
     final l10n = AppLocalizations.of(context);
 
+    final canPop = reviewCanPop(context);
     return PopScope(
-      canPop: false,
+      canPop: canPop,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) leaveReview(context);
       },
-      child: FScaffold(
-        childPad: true,
-        header: FHeader.nested(
-          title: Text(AppLocalizations.of(context).commonVerifierArea),
-          prefixes: [FHeaderAction.back(onPress: () => leaveReview(context))],
-        ),
-        // Align mengendurkan tinggi. Tanpa ini FScaffold memaksa FTileGroup
-        // mengisi layar, kartu memanjang, dan border bawah tidak ketat di item.
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: FTileGroup(
-            children: [
-              if (showContribution)
-                FTile(
-                  prefix: Icon(FLucideIcons.play),
-                  title: Text(AppLocalizations.of(context).reviewHomeStart),
-                  subtitle: contribPending
-                      ? Text(
-                          AppLocalizations.of(
-                            context,
-                          ).reviewHomeContributionTitle,
-                        )
-                      : Text(
-                          AppLocalizations.of(
-                            context,
-                          ).reviewHomeContributionSubtitle,
-                        ),
-                  suffix: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (contribPending) const _PendingDot(),
-                      const Icon(FLucideIcons.chevronRight),
-                    ],
+      child: reviewIosEdgeBackIfNeeded(
+        canPop: canPop,
+        onBack: () => leaveReview(context),
+        child: FScaffold(
+          childPad: true,
+          header: FHeader.nested(
+            title: Text(AppLocalizations.of(context).commonVerifierArea),
+            prefixes: [FHeaderAction.back(onPress: () => leaveReview(context))],
+          ),
+          // Align mengendurkan tinggi. Tanpa ini FScaffold memaksa FTileGroup
+          // mengisi layar, kartu memanjang, dan border bawah tidak ketat di item.
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: FTileGroup(
+              children: [
+                if (showContribution)
+                  FTile(
+                    prefix: Icon(FLucideIcons.play),
+                    title: Text(AppLocalizations.of(context).reviewHomeStart),
+                    subtitle: contribPending
+                        ? Text(
+                            AppLocalizations.of(context)
+                                .reviewHomeContributionTitle,
+                          )
+                        : Text(
+                            AppLocalizations.of(context)
+                                .reviewHomeContributionSubtitle,
+                          ),
+                    suffix: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (contribPending) const _PendingDot(),
+                        const Icon(FLucideIcons.chevronRight),
+                      ],
+                    ),
+                    onPress: () => context.push(ReviewRouter.queue.path),
                   ),
-                  onPress: () => context.push(ReviewRouter.queue.path),
-                ),
-              if (showContribution)
-                FTile(
-                  prefix: Icon(FLucideIcons.pencilLine),
-                  title: Text(
-                    AppLocalizations.of(context).reviewHomeSuggestionTitle,
+                if (showContribution)
+                  FTile(
+                    prefix: Icon(FLucideIcons.pencilLine),
+                    title: Text(
+                      AppLocalizations.of(context).reviewHomeSuggestionTitle,
+                    ),
+                    subtitle: suggestionsPending
+                        ? Text(
+                            AppLocalizations.of(context)
+                                .reviewHomeSuggestionWaiting,
+                          )
+                        : Text(
+                            AppLocalizations.of(context)
+                                .reviewHomeSuggestionSubtitle,
+                          ),
+                    suffix: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (suggestionsPending) const _PendingDot(),
+                        const Icon(FLucideIcons.chevronRight),
+                      ],
+                    ),
+                    onPress: () => context.push(ReviewRouter.suggestions.path),
                   ),
-                  subtitle: suggestionsPending
-                      ? Text(
-                          AppLocalizations.of(
-                            context,
-                          ).reviewHomeSuggestionWaiting,
-                        )
-                      : Text(
-                          AppLocalizations.of(
-                            context,
-                          ).reviewHomeSuggestionSubtitle,
-                        ),
-                  suffix: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (suggestionsPending) const _PendingDot(),
-                      const Icon(FLucideIcons.chevronRight),
-                    ],
+                if (showContribution)
+                  FTile(
+                    prefix: Icon(FLucideIcons.compass),
+                    title: Text(l10n.reviewHomeExploreTitle),
+                    subtitle: Text(
+                      explorePending
+                          ? l10n.reviewHomeExploreWaiting
+                          : l10n.reviewHomeExploreSubtitle,
+                    ),
+                    suffix: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (explorePending) const _PendingDot(),
+                        const Icon(FLucideIcons.chevronRight),
+                      ],
+                    ),
+                    onPress: () => context.push(ReviewRouter.exploration.path),
                   ),
-                  onPress: () => context.push(ReviewRouter.suggestions.path),
-                ),
-              if (showContribution)
-                FTile(
-                  prefix: Icon(FLucideIcons.compass),
-                  title: Text(l10n.reviewHomeExploreTitle),
-                  subtitle: Text(
-                    explorePending
-                        ? l10n.reviewHomeExploreWaiting
-                        : l10n.reviewHomeExploreSubtitle,
+                if (showDiscussion)
+                  FTile(
+                    prefix: Icon(FLucideIcons.messagesSquare),
+                    title: Text(
+                      AppLocalizations.of(context).reviewHomeDiscussionTitle,
+                    ),
+                    subtitle: discussionPending
+                        ? Text(
+                            AppLocalizations.of(context)
+                                .reviewHomeDiscussionWaiting,
+                          )
+                        : Text(
+                            AppLocalizations.of(context)
+                                .reviewHomeDiscussionSubtitle,
+                          ),
+                    suffix: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (discussionPending) const _PendingDot(),
+                        const Icon(FLucideIcons.chevronRight),
+                      ],
+                    ),
+                    onPress: () => context.push(ReviewRouter.discussions.path),
                   ),
-                  suffix: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (explorePending) const _PendingDot(),
-                      const Icon(FLucideIcons.chevronRight),
-                    ],
+                if (showContribution)
+                  FTile(
+                    prefix: Icon(FLucideIcons.flag),
+                    title: Text(l10n.reviewHomeMeaningReportTitle),
+                    subtitle: Text(
+                      meaningReportPending
+                          ? l10n.reviewHomeMeaningReportWaiting
+                          : l10n.reviewHomeMeaningReportSubtitle,
+                    ),
+                    suffix: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (meaningReportPending) const _PendingDot(),
+                        const Icon(FLucideIcons.chevronRight),
+                      ],
+                    ),
+                    onPress: () =>
+                        context.push(ReviewRouter.meaningReports.path),
                   ),
-                  onPress: () => context.push(ReviewRouter.exploration.path),
-                ),
-              if (showDiscussion)
-                FTile(
-                  prefix: Icon(FLucideIcons.messagesSquare),
-                  title: Text(
-                    AppLocalizations.of(context).reviewHomeDiscussionTitle,
+                // #88: gerbang tayang pencarian kosong + peluang usul langsung.
+                if (showContribution)
+                  FTile(
+                    prefix: Icon(FLucideIcons.search),
+                    title: Text(
+                      AppLocalizations.of(context).reviewHomeSearchMissTitle,
+                    ),
+                    subtitle: Text(
+                      AppLocalizations.of(context).reviewHomeSearchMissSubtitle,
+                    ),
+                    suffix: const Icon(FLucideIcons.chevronRight),
+                    onPress: () => context.push(ReviewRouter.searchMisses.path),
                   ),
-                  subtitle: discussionPending
-                      ? Text(
-                          AppLocalizations.of(
-                            context,
-                          ).reviewHomeDiscussionWaiting,
-                        )
-                      : Text(
-                          AppLocalizations.of(
-                            context,
-                          ).reviewHomeDiscussionSubtitle,
-                        ),
-                  suffix: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (discussionPending) const _PendingDot(),
-                      const Icon(FLucideIcons.chevronRight),
-                    ],
+                if (showContribution)
+                  FTile(
+                    prefix: Icon(FLucideIcons.history),
+                    title: Text(
+                      AppLocalizations.of(context).reviewHomeHistoryTitle,
+                    ),
+                    subtitle: Text(
+                      AppLocalizations.of(context).reviewHomeHistorySubtitle,
+                    ),
+                    suffix: const Icon(FLucideIcons.chevronRight),
+                    onPress: () => context.push(ReviewRouter.history.path),
                   ),
-                  onPress: () => context.push(ReviewRouter.discussions.path),
-                ),
-              if (showContribution)
-                FTile(
-                  prefix: Icon(FLucideIcons.flag),
-                  title: Text(l10n.reviewHomeMeaningReportTitle),
-                  subtitle: Text(
-                    meaningReportPending
-                        ? l10n.reviewHomeMeaningReportWaiting
-                        : l10n.reviewHomeMeaningReportSubtitle,
-                  ),
-                  suffix: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (meaningReportPending) const _PendingDot(),
-                      const Icon(FLucideIcons.chevronRight),
-                    ],
-                  ),
-                  onPress: () => context.push(ReviewRouter.meaningReports.path),
-                ),
-              // #88: gerbang tayang pencarian kosong + peluang usul langsung.
-              if (showContribution)
-                FTile(
-                  prefix: Icon(FLucideIcons.search),
-                  title: Text(
-                    AppLocalizations.of(context).reviewHomeSearchMissTitle,
-                  ),
-                  subtitle: Text(
-                    AppLocalizations.of(context).reviewHomeSearchMissSubtitle,
-                  ),
-                  suffix: const Icon(FLucideIcons.chevronRight),
-                  onPress: () => context.push(ReviewRouter.searchMisses.path),
-                ),
-              if (showContribution)
-                FTile(
-                  prefix: Icon(FLucideIcons.history),
-                  title: Text(
-                    AppLocalizations.of(context).reviewHomeHistoryTitle,
-                  ),
-                  subtitle: Text(
-                    AppLocalizations.of(context).reviewHomeHistorySubtitle,
-                  ),
-                  suffix: const Icon(FLucideIcons.chevronRight),
-                  onPress: () => context.push(ReviewRouter.history.path),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

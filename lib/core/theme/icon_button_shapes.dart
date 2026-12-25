@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/widgets/interaction_motion.dart';
+
 /// Radius tombol ikon mengambang (overlay peta, cover profil, back-to-top).
 const double kIconButtonOverlayRadius = 10;
 
@@ -27,13 +29,14 @@ ButtonStyle baseIconButtonStyle() {
     minimumSize: const Size(36, 36),
     padding: const EdgeInsets.all(6),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-  );
+  ).copyWith(foregroundBuilder: AppMotion.buttonContent);
 }
 
 /// [ButtonStyle] dasar untuk semua [TextButton]: tinggi 36, teks 13 w600,
 /// sama dengan FButton md (mobile#411).
 ButtonStyle baseTextButtonStyle() {
   return TextButton.styleFrom(
+    foregroundBuilder: AppMotion.buttonContent,
     minimumSize: const Size(0, 36),
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,

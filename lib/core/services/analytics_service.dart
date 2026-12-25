@@ -48,6 +48,8 @@ abstract final class AnalyticsEvents {
 
   /// #193: pengguna ganti chip kategori feed beranda.
   static const feedFilter = 'feed_filter';
+  static const backToTop = 'back_to_top';
+  static const photoLoveToggle = 'photo_love_toggle';
 
   /// #472: tap item chip Rekomendasi (param `reason`, `kind`).
   static const fypItemTap = 'fyp_item_tap';
@@ -772,6 +774,13 @@ class AnalyticsService {
   }) => log(
     AnalyticsEvents.voteCast,
     params: {'target_type': targetType, 'direction': direction},
+  );
+
+  Future<void> logBackToTop() => log(AnalyticsEvents.backToTop);
+
+  Future<void> logPhotoLoveToggle(bool loved) => log(
+    AnalyticsEvents.photoLoveToggle,
+    params: {'action': loved ? 'add' : 'remove'},
   );
 
   Future<void> logBookmarkToggle({

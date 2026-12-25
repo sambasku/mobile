@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'interaction_motion.dart';
+import '../../core/services/analytics_service.dart';
 import '../../core/utils/use_show_back_to_top.dart';
 import '../../l10n/app_localizations.dart';
 import 'floating_overlay_icon_button.dart';
@@ -68,6 +72,8 @@ class BackToTopButton extends HookWidget {
   Widget build(BuildContext context) {
     final visible = useShowBackToTop(controller, threshold: threshold);
     final l10n = AppLocalizations.of(context);
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final duration = reduced ? Duration.zero : AppMotion.release;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Positioned(
@@ -80,13 +86,18 @@ class BackToTopButton extends HookWidget {
             ignoring: !show,
             child: AnimatedOpacity(
               opacity: show ? 1 : 0,
-              duration: const Duration(milliseconds: 180),
+              duration: duration,
               curve: Curves.easeOut,
-              child: AnimatedScale(
-                scale: show ? 1 : 0.85,
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                child: child,
+              child: AnimatedSlide(
+                offset: show ? Offset.zero : const Offset(0, 0.22),
+                duration: duration,
+                curve: Curves.easeOutCubic,
+                child: AnimatedScale(
+                  scale: show ? 1 : 0.85,
+                  duration: duration,
+                  curve: Curves.easeOut,
+                  child: child,
+                ),
               ),
             ),
           );
@@ -96,6 +107,11 @@ class BackToTopButton extends HookWidget {
           style: floatingOverlayIconButtonStyle(context, circle: true),
           onPressed: () {
             if (!controller.hasClients) return;
+            unawaited(AnalyticsService.instance.logBackToTop());
+            if (reduced) {
+              controller.jumpTo(0);
+              return;
+            }
             controller.animateTo(
               0,
               duration: _scrollUpDuration,

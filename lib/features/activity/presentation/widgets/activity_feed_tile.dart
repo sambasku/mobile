@@ -9,6 +9,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../shared/widgets/interaction_motion.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/display_image_url.dart';
 import '../../../../core/utils/format_datetime.dart';
@@ -361,7 +362,7 @@ class ActivityFeedTile extends ConsumerWidget {
 
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: PressableRow(
         // #179: verifikator pada usulan pending → sesi Setujui/Tolak.
         // #166: tanpa akses review = tap toast (bukan dead row).
         // Baris tanpa tujuan = onTap null (tidak ada ripple menyesatkan).

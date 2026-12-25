@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
+
 import '../../../../l10n/app_localizations.dart';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
@@ -215,7 +217,8 @@ class PantunComposePage extends HookConsumerWidget {
         ? (allFilled ? detectRhyme(lines, 'ABAB') : null)
         : detectRhyme(lines, scheme);
     final isVoice = composeMode.value == _ComposeMode.voice;
-    final canSubmit = !submitting.value &&
+    final canSubmit =
+        !submitting.value &&
         (isVoice ? attachedAudio.value != null : scheme != null);
 
     void selectMode(_ComposeMode next) {
@@ -250,10 +253,7 @@ class PantunComposePage extends HookConsumerWidget {
       if (!ok || !context.mounted) return;
       skipPersist.value = true;
       debounce.value?.cancel();
-      await store.clear(
-        parentId: effectiveParent,
-        quoteId: quoteForStore(),
-      );
+      await store.clear(parentId: effectiveParent, quoteId: quoteForStore());
       for (final c in controllers) {
         c.clear();
       }
@@ -262,8 +262,12 @@ class PantunComposePage extends HookConsumerWidget {
       skipPersist.value = false;
     }
 
+    // canPop false permanen mematikan swipe-back iOS. Izinkan pop native
+    // selagi tidak kirim; draf tetap di-flush di dispose. Setelah sukses
+    // kirim, allowPop true supaya pop hasil tidak tertahan.
+    final canPop = allowPop.value || !submitting.value;
     return PopScope(
-      canPop: allowPop.value,
+      canPop: canPop,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         await leave();
@@ -274,9 +278,7 @@ class PantunComposePage extends HookConsumerWidget {
           title: Text(
             effectiveParent == null ? l10n.pantunWrite : l10n.pantunReply,
           ),
-          prefixes: [
-            FHeaderAction.back(onPress: leave),
-          ],
+          prefixes: [FHeaderAction.back(onPress: leave)],
           suffixes: [
             if (hasDraftContent.value)
               Tooltip(
@@ -292,7 +294,7 @@ class PantunComposePage extends HookConsumerWidget {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child:             FButton(
+            child: FButton(
               onPress: canSubmit
                   ? () => _submit(
                       context,
@@ -335,7 +337,9 @@ class PantunComposePage extends HookConsumerWidget {
             if (!isVoice) ...[
               for (var i = 0; i < 4; i++) ...[
                 FTextField(
-                  control: FTextFieldControl.managed(controller: controllers[i]),
+                  control: FTextFieldControl.managed(
+                    controller: controllers[i],
+                  ),
                   focusNode: focusNodes[i],
                   hint: hints[i],
                   maxLines: 3,
@@ -685,9 +689,7 @@ class _RhymeStatus extends StatelessWidget {
       ),
       RhymeLastWordUndetected(:final lineIndex) => FBadge(
         variant: FBadgeVariant.destructive,
-        child: Text(
-          l10n.pantunComposeRhymeLastWordUndetected(lineIndex + 1),
-        ),
+        child: Text(l10n.pantunComposeRhymeLastWordUndetected(lineIndex + 1)),
       ),
       null => const SizedBox.shrink(),
     };

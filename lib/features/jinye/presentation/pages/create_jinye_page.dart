@@ -248,8 +248,14 @@ class CreateJinyePage extends HookConsumerWidget {
       context.push('/login');
     }
 
+    void leaveAskMode() {
+      if (!askMode.value) return;
+      askPreviewDebounce.value?.cancel();
+      askMode.value = false;
+    }
+
     Future<void> pickAudio() async {
-      if (askMode.value) return;
+      if (askMode.value) leaveAskMode();
       if (!isAuth || submitting.value) {
         if (!isAuth) promptLogin();
         return;
@@ -278,7 +284,7 @@ class CreateJinyePage extends HookConsumerWidget {
     }
 
     Future<void> toggleAudioChip() async {
-      if (askMode.value) return;
+      if (askMode.value) leaveAskMode();
       if (!isAuth) {
         promptLogin();
         return;
@@ -340,9 +346,11 @@ class CreateJinyePage extends HookConsumerWidget {
         promptLogin();
         return;
       }
-      final next = !askMode.value;
-      askMode.value = next;
-      if (!next) return;
+      if (askMode.value) {
+        leaveAskMode();
+        return;
+      }
+      askMode.value = true;
       images.value = const [];
       pendingAudio.value = null;
       showAudioPanel.value = false;
@@ -356,7 +364,7 @@ class CreateJinyePage extends HookConsumerWidget {
     }
 
     void openPhotoSheet() {
-      if (askMode.value) return;
+      if (askMode.value) leaveAskMode();
       if (!isAuth) {
         promptLogin();
         return;
@@ -730,13 +738,13 @@ class CreateJinyePage extends HookConsumerWidget {
                       audioSemanticsLabel: audio != null
                           ? l10n.jinyeCreateChipAudioReady(audioSec)
                           : l10n.jinyeCreateDockAudioSemantics,
-                      onPhotoTap: askMode.value ? null : openPhotoSheet,
+                      onPhotoTap: openPhotoSheet,
                       onColorTap: openColorPicker,
-                      onAudioTap: askMode.value ? null : toggleAudioChip,
+                      onAudioTap: toggleAudioChip,
                       onAskTap: toggleAskMode,
                       askSelected: askMode.value,
                       askSemanticsLabel: l10n.jinyeAskMode,
-                      onCaptionTap: askMode.value || photoCount == 0
+                      onCaptionTap: photoCount == 0
                           ? null
                           : () => focusComposerForEdit(),
                       captionActive: bodyFocus.hasFocus,

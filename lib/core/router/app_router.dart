@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../shared/widgets/interaction_motion.dart';
 import '../haptics/app_haptics.dart';
 import '../widgets/shell_orientation.dart';
 import 'shell_sidebar.dart';
@@ -531,9 +532,12 @@ class _HomeShell extends ConsumerWidget {
                   index: navigationShell.currentIndex,
                   onChange: onSelect,
                   children: [
-                    for (final tab in tabs)
+                    for (final (i, tab) in tabs.indexed)
                       FBottomNavigationBarItem(
-                        icon: tab.icon,
+                        icon: SelectionPop(
+                          selected: navigationShell.currentIndex == i,
+                          child: tab.icon,
+                        ),
                         label: Text(tab.label),
                       ),
                   ],
@@ -548,13 +552,12 @@ class _HomeShell extends ConsumerWidget {
                   // Landscape: header halaman hilang (pindah ke sidebar), jadi
                   // konten sendiri yang jaga inset status bar / notch kanan /
                   // gesture bar.
-                  if (isLandscape)
-                    SafeArea(
-                      left: false,
-                      child: navigationShell,
-                    )
-                  else
-                    navigationShell,
+                  TabContentTransition(
+                    index: navigationShell.currentIndex,
+                    child: isLandscape
+                        ? SafeArea(left: false, child: navigationShell)
+                        : navigationShell,
+                  ),
                   if (voiceConnected && !onChatTab)
                     const Positioned(
                       left: 12,

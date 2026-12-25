@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -140,5 +142,61 @@ void main() {
 
     expect(find.text('rep-a'), findsOneWidget);
     expect(find.text('root-a'), findsNothing);
+  });
+
+  testWidgets('iOS: swipe compose pantun keluar, draf tetap', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    final prefs = await SharedPreferences.getInstance();
+    final store = PantunDraftStore(prefs: prefs);
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('daftar pantun')),
+        ),
+        GoRoute(
+          path: '/compose',
+          builder: (_, _) => PantunComposePage(draftStore: store),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: appLocalizationDelegates,
+          locale: appTestLocale,
+          supportedLocales: appTestSupportedLocales,
+          builder: (context, child) => FTheme(
+            data: foruiPalettes['zinc']!.light.touch,
+            child: FToaster(child: child!),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    router.push('/compose');
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(EditableText).first, 'draf swipe');
+    await tester.pump();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+
+    await tester.flingFrom(const Offset(2, 400), const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('daftar pantun'), findsOneWidget);
+
+    final draft = await store.load();
+    expect(draft?.lines.first, 'draf swipe');
   });
 }

@@ -1,11 +1,14 @@
 import 'dart:io';
 
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:gap/gap.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'interaction_motion.dart';
+import '../../core/haptics/app_haptics.dart';
 import '../../core/models/image_attribution.dart';
 import '../../core/utils/display_image_url.dart';
 import '../../core/utils/format_number.dart';
@@ -593,44 +596,55 @@ class AttachmentImagesFieldState extends State<AttachmentImagesField> {
       'hingga ${formatRibuan(widget.maxImages)}',
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < widget.images.length; i++) ...[
-          _Thumb(
-            slot: widget.images[i],
-            onRemove: widget.busy ? null : () => _remove(widget.images[i].id),
-            onViolenceToggle: () => _toggleViolence(widget.images[i].id),
-          ),
-          if (i != widget.images.length - 1)
-            Divider(height: 16, color: theme.colors.border),
-        ],
-        if (widget.images.isNotEmpty && widget.images.length < widget.maxImages)
-          const Gap(8),
-        if (widget.images.length < widget.maxImages)
-          FButton(
-            variant: FButtonVariant.outline,
-            onPress: widget.busy ? null : _openPicker,
-            prefix: const Icon(FLucideIcons.imagePlus, size: 14),
-            child: Text(
-              widget.allowLocalPick ? 'Tambah' : 'Pilih dari Media Explorer',
+    return AnimatedSize(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppMotion.change,
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topLeft,
+      clipBehavior: Clip.none,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < widget.images.length; i++) ...[
+            _Thumb(
+              key: ValueKey(widget.images[i].id),
+              slot: widget.images[i],
+              onRemove: widget.busy ? null : () => _remove(widget.images[i].id),
+              onViolenceToggle: () => _toggleViolence(widget.images[i].id),
+            ),
+            if (i != widget.images.length - 1)
+              Divider(height: 16, color: theme.colors.border),
+          ],
+          if (widget.images.isNotEmpty &&
+              widget.images.length < widget.maxImages)
+            const Gap(8),
+          if (widget.images.length < widget.maxImages)
+            FButton(
+              variant: FButtonVariant.outline,
+              onPress: widget.busy ? null : _openPicker,
+              prefix: const Icon(FLucideIcons.imagePlus, size: 14),
+              child: Text(
+                widget.allowLocalPick ? 'Tambah' : 'Pilih dari Media Explorer',
+              ),
+            ),
+          const Gap(4),
+          Text(
+            hintParts.join(' · '),
+            style: theme.typography.body.sm.copyWith(
+              color: theme.colors.mutedForeground,
+              fontSize: 11,
             ),
           ),
-        const Gap(4),
-        Text(
-          hintParts.join(' · '),
-          style: theme.typography.body.sm.copyWith(
-            color: theme.colors.mutedForeground,
-            fontSize: 11,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _Thumb extends StatelessWidget {
+class _Thumb extends HookWidget {
   const _Thumb({
+    super.key,
     required this.slot,
     required this.onRemove,
     required this.onViolenceToggle,
@@ -648,13 +662,15 @@ class _Thumb extends StatelessWidget {
       showImagePreview(context, urls: [url]);
       return;
     }
+    final reduced = MediaQuery.disableAnimationsOf(context);
     Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder<void>(
         opaque: false,
         barrierDismissible: true,
         barrierColor: Colors.black.withValues(alpha: 0.92),
-        transitionDuration: const Duration(milliseconds: 180),
-        reverseTransitionDuration: const Duration(milliseconds: 150),
+        transitionDuration: reduced ? Duration.zero : AppMotion.change,
+        reverseTransitionDuration: reduced ? Duration.zero : AppMotion.release,
+        transitionsBuilder: AppMotion.previewTransition,
         pageBuilder: (context, _, _) =>
             _LocalAttachmentPreview(path: s.localPath),
       ),
@@ -665,6 +681,19 @@ class _Thumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final networkUrl = slot.uploaded?.url;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final wasUploading = usePrevious(slot.uploading);
+    final success = useAnimationController(
+      duration: const Duration(milliseconds: 800),
+      initialValue: 1,
+    );
+    useEffect(() {
+      if (wasUploading == true && slot.isReady) {
+        AppHaptics.success();
+        if (!reduced) success.forward(from: 0);
+      }
+      return null;
+    }, [slot.uploading, slot.isReady]);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -716,6 +745,34 @@ class _Thumb extends StatelessWidget {
                   child: ColoredBox(
                     color: Color(0x88000000),
                     child: Center(child: FCircularProgress()),
+                  ),
+                ),
+              if (slot.isReady && !reduced)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: FadeTransition(
+                      opacity: TweenSequence<double>([
+                        TweenSequenceItem(
+                          tween: Tween(begin: 0.0, end: 1.0),
+                          weight: 15,
+                        ),
+                        TweenSequenceItem(
+                          tween: ConstantTween(1.0),
+                          weight: 55,
+                        ),
+                        TweenSequenceItem(
+                          tween: Tween(begin: 1.0, end: 0.0),
+                          weight: 30,
+                        ),
+                      ]).animate(success),
+                      child: const ColoredBox(
+                        color: Color(0x66000000),
+                        child: Icon(
+                          FLucideIcons.circleCheck,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               if (slot.error)

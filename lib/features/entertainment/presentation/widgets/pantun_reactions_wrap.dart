@@ -9,6 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shared/widgets/interaction_motion.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -58,10 +59,13 @@ class PantunReactionsWrap extends HookConsumerWidget {
       omitKinds: {loveKind},
     );
     final loveCount = resolved.countsByKind[loveKind] ?? 0;
-    final loveEmoji = JinyeReactionKinds.emojiFor(JinyeReactionKinds.ordered.first);
+    final loveEmoji = JinyeReactionKinds.emojiFor(
+      JinyeReactionKinds.ordered.first,
+    );
 
     void playBurst(String emoji) {
       unawaited(HapticFeedback.lightImpact());
+      if (MediaQuery.disableAnimationsOf(context)) return;
       final overlay = Overlay.maybeOf(context, rootOverlay: true);
       if (overlay == null) return;
       Offset? globalCenter;
@@ -287,16 +291,14 @@ class _PantunLoveButton extends StatelessWidget {
               ),
             ),
           ),
-          if (loveCount > 0) ...[
-            const Gap(4),
-            Text(
-              '$loveCount',
-              style: theme.typography.body.xs.copyWith(
-                color: countColor,
-                fontWeight: FontWeight.w600,
-              ),
+          AnimatedCount(
+            gap: 4,
+            label: loveCount > 0 ? '$loveCount' : '',
+            style: theme.typography.body.xs.copyWith(
+              color: countColor,
+              fontWeight: FontWeight.w600,
             ),
-          ],
+          ),
         ],
       ),
     );

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
+
 import '../review_labels.dart';
+
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +26,7 @@ import '../providers/review_submit_queue.dart';
 import '../widgets/reject_reason_sheet.dart';
 import '../widgets/review_correct_form.dart';
 import '../widgets/review_entity_preview.dart';
+import '../utils/leave_review.dart';
 import '../widgets/review_swipe_card.dart';
 import 'review_forbidden_page.dart';
 
@@ -168,10 +171,7 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
     final l10n = AppLocalizations.of(context);
     return [
       FHeaderAction(
-        icon: const Icon(
-          FLucideIcons.bookPlus,
-          size: kHeaderActionIconSize,
-        ),
+        icon: const Icon(FLucideIcons.bookPlus, size: kHeaderActionIconSize),
         semanticsLabel: l10n.activityVoteDeckSuggestWord,
         onPress: _openSuggestWord,
       ),
@@ -179,13 +179,19 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
   }
 
   /// System back = logika app bar yang sama; cegah Activity finish.
+  /// Mode koreksi menahan pop supaya swipe/back keluar mode dulu.
   Widget _guardBack(Widget child) {
+    final canPop = !_correctMode && reviewCanPop(context);
     return PopScope(
-      canPop: false,
+      canPop: canPop,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _onBack();
       },
-      child: child,
+      child: reviewIosEdgeBackIfNeeded(
+        canPop: canPop,
+        onBack: _onBack,
+        child: child,
+      ),
     );
   }
 
@@ -274,7 +280,6 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
     _afterDecision(AppLocalizations.of(context).reviewSessionRejectedToast, id);
     return true;
   }
-
 
   /// Kartu tanpa payload entity (orphan / soft-delete race): lewati otomatis.
   /// Jangan pernah tampilkan judul kode mentah atau preview kosong ke user.
@@ -475,12 +480,10 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
 
     final pending = detailAsync.asData?.value.contribution.isPending ?? false;
     final title = _correctMode
-        ? AppLocalizations.of(
-            context,
-          ).reviewSessionCounterCorrect(session.position, session.total)
-        : AppLocalizations.of(
-            context,
-          ).reviewSessionCounter(session.position, session.total);
+        ? AppLocalizations.of(context)
+              .reviewSessionCounterCorrect(session.position, session.total)
+        : AppLocalizations.of(context)
+              .reviewSessionCounter(session.position, session.total);
 
     ref.listen(reviewSubmitQueueProvider, (prev, next) {
       if (next.errorSeq == 0) return;
@@ -522,21 +525,21 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
                 data: (detail) => reviewEntityPayloadMissing(detail)
                     ? null
                     : ReviewSessionActionBar(
-                  pendingAction: _pendingAction,
-                  canCorrect: correctableEntityTypes.contains(
-                    detail.contribution.entityType,
-                  ),
-                  canRewind: session.canRewind,
-                  closeQueue: detail.wordAlreadyVerified,
-                  onApprove: () => _approve(detail),
-                  onCorrect: () => setState(() {
-                    _formKeyId = detail.contribution.id;
-                    _correctMode = true;
-                  }),
-                  onReject: () => _reject(detail),
-                  onSkip: () => _skip(detail),
-                  onRewind: _rewindSkip,
-                ),
+                        pendingAction: _pendingAction,
+                        canCorrect: correctableEntityTypes.contains(
+                          detail.contribution.entityType,
+                        ),
+                        canRewind: session.canRewind,
+                        closeQueue: detail.wordAlreadyVerified,
+                        onApprove: () => _approve(detail),
+                        onCorrect: () => setState(() {
+                          _formKeyId = detail.contribution.id;
+                          _correctMode = true;
+                        }),
+                        onReject: () => _reject(detail),
+                        onSkip: () => _skip(detail),
+                        onRewind: _rewindSkip,
+                      ),
                 orElse: () => null,
               )
             : null,
@@ -828,15 +831,13 @@ class _ReviewCardPlaceholder extends StatelessWidget {
                     children: [
                       _MetaChip(
                         icon: FLucideIcons.layers,
-                        label: AppLocalizations.of(
-                          context,
-                        ).reviewSessionEntryType,
+                        label: AppLocalizations.of(context)
+                            .reviewSessionEntryType,
                       ),
                       _MetaChip(
                         icon: FLucideIcons.chevronDown,
-                        label: AppLocalizations.of(
-                          context,
-                        ).suggestWordClassLabelShort,
+                        label: AppLocalizations.of(context)
+                            .suggestWordClassLabelShort,
                       ),
                     ],
                   ),
@@ -852,21 +853,18 @@ class _ReviewCardPlaceholder extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            AppLocalizations.of(
-                              context,
-                            ).reviewSessionSkeletonSection,
+                            AppLocalizations.of(context)
+                                .reviewSessionSkeletonSection,
                           ),
                           Gap(10),
                           Text(
-                            AppLocalizations.of(
-                              context,
-                            ).reviewSessionSkeletonBody,
+                            AppLocalizations.of(context)
+                                .reviewSessionSkeletonBody,
                           ),
                           Gap(8),
                           Text(
-                            AppLocalizations.of(
-                              context,
-                            ).reviewSessionSkeletonMeta,
+                            AppLocalizations.of(context)
+                                .reviewSessionSkeletonMeta,
                           ),
                         ],
                       ),
@@ -1004,9 +1002,8 @@ class ReviewSessionActionBar extends StatelessWidget {
                 FButton.icon(
                   variant: FButtonVariant.outline,
                   size: FButtonSizeVariant.sm,
-                  semanticsLabel: AppLocalizations.of(
-                    context,
-                  ).reviewSessionCorrect,
+                  semanticsLabel: AppLocalizations.of(context)
+                      .reviewSessionCorrect,
                   onPress: _busy ? null : onCorrect,
                   child: const Icon(FLucideIcons.pencil),
                 ),
@@ -1064,9 +1061,8 @@ class ReviewSessionActionBar extends StatelessWidget {
                 FButton(
                   variant: FButtonVariant.outline,
                   size: FButtonSizeVariant.sm,
-                  semanticsLabel: AppLocalizations.of(
-                    context,
-                  ).reviewSessionCloseQueue,
+                  semanticsLabel: AppLocalizations.of(context)
+                      .reviewSessionCloseQueue,
                   onPress: _busy ? null : onApprove,
                   child: Text(
                     AppLocalizations.of(context).reviewSessionCloseQueueButton,
