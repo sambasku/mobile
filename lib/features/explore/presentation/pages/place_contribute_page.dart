@@ -13,14 +13,13 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/models/content_related_link.dart';
-import '../../../../shared/utils/content_related_nav.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
-import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/contribute_form.dart';
 import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/place_contribution_api.dart';
@@ -402,81 +401,8 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     });
   }
 
-  Future<void> _addRelated() async {
-    if (_busy) return;
-    final picked = await showContentRelatedPickerSheet(
-      context,
-      selected: _related,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _related = [..._related, picked];
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  void _removeRelated(ContentRelatedLink row) {
-    if (_busy) return;
-    setState(() {
-      _related = _related.where((e) => e.id != row.id).toList();
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  List<Widget> _relatedFields(AppLocalizations l10n) {
-    return [
-      const Gap(12),
-      Text(
-        l10n.contentRelatedSection,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const Gap(4),
-      Text(
-        l10n.contentRelatedFormHint,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-          fontSize: 12,
-        ),
-      ),
-      const Gap(6),
-      if (_related.isNotEmpty)
-        FTileGroup(
-          children: [
-            for (final row in _related)
-              FTile(
-                title: Text(row.title),
-                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
-                suffix: FButton.icon(
-                  onPress: _busy ? null : () => _removeRelated(row),
-                  child: Icon(
-                    FLucideIcons.x,
-                    size: 16,
-                    semanticLabel: l10n.mdEditorLinkRemove,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      const Gap(6),
-      FButton(
-        variant: FButtonVariant.outline,
-        onPress: _busy || _related.length >= 12 ? null : _addRelated,
-        child: Text(l10n.contentRelatedAdd),
-      ),
-    ];
-  }
-
-  /// Validasi gagal -> bottom sheet (pola sama dengan form acara).
   void _validationError(String message) {
-    showAppErrorSheet(
-      context,
-      message: message,
-      title: AppLocalizations.of(context).usahaFormIncompleteTitle,
-    );
+    showContributeIncomplete(context, message);
   }
 
   Future<void> _openMap() async {
@@ -514,21 +440,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     if (_busy) return;
     // Upload sudah berjalan di AttachmentImagesField; submit hanya memakai
     // slot siap (pola form usul kata - upload-then-submit).
-    if (_images.any((s) => s.uploading)) {
-      showFToast(
-        context: context,
-        title: Text(AppLocalizations.of(context).usahaFormWaitUpload),
-      );
-      return;
-    }
-    if (_images.any((s) => s.error)) {
-      showFToast(
-        context: context,
-        title: Text(AppLocalizations.of(context).usahaFormRemoveFailedPhoto),
-        variant: FToastVariant.destructive,
-      );
-      return;
-    }
+    if (!contributePhotosReady(context, _images)) return;
     final urls = [
       for (final s in _images)
         if (s.isReady && s.uploaded != null) s.uploaded!.url,
@@ -605,13 +517,18 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
         ),
       );
       if (!mounted) return;
-      context.pushReplacement(ExploreRouter.placeProposals.path);
+      finishContribution(
+        context,
+        isAuth: true,
+        proposalsPath: ExploreRouter.placeProposals.path,
+        fallbackPath: '/explore',
+      );
     } on PlaceContributionException catch (e) {
       if (!mounted) return;
       if (e.code == 'RATE_LIMITED') {
         showFToast(context: context, title: Text(e.message));
       } else {
-        await showAppErrorSheet(context, message: e.message);
+        await showContributeFailed(context, e.message);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -679,7 +596,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     final auth = ref.watch(authStatusProvider);
     final title = switch (widget.mode) {
       PlaceContributeMode.photo => l10n.placeActionAddPhoto,
-      PlaceContributeMode.edit => l10n.placeActionSuggestEdit,
+      PlaceContributeMode.edit => l10n.contributeFormEditTitle,
       PlaceContributeMode.create => l10n.placeFormTitleCreate,
     };
     final loggedIn = auth.value?.isAuth == true;
@@ -699,6 +616,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     }
 
     final showForm = !auth.isLoading && loggedIn;
+    final photoOnly = widget.mode == PlaceContributeMode.photo;
 
     return FScaffold(
       childPad: true,
@@ -725,7 +643,11 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
       // CTA sticky: pola lemma (SafeArea + padding 12,8,12,8 + spinner di prefix).
       footer: !showForm
           ? null
-          : _footer(l10n),
+          : ContributeSubmitBar(
+              busy: _busy,
+              onSubmit: photoOnly && _images.isEmpty ? null : _submit,
+              label: photoOnly ? l10n.placeFormSubmitPhoto : null,
+            ),
       child: auth.isLoading
           ? const Center(child: FCircularProgress())
           : !loggedIn
@@ -736,27 +658,6 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
           : widget.mode == PlaceContributeMode.photo
           ? _photoBody(l10n)
           : _formBody(l10n),
-    );
-  }
-
-  Widget _footer(AppLocalizations l10n) {
-    final photoOnly = widget.mode == PlaceContributeMode.photo;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-        child: FButton(
-          onPress: _busy || (photoOnly && _images.isEmpty) ? null : _submit,
-          prefix: _busy ? const FCircularProgress() : null,
-          child: Text(
-            _busy
-                ? l10n.placeFormSending
-                : photoOnly
-                ? l10n.placeFormSubmitPhoto
-                : l10n.exploreEditSubmit,
-          ),
-        ),
-      ),
     );
   }
 
@@ -780,30 +681,29 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     // Titik dari pegman peta: tampil langsung, tidak masuk info opsional.
     final pinFirst = widget.initialPoint != null;
     return ListView(
-      padding: const EdgeInsets.only(top: 8, bottom: 16),
+      padding: const EdgeInsets.only(bottom: 40),
       children: [
-        Text(
-          isEdit ? l10n.placeFormProposalBody : l10n.placeFormIntro,
-          style: context.theme.typography.body.sm.copyWith(
-            color: context.theme.colors.mutedForeground,
-          ),
+        ContributeFormIntro(
+          isEdit
+              ? l10n.contributeFormEditIntro
+              : l10n.contributeFormIntro(l10n.contributeFormNeedName),
         ),
-        const Gap(16),
         FTextField(
           control: FTextFieldControl.managed(controller: _name),
           label: Text(l10n.placeFormName),
           hint: l10n.placeFormNameHint,
         ),
         const Gap(12),
-        _choice(
-          l10n.usahaFormDistrict,
-          _regionName ?? l10n.usahaFormPickDistrict,
-          _pickRegion,
+        ContributePickTile(
+          icon: FLucideIcons.mapPin,
+          label: l10n.contributeFormDistrictOptional,
+          value: _regionName,
+          placeholder: l10n.usahaFormPickDistrict,
+          onPress: _busy ? null : _pickRegion,
         ),
         if (pinFirst) ...[const Gap(12), ..._pinFields(l10n)],
         const Gap(12),
-        Text(l10n.formPhotoOptional, style: context.theme.typography.body.sm),
-        const Gap(6),
+        ContributeFormLabel(l10n.formPhotoOptional),
         _imagesField(),
         OptionalFormSection(
           open:
@@ -825,12 +725,12 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
           ],
           children: [
             if (!pinFirst) ...[..._pinFields(l10n), const Gap(12)],
-            _choice(
-              l10n.placeFormCategory,
-              _type == null
-                  ? l10n.placeFormPickCategory
-                  : _typeLabel(l10n, _type!),
-              _pickCategory,
+            ContributePickTile(
+              icon: FLucideIcons.tags,
+              label: l10n.placeFormCategory,
+              value: _type == null ? null : _typeLabel(l10n, _type!),
+              placeholder: l10n.placeFormPickCategory,
+              onPress: _busy ? null : _pickCategory,
             ),
             const Gap(12),
             AppMarkdownField(
@@ -847,10 +747,12 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
               },
             ),
             const Gap(12),
-            _choice(
-              l10n.profileVillageLabel,
-              _villageName ?? l10n.usahaFormPickVillage,
-              _pickVillage,
+            ContributePickTile(
+              icon: FLucideIcons.signpost,
+              label: l10n.profileVillageLabel,
+              value: _villageName,
+              placeholder: l10n.usahaFormPickVillage,
+              onPress: _busy ? null : _pickVillage,
             ),
             const Gap(12),
             ..._contactFields(l10n),
@@ -863,11 +765,12 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
   /// Belum ada titik: cukup satu baris. Peta baru dimuat setelah titik dipilih.
   List<Widget> _pinFields(AppLocalizations l10n) => [
     if (_point == null)
-      FTile(
-        prefix: const Icon(FLucideIcons.mapPinned, size: 18),
-        title: Text(l10n.usahaFormMapPin),
-        subtitle: Text(l10n.usahaFormMapPinHint),
-        onPress: _openMap,
+      ContributePickTile(
+        icon: FLucideIcons.mapPinned,
+        label: l10n.usahaFormMapPin,
+        value: null,
+        placeholder: l10n.usahaFormMapPinHint,
+        onPress: _busy ? null : _openMap,
       )
     else ...[
       GestureDetector(
@@ -954,7 +857,17 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
         hint: l10n.placeFormContactHint,
         maxLines: 3,
       ),
-      ..._relatedFields(l10n),
+      ContributeRelatedField(
+        links: _related,
+        enabled: !_busy,
+        onChanged: (next) {
+          setState(() {
+            _related = next;
+            _relatedTouched = true;
+          });
+          noteDraftChanged();
+        },
+      ),
     ];
   }
 
@@ -1064,9 +977,6 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     );
   }
 
-  Widget _choice(String label, String value, VoidCallback onPress) {
-    return FTile(title: Text(label), subtitle: Text(value), onPress: onPress);
-  }
 }
 
 class _PinMap extends StatefulWidget {

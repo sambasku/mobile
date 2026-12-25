@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:fpdart/fpdart.dart' hide State;
 import 'package:gap/gap.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
@@ -15,14 +14,12 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/content_related_link.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
-import '../../../../shared/utils/content_related_nav.dart';
-import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
-import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/contribute_form.dart';
 import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../data/encyclopedia_markdown_upload.dart';
@@ -256,7 +253,7 @@ class _EncyclopediaContributionPageState
     final l10n = AppLocalizations.of(context);
     final picked = await showOptionPickerSheet<String>(
       context,
-      title: l10n.encyclopediaFieldCategory,
+      title: l10n.placeFormPickCategory,
       icon: FLucideIcons.listFilter,
       items: [
         for (final category in categories)
@@ -323,36 +320,18 @@ class _EncyclopediaContributionPageState
     };
   }
 
-  Future<void> _addRelated() async {
-    final picked = await showContentRelatedPickerSheet(
-      context,
-      selected: _related,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _related = [..._related, picked];
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  void _removeRelated(ContentRelatedLink row) {
-    setState(() {
-      _related = _related.where((e) => e.id != row.id).toList();
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
   Future<void> _submit() async {
     if (_submitting) return;
     final l10n = AppLocalizations.of(context);
-    if (_categoryId == null || _categoryId!.isEmpty) {
-      showFToast(context: context, title: Text(l10n.encyclopediaCategoryEmpty));
-      return;
-    }
-    if (_titleController.text.trim().isEmpty || _bodyMd.trim().isEmpty) {
-      showFToast(context: context, title: Text(l10n.encyclopediaFieldRequired));
+    final missing = _titleController.text.trim().isEmpty
+        ? l10n.contributeFormTitleRequired
+        : (_categoryId ?? '').isEmpty
+        ? l10n.contributeFormCategoryRequired
+        : _bodyMd.trim().isEmpty
+        ? l10n.contributeFormBodyRequired
+        : null;
+    if (missing != null) {
+      await showContributeIncomplete(context, missing);
       return;
     }
     final sourceRaw = _sourceUrlController.text.trim();
@@ -360,28 +339,13 @@ class _EncyclopediaContributionPageState
     if (sourceRaw.isNotEmpty) {
       final normalized = normalizeHttpsUrl(sourceRaw);
       if (normalized == null) {
-        showFToast(
-          context: context,
-          title: Text(l10n.encyclopediaFieldSourceUrlHttpsRequired),
-        );
+        await showContributeIncomplete(context, l10n.usahaFormUrlInvalid);
         return;
       }
       source = normalized;
       _sourceUrlController.text = normalized;
     }
-    if (_cover.any((s) => s.uploading)) {
-      showFToast(context: context, title: Text(l10n.encyclopediaCoverWaitUpload));
-      return;
-    }
-    if (_cover.any((s) => s.error)) {
-      showFToast(
-        context: context,
-        title: Text(l10n.encyclopediaCoverRemoveFailed),
-        variant: FToastVariant.destructive,
-      );
-      return;
-    }
-
+    if (!contributePhotosReady(context, _cover)) return;
     if (_isEditingContribution) {
       final id = widget.contributionId!;
       setState(() => _submitting = true);
@@ -392,12 +356,17 @@ class _EncyclopediaContributionPageState
         await commitLocalDraft();
         if (!mounted) return;
         ref.invalidate(myEncyclopediaContributionsProvider);
-        context.pushReplacement(EncyclopediaRouter.myContributions.path);
+        finishContribution(
+          context,
+          isAuth: true,
+          proposalsPath: EncyclopediaRouter.myContributions.path,
+          fallbackPath: '/explore',
+        );
       } on DioException catch (e) {
         if (!mounted) return;
-        await showAppErrorSheet(
+        await showContributeFailed(
           context,
-          message: _encyclopediaSubmitErrorMessage(
+          _encyclopediaSubmitErrorMessage(
             e,
             l10n,
             fallback: l10n.encyclopediaUpdateFailed,
@@ -405,10 +374,7 @@ class _EncyclopediaContributionPageState
         );
       } catch (_) {
         if (!mounted) return;
-        await showAppErrorSheet(
-          context,
-          message: l10n.encyclopediaUpdateFailed,
-        );
+        await showContributeFailed(context);
       } finally {
         if (mounted) setState(() => _submitting = false);
       }
@@ -417,10 +383,7 @@ class _EncyclopediaContributionPageState
 
     final isEditArticle = widget.articleSlug != null;
     if (isEditArticle && (_articleId == null || _articleId!.isEmpty)) {
-      showFToast(
-        context: context,
-        title: Text(l10n.encyclopediaEditArticleMissing),
-      );
+      await showContributeFailed(context, l10n.encyclopediaEditArticleMissing);
       return;
     }
     final payload = SubmitEncyclopediaContributionPayload(
@@ -449,23 +412,25 @@ class _EncyclopediaContributionPageState
       await commitLocalDraft();
       if (!mounted) return;
       ref.invalidate(myEncyclopediaContributionsProvider);
-      context.pushReplacement(EncyclopediaRouter.myContributions.path);
+      finishContribution(
+        context,
+        isAuth: true,
+        proposalsPath: EncyclopediaRouter.myContributions.path,
+        fallbackPath: '/explore',
+      );
     } on DioException catch (e) {
       if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        message: _encyclopediaSubmitErrorMessage(
+      await showContributeFailed(
+          context,
+          _encyclopediaSubmitErrorMessage(
           e,
           l10n,
           fallback: l10n.encyclopediaSubmitFailed,
         ),
-      );
+        );
     } catch (_) {
       if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        message: l10n.encyclopediaSubmitFailed,
-      );
+      await showContributeFailed(context);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -521,8 +486,8 @@ class _EncyclopediaContributionPageState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    final categories = ref.watch(encyclopediaCategoriesProvider).value ?? [];
+    final categoriesAsync = ref.watch(encyclopediaCategoriesProvider);
+    final categories = categoriesAsync.value ?? [];
     final selectedCategory = _selectedCategoryName(categories);
     final bodyEmpty = _bodyMd.trim().isEmpty;
 
@@ -561,19 +526,14 @@ class _EncyclopediaContributionPageState
       }
     }
 
-    final titleText = _isEditingContribution
-        ? l10n.encyclopediaContributeUpdateTitle
-        : (widget.articleSlug == null
-              ? l10n.encyclopediaContributeTitle
-              : l10n.encyclopediaContributeEditTitle);
-    final ctaText = _isEditingContribution
-        ? l10n.encyclopediaUpdateButton
-        : l10n.encyclopediaSubmitButton;
+    final isNew = widget.articleSlug == null && !_isEditingContribution;
 
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(titleText),
+        title: Text(
+          isNew ? l10n.encyclopediaContributeTitle : l10n.contributeFormEditTitle,
+        ),
         prefixes: [
           FHeaderAction.back(
             onPress: () => encyclopediaPopOrGoExplore(context),
@@ -590,23 +550,18 @@ class _EncyclopediaContributionPageState
             ),
         ],
       ),
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: _submitting ? null : _submit,
-            prefix: _submitting ? const FCircularProgress() : null,
-            child: Text(ctaText),
-          ),
-        ),
-      ),
+      footer: ContributeSubmitBar(busy: _submitting, onSubmit: _submit),
       // Horizontal dari childPad FScaffold - jangan dobel padding scroll.
       child: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: 8, bottom: 40),
+        padding: const EdgeInsets.only(bottom: 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ContributeFormIntro(
+              isNew
+                  ? l10n.contributeFormIntro(l10n.contributeFormNeedArticle)
+                  : l10n.contributeFormEditIntro,
+            ),
             FTextField(
               control: FTextFieldControl.managed(controller: _titleController),
               label: Text(l10n.encyclopediaFieldTitle),
@@ -614,45 +569,19 @@ class _EncyclopediaContributionPageState
               textInputAction: TextInputAction.next,
             ),
             const Gap(12),
-            if (categories.isEmpty)
-              Text(
-                l10n.encyclopediaLoadFailed,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              )
-            else ...[
-              Text(
-                l10n.encyclopediaFieldCategory,
-                style: theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: theme.colors.foreground,
-                ),
-              ),
-              const Gap(6),
-              FTileGroup(
-                children: [
-                  FTile(
-                    title: Text(
-                      selectedCategory ??
-                          l10n.encyclopediaFieldCategoryPlaceholder,
-                      style: selectedCategory == null
-                          ? theme.typography.body.sm.copyWith(
-                              color: theme.colors.mutedForeground,
-                            )
-                          : null,
-                    ),
-                    suffix: Icon(
-                      FLucideIcons.chevronDown,
-                      color: theme.colors.mutedForeground,
-                    ),
-                    onPress: _submitting
-                        ? null
-                        : () => _pickCategory(categories),
-                  ),
-                ],
-              ),
-            ],
+            ContributePickTile(
+              icon: FLucideIcons.tags,
+              label: l10n.placeFormCategory,
+              value: selectedCategory,
+              placeholder: categoriesAsync.hasError
+                  ? l10n.contributeFormCategoryFailed
+                  : l10n.placeFormPickCategory,
+              onPress: _submitting
+                  ? null
+                  : categoriesAsync.hasError
+                  ? () => ref.invalidate(encyclopediaCategoriesProvider)
+                  : () => _pickCategory(categories),
+            ),
             const Gap(12),
             AppMarkdownField(
               label: l10n.encyclopediaFieldBody,
@@ -682,7 +611,7 @@ class _EncyclopediaContributionPageState
                 l10n.encyclopediaFieldCover,
                 l10n.formTagsContents,
                 l10n.encyclopediaFieldSourceUrl,
-                l10n.contentRelatedAdd,
+                l10n.contributeFormRelated,
               ],
               children: [
                 FTextField(
@@ -699,21 +628,7 @@ class _EncyclopediaContributionPageState
                   textInputAction: TextInputAction.next,
                 ),
                 const Gap(12),
-                Text(
-                  l10n.encyclopediaFieldCover,
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colors.foreground,
-                  ),
-                ),
-                const Gap(4),
-                Text(
-                  l10n.encyclopediaFieldCoverHint,
-                  style: theme.typography.body.sm.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
-                ),
-                const Gap(6),
+                ContributeFormLabel(l10n.encyclopediaFieldCover),
                 AttachmentImagesField(
                   busy: _submitting,
                   maxImages: 1,
@@ -742,44 +657,16 @@ class _EncyclopediaContributionPageState
                   },
                 ),
                 const Gap(12),
-                Text(
-                  l10n.contentRelatedSection,
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colors.foreground,
-                  ),
-                ),
-                const Gap(4),
-                Text(
-                  l10n.contentRelatedFormHint,
-                  style: theme.typography.body.sm.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
-                ),
-                const Gap(6),
-                if (_related.isNotEmpty)
-                  FTileGroup(
-                    children: [
-                      for (final row in _related)
-                        FTile(
-                          title: Text(row.title),
-                          subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
-                          suffix: IconButton(
-                            onPressed: _submitting
-                                ? null
-                                : () => _removeRelated(row),
-                            icon: const Icon(FLucideIcons.x, size: 16),
-                          ),
-                        ),
-                    ],
-                  ),
-                const Gap(6),
-                FButton(
-                  variant: FButtonVariant.outline,
-                  onPress: _submitting || _related.length >= 12
-                      ? null
-                      : _addRelated,
-                  child: Text(l10n.contentRelatedAdd),
+                ContributeRelatedField(
+                  links: _related,
+                  enabled: !_submitting,
+                  onChanged: (next) {
+                    setState(() {
+                      _related = next;
+                      _relatedTouched = true;
+                    });
+                    noteDraftChanged();
+                  },
                 ),
               ],
             ),

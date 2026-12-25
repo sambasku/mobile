@@ -14,13 +14,11 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/models/content_related_link.dart';
-import '../../../../shared/utils/content_related_nav.dart';
-import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
-import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/contribute_form.dart';
 import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
@@ -659,74 +657,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     sealDraftBaseline();
   }
 
-  Future<void> _addRelated() async {
-    if (_busy) return;
-    final picked = await showContentRelatedPickerSheet(
-      context,
-      selected: _related,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _related = [..._related, picked];
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  void _removeRelated(ContentRelatedLink row) {
-    if (_busy) return;
-    setState(() {
-      _related = _related.where((e) => e.id != row.id).toList();
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  List<Widget> _relatedFields(AppLocalizations l10n) {
-    return [
-      const Gap(12),
-      Text(
-        l10n.contentRelatedSection,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const Gap(4),
-      Text(
-        l10n.contentRelatedFormHint,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-          fontSize: 12,
-        ),
-      ),
-      const Gap(6),
-      if (_related.isNotEmpty)
-        FTileGroup(
-          children: [
-            for (final row in _related)
-              FTile(
-                title: Text(row.title),
-                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
-                suffix: FButton.icon(
-                  onPress: _busy ? null : () => _removeRelated(row),
-                  child: Icon(
-                    FLucideIcons.x,
-                    size: 16,
-                    semanticLabel: l10n.mdEditorLinkRemove,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      const Gap(6),
-      FButton(
-        variant: FButtonVariant.outline,
-        onPress: _busy || _related.length >= 12 ? null : _addRelated,
-        child: Text(l10n.contentRelatedAdd),
-      ),
-    ];
-  }
-
   void _addCredit() {
     final draft = _CreditDraft();
     draft.role = _defaultExtraCreditRole(_kind ?? 'music');
@@ -822,20 +752,8 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     return slot.uploaded?.url;
   }
 
-  bool _coverBlocksSubmit(AppLocalizations l10n) {
-    if (_cover.any((s) => s.uploading)) {
-      showFToast(context: context, title: Text(l10n.karyaFormWaitUpload));
-      return true;
-    }
-    if (_cover.any((s) => s.error)) {
-      showFToast(
-        context: context,
-        title: Text(l10n.karyaFormRemoveFailedPhoto),
-        variant: FToastVariant.destructive,
-      );
-      return true;
-    }
-    return false;
+  bool _coverBlocksSubmit() {
+    return !contributePhotosReady(context, _cover);
   }
 
   Future<Either<AttachmentUploadFailure, AttachmentUploadedImage>> _uploadCover(
@@ -916,10 +834,10 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         creditName: creditName,
       );
       if (clientError != null) {
-        await showAppErrorSheet(context, message: clientError);
+        await showContributeIncomplete(context, clientError);
         return;
       }
-      if (_coverBlocksSubmit(l10n)) return;
+      if (_coverBlocksSubmit()) return;
       final safeKind = kind!;
       final accessLinks = quickKaryaAccessLinks(
         kind: safeKind,
@@ -932,10 +850,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         trailerUrl: _trailerUrl.text,
       );
       if (accessLinks == null) {
-        await showAppErrorSheet(
-          context,
-          message: l10n.karyaFormAccessUrlInvalid,
-        );
+        await showContributeIncomplete(context, l10n.karyaFormAccessUrlInvalid);
         return;
       }
       setState(() => _busy = true);
@@ -974,14 +889,15 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         if (!mounted) return;
         // Invalidate sebelum navigate supaya daftar usulan memuat item baru.
         ref.invalidate(karyaMineProvider);
-        context.pushReplacement(KaryaRouter.proposals.path);
+        finishContribution(
+          context,
+          isAuth: true,
+          proposalsPath: KaryaRouter.proposals.path,
+          fallbackPath: '/explore/karya',
+        );
       } catch (error) {
         if (!mounted) return;
-        final message = karyaErrorMessage(error);
-        await showAppErrorSheet(
-          context,
-          message: message.isEmpty ? l10n.karyaLoadFailed : message,
-        );
+        await showContributeFailed(context, karyaErrorMessage(error));
       } finally {
         if (mounted) setState(() => _busy = false);
       }
@@ -1013,10 +929,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       if (label.isEmpty || urlRaw.isEmpty) continue;
       final url = normalizeHttpsUrl(urlRaw);
       if (url == null) {
-        await showAppErrorSheet(
-          context,
-          message: l10n.karyaFormAccessUrlInvalid,
-        );
+        await showContributeIncomplete(context, l10n.karyaFormAccessUrlInvalid);
         return;
       }
       accessRows.add({
@@ -1034,25 +947,19 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       creditRows: creditRows,
     );
     if (clientError != null) {
-      await showAppErrorSheet(context, message: clientError);
+      await showContributeIncomplete(context, clientError);
       return;
     }
-    if (_coverBlocksSubmit(l10n)) return;
+    if (_coverBlocksSubmit()) return;
     if (_coverOnly && _readyCoverUrl() == null) {
-      await showAppErrorSheet(
-        context,
-        message: l10n.karyaCoverSubmitNeedImage,
-      );
+      await showContributeIncomplete(context, l10n.karyaCoverSubmitNeedImage);
       return;
     }
     final trailerRaw = _trailerUrl.text.trim();
     if (kind == 'film' &&
         trailerRaw.isNotEmpty &&
         normalizeHttpsUrl(trailerRaw) == null) {
-      await showAppErrorSheet(
-        context,
-        message: l10n.karyaFormAccessUrlInvalid,
-      );
+      await showContributeIncomplete(context, l10n.karyaFormAccessUrlInvalid);
       return;
     }
     final safeKind = kind!;
@@ -1096,15 +1003,15 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       if (_coverOnly && coverSlug.isNotEmpty) {
         ref.invalidate(karyaBySlugProvider(coverSlug));
       }
-      context.pop();
-      showFToast(context: context, title: Text(l10n.karyaProposeSuccess));
+      finishContribution(
+        context,
+        isAuth: true,
+        proposalsPath: KaryaRouter.proposals.path,
+        fallbackPath: '/explore/karya',
+      );
     } catch (error) {
       if (!mounted) return;
-      final message = karyaErrorMessage(error);
-      await showAppErrorSheet(
-        context,
-        message: message.isEmpty ? l10n.karyaLoadFailed : message,
-      );
+      await showContributeFailed(context, karyaErrorMessage(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1150,14 +1057,11 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   Widget _filmTypePicker(AppLocalizations l10n) {
     return FTileGroup(
       children: [
-        FTile(
-          title: Text(_filmTypeLabel(l10n, _filmType)),
-          subtitle: Text(l10n.karyaFormFilmType),
-          suffix: Icon(
-            FLucideIcons.chevronRight,
-            size: 16,
-            color: context.theme.colors.mutedForeground,
-          ),
+        ContributePickTile(
+          icon: FLucideIcons.clapperboard,
+          label: l10n.karyaFormFilmType,
+          value: _filmType == null ? null : _filmTypeLabel(l10n, _filmType),
+          placeholder: l10n.karyaFormFilmTypePick,
           onPress: _busy
               ? null
               : () async {
@@ -1208,14 +1112,11 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     final album = (_album ?? '').trim();
     return FTileGroup(
       children: [
-        FTile(
-          title: Text(album.isEmpty ? l10n.karyaFormAlbumPick : album),
-          subtitle: Text(l10n.karyaFormAlbum),
-          suffix: Icon(
-            FLucideIcons.chevronRight,
-            size: 16,
-            color: context.theme.colors.mutedForeground,
-          ),
+        ContributePickTile(
+          icon: FLucideIcons.disc,
+          label: l10n.karyaFormAlbum,
+          value: album,
+          placeholder: l10n.karyaFormAlbumPick,
           onPress: _busy ? null : () => unawaited(_openAlbumPicker()),
         ),
       ],
@@ -1225,14 +1126,11 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   Widget _bookTypePicker(AppLocalizations l10n) {
     return FTileGroup(
       children: [
-        FTile(
-          title: Text(_bookTypeLabel(l10n, _bookType)),
-          subtitle: Text(l10n.karyaFormBookType),
-          suffix: Icon(
-            FLucideIcons.chevronRight,
-            size: 16,
-            color: context.theme.colors.mutedForeground,
-          ),
+        ContributePickTile(
+          icon: FLucideIcons.bookOpen,
+          label: l10n.karyaFormBookType,
+          value: _bookType == null ? null : _bookTypeLabel(l10n, _bookType),
+          placeholder: l10n.karyaFormBookTypePick,
           onPress: _busy
               ? null
               : () async {
@@ -1265,14 +1163,11 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
   Widget _bookAccessKindPicker(AppLocalizations l10n) {
     return FTileGroup(
       children: [
-        FTile(
-          title: Text(_bookAccessKindLabel(l10n)),
-          subtitle: Text(l10n.karyaFormBookAccessKind),
-          suffix: Icon(
-            FLucideIcons.chevronRight,
-            size: 16,
-            color: context.theme.colors.mutedForeground,
-          ),
+        ContributePickTile(
+          icon: FLucideIcons.link,
+          label: l10n.karyaFormBookAccessKind,
+          value: _bookAccessKindLabel(l10n),
+          placeholder: '',
           onPress: _busy
               ? null
               : () async {
@@ -1412,7 +1307,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     final headerTitle = _coverOnly
         ? l10n.karyaCoverPageTitle
         : _isEdit
-        ? l10n.karyaProposeEdit
+        ? l10n.contributeFormEditTitle
         : switch (_kind) {
             'film' => l10n.karyaContributeFilm,
             'book' => l10n.karyaContributeBook,
@@ -1435,19 +1330,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
             ),
         ],
       ),
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: _busy ? null : _submit,
-            prefix: _busy ? const FCircularProgress() : null,
-            child: Text(
-              _busy ? l10n.karyaContributeBusy : l10n.karyaContributeSubmit,
-            ),
-          ),
-        ),
-      ),
+      footer: ContributeSubmitBar(busy: _busy, onSubmit: _submit),
       child: ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
@@ -1482,11 +1365,6 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       'book' => l10n.karyaFormCreditNameBook,
       _ => l10n.karyaFormCreditNameMusic,
     };
-    final titleHint = switch (_kind) {
-      'film' => l10n.karyaFormTitleHintFilm,
-      'book' => l10n.karyaFormTitleHintBook,
-      _ => l10n.karyaFormTitleHintMusic,
-    };
     final accessLabel = switch (_kind) {
       'film' => l10n.karyaFormWatchUrl,
       'book' => _bookAccessKind == 'buy'
@@ -1503,31 +1381,30 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
     };
     final creditName = credit.name.text.trim();
     return [
-      Text(
-        l10n.karyaFormQuickHint,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-        ),
+      ContributeFormIntro(
+        l10n.contributeFormIntro(switch (_kind) {
+          'film' => l10n.contributeFormNeedFilm,
+          'book' => l10n.contributeFormNeedBook,
+          _ => l10n.contributeFormNeedSong,
+        }),
       ),
-      const Gap(12),
       FTextField(
         control: FTextFieldControl.managed(controller: _title),
-        label: Text(l10n.karyaFormTitle),
-        description: Text(titleHint),
+        label: Text(switch (_kind) {
+          'film' => l10n.karyaFormTitleHintFilm,
+          'book' => l10n.karyaFormTitleHintBook,
+          _ => l10n.karyaFormTitleHintMusic,
+        }),
+        hint: l10n.karyaFormTitlePlaceholder,
       ),
       const Gap(8),
       FTileGroup(
         children: [
-          FTile(
-            title: Text(
-              creditName.isEmpty ? l10n.karyaKreatorFieldPick : creditName,
-            ),
-            subtitle: Text(personLabel),
-            suffix: Icon(
-              FLucideIcons.chevronRight,
-              size: 16,
-              color: context.theme.colors.mutedForeground,
-            ),
+          ContributePickTile(
+            icon: FLucideIcons.user,
+            label: personLabel,
+            value: creditName,
+            placeholder: l10n.karyaKreatorFieldPick,
             onPress: _busy ? null : () => unawaited(_openKreatorPicker(0)),
           ),
         ],
@@ -1536,7 +1413,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
       PasteableUrlField(
         controller: _primaryAccessUrl,
         label: Text(accessLabel),
-        description: Text(accessHint),
+        hint: accessHint,
       ),
       const Gap(12),
       _coverField(l10n),
@@ -1558,7 +1435,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           else
             l10n.karyaFormAlbum,
           l10n.placeFormDescription,
-          l10n.contentRelatedAdd,
+          l10n.contributeFormRelated,
         ],
         children: [
           if (_kind == 'film') ...[
@@ -1582,7 +1459,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
             PasteableUrlField(
               controller: _trailerUrl,
               label: Text(l10n.karyaFormTrailerUrl),
-              description: Text(l10n.karyaFormTrailerUrlHint),
+              hint: l10n.karyaFormTrailerUrlHint,
             ),
           ],
           const Gap(8),
@@ -1599,7 +1476,17 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
               noteDraftChanged();
             },
           ),
-          ..._relatedFields(l10n),
+          ContributeRelatedField(
+                links: _related,
+                enabled: !_busy,
+                onChanged: (next) {
+                  setState(() {
+                    _related = next;
+                    _relatedTouched = true;
+                  });
+                  noteDraftChanged();
+                },
+              ),
         ],
       ),
     ];
@@ -1607,13 +1494,7 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
 
   List<Widget> _editFields(AppLocalizations l10n) {
     return [
-      Text(
-        l10n.karyaFormEditHint,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-        ),
-      ),
-      const Gap(12),
+      ContributeFormIntro(l10n.contributeFormEditIntro),
       _coverField(l10n),
       const Gap(12),
       FTextField(
@@ -1864,7 +1745,17 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           ),
         ],
       ),
-      ..._relatedFields(l10n),
+      ContributeRelatedField(
+                links: _related,
+                enabled: !_busy,
+                onChanged: (next) {
+                  setState(() {
+                    _related = next;
+                    _relatedTouched = true;
+                  });
+                  noteDraftChanged();
+                },
+              ),
     ];
   }
 }

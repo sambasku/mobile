@@ -4,15 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
-import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/contribute_form.dart';
 import '../../../../shared/widgets/optional_form_section.dart';
 import '../../data/tutur_adat_providers.dart';
 import '../../domain/tutur_adat.entity.dart';
@@ -164,7 +163,7 @@ class _TuturAdatContributionPageState
     final l10n = AppLocalizations.of(context);
     final picked = await showOptionPickerSheet<String>(
       context,
-      title: l10n.tuturAdatFieldCategory,
+      title: l10n.placeFormPickCategory,
       icon: FLucideIcons.listFilter,
       items: [
         for (final category in categories)
@@ -216,12 +215,15 @@ class _TuturAdatContributionPageState
   Future<void> _submit() async {
     if (_submitting) return;
     final l10n = AppLocalizations.of(context);
-    if (_categoryId == null || _categoryId!.isEmpty) {
-      showFToast(context: context, title: Text(l10n.tuturAdatCategoryEmpty));
-      return;
-    }
-    if (_titleController.text.trim().isEmpty || _bodyMd.trim().isEmpty) {
-      showFToast(context: context, title: Text(l10n.tuturAdatFieldRequired));
+    final missing = _titleController.text.trim().isEmpty
+        ? l10n.contributeFormTitleRequired
+        : (_categoryId ?? '').isEmpty
+        ? l10n.contributeFormCategoryRequired
+        : _bodyMd.trim().isEmpty
+        ? l10n.contributeFormBodyRequired
+        : null;
+    if (missing != null) {
+      await showContributeIncomplete(context, missing);
       return;
     }
 
@@ -235,13 +237,15 @@ class _TuturAdatContributionPageState
         await commitLocalDraft();
         if (!mounted) return;
         ref.invalidate(myTuturAdatContributionsProvider);
-        context.pushReplacement(TuturAdatRouter.myContributions.path);
+        finishContribution(
+          context,
+          isAuth: true,
+          proposalsPath: TuturAdatRouter.myContributions.path,
+          fallbackPath: '/explore',
+        );
       } catch (_) {
         if (!mounted) return;
-        await showAppErrorSheet(
-          context,
-          message: l10n.tuturAdatUpdateFailed,
-        );
+        await showContributeFailed(context);
       } finally {
         if (mounted) setState(() => _submitting = false);
       }
@@ -250,10 +254,7 @@ class _TuturAdatContributionPageState
 
     final isEditEntry = widget.entrySlug != null;
     if (isEditEntry && (_entryId == null || _entryId!.isEmpty)) {
-      showFToast(
-        context: context,
-        title: Text(l10n.tuturAdatEditEntryMissing),
-      );
+      await showContributeFailed(context, l10n.tuturAdatEditEntryMissing);
       return;
     }
 
@@ -277,13 +278,15 @@ class _TuturAdatContributionPageState
       await commitLocalDraft();
       if (!mounted) return;
       ref.invalidate(myTuturAdatContributionsProvider);
-      context.pushReplacement(TuturAdatRouter.myContributions.path);
+      finishContribution(
+        context,
+        isAuth: true,
+        proposalsPath: TuturAdatRouter.myContributions.path,
+        fallbackPath: '/explore',
+      );
     } catch (_) {
       if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        message: l10n.tuturAdatSubmitFailed,
-      );
+      await showContributeFailed(context);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -334,10 +337,8 @@ class _TuturAdatContributionPageState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
-    final categories = sortTuturAdatCategories(
-      ref.watch(tuturAdatCategoriesProvider).value ?? [],
-    );
+    final categoriesAsync = ref.watch(tuturAdatCategoriesProvider);
+    final categories = sortTuturAdatCategories(categoriesAsync.value ?? []);
     final selectedCategory = _selectedCategoryName(categories);
     final bodyEmpty = _bodyMd.trim().isEmpty;
 
@@ -375,19 +376,14 @@ class _TuturAdatContributionPageState
       }
     }
 
-    final titleText = _isEditingContribution
-        ? l10n.tuturAdatContributeUpdateTitle
-        : (widget.entrySlug == null
-              ? l10n.tuturAdatContributeTitle
-              : l10n.tuturAdatContributeEditTitle);
-    final ctaText = _isEditingContribution
-        ? l10n.tuturAdatUpdateButton
-        : l10n.tuturAdatSubmitButton;
+    final isNew = widget.entrySlug == null && !_isEditingContribution;
 
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(titleText),
+        title: Text(
+          isNew ? l10n.tuturAdatContributeTitle : l10n.contributeFormEditTitle,
+        ),
         prefixes: [
           FHeaderAction.back(
             onPress: () => tuturAdatPopOrGoExplore(context),
@@ -404,22 +400,17 @@ class _TuturAdatContributionPageState
             ),
         ],
       ),
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: _submitting ? null : _submit,
-            prefix: _submitting ? const FCircularProgress() : null,
-            child: Text(ctaText),
-          ),
-        ),
-      ),
+      footer: ContributeSubmitBar(busy: _submitting, onSubmit: _submit),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: 8, bottom: 40),
+        padding: const EdgeInsets.only(bottom: 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ContributeFormIntro(
+              isNew
+                  ? l10n.contributeFormIntro(l10n.contributeFormNeedArticle)
+                  : l10n.contributeFormEditIntro,
+            ),
             FTextField(
               control: FTextFieldControl.managed(controller: _titleController),
               label: Text(l10n.tuturAdatFieldTitle),
@@ -427,45 +418,19 @@ class _TuturAdatContributionPageState
               textInputAction: TextInputAction.next,
             ),
             const Gap(12),
-            if (categories.isEmpty)
-              Text(
-                l10n.tuturAdatLoadFailed,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              )
-            else ...[
-              Text(
-                l10n.tuturAdatFieldCategory,
-                style: theme.typography.body.sm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: theme.colors.foreground,
-                ),
-              ),
-              const Gap(6),
-              FTileGroup(
-                children: [
-                  FTile(
-                    title: Text(
-                      selectedCategory ??
-                          l10n.tuturAdatFieldCategoryPlaceholder,
-                      style: selectedCategory == null
-                          ? theme.typography.body.sm.copyWith(
-                              color: theme.colors.mutedForeground,
-                            )
-                          : null,
-                    ),
-                    suffix: Icon(
-                      FLucideIcons.chevronDown,
-                      color: theme.colors.mutedForeground,
-                    ),
-                    onPress: _submitting
-                        ? null
-                        : () => _pickCategory(categories),
-                  ),
-                ],
-              ),
-            ],
+            ContributePickTile(
+              icon: FLucideIcons.tags,
+              label: l10n.placeFormCategory,
+              value: selectedCategory,
+              placeholder: categoriesAsync.hasError
+                  ? l10n.contributeFormCategoryFailed
+                  : l10n.placeFormPickCategory,
+              onPress: _submitting
+                  ? null
+                  : categoriesAsync.hasError
+                  ? () => ref.invalidate(tuturAdatCategoriesProvider)
+                  : () => _pickCategory(categories),
+            ),
             const Gap(12),
             AppMarkdownField(
               label: l10n.tuturAdatFieldBody,

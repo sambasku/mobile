@@ -137,48 +137,48 @@ void main() {
   final forms = <String, (Widget, List<String>, List<String>)>{
     'wisata': (
       const PlaceContributePage(mode: PlaceContributeMode.create),
-      ['Nama', 'Kecamatan'],
-      ['Kategori', 'Desa', 'Jam buka', 'Kontak', 'Tandai di peta (opsional)'],
+      ['Nama wisata', 'Kecamatan (opsional)', 'Foto (opsional)'],
+      ['Titik di peta', 'Kategori', 'Desa', 'Jam buka', 'Kontak'],
     ),
     'usaha': (
       const UsahaContributePage(mode: UsahaContributeMode.create),
-      ['Nama usaha', 'Kecamatan'],
-      ['No. HP', 'Kategori', 'Jenis', 'Website', 'Ini usaha saya'],
+      ['Nama usaha', 'Kecamatan', 'Foto (opsional)'],
+      ['Nomor HP', 'Kategori', 'Yang dijual', 'Website', 'Ini usaha saya'],
     ),
     'kuliner': (
       const CulinaryContributePage(mode: CulinaryContributeMode.cuisine),
-      ['Nama kuliner'],
-      ['Deskripsi (opsional)', 'Bahan (opsional)'],
+      ['Nama kuliner', 'Foto (opsional)'],
+      ['Deskripsi', 'Bahan'],
     ),
     'acara': (
       const EventContributePage(),
-      ['Nama acara', 'Kategori', 'Tanggal mulai', 'Lokasi', 'Poster acara'],
-      ['Tanggal selesai (opsional)', 'Penyelenggara', 'Sumber resmi'],
+      ['Nama acara', 'Kategori', 'Tanggal mulai', 'Poster (opsional)'],
+      ['Tanggal selesai', 'Penyelenggara', 'Tautan info acara'],
     ),
     'layanan': (
       const LayananContributePage(),
-      ['Nama instansi', 'Kategori', 'Kecamatan', 'Nomor telepon'],
-      ['Logo (opsional)', 'Alamat (opsional)', 'Catatan (opsional)'],
+      ['Nama layanan', 'Kategori', 'Kecamatan', 'Nomor telepon'],
+      ['Logo', 'Alamat', 'Catatan'],
     ),
     'komunitas': (
       const CommunityContributePage(),
-      ['Nama Komunitas', 'Kategori', 'Deskripsi'],
-      ['Ganti Logo'],
+      ['Nama komunitas', 'Kategori', 'Deskripsi'],
+      ['Pilih logo'],
     ),
     'lagu': (
       const KaryaContributePage(),
-      ['Judul', 'Nama penyanyi', 'Tautan dengar'],
-      ['Album', 'Deskripsi (opsional)'],
+      ['Judul lagu', 'Nama penyanyi', 'Cover (opsional)'],
+      ['Album', 'Deskripsi'],
     ),
-    'ensiklopedia': (
+    'artikel': (
       const EncyclopediaContributionPage(),
-      ['Judul Artikel', 'Isi Artikel (Markdown)'],
-      ['Tag (pisahkan koma)', 'Link sumber', 'Gambar sampul'],
+      ['Judul artikel', 'Kategori', 'Isi artikel'],
+      ['Tag', 'Tautan sumber', 'Gambar sampul'],
     ),
-    'pantun': (
+    'tutur adat': (
       const TuturAdatContributionPage(),
-      ['Judul', 'Isi'],
-      ['Tag (pisahkan koma)'],
+      ['Judul', 'Kategori', 'Isi'],
+      ['Tag'],
     ),
   };
 
@@ -186,6 +186,8 @@ void main() {
       in forms.entries) {
     testWidgets('$name: hanya yang perlu tampil di awal', (tester) async {
       await pumpForm(tester, page);
+      expect(find.textContaining('Cukup isi '), findsOneWidget);
+      expect(find.text('Kirim usulan'), findsOneWidget);
       for (final label in shown) {
         expect(find.text(label), findsWidgets, reason: label);
       }
@@ -198,6 +200,23 @@ void main() {
       for (final label in [...shown, ...hidden]) {
         expect(find.text(label), findsWidgets, reason: label);
       }
+    });
+  }
+
+  for (final MapEntry(key: name, value: (page, _, _)) in forms.entries) {
+    testWidgets('$name: kirim form kosong memberi tahu isian pertama', (
+      tester,
+    ) async {
+      final requests = await pumpForm(tester, page);
+      await tester.tap(find.text('Kirim usulan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lengkapi dulu ya'), findsOneWidget);
+      expect(find.textContaining(' dulu ya'), findsNWidgets(2));
+      expect(requests.posts, isEmpty);
+      // Hanya satu sheet error yang boleh aktif: tutup sebelum tes berikutnya.
+      await tester.tap(find.text('Mengerti'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lengkapi dulu ya'), findsNothing);
     });
   }
 
@@ -218,6 +237,10 @@ void main() {
       'short_description': '',
     });
     expect(find.text('daftar usulan'), findsOneWidget);
+    expect(
+      find.text('Usulan terkirim. Tim kami cek dulu ya.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('layanan edit: terisi dari data tayang dan tidak menghapusnya', (

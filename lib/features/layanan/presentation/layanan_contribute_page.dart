@@ -4,7 +4,6 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/analytics_service.dart';
@@ -12,14 +11,12 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/content_related_link.dart';
 import '../../../shared/state/form_draft_attachments.dart';
 import '../../../shared/state/local_form_draft_store.dart';
-import '../../../shared/utils/content_related_nav.dart';
-import '../../../shared/utils/error_bottom_sheet.dart';
 import '../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../shared/widgets/attachment_images_field.dart';
-import '../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../shared/widgets/image_crop_page.dart';
 import '../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../shared/widgets/option_picker_sheet.dart';
+import '../../../shared/widgets/contribute_form.dart';
 import '../../../shared/widgets/optional_form_section.dart';
 import '../../explore/domain/entities/region.dart';
 import '../../explore/presentation/providers/regions_providers.dart';
@@ -328,74 +325,6 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     }
   }
 
-  Future<void> _addRelated() async {
-    if (_busy) return;
-    final picked = await showContentRelatedPickerSheet(
-      context,
-      selected: _related,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _related = [..._related, picked];
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  void _removeRelated(ContentRelatedLink row) {
-    if (_busy) return;
-    setState(() {
-      _related = _related.where((e) => e.id != row.id).toList();
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  List<Widget> _relatedFields(AppLocalizations l10n) {
-    return [
-      const Gap(12),
-      Text(
-        l10n.contentRelatedSection,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const Gap(4),
-      Text(
-        l10n.contentRelatedFormHint,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-          fontSize: 12,
-        ),
-      ),
-      const Gap(6),
-      if (_related.isNotEmpty)
-        FTileGroup(
-          children: [
-            for (final row in _related)
-              FTile(
-                title: Text(row.title),
-                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
-                suffix: FButton.icon(
-                  onPress: _busy ? null : () => _removeRelated(row),
-                  child: Icon(
-                    FLucideIcons.x,
-                    size: 16,
-                    semanticLabel: l10n.mdEditorLinkRemove,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      const Gap(6),
-      FButton(
-        variant: FButtonVariant.outline,
-        onPress: _busy || _related.length >= 12 ? null : _addRelated,
-        child: Text(l10n.contentRelatedAdd),
-      ),
-    ];
-  }
-
   Future<void> _resetForm() async {
     if (!draftHasContent) return;
     final l10n = AppLocalizations.of(context);
@@ -455,18 +384,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
-    if (_logo.any((s) => s.uploading)) {
-      showFToast(context: context, title: Text(l10n.layananWaitUpload));
-      return;
-    }
-    if (_logo.any((s) => s.error)) {
-      showFToast(
-        context: context,
-        title: Text(l10n.layananRemoveFailedLogo),
-        variant: FToastVariant.destructive,
-      );
-      return;
-    }
+    if (!contributePhotosReady(context, _logo)) return;
     final phones = <Map<String, String?>>[];
     for (final row in _phones) {
       final phone = row.phone.text.trim();
@@ -478,11 +396,17 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       });
     }
     final category = _category;
-    if (category == null ||
-        _name.text.trim().length < 3 ||
-        phones.isEmpty ||
-        _regionId == null) {
-      await showAppErrorSheet(context, message: l10n.layananFormInvalid);
+    final missing = _name.text.trim().length < 3
+        ? l10n.layananNameRequired
+        : category == null
+        ? l10n.contributeFormCategoryRequired
+        : _regionId == null
+        ? l10n.usahaFormDistrictRequired
+        : phones.isEmpty
+        ? l10n.layananPhoneRequired
+        : null;
+    if (missing != null) {
+      await showContributeIncomplete(context, missing);
       return;
     }
     final logoUrl = _logo.isNotEmpty && _logo.first.isReady
@@ -512,14 +436,15 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       if (!mounted) return;
       // Invalidate sebelum navigate supaya daftar usulan memuat item baru.
       ref.invalidate(layananMineProvider);
-      context.pushReplacement(LayananRouter.proposals.path);
+      finishContribution(
+        context,
+        isAuth: true,
+        proposalsPath: LayananRouter.proposals.path,
+        fallbackPath: '/explore/layanan',
+      );
     } catch (error) {
       if (!mounted) return;
-      final message = layananErrorMessage(error);
-      await showAppErrorSheet(
-        context,
-        message: message.isEmpty ? l10n.layananLoadFailed : message,
-      );
+      await showContributeFailed(context, layananErrorMessage(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -537,7 +462,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(_isEdit ? l10n.layananProposeEdit : l10n.layananPropose),
+        title: Text(_isEdit ? l10n.contributeFormEditTitle : l10n.layananPropose),
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
         suffixes: [
           if (draftHasContent)
@@ -550,37 +475,32 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
             ),
         ],
       ),
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: _busy ? null : _submit,
-            prefix: _busy ? const FCircularProgress() : null,
-            child: Text(_busy ? l10n.layananSending : l10n.layananSubmit),
-          ),
-        ),
-      ),
+      footer: ContributeSubmitBar(busy: _busy, onSubmit: _submit),
       // Horizontal dari childPad FScaffold - jangan dobel padding ListView.
       child: ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
+          ContributeFormIntro(
+            _isEdit
+                ? l10n.contributeFormEditIntro
+                : l10n.contributeFormIntro(l10n.contributeFormNeedLayanan),
+          ),
           FTextField(
             control: FTextFieldControl.managed(controller: _name),
             label: Text(l10n.layananName),
+            hint: l10n.layananNameHint,
           ),
           const SizedBox(height: 12),
           FTileGroup(
             children: [
-              FTile(
-                title: Text(
-                  layananCategoryById(
-                        ref.watch(layananCategoriesProvider).value,
-                        _category ?? '',
-                      )?.name ??
-                      l10n.layananPickCategory,
-                ),
-                subtitle: Text(l10n.layananCategory),
+              ContributePickTile(
+                icon: FLucideIcons.tags,
+                label: l10n.layananCategory,
+                value: layananCategoryById(
+                  ref.watch(layananCategoriesProvider).value,
+                  _category ?? '',
+                )?.name,
+                placeholder: l10n.layananPickCategory,
                 onPress: () async {
                   // Kategori arsip hanya tampil bila sedang dipakai (mode edit).
                   final options = (ref.read(layananCategoriesProvider).value ??
@@ -601,9 +521,11 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
                   if (picked != null) setState(() => _category = picked);
                 },
               ),
-              FTile(
-                title: Text(regionName ?? l10n.layananPickKecamatan),
-                subtitle: Text(l10n.layananKecamatan),
+              ContributePickTile(
+                icon: FLucideIcons.mapPin,
+                label: l10n.layananKecamatan,
+                value: regionName,
+                placeholder: l10n.layananPickKecamatan,
                 onPress: () async {
                   final picked = await showOptionPickerSheet<String>(
                     context,
@@ -711,11 +633,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
               l10n.placeFormDescription,
             ],
             children: [
-              Text(
-                l10n.layananLogo,
-                style: context.theme.typography.body.sm,
-              ),
-              const SizedBox(height: 8),
+              ContributeFormLabel(l10n.layananLogo),
               AttachmentImagesField(
                 busy: _busy,
                 maxImages: 1,
@@ -768,7 +686,17 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
                   noteDraftChanged();
                 },
               ),
-              ..._relatedFields(l10n),
+              ContributeRelatedField(
+                links: _related,
+                enabled: !_busy,
+                onChanged: (next) {
+                  setState(() {
+                    _related = next;
+                    _relatedTouched = true;
+                  });
+                  noteDraftChanged();
+                },
+              ),
             ],
           ),
         ],

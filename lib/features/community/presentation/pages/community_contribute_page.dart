@@ -14,13 +14,14 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/compress_image_for_upload.dart';
-import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/utils/image_sheet_drawer.dart';
 import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
+import '../../../../shared/widgets/contribute_form.dart';
+import '../../../../shared/widgets/option_picker_sheet.dart';
 import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../explore/explore_router.dart';
@@ -170,16 +171,16 @@ class _CommunityContributePageState
     final name = _name.text.trim();
     final description = _description.text.trim();
     if (name.length < 2) {
-      showFToast(
-        context: context,
-        title: Text(l10n.communityContributeNameRequired),
+      await showContributeIncomplete(
+        context,
+        l10n.communityContributeNameRequired,
       );
       return;
     }
     if (stripMarkdownToPlainText(description).length < 10) {
-      showFToast(
-        context: context,
-        title: Text(l10n.communityContributeDescRequired),
+      await showContributeIncomplete(
+        context,
+        l10n.communityContributeDescRequired,
       );
       return;
     }
@@ -209,25 +210,18 @@ class _CommunityContributePageState
       unawaited(AnalyticsService.instance.logCommunityContributeSubmit());
       await commitLocalDraft();
       if (!mounted) return;
-      showFToast(
-        context: context,
-        title: Text(l10n.communityContributeSuccess),
+      finishContribution(
+        context,
+        isAuth: true,
+        proposalsPath: ExploreRouter.communityProposals.path,
+        fallbackPath: '/explore/komunitas',
       );
-      context.pushReplacement(ExploreRouter.communityProposals.path);
     } on CommunityException catch (e) {
       if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        title: l10n.communityContributeFailed,
-        message: e.message,
-      );
+      await showContributeFailed(context, e.message);
     } catch (_) {
       if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        title: l10n.communityContributeFailed,
-        message: l10n.communitySaveFailed,
-      );
+      await showContributeFailed(context);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -242,6 +236,7 @@ class _CommunityContributePageState
     final catsAsync = ref.watch(communityCategoriesProvider);
 
     return FScaffold(
+      childPad: true,
       header: FHeader.nested(
         title: Text(l10n.communityContributeTitle),
         prefixes: [
@@ -263,23 +258,7 @@ class _CommunityContributePageState
         ],
       ),
       footer: authed
-          ? SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                child: FButton(
-                  onPress: _submitting ? null : _submit,
-                  prefix: _submitting
-                      ? const FCircularProgress(size: .sm)
-                      : null,
-                  child: Text(
-                    _submitting
-                        ? l10n.communityContributeSubmitting
-                        : l10n.communityContributeSubmit,
-                  ),
-                ),
-              ),
-            )
+          ? ContributeSubmitBar(busy: _submitting, onSubmit: _submit)
           : null,
       child: auth.when(
         loading: () => const Center(child: FCircularProgress()),
@@ -388,39 +367,43 @@ class _FormBody extends StatelessWidget {
     )!;
 
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.only(bottom: 40),
       children: [
-        Text(
-          l10n.communityContributeName,
-          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
+        ContributeFormIntro(
+          l10n.contributeFormIntro(l10n.contributeFormNeedCommunity),
         ),
-        const Gap(6),
         FTextField(
           control: FTextFieldControl.managed(controller: name),
+          label: Text(l10n.communityContributeName),
           hint: l10n.communityContributeNameHint,
           maxLength: 100,
         ),
-        const Gap(16),
-        FTileGroup(
-          children: [
-            FSelectMenuTile<String>(
-              key: ValueKey(selected.id),
-              title: Text(l10n.communityContributeCategory),
-              details: Text(selected.name),
-              selectControl: FMultiValueControl.managedRadio(
-                initial: selected.id,
-                onChange: (values) {
-                  if (values.length == 1) onCategory(values.first);
+        const Gap(12),
+        ContributePickTile(
+          icon: FLucideIcons.tags,
+          label: l10n.communityContributeCategory,
+          value: selected.name,
+          placeholder: l10n.placeFormPickCategory,
+          onPress: submitting
+              ? null
+              : () async {
+                  final picked = await showOptionPickerSheet<String>(
+                    context,
+                    title: l10n.placeFormPickCategory,
+                    icon: FLucideIcons.tags,
+                    items: [
+                      for (final c in categories)
+                        OptionPickerItem(
+                          value: c.id,
+                          label: c.name,
+                          selected: c.id == selected.id,
+                        ),
+                    ],
+                  );
+                  if (picked != null) onCategory(picked);
                 },
-              ),
-              menu: [
-                for (final c in categories)
-                  FSelectTile(value: c.id, title: Text(c.name)),
-              ],
-            ),
-          ],
         ),
-        const Gap(16),
+        const Gap(12),
         AppMarkdownField(
           label: l10n.communityContributeDesc,
           value: description.text,
@@ -433,48 +416,36 @@ class _FormBody extends StatelessWidget {
           open: logo != null,
           contents: [l10n.layananLogoContents],
           children: [
-            Center(
-              child: Column(
-                children: [
-                  GestureDetector(
-                    onTap: onPickLogo,
-                    child: Semantics(
-                      button: true,
-                      label: l10n.communityContributePickLogo,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: SizedBox(
-                          width: 120,
-                          height: 120,
-                          child: logo == null
-                              ? Image.asset(
-                                  'assets/images/placeholder_512.png',
-                                  fit: BoxFit.cover,
-                                )
-                              : Image.file(logo!, fit: BoxFit.cover),
-                        ),
+            const Gap(12),
+            ContributeFormLabel(l10n.layananLogoContents),
+            if (logo == null)
+              FButton(
+                variant: FButtonVariant.outline,
+                onPress: submitting ? null : onPickLogo,
+                prefix: const Icon(FLucideIcons.imagePlus),
+                child: Text(l10n.communityContributePickLogo),
+              )
+            else
+              Align(
+                alignment: Alignment.centerLeft,
+                child: GestureDetector(
+                  onTap: submitting ? null : onPickLogo,
+                  child: Semantics(
+                    button: true,
+                    label: l10n.communityContributePickLogo,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.file(
+                        logo!,
+                        width: 120,
+                        height: 120,
+                        fit: BoxFit.cover,
                       ),
                     ),
                   ),
-                  const Gap(4),
-                  Text(
-                    l10n.communityContributePickLogo,
-                    style: theme.typography.body.xs.copyWith(
-                      color: theme.colors.mutedForeground,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
           ],
-        ),
-        const Gap(12),
-        Text(
-          l10n.communityContributeNote,
-          style: theme.typography.body.xs.copyWith(
-            color: theme.colors.mutedForeground,
-            height: 1.4,
-          ),
         ),
       ],
     );

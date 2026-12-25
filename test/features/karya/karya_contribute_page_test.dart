@@ -119,30 +119,30 @@ void main() {
 
   testWidgets('render form musik', (tester) async {
     await _pump(tester);
-    expect(find.text('Usul lagu'), findsOneWidget);
-    expect(find.text('Judul'), findsOneWidget);
+    expect(find.text('Usulkan lagu'), findsOneWidget);
+    expect(find.text('Judul lagu'), findsOneWidget);
     expect(find.text('Pilih nama'), findsOneWidget);
     expect(find.text('Nama penyanyi'), findsOneWidget);
-    expect(find.text('Tautan dengar'), findsOneWidget);
+    expect(find.text('Tautan untuk mendengar (opsional)'), findsOneWidget);
     expect(find.text('Kirim usulan'), findsOneWidget);
-    expect(find.text('Deskripsi (opsional)'), findsNothing);
+    expect(find.text('Deskripsi'), findsNothing);
     await openMoreInfo(tester);
-    expect(find.text('Deskripsi (opsional)'), findsOneWidget);
+    expect(find.text('Deskripsi'), findsOneWidget);
   });
 
   testWidgets('render form film & buku', (tester) async {
     await _pump(tester, page: const KaryaContributePage(prefillKind: 'film'));
-    expect(find.text('Usul film'), findsOneWidget);
-    expect(find.text('Tautan tonton'), findsOneWidget);
+    expect(find.text('Usulkan film'), findsOneWidget);
+    expect(find.text('Tautan untuk menonton (opsional)'), findsOneWidget);
     await openMoreInfo(tester);
-    expect(find.text('URL trailer'), findsOneWidget);
+    expect(find.text('Tautan trailer'), findsOneWidget);
     expect(find.text('Jenis film'), findsOneWidget);
   });
 
   testWidgets('render form buku', (tester) async {
     await _pump(tester, page: const KaryaContributePage(prefillKind: 'book'));
-    expect(find.text('Usul buku'), findsOneWidget);
-    expect(find.text('Tautan baca'), findsOneWidget);
+    expect(find.text('Usulkan buku'), findsOneWidget);
+    expect(find.text('Tautan untuk membaca (opsional)'), findsOneWidget);
     expect(find.text('Nama penulis'), findsOneWidget);
     await openMoreInfo(tester);
     expect(find.text('Jenis buku'), findsOneWidget);
@@ -152,17 +152,17 @@ void main() {
     await _pump(tester);
     await tester.tap(find.text('Kirim usulan'));
     await tester.pumpAndSettle();
-    expect(find.text('Judul karya minimal 2 karakter'), findsOneWidget);
+    expect(find.text('Isi judulnya dulu ya, minimal 2 huruf.'), findsOneWidget);
     await tester.tap(find.text('Mengerti'));
     await tester.pumpAndSettle();
   });
 
   testWidgets('validasi: nama kreator kosong', (tester) async {
     await _pump(tester);
-    await fill(tester, 'Judul', 'Lagu Tua');
+    await fill(tester, 'Judul lagu', 'Lagu Tua');
     await tester.tap(find.text('Kirim usulan'));
     await tester.pumpAndSettle();
-    expect(find.text('Nama kreator minimal 2 karakter'), findsOneWidget);
+    expect(find.text('Pilih nama kreatornya dulu ya.'), findsOneWidget);
     await tester.tap(find.text('Mengerti'));
     await tester.pumpAndSettle();
   });
@@ -172,12 +172,12 @@ void main() {
       tester,
       page: const KaryaContributePage(prefillCreditName: 'Dian'),
     );
-    await fill(tester, 'Judul', 'Lagu Tua');
-    await fill(tester, 'Tautan dengar', 'bukan-url');
+    await fill(tester, 'Judul lagu', 'Lagu Tua');
+    await fill(tester, 'Tautan untuk mendengar (opsional)', 'bukan-url');
     await tester.tap(find.text('Kirim usulan'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Tautan tidak valid. Coba domain seperti youtube.com'),
+      find.text('Tautannya belum benar. Contoh: youtube.com/...'),
       findsOneWidget,
     );
     await tester.tap(find.text('Mengerti'));
@@ -189,8 +189,8 @@ void main() {
       tester,
       page: const KaryaContributePage(prefillCreditName: 'Dian'),
     );
-    await fill(tester, 'Judul', 'Lagu Baru');
-    await fill(tester, 'Tautan dengar', 'https://youtube.com/watch?v=x');
+    await fill(tester, 'Judul lagu', 'Lagu Baru');
+    await fill(tester, 'Tautan untuk mendengar (opsional)', 'https://youtube.com/watch?v=x');
     await tester.tap(find.text('Kirim usulan'));
     await tester.pumpAndSettle();
     expect(api.bodies, hasLength(1));
@@ -204,8 +204,8 @@ void main() {
       page: const KaryaContributePage(prefillCreditName: 'Dian'),
     );
     api.failure = KaryaException('Simpan usulan gagal, coba lagi');
-    await fill(tester, 'Judul', 'Lagu Baru');
-    await fill(tester, 'Tautan dengar', 'https://youtube.com/watch?v=x');
+    await fill(tester, 'Judul lagu', 'Lagu Baru');
+    await fill(tester, 'Tautan untuk mendengar (opsional)', 'https://youtube.com/watch?v=x');
     await tester.tap(find.text('Kirim usulan'));
     // Busy spinner (kontinu) masih jalan selama sheet error terbuka, jadi
     // jangan pumpAndSettle di sini.
@@ -234,7 +234,7 @@ void main() {
       page: const KaryaContributePage(karyaId: 'k1', slug: 'lagu-tua', coverOnly: true),
     );
     expect(find.text('Usulkan sampul'), findsOneWidget);
-    expect(find.textContaining('Pilih gambar dulu'), findsOneWidget);
+    expect(find.textContaining('Pilih gambar, lalu kirim'), findsOneWidget);
   });
 
   testWidgets('draft lokal dipulihkan saat buka form', (tester) async {
