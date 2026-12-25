@@ -4,7 +4,6 @@ import 'package:fpdart/fpdart.dart' hide State;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/analytics_service.dart';
@@ -12,14 +11,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/models/content_related_link.dart';
 import '../../../shared/state/form_draft_attachments.dart';
 import '../../../shared/state/local_form_draft_store.dart';
-import '../../../shared/utils/content_related_nav.dart';
-import '../../../shared/utils/error_bottom_sheet.dart';
 import '../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../shared/widgets/attachment_images_field.dart';
-import '../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../shared/widgets/image_crop_page.dart';
 import '../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../shared/widgets/option_picker_sheet.dart';
+import '../../../shared/widgets/contribute_form.dart';
+import '../../../shared/widgets/optional_form_section.dart';
 import '../../explore/domain/entities/region.dart';
 import '../../explore/presentation/providers/regions_providers.dart';
 import '../data/layanan_api.dart';
@@ -75,6 +73,10 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
   List<ContentRelatedLink> _related = const [];
   bool _relatedTouched = false;
   var _prefillApplied = false;
+
+  /// Data tayang saat usul perbaikan; dipakai mengirim ulang kolom yang
+  /// tidak ada di form (titik peta, desa) supaya tidak terhapus.
+  LayananEntry? _published;
   /// Null sampai user memilih (kecuali edit lewat query `category`).
   String? _category;
   String? _regionId;
@@ -243,14 +245,66 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     _applyRouteDefaults();
     _related = const [];
     _relatedTouched = false;
+    final published = _published;
+    if (published != null) {
+      _applyPublished(published);
+      _related = List<ContentRelatedLink>.from(published.related);
+    }
+  }
+
+  bool get _isUntouched =>
+      _logo.isEmpty &&
+      [
+        _name,
+        _address,
+        _note,
+        _description,
+        for (final row in _phones) ...[row.phone, row.note],
+      ].every((c) => c.text.trim().isEmpty);
+
+  /// Isi form dari layanan tayang supaya usul perbaikan tinggal mengubah yang
+  /// salah. API mengganti seluruh data, jadi kolom kosong ikut menghapus.
+  void _applyPublished(LayananEntry entry) {
+    _name.text = entry.name;
+    _address.text = entry.addressText ?? '';
+    _note.text = entry.note ?? '';
+    _description.text = entry.description ?? '';
+    _category = entry.category;
+    _regionId = entry.regionId;
+    for (final row in _phones) {
+      unwatchDraftControllers([row.phone, row.note]);
+      row.dispose();
+    }
+    _phones
+      ..clear()
+      ..addAll([
+        for (final phone in entry.phones)
+          _PhoneDraft()
+            ..phone.text = phone.phone
+            ..note.text = phone.note ?? '',
+      ]);
+    if (_phones.isEmpty) _phones.add(_PhoneDraft());
+    for (final row in _phones) {
+      watchDraftControllers([row.phone, row.note]);
+    }
+    final logoUrl = entry.logoUrl?.trim() ?? '';
+    if (logoUrl.isNotEmpty) {
+      _logo = [
+        AttachmentImageSlot(
+          id: 'logo-existing',
+          localPath: '',
+          uploaded: AttachmentUploadedImage(
+            url: logoUrl,
+            providerFileId: logoUrl,
+            isPrimary: true,
+          ),
+        ),
+      ];
+    }
   }
 
   Future<void> _loadPrefill() async {
     if (_prefillApplied || !mounted) return;
-    if (_relatedTouched || _related.isNotEmpty) {
-      _prefillApplied = true;
-      return;
-    }
     final slug = widget.layananSlug?.trim();
     if (slug == null || slug.isEmpty) return;
     try {
@@ -258,80 +312,17 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       if (!mounted || entry == null) return;
       _prefillApplied = true;
       setState(() {
-        _related = List<ContentRelatedLink>.from(entry.related);
-        _relatedTouched = false;
+        _published = entry;
+        // Draft yang sudah dipulihkan menang atas data tayang.
+        if (_isUntouched) _applyPublished(entry);
+        if (!_relatedTouched && _related.isEmpty) {
+          _related = List<ContentRelatedLink>.from(entry.related);
+        }
       });
+      sealDraftBaseline();
     } catch (_) {
       if (mounted) _prefillApplied = true;
     }
-  }
-
-  Future<void> _addRelated() async {
-    if (_busy) return;
-    final picked = await showContentRelatedPickerSheet(
-      context,
-      selected: _related,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _related = [..._related, picked];
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  void _removeRelated(ContentRelatedLink row) {
-    if (_busy) return;
-    setState(() {
-      _related = _related.where((e) => e.id != row.id).toList();
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  List<Widget> _relatedFields(AppLocalizations l10n) {
-    return [
-      const Gap(12),
-      Text(
-        l10n.contentRelatedSection,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const Gap(4),
-      Text(
-        l10n.contentRelatedFormHint,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-          fontSize: 12,
-        ),
-      ),
-      const Gap(6),
-      if (_related.isNotEmpty)
-        FTileGroup(
-          children: [
-            for (final row in _related)
-              FTile(
-                title: Text(row.title),
-                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
-                suffix: FButton.icon(
-                  onPress: _busy ? null : () => _removeRelated(row),
-                  child: Icon(
-                    FLucideIcons.x,
-                    size: 16,
-                    semanticLabel: l10n.mdEditorLinkRemove,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      const Gap(6),
-      FButton(
-        variant: FButtonVariant.outline,
-        onPress: _busy || _related.length >= 12 ? null : _addRelated,
-        child: Text(l10n.contentRelatedAdd),
-      ),
-    ];
   }
 
   Future<void> _resetForm() async {
@@ -352,12 +343,12 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     for (final row in _phones) {
       watchDraftControllers([row.phone, row.note]);
     }
-    unawaited(loadLocalDraft());
+    // Draft dulu, baru data tayang: draft tidak boleh menimpa hasil prefill.
+    unawaited(loadLocalDraft().then((_) => _loadPrefill()));
     Future<void>.microtask(() {
       if (!mounted) return;
       unawaited(AnalyticsService.instance.logLayananContributeOpen());
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_loadPrefill()));
   }
 
   @override
@@ -393,18 +384,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
-    if (_logo.any((s) => s.uploading)) {
-      showFToast(context: context, title: Text(l10n.layananWaitUpload));
-      return;
-    }
-    if (_logo.any((s) => s.error)) {
-      showFToast(
-        context: context,
-        title: Text(l10n.layananRemoveFailedLogo),
-        variant: FToastVariant.destructive,
-      );
-      return;
-    }
+    if (!contributePhotosReady(context, _logo)) return;
     final phones = <Map<String, String?>>[];
     for (final row in _phones) {
       final phone = row.phone.text.trim();
@@ -416,11 +396,17 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       });
     }
     final category = _category;
-    if (category == null ||
-        _name.text.trim().length < 3 ||
-        phones.isEmpty ||
-        _regionId == null) {
-      await showAppErrorSheet(context, message: l10n.layananFormInvalid);
+    final missing = _name.text.trim().length < 3
+        ? l10n.layananNameRequired
+        : category == null
+        ? l10n.contributeFormCategoryRequired
+        : _regionId == null
+        ? l10n.usahaFormDistrictRequired
+        : phones.isEmpty
+        ? l10n.layananPhoneRequired
+        : null;
+    if (missing != null) {
+      await showContributeIncomplete(context, missing);
       return;
     }
     final logoUrl = _logo.isNotEmpty && _logo.first.isReady
@@ -440,6 +426,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
         if (_note.text.trim().isNotEmpty) 'note': _note.text.trim(),
         if (_description.text.trim().isNotEmpty)
           'description': _description.text.trim(),
+        ...layananUntouchedWire(_published, regionId: _regionId),
         ...layananContributionRelatedWire(
           _relatedTouched ? _related : null,
         ),
@@ -449,14 +436,15 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
       if (!mounted) return;
       // Invalidate sebelum navigate supaya daftar usulan memuat item baru.
       ref.invalidate(layananMineProvider);
-      context.pushReplacement(LayananRouter.proposals.path);
+      finishContribution(
+        context,
+        isAuth: true,
+        proposalsPath: LayananRouter.proposals.path,
+        fallbackPath: '/explore/layanan',
+      );
     } catch (error) {
       if (!mounted) return;
-      final message = layananErrorMessage(error);
-      await showAppErrorSheet(
-        context,
-        message: message.isEmpty ? l10n.layananLoadFailed : message,
-      );
+      await showContributeFailed(context, layananErrorMessage(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -474,7 +462,7 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(_isEdit ? l10n.layananProposeEdit : l10n.layananPropose),
+        title: Text(_isEdit ? l10n.contributeFormEditTitle : l10n.layananPropose),
         prefixes: [FHeaderAction.back(onPress: () => context.pop())],
         suffixes: [
           if (draftHasContent)
@@ -487,32 +475,32 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
             ),
         ],
       ),
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: _busy ? null : _submit,
-            prefix: _busy ? const FCircularProgress() : null,
-            child: Text(_busy ? l10n.layananSending : l10n.layananSubmit),
-          ),
-        ),
-      ),
+      footer: ContributeSubmitBar(busy: _busy, onSubmit: _submit),
       // Horizontal dari childPad FScaffold - jangan dobel padding ListView.
       child: ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
+          ContributeFormIntro(
+            _isEdit
+                ? l10n.contributeFormEditIntro
+                : l10n.contributeFormIntro(l10n.contributeFormNeedLayanan),
+          ),
+          FTextField(
+            control: FTextFieldControl.managed(controller: _name),
+            label: Text(l10n.layananName),
+            hint: l10n.layananNameHint,
+          ),
+          const SizedBox(height: 12),
           FTileGroup(
             children: [
-              FTile(
-                title: Text(
-                  layananCategoryById(
-                        ref.watch(layananCategoriesProvider).value,
-                        _category ?? '',
-                      )?.name ??
-                      l10n.layananPickCategory,
-                ),
-                subtitle: Text(l10n.layananCategory),
+              ContributePickTile(
+                icon: FLucideIcons.tags,
+                label: l10n.layananCategory,
+                value: layananCategoryById(
+                  ref.watch(layananCategoriesProvider).value,
+                  _category ?? '',
+                )?.name,
+                placeholder: l10n.layananPickCategory,
                 onPress: () async {
                   // Kategori arsip hanya tampil bila sedang dipakai (mode edit).
                   final options = (ref.read(layananCategoriesProvider).value ??
@@ -533,9 +521,11 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
                   if (picked != null) setState(() => _category = picked);
                 },
               ),
-              FTile(
-                title: Text(regionName ?? l10n.layananPickKecamatan),
-                subtitle: Text(l10n.layananKecamatan),
+              ContributePickTile(
+                icon: FLucideIcons.mapPin,
+                label: l10n.layananKecamatan,
+                value: regionName,
+                placeholder: l10n.layananPickKecamatan,
                 onPress: () async {
                   final picked = await showOptionPickerSheet<String>(
                     context,
@@ -555,43 +545,6 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
                 },
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _name),
-            label: Text(l10n.layananName),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.layananLogo,
-            style: context.theme.typography.body.sm,
-          ),
-          const SizedBox(height: 8),
-          AttachmentImagesField(
-            busy: _busy,
-            maxImages: 1,
-            maxSizeMb: 5,
-            lockedAspectRatio: kCropAspectRatioSquare,
-            images: _logo,
-            onChanged: (next) => setState(() {
-              _logo = next;
-              noteDraftChanged();
-            }),
-            upload: (file, {required bool isPrimary}) async {
-              try {
-                final url =
-                    await ref.read(layananApiProvider).uploadImage(file);
-                return Either.right(
-                  AttachmentUploadedImage(
-                    url: url,
-                    providerFileId: url,
-                    isPrimary: true,
-                  ),
-                );
-              } on LayananException catch (e) {
-                return Either.left(AttachmentUploadFailure(e.message));
-              }
-            },
           ),
           const SizedBox(height: 12),
           Row(
@@ -631,7 +584,11 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
                   child: FTextField(
                     control:
                         FTextFieldControl.managed(controller: _phones[i].phone),
-                    label: Text('${l10n.layananPhone} ${i + 1}'),
+                    label: _phones.length > 1
+                        ? Text('${l10n.layananPhone} ${i + 1}')
+                        : null,
+                    hint: '0812xxxxxxx',
+                    keyboardType: TextInputType.phone,
                   ),
                 ),
                 if (_phones.length > 1) ...[
@@ -648,41 +605,100 @@ class _LayananContributePageState extends ConsumerState<LayananContributePage>
                 ],
               ],
             ),
-            const SizedBox(height: 6),
-            FTextField(
-              control: FTextFieldControl.managed(controller: _phones[i].note),
-              label: Text(l10n.layananPhoneNote),
-              hint: l10n.layananPhoneNoteHint,
-            ),
+            // Keterangan baru berguna untuk membedakan beberapa nomor.
+            if (_phones.length > 1 || _phones[i].note.text.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              FTextField(
+                control: FTextFieldControl.managed(controller: _phones[i].note),
+                label: Text(l10n.layananPhoneNote),
+                hint: l10n.layananPhoneNoteHint,
+              ),
+            ],
             const SizedBox(height: 8),
           ],
-          const SizedBox(height: 12),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _address),
-            label: Text(l10n.layananAddress),
-            minLines: 1,
-            maxLines: 4,
+          OptionalFormSection(
+            open:
+                _isEdit ||
+                _logo.isNotEmpty ||
+                _related.isNotEmpty ||
+                [
+                  _address,
+                  _note,
+                  _description,
+                ].any((c) => c.text.trim().isNotEmpty),
+            contents: [
+              l10n.layananLogoContents,
+              l10n.usahaFormAddressContents,
+              l10n.layananNoteContents,
+              l10n.placeFormDescription,
+            ],
+            children: [
+              ContributeFormLabel(l10n.layananLogo),
+              AttachmentImagesField(
+                busy: _busy,
+                maxImages: 1,
+                maxSizeMb: 5,
+                lockedAspectRatio: kCropAspectRatioSquare,
+                images: _logo,
+                onChanged: (next) => setState(() {
+                  _logo = next;
+                  noteDraftChanged();
+                }),
+                upload: (file, {required bool isPrimary}) async {
+                  try {
+                    final url =
+                        await ref.read(layananApiProvider).uploadImage(file);
+                    return Either.right(
+                      AttachmentUploadedImage(
+                        url: url,
+                        providerFileId: url,
+                        isPrimary: true,
+                      ),
+                    );
+                  } on LayananException catch (e) {
+                    return Either.left(AttachmentUploadFailure(e.message));
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+              FTextField(
+                control: FTextFieldControl.managed(controller: _address),
+                label: Text(l10n.layananAddress),
+                minLines: 1,
+                maxLines: 4,
+              ),
+              const SizedBox(height: 12),
+              FTextField(
+                control: FTextFieldControl.managed(controller: _note),
+                label: Text(l10n.layananNote),
+                maxLines: 3,
+              ),
+              const SizedBox(height: 12),
+              AppMarkdownField(
+                label: l10n.layananFormDescription,
+                value: _description.text,
+                placeholder: l10n.layananFormDescriptionHint,
+                imagePurpose: 'layanan',
+                enabled: !_busy,
+                onChanged: (next) {
+                  _description.text = next;
+                  setState(() {});
+                  noteDraftChanged();
+                },
+              ),
+              ContributeRelatedField(
+                links: _related,
+                enabled: !_busy,
+                onChanged: (next) {
+                  setState(() {
+                    _related = next;
+                    _relatedTouched = true;
+                  });
+                  noteDraftChanged();
+                },
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _note),
-            label: Text(l10n.layananNote),
-            maxLines: 3,
-          ),
-          const SizedBox(height: 12),
-          AppMarkdownField(
-            label: l10n.layananFormDescription,
-            value: _description.text,
-            placeholder: l10n.layananFormDescriptionHint,
-            imagePurpose: 'layanan',
-            enabled: !_busy,
-            onChanged: (next) {
-              _description.text = next;
-              setState(() {});
-              noteDraftChanged();
-            },
-          ),
-          ..._relatedFields(l10n),
         ],
       ),
     );

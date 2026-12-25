@@ -353,7 +353,7 @@ class _BodyState extends ConsumerState<_Body> {
                             onPress: () {
                               if (!place.hasCoordinates) {
                                 context.push(
-                                  '${ExploreRouter.placeEdit.path.replaceFirst(':slug', place.slug)}?step=1',
+                                  '${ExploreRouter.placeEdit.path.replaceFirst(':slug', place.slug)}?peta=1',
                                 );
                                 return;
                               }

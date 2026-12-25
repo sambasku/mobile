@@ -159,6 +159,7 @@ Future<List<LayananEntry>> list({
       regionId: '${raw['region_id']}',
       regionName: raw['region_name'] as String?,
       regionSlug: raw['region_slug'] as String?,
+      villageId: raw['village_id'] as String?,
       villageName: raw['village_name'] as String?,
       note: raw['note'] as String?,
       description: raw['description'] as String?,
@@ -182,6 +183,22 @@ Future<List<LayananEntry>> list({
         .where((p) => p.phone.isNotEmpty)
         .toList();
   }
+}
+
+/// Kolom data tayang yang tidak ada di form. Approve mengganti seluruh data,
+/// jadi tanpa ini titik peta dan desa hilang. Desa ikut kecamatan: tidak
+/// dikirim bila kecamatannya diubah.
+Map<String, dynamic> layananUntouchedWire(
+  LayananEntry? published, {
+  required String? regionId,
+}) {
+  if (published == null) return const {};
+  return {
+    'lat': ?published.lat,
+    'lng': ?published.lng,
+    'maps_url': ?published.mapsUrl,
+    if (published.regionId == regionId) 'village_id': ?published.villageId,
+  };
 }
 
 /// Key `related` hanya dikirim bila [related] non-null (belum disentuh = omit).

@@ -10,15 +10,16 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
-import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/models/content_related_link.dart';
-import '../../../../shared/utils/content_related_nav.dart';
-import '../../../../shared/widgets/content_related_picker_sheet.dart';
+import '../../../../shared/widgets/contribute_form.dart';
+import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/culinary_contribution_api.dart';
+import '../../explore_router.dart';
 import '../providers/cuisine_providers.dart';
 import '../../../usaha/presentation/providers/usaha_browse_providers.dart';
 
@@ -180,11 +181,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
   }
 
   void _warn(String message) {
-    showAppErrorSheet(
-      context,
-      title: AppLocalizations.of(context).usahaFormIncompleteTitle,
-      message: message,
-    );
+    showContributeIncomplete(context, message);
   }
 
   String _titleOf(AppLocalizations l10n) => switch (widget.mode) {
@@ -210,14 +207,10 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
           AnalyticsService.instance.logKulinerContributeSubmit(mode: 'link'),
         );
         if (!mounted) return;
-        await _done();
+        _done();
       } on CulinaryException catch (e) {
         if (!mounted) return;
-        await showAppErrorSheet(
-          context,
-          title: AppLocalizations.of(context).exploreEditFailed,
-          message: e.message,
-        );
+        await showContributeFailed(context, e.message);
       } finally {
         if (mounted) setState(() => _submitting = false);
       }
@@ -237,21 +230,7 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
 
     // Upload sudah berjalan di AttachmentImagesField (pola form usul kata);
     // submit hanya memakai URL slot siap.
-    if (_images.any((s) => s.uploading)) {
-      showFToast(
-        context: context,
-        title: Text(AppLocalizations.of(context).usahaFormWaitUpload),
-      );
-      return;
-    }
-    if (_images.any((s) => s.error)) {
-      showFToast(
-        context: context,
-        title: Text(AppLocalizations.of(context).usahaFormRemoveFailedPhoto),
-        variant: FToastVariant.destructive,
-      );
-      return;
-    }
+    if (!contributePhotosReady(context, _images)) return;
     final readyUrls = [
       for (final s in _images)
         if (s.isReady && s.uploaded != null) s.uploaded!.url,
@@ -301,31 +280,25 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
         ),
       );
       if (!mounted) return;
-      await _done();
+      _done();
     } on CulinaryException catch (e) {
       if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        title: AppLocalizations.of(context).exploreEditFailed,
-        message: e.message,
-      );
+      await showContributeFailed(context, e.message);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
-  Future<void> _done() async {
-    // Invalidate daftar usulan sebelum sheet/pop supaya item baru tayang.
+  void _done() {
+    // Invalidate daftar usulan sebelum pindah halaman supaya item baru tayang.
     ref.invalidate(culinaryProposalsProvider);
-    await showAppErrorSheet(
+    finishContribution(
       context,
-      title: AppLocalizations.of(context).exploreEditSent,
-      message: AppLocalizations.of(context).culinaryFormSentBody,
+      isAuth: ref.read(authStatusProvider).value?.isAuth == true,
+      proposalsPath: ExploreRouter.cuisineProposals.path,
+      fallbackPath: ExploreRouter.cuisineList.path,
     );
-    if (!mounted) return;
-    context.canPop() ? context.pop() : context.go('/explore/cuisine');
   }
-
 
   void _clearFormEmpty() {
     _name.clear();
@@ -340,74 +313,6 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
     _relatedTouched = false;
   }
 
-  Future<void> _addRelated() async {
-    if (_submitting) return;
-    final picked = await showContentRelatedPickerSheet(
-      context,
-      selected: _related,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _related = [..._related, picked];
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  void _removeRelated(ContentRelatedLink row) {
-    if (_submitting) return;
-    setState(() {
-      _related = _related.where((e) => e.id != row.id).toList();
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  List<Widget> _relatedFields(AppLocalizations l10n) {
-    return [
-      const Gap(12),
-      Text(
-        l10n.contentRelatedSection,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const Gap(4),
-      Text(
-        l10n.contentRelatedFormHint,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-          fontSize: 12,
-        ),
-      ),
-      const Gap(6),
-      if (_related.isNotEmpty)
-        FTileGroup(
-          children: [
-            for (final row in _related)
-              FTile(
-                title: Text(row.title),
-                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
-                suffix: FButton.icon(
-                  onPress: _submitting ? null : () => _removeRelated(row),
-                  child: Icon(
-                    FLucideIcons.x,
-                    size: 16,
-                    semanticLabel: l10n.mdEditorLinkRemove,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      const Gap(6),
-      FButton(
-        variant: FButtonVariant.outline,
-        onPress: _submitting || _related.length >= 12 ? null : _addRelated,
-        child: Text(l10n.contentRelatedAdd),
-      ),
-    ];
-  }
-
   Future<void> _resetForm() async {
     if (!draftHasContent) return;
     final l10n = AppLocalizations.of(context);
@@ -416,6 +321,45 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
     _clearFormEmpty();
     await abandonLocalDraft();
     if (mounted) setState(() {});
+  }
+
+  Widget _slugPicker({
+    required IconData icon,
+    required String label,
+    required String placeholder,
+    required String searchHint,
+    required String? selected,
+    required Map<String, String> names,
+    required ValueChanged<String> onPicked,
+  }) {
+    return ContributePickTile(
+      icon: icon,
+      label: label,
+      value: names[selected],
+      placeholder: placeholder,
+      onPress: _submitting
+          ? null
+          : () async {
+              final picked = await showOptionPickerSheet<String>(
+                context,
+                title: placeholder,
+                icon: icon,
+                searchable: true,
+                searchHint: searchHint,
+                items: [
+                  for (final MapEntry(key: slug, value: name) in names.entries)
+                    OptionPickerItem(
+                      value: slug,
+                      label: name,
+                      selected: slug == selected,
+                    ),
+                ],
+              );
+              if (picked == null || !mounted) return;
+              setState(() => onPicked(picked));
+              noteDraftChanged();
+            },
+    );
   }
 
   @override
@@ -447,66 +391,48 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
         ],
       ),
       // CTA sticky: pola lemma (spinner di prefix, label tetap di child).
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: _submitting ? null : _submit,
-            prefix: _submitting ? const FCircularProgress() : null,
-            child: Text(
-              _submitting ? l10n.placeFormSending : l10n.exploreEditSubmit,
-            ),
-          ),
-        ),
-      ),
+      footer: ContributeSubmitBar(busy: _submitting, onSubmit: _submit),
       child: ListView(
-        padding: const EdgeInsets.only(top: 8, bottom: 16),
+        padding: const EdgeInsets.only(bottom: 40),
         children: [
-          Text(
-            isLink ? l10n.culinaryFormLinkIntro : l10n.culinaryFormIntro,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
+          ContributeFormIntro(
+            isLink
+                ? l10n.culinaryFormLinkIntro
+                : l10n.contributeFormIntro(l10n.contributeFormNeedName),
           ),
-          const Gap(16),
           if (isLink) ...[
             // Slug tidak ditampilkan: user pilih dari nama, slug dikirim
             // diam-diam ke API (kontrak wire tetap slug).
             // ponytail: pilihan dibatasi halaman pertama katalog (client-side
             // search). Ganti filter server (`q`) kalau katalog membesar.
-            FSelect<String>.search(
-              items: {
+            _slugPicker(
+              icon: FLucideIcons.utensilsCrossed,
+              label: l10n.culinaryFormFieldCuisine,
+              placeholder: l10n.culinaryFormPickCuisine,
+              searchHint: l10n.culinaryFormSearchCuisine,
+              selected: _cuisineSlug,
+              names: {
                 for (final c in ref.watch(cuisineProvider).value ?? [])
-                  c.name: c.slug,
+                  c.slug: c.name,
               },
-              label: Text(l10n.culinaryFormFieldCuisine),
-              hint: l10n.culinaryFormSearchCuisine,
-              control: FSelectControl.managed(
-                initial: _cuisineSlug,
-                onChange: (value) => setState(() {
-                  _cuisineSlug = value;
-                }),
-              ),
+              onPicked: (slug) => _cuisineSlug = slug,
             ),
-            const Gap(10),
-            FSelect<String>.search(
-              items: {
+            const Gap(12),
+            _slugPicker(
+              icon: FLucideIcons.store,
+              label: l10n.culinaryFormFieldPlace,
+              placeholder: l10n.culinaryFormPickPlace,
+              searchHint: l10n.culinaryFormSearchPlace,
+              selected: _placeSlug,
+              names: {
                 for (final u in ref
                     .watch(usahaBrowseProvider(const UsahaBrowseQuery()))
                     .value
                     ?.items ??
                     [])
-                  u.name: u.slug,
+                  u.slug: u.name,
               },
-              label: Text(l10n.culinaryFormFieldPlace),
-              hint: l10n.culinaryFormSearchPlace,
-              control: FSelectControl.managed(
-                initial: _placeSlug,
-                onChange: (value) => setState(() {
-                  _placeSlug = value;
-                }),
-              ),
+              onPicked: (slug) => _placeSlug = slug,
             ),
           ] else ...[
             FTextField(
@@ -517,54 +443,22 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
                     : l10n.culinaryFormNamePlaceLabel,
               ),
               hint: isCuisine
-                  ? l10n.culinaryFormNameCuisineLabel
+                  ? l10n.contributeFormCuisineExample
                   : l10n.culinaryFormNamePlaceHint,
               textCapitalization: TextCapitalization.words,
             ),
-            const Gap(10),
-            AppMarkdownField(
-              label: l10n.usahaFormDescription,
-              value: _description.text,
-              imagePurpose: 'culinary',
-              imageUploadPath: '/api/v1/culinary-contributions/images',
-              enabled: !_submitting,
-              onChanged: (next) {
-                _description.text = next;
-                setState(() {});
-                noteDraftChanged();
-              },
-            ),
-            const Gap(10),
-            if (isCuisine)
-              AppMarkdownField(
-                label: l10n.culinaryFormIngredientsOptional,
-                value: _ingredients.text,
-                placeholder: l10n.culinaryFormIngredientsMdHint,
-                imagePurpose: 'culinary',
-                imageUploadPath: '/api/v1/culinary-contributions/images',
-                enabled: !_submitting,
-                onChanged: (next) {
-                  _ingredients.text = next;
-                  setState(() {});
-                  noteDraftChanged();
-                },
-              )
-            else ...[
+            if (!isCuisine) ...[
+              const Gap(10),
               FTextField(
                 control: FTextFieldControl.managed(controller: _address),
                 label: Text(l10n.culinaryFormAddressOptional),
                 hint: l10n.culinaryFormAddressHint,
                 maxLines: 2,
               ),
-              const Gap(10),
-              FTextField(
-                control: FTextFieldControl.managed(controller: _locationHint),
-                label: Text(l10n.culinaryFormLocationHintOptional),
-                hint: l10n.culinaryFormLocationHintHint,
-              ),
             ],
             if (isCuisine) ...[
               const Gap(16),
+              ContributeFormLabel(l10n.formPhotoOptional),
               // Foto opsional - field kanonik (pola form usul kata): sheet
               // kamera/galeri, upload segera, thumbnail + status + hapus.
               AttachmentImagesField(
@@ -606,8 +500,70 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
                   ),
                 ),
               ],
-              ..._relatedFields(l10n),
             ],
+            OptionalFormSection(
+              open:
+                  _description.text.trim().isNotEmpty ||
+                  _ingredients.text.trim().isNotEmpty ||
+                  _locationHint.text.trim().isNotEmpty ||
+                  _related.isNotEmpty,
+              contents: [
+                l10n.placeFormDescription,
+                if (isCuisine) ...[
+                  l10n.culinaryFormIngredientsContents,
+                  l10n.contributeFormRelated,
+                ] else
+                  l10n.culinaryFormLocationHintContents,
+              ],
+              children: [
+                AppMarkdownField(
+                  label: l10n.usahaFormDescription,
+                  value: _description.text,
+                  imagePurpose: 'culinary',
+                  imageUploadPath: '/api/v1/culinary-contributions/images',
+                  enabled: !_submitting,
+                  onChanged: (next) {
+                    _description.text = next;
+                    setState(() {});
+                    noteDraftChanged();
+                  },
+                ),
+                const Gap(10),
+                if (isCuisine)
+                  AppMarkdownField(
+                    label: l10n.culinaryFormIngredientsOptional,
+                    value: _ingredients.text,
+                    placeholder: l10n.culinaryFormIngredientsMdHint,
+                    imagePurpose: 'culinary',
+                    imageUploadPath: '/api/v1/culinary-contributions/images',
+                    enabled: !_submitting,
+                    onChanged: (next) {
+                      _ingredients.text = next;
+                      setState(() {});
+                      noteDraftChanged();
+                    },
+                  )
+                else ...[
+                  FTextField(
+                    control: FTextFieldControl.managed(controller: _locationHint),
+                    label: Text(l10n.culinaryFormLocationHintOptional),
+                    hint: l10n.culinaryFormLocationHintHint,
+                  ),
+                ],
+                if (isCuisine)
+                  ContributeRelatedField(
+                links: _related,
+                enabled: !_submitting,
+                onChanged: (next) {
+                  setState(() {
+                    _related = next;
+                    _relatedTouched = true;
+                  });
+                  noteDraftChanged();
+                },
+              ),
+              ],
+            ),
           ],
         ],
       ),

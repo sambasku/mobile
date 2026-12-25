@@ -12,12 +12,17 @@ import '../../../../shared/widgets/user_avatar.dart';
 
 /// Geometri cincin story Jinye — satu sumber kebenaran untuk layout + badge.
 ///
-/// [BoxDecoration] border menggambar **ke dalam** kotak; diameter layout =
-/// avatar + 2×gap. Jangan tambah 2×border ke ukuran [SizedBox].
+/// Cincin digambar **ke dalam** kotak; diameter layout = avatar + 2×innerPad.
+/// [defaultInnerPad] sudah memuat tebal cincin + celah, jadi jangan tambah
+/// 2×border lagi ke ukuran [SizedBox].
 abstract final class JinyeCircleRingMetrics {
   static const double defaultAvatarSize = 52;
-  static const double defaultInnerPad = 2;
   static const double defaultBorderWidth = 2.5;
+
+  /// Celah terlihat antara tepi dalam cincin dan foto. Dibiarkan transparan
+  /// supaya mengikuti latar terang/gelap.
+  static const double defaultRingGap = 1.5;
+  static const double defaultInnerPad = defaultBorderWidth + defaultRingGap;
 
   static double frameDiameter({
     double avatarSize = defaultAvatarSize,
@@ -71,7 +76,7 @@ abstract final class JinyeCircleRingMetrics {
   /// Round cap menambah [strokeWidth] pada celah geometris.
   static double segmentGapRadians(
     int count, {
-    double radius = 26.75,
+    double radius = 28.75,
     double strokeWidth = defaultBorderWidth,
   }) {
     if (count <= 1 || radius <= 0) return 0;
@@ -82,7 +87,7 @@ abstract final class JinyeCircleRingMetrics {
 
   static double segmentSweepRadians(
     int count, {
-    double radius = 26.75,
+    double radius = 28.75,
     double strokeWidth = defaultBorderWidth,
   }) {
     if (count <= 1) return 2 * math.pi;
@@ -118,7 +123,7 @@ abstract final class JinyeCircleRingMetrics {
 
 /// Avatar + cincin story + badge opsional (online / tambah).
 class JinyeCircleRingFrame extends StatelessWidget {
-  /// Frame 56×56 (avatar 52 + gap) — untuk assert layout di test.
+  /// Frame 60×60 (avatar 52 + 2×(cincin 2.5 + celah 1.5)) — untuk assert layout di test.
   static const frameKey = Key('jinyeCircleRingFrame');
 
   const JinyeCircleRingFrame({
