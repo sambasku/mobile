@@ -30,6 +30,7 @@ class ChangePasswordPage extends HookConsumerWidget {
     // Sukses → bottom sheet → logout paksa → login ulang dengan password baru
     ref.listen(changePasswordProvider.select((s) => s.successMessage), (_, next) async {
       if (next == null || !context.mounted) return;
+      final auth = ref.read(authStatusProvider.notifier);
       await showModalBottomSheet<void>(
         context: context,
         useRootNavigator: true,
@@ -51,11 +52,7 @@ class ChangePasswordPage extends HookConsumerWidget {
                   FTile(
                     title: const Text(''),
                     suffix: FButton(
-                      onPress: () async {
-                        Navigator.of(sheetContext).pop();
-                        await ref.read(authStatusProvider.notifier).logout();
-                        if (context.mounted) context.go('/login');
-                      },
+                      onPress: () => Navigator.of(sheetContext).pop(),
                       child: Text(
                         AppLocalizations.of(sheetContext).passwordRelogin,
                       ),
@@ -67,6 +64,10 @@ class ChangePasswordPage extends HookConsumerWidget {
           ),
         ),
       );
+      // Sesi sudah dicabut server, jadi keluar juga bila sheet ditutup
+      // tanpa menekan tombolnya.
+      await auth.logout();
+      if (context.mounted) context.go('/login');
     });
 
     ref.listen(changePasswordProvider.select((s) => s.errorMessage), (_, next) {

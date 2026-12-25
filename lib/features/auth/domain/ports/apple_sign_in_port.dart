@@ -12,4 +12,8 @@ class AppleSignInCredential {
 
 abstract interface class AppleSignInPort {
   Future<AppleSignInCredential?> authenticate();
+
+  /// Kode sekali pakai untuk konfirmasi ulang. Null bila pengguna membatalkan;
+  /// [StateError] dengan pesan siap tampil bila gagal.
+  Future<String?> requestAuthorizationCode();
 }
