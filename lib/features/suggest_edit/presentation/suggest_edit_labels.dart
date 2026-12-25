@@ -81,7 +81,7 @@ List<SuggestCategory> suggestCategoriesFor(WordDetail detail) =>
     );
 
 String suggestPadananOf(WordMeaning m) =>
-    m.translations.firstOrNull?.text ?? '';
+    m.translationTexts.firstOrNull ?? '';
 
 /// Satu makna dalam satu baris: "n. makan", atau definisi kalau belum ada
 /// terjemahan.

@@ -16939,5 +16939,29 @@
   "notificationTypeUserFollowed": "Pengikut baru",
   "@notificationTypeUserFollowed": {
     "description": "Label jenis notifikasi inbox saat ada pengikut baru"
-  }
+  },
+  "dictWordClassNoun": "Kata benda",
+  "dictWordClassVerb": "Kata kerja",
+  "dictWordClassAdjective": "Kata sifat",
+  "dictWordClassAdverb": "Kata keterangan",
+  "dictWordClassNumeral": "Kata bilangan",
+  "dictWordClassPronoun": "Kata ganti",
+  "dictWordClassPreposition": "Kata depan",
+  "dictWordClassConjunction": "Kata hubung",
+  "dictWordClassInterjection": "Kata seru",
+  "dictWordClassArticle": "Kata sandang",
+  "dictWordClassParticle": "Partikel",
+  "dictMeaningEmpty": "Belum ada arti",
+  "dictMeaningEmptyCta": "Belum ada arti. Bantu lengkapi",
+  "dictMeaningVerifiedBody": "Makna ini sudah diperiksa dan dinyatakan sesuai.",
+  "dictNotesSection": "Catatan",
+  "dictSourceLine": "Sumber: {source}",
+  "@dictSourceLine": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "dictHelpCompleteSection": "Bantu lengkapi kata ini"
 }

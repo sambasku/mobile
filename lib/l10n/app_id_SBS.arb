@@ -11336,5 +11336,22 @@
   "bekesahIsRepost": "Membagikan ulang",
   "bekesahOpenOriginal": "Lihat Bekesah asli",
   "notificationTypeBekesah": "Bekesah baru",
-  "notificationTypeUserFollowed": "Pengikut baru"
+  "notificationTypeUserFollowed": "Pengikut baru",
+  "dictWordClassNoun": "Kata benda",
+  "dictWordClassVerb": "Kata kerja",
+  "dictWordClassAdjective": "Kata sifat",
+  "dictWordClassAdverb": "Kata keterangan",
+  "dictWordClassNumeral": "Kata bilangan",
+  "dictWordClassPronoun": "Kata ganti",
+  "dictWordClassPreposition": "Kata depan",
+  "dictWordClassConjunction": "Kata hubung",
+  "dictWordClassInterjection": "Kata seru",
+  "dictWordClassArticle": "Kata sandang",
+  "dictWordClassParticle": "Partikel",
+  "dictMeaningEmpty": "Belum ada arti",
+  "dictMeaningEmptyCta": "Belum ada arti. Bantu lengkapi",
+  "dictMeaningVerifiedBody": "Makna ini sudah diperiksa dan dinyatakan sesuai.",
+  "dictNotesSection": "Catatan",
+  "dictSourceLine": "Sumber: {source}",
+  "dictHelpCompleteSection": "Bantu lengkapi kata ini"
 }
