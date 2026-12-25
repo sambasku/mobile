@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/layout/shell_bottom_nav_inset.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -656,19 +657,26 @@ class CreateJinyePage extends HookConsumerWidget {
           : null,
     );
 
-    final footerBar = SafeArea(
-      top: false,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: canvasIsLight
-              ? canvasColor
-              : JinyeCanvasColors.footerBackground(canvasColor),
-          border: Border(
-            top: BorderSide(color: textColor.withValues(alpha: 0.14)),
-          ),
+    // Latar footer sampai tepi layar, inset sama FBottomNavigationBar Home.
+    final footerBar = DecoratedBox(
+      decoration: BoxDecoration(
+        color: canvasIsLight
+            ? canvasColor
+            : JinyeCanvasColors.footerBackground(canvasColor),
+        border: Border(
+          top: BorderSide(color: textColor.withValues(alpha: 0.14)),
         ),
+      ),
+      child: SafeArea(
+        top: false,
+        bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+          padding: EdgeInsets.fromLTRB(
+            12,
+            6,
+            12,
+            8 + shellBottomNavBarInset(context),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

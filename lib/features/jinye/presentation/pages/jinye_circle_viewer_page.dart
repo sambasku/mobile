@@ -10,6 +10,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../core/layout/shell_bottom_nav_inset.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/widgets/image_preview.dart';
@@ -1466,7 +1467,13 @@ class _JinyeCircleBottomChrome extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.fromLTRB(12, 20, 12, 10),
+        bottom: false,
+        minimum: EdgeInsets.fromLTRB(
+          12,
+          20,
+          12,
+          10 + shellBottomNavBarInset(context),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
