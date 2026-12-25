@@ -131,6 +131,8 @@ abstract final class AnalyticsEvents {
   /// Shortcut profil "Izinkan notifikasi".
   /// `result`: granted | denied | settings | dismissed. `source`: profile.
   static const notificationAllow = 'notification_allow';
+  /// Pilih jenis usulan dari daftar. `category`: kode `SuggestCategory`.
+  static const suggestEditCategoryPick = 'suggest_edit_category_pick';
   static const suggestEditSubmit = 'suggest_edit_submit';
   static const audioRecordStart = 'audio_record_start';
   static const audioRecordSubmit = 'audio_record_submit';

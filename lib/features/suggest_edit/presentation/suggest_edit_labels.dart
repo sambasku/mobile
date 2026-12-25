@@ -1,4 +1,9 @@
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
+
+import '../../../shared/domain/word_type_options.dart';
+import '../../dictionary/domain/entities/word_detail.dart';
+import '../../dictionary/domain/pronunciation_format.dart';
+import '../../dictionary/presentation/dictionary_labels.dart';
 import '../../review/domain/review_access.dart';
 import '../domain/suggest_category.dart';
 
@@ -49,12 +54,99 @@ String suggestCategoryDescription(
   SuggestCategory.derivedFrom => l10n.suggestCategoryDerivedFromDesc,
   SuggestCategory.meaningGroup => l10n.suggestCategoryMeaningGroupDesc,
   SuggestCategory.spellingVariant => l10n.suggestCategorySpellingVariantDesc,
-  SuggestCategory.changeCategories =>
-    l10n.suggestCategoryChangeCategoriesDesc,
+  SuggestCategory.changeCategories => l10n.suggestCategoryChangeCategoriesDesc,
   SuggestCategory.changeUsageLabels =>
     l10n.suggestCategoryChangeUsageLabelsDesc,
   SuggestCategory.lemmaNotes => l10n.suggestCategoryLemmaNotesDesc,
 };
+
+String suggestCategoryGroupLabel(
+  SuggestCategoryGroup group,
+  AppLocalizations l10n,
+) => switch (group) {
+  SuggestCategoryGroup.word => l10n.suggestGroupWord,
+  SuggestCategoryGroup.meaning => l10n.suggestGroupMeaning,
+  SuggestCategoryGroup.media => l10n.suggestGroupMedia,
+  SuggestCategoryGroup.relation => l10n.suggestGroupRelation,
+  SuggestCategoryGroup.label => l10n.suggestGroupLabel,
+};
+
+/// Kategori yang punya sasaran di kata ini.
+List<SuggestCategory> suggestCategoriesFor(WordDetail detail) =>
+    availableSuggestCategories(
+      hasMeaning: detail.meanings.isNotEmpty,
+      hasImage: detail.images.isNotEmpty,
+      hasExample: detail.meanings.any((m) => m.examples.isNotEmpty),
+      hasPronunciation: detail.pronunciations.isNotEmpty,
+    );
+
+String suggestPadananOf(WordMeaning m) =>
+    m.translations.firstOrNull?.text ?? '';
+
+/// Satu makna dalam satu baris: "n. makan", atau definisi kalau belum ada
+/// terjemahan.
+String suggestMeaningLabel(WordMeaning m) {
+  final code = m.wordClassCode?.trim() ?? '';
+  final padanan = suggestPadananOf(m);
+  final text = padanan.isNotEmpty ? padanan : (m.definition ?? '-');
+  return code.isEmpty ? text : '$code. $text';
+}
+
+/// Isi kata sekarang untuk satu kategori. `null` = belum ada isinya, atau
+/// kategori ini hanya menambah.
+String? suggestCurrentSummary(
+  SuggestCategory category,
+  WordDetail detail,
+  AppLocalizations l10n,
+) {
+  String? join(Iterable<String?> parts, [String separator = ', ']) {
+    final filled = {
+      for (final p in parts)
+        if (p != null && p.trim().isNotEmpty) p.trim(),
+    };
+    return filled.isEmpty ? null : filled.join(separator);
+  }
+
+  return switch (category) {
+    SuggestCategory.addMeaning ||
+    SuggestCategory.addExample ||
+    SuggestCategory.addPhoto => null,
+    SuggestCategory.lemmaNotes => join([detail.lemma, detail.notes], ' · '),
+    SuggestCategory.changePronunciation => join(
+      detail.pronunciations.map((p) => pronunciationDisplay(p.value)),
+    ),
+    SuggestCategory.changeMeaning => join(
+      detail.meanings.map(suggestMeaningLabel),
+    ),
+    SuggestCategory.changeWordClass => join(
+      detail.meanings.map((m) => m.wordClassName),
+    ),
+    SuggestCategory.changeExample => join([
+      for (final m in detail.meanings)
+        for (final e in m.examples) e.sourceSentence,
+    ], ' · '),
+    SuggestCategory.changePhoto => l10n.suggestPhotoCount(detail.images.length),
+    SuggestCategory.synonym ||
+    SuggestCategory.antonym ||
+    SuggestCategory.variantOf ||
+    SuggestCategory.nonstandardOf ||
+    SuggestCategory.derivedFrom => join([
+      for (final r in detail.relatedWords)
+        if (r.relationType == category.code) r.lemma,
+    ]),
+    SuggestCategory.spellingVariant => join(detail.variants.map((v) => v.form)),
+    SuggestCategory.meaningGroup => join(
+      detail.meaningGroups.map((g) => g.name),
+    ),
+    SuggestCategory.changeCategories => join(
+      detail.categories.map((c) => c.name),
+    ),
+    SuggestCategory.changeUsageLabels => join(
+      detail.usageLabels.map((code) => usageLabelLabel(code, l10n)),
+    ),
+    SuggestCategory.changeWordType => wordTypeOptionLabel(detail.wordType),
+  };
+}
 
 /// Copy tile "Perbaiki/lengkapi kata" vs "Usulkan perubahan" di detail kata.
 ({String title, String subtitle}) suggestEditEntryTileCopy(
@@ -73,34 +165,46 @@ String suggestCategoryDescription(
   );
 }
 
-/// Copy form sebelum submit - berdasarkan role lokal.
-({String banner, String cta, String ctaBusy}) suggestEditPreSubmitCopy(
+/// Label tombol kirim - berdasarkan role lokal.
+({String cta, String ctaBusy}) suggestEditPreSubmitCopy(
   String? role,
   AppLocalizations l10n,
 ) {
   if (isVerifierRole(role)) {
     return (
-      banner: l10n.suggestPreSubmitVerifierBanner,
       cta: l10n.suggestPreSubmitVerifierCta,
       ctaBusy: l10n.suggestPreSubmitVerifierCtaBusy,
     );
   }
   return (
-    banner: l10n.suggestPreSubmitContributorBanner,
     cta: l10n.suggestPreSubmitContributorCta,
     ctaBusy: l10n.suggestPreSubmitContributorCtaBusy,
   );
 }
 
-/// Toast setelah submit sukses.
+/// Apa yang terjadi setelah dikirim, tampil di atas tombol kirim.
+String suggestAfterSubmitNote({
+  required String? role,
+  required SuggestCategory category,
+  required bool wordVerified,
+  required AppLocalizations l10n,
+}) {
+  if (isVerifierRole(role)) return l10n.suggestAfterSubmitApplied;
+  if (!wordVerified && category.publishesBeforeReview) {
+    return l10n.suggestAfterSubmitPublishedFirst;
+  }
+  return l10n.suggestAfterSubmitQueued;
+}
+
+/// Toast setelah submit sukses. [publishedFirst] = tayang dulu, dicek nanti.
 String suggestEditSuccessToast({
   required bool selfApplied,
-  required bool wordVerified,
+  required bool publishedFirst,
   required String lemma,
   required AppLocalizations l10n,
 }) {
   final label = lemma.isEmpty ? l10n.suggestSuccessThisWord : lemma;
   if (selfApplied) return l10n.suggestSuccessApplied(label);
-  if (wordVerified) return l10n.suggestSuccessQueued(label);
-  return l10n.suggestSuccessPublishedPending(label);
+  if (publishedFirst) return l10n.suggestSuccessPublishedPending(label);
+  return l10n.suggestSuccessQueued(label);
 }

@@ -82,7 +82,7 @@ Future<void> pickAndSubmitVoteDeckWordClass({
       title: Text(
         suggestEditSuccessToast(
           selfApplied: selfApplied,
-          wordVerified: false,
+          publishedFirst: true,
           lemma: item.lemma,
           l10n: l10n,
         ),

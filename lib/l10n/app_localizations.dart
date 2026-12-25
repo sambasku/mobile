@@ -4488,7 +4488,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestCategoryChangePronunciationDesc.
   ///
   /// In id, this message translates to:
-  /// **'Perbaiki notasi IPA'**
+  /// **'Perbaiki cara baca'**
   String get suggestCategoryChangePronunciationDesc;
 
   /// Caption daftar pelafalan di form Ubah pelafalan
@@ -4496,12 +4496,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pilih pelafalan yang mau diperbaiki'**
   String get suggestPickPronunciation;
-
-  /// Hint singkat setelah user memilih satu pelafalan
-  ///
-  /// In id, this message translates to:
-  /// **'Pelafalan dipilih'**
-  String get suggestPronunciationSelected;
 
   /// Label field value IPA di form usulan
   ///
@@ -4526,12 +4520,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pilih contoh yang mau diperbaiki'**
   String get suggestPickExample;
-
-  /// Hint singkat setelah user memilih satu contoh
-  ///
-  /// In id, this message translates to:
-  /// **'Contoh dipilih'**
-  String get suggestExampleSelected;
 
   /// No description provided for @suggestCategorySynonym.
   ///
@@ -4566,7 +4554,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestCategoryVariantOfDesc.
   ///
   /// In id, this message translates to:
-  /// **'Entri sendiri, variasi dari lemma lain'**
+  /// **'Kata ini bentuk lain dari kata lain'**
   String get suggestCategoryVariantOfDesc;
 
   /// No description provided for @suggestCategoryNonstandardOf.
@@ -4578,7 +4566,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestCategoryNonstandardOfDesc.
   ///
   /// In id, this message translates to:
-  /// **'Entri sendiri, bentuk tidak baku dari lemma baku'**
+  /// **'Kata ini bentuk tidak baku dari kata lain'**
   String get suggestCategoryNonstandardOfDesc;
 
   /// No description provided for @suggestCategoryDerivedFrom.
@@ -4590,7 +4578,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestCategoryDerivedFromDesc.
   ///
   /// In id, this message translates to:
-  /// **'Diturunkan dari kata akar'**
+  /// **'Kata ini berasal dari kata akar'**
   String get suggestCategoryDerivedFromDesc;
 
   /// No description provided for @suggestCategoryMeaningGroup.
@@ -4614,7 +4602,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestCategorySpellingVariantDesc.
   ///
   /// In id, this message translates to:
-  /// **'Ejaan lain, tetap di lemma ini'**
+  /// **'Cara lain menulis kata ini'**
   String get suggestCategorySpellingVariantDesc;
 
   /// Kategori usulan: tag topik lemma (chip)
@@ -4632,20 +4620,14 @@ abstract class AppLocalizations {
   /// Kategori usulan: ubah usage_labels pada kata existing
   ///
   /// In id, this message translates to:
-  /// **'Label register & peringatan'**
+  /// **'Ubah label pemakaian'**
   String get suggestCategoryChangeUsageLabels;
 
   /// Subjudul tile usul perubahan untuk usage_labels
   ///
   /// In id, this message translates to:
-  /// **'Tandai kata kasar, seksual, atau diskriminatif. Memengaruhi beranda dan daftar A-Z.'**
+  /// **'Tandai kata kasar, seksual, atau diskriminatif'**
   String get suggestCategoryChangeUsageLabelsDesc;
-
-  /// Info di form usul perubahan untuk usage_labels
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih label yang sesuai. Kamu bisa menambah atau melepas penanda.'**
-  String get suggestUsageLabelsSectionInfo;
 
   /// No description provided for @suggestCategoryPickHint.
   ///
@@ -4653,22 +4635,16 @@ abstract class AppLocalizations {
   /// **'Pilih kategori topik'**
   String get suggestCategoryPickHint;
 
-  /// No description provided for @suggestCategoryNoneSelected.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum ada kategori'**
-  String get suggestCategoryNoneSelected;
-
   /// No description provided for @suggestCategoryLemmaNotes.
   ///
   /// In id, this message translates to:
-  /// **'Lainnya'**
+  /// **'Ejaan atau catatan'**
   String get suggestCategoryLemmaNotes;
 
   /// No description provided for @suggestCategoryLemmaNotesDesc.
   ///
   /// In id, this message translates to:
-  /// **'Ejaan lemma atau catatan'**
+  /// **'Perbaiki tulisan kata atau tambah catatan'**
   String get suggestCategoryLemmaNotesDesc;
 
   /// No description provided for @suggestEntryTileVerifierTitle.
@@ -4695,12 +4671,6 @@ abstract class AppLocalizations {
   /// **'Perbaikan kata yang sudah tayang menunggu persetujuan admin'**
   String get suggestEntryTileContributorSubtitle;
 
-  /// No description provided for @suggestPreSubmitVerifierBanner.
-  ///
-  /// In id, this message translates to:
-  /// **'Ubah seperlunya. Perubahan langsung tayang.'**
-  String get suggestPreSubmitVerifierBanner;
-
   /// No description provided for @suggestPreSubmitVerifierCta.
   ///
   /// In id, this message translates to:
@@ -4713,16 +4683,10 @@ abstract class AppLocalizations {
   /// **'Menyimpan...'**
   String get suggestPreSubmitVerifierCtaBusy;
 
-  /// No description provided for @suggestPreSubmitContributorBanner.
-  ///
-  /// In id, this message translates to:
-  /// **'Ubah seperlunya. Admin meninjau sebelum tayang.'**
-  String get suggestPreSubmitContributorBanner;
-
   /// No description provided for @suggestPreSubmitContributorCta.
   ///
   /// In id, this message translates to:
-  /// **'Kirim Usulan'**
+  /// **'Kirim usulan'**
   String get suggestPreSubmitContributorCta;
 
   /// No description provided for @suggestPreSubmitContributorCtaBusy.
@@ -4836,14 +4800,116 @@ abstract class AppLocalizations {
   /// No description provided for @suggestWhatToChange.
   ///
   /// In id, this message translates to:
-  /// **'Apa yang ingin diubah?'**
-  String get suggestWhatToChange;
+  /// **'Apa yang mau diubah dari \"{lemma}\"?'**
+  String suggestWhatToChange(String lemma);
 
-  /// No description provided for @suggestChangeTypeSemantics.
+  /// Isi kata yang sedang tayang, di daftar pilihan dan di bawah isian yang diubah.
   ///
   /// In id, this message translates to:
-  /// **'Ketuk untuk ganti jenis usulan'**
-  String get suggestChangeTypeSemantics;
+  /// **'Sekarang: {value}'**
+  String suggestCurrentValue(String value);
+
+  /// No description provided for @suggestMoreOptions.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilihan lain'**
+  String get suggestMoreOptions;
+
+  /// No description provided for @suggestMoreOptionsDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Sinonim, variasi, kategori, dan label'**
+  String get suggestMoreOptionsDesc;
+
+  /// No description provided for @suggestGroupWord.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata'**
+  String get suggestGroupWord;
+
+  /// No description provided for @suggestGroupMeaning.
+  ///
+  /// In id, this message translates to:
+  /// **'Makna'**
+  String get suggestGroupMeaning;
+
+  /// No description provided for @suggestGroupMedia.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh dan foto'**
+  String get suggestGroupMedia;
+
+  /// No description provided for @suggestGroupRelation.
+  ///
+  /// In id, this message translates to:
+  /// **'Hubungan dengan kata lain'**
+  String get suggestGroupRelation;
+
+  /// No description provided for @suggestGroupLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori dan label'**
+  String get suggestGroupLabel;
+
+  /// No description provided for @suggestPhotoCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} foto'**
+  String suggestPhotoCount(int count);
+
+  /// No description provided for @suggestReasonAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah alasan'**
+  String get suggestReasonAdd;
+
+  /// Tanda pada makna yang isinya sudah diubah.
+  ///
+  /// In id, this message translates to:
+  /// **'Diubah'**
+  String get suggestChangedMark;
+
+  /// No description provided for @suggestExistingItems.
+  ///
+  /// In id, this message translates to:
+  /// **'Yang ada sekarang'**
+  String get suggestExistingItems;
+
+  /// No description provided for @suggestRemoveHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Centang yang mau dihapus'**
+  String get suggestRemoveHint;
+
+  /// No description provided for @suggestExampleLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh kalimat'**
+  String get suggestExampleLabel;
+
+  /// No description provided for @suggestTopicCategoryLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori topik'**
+  String get suggestTopicCategoryLabel;
+
+  /// Keterangan di atas tombol kirim, untuk verifikator.
+  ///
+  /// In id, this message translates to:
+  /// **'Langsung tayang setelah disimpan.'**
+  String get suggestAfterSubmitApplied;
+
+  /// Keterangan di atas tombol kirim: kontributor, kata belum terverifikasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Langsung tayang, lalu dicek admin.'**
+  String get suggestAfterSubmitPublishedFirst;
+
+  /// Keterangan di atas tombol kirim: usulan masuk antrean.
+  ///
+  /// In id, this message translates to:
+  /// **'Admin meninjau dulu. Isi yang tayang belum berubah.'**
+  String get suggestAfterSubmitQueued;
 
   /// Semantics badge lemma di form usulan perubahan
   ///
@@ -4868,12 +4934,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Contoh: sumber, penutur asli, atau KBBI'**
   String get suggestReasonHint;
-
-  /// No description provided for @suggestExampleSection.
-  ///
-  /// In id, this message translates to:
-  /// **'Contoh kalimat ({lemma})'**
-  String suggestExampleSection(String lemma);
 
   /// No description provided for @suggestExampleLangHint.
   ///
@@ -4910,18 +4970,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tambahkan bila foto yang dihapus perlu diganti.'**
   String get suggestReplacementPhotosHint;
-
-  /// No description provided for @suggestDerivedFromLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'akar kata'**
-  String get suggestDerivedFromLabel;
-
-  /// No description provided for @suggestReferenceLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'kata rujukan'**
-  String get suggestReferenceLabel;
 
   /// No description provided for @suggestAddRelation.
   ///
@@ -4992,44 +5040,20 @@ abstract class AppLocalizations {
   /// No description provided for @suggestDerivedHint.
   ///
   /// In id, this message translates to:
-  /// **'Kata ini diturunkan dari {target} di atas'**
-  String suggestDerivedHint(String target);
+  /// **'Pilih kata akarnya. Contoh: \"teijolor\" diturunkan dari \"jolor\".'**
+  String get suggestDerivedHint;
 
   /// No description provided for @suggestVariantOfHint.
   ///
   /// In id, this message translates to:
-  /// **'Kata ini variasi/bentuk lain dari kata di atas'**
+  /// **'Pilih kata asalnya. Contoh: \"tekpalat\" variasi dari \"taek palat\".'**
   String get suggestVariantOfHint;
 
   /// No description provided for @suggestNonstandardOfHint.
   ///
   /// In id, this message translates to:
-  /// **'Kata ini bentuk tidak baku dari kata baku di atas'**
+  /// **'Pilih kata bakunya. Contoh: \"parrai\" bentuk tidak baku dari \"parai\".'**
   String get suggestNonstandardOfHint;
-
-  /// No description provided for @suggestDerivedExample.
-  ///
-  /// In id, this message translates to:
-  /// **'Contoh: \"teijolor\" diturunkan dari \"jolor\".'**
-  String get suggestDerivedExample;
-
-  /// No description provided for @suggestVariantExample.
-  ///
-  /// In id, this message translates to:
-  /// **'Contoh: \"tekpalat\" variasi dari \"taek palat\".'**
-  String get suggestVariantExample;
-
-  /// No description provided for @suggestNonstandardExample.
-  ///
-  /// In id, this message translates to:
-  /// **'Contoh: \"parrai\" bentuk tidak baku dari \"parai\".'**
-  String get suggestNonstandardExample;
-
-  /// No description provided for @suggestRemoveRelation.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus {category} yang ada'**
-  String suggestRemoveRelation(String category);
 
   /// No description provided for @suggestNewGroupName.
   ///
@@ -5055,18 +5079,6 @@ abstract class AppLocalizations {
   /// **'Kelompok menghimpun kata bermakna sama. Kata ini otomatis jadi anggota.'**
   String get suggestGroupExplainer;
 
-  /// No description provided for @suggestGroupExample.
-  ///
-  /// In id, this message translates to:
-  /// **'Contoh: \"ngape\", \"jape\", \"jope\" = kelompok \"kenapa\".'**
-  String get suggestGroupExample;
-
-  /// No description provided for @suggestGroupSeparateNote.
-  ///
-  /// In id, this message translates to:
-  /// **'Kata tetap jadi entri terpisah - kelompok hanya mengelompokkan.'**
-  String get suggestGroupSeparateNote;
-
   /// No description provided for @suggestLeaveGroup.
   ///
   /// In id, this message translates to:
@@ -5085,16 +5097,10 @@ abstract class AppLocalizations {
   /// **'Contoh: kate, katee (pisahkan dengan koma)'**
   String get suggestAddVariantHint;
 
-  /// No description provided for @suggestRemoveVariant.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus variasi yang ada'**
-  String get suggestRemoveVariant;
-
   /// No description provided for @suggestLemmaLabel.
   ///
   /// In id, this message translates to:
-  /// **'Lemma'**
+  /// **'Ejaan kata'**
   String get suggestLemmaLabel;
 
   /// No description provided for @suggestNotesLabel.
@@ -5114,24 +5120,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terjemahan Indonesia'**
   String get suggestTranslationField;
-
-  /// No description provided for @suggestTranslationHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Satu kata/frasa setara dengan lemma. Contoh: \"makan\". Beda dari definisi.'**
-  String get suggestTranslationHint;
-
-  /// No description provided for @suggestTranslationSemanticsHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Satu kata/frasa setara di Indonesia'**
-  String get suggestTranslationSemanticsHint;
-
-  /// No description provided for @suggestKbbiSemantics.
-  ///
-  /// In id, this message translates to:
-  /// **'Tekan ikon buku untuk mencari definisi di KBBI'**
-  String get suggestKbbiSemantics;
 
   /// Label singkat notice sumber KBBI di bawah field terjemahan; detail di popover info
   ///
@@ -5157,12 +5145,6 @@ abstract class AppLocalizations {
   /// **'Definisi'**
   String get suggestDefinitionLabel;
 
-  /// No description provided for @suggestDefinitionHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Uraian makna berbahasa Indonesia - bukan terjemahan satu kata.'**
-  String get suggestDefinitionHint;
-
   /// No description provided for @suggestDefinitionPlaceholder.
   ///
   /// In id, this message translates to:
@@ -5186,12 +5168,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kelas kata'**
   String get suggestWordClassLabelShort;
-
-  /// No description provided for @suggestWordClassHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Nomina, verba, adjektiva, dsb.'**
-  String get suggestWordClassHint;
 
   /// No description provided for @suggestWordClassPicker.
   ///

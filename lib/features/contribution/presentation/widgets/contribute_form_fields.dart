@@ -74,18 +74,20 @@ class ContributeInlineError extends StatelessWidget {
   }
 }
 
-/// Kotak pilih satu baris: nilai terpilih atau [hint].
+/// Kotak pilih: nilai terpilih atau [hint].
 class ContributeSelectField extends StatelessWidget {
   const ContributeSelectField({
     super.key,
     required this.selectedLabel,
     required this.hint,
     required this.onTap,
+    this.maxLines = 1,
   });
 
   final String? selectedLabel;
   final String hint;
   final VoidCallback? onTap;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +109,7 @@ class ContributeSelectField extends StatelessWidget {
               Expanded(
                 child: Text(
                   hasValue ? selectedLabel! : hint,
-                  maxLines: 1,
+                  maxLines: maxLines,
                   overflow: TextOverflow.ellipsis,
                   style: theme.typography.body.sm.copyWith(
                     color: hasValue

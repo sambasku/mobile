@@ -33,6 +33,57 @@ enum SuggestCategory {
 
   bool get needsMeaning =>
       this == changeMeaning || this == changeWordClass || this == addExample;
+
+  /// Usulan kontributor pada kata yang belum terverifikasi tayang dulu, baru
+  /// dicek. Cermin `isRevertibleForApplyPending` di API; kategori lain
+  /// menunggu antrean.
+  bool get publishesBeforeReview => switch (this) {
+    changeMeaning ||
+    changeWordClass ||
+    changeWordType ||
+    addPhoto ||
+    changeExample ||
+    changePronunciation ||
+    lemmaNotes => true,
+    _ => false,
+  };
+}
+
+/// Kelompok di daftar pilihan usulan, urut sesuai tampilan.
+enum SuggestCategoryGroup {
+  word([SuggestCategory.lemmaNotes, SuggestCategory.changePronunciation]),
+  meaning([
+    SuggestCategory.changeMeaning,
+    SuggestCategory.addMeaning,
+    SuggestCategory.changeWordClass,
+  ]),
+  media([
+    SuggestCategory.addExample,
+    SuggestCategory.changeExample,
+    SuggestCategory.addPhoto,
+    SuggestCategory.changePhoto,
+  ]),
+  relation([
+    SuggestCategory.synonym,
+    SuggestCategory.antonym,
+    SuggestCategory.spellingVariant,
+    SuggestCategory.variantOf,
+    SuggestCategory.nonstandardOf,
+    SuggestCategory.derivedFrom,
+    SuggestCategory.meaningGroup,
+  ], isAdvanced: true),
+  label([
+    SuggestCategory.changeCategories,
+    SuggestCategory.changeUsageLabels,
+    SuggestCategory.changeWordType,
+  ], isAdvanced: true);
+
+  const SuggestCategoryGroup(this.categories, {this.isAdvanced = false});
+
+  final List<SuggestCategory> categories;
+
+  /// Jarang dipakai: dilipat di balik "Pilihan lain".
+  final bool isAdvanced;
 }
 
 /// Kategori usulan yang bisa dikoreksi dari layar tinjau mobile. Kategori

@@ -2477,13 +2477,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get suggestCategoryChangePronunciation => 'Ubah pelafalan';
 
   @override
-  String get suggestCategoryChangePronunciationDesc => 'Perbaiki notasi IPA';
+  String get suggestCategoryChangePronunciationDesc => 'Perbaiki cara baca';
 
   @override
   String get suggestPickPronunciation => 'Pilih pelafalan yang mau diperbaiki';
-
-  @override
-  String get suggestPronunciationSelected => 'Pelafalan dipilih';
 
   @override
   String get suggestPronunciationFieldLabel => 'Pelafalan baru';
@@ -2499,9 +2496,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestPickExample => 'Pilih contoh yang mau diperbaiki';
-
-  @override
-  String get suggestExampleSelected => 'Contoh dipilih';
 
   @override
   String get suggestCategorySynonym => 'Sinonim';
@@ -2520,20 +2514,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestCategoryVariantOfDesc =>
-      'Entri sendiri, variasi dari lemma lain';
+      'Kata ini bentuk lain dari kata lain';
 
   @override
   String get suggestCategoryNonstandardOf => 'Bentuk tidak baku';
 
   @override
   String get suggestCategoryNonstandardOfDesc =>
-      'Entri sendiri, bentuk tidak baku dari lemma baku';
+      'Kata ini bentuk tidak baku dari kata lain';
 
   @override
   String get suggestCategoryDerivedFrom => 'Kata turunan';
 
   @override
-  String get suggestCategoryDerivedFromDesc => 'Diturunkan dari kata akar';
+  String get suggestCategoryDerivedFromDesc =>
+      'Kata ini berasal dari kata akar';
 
   @override
   String get suggestCategoryMeaningGroup => 'Kelompok makna';
@@ -2546,8 +2541,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get suggestCategorySpellingVariant => 'Variasi penulisan';
 
   @override
-  String get suggestCategorySpellingVariantDesc =>
-      'Ejaan lain, tetap di lemma ini';
+  String get suggestCategorySpellingVariantDesc => 'Cara lain menulis kata ini';
 
   @override
   String get suggestCategoryChangeCategories => 'Ubah kategori';
@@ -2557,27 +2551,21 @@ class AppLocalizationsId extends AppLocalizations {
       'Tambah atau hapus kategori topik';
 
   @override
-  String get suggestCategoryChangeUsageLabels => 'Label register & peringatan';
+  String get suggestCategoryChangeUsageLabels => 'Ubah label pemakaian';
 
   @override
   String get suggestCategoryChangeUsageLabelsDesc =>
-      'Tandai kata kasar, seksual, atau diskriminatif. Memengaruhi beranda dan daftar A-Z.';
-
-  @override
-  String get suggestUsageLabelsSectionInfo =>
-      'Pilih label yang sesuai. Kamu bisa menambah atau melepas penanda.';
+      'Tandai kata kasar, seksual, atau diskriminatif';
 
   @override
   String get suggestCategoryPickHint => 'Pilih kategori topik';
 
   @override
-  String get suggestCategoryNoneSelected => 'Belum ada kategori';
+  String get suggestCategoryLemmaNotes => 'Ejaan atau catatan';
 
   @override
-  String get suggestCategoryLemmaNotes => 'Lainnya';
-
-  @override
-  String get suggestCategoryLemmaNotesDesc => 'Ejaan lemma atau catatan';
+  String get suggestCategoryLemmaNotesDesc =>
+      'Perbaiki tulisan kata atau tambah catatan';
 
   @override
   String get suggestEntryTileVerifierTitle => 'Perbaiki/lengkapi kata';
@@ -2594,21 +2582,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Perbaikan kata yang sudah tayang menunggu persetujuan admin';
 
   @override
-  String get suggestPreSubmitVerifierBanner =>
-      'Ubah seperlunya. Perubahan langsung tayang.';
-
-  @override
   String get suggestPreSubmitVerifierCta => 'Simpan perubahan';
 
   @override
   String get suggestPreSubmitVerifierCtaBusy => 'Menyimpan...';
 
   @override
-  String get suggestPreSubmitContributorBanner =>
-      'Ubah seperlunya. Admin meninjau sebelum tayang.';
-
-  @override
-  String get suggestPreSubmitContributorCta => 'Kirim Usulan';
+  String get suggestPreSubmitContributorCta => 'Kirim usulan';
 
   @override
   String get suggestPreSubmitContributorCtaBusy => 'Mengirim...';
@@ -2675,10 +2655,69 @@ class AppLocalizationsId extends AppLocalizations {
   String get suggestSendExample => 'Kirim contoh';
 
   @override
-  String get suggestWhatToChange => 'Apa yang ingin diubah?';
+  String suggestWhatToChange(String lemma) {
+    return 'Apa yang mau diubah dari \"$lemma\"?';
+  }
 
   @override
-  String get suggestChangeTypeSemantics => 'Ketuk untuk ganti jenis usulan';
+  String suggestCurrentValue(String value) {
+    return 'Sekarang: $value';
+  }
+
+  @override
+  String get suggestMoreOptions => 'Pilihan lain';
+
+  @override
+  String get suggestMoreOptionsDesc => 'Sinonim, variasi, kategori, dan label';
+
+  @override
+  String get suggestGroupWord => 'Kata';
+
+  @override
+  String get suggestGroupMeaning => 'Makna';
+
+  @override
+  String get suggestGroupMedia => 'Contoh dan foto';
+
+  @override
+  String get suggestGroupRelation => 'Hubungan dengan kata lain';
+
+  @override
+  String get suggestGroupLabel => 'Kategori dan label';
+
+  @override
+  String suggestPhotoCount(int count) {
+    return '$count foto';
+  }
+
+  @override
+  String get suggestReasonAdd => 'Tambah alasan';
+
+  @override
+  String get suggestChangedMark => 'Diubah';
+
+  @override
+  String get suggestExistingItems => 'Yang ada sekarang';
+
+  @override
+  String get suggestRemoveHint => 'Centang yang mau dihapus';
+
+  @override
+  String get suggestExampleLabel => 'Contoh kalimat';
+
+  @override
+  String get suggestTopicCategoryLabel => 'Kategori topik';
+
+  @override
+  String get suggestAfterSubmitApplied => 'Langsung tayang setelah disimpan.';
+
+  @override
+  String get suggestAfterSubmitPublishedFirst =>
+      'Langsung tayang, lalu dicek admin.';
+
+  @override
+  String get suggestAfterSubmitQueued =>
+      'Admin meninjau dulu. Isi yang tayang belum berubah.';
 
   @override
   String suggestEditingLemmaSemantics(String lemma) {
@@ -2693,11 +2732,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestReasonHint => 'Contoh: sumber, penutur asli, atau KBBI';
-
-  @override
-  String suggestExampleSection(String lemma) {
-    return 'Contoh kalimat ($lemma)';
-  }
 
   @override
   String get suggestExampleLangHint => 'Kalimat dalam bahasa Sambas';
@@ -2717,12 +2751,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get suggestReplacementPhotosHint =>
       'Tambahkan bila foto yang dihapus perlu diganti.';
-
-  @override
-  String get suggestDerivedFromLabel => 'akar kata';
-
-  @override
-  String get suggestReferenceLabel => 'kata rujukan';
 
   @override
   String suggestAddRelation(String category) {
@@ -2768,34 +2796,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get lemmaPickerAddAnother => 'Tambah kata lain';
 
   @override
-  String suggestDerivedHint(String target) {
-    return 'Kata ini diturunkan dari $target di atas';
-  }
+  String get suggestDerivedHint =>
+      'Pilih kata akarnya. Contoh: \"teijolor\" diturunkan dari \"jolor\".';
 
   @override
   String get suggestVariantOfHint =>
-      'Kata ini variasi/bentuk lain dari kata di atas';
+      'Pilih kata asalnya. Contoh: \"tekpalat\" variasi dari \"taek palat\".';
 
   @override
   String get suggestNonstandardOfHint =>
-      'Kata ini bentuk tidak baku dari kata baku di atas';
-
-  @override
-  String get suggestDerivedExample =>
-      'Contoh: \"teijolor\" diturunkan dari \"jolor\".';
-
-  @override
-  String get suggestVariantExample =>
-      'Contoh: \"tekpalat\" variasi dari \"taek palat\".';
-
-  @override
-  String get suggestNonstandardExample =>
-      'Contoh: \"parrai\" bentuk tidak baku dari \"parai\".';
-
-  @override
-  String suggestRemoveRelation(String category) {
-    return 'Hapus $category yang ada';
-  }
+      'Pilih kata bakunya. Contoh: \"parrai\" bentuk tidak baku dari \"parai\".';
 
   @override
   String get suggestNewGroupName => 'Nama kelompok baru';
@@ -2811,14 +2821,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Kelompok menghimpun kata bermakna sama. Kata ini otomatis jadi anggota.';
 
   @override
-  String get suggestGroupExample =>
-      'Contoh: \"ngape\", \"jape\", \"jope\" = kelompok \"kenapa\".';
-
-  @override
-  String get suggestGroupSeparateNote =>
-      'Kata tetap jadi entri terpisah - kelompok hanya mengelompokkan.';
-
-  @override
   String get suggestLeaveGroup => 'Keluar dari kelompok';
 
   @override
@@ -2829,10 +2831,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Contoh: kate, katee (pisahkan dengan koma)';
 
   @override
-  String get suggestRemoveVariant => 'Hapus variasi yang ada';
-
-  @override
-  String get suggestLemmaLabel => 'Lemma';
+  String get suggestLemmaLabel => 'Ejaan kata';
 
   @override
   String get suggestNotesLabel => 'Catatan';
@@ -2842,18 +2841,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestTranslationField => 'Terjemahan Indonesia';
-
-  @override
-  String get suggestTranslationHint =>
-      'Satu kata/frasa setara dengan lemma. Contoh: \"makan\". Beda dari definisi.';
-
-  @override
-  String get suggestTranslationSemanticsHint =>
-      'Satu kata/frasa setara di Indonesia';
-
-  @override
-  String get suggestKbbiSemantics =>
-      'Tekan ikon buku untuk mencari definisi di KBBI';
 
   @override
   String get kbbiSourceNoticeShort => 'Dari KBBI';
@@ -2869,10 +2856,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get suggestDefinitionLabel => 'Definisi';
 
   @override
-  String get suggestDefinitionHint =>
-      'Uraian makna berbahasa Indonesia - bukan terjemahan satu kata.';
-
-  @override
   String get suggestDefinitionPlaceholder => 'Jelaskan makna kata ini';
 
   @override
@@ -2883,9 +2866,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestWordClassLabelShort => 'Kelas kata';
-
-  @override
-  String get suggestWordClassHint => 'Nomina, verba, adjektiva, dsb.';
 
   @override
   String get suggestWordClassPicker => 'Pilih kelas kata';
@@ -22031,13 +22011,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get suggestCategoryChangePronunciation => 'Ubah pelafalan';
 
   @override
-  String get suggestCategoryChangePronunciationDesc => 'Perbaiki notasi IPA';
+  String get suggestCategoryChangePronunciationDesc => 'Perbaiki cara baca';
 
   @override
   String get suggestPickPronunciation => 'Pilih pelafalan yang mau diperbaiki';
-
-  @override
-  String get suggestPronunciationSelected => 'Pelafalan dipilih';
 
   @override
   String get suggestPronunciationFieldLabel => 'Pelafalan baru';
@@ -22053,9 +22030,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestPickExample => 'Pilih contoh yang mau diperbaiki';
-
-  @override
-  String get suggestExampleSelected => 'Contoh dipilih';
 
   @override
   String get suggestCategorySynonym => 'Sinonim';
@@ -22074,20 +22048,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestCategoryVariantOfDesc =>
-      'Entri sendiri, variasi dari lemma lain';
+      'Kata ini bentuk lain dari kata lain';
 
   @override
   String get suggestCategoryNonstandardOf => 'Bentuk tidak baku';
 
   @override
   String get suggestCategoryNonstandardOfDesc =>
-      'Entri sendiri, bentuk tidak baku dari lemma baku';
+      'Kata ini bentuk tidak baku dari kata lain';
 
   @override
   String get suggestCategoryDerivedFrom => 'Kata turunan';
 
   @override
-  String get suggestCategoryDerivedFromDesc => 'Diturunkan dari kata akar';
+  String get suggestCategoryDerivedFromDesc =>
+      'Kata ini berasal dari kata akar';
 
   @override
   String get suggestCategoryMeaningGroup => 'Kelompok makna';
@@ -22100,8 +22075,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get suggestCategorySpellingVariant => 'Variasi penulisan';
 
   @override
-  String get suggestCategorySpellingVariantDesc =>
-      'Ejaan lain, tetap di lemma ini';
+  String get suggestCategorySpellingVariantDesc => 'Cara lain menulis kata ini';
 
   @override
   String get suggestCategoryChangeCategories => 'Ubah kategori';
@@ -22111,27 +22085,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tambah atau hapus kategori topik';
 
   @override
-  String get suggestCategoryChangeUsageLabels => 'Label register & peringatan';
+  String get suggestCategoryChangeUsageLabels => 'Ubah label pemakaian';
 
   @override
   String get suggestCategoryChangeUsageLabelsDesc =>
-      'Tandai kata kasar, seksual, atau diskriminatif. Memengaruhi beranda dan daftar A-Z.';
-
-  @override
-  String get suggestUsageLabelsSectionInfo =>
-      'Pilih label yang sesuai. Kamu bisa menambah atau melepas penanda.';
+      'Tandai kata kasar, seksual, atau diskriminatif';
 
   @override
   String get suggestCategoryPickHint => 'Pilih kategori topik';
 
   @override
-  String get suggestCategoryNoneSelected => 'Belum ada kategori';
+  String get suggestCategoryLemmaNotes => 'Ejaan atau catatan';
 
   @override
-  String get suggestCategoryLemmaNotes => 'Lainnya';
-
-  @override
-  String get suggestCategoryLemmaNotesDesc => 'Ejaan lemma atau catatan';
+  String get suggestCategoryLemmaNotesDesc =>
+      'Perbaiki tulisan kata atau tambah catatan';
 
   @override
   String get suggestEntryTileVerifierTitle => 'Perbaiki/lengkapi kata';
@@ -22148,21 +22116,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Perbaikan kata yang sudah tayang menunggu persetujuan admin';
 
   @override
-  String get suggestPreSubmitVerifierBanner =>
-      'Ubah seperlunya. Perubahan langsung tayang.';
-
-  @override
   String get suggestPreSubmitVerifierCta => 'Simpan perubahan';
 
   @override
   String get suggestPreSubmitVerifierCtaBusy => 'Menyimpan...';
 
   @override
-  String get suggestPreSubmitContributorBanner =>
-      'Ubah seperlunya. Admin meninjau sebelum tayang.';
-
-  @override
-  String get suggestPreSubmitContributorCta => 'Kirim Usulan';
+  String get suggestPreSubmitContributorCta => 'Kirim usulan';
 
   @override
   String get suggestPreSubmitContributorCtaBusy => 'Mengirim...';
@@ -22229,10 +22189,69 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get suggestSendExample => 'Kirim contoh';
 
   @override
-  String get suggestWhatToChange => 'Apa yang ingin diubah?';
+  String suggestWhatToChange(String lemma) {
+    return 'Apa yang mau diubah dari \"$lemma\"?';
+  }
 
   @override
-  String get suggestChangeTypeSemantics => 'Ketuk untuk ganti jenis usulan';
+  String suggestCurrentValue(String value) {
+    return 'Sekarang: $value';
+  }
+
+  @override
+  String get suggestMoreOptions => 'Pilihan lain';
+
+  @override
+  String get suggestMoreOptionsDesc => 'Sinonim, variasi, kategori, dan label';
+
+  @override
+  String get suggestGroupWord => 'Kata';
+
+  @override
+  String get suggestGroupMeaning => 'Makna';
+
+  @override
+  String get suggestGroupMedia => 'Contoh dan foto';
+
+  @override
+  String get suggestGroupRelation => 'Hubungan dengan kata lain';
+
+  @override
+  String get suggestGroupLabel => 'Kategori dan label';
+
+  @override
+  String suggestPhotoCount(int count) {
+    return '$count foto';
+  }
+
+  @override
+  String get suggestReasonAdd => 'Tambah alasan';
+
+  @override
+  String get suggestChangedMark => 'Diubah';
+
+  @override
+  String get suggestExistingItems => 'Yang ada sekarang';
+
+  @override
+  String get suggestRemoveHint => 'Centang yang mau dihapus';
+
+  @override
+  String get suggestExampleLabel => 'Contoh kalimat';
+
+  @override
+  String get suggestTopicCategoryLabel => 'Kategori topik';
+
+  @override
+  String get suggestAfterSubmitApplied => 'Langsung tayang setelah disimpan.';
+
+  @override
+  String get suggestAfterSubmitPublishedFirst =>
+      'Langsung tayang, lalu dicek admin.';
+
+  @override
+  String get suggestAfterSubmitQueued =>
+      'Admin meninjau dulu. Isi yang tayang belum berubah.';
 
   @override
   String suggestEditingLemmaSemantics(String lemma) {
@@ -22247,11 +22266,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestReasonHint => 'Contoh: sumber, penutur asli, atau KBBI';
-
-  @override
-  String suggestExampleSection(String lemma) {
-    return 'Contoh kalimat ($lemma)';
-  }
 
   @override
   String get suggestExampleLangHint => 'Kalimat dalam bahasa Sambas';
@@ -22271,12 +22285,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get suggestReplacementPhotosHint =>
       'Tambahkan bila foto yang dihapus perlu diganti.';
-
-  @override
-  String get suggestDerivedFromLabel => 'akar kata';
-
-  @override
-  String get suggestReferenceLabel => 'kata rujukan';
 
   @override
   String suggestAddRelation(String category) {
@@ -22322,34 +22330,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get lemmaPickerAddAnother => 'Tambah kata lain';
 
   @override
-  String suggestDerivedHint(String target) {
-    return 'Kata ini diturunkan dari $target di atas';
-  }
+  String get suggestDerivedHint =>
+      'Pilih kata akarnya. Contoh: \"teijolor\" diturunkan dari \"jolor\".';
 
   @override
   String get suggestVariantOfHint =>
-      'Kata ini variasi/bentuk lain dari kata di atas';
+      'Pilih kata asalnya. Contoh: \"tekpalat\" variasi dari \"taek palat\".';
 
   @override
   String get suggestNonstandardOfHint =>
-      'Kata ini bentuk tidak baku dari kata baku di atas';
-
-  @override
-  String get suggestDerivedExample =>
-      'Contoh: \"teijolor\" diturunkan dari \"jolor\".';
-
-  @override
-  String get suggestVariantExample =>
-      'Contoh: \"tekpalat\" variasi dari \"taek palat\".';
-
-  @override
-  String get suggestNonstandardExample =>
-      'Contoh: \"parrai\" bentuk tidak baku dari \"parai\".';
-
-  @override
-  String suggestRemoveRelation(String category) {
-    return 'Hapus $category yang ada';
-  }
+      'Pilih kata bakunya. Contoh: \"parrai\" bentuk tidak baku dari \"parai\".';
 
   @override
   String get suggestNewGroupName => 'Nama kelompok baru';
@@ -22365,14 +22355,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Kelompok menghimpun kata bermakna sama. Kata ini otomatis jadi anggota.';
 
   @override
-  String get suggestGroupExample =>
-      'Contoh: \"ngape\", \"jape\", \"jope\" = kelompok \"kenapa\".';
-
-  @override
-  String get suggestGroupSeparateNote =>
-      'Kata tetap jadi entri terpisah - kelompok hanya mengelompokkan.';
-
-  @override
   String get suggestLeaveGroup => 'Keluar dari kelompok';
 
   @override
@@ -22383,10 +22365,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Contoh: kate, katee (pisahkan dengan koma)';
 
   @override
-  String get suggestRemoveVariant => 'Hapus variasi yang ada';
-
-  @override
-  String get suggestLemmaLabel => 'Lemma';
+  String get suggestLemmaLabel => 'Ejaan kata';
 
   @override
   String get suggestNotesLabel => 'Catatan';
@@ -22396,18 +22375,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestTranslationField => 'Terjemahan Indonesia';
-
-  @override
-  String get suggestTranslationHint =>
-      'Satu kata/frasa setara dengan lemma. Contoh: \"makan\". Beda dari definisi.';
-
-  @override
-  String get suggestTranslationSemanticsHint =>
-      'Satu kata/frasa setara di Indonesia';
-
-  @override
-  String get suggestKbbiSemantics =>
-      'Tekan ikon buku untuk mencari definisi di KBBI';
 
   @override
   String get kbbiSourceNoticeShort => 'Dari KBBI';
@@ -22423,10 +22390,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get suggestDefinitionLabel => 'Definisi';
 
   @override
-  String get suggestDefinitionHint =>
-      'Uraian makna berbahasa Indonesia - bukan terjemahan satu kata.';
-
-  @override
   String get suggestDefinitionPlaceholder => 'Jelaskan makna kata ini';
 
   @override
@@ -22437,9 +22400,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestWordClassLabelShort => 'Kelas kata';
-
-  @override
-  String get suggestWordClassHint => 'Nomina, verba, adjektiva, dsb.';
 
   @override
   String get suggestWordClassPicker => 'Pilih kelas kata';
