@@ -21,6 +21,7 @@ import '../../../../shared/widgets/app_state_views.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../explore/explore_router.dart';
 import '../../data/community_api.dart';
@@ -389,40 +390,6 @@ class _FormBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
-        Center(
-          child: Column(
-            children: [
-              GestureDetector(
-                onTap: onPickLogo,
-                child: Semantics(
-                  button: true,
-                  label: l10n.communityContributePickLogo,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: SizedBox(
-                      width: 120,
-                      height: 120,
-                      child: logo == null
-                          ? Image.asset(
-                              'assets/images/placeholder_512.png',
-                              fit: BoxFit.cover,
-                            )
-                          : Image.file(logo!, fit: BoxFit.cover),
-                    ),
-                  ),
-                ),
-              ),
-              const Gap(4),
-              Text(
-                l10n.communityContributePickLogo,
-                style: theme.typography.body.xs.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const Gap(16),
         Text(
           l10n.communityContributeName,
           style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
@@ -462,7 +429,46 @@ class _FormBody extends StatelessWidget {
           enabled: !submitting,
           onChanged: onDescriptionChanged,
         ),
-        const Gap(8),
+        OptionalFormSection(
+          open: logo != null,
+          contents: [l10n.layananLogoContents],
+          children: [
+            Center(
+              child: Column(
+                children: [
+                  GestureDetector(
+                    onTap: onPickLogo,
+                    child: Semantics(
+                      button: true,
+                      label: l10n.communityContributePickLogo,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: SizedBox(
+                          width: 120,
+                          height: 120,
+                          child: logo == null
+                              ? Image.asset(
+                                  'assets/images/placeholder_512.png',
+                                  fit: BoxFit.cover,
+                                )
+                              : Image.file(logo!, fit: BoxFit.cover),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Gap(4),
+                  Text(
+                    l10n.communityContributePickLogo,
+                    style: theme.typography.body.xs.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const Gap(12),
         Text(
           l10n.communityContributeNote,
           style: theme.typography.body.xs.copyWith(

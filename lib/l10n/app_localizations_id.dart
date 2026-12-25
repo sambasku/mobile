@@ -13089,28 +13089,39 @@ class AppLocalizationsId extends AppLocalizations {
       'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.';
 
   @override
-  String get placeFormProposalThanks =>
-      'Terima kasih sudah ikut berkontribusi!';
+  String get placeFormIntro =>
+      'Cukup isi nama tempatnya, sisanya boleh menyusul. Namamu dicantumkan setelah usulan disetujui.';
+
+  @override
+  String get formPhotoOptional => 'Foto (opsional)';
+
+  @override
+  String get placeFormPinContents => 'Titik di peta';
+
+  @override
+  String get culinaryFormIngredientsContents => 'Bahan';
+
+  @override
+  String get culinaryFormLocationHintContents => 'Patokan lokasi';
+
+  @override
+  String get usahaFormAddressContents => 'Alamat';
+
+  @override
+  String get layananLogoContents => 'Logo';
+
+  @override
+  String get layananNoteContents => 'Catatan';
+
+  @override
+  String get eventFormEndContents => 'Waktu selesai';
+
+  @override
+  String get formTagsContents => 'Tag';
 
   @override
   String get placeFormProposalBody =>
       'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.';
-
-  @override
-  String placeFormStepOf(int step, int total, String label) {
-    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String stepString = stepNumberFormat.format(step);
-    final intl.NumberFormat totalNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String totalString = totalNumberFormat.format(total);
-
-    return 'Langkah $stepString dari $totalString: $label';
-  }
-
-  @override
-  String get placeFormNext => 'Lanjut';
 
   @override
   String get placeFormSending => 'Mengirim...';
@@ -13132,10 +13143,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get placeFormDescriptionHint => 'Opsional - ceritakan tempat ini';
-
-  @override
-  String get placeFormMapHint =>
-      'Ketuk peta untuk memilih koordinat. Opsional.';
 
   @override
   String get placeFormContactHint => 'Nomor, email, atau catatan';
@@ -13163,18 +13170,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get placeFormLoginGate =>
       'Masuk dulu untuk mengusulkan tempat. Nama kamu tercantum sebagai kredit.';
-
-  @override
-  String get placeFormStepInfo => 'Informasi umum';
-
-  @override
-  String get placeFormStepLocation => 'Lokasi';
-
-  @override
-  String get placeFormStepContact => 'Kontak';
-
-  @override
-  String get placeFormStepPhoto => 'Foto';
 
   @override
   String get placeFormSubmitPhoto => 'Kirim foto';
@@ -14427,10 +14422,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get eventFormLocationHint => 'Opsional - nama tempat atau alamat';
-
-  @override
-  String get eventFormMapHint =>
-      'Ketuk peta untuk memilih koordinat. Opsional.';
 
   @override
   String eventFormCoords(String lat, String lng) {
@@ -32727,28 +32718,39 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.';
 
   @override
-  String get placeFormProposalThanks =>
-      'Terima kasih sudah ikut berkontribusi!';
+  String get placeFormIntro =>
+      'Cukup isi nama tempatnya, sisanya boleh menyusul. Namamu dicantumkan setelah usulan disetujui.';
+
+  @override
+  String get formPhotoOptional => 'Foto (opsional)';
+
+  @override
+  String get placeFormPinContents => 'Titik di peta';
+
+  @override
+  String get culinaryFormIngredientsContents => 'Bahan';
+
+  @override
+  String get culinaryFormLocationHintContents => 'Patokan lokasi';
+
+  @override
+  String get usahaFormAddressContents => 'Alamat';
+
+  @override
+  String get layananLogoContents => 'Logo';
+
+  @override
+  String get layananNoteContents => 'Catatan';
+
+  @override
+  String get eventFormEndContents => 'Waktu selesai';
+
+  @override
+  String get formTagsContents => 'Tag';
 
   @override
   String get placeFormProposalBody =>
       'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.';
-
-  @override
-  String placeFormStepOf(int step, int total, String label) {
-    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String stepString = stepNumberFormat.format(step);
-    final intl.NumberFormat totalNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String totalString = totalNumberFormat.format(total);
-
-    return 'Langkah $stepString dari $totalString: $label';
-  }
-
-  @override
-  String get placeFormNext => 'Lanjut';
 
   @override
   String get placeFormSending => 'Mengirim...';
@@ -32770,10 +32772,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get placeFormDescriptionHint => 'Opsional - ceritakan tempat ini';
-
-  @override
-  String get placeFormMapHint =>
-      'Ketuk peta untuk memilih koordinat. Opsional.';
 
   @override
   String get placeFormContactHint => 'Nomor, email, atau catatan';
@@ -32801,18 +32799,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get placeFormLoginGate =>
       'Masuk dulu untuk mengusulkan tempat. Nama kamu tercantum sebagai kredit.';
-
-  @override
-  String get placeFormStepInfo => 'Informasi umum';
-
-  @override
-  String get placeFormStepLocation => 'Lokasi';
-
-  @override
-  String get placeFormStepContact => 'Kontak';
-
-  @override
-  String get placeFormStepPhoto => 'Foto';
 
   @override
   String get placeFormSubmitPhoto => 'Kirim foto';
@@ -34065,10 +34051,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get eventFormLocationHint => 'Opsional - nama tempat atau alamat';
-
-  @override
-  String get eventFormMapHint =>
-      'Ketuk peta untuk memilih koordinat. Opsional.';
 
   @override
   String eventFormCoords(String lat, String lng) {

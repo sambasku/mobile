@@ -21,6 +21,7 @@ import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/place_contribution_api.dart';
 import '../../../../shared/data/sambas_nominatim.dart';
@@ -30,7 +31,6 @@ import '../../domain/sambas_map_config.dart';
 import '../../explore_router.dart';
 import '../providers/places_browse_providers.dart';
 import '../providers/places_providers.dart';
-import '../widgets/place_form_step_indicator.dart';
 import '../widgets/sambas_map_view.dart';
 import 'place_pin_picker_page.dart';
 
@@ -52,15 +52,16 @@ class PlaceContributePage extends ConsumerStatefulWidget {
     super.key,
     required this.mode,
     this.slug,
-    this.initialStep,
+    this.markOnMap = false,
     this.initialPoint,
   });
 
   final PlaceContributeMode mode;
   final String? slug;
 
-  /// Langkah awal mode edit (0-3). Draft tersimpan menimpa nilai ini.
-  final int? initialStep;
+  /// Mode edit dari "Tandai di peta": langsung buka peta begitu data tempat
+  /// terisi, supaya pengguna tidak mencari kolomnya di form.
+  final bool markOnMap;
 
   /// Titik awal mode create (shortcut pegman); menimpa titik draft.
   final LatLng? initialPoint;
@@ -78,9 +79,9 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
   final _hours = TextEditingController();
   final _contact = TextEditingController();
 
-  var _step = 0;
   var _busy = false;
   var _filled = false;
+  late var _openMapPending = widget.markOnMap;
 
   /// Id tempat saat mode edit/photo. Disimpan terpisah supaya draft restore
   /// dan katalog miss tidak menghilangkan place_id di payload submit.
@@ -112,7 +113,6 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
 
   @override
   String get draftToken => [
-    _step,
     _placeId,
     _name.text,
     _desc.text,
@@ -132,7 +132,6 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
 
   @override
   _PlaceDraft captureDraft() => _PlaceDraft(
-    step: _step,
     placeId: _placeId,
     name: _name.text,
     slug: _slugCtrl.text,
@@ -157,7 +156,6 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
   void restoreDraft(_PlaceDraft draft) {
     _filled = true;
     _placeId = draft.placeId;
-    _step = draft.step;
     _name.text = draft.name;
     _slugCtrl.text = draft.slug;
     _slugTouched = draft.slugTouched;
@@ -180,12 +178,20 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
 
   @override
   void onLocalDraftRestored() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    _openMapIfPending();
+  }
+
+  void _openMapIfPending() {
+    if (!_openMapPending) return;
+    if (ref.read(authStatusProvider).value?.isAuth != true) return;
+    _openMapPending = false;
+    if (_point == null) unawaited(_openMap());
   }
 
   @override
   Map<String, dynamic> encodeDraft(_PlaceDraft draft) => {
-    'step': draft.step,
     'placeId': draft.placeId,
     'name': draft.name,
     'slug': draft.slug,
@@ -219,7 +225,6 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
   @override
   _PlaceDraft? decodeDraft(Map<String, dynamic> map) {
     return _PlaceDraft(
-      step: (map['step'] as num?)?.toInt() ?? 0,
       placeId: map['placeId']?.toString(),
       name: map['name']?.toString() ?? '',
       slug: map['slug']?.toString() ?? '',
@@ -244,13 +249,6 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
   @override
   void initState() {
     super.initState();
-    final step = widget.initialStep;
-    if (widget.mode == PlaceContributeMode.edit &&
-        step != null &&
-        step >= 0 &&
-        step <= 3) {
-      _step = step;
-    }
     watchDraftControllers([_name, _slugCtrl, _desc, _hours, _contact]);
     final preset = widget.mode == PlaceContributeMode.create
         ? widget.initialPoint
@@ -494,24 +492,20 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     setState(() => _point = result.point);
   }
 
-  bool _stepOk() {
-    if (_step == 0) {
-      if (_name.text.trim().isEmpty) {
-        _validationError(AppLocalizations.of(context).placeFormNameRequired);
-        return false;
-      }
-      if (slugifyPlace(_name.text).isEmpty) {
-        _validationError(AppLocalizations.of(context).placeFormNameInvalid);
-        return false;
-      }
+  bool _validate() {
+    final l10n = AppLocalizations.of(context);
+    if (_name.text.trim().isEmpty) {
+      _validationError(l10n.placeFormNameRequired);
+      return false;
     }
-    if (_step == 1 && _point != null) {
-      final lat = _point!.latitude;
-      final lng = _point!.longitude;
-      if (!inSambasBounds(lat, lng)) {
-        _validationError(AppLocalizations.of(context).placeFormPointOutside);
-        return false;
-      }
+    if (slugifyPlace(_name.text).isEmpty) {
+      _validationError(l10n.placeFormNameInvalid);
+      return false;
+    }
+    final point = _point;
+    if (point != null && !inSambasBounds(point.latitude, point.longitude)) {
+      _validationError(l10n.placeFormPointOutside);
+      return false;
     }
     return true;
   }
@@ -539,7 +533,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
       for (final s in _images)
         if (s.isReady && s.uploaded != null) s.uploaded!.url,
     ];
-    if (widget.mode != PlaceContributeMode.photo && !_stepOk()) return;
+    if (widget.mode != PlaceContributeMode.photo && !_validate()) return;
     setState(() => _busy = true);
     try {
       if (widget.mode == PlaceContributeMode.photo) {
@@ -630,7 +624,6 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     _desc.clear();
     _hours.clear();
     _contact.clear();
-    _step = 0;
     _placeId = null;
     _slugTouched = false;
     _category = 'wisata';
@@ -700,6 +693,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || _filled) return;
           setState(() => _apply(place));
+          _openMapIfPending();
         });
       }
     }
@@ -731,9 +725,7 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
       // CTA sticky: pola lemma (SafeArea + padding 12,8,12,8 + spinner di prefix).
       footer: !showForm
           ? null
-          : widget.mode == PlaceContributeMode.photo
-          ? _photoFooter(l10n)
-          : _stepperFooter(l10n),
+          : _footer(l10n),
       child: auth.isLoading
           ? const Center(child: FCircularProgress())
           : !loggedIn
@@ -743,73 +735,26 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
             )
           : widget.mode == PlaceContributeMode.photo
           ? _photoBody(l10n)
-          : _stepperBody(l10n),
+          : _formBody(l10n),
     );
   }
 
-  Widget _photoFooter(AppLocalizations l10n) {
+  Widget _footer(AppLocalizations l10n) {
+    final photoOnly = widget.mode == PlaceContributeMode.photo;
     return SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         child: FButton(
-          onPress: _busy || _images.isEmpty ? null : _submit,
+          onPress: _busy || (photoOnly && _images.isEmpty) ? null : _submit,
           prefix: _busy ? const FCircularProgress() : null,
           child: Text(
-            _busy ? l10n.placeFormSending : l10n.placeFormSubmitPhoto,
+            _busy
+                ? l10n.placeFormSending
+                : photoOnly
+                ? l10n.placeFormSubmitPhoto
+                : l10n.exploreEditSubmit,
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _stepperFooter(AppLocalizations l10n) {
-    final onLast = _step >= 3;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-        child: Row(
-          children: [
-            if (_step > 0)
-              Expanded(
-                child: FButton(
-                  variant: .outline,
-                  onPress: _busy
-                      ? null
-                      : () => setState(() {
-                          _step -= 1;
-                        }),
-                  child: Text(l10n.commonBack),
-                ),
-              ),
-            if (_step > 0) const Gap(8),
-            Expanded(
-              child: FButton(
-                onPress: _busy
-                    ? null
-                    : () {
-                        if (!onLast) {
-                          if (_stepOk()) {
-                            setState(() {
-                              _step += 1;
-                            });
-                          }
-                        } else {
-                          _submit();
-                        }
-                      },
-                prefix: onLast && _busy ? const FCircularProgress() : null,
-                child: Text(
-                  !onLast
-                      ? l10n.placeFormNext
-                      : (_busy
-                            ? l10n.placeFormSending
-                            : l10n.exploreEditSubmit),
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -830,102 +775,110 @@ class _PlaceContributePageState extends ConsumerState<PlaceContributePage>
     );
   }
 
-  Widget _stepperBody(AppLocalizations l10n) {
-    final labels = [
-      l10n.placeFormStepInfo,
-      l10n.placeFormStepLocation,
-      l10n.placeFormStepContact,
-      l10n.placeFormStepPhoto,
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget _formBody(AppLocalizations l10n) {
+    final isEdit = widget.mode == PlaceContributeMode.edit;
+    // Titik dari pegman peta: tampil langsung, tidak masuk info opsional.
+    final pinFirst = widget.initialPoint != null;
+    return ListView(
+      padding: const EdgeInsets.only(top: 8, bottom: 16),
       children: [
-        PlaceFormStepIndicator(
-          currentStep: _step,
-          labels: labels,
-          semanticsLabel: l10n.placeFormStepOf(_step + 1, 4, labels[_step]),
-        ),
-        const Gap(8),
-        FAlert(
-          variant: .primary,
-          icon: const Icon(FLucideIcons.info),
-          title: Text(l10n.placeFormProposalThanks),
-          subtitle: Text(l10n.placeFormProposalBody),
-        ),
-        const Gap(8),
-        Expanded(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              if (_step == 0) ..._identity(l10n),
-              if (_step == 1) ..._location(l10n),
-              if (_step == 2) ..._contactFields(l10n),
-              if (_step == 3) _imagesField(),
-            ],
+        Text(
+          isEdit ? l10n.placeFormProposalBody : l10n.placeFormIntro,
+          style: context.theme.typography.body.sm.copyWith(
+            color: context.theme.colors.mutedForeground,
           ),
+        ),
+        const Gap(16),
+        FTextField(
+          control: FTextFieldControl.managed(controller: _name),
+          label: Text(l10n.placeFormName),
+          hint: l10n.placeFormNameHint,
+        ),
+        const Gap(12),
+        _choice(
+          l10n.usahaFormDistrict,
+          _regionName ?? l10n.usahaFormPickDistrict,
+          _pickRegion,
+        ),
+        if (pinFirst) ...[const Gap(12), ..._pinFields(l10n)],
+        const Gap(12),
+        Text(l10n.formPhotoOptional, style: context.theme.typography.body.sm),
+        const Gap(6),
+        _imagesField(),
+        OptionalFormSection(
+          open:
+              isEdit ||
+              _type != null ||
+              _villageId != null ||
+              (!pinFirst && _point != null) ||
+              _desc.text.trim().isNotEmpty ||
+              _hours.text.trim().isNotEmpty ||
+              _contact.text.trim().isNotEmpty ||
+              _related.isNotEmpty,
+          contents: [
+            if (!pinFirst) l10n.placeFormPinContents,
+            l10n.placeFormCategory,
+            l10n.placeFormDescription,
+            l10n.profileVillageLabel,
+            l10n.placeInfoHours,
+            l10n.placeInfoContactNote,
+          ],
+          children: [
+            if (!pinFirst) ...[..._pinFields(l10n), const Gap(12)],
+            _choice(
+              l10n.placeFormCategory,
+              _type == null
+                  ? l10n.placeFormPickCategory
+                  : _typeLabel(l10n, _type!),
+              _pickCategory,
+            ),
+            const Gap(12),
+            AppMarkdownField(
+              label: l10n.placeFormDescription,
+              value: _desc.text,
+              placeholder: l10n.placeFormDescriptionHint,
+              imagePurpose: 'place',
+              imageUploadPath: '/api/v1/place-contributions/images',
+              enabled: !_busy,
+              onChanged: (next) {
+                _desc.text = next;
+                setState(() {});
+                noteDraftChanged();
+              },
+            ),
+            const Gap(12),
+            _choice(
+              l10n.profileVillageLabel,
+              _villageName ?? l10n.usahaFormPickVillage,
+              _pickVillage,
+            ),
+            const Gap(12),
+            ..._contactFields(l10n),
+          ],
         ),
       ],
     );
   }
 
-  List<Widget> _identity(AppLocalizations l10n) => [
-    FTextField(
-      control: FTextFieldControl.managed(controller: _name),
-      label: Text(l10n.placeFormName),
-      hint: l10n.placeFormNameHint,
-    ),
-    const Gap(12),
-    _choice(
-      l10n.placeFormCategory,
-      _type == null ? l10n.placeFormPickCategory : _typeLabel(l10n, _type!),
-      _pickCategory,
-    ),
-    const Gap(12),
-    AppMarkdownField(
-      label: l10n.placeFormDescription,
-      value: _desc.text,
-      placeholder: l10n.placeFormDescriptionHint,
-      imagePurpose: 'place',
-      imageUploadPath: '/api/v1/place-contributions/images',
-      enabled: !_busy,
-      onChanged: (next) {
-        _desc.text = next;
-        setState(() {});
-        noteDraftChanged();
-      },
-    ),
-  ];
-
-  List<Widget> _location(AppLocalizations l10n) => [
-    _choice(
-      l10n.usahaFormDistrict,
-      _regionName ?? l10n.usahaFormPickDistrict,
-      _pickRegion,
-    ),
-    const Gap(8),
-    _choice(
-      l10n.profileVillageLabel,
-      _villageName ?? l10n.usahaFormPickVillage,
-      _pickVillage,
-    ),
-    const Gap(12),
-    Text(
-      l10n.placeFormMapHint,
-      style: context.theme.typography.body.xs.copyWith(
-        color: context.theme.colors.mutedForeground,
-      ),
-    ),
-    const Gap(8),
-    GestureDetector(
-      onTap: _openMap,
-      child: AbsorbPointer(
-        child: SizedBox(
-          height: 220,
-          child: _PinMap(point: _point, onPick: (_) {}),
+  /// Belum ada titik: cukup satu baris. Peta baru dimuat setelah titik dipilih.
+  List<Widget> _pinFields(AppLocalizations l10n) => [
+    if (_point == null)
+      FTile(
+        prefix: const Icon(FLucideIcons.mapPinned, size: 18),
+        title: Text(l10n.usahaFormMapPin),
+        subtitle: Text(l10n.usahaFormMapPinHint),
+        onPress: _openMap,
+      )
+    else ...[
+      GestureDetector(
+        onTap: _openMap,
+        child: AbsorbPointer(
+          child: SizedBox(
+            height: 220,
+            child: _PinMap(point: _point, onPick: (_) {}),
+          ),
         ),
       ),
-    ),
-    if (_point != null) ...[
       const Gap(6),
       Text(
         '${_point!.latitude.toStringAsFixed(6)}, ${_point!.longitude.toStringAsFixed(6)}',
@@ -1185,7 +1138,6 @@ class _PinMapState extends State<_PinMap> {
 
 class _PlaceDraft {
   const _PlaceDraft({
-    required this.step,
     required this.placeId,
     required this.name,
     required this.slug,
@@ -1206,7 +1158,6 @@ class _PlaceDraft {
     this.relatedTouched = false,
   });
 
-  final int step;
   final String? placeId;
   final String name;
   final String slug;
@@ -1228,7 +1179,6 @@ class _PlaceDraft {
 
   bool get hasContent =>
       relatedTouched ||
-      step != 0 ||
       name.trim().isNotEmpty ||
       desc.trim().isNotEmpty ||
       hours.trim().isNotEmpty ||

@@ -108,6 +108,12 @@ Future<void> fill(WidgetTester tester, String label, String text) async {
   await tester.pump();
 }
 
+/// Kolom opsional tersembunyi sampai bagian ini diketuk.
+Future<void> openMoreInfo(WidgetTester tester) async {
+  await tester.tap(find.text('Tambah info lain'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -119,6 +125,8 @@ void main() {
     expect(find.text('Nama penyanyi'), findsOneWidget);
     expect(find.text('Tautan dengar'), findsOneWidget);
     expect(find.text('Kirim usulan'), findsOneWidget);
+    expect(find.text('Deskripsi (opsional)'), findsNothing);
+    await openMoreInfo(tester);
     expect(find.text('Deskripsi (opsional)'), findsOneWidget);
   });
 
@@ -126,6 +134,7 @@ void main() {
     await _pump(tester, page: const KaryaContributePage(prefillKind: 'film'));
     expect(find.text('Usul film'), findsOneWidget);
     expect(find.text('Tautan tonton'), findsOneWidget);
+    await openMoreInfo(tester);
     expect(find.text('URL trailer'), findsOneWidget);
     expect(find.text('Jenis film'), findsOneWidget);
   });
@@ -134,8 +143,9 @@ void main() {
     await _pump(tester, page: const KaryaContributePage(prefillKind: 'book'));
     expect(find.text('Usul buku'), findsOneWidget);
     expect(find.text('Tautan baca'), findsOneWidget);
-    expect(find.text('Jenis buku'), findsOneWidget);
     expect(find.text('Nama penulis'), findsOneWidget);
+    await openMoreInfo(tester);
+    expect(find.text('Jenis buku'), findsOneWidget);
   });
 
   testWidgets('validasi: judul kosong', (tester) async {

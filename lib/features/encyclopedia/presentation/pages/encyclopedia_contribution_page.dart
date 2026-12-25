@@ -23,6 +23,7 @@ import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/image_crop_page.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../data/encyclopedia_markdown_upload.dart';
 import '../../data/encyclopedia_providers.dart';
@@ -653,63 +654,6 @@ class _EncyclopediaContributionPageState
               ),
             ],
             const Gap(12),
-            FTextField(
-              control: FTextFieldControl.managed(controller: _tagsController),
-              label: Text(l10n.encyclopediaFieldTags),
-              hint: l10n.encyclopediaFieldTagsPlaceholder,
-            ),
-            const Gap(12),
-            PasteableUrlField(
-              controller: _sourceUrlController,
-              enabled: !_submitting,
-              label: Text(l10n.encyclopediaFieldSourceUrl),
-              hint: l10n.encyclopediaFieldSourceUrlHint,
-              textInputAction: TextInputAction.next,
-            ),
-            const Gap(12),
-            Text(
-              l10n.encyclopediaFieldCover,
-              style: theme.typography.body.sm.copyWith(
-                fontWeight: FontWeight.w600,
-                color: theme.colors.foreground,
-              ),
-            ),
-            const Gap(4),
-            Text(
-              l10n.encyclopediaFieldCoverHint,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-            const Gap(6),
-            AttachmentImagesField(
-              busy: _submitting,
-              maxImages: 1,
-              maxSizeMb: 5,
-              lockedAspectRatio: _kCoverAspect,
-              images: _cover,
-              onChanged: (next) => setState(() {
-                _cover = next;
-                noteDraftChanged();
-              }),
-              upload: (file, {required bool isPrimary}) async {
-                try {
-                  final url = await ref
-                      .read(encyclopediaMarkdownUploadProvider(l10n))
-                      .upload(file);
-                  return Either.right(
-                    AttachmentUploadedImage(
-                      url: url,
-                      providerFileId: url,
-                      isPrimary: true,
-                    ),
-                  );
-                } on EncyclopediaMarkdownUploadException catch (e) {
-                  return Either.left(AttachmentUploadFailure(e.message));
-                }
-              },
-            ),
-            const Gap(12),
             AppMarkdownField(
               label: l10n.encyclopediaFieldBody,
               value: _bodyMd,
@@ -726,45 +670,118 @@ class _EncyclopediaContributionPageState
                 });
               },
             ),
-            const Gap(16),
-            Text(
-              l10n.contentRelatedSection,
-              style: theme.typography.body.sm.copyWith(
-                fontWeight: FontWeight.w600,
-                color: theme.colors.foreground,
-              ),
-            ),
-            const Gap(4),
-            Text(
-              l10n.contentRelatedFormHint,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-            const Gap(6),
-            if (_related.isNotEmpty)
-              FTileGroup(
-                children: [
-                  for (final row in _related)
-                    FTile(
-                      title: Text(row.title),
-                      subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
-                      suffix: IconButton(
-                        onPressed: _submitting
-                            ? null
-                            : () => _removeRelated(row),
-                        icon: const Icon(FLucideIcons.x, size: 16),
-                      ),
-                    ),
-                ],
-              ),
-            const Gap(6),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: _submitting || _related.length >= 12
-                  ? null
-                  : _addRelated,
-              child: Text(l10n.contentRelatedAdd),
+            OptionalFormSection(
+              open:
+                  _isEditingContribution ||
+                  widget.articleSlug != null ||
+                  _tagsController.text.trim().isNotEmpty ||
+                  _sourceUrlController.text.trim().isNotEmpty ||
+                  _cover.isNotEmpty ||
+                  _related.isNotEmpty,
+              contents: [
+                l10n.encyclopediaFieldCover,
+                l10n.formTagsContents,
+                l10n.encyclopediaFieldSourceUrl,
+                l10n.contentRelatedAdd,
+              ],
+              children: [
+                FTextField(
+                  control: FTextFieldControl.managed(controller: _tagsController),
+                  label: Text(l10n.encyclopediaFieldTags),
+                  hint: l10n.encyclopediaFieldTagsPlaceholder,
+                ),
+                const Gap(12),
+                PasteableUrlField(
+                  controller: _sourceUrlController,
+                  enabled: !_submitting,
+                  label: Text(l10n.encyclopediaFieldSourceUrl),
+                  hint: l10n.encyclopediaFieldSourceUrlHint,
+                  textInputAction: TextInputAction.next,
+                ),
+                const Gap(12),
+                Text(
+                  l10n.encyclopediaFieldCover,
+                  style: theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colors.foreground,
+                  ),
+                ),
+                const Gap(4),
+                Text(
+                  l10n.encyclopediaFieldCoverHint,
+                  style: theme.typography.body.sm.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
+                ),
+                const Gap(6),
+                AttachmentImagesField(
+                  busy: _submitting,
+                  maxImages: 1,
+                  maxSizeMb: 5,
+                  lockedAspectRatio: _kCoverAspect,
+                  images: _cover,
+                  onChanged: (next) => setState(() {
+                    _cover = next;
+                    noteDraftChanged();
+                  }),
+                  upload: (file, {required bool isPrimary}) async {
+                    try {
+                      final url = await ref
+                          .read(encyclopediaMarkdownUploadProvider(l10n))
+                          .upload(file);
+                      return Either.right(
+                        AttachmentUploadedImage(
+                          url: url,
+                          providerFileId: url,
+                          isPrimary: true,
+                        ),
+                      );
+                    } on EncyclopediaMarkdownUploadException catch (e) {
+                      return Either.left(AttachmentUploadFailure(e.message));
+                    }
+                  },
+                ),
+                const Gap(12),
+                Text(
+                  l10n.contentRelatedSection,
+                  style: theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colors.foreground,
+                  ),
+                ),
+                const Gap(4),
+                Text(
+                  l10n.contentRelatedFormHint,
+                  style: theme.typography.body.sm.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
+                ),
+                const Gap(6),
+                if (_related.isNotEmpty)
+                  FTileGroup(
+                    children: [
+                      for (final row in _related)
+                        FTile(
+                          title: Text(row.title),
+                          subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
+                          suffix: IconButton(
+                            onPressed: _submitting
+                                ? null
+                                : () => _removeRelated(row),
+                            icon: const Icon(FLucideIcons.x, size: 16),
+                          ),
+                        ),
+                    ],
+                  ),
+                const Gap(6),
+                FButton(
+                  variant: FButtonVariant.outline,
+                  onPress: _submitting || _related.length >= 12
+                      ? null
+                      : _addRelated,
+                  child: Text(l10n.contentRelatedAdd),
+                ),
+              ],
             ),
           ],
         ),

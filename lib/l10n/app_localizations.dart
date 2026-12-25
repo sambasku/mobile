@@ -23245,29 +23245,71 @@ abstract class AppLocalizations {
   /// **'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.'**
   String get placeFormPhotoBody;
 
-  /// Judul info di form usul wisata (kredit kontributor)
+  /// No description provided for @placeFormIntro.
   ///
   /// In id, this message translates to:
-  /// **'Terima kasih sudah ikut berkontribusi!'**
-  String get placeFormProposalThanks;
+  /// **'Cukup isi nama tempatnya, sisanya boleh menyusul. Namamu dicantumkan setelah usulan disetujui.'**
+  String get placeFormIntro;
+
+  /// No description provided for @formPhotoOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto (opsional)'**
+  String get formPhotoOptional;
+
+  /// No description provided for @placeFormPinContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik di peta'**
+  String get placeFormPinContents;
+
+  /// No description provided for @culinaryFormIngredientsContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Bahan'**
+  String get culinaryFormIngredientsContents;
+
+  /// No description provided for @culinaryFormLocationHintContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Patokan lokasi'**
+  String get culinaryFormLocationHintContents;
+
+  /// No description provided for @usahaFormAddressContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat'**
+  String get usahaFormAddressContents;
+
+  /// No description provided for @layananLogoContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Logo'**
+  String get layananLogoContents;
+
+  /// No description provided for @layananNoteContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan'**
+  String get layananNoteContents;
+
+  /// No description provided for @eventFormEndContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu selesai'**
+  String get eventFormEndContents;
+
+  /// No description provided for @formTagsContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag'**
+  String get formTagsContents;
 
   /// Isi info kredit kontributor di form usul wisata
   ///
   /// In id, this message translates to:
   /// **'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.'**
   String get placeFormProposalBody;
-
-  /// No description provided for @placeFormStepOf.
-  ///
-  /// In id, this message translates to:
-  /// **'Langkah {step} dari {total}: {label}'**
-  String placeFormStepOf(int step, int total, String label);
-
-  /// No description provided for @placeFormNext.
-  ///
-  /// In id, this message translates to:
-  /// **'Lanjut'**
-  String get placeFormNext;
 
   /// No description provided for @placeFormSending.
   ///
@@ -23310,12 +23352,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Opsional - ceritakan tempat ini'**
   String get placeFormDescriptionHint;
-
-  /// No description provided for @placeFormMapHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Ketuk peta untuk memilih koordinat. Opsional.'**
-  String get placeFormMapHint;
 
   /// No description provided for @placeFormContactHint.
   ///
@@ -23364,30 +23400,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Masuk dulu untuk mengusulkan tempat. Nama kamu tercantum sebagai kredit.'**
   String get placeFormLoginGate;
-
-  /// No description provided for @placeFormStepInfo.
-  ///
-  /// In id, this message translates to:
-  /// **'Informasi umum'**
-  String get placeFormStepInfo;
-
-  /// No description provided for @placeFormStepLocation.
-  ///
-  /// In id, this message translates to:
-  /// **'Lokasi'**
-  String get placeFormStepLocation;
-
-  /// No description provided for @placeFormStepContact.
-  ///
-  /// In id, this message translates to:
-  /// **'Kontak'**
-  String get placeFormStepContact;
-
-  /// No description provided for @placeFormStepPhoto.
-  ///
-  /// In id, this message translates to:
-  /// **'Foto'**
-  String get placeFormStepPhoto;
 
   /// No description provided for @placeFormSubmitPhoto.
   ///
@@ -25392,12 +25404,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Opsional - nama tempat atau alamat'**
   String get eventFormLocationHint;
-
-  /// No description provided for @eventFormMapHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Ketuk peta untuk memilih koordinat. Opsional.'**
-  String get eventFormMapHint;
 
   /// No description provided for @eventFormCoords.
   ///

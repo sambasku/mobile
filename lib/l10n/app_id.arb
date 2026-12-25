@@ -10572,31 +10572,20 @@
   "placeFormPointOutside": "Titik harus di dalam Kabupaten Sambas.",
   "placeFormPhotoToast": "Foto langsung tampil",
   "placeFormPhotoBody": "Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.",
-  "placeFormProposalThanks": "Terima kasih sudah ikut berkontribusi!",
-  "@placeFormProposalThanks": {
-    "description": "Judul info di form usul wisata (kredit kontributor)"
-  },
+  "placeFormIntro": "Cukup isi nama tempatnya, sisanya boleh menyusul. Namamu dicantumkan setelah usulan disetujui.",
+  "formPhotoOptional": "Foto (opsional)",
+  "placeFormPinContents": "Titik di peta",
+  "culinaryFormIngredientsContents": "Bahan",
+  "culinaryFormLocationHintContents": "Patokan lokasi",
+  "usahaFormAddressContents": "Alamat",
+  "layananLogoContents": "Logo",
+  "layananNoteContents": "Catatan",
+  "eventFormEndContents": "Waktu selesai",
+  "formTagsContents": "Tag",
   "placeFormProposalBody": "Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.",
   "@placeFormProposalBody": {
     "description": "Isi info kredit kontributor di form usul wisata"
   },
-  "placeFormStepOf": "Langkah {step} dari {total}: {label}",
-  "@placeFormStepOf": {
-    "placeholders": {
-      "step": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "placeFormNext": "Lanjut",
   "placeFormSending": "Mengirim...",
   "placeFormName": "Nama",
   "placeFormNameHint": "Nama tempat",
@@ -10604,7 +10593,6 @@
   "placeFormPickCategory": "Pilih kategori",
   "placeFormDescription": "Deskripsi",
   "placeFormDescriptionHint": "Opsional - ceritakan tempat ini",
-  "placeFormMapHint": "Ketuk peta untuk memilih koordinat. Opsional.",
   "placeFormContactHint": "Nomor, email, atau catatan",
   "placeFormHoursHint": "Opsional",
   "placeFormHoursOpen": "Buka",
@@ -10633,10 +10621,6 @@
     }
   },
   "placeFormLoginGate": "Masuk dulu untuk mengusulkan tempat. Nama kamu tercantum sebagai kredit.",
-  "placeFormStepInfo": "Informasi umum",
-  "placeFormStepLocation": "Lokasi",
-  "placeFormStepContact": "Kontak",
-  "placeFormStepPhoto": "Foto",
   "placeFormSubmitPhoto": "Kirim foto",
   "wilayahTapKecamatan": "Ketuk area kecamatan",
   "wilayahTapKecamatanHint": "Ketuk salah satu area kecamatan untuk melihat desa di dalamnya.",
@@ -11453,8 +11437,6 @@
   "@eventFormLocationLabel": {},
   "eventFormLocationHint": "Opsional - nama tempat atau alamat",
   "@eventFormLocationHint": {},
-  "eventFormMapHint": "Ketuk peta untuk memilih koordinat. Opsional.",
-  "@eventFormMapHint": {},
   "eventFormCoords": "{lat}, {lng}",
   "@eventFormCoords": {
     "placeholders": {

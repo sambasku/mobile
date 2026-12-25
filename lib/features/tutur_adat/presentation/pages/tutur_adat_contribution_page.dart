@@ -13,6 +13,7 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../data/tutur_adat_providers.dart';
 import '../../domain/tutur_adat.entity.dart';
 import '../../tutur_adat_router.dart';
@@ -466,12 +467,6 @@ class _TuturAdatContributionPageState
               ),
             ],
             const Gap(12),
-            FTextField(
-              control: FTextFieldControl.managed(controller: _tagsController),
-              label: Text(l10n.tuturAdatFieldTags),
-              hint: l10n.tuturAdatFieldTagsPlaceholder,
-            ),
-            const Gap(12),
             AppMarkdownField(
               label: l10n.tuturAdatFieldBody,
               value: _bodyMd,
@@ -486,6 +481,20 @@ class _TuturAdatContributionPageState
                   noteDraftChanged();
                 });
               },
+            ),
+            OptionalFormSection(
+              open:
+                  _isEditingContribution ||
+                  widget.entrySlug != null ||
+                  _tagsController.text.trim().isNotEmpty,
+              contents: [l10n.formTagsContents],
+              children: [
+                FTextField(
+                  control: FTextFieldControl.managed(controller: _tagsController),
+                  label: Text(l10n.tuturAdatFieldTags),
+                  hint: l10n.tuturAdatFieldTagsPlaceholder,
+                ),
+              ],
             ),
           ],
         ),

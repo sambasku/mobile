@@ -21,6 +21,7 @@ import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../explore/domain/entities/region.dart';
 import '../../../explore/presentation/pages/place_pin_picker_page.dart';
@@ -862,6 +863,22 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     final ctaIdle = _isEdit
         ? l10n.usahaSuggestEditSubmit
         : l10n.usahaSubmitProposal;
+    // Titik dari pegman peta: tampil langsung, tidak masuk info opsional.
+    final pinFirst = widget.initialPoint != null;
+    final pinTile = FTileGroup(
+      children: [
+        FTile(
+          prefix: const Icon(FLucideIcons.mapPinned, size: 18),
+          title: Text(l10n.usahaFormMapPin),
+          subtitle: Text(
+            _point == null
+                ? l10n.usahaFormMapPinHint
+                : '${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}',
+          ),
+          onPress: _openMap,
+        ),
+      ],
+    );
 
     return FScaffold(
       childPad: true,
@@ -913,118 +930,21 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
             hint: l10n.usahaFormNameHint,
             textCapitalization: TextCapitalization.words,
           ),
-          const Gap(10),
-          AppMarkdownField(
-            label: l10n.usahaFormDescription,
-            value: _description.text,
-            placeholder: l10n.usahaFormDescriptionHint,
-            imagePurpose: 'usaha',
-            enabled: !_submitting,
-            onChanged: (next) {
-              _description.text = next;
-              setState(() {});
-              noteDraftChanged();
-            },
-          ),
-          const Gap(16),
+          const Gap(12),
           FTileGroup(
             children: [
-              FTile(
-                prefix: const Icon(FLucideIcons.tags, size: 18),
-                title: Text(l10n.usahaFormCategory),
-                subtitle: Text(_categoryName ?? l10n.usahaFormNotSelected),
-                onPress: _pickCategory,
-              ),
-              FTile(
-                prefix: const Icon(FLucideIcons.store, size: 18),
-                title: Text(l10n.usahaFormKindLabel),
-                subtitle: Text(usahaKindLabel(l10n, _kind)),
-                onPress: _pickKind,
-              ),
               FTile(
                 prefix: const Icon(FLucideIcons.mapPin, size: 18),
                 title: Text(l10n.usahaFormDistrict),
                 subtitle: Text(_kecamatan?.name ?? l10n.usahaFormRequired),
                 onPress: _pickKecamatan,
               ),
-              FTile(
-                prefix: const Icon(FLucideIcons.signpost, size: 18),
-                title: Text(l10n.usahaFormVillage),
-                subtitle: Text(_desa?.name ?? l10n.usahaFormNotSelected),
-                onPress: _pickDesa,
-              ),
             ],
           ),
-          const Gap(10),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _address),
-            label: Text(l10n.usahaFormAddress),
-            hint: l10n.usahaFormAddressHint,
-            maxLines: 2,
-          ),
-          const Gap(10),
-          FTileGroup(
-            children: [
-              FTile(
-                prefix: const Icon(FLucideIcons.mapPinned, size: 18),
-                title: Text(l10n.usahaFormMapPin),
-                subtitle: Text(
-                  _point == null
-                      ? l10n.usahaFormMapPinHint
-                      : '${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}',
-                ),
-                onPress: _openMap,
-              ),
-            ],
-          ),
-          const Gap(16),
-          Text(
-            l10n.usahaFormContactSection,
-            style: theme.typography.body.sm.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const Gap(8),
-          // Satu nomor untuk telepon + WhatsApp; backend mengisi whatsapp
-          // dari phone (lihat toNewPayload di usaha-contribution.controller).
-          FTextField(
-            control: FTextFieldControl.managed(controller: _phone),
-            label: Text(l10n.usahaFormPhone),
-            hint: '0812xxxxxxx',
-            keyboardType: TextInputType.phone,
-          ),
-          const Gap(10),
-          PasteableUrlField(
-            controller: _website,
-            label: Text(l10n.usahaFormWebsite),
-            hint: l10n.usahaFormWebsiteHint,
-          ),
-          const Gap(10),
-          PasteableUrlField(
-            controller: _social,
-            label: Text(l10n.usahaFormSocial),
-            hint: l10n.usahaFormSocialHint,
-          ),
-          if (!_isEdit) ...[
-            const Gap(16),
-            FTileGroup(
-              children: [
-                FTile(
-                  prefix: const Icon(FLucideIcons.keyRound, size: 18),
-                  title: Text(l10n.usahaFormClaim),
-                  subtitle: Text(l10n.usahaFormClaimBody),
-                  suffix: FSwitch(
-                    semanticsLabel: l10n.usahaFormClaim,
-                    value: _wantsClaim,
-                    onChange: (value) => setState(() {
-                      _wantsClaim = value;
-                    }),
-                  ),
-                ),
-              ],
-            ),
-          ],
+          if (pinFirst) ...[const Gap(10), pinTile],
           const Gap(12),
+          Text(l10n.formPhotoOptional, style: theme.typography.body.sm),
+          const Gap(6),
           // Panel foto seragam dengan form usul kata / diskusi
           // (AttachmentImagesField kanonik: sheet kamera/galeri, upload
           // segera, thumbnail + status upload + hapus di pojok).
@@ -1054,7 +974,124 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
               }
             },
           ),
-          ..._relatedFields(l10n),
+          OptionalFormSection(
+            open:
+                _isEdit ||
+                _categoryId != null ||
+                _kind != UsahaKind.product ||
+                _desa != null ||
+                (!pinFirst && _point != null) ||
+                _wantsClaim ||
+                _related.isNotEmpty ||
+                [
+                  _description,
+                  _address,
+                  _phone,
+                  _website,
+                  _social,
+                ].any((c) => c.text.trim().isNotEmpty),
+            contents: [
+              l10n.usahaFormPhone,
+              l10n.usahaFormCategory,
+              l10n.placeFormDescription,
+              l10n.usahaFormAddressContents,
+              if (!pinFirst) l10n.placeFormPinContents,
+              l10n.usahaFormSocial,
+            ],
+            children: [
+              Text(
+                l10n.usahaFormContactSection,
+                style: theme.typography.body.sm.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const Gap(8),
+              // Satu nomor untuk telepon + WhatsApp; backend mengisi whatsapp
+              // dari phone (lihat toNewPayload di usaha-contribution.controller).
+              FTextField(
+                control: FTextFieldControl.managed(controller: _phone),
+                label: Text(l10n.usahaFormPhone),
+                hint: '0812xxxxxxx',
+                keyboardType: TextInputType.phone,
+              ),
+              const Gap(10),
+              PasteableUrlField(
+                controller: _website,
+                label: Text(l10n.usahaFormWebsite),
+                hint: l10n.usahaFormWebsiteHint,
+              ),
+              const Gap(10),
+              PasteableUrlField(
+                controller: _social,
+                label: Text(l10n.usahaFormSocial),
+                hint: l10n.usahaFormSocialHint,
+              ),
+              if (!_isEdit) ...[
+                const Gap(16),
+                FTileGroup(
+                  children: [
+                    FTile(
+                      prefix: const Icon(FLucideIcons.keyRound, size: 18),
+                      title: Text(l10n.usahaFormClaim),
+                      subtitle: Text(l10n.usahaFormClaimBody),
+                      suffix: FSwitch(
+                        semanticsLabel: l10n.usahaFormClaim,
+                        value: _wantsClaim,
+                        onChange: (value) => setState(() {
+                          _wantsClaim = value;
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const Gap(16),
+              FTileGroup(
+                children: [
+                  FTile(
+                    prefix: const Icon(FLucideIcons.tags, size: 18),
+                    title: Text(l10n.usahaFormCategory),
+                    subtitle: Text(_categoryName ?? l10n.usahaFormNotSelected),
+                    onPress: _pickCategory,
+                  ),
+                  FTile(
+                    prefix: const Icon(FLucideIcons.store, size: 18),
+                    title: Text(l10n.usahaFormKindLabel),
+                    subtitle: Text(usahaKindLabel(l10n, _kind)),
+                    onPress: _pickKind,
+                  ),
+                  FTile(
+                    prefix: const Icon(FLucideIcons.signpost, size: 18),
+                    title: Text(l10n.usahaFormVillage),
+                    subtitle: Text(_desa?.name ?? l10n.usahaFormNotSelected),
+                    onPress: _pickDesa,
+                  ),
+                ],
+              ),
+              const Gap(10),
+              AppMarkdownField(
+                label: l10n.usahaFormDescription,
+                value: _description.text,
+                placeholder: l10n.usahaFormDescriptionHint,
+                imagePurpose: 'usaha',
+                enabled: !_submitting,
+                onChanged: (next) {
+                  _description.text = next;
+                  setState(() {});
+                  noteDraftChanged();
+                },
+              ),
+              const Gap(10),
+              FTextField(
+                control: FTextFieldControl.managed(controller: _address),
+                label: Text(l10n.usahaFormAddress),
+                hint: l10n.usahaFormAddressHint,
+                maxLines: 2,
+              ),
+              if (!pinFirst) ...[const Gap(10), pinTile],
+              ..._relatedFields(l10n),
+            ],
+          ),
         ],
       ),
     );

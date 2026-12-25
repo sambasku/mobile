@@ -21,6 +21,7 @@ import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/karya_api.dart';
@@ -1509,21 +1510,11 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
         ),
       ),
       const Gap(12),
-      _coverField(l10n),
-      const Gap(12),
       FTextField(
         control: FTextFieldControl.managed(controller: _title),
         label: Text(l10n.karyaFormTitle),
         description: Text(titleHint),
       ),
-      if (_kind == 'film') ...[
-        const Gap(8),
-        _filmTypePicker(l10n),
-      ],
-      if (_kind == 'book') ...[
-        const Gap(8),
-        _bookTypePicker(l10n),
-      ],
       const Gap(8),
       FTileGroup(
         children: [
@@ -1541,43 +1532,76 @@ class _KaryaContributePageState extends ConsumerState<KaryaContributePage>
           ),
         ],
       ),
-      if (_kind == 'music') ...[
-        const Gap(8),
-        _albumPicker(l10n),
-      ],
-      if (_kind == 'book') ...[
-        const Gap(8),
-        _bookAccessKindPicker(l10n),
-      ],
       const Gap(8),
       PasteableUrlField(
         controller: _primaryAccessUrl,
         label: Text(accessLabel),
         description: Text(accessHint),
       ),
-      if (_kind == 'film') ...[
-        const Gap(8),
-        PasteableUrlField(
-          controller: _trailerUrl,
-          label: Text(l10n.karyaFormTrailerUrl),
-          description: Text(l10n.karyaFormTrailerUrlHint),
-        ),
-      ],
-      const Gap(8),
-      AppMarkdownField(
-        label: l10n.karyaFormDescription,
-        value: _description.text,
-        placeholder: l10n.karyaFormDescriptionHint,
-        imagePurpose: 'karya',
-        imageUploadPath: '/api/v1/karya/images',
-        enabled: !_busy,
-        onChanged: (next) {
-          _description.text = next;
-          setState(() {});
-          noteDraftChanged();
-        },
+      const Gap(12),
+      _coverField(l10n),
+      OptionalFormSection(
+        open:
+            _filmType != null ||
+            _bookType != null ||
+            _bookAccessKind == 'buy' ||
+            (_album?.trim().isNotEmpty ?? false) ||
+            _trailerUrl.text.trim().isNotEmpty ||
+            _description.text.trim().isNotEmpty ||
+            _related.isNotEmpty,
+        contents: [
+          if (_kind == 'film') ...[
+            l10n.karyaFormFilmType,
+            l10n.karyaFormTrailerUrl,
+          ] else if (_kind == 'book')
+            l10n.karyaFormBookType
+          else
+            l10n.karyaFormAlbum,
+          l10n.placeFormDescription,
+          l10n.contentRelatedAdd,
+        ],
+        children: [
+          if (_kind == 'film') ...[
+            const Gap(8),
+            _filmTypePicker(l10n),
+          ],
+          if (_kind == 'book') ...[
+            const Gap(8),
+            _bookTypePicker(l10n),
+          ],
+          if (_kind == 'music') ...[
+            const Gap(8),
+            _albumPicker(l10n),
+          ],
+          if (_kind == 'book') ...[
+            const Gap(8),
+            _bookAccessKindPicker(l10n),
+          ],
+          if (_kind == 'film') ...[
+            const Gap(8),
+            PasteableUrlField(
+              controller: _trailerUrl,
+              label: Text(l10n.karyaFormTrailerUrl),
+              description: Text(l10n.karyaFormTrailerUrlHint),
+            ),
+          ],
+          const Gap(8),
+          AppMarkdownField(
+            label: l10n.karyaFormDescription,
+            value: _description.text,
+            placeholder: l10n.karyaFormDescriptionHint,
+            imagePurpose: 'karya',
+            imageUploadPath: '/api/v1/karya/images',
+            enabled: !_busy,
+            onChanged: (next) {
+              _description.text = next;
+              setState(() {});
+              noteDraftChanged();
+            },
+          ),
+          ..._relatedFields(l10n),
+        ],
       ),
-      ..._relatedFields(l10n),
     ];
   }
 

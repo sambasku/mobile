@@ -21,6 +21,7 @@ import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../explore/domain/sambas_map_config.dart';
 import '../../../explore/presentation/pages/place_pin_picker_page.dart';
@@ -813,20 +814,6 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
             hint: AppLocalizations.of(context).eventFormNameLabel,
           ),
           const Gap(12),
-          AppMarkdownField(
-            label: AppLocalizations.of(context).eventFormDescLabel,
-            value: _description.text,
-            placeholder: AppLocalizations.of(context).eventFormDescHint,
-            imagePurpose: 'event',
-            imageUploadPath: '/api/v1/event-contributions/images',
-            enabled: !_busy,
-            onChanged: (next) {
-              _description.text = next;
-              setState(() {});
-              noteDraftChanged();
-            },
-          ),
-          const Gap(12),
           _CategoryField(
             categories: categories,
             selectedId: _categoryId,
@@ -875,40 +862,6 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
                   setState(() => _startTime = picked);
                 },
               ),
-              _scheduleTile(
-                icon: FLucideIcons.calendar,
-                title: AppLocalizations.of(context).eventFormEndDateLabel,
-                value: _dateLabel(_endDate),
-                placeholder: AppLocalizations.of(context).eventPickDate,
-                onPress: () async {
-                  final picked = await _pickDate(
-                    context,
-                    title: AppLocalizations.of(context).eventFormEndDateLabel,
-                    initial: _endDate ?? _startDate,
-                    start: _startDate,
-                  );
-                  if (picked == null || !mounted) return;
-                  setState(() => _endDate = picked);
-                },
-              ),
-              _scheduleTile(
-                icon: FLucideIcons.clock,
-                title: AppLocalizations.of(context).eventFormEndTimeLabel,
-                value: _endTime?.toString(),
-                placeholder: _endDate != null
-                    ? AppLocalizations.of(context)
-                        .eventFormEndTimePlaceholderThroughEndDate
-                    : AppLocalizations.of(context).eventPickTime,
-                onPress: () async {
-                  final picked = await _pickTime(
-                    context,
-                    title: AppLocalizations.of(context).eventFormEndTimeLabel,
-                    initial: _endTime ?? _startTime ?? const FTime(17),
-                  );
-                  if (picked == null || !mounted) return;
-                  setState(() => _endTime = picked);
-                },
-              ),
             ],
           ),
           Builder(
@@ -941,40 +894,6 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
             minLines: 1,
             maxLines: 4,
           ),
-          const Gap(12),
-          Text(
-            AppLocalizations.of(context).eventFormMapHint,
-            style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(8),
-          GestureDetector(
-            onTap: _openMap,
-            child: AbsorbPointer(
-              child: SizedBox(height: 220, child: _PinMap(point: _point)),
-            ),
-          ),
-          if (_point != null) ...[
-            const Gap(6),
-            Text(
-              AppLocalizations.of(context).eventFormCoords(
-                _point!.latitude.toStringAsFixed(6),
-                _point!.longitude.toStringAsFixed(6),
-              ),
-              style: theme.typography.body.xs.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Gap(8),
-            FButton(
-              variant: .outline,
-              onPress: () => setState(() {
-                _point = null;
-              }),
-              child: Text(AppLocalizations.of(context).eventFormClearCoords),
-            ),
-          ],
           const Gap(12),
           Text(
             AppLocalizations.of(context).eventFormPosterLabel,
@@ -1020,45 +939,156 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
               }
             },
           ),
-          const Gap(12),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _organizer),
-            label: Text(AppLocalizations.of(context).eventFormOrganizerLabel),
-            hint: AppLocalizations.of(context).eventFormOrganizerHint,
-          ),
-          ..._relatedFields(AppLocalizations.of(context)),
-          const Gap(20),
-          Text(
-            AppLocalizations.of(context).eventFormSourceLabel,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            AppLocalizations.of(context).eventFormSourceHint,
-            style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(12),
-          PasteableUrlField(
-            controller: _sourceUrl,
-            label: Text(AppLocalizations.of(context).eventFormSourceLinkLabel),
-            hint: AppLocalizations.of(context).eventFormSourceLinkHint,
-          ),
-          const Gap(12),
-          _SourceTypeField(
-            selected: _sourceType,
-            onPick: (type) => setState(() {
-              _sourceType = type;
-            }),
-          ),
-          const Gap(12),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _sourceAttribution),
-            label: Text(AppLocalizations.of(context).eventFormCreditLabel),
-            hint: AppLocalizations.of(context).eventFormCreditHint,
+          OptionalFormSection(
+            open:
+                _isResubmit ||
+                _isEditPrefill ||
+                _endDate != null ||
+                _endTime != null ||
+                _point != null ||
+                _sourceType != null ||
+                _related.isNotEmpty ||
+                [
+                  _description,
+                  _organizer,
+                  _sourceUrl,
+                  _sourceAttribution,
+                ].any((c) => c.text.trim().isNotEmpty),
+            contents: [
+              AppLocalizations.of(context).eventFormDescLabel,
+              AppLocalizations.of(context).eventFormEndContents,
+              AppLocalizations.of(context).placeFormPinContents,
+              AppLocalizations.of(context).eventFormOrganizerLabel,
+              AppLocalizations.of(context).eventFormSourceLinkLabel,
+            ],
+            children: [
+              AppMarkdownField(
+                label: AppLocalizations.of(context).eventFormDescLabel,
+                value: _description.text,
+                placeholder: AppLocalizations.of(context).eventFormDescHint,
+                imagePurpose: 'event',
+                imageUploadPath: '/api/v1/event-contributions/images',
+                enabled: !_busy,
+                onChanged: (next) {
+                  _description.text = next;
+                  setState(() {});
+                  noteDraftChanged();
+                },
+              ),
+              const Gap(12),
+              FTileGroup(
+                children: [
+                  _scheduleTile(
+                    icon: FLucideIcons.calendar,
+                    title: AppLocalizations.of(context).eventFormEndDateLabel,
+                    value: _dateLabel(_endDate),
+                    placeholder: AppLocalizations.of(context).eventPickDate,
+                    onPress: () async {
+                      final picked = await _pickDate(
+                        context,
+                        title: AppLocalizations.of(context).eventFormEndDateLabel,
+                        initial: _endDate ?? _startDate,
+                        start: _startDate,
+                      );
+                      if (picked == null || !mounted) return;
+                      setState(() => _endDate = picked);
+                    },
+                  ),
+                  _scheduleTile(
+                    icon: FLucideIcons.clock,
+                    title: AppLocalizations.of(context).eventFormEndTimeLabel,
+                    value: _endTime?.toString(),
+                    placeholder: _endDate != null
+                        ? AppLocalizations.of(context)
+                            .eventFormEndTimePlaceholderThroughEndDate
+                        : AppLocalizations.of(context).eventPickTime,
+                    onPress: () async {
+                      final picked = await _pickTime(
+                        context,
+                        title: AppLocalizations.of(context).eventFormEndTimeLabel,
+                        initial: _endTime ?? _startTime ?? const FTime(17),
+                      );
+                      if (picked == null || !mounted) return;
+                      setState(() => _endTime = picked);
+                    },
+                  ),
+                ],
+              ),
+              const Gap(12),
+              if (_point == null)
+                FTile(
+                  prefix: const Icon(FLucideIcons.mapPinned, size: 18),
+                  title: Text(AppLocalizations.of(context).usahaFormMapPin),
+                  subtitle: Text(AppLocalizations.of(context).usahaFormMapPinHint),
+                  onPress: _openMap,
+                )
+              else ...[
+                GestureDetector(
+                  onTap: _openMap,
+                  child: AbsorbPointer(
+                    child: SizedBox(height: 220, child: _PinMap(point: _point)),
+                  ),
+                ),
+                const Gap(6),
+                Text(
+                  AppLocalizations.of(context).eventFormCoords(
+                    _point!.latitude.toStringAsFixed(6),
+                    _point!.longitude.toStringAsFixed(6),
+                  ),
+                  style: theme.typography.body.xs.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Gap(8),
+                FButton(
+                  variant: .outline,
+                  onPress: () => setState(() {
+                    _point = null;
+                  }),
+                  child: Text(AppLocalizations.of(context).eventFormClearCoords),
+                ),
+              ],
+              const Gap(12),
+              FTextField(
+                control: FTextFieldControl.managed(controller: _organizer),
+                label: Text(AppLocalizations.of(context).eventFormOrganizerLabel),
+                hint: AppLocalizations.of(context).eventFormOrganizerHint,
+              ),
+              const Gap(20),
+              Text(
+                AppLocalizations.of(context).eventFormSourceLabel,
+                style: theme.typography.body.md.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const Gap(4),
+              Text(
+                AppLocalizations.of(context).eventFormSourceHint,
+                style: theme.typography.body.xs.copyWith(
+                  color: theme.colors.mutedForeground,
+                ),
+              ),
+              const Gap(12),
+              PasteableUrlField(
+                controller: _sourceUrl,
+                label: Text(AppLocalizations.of(context).eventFormSourceLinkLabel),
+                hint: AppLocalizations.of(context).eventFormSourceLinkHint,
+              ),
+              const Gap(12),
+              _SourceTypeField(
+                selected: _sourceType,
+                onPick: (type) => setState(() {
+                  _sourceType = type;
+                }),
+              ),
+              const Gap(12),
+              FTextField(
+                control: FTextFieldControl.managed(controller: _sourceAttribution),
+                label: Text(AppLocalizations.of(context).eventFormCreditLabel),
+                hint: AppLocalizations.of(context).eventFormCreditHint,
+              ),
+              ..._relatedFields(AppLocalizations.of(context)),
+            ],
           ),
         ],
       ),

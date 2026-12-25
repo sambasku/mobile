@@ -17,6 +17,7 @@ import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/models/content_related_link.dart';
 import '../../../../shared/utils/content_related_nav.dart';
 import '../../../../shared/widgets/content_related_picker_sheet.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../data/culinary_contribution_api.dart';
 import '../providers/cuisine_providers.dart';
@@ -521,50 +522,19 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
                   : l10n.culinaryFormNamePlaceHint,
               textCapitalization: TextCapitalization.words,
             ),
-            const Gap(10),
-            AppMarkdownField(
-              label: l10n.usahaFormDescription,
-              value: _description.text,
-              imagePurpose: 'culinary',
-              imageUploadPath: '/api/v1/culinary-contributions/images',
-              enabled: !_submitting,
-              onChanged: (next) {
-                _description.text = next;
-                setState(() {});
-                noteDraftChanged();
-              },
-            ),
-            const Gap(10),
-            if (isCuisine)
-              AppMarkdownField(
-                label: l10n.culinaryFormIngredientsOptional,
-                value: _ingredients.text,
-                placeholder: l10n.culinaryFormIngredientsMdHint,
-                imagePurpose: 'culinary',
-                imageUploadPath: '/api/v1/culinary-contributions/images',
-                enabled: !_submitting,
-                onChanged: (next) {
-                  _ingredients.text = next;
-                  setState(() {});
-                  noteDraftChanged();
-                },
-              )
-            else ...[
+            if (!isCuisine) ...[
+              const Gap(10),
               FTextField(
                 control: FTextFieldControl.managed(controller: _address),
                 label: Text(l10n.culinaryFormAddressOptional),
                 hint: l10n.culinaryFormAddressHint,
                 maxLines: 2,
               ),
-              const Gap(10),
-              FTextField(
-                control: FTextFieldControl.managed(controller: _locationHint),
-                label: Text(l10n.culinaryFormLocationHintOptional),
-                hint: l10n.culinaryFormLocationHintHint,
-              ),
             ],
             if (isCuisine) ...[
               const Gap(16),
+              Text(l10n.formPhotoOptional, style: theme.typography.body.sm),
+              const Gap(6),
               // Foto opsional - field kanonik (pola form usul kata): sheet
               // kamera/galeri, upload segera, thumbnail + status + hapus.
               AttachmentImagesField(
@@ -606,8 +576,59 @@ class _CulinaryContributePageState extends ConsumerState<CulinaryContributePage>
                   ),
                 ),
               ],
-              ..._relatedFields(l10n),
             ],
+            OptionalFormSection(
+              open:
+                  _description.text.trim().isNotEmpty ||
+                  _ingredients.text.trim().isNotEmpty ||
+                  _locationHint.text.trim().isNotEmpty ||
+                  _related.isNotEmpty,
+              contents: [
+                l10n.placeFormDescription,
+                if (isCuisine) ...[
+                  l10n.culinaryFormIngredientsContents,
+                  l10n.contentRelatedAdd,
+                ] else
+                  l10n.culinaryFormLocationHintContents,
+              ],
+              children: [
+                AppMarkdownField(
+                  label: l10n.usahaFormDescription,
+                  value: _description.text,
+                  imagePurpose: 'culinary',
+                  imageUploadPath: '/api/v1/culinary-contributions/images',
+                  enabled: !_submitting,
+                  onChanged: (next) {
+                    _description.text = next;
+                    setState(() {});
+                    noteDraftChanged();
+                  },
+                ),
+                const Gap(10),
+                if (isCuisine)
+                  AppMarkdownField(
+                    label: l10n.culinaryFormIngredientsOptional,
+                    value: _ingredients.text,
+                    placeholder: l10n.culinaryFormIngredientsMdHint,
+                    imagePurpose: 'culinary',
+                    imageUploadPath: '/api/v1/culinary-contributions/images',
+                    enabled: !_submitting,
+                    onChanged: (next) {
+                      _ingredients.text = next;
+                      setState(() {});
+                      noteDraftChanged();
+                    },
+                  )
+                else ...[
+                  FTextField(
+                    control: FTextFieldControl.managed(controller: _locationHint),
+                    label: Text(l10n.culinaryFormLocationHintOptional),
+                    hint: l10n.culinaryFormLocationHintHint,
+                  ),
+                ],
+                if (isCuisine) ..._relatedFields(l10n),
+              ],
+            ),
           ],
         ],
       ),
