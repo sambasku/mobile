@@ -124,14 +124,14 @@ class WordSuggestionDetail {
     this.meanings = const [],
     this.examples = const [],
     this.pronunciations = const [],
-    this.categoriesAdded = 0,
-    this.categoriesRemoved = 0,
+    this.categories = const WordSuggestionListDiff(),
     this.relations = const WordSuggestionListDiff(),
     this.variants = const WordSuggestionListDiff(),
     this.usageLabels = const WordSuggestionListDiff(),
     this.groups = const WordSuggestionListDiff(),
-    this.imagesAdded = 0,
+    this.imageUrlsAdded = const [],
     this.imagesRemoved = 0,
+    this.primaryImageChanged = false,
     this.proposedChanges = const {},
   });
 
@@ -153,14 +153,15 @@ class WordSuggestionDetail {
   final List<WordSuggestionItemDiff> meanings;
   final List<WordSuggestionItemDiff> examples;
   final List<WordSuggestionItemDiff> pronunciations;
-  final int categoriesAdded;
-  final int categoriesRemoved;
+  /// Id kategori; nama diambil dari master kategori di UI.
+  final WordSuggestionListDiff categories;
   final WordSuggestionListDiff relations;
   final WordSuggestionListDiff variants;
   final WordSuggestionListDiff usageLabels;
   final WordSuggestionListDiff groups;
-  final int imagesAdded;
+  final List<String> imageUrlsAdded;
   final int imagesRemoved;
+  final bool primaryImageChanged;
 
   String? get contributorLabel =>
       contributorDisplayName?.trim().isNotEmpty == true
@@ -178,12 +179,12 @@ class WordSuggestionDetail {
       meanings.isNotEmpty ||
       examples.isNotEmpty ||
       pronunciations.isNotEmpty ||
-      categoriesAdded > 0 ||
-      categoriesRemoved > 0 ||
+      !categories.isEmpty ||
       !relations.isEmpty ||
       !variants.isEmpty ||
       !usageLabels.isEmpty ||
       !groups.isEmpty ||
-      imagesAdded > 0 ||
-      imagesRemoved > 0;
+      imageUrlsAdded.isNotEmpty ||
+      imagesRemoved > 0 ||
+      primaryImageChanged;
 }

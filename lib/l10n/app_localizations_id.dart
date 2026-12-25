@@ -3217,48 +3217,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get reviewHomeUsahaTitle => 'Usulan usaha';
 
   @override
-  String get reviewHomeUsahaSubtitle => 'Antrean usaha menunggu tinjauan';
-
-  @override
-  String get reviewHomeUsahaWaiting => 'Ada usulan usaha yang menunggu';
-
-  @override
   String get reviewHomePlaceTitle => 'Usulan wisata';
-
-  @override
-  String get reviewHomePlaceSubtitle => 'Antrean wisata menunggu tinjauan';
-
-  @override
-  String get reviewHomePlaceWaiting => 'Ada usulan wisata yang menunggu';
 
   @override
   String get reviewHomeCulinaryTitle => 'Usulan kuliner';
 
   @override
-  String get reviewHomeCulinarySubtitle => 'Antrean kuliner menunggu tinjauan';
-
-  @override
-  String get reviewHomeCulinaryWaiting => 'Ada usulan kuliner yang menunggu';
-
-  @override
   String get reviewHomeEventTitle => 'Usulan acara';
 
   @override
-  String get reviewHomeEventSubtitle => 'Antrean acara menunggu tinjauan';
-
-  @override
-  String get reviewHomeEventWaiting => 'Ada usulan acara yang menunggu';
-
-  @override
   String get reviewHomeLayananTitle => 'Usulan layanan publik';
-
-  @override
-  String get reviewHomeLayananSubtitle =>
-      'Antrean layanan publik menunggu tinjauan';
-
-  @override
-  String get reviewHomeLayananWaiting =>
-      'Ada usulan layanan publik yang menunggu';
 
   @override
   String get reviewHomeExploreTitle => 'Eksplorasi';
@@ -3316,13 +3284,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get reviewSuggestionDetailTitle => 'Detail usulan edit';
 
   @override
-  String get reviewSuggestionRejectTitle => 'Tolak usulan';
-
-  @override
-  String get reviewSuggestionRejectBody =>
-      'Berikan alasan penolakan untuk kontributor.';
-
-  @override
   String get reviewSuggestionRejectedToast => 'Usulan ditolak';
 
   @override
@@ -3339,34 +3300,19 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get reviewSuggestionComparison => 'Perbandingan';
+  String get reviewSuggestionComparison => 'Yang diubah';
 
   @override
-  String get reviewSuggestionNoDiff => 'Tidak ada diff ringkas';
+  String get reviewSuggestionNoDiff =>
+      'Tidak ada perbedaan dengan data kata yang sekarang.';
 
   @override
   String get reviewSuggestionApproveNote =>
-      'Setujui akan mempromosikan semua gambar staging (ImageKit) ke GitHub. Sensor/tolak per gambar bila perlu.';
+      'Kalau disetujui, foto baru ikut tayang di halaman kata.';
 
   @override
   String reviewSuggestionStatus(String status) {
     return 'Status: $status';
-  }
-
-  @override
-  String get reviewSuggestionCurrentEmpty => 'Sekarang: (kosong)';
-
-  @override
-  String get reviewSuggestionProposedEmpty => 'Usulan: (kosong)';
-
-  @override
-  String reviewSuggestionCurrent(String value) {
-    return 'Sekarang: $value';
-  }
-
-  @override
-  String reviewSuggestionProposed(String value) {
-    return 'Usulan: $value';
   }
 
   @override
@@ -3382,26 +3328,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reviewSuggestionExampleTranslation => 'Arti contoh';
-
-  @override
-  String reviewSuggestionAdded(String value) {
-    return '+ $value';
-  }
-
-  @override
-  String reviewSuggestionRemoved(String value) {
-    return '- $value';
-  }
-
-  @override
-  String reviewSuggestionDiffCount(String label, String count) {
-    return '$label: $count perubahan';
-  }
-
-  @override
-  String reviewSuggestionDiffValue(String label, String value) {
-    return '$label: $value';
-  }
 
   @override
   String get reviewChangeHintLemma => 'lemma';
@@ -4676,9 +4602,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get reviewExploreWantsClaim => 'Pengusul ingin klaim kepemilikan';
 
   @override
-  String get reviewExploreFieldsLabel => 'Field diubah';
-
-  @override
   String get reviewExplorePayloadSection => 'Isi usulan';
 
   @override
@@ -4686,6 +4609,217 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reviewExploreProcessing => 'Memproses…';
+
+  @override
+  String get reviewExploreNotFound =>
+      'Usulan ini sudah ditinjau atau dibatalkan pengusulnya.';
+
+  @override
+  String reviewExploreWaitingCount(String count) {
+    return '$count menunggu ditinjau';
+  }
+
+  @override
+  String get reviewExploreNoneWaiting => 'Tidak ada yang menunggu';
+
+  @override
+  String get reviewExploreHubLoadFailed =>
+      'Gagal memuat. Ketuk untuk membuka dan mencoba lagi.';
+
+  @override
+  String get reviewExploreHubLoading => 'Memeriksa usulan…';
+
+  @override
+  String get reviewExplorePlaceKindEdit => 'Perbaikan data wisata';
+
+  @override
+  String reviewExploreSentBy(String date, String name) {
+    return 'Dikirim $date oleh $name';
+  }
+
+  @override
+  String reviewExploreSentAt(String date) {
+    return 'Dikirim $date';
+  }
+
+  @override
+  String get reviewExploreEffectNew =>
+      'Kalau disetujui, usulan ini langsung tayang di aplikasi.';
+
+  @override
+  String get reviewExploreEffectEdit =>
+      'Kalau disetujui, data yang tayang sekarang diganti dengan usulan ini.';
+
+  @override
+  String get reviewExploreEffectArchive =>
+      'Kalau disetujui, data ini tidak lagi tampil di aplikasi.';
+
+  @override
+  String get reviewExploreEffectRestore =>
+      'Kalau disetujui, data ini tampil lagi di aplikasi.';
+
+  @override
+  String get reviewExploreEffectItemAdd =>
+      'Kalau disetujui, item ini masuk ke katalog usaha.';
+
+  @override
+  String get reviewExploreEffectItemDelete =>
+      'Kalau disetujui, item ini dihapus dari katalog usaha.';
+
+  @override
+  String get reviewExploreChangesSection => 'Yang diubah';
+
+  @override
+  String get reviewExploreNoChanges =>
+      'Tidak ada perbedaan dengan data yang tayang sekarang.';
+
+  @override
+  String get reviewExploreCurrentUnavailable =>
+      'Data yang tayang sekarang tidak bisa dimuat, jadi yang tampil hanya isi usulannya.';
+
+  @override
+  String get reviewExploreOpenMap => 'Buka di Google Maps';
+
+  @override
+  String get reviewExploreUnknownRef => 'Tidak dikenali';
+
+  @override
+  String get reviewChangeCurrent => 'Sekarang';
+
+  @override
+  String get reviewChangeProposed => 'Usulan';
+
+  @override
+  String get reviewChangeEmpty => 'Belum diisi';
+
+  @override
+  String get reviewChangeCleared => 'Dikosongkan';
+
+  @override
+  String get reviewChangeAdded => 'Ditambah';
+
+  @override
+  String get reviewChangeRemoved => 'Dihapus';
+
+  @override
+  String get reviewFieldName => 'Nama';
+
+  @override
+  String get reviewFieldCuisine => 'Kuliner';
+
+  @override
+  String get reviewFieldUsaha => 'Usaha';
+
+  @override
+  String get reviewFieldCatalogItem => 'Item katalog';
+
+  @override
+  String get reviewFieldCategory => 'Kategori';
+
+  @override
+  String get reviewFieldType => 'Jenis';
+
+  @override
+  String get reviewFieldOperational => 'Status buka';
+
+  @override
+  String get reviewFieldAvailability => 'Ketersediaan';
+
+  @override
+  String get reviewFieldPrice => 'Harga';
+
+  @override
+  String get reviewFieldDescription => 'Deskripsi';
+
+  @override
+  String get reviewFieldStartsAt => 'Mulai';
+
+  @override
+  String get reviewFieldEndsAt => 'Selesai';
+
+  @override
+  String get reviewFieldHours => 'Jam buka';
+
+  @override
+  String get reviewFieldOrganizer => 'Penyelenggara';
+
+  @override
+  String get reviewFieldLocation => 'Lokasi';
+
+  @override
+  String get reviewFieldAddress => 'Alamat';
+
+  @override
+  String get reviewFieldOrigin => 'Daerah asal';
+
+  @override
+  String get reviewFieldRegion => 'Kecamatan';
+
+  @override
+  String get reviewFieldVillage => 'Desa';
+
+  @override
+  String get reviewFieldCoordinates => 'Titik peta';
+
+  @override
+  String get reviewFieldMapsUrl => 'Tautan peta';
+
+  @override
+  String get reviewFieldContact => 'Kontak';
+
+  @override
+  String get reviewFieldPhone => 'Telepon';
+
+  @override
+  String get reviewFieldWebsite => 'Situs web';
+
+  @override
+  String get reviewFieldSocial => 'Media sosial';
+
+  @override
+  String get reviewFieldIngredients => 'Bahan';
+
+  @override
+  String get reviewFieldServing => 'Cara penyajian';
+
+  @override
+  String get reviewFieldTags => 'Tag';
+
+  @override
+  String get reviewFieldNote => 'Catatan';
+
+  @override
+  String get reviewFieldRelated => 'Tautan terkait';
+
+  @override
+  String get reviewFieldSource => 'Sumber';
+
+  @override
+  String get reviewFieldSourceUrl => 'Tautan sumber';
+
+  @override
+  String get reviewAvailabilityAvailable => 'Tersedia';
+
+  @override
+  String get reviewAvailabilitySeasonal => 'Musiman';
+
+  @override
+  String get reviewAvailabilityUnavailable => 'Tidak tersedia';
+
+  @override
+  String get reviewAvailabilityUnknown => 'Belum diketahui';
+
+  @override
+  String get reviewSuggestionEffect =>
+      'Kalau disetujui, perubahan ini langsung tampil di halaman kata.';
+
+  @override
+  String get reviewSuggestionPrimaryImage => 'Foto utama kata diganti';
+
+  @override
+  String reviewSuggestionImagesRemoved(String count) {
+    return '$count foto dihapus';
+  }
 
   @override
   String get reviewCorrectKindLabel => 'Ubah jenis atau kelas kata';
@@ -22751,48 +22885,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get reviewHomeUsahaTitle => 'Usulan usaha';
 
   @override
-  String get reviewHomeUsahaSubtitle => 'Antrean usaha menunggu tinjauan';
-
-  @override
-  String get reviewHomeUsahaWaiting => 'Ada usulan usaha yang menunggu';
-
-  @override
   String get reviewHomePlaceTitle => 'Usulan wisata';
-
-  @override
-  String get reviewHomePlaceSubtitle => 'Antrean wisata menunggu tinjauan';
-
-  @override
-  String get reviewHomePlaceWaiting => 'Ada usulan wisata yang menunggu';
 
   @override
   String get reviewHomeCulinaryTitle => 'Usulan kuliner';
 
   @override
-  String get reviewHomeCulinarySubtitle => 'Antrean kuliner menunggu tinjauan';
-
-  @override
-  String get reviewHomeCulinaryWaiting => 'Ada usulan kuliner yang menunggu';
-
-  @override
   String get reviewHomeEventTitle => 'Usulan acara';
 
   @override
-  String get reviewHomeEventSubtitle => 'Antrean acara menunggu tinjauan';
-
-  @override
-  String get reviewHomeEventWaiting => 'Ada usulan acara yang menunggu';
-
-  @override
   String get reviewHomeLayananTitle => 'Usulan layanan publik';
-
-  @override
-  String get reviewHomeLayananSubtitle =>
-      'Antrean layanan publik menunggu tinjauan';
-
-  @override
-  String get reviewHomeLayananWaiting =>
-      'Ada usulan layanan publik yang menunggu';
 
   @override
   String get reviewHomeExploreTitle => 'Eksplorasi';
@@ -22850,13 +22952,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get reviewSuggestionDetailTitle => 'Detail usulan edit';
 
   @override
-  String get reviewSuggestionRejectTitle => 'Tolak usulan';
-
-  @override
-  String get reviewSuggestionRejectBody =>
-      'Berikan alasan penolakan untuk kontributor.';
-
-  @override
   String get reviewSuggestionRejectedToast => 'Usulan ditolak';
 
   @override
@@ -22873,34 +22968,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get reviewSuggestionComparison => 'Perbandingan';
+  String get reviewSuggestionComparison => 'Yang diubah';
 
   @override
-  String get reviewSuggestionNoDiff => 'Tidak ada diff ringkas';
+  String get reviewSuggestionNoDiff =>
+      'Tidak ada perbedaan dengan data kata yang sekarang.';
 
   @override
   String get reviewSuggestionApproveNote =>
-      'Setujui akan mempromosikan semua gambar staging (ImageKit) ke GitHub. Sensor/tolak per gambar bila perlu.';
+      'Kalau disetujui, foto baru ikut tayang di halaman kata.';
 
   @override
   String reviewSuggestionStatus(String status) {
     return 'Status: $status';
-  }
-
-  @override
-  String get reviewSuggestionCurrentEmpty => 'Sekarang: (kosong)';
-
-  @override
-  String get reviewSuggestionProposedEmpty => 'Usulan: (kosong)';
-
-  @override
-  String reviewSuggestionCurrent(String value) {
-    return 'Sekarang: $value';
-  }
-
-  @override
-  String reviewSuggestionProposed(String value) {
-    return 'Usulan: $value';
   }
 
   @override
@@ -22916,26 +22996,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get reviewSuggestionExampleTranslation => 'Arti contoh';
-
-  @override
-  String reviewSuggestionAdded(String value) {
-    return '+ $value';
-  }
-
-  @override
-  String reviewSuggestionRemoved(String value) {
-    return '- $value';
-  }
-
-  @override
-  String reviewSuggestionDiffCount(String label, String count) {
-    return '$label: $count perubahan';
-  }
-
-  @override
-  String reviewSuggestionDiffValue(String label, String value) {
-    return '$label: $value';
-  }
 
   @override
   String get reviewChangeHintLemma => 'lemma';
@@ -24210,9 +24270,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get reviewExploreWantsClaim => 'Pengusul ingin klaim kepemilikan';
 
   @override
-  String get reviewExploreFieldsLabel => 'Field diubah';
-
-  @override
   String get reviewExplorePayloadSection => 'Isi usulan';
 
   @override
@@ -24220,6 +24277,217 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get reviewExploreProcessing => 'Memproses…';
+
+  @override
+  String get reviewExploreNotFound =>
+      'Usulan ini sudah ditinjau atau dibatalkan pengusulnya.';
+
+  @override
+  String reviewExploreWaitingCount(String count) {
+    return '$count menunggu ditinjau';
+  }
+
+  @override
+  String get reviewExploreNoneWaiting => 'Tidak ada yang menunggu';
+
+  @override
+  String get reviewExploreHubLoadFailed =>
+      'Gagal memuat. Ketuk untuk membuka dan mencoba lagi.';
+
+  @override
+  String get reviewExploreHubLoading => 'Memeriksa usulan…';
+
+  @override
+  String get reviewExplorePlaceKindEdit => 'Perbaikan data wisata';
+
+  @override
+  String reviewExploreSentBy(String date, String name) {
+    return 'Dikirim $date oleh $name';
+  }
+
+  @override
+  String reviewExploreSentAt(String date) {
+    return 'Dikirim $date';
+  }
+
+  @override
+  String get reviewExploreEffectNew =>
+      'Kalau disetujui, usulan ini langsung tayang di aplikasi.';
+
+  @override
+  String get reviewExploreEffectEdit =>
+      'Kalau disetujui, data yang tayang sekarang diganti dengan usulan ini.';
+
+  @override
+  String get reviewExploreEffectArchive =>
+      'Kalau disetujui, data ini tidak lagi tampil di aplikasi.';
+
+  @override
+  String get reviewExploreEffectRestore =>
+      'Kalau disetujui, data ini tampil lagi di aplikasi.';
+
+  @override
+  String get reviewExploreEffectItemAdd =>
+      'Kalau disetujui, item ini masuk ke katalog usaha.';
+
+  @override
+  String get reviewExploreEffectItemDelete =>
+      'Kalau disetujui, item ini dihapus dari katalog usaha.';
+
+  @override
+  String get reviewExploreChangesSection => 'Yang diubah';
+
+  @override
+  String get reviewExploreNoChanges =>
+      'Tidak ada perbedaan dengan data yang tayang sekarang.';
+
+  @override
+  String get reviewExploreCurrentUnavailable =>
+      'Data yang tayang sekarang tidak bisa dimuat, jadi yang tampil hanya isi usulannya.';
+
+  @override
+  String get reviewExploreOpenMap => 'Buka di Google Maps';
+
+  @override
+  String get reviewExploreUnknownRef => 'Tidak dikenali';
+
+  @override
+  String get reviewChangeCurrent => 'Sekarang';
+
+  @override
+  String get reviewChangeProposed => 'Usulan';
+
+  @override
+  String get reviewChangeEmpty => 'Belum diisi';
+
+  @override
+  String get reviewChangeCleared => 'Dikosongkan';
+
+  @override
+  String get reviewChangeAdded => 'Ditambah';
+
+  @override
+  String get reviewChangeRemoved => 'Dihapus';
+
+  @override
+  String get reviewFieldName => 'Nama';
+
+  @override
+  String get reviewFieldCuisine => 'Kuliner';
+
+  @override
+  String get reviewFieldUsaha => 'Usaha';
+
+  @override
+  String get reviewFieldCatalogItem => 'Item katalog';
+
+  @override
+  String get reviewFieldCategory => 'Kategori';
+
+  @override
+  String get reviewFieldType => 'Jenis';
+
+  @override
+  String get reviewFieldOperational => 'Status buka';
+
+  @override
+  String get reviewFieldAvailability => 'Ketersediaan';
+
+  @override
+  String get reviewFieldPrice => 'Harga';
+
+  @override
+  String get reviewFieldDescription => 'Deskripsi';
+
+  @override
+  String get reviewFieldStartsAt => 'Mulai';
+
+  @override
+  String get reviewFieldEndsAt => 'Selesai';
+
+  @override
+  String get reviewFieldHours => 'Jam buka';
+
+  @override
+  String get reviewFieldOrganizer => 'Penyelenggara';
+
+  @override
+  String get reviewFieldLocation => 'Lokasi';
+
+  @override
+  String get reviewFieldAddress => 'Alamat';
+
+  @override
+  String get reviewFieldOrigin => 'Daerah asal';
+
+  @override
+  String get reviewFieldRegion => 'Kecamatan';
+
+  @override
+  String get reviewFieldVillage => 'Desa';
+
+  @override
+  String get reviewFieldCoordinates => 'Titik peta';
+
+  @override
+  String get reviewFieldMapsUrl => 'Tautan peta';
+
+  @override
+  String get reviewFieldContact => 'Kontak';
+
+  @override
+  String get reviewFieldPhone => 'Telepon';
+
+  @override
+  String get reviewFieldWebsite => 'Situs web';
+
+  @override
+  String get reviewFieldSocial => 'Media sosial';
+
+  @override
+  String get reviewFieldIngredients => 'Bahan';
+
+  @override
+  String get reviewFieldServing => 'Cara penyajian';
+
+  @override
+  String get reviewFieldTags => 'Tag';
+
+  @override
+  String get reviewFieldNote => 'Catatan';
+
+  @override
+  String get reviewFieldRelated => 'Tautan terkait';
+
+  @override
+  String get reviewFieldSource => 'Sumber';
+
+  @override
+  String get reviewFieldSourceUrl => 'Tautan sumber';
+
+  @override
+  String get reviewAvailabilityAvailable => 'Tersedia';
+
+  @override
+  String get reviewAvailabilitySeasonal => 'Musiman';
+
+  @override
+  String get reviewAvailabilityUnavailable => 'Tidak tersedia';
+
+  @override
+  String get reviewAvailabilityUnknown => 'Belum diketahui';
+
+  @override
+  String get reviewSuggestionEffect =>
+      'Kalau disetujui, perubahan ini langsung tampil di halaman kata.';
+
+  @override
+  String get reviewSuggestionPrimaryImage => 'Foto utama kata diganti';
+
+  @override
+  String reviewSuggestionImagesRemoved(String count) {
+    return '$count foto dihapus';
+  }
 
   @override
   String get reviewCorrectKindLabel => 'Ubah jenis atau kelas kata';

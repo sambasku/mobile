@@ -1,5 +1,7 @@
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 
+import '../../suggest_edit/domain/suggest_category.dart';
+import '../../suggest_edit/presentation/suggest_edit_labels.dart';
 import '../domain/entities/review_contribution.dart';
 import '../domain/entities/word_suggestion_review.dart';
 
@@ -72,6 +74,19 @@ String reviewSuggestionContributorLabel(
   AppLocalizations l10n,
 ) =>
     item.contributorLabel ?? l10n.reviewContributorFallback;
+
+/// Jenis usulan edit ("Ubah makna"). Kode lama tanpa kategori memakai
+/// `reason` dari server, yang isinya label dari kode itu.
+String reviewSuggestionKindLabel(
+  String reasonCode,
+  String reason,
+  AppLocalizations l10n,
+) {
+  for (final category in SuggestCategory.values) {
+    if (category.code == reasonCode) return suggestCategoryLabel(category, l10n);
+  }
+  return reason.trim().isEmpty ? l10n.reviewChangeHintFallback : reason.trim();
+}
 
 /// Ringkasan isi usulan edit ("lemma, makna (2)").
 String reviewSuggestionChangeHint(

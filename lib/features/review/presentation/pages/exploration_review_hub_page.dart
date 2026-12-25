@@ -15,12 +15,6 @@ class ExplorationReviewHubPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final usahaPending = _pending(ref, ExplorationReviewDomain.usaha);
-    final placePending = _pending(ref, ExplorationReviewDomain.place);
-    final culinaryPending = _pending(ref, ExplorationReviewDomain.culinary);
-    final eventPending = _pending(ref, ExplorationReviewDomain.event);
-    final layananPending = _pending(ref, ExplorationReviewDomain.layanan);
-
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
@@ -32,48 +26,38 @@ class ExplorationReviewHubPage extends ConsumerWidget {
         child: FTileGroup(
           children: [
             _domainTile(
+              l10n: l10n,
               icon: FLucideIcons.store,
               title: l10n.reviewHomeUsahaTitle,
-              subtitle: usahaPending
-                  ? l10n.reviewHomeUsahaWaiting
-                  : l10n.reviewHomeUsahaSubtitle,
-              pending: usahaPending,
+              queue: _queue(ref, .usaha),
               onPress: () => context.push(ReviewRouter.usaha.path),
             ),
             _domainTile(
+              l10n: l10n,
               icon: FLucideIcons.mapPin,
               title: l10n.reviewHomePlaceTitle,
-              subtitle: placePending
-                  ? l10n.reviewHomePlaceWaiting
-                  : l10n.reviewHomePlaceSubtitle,
-              pending: placePending,
+              queue: _queue(ref, .place),
               onPress: () => context.push(ReviewRouter.places.path),
             ),
             _domainTile(
+              l10n: l10n,
               icon: FLucideIcons.utensilsCrossed,
               title: l10n.reviewHomeCulinaryTitle,
-              subtitle: culinaryPending
-                  ? l10n.reviewHomeCulinaryWaiting
-                  : l10n.reviewHomeCulinarySubtitle,
-              pending: culinaryPending,
+              queue: _queue(ref, .culinary),
               onPress: () => context.push(ReviewRouter.culinary.path),
             ),
             _domainTile(
+              l10n: l10n,
               icon: FLucideIcons.calendar,
               title: l10n.reviewHomeEventTitle,
-              subtitle: eventPending
-                  ? l10n.reviewHomeEventWaiting
-                  : l10n.reviewHomeEventSubtitle,
-              pending: eventPending,
+              queue: _queue(ref, .event),
               onPress: () => context.push(ReviewRouter.events.path),
             ),
             _domainTile(
+              l10n: l10n,
               icon: FLucideIcons.phone,
               title: l10n.reviewHomeLayananTitle,
-              subtitle: layananPending
-                  ? l10n.reviewHomeLayananWaiting
-                  : l10n.reviewHomeLayananSubtitle,
-              pending: layananPending,
+              queue: _queue(ref, .layanan),
               onPress: () => context.push(ReviewRouter.layanan.path),
             ),
           ],
@@ -82,31 +66,41 @@ class ExplorationReviewHubPage extends ConsumerWidget {
     );
   }
 
-  bool _pending(WidgetRef ref, ExplorationReviewDomain domain) {
-    return ref.watch(explorationHasPendingProvider(domain)).value ?? false;
-  }
-}
+  AsyncValue<List<ExplorationProposal>> _queue(
+    WidgetRef ref,
+    ExplorationReviewDomain domain,
+  ) => ref.watch(explorationPendingListProvider(domain));
 
-FTile _domainTile({
-  required IconData icon,
-  required String title,
-  required String subtitle,
-  required bool pending,
-  required VoidCallback onPress,
-}) {
-  return FTile(
-    prefix: Icon(icon),
-    title: Text(title),
-    subtitle: Text(subtitle),
-    suffix: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (pending) const _PendingDot(),
-        const Icon(FLucideIcons.chevronRight),
-      ],
-    ),
-    onPress: onPress,
-  );
+  FTile _domainTile({
+    required AppLocalizations l10n,
+    required IconData icon,
+    required String title,
+    required AsyncValue<List<ExplorationProposal>> queue,
+    required VoidCallback onPress,
+  }) {
+    final count = queue.value?.length ?? 0;
+    return FTile(
+      prefix: Icon(icon),
+      title: Text(title),
+      subtitle: Text(
+        switch (queue) {
+          AsyncValue(hasError: true) => l10n.reviewExploreHubLoadFailed,
+          AsyncValue(hasValue: false) => l10n.reviewExploreHubLoading,
+          _ when count == 0 => l10n.reviewExploreNoneWaiting,
+          // API membatasi satu antrean di 100 usulan.
+          _ => l10n.reviewExploreWaitingCount(count >= 100 ? '100+' : '$count'),
+        },
+      ),
+      suffix: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (count > 0) const _PendingDot(),
+          const Icon(FLucideIcons.chevronRight),
+        ],
+      ),
+      onPress: onPress,
+    );
+  }
 }
 
 class _PendingDot extends StatelessWidget {

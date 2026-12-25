@@ -2448,32 +2448,22 @@
   "@reviewHomeUsahaTitle": {
     "description": "Tile hub verifikator: antrean usulan usaha"
   },
-  "reviewHomeUsahaSubtitle": "Antrean usaha menunggu tinjauan",
-  "reviewHomeUsahaWaiting": "Ada usulan usaha yang menunggu",
   "reviewHomePlaceTitle": "Usulan wisata",
   "@reviewHomePlaceTitle": {
     "description": "Tile hub verifikator: antrean usulan wisata"
   },
-  "reviewHomePlaceSubtitle": "Antrean wisata menunggu tinjauan",
-  "reviewHomePlaceWaiting": "Ada usulan wisata yang menunggu",
   "reviewHomeCulinaryTitle": "Usulan kuliner",
   "@reviewHomeCulinaryTitle": {
     "description": "Tile hub verifikator: antrean usulan kuliner"
   },
-  "reviewHomeCulinarySubtitle": "Antrean kuliner menunggu tinjauan",
-  "reviewHomeCulinaryWaiting": "Ada usulan kuliner yang menunggu",
   "reviewHomeEventTitle": "Usulan acara",
   "@reviewHomeEventTitle": {
     "description": "Tile hub verifikator: antrean usulan acara"
   },
-  "reviewHomeEventSubtitle": "Antrean acara menunggu tinjauan",
-  "reviewHomeEventWaiting": "Ada usulan acara yang menunggu",
   "reviewHomeLayananTitle": "Usulan layanan publik",
   "@reviewHomeLayananTitle": {
     "description": "Tile hub verifikator: antrean usulan layanan publik"
   },
-  "reviewHomeLayananSubtitle": "Antrean layanan publik menunggu tinjauan",
-  "reviewHomeLayananWaiting": "Ada usulan layanan publik yang menunggu",
   "reviewHomeExploreTitle": "Eksplorasi",
   "@reviewHomeExploreTitle": {
     "description": "Tile hub verifikator yang membuka submenu usulan eksplorasi"
@@ -2507,8 +2497,6 @@
   "reviewSuggestionsLoadFailed": "Gagal memuat usulan edit",
   "reviewSuggestionsEmpty": "Tidak ada usulan edit menunggu",
   "reviewSuggestionDetailTitle": "Detail usulan edit",
-  "reviewSuggestionRejectTitle": "Tolak usulan",
-  "reviewSuggestionRejectBody": "Berikan alasan penolakan untuk kontributor.",
   "reviewSuggestionRejectedToast": "Usulan ditolak",
   "reviewSuggestionApprovedToast": "Usulan disetujui",
   "reviewSuggestionFrom": "Dari {contributor} · {date}",
@@ -2530,31 +2518,13 @@
       }
     }
   },
-  "reviewSuggestionComparison": "Perbandingan",
-  "reviewSuggestionNoDiff": "Tidak ada diff ringkas",
-  "reviewSuggestionApproveNote": "Setujui akan mempromosikan semua gambar staging (ImageKit) ke GitHub. Sensor/tolak per gambar bila perlu.",
+  "reviewSuggestionComparison": "Yang diubah",
+  "reviewSuggestionNoDiff": "Tidak ada perbedaan dengan data kata yang sekarang.",
+  "reviewSuggestionApproveNote": "Kalau disetujui, foto baru ikut tayang di halaman kata.",
   "reviewSuggestionStatus": "Status: {status}",
   "@reviewSuggestionStatus": {
     "placeholders": {
       "status": {
-        "type": "String"
-      }
-    }
-  },
-  "reviewSuggestionCurrentEmpty": "Sekarang: (kosong)",
-  "reviewSuggestionProposedEmpty": "Usulan: (kosong)",
-  "reviewSuggestionCurrent": "Sekarang: {value}",
-  "@reviewSuggestionCurrent": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "reviewSuggestionProposed": "Usulan: {value}",
-  "@reviewSuggestionProposed": {
-    "placeholders": {
-      "value": {
         "type": "String"
       }
     }
@@ -2571,46 +2541,6 @@
   },
   "reviewSuggestionMeaningNew": "Makna baru",
   "reviewSuggestionExampleTranslation": "Arti contoh",
-  "reviewSuggestionAdded": "+ {value}",
-  "@reviewSuggestionAdded": {
-    "description": "Baris nilai yang ditambahkan pada detail usulan edit",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "reviewSuggestionRemoved": "- {value}",
-  "@reviewSuggestionRemoved": {
-    "description": "Baris nilai yang dihapus pada detail usulan edit",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "reviewSuggestionDiffCount": "{label}: {count} perubahan",
-  "@reviewSuggestionDiffCount": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "reviewSuggestionDiffValue": "{label}: {value}",
-  "@reviewSuggestionDiffValue": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "reviewChangeHintLemma": "lemma",
   "reviewChangeHintNotes": "catatan",
   "reviewChangeHintMeanings": "makna ({count})",
@@ -3307,10 +3237,104 @@
     }
   },
   "reviewExploreWantsClaim": "Pengusul ingin klaim kepemilikan",
-  "reviewExploreFieldsLabel": "Field diubah",
   "reviewExplorePayloadSection": "Isi usulan",
   "reviewExploreImagesSection": "Gambar",
   "reviewExploreProcessing": "Memproses…",
+  "reviewExploreNotFound": "Usulan ini sudah ditinjau atau dibatalkan pengusulnya.",
+  "reviewExploreWaitingCount": "{count} menunggu ditinjau",
+  "@reviewExploreWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewExploreNoneWaiting": "Tidak ada yang menunggu",
+  "reviewExploreHubLoadFailed": "Gagal memuat. Ketuk untuk membuka dan mencoba lagi.",
+  "reviewExploreHubLoading": "Memeriksa usulan…",
+  "reviewExplorePlaceKindEdit": "Perbaikan data wisata",
+  "reviewExploreSentBy": "Dikirim {date} oleh {name}",
+  "@reviewExploreSentBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewExploreSentAt": "Dikirim {date}",
+  "@reviewExploreSentAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewExploreEffectNew": "Kalau disetujui, usulan ini langsung tayang di aplikasi.",
+  "reviewExploreEffectEdit": "Kalau disetujui, data yang tayang sekarang diganti dengan usulan ini.",
+  "reviewExploreEffectArchive": "Kalau disetujui, data ini tidak lagi tampil di aplikasi.",
+  "reviewExploreEffectRestore": "Kalau disetujui, data ini tampil lagi di aplikasi.",
+  "reviewExploreEffectItemAdd": "Kalau disetujui, item ini masuk ke katalog usaha.",
+  "reviewExploreEffectItemDelete": "Kalau disetujui, item ini dihapus dari katalog usaha.",
+  "reviewExploreChangesSection": "Yang diubah",
+  "reviewExploreNoChanges": "Tidak ada perbedaan dengan data yang tayang sekarang.",
+  "reviewExploreCurrentUnavailable": "Data yang tayang sekarang tidak bisa dimuat, jadi yang tampil hanya isi usulannya.",
+  "reviewExploreOpenMap": "Buka di Google Maps",
+  "reviewExploreUnknownRef": "Tidak dikenali",
+  "reviewChangeCurrent": "Sekarang",
+  "reviewChangeProposed": "Usulan",
+  "reviewChangeEmpty": "Belum diisi",
+  "reviewChangeCleared": "Dikosongkan",
+  "reviewChangeAdded": "Ditambah",
+  "reviewChangeRemoved": "Dihapus",
+  "reviewFieldName": "Nama",
+  "reviewFieldCuisine": "Kuliner",
+  "reviewFieldUsaha": "Usaha",
+  "reviewFieldCatalogItem": "Item katalog",
+  "reviewFieldCategory": "Kategori",
+  "reviewFieldType": "Jenis",
+  "reviewFieldOperational": "Status buka",
+  "reviewFieldAvailability": "Ketersediaan",
+  "reviewFieldPrice": "Harga",
+  "reviewFieldDescription": "Deskripsi",
+  "reviewFieldStartsAt": "Mulai",
+  "reviewFieldEndsAt": "Selesai",
+  "reviewFieldHours": "Jam buka",
+  "reviewFieldOrganizer": "Penyelenggara",
+  "reviewFieldLocation": "Lokasi",
+  "reviewFieldAddress": "Alamat",
+  "reviewFieldOrigin": "Daerah asal",
+  "reviewFieldRegion": "Kecamatan",
+  "reviewFieldVillage": "Desa",
+  "reviewFieldCoordinates": "Titik peta",
+  "reviewFieldMapsUrl": "Tautan peta",
+  "reviewFieldContact": "Kontak",
+  "reviewFieldPhone": "Telepon",
+  "reviewFieldWebsite": "Situs web",
+  "reviewFieldSocial": "Media sosial",
+  "reviewFieldIngredients": "Bahan",
+  "reviewFieldServing": "Cara penyajian",
+  "reviewFieldTags": "Tag",
+  "reviewFieldNote": "Catatan",
+  "reviewFieldRelated": "Tautan terkait",
+  "reviewFieldSource": "Sumber",
+  "reviewFieldSourceUrl": "Tautan sumber",
+  "reviewAvailabilityAvailable": "Tersedia",
+  "reviewAvailabilitySeasonal": "Musiman",
+  "reviewAvailabilityUnavailable": "Tidak tersedia",
+  "reviewAvailabilityUnknown": "Belum diketahui",
+  "reviewSuggestionEffect": "Kalau disetujui, perubahan ini langsung tampil di halaman kata.",
+  "reviewSuggestionPrimaryImage": "Foto utama kata diganti",
+  "reviewSuggestionImagesRemoved": "{count} foto dihapus",
+  "@reviewSuggestionImagesRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "reviewCorrectKindLabel": "Ubah jenis atau kelas kata",
   "reviewSearchMissHitsText": "{value} dicari",
   "@reviewSearchMissHitsText": {
