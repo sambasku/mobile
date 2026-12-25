@@ -5829,35 +5829,11 @@ abstract class AppLocalizations {
   /// **'Usulan usaha'**
   String get reviewHomeUsahaTitle;
 
-  /// No description provided for @reviewHomeUsahaSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Antrean usaha menunggu tinjauan'**
-  String get reviewHomeUsahaSubtitle;
-
-  /// No description provided for @reviewHomeUsahaWaiting.
-  ///
-  /// In id, this message translates to:
-  /// **'Ada usulan usaha yang menunggu'**
-  String get reviewHomeUsahaWaiting;
-
   /// Tile hub verifikator: antrean usulan wisata
   ///
   /// In id, this message translates to:
   /// **'Usulan wisata'**
   String get reviewHomePlaceTitle;
-
-  /// No description provided for @reviewHomePlaceSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Antrean wisata menunggu tinjauan'**
-  String get reviewHomePlaceSubtitle;
-
-  /// No description provided for @reviewHomePlaceWaiting.
-  ///
-  /// In id, this message translates to:
-  /// **'Ada usulan wisata yang menunggu'**
-  String get reviewHomePlaceWaiting;
 
   /// Tile hub verifikator: antrean usulan kuliner
   ///
@@ -5865,53 +5841,17 @@ abstract class AppLocalizations {
   /// **'Usulan kuliner'**
   String get reviewHomeCulinaryTitle;
 
-  /// No description provided for @reviewHomeCulinarySubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Antrean kuliner menunggu tinjauan'**
-  String get reviewHomeCulinarySubtitle;
-
-  /// No description provided for @reviewHomeCulinaryWaiting.
-  ///
-  /// In id, this message translates to:
-  /// **'Ada usulan kuliner yang menunggu'**
-  String get reviewHomeCulinaryWaiting;
-
   /// Tile hub verifikator: antrean usulan acara
   ///
   /// In id, this message translates to:
   /// **'Usulan acara'**
   String get reviewHomeEventTitle;
 
-  /// No description provided for @reviewHomeEventSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Antrean acara menunggu tinjauan'**
-  String get reviewHomeEventSubtitle;
-
-  /// No description provided for @reviewHomeEventWaiting.
-  ///
-  /// In id, this message translates to:
-  /// **'Ada usulan acara yang menunggu'**
-  String get reviewHomeEventWaiting;
-
   /// Tile hub verifikator: antrean usulan layanan publik
   ///
   /// In id, this message translates to:
   /// **'Usulan layanan publik'**
   String get reviewHomeLayananTitle;
-
-  /// No description provided for @reviewHomeLayananSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Antrean layanan publik menunggu tinjauan'**
-  String get reviewHomeLayananSubtitle;
-
-  /// No description provided for @reviewHomeLayananWaiting.
-  ///
-  /// In id, this message translates to:
-  /// **'Ada usulan layanan publik yang menunggu'**
-  String get reviewHomeLayananWaiting;
 
   /// Tile hub verifikator yang membuka submenu usulan eksplorasi
   ///
@@ -6009,18 +5949,6 @@ abstract class AppLocalizations {
   /// **'Detail usulan edit'**
   String get reviewSuggestionDetailTitle;
 
-  /// No description provided for @reviewSuggestionRejectTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Tolak usulan'**
-  String get reviewSuggestionRejectTitle;
-
-  /// No description provided for @reviewSuggestionRejectBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Berikan alasan penolakan untuk kontributor.'**
-  String get reviewSuggestionRejectBody;
-
   /// No description provided for @reviewSuggestionRejectedToast.
   ///
   /// In id, this message translates to:
@@ -6048,19 +5976,19 @@ abstract class AppLocalizations {
   /// No description provided for @reviewSuggestionComparison.
   ///
   /// In id, this message translates to:
-  /// **'Perbandingan'**
+  /// **'Yang diubah'**
   String get reviewSuggestionComparison;
 
   /// No description provided for @reviewSuggestionNoDiff.
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada diff ringkas'**
+  /// **'Tidak ada perbedaan dengan data kata yang sekarang.'**
   String get reviewSuggestionNoDiff;
 
   /// No description provided for @reviewSuggestionApproveNote.
   ///
   /// In id, this message translates to:
-  /// **'Setujui akan mempromosikan semua gambar staging (ImageKit) ke GitHub. Sensor/tolak per gambar bila perlu.'**
+  /// **'Kalau disetujui, foto baru ikut tayang di halaman kata.'**
   String get reviewSuggestionApproveNote;
 
   /// No description provided for @reviewSuggestionStatus.
@@ -6068,30 +5996,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Status: {status}'**
   String reviewSuggestionStatus(String status);
-
-  /// No description provided for @reviewSuggestionCurrentEmpty.
-  ///
-  /// In id, this message translates to:
-  /// **'Sekarang: (kosong)'**
-  String get reviewSuggestionCurrentEmpty;
-
-  /// No description provided for @reviewSuggestionProposedEmpty.
-  ///
-  /// In id, this message translates to:
-  /// **'Usulan: (kosong)'**
-  String get reviewSuggestionProposedEmpty;
-
-  /// No description provided for @reviewSuggestionCurrent.
-  ///
-  /// In id, this message translates to:
-  /// **'Sekarang: {value}'**
-  String reviewSuggestionCurrent(String value);
-
-  /// No description provided for @reviewSuggestionProposed.
-  ///
-  /// In id, this message translates to:
-  /// **'Usulan: {value}'**
-  String reviewSuggestionProposed(String value);
 
   /// No description provided for @reviewSuggestionEntryType.
   ///
@@ -6116,30 +6020,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Arti contoh'**
   String get reviewSuggestionExampleTranslation;
-
-  /// Baris nilai yang ditambahkan pada detail usulan edit
-  ///
-  /// In id, this message translates to:
-  /// **'+ {value}'**
-  String reviewSuggestionAdded(String value);
-
-  /// Baris nilai yang dihapus pada detail usulan edit
-  ///
-  /// In id, this message translates to:
-  /// **'- {value}'**
-  String reviewSuggestionRemoved(String value);
-
-  /// No description provided for @reviewSuggestionDiffCount.
-  ///
-  /// In id, this message translates to:
-  /// **'{label}: {count} perubahan'**
-  String reviewSuggestionDiffCount(String label, String count);
-
-  /// No description provided for @reviewSuggestionDiffValue.
-  ///
-  /// In id, this message translates to:
-  /// **'{label}: {value}'**
-  String reviewSuggestionDiffValue(String label, String value);
 
   /// No description provided for @reviewChangeHintLemma.
   ///
@@ -8205,12 +8085,6 @@ abstract class AppLocalizations {
   /// **'Pengusul ingin klaim kepemilikan'**
   String get reviewExploreWantsClaim;
 
-  /// No description provided for @reviewExploreFieldsLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Field diubah'**
-  String get reviewExploreFieldsLabel;
-
   /// No description provided for @reviewExplorePayloadSection.
   ///
   /// In id, this message translates to:
@@ -8228,6 +8102,390 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Memproses…'**
   String get reviewExploreProcessing;
+
+  /// No description provided for @reviewExploreNotFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulan ini sudah ditinjau atau dibatalkan pengusulnya.'**
+  String get reviewExploreNotFound;
+
+  /// No description provided for @reviewExploreWaitingCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} menunggu ditinjau'**
+  String reviewExploreWaitingCount(String count);
+
+  /// No description provided for @reviewExploreNoneWaiting.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada yang menunggu'**
+  String get reviewExploreNoneWaiting;
+
+  /// No description provided for @reviewExploreHubLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memuat. Ketuk untuk membuka dan mencoba lagi.'**
+  String get reviewExploreHubLoadFailed;
+
+  /// No description provided for @reviewExploreHubLoading.
+  ///
+  /// In id, this message translates to:
+  /// **'Memeriksa usulan…'**
+  String get reviewExploreHubLoading;
+
+  /// No description provided for @reviewExplorePlaceKindEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Perbaikan data wisata'**
+  String get reviewExplorePlaceKindEdit;
+
+  /// No description provided for @reviewExploreSentBy.
+  ///
+  /// In id, this message translates to:
+  /// **'Dikirim {date} oleh {name}'**
+  String reviewExploreSentBy(String date, String name);
+
+  /// No description provided for @reviewExploreSentAt.
+  ///
+  /// In id, this message translates to:
+  /// **'Dikirim {date}'**
+  String reviewExploreSentAt(String date);
+
+  /// No description provided for @reviewExploreEffectNew.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalau disetujui, usulan ini langsung tayang di aplikasi.'**
+  String get reviewExploreEffectNew;
+
+  /// No description provided for @reviewExploreEffectEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalau disetujui, data yang tayang sekarang diganti dengan usulan ini.'**
+  String get reviewExploreEffectEdit;
+
+  /// No description provided for @reviewExploreEffectArchive.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalau disetujui, data ini tidak lagi tampil di aplikasi.'**
+  String get reviewExploreEffectArchive;
+
+  /// No description provided for @reviewExploreEffectRestore.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalau disetujui, data ini tampil lagi di aplikasi.'**
+  String get reviewExploreEffectRestore;
+
+  /// No description provided for @reviewExploreEffectItemAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalau disetujui, item ini masuk ke katalog usaha.'**
+  String get reviewExploreEffectItemAdd;
+
+  /// No description provided for @reviewExploreEffectItemDelete.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalau disetujui, item ini dihapus dari katalog usaha.'**
+  String get reviewExploreEffectItemDelete;
+
+  /// No description provided for @reviewExploreChangesSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Yang diubah'**
+  String get reviewExploreChangesSection;
+
+  /// No description provided for @reviewExploreNoChanges.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada perbedaan dengan data yang tayang sekarang.'**
+  String get reviewExploreNoChanges;
+
+  /// No description provided for @reviewExploreCurrentUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Data yang tayang sekarang tidak bisa dimuat, jadi yang tampil hanya isi usulannya.'**
+  String get reviewExploreCurrentUnavailable;
+
+  /// No description provided for @reviewExploreOpenMap.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka di Google Maps'**
+  String get reviewExploreOpenMap;
+
+  /// No description provided for @reviewExploreUnknownRef.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak dikenali'**
+  String get reviewExploreUnknownRef;
+
+  /// No description provided for @reviewChangeCurrent.
+  ///
+  /// In id, this message translates to:
+  /// **'Sekarang'**
+  String get reviewChangeCurrent;
+
+  /// No description provided for @reviewChangeProposed.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulan'**
+  String get reviewChangeProposed;
+
+  /// No description provided for @reviewChangeEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum diisi'**
+  String get reviewChangeEmpty;
+
+  /// No description provided for @reviewChangeCleared.
+  ///
+  /// In id, this message translates to:
+  /// **'Dikosongkan'**
+  String get reviewChangeCleared;
+
+  /// No description provided for @reviewChangeAdded.
+  ///
+  /// In id, this message translates to:
+  /// **'Ditambah'**
+  String get reviewChangeAdded;
+
+  /// No description provided for @reviewChangeRemoved.
+  ///
+  /// In id, this message translates to:
+  /// **'Dihapus'**
+  String get reviewChangeRemoved;
+
+  /// No description provided for @reviewFieldName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama'**
+  String get reviewFieldName;
+
+  /// No description provided for @reviewFieldCuisine.
+  ///
+  /// In id, this message translates to:
+  /// **'Kuliner'**
+  String get reviewFieldCuisine;
+
+  /// No description provided for @reviewFieldUsaha.
+  ///
+  /// In id, this message translates to:
+  /// **'Usaha'**
+  String get reviewFieldUsaha;
+
+  /// No description provided for @reviewFieldCatalogItem.
+  ///
+  /// In id, this message translates to:
+  /// **'Item katalog'**
+  String get reviewFieldCatalogItem;
+
+  /// No description provided for @reviewFieldCategory.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get reviewFieldCategory;
+
+  /// No description provided for @reviewFieldType.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis'**
+  String get reviewFieldType;
+
+  /// No description provided for @reviewFieldOperational.
+  ///
+  /// In id, this message translates to:
+  /// **'Status buka'**
+  String get reviewFieldOperational;
+
+  /// No description provided for @reviewFieldAvailability.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketersediaan'**
+  String get reviewFieldAvailability;
+
+  /// No description provided for @reviewFieldPrice.
+  ///
+  /// In id, this message translates to:
+  /// **'Harga'**
+  String get reviewFieldPrice;
+
+  /// No description provided for @reviewFieldDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi'**
+  String get reviewFieldDescription;
+
+  /// No description provided for @reviewFieldStartsAt.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai'**
+  String get reviewFieldStartsAt;
+
+  /// No description provided for @reviewFieldEndsAt.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get reviewFieldEndsAt;
+
+  /// No description provided for @reviewFieldHours.
+  ///
+  /// In id, this message translates to:
+  /// **'Jam buka'**
+  String get reviewFieldHours;
+
+  /// No description provided for @reviewFieldOrganizer.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyelenggara'**
+  String get reviewFieldOrganizer;
+
+  /// No description provided for @reviewFieldLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi'**
+  String get reviewFieldLocation;
+
+  /// No description provided for @reviewFieldAddress.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat'**
+  String get reviewFieldAddress;
+
+  /// No description provided for @reviewFieldOrigin.
+  ///
+  /// In id, this message translates to:
+  /// **'Daerah asal'**
+  String get reviewFieldOrigin;
+
+  /// No description provided for @reviewFieldRegion.
+  ///
+  /// In id, this message translates to:
+  /// **'Kecamatan'**
+  String get reviewFieldRegion;
+
+  /// No description provided for @reviewFieldVillage.
+  ///
+  /// In id, this message translates to:
+  /// **'Desa'**
+  String get reviewFieldVillage;
+
+  /// No description provided for @reviewFieldCoordinates.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik peta'**
+  String get reviewFieldCoordinates;
+
+  /// No description provided for @reviewFieldMapsUrl.
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan peta'**
+  String get reviewFieldMapsUrl;
+
+  /// No description provided for @reviewFieldContact.
+  ///
+  /// In id, this message translates to:
+  /// **'Kontak'**
+  String get reviewFieldContact;
+
+  /// No description provided for @reviewFieldPhone.
+  ///
+  /// In id, this message translates to:
+  /// **'Telepon'**
+  String get reviewFieldPhone;
+
+  /// No description provided for @reviewFieldWebsite.
+  ///
+  /// In id, this message translates to:
+  /// **'Situs web'**
+  String get reviewFieldWebsite;
+
+  /// No description provided for @reviewFieldSocial.
+  ///
+  /// In id, this message translates to:
+  /// **'Media sosial'**
+  String get reviewFieldSocial;
+
+  /// No description provided for @reviewFieldIngredients.
+  ///
+  /// In id, this message translates to:
+  /// **'Bahan'**
+  String get reviewFieldIngredients;
+
+  /// No description provided for @reviewFieldServing.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara penyajian'**
+  String get reviewFieldServing;
+
+  /// No description provided for @reviewFieldTags.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag'**
+  String get reviewFieldTags;
+
+  /// No description provided for @reviewFieldNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan'**
+  String get reviewFieldNote;
+
+  /// No description provided for @reviewFieldRelated.
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan terkait'**
+  String get reviewFieldRelated;
+
+  /// No description provided for @reviewFieldSource.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber'**
+  String get reviewFieldSource;
+
+  /// No description provided for @reviewFieldSourceUrl.
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan sumber'**
+  String get reviewFieldSourceUrl;
+
+  /// No description provided for @reviewAvailabilityAvailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersedia'**
+  String get reviewAvailabilityAvailable;
+
+  /// No description provided for @reviewAvailabilitySeasonal.
+  ///
+  /// In id, this message translates to:
+  /// **'Musiman'**
+  String get reviewAvailabilitySeasonal;
+
+  /// No description provided for @reviewAvailabilityUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak tersedia'**
+  String get reviewAvailabilityUnavailable;
+
+  /// No description provided for @reviewAvailabilityUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum diketahui'**
+  String get reviewAvailabilityUnknown;
+
+  /// No description provided for @reviewSuggestionEffect.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalau disetujui, perubahan ini langsung tampil di halaman kata.'**
+  String get reviewSuggestionEffect;
+
+  /// No description provided for @reviewSuggestionPrimaryImage.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto utama kata diganti'**
+  String get reviewSuggestionPrimaryImage;
+
+  /// No description provided for @reviewSuggestionImagesRemoved.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} foto dihapus'**
+  String reviewSuggestionImagesRemoved(String count);
 
   /// No description provided for @reviewCorrectKindLabel.
   ///

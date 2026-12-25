@@ -121,6 +121,7 @@ class _SuggestionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final l10n = AppLocalizations.of(context);
     return SimpleListRow(
       leading: SizedBox.square(
         dimension: 40,
@@ -137,11 +138,23 @@ class _SuggestionTile extends StatelessWidget {
         ),
       ),
       title: item.wordLemma,
-      subtitle: Text(
-        AppLocalizations.of(context).reviewSuggestionFrom(
-          reviewSuggestionContributorLabel(item, AppLocalizations.of(context)),
-          formatDateTimeIso(item.createdAt),
-        ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            reviewSuggestionKindLabel(item.reasonCode, item.reason, l10n),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: theme.colors.foreground),
+          ),
+          const Gap(2),
+          Text(
+            l10n.reviewSuggestionFrom(
+              reviewSuggestionContributorLabel(item, l10n),
+              formatDateTimeIso(item.createdAt),
+            ),
+          ),
+        ],
       ),
       onTap: () => context.push(ReviewRouter.suggestionDetailPath(item.id)),
     );

@@ -170,7 +170,9 @@ String explorationKindLabel(
       'restore' => l10n.reviewExploreCulinaryKindRestore,
       _ => kind,
     },
-    .place => l10n.reviewExplorePlaceKindNew,
+    .place => kind == 'edit'
+        ? l10n.reviewExplorePlaceKindEdit
+        : l10n.reviewExplorePlaceKindNew,
     .event => l10n.reviewExploreEventKindNew,
     .layanan => switch (kind) {
       'new' => l10n.reviewExploreLayananKindNew,

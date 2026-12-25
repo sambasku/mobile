@@ -157,6 +157,28 @@ void main() {
     expect(detail.hasAnyDiff, isTrue);
   });
 
+  test('ganti foto utama saja tetap terbaca sebagai perubahan', () async {
+    final body = _body();
+    final data = body['data'] as Map<String, dynamic>;
+    data['diff'] = {
+      'images': {
+        'added': <dynamic>[],
+        'removed': <dynamic>[],
+        'set_primary': [
+          {'image_id': 'i1'},
+        ],
+      },
+    };
+    final repo = WordSuggestionReviewRepositoryImpl(
+      Dio()..httpClientAdapter = _FakeAdapter(body),
+    );
+    final detail = (await repo.detail(
+      's1',
+    )).getOrElse((l) => throw StateError('harus sukses'));
+    expect(detail.primaryImageChanged, isTrue);
+    expect(detail.hasAnyDiff, isTrue);
+  });
+
   testWidgets('halaman detail menampilkan Sekarang/Usulan, bukan hitungan', (
     tester,
   ) async {
@@ -192,9 +214,19 @@ void main() {
 
     expect(find.text('Makna 1'), findsOneWidget);
     expect(find.text('Makna baru'), findsOneWidget);
-    expect(find.text('Sekarang: sesuatu yang lama'), findsOneWidget);
-    expect(find.text('Usulan: sesuatu yang baru'), findsOneWidget);
-    expect(find.text('+ indah'), findsOneWidget);
-    expect(find.textContaining('perubahan'), findsNothing);
+    expect(find.text('Sekarang'), findsWidgets);
+    expect(find.text('sesuatu yang lama'), findsOneWidget);
+    expect(find.text('sesuatu yang baru'), findsOneWidget);
+    expect(find.text('Dikosongkan'), findsOneWidget);
+    expect(find.text('indah'), findsOneWidget);
+    // Tombol keputusan selalu terlihat, tidak ikut tergulung.
+    expect(
+      find.descendant(
+        of: find.byType(ListView),
+        matching: find.text('Setujui'),
+      ),
+      findsNothing,
+    );
+    expect(find.text('Setujui'), findsOneWidget);
   });
 }

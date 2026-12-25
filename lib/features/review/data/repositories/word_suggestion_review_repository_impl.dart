@@ -116,7 +116,6 @@ List<String> _stringList(Object? raw, String key, String field) {
 WordSuggestionDetail _parseDetail(Map<String, dynamic> data) {
   final suggestion = asStringKeyMap(data['suggestion']);
   final diff = asStringKeyMap(data['diff']);
-  final categories = asStringKeyMap(diff['categories']);
   final images = asStringKeyMap(diff['images']);
   final wordType = _parseFieldDiff(diff['word_type']);
   final groups = diff['groups'];
@@ -150,8 +149,10 @@ WordSuggestionDetail _parseDetail(Map<String, dynamic> data) {
     meanings: _parseItemDiffs(diff['meanings'], 'meaning_id', meaning: true),
     examples: _parseItemDiffs(diff['examples'], 'example_id'),
     pronunciations: _parseItemDiffs(diff['pronunciations'], 'pronunciation_id'),
-    categoriesAdded: countList(categories, 'added').length,
-    categoriesRemoved: countList(categories, 'removed').length,
+    categories: WordSuggestionListDiff(
+      added: _stringList(diff['categories'], 'added', 'id'),
+      removed: _stringList(diff['categories'], 'removed', 'id'),
+    ),
     relations: WordSuggestionListDiff(
       added: _stringList(diff['relations'], 'added', 'lemma'),
       removed: _stringList(diff['relations'], 'removed', 'lemma'),
@@ -171,8 +172,9 @@ WordSuggestionDetail _parseDetail(Map<String, dynamic> data) {
       ],
       removed: _stringList(groups, 'left', 'name'),
     ),
-    imagesAdded: countList(images, 'added').length,
+    imageUrlsAdded: _stringList(images, 'added', 'url'),
     imagesRemoved: countList(images, 'removed').length,
+    primaryImageChanged: countList(images, 'set_primary').isNotEmpty,
     proposedChanges: asStringKeyMap(suggestion['proposed_changes']),
   );
 }

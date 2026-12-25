@@ -70,7 +70,11 @@ class ExplorationReviewRepositoryImpl implements ExplorationReviewRepository {
     String id,
   ) async {
     try {
-      await _dio.post<Map<String, dynamic>>('${_base(domain)}/$id/approve');
+      // Body `{}` wajib: header Content-Type json tanpa isi ditolak API (400).
+      await _dio.post<Map<String, dynamic>>(
+        '${_base(domain)}/$id/approve',
+        data: const <String, dynamic>{},
+      );
       return Either.right(unit);
     } on DioException catch (error) {
       return Either.left(_mapDio(error, l10n.reviewExploreApproveFailed));
@@ -159,7 +163,13 @@ ExplorationProposal _parseItem(
   final fields = fieldsRaw is List
       ? fieldsRaw.map((e) => e.toString()).toList()
       : const <String>[];
-  final kind = json['kind']?.toString();
+  final kind = switch (domain) {
+    // API wisata dan acara tidak mengirim `kind`.
+    ExplorationReviewDomain.place =>
+      _nonEmpty(json['place_id']).isEmpty ? 'new' : 'edit',
+    ExplorationReviewDomain.event => 'new',
+    _ => json['kind']?.toString(),
+  };
   final title = _titleFor(domain, json, payload);
   final subtitle = _subtitleFor(domain, json, kind);
 
@@ -175,6 +185,13 @@ ExplorationProposal _parseItem(
     fields: fields,
     revisionNote: json['revision_note']?.toString(),
     wantsClaim: json['wants_claim'] == true,
+    targetSlug: _targetSlug(domain, json, payload, kind),
+    itemId: _orNull(json['item_id'] ?? payload['itemId']),
+    linkedUsahaName: domain == ExplorationReviewDomain.culinary &&
+            _nonEmpty(json['cuisine_name']).isNotEmpty
+        ? _orNull(json['usaha_name'])
+        : null,
+    contributorName: _orNull(json['username']),
   );
 }
 
@@ -183,6 +200,26 @@ String _nonEmpty(Object? raw) {
   if (text == null || text.isEmpty) return '';
   return text;
 }
+
+String? _orNull(Object? raw) {
+  final text = _nonEmpty(raw);
+  return text.isEmpty ? null : text;
+}
+
+String? _targetSlug(
+  ExplorationReviewDomain domain,
+  Map<String, dynamic> json,
+  Map<String, dynamic> payload,
+  String? kind,
+) => switch (domain) {
+  ExplorationReviewDomain.usaha => _orNull(json['usaha_slug']),
+  ExplorationReviewDomain.place =>
+    kind == 'edit' ? _orNull(payload['slug']) : null,
+  ExplorationReviewDomain.culinary =>
+    _orNull(json['cuisine_slug']) ?? _orNull(json['usaha_slug']),
+  // API tidak mengirim slug data yang tayang.
+  ExplorationReviewDomain.event || ExplorationReviewDomain.layanan => null,
+};
 
 String _titleFor(
   ExplorationReviewDomain domain,
@@ -203,8 +240,8 @@ String _titleFor(
     case ExplorationReviewDomain.culinary:
       final cuisine = _nonEmpty(json['cuisine_name']);
       if (cuisine.isNotEmpty) return cuisine;
-      final place = _nonEmpty(json['place_name']);
-      if (place.isNotEmpty) return place;
+      final usaha = _nonEmpty(json['usaha_name']);
+      if (usaha.isNotEmpty) return usaha;
       final name = _nonEmpty(payload['name']);
       return name.isNotEmpty ? name : '-';
   }
