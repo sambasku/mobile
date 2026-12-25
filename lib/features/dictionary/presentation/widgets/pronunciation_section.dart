@@ -24,6 +24,8 @@ class PronunciationSection extends ConsumerWidget {
     required this.audios,
     this.exampleId,
     this.compact = false,
+    this.showAudios = true,
+    this.showRecord = true,
     this.sectionLabel,
 
     /// Teks yang dilafalkan: lemma (audio kata) atau kalimat contoh.
@@ -35,6 +37,10 @@ class PronunciationSection extends ConsumerWidget {
   final List<WordAudio> audios;
   final String? exampleId;
   final bool compact;
+
+  /// Pisahkan pemutar audio dan CTA rekam bila letaknya berbeda di halaman.
+  final bool showAudios;
+  final bool showRecord;
   final String? sectionLabel;
   final String? spokenText;
 
@@ -43,8 +49,8 @@ class PronunciationSection extends ConsumerWidget {
     final uploadUnavailable = ref.watch(
       pronunciationUploadUnavailableProvider(wordId),
     );
-    final canRecord = !uploadUnavailable;
-    final sorted = sortWordAudios(audios);
+    final canRecord = showRecord && !uploadUnavailable;
+    final sorted = showAudios ? sortWordAudios(audios) : const <WordAudio>[];
     final spoken = spokenText?.trim();
     final emptyAudios = sorted.isEmpty;
 
@@ -115,7 +121,8 @@ class PronunciationSection extends ConsumerWidget {
           const Gap(6),
         ],
         if (canRecord)
-          _RecordPronunciationTile(
+          ContributionCtaTile(
+            icon: FLucideIcons.mic,
             label: recordLabel,
             onTap: () => _openRecord(context, ref),
           ),
@@ -154,10 +161,16 @@ class PronunciationSection extends ConsumerWidget {
   }
 }
 
-/// Tile CTA rekam pelafalan dengan gaya permukaan identik [AudioPlayerSurface].
-class _RecordPronunciationTile extends StatelessWidget {
-  const _RecordPronunciationTile({required this.label, required this.onTap});
+/// Tile CTA kontribusi dengan gaya permukaan identik [AudioPlayerSurface].
+class ContributionCtaTile extends StatelessWidget {
+  const ContributionCtaTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
+  final IconData icon;
   final String label;
   final VoidCallback onTap;
 
@@ -182,7 +195,7 @@ class _RecordPronunciationTile extends StatelessWidget {
                   height: 28,
                   child: Center(
                     child: Icon(
-                      FLucideIcons.mic,
+                      icon,
                       size: 18,
                       color: theme.colors.primary,
                     ),

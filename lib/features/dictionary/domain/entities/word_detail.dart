@@ -217,6 +217,23 @@ class WordMeaning {
   final List<WordTranslation> translations;
   final List<WordExample> examples;
 
+  /// Definisi asli, atau null bila kosong / placeholder "-" dari API
+  /// (`is_have_definition: false`).
+  String? get definitionText {
+    final text = definition?.trim();
+    return text == null || text.isEmpty || text == '-' ? null : text;
+  }
+
+  /// Padanan yang benar-benar terisi (tanpa placeholder "-").
+  List<String> get translationTexts => [
+    for (final t in translations)
+      if (t.text.trim() case final text when text.isNotEmpty && text != '-')
+        text,
+  ];
+
+  /// Belum ada padanan maupun definisi: tidak ada yang bisa dibaca.
+  bool get isBlank => definitionText == null && translationTexts.isEmpty;
+
   /// Label bracket kamus, mis. `[n]`. Kosong jika kode tidak ada.
   String? get wordClassBracket {
     final code = wordClassCode?.trim();

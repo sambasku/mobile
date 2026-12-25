@@ -443,7 +443,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     WordMeaning m,
   ) => _meaningDrafts.putIfAbsent(m.id, () {
     final pair = (
-      def: TextEditingController(text: m.definition ?? ''),
+      def: TextEditingController(text: m.definitionText ?? ''),
       pad: TextEditingController(text: suggestPadananOf(m)),
     );
     watchDraftControllers([pair.def, pair.pad]);
@@ -663,7 +663,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
             for (final m in detail.meanings)
               (
                 meaningId: m.id,
-                originalDefinition: m.definition ?? '',
+                originalDefinition: m.definitionText ?? '',
                 definition: _draftFor(m).def.text,
                 originalPadanan: suggestPadananOf(m),
                 padanan: _draftFor(m).pad.text,
@@ -1686,7 +1686,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
 
   bool _meaningChanged(WordMeaning m) {
     final draft = _draftFor(m);
-    return draft.def.text.trim() != (m.definition ?? '').trim() ||
+    return draft.def.text.trim() != (m.definitionText ?? '').trim() ||
         draft.pad.text.trim() != suggestPadananOf(m).trim();
   }
 
@@ -1719,7 +1719,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       textAlignVertical: TextAlignVertical.top,
     ),
     if (original != null)
-      SuggestCurrentText(controller: def, original: original.definition ?? ''),
+      SuggestCurrentText(controller: def, original: original.definitionText ?? ''),
   ];
 
   /// Kalimat + artinya. [original] = contoh yang diubah; null = contoh baru.

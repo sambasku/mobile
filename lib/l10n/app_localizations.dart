@@ -34472,6 +34472,108 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pengikut baru'**
   String get notificationTypeUserFollowed;
+
+  /// No description provided for @dictWordClassNoun.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata benda'**
+  String get dictWordClassNoun;
+
+  /// No description provided for @dictWordClassVerb.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata kerja'**
+  String get dictWordClassVerb;
+
+  /// No description provided for @dictWordClassAdjective.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sifat'**
+  String get dictWordClassAdjective;
+
+  /// No description provided for @dictWordClassAdverb.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata keterangan'**
+  String get dictWordClassAdverb;
+
+  /// No description provided for @dictWordClassNumeral.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata bilangan'**
+  String get dictWordClassNumeral;
+
+  /// No description provided for @dictWordClassPronoun.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata ganti'**
+  String get dictWordClassPronoun;
+
+  /// No description provided for @dictWordClassPreposition.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata depan'**
+  String get dictWordClassPreposition;
+
+  /// No description provided for @dictWordClassConjunction.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata hubung'**
+  String get dictWordClassConjunction;
+
+  /// No description provided for @dictWordClassInterjection.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata seru'**
+  String get dictWordClassInterjection;
+
+  /// No description provided for @dictWordClassArticle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata sandang'**
+  String get dictWordClassArticle;
+
+  /// No description provided for @dictWordClassParticle.
+  ///
+  /// In id, this message translates to:
+  /// **'Partikel'**
+  String get dictWordClassParticle;
+
+  /// No description provided for @dictMeaningEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada arti'**
+  String get dictMeaningEmpty;
+
+  /// No description provided for @dictMeaningEmptyCta.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada arti. Bantu lengkapi'**
+  String get dictMeaningEmptyCta;
+
+  /// No description provided for @dictMeaningVerifiedBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Makna ini sudah diperiksa dan dinyatakan sesuai.'**
+  String get dictMeaningVerifiedBody;
+
+  /// No description provided for @dictNotesSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan'**
+  String get dictNotesSection;
+
+  /// No description provided for @dictSourceLine.
+  ///
+  /// In id, this message translates to:
+  /// **'Sumber: {source}'**
+  String dictSourceLine(String source);
+
+  /// No description provided for @dictHelpCompleteSection.
+  ///
+  /// In id, this message translates to:
+  /// **'Bantu lengkapi kata ini'**
+  String get dictHelpCompleteSection;
 }
 
 class _AppLocalizationsDelegate

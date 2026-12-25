@@ -19671,6 +19671,60 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notificationTypeUserFollowed => 'Pengikut baru';
+
+  @override
+  String get dictWordClassNoun => 'Kata benda';
+
+  @override
+  String get dictWordClassVerb => 'Kata kerja';
+
+  @override
+  String get dictWordClassAdjective => 'Kata sifat';
+
+  @override
+  String get dictWordClassAdverb => 'Kata keterangan';
+
+  @override
+  String get dictWordClassNumeral => 'Kata bilangan';
+
+  @override
+  String get dictWordClassPronoun => 'Kata ganti';
+
+  @override
+  String get dictWordClassPreposition => 'Kata depan';
+
+  @override
+  String get dictWordClassConjunction => 'Kata hubung';
+
+  @override
+  String get dictWordClassInterjection => 'Kata seru';
+
+  @override
+  String get dictWordClassArticle => 'Kata sandang';
+
+  @override
+  String get dictWordClassParticle => 'Partikel';
+
+  @override
+  String get dictMeaningEmpty => 'Belum ada arti';
+
+  @override
+  String get dictMeaningEmptyCta => 'Belum ada arti. Bantu lengkapi';
+
+  @override
+  String get dictMeaningVerifiedBody =>
+      'Makna ini sudah diperiksa dan dinyatakan sesuai.';
+
+  @override
+  String get dictNotesSection => 'Catatan';
+
+  @override
+  String dictSourceLine(String source) {
+    return 'Sumber: $source';
+  }
+
+  @override
+  String get dictHelpCompleteSection => 'Bantu lengkapi kata ini';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -39255,4 +39309,58 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get notificationTypeUserFollowed => 'Pengikut baru';
+
+  @override
+  String get dictWordClassNoun => 'Kata benda';
+
+  @override
+  String get dictWordClassVerb => 'Kata kerja';
+
+  @override
+  String get dictWordClassAdjective => 'Kata sifat';
+
+  @override
+  String get dictWordClassAdverb => 'Kata keterangan';
+
+  @override
+  String get dictWordClassNumeral => 'Kata bilangan';
+
+  @override
+  String get dictWordClassPronoun => 'Kata ganti';
+
+  @override
+  String get dictWordClassPreposition => 'Kata depan';
+
+  @override
+  String get dictWordClassConjunction => 'Kata hubung';
+
+  @override
+  String get dictWordClassInterjection => 'Kata seru';
+
+  @override
+  String get dictWordClassArticle => 'Kata sandang';
+
+  @override
+  String get dictWordClassParticle => 'Partikel';
+
+  @override
+  String get dictMeaningEmpty => 'Belum ada arti';
+
+  @override
+  String get dictMeaningEmptyCta => 'Belum ada arti. Bantu lengkapi';
+
+  @override
+  String get dictMeaningVerifiedBody =>
+      'Makna ini sudah diperiksa dan dinyatakan sesuai.';
+
+  @override
+  String get dictNotesSection => 'Catatan';
+
+  @override
+  String dictSourceLine(String source) {
+    return 'Sumber: $source';
+  }
+
+  @override
+  String get dictHelpCompleteSection => 'Bantu lengkapi kata ini';
 }

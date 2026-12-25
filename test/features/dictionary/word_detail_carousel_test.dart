@@ -183,7 +183,7 @@ void main() {
   });
 
   testWidgets(
-    'tanpa foto: container Tambah foto tampil default dan buka form add_photo',
+    'tanpa foto: ajakan Tambah foto tampil dan buka form add_photo',
     (tester) async {
       final pushed = <String>[];
       await _pump(tester, isAuth: true, pushedRoutes: pushed);
@@ -198,15 +198,17 @@ void main() {
     },
   );
 
-  testWidgets(
-    'pelafalan kosong tampil dengan format /Tambah pelafalan/ bergaya IPA',
-    (tester) async {
-      await _pump(tester);
+  testWidgets('pelafalan kosong: ajakan ada di bagian Bantu lengkapi', (
+    tester,
+  ) async {
+    await _pump(tester);
 
-      final textFinder = find.text('/Tambah pelafalan/');
-      expect(textFinder, findsOneWidget);
-      final widget = tester.widget<Text>(textFinder);
-      expect(widget.style?.fontStyle, FontStyle.italic);
-    },
-  );
+    expect(find.text('/Tambah pelafalan/'), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('Tambah pelafalan')).dy,
+      greaterThan(
+        tester.getTopLeft(find.text('BANTU LENGKAPI KATA INI')).dy,
+      ),
+    );
+  });
 }

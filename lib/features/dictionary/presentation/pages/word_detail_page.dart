@@ -12,6 +12,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/theme/app_fonts.dart';
+import '../../../../core/theme/f_colors_x.dart';
 import '../../../../core/utils/ulid.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../review/domain/entities/review_contribution.dart';
@@ -36,14 +37,15 @@ import '../../../../core/widgets/pending_review_badge_icon.dart';
 import '../../../../core/widgets/verified_badge_icon.dart';
 import '../../../../core/widgets/word_approved_badge_icon.dart';
 import '../../../../shared/widgets/content_related_section.dart';
-import '../../../../shared/widgets/empty_image_cta_slot.dart';
 import '../../../../shared/widgets/image_credit.dart';
 import '../../../../shared/widgets/word_image_view.dart';
 import '../../../vote/presentation/providers/meaning_vote_providers.dart';
 import '../../../vote/presentation/widgets/meaning_vote_row.dart';
 import '../../domain/entities/word_detail.dart';
 import '../../domain/entities/meaning_visibility.dart';
+import '../../domain/pronunciation_format.dart';
 import '../../domain/failures/dictionary_failure.dart';
+import '../../domain/word_notes.dart';
 import '../../data/providers/dictionary_data_providers.dart';
 import '../../domain/providers/dictionary_domain_providers.dart';
 import '../providers/word_detail_providers.dart';
@@ -521,7 +523,7 @@ Future<void> _refreshDetailAfterDecision(WidgetRef ref, String wordId) async {
   await ref.read(wordDetailProvider(wordId).future);
 }
 
-/// Centang / menunggu di tiap baris makna (tanpa label teks di header lemma).
+/// Status pemeriksaan tiap makna: ikon + teks. Tap = penjelasan / tinjau.
 class _MeaningTrustBadge extends StatelessWidget {
   const _MeaningTrustBadge({
     required this.meaning,
@@ -542,14 +544,31 @@ class _MeaningTrustBadge extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     if (meaning.isVerified) {
       return Semantics(
+        button: true,
         label: l10n.dictMeaningVerified,
-        child: const WordApprovedBadgeIcon(size: 16),
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => showFToast(
+            context: context,
+            title: Text(l10n.dictMeaningVerified),
+            description: Text(l10n.dictMeaningVerifiedBody),
+          ),
+          child: _statusRow(
+            context,
+            icon: const WordApprovedBadgeIcon(size: 16),
+            label: l10n.dictLemmaTrustVerified,
+            color: context.theme.colors.success,
+          ),
+        ),
       );
     }
     return Semantics(
       button: true,
       label: l10n.dictMeaningPendingCheck,
+      excludeSemantics: true,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () {
           if (offerReview &&
               onReview != null &&
@@ -565,10 +584,38 @@ class _MeaningTrustBadge extends StatelessWidget {
           }
           showPendingReviewInfo(context);
         },
-        child: const PendingReviewBadgeIcon(size: 16),
+        child: _statusRow(
+          context,
+          icon: const PendingReviewBadgeIcon(size: 16),
+          label: l10n.pendingCheckTitle,
+          color: context.theme.colors.warning,
+        ),
       ),
     );
   }
+
+  Widget _statusRow(
+    BuildContext context, {
+    required Widget icon,
+    required String label,
+    required Color color,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        icon,
+        const Gap(4),
+        Text(
+          label,
+          style: context.theme.typography.body.xs.copyWith(
+            color: color,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void showPendingReviewSheet(
@@ -789,6 +836,7 @@ class _DetailBody extends HookConsumerWidget {
         detail.meanings.length > 1 && meaningContributorKeys.length > 1;
 
     final primaryImage = orderedImages.isEmpty ? null : orderedImages.first;
+    final notes = splitWordNotes(detail.notes);
 
     return Column(
       children: [
@@ -861,28 +909,20 @@ class _DetailBody extends HookConsumerWidget {
                               onReportImage: () =>
                                   reportImageViolence(primaryImage),
                             ),
-                          ] else if (!_lemmaUsesLocalCorpus(ref)) ...[
-                            const Gap(16),
-                            _EmptyLemmaImageSlot(
-                              onPress: () => _openSuggestEdit(
-                                context,
-                                ref,
-                                wordId,
-                                category: SuggestCategory.addPhoto.code,
-                                autoPickPhoto: true,
-                              ),
-                            ),
                           ],
                         ],
                       ),
-                      const Gap(12),
-                      PronunciationSection(
-                        wordId: wordId,
-                        languageId: detail.languageId,
-                        audios: detail.audios,
-                        spokenText: detail.lemma,
-                        compact: true,
-                      ),
+                      if (detail.audios.isNotEmpty) ...[
+                        const Gap(12),
+                        PronunciationSection(
+                          wordId: wordId,
+                          languageId: detail.languageId,
+                          audios: detail.audios,
+                          spokenText: detail.lemma,
+                          compact: true,
+                          showRecord: false,
+                        ),
+                      ],
                       if (primaryImage case final img?
                           when !img.isPendingReview &&
                               img.attribution != null) ...[
@@ -907,16 +947,6 @@ class _DetailBody extends HookConsumerWidget {
                               color: theme.colors.mutedForeground,
                               decoration: TextDecoration.underline,
                             ),
-                          ),
-                        ),
-                      ],
-
-                      if (detail.notes != null && detail.notes!.isNotEmpty) ...[
-                        const Gap(12),
-                        Text(
-                          detail.notes!,
-                          style: theme.typography.body.sm.copyWith(
-                            color: theme.colors.mutedForeground,
                           ),
                         ),
                       ],
@@ -991,23 +1021,73 @@ class _DetailBody extends HookConsumerWidget {
                           ),
                         ],
                       ],
-                      if (!_lemmaUsesLocalCorpus(ref)) ...[
-                        const Gap(4),
-                        FButton(
-                          variant: FButtonVariant.outline,
-                          prefix: const Icon(FLucideIcons.plus, size: 16),
-                          onPress: () => _openSuggestEdit(
-                            context,
-                            ref,
-                            wordId,
-                            category: SuggestCategory.addMeaning.code,
-                          ),
-                          child: Text(
-                            AppLocalizations.of(context).dictAddMeaningCta,
-                          ),
+                      if (notes.note case final note?) ...[
+                        const Gap(8),
+                        _SectionLabel(
+                          AppLocalizations.of(context).dictNotesSection,
+                        ),
+                        const Gap(8),
+                        Text(
+                          note,
+                          style: theme.typography.body.sm.copyWith(height: 1.5),
                         ),
                       ],
 
+                      if (detail.variants.isNotEmpty) ...[
+                        const Gap(24),
+                        _SectionLabel(
+                          allSpelling
+                              ? AppLocalizations.of(context).dictVariantsTitle
+                              : AppLocalizations.of(
+                                  context,
+                                ).dictVariantsAndDerived,
+                        ),
+                        const Gap(8),
+                        if (compactSpelling)
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final variant in detail.variants)
+                                FBadge(
+                                  variant: FBadgeVariant.secondary,
+                                  child: Text(variant.form),
+                                ),
+                            ],
+                          )
+                        else
+                          ...detail.variants.map(
+                            (v) => _VariantRow(variant: v),
+                          ),
+                      ],
+
+                      ..._relatedSections(
+                        detail.relatedWords,
+                        AppLocalizations.of(context),
+                      ),
+
+                      ..._meaningGroupSections(
+                        detail.meaningGroups,
+                        AppLocalizations.of(context),
+                      ),
+
+                      ..._appearsInSections(
+                        detail.appearsIn,
+                        AppLocalizations.of(context),
+                      ),
+
+                      const Gap(24),
+                      _HelpCompleteSection(detail: detail, wordId: wordId),
+
+                      if (notes.source case final source?) ...[
+                        const Gap(20),
+                        Text(
+                          AppLocalizations.of(context).dictSourceLine(source),
+                          style: theme.typography.body.sm.copyWith(
+                            color: theme.colors.mutedForeground,
+                          ),
+                        ),
+                      ],
                       if (combinedAttributionLabel(
                                 detail,
                                 AppLocalizations.of(context),
@@ -1023,7 +1103,7 @@ class _DetailBody extends HookConsumerWidget {
                                 AppLocalizations.of(context),
                               ) !=
                               null) ...[
-                        const Gap(20),
+                        Gap(notes.source == null ? 20 : 4),
                         if (combinedAttributionLabel(
                               detail,
                               AppLocalizations.of(context),
@@ -1072,49 +1152,6 @@ class _DetailBody extends HookConsumerWidget {
                           ],
                         ],
                       ],
-
-                      if (detail.variants.isNotEmpty) ...[
-                        const Gap(24),
-                        _SectionLabel(
-                          allSpelling
-                              ? AppLocalizations.of(context).dictVariantsTitle
-                              : AppLocalizations.of(
-                                  context,
-                                ).dictVariantsAndDerived,
-                        ),
-                        const Gap(8),
-                        if (compactSpelling)
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              for (final variant in detail.variants)
-                                FBadge(
-                                  variant: FBadgeVariant.secondary,
-                                  child: Text(variant.form),
-                                ),
-                            ],
-                          )
-                        else
-                          ...detail.variants.map(
-                            (v) => _VariantRow(variant: v),
-                          ),
-                      ],
-
-                      ..._relatedSections(
-                        detail.relatedWords,
-                        AppLocalizations.of(context),
-                      ),
-
-                      ..._meaningGroupSections(
-                        detail.meaningGroups,
-                        AppLocalizations.of(context),
-                      ),
-
-                      ..._appearsInSections(
-                        detail.appearsIn,
-                        AppLocalizations.of(context),
-                      ),
 
                       ContentRelatedSection(
                         items: detail.related,
@@ -1229,26 +1266,81 @@ class _DetailBody extends HookConsumerWidget {
   }
 }
 
-/// Thumbnail 72px di kanan lemma. Tap buka gallery; badge jumlah bila >1 foto.
-/// Placeholder default di kanan header lemma saat kata belum punya foto.
-/// Memberi petunjuk visual langsung agar user bisa tap untuk menambahkan foto.
-class _EmptyLemmaImageSlot extends StatelessWidget {
-  const _EmptyLemmaImageSlot({required this.onPress});
+/// Semua ajakan melengkapi kata, dikumpulkan setelah makna supaya arti kata
+/// tidak terdesak. Hanya bagian yang masih kosong + rekam + usul makna.
+class _HelpCompleteSection extends ConsumerWidget {
+  const _HelpCompleteSection({required this.detail, required this.wordId});
 
-  final VoidCallback onPress;
+  final WordDetail detail;
+  final String wordId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return EmptyImageCtaSlot(
-      width: 72,
-      height: 72,
-      label: l10n.suggestCategoryAddPhoto,
-      onPress: onPress,
+    final canSuggest = !_lemmaUsesLocalCorpus(ref);
+    final hasWritten = pronunciationsDisplayLine(
+      detail.pronunciations.map((p) => p.value),
+    ).isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionLabel(l10n.dictHelpCompleteSection),
+        const Gap(8),
+        if (canSuggest) ...[
+          ContributionCtaTile(
+            icon: FLucideIcons.plus,
+            label: l10n.dictAddMeaningCta,
+            onTap: () => _openSuggestEdit(
+              context,
+              ref,
+              wordId,
+              category: SuggestCategory.addMeaning.code,
+            ),
+          ),
+          const Gap(6),
+          if (detail.images.isEmpty) ...[
+            ContributionCtaTile(
+              icon: FLucideIcons.imagePlus,
+              label: l10n.suggestCategoryAddPhoto,
+              onTap: () => _openSuggestEdit(
+                context,
+                ref,
+                wordId,
+                category: SuggestCategory.addPhoto.code,
+                autoPickPhoto: true,
+              ),
+            ),
+            const Gap(6),
+          ],
+        ],
+        if (!hasWritten) ...[
+          ContributionCtaTile(
+            icon: FLucideIcons.type,
+            label: l10n.dictAddPronunciation,
+            onTap: () => openAddWrittenPronunciation(
+              context,
+              ref,
+              wordId: wordId,
+              lemma: detail.lemma,
+            ),
+          ),
+          const Gap(6),
+        ],
+        PronunciationSection(
+          wordId: wordId,
+          languageId: detail.languageId,
+          audios: detail.audios,
+          spokenText: detail.lemma,
+          compact: true,
+          showAudios: false,
+        ),
+      ],
     );
   }
 }
 
+/// Thumbnail 72px di kanan lemma. Tap buka gallery; badge jumlah bila >1 foto.
 class _LemmaImageThumb extends StatelessWidget {
   const _LemmaImageThumb({
     required this.image,
@@ -1838,12 +1930,9 @@ class _MeaningBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
-    final definition = meaning.definition?.trim();
-    final classLabel =
-        meaning.wordClassBracket ??
-        (meaning.wordClassName != null && meaning.wordClassName!.isNotEmpty
-            ? meaning.wordClassName
-            : null);
+    final definition = meaning.definitionText;
+    final translations = meaning.translationTexts;
+    final classLabel = wordClassLabel(meaning, l10n);
     final username = contributor?.username;
     final showByLine =
         showPerMeaningBy && isLinkablePublicUsername(username);
@@ -1889,21 +1978,23 @@ class _MeaningBlock extends ConsumerWidget {
                     : const SizedBox.shrink(),
               ),
               const Gap(8),
-              _MeaningTrustBadge(
-                meaning: meaning,
-                offerReview: !meaning.isVerified &&
-                    canReviewQueue(
-                      ref.watch(authStatusProvider).value?.role,
-                    ),
-                onReview: () => _openWordReview(context, ref, wordId),
-                onApprove: () => _approveInPlace(
-                  context,
-                  ref,
-                  wordId,
-                  meaningId: meaning.id,
+              // Makna kosong tidak punya isi yang bisa disebut terverifikasi.
+              if (!(meaning.isBlank && meaning.isVerified))
+                _MeaningTrustBadge(
+                  meaning: meaning,
+                  offerReview: !meaning.isVerified &&
+                      canReviewQueue(
+                        ref.watch(authStatusProvider).value?.role,
+                      ),
+                  onReview: () => _openWordReview(context, ref, wordId),
+                  onApprove: () => _approveInPlace(
+                    context,
+                    ref,
+                    wordId,
+                    meaningId: meaning.id,
+                  ),
+                  onReject: () => _rejectInPlace(context, ref, wordId),
                 ),
-                onReject: () => _rejectInPlace(context, ref, wordId),
-              ),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
@@ -1926,28 +2017,46 @@ class _MeaningBlock extends ConsumerWidget {
               ),
             ],
           ),
-          if (definition != null && definition.isNotEmpty) ...[
+          // Padanan dulu: itu yang dicari pembaca. Padanan berupa penjelasan
+          // panjang tidak dibesarkan supaya tetap nyaman dibaca.
+          for (final text in translations) ...[
+            const Gap(4),
+            Text(
+              text,
+              style:
+                  (text.length > 60
+                          ? theme.typography.body.md
+                          : theme.typography.body.lg)
+                      .copyWith(fontWeight: FontWeight.w600, height: 1.4),
+            ),
+          ],
+          if (definition != null) ...[
             const Gap(4),
             Text(
               definition,
               style: theme.typography.body.md.copyWith(height: 1.5),
             ),
           ],
-          if (meaning.translations.isNotEmpty) ...[
-            const Gap(6),
-            ...meaning.translations.map(
-              (t) => Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  '→ ${t.text}',
-                  style: theme.typography.body.md.copyWith(
-                    fontWeight: FontWeight.w600,
-                    height: 1.4,
+          if (meaning.isBlank)
+            if (allowSuggest)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FButton(
+                  variant: FButtonVariant.outline,
+                  mainAxisSize: MainAxisSize.min,
+                  prefix: const Icon(FLucideIcons.penLine, size: 16),
+                  onPress: () => _openSuggestEdit(
+                    context,
+                    ref,
+                    wordId,
+                    meaningId: meaning.id,
+                    category: SuggestCategory.changeMeaning.code,
                   ),
+                  child: Flexible(child: Text(l10n.dictMeaningEmptyCta)),
                 ),
-              ),
-            ),
-          ],
+              )
+            else
+              Text(l10n.dictMeaningEmpty, style: labelStyle),
           if (meaning.examples.isNotEmpty) ...[
             const Gap(8),
             ...meaning.examples.map((e) {
@@ -2020,7 +2129,7 @@ class _MeaningBlock extends ConsumerWidget {
               ),
             ),
           ],
-          if (allowSuggest) ...[
+          if (allowSuggest && !meaning.isBlank) ...[
             const Gap(8),
             MeaningVoteRow(
               meaningId: meaning.id,
@@ -2326,16 +2435,17 @@ class _MeaningSkeletonBlock extends StatelessWidget {
                     fontSize: 12,
                   ),
                 ),
+                const Gap(4),
                 Text(
-                  AppLocalizations.of(context).dictSkeletonDefinition,
-                  style: theme.typography.body.sm.copyWith(height: 1.35),
+                  'terjemahan contoh',
+                  style: theme.typography.body.lg.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const Gap(4),
                 Text(
-                  '→ terjemahan contoh',
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  AppLocalizations.of(context).dictSkeletonDefinition,
+                  style: theme.typography.body.md.copyWith(height: 1.5),
                 ),
               ],
             ),
