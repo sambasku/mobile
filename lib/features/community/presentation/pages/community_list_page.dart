@@ -452,7 +452,9 @@ class _FeaturedDummyCircle extends StatelessWidget {
                 border: Border.all(color: border, width: 1.5),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(1.5),
+                padding: const EdgeInsets.all(
+                  JinyeCircleRingMetrics.defaultInnerPad,
+                ),
                 child: SizedBox(
                   width: _kFeaturedAvatarSize,
                   height: _kFeaturedAvatarSize,
