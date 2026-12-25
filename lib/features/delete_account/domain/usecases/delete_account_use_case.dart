@@ -11,10 +11,12 @@ class DeleteAccountUseCase {
   Future<Either<DeleteAccountFailure, String>> call({
     String? password,
     required String confirmation,
+    String? appleAuthorizationCode,
   }) {
     return _repository.deleteAccount(
       password: password,
       confirmation: confirmation,
+      appleAuthorizationCode: appleAuthorizationCode,
     );
   }
 }

@@ -8,5 +8,6 @@ abstract interface class DeleteAccountRepository {
   Future<Either<DeleteAccountFailure, String>> deleteAccount({
     String? password,
     required String confirmation,
+    String? appleAuthorizationCode,
   });
 }
