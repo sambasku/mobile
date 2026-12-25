@@ -13612,7 +13612,7 @@ abstract class AppLocalizations {
   /// No description provided for @usahaFormKind.
   ///
   /// In id, this message translates to:
-  /// **'Jenis usaha'**
+  /// **'Yang dijual'**
   String get usahaFormKind;
 
   /// No description provided for @usahaFormPickDistrict.
@@ -13648,13 +13648,13 @@ abstract class AppLocalizations {
   /// No description provided for @usahaFormNameTooShort.
   ///
   /// In id, this message translates to:
-  /// **'Nama usaha minimal 3 huruf ya.'**
+  /// **'Isi nama usaha dulu ya, minimal 3 huruf.'**
   String get usahaFormNameTooShort;
 
   /// No description provided for @usahaFormDistrictMissing.
   ///
   /// In id, this message translates to:
-  /// **'Pilih kecamatan lokasi usaha dulu.'**
+  /// **'Pilih kecamatan dulu ya.'**
   String get usahaFormDistrictMissing;
 
   /// No description provided for @usahaFormWaitUpload.
@@ -13669,48 +13669,6 @@ abstract class AppLocalizations {
   /// **'Hapus foto yang gagal diunggah dulu'**
   String get usahaFormRemoveFailedPhoto;
 
-  /// No description provided for @usahaProposalSent.
-  ///
-  /// In id, this message translates to:
-  /// **'Usulan terkirim'**
-  String get usahaProposalSent;
-
-  /// No description provided for @usahaProposalSentBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Admin akan meninjau dulu. Statusnya bisa kamu pantau di Usulan saya.'**
-  String get usahaProposalSentBody;
-
-  /// No description provided for @usahaSeeProposals.
-  ///
-  /// In id, this message translates to:
-  /// **'Lihat usulan saya'**
-  String get usahaSeeProposals;
-
-  /// No description provided for @usahaBackToList.
-  ///
-  /// In id, this message translates to:
-  /// **'Kembali ke daftar usaha'**
-  String get usahaBackToList;
-
-  /// No description provided for @usahaProposalFailed.
-  ///
-  /// In id, this message translates to:
-  /// **'Usulan gagal'**
-  String get usahaProposalFailed;
-
-  /// No description provided for @usahaSubmitProposal.
-  ///
-  /// In id, this message translates to:
-  /// **'Kirim usulan'**
-  String get usahaSubmitProposal;
-
-  /// No description provided for @usahaFormIntro.
-  ///
-  /// In id, this message translates to:
-  /// **'Isi yang kamu tahu saja. Nama dan kecamatan wajib, sisanya boleh menyusul - admin bisa melengkapi.'**
-  String get usahaFormIntro;
-
   /// No description provided for @usahaFormName.
   ///
   /// In id, this message translates to:
@@ -13720,13 +13678,13 @@ abstract class AppLocalizations {
   /// No description provided for @usahaFormNameHint.
   ///
   /// In id, this message translates to:
-  /// **'Nama usaha atau jasa'**
+  /// **'Misal Warung Makan Bu Siti'**
   String get usahaFormNameHint;
 
   /// No description provided for @usahaFormDescription.
   ///
   /// In id, this message translates to:
-  /// **'Deskripsi (opsional)'**
+  /// **'Deskripsi'**
   String get usahaFormDescription;
 
   /// No description provided for @usahaFormDescriptionHint.
@@ -13741,16 +13699,10 @@ abstract class AppLocalizations {
   /// **'Kategori'**
   String get usahaFormCategory;
 
-  /// No description provided for @usahaFormNotSelected.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum dipilih'**
-  String get usahaFormNotSelected;
-
   /// No description provided for @usahaFormKindLabel.
   ///
   /// In id, this message translates to:
-  /// **'Jenis'**
+  /// **'Yang dijual'**
   String get usahaFormKindLabel;
 
   /// No description provided for @usahaFormDistrict.
@@ -13759,22 +13711,10 @@ abstract class AppLocalizations {
   /// **'Kecamatan'**
   String get usahaFormDistrict;
 
-  /// No description provided for @usahaFormRequired.
-  ///
-  /// In id, this message translates to:
-  /// **'Wajib dipilih'**
-  String get usahaFormRequired;
-
-  /// No description provided for @usahaFormVillage.
-  ///
-  /// In id, this message translates to:
-  /// **'Desa (opsional)'**
-  String get usahaFormVillage;
-
   /// No description provided for @usahaFormAddress.
   ///
   /// In id, this message translates to:
-  /// **'Alamat atau petunjuk lokasi (opsional)'**
+  /// **'Alamat'**
   String get usahaFormAddress;
 
   /// No description provided for @usahaFormAddressHint.
@@ -13786,25 +13726,19 @@ abstract class AppLocalizations {
   /// No description provided for @usahaFormMapPin.
   ///
   /// In id, this message translates to:
-  /// **'Tandai di peta (opsional)'**
+  /// **'Titik di peta'**
   String get usahaFormMapPin;
 
   /// No description provided for @usahaFormMapPinHint.
   ///
   /// In id, this message translates to:
-  /// **'Bantu pengunjung menemukan lokasi'**
+  /// **'Tandai supaya mudah ditemukan'**
   String get usahaFormMapPinHint;
-
-  /// No description provided for @usahaFormContactSection.
-  ///
-  /// In id, this message translates to:
-  /// **'Kontak (opsional)'**
-  String get usahaFormContactSection;
 
   /// No description provided for @usahaFormPhone.
   ///
   /// In id, this message translates to:
-  /// **'No. HP'**
+  /// **'Nomor HP'**
   String get usahaFormPhone;
 
   /// No description provided for @usahaFormWebsite.
@@ -13822,19 +13756,19 @@ abstract class AppLocalizations {
   /// Hint field website di form usulan usaha
   ///
   /// In id, this message translates to:
-  /// **'kompas.com atau https://...'**
+  /// **'Misal warungbusiti.com'**
   String get usahaFormWebsiteHint;
 
   /// Hint field media sosial di form usulan usaha
   ///
   /// In id, this message translates to:
-  /// **'instagram.com/... atau https://...'**
+  /// **'Misal instagram.com/warungbusiti'**
   String get usahaFormSocialHint;
 
   /// Error validasi website atau social_url di form usulan usaha
   ///
   /// In id, this message translates to:
-  /// **'Alamat website/sosial tidak valid. Coba domain seperti kompas.com'**
+  /// **'Tautannya belum benar. Contoh: instagram.com/namamu'**
   String get usahaFormUrlInvalid;
 
   /// No description provided for @usahaFormClaim.
@@ -13846,7 +13780,7 @@ abstract class AppLocalizations {
   /// No description provided for @usahaFormClaimBody.
   ///
   /// In id, this message translates to:
-  /// **'Setelah usaha terbit, kamu bisa klaim pengelolaan lewat detail usaha dengan bukti gambar.'**
+  /// **'Kamu bisa mengelola datanya setelah usaha ini tayang.'**
   String get usahaFormClaimBody;
 
   /// No description provided for @usahaLoginFirstTitle.
@@ -14128,44 +14062,8 @@ abstract class AppLocalizations {
   /// Tile aksi di detail usaha untuk koreksi data
   ///
   /// In id, this message translates to:
-  /// **'Usulkan perubahan'**
+  /// **'Usulkan perbaikan'**
   String get usahaActionSuggestEdit;
-
-  /// Judul form usulan perubahan usaha (mode edit)
-  ///
-  /// In id, this message translates to:
-  /// **'Usulkan perubahan'**
-  String get usahaSuggestEditTitle;
-
-  /// Intro form usulan perubahan usaha
-  ///
-  /// In id, this message translates to:
-  /// **'Ubah yang perlu saja. Data di bawah sudah terisi dari usaha yang tayang. Admin meninjau sebelum diterapkan.'**
-  String get usahaSuggestEditIntro;
-
-  /// No description provided for @usahaSuggestEditSubmit.
-  ///
-  /// In id, this message translates to:
-  /// **'Kirim usulan'**
-  String get usahaSuggestEditSubmit;
-
-  /// No description provided for @usahaSuggestEditSubmitting.
-  ///
-  /// In id, this message translates to:
-  /// **'Mengirim...'**
-  String get usahaSuggestEditSubmitting;
-
-  /// No description provided for @usahaSuggestEditSent.
-  ///
-  /// In id, this message translates to:
-  /// **'Usulan perubahan terkirim'**
-  String get usahaSuggestEditSent;
-
-  /// No description provided for @usahaSuggestEditSentBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Admin akan meninjau dulu. Statusnya bisa kamu pantau di Usulan saya.'**
-  String get usahaSuggestEditSentBody;
 
   /// No description provided for @usahaSuggestEditFailed.
   ///
@@ -14656,7 +14554,7 @@ abstract class AppLocalizations {
   /// Label aksesibilitas gambar hero daftar wisata
   ///
   /// In id, this message translates to:
-  /// **'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai'**
+  /// **'Ilustrasi keluarga menjelajah Istana Alwatzikoebillah di tepi sungai'**
   String get placeHeroSemantics;
 
   /// No description provided for @exploreCategoryKuliner.
@@ -14752,7 +14650,7 @@ abstract class AppLocalizations {
   /// No description provided for @layananPropose.
   ///
   /// In id, this message translates to:
-  /// **'Usulkan'**
+  /// **'Usulkan layanan'**
   String get layananPropose;
 
   /// No description provided for @layananProposeEdit.
@@ -14800,13 +14698,13 @@ abstract class AppLocalizations {
   /// No description provided for @layananPhoneNoteHint.
   ///
   /// In id, this message translates to:
-  /// **'Misal shift malam atau pos A'**
+  /// **'Misal shift malam'**
   String get layananPhoneNoteHint;
 
   /// CTA menambah baris nomor telepon kedua dst.
   ///
   /// In id, this message translates to:
-  /// **'Tambah nomor lainnya'**
+  /// **'Tambah nomor lain'**
   String get layananAddPhone;
 
   /// No description provided for @layananRemovePhone.
@@ -14836,7 +14734,7 @@ abstract class AppLocalizations {
   /// Label field logo organisasi (kamera/galeri)
   ///
   /// In id, this message translates to:
-  /// **'Logo (opsional)'**
+  /// **'Logo'**
   String get layananLogo;
 
   /// Placeholder tile kategori sebelum user memilih
@@ -14844,18 +14742,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pilih kategori'**
   String get layananPickCategory;
-
-  /// Toast saat submit sementara logo masih diunggah
-  ///
-  /// In id, this message translates to:
-  /// **'Tunggu upload logo selesai'**
-  String get layananWaitUpload;
-
-  /// Toast saat ada slot logo gagal upload
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus logo yang gagal diunggah dulu'**
-  String get layananRemoveFailedLogo;
 
   /// Error upload logo layanan ke CDN
   ///
@@ -14872,13 +14758,13 @@ abstract class AppLocalizations {
   /// No description provided for @layananAddress.
   ///
   /// In id, this message translates to:
-  /// **'Alamat (opsional)'**
+  /// **'Alamat'**
   String get layananAddress;
 
   /// No description provided for @layananNote.
   ///
   /// In id, this message translates to:
-  /// **'Catatan (opsional)'**
+  /// **'Catatan'**
   String get layananNote;
 
   /// No description provided for @layananWhatsapp.
@@ -14896,7 +14782,7 @@ abstract class AppLocalizations {
   /// No description provided for @layananName.
   ///
   /// In id, this message translates to:
-  /// **'Nama instansi'**
+  /// **'Nama layanan'**
   String get layananName;
 
   /// No description provided for @layananCategory.
@@ -14910,24 +14796,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kategori belum bisa dimuat. Coba buka lagi nanti.'**
   String get layananCategoriesFailed;
-
-  /// No description provided for @layananFormInvalid.
-  ///
-  /// In id, this message translates to:
-  /// **'Kategori, nama, minimal satu nomor, dan kecamatan wajib diisi'**
-  String get layananFormInvalid;
-
-  /// No description provided for @layananSending.
-  ///
-  /// In id, this message translates to:
-  /// **'Mengirim...'**
-  String get layananSending;
-
-  /// No description provided for @layananSubmit.
-  ///
-  /// In id, this message translates to:
-  /// **'Kirim usulan'**
-  String get layananSubmit;
 
   /// No description provided for @layananMyProposals.
   ///
@@ -15076,7 +14944,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaAccess.
   ///
   /// In id, this message translates to:
-  /// **'Akses karya'**
+  /// **'Tautan karya'**
   String get karyaAccess;
 
   /// No description provided for @karyaAccessEmpty.
@@ -15142,19 +15010,19 @@ abstract class AppLocalizations {
   /// CTA / judul form usul karya musik (cepat)
   ///
   /// In id, this message translates to:
-  /// **'Usul lagu'**
+  /// **'Usulkan lagu'**
   String get karyaContributeMusic;
 
   /// CTA / judul form usul karya film (cepat)
   ///
   /// In id, this message translates to:
-  /// **'Usul film'**
+  /// **'Usulkan film'**
   String get karyaContributeFilm;
 
   /// CTA / judul form usul karya buku (cepat)
   ///
   /// In id, this message translates to:
-  /// **'Usul buku'**
+  /// **'Usulkan buku'**
   String get karyaContributeBook;
 
   /// Judul sheet pilih jenis usulan karya
@@ -15168,18 +15036,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.'**
   String get karyaContributePickSubtitle;
-
-  /// Petunjuk form usul karya cepat
-  ///
-  /// In id, this message translates to:
-  /// **'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.'**
-  String get karyaFormQuickHint;
-
-  /// Intro form usulan perbaikan karya
-  ///
-  /// In id, this message translates to:
-  /// **'Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.'**
-  String get karyaFormEditHint;
 
   /// CTA unggah cover lagu saat belum ada file (legacy key)
   ///
@@ -15220,7 +15076,7 @@ abstract class AppLocalizations {
   /// Hint body halaman cover-only
   ///
   /// In id, this message translates to:
-  /// **'Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.'**
+  /// **'Pilih gambar, lalu kirim. Tim kami cek dulu sebelum tayang.'**
   String get karyaCoverPageHint;
 
   /// Error sheet bila submit cover-only tanpa gambar siap
@@ -15232,13 +15088,13 @@ abstract class AppLocalizations {
   /// Hint section tautan akses di form edit
   ///
   /// In id, this message translates to:
-  /// **'Link tempat orang dengar, tonton, atau beli karya ini (https).'**
+  /// **'Tempat orang bisa mendengar, menonton, atau membelinya.'**
   String get karyaFormAccessSectionHint;
 
   /// Hint section kaitan Sambas di form edit
   ///
   /// In id, this message translates to:
-  /// **'Opsional - hubungan karya dengan bahasa, tempat, atau budaya Sambas.'**
+  /// **'Apa hubungannya dengan bahasa, tempat, atau budaya Sambas?'**
   String get karyaFormSambasSectionHint;
 
   /// Judul section kaitan Sambas di form edit
@@ -15274,7 +15130,7 @@ abstract class AppLocalizations {
   /// Label field rumah produksi / channel form cepat film
   ///
   /// In id, this message translates to:
-  /// **'Rumah produksi / channel'**
+  /// **'Nama pembuat atau channel'**
   String get karyaFormCreditNameFilm;
 
   /// Label field penulis form cepat buku
@@ -15298,7 +15154,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormCreditNameRequired.
   ///
   /// In id, this message translates to:
-  /// **'Nama kreator minimal 2 karakter'**
+  /// **'Pilih nama kreatornya dulu ya.'**
   String get karyaFormCreditNameRequired;
 
   /// Subtitle tile saran kreator di form usul
@@ -15364,7 +15220,7 @@ abstract class AppLocalizations {
   /// Placeholder tile album bila belum dipilih
   ///
   /// In id, this message translates to:
-  /// **'Pilih album (opsional)'**
+  /// **'Pilih album'**
   String get karyaFormAlbumPick;
 
   /// Judul bottom sheet pilih album musik
@@ -15438,12 +15294,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mengirim...'**
   String get karyaContributeBusy;
-
-  /// No description provided for @karyaProposeSuccess.
-  ///
-  /// In id, this message translates to:
-  /// **'Usulan karya kamu sudah dikirim'**
-  String get karyaProposeSuccess;
 
   /// No description provided for @karyaProposeEdit.
   ///
@@ -15904,7 +15754,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormTitleRequired.
   ///
   /// In id, this message translates to:
-  /// **'Judul karya minimal 2 karakter'**
+  /// **'Isi judulnya dulu ya, minimal 2 huruf.'**
   String get karyaFormTitleRequired;
 
   /// No description provided for @karyaFormYearInvalid.
@@ -15922,13 +15772,13 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormCreditRequired.
   ///
   /// In id, this message translates to:
-  /// **'Minimal satu kredit (nama + peran) wajib diisi'**
+  /// **'Isi minimal satu nama dan perannya ya.'**
   String get karyaFormCreditRequired;
 
   /// No description provided for @karyaFormCreditVocalRequired.
   ///
   /// In id, this message translates to:
-  /// **'Untuk musik, minimal satu kredit dengan peran Penyanyi'**
+  /// **'Untuk lagu, pilih minimal satu penyanyi ya.'**
   String get karyaFormCreditVocalRequired;
 
   /// No description provided for @karyaFormCreditFilmRequired.
@@ -15940,19 +15790,19 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormCreditHintMusic.
   ///
   /// In id, this message translates to:
-  /// **'Pilih penyanyi utama. Kamu bisa tambah musisi lain.'**
+  /// **'Pilih penyanyinya. Musisi lain boleh ditambah.'**
   String get karyaFormCreditHintMusic;
 
   /// No description provided for @karyaFormCreditHintFilm.
   ///
   /// In id, this message translates to:
-  /// **'Tambah sutradara, pemain, atau tim produksi yang relevan.'**
+  /// **'Misal sutradara atau pemain.'**
   String get karyaFormCreditHintFilm;
 
   /// Hint kredit di form edit buku
   ///
   /// In id, this message translates to:
-  /// **'Tambah penulis, penerjemah, atau penerbit yang relevan.'**
+  /// **'Misal penulis atau penerbit.'**
   String get karyaFormCreditHintBook;
 
   /// Label role kredit buku: author
@@ -16138,13 +15988,13 @@ abstract class AppLocalizations {
   /// Semantics / aksi hapus satu baris kredit di form edit karya
   ///
   /// In id, this message translates to:
-  /// **'Hapus kredit'**
+  /// **'Hapus nama'**
   String get karyaFormRemoveCredit;
 
   /// Semantics / aksi hapus satu baris tautan akses di form edit karya
   ///
   /// In id, this message translates to:
-  /// **'Hapus tautan akses'**
+  /// **'Hapus tautan'**
   String get karyaFormRemoveAccess;
 
   /// No description provided for @karyaFormAddSambas.
@@ -16174,7 +16024,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormAddCredit.
   ///
   /// In id, this message translates to:
-  /// **'Tambah kredit'**
+  /// **'Tambah nama'**
   String get karyaFormAddCredit;
 
   /// No description provided for @karyaFormAccessKind.
@@ -16186,7 +16036,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormAccessLabel.
   ///
   /// In id, this message translates to:
-  /// **'Label tombol'**
+  /// **'Tulisan di tombol'**
   String get karyaFormAccessLabel;
 
   /// No description provided for @karyaFormAccessLabelHint.
@@ -16198,7 +16048,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaFormAccessUrl.
   ///
   /// In id, this message translates to:
-  /// **'URL'**
+  /// **'Tautan'**
   String get karyaFormAccessUrl;
 
   /// No description provided for @karyaFormAccessUrlHint.
@@ -16222,109 +16072,97 @@ abstract class AppLocalizations {
   /// Hint upload cover lagu
   ///
   /// In id, this message translates to:
-  /// **'Opsional - kotak 1:1, tampil di daftar dan detail lagu'**
+  /// **'Cover (opsional)'**
   String get karyaFormCoverHintMusic;
 
   /// Hint upload poster film
   ///
   /// In id, this message translates to:
-  /// **'Opsional - poster 2:3, tampil di daftar dan detail film'**
+  /// **'Poster (opsional)'**
   String get karyaFormCoverHintFilm;
 
   /// Hint upload cover buku
   ///
   /// In id, this message translates to:
-  /// **'Opsional - cover 2:3, tampil di daftar dan detail buku'**
+  /// **'Sampul (opsional)'**
   String get karyaFormCoverHintBook;
 
   /// Label field URL trailer di form usul film
   ///
   /// In id, this message translates to:
-  /// **'URL trailer'**
+  /// **'Tautan trailer'**
   String get karyaFormTrailerUrl;
 
   /// Hint field URL trailer film
   ///
   /// In id, this message translates to:
-  /// **'Opsional - tautan https trailer (YouTube, dll)'**
+  /// **'Misal dari YouTube'**
   String get karyaFormTrailerUrlHint;
 
   /// Label field tautan dengar di form usul lagu
   ///
   /// In id, this message translates to:
-  /// **'Tautan dengar'**
+  /// **'Tautan untuk mendengar (opsional)'**
   String get karyaFormListenUrl;
 
   /// Hint field tautan dengar form cepat musik
   ///
   /// In id, this message translates to:
-  /// **'Opsional - tautan https tempat mendengar (Spotify, YouTube, dll)'**
+  /// **'Misal dari Spotify atau YouTube'**
   String get karyaFormListenUrlHint;
 
   /// Label field tautan tonton di form usul film
   ///
   /// In id, this message translates to:
-  /// **'Tautan tonton'**
+  /// **'Tautan untuk menonton (opsional)'**
   String get karyaFormWatchUrl;
 
   /// Hint field tautan tonton form cepat film
   ///
   /// In id, this message translates to:
-  /// **'Opsional - tautan https tempat menonton, bukan trailer'**
+  /// **'Misal dari YouTube'**
   String get karyaFormWatchUrlHint;
 
   /// Label field tautan baca di form usul buku
   ///
   /// In id, this message translates to:
-  /// **'Tautan baca'**
+  /// **'Tautan untuk membaca (opsional)'**
   String get karyaFormReadUrl;
 
   /// Hint field tautan baca form cepat buku
   ///
   /// In id, this message translates to:
-  /// **'Opsional - tautan https tempat membaca (perpustakaan digital, dll)'**
+  /// **'Misal dari perpustakaan digital'**
   String get karyaFormReadUrlHint;
 
   /// Label field tautan beli di form usul buku
   ///
   /// In id, this message translates to:
-  /// **'Tautan beli'**
+  /// **'Tautan untuk membeli (opsional)'**
   String get karyaFormBuyUrl;
 
   /// Hint field tautan beli form cepat buku
   ///
   /// In id, this message translates to:
-  /// **'Opsional - tautan https toko atau marketplace'**
+  /// **'Misal dari toko online'**
   String get karyaFormBuyUrlHint;
 
   /// Picker Baca atau Beli untuk tautan primer buku
   ///
   /// In id, this message translates to:
-  /// **'Jenis tautan'**
+  /// **'Tautan untuk'**
   String get karyaFormBookAccessKind;
 
   /// Error saat URL dengar, tonton, atau trailer di form karya tidak valid
   ///
   /// In id, this message translates to:
-  /// **'Tautan tidak valid. Coba domain seperti youtube.com'**
+  /// **'Tautannya belum benar. Contoh: youtube.com/...'**
   String get karyaFormAccessUrlInvalid;
-
-  /// Toast saat cover masih diunggah
-  ///
-  /// In id, this message translates to:
-  /// **'Tunggu upload cover selesai'**
-  String get karyaFormWaitUpload;
-
-  /// Toast saat cover gagal upload masih ada di form
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus cover yang gagal diunggah dulu'**
-  String get karyaFormRemoveFailedPhoto;
 
   /// No description provided for @karyaFormAddAccess.
   ///
   /// In id, this message translates to:
-  /// **'Tambah tautan akses'**
+  /// **'Tambah tautan karya'**
   String get karyaFormAddAccess;
 
   /// No description provided for @karyaCreditRoleVocal.
@@ -17614,13 +17452,13 @@ abstract class AppLocalizations {
   /// Hint picker terkait di form usulan ensiklopedia
   ///
   /// In id, this message translates to:
-  /// **'Opsional - tautkan lemma, artikel, atau konten lain (maks 12)'**
+  /// **'Hubungkan dengan kata, artikel, atau konten lain. Maksimal 12.'**
   String get contentRelatedFormHint;
 
   /// Tombol tambah tautan terkait di form usulan
   ///
   /// In id, this message translates to:
-  /// **'Tambah tautan'**
+  /// **'Pilih konten terkait'**
   String get contentRelatedAdd;
 
   /// Judul sheet pilih jenis content_links
@@ -17704,14 +17542,8 @@ abstract class AppLocalizations {
   /// No description provided for @encyclopediaContributeTitle.
   ///
   /// In id, this message translates to:
-  /// **'Usulkan Artikel'**
+  /// **'Usulkan artikel'**
   String get encyclopediaContributeTitle;
-
-  /// No description provided for @encyclopediaContributeEditTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Usul Perbaikan Artikel'**
-  String get encyclopediaContributeEditTitle;
 
   /// Tile di detail artikel untuk membuka form usulan perbaikan (mode edit)
   ///
@@ -17734,26 +17566,14 @@ abstract class AppLocalizations {
   /// No description provided for @encyclopediaFieldTitle.
   ///
   /// In id, this message translates to:
-  /// **'Judul Artikel'**
+  /// **'Judul artikel'**
   String get encyclopediaFieldTitle;
 
   /// No description provided for @encyclopediaFieldTitlePlaceholder.
   ///
   /// In id, this message translates to:
-  /// **'Contoh: Sejarah Istana Alwatzikoebillah'**
+  /// **'Misal Sejarah Istana Alwatzikoebillah'**
   String get encyclopediaFieldTitlePlaceholder;
-
-  /// No description provided for @encyclopediaFieldCategory.
-  ///
-  /// In id, this message translates to:
-  /// **'Kategori'**
-  String get encyclopediaFieldCategory;
-
-  /// No description provided for @encyclopediaFieldCategoryPlaceholder.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih kategori'**
-  String get encyclopediaFieldCategoryPlaceholder;
 
   /// No description provided for @encyclopediaFieldExcerpt.
   ///
@@ -17770,25 +17590,25 @@ abstract class AppLocalizations {
   /// No description provided for @encyclopediaFieldTags.
   ///
   /// In id, this message translates to:
-  /// **'Tag (pisahkan koma)'**
+  /// **'Tag'**
   String get encyclopediaFieldTags;
 
   /// No description provided for @encyclopediaFieldTagsPlaceholder.
   ///
   /// In id, this message translates to:
-  /// **'sejarah, istana, budaya'**
+  /// **'Pisahkan dengan koma, misal sejarah, istana'**
   String get encyclopediaFieldTagsPlaceholder;
 
   /// Label field opsional link sumber usulan artikel
   ///
   /// In id, this message translates to:
-  /// **'Link sumber'**
+  /// **'Tautan sumber'**
   String get encyclopediaFieldSourceUrl;
 
   /// Hint field link sumber usulan artikel
   ///
   /// In id, this message translates to:
-  /// **'kompas.com atau https://... (opsional)'**
+  /// **'Misal kompas.com/...'**
   String get encyclopediaFieldSourceUrlHint;
 
   /// Tombol tempel clipboard di samping field link sumber usulan
@@ -17803,29 +17623,11 @@ abstract class AppLocalizations {
   /// **'Clipboard kosong'**
   String get encyclopediaSourceUrlClipboardEmpty;
 
-  /// Validasi link sumber usulan artikel harus https
-  ///
-  /// In id, this message translates to:
-  /// **'Link sumber tidak valid. Coba domain seperti kompas.com'**
-  String get encyclopediaFieldSourceUrlHttpsRequired;
-
   /// Badge status usulan ensiklopedia needs_revision
   ///
   /// In id, this message translates to:
   /// **'Perlu revisi'**
   String get encyclopediaStatusNeedsRevision;
-
-  /// Judul form saat mengedit usulan yang belum diverifikasi
-  ///
-  /// In id, this message translates to:
-  /// **'Ubah Usulan'**
-  String get encyclopediaContributeUpdateTitle;
-
-  /// CTA footer saat mengedit usulan pending
-  ///
-  /// In id, this message translates to:
-  /// **'Simpan Perubahan'**
-  String get encyclopediaUpdateButton;
 
   /// Toast/sheet gagal PATCH usulan ensiklopedia
   ///
@@ -17842,7 +17644,7 @@ abstract class AppLocalizations {
   /// No description provided for @encyclopediaFieldBody.
   ///
   /// In id, this message translates to:
-  /// **'Isi Artikel (Markdown)'**
+  /// **'Isi artikel'**
   String get encyclopediaFieldBody;
 
   /// No description provided for @encyclopediaFieldBodyPlaceholder.
@@ -17862,18 +17664,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jelaskan apa yang kamu ubah...'**
   String get encyclopediaFieldChangeNotePlaceholder;
-
-  /// No description provided for @encyclopediaFieldRequired.
-  ///
-  /// In id, this message translates to:
-  /// **'Semua kolom wajib diisi'**
-  String get encyclopediaFieldRequired;
-
-  /// No description provided for @encyclopediaSubmitButton.
-  ///
-  /// In id, this message translates to:
-  /// **'Kirim Usulan'**
-  String get encyclopediaSubmitButton;
 
   /// No description provided for @encyclopediaSubmitSuccessTitle.
   ///
@@ -17938,7 +17728,7 @@ abstract class AppLocalizations {
   /// Error submit suntingan ensiklopedia tanpa article_id ULID
   ///
   /// In id, this message translates to:
-  /// **'Data artikel belum termuat. Tutup lalu buka usulan perbaikan lagi.'**
+  /// **'Data artikel belum termuat. Tutup halaman ini, lalu buka lagi ya.'**
   String get encyclopediaEditArticleMissing;
 
   /// No description provided for @encyclopediaProposalKindNew.
@@ -18012,24 +17802,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Gambar sampul'**
   String get encyclopediaFieldCover;
-
-  /// Hint field sampul opsional di form usulan
-  ///
-  /// In id, this message translates to:
-  /// **'Opsional - tampil sebagai hero di detail artikel'**
-  String get encyclopediaFieldCoverHint;
-
-  /// Toast saat submit usulan sementara sampul masih diunggah
-  ///
-  /// In id, this message translates to:
-  /// **'Tunggu upload sampul selesai'**
-  String get encyclopediaCoverWaitUpload;
-
-  /// Toast saat submit usulan dengan sampul gagal upload
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus sampul yang gagal diunggah dulu'**
-  String get encyclopediaCoverRemoveFailed;
 
   /// Label chip fallback saat tautan markdown tanpa teks
   ///
@@ -18109,12 +17881,6 @@ abstract class AppLocalizations {
   /// **'Masuk dulu untuk melihat riwayat usulan artikel kamu.'**
   String get encyclopediaLoginMyContributionsBody;
 
-  /// Validasi kategori belum dipilih di form usulan
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih kategori artikel'**
-  String get encyclopediaCategoryEmpty;
-
   /// Label kartu field Isi yang membuka editor Markdown full-screen
   ///
   /// In id, this message translates to:
@@ -18124,13 +17890,13 @@ abstract class AppLocalizations {
   /// Hint kartu Isi saat masih kosong
   ///
   /// In id, this message translates to:
-  /// **'Ketuk untuk menulis dengan format Markdown dan sisip gambar'**
+  /// **'Ketuk untuk menulis. Bisa ditambah gambar.'**
   String get encyclopediaBodyTapHint;
 
   /// Hint kartu Isi bila sudah ada draft markdown
   ///
   /// In id, this message translates to:
-  /// **'Ketuk untuk lanjut menulis atau ubah isi'**
+  /// **'Ketuk untuk lanjut menulis'**
   String get encyclopediaBodyHasContentHint;
 
   /// Judul halaman editor Markdown full-screen
@@ -21628,7 +21394,7 @@ abstract class AppLocalizations {
   /// Semantics label CoverHero hub Eksplorasi (Jelajahi Sambas)
   ///
   /// In id, this message translates to:
-  /// **'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai'**
+  /// **'Ilustrasi keluarga menjelajah Istana Alwatzikoebillah di tepi sungai'**
   String get exploreMapHeroSemantics;
 
   /// No description provided for @exploreMapPosterTitle.
@@ -22258,7 +22024,7 @@ abstract class AppLocalizations {
   /// No description provided for @culinarySuggestEdit.
   ///
   /// In id, this message translates to:
-  /// **'Usul perbaikan data'**
+  /// **'Usulkan perbaikan'**
   String get culinarySuggestEdit;
 
   /// No description provided for @culinarySuggestEditPlaceBody.
@@ -22564,7 +22330,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeActionSuggestEdit.
   ///
   /// In id, this message translates to:
-  /// **'Usulkan perubahan'**
+  /// **'Usulkan perbaikan'**
   String get placeActionSuggestEdit;
 
   /// No description provided for @placeActionAddPhoto.
@@ -22912,7 +22678,7 @@ abstract class AppLocalizations {
   /// No description provided for @placePinPickerRemove.
   ///
   /// In id, this message translates to:
-  /// **'Hapus koordinat'**
+  /// **'Hapus titik'**
   String get placePinPickerRemove;
 
   /// No description provided for @placePinPickerUsePoint.
@@ -23062,13 +22828,13 @@ abstract class AppLocalizations {
   /// No description provided for @culinaryFormTitleCuisine.
   ///
   /// In id, this message translates to:
-  /// **'Usul kuliner'**
+  /// **'Usulkan kuliner'**
   String get culinaryFormTitleCuisine;
 
   /// No description provided for @culinaryFormTitlePlace.
   ///
   /// In id, this message translates to:
-  /// **'Usul usaha'**
+  /// **'Usulkan usaha'**
   String get culinaryFormTitlePlace;
 
   /// No description provided for @culinaryFormTitleLink.
@@ -23080,19 +22846,19 @@ abstract class AppLocalizations {
   /// No description provided for @culinaryFormPickBoth.
   ///
   /// In id, this message translates to:
-  /// **'Pilih kuliner dan tempatnya dulu ya.'**
+  /// **'Pilih kuliner dan usahanya dulu ya.'**
   String get culinaryFormPickBoth;
 
   /// No description provided for @culinaryFormNameTooShort.
   ///
   /// In id, this message translates to:
-  /// **'Nama minimal 3 huruf ya.'**
+  /// **'Isi namanya dulu ya, minimal 3 huruf.'**
   String get culinaryFormNameTooShort;
 
   /// Validasi nama usulan kuliner melebihi batas API
   ///
   /// In id, this message translates to:
-  /// **'Nama maksimal 120 huruf ya.'**
+  /// **'Namanya terlalu panjang. Maksimal 120 huruf ya.'**
   String get culinaryFormNameTooLong;
 
   /// Validasi satu item bahan usulan kuliner melebihi batas API
@@ -23104,14 +22870,8 @@ abstract class AppLocalizations {
   /// No description provided for @culinaryFormLinkIntro.
   ///
   /// In id, this message translates to:
-  /// **'Bantu hubungkan kuliner dengan tempat yang menjualnya. Wajib masuk dulu.'**
+  /// **'Pilih kuliner dan usaha yang menjualnya. Tim kami cek dulu sebelum tayang.'**
   String get culinaryFormLinkIntro;
-
-  /// No description provided for @culinaryFormIntro.
-  ///
-  /// In id, this message translates to:
-  /// **'Isi yang kamu tahu saja. Nama wajib, sisanya boleh menyusul - admin bisa melengkapi.'**
-  String get culinaryFormIntro;
 
   /// No description provided for @culinaryFormFieldCuisine.
   ///
@@ -23128,7 +22888,7 @@ abstract class AppLocalizations {
   /// No description provided for @culinaryFormFieldPlace.
   ///
   /// In id, this message translates to:
-  /// **'Usaha/penjual'**
+  /// **'Dijual di'**
   String get culinaryFormFieldPlace;
 
   /// No description provided for @culinaryFormSearchPlace.
@@ -23152,13 +22912,13 @@ abstract class AppLocalizations {
   /// No description provided for @culinaryFormNamePlaceHint.
   ///
   /// In id, this message translates to:
-  /// **'Nama usaha atau penjual'**
+  /// **'Misal Warung Makan Bu Siti'**
   String get culinaryFormNamePlaceHint;
 
   /// No description provided for @culinaryFormIngredientsOptional.
   ///
   /// In id, this message translates to:
-  /// **'Bahan (opsional)'**
+  /// **'Bahan'**
   String get culinaryFormIngredientsOptional;
 
   /// No description provided for @culinaryFormAddressOptional.
@@ -23170,32 +22930,26 @@ abstract class AppLocalizations {
   /// No description provided for @culinaryFormAddressHint.
   ///
   /// In id, this message translates to:
-  /// **'Jalan, nomor, patokan'**
+  /// **'Jalan, nomor, atau patokan'**
   String get culinaryFormAddressHint;
 
   /// No description provided for @culinaryFormLocationHintOptional.
   ///
   /// In id, this message translates to:
-  /// **'Patokan lokasi (opsional)'**
+  /// **'Patokan lokasi'**
   String get culinaryFormLocationHintOptional;
 
   /// No description provided for @culinaryFormLocationHintHint.
   ///
   /// In id, this message translates to:
-  /// **'Depan pasar, sebelah masjid'**
+  /// **'Misal depan pasar'**
   String get culinaryFormLocationHintHint;
 
   /// No description provided for @culinaryFormPhotoAttribution.
   ///
   /// In id, this message translates to:
-  /// **'Foto akan diatribusikan ke namamu dengan lisensi {license}.'**
+  /// **'Namamu dicantumkan di foto ini. Orang lain boleh memakainya dengan lisensi {license}.'**
   String culinaryFormPhotoAttribution(String license);
-
-  /// No description provided for @culinaryFormSentBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Admin akan meninjau dulu. Terima kasih sudah bantu lengkapi data kuliner Sambas.'**
-  String get culinaryFormSentBody;
 
   /// No description provided for @placeFormTitleCreate.
   ///
@@ -23212,25 +22966,25 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormNameRequired.
   ///
   /// In id, this message translates to:
-  /// **'Nama wajib diisi.'**
+  /// **'Isi nama wisata dulu ya.'**
   String get placeFormNameRequired;
 
   /// Error saat submit suntingan wisata tanpa place_id (katalog/detail belum siap)
   ///
   /// In id, this message translates to:
-  /// **'Data tempat belum termuat. Tutup lalu buka usulan perubahan lagi.'**
+  /// **'Data wisata belum termuat. Tutup halaman ini, lalu buka lagi ya.'**
   String get placeFormEditPlaceMissing;
 
   /// No description provided for @placeFormNameInvalid.
   ///
   /// In id, this message translates to:
-  /// **'Nama perlu mengandung huruf atau angka.'**
+  /// **'Nama harus berisi huruf atau angka.'**
   String get placeFormNameInvalid;
 
   /// No description provided for @placeFormPointOutside.
   ///
   /// In id, this message translates to:
-  /// **'Titik harus di dalam Kabupaten Sambas.'**
+  /// **'Titiknya di luar Kabupaten Sambas. Pilih titik lain ya.'**
   String get placeFormPointOutside;
 
   /// No description provided for @placeFormPhotoToast.
@@ -23242,32 +22996,272 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormPhotoBody.
   ///
   /// In id, this message translates to:
-  /// **'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.'**
+  /// **'Foto langsung tampil, dan namamu dicantumkan di fotonya.'**
   String get placeFormPhotoBody;
 
-  /// Judul info di form usul wisata (kredit kontributor)
+  /// No description provided for @contributeFormIntro.
   ///
   /// In id, this message translates to:
-  /// **'Terima kasih sudah ikut berkontribusi!'**
-  String get placeFormProposalThanks;
+  /// **'Cukup isi {fields}. Yang lain boleh dikosongkan. Tim kami cek dulu sebelum tayang.'**
+  String contributeFormIntro(String fields);
 
-  /// Isi info kredit kontributor di form usul wisata
+  /// No description provided for @contributeFormNeedName.
   ///
   /// In id, this message translates to:
-  /// **'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.'**
-  String get placeFormProposalBody;
+  /// **'nama'**
+  String get contributeFormNeedName;
 
-  /// No description provided for @placeFormStepOf.
+  /// No description provided for @contributeFormNeedNameDistrict.
   ///
   /// In id, this message translates to:
-  /// **'Langkah {step} dari {total}: {label}'**
-  String placeFormStepOf(int step, int total, String label);
+  /// **'nama dan kecamatan'**
+  String get contributeFormNeedNameDistrict;
 
-  /// No description provided for @placeFormNext.
+  /// No description provided for @contributeFormNeedEvent.
   ///
   /// In id, this message translates to:
-  /// **'Lanjut'**
-  String get placeFormNext;
+  /// **'nama, kategori, dan tanggal mulai'**
+  String get contributeFormNeedEvent;
+
+  /// No description provided for @contributeFormNeedLayanan.
+  ///
+  /// In id, this message translates to:
+  /// **'nama, kategori, kecamatan, dan nomor telepon'**
+  String get contributeFormNeedLayanan;
+
+  /// No description provided for @contributeFormNeedCommunity.
+  ///
+  /// In id, this message translates to:
+  /// **'nama dan deskripsi singkat'**
+  String get contributeFormNeedCommunity;
+
+  /// No description provided for @contributeFormNeedSong.
+  ///
+  /// In id, this message translates to:
+  /// **'judul dan nama penyanyi'**
+  String get contributeFormNeedSong;
+
+  /// No description provided for @contributeFormNeedFilm.
+  ///
+  /// In id, this message translates to:
+  /// **'judul dan nama pembuatnya'**
+  String get contributeFormNeedFilm;
+
+  /// No description provided for @contributeFormNeedBook.
+  ///
+  /// In id, this message translates to:
+  /// **'judul dan nama penulis'**
+  String get contributeFormNeedBook;
+
+  /// No description provided for @contributeFormNeedArticle.
+  ///
+  /// In id, this message translates to:
+  /// **'judul, kategori, dan isinya'**
+  String get contributeFormNeedArticle;
+
+  /// No description provided for @contributeFormEditTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulkan perbaikan'**
+  String get contributeFormEditTitle;
+
+  /// No description provided for @contributeFormEditIntro.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah yang perlu saja. Tim kami cek dulu sebelum perubahannya tayang.'**
+  String get contributeFormEditIntro;
+
+  /// No description provided for @contributeFormSubmit.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim usulan'**
+  String get contributeFormSubmit;
+
+  /// No description provided for @contributeFormSending.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengirim...'**
+  String get contributeFormSending;
+
+  /// No description provided for @contributeFormIncomplete.
+  ///
+  /// In id, this message translates to:
+  /// **'Lengkapi dulu ya'**
+  String get contributeFormIncomplete;
+
+  /// No description provided for @contributeFormNoChanges.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada yang diubah. Ubah minimal satu isian dulu ya.'**
+  String get contributeFormNoChanges;
+
+  /// No description provided for @contributeFormSent.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulan terkirim. Tim kami cek dulu ya.'**
+  String get contributeFormSent;
+
+  /// No description provided for @contributeFormFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Usulan belum terkirim'**
+  String get contributeFormFailed;
+
+  /// No description provided for @contributeFormFailedBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tunggu sebentar, lalu kirim lagi ya.'**
+  String get contributeFormFailedBody;
+
+  /// No description provided for @contributeFormPhotoUploading.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto masih diunggah. Tunggu sebentar ya.'**
+  String get contributeFormPhotoUploading;
+
+  /// No description provided for @contributeFormPhotoFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Ada foto yang gagal diunggah. Hapus dulu, lalu kirim lagi.'**
+  String get contributeFormPhotoFailed;
+
+  /// No description provided for @contributeFormTitleRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi judulnya dulu ya.'**
+  String get contributeFormTitleRequired;
+
+  /// No description provided for @contributeFormCategoryRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori dulu ya.'**
+  String get contributeFormCategoryRequired;
+
+  /// No description provided for @contributeFormBodyRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis isinya dulu ya.'**
+  String get contributeFormBodyRequired;
+
+  /// No description provided for @contributeFormCategoryFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori gagal dimuat. Ketuk untuk coba lagi.'**
+  String get contributeFormCategoryFailed;
+
+  /// No description provided for @contributeFormDistrictOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Kecamatan (opsional)'**
+  String get contributeFormDistrictOptional;
+
+  /// No description provided for @contributeFormCuisineExample.
+  ///
+  /// In id, this message translates to:
+  /// **'Misal Bubur Pedas'**
+  String get contributeFormCuisineExample;
+
+  /// No description provided for @contributeFormEventExample.
+  ///
+  /// In id, this message translates to:
+  /// **'Misal Festival Budaya Sambas'**
+  String get contributeFormEventExample;
+
+  /// No description provided for @contributeFormRelated.
+  ///
+  /// In id, this message translates to:
+  /// **'Konten terkait'**
+  String get contributeFormRelated;
+
+  /// No description provided for @layananNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Misal RSUD Sambas'**
+  String get layananNameHint;
+
+  /// No description provided for @layananNameRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi nama layanan dulu ya, minimal 3 huruf.'**
+  String get layananNameRequired;
+
+  /// No description provided for @layananPhoneRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi nomor telepon dulu ya, minimal 8 angka.'**
+  String get layananPhoneRequired;
+
+  /// No description provided for @culinaryFormPickCuisine.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kuliner'**
+  String get culinaryFormPickCuisine;
+
+  /// No description provided for @culinaryFormPickPlace.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih usaha'**
+  String get culinaryFormPickPlace;
+
+  /// No description provided for @karyaFormTitlePlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulis judulnya'**
+  String get karyaFormTitlePlaceholder;
+
+  /// No description provided for @formPhotoOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto (opsional)'**
+  String get formPhotoOptional;
+
+  /// No description provided for @placeFormPinContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik di peta'**
+  String get placeFormPinContents;
+
+  /// No description provided for @culinaryFormIngredientsContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Bahan'**
+  String get culinaryFormIngredientsContents;
+
+  /// No description provided for @culinaryFormLocationHintContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Patokan lokasi'**
+  String get culinaryFormLocationHintContents;
+
+  /// No description provided for @usahaFormAddressContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Alamat'**
+  String get usahaFormAddressContents;
+
+  /// No description provided for @layananLogoContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Logo'**
+  String get layananLogoContents;
+
+  /// No description provided for @layananNoteContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan'**
+  String get layananNoteContents;
+
+  /// No description provided for @eventFormEndContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu selesai'**
+  String get eventFormEndContents;
+
+  /// No description provided for @formTagsContents.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag'**
+  String get formTagsContents;
 
   /// No description provided for @placeFormSending.
   ///
@@ -23278,13 +23272,13 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormName.
   ///
   /// In id, this message translates to:
-  /// **'Nama'**
+  /// **'Nama wisata'**
   String get placeFormName;
 
   /// No description provided for @placeFormNameHint.
   ///
   /// In id, this message translates to:
-  /// **'Nama tempat'**
+  /// **'Misal Pantai Temajuk'**
   String get placeFormNameHint;
 
   /// No description provided for @placeFormCategory.
@@ -23308,25 +23302,19 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormDescriptionHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional - ceritakan tempat ini'**
+  /// **'Ceritakan singkat tempat ini'**
   String get placeFormDescriptionHint;
-
-  /// No description provided for @placeFormMapHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Ketuk peta untuk memilih koordinat. Opsional.'**
-  String get placeFormMapHint;
 
   /// No description provided for @placeFormContactHint.
   ///
   /// In id, this message translates to:
-  /// **'Nomor, email, atau catatan'**
+  /// **'Nomor HP, email, atau catatan'**
   String get placeFormContactHint;
 
   /// No description provided for @placeFormHoursHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional'**
+  /// **'Kosongkan kalau tidak tahu'**
   String get placeFormHoursHint;
 
   /// Label picker jam mulai operasional wisata
@@ -23362,32 +23350,8 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormLoginGate.
   ///
   /// In id, this message translates to:
-  /// **'Masuk dulu untuk mengusulkan tempat. Nama kamu tercantum sebagai kredit.'**
+  /// **'Masuk dulu untuk mengusulkan wisata. Namamu akan dicantumkan.'**
   String get placeFormLoginGate;
-
-  /// No description provided for @placeFormStepInfo.
-  ///
-  /// In id, this message translates to:
-  /// **'Informasi umum'**
-  String get placeFormStepInfo;
-
-  /// No description provided for @placeFormStepLocation.
-  ///
-  /// In id, this message translates to:
-  /// **'Lokasi'**
-  String get placeFormStepLocation;
-
-  /// No description provided for @placeFormStepContact.
-  ///
-  /// In id, this message translates to:
-  /// **'Kontak'**
-  String get placeFormStepContact;
-
-  /// No description provided for @placeFormStepPhoto.
-  ///
-  /// In id, this message translates to:
-  /// **'Foto'**
-  String get placeFormStepPhoto;
 
   /// No description provided for @placeFormSubmitPhoto.
   ///
@@ -23602,7 +23566,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeFormPhotoRequired.
   ///
   /// In id, this message translates to:
-  /// **'Pilih minimal satu foto.'**
+  /// **'Pilih minimal satu foto dulu ya.'**
   String get placeFormPhotoRequired;
 
   /// No description provided for @contributeTitle.
@@ -25225,16 +25189,10 @@ abstract class AppLocalizations {
   /// **'Pilih jam'**
   String get eventPickTime;
 
-  /// No description provided for @eventFormIncomplete.
-  ///
-  /// In id, this message translates to:
-  /// **'Lengkapi dulu ya'**
-  String get eventFormIncomplete;
-
   /// No description provided for @eventFormNameRequired.
   ///
   /// In id, this message translates to:
-  /// **'Nama acara wajib diisi.'**
+  /// **'Isi nama acara dulu ya.'**
   String get eventFormNameRequired;
 
   /// No description provided for @eventFormDescRequired.
@@ -25246,13 +25204,13 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormCategoryRequired.
   ///
   /// In id, this message translates to:
-  /// **'Pilih kategori acara dulu.'**
+  /// **'Pilih kategori dulu ya.'**
   String get eventFormCategoryRequired;
 
   /// No description provided for @eventFormStartRequired.
   ///
   /// In id, this message translates to:
-  /// **'Tentukan tanggal mulai.'**
+  /// **'Pilih tanggal mulai dulu ya.'**
   String get eventFormStartRequired;
 
   /// No description provided for @eventFormEndRequired.
@@ -25264,7 +25222,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormEndBeforeStart.
   ///
   /// In id, this message translates to:
-  /// **'Waktu selesai tidak boleh sebelum waktu mulai.'**
+  /// **'Waktu selesai harus setelah waktu mulai.'**
   String get eventFormEndBeforeStart;
 
   /// No description provided for @eventFormLocationRequired.
@@ -25276,44 +25234,14 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormLinkHttpsRequired.
   ///
   /// In id, this message translates to:
-  /// **'Link sumber tidak valid. Coba domain seperti kompas.com'**
+  /// **'Tautannya belum benar. Contoh: instagram.com/namamu'**
   String get eventFormLinkHttpsRequired;
-
-  /// No description provided for @eventFormWaitUpload.
-  ///
-  /// In id, this message translates to:
-  /// **'Tunggu upload poster selesai.'**
-  String get eventFormWaitUpload;
-
-  /// No description provided for @eventFormRemoveFailedPoster.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus poster yang gagal diunggah dulu.'**
-  String get eventFormRemoveFailedPoster;
 
   /// No description provided for @eventContributeTitle.
   ///
   /// In id, this message translates to:
   /// **'Usulkan acara'**
   String get eventContributeTitle;
-
-  /// No description provided for @eventSubmitting.
-  ///
-  /// In id, this message translates to:
-  /// **'Mengirim...'**
-  String get eventSubmitting;
-
-  /// No description provided for @eventSubmitCta.
-  ///
-  /// In id, this message translates to:
-  /// **'Kirim usulan'**
-  String get eventSubmitCta;
-
-  /// No description provided for @eventFormIntro.
-  ///
-  /// In id, this message translates to:
-  /// **'Isi nama, kategori, dan tanggal mulai. Yang lain boleh dikosongkan. Usulan ditinjau dulu sebelum tayang.'**
-  String get eventFormIntro;
 
   /// No description provided for @eventFormNameLabel.
   ///
@@ -25330,14 +25258,8 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormDescHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional - ceritakan singkat acaranya'**
+  /// **'Ceritakan singkat acaranya'**
   String get eventFormDescHint;
-
-  /// No description provided for @eventFormScheduleLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Jadwal'**
-  String get eventFormScheduleLabel;
 
   /// No description provided for @eventFormStartDateLabel.
   ///
@@ -25354,13 +25276,13 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormEndDateLabel.
   ///
   /// In id, this message translates to:
-  /// **'Tanggal selesai (opsional)'**
+  /// **'Tanggal selesai'**
   String get eventFormEndDateLabel;
 
   /// No description provided for @eventFormEndTimeLabel.
   ///
   /// In id, this message translates to:
-  /// **'Jam selesai (opsional)'**
+  /// **'Jam selesai'**
   String get eventFormEndTimeLabel;
 
   /// Rentang jadwal acara tanpa jam pasti di salah satu ujung
@@ -25378,26 +25300,20 @@ abstract class AppLocalizations {
   /// Placeholder jam selesai bila tanggal selesai sudah diisi
   ///
   /// In id, this message translates to:
-  /// **'Opsional - sampai tanggal selesai'**
+  /// **'Sampai tanggal selesai'**
   String get eventFormEndTimePlaceholderThroughEndDate;
 
   /// No description provided for @eventFormLocationLabel.
   ///
   /// In id, this message translates to:
-  /// **'Lokasi'**
+  /// **'Lokasi (opsional)'**
   String get eventFormLocationLabel;
 
   /// No description provided for @eventFormLocationHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional - nama tempat atau alamat'**
+  /// **'Nama tempat atau alamat'**
   String get eventFormLocationHint;
-
-  /// No description provided for @eventFormMapHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Ketuk peta untuk memilih koordinat. Opsional.'**
-  String get eventFormMapHint;
 
   /// No description provided for @eventFormCoords.
   ///
@@ -25408,20 +25324,14 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormClearCoords.
   ///
   /// In id, this message translates to:
-  /// **'Hapus koordinat'**
+  /// **'Hapus titik'**
   String get eventFormClearCoords;
 
   /// No description provided for @eventFormPosterLabel.
   ///
   /// In id, this message translates to:
-  /// **'Poster acara'**
+  /// **'Poster (opsional)'**
   String get eventFormPosterLabel;
-
-  /// No description provided for @eventFormPosterHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Bisa lebih dari satu foto. Gambar pertama jadi sampul.'**
-  String get eventFormPosterHint;
 
   /// No description provided for @eventFormOrganizerLabel.
   ///
@@ -25429,65 +25339,29 @@ abstract class AppLocalizations {
   /// **'Penyelenggara'**
   String get eventFormOrganizerLabel;
 
-  /// No description provided for @eventFormSourceLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Sumber resmi'**
-  String get eventFormSourceLabel;
-
-  /// No description provided for @eventFormSourceHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Kalau acaranya ada di Facebook, Instagram, atau website, tempel link-nya di sini.'**
-  String get eventFormSourceHint;
-
   /// No description provided for @eventFormSourceLinkLabel.
   ///
   /// In id, this message translates to:
-  /// **'Link sumber'**
+  /// **'Tautan info acara'**
   String get eventFormSourceLinkLabel;
 
   /// No description provided for @eventFormSourceLinkHint.
   ///
   /// In id, this message translates to:
-  /// **'kompas.com atau https://... (opsional)'**
+  /// **'Dari Instagram, Facebook, atau website'**
   String get eventFormSourceLinkHint;
 
   /// No description provided for @eventFormCreditLabel.
   ///
   /// In id, this message translates to:
-  /// **'Kredit penerbit'**
+  /// **'Nama akun atau media'**
   String get eventFormCreditLabel;
 
   /// No description provided for @eventFormCreditHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional, mis. nama panitia'**
+  /// **'Yang mengumumkan acara ini'**
   String get eventFormCreditHint;
-
-  /// No description provided for @eventProposalTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Usulan acara'**
-  String get eventProposalTitle;
-
-  /// No description provided for @eventProposalSent.
-  ///
-  /// In id, this message translates to:
-  /// **'Usulan kamu sudah terkirim'**
-  String get eventProposalSent;
-
-  /// No description provided for @eventProposalSentBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Tim kami akan meninjaunya dulu. Kalau lolos, acaranya tayang di daftar acara.'**
-  String get eventProposalSentBody;
-
-  /// No description provided for @eventProposalBack.
-  ///
-  /// In id, this message translates to:
-  /// **'Kembali'**
-  String get eventProposalBack;
 
   /// No description provided for @eventCategoryLabel.
   ///
@@ -25510,13 +25384,13 @@ abstract class AppLocalizations {
   /// No description provided for @eventSourcePlatformLabel.
   ///
   /// In id, this message translates to:
-  /// **'Platform sumber'**
+  /// **'Asal info'**
   String get eventSourcePlatformLabel;
 
   /// No description provided for @eventSourcePlatformPicker.
   ///
   /// In id, this message translates to:
-  /// **'Pilih platform (opsional)'**
+  /// **'Pilih asal info'**
   String get eventSourcePlatformPicker;
 
   /// No description provided for @eventSourcePlatformNone.
@@ -25528,7 +25402,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventSourcePlatformNoneDesc.
   ///
   /// In id, this message translates to:
-  /// **'Acara tanpa tautan asal'**
+  /// **'Acara tanpa tautan'**
   String get eventSourcePlatformNoneDesc;
 
   /// No description provided for @eventProposalsTitle.
@@ -25882,7 +25756,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventFormOrganizerHint.
   ///
   /// In id, this message translates to:
-  /// **'Opsional'**
+  /// **'Misal nama panitia'**
   String get eventFormOrganizerHint;
 
   /// No description provided for @analyticsTitle.
@@ -31542,25 +31416,25 @@ abstract class AppLocalizations {
   /// Judul form usul komunitas
   ///
   /// In id, this message translates to:
-  /// **'Usul Komunitas'**
+  /// **'Usulkan komunitas'**
   String get communityContributeTitle;
 
   /// Label field nama komunitas
   ///
   /// In id, this message translates to:
-  /// **'Nama Komunitas'**
+  /// **'Nama komunitas'**
   String get communityContributeName;
 
   /// Hint field nama komunitas
   ///
   /// In id, this message translates to:
-  /// **'cth: Komunitas Melayu Sambas'**
+  /// **'Misal Komunitas Melayu Sambas'**
   String get communityContributeNameHint;
 
   /// Validasi nama kosong atau terlalu pendek
   ///
   /// In id, this message translates to:
-  /// **'Nama komunitas minimal 2 huruf ya'**
+  /// **'Isi nama komunitas dulu ya, minimal 2 huruf.'**
   String get communityContributeNameRequired;
 
   /// Hint area logo placeholder
@@ -31568,12 +31442,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Logo (opsional, menyusul)'**
   String get communityContributeLogoHint;
-
-  /// Catatan alur review usulan
-  ///
-  /// In id, this message translates to:
-  /// **'Usulanmu akan ditinjau tim sebelum tampil di daftar komunitas.'**
-  String get communityContributeNote;
 
   /// Tombol kirim usulan komunitas
   ///
@@ -31608,14 +31476,8 @@ abstract class AppLocalizations {
   /// CTA empty state ke form usul komunitas
   ///
   /// In id, this message translates to:
-  /// **'Usul Komunitas'**
+  /// **'Usulkan komunitas'**
   String get communityProposalsEmptyCta;
-
-  /// Toast sukses submit usulan
-  ///
-  /// In id, this message translates to:
-  /// **'Usulan terkirim, terima kasih!'**
-  String get communityContributeSuccess;
 
   /// Badge mitra resmi di detail komunitas
   ///
@@ -31674,13 +31536,13 @@ abstract class AppLocalizations {
   /// Validasi deskripsi kosong/terlalu pendek
   ///
   /// In id, this message translates to:
-  /// **'Deskripsi minimal 10 huruf ya'**
+  /// **'Tulis deskripsi dulu ya, minimal 10 huruf.'**
   String get communityContributeDescRequired;
 
   /// Label tap untuk pilih logo
   ///
   /// In id, this message translates to:
-  /// **'Ganti Logo'**
+  /// **'Pilih logo'**
   String get communityContributePickLogo;
 
   /// Pesan gagal memuat daftar/detail komunitas
@@ -31701,22 +31563,10 @@ abstract class AppLocalizations {
   /// **'Logo belum bisa diunggah. Coba pilih gambar lain ya'**
   String get communityUploadLogoFailed;
 
-  /// Judul sheet gagal submit usulan komunitas
-  ///
-  /// In id, this message translates to:
-  /// **'Usulan belum terkirim'**
-  String get communityContributeFailed;
-
-  /// Label CTA saat submit usulan komunitas
-  ///
-  /// In id, this message translates to:
-  /// **'Mengirim usulan'**
-  String get communityContributeSubmitting;
-
   /// Gate login form usul komunitas
   ///
   /// In id, this message translates to:
-  /// **'Masuk dulu untuk mengusulkan komunitas'**
+  /// **'Masuk dulu untuk mengusulkan komunitas.'**
   String get communityContributeLoginGate;
 
   /// Pesan gagal memuat usulan komunitas
@@ -32808,31 +32658,31 @@ abstract class AppLocalizations {
   /// Label field deskripsi Markdown pada form layanan publik
   ///
   /// In id, this message translates to:
-  /// **'Deskripsi lengkap (opsional)'**
+  /// **'Deskripsi'**
   String get layananFormDescription;
 
   /// Hint field deskripsi Markdown pada form layanan publik
   ///
   /// In id, this message translates to:
-  /// **'Tulis informasi lengkap layanan, jam operasional, atau syarat layanan'**
+  /// **'Misal jam buka atau syarat layanan'**
   String get layananFormDescriptionHint;
 
   /// Label field deskripsi Markdown pada form karya
   ///
   /// In id, this message translates to:
-  /// **'Deskripsi (opsional)'**
+  /// **'Deskripsi'**
   String get karyaFormDescription;
 
   /// Hint field deskripsi Markdown pada form karya
   ///
   /// In id, this message translates to:
-  /// **'Ceritakan latar belakang, sinopsis, atau catatan karya ini'**
+  /// **'Ceritakan singkat karya ini'**
   String get karyaFormDescriptionHint;
 
   /// Hint field bahan kuliner dalam format Markdown
   ///
   /// In id, this message translates to:
-  /// **'Tulis daftar bahan dalam format Markdown (mis. - Ketan)'**
+  /// **'Misal ketan, santan, gula merah'**
   String get culinaryFormIngredientsMdHint;
 
   /// Judul sheet laporan UGC generik
@@ -33204,20 +33054,8 @@ abstract class AppLocalizations {
   /// No description provided for @tuturAdatContributeTitle.
   ///
   /// In id, this message translates to:
-  /// **'Usulkan Tutur Adat'**
+  /// **'Usulkan tutur adat'**
   String get tuturAdatContributeTitle;
-
-  /// No description provided for @tuturAdatContributeEditTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Usul Perbaikan Tutur Adat'**
-  String get tuturAdatContributeEditTitle;
-
-  /// No description provided for @tuturAdatContributeUpdateTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Ubah Usulan'**
-  String get tuturAdatContributeUpdateTitle;
 
   /// No description provided for @tuturAdatFieldTitle.
   ///
@@ -33228,31 +33066,19 @@ abstract class AppLocalizations {
   /// No description provided for @tuturAdatFieldTitlePlaceholder.
   ///
   /// In id, this message translates to:
-  /// **'Contoh: Serapah membuka majlis'**
+  /// **'Misal Serapah membuka majlis'**
   String get tuturAdatFieldTitlePlaceholder;
-
-  /// No description provided for @tuturAdatFieldCategory.
-  ///
-  /// In id, this message translates to:
-  /// **'Kategori'**
-  String get tuturAdatFieldCategory;
-
-  /// No description provided for @tuturAdatFieldCategoryPlaceholder.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih kategori'**
-  String get tuturAdatFieldCategoryPlaceholder;
 
   /// No description provided for @tuturAdatFieldTags.
   ///
   /// In id, this message translates to:
-  /// **'Tag (pisahkan koma)'**
+  /// **'Tag'**
   String get tuturAdatFieldTags;
 
   /// No description provided for @tuturAdatFieldTagsPlaceholder.
   ///
   /// In id, this message translates to:
-  /// **'adat, majlis, serapah'**
+  /// **'Pisahkan dengan koma, misal adat, majlis'**
   String get tuturAdatFieldTagsPlaceholder;
 
   /// No description provided for @tuturAdatFieldBody.
@@ -33264,26 +33090,14 @@ abstract class AppLocalizations {
   /// No description provided for @tuturAdatBodyTapHint.
   ///
   /// In id, this message translates to:
-  /// **'Ketuk untuk menulis isi...'**
+  /// **'Ketuk untuk menulis'**
   String get tuturAdatBodyTapHint;
 
   /// No description provided for @tuturAdatBodyHasContentHint.
   ///
   /// In id, this message translates to:
-  /// **'Isi sudah tersimpan di draft lokal'**
+  /// **'Ketuk untuk lanjut menulis'**
   String get tuturAdatBodyHasContentHint;
-
-  /// No description provided for @tuturAdatFieldRequired.
-  ///
-  /// In id, this message translates to:
-  /// **'Judul, kategori, dan isi wajib diisi'**
-  String get tuturAdatFieldRequired;
-
-  /// No description provided for @tuturAdatCategoryEmpty.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih kategori dulu'**
-  String get tuturAdatCategoryEmpty;
 
   /// No description provided for @tuturAdatSubmitButton.
   ///
@@ -33291,28 +33105,10 @@ abstract class AppLocalizations {
   /// **'Kirim Usulan'**
   String get tuturAdatSubmitButton;
 
-  /// No description provided for @tuturAdatUpdateButton.
-  ///
-  /// In id, this message translates to:
-  /// **'Simpan Perubahan'**
-  String get tuturAdatUpdateButton;
-
-  /// No description provided for @tuturAdatSubmitFailed.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal mengirim usulan Tutur Adat'**
-  String get tuturAdatSubmitFailed;
-
-  /// No description provided for @tuturAdatUpdateFailed.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal menyimpan perubahan usulan'**
-  String get tuturAdatUpdateFailed;
-
   /// No description provided for @tuturAdatEditEntryMissing.
   ///
   /// In id, this message translates to:
-  /// **'Data entri belum termuat. Tarik untuk refresh lalu coba lagi.'**
+  /// **'Data tutur adat belum termuat. Tutup halaman ini, lalu buka lagi ya.'**
   String get tuturAdatEditEntryMissing;
 
   /// No description provided for @tuturAdatMyContributionsTitle.

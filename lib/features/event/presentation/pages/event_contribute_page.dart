@@ -14,21 +14,22 @@ import '../../../../core/utils/https_url.dart';
 import '../../../../shared/models/content_related_link.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
-import '../../../../shared/utils/content_related_nav.dart';
-import '../../../../shared/utils/error_bottom_sheet.dart';
-import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/contribute_form.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../explore/domain/sambas_map_config.dart';
 import '../../../explore/presentation/pages/place_pin_picker_page.dart';
 import '../../../explore/presentation/widgets/sambas_map_view.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/entities/event_contribution.dart';
 import '../../domain/event_contribute_schedule.dart';
 import '../../domain/event_schedule_format.dart';
+import '../../event_router.dart';
 import '../providers/event_proposals_provider.dart';
 import '../providers/event_providers.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -81,7 +82,6 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
   static const _maxPosters = 10;
 
   var _busy = false;
-  var _done = false;
   var _prefillApplied = false;
 
   bool get _isResubmit =>
@@ -386,74 +386,6 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
     if (mounted) setState(() {});
   }
 
-  Future<void> _addRelated() async {
-    if (_busy) return;
-    final picked = await showContentRelatedPickerSheet(
-      context,
-      selected: _related,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _related = [..._related, picked];
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  void _removeRelated(ContentRelatedLink row) {
-    if (_busy) return;
-    setState(() {
-      _related = _related.where((e) => e.id != row.id).toList();
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  List<Widget> _relatedFields(AppLocalizations l10n) {
-    return [
-      const Gap(12),
-      Text(
-        l10n.contentRelatedSection,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const Gap(4),
-      Text(
-        l10n.contentRelatedFormHint,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-          fontSize: 12,
-        ),
-      ),
-      const Gap(6),
-      if (_related.isNotEmpty)
-        FTileGroup(
-          children: [
-            for (final row in _related)
-              FTile(
-                title: Text(row.title),
-                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
-                suffix: FButton.icon(
-                  onPress: _busy ? null : () => _removeRelated(row),
-                  child: Icon(
-                    FLucideIcons.x,
-                    size: 16,
-                    semanticLabel: l10n.mdEditorLinkRemove,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      const Gap(6),
-      FButton(
-        variant: FButtonVariant.outline,
-        onPress: _busy || _related.length >= 12 ? null : _addRelated,
-        child: Text(l10n.contentRelatedAdd),
-      ),
-    ];
-  }
-
   @override
   void dispose() {
     disposeLocalDraftBindings();
@@ -612,11 +544,7 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
 
   /// Validasi gagal -> bottom sheet (bukan teks merah inline).
   void _validationError(String message) {
-    showAppErrorSheet(
-      context,
-      message: message,
-      title: AppLocalizations.of(context).eventFormIncomplete,
-    );
+    showContributeIncomplete(context, message);
   }
 
   Future<void> _submit() async {
@@ -661,16 +589,7 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
 
     // Poster diunggah segera oleh AttachmentImagesField; submit hanya memakai
     // URL slot siap (upload-then-submit seperti form usul kata).
-    if (_posters.any((s) => s.uploading)) {
-      _validationError(AppLocalizations.of(context).eventFormWaitUpload);
-      return;
-    }
-    if (_posters.any((s) => s.error)) {
-      _validationError(
-        AppLocalizations.of(context).eventFormRemoveFailedPoster,
-      );
-      return;
-    }
+    if (!contributePhotosReady(context, _posters)) return;
     final posterUrls = [
       for (final s in _posters)
         if (s.isReady && s.uploaded != null) s.uploaded!.url,
@@ -707,14 +626,16 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
       // keepAlive: invalidate sebelum layar sukses supaya daftar usulan
       // langsung memuat item baru saat user buka /acara/usulan.
       ref.invalidate(eventProposalsControllerProvider);
-      setState(() {
-        _busy = false;
-        _done = true;
-      });
+      finishContribution(
+        context,
+        isAuth: ref.read(authStatusProvider).value?.isAuth == true,
+        proposalsPath: EventRouter.proposals.path,
+        fallbackPath: '/explore',
+      );
     } on EventContributionException catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      await showAppErrorSheet(context, message: e.message);
+      await showContributeFailed(context, e.message);
     }
   }
 
@@ -753,16 +674,14 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
     final theme = context.theme;
     final categories = ref.watch(eventCategoriesProvider).value ?? const [];
 
-    if (_done) {
-      return _SuccessView(
-        onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
-      );
-    }
-
     return FScaffold(
       childPad: true,
       header: FHeader.nested(
-        title: Text(AppLocalizations.of(context).eventContributeTitle),
+        title: Text(
+          _isResubmit || _isEditPrefill
+              ? AppLocalizations.of(context).contributeFormEditTitle
+              : AppLocalizations.of(context).eventContributeTitle,
+        ),
         prefixes: [
           FHeaderAction.back(
             onPress: () =>
@@ -780,51 +699,23 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
             ),
         ],
       ),
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: _busy ? null : _submit,
-            prefix: _busy ? const FCircularProgress() : null,
-            child: Text(
-              _busy
-                  ? AppLocalizations.of(context).eventSubmitting
-                  : AppLocalizations.of(context).eventSubmitCta,
-            ),
-          ),
-        ),
-      ),
+      footer: ContributeSubmitBar(busy: _busy, onSubmit: _submit),
       child: ListView(
         // Forui sudah beri gutter lewat `childPad` - jangan tambah
         // padding horizontal lagi (bikin konten dobel inset).
-        padding: const EdgeInsets.only(top: 8, bottom: 16),
+        padding: const EdgeInsets.only(bottom: 40),
         children: [
-          Text(
-            AppLocalizations.of(context).eventFormIntro,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
+          ContributeFormIntro(
+            _isResubmit || _isEditPrefill
+                ? AppLocalizations.of(context).contributeFormEditIntro
+                : AppLocalizations.of(context).contributeFormIntro(
+                    AppLocalizations.of(context).contributeFormNeedEvent,
+                  ),
           ),
-          const Gap(16),
           FTextField(
             control: FTextFieldControl.managed(controller: _name),
             label: Text(AppLocalizations.of(context).eventFormNameLabel),
-            hint: AppLocalizations.of(context).eventFormNameLabel,
-          ),
-          const Gap(12),
-          AppMarkdownField(
-            label: AppLocalizations.of(context).eventFormDescLabel,
-            value: _description.text,
-            placeholder: AppLocalizations.of(context).eventFormDescHint,
-            imagePurpose: 'event',
-            imageUploadPath: '/api/v1/event-contributions/images',
-            enabled: !_busy,
-            onChanged: (next) {
-              _description.text = next;
-              setState(() {});
-              noteDraftChanged();
-            },
+            hint: AppLocalizations.of(context).contributeFormEventExample,
           ),
           const Gap(12),
           _CategoryField(
@@ -836,7 +727,6 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
           ),
           const Gap(12),
           FTileGroup(
-            label: Text(AppLocalizations.of(context).eventFormScheduleLabel),
             children: [
               _scheduleTile(
                 icon: FLucideIcons.calendar,
@@ -875,40 +765,6 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
                   setState(() => _startTime = picked);
                 },
               ),
-              _scheduleTile(
-                icon: FLucideIcons.calendar,
-                title: AppLocalizations.of(context).eventFormEndDateLabel,
-                value: _dateLabel(_endDate),
-                placeholder: AppLocalizations.of(context).eventPickDate,
-                onPress: () async {
-                  final picked = await _pickDate(
-                    context,
-                    title: AppLocalizations.of(context).eventFormEndDateLabel,
-                    initial: _endDate ?? _startDate,
-                    start: _startDate,
-                  );
-                  if (picked == null || !mounted) return;
-                  setState(() => _endDate = picked);
-                },
-              ),
-              _scheduleTile(
-                icon: FLucideIcons.clock,
-                title: AppLocalizations.of(context).eventFormEndTimeLabel,
-                value: _endTime?.toString(),
-                placeholder: _endDate != null
-                    ? AppLocalizations.of(context)
-                        .eventFormEndTimePlaceholderThroughEndDate
-                    : AppLocalizations.of(context).eventPickTime,
-                onPress: () async {
-                  final picked = await _pickTime(
-                    context,
-                    title: AppLocalizations.of(context).eventFormEndTimeLabel,
-                    initial: _endTime ?? _startTime ?? const FTime(17),
-                  );
-                  if (picked == null || !mounted) return;
-                  setState(() => _endTime = picked);
-                },
-              ),
             ],
           ),
           Builder(
@@ -942,54 +798,9 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
             maxLines: 4,
           ),
           const Gap(12),
-          Text(
-            AppLocalizations.of(context).eventFormMapHint,
-            style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(8),
-          GestureDetector(
-            onTap: _openMap,
-            child: AbsorbPointer(
-              child: SizedBox(height: 220, child: _PinMap(point: _point)),
-            ),
-          ),
-          if (_point != null) ...[
-            const Gap(6),
-            Text(
-              AppLocalizations.of(context).eventFormCoords(
-                _point!.latitude.toStringAsFixed(6),
-                _point!.longitude.toStringAsFixed(6),
-              ),
-              style: theme.typography.body.xs.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Gap(8),
-            FButton(
-              variant: .outline,
-              onPress: () => setState(() {
-                _point = null;
-              }),
-              child: Text(AppLocalizations.of(context).eventFormClearCoords),
-            ),
-          ],
-          const Gap(12),
-          Text(
+          ContributeFormLabel(
             AppLocalizations.of(context).eventFormPosterLabel,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
           ),
-          const Gap(4),
-          Text(
-            AppLocalizations.of(context).eventFormPosterHint,
-            style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(8),
           // Poster - field kanonik (pola form usul kata): sheet kamera/galeri,
           // upload segera, thumbnail + status + hapus. Gambar pertama sampul.
           AttachmentImagesField(
@@ -1020,45 +831,153 @@ class _EventContributePageState extends ConsumerState<EventContributePage>
               }
             },
           ),
-          const Gap(12),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _organizer),
-            label: Text(AppLocalizations.of(context).eventFormOrganizerLabel),
-            hint: AppLocalizations.of(context).eventFormOrganizerHint,
-          ),
-          ..._relatedFields(AppLocalizations.of(context)),
-          const Gap(20),
-          Text(
-            AppLocalizations.of(context).eventFormSourceLabel,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            AppLocalizations.of(context).eventFormSourceHint,
-            style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(12),
-          PasteableUrlField(
-            controller: _sourceUrl,
-            label: Text(AppLocalizations.of(context).eventFormSourceLinkLabel),
-            hint: AppLocalizations.of(context).eventFormSourceLinkHint,
-          ),
-          const Gap(12),
-          _SourceTypeField(
-            selected: _sourceType,
-            onPick: (type) => setState(() {
-              _sourceType = type;
-            }),
-          ),
-          const Gap(12),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _sourceAttribution),
-            label: Text(AppLocalizations.of(context).eventFormCreditLabel),
-            hint: AppLocalizations.of(context).eventFormCreditHint,
+          OptionalFormSection(
+            open:
+                _isResubmit ||
+                _isEditPrefill ||
+                _endDate != null ||
+                _endTime != null ||
+                _point != null ||
+                _sourceType != null ||
+                _related.isNotEmpty ||
+                [
+                  _description,
+                  _organizer,
+                  _sourceUrl,
+                  _sourceAttribution,
+                ].any((c) => c.text.trim().isNotEmpty),
+            contents: [
+              AppLocalizations.of(context).eventFormDescLabel,
+              AppLocalizations.of(context).eventFormEndContents,
+              AppLocalizations.of(context).placeFormPinContents,
+              AppLocalizations.of(context).eventFormOrganizerLabel,
+              AppLocalizations.of(context).eventFormSourceLinkLabel,
+            ],
+            children: [
+              AppMarkdownField(
+                label: AppLocalizations.of(context).eventFormDescLabel,
+                value: _description.text,
+                placeholder: AppLocalizations.of(context).eventFormDescHint,
+                imagePurpose: 'event',
+                imageUploadPath: '/api/v1/event-contributions/images',
+                enabled: !_busy,
+                onChanged: (next) {
+                  _description.text = next;
+                  setState(() {});
+                  noteDraftChanged();
+                },
+              ),
+              const Gap(12),
+              FTileGroup(
+                children: [
+                  _scheduleTile(
+                    icon: FLucideIcons.calendar,
+                    title: AppLocalizations.of(context).eventFormEndDateLabel,
+                    value: _dateLabel(_endDate),
+                    placeholder: AppLocalizations.of(context).eventPickDate,
+                    onPress: () async {
+                      final picked = await _pickDate(
+                        context,
+                        title: AppLocalizations.of(context).eventFormEndDateLabel,
+                        initial: _endDate ?? _startDate,
+                        start: _startDate,
+                      );
+                      if (picked == null || !mounted) return;
+                      setState(() => _endDate = picked);
+                    },
+                  ),
+                  _scheduleTile(
+                    icon: FLucideIcons.clock,
+                    title: AppLocalizations.of(context).eventFormEndTimeLabel,
+                    value: _endTime?.toString(),
+                    placeholder: _endDate != null
+                        ? AppLocalizations.of(context)
+                            .eventFormEndTimePlaceholderThroughEndDate
+                        : AppLocalizations.of(context).eventPickTime,
+                    onPress: () async {
+                      final picked = await _pickTime(
+                        context,
+                        title: AppLocalizations.of(context).eventFormEndTimeLabel,
+                        initial: _endTime ?? _startTime ?? const FTime(17),
+                      );
+                      if (picked == null || !mounted) return;
+                      setState(() => _endTime = picked);
+                    },
+                  ),
+                ],
+              ),
+              const Gap(12),
+              if (_point == null)
+                ContributePickTile(
+                  icon: FLucideIcons.mapPinned,
+                  label: AppLocalizations.of(context).usahaFormMapPin,
+                  value: null,
+                  placeholder: AppLocalizations.of(context).usahaFormMapPinHint,
+                  onPress: _openMap,
+                )
+              else ...[
+                GestureDetector(
+                  onTap: _openMap,
+                  child: AbsorbPointer(
+                    child: SizedBox(height: 220, child: _PinMap(point: _point)),
+                  ),
+                ),
+                const Gap(6),
+                Text(
+                  AppLocalizations.of(context).eventFormCoords(
+                    _point!.latitude.toStringAsFixed(6),
+                    _point!.longitude.toStringAsFixed(6),
+                  ),
+                  style: theme.typography.body.xs.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Gap(8),
+                FButton(
+                  variant: .outline,
+                  onPress: () => setState(() {
+                    _point = null;
+                  }),
+                  child: Text(AppLocalizations.of(context).eventFormClearCoords),
+                ),
+              ],
+              const Gap(12),
+              FTextField(
+                control: FTextFieldControl.managed(controller: _organizer),
+                label: Text(AppLocalizations.of(context).eventFormOrganizerLabel),
+                hint: AppLocalizations.of(context).eventFormOrganizerHint,
+              ),
+              const Gap(12),
+              PasteableUrlField(
+                controller: _sourceUrl,
+                label: Text(AppLocalizations.of(context).eventFormSourceLinkLabel),
+                hint: AppLocalizations.of(context).eventFormSourceLinkHint,
+              ),
+              const Gap(12),
+              _SourceTypeField(
+                selected: _sourceType,
+                onPick: (type) => setState(() {
+                  _sourceType = type;
+                }),
+              ),
+              const Gap(12),
+              FTextField(
+                control: FTextFieldControl.managed(controller: _sourceAttribution),
+                label: Text(AppLocalizations.of(context).eventFormCreditLabel),
+                hint: AppLocalizations.of(context).eventFormCreditHint,
+              ),
+              ContributeRelatedField(
+                links: _related,
+                enabled: !_busy,
+                onChanged: (next) {
+                  setState(() {
+                    _related = next;
+                    _relatedTouched = true;
+                  });
+                  noteDraftChanged();
+                },
+              ),
+            ],
           ),
         ],
       ),
@@ -1131,61 +1050,6 @@ class _PinMapState extends State<_PinMap> {
   }
 }
 
-class _SuccessView extends StatelessWidget {
-  const _SuccessView({required this.onBack});
-
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return FScaffold(
-      childPad: true,
-      header: FHeader.nested(
-        title: Text(AppLocalizations.of(context).eventProposalTitle),
-        prefixes: [FHeaderAction.back(onPress: onBack)],
-      ),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                FLucideIcons.circleCheck,
-                size: 44,
-                color: theme.colors.primary,
-              ),
-              const Gap(12),
-              Text(
-                AppLocalizations.of(context).eventProposalSent,
-                textAlign: TextAlign.center,
-                style: theme.typography.body.lg.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Gap(8),
-              Text(
-                AppLocalizations.of(context).eventProposalSentBody,
-                textAlign: TextAlign.center,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-              const Gap(20),
-              FButton(
-                variant: FButtonVariant.outline,
-                onPress: onBack,
-                child: Text(AppLocalizations.of(context).eventProposalBack),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _CategoryField extends StatelessWidget {
   const _CategoryField({
     required this.categories,
@@ -1200,12 +1064,11 @@ class _CategoryField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = categories.where((c) => c.id == selectedId).firstOrNull;
-    return FTile(
-      title: Text(AppLocalizations.of(context).eventCategoryLabel),
-      subtitle: Text(
-        selected?.name ?? AppLocalizations.of(context).eventCategoryPickerHint,
-      ),
-      suffix: const Icon(FLucideIcons.chevronRight, size: 18),
+    return ContributePickTile(
+      icon: FLucideIcons.tags,
+      label: AppLocalizations.of(context).eventCategoryLabel,
+      value: selected?.name,
+      placeholder: AppLocalizations.of(context).eventCategoryPickerHint,
       onPress: () => _pick(context),
     );
   }
@@ -1238,12 +1101,11 @@ class _SourceTypeField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final label =
-        eventSourceTypeLabel(l10n, selected) ?? l10n.eventSourcePlatformPicker;
-    return FTile(
-      title: Text(AppLocalizations.of(context).eventSourcePlatformLabel),
-      subtitle: Text(label),
-      suffix: const Icon(FLucideIcons.chevronRight, size: 18),
+    return ContributePickTile(
+      icon: FLucideIcons.globe,
+      label: l10n.eventSourcePlatformLabel,
+      value: eventSourceTypeLabel(l10n, selected),
+      placeholder: l10n.eventSourcePlatformPicker,
       onPress: () => _pick(context),
     );
   }

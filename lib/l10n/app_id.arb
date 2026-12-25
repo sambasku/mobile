@@ -6237,55 +6237,44 @@
   "usahaFormIncompleteTitle": "Lengkapi dulu ya",
   "usahaFormPickCategory": "Pilih kategori usaha",
   "usahaFormSearchCategory": "Cari kategori",
-  "usahaFormKind": "Jenis usaha",
+  "usahaFormKind": "Yang dijual",
   "usahaFormPickDistrict": "Pilih kecamatan",
   "usahaFormSearchDistrict": "Cari kecamatan",
   "usahaFormPickVillage": "Pilih desa",
   "usahaFormSearchVillage": "Cari desa",
   "usahaFormDistrictRequired": "Pilih kecamatan dulu ya.",
-  "usahaFormNameTooShort": "Nama usaha minimal 3 huruf ya.",
-  "usahaFormDistrictMissing": "Pilih kecamatan lokasi usaha dulu.",
+  "usahaFormNameTooShort": "Isi nama usaha dulu ya, minimal 3 huruf.",
+  "usahaFormDistrictMissing": "Pilih kecamatan dulu ya.",
   "usahaFormWaitUpload": "Tunggu upload foto selesai",
   "usahaFormRemoveFailedPhoto": "Hapus foto yang gagal diunggah dulu",
-  "usahaProposalSent": "Usulan terkirim",
-  "usahaProposalSentBody": "Admin akan meninjau dulu. Statusnya bisa kamu pantau di Usulan saya.",
-  "usahaSeeProposals": "Lihat usulan saya",
-  "usahaBackToList": "Kembali ke daftar usaha",
-  "usahaProposalFailed": "Usulan gagal",
-  "usahaSubmitProposal": "Kirim usulan",
-  "usahaFormIntro": "Isi yang kamu tahu saja. Nama dan kecamatan wajib, sisanya boleh menyusul - admin bisa melengkapi.",
   "usahaFormName": "Nama usaha",
-  "usahaFormNameHint": "Nama usaha atau jasa",
-  "usahaFormDescription": "Deskripsi (opsional)",
+  "usahaFormNameHint": "Misal Warung Makan Bu Siti",
+  "usahaFormDescription": "Deskripsi",
   "usahaFormDescriptionHint": "Apa yang dijual atau jasa yang ditawarkan",
   "usahaFormCategory": "Kategori",
-  "usahaFormNotSelected": "Belum dipilih",
-  "usahaFormKindLabel": "Jenis",
+  "usahaFormKindLabel": "Yang dijual",
   "usahaFormDistrict": "Kecamatan",
-  "usahaFormRequired": "Wajib dipilih",
-  "usahaFormVillage": "Desa (opsional)",
-  "usahaFormAddress": "Alamat atau petunjuk lokasi (opsional)",
+  "usahaFormAddress": "Alamat",
   "usahaFormAddressHint": "Jalan, nomor, atau patokan",
-  "usahaFormMapPin": "Tandai di peta (opsional)",
-  "usahaFormMapPinHint": "Bantu pengunjung menemukan lokasi",
-  "usahaFormContactSection": "Kontak (opsional)",
-  "usahaFormPhone": "No. HP",
+  "usahaFormMapPin": "Titik di peta",
+  "usahaFormMapPinHint": "Tandai supaya mudah ditemukan",
+  "usahaFormPhone": "Nomor HP",
   "usahaFormWebsite": "Website",
   "usahaFormSocial": "Media sosial",
-  "usahaFormWebsiteHint": "kompas.com atau https://...",
+  "usahaFormWebsiteHint": "Misal warungbusiti.com",
   "@usahaFormWebsiteHint": {
     "description": "Hint field website di form usulan usaha"
   },
-  "usahaFormSocialHint": "instagram.com/... atau https://...",
+  "usahaFormSocialHint": "Misal instagram.com/warungbusiti",
   "@usahaFormSocialHint": {
     "description": "Hint field media sosial di form usulan usaha"
   },
-  "usahaFormUrlInvalid": "Alamat website/sosial tidak valid. Coba domain seperti kompas.com",
+  "usahaFormUrlInvalid": "Tautannya belum benar. Contoh: instagram.com/namamu",
   "@usahaFormUrlInvalid": {
     "description": "Error validasi website atau social_url di form usulan usaha"
   },
   "usahaFormClaim": "Ini usaha saya",
-  "usahaFormClaimBody": "Setelah usaha terbit, kamu bisa klaim pengelolaan lewat detail usaha dengan bukti gambar.",
+  "usahaFormClaimBody": "Kamu bisa mengelola datanya setelah usaha ini tayang.",
   "usahaLoginFirstTitle": "Masuk dulu ya",
   "usahaClaimLoginBody": "Klaim pengelolaan butuh akun, supaya admin bisa hubungi kamu.",
   "usahaClaimSent": "Klaim terkirim",
@@ -6386,22 +6375,10 @@
   "usahaClaimEvidenceShortTitle": "Bukti kurang",
   "usahaClaimEvidenceShort": "Unggah minimal 1 bukti gambar ya.",
   "usahaClaimSubmit": "Kirim klaim",
-  "usahaActionSuggestEdit": "Usulkan perubahan",
+  "usahaActionSuggestEdit": "Usulkan perbaikan",
   "@usahaActionSuggestEdit": {
     "description": "Tile aksi di detail usaha untuk koreksi data"
   },
-  "usahaSuggestEditTitle": "Usulkan perubahan",
-  "@usahaSuggestEditTitle": {
-    "description": "Judul form usulan perubahan usaha (mode edit)"
-  },
-  "usahaSuggestEditIntro": "Ubah yang perlu saja. Data di bawah sudah terisi dari usaha yang tayang. Admin meninjau sebelum diterapkan.",
-  "@usahaSuggestEditIntro": {
-    "description": "Intro form usulan perubahan usaha"
-  },
-  "usahaSuggestEditSubmit": "Kirim usulan",
-  "usahaSuggestEditSubmitting": "Mengirim...",
-  "usahaSuggestEditSent": "Usulan perubahan terkirim",
-  "usahaSuggestEditSentBody": "Admin akan meninjau dulu. Statusnya bisa kamu pantau di Usulan saya.",
   "usahaSuggestEditFailed": "Usulan gagal",
   "usahaSuggestEditLoginBody": "Usulan perubahan butuh akun, supaya admin bisa hubungi kamu.",
   "usahaNotFound": "Usaha ini tidak ditemukan",
@@ -6524,7 +6501,7 @@
   "@placeListSubtitle": {
     "description": "Subtitle overlay hero daftar wisata"
   },
-  "placeHeroSemantics": "Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai",
+  "placeHeroSemantics": "Ilustrasi keluarga menjelajah Istana Alwatzikoebillah di tepi sungai",
   "@placeHeroSemantics": {
     "description": "Label aksesibilitas gambar hero daftar wisata"
   },
@@ -6561,7 +6538,7 @@
     "description": "Hint empty state layanan saat ada filter aktif"
   },
   "layananCategoryEmpty": "Belum ada nomor",
-  "layananPropose": "Usulkan",
+  "layananPropose": "Usulkan layanan",
   "layananProposeEdit": "Usulkan perbaikan",
   "layananCall": "Telepon",
   "layananCheckedOn": "Dicek {date}",
@@ -6579,8 +6556,8 @@
   "@layananPhoneNote": {
     "description": "Label field note per nomor (shift, pos, konteks)"
   },
-  "layananPhoneNoteHint": "Misal shift malam atau pos A",
-  "layananAddPhone": "Tambah nomor lainnya",
+  "layananPhoneNoteHint": "Misal shift malam",
+  "layananAddPhone": "Tambah nomor lain",
   "@layananAddPhone": {
     "description": "CTA menambah baris nomor telepon kedua dst."
   },
@@ -6595,7 +6572,7 @@
     }
   },
   "layananPickPhone": "Pilih nomor",
-  "layananLogo": "Logo (opsional)",
+  "layananLogo": "Logo",
   "@layananLogo": {
     "description": "Label field logo organisasi (kamera/galeri)"
   },
@@ -6603,32 +6580,21 @@
   "@layananPickCategory": {
     "description": "Placeholder tile kategori sebelum user memilih"
   },
-  "layananWaitUpload": "Tunggu upload logo selesai",
-  "@layananWaitUpload": {
-    "description": "Toast saat submit sementara logo masih diunggah"
-  },
-  "layananRemoveFailedLogo": "Hapus logo yang gagal diunggah dulu",
-  "@layananRemoveFailedLogo": {
-    "description": "Toast saat ada slot logo gagal upload"
-  },
   "layananUploadImageFailed": "Gagal mengunggah logo",
   "@layananUploadImageFailed": {
     "description": "Error upload logo layanan ke CDN"
   },
   "layananKecamatan": "Kecamatan",
-  "layananAddress": "Alamat (opsional)",
-  "layananNote": "Catatan (opsional)",
+  "layananAddress": "Alamat",
+  "layananNote": "Catatan",
   "layananWhatsapp": "WhatsApp",
   "layananMap": "Buka peta",
-  "layananName": "Nama instansi",
+  "layananName": "Nama layanan",
   "layananCategory": "Kategori",
   "layananCategoriesFailed": "Kategori belum bisa dimuat. Coba buka lagi nanti.",
   "@layananCategoriesFailed": {
     "description": "Pesan saat master kategori layanan gagal dimuat (chip filter)"
   },
-  "layananFormInvalid": "Kategori, nama, minimal satu nomor, dan kecamatan wajib diisi",
-  "layananSending": "Mengirim...",
-  "layananSubmit": "Kirim usulan",
   "layananMyProposals": "Usulan saya",
   "layananProposalsEmpty": "Kamu belum punya usulan",
   "layananStatusPending": "Menunggu tinjauan",
@@ -6675,7 +6641,7 @@
     }
   },
   "karyaCredits": "Kredit",
-  "karyaAccess": "Akses karya",
+  "karyaAccess": "Tautan karya",
   "karyaAccessEmpty": "Belum ada tautan akses",
   "karyaAccessKindListen": "Dengarkan",
   "karyaAccessKindWatch": "Tonton",
@@ -6689,15 +6655,15 @@
   "karyaAccessKindOfficial": "Situs resmi",
   "karyaAccessKindOther": "Lainnya",
   "karyaContribute": "Usulkan karya",
-  "karyaContributeMusic": "Usul lagu",
+  "karyaContributeMusic": "Usulkan lagu",
   "@karyaContributeMusic": {
     "description": "CTA / judul form usul karya musik (cepat)"
   },
-  "karyaContributeFilm": "Usul film",
+  "karyaContributeFilm": "Usulkan film",
   "@karyaContributeFilm": {
     "description": "CTA / judul form usul karya film (cepat)"
   },
-  "karyaContributeBook": "Usul buku",
+  "karyaContributeBook": "Usulkan buku",
   "@karyaContributeBook": {
     "description": "CTA / judul form usul karya buku (cepat)"
   },
@@ -6708,14 +6674,6 @@
   "karyaContributePickSubtitle": "Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.",
   "@karyaContributePickSubtitle": {
     "description": "Subjudul sheet pilih jenis usulan karya"
-  },
-  "karyaFormQuickHint": "Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.",
-  "@karyaFormQuickHint": {
-    "description": "Petunjuk form usul karya cepat"
-  },
-  "karyaFormEditHint": "Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.",
-  "@karyaFormEditHint": {
-    "description": "Intro form usulan perbaikan karya"
   },
   "karyaFormUploadCoverMusic": "Tambah cover",
   "@karyaFormUploadCoverMusic": {
@@ -6741,7 +6699,7 @@
   "@karyaCoverPageTitle": {
     "description": "Judul halaman khusus unggah cover/poster karya"
   },
-  "karyaCoverPageHint": "Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.",
+  "karyaCoverPageHint": "Pilih gambar, lalu kirim. Tim kami cek dulu sebelum tayang.",
   "@karyaCoverPageHint": {
     "description": "Hint body halaman cover-only"
   },
@@ -6749,11 +6707,11 @@
   "@karyaCoverSubmitNeedImage": {
     "description": "Error sheet bila submit cover-only tanpa gambar siap"
   },
-  "karyaFormAccessSectionHint": "Link tempat orang dengar, tonton, atau beli karya ini (https).",
+  "karyaFormAccessSectionHint": "Tempat orang bisa mendengar, menonton, atau membelinya.",
   "@karyaFormAccessSectionHint": {
     "description": "Hint section tautan akses di form edit"
   },
-  "karyaFormSambasSectionHint": "Opsional - hubungan karya dengan bahasa, tempat, atau budaya Sambas.",
+  "karyaFormSambasSectionHint": "Apa hubungannya dengan bahasa, tempat, atau budaya Sambas?",
   "@karyaFormSambasSectionHint": {
     "description": "Hint section kaitan Sambas di form edit"
   },
@@ -6768,7 +6726,7 @@
     "description": "Hint field judul form usul buku"
   },
   "karyaFormCreditNameMusic": "Nama penyanyi",
-  "karyaFormCreditNameFilm": "Rumah produksi / channel",
+  "karyaFormCreditNameFilm": "Nama pembuat atau channel",
   "@karyaFormCreditNameFilm": {
     "description": "Label field rumah produksi / channel form cepat film"
   },
@@ -6781,7 +6739,7 @@
   "@karyaFormCreditNameHintFilm": {
     "description": "Hint field kreator form cepat film"
   },
-  "karyaFormCreditNameRequired": "Nama kreator minimal 2 karakter",
+  "karyaFormCreditNameRequired": "Pilih nama kreatornya dulu ya.",
   "karyaFormKreatorSuggestPick": "Pilih kreator ini",
   "@karyaFormKreatorSuggestPick": {
     "description": "Subtitle tile saran kreator di form usul"
@@ -6832,7 +6790,7 @@
   "@karyaFormAlbum": {
     "description": "Label field album (musik) di form usul/edit karya (#496)"
   },
-  "karyaFormAlbumPick": "Pilih album (opsional)",
+  "karyaFormAlbumPick": "Pilih album",
   "@karyaFormAlbumPick": {
     "description": "Placeholder tile album bila belum dipilih"
   },
@@ -6893,7 +6851,6 @@
   },
   "karyaContributeSubmit": "Kirim usulan",
   "karyaContributeBusy": "Mengirim...",
-  "karyaProposeSuccess": "Usulan karya kamu sudah dikirim",
   "karyaProposeEdit": "Usulkan perbaikan",
   "karyaProposeAccessLink": "Usulkan tautan akses",
   "karyaProposalsTitle": "Usulan karya saya",
@@ -7003,15 +6960,15 @@
   },
   "karyaFormInvalid": "Judul dan nama kreator wajib diisi",
   "karyaFormKindRequired": "Pilih jenis karya dulu",
-  "karyaFormTitleRequired": "Judul karya minimal 2 karakter",
+  "karyaFormTitleRequired": "Isi judulnya dulu ya, minimal 2 huruf.",
   "karyaFormYearInvalid": "Isi tahun rilis yang valid (1800-2100)",
   "karyaFormSambasRequired": "Minimal satu kaitan dengan Sambas wajib diisi",
-  "karyaFormCreditRequired": "Minimal satu kredit (nama + peran) wajib diisi",
-  "karyaFormCreditVocalRequired": "Untuk musik, minimal satu kredit dengan peran Penyanyi",
+  "karyaFormCreditRequired": "Isi minimal satu nama dan perannya ya.",
+  "karyaFormCreditVocalRequired": "Untuk lagu, pilih minimal satu penyanyi ya.",
   "karyaFormCreditFilmRequired": "Untuk film, minimal satu kredit wajib diisi",
-  "karyaFormCreditHintMusic": "Pilih penyanyi utama. Kamu bisa tambah musisi lain.",
-  "karyaFormCreditHintFilm": "Tambah sutradara, pemain, atau tim produksi yang relevan.",
-  "karyaFormCreditHintBook": "Tambah penulis, penerjemah, atau penerbit yang relevan.",
+  "karyaFormCreditHintMusic": "Pilih penyanyinya. Musisi lain boleh ditambah.",
+  "karyaFormCreditHintFilm": "Misal sutradara atau pemain.",
+  "karyaFormCreditHintBook": "Misal penulis atau penerbit.",
   "@karyaFormCreditHintBook": {
     "description": "Hint kredit di form edit buku"
   },
@@ -7066,11 +7023,11 @@
   "@karyaFormRemoveSambas": {
     "description": "Semantics / aksi hapus satu baris kaitan Sambas di form edit karya"
   },
-  "karyaFormRemoveCredit": "Hapus kredit",
+  "karyaFormRemoveCredit": "Hapus nama",
   "@karyaFormRemoveCredit": {
     "description": "Semantics / aksi hapus satu baris kredit di form edit karya"
   },
-  "karyaFormRemoveAccess": "Hapus tautan akses",
+  "karyaFormRemoveAccess": "Hapus tautan",
   "@karyaFormRemoveAccess": {
     "description": "Semantics / aksi hapus satu baris tautan akses di form edit karya"
   },
@@ -7078,11 +7035,11 @@
   "karyaFormCreditRole": "Peran",
   "karyaFormCreditName": "Nama",
   "karyaFormCreditNameHint": "Nama orang atau grup",
-  "karyaFormAddCredit": "Tambah kredit",
+  "karyaFormAddCredit": "Tambah nama",
   "karyaFormAccessKind": "Jenis tautan",
-  "karyaFormAccessLabel": "Label tombol",
+  "karyaFormAccessLabel": "Tulisan di tombol",
   "karyaFormAccessLabelHint": "Misal Dengarkan di Spotify",
-  "karyaFormAccessUrl": "URL",
+  "karyaFormAccessUrl": "Tautan",
   "karyaFormAccessUrlHint": "Tautan sumber asli (https)",
   "karyaFormCoverMusic": "Cover lagu",
   "@karyaFormCoverMusic": {
@@ -7092,75 +7049,67 @@
   "@karyaFormCoverFilm": {
     "description": "Label field upload poster film di form usulan karya"
   },
-  "karyaFormCoverHintMusic": "Opsional - kotak 1:1, tampil di daftar dan detail lagu",
+  "karyaFormCoverHintMusic": "Cover (opsional)",
   "@karyaFormCoverHintMusic": {
     "description": "Hint upload cover lagu"
   },
-  "karyaFormCoverHintFilm": "Opsional - poster 2:3, tampil di daftar dan detail film",
+  "karyaFormCoverHintFilm": "Poster (opsional)",
   "@karyaFormCoverHintFilm": {
     "description": "Hint upload poster film"
   },
-  "karyaFormCoverHintBook": "Opsional - cover 2:3, tampil di daftar dan detail buku",
+  "karyaFormCoverHintBook": "Sampul (opsional)",
   "@karyaFormCoverHintBook": {
     "description": "Hint upload cover buku"
   },
-  "karyaFormTrailerUrl": "URL trailer",
+  "karyaFormTrailerUrl": "Tautan trailer",
   "@karyaFormTrailerUrl": {
     "description": "Label field URL trailer di form usul film"
   },
-  "karyaFormTrailerUrlHint": "Opsional - tautan https trailer (YouTube, dll)",
+  "karyaFormTrailerUrlHint": "Misal dari YouTube",
   "@karyaFormTrailerUrlHint": {
     "description": "Hint field URL trailer film"
   },
-  "karyaFormListenUrl": "Tautan dengar",
+  "karyaFormListenUrl": "Tautan untuk mendengar (opsional)",
   "@karyaFormListenUrl": {
     "description": "Label field tautan dengar di form usul lagu"
   },
-  "karyaFormListenUrlHint": "Opsional - tautan https tempat mendengar (Spotify, YouTube, dll)",
+  "karyaFormListenUrlHint": "Misal dari Spotify atau YouTube",
   "@karyaFormListenUrlHint": {
     "description": "Hint field tautan dengar form cepat musik"
   },
-  "karyaFormWatchUrl": "Tautan tonton",
+  "karyaFormWatchUrl": "Tautan untuk menonton (opsional)",
   "@karyaFormWatchUrl": {
     "description": "Label field tautan tonton di form usul film"
   },
-  "karyaFormWatchUrlHint": "Opsional - tautan https tempat menonton, bukan trailer",
+  "karyaFormWatchUrlHint": "Misal dari YouTube",
   "@karyaFormWatchUrlHint": {
     "description": "Hint field tautan tonton form cepat film"
   },
-  "karyaFormReadUrl": "Tautan baca",
+  "karyaFormReadUrl": "Tautan untuk membaca (opsional)",
   "@karyaFormReadUrl": {
     "description": "Label field tautan baca di form usul buku"
   },
-  "karyaFormReadUrlHint": "Opsional - tautan https tempat membaca (perpustakaan digital, dll)",
+  "karyaFormReadUrlHint": "Misal dari perpustakaan digital",
   "@karyaFormReadUrlHint": {
     "description": "Hint field tautan baca form cepat buku"
   },
-  "karyaFormBuyUrl": "Tautan beli",
+  "karyaFormBuyUrl": "Tautan untuk membeli (opsional)",
   "@karyaFormBuyUrl": {
     "description": "Label field tautan beli di form usul buku"
   },
-  "karyaFormBuyUrlHint": "Opsional - tautan https toko atau marketplace",
+  "karyaFormBuyUrlHint": "Misal dari toko online",
   "@karyaFormBuyUrlHint": {
     "description": "Hint field tautan beli form cepat buku"
   },
-  "karyaFormBookAccessKind": "Jenis tautan",
+  "karyaFormBookAccessKind": "Tautan untuk",
   "@karyaFormBookAccessKind": {
     "description": "Picker Baca atau Beli untuk tautan primer buku"
   },
-  "karyaFormAccessUrlInvalid": "Tautan tidak valid. Coba domain seperti youtube.com",
+  "karyaFormAccessUrlInvalid": "Tautannya belum benar. Contoh: youtube.com/...",
   "@karyaFormAccessUrlInvalid": {
     "description": "Error saat URL dengar, tonton, atau trailer di form karya tidak valid"
   },
-  "karyaFormWaitUpload": "Tunggu upload cover selesai",
-  "@karyaFormWaitUpload": {
-    "description": "Toast saat cover masih diunggah"
-  },
-  "karyaFormRemoveFailedPhoto": "Hapus cover yang gagal diunggah dulu",
-  "@karyaFormRemoveFailedPhoto": {
-    "description": "Toast saat cover gagal upload masih ada di form"
-  },
-  "karyaFormAddAccess": "Tambah tautan akses",
+  "karyaFormAddAccess": "Tambah tautan karya",
   "karyaCreditRoleVocal": "Penyanyi",
   "karyaCreditRoleFeat": "Feat",
   "karyaCreditRoleSongwriter": "Penulis lagu",
@@ -8023,11 +7972,11 @@
   "@contentRelatedArticlesSection": {
     "description": "Judul section artikel terkait di detail lemma"
   },
-  "contentRelatedFormHint": "Opsional - tautkan lemma, artikel, atau konten lain (maks 12)",
+  "contentRelatedFormHint": "Hubungkan dengan kata, artikel, atau konten lain. Maksimal 12.",
   "@contentRelatedFormHint": {
     "description": "Hint picker terkait di form usulan ensiklopedia"
   },
-  "contentRelatedAdd": "Tambah tautan",
+  "contentRelatedAdd": "Pilih konten terkait",
   "@contentRelatedAdd": {
     "description": "Tombol tambah tautan terkait di form usulan"
   },
@@ -8058,8 +8007,7 @@
   "encyclopediaCommentEmpty": "Belum ada komentar. Jadilah yang pertama berkomentar!",
   "encyclopediaBookmarkAdded": "Artikel disimpan ke bookmark",
   "encyclopediaBookmarkRemoved": "Artikel dihapus dari bookmark",
-  "encyclopediaContributeTitle": "Usulkan Artikel",
-  "encyclopediaContributeEditTitle": "Usul Perbaikan Artikel",
+  "encyclopediaContributeTitle": "Usulkan artikel",
   "encyclopediaProposeEdit": "Usulkan perbaikan",
   "@encyclopediaProposeEdit": {
     "description": "Tile di detail artikel untuk membuka form usulan perbaikan (mode edit)"
@@ -8069,19 +8017,17 @@
     "description": "Subtitle tile riwayat perubahan di detail artikel ensiklopedia"
   },
   "encyclopediaContributeIntro": "Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.",
-  "encyclopediaFieldTitle": "Judul Artikel",
-  "encyclopediaFieldTitlePlaceholder": "Contoh: Sejarah Istana Alwatzikoebillah",
-  "encyclopediaFieldCategory": "Kategori",
-  "encyclopediaFieldCategoryPlaceholder": "Pilih kategori",
+  "encyclopediaFieldTitle": "Judul artikel",
+  "encyclopediaFieldTitlePlaceholder": "Misal Sejarah Istana Alwatzikoebillah",
   "encyclopediaFieldExcerpt": "Ringkasan Singkat",
   "encyclopediaFieldExcerptPlaceholder": "Tulis 1-2 kalimat ringkasan artikel...",
-  "encyclopediaFieldTags": "Tag (pisahkan koma)",
-  "encyclopediaFieldTagsPlaceholder": "sejarah, istana, budaya",
-  "encyclopediaFieldSourceUrl": "Link sumber",
+  "encyclopediaFieldTags": "Tag",
+  "encyclopediaFieldTagsPlaceholder": "Pisahkan dengan koma, misal sejarah, istana",
+  "encyclopediaFieldSourceUrl": "Tautan sumber",
   "@encyclopediaFieldSourceUrl": {
     "description": "Label field opsional link sumber usulan artikel"
   },
-  "encyclopediaFieldSourceUrlHint": "kompas.com atau https://... (opsional)",
+  "encyclopediaFieldSourceUrlHint": "Misal kompas.com/...",
   "@encyclopediaFieldSourceUrlHint": {
     "description": "Hint field link sumber usulan artikel"
   },
@@ -8093,21 +8039,9 @@
   "@encyclopediaSourceUrlClipboardEmpty": {
     "description": "Toast bila tempel link sumber ditekan tapi clipboard kosong"
   },
-  "encyclopediaFieldSourceUrlHttpsRequired": "Link sumber tidak valid. Coba domain seperti kompas.com",
-  "@encyclopediaFieldSourceUrlHttpsRequired": {
-    "description": "Validasi link sumber usulan artikel harus https"
-  },
   "encyclopediaStatusNeedsRevision": "Perlu revisi",
   "@encyclopediaStatusNeedsRevision": {
     "description": "Badge status usulan ensiklopedia needs_revision"
-  },
-  "encyclopediaContributeUpdateTitle": "Ubah Usulan",
-  "@encyclopediaContributeUpdateTitle": {
-    "description": "Judul form saat mengedit usulan yang belum diverifikasi"
-  },
-  "encyclopediaUpdateButton": "Simpan Perubahan",
-  "@encyclopediaUpdateButton": {
-    "description": "CTA footer saat mengedit usulan pending"
   },
   "encyclopediaUpdateFailed": "Gagal menyimpan perubahan usulan",
   "@encyclopediaUpdateFailed": {
@@ -8117,12 +8051,10 @@
   "@encyclopediaEditContributionMissing": {
     "description": "Error buka form edit usulan tanpa payload"
   },
-  "encyclopediaFieldBody": "Isi Artikel (Markdown)",
+  "encyclopediaFieldBody": "Isi artikel",
   "encyclopediaFieldBodyPlaceholder": "Tulis isi artikel kamu di sini...",
   "encyclopediaFieldChangeNote": "Catatan Perubahan",
   "encyclopediaFieldChangeNotePlaceholder": "Jelaskan apa yang kamu ubah...",
-  "encyclopediaFieldRequired": "Semua kolom wajib diisi",
-  "encyclopediaSubmitButton": "Kirim Usulan",
   "encyclopediaSubmitSuccessTitle": "Usulan Terkirim!",
   "encyclopediaSubmitSuccessBody": "Terima kasih atas kontribusi kamu. Usulan akan ditinjau oleh tim kurator.",
   "encyclopediaMyContributionsTitle": "Riwayat Usulan Ensiklopedia",
@@ -8133,7 +8065,7 @@
   "encyclopediaBookmarkFailed": "Gagal memperbarui bookmark",
   "encyclopediaCommentFailed": "Gagal mengirim komentar",
   "encyclopediaSubmitFailed": "Gagal mengirim usulan",
-  "encyclopediaEditArticleMissing": "Data artikel belum termuat. Tutup lalu buka usulan perbaikan lagi.",
+  "encyclopediaEditArticleMissing": "Data artikel belum termuat. Tutup halaman ini, lalu buka lagi ya.",
   "@encyclopediaEditArticleMissing": {
     "description": "Error submit suntingan ensiklopedia tanpa article_id ULID"
   },
@@ -8189,18 +8121,6 @@
   "@encyclopediaFieldCover": {
     "description": "Label field sampul opsional di form usulan ensiklopedia"
   },
-  "encyclopediaFieldCoverHint": "Opsional - tampil sebagai hero di detail artikel",
-  "@encyclopediaFieldCoverHint": {
-    "description": "Hint field sampul opsional di form usulan"
-  },
-  "encyclopediaCoverWaitUpload": "Tunggu upload sampul selesai",
-  "@encyclopediaCoverWaitUpload": {
-    "description": "Toast saat submit usulan sementara sampul masih diunggah"
-  },
-  "encyclopediaCoverRemoveFailed": "Hapus sampul yang gagal diunggah dulu",
-  "@encyclopediaCoverRemoveFailed": {
-    "description": "Toast saat submit usulan dengan sampul gagal upload"
-  },
   "markdownLinkChip": "Tautan",
   "@markdownLinkChip": {
     "description": "Label chip fallback saat tautan markdown tanpa teks"
@@ -8253,19 +8173,15 @@
   "@encyclopediaLoginMyContributionsBody": {
     "description": "Isi sheet login sebelum riwayat usulan ensiklopedia"
   },
-  "encyclopediaCategoryEmpty": "Pilih kategori artikel",
-  "@encyclopediaCategoryEmpty": {
-    "description": "Validasi kategori belum dipilih di form usulan"
-  },
   "encyclopediaBodyTapToEdit": "Tulis isi artikel",
   "@encyclopediaBodyTapToEdit": {
     "description": "Label kartu field Isi yang membuka editor Markdown full-screen"
   },
-  "encyclopediaBodyTapHint": "Ketuk untuk menulis dengan format Markdown dan sisip gambar",
+  "encyclopediaBodyTapHint": "Ketuk untuk menulis. Bisa ditambah gambar.",
   "@encyclopediaBodyTapHint": {
     "description": "Hint kartu Isi saat masih kosong"
   },
-  "encyclopediaBodyHasContentHint": "Ketuk untuk lanjut menulis atau ubah isi",
+  "encyclopediaBodyHasContentHint": "Ketuk untuk lanjut menulis",
   "@encyclopediaBodyHasContentHint": {
     "description": "Hint kartu Isi bila sudah ada draft markdown"
   },
@@ -9912,7 +9828,7 @@
   },
   "exploreMapHeroTitle": "Jelajahi Sambas",
   "exploreMapHeroBody": "Ketuk untuk buka peta wilayah Kabupaten Sambas.",
-  "exploreMapHeroSemantics": "Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai",
+  "exploreMapHeroSemantics": "Ilustrasi keluarga menjelajah Istana Alwatzikoebillah di tepi sungai",
   "@exploreMapHeroSemantics": {
     "description": "Semantics label CoverHero hub Eksplorasi (Jelajahi Sambas)"
   },
@@ -10309,7 +10225,7 @@
   "culinaryPlacesLoginBody": "Klaim, usul status, dan laporan butuh akun supaya bisa ditindak lanjuti.",
   "culinaryClaimPlace": "Klaim usaha ini",
   "culinaryClaimPlaceBody": "Kamu pemilik atau pengelola sah?",
-  "culinarySuggestEdit": "Usul perbaikan data",
+  "culinarySuggestEdit": "Usulkan perbaikan",
   "culinarySuggestEditPlaceBody": "Nama, deskripsi, atau alamat salah?",
   "culinarySuggestOperational": "Usulkan status buka/tutup",
   "culinaryClaimManageTitle": "Klaim pengelolaan",
@@ -10366,7 +10282,7 @@
   "@placeActionMarkOnMapBody": {
     "description": "Subtitle tile detail wisata yang mengajak mengisi koordinat"
   },
-  "placeActionSuggestEdit": "Usulkan perubahan",
+  "placeActionSuggestEdit": "Usulkan perbaikan",
   "placeActionAddPhoto": "Tambah foto",
   "placeAddPhotoLoginGate": "Masuk dulu untuk ikut mengisi",
   "placeActionBookmark": "Bookmark",
@@ -10460,7 +10376,7 @@
   "placePinPickerSearching": "Mencari...",
   "placePinPickerNotFound": "Tidak ketemu di Kabupaten Sambas.",
   "placePinPickerOutOfBounds": "Titik harus di dalam Kabupaten Sambas.",
-  "placePinPickerRemove": "Hapus koordinat",
+  "placePinPickerRemove": "Hapus titik",
   "placePinPickerUsePoint": "Pakai titik ini",
   "placePinPickerFallbackLabel": "Titik di Sambas",
   "@placePinPickerFallbackLabel": {
@@ -10525,12 +10441,12 @@
       }
     }
   },
-  "culinaryFormTitleCuisine": "Usul kuliner",
-  "culinaryFormTitlePlace": "Usul usaha",
+  "culinaryFormTitleCuisine": "Usulkan kuliner",
+  "culinaryFormTitlePlace": "Usulkan usaha",
   "culinaryFormTitleLink": "Tandai penjual",
-  "culinaryFormPickBoth": "Pilih kuliner dan tempatnya dulu ya.",
-  "culinaryFormNameTooShort": "Nama minimal 3 huruf ya.",
-  "culinaryFormNameTooLong": "Nama maksimal 120 huruf ya.",
+  "culinaryFormPickBoth": "Pilih kuliner dan usahanya dulu ya.",
+  "culinaryFormNameTooShort": "Isi namanya dulu ya, minimal 3 huruf.",
+  "culinaryFormNameTooLong": "Namanya terlalu panjang. Maksimal 120 huruf ya.",
   "@culinaryFormNameTooLong": {
     "description": "Validasi nama usulan kuliner melebihi batas API"
   },
@@ -10538,21 +10454,20 @@
   "@culinaryFormIngredientTooLong": {
     "description": "Validasi satu item bahan usulan kuliner melebihi batas API"
   },
-  "culinaryFormLinkIntro": "Bantu hubungkan kuliner dengan tempat yang menjualnya. Wajib masuk dulu.",
-  "culinaryFormIntro": "Isi yang kamu tahu saja. Nama wajib, sisanya boleh menyusul - admin bisa melengkapi.",
+  "culinaryFormLinkIntro": "Pilih kuliner dan usaha yang menjualnya. Tim kami cek dulu sebelum tayang.",
   "culinaryFormFieldCuisine": "Kuliner",
   "culinaryFormSearchCuisine": "Cari kuliner",
-  "culinaryFormFieldPlace": "Usaha/penjual",
+  "culinaryFormFieldPlace": "Dijual di",
   "culinaryFormSearchPlace": "Cari usaha",
   "culinaryFormNameCuisineLabel": "Nama kuliner",
   "culinaryFormNamePlaceLabel": "Nama usaha",
-  "culinaryFormNamePlaceHint": "Nama usaha atau penjual",
-  "culinaryFormIngredientsOptional": "Bahan (opsional)",
+  "culinaryFormNamePlaceHint": "Misal Warung Makan Bu Siti",
+  "culinaryFormIngredientsOptional": "Bahan",
   "culinaryFormAddressOptional": "Alamat (opsional)",
-  "culinaryFormAddressHint": "Jalan, nomor, patokan",
-  "culinaryFormLocationHintOptional": "Patokan lokasi (opsional)",
-  "culinaryFormLocationHintHint": "Depan pasar, sebelah masjid",
-  "culinaryFormPhotoAttribution": "Foto akan diatribusikan ke namamu dengan lisensi {license}.",
+  "culinaryFormAddressHint": "Jalan, nomor, atau patokan",
+  "culinaryFormLocationHintOptional": "Patokan lokasi",
+  "culinaryFormLocationHintHint": "Misal depan pasar",
+  "culinaryFormPhotoAttribution": "Namamu dicantumkan di foto ini. Orang lain boleh memakainya dengan lisensi {license}.",
   "@culinaryFormPhotoAttribution": {
     "placeholders": {
       "license": {
@@ -10560,53 +10475,77 @@
       }
     }
   },
-  "culinaryFormSentBody": "Admin akan meninjau dulu. Terima kasih sudah bantu lengkapi data kuliner Sambas.",
   "placeFormTitleCreate": "Usulkan wisata",
   "placeFormPickType": "Pilih kategori wisata",
-  "placeFormNameRequired": "Nama wajib diisi.",
-  "placeFormEditPlaceMissing": "Data tempat belum termuat. Tutup lalu buka usulan perubahan lagi.",
+  "placeFormNameRequired": "Isi nama wisata dulu ya.",
+  "placeFormEditPlaceMissing": "Data wisata belum termuat. Tutup halaman ini, lalu buka lagi ya.",
   "@placeFormEditPlaceMissing": {
     "description": "Error saat submit suntingan wisata tanpa place_id (katalog/detail belum siap)"
   },
-  "placeFormNameInvalid": "Nama perlu mengandung huruf atau angka.",
-  "placeFormPointOutside": "Titik harus di dalam Kabupaten Sambas.",
+  "placeFormNameInvalid": "Nama harus berisi huruf atau angka.",
+  "placeFormPointOutside": "Titiknya di luar Kabupaten Sambas. Pilih titik lain ya.",
   "placeFormPhotoToast": "Foto langsung tampil",
-  "placeFormPhotoBody": "Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.",
-  "placeFormProposalThanks": "Terima kasih sudah ikut berkontribusi!",
-  "@placeFormProposalThanks": {
-    "description": "Judul info di form usul wisata (kredit kontributor)"
-  },
-  "placeFormProposalBody": "Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.",
-  "@placeFormProposalBody": {
-    "description": "Isi info kredit kontributor di form usul wisata"
-  },
-  "placeFormStepOf": "Langkah {step} dari {total}: {label}",
-  "@placeFormStepOf": {
+  "placeFormPhotoBody": "Foto langsung tampil, dan namamu dicantumkan di fotonya.",
+  "contributeFormIntro": "Cukup isi {fields}. Yang lain boleh dikosongkan. Tim kami cek dulu sebelum tayang.",
+  "@contributeFormIntro": {
     "placeholders": {
-      "step": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "label": {
+      "fields": {
         "type": "String"
       }
     }
   },
-  "placeFormNext": "Lanjut",
+  "contributeFormNeedName": "nama",
+  "contributeFormNeedNameDistrict": "nama dan kecamatan",
+  "contributeFormNeedEvent": "nama, kategori, dan tanggal mulai",
+  "contributeFormNeedLayanan": "nama, kategori, kecamatan, dan nomor telepon",
+  "contributeFormNeedCommunity": "nama dan deskripsi singkat",
+  "contributeFormNeedSong": "judul dan nama penyanyi",
+  "contributeFormNeedFilm": "judul dan nama pembuatnya",
+  "contributeFormNeedBook": "judul dan nama penulis",
+  "contributeFormNeedArticle": "judul, kategori, dan isinya",
+  "contributeFormEditTitle": "Usulkan perbaikan",
+  "contributeFormEditIntro": "Ubah yang perlu saja. Tim kami cek dulu sebelum perubahannya tayang.",
+  "contributeFormSubmit": "Kirim usulan",
+  "contributeFormSending": "Mengirim...",
+  "contributeFormIncomplete": "Lengkapi dulu ya",
+  "contributeFormNoChanges": "Belum ada yang diubah. Ubah minimal satu isian dulu ya.",
+  "contributeFormSent": "Usulan terkirim. Tim kami cek dulu ya.",
+  "contributeFormFailed": "Usulan belum terkirim",
+  "contributeFormFailedBody": "Tunggu sebentar, lalu kirim lagi ya.",
+  "contributeFormPhotoUploading": "Foto masih diunggah. Tunggu sebentar ya.",
+  "contributeFormPhotoFailed": "Ada foto yang gagal diunggah. Hapus dulu, lalu kirim lagi.",
+  "contributeFormTitleRequired": "Isi judulnya dulu ya.",
+  "contributeFormCategoryRequired": "Pilih kategori dulu ya.",
+  "contributeFormBodyRequired": "Tulis isinya dulu ya.",
+  "contributeFormCategoryFailed": "Kategori gagal dimuat. Ketuk untuk coba lagi.",
+  "contributeFormDistrictOptional": "Kecamatan (opsional)",
+  "contributeFormCuisineExample": "Misal Bubur Pedas",
+  "contributeFormEventExample": "Misal Festival Budaya Sambas",
+  "contributeFormRelated": "Konten terkait",
+  "layananNameHint": "Misal RSUD Sambas",
+  "layananNameRequired": "Isi nama layanan dulu ya, minimal 3 huruf.",
+  "layananPhoneRequired": "Isi nomor telepon dulu ya, minimal 8 angka.",
+  "culinaryFormPickCuisine": "Pilih kuliner",
+  "culinaryFormPickPlace": "Pilih usaha",
+  "karyaFormTitlePlaceholder": "Tulis judulnya",
+  "formPhotoOptional": "Foto (opsional)",
+  "placeFormPinContents": "Titik di peta",
+  "culinaryFormIngredientsContents": "Bahan",
+  "culinaryFormLocationHintContents": "Patokan lokasi",
+  "usahaFormAddressContents": "Alamat",
+  "layananLogoContents": "Logo",
+  "layananNoteContents": "Catatan",
+  "eventFormEndContents": "Waktu selesai",
+  "formTagsContents": "Tag",
   "placeFormSending": "Mengirim...",
-  "placeFormName": "Nama",
-  "placeFormNameHint": "Nama tempat",
+  "placeFormName": "Nama wisata",
+  "placeFormNameHint": "Misal Pantai Temajuk",
   "placeFormCategory": "Kategori",
   "placeFormPickCategory": "Pilih kategori",
   "placeFormDescription": "Deskripsi",
-  "placeFormDescriptionHint": "Opsional - ceritakan tempat ini",
-  "placeFormMapHint": "Ketuk peta untuk memilih koordinat. Opsional.",
-  "placeFormContactHint": "Nomor, email, atau catatan",
-  "placeFormHoursHint": "Opsional",
+  "placeFormDescriptionHint": "Ceritakan singkat tempat ini",
+  "placeFormContactHint": "Nomor HP, email, atau catatan",
+  "placeFormHoursHint": "Kosongkan kalau tidak tahu",
   "placeFormHoursOpen": "Buka",
   "@placeFormHoursOpen": {
     "description": "Label picker jam mulai operasional wisata"
@@ -10632,11 +10571,7 @@
       }
     }
   },
-  "placeFormLoginGate": "Masuk dulu untuk mengusulkan tempat. Nama kamu tercantum sebagai kredit.",
-  "placeFormStepInfo": "Informasi umum",
-  "placeFormStepLocation": "Lokasi",
-  "placeFormStepContact": "Kontak",
-  "placeFormStepPhoto": "Foto",
+  "placeFormLoginGate": "Masuk dulu untuk mengusulkan wisata. Namamu akan dicantumkan.",
   "placeFormSubmitPhoto": "Kirim foto",
   "wilayahTapKecamatan": "Ketuk area kecamatan",
   "wilayahTapKecamatanHint": "Ketuk salah satu area kecamatan untuk melihat desa di dalamnya.",
@@ -10721,7 +10656,7 @@
   "exploreSubmitFailed": "Gagal mengirim. Coba lagi ya.",
   "placeSaveFailed": "Gagal menyimpan. Coba lagi ya.",
   "nominatimSearchFailed": "Pencarian gagal. Coba lagi sebentar.",
-  "placeFormPhotoRequired": "Pilih minimal satu foto.",
+  "placeFormPhotoRequired": "Pilih minimal satu foto dulu ya.",
   "contributeTitle": "Tambah kata",
   "contributeCheckFieldsTitle": "Ada isian yang perlu diperbaiki. Cek yang bertanda merah.",
   "contributeSubmitting": "Mengirim...",
@@ -11378,51 +11313,37 @@
   "@eventPickDate": {},
   "eventPickTime": "Pilih jam",
   "@eventPickTime": {},
-  "eventFormIncomplete": "Lengkapi dulu ya",
-  "@eventFormIncomplete": {},
-  "eventFormNameRequired": "Nama acara wajib diisi.",
+  "eventFormNameRequired": "Isi nama acara dulu ya.",
   "@eventFormNameRequired": {},
   "eventFormDescRequired": "Ceritakan singkat acaranya.",
   "@eventFormDescRequired": {},
-  "eventFormCategoryRequired": "Pilih kategori acara dulu.",
+  "eventFormCategoryRequired": "Pilih kategori dulu ya.",
   "@eventFormCategoryRequired": {},
-  "eventFormStartRequired": "Tentukan tanggal mulai.",
+  "eventFormStartRequired": "Pilih tanggal mulai dulu ya.",
   "@eventFormStartRequired": {},
   "eventFormEndRequired": "Tentukan waktu selesai.",
   "@eventFormEndRequired": {},
-  "eventFormEndBeforeStart": "Waktu selesai tidak boleh sebelum waktu mulai.",
+  "eventFormEndBeforeStart": "Waktu selesai harus setelah waktu mulai.",
   "@eventFormEndBeforeStart": {},
   "eventFormLocationRequired": "Tuliskan lokasi acaranya.",
   "@eventFormLocationRequired": {},
-  "eventFormLinkHttpsRequired": "Link sumber tidak valid. Coba domain seperti kompas.com",
+  "eventFormLinkHttpsRequired": "Tautannya belum benar. Contoh: instagram.com/namamu",
   "@eventFormLinkHttpsRequired": {},
-  "eventFormWaitUpload": "Tunggu upload poster selesai.",
-  "@eventFormWaitUpload": {},
-  "eventFormRemoveFailedPoster": "Hapus poster yang gagal diunggah dulu.",
-  "@eventFormRemoveFailedPoster": {},
   "eventContributeTitle": "Usulkan acara",
   "@eventContributeTitle": {},
-  "eventSubmitting": "Mengirim...",
-  "@eventSubmitting": {},
-  "eventSubmitCta": "Kirim usulan",
-  "@eventSubmitCta": {},
-  "eventFormIntro": "Isi nama, kategori, dan tanggal mulai. Yang lain boleh dikosongkan. Usulan ditinjau dulu sebelum tayang.",
-  "@eventFormIntro": {},
   "eventFormNameLabel": "Nama acara",
   "@eventFormNameLabel": {},
   "eventFormDescLabel": "Deskripsi",
   "@eventFormDescLabel": {},
-  "eventFormDescHint": "Opsional - ceritakan singkat acaranya",
+  "eventFormDescHint": "Ceritakan singkat acaranya",
   "@eventFormDescHint": {},
-  "eventFormScheduleLabel": "Jadwal",
-  "@eventFormScheduleLabel": {},
   "eventFormStartDateLabel": "Tanggal mulai",
   "@eventFormStartDateLabel": {},
   "eventFormStartTimeLabel": "Jam mulai (opsional)",
   "@eventFormStartTimeLabel": {},
-  "eventFormEndDateLabel": "Tanggal selesai (opsional)",
+  "eventFormEndDateLabel": "Tanggal selesai",
   "@eventFormEndDateLabel": {},
-  "eventFormEndTimeLabel": "Jam selesai (opsional)",
+  "eventFormEndTimeLabel": "Jam selesai",
   "@eventFormEndTimeLabel": {},
   "eventScheduleRange": "{start} - {end}",
   "@eventScheduleRange": {
@@ -11445,16 +11366,14 @@
       }
     }
   },
-  "eventFormEndTimePlaceholderThroughEndDate": "Opsional - sampai tanggal selesai",
+  "eventFormEndTimePlaceholderThroughEndDate": "Sampai tanggal selesai",
   "@eventFormEndTimePlaceholderThroughEndDate": {
     "description": "Placeholder jam selesai bila tanggal selesai sudah diisi"
   },
-  "eventFormLocationLabel": "Lokasi",
+  "eventFormLocationLabel": "Lokasi (opsional)",
   "@eventFormLocationLabel": {},
-  "eventFormLocationHint": "Opsional - nama tempat atau alamat",
+  "eventFormLocationHint": "Nama tempat atau alamat",
   "@eventFormLocationHint": {},
-  "eventFormMapHint": "Ketuk peta untuk memilih koordinat. Opsional.",
-  "@eventFormMapHint": {},
   "eventFormCoords": "{lat}, {lng}",
   "@eventFormCoords": {
     "placeholders": {
@@ -11466,47 +11385,33 @@
       }
     }
   },
-  "eventFormClearCoords": "Hapus koordinat",
+  "eventFormClearCoords": "Hapus titik",
   "@eventFormClearCoords": {},
-  "eventFormPosterLabel": "Poster acara",
+  "eventFormPosterLabel": "Poster (opsional)",
   "@eventFormPosterLabel": {},
-  "eventFormPosterHint": "Bisa lebih dari satu foto. Gambar pertama jadi sampul.",
-  "@eventFormPosterHint": {},
   "eventFormOrganizerLabel": "Penyelenggara",
   "@eventFormOrganizerLabel": {},
-  "eventFormSourceLabel": "Sumber resmi",
-  "@eventFormSourceLabel": {},
-  "eventFormSourceHint": "Kalau acaranya ada di Facebook, Instagram, atau website, tempel link-nya di sini.",
-  "@eventFormSourceHint": {},
-  "eventFormSourceLinkLabel": "Link sumber",
+  "eventFormSourceLinkLabel": "Tautan info acara",
   "@eventFormSourceLinkLabel": {},
-  "eventFormSourceLinkHint": "kompas.com atau https://... (opsional)",
+  "eventFormSourceLinkHint": "Dari Instagram, Facebook, atau website",
   "@eventFormSourceLinkHint": {},
-  "eventFormCreditLabel": "Kredit penerbit",
+  "eventFormCreditLabel": "Nama akun atau media",
   "@eventFormCreditLabel": {},
-  "eventFormCreditHint": "Opsional, mis. nama panitia",
+  "eventFormCreditHint": "Yang mengumumkan acara ini",
   "@eventFormCreditHint": {},
-  "eventProposalTitle": "Usulan acara",
-  "@eventProposalTitle": {},
-  "eventProposalSent": "Usulan kamu sudah terkirim",
-  "@eventProposalSent": {},
-  "eventProposalSentBody": "Tim kami akan meninjaunya dulu. Kalau lolos, acaranya tayang di daftar acara.",
-  "@eventProposalSentBody": {},
-  "eventProposalBack": "Kembali",
-  "@eventProposalBack": {},
   "eventCategoryLabel": "Kategori",
   "@eventCategoryLabel": {},
   "eventCategoryPickerTitle": "Pilih kategori acara",
   "@eventCategoryPickerTitle": {},
   "eventCategoryPickerHint": "Pilih kategori",
   "@eventCategoryPickerHint": {},
-  "eventSourcePlatformLabel": "Platform sumber",
+  "eventSourcePlatformLabel": "Asal info",
   "@eventSourcePlatformLabel": {},
-  "eventSourcePlatformPicker": "Pilih platform (opsional)",
+  "eventSourcePlatformPicker": "Pilih asal info",
   "@eventSourcePlatformPicker": {},
   "eventSourcePlatformNone": "Tidak ada",
   "@eventSourcePlatformNone": {},
-  "eventSourcePlatformNoneDesc": "Acara tanpa tautan asal",
+  "eventSourcePlatformNoneDesc": "Acara tanpa tautan",
   "@eventSourcePlatformNoneDesc": {},
   "eventProposalsTitle": "Usulan acara",
   "@eventProposalsTitle": {},
@@ -11676,7 +11581,7 @@
   "@eventPosterUploadFailed": {},
   "eventSaveFailed": "Gagal menyimpan. Coba lagi.",
   "@eventSaveFailed": {},
-  "eventFormOrganizerHint": "Opsional",
+  "eventFormOrganizerHint": "Misal nama panitia",
   "@eventFormOrganizerHint": {},
   "analyticsTitle": "Analitik",
   "@analyticsTitle": {},
@@ -15200,29 +15105,25 @@
   "@communityOrgContact": {
     "description": "Tombol hubungi komunitas di bottom sheet"
   },
-  "communityContributeTitle": "Usul Komunitas",
+  "communityContributeTitle": "Usulkan komunitas",
   "@communityContributeTitle": {
     "description": "Judul form usul komunitas"
   },
-  "communityContributeName": "Nama Komunitas",
+  "communityContributeName": "Nama komunitas",
   "@communityContributeName": {
     "description": "Label field nama komunitas"
   },
-  "communityContributeNameHint": "cth: Komunitas Melayu Sambas",
+  "communityContributeNameHint": "Misal Komunitas Melayu Sambas",
   "@communityContributeNameHint": {
     "description": "Hint field nama komunitas"
   },
-  "communityContributeNameRequired": "Nama komunitas minimal 2 huruf ya",
+  "communityContributeNameRequired": "Isi nama komunitas dulu ya, minimal 2 huruf.",
   "@communityContributeNameRequired": {
     "description": "Validasi nama kosong atau terlalu pendek"
   },
   "communityContributeLogoHint": "Logo (opsional, menyusul)",
   "@communityContributeLogoHint": {
     "description": "Hint area logo placeholder"
-  },
-  "communityContributeNote": "Usulanmu akan ditinjau tim sebelum tampil di daftar komunitas.",
-  "@communityContributeNote": {
-    "description": "Catatan alur review usulan"
   },
   "communityContributeSubmit": "Kirim Usulan",
   "@communityContributeSubmit": {
@@ -15244,13 +15145,9 @@
   "@communityProposalsEmptyHint": {
     "description": "Hint empty state usulan komunitas"
   },
-  "communityProposalsEmptyCta": "Usul Komunitas",
+  "communityProposalsEmptyCta": "Usulkan komunitas",
   "@communityProposalsEmptyCta": {
     "description": "CTA empty state ke form usul komunitas"
-  },
-  "communityContributeSuccess": "Usulan terkirim, terima kasih!",
-  "@communityContributeSuccess": {
-    "description": "Toast sukses submit usulan"
   },
   "communityBadgeOfficialPartner": "Mitra Resmi",
   "@communityBadgeOfficialPartner": {
@@ -15288,11 +15185,11 @@
   "@communityContributeDescHint": {
     "description": "Hint field deskripsi komunitas"
   },
-  "communityContributeDescRequired": "Deskripsi minimal 10 huruf ya",
+  "communityContributeDescRequired": "Tulis deskripsi dulu ya, minimal 10 huruf.",
   "@communityContributeDescRequired": {
     "description": "Validasi deskripsi kosong/terlalu pendek"
   },
-  "communityContributePickLogo": "Ganti Logo",
+  "communityContributePickLogo": "Pilih logo",
   "@communityContributePickLogo": {
     "description": "Label tap untuk pilih logo"
   },
@@ -15308,15 +15205,7 @@
   "@communityUploadLogoFailed": {
     "description": "Fallback gagal upload logo komunitas"
   },
-  "communityContributeFailed": "Usulan belum terkirim",
-  "@communityContributeFailed": {
-    "description": "Judul sheet gagal submit usulan komunitas"
-  },
-  "communityContributeSubmitting": "Mengirim usulan",
-  "@communityContributeSubmitting": {
-    "description": "Label CTA saat submit usulan komunitas"
-  },
-  "communityContributeLoginGate": "Masuk dulu untuk mengusulkan komunitas",
+  "communityContributeLoginGate": "Masuk dulu untuk mengusulkan komunitas.",
   "@communityContributeLoginGate": {
     "description": "Gate login form usul komunitas"
   },
@@ -16062,23 +15951,23 @@
   "@profileAvatarVisibilityUpdateFailed": {
     "description": "Toast gagal mengubah visibilitas riwayat foto profil"
   },
-  "layananFormDescription": "Deskripsi lengkap (opsional)",
+  "layananFormDescription": "Deskripsi",
   "@layananFormDescription": {
     "description": "Label field deskripsi Markdown pada form layanan publik"
   },
-  "layananFormDescriptionHint": "Tulis informasi lengkap layanan, jam operasional, atau syarat layanan",
+  "layananFormDescriptionHint": "Misal jam buka atau syarat layanan",
   "@layananFormDescriptionHint": {
     "description": "Hint field deskripsi Markdown pada form layanan publik"
   },
-  "karyaFormDescription": "Deskripsi (opsional)",
+  "karyaFormDescription": "Deskripsi",
   "@karyaFormDescription": {
     "description": "Label field deskripsi Markdown pada form karya"
   },
-  "karyaFormDescriptionHint": "Ceritakan latar belakang, sinopsis, atau catatan karya ini",
+  "karyaFormDescriptionHint": "Ceritakan singkat karya ini",
   "@karyaFormDescriptionHint": {
     "description": "Hint field deskripsi Markdown pada form karya"
   },
-  "culinaryFormIngredientsMdHint": "Tulis daftar bahan dalam format Markdown (mis. - Ketan)",
+  "culinaryFormIngredientsMdHint": "Misal ketan, santan, gula merah",
   "@culinaryFormIngredientsMdHint": {
     "description": "Hint field bahan kuliner dalam format Markdown"
   },
@@ -16297,25 +16186,16 @@
   "tuturAdatCommentsTitle": "Komentar",
   "tuturAdatCommentPlaceholder": "Tulis komentar kamu...",
   "tuturAdatCommentEmpty": "Belum ada komentar. Jadilah yang pertama berkomentar!",
-  "tuturAdatContributeTitle": "Usulkan Tutur Adat",
-  "tuturAdatContributeEditTitle": "Usul Perbaikan Tutur Adat",
-  "tuturAdatContributeUpdateTitle": "Ubah Usulan",
+  "tuturAdatContributeTitle": "Usulkan tutur adat",
   "tuturAdatFieldTitle": "Judul",
-  "tuturAdatFieldTitlePlaceholder": "Contoh: Serapah membuka majlis",
-  "tuturAdatFieldCategory": "Kategori",
-  "tuturAdatFieldCategoryPlaceholder": "Pilih kategori",
-  "tuturAdatFieldTags": "Tag (pisahkan koma)",
-  "tuturAdatFieldTagsPlaceholder": "adat, majlis, serapah",
+  "tuturAdatFieldTitlePlaceholder": "Misal Serapah membuka majlis",
+  "tuturAdatFieldTags": "Tag",
+  "tuturAdatFieldTagsPlaceholder": "Pisahkan dengan koma, misal adat, majlis",
   "tuturAdatFieldBody": "Isi",
-  "tuturAdatBodyTapHint": "Ketuk untuk menulis isi...",
-  "tuturAdatBodyHasContentHint": "Isi sudah tersimpan di draft lokal",
-  "tuturAdatFieldRequired": "Judul, kategori, dan isi wajib diisi",
-  "tuturAdatCategoryEmpty": "Pilih kategori dulu",
+  "tuturAdatBodyTapHint": "Ketuk untuk menulis",
+  "tuturAdatBodyHasContentHint": "Ketuk untuk lanjut menulis",
   "tuturAdatSubmitButton": "Kirim Usulan",
-  "tuturAdatUpdateButton": "Simpan Perubahan",
-  "tuturAdatSubmitFailed": "Gagal mengirim usulan Tutur Adat",
-  "tuturAdatUpdateFailed": "Gagal menyimpan perubahan usulan",
-  "tuturAdatEditEntryMissing": "Data entri belum termuat. Tarik untuk refresh lalu coba lagi.",
+  "tuturAdatEditEntryMissing": "Data tutur adat belum termuat. Tutup halaman ini, lalu buka lagi ya.",
   "tuturAdatMyContributionsTitle": "Usulan Tutur Adat Saya",
   "tuturAdatMyContributionsEmpty": "Kamu belum pernah mengirim usulan Tutur Adat.",
   "tuturAdatProposalKindNew": "Entri baru",
