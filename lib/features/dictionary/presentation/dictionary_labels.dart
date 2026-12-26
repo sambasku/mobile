@@ -87,8 +87,16 @@ String variantTypeLabel(String variantType, AppLocalizations l10n) =>
 
 /// Baris atribusi "Diusulkan oleh X" / "Diverifikasi oleh X".
 String? creatorAttributionLabel(WordDetail detail, AppLocalizations l10n) {
-  final name = _attributionName(detail.createdBy);
+  final name =
+      _attributionName(detail.createdBy) ??
+      _offlineContributorName(detail.contributorName);
   return name == null ? null : l10n.dictAttributionCreatedBy(name);
+}
+
+String? _offlineContributorName(String? raw) {
+  final name = raw?.trim();
+  if (name == null || name.isEmpty) return null;
+  return name;
 }
 
 String? verifierAttributionLabel(WordDetail detail, AppLocalizations l10n) {

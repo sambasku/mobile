@@ -3,10 +3,9 @@
 Catatan kerja untuk menyesuaikan app Flutter setelah dataset publik
 `sambasku/database` mengekspor `contributor_name`.
 
-Status saat catatan ini ditulis: **app belum membaca kolom itu**.
-Detail offline tidak mengisi `createdBy`. Detail online tetap dari API
-(`username` + `display_name` + `role`). Jangan ubah mapper sebelum
-rilis sqlite yang punya kolom, atau buat mapper tahan kolom absen.
+Status: **mapper lokal sudah membaca `contributor_name`**. Detail
+offline menampilkan nama tanpa username. Detail online tetap dari API
+(`username` + `display_name` + `role`). Mapper tahan kolom absen.
 
 Catatan saudara di PDF: `kamus-sambas-pdf/IMPLEMENT-CONTRIB-NAME.md`.
 
@@ -195,10 +194,10 @@ Layar/CTA baru = event `AnalyticsEvents` di sesi yang sama.
 
 ## Cek selesai
 
-- [ ] Mapper lokal baca `contributor_name` jika kolom ada
-- [ ] Sqlite lama (tanpa kolom) tetap buka detail
-- [ ] Label offline tampil nama, tanpa taut profil palsu
-- [ ] Online tetap `createdBy` API + taut username
-- [ ] `supportedSchemaVersion` tetap 1
-- [ ] Tidak ada query `created_by` / tabel `users`
-- [ ] `flutter analyze lib test` hijau
+- [x] Mapper lokal baca `contributor_name` jika kolom ada
+- [x] Sqlite lama (tanpa kolom) tetap buka detail
+- [x] Label offline tampil nama, tanpa taut profil palsu
+- [x] Online tetap `createdBy` API + taut username
+- [x] `supportedSchemaVersion` tetap 1
+- [x] Tidak ada query `created_by` / tabel `users`
+- [x] `flutter analyze lib test` hijau

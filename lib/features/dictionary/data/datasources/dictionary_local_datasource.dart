@@ -120,8 +120,7 @@ class DictionaryLocalDatasource {
     }
 
     args.add(limit + 1);
-    final rows = await _db.rawQuery(
-      '''
+    final rows = await _db.rawQuery('''
       SELECT w.id, w.lemma, w.word_type, w.status, w.is_verified, w.usage_labels,
              lang.code AS language_code
       FROM words w
@@ -129,9 +128,7 @@ class DictionaryLocalDatasource {
       WHERE ${where.join(' AND ')}
       ORDER BY lower(w.lemma) ASC, w.id ASC
       LIMIT ?
-      ''',
-      args,
-    );
+      ''', args);
 
     final items = <WordSummary>[];
     for (final row in rows.take(limit)) {
@@ -181,8 +178,7 @@ class DictionaryLocalDatasource {
     }
     args.add(limit + 1);
 
-    final rows = await _db.rawQuery(
-      '''
+    final rows = await _db.rawQuery('''
       SELECT w.id, w.lemma, w.word_type, w.status, w.is_verified, w.usage_labels,
              w.verified_at, w.created_at,
              lang.code AS language_code
@@ -192,9 +188,7 @@ class DictionaryLocalDatasource {
         $cursorSql
       ORDER BY COALESCE(w.verified_at, w.created_at) DESC, w.id DESC
       LIMIT ?
-      ''',
-      args,
-    );
+      ''', args);
 
     final items = <WordSummary>[];
     for (final row in rows.take(limit)) {
@@ -228,10 +222,7 @@ class DictionaryLocalDatasource {
     final rows = await _db.query('categories', orderBy: 'name ASC');
     return [
       for (final row in rows)
-        WordCategory(
-          id: row['id']!.toString(),
-          name: row['name']!.toString(),
-        ),
+        WordCategory(id: row['id']!.toString(), name: row['name']!.toString()),
     ];
   }
 
@@ -290,6 +281,7 @@ class DictionaryLocalDatasource {
               verifiedAtEpoch * 1000,
               isUtc: true,
             ).toIso8601String(),
+      contributorName: _contributorName(w['contributor_name']),
       meanings: meanings,
       categories: categories,
       usageLabels: _parseUsageLabels(w['usage_labels']),
@@ -345,6 +337,7 @@ class DictionaryLocalDatasource {
           isVerified: (m['is_verified'] as int? ?? 1) == 1,
           needsReview: (m['needs_review'] as int? ?? 0) == 1,
           verifiedAt: m['verified_at']?.toString(),
+          contributorName: _contributorName(m['contributor_name']),
           translations: [
             for (final t in translations)
               WordTranslation(
@@ -490,18 +483,18 @@ class DictionaryLocalDatasource {
   }
 
   List<WordAudio> _mapAudioRows(List<Map<String, Object?>> rows) => [
-        for (final r in rows)
-          WordAudio(
-            id: r['id']!.toString(),
-            url: r['url']!.toString(),
-            dialectId: r['dialect_id']?.toString(),
-            speakerName: r['speaker_name']?.toString(),
-            durationMs: r['duration_ms'] as int?,
-            isPrimary: (r['is_primary'] as int? ?? 0) == 1,
-            mimeType: r['mime_type']?.toString(),
-            isVerified: (r['is_verified'] as int? ?? 0) == 1,
-          ),
-      ];
+    for (final r in rows)
+      WordAudio(
+        id: r['id']!.toString(),
+        url: r['url']!.toString(),
+        dialectId: r['dialect_id']?.toString(),
+        speakerName: r['speaker_name']?.toString(),
+        durationMs: r['duration_ms'] as int?,
+        isPrimary: (r['is_primary'] as int? ?? 0) == 1,
+        mimeType: r['mime_type']?.toString(),
+        isVerified: (r['is_verified'] as int? ?? 0) == 1,
+      ),
+  ];
 
   Future<List<WordImage>> _loadImages(String wordId) async {
     final rows = await _db.query(
@@ -518,9 +511,7 @@ class DictionaryLocalDatasource {
           isPrimary: (r['is_primary'] as int? ?? 0) == 1,
           isVerified: (r['is_verified'] as int? ?? 0) == 1,
           contentWarnings: _parseStringList(r['content_warnings']),
-          attribution: ImageAttribution.fromJson(
-            _tryJsonMap(r['attribution']),
-          ),
+          attribution: ImageAttribution.fromJson(_tryJsonMap(r['attribution'])),
         ),
     ];
   }
@@ -645,6 +636,12 @@ class DictionaryLocalDatasource {
       } catch (_) {}
     }
     return const [];
+  }
+
+  String? _contributorName(Object? raw) {
+    final name = raw?.toString().trim();
+    if (name == null || name.isEmpty) return null;
+    return name;
   }
 
   Map<String, dynamic>? _tryJsonMap(Object? raw) {

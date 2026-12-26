@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import '../../../../core/error/unexpected_error.dart';
 import '../dictionary_labels.dart';
 
@@ -110,8 +111,7 @@ class WordDetailPage extends HookConsumerWidget {
     }, [wordId]);
 
     final focusMeaningId = initialMeaningId?.trim();
-    final hasFocus =
-        focusMeaningId != null && focusMeaningId.isNotEmpty;
+    final hasFocus = focusMeaningId != null && focusMeaningId.isNotEmpty;
     final needsCommunity = hasFocus || includeUnverified;
     final communityQuery = needsCommunity
         ? (
@@ -370,18 +370,15 @@ Future<void> _approveInPlace(
   if (!context.mounted) return;
 
   ReviewItem? wordPending;
-  final listError = connection.fold(
-    (failure) => failure.message,
-    (page) {
-      final picked = pickPendingWord(page.items, wordId);
-      if (picked != null &&
-          picked.entityType == 'word' &&
-          picked.entityId == wordId) {
-        wordPending = picked;
-      }
-      return null;
-    },
-  );
+  final listError = connection.fold((failure) => failure.message, (page) {
+    final picked = pickPendingWord(page.items, wordId);
+    if (picked != null &&
+        picked.entityType == 'word' &&
+        picked.entityId == wordId) {
+      wordPending = picked;
+    }
+    return null;
+  });
   if (listError != null) {
     showFToast(
       context: context,
@@ -405,7 +402,9 @@ Future<void> _approveInPlace(
             queueState.errorMessage != null)) {
       showFToast(
         context: context,
-        title: Text(queueState.errorMessage ?? l10n.reviewRepoDecisionSaveFailed),
+        title: Text(
+          queueState.errorMessage ?? l10n.reviewRepoDecisionSaveFailed,
+        ),
         variant: FToastVariant.destructive,
       );
       return;
@@ -478,10 +477,7 @@ Future<void> _rejectInPlace(
     return null;
   }, (page) => pickPendingWord(page.items, wordId)?.id);
   if (pendingId == null) {
-    showFToast(
-      context: context,
-      title: Text(l10n.reviewPendingNotFound),
-    );
+    showFToast(context: context, title: Text(l10n.reviewPendingNotFound));
     return;
   }
   final errorSeqBefore = ref.read(reviewSubmitQueueProvider).errorSeq;
@@ -826,9 +822,7 @@ class _DetailBody extends HookConsumerWidget {
 
     // Per-makna "oleh X" hanya jika multi-makna dan kontributornya beda.
     final meaningContributorKeys = detail.meanings
-        .map(
-          (m) => (m.createdBy ?? detail.createdBy)?.username.trim().toLowerCase(),
-        )
+        .map((m) => _meaningContributorKey(m, detail))
         .whereType<String>()
         .where((u) => u.isNotEmpty)
         .toSet();
@@ -842,11 +836,8 @@ class _DetailBody extends HookConsumerWidget {
       children: [
         Expanded(
           child: RefreshIndicator(
-            onRefresh: () => _refreshWordDetail(
-              ref,
-              wordId,
-              communityQuery: communityQuery,
-            ),
+            onRefresh: () =>
+                _refreshWordDetail(ref, wordId, communityQuery: communityQuery),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
@@ -983,14 +974,12 @@ class _DetailBody extends HookConsumerWidget {
                         const Gap(20),
                         _SectionLabel(
                           detail.meanings.length > 1
-                              ? AppLocalizations.of(
-                                  context,
-                                ).dictMeaningsSectionCount(
-                                  detail.meanings.length,
-                                )
-                              : AppLocalizations.of(
-                                  context,
-                                ).dictMeaningsSection,
+                              ? AppLocalizations.of(context)
+                                    .dictMeaningsSectionCount(
+                                      detail.meanings.length,
+                                    )
+                              : AppLocalizations.of(context)
+                                    .dictMeaningsSection,
                         ),
                         const Gap(10),
                         for (var i = 0; i < detail.meanings.length; i++) ...[
@@ -1018,6 +1007,10 @@ class _DetailBody extends HookConsumerWidget {
                                 ? (detail.meanings[i].createdBy ??
                                       detail.createdBy)
                                 : null,
+                            contributorName: showPerMeaningBy
+                                ? (detail.meanings[i].contributorName ??
+                                      detail.contributorName)
+                                : null,
                           ),
                         ],
                       ],
@@ -1038,9 +1031,8 @@ class _DetailBody extends HookConsumerWidget {
                         _SectionLabel(
                           allSpelling
                               ? AppLocalizations.of(context).dictVariantsTitle
-                              : AppLocalizations.of(
-                                  context,
-                                ).dictVariantsAndDerived,
+                              : AppLocalizations.of(context)
+                                    .dictVariantsAndDerived,
                         ),
                         const Gap(8),
                         if (compactSpelling)
@@ -1130,8 +1122,8 @@ class _DetailBody extends HookConsumerWidget {
                                 detail,
                                 AppLocalizations.of(context),
                               )!,
-                              username: detail.createdBy!.username,
-                              showCheck: isVerifierRole(detail.createdBy!.role),
+                              username: detail.createdBy?.username,
+                              showCheck: isVerifierRole(detail.createdBy?.role),
                             ),
                           if (verifierAttributionLabel(
                                 detail,
@@ -1155,9 +1147,8 @@ class _DetailBody extends HookConsumerWidget {
 
                       ContentRelatedSection(
                         items: detail.related,
-                        title: AppLocalizations.of(
-                          context,
-                        ).contentRelatedArticlesSection,
+                        title: AppLocalizations.of(context)
+                            .contentRelatedArticlesSection,
                         filterKinds: const {'article'},
                       ),
                       ContentRelatedSection(
@@ -1180,7 +1171,10 @@ class _DetailBody extends HookConsumerWidget {
           ),
         ),
         if (!_lemmaUsesLocalCorpus(ref))
-          EntityCommentEntryBar(target: EntityCommentTarget.word, entityId: wordId)
+          EntityCommentEntryBar(
+            target: EntityCommentTarget.word,
+            entityId: wordId,
+          )
         else
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -1550,11 +1544,7 @@ Future<void> _reportMeaning(
     context.push('/login');
     return;
   }
-  final sent = await showReportWordSheet(
-    context,
-    wordId,
-    meaningId: meaningId,
-  );
+  final sent = await showReportWordSheet(context, wordId, meaningId: meaningId);
   if (!context.mounted || !sent) return;
   showFToast(
     context: context,
@@ -1617,10 +1607,7 @@ Future<void> _confirmDeleteMeaning(
     if (!context.mounted) return;
     await invalidateWordDetailCaches(ref, wordId, lemma);
     if (!context.mounted) return;
-    showFToast(
-      context: context,
-      title: Text(l10n.dictDeleteMeaningSuccess),
-    );
+    showFToast(context: context, title: Text(l10n.dictDeleteMeaningSuccess));
   } on MeaningModerationFailure catch (error) {
     if (!context.mounted) return;
     await showAppErrorSheet(context, message: error.message);
@@ -1714,11 +1701,7 @@ Future<void> _showMeaningActionsSheet(
         category: SuggestCategory.changeMeaning.code,
       );
     case 'copy':
-      await copyWordMeaningToClipboard(
-        context,
-        lemma: lemma,
-        meaning: meaning,
-      );
+      await copyWordMeaningToClipboard(context, lemma: lemma, meaning: meaning);
     case 'report':
       await _reportMeaning(context, ref, wordId, meaning.id);
     case 'delete':
@@ -1779,12 +1762,7 @@ Future<void> _showWordActionsSheet(
       final viewInsets = MediaQuery.viewInsetsOf(sheetContext);
       return SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            12,
-            16,
-            16 + viewInsets.bottom,
-          ),
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + viewInsets.bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1911,6 +1889,7 @@ class _MeaningBlock extends ConsumerWidget {
     required this.meaningCount,
     required this.showPerMeaningBy,
     this.contributor,
+    this.contributorName,
   });
 
   final int index;
@@ -1925,6 +1904,7 @@ class _MeaningBlock extends ConsumerWidget {
   final bool showPerMeaningBy;
 
   final WordVerifier? contributor;
+  final String? contributorName;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1934,16 +1914,22 @@ class _MeaningBlock extends ConsumerWidget {
     final translations = meaning.translationTexts;
     final classLabel = wordClassLabel(meaning, l10n);
     final username = contributor?.username;
+    final offlineName = contributorName?.trim();
+    final onlineName = contributor == null
+        ? null
+        : displayPublicAccountLabel(
+            displayName: contributor?.displayName,
+            username: username,
+          );
+    final byName = (onlineName != null && onlineName.isNotEmpty)
+        ? onlineName
+        : (offlineName != null && offlineName.isNotEmpty ? offlineName : null);
+    final canLink = isLinkablePublicUsername(username);
     final showByLine =
-        showPerMeaningBy && isLinkablePublicUsername(username);
-    final byLabel = showByLine
-        ? l10n.dictContributionBy(
-            displayPublicAccountLabel(
-              displayName: contributor?.displayName,
-              username: username,
-            ),
-          )
-        : null;
+        showPerMeaningBy &&
+        byName != null &&
+        (canLink || username == null || username.isEmpty);
+    final byLabel = showByLine ? l10n.dictContributionBy(byName) : null;
     // Vote + progress di luar Row (bukan di Expanded sebelah ⋯) supaya
     // track progress full width kartu makna.
     // Trust badge + ⋯ sejajar baris label kelas kata (bukan di atas blok
@@ -1982,10 +1968,9 @@ class _MeaningBlock extends ConsumerWidget {
               if (!(meaning.isBlank && meaning.isVerified))
                 _MeaningTrustBadge(
                   meaning: meaning,
-                  offerReview: !meaning.isVerified &&
-                      canReviewQueue(
-                        ref.watch(authStatusProvider).value?.role,
-                      ),
+                  offerReview:
+                      !meaning.isVerified &&
+                      canReviewQueue(ref.watch(authStatusProvider).value?.role),
                   onReview: () => _openWordReview(context, ref, wordId),
                   onApprove: () => _approveInPlace(
                     context,
@@ -2115,17 +2100,24 @@ class _MeaningBlock extends ConsumerWidget {
           if (byLabel != null) ...[
             const Gap(8),
             Semantics(
-              button: true,
+              button: canLink,
               label: byLabel,
-              child: FTappable(
-                onPress: () => UserProfileRouter.open(context, username!),
-                child: Text(
-                  byLabel,
-                  style: theme.typography.body.sm.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
-                ),
-              ),
+              child: canLink
+                  ? FTappable(
+                      onPress: () => UserProfileRouter.open(context, username!),
+                      child: Text(
+                        byLabel,
+                        style: theme.typography.body.sm.copyWith(
+                          color: theme.colors.mutedForeground,
+                        ),
+                      ),
+                    )
+                  : Text(
+                      byLabel,
+                      style: theme.typography.body.sm.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ),
             ),
           ],
           if (allowSuggest && !meaning.isBlank) ...[
@@ -2346,9 +2338,8 @@ class _DetailSkeleton extends StatelessWidget {
                               ),
                               const Gap(6),
                               Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).dictSkeletonWordClass,
+                                AppLocalizations.of(context)
+                                    .dictSkeletonWordClass,
                                 style: theme.typography.body.sm.copyWith(
                                   color: theme.colors.mutedForeground,
                                 ),
@@ -2458,12 +2449,12 @@ class _MeaningSkeletonBlock extends StatelessWidget {
 class _AttributionLine extends StatelessWidget {
   const _AttributionLine({
     required this.label,
-    required this.username,
+    this.username,
     this.showCheck = false,
   });
 
   final String label;
-  final String username;
+  final String? username;
   final bool showCheck;
 
   @override
@@ -2479,7 +2470,7 @@ class _AttributionLine extends StatelessWidget {
       label: showCheck ? '$label, Verifikator' : label,
       child: GestureDetector(
         onTap: tappable
-            ? () => UserProfileRouter.open(context, username)
+            ? () => UserProfileRouter.open(context, username!)
             : null,
         child: Text.rich(
           TextSpan(
@@ -2601,7 +2592,7 @@ void showVerifierAttributionSheet(BuildContext context, WordDetail detail) {
                             detail,
                             AppLocalizations.of(context),
                           )!,
-                          showCheck: isVerifierRole(detail.createdBy!.role),
+                          showCheck: isVerifierRole(detail.createdBy?.role),
                           style: theme.typography.body.sm,
                         ),
                       ),
@@ -2646,9 +2637,8 @@ void showVerifierAttributionSheet(BuildContext context, WordDetail detail) {
                     child: Text(
                       profiles.length == 1
                           ? AppLocalizations.of(sheetContext).dictSeeProfile
-                          : AppLocalizations.of(
-                              sheetContext,
-                            ).dictProfileOf(username),
+                          : AppLocalizations.of(sheetContext)
+                                .dictProfileOf(username),
                     ),
                   ),
                 ],
@@ -2660,4 +2650,16 @@ void showVerifierAttributionSheet(BuildContext context, WordDetail detail) {
       );
     },
   );
+}
+
+String? _meaningContributorKey(WordMeaning meaning, WordDetail detail) {
+  final username = (meaning.createdBy ?? detail.createdBy)?.username
+      .trim()
+      .toLowerCase();
+  if (username != null && username.isNotEmpty) return 'u:$username';
+  final name = (meaning.contributorName ?? detail.contributorName)
+      ?.trim()
+      .toLowerCase();
+  if (name != null && name.isNotEmpty) return 'n:$name';
+  return null;
 }
