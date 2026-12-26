@@ -365,7 +365,15 @@ class ProfileIdentityHeader extends StatelessWidget {
                           left: 8,
                           right: 8,
                           bottom: 8,
-                          child: coverBottomOverlay!,
+                          child: CoverGlassBackdrop(
+                            cover: _ProfileCover(
+                              url: coverUrl,
+                              asset: coverAsset ?? defaultCoverAsset(variant),
+                            ),
+                            coverHeight: coverHeight,
+                            inset: 8,
+                            child: coverBottomOverlay!,
+                          ),
                         ),
                     ],
                   ),
