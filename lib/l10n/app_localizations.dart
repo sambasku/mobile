@@ -33360,7 +33360,7 @@ abstract class AppLocalizations {
   /// Isi sheet konfirmasi mute Jinye
   ///
   /// In id, this message translates to:
-  /// **'Jinye dari {name} tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.'**
+  /// **'Jinye {name} tidak muncul di list dan aktivitasmu.'**
   String jinyeMuteConfirmBody(String name);
 
   /// CTA konfirmasi mute Jinye

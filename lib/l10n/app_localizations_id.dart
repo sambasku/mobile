@@ -19027,7 +19027,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String jinyeMuteConfirmBody(String name) {
-    return 'Jinye dari $name tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.';
+    return 'Jinye $name tidak muncul di list dan aktivitasmu.';
   }
 
   @override
@@ -38534,7 +38534,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String jinyeMuteConfirmBody(String name) {
-    return 'Jinye dari $name tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.';
+    return 'Jinye $name tidak muncul di list dan aktivitasmu.';
   }
 
   @override

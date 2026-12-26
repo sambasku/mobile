@@ -16338,7 +16338,7 @@
   "@jinyeMuteConfirmTitle": {
     "description": "Judul sheet konfirmasi mute Jinye"
   },
-  "jinyeMuteConfirmBody": "Jinye dari {name} tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.",
+  "jinyeMuteConfirmBody": "Jinye {name} tidak muncul di list dan aktivitasmu.",
   "@jinyeMuteConfirmBody": {
     "description": "Isi sheet konfirmasi mute Jinye",
     "placeholders": {
