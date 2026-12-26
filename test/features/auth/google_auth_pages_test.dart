@@ -203,11 +203,13 @@ Future<void> _pumpUntilText(WidgetTester tester, Finder finder) async {
 }
 
 /// Satu sheet aktif global; login 409 harus ditutup sebelum test register.
+/// `AppMotion.sheet` durasi 260ms: tap sebelum selesai kena Offset di luar
+/// viewport (Mengerti y=1600.8 pada tinggi 1600), sheet tetap terbuka.
 Future<void> _dismissErrorSheet(WidgetTester tester) async {
   final ok = find.text('Mengerti');
   if (ok.evaluate().isEmpty) return;
+  await tester.pump(const Duration(milliseconds: 300));
   await tester.ensureVisible(ok);
-  await tester.pump(const Duration(milliseconds: 100));
   await tester.tap(ok);
   await tester.pump(const Duration(milliseconds: 400));
 }
