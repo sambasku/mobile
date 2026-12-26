@@ -10,6 +10,11 @@ import '../../core/utils/use_show_back_to_top.dart';
 import '../../l10n/app_localizations.dart';
 import 'floating_overlay_icon_button.dart';
 
+/// Kuning sama dengan dot pending di profil (`#F59E0B`).
+/// Ikon zinc gelap: navy di atas amber terlihat kusam.
+const _brandGold = Color(0xFFF59E0B);
+const _iconOnGold = Color(0xFF18181B);
+
 /// Durasi animasi scroll ke atas (tap tombol).
 const _scrollUpDuration = Duration(milliseconds: 320);
 
@@ -52,8 +57,8 @@ class ScrollWithBackToTop extends StatelessWidget {
 
 /// Tombol mengambang "kembali ke atas" - wajib di dalam [Stack].
 ///
-/// Muncul hanya jika [controller.offset] > [threshold]. Style overlay
-/// mengambang, bentuk **circle** (#461) supaya familiar sebagai scroll-FAB.
+/// Muncul hanya jika [controller.offset] > [threshold]. Circle, isi kuning
+/// sama dot profil, ikon 20 - kontras di atas latar feed.
 class BackToTopButton extends HookWidget {
   const BackToTopButton({
     super.key,
@@ -104,7 +109,10 @@ class BackToTopButton extends HookWidget {
         },
         child: IconButton(
           tooltip: l10n.commonBackToTop,
-          style: floatingOverlayIconButtonStyle(context, circle: true),
+          style: floatingOverlayIconButtonStyle(context, circle: true).copyWith(
+            backgroundColor: const WidgetStatePropertyAll(_brandGold),
+            foregroundColor: const WidgetStatePropertyAll(_iconOnGold),
+          ),
           onPressed: () {
             if (!controller.hasClients) return;
             unawaited(AnalyticsService.instance.logBackToTop());

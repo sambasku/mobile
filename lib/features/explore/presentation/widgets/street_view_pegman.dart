@@ -6,10 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../shared/widgets/floating_overlay_icon_button.dart';
 
-/// Emas + navy logo, sama dengan pin cluster peta Wilayah (pembeda dari
-/// tombol overlay lain).
-const _gold = Color(0xFFD0B038);
-const _navy = Color(0xFF102058);
+/// Kuning sama dengan dot pending di profil. Ikon zinc gelap di atas amber.
+const _gold = Color(0xFFF59E0B);
+const _iconOnGold = Color(0xFF18181B);
 
 /// Tombol pegman: tap = tampilkan petunjuk, tahan lalu seret ke peta dan
 /// lepas = [onDrop] dengan posisi KAKI pegman (koordinat global layar).
@@ -90,7 +89,7 @@ class _StreetViewPegmanState extends State<StreetViewPegman>
       onPressed: widget.onTap,
       style: floatingOverlayIconButtonStyle(context, circle: true).copyWith(
         backgroundColor: const WidgetStatePropertyAll(_gold),
-        foregroundColor: const WidgetStatePropertyAll(_navy),
+        foregroundColor: const WidgetStatePropertyAll(_iconOnGold),
         minimumSize: WidgetStatePropertyAll(
           Size.square(StreetViewPegman._buttonSize * scale),
         ),
@@ -134,7 +133,7 @@ class _StreetViewPegmanState extends State<StreetViewPegman>
                 ? StreetViewPegman._holdDelay
                 : const Duration(milliseconds: 100),
             builder: (_, v, child) => CustomPaint(
-              foregroundPainter: _HoldRingPainter(v, _navy),
+              foregroundPainter: _HoldRingPainter(v, _iconOnGold),
               child: child,
             ),
             child: AnimatedBuilder(
@@ -242,7 +241,7 @@ class _PegmanFeedbackState extends State<_PegmanFeedback>
                 alignment: const Alignment(0, -0.42),
                 child: Icon(
                   FLucideIcons.personStanding,
-                  color: _navy,
+                  color: _iconOnGold,
                   size: w * 0.5,
                 ),
               ),
@@ -292,7 +291,7 @@ class _PinPainter extends CustomPainter {
   bool shouldRepaint(_PinPainter old) => false;
 }
 
-/// Penanda titik lepas pegman: pin emas yang menetap (ujung = titik) selama
+/// Penanda titik lepas pegman: pin kuning yang menetap (ujung = titik) selama
 /// ada proses. [loading] true = spinner di kepala pin. Beri `key` baru tiap
 /// drop supaya animasi muncul + cincin mengulang. Taruh di `Stack` peta.
 class StreetViewDropMarker extends StatelessWidget {
@@ -367,13 +366,13 @@ class StreetViewDropMarker extends StatelessWidget {
                                   height: w * 0.42,
                                   child: const CircularProgressIndicator(
                                     strokeWidth: 2.5,
-                                    color: _navy,
+                                    color: _iconOnGold,
                                   ),
                                 )
                               : Icon(
                                   FLucideIcons.personStanding,
                                   key: const ValueKey('icon'),
-                                  color: _navy,
+                                  color: _iconOnGold,
                                   size: w * 0.5,
                                 ),
                         ),

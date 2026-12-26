@@ -22561,6 +22561,12 @@ abstract class AppLocalizations {
   /// **'Sumber'**
   String get cuisineDetailSource;
 
+  /// Judul blok usaha yang menyediakan kuliner di halaman detail
+  ///
+  /// In id, this message translates to:
+  /// **'Tempat penyedia'**
+  String get cuisineDetailPlacesTitle;
+
   /// No description provided for @cuisineDetailHelpTitle.
   ///
   /// In id, this message translates to:
@@ -24964,7 +24970,7 @@ abstract class AppLocalizations {
   /// No description provided for @discussionFeedNewThread.
   ///
   /// In id, this message translates to:
-  /// **'Mulai thread baru…'**
+  /// **'Mulai diskusi baru…'**
   String get discussionFeedNewThread;
 
   /// No description provided for @discussionFeedPhotos.
@@ -25084,7 +25090,7 @@ abstract class AppLocalizations {
   /// No description provided for @discussionMyTitle.
   ///
   /// In id, this message translates to:
-  /// **'Bantuan Saya'**
+  /// **'Diskusi saya'**
   String get discussionMyTitle;
 
   /// No description provided for @discussionMyLoginFirst.

@@ -12704,6 +12704,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get cuisineDetailSource => 'Sumber';
 
   @override
+  String get cuisineDetailPlacesTitle => 'Tempat penyedia';
+
+  @override
   String get cuisineDetailHelpTitle => 'Bantu lengkapi';
 
   @override
@@ -14171,7 +14174,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Kirim foto atau teks yang sulit diterjemahkan supaya warga bisa membantu.';
 
   @override
-  String get discussionFeedNewThread => 'Mulai thread baru…';
+  String get discussionFeedNewThread => 'Mulai diskusi baru…';
 
   @override
   String discussionFeedPhotos(int count) {
@@ -14237,7 +14240,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get discussionStatusTakenDown => 'Diturunkan';
 
   @override
-  String get discussionMyTitle => 'Bantuan Saya';
+  String get discussionMyTitle => 'Diskusi saya';
 
   @override
   String get discussionMyLoginFirst =>
@@ -32208,6 +32211,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get cuisineDetailSource => 'Sumber';
 
   @override
+  String get cuisineDetailPlacesTitle => 'Tempat penyedia';
+
+  @override
   String get cuisineDetailHelpTitle => 'Bantu lengkapi';
 
   @override
@@ -33675,7 +33681,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Kirim foto atau teks yang sulit diterjemahkan supaya warga bisa membantu.';
 
   @override
-  String get discussionFeedNewThread => 'Mulai thread baru…';
+  String get discussionFeedNewThread => 'Mulai diskusi baru…';
 
   @override
   String discussionFeedPhotos(int count) {
@@ -33741,7 +33747,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get discussionStatusTakenDown => 'Diturunkan';
 
   @override
-  String get discussionMyTitle => 'Bantuan Saya';
+  String get discussionMyTitle => 'Diskusi saya';
 
   @override
   String get discussionMyLoginFirst =>

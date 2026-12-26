@@ -17,6 +17,7 @@ import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
 
 import '../../../../shared/widgets/attachment_images_field.dart';
+import '../../../../shared/widgets/contribute_form.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
 import '../../../../shared/widgets/record_thread_audio_sheet.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
@@ -301,8 +302,13 @@ class CreateDiscussionPage extends HookConsumerWidget {
           ),
         ],
       ),
+      footer: ContributeSubmitBar(
+        busy: submitting.value,
+        onSubmit: canSubmit ? () => submit() : (!isAuth ? promptLogin : null),
+        label: l10n.discussionSendCta,
+      ),
       child: ListView(
-        padding: EdgeInsets.zero,
+        padding: const EdgeInsets.only(bottom: 40),
         children: [
           if (!isAuth) ...[
             FAlert(title: Text(l10n.discussionLoginFirst)),
@@ -389,13 +395,7 @@ class CreateDiscussionPage extends HookConsumerWidget {
             ),
           ],
           const Gap(12),
-          Text(
-            l10n.discussionCreateAudioLabel,
-            style: context.theme.typography.body.sm.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(8),
+          ContributeFormLabel(l10n.discussionCreateAudioLabel),
           if (audio != null)
             Row(
               children: [
@@ -428,13 +428,7 @@ class CreateDiscussionPage extends HookConsumerWidget {
             ),
           if (attachmentsEnabled.value) ...[
             const Gap(12),
-            Text(
-              l10n.discussionCreatePhotoLabel,
-              style: context.theme.typography.body.sm.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Gap(8),
+            ContributeFormLabel(l10n.discussionCreatePhotoLabel),
             AttachmentImagesField(
               enabled: isAuth,
               busy: submitting.value,
@@ -487,18 +481,6 @@ class CreateDiscussionPage extends HookConsumerWidget {
               },
             ),
           ],
-          const Gap(16),
-          FButton(
-            onPress: canSubmit
-                ? () => submit()
-                : (!isAuth ? promptLogin : null),
-            prefix: submitting.value ? const FCircularProgress() : null,
-            child: Text(
-              submitting.value
-                  ? l10n.discussionSending
-                  : l10n.discussionSendCta,
-            ),
-          ),
         ],
       ),
     );

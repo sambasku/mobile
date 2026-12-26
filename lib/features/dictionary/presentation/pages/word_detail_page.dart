@@ -853,7 +853,7 @@ class _DetailBody extends HookConsumerWidget {
               children: [
                 if (_lemmaUsesLocalCorpus(ref))
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                     child: FBadge(
                       variant: FBadgeVariant.destructive,
                       child: Text(
@@ -862,7 +862,7 @@ class _DetailBody extends HookConsumerWidget {
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -875,7 +875,7 @@ class _DetailBody extends HookConsumerWidget {
                               children: [
                                 Text(
                                   detail.lemma,
-                                  style: theme.typography.body.xl.copyWith(
+                                  style: theme.typography.body.lg.copyWith(
                                     fontWeight: FontWeight.w700,
                                     height: 1.15,
                                   ),
@@ -2023,18 +2023,17 @@ class _MeaningBlock extends ConsumerWidget {
             const Gap(4),
             Text(
               text,
-              style:
-                  (text.length > 60
-                          ? theme.typography.body.md
-                          : theme.typography.body.lg)
-                      .copyWith(fontWeight: FontWeight.w600, height: 1.4),
+              style: theme.typography.body.md.copyWith(
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+              ),
             ),
           ],
           if (definition != null) ...[
             const Gap(4),
             Text(
               definition,
-              style: theme.typography.body.md.copyWith(height: 1.5),
+              style: theme.typography.body.sm.copyWith(height: 1.5),
             ),
           ],
           if (meaning.isBlank)
@@ -2316,7 +2315,7 @@ class _DetailSkeleton extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -2329,7 +2328,7 @@ class _DetailSkeleton extends StatelessWidget {
                             children: [
                               Text(
                                 AppLocalizations.of(context).dictSkeletonLemma,
-                                style: theme.typography.body.xl.copyWith(
+                                style: theme.typography.body.lg.copyWith(
                                   fontWeight: FontWeight.w700,
                                   height: 1.15,
                                 ),
@@ -2438,14 +2437,14 @@ class _MeaningSkeletonBlock extends StatelessWidget {
                 const Gap(4),
                 Text(
                   'terjemahan contoh',
-                  style: theme.typography.body.lg.copyWith(
+                  style: theme.typography.body.md.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const Gap(4),
                 Text(
                   AppLocalizations.of(context).dictSkeletonDefinition,
-                  style: theme.typography.body.md.copyWith(height: 1.5),
+                  style: theme.typography.body.sm.copyWith(height: 1.5),
                 ),
               ],
             ),

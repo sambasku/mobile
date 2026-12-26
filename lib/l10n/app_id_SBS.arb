@@ -6285,6 +6285,10 @@
   "cuisineDetailIngredients": "Bahan",
   "cuisineDetailServing": "Cara menyajikan",
   "cuisineDetailSource": "Sumber",
+  "cuisineDetailPlacesTitle": "Tempat penyedia",
+  "@cuisineDetailPlacesTitle": {
+    "description": "Judul blok usaha yang menyediakan kuliner di halaman detail"
+  },
   "cuisineDetailHelpTitle": "Bantu lengkapi",
   "cuisineDetailSuggestEditBody": "Salah nama, deskripsi, atau bahan?",
   "cuisineDetailReportBody": "Data menyesatkan atau duplikat",
@@ -7023,7 +7027,7 @@
   "@discussionFeedEmpty": {},
   "discussionFeedEmptyBody": "Kirim foto atau teks yang sulit diterjemahkan supaya warga bisa membantu.",
   "@discussionFeedEmptyBody": {},
-  "discussionFeedNewThread": "Mulai thread baru…",
+  "discussionFeedNewThread": "Mulai diskusi baru…",
   "@discussionFeedNewThread": {},
   "discussionFeedPhotos": "{count} foto",
   "@discussionFeedPhotos": {
@@ -7082,7 +7086,7 @@
   "@discussionStatusRejected": {},
   "discussionStatusTakenDown": "Diturunkan",
   "@discussionStatusTakenDown": {},
-  "discussionMyTitle": "Bantuan Saya",
+  "discussionMyTitle": "Diskusi saya",
   "@discussionMyTitle": {},
   "discussionMyLoginFirst": "Masuk dulu untuk melihat riwayat diskusi kamu",
   "@discussionMyLoginFirst": {},

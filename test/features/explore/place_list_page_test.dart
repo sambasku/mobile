@@ -80,6 +80,20 @@ class _RefreshBrowse extends PlacesBrowse {
   }
 }
 
+class _DelayedBrowse extends PlacesBrowse {
+  _DelayedBrowse(super.query, this.delay, {this.onBuild});
+
+  final Duration delay;
+  final void Function()? onBuild;
+
+  @override
+  Future<PlacesBrowseState> build() async {
+    onBuild?.call();
+    await Future<void>.delayed(delay);
+    return PlacesBrowseState(items: _visible(query));
+  }
+}
+
 class _PageBrowse extends PlacesBrowse {
   _PageBrowse(super.query, this.onLoad);
 
@@ -299,4 +313,162 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pantai Temajuk'), findsOneWidget);
   });
+
+  testWidgets('kembali dari overlay: daftar wisata tetap tampil, bukan skeleton', (
+    tester,
+  ) async {
+    var builds = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          placesBrowseProvider.overrideWith2(
+            (query) => _DelayedBrowse(
+              query,
+              const Duration(milliseconds: 40),
+              onBuild: () => builds++,
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationDelegates,
+          locale: appTestLocale,
+          supportedLocales: appTestSupportedLocales,
+          home: FTheme(
+            data: foruiPalettes['zinc']!.light.touch,
+            child: const FToaster(
+              child: PlaceListPage(mode: PlacePageMode.wisata),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.text('Pantai Temajuk'), findsOneWidget);
+    expect(builds, 1);
+
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('overlay-usulan')),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('overlay-usulan'), findsOneWidget);
+
+    nav.pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('overlay-usulan'), findsNothing);
+    expect(
+      find.text('Pantai Temajuk'),
+      findsOneWidget,
+      reason: 'builds=$builds setelah pop; skeleton tidak boleh tertahan',
+    );
+    expect(find.byType(GridView), findsNothing);
+  });
+
+  testWidgets('push overlay saat masih loading: data tampil setelah pop', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          placesBrowseProvider.overrideWith2(
+            (query) => _DelayedBrowse(query, const Duration(milliseconds: 80)),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationDelegates,
+          locale: appTestLocale,
+          supportedLocales: appTestSupportedLocales,
+          home: FTheme(
+            data: foruiPalettes['zinc']!.light.touch,
+            child: const FToaster(
+              child: PlaceListPage(mode: PlacePageMode.wisata),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(GridView), findsOneWidget);
+
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('overlay-usulan')),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('overlay-usulan'), findsOneWidget);
+
+    nav.pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Pantai Temajuk'), findsOneWidget);
+    expect(find.byType(GridView), findsNothing);
+  });
+
+  testWidgets(
+    'TickerMode pause saat loading: resume tampilkan data tanpa rebuild paksa',
+    (tester) async {
+      final ticker = ValueNotifier(true);
+      addTearDown(ticker.dispose);
+      final container = ProviderContainer(
+        overrides: [
+          placesBrowseProvider.overrideWith2(
+            (query) => _DelayedBrowse(query, const Duration(milliseconds: 80)),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationDelegates,
+            locale: appTestLocale,
+            supportedLocales: appTestSupportedLocales,
+            home: FTheme(
+              data: foruiPalettes['zinc']!.light.touch,
+              child: FToaster(
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: ticker,
+                  child: const PlaceListPage(mode: PlacePageMode.wisata),
+                  builder: (_, enabled, child) =>
+                      TickerMode(enabled: enabled, child: child!),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(GridView), findsOneWidget);
+
+      ticker.value = false;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      const query = PlacesBrowseQuery(category: PlaceCategory.wisata);
+      final paused = container.read(placesBrowseProvider(query));
+
+      ticker.value = true;
+      await tester.pump();
+
+      final resumed = container.read(placesBrowseProvider(query));
+      expect(
+        find.text('Pantai Temajuk'),
+        findsOneWidget,
+        reason: 'paused=$paused resumed=$resumed',
+      );
+      expect(find.byType(GridView), findsNothing);
+    },
+  );
 }
