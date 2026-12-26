@@ -96,32 +96,37 @@ class CoverHero extends StatelessWidget {
                   left: 12,
                   right: 12,
                   bottom: 12,
-                  child: CoverGlassBand(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.typography.body.sm.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: titleColor,
-                            height: 1.2,
+                  child: CoverGlassBackdrop(
+                    cover: Image.asset(asset, fit: BoxFit.cover),
+                    coverHeight: totalHeight - topInset,
+                    inset: 12,
+                    child: CoverGlassBand(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.typography.body.sm.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: titleColor,
+                              height: 1.2,
+                            ),
                           ),
-                        ),
-                        const Gap(1),
-                        Text(
-                          subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.typography.body.xs2.copyWith(
-                            color: subtitleColor,
-                            height: 1.3,
+                          const Gap(1),
+                          Text(
+                            subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.typography.body.xs2.copyWith(
+                              color: subtitleColor,
+                              height: 1.3,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -134,9 +139,42 @@ class CoverHero extends StatelessWidget {
   }
 }
 
+/// Memberi [CoverGlassBand] salinan gambar cover di belakangnya untuk diblur.
+///
+/// Band harus berjarak [inset] dari sisi kiri, kanan, dan bawah cover, supaya
+/// salinannya jatuh tepat di atas gambar asli.
+class CoverGlassBackdrop extends InheritedWidget {
+  const CoverGlassBackdrop({
+    super.key,
+    required this.cover,
+    required this.coverHeight,
+    required this.inset,
+    required super.child,
+  });
+
+  final Widget cover;
+  final double coverHeight;
+  final double inset;
+
+  static CoverGlassBackdrop? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CoverGlassBackdrop>();
+
+  @override
+  bool updateShouldNotify(CoverGlassBackdrop oldWidget) =>
+      cover != oldWidget.cover ||
+      coverHeight != oldWidget.coverHeight ||
+      inset != oldWidget.inset;
+}
+
 /// Kartu frosted glass di dasar cover (token bersama CoverHero + profil inset).
 ///
 /// Alpha sedang + blur kuat; light 0.60 supaya teks kecil tetap terbaca (#490).
+///
+/// Jangan pakai [BackdropFilter] di sini. Ia memblur apa pun yang sedang ada di
+/// belakang kartu di layar, termasuk halaman lain dan peta native Eksplorasi
+/// yang tersingkap saat swipe back, sehingga blur-nya glitch. Yang diblur
+/// adalah salinan cover dari [CoverGlassBackdrop]; tanpa itu (cover peta),
+/// kartu memakai isian yang lebih pekat tanpa blur.
 class CoverGlassBand extends StatelessWidget {
   const CoverGlassBand({super.key, required this.child, this.dense = false});
 
@@ -153,9 +191,10 @@ class CoverGlassBand extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final isLight = Theme.of(context).brightness == Brightness.light;
+    final backdrop = CoverGlassBackdrop.maybeOf(context);
     final glassFill = isLight
-        ? Colors.white.withValues(alpha: 0.60)
-        : Colors.black.withValues(alpha: 0.42);
+        ? Colors.white.withValues(alpha: backdrop == null ? 0.86 : 0.60)
+        : Colors.black.withValues(alpha: backdrop == null ? 0.72 : 0.42);
     final glassBorder = isLight
         ? Colors.white.withValues(alpha: 0.55)
         : Colors.white.withValues(alpha: 0.14);
@@ -167,29 +206,45 @@ class CoverGlassBand extends StatelessWidget {
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(_radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: glassFill,
-            border: Border.all(color: glassBorder),
-            borderRadius: BorderRadius.circular(_radius),
-          ),
-          // Stack: strip kiri full-height tanpa IntrinsicHeight (child bisa
-          // LayoutBuilder) atau Row stretch (overlay maxHeight ∞).
-          child: Stack(
-            children: [
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: stripW,
-                child: ColoredBox(color: theme.colors.primary),
+      // Stack: strip kiri full-height tanpa IntrinsicHeight (child bisa
+      // LayoutBuilder) atau Row stretch (overlay maxHeight ∞).
+      child: Stack(
+        children: [
+          if (backdrop != null)
+            Positioned(
+              left: -backdrop.inset,
+              right: -backdrop.inset,
+              bottom: -backdrop.inset,
+              height: backdrop.coverHeight,
+              child: ExcludeSemantics(
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(
+                    sigmaX: 20,
+                    sigmaY: 20,
+                    tileMode: TileMode.mirror,
+                  ),
+                  child: backdrop.cover,
+                ),
               ),
-              Padding(padding: contentPad, child: child),
-            ],
+            ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: glassFill,
+                border: Border.all(color: glassBorder),
+                borderRadius: BorderRadius.circular(_radius),
+              ),
+            ),
           ),
-        ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: stripW,
+            child: ColoredBox(color: theme.colors.primary),
+          ),
+          Padding(padding: contentPad, child: child),
+        ],
       ),
     );
   }
