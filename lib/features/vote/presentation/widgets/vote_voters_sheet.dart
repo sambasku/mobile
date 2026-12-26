@@ -153,6 +153,7 @@ class _VoteVotersSheetState extends ConsumerState<VoteVotersSheet> {
                 Flexible(
                   child: ListView(
                     shrinkWrap: true,
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     children: [
                       FTileGroup(
                         children: [
@@ -169,16 +170,16 @@ class _VoteVotersSheetState extends ConsumerState<VoteVotersSheet> {
                               userId: voter.id,
                               username: voter.username,
                               onPress: isLinkablePublicUsername(voter.username)
-                                  ? () => Navigator.of(context).pop(
-                                        voter.username,
-                                      )
+                                  ? () =>
+                                        Navigator.of(context)
+                                            .pop(voter.username)
                                   : null,
                             ),
                         ],
                       ),
                       if (_error != null)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          padding: const EdgeInsets.only(top: 8),
                           child: Text(
                             _error!,
                             style: theme.typography.body.sm.copyWith(
@@ -188,7 +189,7 @@ class _VoteVotersSheetState extends ConsumerState<VoteVotersSheet> {
                         ),
                       if (_hasMore)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                          padding: const EdgeInsets.only(top: 8),
                           child: FButton(
                             onPress: _loadingMore ? null : _loadMore,
                             prefix: _loadingMore

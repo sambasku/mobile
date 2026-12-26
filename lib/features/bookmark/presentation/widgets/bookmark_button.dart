@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../shared/widgets/interaction_motion.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/theme/icon_button_shapes.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -64,16 +65,19 @@ class _BookmarkButtonState extends State<BookmarkButton> {
           onTap: disabled ? null : _handlePress,
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: Icon(
-              widget.isBookmarked
-                  ? FLucideIcons.bookmarkCheck
-                  : FLucideIcons.bookmark,
-              size: widget.size,
-              color: disabled
-                  ? theme.colors.mutedForeground.withValues(alpha: 0.5)
-                  : widget.isBookmarked
-                      ? theme.colors.primary
-                      : theme.colors.mutedForeground,
+            child: SelectionPop(
+              selected: widget.busy ? null : widget.isBookmarked,
+              child: Icon(
+                widget.isBookmarked
+                    ? FLucideIcons.bookmarkCheck
+                    : FLucideIcons.bookmark,
+                size: widget.size,
+                color: disabled
+                    ? theme.colors.mutedForeground.withValues(alpha: 0.5)
+                    : widget.isBookmarked
+                    ? theme.colors.primary
+                    : theme.colors.mutedForeground,
+              ),
             ),
           ),
         ),

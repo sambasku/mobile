@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import 'shared/widgets/interaction_motion.dart';
 import 'features/app_engagement/presentation/providers/app_engagement_providers.dart';
 import 'features/chat/presentation/providers/chat_ping_provider.dart';
 import 'features/presence/presentation/online_presence_provider.dart';
@@ -135,6 +136,11 @@ class App extends ConsumerWidget {
           // brightness tema Material supaya shimmer ikut tema app.
           data: SkeletonizerConfigData(
             brightness: Theme.of(context).brightness,
+            enableSwitchAnimation: !MediaQuery.disableAnimationsOf(context),
+            switchAnimationConfig: const SwitchAnimationConfig(
+              duration: AppMotion.change,
+              switchInCurve: Curves.easeOutCubic,
+            ),
           ),
           child: FTheme(
             data: fTheme,

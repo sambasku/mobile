@@ -6,7 +6,6 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sambasku_ui/sambasku_ui.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/models/external_link.dart';
 
@@ -25,20 +24,21 @@ import '../../../../shared/widgets/content_related_section.dart';
 import '../../../../shared/widgets/markdown/app_markdown_view.dart';
 import '../../../auth/auth_router.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../usaha/usaha_router.dart';
 import '../../data/culinary_contribution_api.dart';
 import '../../domain/entities/cuisine.dart';
 import '../../explore_router.dart';
 import '../providers/cuisine_providers.dart';
+import '../utils/explore_back.dart';
 import '../widgets/culinary_action_sheets.dart';
 import '../../../../shared/entity_comments/photo_comment_key.dart';
 
 const _heroAspect = 16 / 10;
 
-void _back(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go('/explore');
+void _back(BuildContext context) => popOrGoExplore(context);
 
-/// Detail satu cuisine: hero gambar + atribusi, deskripsi, bahan,
-/// cara penyajian, dan section "Sumber" bila sources[] terisi.
+/// Detail satu cuisine: pola detail acara - app bar nested di atas cover,
+/// deskripsi, bahan, cara penyajian, tempat penyedia, sumber.
 class CuisineDetailPage extends ConsumerWidget {
   const CuisineDetailPage({super.key, required this.slug});
 
@@ -47,62 +47,40 @@ class CuisineDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cuisineAsync = ref.watch(cuisineBySlugProvider(slug));
-    final item = cuisineAsync.value?.toEntity();
-    if (item != null) {
-      // Log cuisine_open sekali saat detail tampil (bukan di build stateless
-      // kartu list - bisa multi-fire).
-      unawaited(AnalyticsService.instance.logCuisineOpen(slug: item.slug));
-      return _Body(item: item);
-    }
+    final l10n = AppLocalizations.of(context);
+    final item = cuisineAsync.asData?.value?.toEntity();
 
     return FScaffold(
       childPad: false,
+      // EntryBar sudah punya top border - jangan dobel dengan footerDecoration.
+      scaffoldStyle: .delta(footerDecoration: .value(const BoxDecoration())),
       header: FHeader.nested(
+        title: Text(l10n.cuisineListTitle),
         prefixes: [FHeaderAction.back(onPress: () => _back(context))],
       ),
-      child: cuisineAsync.isLoading
-          ? const _Skeleton()
-          : AppStateView(
+      footer: item == null
+          ? null
+          : EntityCommentEntryBar(
+              target: EntityCommentTarget.cuisine,
+              entityId: item.id,
+            ),
+      child: cuisineAsync.when(
+        loading: () => const Center(child: FCircularProgress(size: .sm)),
+        error: (_, _) => AppStateView(
+          icon: FLucideIcons.searchX,
+          title: l10n.exploreNotFoundTitle,
+          message: l10n.exploreNotFoundBody,
+        ),
+        data: (dto) {
+          if (dto == null) {
+            return AppStateView(
               icon: FLucideIcons.searchX,
-              title: AppLocalizations.of(context).exploreNotFoundTitle,
-              message: AppLocalizations.of(context).exploreNotFoundBody,
-            ),
-    );
-  }
-}
-
-class _Skeleton extends StatelessWidget {
-  const _Skeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Skeletonizer(
-      enabled: true,
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: const [
-          InsetRoundedMedia(
-            child: AspectRatio(
-              aspectRatio: 16 / 10,
-              child: Bone(width: double.infinity),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Bone(width: 240, height: 26),
-                Gap(10),
-                Bone(width: 120, height: 22),
-                Gap(16),
-                Bone(width: double.infinity, height: 16),
-                Gap(6),
-                Bone(width: double.infinity, height: 16),
-              ],
-            ),
-          ),
-        ],
+              title: l10n.exploreNotFoundTitle,
+              message: l10n.exploreNotFoundBody,
+            );
+          }
+          return _Body(item: dto.toEntity());
+        },
       ),
     );
   }
@@ -123,6 +101,9 @@ class _BodyState extends ConsumerState<_Body> {
     super.initState();
     Future<void>.microtask(() {
       if (!mounted) return;
+      unawaited(
+        AnalyticsService.instance.logCuisineOpen(slug: widget.item.slug),
+      );
       unawaited(_recordView());
     });
   }
@@ -175,173 +156,183 @@ class _BodyState extends ConsumerState<_Body> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final topInset = MediaQuery.paddingOf(context).top;
     final item = widget.item;
     final loggedIn = ref.watch(authStatusProvider).value?.isAuth == true;
 
-    return FScaffold(
-      childPad: false,
-      // EntryBar sudah punya top border - jangan dobel dengan footerDecoration.
-      scaffoldStyle: .delta(footerDecoration: .value(const BoxDecoration())),
-      footer: EntityCommentEntryBar(
-        target: EntityCommentTarget.cuisine,
-        entityId: item.id,
-      ),
-      child: Stack(
+    return RefreshIndicator(
+      onRefresh: () async {
+        ref.invalidate(cuisineBySlugProvider(item.slug));
+        await ref.read(cuisineBySlugProvider(item.slug).future);
+      },
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 32),
         children: [
-          ListView(
-            padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              _Hero(images: item.images),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.name,
-                      style: theme.typography.body.xl.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.25,
+          _Hero(images: item.images),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.name,
+                  style: theme.typography.body.xl.copyWith(
+                    fontWeight: FontWeight.w800,
+                    height: 1.25,
+                  ),
+                ),
+                if (item.tags.isNotEmpty) ...[
+                  const Gap(8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final tag in item.tags)
+                        FBadge(
+                          variant: FBadgeVariant.secondary,
+                          child: Text(tag),
+                        ),
+                    ],
+                  ),
+                ],
+                if (item.images.isNotEmpty) _PhotoGrid(images: item.images),
+                if (item.description.trim().isNotEmpty) ...[
+                  const Gap(16),
+                  // Region disembunyikan: promosi kuliner di level
+                  // kabupaten, tidak perlu badge "Sambas" per item.
+                  AppMarkdownView(data: item.description),
+                ],
+                if (item.author case final author?)
+                  ContributorAppreciationSection(
+                    label: l10n.usahaContributorProposedBy,
+                    contributors: [
+                      ContributorCredit(
+                        username: author.username,
+                        displayName: author.displayName,
                       ),
+                    ],
+                  ),
+                if (item.ingredients != null &&
+                    item.ingredients!.trim().isNotEmpty) ...[
+                  const Gap(20),
+                  Text(
+                    l10n.cuisineDetailIngredients,
+                    style: theme.typography.body.md.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
-                    if (item.description.trim().isNotEmpty) ...[
-                      const Gap(8),
-                      // Region disembunyikan: promosi kuliner di level
-                      // kabupaten, tidak perlu badge "Sambas" per item.
-                      AppMarkdownView(data: item.description),
-                    ],
-                    if (item.author case final author?)
-                      ContributorAppreciationSection(
-                        label: l10n.usahaContributorProposedBy,
-                        contributors: [
-                          ContributorCredit(
-                            username: author.username,
-                            displayName: author.displayName,
-                          ),
-                        ],
-                      ),
-                    if (item.ingredients != null &&
-                        item.ingredients!.trim().isNotEmpty) ...[
-                      const Gap(20),
-                      Text(
-                        l10n.cuisineDetailIngredients,
-                        style: theme.typography.body.md.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const Gap(8),
-                      AppMarkdownView(data: item.ingredients!),
-                    ],
-                    if (item.servingSuggestion != null) ...[
-                      const Gap(20),
-                      Text(
-                        l10n.cuisineDetailServing,
-                        style: theme.typography.body.md.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const Gap(8),
-                      Text(
-                        item.servingSuggestion!,
-                        style: theme.typography.body.sm.copyWith(height: 1.5),
-                      ),
-                    ],
-                    if (item.sources.isNotEmpty) ...[
-                      const Gap(20),
-                      for (final s in item.sources)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: _CreditLine(
-                            label: l10n.cuisineDetailSource,
-                            name: s.name,
-                            nameUrl: s.address,
-                            license: s.license,
-                            licenseUrl: s.licenseUrl,
-                          ),
-                        ),
-                    ],
-                    ContentRelatedSection(
-                      items: item.related,
-                      fromKind: 'cuisine',
+                  ),
+                  const Gap(8),
+                  AppMarkdownView(data: item.ingredients!),
+                ],
+                if (item.servingSuggestion != null) ...[
+                  const Gap(20),
+                  Text(
+                    l10n.cuisineDetailServing,
+                    style: theme.typography.body.md.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
-                    const Gap(20),
-                    FTileGroup(
-                      label: Text(l10n.cuisineDetailHelpTitle),
-                      children: [
+                  ),
+                  const Gap(8),
+                  Text(
+                    item.servingSuggestion!,
+                    style: theme.typography.body.sm.copyWith(height: 1.5),
+                  ),
+                ],
+                if (item.usahas.isNotEmpty) ...[
+                  const Gap(20),
+                  Text(
+                    l10n.cuisineDetailPlacesTitle,
+                    style: theme.typography.body.md.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Gap(8),
+                  FTileGroup(
+                    children: [
+                      for (final usaha in item.usahas)
                         FTile(
-                          prefix: const Icon(FLucideIcons.imagePlus, size: 18),
-                          title: Text(l10n.cuisineActionAddPhoto),
-                          subtitle: Text(
-                            loggedIn
-                                ? l10n.cuisineAddPhotoBody
-                                : l10n.placeAddPhotoLoginGate,
-                          ),
-                          suffix: const Icon(
-                            FLucideIcons.chevronRight,
-                            size: 16,
-                          ),
-                          onPress: _addPhoto,
-                        ),
-                        FTile(
-                          prefix: const Icon(FLucideIcons.pencil, size: 18),
-                          title: Text(l10n.culinarySuggestEdit),
-                          subtitle: Text(l10n.cuisineDetailSuggestEditBody),
-                          suffix: const Icon(
-                            FLucideIcons.chevronRight,
-                            size: 16,
-                          ),
-                          onPress: () async {
-                            if (await culinaryNeedsAuth(context, ref)) return;
-                            if (!context.mounted) return;
-                            await showCulinaryEditSheet(
-                              context,
-                              ref,
-                              target: CulinaryEditTarget.cuisine(
-                                id: item.id,
-                                name: item.name,
-                                description: item.description,
-                                ingredients: item.ingredients,
-                              ),
-                            );
-                          },
-                        ),
-                        FTile(
-                          prefix: const Icon(FLucideIcons.history, size: 18),
-                          title: Text(l10n.historyTitle),
-                          subtitle: Text(l10n.cuisineHistoryBody),
+                          title: Text(usaha.usahaName),
+                          subtitle: Text(_usahaSubtitle(l10n, usaha)),
+                          prefix: const Icon(FLucideIcons.store, size: 18),
                           suffix: const Icon(
                             FLucideIcons.chevronRight,
                             size: 16,
                           ),
                           onPress: () => context.push(
-                            ExploreRouter.cuisineHistoryPath(item.slug),
+                            UsahaRouter.detailPath(usaha.usahaSlug),
                           ),
                         ),
-                        FTile(
-                          prefix: const Icon(FLucideIcons.flag, size: 18),
-                          title: Text(l10n.usahaReportTitle),
-                          subtitle: Text(l10n.cuisineDetailReportBody),
-                          suffix: const Icon(
-                            FLucideIcons.chevronRight,
-                            size: 16,
+                    ],
+                  ),
+                ],
+                if (item.sources.isNotEmpty) ...[
+                  const Gap(20),
+                  for (final s in item.sources)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: _CreditLine(
+                        label: l10n.cuisineDetailSource,
+                        name: s.name,
+                        nameUrl: s.address,
+                        license: s.license,
+                        licenseUrl: s.licenseUrl,
+                      ),
+                    ),
+                ],
+                ContentRelatedSection(items: item.related, fromKind: 'cuisine'),
+                const Gap(20),
+                FTileGroup(
+                  label: Text(l10n.cuisineDetailHelpTitle),
+                  children: [
+                    FTile(
+                      prefix: const Icon(FLucideIcons.imagePlus, size: 18),
+                      title: Text(l10n.cuisineActionAddPhoto),
+                      subtitle: Text(
+                        loggedIn
+                            ? l10n.cuisineAddPhotoBody
+                            : l10n.placeAddPhotoLoginGate,
+                      ),
+                      suffix: const Icon(FLucideIcons.chevronRight, size: 16),
+                      onPress: _addPhoto,
+                    ),
+                    FTile(
+                      prefix: const Icon(FLucideIcons.pencil, size: 18),
+                      title: Text(l10n.culinarySuggestEdit),
+                      subtitle: Text(l10n.cuisineDetailSuggestEditBody),
+                      suffix: const Icon(FLucideIcons.chevronRight, size: 16),
+                      onPress: () async {
+                        if (await culinaryNeedsAuth(context, ref)) return;
+                        if (!context.mounted) return;
+                        await showCulinaryEditSheet(
+                          context,
+                          ref,
+                          target: CulinaryEditTarget.cuisine(
+                            id: item.id,
+                            name: item.name,
+                            description: item.description,
+                            ingredients: item.ingredients,
                           ),
-                          onPress: _report,
-                        ),
-                      ],
+                        );
+                      },
+                    ),
+                    FTile(
+                      prefix: const Icon(FLucideIcons.history, size: 18),
+                      title: Text(l10n.historyTitle),
+                      subtitle: Text(l10n.cuisineHistoryBody),
+                      suffix: const Icon(FLucideIcons.chevronRight, size: 16),
+                      onPress: () => context.push(
+                        ExploreRouter.cuisineHistoryPath(item.slug),
+                      ),
+                    ),
+                    FTile(
+                      prefix: const Icon(FLucideIcons.flag, size: 18),
+                      title: Text(l10n.usahaReportTitle),
+                      subtitle: Text(l10n.cuisineDetailReportBody),
+                      suffix: const Icon(FLucideIcons.chevronRight, size: 16),
+                      onPress: _report,
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          Positioned(
-            top: topInset + 8,
-            left: 12,
-            child: _HeroButton(
-              icon: const Icon(FLucideIcons.arrowLeft, size: 20),
-              tooltip: AppLocalizations.of(context).commonBack,
-              onTap: () => _back(context),
+              ],
             ),
           ),
         ],
@@ -350,28 +341,94 @@ class _BodyState extends ConsumerState<_Body> {
   }
 }
 
-class _HeroButton extends StatelessWidget {
-  const _HeroButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-  });
+String _usahaSubtitle(AppLocalizations l10n, CuisineUsahaRef usaha) {
+  final availability = switch (usaha.availability) {
+    'available' => l10n.reviewAvailabilityAvailable,
+    'seasonal' => l10n.reviewAvailabilitySeasonal,
+    'unavailable' => l10n.reviewAvailabilityUnavailable,
+    _ => l10n.reviewAvailabilityUnknown,
+  };
+  final note = usaha.note?.trim();
+  if (note == null || note.isEmpty) return availability;
+  return '$availability · $note';
+}
 
-  final Widget icon;
-  final String tooltip;
-  final VoidCallback onTap;
+/// Pratinjau 3 foto (pola _PhotoGrid acara). Kuliner belum punya rute
+/// galeri: "lihat lainnya" membuka preview di foto berikutnya.
+class _PhotoGrid extends StatelessWidget {
+  const _PhotoGrid({required this.images});
+
+  static const _previewCount = 3;
+
+  final List<PlaceImage> images;
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onTap,
-      visualDensity: VisualDensity.compact,
-      style: IconButton.styleFrom(
-        backgroundColor: Colors.black.withValues(alpha: 0.4),
-        foregroundColor: Colors.white,
-      ),
-      icon: icon,
+    final theme = context.theme;
+    final l10n = AppLocalizations.of(context);
+    final shown = images.length <= _previewCount
+        ? images
+        : images.sublist(0, _previewCount);
+    final hidden = images.length - shown.length;
+
+    void openPreview(int index) => showImagePreview(
+      context,
+      urls: [for (final im in images) im.url],
+      credits: [for (final im in images) im.attribution],
+      photoKeys: [
+        for (final im in images) photoCommentKey('cuisine', im.photoRef),
+      ],
+      initialIndex: index,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Gap(12),
+        Text(
+          l10n.placePhotoSection,
+          style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const Gap(4),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+          ),
+          itemCount: shown.length,
+          itemBuilder: (context, i) {
+            final img = shown[i];
+            return GestureDetector(
+              onTap: () => openPreview(i),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: CachedNetworkImageWithFallback(
+                  imageUrl: displayImageUrl(img.url, width: 360) ?? img.url,
+                  fallbackUrl: img.url,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            );
+          },
+        ),
+        if (hidden > 0) ...[
+          const Gap(8),
+          GestureDetector(
+            onTap: () => openPreview(_previewCount),
+            child: Text(
+              l10n.placeMorePhotos(formatRibuan(hidden)),
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

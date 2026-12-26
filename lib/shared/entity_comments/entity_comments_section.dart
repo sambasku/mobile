@@ -7,6 +7,8 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../widgets/interaction_motion.dart';
+import '../../core/layout/shell_bottom_nav_inset.dart';
 import '../../core/services/analytics_service.dart';
 import '../../core/utils/display_image_url.dart';
 import '../../core/utils/format_datetime.dart';
@@ -132,6 +134,7 @@ Future<void> showCommentsSheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: AppMotion.sheet(context),
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
@@ -342,51 +345,55 @@ class CommentEntryBar extends StatelessWidget {
       color: theme.colors.background,
       child: SafeArea(
         top: false,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: theme.colors.border)),
-            ),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Row(
-              children: [
-                Material(
-                  color: theme.colors.secondary,
-                  shape: CircleBorder(
-                    side: BorderSide(color: theme.colors.border),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: Center(
-                      child: Icon(
-                        FLucideIcons.messageSquare,
-                        size: 16,
-                        color: theme.colors.foreground,
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: shellBottomNavBarInset(context)),
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: theme.colors.border)),
+              ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Row(
+                children: [
+                  Material(
+                    color: theme.colors.secondary,
+                    shape: CircleBorder(
+                      side: BorderSide(color: theme.colors.border),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: Center(
+                        child: Icon(
+                          FLucideIcons.messageSquare,
+                          size: 16,
+                          color: theme.colors.foreground,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const Gap(10),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: theme.typography.body.sm.copyWith(
-                      fontWeight: FontWeight.w600,
+                  const Gap(10),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                const Gap(8),
-                Icon(
-                  FLucideIcons.chevronUp,
-                  size: 16,
-                  color: theme.colors.mutedForeground,
-                ),
-              ],
+                  const Gap(8),
+                  Icon(
+                    FLucideIcons.chevronUp,
+                    size: 16,
+                    color: theme.colors.mutedForeground,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

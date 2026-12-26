@@ -3,6 +3,8 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import '../../../l10n/app_localizations.dart';
 
+import '../widgets/interaction_motion.dart';
+
 /// Bottom sheet info (bukan error merah) - mis. akun OAuth tidak bisa
 /// reset password / tooltip penjelasan. Pola sama dengan
 /// `showAppErrorSheet`, hanya judul dan aksen berbeda.
@@ -22,6 +24,7 @@ Future<void> showAppInfoSheet(
   final sheetTitle = title ?? l10n.infoSheetTitle;
   return showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: AppMotion.sheet(context),
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,

@@ -135,10 +135,6 @@ class CompactRow extends StatelessWidget {
     );
 
     if (onTap == null) return row;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: row,
-    );
+    return FTappable(onPress: onTap, child: row);
   }
 }

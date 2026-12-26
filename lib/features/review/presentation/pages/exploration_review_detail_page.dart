@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:forui/forui.dart';
@@ -5,15 +7,17 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../../../core/utils/display_image_url.dart';
-import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
+import '../../../../core/models/external_link.dart';
+import '../../../../shared/widgets/sambasku_markdown.dart';
 import '../../domain/entities/exploration_proposal.dart';
 import '../../domain/exploration_reject_reasons.dart';
 import '../../domain/failures/review_failure.dart';
 import '../providers/exploration_review_providers.dart';
 import '../providers/review_suggestions_providers.dart';
+import '../utils/exploration_proposal_fields.dart';
 import '../widgets/exploration_reject_sheet.dart';
 import '../widgets/exploration_revision_sheet.dart';
+import '../widgets/review_change_widgets.dart';
 
 class ExplorationReviewDetailPage extends ConsumerStatefulWidget {
   const ExplorationReviewDetailPage({
@@ -34,16 +38,42 @@ class _ExplorationReviewDetailPageState
     extends ConsumerState<ExplorationReviewDetailPage> {
   bool _busy = false;
 
-  Future<void> _afterDecide(String toast, {required bool published}) async {
-    invalidateExplorationReview(ref, widget.domain);
-    invalidateExplorationMineProposals(ref, widget.domain);
-    if (published) {
-      await invalidateExplorationPublishedCatalog(ref, widget.domain);
-    }
-    ref.invalidate(reviewHubHasPendingProvider);
-    if (!mounted) return;
+  /// Usulan yang baru diputus. Dipakai selama halaman menutup, karena
+  /// usulannya sudah hilang dari antrean yang dimuat ulang.
+  ExplorationProposal? _decided;
+
+  void _afterDecide(
+    ExplorationProposal item,
+    String toast, {
+    required bool published,
+  }) {
+    // Container tetap hidup setelah halaman ini ditutup.
+    final container = ProviderScope.containerOf(context, listen: false);
+    setState(() => _decided = item);
     showFToast(context: context, title: Text(toast));
     context.pop();
+
+    _refreshQueue(container);
+    invalidateExplorationMineProposals(container, widget.domain);
+    if (published) {
+      // Jangan ditunggu: muat ulang katalog bisa lama di jaringan lambat.
+      unawaited(
+        invalidateExplorationPublishedCatalog(container, widget.domain),
+      );
+    }
+  }
+
+  void _refreshQueue(ProviderContainer container) {
+    invalidateExplorationReview(container, widget.domain);
+    container.invalidate(reviewHubHasPendingProvider);
+  }
+
+  void _onDecideFailed(ReviewFailure failure) {
+    showFToast(context: context, title: Text(failure.message));
+    // Sudah diputus peninjau lain: antrean di HP ini basi.
+    if (failure.errorCode == 'NOT_PENDING') {
+      _refreshQueue(ProviderScope.containerOf(context, listen: false));
+    }
   }
 
   Future<void> _approve(ExplorationProposal item) async {
@@ -54,11 +84,10 @@ class _ExplorationReviewDetailPageState
         .approve(item.domain, item.id);
     if (!mounted) return;
     setState(() => _busy = false);
-    await result.fold(
-      (failure) async {
-        showFToast(context: context, title: Text(failure.message));
-      },
+    result.fold(
+      _onDecideFailed,
       (_) => _afterDecide(
+        item,
         AppLocalizations.of(context).reviewExploreApprovedToast,
         published: true,
       ),
@@ -82,11 +111,10 @@ class _ExplorationReviewDetailPageState
     );
     if (!mounted) return;
     setState(() => _busy = false);
-    await result.fold(
-      (failure) async {
-        showFToast(context: context, title: Text(failure.message));
-      },
+    result.fold(
+      _onDecideFailed,
       (_) => _afterDecide(
+        item,
         AppLocalizations.of(context).reviewExploreRejectedToast,
         published: false,
       ),
@@ -104,11 +132,10 @@ class _ExplorationReviewDetailPageState
         .requestRevision(item.domain, item.id, note: note);
     if (!mounted) return;
     setState(() => _busy = false);
-    await result.fold(
-      (failure) async {
-        showFToast(context: context, title: Text(failure.message));
-      },
+    result.fold(
+      _onDecideFailed,
       (_) => _afterDecide(
+        item,
         AppLocalizations.of(context).reviewExploreRevisionToast,
         published: false,
       ),
@@ -120,7 +147,7 @@ class _ExplorationReviewDetailPageState
     final async =
         ref.watch(explorationDetailProvider((widget.domain, widget.id)));
     final l10n = AppLocalizations.of(context);
-    final item = async.asData?.value;
+    final item = _decided ?? async.asData?.value;
 
     return FScaffold(
       childPad: true,
@@ -173,35 +200,76 @@ class _ExplorationReviewDetailPageState
               ),
             )
           : null,
-      child: async.when(
-        loading: () => const Center(child: FCircularProgress()),
-        error: (error, _) => Center(
-          child: Text(
-            error is ReviewFailure ? error.message : l10n.commonLoadFailed,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        data: (proposal) => _ExplorationDetailContent(item: proposal),
-      ),
+      child: item != null
+          ? _ExplorationDetailContent(item: item)
+          : async.when(
+              loading: () => const Center(child: FCircularProgress()),
+              error: (error, _) => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      error is ReviewFailure
+                          ? error.message
+                          : l10n.commonLoadFailed,
+                      textAlign: TextAlign.center,
+                    ),
+                    const Gap(12),
+                    FButton(
+                      variant: FButtonVariant.outline,
+                      onPress: () => ref.invalidate(explorationListProvider),
+                      child: Text(l10n.commonRetry),
+                    ),
+                  ],
+                ),
+              ),
+              data: (proposal) => _ExplorationDetailContent(item: proposal),
+            ),
     );
   }
 }
 
-class _ExplorationDetailContent extends StatelessWidget {
+class _ExplorationDetailContent extends ConsumerWidget {
   const _ExplorationDetailContent({required this.item});
 
   final ExplorationProposal item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context);
-    final kindLabel = explorationKindLabel(item.domain, item.kind, l10n);
-    final imageUrls = _extractImageUrls(item.payload);
-    final rows = _payloadRows(item.payload);
+    final names = ref.watch(explorationNamesProvider(item.domain));
+    final current = ref.watch(explorationCurrentDataProvider(item));
+    // Tunggu nama dan data pembanding, supaya isi tidak berubah saat dibaca.
+    final loading = names.isLoading || current.isLoading;
+    final live = current.asData?.value;
+
+    final fields = explorationProposalFields(
+      item,
+      l10n,
+      names: names.asData?.value ?? const {},
+      current: live,
+    );
+    final changes = fields.where((f) => f.comparable).toList();
+    final contents = fields.where((f) => !f.comparable).toList();
+    final liveImages = {...explorationImageUrls(live ?? const {})};
+    final imageUrls = explorationImageUrls(
+      item.kind == 'item_delete' ? live ?? const {} : item.payload,
+    ).where((u) => !item.isEdit || !liveImages.contains(u)).toList();
+    final mapUri = explorationMapUri(item.payload);
+    final contributor = item.contributorName;
 
     return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
       children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FBadge(
+            variant: FBadgeVariant.secondary,
+            child: Text(explorationKindLabel(item.domain, item.kind, l10n)),
+          ),
+        ),
+        const Gap(8),
         Text(
           item.title,
           style: theme.typography.body.xl.copyWith(
@@ -210,150 +278,98 @@ class _ExplorationDetailContent extends StatelessWidget {
         ),
         const Gap(4),
         Text(
-          l10n.reviewExploreMetaKindDate(kindLabel, item.createdAtLabel),
+          contributor == null
+              ? l10n.reviewExploreSentAt(item.createdAtLabel)
+              : l10n.reviewExploreSentBy(item.createdAtLabel, contributor),
           style: theme.typography.body.sm.copyWith(
             color: theme.colors.mutedForeground,
           ),
         ),
+        const Gap(12),
+        ReviewInfoNote(text: explorationApproveEffect(item, l10n)),
         if (item.wantsClaim) ...[
           const Gap(8),
-          Text(
-            l10n.reviewExploreWantsClaim,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.primary,
-            ),
-          ),
+          ReviewInfoNote(text: l10n.reviewExploreWantsClaim),
         ],
-        if (item.fields.isNotEmpty) ...[
-          const Gap(12),
-          Text(
-            l10n.reviewExploreFieldsLabel,
-            style: theme.typography.body.sm.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(item.fields.join(', '), style: theme.typography.body.sm),
-        ],
-        if (imageUrls.isNotEmpty) ...[
-          const Gap(16),
-          Text(
-            l10n.reviewExploreImagesSection,
-            style: theme.typography.body.md.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(8),
-          SizedBox(
-            height: 96,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: imageUrls.length,
-              separatorBuilder: (_, _) => const Gap(8),
-              itemBuilder: (context, index) {
-                final url =
-                    displayImageUrl(imageUrls[index]) ?? imageUrls[index];
-                return SizedBox(
-                  width: 96,
-                  height: 96,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: CachedNetworkImageWithFallback(
-                      imageUrl: url,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-        const Gap(16),
-        Text(
-          l10n.reviewExplorePayloadSection,
-          style: theme.typography.body.md.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const Gap(8),
-        if (rows.isEmpty)
-          Text(
-            '-',
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
+        if (loading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 32),
+            child: Center(child: FCircularProgress()),
           )
-        else
-          for (final row in rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    row.$1,
-                    style: theme.typography.body.sm.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Gap(2),
-                  Text(row.$2, style: theme.typography.body.sm),
-                ],
+        else ...[
+          if (imageUrls.isNotEmpty) ...[
+            ReviewSectionTitle(l10n.reviewExploreImagesSection),
+            ReviewImageStrip(urls: imageUrls),
+          ],
+          if (changes.isNotEmpty) ...[
+            ReviewSectionTitle(l10n.reviewExploreChangesSection),
+            for (final field in changes)
+              ReviewChangeBlock(
+                label: field.label,
+                current: field.current,
+                proposed: field.value,
+              ),
+          ],
+          if (contents.isNotEmpty) ...[
+            ReviewSectionTitle(l10n.reviewExplorePayloadSection),
+            for (final field in contents) _FieldRow(field: field),
+          ],
+          if (item.isEdit && live == null)
+            ReviewInfoNote(text: l10n.reviewExploreCurrentUnavailable)
+          else if (item.isEdit && fields.isEmpty && imageUrls.isEmpty) ...[
+            const Gap(16),
+            Text(
+              l10n.reviewExploreNoChanges,
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.mutedForeground,
               ),
             ),
+          ],
+          if (mapUri != null) ...[
+            const Gap(12),
+            FButton(
+              variant: FButtonVariant.outline,
+              onPress: () => launchExternalUrl(mapUri),
+              prefix: const Icon(FLucideIcons.mapPin),
+              child: Text(l10n.reviewExploreOpenMap),
+            ),
+          ],
+        ],
       ],
     );
   }
 }
 
-List<String> _extractImageUrls(Map<String, dynamic> payload) {
-  final urls = <String>[];
-  final images = payload['images'];
-  if (images is List) {
-    for (final raw in images) {
-      if (raw is String && raw.trim().isNotEmpty) {
-        urls.add(raw.trim());
-      } else if (raw is Map) {
-        final url = raw['url']?.toString();
-        if (url != null && url.trim().isNotEmpty) urls.add(url.trim());
-      }
-    }
-  }
-  final posters = payload['poster_urls'];
-  if (posters is List) {
-    for (final raw in posters) {
-      final url = raw?.toString();
-      if (url != null && url.trim().isNotEmpty) urls.add(url.trim());
-    }
-  }
-  for (final key in ['coverUrl', 'cover_url']) {
-    final cover = payload[key]?.toString();
-    if (cover != null && cover.trim().isNotEmpty) urls.add(cover.trim());
-  }
-  return urls.toSet().toList();
-}
+class _FieldRow extends StatelessWidget {
+  const _FieldRow({required this.field});
 
-List<(String, String)> _payloadRows(Map<String, dynamic> payload) {
-  const skip = {
-    'images',
-    'poster_urls',
-    'coverUrl',
-    'cover_url',
-  };
-  final rows = <(String, String)>[];
-  for (final entry in payload.entries) {
-    if (skip.contains(entry.key)) continue;
-    final value = entry.value;
-    if (value == null) continue;
-    if (value is Map || value is List) {
-      final text = value.toString();
-      if (text.isEmpty || text == '[]' || text == '{}') continue;
-      rows.add((entry.key, text));
-      continue;
-    }
-    final text = value.toString().trim();
-    if (text.isEmpty) continue;
-    rows.add((entry.key, text));
+  final ExplorationField field;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final value = field.value;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            field.label,
+            style: theme.typography.body.xs.copyWith(
+              color: theme.colors.mutedForeground,
+            ),
+          ),
+          const Gap(2),
+          if (value != null && field.isMarkdown)
+            AppMarkdownView(data: value)
+          else
+            SelectableText(
+              value ?? AppLocalizations.of(context).reviewChangeCleared,
+              style: theme.typography.body.md,
+            ),
+        ],
+      ),
+    );
   }
-  return rows;
 }

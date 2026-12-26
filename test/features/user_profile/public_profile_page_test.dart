@@ -199,8 +199,8 @@ void main() {
       findsOneWidget,
     );
     // Jangan pumpAndSettle: assert sudah lengkap. Presence heartbeat /
-    // skeleton shimmer bisa berdenyut terus saat online.
-    await tester.pump();
+    // skeleton shimmer bisa berdenyut terus saat online. Tunggu efek tekan chip.
+    await tester.pump(const Duration(milliseconds: 250));
   });
 
   testWidgets('chips full-bleed: tepi kiri viewport, bukan digeser childPad', (

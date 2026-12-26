@@ -23,6 +23,7 @@ import '../../features/bejelujor/bejelujor_router.dart';
 import '../../features/user_profile/user_profile_router.dart';
 import '../../features/review/review_router.dart';
 import '../../features/verifier_application/verifier_application_router.dart';
+import '../../shared/splash/splash_router.dart';
 import '../../shared/utils/error_bottom_sheet.dart';
 import '../router/app_router.dart';
 import '../i18n/l10n.dart';
@@ -434,7 +435,32 @@ Future<void> _waitForShadeToClose() async {
   await Future<void>.delayed(const Duration(milliseconds: 400));
 }
 
+/// Saat app baru dibuka, SplashPage memanggil `go('/')` dan membuang halaman
+/// yang sudah dibuka di atasnya. Tunggu splash selesai dulu, baru buka tujuan
+/// di atas beranda.
 void _go(GoRouter router, String location) {
+  if (!_onSplash(router)) {
+    _push(router, location);
+    return;
+  }
+  final delegate = router.routerDelegate;
+  late final VoidCallback listener;
+  listener = () {
+    if (_onSplash(router)) return;
+    delegate.removeListener(listener);
+    // Tunggu notifikasi delegate selesai sebelum mengubah rute lagi.
+    scheduleMicrotask(() => _push(router, location));
+  };
+  delegate.addListener(listener);
+}
+
+/// Jangan pakai `router.state`: melempar error saat belum ada rute termuat.
+bool _onSplash(GoRouter router) {
+  final config = router.routerDelegate.currentConfiguration;
+  return config.isEmpty || config.uri.path == SplashRouter.splash.path;
+}
+
+void _push(GoRouter router, String location) {
   try {
     final targetPath = Uri.parse(location).path;
     // Sudah di halaman yang sama (mis. fallback inbox saat user di

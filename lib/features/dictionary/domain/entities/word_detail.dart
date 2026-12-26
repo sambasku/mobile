@@ -64,6 +64,7 @@ class WordDetail {
     this.verifiedAt,
     this.verifiedBy,
     this.createdBy,
+    this.contributorName,
     this.meanings = const [],
     this.categories = const [],
     this.usageLabels = const [],
@@ -90,6 +91,9 @@ class WordDetail {
   final String? verifiedAt;
   final WordVerifier? verifiedBy;
   final WordVerifier? createdBy;
+
+  /// Nama tampilan offline dari sqlite `contributor_name`. Tanpa username.
+  final String? contributorName;
   final List<WordMeaning> meanings;
   final List<WordCategory> categories;
 
@@ -146,6 +150,7 @@ class WordDetail {
       verifiedAt: verifiedAt,
       verifiedBy: verifiedBy,
       createdBy: createdBy,
+      contributorName: contributorName,
       meanings: nextMeanings,
       categories: categories,
       usageLabels: usageLabels,
@@ -160,7 +165,6 @@ class WordDetail {
       related: related,
     );
   }
-
 }
 
 class WordVerifier {
@@ -172,8 +176,10 @@ class WordVerifier {
   });
 
   final String username;
+
   /// Nama tampilan untuk label atribusi; fallback ke [username] di mapper.
   final String displayName;
+
   /// URL avatar publik (#231); null = akun terhapus / tanpa foto.
   final String? avatarUrl;
   final String role;
@@ -193,6 +199,7 @@ class WordMeaning {
     this.verifiedBy,
     // WIP review-flow: kontributor per makna (belum di-commit).
     this.createdBy,
+    this.contributorName,
     this.translations = const [],
     this.examples = const [],
   });
@@ -214,8 +221,28 @@ class WordMeaning {
 
   /// Kontributor makna ini (WIP review-flow, belum di-commit).
   final WordVerifier? createdBy;
+
+  /// Nama tampilan offline makna ini. Tanpa username.
+  final String? contributorName;
   final List<WordTranslation> translations;
   final List<WordExample> examples;
+
+  /// Definisi asli, atau null bila kosong / placeholder "-" dari API
+  /// (`is_have_definition: false`).
+  String? get definitionText {
+    final text = definition?.trim();
+    return text == null || text.isEmpty || text == '-' ? null : text;
+  }
+
+  /// Padanan yang benar-benar terisi (tanpa placeholder "-").
+  List<String> get translationTexts => [
+    for (final t in translations)
+      if (t.text.trim() case final text when text.isNotEmpty && text != '-')
+        text,
+  ];
+
+  /// Belum ada padanan maupun definisi: tidak ada yang bisa dibaca.
+  bool get isBlank => definitionText == null && translationTexts.isEmpty;
 
   /// Label bracket kamus, mis. `[n]`. Kosong jika kode tidak ada.
   String? get wordClassBracket {
@@ -382,7 +409,6 @@ class RelatedWord {
   final String wordId;
   final String lemma;
   final String relationType;
-
 }
 
 /// Cuplikan karya yang menaut lemma ini (wire `appears_in_karya`).

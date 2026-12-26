@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/l10n/app_localizations.dart';
+
 import '../review_labels.dart';
+
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../core/utils/format_number.dart';
 import '../../../../shared/widgets/app_state_views.dart';
@@ -30,49 +33,45 @@ class ReviewQueuePage extends ConsumerWidget {
       return ReviewForbiddenPage(message: failure.message);
     }
 
+    void onBack() {
+      if (wordId != null && wordId!.isNotEmpty) {
+        leaveReview(context);
+      } else if (reviewCanPop(context)) {
+        context.pop();
+      } else {
+        context.go(ReviewRouter.list.path);
+      }
+    }
+
+    final canPop = reviewCanPop(context);
     return PopScope(
-      canPop: false,
+      canPop: canPop,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        if (wordId != null && wordId!.isNotEmpty) {
-          leaveReview(context);
-        } else if (context.canPop()) {
-          context.pop();
-        } else {
-          context.go(ReviewRouter.list.path);
-        }
+        if (!didPop) onBack();
       },
-      child: FScaffold(
-        childPad: true,
-        header: FHeader.nested(
-          title: Text(AppLocalizations.of(context).reviewQueueStart),
-          prefixes: [
-            FHeaderAction.back(
-              onPress: () {
-                if (wordId != null && wordId!.isNotEmpty) {
-                  leaveReview(context);
-                } else if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go(ReviewRouter.list.path);
-                }
-              },
-            ),
-          ],
-        ),
-        child: queue.when(
-          loading: () {
-            final viewportHeight = MediaQuery.sizeOf(context).height;
-            final skeletonPerPage = (viewportHeight ~/ 80) + 2;
-            return _ListSkeleton(itemCount: skeletonPerPage);
-          },
-          error: (error, _) => LoadErrorView(
-            title: error is ReviewFailure
-                ? error.message
-                : AppLocalizations.of(context).reviewQueueLoadFailed,
-            onRetry: () => ref.invalidate(reviewQueueProvider(query)),
+      child: reviewIosEdgeBackIfNeeded(
+        canPop: canPop,
+        onBack: onBack,
+        child: FScaffold(
+          childPad: true,
+          header: FHeader.nested(
+            title: Text(AppLocalizations.of(context).reviewQueueStart),
+            prefixes: [FHeaderAction.back(onPress: onBack)],
           ),
-          data: (state) => _QueueList(query: query, state: state),
+          child: queue.when(
+            loading: () {
+              final viewportHeight = MediaQuery.sizeOf(context).height;
+              final skeletonPerPage = (viewportHeight ~/ 80) + 2;
+              return _ListSkeleton(itemCount: skeletonPerPage);
+            },
+            error: (error, _) => LoadErrorView(
+              title: error is ReviewFailure
+                  ? error.message
+                  : AppLocalizations.of(context).reviewQueueLoadFailed,
+              onRetry: () => ref.invalidate(reviewQueueProvider(query)),
+            ),
+            data: (state) => _QueueList(query: query, state: state),
+          ),
         ),
       ),
     );
@@ -158,12 +157,10 @@ class _QueueList extends ConsumerWidget {
           prefix: const Icon(FLucideIcons.play),
           child: Text(
             state.hasMore
-                ? AppLocalizations.of(
-                    context,
-                  ).reviewQueueStartMore(formatRibuan(state.items.length))
-                : AppLocalizations.of(
-                    context,
-                  ).reviewQueueStartCount(formatRibuan(state.items.length)),
+                ? AppLocalizations.of(context)
+                      .reviewQueueStartMore(formatRibuan(state.items.length))
+                : AppLocalizations.of(context)
+                      .reviewQueueStartCount(formatRibuan(state.items.length)),
           ),
         ),
         const Gap(12),

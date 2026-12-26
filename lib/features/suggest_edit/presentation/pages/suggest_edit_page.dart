@@ -1,38 +1,38 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/error/unexpected_error.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../shared/domain/word_type_options.dart';
-import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
-import '../../../../shared/widgets/cached_network_image_with_fallback.dart';
 import '../../../../shared/widgets/kbbi_source_notice.dart';
 import '../../../../shared/widgets/word_type_picker_sheet.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../my_contributions/presentation/providers/my_contributions_providers.dart';
 import '../../../contribution/presentation/utils/invalidate_word_detail.dart';
 import '../../../contribution/presentation/widgets/category_multi_picker_sheet.dart';
+import '../../../contribution/presentation/providers/contribute_reference_providers.dart';
+import '../../../contribution/presentation/widgets/contribute_form_fields.dart';
 import '../../../contribution/presentation/widgets/contribute_images_field.dart';
 import '../../../contribution/presentation/widgets/kbbi_definition_sheet.dart';
-import '../../../contribution/presentation/widgets/kbbi_translation_field.dart';
 import '../../../contribution/presentation/widgets/word_class_picker_sheet.dart';
 import '../../../dictionary/domain/entities/word_detail.dart';
+import '../../../dictionary/presentation/dictionary_labels.dart';
 import '../../../dictionary/presentation/providers/categories_provider.dart';
 import '../../../dictionary/presentation/providers/word_detail_providers.dart';
 import '../../../dictionary/domain/pronunciation_format.dart';
-import '../../../dictionary/presentation/widgets/usage_label_chips.dart';
 import '../../../review/domain/entities/word_suggestion_review.dart';
 import '../../../review/presentation/providers/review_suggestions_providers.dart';
 import '../../domain/meaning_edit_order.dart';
@@ -40,7 +40,10 @@ import '../../domain/suggest_category.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/suggest_edit_feedback.dart';
 import '../suggest_edit_labels.dart';
+import '../models/suggest_edit_draft.dart';
 import '../widgets/lemma_picker_field.dart';
+import '../widgets/suggest_category_list.dart';
+import '../widgets/suggest_form_parts.dart';
 import '../../../../shared/change_history/change_history_controller.dart';
 import '../../../../shared/reference/reference_data.dart';
 import '../../../contribution/data/kbbi_lookup_api.dart';
@@ -91,7 +94,7 @@ class SuggestEditPage extends ConsumerStatefulWidget {
 }
 
 class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
-    with LocalDraftKeeper<_SuggestDraft> {
+    with LocalDraftKeeper<SuggestEditDraft> {
   static const _formPageKey = ValueKey<String>('suggest-edit-form');
 
   AppLocalizations get _l10n => AppLocalizations.of(context);
@@ -105,6 +108,9 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   bool _draftLoadStarted = false;
   Map<String, String> _fieldErrors = const {};
 
+  /// Isian baru saja diambil dari KBBI: tampilkan sumbernya.
+  bool _kbbiFilled = false;
+
   /// #425: form kategori adalah route navigator ini, bukan layar yang
   /// menolak pop. Swipe iOS / predictive back hanya hidup kalau route
   /// benar-benar boleh di-pop.
@@ -114,12 +120,14 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   final Map<String, ({TextEditingController def, TextEditingController pad})>
   _meaningDrafts = {};
 
+  /// Kartu makna yang dibuka/ditutup pengguna. Tanpa isi = ikut bawaan.
+  final Map<String, bool> _meaningOpen = {};
+
   // Ubah kelas kata (makna terpilih).
   String? _wordClassId;
 
   // Ubah jenis entri (kata / idiom / peribahasa / ungkapan).
   String _wordType = 'word';
-  String _originalWordType = 'word';
 
   // Tambah makna.
   final _addDefinitionCtrl = TextEditingController();
@@ -130,13 +138,10 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   final _sentenceCtrl = TextEditingController();
   final _sentenceTranslationCtrl = TextEditingController();
   String? _exampleId;
-  String _originalExampleSentence = '';
-  String? _originalExampleTranslation;
 
   // Ubah pelafalan tertulis.
   final _pronunciationCtrl = TextEditingController();
   String? _pronunciationId;
-  String _originalPronunciationValue = '';
 
   // Foto.
   List<ContributeImageSlot> _addImages = [];
@@ -165,11 +170,9 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
 
   // Kategori topik lemma (chip).
   final Set<String> _topicCategoryIds = {};
-  final Set<String> _originalTopicCategoryIds = {};
 
   // Label register & peringatan (`usage_labels`).
   final Set<String> _usageLabels = {};
-  final Set<String> _originalUsageLabels = {};
 
   final _reasonTextCtrl = TextEditingController();
 
@@ -193,7 +196,9 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   @override
   String get draftKey {
     final review = widget.reviewSuggestionId?.trim();
-    final scope = (review != null && review.isNotEmpty) ? 'review:$review' : 'user';
+    final scope = (review != null && review.isNotEmpty)
+        ? 'review:$review'
+        : 'user';
     return 'lemma:suggest_edit:${widget.wordId}:$scope';
   }
 
@@ -223,7 +228,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   ].join('\u0001');
 
   @override
-  _SuggestDraft captureDraft() => _SuggestDraft(
+  SuggestEditDraft captureDraft() => SuggestEditDraft(
     categoryCode: _category?.code,
     meaningId: _meaningId,
     wordClassId: _wordClassId,
@@ -256,15 +261,12 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     replacementImages: draftAttachmentSlots(_replacementImages),
     meaningDrafts: {
       for (final e in _meaningDrafts.entries)
-        e.key: (
-          definition: e.value.def.text,
-          padanan: e.value.pad.text,
-        ),
+        e.key: (definition: e.value.def.text, padanan: e.value.pad.text),
     },
   );
 
   @override
-  void restoreDraft(_SuggestDraft draft) {
+  void restoreDraft(SuggestEditDraft draft) {
     _category = SuggestCategory.values
         .where((c) => c.code == draft.categoryCode)
         .firstOrNull;
@@ -331,109 +333,11 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   }
 
   @override
-  Map<String, dynamic> encodeDraft(_SuggestDraft draft) => {
-    'categoryCode': draft.categoryCode,
-    'meaningId': draft.meaningId,
-    'wordClassId': draft.wordClassId,
-    'wordType': draft.wordType,
-    'addDefinition': draft.addDefinition,
-    'addPadanan': draft.addPadanan,
-    'addWordClassId': draft.addWordClassId,
-    'sentence': draft.sentence,
-    'sentenceTranslation': draft.sentenceTranslation,
-    'exampleId': draft.exampleId,
-    'pronunciation': draft.pronunciation,
-    'pronunciationId': draft.pronunciationId,
-    'synonym': draft.synonym,
-    'antonym': draft.antonym,
-    'relation': draft.relation,
-    'variant': draft.variant,
-    'groupName': draft.groupName,
-    'groupMembers': draft.groupMembers,
-    'lemma': draft.lemma,
-    'notes': draft.notes,
-    'reasonText': draft.reasonText,
-    'topicCategoryIds': draft.topicCategoryIds,
-    'usageLabels': draft.usageLabels,
-    'removeImageIds': draft.removeImageIds,
-    'setPrimaryImageId': draft.setPrimaryImageId,
-    'removeRelationIds': draft.removeRelationIds,
-    'removeVariants': draft.removeVariants,
-    'leaveGroupIds': draft.leaveGroupIds,
-    'addImages': encodeAttachmentSlotsForDraft(draft.addImages),
-    'replacementImages': encodeAttachmentSlotsForDraft(draft.replacementImages),
-    'meaningDrafts': {
-      for (final e in draft.meaningDrafts.entries)
-        e.key: {
-          'definition': e.value.definition,
-          'padanan': e.value.padanan,
-        },
-    },
-  };
+  Map<String, dynamic> encodeDraft(SuggestEditDraft draft) => draft.toJson();
 
   @override
-  _SuggestDraft? decodeDraft(Map<String, dynamic> map) {
-    List<String> strList(Object? raw) {
-      if (raw is! List) return const [];
-      return [
-        for (final item in raw)
-          if (item is String && item.isNotEmpty) item,
-      ];
-    }
-
-    final meaningDrafts = <String, ({String definition, String padanan})>{};
-    final mdRaw = map['meaningDrafts'];
-    if (mdRaw is Map) {
-      for (final e in mdRaw.entries) {
-        final v = e.value;
-        if (v is! Map) continue;
-        meaningDrafts['${e.key}'] = (
-          definition: v['definition']?.toString() ?? '',
-          padanan: v['padanan']?.toString() ?? '',
-        );
-      }
-    }
-    final removeVariants = <String, String>{};
-    final rvRaw = map['removeVariants'];
-    if (rvRaw is Map) {
-      for (final e in rvRaw.entries) {
-        removeVariants['${e.key}'] = '${e.value}';
-      }
-    }
-    return _SuggestDraft(
-      categoryCode: map['categoryCode']?.toString(),
-      meaningId: map['meaningId']?.toString(),
-      wordClassId: map['wordClassId']?.toString(),
-      wordType: map['wordType']?.toString() ?? 'word',
-      addDefinition: map['addDefinition']?.toString() ?? '',
-      addPadanan: map['addPadanan']?.toString() ?? '',
-      addWordClassId: map['addWordClassId']?.toString(),
-      sentence: map['sentence']?.toString() ?? '',
-      sentenceTranslation: map['sentenceTranslation']?.toString() ?? '',
-      exampleId: map['exampleId']?.toString(),
-      pronunciation: map['pronunciation']?.toString() ?? '',
-      pronunciationId: map['pronunciationId']?.toString(),
-      synonym: map['synonym']?.toString() ?? '',
-      antonym: map['antonym']?.toString() ?? '',
-      relation: map['relation']?.toString() ?? '',
-      variant: map['variant']?.toString() ?? '',
-      groupName: map['groupName']?.toString() ?? '',
-      groupMembers: map['groupMembers']?.toString() ?? '',
-      lemma: map['lemma']?.toString() ?? '',
-      notes: map['notes']?.toString() ?? '',
-      reasonText: map['reasonText']?.toString() ?? '',
-      topicCategoryIds: strList(map['topicCategoryIds']),
-      usageLabels: strList(map['usageLabels']),
-      removeImageIds: strList(map['removeImageIds']),
-      setPrimaryImageId: map['setPrimaryImageId']?.toString(),
-      removeRelationIds: strList(map['removeRelationIds']),
-      removeVariants: removeVariants,
-      leaveGroupIds: strList(map['leaveGroupIds']),
-      addImages: decodeAttachmentSlotsFromDraft(map['addImages']),
-      replacementImages: decodeAttachmentSlotsFromDraft(map['replacementImages']),
-      meaningDrafts: meaningDrafts,
-    );
-  }
+  SuggestEditDraft? decodeDraft(Map<String, dynamic> map) =>
+      SuggestEditDraft.fromJson(map);
 
   @override
   void initState() {
@@ -462,7 +366,6 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     _category = null;
     _meaningId = null;
     _wordClassId = null;
-    _wordType = _originalWordType;
     _addDefinitionCtrl.clear();
     _addPadananCtrl.clear();
     _addWordClassId = null;
@@ -478,12 +381,8 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     _groupNameCtrl.clear();
     _groupMembersCtrl.clear();
     _reasonTextCtrl.clear();
-    _topicCategoryIds
-      ..clear()
-      ..addAll(_originalTopicCategoryIds);
-    _usageLabels
-      ..clear()
-      ..addAll(_originalUsageLabels);
+    _topicCategoryIds.clear();
+    _usageLabels.clear();
     _removeImageIds.clear();
     _setPrimaryImageId = null;
     _removeRelationIds.clear();
@@ -497,6 +396,8 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       d.pad.dispose();
     }
     _meaningDrafts.clear();
+    _meaningOpen.clear();
+    _kbbiFilled = false;
     _prefilled = false;
     _draftLoadStarted = false;
     await abandonLocalDraft();
@@ -507,31 +408,18 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       detail.meanings.where((m) => m.id == _meaningId).firstOrNull ??
       detail.meanings.firstOrNull;
 
-  static String _padananOf(WordMeaning m) =>
-      m.translations.firstOrNull?.text ?? '';
-
   void _selectMeaning(WordMeaning m) {
     _meaningId = m.id;
     _wordClassId = m.wordClassId;
   }
 
-  void _initTopicCategories(WordDetail detail) {
-    _originalTopicCategoryIds
-      ..clear()
-      ..addAll(detail.categories.map((c) => c.id));
-    _topicCategoryIds
-      ..clear()
-      ..addAll(_originalTopicCategoryIds);
-  }
+  void _initTopicCategories(WordDetail detail) => _topicCategoryIds
+    ..clear()
+    ..addAll(detail.categories.map((c) => c.id));
 
-  void _initUsageLabels(WordDetail detail) {
-    _originalUsageLabels
-      ..clear()
-      ..addAll(detail.usageLabels);
-    _usageLabels
-      ..clear()
-      ..addAll(_originalUsageLabels);
-  }
+  void _initUsageLabels(WordDetail detail) => _usageLabels
+    ..clear()
+    ..addAll(detail.usageLabels);
 
   void _toggleUsageLabel(String code) {
     final selected = _usageLabels.contains(code);
@@ -555,8 +443,8 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     WordMeaning m,
   ) => _meaningDrafts.putIfAbsent(m.id, () {
     final pair = (
-      def: TextEditingController(text: m.definition ?? ''),
-      pad: TextEditingController(text: _padananOf(m)),
+      def: TextEditingController(text: m.definitionText ?? ''),
+      pad: TextEditingController(text: suggestPadananOf(m)),
     );
     watchDraftControllers([pair.def, pair.pad]);
     return pair;
@@ -567,7 +455,6 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     _prefilled = true;
     _lemmaCtrl.text = detail.lemma;
     _notesCtrl.text = detail.notes ?? '';
-    _originalWordType = detail.wordType;
     _wordType = detail.wordType;
     final preferred = meaningsPreferredFirst(
       detail.meanings,
@@ -588,33 +475,41 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     // Kalau kategori tidak punya sasaran di kata ini (mis. "Ubah foto"
     // pada kata tanpa foto), tetap tampilkan daftar - jangan buka form
     // yang tidak pernah bisa dipilih dari daftar.
-    final available = availableSuggestCategories(
-      hasMeaning: detail.meanings.isNotEmpty,
-      hasImage: detail.images.isNotEmpty,
-      hasExample: detail.meanings.any((m) => m.examples.isNotEmpty),
-      hasPronunciation: detail.pronunciations.isNotEmpty,
-    );
-    if (!available.contains(requested)) return;
+    if (!suggestCategoriesFor(detail).contains(requested)) return;
     _category = requested;
-    if (requested == SuggestCategory.changeCategories) {
-      _initTopicCategories(detail);
-      _initUsageLabels(detail);
+    _prepareCategory(detail, requested);
+    _autoPickPhoto =
+        requested == SuggestCategory.addPhoto && widget.autoPickPhoto;
+  }
+
+  /// Isi awal form satu kategori dari data kata sekarang.
+  void _prepareCategory(WordDetail detail, SuggestCategory category) {
+    switch (category) {
+      case SuggestCategory.addExample:
+        // Kolom kalimat dipakai bersama "Ubah contoh": jangan bawa contoh
+        // lama ke contoh baru.
+        if (_exampleId != null) _clearExample();
+      case SuggestCategory.changeExample:
+        _clearExample();
+        final examples = _flatExamples(detail);
+        if (examples.length == 1) _selectExample(examples.single);
+      case SuggestCategory.changePronunciation:
+        _pronunciationId = null;
+        _pronunciationCtrl.clear();
+        _prefillPronunciation(detail);
+      case SuggestCategory.changeCategories:
+        _initTopicCategories(detail);
+      case SuggestCategory.changeUsageLabels:
+        _initUsageLabels(detail);
+      default:
+        break;
     }
-    if (requested == SuggestCategory.changeUsageLabels) {
-      _initUsageLabels(detail);
-    }
-    if (requested == SuggestCategory.changePronunciation) {
-      _prefillPronunciation(detail);
-    }
-    if (requested == SuggestCategory.addPhoto && widget.autoPickPhoto) {
-      _autoPickPhoto = true;
-    }
-    // _category diisi saat callback data() dalam build.
-    // Jadwalkan rebuild setelah frame ini supaya footer ikut sinkron.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      setState(() {});
-    });
+  }
+
+  void _clearExample() {
+    _exampleId = null;
+    _sentenceCtrl.clear();
+    _sentenceTranslationCtrl.clear();
   }
 
   void _prefillPronunciation(WordDetail detail) {
@@ -630,27 +525,25 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
 
   void _selectPronunciation(WordPronunciation pronunciation) {
     _pronunciationId = pronunciation.id;
-    _originalPronunciationValue = pronunciationRaw(pronunciation.value);
-    _pronunciationCtrl.text = _originalPronunciationValue;
+    _pronunciationCtrl.text = pronunciationRaw(pronunciation.value);
     _fieldErrors = const {};
   }
 
-  List<({WordMeaning meaning, WordExample example})> _flatExamples(
-    WordDetail detail,
-  ) => [
-    for (final m in detail.meanings)
-      for (final ex in m.examples) (meaning: m, example: ex),
+  WordPronunciation? _pronunciationOf(WordDetail detail) =>
+      detail.pronunciations.where((p) => p.id == _pronunciationId).firstOrNull;
+
+  List<WordExample> _flatExamples(WordDetail detail) => [
+    for (final m in detail.meanings) ...m.examples,
   ];
 
+  WordExample? _exampleOf(WordDetail detail) =>
+      _flatExamples(detail).where((e) => e.id == _exampleId).firstOrNull;
+
   void _selectExample(WordExample example) {
-    setState(() {
-      _exampleId = example.id;
-      _originalExampleSentence = example.sourceSentence;
-      _originalExampleTranslation = example.targetSentence;
-      _sentenceCtrl.text = example.sourceSentence;
-      _sentenceTranslationCtrl.text = example.targetSentence ?? '';
-      _fieldErrors = const {};
-    });
+    _exampleId = example.id;
+    _sentenceCtrl.text = example.sourceSentence;
+    _sentenceTranslationCtrl.text = example.targetSentence ?? '';
+    _fieldErrors = const {};
   }
 
   Future<String?> _resolveIdnLanguageId(WordMeaning? meaning) async {
@@ -700,7 +593,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
               for (final m in detail.meanings)
                 FTile(
                   title: Text(
-                    _meaningLabel(m),
+                    suggestMeaningLabel(m),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -716,14 +609,6 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     );
     if (!mounted || picked == null) return;
     setState(() => _selectMeaning(picked));
-  }
-
-  static String _meaningLabel(WordMeaning m) {
-    final code = m.wordClassCode?.trim();
-    final text = _padananOf(m).isNotEmpty
-        ? _padananOf(m)
-        : (m.definition ?? '-');
-    return (code == null || code.isEmpty) ? text : '$code. $text';
   }
 
   Future<void> _openKbbiSheet({
@@ -743,7 +628,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
         ref.read(referenceWordClassesProvider).value ?? const <ReferenceItem>[];
     // Ubah makna tidak boleh membawa kelas kata (kategori sendiri).
     final matched = forAdd
-        ? _matchWordClassId(
+        ? matchContributeWordClassId(
             classes,
             picked.wordClassCode,
             picked.wordClassLabel,
@@ -753,6 +638,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       (forAdd ? _addDefinitionCtrl : draft!.def).text = picked.definition;
       if (picked.lemma.trim().isNotEmpty) padCtrl.text = picked.lemma.trim();
       if (matched != null) _addWordClassId = matched;
+      _kbbiFilled = true;
     });
   }
 
@@ -770,16 +656,16 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       case SuggestCategory.changeMeaning:
         // #230: kirim semua makna yang berubah, bukan cuma yang terpilih.
         final anyPadChanged = detail.meanings.any(
-          (m) => _draftFor(m).pad.text.trim() != _padananOf(m),
+          (m) => _draftFor(m).pad.text.trim() != suggestPadananOf(m),
         );
         return buildChangeMeaning(
           meanings: [
             for (final m in detail.meanings)
               (
                 meaningId: m.id,
-                originalDefinition: m.definition ?? '',
+                originalDefinition: m.definitionText ?? '',
                 definition: _draftFor(m).def.text,
-                originalPadanan: _padananOf(m),
+                originalPadanan: suggestPadananOf(m),
                 padanan: _draftFor(m).pad.text,
               ),
           ],
@@ -795,7 +681,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
         );
       case SuggestCategory.changeWordType:
         return buildChangeWordType(
-          originalWordType: _originalWordType,
+          originalWordType: detail.wordType,
           wordType: _wordType,
         );
       case SuggestCategory.addMeaning:
@@ -864,17 +750,17 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
         );
       case SuggestCategory.changeCategories:
         return buildChangeCategories(
-          originalIds: _originalTopicCategoryIds,
+          originalIds: {for (final c in detail.categories) c.id},
           selectedIds: _topicCategoryIds,
         );
       case SuggestCategory.changeUsageLabels:
         return buildChangeUsageLabels(
-          original: _originalUsageLabels,
+          original: detail.usageLabels.toSet(),
           selected: _usageLabels,
         );
       case SuggestCategory.changeExample:
-        final id = _exampleId;
-        if (id == null) {
+        final example = _exampleOf(detail);
+        if (example == null) {
           throw StateError(_l10n.suggestPickExample);
         }
         final sentence = _sentenceCtrl.text.trim();
@@ -882,15 +768,15 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
           throw StateError(_l10n.suggestExampleFirst);
         }
         return buildChangeExample(
-          exampleId: id,
-          originalSourceSentence: _originalExampleSentence,
+          exampleId: example.id,
+          originalSourceSentence: example.sourceSentence,
           sourceSentence: sentence,
-          originalTargetSentence: _originalExampleTranslation,
+          originalTargetSentence: example.targetSentence,
           targetSentence: _sentenceTranslationCtrl.text,
         );
       case SuggestCategory.changePronunciation:
-        final id = _pronunciationId;
-        if (id == null) {
+        final pronunciation = _pronunciationOf(detail);
+        if (pronunciation == null) {
           throw StateError(_l10n.suggestPickPronunciation);
         }
         final raw = pronunciationRaw(_pronunciationCtrl.text);
@@ -898,8 +784,8 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
           throw StateError(_l10n.dictAddPronunciationEmpty);
         }
         return buildChangePronunciation(
-          pronunciationId: id,
-          originalValue: _originalPronunciationValue,
+          pronunciationId: pronunciation.id,
+          originalValue: pronunciationRaw(pronunciation.value),
           value: raw,
         );
       case SuggestCategory.addExample:
@@ -969,6 +855,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
               .firstOrNull;
           if (meaning == null) continue;
           final draft = _draftFor(meaning);
+          _meaningOpen[meaning.id] = true;
           final definition = row['definition'];
           if (definition is String) draft.def.text = definition;
           final padanan = _proposedPadanan(row);
@@ -993,15 +880,9 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       case SuggestCategory.changeExample:
         final row = _rowsOf(proposed, 'examples').firstOrNull;
         if (row == null) return;
-        final exampleId = row['exampleId']?.toString();
-        final example = [for (final m in detail.meanings) ...m.examples]
-            .where((e) => e.id == exampleId)
-            .firstOrNull;
-        if (example != null) {
-          _originalExampleSentence = example.sourceSentence;
-          _originalExampleTranslation = example.targetSentence;
-        }
-        _exampleId = exampleId;
+        _exampleId = row['exampleId']?.toString();
+        final example = _exampleOf(detail);
+        if (example != null) _selectExample(example);
         _sentenceCtrl.text =
             row['sourceSentence']?.toString() ?? _sentenceCtrl.text;
         if (row.containsKey('targetSentence')) {
@@ -1011,14 +892,7 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       case SuggestCategory.changePronunciation:
         final row = _rowsOf(proposed, 'pronunciations').firstOrNull;
         if (row == null) return;
-        final pronunciationId = row['pronunciationId']?.toString();
-        final pronunciation = detail.pronunciations
-            .where((p) => p.id == pronunciationId)
-            .firstOrNull;
-        if (pronunciation != null) {
-          _originalPronunciationValue = pronunciationRaw(pronunciation.value);
-        }
-        _pronunciationId = pronunciationId;
+        _pronunciationId = row['pronunciationId']?.toString();
         _pronunciationCtrl.text = row['value']?.toString() ?? '';
       case SuggestCategory.lemmaNotes:
         _lemmaCtrl.text = proposed['lemma']?.toString() ?? detail.lemma;
@@ -1142,7 +1016,8 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
         title: Text(
           suggestEditSuccessToast(
             selfApplied: selfApplied,
-            wordVerified: detail.isVerified,
+            publishedFirst:
+                !detail.isVerified && _category!.publishesBeforeReview,
             lemma: detail.lemma,
             l10n: AppLocalizations.of(context),
           ),
@@ -1193,6 +1068,13 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
           translation: translation,
         );
     if (!mounted) return;
+    AnalyticsService.instance.log(
+      AnalyticsEvents.suggestEditSubmit,
+      params: {
+        'word_id': widget.wordId,
+        'category': SuggestCategory.addExample.code,
+      },
+    );
     showFToast(
       context: context,
       title: Text(
@@ -1284,6 +1166,21 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     });
   }
 
+  void _openCategory(WordDetail detail, SuggestCategory category) {
+    setState(() {
+      _category = category;
+      _autoPickPhoto = false;
+      _kbbiFilled = false;
+      _fieldErrors = const {};
+      _prepareCategory(detail, category);
+    });
+    noteDraftChanged();
+    AnalyticsService.instance.log(
+      AnalyticsEvents.suggestEditCategoryPick,
+      params: {'word_id': widget.wordId, 'category': category.code},
+    );
+  }
+
   Widget _scaffold({
     required String title,
     required Widget child,
@@ -1310,34 +1207,59 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   }
 
   Widget _submitFooter(
-    ({String banner, String cta, String ctaBusy}) preSubmit,
-    WordDetail? detail,
+    WordDetail detail,
+    SuggestCategory category,
+    String? role,
   ) {
-    final isExample = _category == SuggestCategory.addExample;
+    final theme = context.theme;
+    final copy = suggestEditPreSubmitCopy(role, _l10n);
+    final cta = category == SuggestCategory.addExample
+        ? _l10n.suggestSendExample
+        : _isReview
+        ? _l10n.reviewSuggestionCorrectCta
+        : copy.cta;
     return SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-        child: FButton(
-          onPress: _submitting
-              ? null
-              : () {
-                  if (detail != null) _submit(detail);
-                },
-          prefix: _submitting ? const FCircularProgress() : null,
-          child: Text(
-            _submitting
-                ? preSubmit.ctaBusy
-                : (isExample
-                      ? _l10n.suggestSendExample
-                      : _isReview
-                      ? _l10n.reviewSuggestionCorrectCta
-                      : preSubmit.cta),
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              suggestAfterSubmitNote(
+                role: role,
+                category: category,
+                wordVerified: detail.isVerified,
+                l10n: _l10n,
+              ),
+              textAlign: TextAlign.center,
+              style: theme.typography.body.xs.copyWith(
+                color: theme.colors.mutedForeground,
+              ),
+            ),
+            const Gap(8),
+            FButton(
+              onPress: _submitting ? null : () => _submit(detail),
+              prefix: _submitting ? const FCircularProgress() : null,
+              child: Text(_submitting ? copy.ctaBusy : cta),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  /// Layar form satu kategori: judulnya nama perubahan yang sedang dibuat.
+  Widget _formScaffold(
+    WordDetail detail,
+    SuggestCategory category,
+    String? role,
+  ) => _scaffold(
+    title: suggestCategoryLabel(category, _l10n),
+    footer: _submitFooter(detail, category, role),
+    child: _buildCategoryForm(detail, category),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -1362,43 +1284,45 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       );
     }
 
-    final preSubmit = suggestEditPreSubmitCopy(auth?.role, _l10n);
-    // Judul halaman ikut tile detail kata - satu sumber, supaya "Lengkapi
-    // kata" di tile tidak membuka halaman bertajuk "Ubah Kata".
-    final headerTitle = suggestEditEntryTileCopy(auth?.role, _l10n).title;
-    // Kategori awal diisi sebelum PopScope, supaya canPop ikut form di frame
-    // yang sama. Mode tinjau tetap mengisi kategori di dalam child.
-    if (!_isReview) {
-      final loaded = detailAsync.asData?.value;
-      if (loaded != null) _prefillOnce(loaded);
+    // Judul daftar ikut tile detail kata - satu sumber.
+    final listTitle = suggestEditEntryTileCopy(auth?.role, _l10n).title;
+
+    // Isi awal dipasang sebelum layar disusun, supaya judul, footer, dan
+    // canPop sudah mengikuti kategori di frame yang sama.
+    final loadedDetail = detailAsync.asData?.value;
+    final loadedReview = reviewAsync?.asData?.value;
+    if (loadedDetail != null) {
+      _prefillOnce(loadedDetail);
+      if (loadedReview != null) _seedReview(loadedDetail, loadedReview);
     }
-    final onCategoryForm = _category != null;
+    final category = _category;
+
+    Widget loading() => _scaffold(
+      title: listTitle,
+      child: const Center(child: FCircularProgress()),
+    );
+    Widget failed(Object e) => _scaffold(
+      title: listTitle,
+      child: Center(child: Text(_loadErrorText(e))),
+    );
+    Widget list(WordDetail detail) => _scaffold(
+      title: listTitle,
+      child: SuggestCategoryList(
+        detail: detail,
+        onSelect: (c) => _openCategory(detail, c),
+      ),
+    );
 
     if (_isReview) {
-      return PopScope(
-        canPop: true,
-        child: _scaffold(
-          title: headerTitle,
-          footer: onCategoryForm
-              ? _submitFooter(preSubmit, detailAsync.asData?.value)
-              : null,
-          child: detailAsync.when(
-            loading: () => const Center(child: FCircularProgress()),
-            error: (e, _) => Center(child: Text(_loadErrorText(e))),
-            data: (detail) {
-              _prefillOnce(detail);
-              return reviewAsync!.when(
-                loading: () => const Center(child: FCircularProgress()),
-                error: (e, _) => Center(child: Text(_loadErrorText(e))),
-                data: (suggestion) {
-                  _seedReview(detail, suggestion);
-                  return _category == null
-                      ? _buildCategoryList(detail, preSubmit.banner)
-                      : _buildCategoryForm(detail);
-                },
-              );
-            },
-          ),
+      return detailAsync.when(
+        loading: loading,
+        error: (e, _) => failed(e),
+        data: (detail) => reviewAsync!.when(
+          loading: loading,
+          error: (e, _) => failed(e),
+          data: (_) => category == null
+              ? list(detail)
+              : _formScaffold(detail, category, auth?.role),
         ),
       );
     }
@@ -1407,156 +1331,59 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
     // Form adalah route dalam (boleh di-pop). Route luar ditolak hanya
     // selagi route dalam masih ada, supaya back tidak lompat ke luar.
     return PopScope(
-      canPop: !onCategoryForm,
+      canPop: category == null,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         final inner = _categoryNavKey.currentState;
         if (inner != null && inner.canPop()) inner.pop();
       },
       child: detailAsync.when(
-        loading: () => _scaffold(
-          title: headerTitle,
-          child: const Center(child: FCircularProgress()),
-        ),
-        error: (e, _) => _scaffold(
-          title: headerTitle,
-          child: Center(child: Text(_loadErrorText(e))),
-        ),
-        data: (detail) {
-          _prefillOnce(detail);
-          return Navigator(
-            key: _categoryNavKey,
-            pages: [
+        loading: loading,
+        error: (e, _) => failed(e),
+        data: (detail) => Navigator(
+          key: _categoryNavKey,
+          pages: [
+            MaterialPage<void>(
+              key: const ValueKey<String>('suggest-edit-categories'),
+              child: list(detail),
+            ),
+            if (category != null)
               MaterialPage<void>(
-                key: const ValueKey<String>('suggest-edit-categories'),
-                child: _scaffold(
-                  title: headerTitle,
-                  child: _buildCategoryList(detail, preSubmit.banner),
-                ),
+                key: _formPageKey,
+                child: _formScaffold(detail, category, auth?.role),
               ),
-              if (_category != null)
-                MaterialPage<void>(
-                  key: _formPageKey,
-                  child: _scaffold(
-                    title: headerTitle,
-                    footer: _submitFooter(preSubmit, detail),
-                    child: _buildCategoryForm(detail),
-                  ),
-                ),
-            ],
-            onDidRemovePage: _onCategoryPageRemoved,
-          );
-        },
+          ],
+          onDidRemovePage: _onCategoryPageRemoved,
+        ),
       ),
     );
   }
 
-  Widget _buildCategoryList(WordDetail detail, String banner) {
-    final theme = context.theme;
-    final categories = availableSuggestCategories(
-      hasMeaning: detail.meanings.isNotEmpty,
-      hasImage: detail.images.isNotEmpty,
-      hasExample: detail.meanings.any((m) => m.examples.isNotEmpty),
-      hasPronunciation: detail.pronunciations.isNotEmpty,
-    );
+  Widget _buildCategoryForm(WordDetail detail, SuggestCategory category) {
+    // #230: Ubah makna menampilkan semua makna - pemilih makna hanya untuk
+    // kategori lain yang butuh satu makna.
+    final picksMeaning =
+        category.needsMeaning &&
+        category != SuggestCategory.changeMeaning &&
+        detail.meanings.length > 1;
     return ListView(
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
       children: [
-        Text(
-          banner,
-          style: theme.typography.body.sm.copyWith(
-            color: theme.colors.mutedForeground,
-          ),
-        ),
-        const Gap(12),
-        FTileGroup(
-          label: Text(_l10n.suggestWhatToChange),
-          children: [
-            for (final c in categories)
-              FTile(
-                title: Text(suggestCategoryLabel(c, _l10n)),
-                subtitle: Text(suggestCategoryDescription(c, _l10n)),
-                suffix: Icon(
-                  FLucideIcons.chevronRight,
-                  size: 16,
-                  color: theme.colors.mutedForeground,
-                ),
-                onPress: () {
-                  setState(() {
-                  _category = c;
-                  _autoPickPhoto = false;
-                  _fieldErrors = const {};
-                  _exampleId = null;
-                  _originalExampleSentence = '';
-                  _originalExampleTranslation = null;
-                  _pronunciationId = null;
-                  _originalPronunciationValue = '';
-                  if (c == SuggestCategory.changeExample) {
-                    _sentenceCtrl.clear();
-                    _sentenceTranslationCtrl.clear();
-                  }
-                  if (c == SuggestCategory.changePronunciation) {
-                    _pronunciationCtrl.clear();
-                    _prefillPronunciation(detail);
-                  }
-                  if (c == SuggestCategory.changeCategories) {
-                    _initTopicCategories(detail);
-                  }
-                  if (c == SuggestCategory.changeUsageLabels) {
-                    _initUsageLabels(detail);
-                  }
-                  });
-                  noteDraftChanged();
-                },
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCategoryForm(WordDetail detail) {
-    final theme = context.theme;
-    final category = _category!;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
-      children: [
-        // Lemma kata yang sedang diusulkan - highlight supaya jelas konteks.
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Semantics(
-            label: _l10n.suggestEditingLemmaSemantics(detail.lemma),
-            child: FBadge(
-              variant: FBadgeVariant.primary,
-              child: Text(detail.lemma),
+        Semantics(
+          label: _l10n.suggestEditingLemmaSemantics(detail.lemma),
+          excludeSemantics: true,
+          child: Text(
+            detail.lemma,
+            style: context.theme.typography.body.md.copyWith(
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
         const Gap(12),
-        if (!_isReview) ...[
-          FTile(
-            title: Text(suggestCategoryLabel(category, _l10n)),
-            subtitle: Text(_l10n.suggestChangeTypeSemantics),
-            suffix: Icon(
-              FLucideIcons.chevronsUpDown,
-              size: 16,
-              color: theme.colors.mutedForeground,
-            ),
-            onPress: () => setState(() {
-              _category = null;
-              _autoPickPhoto = false;
-            }),
-          ),
-          const Gap(12),
-        ],
-        // #230: Ubah makna menampilkan semua makna sekaligus - picker
-        // makna hanya untuk kategori lain yang butuh satu makna.
-        if (category.needsMeaning &&
-            category != SuggestCategory.changeMeaning &&
-            detail.meanings.length > 1) ...[
-          _FieldCaption(_l10n.suggestMeaningSection),
-          _SelectField(
-            selectedLabel: _meaningLabel(_meaningOf(detail)!),
+        if (picksMeaning) ...[
+          ContributeFieldLabel(_l10n.suggestMeaningSection),
+          ContributeSelectField(
+            selectedLabel: suggestMeaningLabel(_meaningOf(detail)!),
             hint: _l10n.suggestPickMeaning,
             onTap: () => _pickMeaning(detail),
           ),
@@ -1564,14 +1391,10 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
         ],
         ..._sectionFor(category, detail),
         if (category != SuggestCategory.addExample) ...[
-          const Gap(12),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _reasonTextCtrl),
-            label: Text(_l10n.suggestReasonLabel),
-            hint: _l10n.suggestReasonHint,
-            error: _errorText('reason'),
-            maxLines: 3,
-            minLines: 2,
+          const Gap(8),
+          SuggestReasonField(
+            controller: _reasonTextCtrl,
+            error: _fieldErrors['reason'],
           ),
         ],
       ],
@@ -1586,128 +1409,85 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
   List<Widget> _sectionFor(SuggestCategory category, WordDetail detail) {
     switch (category) {
       case SuggestCategory.changeMeaning:
-        // #230: semua makna tampil sebagai section, masing-masing bisa
-        // diubah. Tanpa picker makna tunggal. #232: makna ?meaning=
-        // (kartu deck) di section pertama; urutan tidak ikut picker lain.
-        return [
-          for (final m in meaningsPreferredFirst(
-            detail.meanings,
-            widget.initialMeaningId,
-            idOf: (m) => m.id,
-          )) ...[
-            _FieldCaption(_meaningLabel(m)),
-            _padananField(_draftFor(m).pad, forAdd: false, draft: _draftFor(m)),
-            const Gap(8),
-            _definitionField(_draftFor(m).def),
-            const Gap(16),
-          ],
-        ];
+        return _changeMeaningSection(detail);
       case SuggestCategory.changeWordClass:
-        return [_wordClassField(forAdd: false)];
+        return [_wordClassField(forAdd: false, meaning: _meaningOf(detail))];
       case SuggestCategory.changeWordType:
-        return [_wordTypeField()];
+        return [
+          ContributeFieldLabel(_l10n.suggestWordTypeLabel),
+          ContributeSelectField(
+            selectedLabel: wordTypeOptionLabel(_wordType),
+            hint: _l10n.suggestWordTypePicker,
+            onTap: _pickWordType,
+          ),
+          ContributeInlineError(_fieldErrors['word_type']),
+          SuggestCurrentValue(
+            value: wordTypeOptionLabel(detail.wordType),
+            changed: _wordType != detail.wordType,
+          ),
+        ];
       case SuggestCategory.addMeaning:
         return [
+          ..._meaningFields(
+            pad: _addPadananCtrl,
+            def: _addDefinitionCtrl,
+            onOpenKbbi: () => _openKbbiSheet(forAdd: true),
+          ),
+          const Gap(12),
           _wordClassField(forAdd: true),
-          const Gap(8),
-          _padananField(_addPadananCtrl, forAdd: true),
-          const Gap(8),
-          _definitionField(_addDefinitionCtrl),
+          if (_kbbiFilled) const KbbiSourceNotice(),
         ];
       case SuggestCategory.addExample:
-        return [
-          FTextField(
-            control: FTextFieldControl.managed(controller: _sentenceCtrl),
-            label: Text(_l10n.suggestExampleSection(detail.lemma)),
-            hint: _l10n.suggestExampleLangHint,
-            error: _errorText('sentence'),
-            maxLines: 3,
-            minLines: 2,
-          ),
-          const Gap(8),
-          FTextField(
-            control: FTextFieldControl.managed(
-              controller: _sentenceTranslationCtrl,
-            ),
-            label: Text(_l10n.suggestExampleTranslationLabel),
-            hint: _l10n.suggestExampleTranslationHint,
-            error: _errorText('sentence_translation'),
-            maxLines: 3,
-            minLines: 2,
-          ),
-        ];
+        return _exampleFields();
       case SuggestCategory.changeExample:
         final items = _flatExamples(detail);
+        final selected = _exampleOf(detail);
         return [
-          _FieldCaption(_l10n.suggestPickExample),
-          FTileGroup(
-            children: [
-              for (final item in items)
-                FTile(
-                  title: Text(item.example.sourceSentence),
-                  subtitle:
-                      item.example.targetSentence == null ||
-                          item.example.targetSentence!.trim().isEmpty
-                      ? null
-                      : Text(item.example.targetSentence!),
-                  suffix: _exampleId == item.example.id
-                      ? Icon(
-                          FLucideIcons.check,
-                          size: 16,
-                          color: context.theme.colors.primary,
-                        )
-                      : null,
-                  onPress: () => _selectExample(item.example),
-                ),
-            ],
-          ),
-          if (_exampleId != null) ...[
-            const Gap(12),
-            _FieldCaption(_l10n.suggestExampleSelected),
-            FTextField(
-              control: FTextFieldControl.managed(controller: _sentenceCtrl),
-              label: Text(_l10n.suggestExampleSection(detail.lemma)),
-              hint: _l10n.suggestExampleLangHint,
-              error: _errorText('sentence'),
-              maxLines: 3,
-              minLines: 2,
-            ),
-            const Gap(8),
-            FTextField(
-              control: FTextFieldControl.managed(
-                controller: _sentenceTranslationCtrl,
+          if (items.length > 1) ...[
+            SuggestPickTiles(
+              label: _l10n.suggestPickExample,
+              items: [
+                for (final e in items)
+                  (
+                    id: e.id,
+                    title: e.sourceSentence,
+                    subtitle: (e.targetSentence ?? '').trim().isEmpty
+                        ? null
+                        : e.targetSentence,
+                  ),
+              ],
+              selectedId: _exampleId,
+              onPick: (id) => setState(
+                () => _selectExample(items.firstWhere((e) => e.id == id)),
               ),
-              label: Text(_l10n.suggestExampleTranslationLabel),
-              hint: _l10n.suggestExampleTranslationHint,
-              error: _errorText('sentence_translation'),
-              maxLines: 3,
-              minLines: 2,
             ),
+            const Gap(12),
           ],
+          if (selected != null) ..._exampleFields(original: selected),
         ];
       case SuggestCategory.changePronunciation:
+        final items = detail.pronunciations;
+        final selected = _pronunciationOf(detail);
         return [
-          _FieldCaption(_l10n.suggestPickPronunciation),
-          FTileGroup(
-            children: [
-              for (final p in detail.pronunciations)
-                FTile(
-                  title: Text(pronunciationDisplay(p.value)),
-                  subtitle: Text(p.notation),
-                  suffix: _pronunciationId == p.id
-                      ? Icon(
-                          FLucideIcons.check,
-                          size: 16,
-                          color: context.theme.colors.primary,
-                        )
-                      : null,
-                  onPress: () => setState(() => _selectPronunciation(p)),
-                ),
-            ],
-          ),
-          if (_pronunciationId != null) ...[
+          if (items.length > 1) ...[
+            SuggestPickTiles(
+              label: _l10n.suggestPickPronunciation,
+              items: [
+                for (final p in items)
+                  (
+                    id: p.id,
+                    title: pronunciationDisplay(p.value),
+                    subtitle: p.notation,
+                  ),
+              ],
+              selectedId: _pronunciationId,
+              onPick: (id) => setState(
+                () => _selectPronunciation(items.firstWhere((p) => p.id == id)),
+              ),
+            ),
             const Gap(12),
-            _FieldCaption(_l10n.suggestPronunciationSelected),
+          ],
+          if (selected != null) ...[
             FTextField(
               control: FTextFieldControl.managed(
                 controller: _pronunciationCtrl,
@@ -1715,6 +1495,10 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
               label: Text(_l10n.suggestPronunciationFieldLabel),
               hint: _l10n.dictAddPronunciationHint,
               error: _errorText('pronunciation'),
+            ),
+            SuggestCurrentText(
+              controller: _pronunciationCtrl,
+              original: pronunciationRaw(selected.value),
             ),
           ],
         ];
@@ -1729,12 +1513,26 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
         ];
       case SuggestCategory.changePhoto:
         return [
-          _FieldCaption(_l10n.suggestExistingPhotos),
-          for (final img in detail.images) _existingImageRow(img),
+          ContributeFieldLabel(_l10n.suggestExistingPhotos),
+          for (final img in detail.images)
+            SuggestExistingPhotoRow(
+              image: img,
+              removed: _removeImageIds.contains(img.id),
+              markedPrimary: _setPrimaryImageId == img.id,
+              onRemovedChange: (removed) => setState(() {
+                if (removed) {
+                  _removeImageIds.add(img.id);
+                  if (_setPrimaryImageId == img.id) _setPrimaryImageId = null;
+                } else {
+                  _removeImageIds.remove(img.id);
+                }
+              }),
+              onSetPrimary: () => setState(() => _setPrimaryImageId = img.id),
+            ),
           const Gap(8),
-          _FieldCaption(
+          ContributeFieldLabel(
             _l10n.suggestReplacementPhotos,
-            info: _l10n.suggestReplacementPhotosHint,
+            hint: _l10n.suggestReplacementPhotosHint,
           ),
           ContributeImagesField(
             enabled: true,
@@ -1749,73 +1547,29 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
       case SuggestCategory.variantOf:
       case SuggestCategory.nonstandardOf:
       case SuggestCategory.derivedFrom:
-        final type = category.code;
-        final existing = detail.relatedWords
-            .where((r) => r.relationType == type)
-            .toList();
-        final ctrl = switch (category) {
-          SuggestCategory.synonym => _synonymCtrl,
-          SuggestCategory.antonym => _antonymCtrl,
-          _ => _relationCtrl,
-        };
-        final targetLabel = switch (category) {
-          SuggestCategory.derivedFrom => _l10n.suggestDerivedFromLabel,
-          _ => _l10n.suggestReferenceLabel,
-        };
-        return [
-          LemmaPickerField(
-            controller: ctrl,
-            label: _l10n.suggestAddRelation(
-              suggestCategoryLabel(category, _l10n).toLowerCase(),
-            ),
-            hint: _l10n.suggestRelationPickHint,
-            error: _errorText('relation_lemma'),
-            excludeLemmas: {detail.lemma},
-          ),
-          const Gap(12),
-          _FieldCaption(
-            switch (category) {
-              SuggestCategory.derivedFrom => _l10n.suggestDerivedHint(
-                targetLabel,
-              ),
-              SuggestCategory.nonstandardOf => _l10n.suggestNonstandardOfHint,
-              _ => _l10n.suggestVariantOfHint,
-            },
-            info: switch (category) {
-              SuggestCategory.derivedFrom => _l10n.suggestDerivedExample,
-              SuggestCategory.nonstandardOf => _l10n.suggestNonstandardExample,
-              _ => _l10n.suggestVariantExample,
-            },
-          ),
-          if (existing.isNotEmpty) ...[
-            const Gap(12),
-            _FieldCaption(
-              _l10n.suggestRemoveRelation(
-                suggestCategoryLabel(category, _l10n).toLowerCase(),
-              ),
-            ),
-            for (final r in existing)
-              _removeCheckbox(
-                label: r.lemma,
-                value: _removeRelationIds.contains('$type|${r.wordId}'),
-                onChange: (v) => setState(
-                  () => v
-                      ? _removeRelationIds.add('$type|${r.wordId}')
-                      : _removeRelationIds.remove('$type|${r.wordId}'),
-                ),
-              ),
-          ],
-        ];
+        return _relationSection(category, detail);
       case SuggestCategory.meaningGroup:
-        final leaveTargets = detail.meaningGroups;
         return [
+          _removeList(
+            label: _l10n.suggestLeaveGroup,
+            items: [
+              for (final g in detail.meaningGroups)
+                (id: g.groupId, label: g.name),
+            ],
+            isRemoved: _leaveGroupIds.contains,
+            onChange: (id, removed) =>
+                removed ? _leaveGroupIds.add(id) : _leaveGroupIds.remove(id),
+          ),
+          ContributeFieldLabel(
+            _l10n.suggestNewGroupName,
+            hint: _l10n.suggestGroupExplainer,
+          ),
           FTextField(
             control: FTextFieldControl.managed(controller: _groupNameCtrl),
-            label: Text(_l10n.suggestNewGroupName),
             hint: _l10n.suggestNewGroupNameHint,
             error: _errorText('name'),
           ),
-          const Gap(8),
+          const Gap(12),
           LemmaPickerField(
             controller: _groupMembersCtrl,
             label: _l10n.suggestOtherMembers,
@@ -1823,48 +1577,30 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
             error: _errorText('group_lemma'),
             excludeLemmas: {detail.lemma},
           ),
-          const Gap(12),
-          _FieldCaption(
-            _l10n.suggestGroupExplainer,
-            info:
-                '${_l10n.suggestGroupExample}\n\n${_l10n.suggestGroupSeparateNote}',
-          ),
-          if (leaveTargets.isNotEmpty) ...[
-            const Gap(12),
-            _FieldCaption(_l10n.suggestLeaveGroup),
-            for (final g in leaveTargets)
-              _removeCheckbox(
-                label: g.name,
-                value: _leaveGroupIds.contains(g.groupId),
-                onChange: (v) => setState(
-                  () => v
-                      ? _leaveGroupIds.add(g.groupId)
-                      : _leaveGroupIds.remove(g.groupId),
-                ),
-              ),
-          ],
         ];
       case SuggestCategory.spellingVariant:
         return [
+          _removeList(
+            label: _l10n.suggestExistingItems,
+            items: [
+              for (final v in detail.variants) (id: v.form, label: v.form),
+            ],
+            isRemoved: _removeVariants.containsKey,
+            onChange: (form, removed) {
+              if (!removed) {
+                _removeVariants.remove(form);
+                return;
+              }
+              _removeVariants[form] = detail.variants
+                  .firstWhere((v) => v.form == form)
+                  .variantType;
+            },
+          ),
           FTextField(
             control: FTextFieldControl.managed(controller: _variantCtrl),
             label: Text(_l10n.suggestAddVariant),
             hint: _l10n.suggestAddVariantHint,
           ),
-          if (detail.variants.isNotEmpty) ...[
-            const Gap(12),
-            _FieldCaption(_l10n.suggestRemoveVariant),
-            for (final v in detail.variants)
-              _removeCheckbox(
-                label: v.form,
-                value: _removeVariants.containsKey(v.form),
-                onChange: (on) => setState(
-                  () => on
-                      ? _removeVariants[v.form] = v.variantType
-                      : _removeVariants.remove(v.form),
-                ),
-              ),
-          ],
         ];
       case SuggestCategory.lemmaNotes:
         return [
@@ -1873,571 +1609,321 @@ class _SuggestEditPageState extends ConsumerState<SuggestEditPage>
             label: Text(_l10n.suggestLemmaLabel),
             error: _errorText('lemma'),
           ),
-          const Gap(8),
+          SuggestCurrentText(controller: _lemmaCtrl, original: detail.lemma),
+          const Gap(12),
           FTextField(
             control: FTextFieldControl.managed(controller: _notesCtrl),
             label: Text(_l10n.suggestNotesLabel),
             hint: _l10n.suggestNotesHint,
             error: _errorText('notes'),
             maxLines: 4,
-            minLines: 2,
+            minLines: 1,
+          ),
+          SuggestCurrentText(
+            controller: _notesCtrl,
+            original: detail.notes ?? '',
           ),
         ];
       case SuggestCategory.changeCategories:
-        return [_topicCategoryField()];
+        return [_topicCategoryField(detail)];
       case SuggestCategory.changeUsageLabels:
-        return [_usageLabelsField()];
+        return _usageLabelsSection(detail);
     }
   }
 
-  Widget _usageLabelsField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _FieldCaption(
-          _l10n.contributeRegisterLabel,
-          info: _l10n.suggestUsageLabelsSectionInfo,
-        ),
-        UsageLabelChips(
-          options: kRegisterUsageLabels,
-          selected: _usageLabels,
-          onToggle: _toggleUsageLabel,
-        ),
-        const Gap(12),
-        _FieldCaption(
-          _l10n.contributeWarningLabel,
-          info: _l10n.contributeWarningHint,
-        ),
-        UsageLabelChips(
-          options: kWarningUsageLabels,
-          selected: _usageLabels,
-          onToggle: _toggleUsageLabel,
-        ),
-      ],
+  /// #230: semua makna tampil dan bisa diubah sekaligus. Lebih dari satu =
+  /// kartu lipat, makna `?meaning=` (#232) paling atas dan terbuka.
+  List<Widget> _changeMeaningSection(WordDetail detail) {
+    final ordered = meaningsPreferredFirst(
+      detail.meanings,
+      widget.initialMeaningId,
+      idOf: (m) => m.id,
     );
-  }
+    List<Widget> fields(WordMeaning m, {required bool showErrors}) {
+      final draft = _draftFor(m);
+      return _meaningFields(
+        pad: draft.pad,
+        def: draft.def,
+        original: m,
+        showErrors: showErrors,
+        onOpenKbbi: () => _openKbbiSheet(forAdd: false, draft: draft),
+      );
+    }
 
-  Widget _topicCategoryField() {
-    final categoriesAsync = ref.watch(categoriesProvider);
-    return categoriesAsync.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 12),
-        child: Center(child: FCircularProgress()),
-      ),
-      error: (_, _) => FAlert(
-        variant: FAlertVariant.destructive,
-        title: Text(_l10n.contributeCategoryLoadFailed),
-      ),
-      data: (items) {
-        final selectedNames = [
-          for (final c in items)
-            if (_topicCategoryIds.contains(c.id)) c.name,
-        ];
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _FieldCaption(
-              _l10n.suggestCategoryChangeCategories,
-              info: _l10n.suggestCategoryChangeCategoriesDesc,
-            ),
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: items.isEmpty
-                    ? null
-                    : () async {
-                        final picked = await showCategoryMultiPickerSheet(
-                          context,
-                          items: categoryPickItemsFrom(items),
-                          selectedIds: _topicCategoryIds,
-                        );
-                        if (!mounted || picked == null) return;
-                        setState(() {
-                          _topicCategoryIds
-                            ..clear()
-                            ..addAll(picked);
-                        });
-                      },
-                borderRadius: BorderRadius.circular(8),
-                child: Ink(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: context.theme.colors.border),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          selectedNames.isEmpty
-                              ? _l10n.suggestCategoryPickHint
-                              : selectedNames.join(', '),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.theme.typography.body.sm.copyWith(
-                            color: selectedNames.isEmpty
-                                ? context.theme.colors.mutedForeground
-                                : context.theme.colors.foreground,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        FLucideIcons.chevronsUpDown,
-                        size: 16,
-                        color: context.theme.colors.mutedForeground,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (selectedNames.isEmpty) ...[
-              const Gap(6),
-              Text(
-                _l10n.suggestCategoryNoneSelected,
-                style: context.theme.typography.body.sm.copyWith(
-                  color: context.theme.colors.mutedForeground,
-                ),
-              ),
-            ],
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _padananField(
-    TextEditingController ctrl, {
-    required bool forAdd,
-    ({TextEditingController def, TextEditingController pad})? draft,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _FieldCaption(
-          _l10n.suggestTranslationField,
-          info: _l10n.suggestTranslationHint,
-        ),
-        KbbiTranslationField(
-          controller: ctrl,
-          onOpenKbbi: () => _openKbbiSheet(forAdd: forAdd, draft: draft),
-          hint: _l10n.suggestTranslationSemanticsHint,
-          description: Text(_l10n.suggestKbbiSemantics),
-          error: _errorText('padanan'),
-        ),
-        const Gap(8),
-        const KbbiSourceNotice(),
-      ],
-    );
-  }
-
-  Widget _definitionField(TextEditingController ctrl) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _FieldCaption(
-          _l10n.suggestDefinitionLabel,
-          info: _l10n.suggestDefinitionHint,
-        ),
-        // #271: mulai 1 baris, tumbuh sampai 4 (pola terjemahan).
-        FTextField(
-          control: FTextFieldControl.managed(controller: ctrl),
-          hint: _l10n.suggestDefinitionPlaceholder,
-          error: _errorText('definition'),
-          minLines: 1,
-          maxLines: 4,
-          keyboardType: TextInputType.text,
-          textAlignVertical: TextAlignVertical.top,
-        ),
-      ],
-    );
-  }
-
-  Widget _wordTypeField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _FieldCaption(_l10n.suggestWordTypeLabel),
-        _SelectField(
-          selectedLabel: wordTypeOptionLabel(_wordType),
-          hint: _l10n.suggestWordTypePicker,
-          onTap: _pickWordType,
-        ),
-        if (_fieldErrors['word_type'] != null)
+    return [
+      if (ordered.length == 1)
+        ...fields(ordered.first, showErrors: true)
+      else
+        for (final (index, m) in ordered.indexed)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              _fieldErrors['word_type']!,
-              style: context.theme.typography.body.sm.copyWith(
-                color: context.theme.colors.error,
-              ),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: ListenableBuilder(
+              listenable: Listenable.merge([
+                _draftFor(m).def,
+                _draftFor(m).pad,
+              ]),
+              builder: (context, _) {
+                final changed = _meaningChanged(m);
+                // Error server tidak menyebut maknanya: buka semua yang diubah.
+                final hasError = changed && _fieldErrors.isNotEmpty;
+                final open = hasError || (_meaningOpen[m.id] ?? index == 0);
+                return SuggestMeaningCard(
+                  title: suggestMeaningLabel(m),
+                  changed: changed,
+                  open: open,
+                  onToggle: () => setState(() => _meaningOpen[m.id] = !open),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: fields(m, showErrors: hasError),
+                  ),
+                );
+              },
             ),
           ),
-      ],
-    );
+      if (_kbbiFilled) const KbbiSourceNotice(),
+    ];
   }
 
-  Widget _wordClassField({required bool forAdd}) {
+  bool _meaningChanged(WordMeaning m) {
+    final draft = _draftFor(m);
+    return draft.def.text.trim() != (m.definitionText ?? '').trim() ||
+        draft.pad.text.trim() != suggestPadananOf(m).trim();
+  }
+
+  /// Terjemahan + definisi. [original] = makna yang diubah; null = makna baru.
+  List<Widget> _meaningFields({
+    required TextEditingController pad,
+    required TextEditingController def,
+    required VoidCallback onOpenKbbi,
+    WordMeaning? original,
+    bool showErrors = true,
+  }) => [
+    ContributeTranslationField(
+      controller: pad,
+      label: _l10n.suggestTranslationField,
+      onOpenKbbi: onOpenKbbi,
+    ),
+    if (showErrors) ContributeInlineError(_fieldErrors['padanan']),
+    if (original != null)
+      SuggestCurrentText(controller: pad, original: suggestPadananOf(original)),
+    const Gap(12),
+    ContributeFieldLabel(_l10n.suggestDefinitionLabel),
+    // #271: mulai 1 baris, tumbuh sampai 4 (pola terjemahan).
+    FTextField(
+      control: FTextFieldControl.managed(controller: def),
+      hint: _l10n.suggestDefinitionPlaceholder,
+      error: showErrors ? _errorText('definition') : null,
+      minLines: 1,
+      maxLines: 4,
+      keyboardType: TextInputType.text,
+      textAlignVertical: TextAlignVertical.top,
+    ),
+    if (original != null)
+      SuggestCurrentText(controller: def, original: original.definitionText ?? ''),
+  ];
+
+  /// Kalimat + artinya. [original] = contoh yang diubah; null = contoh baru.
+  List<Widget> _exampleFields({WordExample? original}) => [
+    FTextField(
+      control: FTextFieldControl.managed(controller: _sentenceCtrl),
+      label: Text(_l10n.suggestExampleLabel),
+      hint: _l10n.suggestExampleLangHint,
+      error: _errorText('sentence'),
+      maxLines: 3,
+      minLines: 1,
+    ),
+    if (original != null)
+      SuggestCurrentText(
+        controller: _sentenceCtrl,
+        original: original.sourceSentence,
+      ),
+    const Gap(12),
+    FTextField(
+      control: FTextFieldControl.managed(controller: _sentenceTranslationCtrl),
+      label: Text(_l10n.suggestExampleTranslationLabel),
+      hint: _l10n.suggestExampleTranslationHint,
+      error: _errorText('sentence_translation'),
+      maxLines: 3,
+      minLines: 1,
+    ),
+    if (original != null)
+      SuggestCurrentText(
+        controller: _sentenceTranslationCtrl,
+        original: original.targetSentence ?? '',
+      ),
+  ];
+
+  List<Widget> _relationSection(SuggestCategory category, WordDetail detail) {
+    final type = category.code;
+    return [
+      _removeList(
+        label: _l10n.suggestExistingItems,
+        items: [
+          for (final r in detail.relatedWords)
+            if (r.relationType == type)
+              (id: '$type|${r.wordId}', label: r.lemma),
+        ],
+        isRemoved: _removeRelationIds.contains,
+        onChange: (id, removed) => removed
+            ? _removeRelationIds.add(id)
+            : _removeRelationIds.remove(id),
+      ),
+      LemmaPickerField(
+        controller: switch (category) {
+          SuggestCategory.synonym => _synonymCtrl,
+          SuggestCategory.antonym => _antonymCtrl,
+          _ => _relationCtrl,
+        },
+        label: _l10n.suggestAddRelation(
+          suggestCategoryLabel(category, _l10n).toLowerCase(),
+        ),
+        hint: switch (category) {
+          SuggestCategory.variantOf => _l10n.suggestVariantOfHint,
+          SuggestCategory.nonstandardOf => _l10n.suggestNonstandardOfHint,
+          SuggestCategory.derivedFrom => _l10n.suggestDerivedHint,
+          _ => _l10n.suggestRelationPickHint,
+        },
+        error: _errorText('relation_lemma'),
+        excludeLemmas: {detail.lemma},
+      ),
+    ];
+  }
+
+  Widget _removeList({
+    required String label,
+    required List<({String id, String label})> items,
+    required bool Function(String id) isRemoved,
+    required void Function(String id, bool removed) onChange,
+  }) => SuggestRemoveList(
+    label: label,
+    items: items,
+    isRemoved: isRemoved,
+    onChange: (id, removed) {
+      setState(() => onChange(id, removed));
+      noteDraftChanged();
+    },
+  );
+
+  List<Widget> _usageLabelsSection(WordDetail detail) {
+    final original = detail.usageLabels.toSet();
+    return [
+      for (final (label, hint, options) in [
+        (
+          _l10n.contributeRegisterLabel,
+          _l10n.contributeRegisterHint,
+          kRegisterUsageLabels,
+        ),
+        (
+          _l10n.contributeWarningLabel,
+          _l10n.contributeWarningHint,
+          kWarningUsageLabels,
+        ),
+      ]) ...[
+        ContributeFieldLabel(label, hint: hint),
+        ContributeChoiceChips(
+          options: options,
+          labelOf: (code) => usageLabelLabel(code, _l10n),
+          selected: _usageLabels,
+          onTap: _toggleUsageLabel,
+        ),
+        const Gap(16),
+      ],
+      SuggestCurrentValue(
+        value:
+            suggestCurrentSummary(
+              SuggestCategory.changeUsageLabels,
+              detail,
+              _l10n,
+            ) ??
+            '',
+        changed: !setEquals(original, _usageLabels),
+      ),
+    ];
+  }
+
+  Widget _topicCategoryField(WordDetail detail) {
+    return ref
+        .watch(categoriesProvider)
+        .when(
+          loading: () => const ContributeSelectFieldSkeleton(),
+          error: (_, _) => ContributeReferenceError(
+            message: _l10n.contributeCategoryLoadFailed,
+            onRetry: () => ref.invalidate(categoriesProvider),
+          ),
+          data: (items) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ContributeFieldLabel(_l10n.suggestTopicCategoryLabel),
+              ContributeSelectField(
+                selectedLabel: [
+                  for (final c in items)
+                    if (_topicCategoryIds.contains(c.id)) c.name,
+                ].join(', '),
+                hint: _l10n.suggestCategoryPickHint,
+                maxLines: 3,
+                onTap: items.isEmpty ? null : () => _pickTopicCategories(items),
+              ),
+              SuggestCurrentValue(
+                value: detail.categories.map((c) => c.name).join(', '),
+                changed: !setEquals({
+                  for (final c in detail.categories) c.id,
+                }, _topicCategoryIds),
+              ),
+            ],
+          ),
+        );
+  }
+
+  Future<void> _pickTopicCategories(List<WordCategory> items) async {
+    final picked = await showCategoryMultiPickerSheet(
+      context,
+      items: categoryPickItemsFrom(items),
+      selectedIds: _topicCategoryIds,
+    );
+    if (!mounted || picked == null) return;
+    setState(() {
+      _topicCategoryIds
+        ..clear()
+        ..addAll(picked);
+    });
+  }
+
+  Widget _wordClassField({required bool forAdd, WordMeaning? meaning}) {
     final selectedId = forAdd ? _addWordClassId : _wordClassId;
     return ref
         .watch(referenceWordClassesProvider)
         .when(
-          loading: () => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Center(child: FCircularProgress()),
+          loading: () => const ContributeSelectFieldSkeleton(),
+          error: (_, _) => ContributeReferenceError(
+            message: _l10n.suggestWordClassLoadFailed,
+            onRetry: () => ref.invalidate(referenceWordClassesProvider),
           ),
-          error: (_, _) => FButton(
-            variant: .outline,
-            onPress: () => ref.invalidate(referenceWordClassesProvider),
-            child: Text(_l10n.suggestWordClassLoadFailed),
-          ),
-          data: (items) {
-            final selected = items.where((e) => e.id == selectedId).firstOrNull;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _FieldCaption(
-                  forAdd
-                      ? _l10n.suggestWordClassLabel
-                      : _l10n.suggestWordClassLabelShort,
-                  info: _l10n.suggestWordClassHint,
-                ),
-                _SelectField(
-                  selectedLabel: selected?.displayLabel,
-                  hint: _l10n.suggestWordClassPicker,
-                  onTap: () => _pickWordClass(items, forAdd: forAdd),
-                ),
-                if (_fieldErrors['word_class'] != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      _fieldErrors['word_class']!,
-                      style: context.theme.typography.body.sm.copyWith(
-                        color: context.theme.colors.error,
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        );
-  }
-
-  Widget _existingImageRow(WordImage img) {
-    final removed = _removeImageIds.contains(img.id);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: CachedNetworkImageWithFallback(
-                imageUrl: img.url,
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-          const Gap(10),
-          Expanded(
-            child: FCheckbox(
-              value: removed,
-              label: Text(
-                img.isPrimary
-                    ? _l10n.suggestRemovePrimary
-                    : _l10n.suggestRemove,
-              ),
-              onChange: (val) => setState(() {
-                if (val) {
-                  _removeImageIds.add(img.id);
-                  if (_setPrimaryImageId == img.id) _setPrimaryImageId = null;
-                } else {
-                  _removeImageIds.remove(img.id);
-                }
-              }),
-            ),
-          ),
-          if (!removed && !img.isPrimary)
-            FButton(
-              variant: .outline,
-              onPress: () => setState(() => _setPrimaryImageId = img.id),
-              child: Text(
-                _setPrimaryImageId == img.id
-                    ? _l10n.suggestPrimaryMark
-                    : _l10n.suggestSetPrimary,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _removeCheckbox({
-    required String label,
-    required bool value,
-    required ValueChanged<bool> onChange,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: FCheckbox(
-        value: value,
-        label: Text(label),
-        onChange: (v) {
-          onChange(v);
-          noteDraftChanged();
-        },
-      ),
-    );
-  }
-}
-
-class _SuggestDraft {
-  const _SuggestDraft({
-    required this.categoryCode,
-    required this.meaningId,
-    required this.wordClassId,
-    required this.wordType,
-    required this.addDefinition,
-    required this.addPadanan,
-    required this.addWordClassId,
-    required this.sentence,
-    required this.sentenceTranslation,
-    required this.exampleId,
-    required this.pronunciation,
-    required this.pronunciationId,
-    required this.synonym,
-    required this.antonym,
-    required this.relation,
-    required this.variant,
-    required this.groupName,
-    required this.groupMembers,
-    required this.lemma,
-    required this.notes,
-    required this.reasonText,
-    required this.topicCategoryIds,
-    required this.usageLabels,
-    required this.removeImageIds,
-    required this.setPrimaryImageId,
-    required this.removeRelationIds,
-    required this.removeVariants,
-    required this.leaveGroupIds,
-    required this.addImages,
-    required this.replacementImages,
-    required this.meaningDrafts,
-  });
-
-  final String? categoryCode;
-  final String? meaningId;
-  final String? wordClassId;
-  final String wordType;
-  final String addDefinition;
-  final String addPadanan;
-  final String? addWordClassId;
-  final String sentence;
-  final String sentenceTranslation;
-  final String? exampleId;
-  final String pronunciation;
-  final String? pronunciationId;
-  final String synonym;
-  final String antonym;
-  final String relation;
-  final String variant;
-  final String groupName;
-  final String groupMembers;
-  final String lemma;
-  final String notes;
-  final String reasonText;
-  final List<String> topicCategoryIds;
-  final List<String> usageLabels;
-  final List<String> removeImageIds;
-  final String? setPrimaryImageId;
-  final List<String> removeRelationIds;
-  final Map<String, String> removeVariants;
-  final List<String> leaveGroupIds;
-  final List<AttachmentImageSlot> addImages;
-  final List<AttachmentImageSlot> replacementImages;
-  final Map<String, ({String definition, String padanan})> meaningDrafts;
-
-  bool get hasContent {
-    // lemma/notes selalu terisi dari detail - bukan sinyal draft.
-    if (categoryCode != null ||
-        reasonText.trim().isNotEmpty ||
-        addDefinition.trim().isNotEmpty ||
-        addPadanan.trim().isNotEmpty ||
-        sentence.trim().isNotEmpty ||
-        sentenceTranslation.trim().isNotEmpty ||
-        pronunciation.trim().isNotEmpty ||
-        synonym.trim().isNotEmpty ||
-        antonym.trim().isNotEmpty ||
-        relation.trim().isNotEmpty ||
-        variant.trim().isNotEmpty ||
-        groupName.trim().isNotEmpty ||
-        groupMembers.trim().isNotEmpty ||
-        removeImageIds.isNotEmpty ||
-        removeRelationIds.isNotEmpty ||
-        removeVariants.isNotEmpty ||
-        leaveGroupIds.isNotEmpty ||
-        addImages.isNotEmpty ||
-        replacementImages.isNotEmpty ||
-        setPrimaryImageId != null) {
-      return true;
-    }
-    for (final m in meaningDrafts.values) {
-      if (m.definition.trim().isNotEmpty || m.padanan.trim().isNotEmpty) {
-        return true;
-      }
-    }
-    return false;
-  }
-}
-
-class _SelectField extends StatelessWidget {
-  const _SelectField({
-    required this.selectedLabel,
-    required this.hint,
-    required this.onTap,
-  });
-
-  final String? selectedLabel;
-  final String hint;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final hasValue = selectedLabel != null && selectedLabel!.isNotEmpty;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            border: Border.all(color: theme.colors.border),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
+          data: (items) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  hasValue ? selectedLabel! : hint,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.body.sm.copyWith(
-                    color: hasValue
-                        ? theme.colors.foreground
-                        : theme.colors.mutedForeground,
-                  ),
+              ContributeFieldLabel(
+                forAdd
+                    ? _l10n.suggestWordClassLabel
+                    : _l10n.suggestWordClassLabelShort,
+              ),
+              ContributeSelectField(
+                selectedLabel: items
+                    .where((e) => e.id == selectedId)
+                    .firstOrNull
+                    ?.displayLabel,
+                hint: _l10n.suggestWordClassPicker,
+                onTap: () => _pickWordClass(items, forAdd: forAdd),
+              ),
+              ContributeInlineError(_fieldErrors['word_class']),
+              if (meaning != null)
+                SuggestCurrentValue(
+                  value: meaning.wordClassName ?? '',
+                  changed: selectedId != meaning.wordClassId,
                 ),
-              ),
-              Icon(
-                FLucideIcons.chevronsUpDown,
-                size: 16,
-                color: theme.colors.mutedForeground,
-              ),
             ],
           ),
-        ),
-      ),
-    );
+        );
   }
-}
-
-class _FieldCaption extends StatelessWidget {
-  const _FieldCaption(this.text, {this.info});
-
-  final String text;
-  final String? info;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        children: [
-          Flexible(
-            child: Text(
-              text,
-              style: theme.typography.body.sm.copyWith(
-                fontWeight: FontWeight.w600,
-                color: theme.colors.foreground,
-              ),
-            ),
-          ),
-          if (info != null) ...[const Gap(4), _InfoTip(message: info!)],
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoTip extends StatelessWidget {
-  const _InfoTip({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return FPopover(
-      constraints: const FPortalConstraints(maxWidth: 280),
-      popoverBuilder: (context, _) => Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        child: Text(
-          message,
-          style: theme.typography.body.sm.copyWith(height: 1.35),
-        ),
-      ),
-      builder: (context, controller, child) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: controller.toggle,
-        child: child,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(2),
-        child: Icon(
-          FLucideIcons.info,
-          size: 14,
-          color: theme.colors.mutedForeground,
-        ),
-      ),
-    );
-  }
-}
-
-String? _matchWordClassId(
-  List<ReferenceItem> classes,
-  String? code,
-  String? label,
-) {
-  final normalizedCode = code?.trim().toLowerCase();
-  if (normalizedCode != null && normalizedCode.isNotEmpty) {
-    final byCode = classes
-        .where((c) => c.code.toLowerCase() == normalizedCode)
-        .firstOrNull;
-    if (byCode != null) return byCode.id;
-    if (normalizedCode == 'a') {
-      final adj = classes
-          .where((c) => c.code.toLowerCase() == 'adj')
-          .firstOrNull;
-      if (adj != null) return adj.id;
-    }
-  }
-  final normalizedLabel = label?.trim().toLowerCase();
-  if (normalizedLabel != null && normalizedLabel.isNotEmpty) {
-    return classes
-        .where((c) => c.name.toLowerCase() == normalizedLabel)
-        .firstOrNull
-        ?.id;
-  }
-  return null;
 }
 
 String _loadErrorText(Object error) => switch (error) {

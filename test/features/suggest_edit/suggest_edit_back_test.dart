@@ -79,15 +79,15 @@ Future<GoRouter> _openSuggest(WidgetTester tester) async {
 }
 
 Future<void> _openPhotoForm(WidgetTester tester) async {
-  expect(find.text('Apa yang ingin diubah?'), findsOneWidget);
+  expect(find.text('Apa yang mau diubah dari "apam"?'), findsOneWidget);
   expect(find.text('halaman awal'), findsNothing);
 
   // Tambah foto selalu tersedia (tidak butuh makna/gambar existing).
   await tester.tap(find.text('Tambah foto'));
   await tester.pumpAndSettle();
 
-  expect(find.text('Ketuk untuk ganti jenis usulan'), findsOneWidget);
-  expect(find.text('Apa yang ingin diubah?'), findsNothing);
+  expect(find.text('Kirim usulan'), findsOneWidget);
+  expect(find.text('Apa yang mau diubah dari "apam"?'), findsNothing);
 }
 
 /// Gesture tepi kiri, sama dengan swipe back iOS (lebar zona 20).
@@ -108,7 +108,7 @@ void main() {
       await tester.tap(find.byType(FHeaderAction).first);
       await tester.pumpAndSettle();
 
-      expect(find.text('Apa yang ingin diubah?'), findsOneWidget);
+      expect(find.text('Apa yang mau diubah dari "apam"?'), findsOneWidget);
       expect(find.text('halaman awal'), findsNothing);
 
       await tester.tap(find.byType(FHeaderAction).first);
@@ -129,7 +129,7 @@ void main() {
 
       await _swipeBack(tester);
 
-      expect(find.text('Apa yang ingin diubah?'), findsOneWidget);
+      expect(find.text('Apa yang mau diubah dari "apam"?'), findsOneWidget);
       expect(find.text('halaman awal'), findsNothing);
 
       await _swipeBack(tester);

@@ -17,6 +17,8 @@ import 'jinye_circle_ring_frame.dart';
 /// Lebar satu slot (avatar + gutter) - dipakai hitung dummy pengisi.
 const double _kSlotWidth = 68;
 const double _kAvatarSize = JinyeCircleRingMetrics.defaultAvatarSize;
+const double _kFrameSize =
+    _kAvatarSize + 2 * JinyeCircleRingMetrics.defaultInnerPad;
 const double _kStripHeight = 84;
 const int _kMinVisibleSlots = 5;
 
@@ -259,9 +261,8 @@ class _CircleTile extends ConsumerWidget {
     }
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+      child: FTappable(
+        onPress: onTap,
         child: SizedBox(
           width: _kSlotWidth - 8,
           child: Column(
@@ -392,7 +393,9 @@ class _DummyCircleTile extends StatelessWidget {
                 border: Border.all(color: border, width: 1.5),
               ),
               child: Padding(
-                padding: const EdgeInsets.all(1.5),
+                padding: const EdgeInsets.all(
+                  JinyeCircleRingMetrics.defaultInnerPad,
+                ),
                 child: SizedBox(
                   width: _kAvatarSize,
                   height: _kAvatarSize,
@@ -475,7 +478,7 @@ class _JinyeCircleStripSkeleton extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Bone.circle(size: _kAvatarSize),
+                        Bone.circle(size: _kFrameSize),
                         SizedBox(height: 4),
                         Bone(width: 36, height: 10),
                       ],

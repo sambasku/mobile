@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/widgets/interaction_motion.dart';
 import '../../features/auth/presentation/providers/auth_status_providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/entity_comments/entity_comment.dart';
@@ -15,6 +18,7 @@ import '../../shared/widgets/image_placeholder_256.dart';
 import '../../shared/widgets/image_credit.dart';
 import '../haptics/app_haptics.dart';
 import '../models/image_attribution.dart';
+import '../services/analytics_service.dart';
 import '../utils/format_number.dart';
 import '../utils/display_image_url.dart';
 import 'pull_down_dismissible.dart';
@@ -53,25 +57,22 @@ Future<void> showImagePreview(
   if (cleaned.isEmpty) return Future.value();
 
   final index = initialIndex.clamp(0, cleaned.length - 1);
+  final reduced = MediaQuery.disableAnimationsOf(context);
   return Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<void>(
       opaque: false,
       barrierDismissible: true,
       barrierColor: Colors.black.withValues(alpha: 0.92),
-      transitionDuration: const Duration(milliseconds: 180),
-      reverseTransitionDuration: const Duration(milliseconds: 150),
-      pageBuilder: (context, animation, _) => FadeTransition(
-        opacity: animation,
-        child: ImagePreview(
-          urls: cleaned,
-          credits: [
-            for (final i in keep) i < credits.length ? credits[i] : null,
-          ],
-          photoKeys: [
-            for (final i in keep) i < photoKeys.length ? photoKeys[i] : null,
-          ],
-          initialIndex: index,
-        ),
+      transitionDuration: reduced ? Duration.zero : AppMotion.change,
+      reverseTransitionDuration: reduced ? Duration.zero : AppMotion.release,
+      transitionsBuilder: AppMotion.previewTransition,
+      pageBuilder: (context, animation, _) => ImagePreview(
+        urls: cleaned,
+        credits: [for (final i in keep) i < credits.length ? credits[i] : null],
+        photoKeys: [
+          for (final i in keep) i < photoKeys.length ? photoKeys[i] : null,
+        ],
+        initialIndex: index,
       ),
     ),
   );
@@ -231,7 +232,10 @@ class _ImagePreviewState extends ConsumerState<ImagePreview> {
                       Row(
                         children: [
                           if (photoKey != null) ...[
-                            _PhotoLoveButton(photoKey: photoKey),
+                            _PhotoLoveButton(
+                              key: ValueKey(photoKey),
+                              photoKey: photoKey,
+                            ),
                             const SizedBox(width: 10),
                             _PhotoCommentButton(photoKey: photoKey),
                           ],
@@ -430,7 +434,7 @@ class _ZoomableNetworkImageState extends State<ZoomableNetworkImage> {
 
 /// Tombol love foto + jumlah. Optimistic toggle.
 class _PhotoLoveButton extends ConsumerStatefulWidget {
-  const _PhotoLoveButton({required this.photoKey});
+  const _PhotoLoveButton({super.key, required this.photoKey});
 
   final String photoKey;
 
@@ -454,6 +458,7 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
     final l10n = AppLocalizations.of(context);
     final goLogin = await showModalBottomSheet<bool>(
       context: context,
+      sheetAnimationStyle: AppMotion.sheet(context),
       useRootNavigator: true,
       isScrollControlled: true,
       builder: (ctx) => SafeArea(
@@ -486,8 +491,10 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
       await _promptLogin();
       return;
     }
+    // Layar bisa beralih foto sebelum respons tiba.
+    final photoKey = widget.photoKey;
     final current =
-        ref.read(photoLoveCacheProvider)[widget.photoKey] ??
+        ref.read(photoLoveCacheProvider)[photoKey] ??
         const PhotoLoveState(count: 0, lovedByMe: false);
     // Samakan reaksi: getar hanya saat love, diam saat unreact.
     if (!current.lovedByMe) AppHaptics.light();
@@ -498,12 +505,16 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
       lovedByMe: !current.lovedByMe,
     );
     final cache = ref.read(photoLoveCacheProvider.notifier);
-    cache.setLocal(widget.photoKey, optimistic);
+    cache.setLocal(photoKey, optimistic);
     setState(() => _busy = true);
     try {
-      await cache.toggle(widget.photoKey, currentlyLoved: current.lovedByMe);
+      final saved = await cache.toggle(
+        photoKey,
+        currentlyLoved: current.lovedByMe,
+      );
+      unawaited(AnalyticsService.instance.logPhotoLoveToggle(saved.lovedByMe));
     } catch (_) {
-      cache.setLocal(widget.photoKey, current);
+      cache.setLocal(photoKey, current);
       if (mounted) {
         final l10n = AppLocalizations.of(context);
         showFToast(context: context, title: Text(l10n.photoLoveToggleFailed));
@@ -517,16 +528,14 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = context.theme;
-    final state =
-        ref.watch(photoLoveCacheProvider)[widget.photoKey] ??
-        const PhotoLoveState(count: 0, lovedByMe: false);
-    final loved = state.lovedByMe;
+    final state = ref.watch(
+      photoLoveCacheProvider.select((cache) => cache[widget.photoKey]),
+    );
+    final loved = state?.lovedByMe ?? false;
+    final count = state?.count ?? 0;
     return Semantics(
       button: true,
-      label: l10n.photoLoveSemantics(
-        formatRibuan(state.count),
-        loved ? '1' : '0',
-      ),
+      label: l10n.photoLoveSemantics(formatRibuan(count), loved ? '1' : '0'),
       child: Material(
         color: theme.colors.background.withValues(alpha: 0.92),
         elevation: 2,
@@ -542,27 +551,29 @@ class _PhotoLoveButtonState extends ConsumerState<_PhotoLoveButton> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Icon(
-                  FLucideIcons.heart,
-                  size: 20,
-                  color: loved
-                      ? theme.colors.destructive
-                      : theme.colors.mutedForeground,
+                SelectionPop(
+                  selected: state?.lovedByMe,
+                  child: Icon(
+                    FLucideIcons.heart,
+                    size: 20,
+                    color: loved
+                        ? theme.colors.destructive
+                        : theme.colors.mutedForeground,
+                  ),
                 ),
-                if (state.count > 0)
-                  Positioned(
-                    right: 2,
-                    bottom: 2,
-                    child: Text(
-                      formatRibuan(state.count),
-                      style: TextStyle(
-                        color: theme.colors.foreground,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        height: 1,
-                      ),
+                Positioned(
+                  right: 2,
+                  bottom: 2,
+                  child: AnimatedCount(
+                    label: count > 0 ? formatRibuan(count) : '',
+                    style: TextStyle(
+                      color: theme.colors.foreground,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      height: 1,
                     ),
                   ),
+                ),
               ],
             ),
           ),
@@ -613,23 +624,22 @@ class _PhotoCommentButton extends ConsumerWidget {
                   size: 20,
                   color: Colors.white,
                 ),
-                if (count > 0)
-                  Positioned(
-                    right: 2,
-                    bottom: 2,
-                    child: Text(
-                      formatRibuan(count),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        height: 1,
-                        shadows: [
-                          Shadow(color: Color(0xCC000000), blurRadius: 4),
-                        ],
-                      ),
+                Positioned(
+                  right: 2,
+                  bottom: 2,
+                  child: AnimatedCount(
+                    label: count > 0 ? formatRibuan(count) : '',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      height: 1,
+                      shadows: [
+                        Shadow(color: Color(0xCC000000), blurRadius: 4),
+                      ],
                     ),
                   ),
+                ),
               ],
             ),
           ),

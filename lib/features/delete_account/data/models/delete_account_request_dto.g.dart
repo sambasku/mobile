@@ -11,6 +11,7 @@ _DeleteAccountRequestDto _$DeleteAccountRequestDtoFromJson(
 ) => _DeleteAccountRequestDto(
   password: json['password'] as String?,
   confirmation: json['confirmation'] as String,
+  appleAuthorizationCode: json['apple_authorization_code'] as String?,
 );
 
 Map<String, dynamic> _$DeleteAccountRequestDtoToJson(
@@ -18,4 +19,5 @@ Map<String, dynamic> _$DeleteAccountRequestDtoToJson(
 ) => <String, dynamic>{
   'password': ?instance.password,
   'confirmation': instance.confirmation,
+  'apple_authorization_code': ?instance.appleAuthorizationCode,
 };

@@ -2477,13 +2477,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get suggestCategoryChangePronunciation => 'Ubah pelafalan';
 
   @override
-  String get suggestCategoryChangePronunciationDesc => 'Perbaiki notasi IPA';
+  String get suggestCategoryChangePronunciationDesc => 'Perbaiki cara baca';
 
   @override
   String get suggestPickPronunciation => 'Pilih pelafalan yang mau diperbaiki';
-
-  @override
-  String get suggestPronunciationSelected => 'Pelafalan dipilih';
 
   @override
   String get suggestPronunciationFieldLabel => 'Pelafalan baru';
@@ -2499,9 +2496,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestPickExample => 'Pilih contoh yang mau diperbaiki';
-
-  @override
-  String get suggestExampleSelected => 'Contoh dipilih';
 
   @override
   String get suggestCategorySynonym => 'Sinonim';
@@ -2520,20 +2514,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestCategoryVariantOfDesc =>
-      'Entri sendiri, variasi dari lemma lain';
+      'Kata ini bentuk lain dari kata lain';
 
   @override
   String get suggestCategoryNonstandardOf => 'Bentuk tidak baku';
 
   @override
   String get suggestCategoryNonstandardOfDesc =>
-      'Entri sendiri, bentuk tidak baku dari lemma baku';
+      'Kata ini bentuk tidak baku dari kata lain';
 
   @override
   String get suggestCategoryDerivedFrom => 'Kata turunan';
 
   @override
-  String get suggestCategoryDerivedFromDesc => 'Diturunkan dari kata akar';
+  String get suggestCategoryDerivedFromDesc =>
+      'Kata ini berasal dari kata akar';
 
   @override
   String get suggestCategoryMeaningGroup => 'Kelompok makna';
@@ -2546,8 +2541,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get suggestCategorySpellingVariant => 'Variasi penulisan';
 
   @override
-  String get suggestCategorySpellingVariantDesc =>
-      'Ejaan lain, tetap di lemma ini';
+  String get suggestCategorySpellingVariantDesc => 'Cara lain menulis kata ini';
 
   @override
   String get suggestCategoryChangeCategories => 'Ubah kategori';
@@ -2557,27 +2551,21 @@ class AppLocalizationsId extends AppLocalizations {
       'Tambah atau hapus kategori topik';
 
   @override
-  String get suggestCategoryChangeUsageLabels => 'Label register & peringatan';
+  String get suggestCategoryChangeUsageLabels => 'Ubah label pemakaian';
 
   @override
   String get suggestCategoryChangeUsageLabelsDesc =>
-      'Tandai kata kasar, seksual, atau diskriminatif. Memengaruhi beranda dan daftar A-Z.';
-
-  @override
-  String get suggestUsageLabelsSectionInfo =>
-      'Pilih label yang sesuai. Kamu bisa menambah atau melepas penanda.';
+      'Tandai kata kasar, seksual, atau diskriminatif';
 
   @override
   String get suggestCategoryPickHint => 'Pilih kategori topik';
 
   @override
-  String get suggestCategoryNoneSelected => 'Belum ada kategori';
+  String get suggestCategoryLemmaNotes => 'Ejaan atau catatan';
 
   @override
-  String get suggestCategoryLemmaNotes => 'Lainnya';
-
-  @override
-  String get suggestCategoryLemmaNotesDesc => 'Ejaan lemma atau catatan';
+  String get suggestCategoryLemmaNotesDesc =>
+      'Perbaiki tulisan kata atau tambah catatan';
 
   @override
   String get suggestEntryTileVerifierTitle => 'Perbaiki/lengkapi kata';
@@ -2594,21 +2582,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Perbaikan kata yang sudah tayang menunggu persetujuan admin';
 
   @override
-  String get suggestPreSubmitVerifierBanner =>
-      'Ubah seperlunya. Perubahan langsung tayang.';
-
-  @override
   String get suggestPreSubmitVerifierCta => 'Simpan perubahan';
 
   @override
   String get suggestPreSubmitVerifierCtaBusy => 'Menyimpan...';
 
   @override
-  String get suggestPreSubmitContributorBanner =>
-      'Ubah seperlunya. Admin meninjau sebelum tayang.';
-
-  @override
-  String get suggestPreSubmitContributorCta => 'Kirim Usulan';
+  String get suggestPreSubmitContributorCta => 'Kirim usulan';
 
   @override
   String get suggestPreSubmitContributorCtaBusy => 'Mengirim...';
@@ -2675,10 +2655,69 @@ class AppLocalizationsId extends AppLocalizations {
   String get suggestSendExample => 'Kirim contoh';
 
   @override
-  String get suggestWhatToChange => 'Apa yang ingin diubah?';
+  String suggestWhatToChange(String lemma) {
+    return 'Apa yang mau diubah dari \"$lemma\"?';
+  }
 
   @override
-  String get suggestChangeTypeSemantics => 'Ketuk untuk ganti jenis usulan';
+  String suggestCurrentValue(String value) {
+    return 'Sekarang: $value';
+  }
+
+  @override
+  String get suggestMoreOptions => 'Pilihan lain';
+
+  @override
+  String get suggestMoreOptionsDesc => 'Sinonim, variasi, kategori, dan label';
+
+  @override
+  String get suggestGroupWord => 'Kata';
+
+  @override
+  String get suggestGroupMeaning => 'Makna';
+
+  @override
+  String get suggestGroupMedia => 'Contoh dan foto';
+
+  @override
+  String get suggestGroupRelation => 'Hubungan dengan kata lain';
+
+  @override
+  String get suggestGroupLabel => 'Kategori dan label';
+
+  @override
+  String suggestPhotoCount(int count) {
+    return '$count foto';
+  }
+
+  @override
+  String get suggestReasonAdd => 'Tambah alasan';
+
+  @override
+  String get suggestChangedMark => 'Diubah';
+
+  @override
+  String get suggestExistingItems => 'Yang ada sekarang';
+
+  @override
+  String get suggestRemoveHint => 'Centang yang mau dihapus';
+
+  @override
+  String get suggestExampleLabel => 'Contoh kalimat';
+
+  @override
+  String get suggestTopicCategoryLabel => 'Kategori topik';
+
+  @override
+  String get suggestAfterSubmitApplied => 'Langsung tayang setelah disimpan.';
+
+  @override
+  String get suggestAfterSubmitPublishedFirst =>
+      'Langsung tayang, lalu dicek admin.';
+
+  @override
+  String get suggestAfterSubmitQueued =>
+      'Admin meninjau dulu. Isi yang tayang belum berubah.';
 
   @override
   String suggestEditingLemmaSemantics(String lemma) {
@@ -2693,11 +2732,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestReasonHint => 'Contoh: sumber, penutur asli, atau KBBI';
-
-  @override
-  String suggestExampleSection(String lemma) {
-    return 'Contoh kalimat ($lemma)';
-  }
 
   @override
   String get suggestExampleLangHint => 'Kalimat dalam bahasa Sambas';
@@ -2717,12 +2751,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get suggestReplacementPhotosHint =>
       'Tambahkan bila foto yang dihapus perlu diganti.';
-
-  @override
-  String get suggestDerivedFromLabel => 'akar kata';
-
-  @override
-  String get suggestReferenceLabel => 'kata rujukan';
 
   @override
   String suggestAddRelation(String category) {
@@ -2768,34 +2796,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get lemmaPickerAddAnother => 'Tambah kata lain';
 
   @override
-  String suggestDerivedHint(String target) {
-    return 'Kata ini diturunkan dari $target di atas';
-  }
+  String get suggestDerivedHint =>
+      'Pilih kata akarnya. Contoh: \"teijolor\" diturunkan dari \"jolor\".';
 
   @override
   String get suggestVariantOfHint =>
-      'Kata ini variasi/bentuk lain dari kata di atas';
+      'Pilih kata asalnya. Contoh: \"tekpalat\" variasi dari \"taek palat\".';
 
   @override
   String get suggestNonstandardOfHint =>
-      'Kata ini bentuk tidak baku dari kata baku di atas';
-
-  @override
-  String get suggestDerivedExample =>
-      'Contoh: \"teijolor\" diturunkan dari \"jolor\".';
-
-  @override
-  String get suggestVariantExample =>
-      'Contoh: \"tekpalat\" variasi dari \"taek palat\".';
-
-  @override
-  String get suggestNonstandardExample =>
-      'Contoh: \"parrai\" bentuk tidak baku dari \"parai\".';
-
-  @override
-  String suggestRemoveRelation(String category) {
-    return 'Hapus $category yang ada';
-  }
+      'Pilih kata bakunya. Contoh: \"parrai\" bentuk tidak baku dari \"parai\".';
 
   @override
   String get suggestNewGroupName => 'Nama kelompok baru';
@@ -2811,14 +2821,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Kelompok menghimpun kata bermakna sama. Kata ini otomatis jadi anggota.';
 
   @override
-  String get suggestGroupExample =>
-      'Contoh: \"ngape\", \"jape\", \"jope\" = kelompok \"kenapa\".';
-
-  @override
-  String get suggestGroupSeparateNote =>
-      'Kata tetap jadi entri terpisah - kelompok hanya mengelompokkan.';
-
-  @override
   String get suggestLeaveGroup => 'Keluar dari kelompok';
 
   @override
@@ -2829,10 +2831,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Contoh: kate, katee (pisahkan dengan koma)';
 
   @override
-  String get suggestRemoveVariant => 'Hapus variasi yang ada';
-
-  @override
-  String get suggestLemmaLabel => 'Lemma';
+  String get suggestLemmaLabel => 'Ejaan kata';
 
   @override
   String get suggestNotesLabel => 'Catatan';
@@ -2842,18 +2841,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestTranslationField => 'Terjemahan Indonesia';
-
-  @override
-  String get suggestTranslationHint =>
-      'Satu kata/frasa setara dengan lemma. Contoh: \"makan\". Beda dari definisi.';
-
-  @override
-  String get suggestTranslationSemanticsHint =>
-      'Satu kata/frasa setara di Indonesia';
-
-  @override
-  String get suggestKbbiSemantics =>
-      'Tekan ikon buku untuk mencari definisi di KBBI';
 
   @override
   String get kbbiSourceNoticeShort => 'Dari KBBI';
@@ -2869,10 +2856,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get suggestDefinitionLabel => 'Definisi';
 
   @override
-  String get suggestDefinitionHint =>
-      'Uraian makna berbahasa Indonesia - bukan terjemahan satu kata.';
-
-  @override
   String get suggestDefinitionPlaceholder => 'Jelaskan makna kata ini';
 
   @override
@@ -2883,9 +2866,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestWordClassLabelShort => 'Kelas kata';
-
-  @override
-  String get suggestWordClassHint => 'Nomina, verba, adjektiva, dsb.';
 
   @override
   String get suggestWordClassPicker => 'Pilih kelas kata';
@@ -3237,48 +3217,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get reviewHomeUsahaTitle => 'Usulan usaha';
 
   @override
-  String get reviewHomeUsahaSubtitle => 'Antrean usaha menunggu tinjauan';
-
-  @override
-  String get reviewHomeUsahaWaiting => 'Ada usulan usaha yang menunggu';
-
-  @override
   String get reviewHomePlaceTitle => 'Usulan wisata';
-
-  @override
-  String get reviewHomePlaceSubtitle => 'Antrean wisata menunggu tinjauan';
-
-  @override
-  String get reviewHomePlaceWaiting => 'Ada usulan wisata yang menunggu';
 
   @override
   String get reviewHomeCulinaryTitle => 'Usulan kuliner';
 
   @override
-  String get reviewHomeCulinarySubtitle => 'Antrean kuliner menunggu tinjauan';
-
-  @override
-  String get reviewHomeCulinaryWaiting => 'Ada usulan kuliner yang menunggu';
-
-  @override
   String get reviewHomeEventTitle => 'Usulan acara';
 
   @override
-  String get reviewHomeEventSubtitle => 'Antrean acara menunggu tinjauan';
-
-  @override
-  String get reviewHomeEventWaiting => 'Ada usulan acara yang menunggu';
-
-  @override
   String get reviewHomeLayananTitle => 'Usulan layanan publik';
-
-  @override
-  String get reviewHomeLayananSubtitle =>
-      'Antrean layanan publik menunggu tinjauan';
-
-  @override
-  String get reviewHomeLayananWaiting =>
-      'Ada usulan layanan publik yang menunggu';
 
   @override
   String get reviewHomeExploreTitle => 'Eksplorasi';
@@ -3336,13 +3284,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get reviewSuggestionDetailTitle => 'Detail usulan edit';
 
   @override
-  String get reviewSuggestionRejectTitle => 'Tolak usulan';
-
-  @override
-  String get reviewSuggestionRejectBody =>
-      'Berikan alasan penolakan untuk kontributor.';
-
-  @override
   String get reviewSuggestionRejectedToast => 'Usulan ditolak';
 
   @override
@@ -3359,34 +3300,19 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get reviewSuggestionComparison => 'Perbandingan';
+  String get reviewSuggestionComparison => 'Yang diubah';
 
   @override
-  String get reviewSuggestionNoDiff => 'Tidak ada diff ringkas';
+  String get reviewSuggestionNoDiff =>
+      'Tidak ada perbedaan dengan data kata yang sekarang.';
 
   @override
   String get reviewSuggestionApproveNote =>
-      'Setujui akan mempromosikan semua gambar staging (ImageKit) ke GitHub. Sensor/tolak per gambar bila perlu.';
+      'Kalau disetujui, foto baru ikut tayang di halaman kata.';
 
   @override
   String reviewSuggestionStatus(String status) {
     return 'Status: $status';
-  }
-
-  @override
-  String get reviewSuggestionCurrentEmpty => 'Sekarang: (kosong)';
-
-  @override
-  String get reviewSuggestionProposedEmpty => 'Usulan: (kosong)';
-
-  @override
-  String reviewSuggestionCurrent(String value) {
-    return 'Sekarang: $value';
-  }
-
-  @override
-  String reviewSuggestionProposed(String value) {
-    return 'Usulan: $value';
   }
 
   @override
@@ -3402,26 +3328,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reviewSuggestionExampleTranslation => 'Arti contoh';
-
-  @override
-  String reviewSuggestionAdded(String value) {
-    return '+ $value';
-  }
-
-  @override
-  String reviewSuggestionRemoved(String value) {
-    return '- $value';
-  }
-
-  @override
-  String reviewSuggestionDiffCount(String label, String count) {
-    return '$label: $count perubahan';
-  }
-
-  @override
-  String reviewSuggestionDiffValue(String label, String value) {
-    return '$label: $value';
-  }
 
   @override
   String get reviewChangeHintLemma => 'lemma';
@@ -4696,9 +4602,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get reviewExploreWantsClaim => 'Pengusul ingin klaim kepemilikan';
 
   @override
-  String get reviewExploreFieldsLabel => 'Field diubah';
-
-  @override
   String get reviewExplorePayloadSection => 'Isi usulan';
 
   @override
@@ -4706,6 +4609,217 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reviewExploreProcessing => 'Memproses…';
+
+  @override
+  String get reviewExploreNotFound =>
+      'Usulan ini sudah ditinjau atau dibatalkan pengusulnya.';
+
+  @override
+  String reviewExploreWaitingCount(String count) {
+    return '$count menunggu ditinjau';
+  }
+
+  @override
+  String get reviewExploreNoneWaiting => 'Tidak ada yang menunggu';
+
+  @override
+  String get reviewExploreHubLoadFailed =>
+      'Gagal memuat. Ketuk untuk membuka dan mencoba lagi.';
+
+  @override
+  String get reviewExploreHubLoading => 'Memeriksa usulan…';
+
+  @override
+  String get reviewExplorePlaceKindEdit => 'Perbaikan data wisata';
+
+  @override
+  String reviewExploreSentBy(String date, String name) {
+    return 'Dikirim $date oleh $name';
+  }
+
+  @override
+  String reviewExploreSentAt(String date) {
+    return 'Dikirim $date';
+  }
+
+  @override
+  String get reviewExploreEffectNew =>
+      'Kalau disetujui, usulan ini langsung tayang di aplikasi.';
+
+  @override
+  String get reviewExploreEffectEdit =>
+      'Kalau disetujui, data yang tayang sekarang diganti dengan usulan ini.';
+
+  @override
+  String get reviewExploreEffectArchive =>
+      'Kalau disetujui, data ini tidak lagi tampil di aplikasi.';
+
+  @override
+  String get reviewExploreEffectRestore =>
+      'Kalau disetujui, data ini tampil lagi di aplikasi.';
+
+  @override
+  String get reviewExploreEffectItemAdd =>
+      'Kalau disetujui, item ini masuk ke katalog usaha.';
+
+  @override
+  String get reviewExploreEffectItemDelete =>
+      'Kalau disetujui, item ini dihapus dari katalog usaha.';
+
+  @override
+  String get reviewExploreChangesSection => 'Yang diubah';
+
+  @override
+  String get reviewExploreNoChanges =>
+      'Tidak ada perbedaan dengan data yang tayang sekarang.';
+
+  @override
+  String get reviewExploreCurrentUnavailable =>
+      'Data yang tayang sekarang tidak bisa dimuat, jadi yang tampil hanya isi usulannya.';
+
+  @override
+  String get reviewExploreOpenMap => 'Buka di Google Maps';
+
+  @override
+  String get reviewExploreUnknownRef => 'Tidak dikenali';
+
+  @override
+  String get reviewChangeCurrent => 'Sekarang';
+
+  @override
+  String get reviewChangeProposed => 'Usulan';
+
+  @override
+  String get reviewChangeEmpty => 'Belum diisi';
+
+  @override
+  String get reviewChangeCleared => 'Dikosongkan';
+
+  @override
+  String get reviewChangeAdded => 'Ditambah';
+
+  @override
+  String get reviewChangeRemoved => 'Dihapus';
+
+  @override
+  String get reviewFieldName => 'Nama';
+
+  @override
+  String get reviewFieldCuisine => 'Kuliner';
+
+  @override
+  String get reviewFieldUsaha => 'Usaha';
+
+  @override
+  String get reviewFieldCatalogItem => 'Item katalog';
+
+  @override
+  String get reviewFieldCategory => 'Kategori';
+
+  @override
+  String get reviewFieldType => 'Jenis';
+
+  @override
+  String get reviewFieldOperational => 'Status buka';
+
+  @override
+  String get reviewFieldAvailability => 'Ketersediaan';
+
+  @override
+  String get reviewFieldPrice => 'Harga';
+
+  @override
+  String get reviewFieldDescription => 'Deskripsi';
+
+  @override
+  String get reviewFieldStartsAt => 'Mulai';
+
+  @override
+  String get reviewFieldEndsAt => 'Selesai';
+
+  @override
+  String get reviewFieldHours => 'Jam buka';
+
+  @override
+  String get reviewFieldOrganizer => 'Penyelenggara';
+
+  @override
+  String get reviewFieldLocation => 'Lokasi';
+
+  @override
+  String get reviewFieldAddress => 'Alamat';
+
+  @override
+  String get reviewFieldOrigin => 'Daerah asal';
+
+  @override
+  String get reviewFieldRegion => 'Kecamatan';
+
+  @override
+  String get reviewFieldVillage => 'Desa';
+
+  @override
+  String get reviewFieldCoordinates => 'Titik peta';
+
+  @override
+  String get reviewFieldMapsUrl => 'Tautan peta';
+
+  @override
+  String get reviewFieldContact => 'Kontak';
+
+  @override
+  String get reviewFieldPhone => 'Telepon';
+
+  @override
+  String get reviewFieldWebsite => 'Situs web';
+
+  @override
+  String get reviewFieldSocial => 'Media sosial';
+
+  @override
+  String get reviewFieldIngredients => 'Bahan';
+
+  @override
+  String get reviewFieldServing => 'Cara penyajian';
+
+  @override
+  String get reviewFieldTags => 'Tag';
+
+  @override
+  String get reviewFieldNote => 'Catatan';
+
+  @override
+  String get reviewFieldRelated => 'Tautan terkait';
+
+  @override
+  String get reviewFieldSource => 'Sumber';
+
+  @override
+  String get reviewFieldSourceUrl => 'Tautan sumber';
+
+  @override
+  String get reviewAvailabilityAvailable => 'Tersedia';
+
+  @override
+  String get reviewAvailabilitySeasonal => 'Musiman';
+
+  @override
+  String get reviewAvailabilityUnavailable => 'Tidak tersedia';
+
+  @override
+  String get reviewAvailabilityUnknown => 'Belum diketahui';
+
+  @override
+  String get reviewSuggestionEffect =>
+      'Kalau disetujui, perubahan ini langsung tampil di halaman kata.';
+
+  @override
+  String get reviewSuggestionPrimaryImage => 'Foto utama kata diganti';
+
+  @override
+  String reviewSuggestionImagesRemoved(String count) {
+    return '$count foto dihapus';
+  }
 
   @override
   String get reviewCorrectKindLabel => 'Ubah jenis atau kelas kata';
@@ -7537,7 +7651,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get usahaFormSearchCategory => 'Cari kategori';
 
   @override
-  String get usahaFormKind => 'Jenis usaha';
+  String get usahaFormKind => 'Yang dijual';
 
   @override
   String get usahaFormPickDistrict => 'Pilih kecamatan';
@@ -7555,10 +7669,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get usahaFormDistrictRequired => 'Pilih kecamatan dulu ya.';
 
   @override
-  String get usahaFormNameTooShort => 'Nama usaha minimal 3 huruf ya.';
+  String get usahaFormNameTooShort =>
+      'Isi nama usaha dulu ya, minimal 3 huruf.';
 
   @override
-  String get usahaFormDistrictMissing => 'Pilih kecamatan lokasi usaha dulu.';
+  String get usahaFormDistrictMissing => 'Pilih kecamatan dulu ya.';
 
   @override
   String get usahaFormWaitUpload => 'Tunggu upload foto selesai';
@@ -7568,36 +7683,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Hapus foto yang gagal diunggah dulu';
 
   @override
-  String get usahaProposalSent => 'Usulan terkirim';
-
-  @override
-  String get usahaProposalSentBody =>
-      'Admin akan meninjau dulu. Statusnya bisa kamu pantau di Usulan saya.';
-
-  @override
-  String get usahaSeeProposals => 'Lihat usulan saya';
-
-  @override
-  String get usahaBackToList => 'Kembali ke daftar usaha';
-
-  @override
-  String get usahaProposalFailed => 'Usulan gagal';
-
-  @override
-  String get usahaSubmitProposal => 'Kirim usulan';
-
-  @override
-  String get usahaFormIntro =>
-      'Isi yang kamu tahu saja. Nama dan kecamatan wajib, sisanya boleh menyusul - admin bisa melengkapi.';
-
-  @override
   String get usahaFormName => 'Nama usaha';
 
   @override
-  String get usahaFormNameHint => 'Nama usaha atau jasa';
+  String get usahaFormNameHint => 'Misal Warung Makan Bu Siti';
 
   @override
-  String get usahaFormDescription => 'Deskripsi (opsional)';
+  String get usahaFormDescription => 'Deskripsi';
 
   @override
   String get usahaFormDescriptionHint =>
@@ -7607,37 +7699,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get usahaFormCategory => 'Kategori';
 
   @override
-  String get usahaFormNotSelected => 'Belum dipilih';
-
-  @override
-  String get usahaFormKindLabel => 'Jenis';
+  String get usahaFormKindLabel => 'Yang dijual';
 
   @override
   String get usahaFormDistrict => 'Kecamatan';
 
   @override
-  String get usahaFormRequired => 'Wajib dipilih';
-
-  @override
-  String get usahaFormVillage => 'Desa (opsional)';
-
-  @override
-  String get usahaFormAddress => 'Alamat atau petunjuk lokasi (opsional)';
+  String get usahaFormAddress => 'Alamat';
 
   @override
   String get usahaFormAddressHint => 'Jalan, nomor, atau patokan';
 
   @override
-  String get usahaFormMapPin => 'Tandai di peta (opsional)';
+  String get usahaFormMapPin => 'Titik di peta';
 
   @override
-  String get usahaFormMapPinHint => 'Bantu pengunjung menemukan lokasi';
+  String get usahaFormMapPinHint => 'Tandai supaya mudah ditemukan';
 
   @override
-  String get usahaFormContactSection => 'Kontak (opsional)';
-
-  @override
-  String get usahaFormPhone => 'No. HP';
+  String get usahaFormPhone => 'Nomor HP';
 
   @override
   String get usahaFormWebsite => 'Website';
@@ -7646,21 +7726,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get usahaFormSocial => 'Media sosial';
 
   @override
-  String get usahaFormWebsiteHint => 'kompas.com atau https://...';
+  String get usahaFormWebsiteHint => 'Misal warungbusiti.com';
 
   @override
-  String get usahaFormSocialHint => 'instagram.com/... atau https://...';
+  String get usahaFormSocialHint => 'Misal instagram.com/warungbusiti';
 
   @override
   String get usahaFormUrlInvalid =>
-      'Alamat website/sosial tidak valid. Coba domain seperti kompas.com';
+      'Tautannya belum benar. Contoh: instagram.com/namamu';
 
   @override
   String get usahaFormClaim => 'Ini usaha saya';
 
   @override
   String get usahaFormClaimBody =>
-      'Setelah usaha terbit, kamu bisa klaim pengelolaan lewat detail usaha dengan bukti gambar.';
+      'Kamu bisa mengelola datanya setelah usaha ini tayang.';
 
   @override
   String get usahaLoginFirstTitle => 'Masuk dulu ya';
@@ -7817,27 +7897,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get usahaClaimSubmit => 'Kirim klaim';
 
   @override
-  String get usahaActionSuggestEdit => 'Usulkan perubahan';
-
-  @override
-  String get usahaSuggestEditTitle => 'Usulkan perubahan';
-
-  @override
-  String get usahaSuggestEditIntro =>
-      'Ubah yang perlu saja. Data di bawah sudah terisi dari usaha yang tayang. Admin meninjau sebelum diterapkan.';
-
-  @override
-  String get usahaSuggestEditSubmit => 'Kirim usulan';
-
-  @override
-  String get usahaSuggestEditSubmitting => 'Mengirim...';
-
-  @override
-  String get usahaSuggestEditSent => 'Usulan perubahan terkirim';
-
-  @override
-  String get usahaSuggestEditSentBody =>
-      'Admin akan meninjau dulu. Statusnya bisa kamu pantau di Usulan saya.';
+  String get usahaActionSuggestEdit => 'Usulkan perbaikan';
 
   @override
   String get usahaSuggestEditFailed => 'Usulan gagal';
@@ -8099,7 +8159,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get placeHeroSemantics =>
-      'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai';
+      'Ilustrasi keluarga menjelajah Istana Alwatzikoebillah di tepi sungai';
 
   @override
   String get exploreCategoryKuliner => 'Kuliner';
@@ -8152,7 +8212,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get layananCategoryEmpty => 'Belum ada nomor';
 
   @override
-  String get layananPropose => 'Usulkan';
+  String get layananPropose => 'Usulkan layanan';
 
   @override
   String get layananProposeEdit => 'Usulkan perbaikan';
@@ -8178,10 +8238,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get layananPhoneNote => 'Keterangan nomor (opsional)';
 
   @override
-  String get layananPhoneNoteHint => 'Misal shift malam atau pos A';
+  String get layananPhoneNoteHint => 'Misal shift malam';
 
   @override
-  String get layananAddPhone => 'Tambah nomor lainnya';
+  String get layananAddPhone => 'Tambah nomor lain';
 
   @override
   String get layananRemovePhone => 'Hapus nomor';
@@ -8198,16 +8258,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get layananPickPhone => 'Pilih nomor';
 
   @override
-  String get layananLogo => 'Logo (opsional)';
+  String get layananLogo => 'Logo';
 
   @override
   String get layananPickCategory => 'Pilih kategori';
-
-  @override
-  String get layananWaitUpload => 'Tunggu upload logo selesai';
-
-  @override
-  String get layananRemoveFailedLogo => 'Hapus logo yang gagal diunggah dulu';
 
   @override
   String get layananUploadImageFailed => 'Gagal mengunggah logo';
@@ -8216,10 +8270,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get layananKecamatan => 'Kecamatan';
 
   @override
-  String get layananAddress => 'Alamat (opsional)';
+  String get layananAddress => 'Alamat';
 
   @override
-  String get layananNote => 'Catatan (opsional)';
+  String get layananNote => 'Catatan';
 
   @override
   String get layananWhatsapp => 'WhatsApp';
@@ -8228,7 +8282,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get layananMap => 'Buka peta';
 
   @override
-  String get layananName => 'Nama instansi';
+  String get layananName => 'Nama layanan';
 
   @override
   String get layananCategory => 'Kategori';
@@ -8236,16 +8290,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get layananCategoriesFailed =>
       'Kategori belum bisa dimuat. Coba buka lagi nanti.';
-
-  @override
-  String get layananFormInvalid =>
-      'Kategori, nama, minimal satu nomor, dan kecamatan wajib diisi';
-
-  @override
-  String get layananSending => 'Mengirim...';
-
-  @override
-  String get layananSubmit => 'Kirim usulan';
 
   @override
   String get layananMyProposals => 'Usulan saya';
@@ -8325,7 +8369,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaCredits => 'Kredit';
 
   @override
-  String get karyaAccess => 'Akses karya';
+  String get karyaAccess => 'Tautan karya';
 
   @override
   String get karyaAccessEmpty => 'Belum ada tautan akses';
@@ -8358,13 +8402,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaContribute => 'Usulkan karya';
 
   @override
-  String get karyaContributeMusic => 'Usul lagu';
+  String get karyaContributeMusic => 'Usulkan lagu';
 
   @override
-  String get karyaContributeFilm => 'Usul film';
+  String get karyaContributeFilm => 'Usulkan film';
 
   @override
-  String get karyaContributeBook => 'Usul buku';
+  String get karyaContributeBook => 'Usulkan buku';
 
   @override
   String get karyaContributePickTitle => 'Usulkan karya apa?';
@@ -8372,14 +8416,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get karyaContributePickSubtitle =>
       'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
-
-  @override
-  String get karyaFormQuickHint =>
-      'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.';
-
-  @override
-  String get karyaFormEditHint =>
-      'Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.';
 
   @override
   String get karyaFormUploadCoverMusic => 'Tambah cover';
@@ -8401,18 +8437,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaCoverPageHint =>
-      'Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.';
+      'Pilih gambar, lalu kirim. Tim kami cek dulu sebelum tayang.';
 
   @override
   String get karyaCoverSubmitNeedImage => 'Pilih cover atau poster dulu ya';
 
   @override
   String get karyaFormAccessSectionHint =>
-      'Link tempat orang dengar, tonton, atau beli karya ini (https).';
+      'Tempat orang bisa mendengar, menonton, atau membelinya.';
 
   @override
   String get karyaFormSambasSectionHint =>
-      'Opsional - hubungan karya dengan bahasa, tempat, atau budaya Sambas.';
+      'Apa hubungannya dengan bahasa, tempat, atau budaya Sambas?';
 
   @override
   String get karyaSambasSectionOptional => 'Kaitan dengan Sambas (opsional)';
@@ -8430,7 +8466,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormCreditNameMusic => 'Nama penyanyi';
 
   @override
-  String get karyaFormCreditNameFilm => 'Rumah produksi / channel';
+  String get karyaFormCreditNameFilm => 'Nama pembuat atau channel';
 
   @override
   String get karyaFormCreditNameBook => 'Nama penulis';
@@ -8444,7 +8480,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Channel, rumah produksi, pembuat, atau nama orang - pilih dari daftar atau buat baru';
 
   @override
-  String get karyaFormCreditNameRequired => 'Nama kreator minimal 2 karakter';
+  String get karyaFormCreditNameRequired => 'Pilih nama kreatornya dulu ya.';
 
   @override
   String get karyaFormKreatorSuggestPick => 'Pilih kreator ini';
@@ -8483,7 +8519,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormAlbum => 'Album';
 
   @override
-  String get karyaFormAlbumPick => 'Pilih album (opsional)';
+  String get karyaFormAlbumPick => 'Pilih album';
 
   @override
   String get karyaAlbumSheetTitle => 'Pilih album';
@@ -8529,9 +8565,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaContributeBusy => 'Mengirim...';
-
-  @override
-  String get karyaProposeSuccess => 'Usulan karya kamu sudah dikirim';
 
   @override
   String get karyaProposeEdit => 'Usulkan perbaikan';
@@ -8771,7 +8804,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormKindRequired => 'Pilih jenis karya dulu';
 
   @override
-  String get karyaFormTitleRequired => 'Judul karya minimal 2 karakter';
+  String get karyaFormTitleRequired => 'Isi judulnya dulu ya, minimal 2 huruf.';
 
   @override
   String get karyaFormYearInvalid => 'Isi tahun rilis yang valid (1800-2100)';
@@ -8782,11 +8815,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFormCreditRequired =>
-      'Minimal satu kredit (nama + peran) wajib diisi';
+      'Isi minimal satu nama dan perannya ya.';
 
   @override
   String get karyaFormCreditVocalRequired =>
-      'Untuk musik, minimal satu kredit dengan peran Penyanyi';
+      'Untuk lagu, pilih minimal satu penyanyi ya.';
 
   @override
   String get karyaFormCreditFilmRequired =>
@@ -8794,15 +8827,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaFormCreditHintMusic =>
-      'Pilih penyanyi utama. Kamu bisa tambah musisi lain.';
+      'Pilih penyanyinya. Musisi lain boleh ditambah.';
 
   @override
-  String get karyaFormCreditHintFilm =>
-      'Tambah sutradara, pemain, atau tim produksi yang relevan.';
+  String get karyaFormCreditHintFilm => 'Misal sutradara atau pemain.';
 
   @override
-  String get karyaFormCreditHintBook =>
-      'Tambah penulis, penerjemah, atau penerbit yang relevan.';
+  String get karyaFormCreditHintBook => 'Misal penulis atau penerbit.';
 
   @override
   String get karyaCreditRoleAuthor => 'Penulis';
@@ -8899,10 +8930,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormRemoveSambas => 'Hapus kaitan Sambas';
 
   @override
-  String get karyaFormRemoveCredit => 'Hapus kredit';
+  String get karyaFormRemoveCredit => 'Hapus nama';
 
   @override
-  String get karyaFormRemoveAccess => 'Hapus tautan akses';
+  String get karyaFormRemoveAccess => 'Hapus tautan';
 
   @override
   String get karyaFormAddSambas => 'Tambah kaitan Sambas';
@@ -8917,19 +8948,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormCreditNameHint => 'Nama orang atau grup';
 
   @override
-  String get karyaFormAddCredit => 'Tambah kredit';
+  String get karyaFormAddCredit => 'Tambah nama';
 
   @override
   String get karyaFormAccessKind => 'Jenis tautan';
 
   @override
-  String get karyaFormAccessLabel => 'Label tombol';
+  String get karyaFormAccessLabel => 'Tulisan di tombol';
 
   @override
   String get karyaFormAccessLabelHint => 'Misal Dengarkan di Spotify';
 
   @override
-  String get karyaFormAccessUrl => 'URL';
+  String get karyaFormAccessUrl => 'Tautan';
 
   @override
   String get karyaFormAccessUrlHint => 'Tautan sumber asli (https)';
@@ -8941,68 +8972,53 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaFormCoverFilm => 'Poster film';
 
   @override
-  String get karyaFormCoverHintMusic =>
-      'Opsional - kotak 1:1, tampil di daftar dan detail lagu';
+  String get karyaFormCoverHintMusic => 'Cover (opsional)';
 
   @override
-  String get karyaFormCoverHintFilm =>
-      'Opsional - poster 2:3, tampil di daftar dan detail film';
+  String get karyaFormCoverHintFilm => 'Poster (opsional)';
 
   @override
-  String get karyaFormCoverHintBook =>
-      'Opsional - cover 2:3, tampil di daftar dan detail buku';
+  String get karyaFormCoverHintBook => 'Sampul (opsional)';
 
   @override
-  String get karyaFormTrailerUrl => 'URL trailer';
+  String get karyaFormTrailerUrl => 'Tautan trailer';
 
   @override
-  String get karyaFormTrailerUrlHint =>
-      'Opsional - tautan https trailer (YouTube, dll)';
+  String get karyaFormTrailerUrlHint => 'Misal dari YouTube';
 
   @override
-  String get karyaFormListenUrl => 'Tautan dengar';
+  String get karyaFormListenUrl => 'Tautan untuk mendengar (opsional)';
 
   @override
-  String get karyaFormListenUrlHint =>
-      'Opsional - tautan https tempat mendengar (Spotify, YouTube, dll)';
+  String get karyaFormListenUrlHint => 'Misal dari Spotify atau YouTube';
 
   @override
-  String get karyaFormWatchUrl => 'Tautan tonton';
+  String get karyaFormWatchUrl => 'Tautan untuk menonton (opsional)';
 
   @override
-  String get karyaFormWatchUrlHint =>
-      'Opsional - tautan https tempat menonton, bukan trailer';
+  String get karyaFormWatchUrlHint => 'Misal dari YouTube';
 
   @override
-  String get karyaFormReadUrl => 'Tautan baca';
+  String get karyaFormReadUrl => 'Tautan untuk membaca (opsional)';
 
   @override
-  String get karyaFormReadUrlHint =>
-      'Opsional - tautan https tempat membaca (perpustakaan digital, dll)';
+  String get karyaFormReadUrlHint => 'Misal dari perpustakaan digital';
 
   @override
-  String get karyaFormBuyUrl => 'Tautan beli';
+  String get karyaFormBuyUrl => 'Tautan untuk membeli (opsional)';
 
   @override
-  String get karyaFormBuyUrlHint =>
-      'Opsional - tautan https toko atau marketplace';
+  String get karyaFormBuyUrlHint => 'Misal dari toko online';
 
   @override
-  String get karyaFormBookAccessKind => 'Jenis tautan';
+  String get karyaFormBookAccessKind => 'Tautan untuk';
 
   @override
   String get karyaFormAccessUrlInvalid =>
-      'Tautan tidak valid. Coba domain seperti youtube.com';
+      'Tautannya belum benar. Contoh: youtube.com/...';
 
   @override
-  String get karyaFormWaitUpload => 'Tunggu upload cover selesai';
-
-  @override
-  String get karyaFormRemoveFailedPhoto =>
-      'Hapus cover yang gagal diunggah dulu';
-
-  @override
-  String get karyaFormAddAccess => 'Tambah tautan akses';
+  String get karyaFormAddAccess => 'Tambah tautan karya';
 
   @override
   String get karyaCreditRoleVocal => 'Penyanyi';
@@ -9736,10 +9752,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get contentRelatedFormHint =>
-      'Opsional - tautkan lemma, artikel, atau konten lain (maks 12)';
+      'Hubungkan dengan kata, artikel, atau konten lain. Maksimal 12.';
 
   @override
-  String get contentRelatedAdd => 'Tambah tautan';
+  String get contentRelatedAdd => 'Pilih konten terkait';
 
   @override
   String get contentRelatedPickKindTitle => 'Jenis tautan';
@@ -9785,10 +9801,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get encyclopediaBookmarkRemoved => 'Artikel dihapus dari bookmark';
 
   @override
-  String get encyclopediaContributeTitle => 'Usulkan Artikel';
-
-  @override
-  String get encyclopediaContributeEditTitle => 'Usul Perbaikan Artikel';
+  String get encyclopediaContributeTitle => 'Usulkan artikel';
 
   @override
   String get encyclopediaProposeEdit => 'Usulkan perbaikan';
@@ -9802,17 +9815,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.';
 
   @override
-  String get encyclopediaFieldTitle => 'Judul Artikel';
+  String get encyclopediaFieldTitle => 'Judul artikel';
 
   @override
   String get encyclopediaFieldTitlePlaceholder =>
-      'Contoh: Sejarah Istana Alwatzikoebillah';
-
-  @override
-  String get encyclopediaFieldCategory => 'Kategori';
-
-  @override
-  String get encyclopediaFieldCategoryPlaceholder => 'Pilih kategori';
+      'Misal Sejarah Istana Alwatzikoebillah';
 
   @override
   String get encyclopediaFieldExcerpt => 'Ringkasan Singkat';
@@ -9822,17 +9829,17 @@ class AppLocalizationsId extends AppLocalizations {
       'Tulis 1-2 kalimat ringkasan artikel...';
 
   @override
-  String get encyclopediaFieldTags => 'Tag (pisahkan koma)';
+  String get encyclopediaFieldTags => 'Tag';
 
   @override
-  String get encyclopediaFieldTagsPlaceholder => 'sejarah, istana, budaya';
+  String get encyclopediaFieldTagsPlaceholder =>
+      'Pisahkan dengan koma, misal sejarah, istana';
 
   @override
-  String get encyclopediaFieldSourceUrl => 'Link sumber';
+  String get encyclopediaFieldSourceUrl => 'Tautan sumber';
 
   @override
-  String get encyclopediaFieldSourceUrlHint =>
-      'kompas.com atau https://... (opsional)';
+  String get encyclopediaFieldSourceUrlHint => 'Misal kompas.com/...';
 
   @override
   String get encyclopediaSourceUrlPaste => 'Tempel';
@@ -9841,17 +9848,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get encyclopediaSourceUrlClipboardEmpty => 'Clipboard kosong';
 
   @override
-  String get encyclopediaFieldSourceUrlHttpsRequired =>
-      'Link sumber tidak valid. Coba domain seperti kompas.com';
-
-  @override
   String get encyclopediaStatusNeedsRevision => 'Perlu revisi';
-
-  @override
-  String get encyclopediaContributeUpdateTitle => 'Ubah Usulan';
-
-  @override
-  String get encyclopediaUpdateButton => 'Simpan Perubahan';
 
   @override
   String get encyclopediaUpdateFailed => 'Gagal menyimpan perubahan usulan';
@@ -9861,7 +9858,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Data usulan belum termuat. Tarik untuk refresh lalu coba lagi.';
 
   @override
-  String get encyclopediaFieldBody => 'Isi Artikel (Markdown)';
+  String get encyclopediaFieldBody => 'Isi artikel';
 
   @override
   String get encyclopediaFieldBodyPlaceholder =>
@@ -9873,12 +9870,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get encyclopediaFieldChangeNotePlaceholder =>
       'Jelaskan apa yang kamu ubah...';
-
-  @override
-  String get encyclopediaFieldRequired => 'Semua kolom wajib diisi';
-
-  @override
-  String get encyclopediaSubmitButton => 'Kirim Usulan';
 
   @override
   String get encyclopediaSubmitSuccessTitle => 'Usulan Terkirim!';
@@ -9914,7 +9905,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get encyclopediaEditArticleMissing =>
-      'Data artikel belum termuat. Tutup lalu buka usulan perbaikan lagi.';
+      'Data artikel belum termuat. Tutup halaman ini, lalu buka lagi ya.';
 
   @override
   String get encyclopediaProposalKindNew => 'Usulan artikel baru';
@@ -9956,17 +9947,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get encyclopediaFieldCover => 'Gambar sampul';
-
-  @override
-  String get encyclopediaFieldCoverHint =>
-      'Opsional - tampil sebagai hero di detail artikel';
-
-  @override
-  String get encyclopediaCoverWaitUpload => 'Tunggu upload sampul selesai';
-
-  @override
-  String get encyclopediaCoverRemoveFailed =>
-      'Hapus sampul yang gagal diunggah dulu';
 
   @override
   String get markdownLinkChip => 'Tautan';
@@ -10012,18 +9992,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Masuk dulu untuk melihat riwayat usulan artikel kamu.';
 
   @override
-  String get encyclopediaCategoryEmpty => 'Pilih kategori artikel';
-
-  @override
   String get encyclopediaBodyTapToEdit => 'Tulis isi artikel';
 
   @override
   String get encyclopediaBodyTapHint =>
-      'Ketuk untuk menulis dengan format Markdown dan sisip gambar';
+      'Ketuk untuk menulis. Bisa ditambah gambar.';
 
   @override
-  String get encyclopediaBodyHasContentHint =>
-      'Ketuk untuk lanjut menulis atau ubah isi';
+  String get encyclopediaBodyHasContentHint => 'Ketuk untuk lanjut menulis';
 
   @override
   String get mdEditorTitle => 'Tulis isi';
@@ -12056,7 +12032,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get exploreMapHeroSemantics =>
-      'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai';
+      'Ilustrasi keluarga menjelajah Istana Alwatzikoebillah di tepi sungai';
 
   @override
   String get exploreMapPosterTitle => 'Peta Sambas';
@@ -12433,7 +12409,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get culinaryClaimPlaceBody => 'Kamu pemilik atau pengelola sah?';
 
   @override
-  String get culinarySuggestEdit => 'Usul perbaikan data';
+  String get culinarySuggestEdit => 'Usulkan perbaikan';
 
   @override
   String get culinarySuggestEditPlaceBody =>
@@ -12600,7 +12576,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Tempat ini belum punya titik. Bantu tandai koordinatnya.';
 
   @override
-  String get placeActionSuggestEdit => 'Usulkan perubahan';
+  String get placeActionSuggestEdit => 'Usulkan perbaikan';
 
   @override
   String get placeActionAddPhoto => 'Tambah foto';
@@ -12728,6 +12704,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get cuisineDetailSource => 'Sumber';
 
   @override
+  String get cuisineDetailPlacesTitle => 'Tempat penyedia';
+
+  @override
   String get cuisineDetailHelpTitle => 'Bantu lengkapi';
 
   @override
@@ -12790,7 +12769,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Titik harus di dalam Kabupaten Sambas.';
 
   @override
-  String get placePinPickerRemove => 'Hapus koordinat';
+  String get placePinPickerRemove => 'Hapus titik';
 
   @override
   String get placePinPickerUsePoint => 'Pakai titik ini';
@@ -12874,22 +12853,24 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get culinaryFormTitleCuisine => 'Usul kuliner';
+  String get culinaryFormTitleCuisine => 'Usulkan kuliner';
 
   @override
-  String get culinaryFormTitlePlace => 'Usul usaha';
+  String get culinaryFormTitlePlace => 'Usulkan usaha';
 
   @override
   String get culinaryFormTitleLink => 'Tandai penjual';
 
   @override
-  String get culinaryFormPickBoth => 'Pilih kuliner dan tempatnya dulu ya.';
+  String get culinaryFormPickBoth => 'Pilih kuliner dan usahanya dulu ya.';
 
   @override
-  String get culinaryFormNameTooShort => 'Nama minimal 3 huruf ya.';
+  String get culinaryFormNameTooShort =>
+      'Isi namanya dulu ya, minimal 3 huruf.';
 
   @override
-  String get culinaryFormNameTooLong => 'Nama maksimal 120 huruf ya.';
+  String get culinaryFormNameTooLong =>
+      'Namanya terlalu panjang. Maksimal 120 huruf ya.';
 
   @override
   String get culinaryFormIngredientTooLong =>
@@ -12897,11 +12878,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get culinaryFormLinkIntro =>
-      'Bantu hubungkan kuliner dengan tempat yang menjualnya. Wajib masuk dulu.';
-
-  @override
-  String get culinaryFormIntro =>
-      'Isi yang kamu tahu saja. Nama wajib, sisanya boleh menyusul - admin bisa melengkapi.';
+      'Pilih kuliner dan usaha yang menjualnya. Tim kami cek dulu sebelum tayang.';
 
   @override
   String get culinaryFormFieldCuisine => 'Kuliner';
@@ -12910,7 +12887,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get culinaryFormSearchCuisine => 'Cari kuliner';
 
   @override
-  String get culinaryFormFieldPlace => 'Usaha/penjual';
+  String get culinaryFormFieldPlace => 'Dijual di';
 
   @override
   String get culinaryFormSearchPlace => 'Cari usaha';
@@ -12922,31 +12899,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get culinaryFormNamePlaceLabel => 'Nama usaha';
 
   @override
-  String get culinaryFormNamePlaceHint => 'Nama usaha atau penjual';
+  String get culinaryFormNamePlaceHint => 'Misal Warung Makan Bu Siti';
 
   @override
-  String get culinaryFormIngredientsOptional => 'Bahan (opsional)';
+  String get culinaryFormIngredientsOptional => 'Bahan';
 
   @override
   String get culinaryFormAddressOptional => 'Alamat (opsional)';
 
   @override
-  String get culinaryFormAddressHint => 'Jalan, nomor, patokan';
+  String get culinaryFormAddressHint => 'Jalan, nomor, atau patokan';
 
   @override
-  String get culinaryFormLocationHintOptional => 'Patokan lokasi (opsional)';
+  String get culinaryFormLocationHintOptional => 'Patokan lokasi';
 
   @override
-  String get culinaryFormLocationHintHint => 'Depan pasar, sebelah masjid';
+  String get culinaryFormLocationHintHint => 'Misal depan pasar';
 
   @override
   String culinaryFormPhotoAttribution(String license) {
-    return 'Foto akan diatribusikan ke namamu dengan lisensi $license.';
+    return 'Namamu dicantumkan di foto ini. Orang lain boleh memakainya dengan lisensi $license.';
   }
-
-  @override
-  String get culinaryFormSentBody =>
-      'Admin akan meninjau dulu. Terima kasih sudah bantu lengkapi data kuliner Sambas.';
 
   @override
   String get placeFormTitleCreate => 'Usulkan wisata';
@@ -12955,57 +12928,176 @@ class AppLocalizationsId extends AppLocalizations {
   String get placeFormPickType => 'Pilih kategori wisata';
 
   @override
-  String get placeFormNameRequired => 'Nama wajib diisi.';
+  String get placeFormNameRequired => 'Isi nama wisata dulu ya.';
 
   @override
   String get placeFormEditPlaceMissing =>
-      'Data tempat belum termuat. Tutup lalu buka usulan perubahan lagi.';
+      'Data wisata belum termuat. Tutup halaman ini, lalu buka lagi ya.';
 
   @override
-  String get placeFormNameInvalid => 'Nama perlu mengandung huruf atau angka.';
+  String get placeFormNameInvalid => 'Nama harus berisi huruf atau angka.';
 
   @override
-  String get placeFormPointOutside => 'Titik harus di dalam Kabupaten Sambas.';
+  String get placeFormPointOutside =>
+      'Titiknya di luar Kabupaten Sambas. Pilih titik lain ya.';
 
   @override
   String get placeFormPhotoToast => 'Foto langsung tampil';
 
   @override
   String get placeFormPhotoBody =>
-      'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.';
+      'Foto langsung tampil, dan namamu dicantumkan di fotonya.';
 
   @override
-  String get placeFormProposalThanks =>
-      'Terima kasih sudah ikut berkontribusi!';
-
-  @override
-  String get placeFormProposalBody =>
-      'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.';
-
-  @override
-  String placeFormStepOf(int step, int total, String label) {
-    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String stepString = stepNumberFormat.format(step);
-    final intl.NumberFormat totalNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String totalString = totalNumberFormat.format(total);
-
-    return 'Langkah $stepString dari $totalString: $label';
+  String contributeFormIntro(String fields) {
+    return 'Cukup isi $fields. Yang lain boleh dikosongkan. Tim kami cek dulu sebelum tayang.';
   }
 
   @override
-  String get placeFormNext => 'Lanjut';
+  String get contributeFormNeedName => 'nama';
+
+  @override
+  String get contributeFormNeedNameDistrict => 'nama dan kecamatan';
+
+  @override
+  String get contributeFormNeedEvent => 'nama, kategori, dan tanggal mulai';
+
+  @override
+  String get contributeFormNeedLayanan =>
+      'nama, kategori, kecamatan, dan nomor telepon';
+
+  @override
+  String get contributeFormNeedCommunity => 'nama dan deskripsi singkat';
+
+  @override
+  String get contributeFormNeedSong => 'judul dan nama penyanyi';
+
+  @override
+  String get contributeFormNeedFilm => 'judul dan nama pembuatnya';
+
+  @override
+  String get contributeFormNeedBook => 'judul dan nama penulis';
+
+  @override
+  String get contributeFormNeedArticle => 'judul, kategori, dan isinya';
+
+  @override
+  String get contributeFormEditTitle => 'Usulkan perbaikan';
+
+  @override
+  String get contributeFormEditIntro =>
+      'Ubah yang perlu saja. Tim kami cek dulu sebelum perubahannya tayang.';
+
+  @override
+  String get contributeFormSubmit => 'Kirim usulan';
+
+  @override
+  String get contributeFormSending => 'Mengirim...';
+
+  @override
+  String get contributeFormIncomplete => 'Lengkapi dulu ya';
+
+  @override
+  String get contributeFormNoChanges =>
+      'Belum ada yang diubah. Ubah minimal satu isian dulu ya.';
+
+  @override
+  String get contributeFormSent => 'Usulan terkirim. Tim kami cek dulu ya.';
+
+  @override
+  String get contributeFormFailed => 'Usulan belum terkirim';
+
+  @override
+  String get contributeFormFailedBody => 'Tunggu sebentar, lalu kirim lagi ya.';
+
+  @override
+  String get contributeFormPhotoUploading =>
+      'Foto masih diunggah. Tunggu sebentar ya.';
+
+  @override
+  String get contributeFormPhotoFailed =>
+      'Ada foto yang gagal diunggah. Hapus dulu, lalu kirim lagi.';
+
+  @override
+  String get contributeFormTitleRequired => 'Isi judulnya dulu ya.';
+
+  @override
+  String get contributeFormCategoryRequired => 'Pilih kategori dulu ya.';
+
+  @override
+  String get contributeFormBodyRequired => 'Tulis isinya dulu ya.';
+
+  @override
+  String get contributeFormCategoryFailed =>
+      'Kategori gagal dimuat. Ketuk untuk coba lagi.';
+
+  @override
+  String get contributeFormDistrictOptional => 'Kecamatan (opsional)';
+
+  @override
+  String get contributeFormCuisineExample => 'Misal Bubur Pedas';
+
+  @override
+  String get contributeFormEventExample => 'Misal Festival Budaya Sambas';
+
+  @override
+  String get contributeFormRelated => 'Konten terkait';
+
+  @override
+  String get layananNameHint => 'Misal RSUD Sambas';
+
+  @override
+  String get layananNameRequired =>
+      'Isi nama layanan dulu ya, minimal 3 huruf.';
+
+  @override
+  String get layananPhoneRequired =>
+      'Isi nomor telepon dulu ya, minimal 8 angka.';
+
+  @override
+  String get culinaryFormPickCuisine => 'Pilih kuliner';
+
+  @override
+  String get culinaryFormPickPlace => 'Pilih usaha';
+
+  @override
+  String get karyaFormTitlePlaceholder => 'Tulis judulnya';
+
+  @override
+  String get formPhotoOptional => 'Foto (opsional)';
+
+  @override
+  String get placeFormPinContents => 'Titik di peta';
+
+  @override
+  String get culinaryFormIngredientsContents => 'Bahan';
+
+  @override
+  String get culinaryFormLocationHintContents => 'Patokan lokasi';
+
+  @override
+  String get usahaFormAddressContents => 'Alamat';
+
+  @override
+  String get layananLogoContents => 'Logo';
+
+  @override
+  String get layananNoteContents => 'Catatan';
+
+  @override
+  String get eventFormEndContents => 'Waktu selesai';
+
+  @override
+  String get formTagsContents => 'Tag';
 
   @override
   String get placeFormSending => 'Mengirim...';
 
   @override
-  String get placeFormName => 'Nama';
+  String get placeFormName => 'Nama wisata';
 
   @override
-  String get placeFormNameHint => 'Nama tempat';
+  String get placeFormNameHint => 'Misal Pantai Temajuk';
 
   @override
   String get placeFormCategory => 'Kategori';
@@ -13017,17 +13109,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get placeFormDescription => 'Deskripsi';
 
   @override
-  String get placeFormDescriptionHint => 'Opsional - ceritakan tempat ini';
+  String get placeFormDescriptionHint => 'Ceritakan singkat tempat ini';
 
   @override
-  String get placeFormMapHint =>
-      'Ketuk peta untuk memilih koordinat. Opsional.';
+  String get placeFormContactHint => 'Nomor HP, email, atau catatan';
 
   @override
-  String get placeFormContactHint => 'Nomor, email, atau catatan';
-
-  @override
-  String get placeFormHoursHint => 'Opsional';
+  String get placeFormHoursHint => 'Kosongkan kalau tidak tahu';
 
   @override
   String get placeFormHoursOpen => 'Buka';
@@ -13048,19 +13136,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get placeFormLoginGate =>
-      'Masuk dulu untuk mengusulkan tempat. Nama kamu tercantum sebagai kredit.';
-
-  @override
-  String get placeFormStepInfo => 'Informasi umum';
-
-  @override
-  String get placeFormStepLocation => 'Lokasi';
-
-  @override
-  String get placeFormStepContact => 'Kontak';
-
-  @override
-  String get placeFormStepPhoto => 'Foto';
+      'Masuk dulu untuk mengusulkan wisata. Namamu akan dicantumkan.';
 
   @override
   String get placeFormSubmitPhoto => 'Kirim foto';
@@ -13184,7 +13260,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get nominatimSearchFailed => 'Pencarian gagal. Coba lagi sebentar.';
 
   @override
-  String get placeFormPhotoRequired => 'Pilih minimal satu foto.';
+  String get placeFormPhotoRequired => 'Pilih minimal satu foto dulu ya.';
 
   @override
   String get contributeTitle => 'Tambah kata';
@@ -14098,7 +14174,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Kirim foto atau teks yang sulit diterjemahkan supaya warga bisa membantu.';
 
   @override
-  String get discussionFeedNewThread => 'Mulai thread baru…';
+  String get discussionFeedNewThread => 'Mulai diskusi baru…';
 
   @override
   String discussionFeedPhotos(int count) {
@@ -14164,7 +14240,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get discussionStatusTakenDown => 'Diturunkan';
 
   @override
-  String get discussionMyTitle => 'Bantuan Saya';
+  String get discussionMyTitle => 'Diskusi saya';
 
   @override
   String get discussionMyLoginFirst =>
@@ -14222,53 +14298,33 @@ class AppLocalizationsId extends AppLocalizations {
   String get eventPickTime => 'Pilih jam';
 
   @override
-  String get eventFormIncomplete => 'Lengkapi dulu ya';
-
-  @override
-  String get eventFormNameRequired => 'Nama acara wajib diisi.';
+  String get eventFormNameRequired => 'Isi nama acara dulu ya.';
 
   @override
   String get eventFormDescRequired => 'Ceritakan singkat acaranya.';
 
   @override
-  String get eventFormCategoryRequired => 'Pilih kategori acara dulu.';
+  String get eventFormCategoryRequired => 'Pilih kategori dulu ya.';
 
   @override
-  String get eventFormStartRequired => 'Tentukan tanggal mulai.';
+  String get eventFormStartRequired => 'Pilih tanggal mulai dulu ya.';
 
   @override
   String get eventFormEndRequired => 'Tentukan waktu selesai.';
 
   @override
   String get eventFormEndBeforeStart =>
-      'Waktu selesai tidak boleh sebelum waktu mulai.';
+      'Waktu selesai harus setelah waktu mulai.';
 
   @override
   String get eventFormLocationRequired => 'Tuliskan lokasi acaranya.';
 
   @override
   String get eventFormLinkHttpsRequired =>
-      'Link sumber tidak valid. Coba domain seperti kompas.com';
-
-  @override
-  String get eventFormWaitUpload => 'Tunggu upload poster selesai.';
-
-  @override
-  String get eventFormRemoveFailedPoster =>
-      'Hapus poster yang gagal diunggah dulu.';
+      'Tautannya belum benar. Contoh: instagram.com/namamu';
 
   @override
   String get eventContributeTitle => 'Usulkan acara';
-
-  @override
-  String get eventSubmitting => 'Mengirim...';
-
-  @override
-  String get eventSubmitCta => 'Kirim usulan';
-
-  @override
-  String get eventFormIntro =>
-      'Isi nama, kategori, dan tanggal mulai. Yang lain boleh dikosongkan. Usulan ditinjau dulu sebelum tayang.';
 
   @override
   String get eventFormNameLabel => 'Nama acara';
@@ -14277,10 +14333,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get eventFormDescLabel => 'Deskripsi';
 
   @override
-  String get eventFormDescHint => 'Opsional - ceritakan singkat acaranya';
-
-  @override
-  String get eventFormScheduleLabel => 'Jadwal';
+  String get eventFormDescHint => 'Ceritakan singkat acaranya';
 
   @override
   String get eventFormStartDateLabel => 'Tanggal mulai';
@@ -14289,10 +14342,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get eventFormStartTimeLabel => 'Jam mulai (opsional)';
 
   @override
-  String get eventFormEndDateLabel => 'Tanggal selesai (opsional)';
+  String get eventFormEndDateLabel => 'Tanggal selesai';
 
   @override
-  String get eventFormEndTimeLabel => 'Jam selesai (opsional)';
+  String get eventFormEndTimeLabel => 'Jam selesai';
 
   @override
   String eventScheduleRange(String start, String end) {
@@ -14306,17 +14359,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get eventFormEndTimePlaceholderThroughEndDate =>
-      'Opsional - sampai tanggal selesai';
+      'Sampai tanggal selesai';
 
   @override
-  String get eventFormLocationLabel => 'Lokasi';
+  String get eventFormLocationLabel => 'Lokasi (opsional)';
 
   @override
-  String get eventFormLocationHint => 'Opsional - nama tempat atau alamat';
-
-  @override
-  String get eventFormMapHint =>
-      'Ketuk peta untuk memilih koordinat. Opsional.';
+  String get eventFormLocationHint => 'Nama tempat atau alamat';
 
   @override
   String eventFormCoords(String lat, String lng) {
@@ -14324,50 +14373,26 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get eventFormClearCoords => 'Hapus koordinat';
+  String get eventFormClearCoords => 'Hapus titik';
 
   @override
-  String get eventFormPosterLabel => 'Poster acara';
-
-  @override
-  String get eventFormPosterHint =>
-      'Bisa lebih dari satu foto. Gambar pertama jadi sampul.';
+  String get eventFormPosterLabel => 'Poster (opsional)';
 
   @override
   String get eventFormOrganizerLabel => 'Penyelenggara';
 
   @override
-  String get eventFormSourceLabel => 'Sumber resmi';
-
-  @override
-  String get eventFormSourceHint =>
-      'Kalau acaranya ada di Facebook, Instagram, atau website, tempel link-nya di sini.';
-
-  @override
-  String get eventFormSourceLinkLabel => 'Link sumber';
+  String get eventFormSourceLinkLabel => 'Tautan info acara';
 
   @override
   String get eventFormSourceLinkHint =>
-      'kompas.com atau https://... (opsional)';
+      'Dari Instagram, Facebook, atau website';
 
   @override
-  String get eventFormCreditLabel => 'Kredit penerbit';
+  String get eventFormCreditLabel => 'Nama akun atau media';
 
   @override
-  String get eventFormCreditHint => 'Opsional, mis. nama panitia';
-
-  @override
-  String get eventProposalTitle => 'Usulan acara';
-
-  @override
-  String get eventProposalSent => 'Usulan kamu sudah terkirim';
-
-  @override
-  String get eventProposalSentBody =>
-      'Tim kami akan meninjaunya dulu. Kalau lolos, acaranya tayang di daftar acara.';
-
-  @override
-  String get eventProposalBack => 'Kembali';
+  String get eventFormCreditHint => 'Yang mengumumkan acara ini';
 
   @override
   String get eventCategoryLabel => 'Kategori';
@@ -14379,16 +14404,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get eventCategoryPickerHint => 'Pilih kategori';
 
   @override
-  String get eventSourcePlatformLabel => 'Platform sumber';
+  String get eventSourcePlatformLabel => 'Asal info';
 
   @override
-  String get eventSourcePlatformPicker => 'Pilih platform (opsional)';
+  String get eventSourcePlatformPicker => 'Pilih asal info';
 
   @override
   String get eventSourcePlatformNone => 'Tidak ada';
 
   @override
-  String get eventSourcePlatformNoneDesc => 'Acara tanpa tautan asal';
+  String get eventSourcePlatformNoneDesc => 'Acara tanpa tautan';
 
   @override
   String get eventProposalsTitle => 'Usulan acara';
@@ -14588,7 +14613,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get eventSaveFailed => 'Gagal menyimpan. Coba lagi.';
 
   @override
-  String get eventFormOrganizerHint => 'Opsional';
+  String get eventFormOrganizerHint => 'Misal nama panitia';
 
   @override
   String get analyticsTitle => 'Analitik';
@@ -16382,7 +16407,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get jinyeCreateQuotaTitle => 'Jeda buat Jinye baru';
+  String get jinyeCreateQuotaTitle => 'Tunggu sebentar';
 
   @override
   String jinyeCreateQuotaCountdown(String minutes, String seconds) {
@@ -16391,7 +16416,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeCreateQuotaHint =>
-      'Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.';
+      'Kamu baru kirim Jinye. Bisa kirim lagi setelah timer habis. Ketuk Kembali kalau mau keluar dulu.';
 
   @override
   String get jinyeCreateQuotaReady => 'Sudah bisa buat Jinye lagi';
@@ -17913,24 +17938,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get communityOrgContact => 'Hubungi';
 
   @override
-  String get communityContributeTitle => 'Usul Komunitas';
+  String get communityContributeTitle => 'Usulkan komunitas';
 
   @override
-  String get communityContributeName => 'Nama Komunitas';
+  String get communityContributeName => 'Nama komunitas';
 
   @override
-  String get communityContributeNameHint => 'cth: Komunitas Melayu Sambas';
+  String get communityContributeNameHint => 'Misal Komunitas Melayu Sambas';
 
   @override
   String get communityContributeNameRequired =>
-      'Nama komunitas minimal 2 huruf ya';
+      'Isi nama komunitas dulu ya, minimal 2 huruf.';
 
   @override
   String get communityContributeLogoHint => 'Logo (opsional, menyusul)';
-
-  @override
-  String get communityContributeNote =>
-      'Usulanmu akan ditinjau tim sebelum tampil di daftar komunitas.';
 
   @override
   String get communityContributeSubmit => 'Kirim Usulan';
@@ -17950,10 +17971,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Usulan yang kamu kirim akan tampil di sini setelah ditinjau.';
 
   @override
-  String get communityProposalsEmptyCta => 'Usul Komunitas';
-
-  @override
-  String get communityContributeSuccess => 'Usulan terkirim, terima kasih!';
+  String get communityProposalsEmptyCta => 'Usulkan komunitas';
 
   @override
   String get communityBadgeOfficialPartner => 'Mitra Resmi';
@@ -17986,10 +18004,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Ceritakan singkat tentang komunitas ini';
 
   @override
-  String get communityContributeDescRequired => 'Deskripsi minimal 10 huruf ya';
+  String get communityContributeDescRequired =>
+      'Tulis deskripsi dulu ya, minimal 10 huruf.';
 
   @override
-  String get communityContributePickLogo => 'Ganti Logo';
+  String get communityContributePickLogo => 'Pilih logo';
 
   @override
   String get communityLoadFailed => 'Komunitas belum bisa dimuat. Coba lagi ya';
@@ -18003,14 +18022,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Logo belum bisa diunggah. Coba pilih gambar lain ya';
 
   @override
-  String get communityContributeFailed => 'Usulan belum terkirim';
-
-  @override
-  String get communityContributeSubmitting => 'Mengirim usulan';
-
-  @override
   String get communityContributeLoginGate =>
-      'Masuk dulu untuk mengusulkan komunitas';
+      'Masuk dulu untuk mengusulkan komunitas.';
 
   @override
   String get communityProposalsLoadFailed =>
@@ -18628,22 +18641,19 @@ class AppLocalizationsId extends AppLocalizations {
       'Gagal mengubah visibilitas. Coba lagi ya.';
 
   @override
-  String get layananFormDescription => 'Deskripsi lengkap (opsional)';
+  String get layananFormDescription => 'Deskripsi';
 
   @override
-  String get layananFormDescriptionHint =>
-      'Tulis informasi lengkap layanan, jam operasional, atau syarat layanan';
+  String get layananFormDescriptionHint => 'Misal jam buka atau syarat layanan';
 
   @override
-  String get karyaFormDescription => 'Deskripsi (opsional)';
+  String get karyaFormDescription => 'Deskripsi';
 
   @override
-  String get karyaFormDescriptionHint =>
-      'Ceritakan latar belakang, sinopsis, atau catatan karya ini';
+  String get karyaFormDescriptionHint => 'Ceritakan singkat karya ini';
 
   @override
-  String get culinaryFormIngredientsMdHint =>
-      'Tulis daftar bahan dalam format Markdown (mis. - Ketan)';
+  String get culinaryFormIngredientsMdHint => 'Misal ketan, santan, gula merah';
 
   @override
   String get contentReportTitle => 'Laporkan konten';
@@ -18841,63 +18851,36 @@ class AppLocalizationsId extends AppLocalizations {
       'Belum ada komentar. Jadilah yang pertama berkomentar!';
 
   @override
-  String get tuturAdatContributeTitle => 'Usulkan Tutur Adat';
-
-  @override
-  String get tuturAdatContributeEditTitle => 'Usul Perbaikan Tutur Adat';
-
-  @override
-  String get tuturAdatContributeUpdateTitle => 'Ubah Usulan';
+  String get tuturAdatContributeTitle => 'Usulkan tutur adat';
 
   @override
   String get tuturAdatFieldTitle => 'Judul';
 
   @override
-  String get tuturAdatFieldTitlePlaceholder => 'Contoh: Serapah membuka majlis';
+  String get tuturAdatFieldTitlePlaceholder => 'Misal Serapah membuka majlis';
 
   @override
-  String get tuturAdatFieldCategory => 'Kategori';
+  String get tuturAdatFieldTags => 'Tag';
 
   @override
-  String get tuturAdatFieldCategoryPlaceholder => 'Pilih kategori';
-
-  @override
-  String get tuturAdatFieldTags => 'Tag (pisahkan koma)';
-
-  @override
-  String get tuturAdatFieldTagsPlaceholder => 'adat, majlis, serapah';
+  String get tuturAdatFieldTagsPlaceholder =>
+      'Pisahkan dengan koma, misal adat, majlis';
 
   @override
   String get tuturAdatFieldBody => 'Isi';
 
   @override
-  String get tuturAdatBodyTapHint => 'Ketuk untuk menulis isi...';
+  String get tuturAdatBodyTapHint => 'Ketuk untuk menulis';
 
   @override
-  String get tuturAdatBodyHasContentHint =>
-      'Isi sudah tersimpan di draft lokal';
-
-  @override
-  String get tuturAdatFieldRequired => 'Judul, kategori, dan isi wajib diisi';
-
-  @override
-  String get tuturAdatCategoryEmpty => 'Pilih kategori dulu';
+  String get tuturAdatBodyHasContentHint => 'Ketuk untuk lanjut menulis';
 
   @override
   String get tuturAdatSubmitButton => 'Kirim Usulan';
 
   @override
-  String get tuturAdatUpdateButton => 'Simpan Perubahan';
-
-  @override
-  String get tuturAdatSubmitFailed => 'Gagal mengirim usulan Tutur Adat';
-
-  @override
-  String get tuturAdatUpdateFailed => 'Gagal menyimpan perubahan usulan';
-
-  @override
   String get tuturAdatEditEntryMissing =>
-      'Data entri belum termuat. Tarik untuk refresh lalu coba lagi.';
+      'Data tutur adat belum termuat. Tutup halaman ini, lalu buka lagi ya.';
 
   @override
   String get tuturAdatMyContributionsTitle => 'Usulan Tutur Adat Saya';
@@ -19044,7 +19027,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String jinyeMuteConfirmBody(String name) {
-    return 'Jinye dari $name tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.';
+    return 'Jinye $name tidak muncul di list dan aktivitasmu.';
   }
 
   @override
@@ -19557,6 +19540,60 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notificationTypeUserFollowed => 'Pengikut baru';
+
+  @override
+  String get dictWordClassNoun => 'Kata benda';
+
+  @override
+  String get dictWordClassVerb => 'Kata kerja';
+
+  @override
+  String get dictWordClassAdjective => 'Kata sifat';
+
+  @override
+  String get dictWordClassAdverb => 'Kata keterangan';
+
+  @override
+  String get dictWordClassNumeral => 'Kata bilangan';
+
+  @override
+  String get dictWordClassPronoun => 'Kata ganti';
+
+  @override
+  String get dictWordClassPreposition => 'Kata depan';
+
+  @override
+  String get dictWordClassConjunction => 'Kata hubung';
+
+  @override
+  String get dictWordClassInterjection => 'Kata seru';
+
+  @override
+  String get dictWordClassArticle => 'Kata sandang';
+
+  @override
+  String get dictWordClassParticle => 'Partikel';
+
+  @override
+  String get dictMeaningEmpty => 'Belum ada arti';
+
+  @override
+  String get dictMeaningEmptyCta => 'Belum ada arti. Bantu lengkapi';
+
+  @override
+  String get dictMeaningVerifiedBody =>
+      'Makna ini sudah diperiksa dan dinyatakan sesuai.';
+
+  @override
+  String get dictNotesSection => 'Catatan';
+
+  @override
+  String dictSourceLine(String source) {
+    return 'Sumber: $source';
+  }
+
+  @override
+  String get dictHelpCompleteSection => 'Bantu lengkapi kata ini';
 }
 
 /// The translations for Indonesian (`id_SBS`).
@@ -22031,13 +22068,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get suggestCategoryChangePronunciation => 'Ubah pelafalan';
 
   @override
-  String get suggestCategoryChangePronunciationDesc => 'Perbaiki notasi IPA';
+  String get suggestCategoryChangePronunciationDesc => 'Perbaiki cara baca';
 
   @override
   String get suggestPickPronunciation => 'Pilih pelafalan yang mau diperbaiki';
-
-  @override
-  String get suggestPronunciationSelected => 'Pelafalan dipilih';
 
   @override
   String get suggestPronunciationFieldLabel => 'Pelafalan baru';
@@ -22053,9 +22087,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestPickExample => 'Pilih contoh yang mau diperbaiki';
-
-  @override
-  String get suggestExampleSelected => 'Contoh dipilih';
 
   @override
   String get suggestCategorySynonym => 'Sinonim';
@@ -22074,20 +22105,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestCategoryVariantOfDesc =>
-      'Entri sendiri, variasi dari lemma lain';
+      'Kata ini bentuk lain dari kata lain';
 
   @override
   String get suggestCategoryNonstandardOf => 'Bentuk tidak baku';
 
   @override
   String get suggestCategoryNonstandardOfDesc =>
-      'Entri sendiri, bentuk tidak baku dari lemma baku';
+      'Kata ini bentuk tidak baku dari kata lain';
 
   @override
   String get suggestCategoryDerivedFrom => 'Kata turunan';
 
   @override
-  String get suggestCategoryDerivedFromDesc => 'Diturunkan dari kata akar';
+  String get suggestCategoryDerivedFromDesc =>
+      'Kata ini berasal dari kata akar';
 
   @override
   String get suggestCategoryMeaningGroup => 'Kelompok makna';
@@ -22100,8 +22132,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get suggestCategorySpellingVariant => 'Variasi penulisan';
 
   @override
-  String get suggestCategorySpellingVariantDesc =>
-      'Ejaan lain, tetap di lemma ini';
+  String get suggestCategorySpellingVariantDesc => 'Cara lain menulis kata ini';
 
   @override
   String get suggestCategoryChangeCategories => 'Ubah kategori';
@@ -22111,27 +22142,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tambah atau hapus kategori topik';
 
   @override
-  String get suggestCategoryChangeUsageLabels => 'Label register & peringatan';
+  String get suggestCategoryChangeUsageLabels => 'Ubah label pemakaian';
 
   @override
   String get suggestCategoryChangeUsageLabelsDesc =>
-      'Tandai kata kasar, seksual, atau diskriminatif. Memengaruhi beranda dan daftar A-Z.';
-
-  @override
-  String get suggestUsageLabelsSectionInfo =>
-      'Pilih label yang sesuai. Kamu bisa menambah atau melepas penanda.';
+      'Tandai kata kasar, seksual, atau diskriminatif';
 
   @override
   String get suggestCategoryPickHint => 'Pilih kategori topik';
 
   @override
-  String get suggestCategoryNoneSelected => 'Belum ada kategori';
+  String get suggestCategoryLemmaNotes => 'Ejaan atau catatan';
 
   @override
-  String get suggestCategoryLemmaNotes => 'Lainnya';
-
-  @override
-  String get suggestCategoryLemmaNotesDesc => 'Ejaan lemma atau catatan';
+  String get suggestCategoryLemmaNotesDesc =>
+      'Perbaiki tulisan kata atau tambah catatan';
 
   @override
   String get suggestEntryTileVerifierTitle => 'Perbaiki/lengkapi kata';
@@ -22148,21 +22173,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Perbaikan kata yang sudah tayang menunggu persetujuan admin';
 
   @override
-  String get suggestPreSubmitVerifierBanner =>
-      'Ubah seperlunya. Perubahan langsung tayang.';
-
-  @override
   String get suggestPreSubmitVerifierCta => 'Simpan perubahan';
 
   @override
   String get suggestPreSubmitVerifierCtaBusy => 'Menyimpan...';
 
   @override
-  String get suggestPreSubmitContributorBanner =>
-      'Ubah seperlunya. Admin meninjau sebelum tayang.';
-
-  @override
-  String get suggestPreSubmitContributorCta => 'Kirim Usulan';
+  String get suggestPreSubmitContributorCta => 'Kirim usulan';
 
   @override
   String get suggestPreSubmitContributorCtaBusy => 'Mengirim...';
@@ -22229,10 +22246,69 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get suggestSendExample => 'Kirim contoh';
 
   @override
-  String get suggestWhatToChange => 'Apa yang ingin diubah?';
+  String suggestWhatToChange(String lemma) {
+    return 'Apa yang mau diubah dari \"$lemma\"?';
+  }
 
   @override
-  String get suggestChangeTypeSemantics => 'Ketuk untuk ganti jenis usulan';
+  String suggestCurrentValue(String value) {
+    return 'Sekarang: $value';
+  }
+
+  @override
+  String get suggestMoreOptions => 'Pilihan lain';
+
+  @override
+  String get suggestMoreOptionsDesc => 'Sinonim, variasi, kategori, dan label';
+
+  @override
+  String get suggestGroupWord => 'Kata';
+
+  @override
+  String get suggestGroupMeaning => 'Makna';
+
+  @override
+  String get suggestGroupMedia => 'Contoh dan foto';
+
+  @override
+  String get suggestGroupRelation => 'Hubungan dengan kata lain';
+
+  @override
+  String get suggestGroupLabel => 'Kategori dan label';
+
+  @override
+  String suggestPhotoCount(int count) {
+    return '$count foto';
+  }
+
+  @override
+  String get suggestReasonAdd => 'Tambah alasan';
+
+  @override
+  String get suggestChangedMark => 'Diubah';
+
+  @override
+  String get suggestExistingItems => 'Yang ada sekarang';
+
+  @override
+  String get suggestRemoveHint => 'Centang yang mau dihapus';
+
+  @override
+  String get suggestExampleLabel => 'Contoh kalimat';
+
+  @override
+  String get suggestTopicCategoryLabel => 'Kategori topik';
+
+  @override
+  String get suggestAfterSubmitApplied => 'Langsung tayang setelah disimpan.';
+
+  @override
+  String get suggestAfterSubmitPublishedFirst =>
+      'Langsung tayang, lalu dicek admin.';
+
+  @override
+  String get suggestAfterSubmitQueued =>
+      'Admin meninjau dulu. Isi yang tayang belum berubah.';
 
   @override
   String suggestEditingLemmaSemantics(String lemma) {
@@ -22247,11 +22323,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestReasonHint => 'Contoh: sumber, penutur asli, atau KBBI';
-
-  @override
-  String suggestExampleSection(String lemma) {
-    return 'Contoh kalimat ($lemma)';
-  }
 
   @override
   String get suggestExampleLangHint => 'Kalimat dalam bahasa Sambas';
@@ -22271,12 +22342,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get suggestReplacementPhotosHint =>
       'Tambahkan bila foto yang dihapus perlu diganti.';
-
-  @override
-  String get suggestDerivedFromLabel => 'akar kata';
-
-  @override
-  String get suggestReferenceLabel => 'kata rujukan';
 
   @override
   String suggestAddRelation(String category) {
@@ -22322,34 +22387,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get lemmaPickerAddAnother => 'Tambah kata lain';
 
   @override
-  String suggestDerivedHint(String target) {
-    return 'Kata ini diturunkan dari $target di atas';
-  }
+  String get suggestDerivedHint =>
+      'Pilih kata akarnya. Contoh: \"teijolor\" diturunkan dari \"jolor\".';
 
   @override
   String get suggestVariantOfHint =>
-      'Kata ini variasi/bentuk lain dari kata di atas';
+      'Pilih kata asalnya. Contoh: \"tekpalat\" variasi dari \"taek palat\".';
 
   @override
   String get suggestNonstandardOfHint =>
-      'Kata ini bentuk tidak baku dari kata baku di atas';
-
-  @override
-  String get suggestDerivedExample =>
-      'Contoh: \"teijolor\" diturunkan dari \"jolor\".';
-
-  @override
-  String get suggestVariantExample =>
-      'Contoh: \"tekpalat\" variasi dari \"taek palat\".';
-
-  @override
-  String get suggestNonstandardExample =>
-      'Contoh: \"parrai\" bentuk tidak baku dari \"parai\".';
-
-  @override
-  String suggestRemoveRelation(String category) {
-    return 'Hapus $category yang ada';
-  }
+      'Pilih kata bakunya. Contoh: \"parrai\" bentuk tidak baku dari \"parai\".';
 
   @override
   String get suggestNewGroupName => 'Nama kelompok baru';
@@ -22365,14 +22412,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Kelompok menghimpun kata bermakna sama. Kata ini otomatis jadi anggota.';
 
   @override
-  String get suggestGroupExample =>
-      'Contoh: \"ngape\", \"jape\", \"jope\" = kelompok \"kenapa\".';
-
-  @override
-  String get suggestGroupSeparateNote =>
-      'Kata tetap jadi entri terpisah - kelompok hanya mengelompokkan.';
-
-  @override
   String get suggestLeaveGroup => 'Keluar dari kelompok';
 
   @override
@@ -22383,10 +22422,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Contoh: kate, katee (pisahkan dengan koma)';
 
   @override
-  String get suggestRemoveVariant => 'Hapus variasi yang ada';
-
-  @override
-  String get suggestLemmaLabel => 'Lemma';
+  String get suggestLemmaLabel => 'Ejaan kata';
 
   @override
   String get suggestNotesLabel => 'Catatan';
@@ -22396,18 +22432,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestTranslationField => 'Terjemahan Indonesia';
-
-  @override
-  String get suggestTranslationHint =>
-      'Satu kata/frasa setara dengan lemma. Contoh: \"makan\". Beda dari definisi.';
-
-  @override
-  String get suggestTranslationSemanticsHint =>
-      'Satu kata/frasa setara di Indonesia';
-
-  @override
-  String get suggestKbbiSemantics =>
-      'Tekan ikon buku untuk mencari definisi di KBBI';
 
   @override
   String get kbbiSourceNoticeShort => 'Dari KBBI';
@@ -22423,10 +22447,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get suggestDefinitionLabel => 'Definisi';
 
   @override
-  String get suggestDefinitionHint =>
-      'Uraian makna berbahasa Indonesia - bukan terjemahan satu kata.';
-
-  @override
   String get suggestDefinitionPlaceholder => 'Jelaskan makna kata ini';
 
   @override
@@ -22437,9 +22457,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestWordClassLabelShort => 'Kelas kata';
-
-  @override
-  String get suggestWordClassHint => 'Nomina, verba, adjektiva, dsb.';
 
   @override
   String get suggestWordClassPicker => 'Pilih kelas kata';
@@ -22791,48 +22808,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get reviewHomeUsahaTitle => 'Usulan usaha';
 
   @override
-  String get reviewHomeUsahaSubtitle => 'Antrean usaha menunggu tinjauan';
-
-  @override
-  String get reviewHomeUsahaWaiting => 'Ada usulan usaha yang menunggu';
-
-  @override
   String get reviewHomePlaceTitle => 'Usulan wisata';
-
-  @override
-  String get reviewHomePlaceSubtitle => 'Antrean wisata menunggu tinjauan';
-
-  @override
-  String get reviewHomePlaceWaiting => 'Ada usulan wisata yang menunggu';
 
   @override
   String get reviewHomeCulinaryTitle => 'Usulan kuliner';
 
   @override
-  String get reviewHomeCulinarySubtitle => 'Antrean kuliner menunggu tinjauan';
-
-  @override
-  String get reviewHomeCulinaryWaiting => 'Ada usulan kuliner yang menunggu';
-
-  @override
   String get reviewHomeEventTitle => 'Usulan acara';
 
   @override
-  String get reviewHomeEventSubtitle => 'Antrean acara menunggu tinjauan';
-
-  @override
-  String get reviewHomeEventWaiting => 'Ada usulan acara yang menunggu';
-
-  @override
   String get reviewHomeLayananTitle => 'Usulan layanan publik';
-
-  @override
-  String get reviewHomeLayananSubtitle =>
-      'Antrean layanan publik menunggu tinjauan';
-
-  @override
-  String get reviewHomeLayananWaiting =>
-      'Ada usulan layanan publik yang menunggu';
 
   @override
   String get reviewHomeExploreTitle => 'Eksplorasi';
@@ -22890,13 +22875,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get reviewSuggestionDetailTitle => 'Detail usulan edit';
 
   @override
-  String get reviewSuggestionRejectTitle => 'Tolak usulan';
-
-  @override
-  String get reviewSuggestionRejectBody =>
-      'Berikan alasan penolakan untuk kontributor.';
-
-  @override
   String get reviewSuggestionRejectedToast => 'Usulan ditolak';
 
   @override
@@ -22913,34 +22891,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get reviewSuggestionComparison => 'Perbandingan';
+  String get reviewSuggestionComparison => 'Yang diubah';
 
   @override
-  String get reviewSuggestionNoDiff => 'Tidak ada diff ringkas';
+  String get reviewSuggestionNoDiff =>
+      'Tidak ada perbedaan dengan data kata yang sekarang.';
 
   @override
   String get reviewSuggestionApproveNote =>
-      'Setujui akan mempromosikan semua gambar staging (ImageKit) ke GitHub. Sensor/tolak per gambar bila perlu.';
+      'Kalau disetujui, foto baru ikut tayang di halaman kata.';
 
   @override
   String reviewSuggestionStatus(String status) {
     return 'Status: $status';
-  }
-
-  @override
-  String get reviewSuggestionCurrentEmpty => 'Sekarang: (kosong)';
-
-  @override
-  String get reviewSuggestionProposedEmpty => 'Usulan: (kosong)';
-
-  @override
-  String reviewSuggestionCurrent(String value) {
-    return 'Sekarang: $value';
-  }
-
-  @override
-  String reviewSuggestionProposed(String value) {
-    return 'Usulan: $value';
   }
 
   @override
@@ -22956,26 +22919,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get reviewSuggestionExampleTranslation => 'Arti contoh';
-
-  @override
-  String reviewSuggestionAdded(String value) {
-    return '+ $value';
-  }
-
-  @override
-  String reviewSuggestionRemoved(String value) {
-    return '- $value';
-  }
-
-  @override
-  String reviewSuggestionDiffCount(String label, String count) {
-    return '$label: $count perubahan';
-  }
-
-  @override
-  String reviewSuggestionDiffValue(String label, String value) {
-    return '$label: $value';
-  }
 
   @override
   String get reviewChangeHintLemma => 'lemma';
@@ -24250,9 +24193,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get reviewExploreWantsClaim => 'Pengusul ingin klaim kepemilikan';
 
   @override
-  String get reviewExploreFieldsLabel => 'Field diubah';
-
-  @override
   String get reviewExplorePayloadSection => 'Isi usulan';
 
   @override
@@ -24260,6 +24200,217 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get reviewExploreProcessing => 'Memproses…';
+
+  @override
+  String get reviewExploreNotFound =>
+      'Usulan ini sudah ditinjau atau dibatalkan pengusulnya.';
+
+  @override
+  String reviewExploreWaitingCount(String count) {
+    return '$count menunggu ditinjau';
+  }
+
+  @override
+  String get reviewExploreNoneWaiting => 'Tidak ada yang menunggu';
+
+  @override
+  String get reviewExploreHubLoadFailed =>
+      'Gagal memuat. Ketuk untuk membuka dan mencoba lagi.';
+
+  @override
+  String get reviewExploreHubLoading => 'Memeriksa usulan…';
+
+  @override
+  String get reviewExplorePlaceKindEdit => 'Perbaikan data wisata';
+
+  @override
+  String reviewExploreSentBy(String date, String name) {
+    return 'Dikirim $date oleh $name';
+  }
+
+  @override
+  String reviewExploreSentAt(String date) {
+    return 'Dikirim $date';
+  }
+
+  @override
+  String get reviewExploreEffectNew =>
+      'Kalau disetujui, usulan ini langsung tayang di aplikasi.';
+
+  @override
+  String get reviewExploreEffectEdit =>
+      'Kalau disetujui, data yang tayang sekarang diganti dengan usulan ini.';
+
+  @override
+  String get reviewExploreEffectArchive =>
+      'Kalau disetujui, data ini tidak lagi tampil di aplikasi.';
+
+  @override
+  String get reviewExploreEffectRestore =>
+      'Kalau disetujui, data ini tampil lagi di aplikasi.';
+
+  @override
+  String get reviewExploreEffectItemAdd =>
+      'Kalau disetujui, item ini masuk ke katalog usaha.';
+
+  @override
+  String get reviewExploreEffectItemDelete =>
+      'Kalau disetujui, item ini dihapus dari katalog usaha.';
+
+  @override
+  String get reviewExploreChangesSection => 'Yang diubah';
+
+  @override
+  String get reviewExploreNoChanges =>
+      'Tidak ada perbedaan dengan data yang tayang sekarang.';
+
+  @override
+  String get reviewExploreCurrentUnavailable =>
+      'Data yang tayang sekarang tidak bisa dimuat, jadi yang tampil hanya isi usulannya.';
+
+  @override
+  String get reviewExploreOpenMap => 'Buka di Google Maps';
+
+  @override
+  String get reviewExploreUnknownRef => 'Tidak dikenali';
+
+  @override
+  String get reviewChangeCurrent => 'Sekarang';
+
+  @override
+  String get reviewChangeProposed => 'Usulan';
+
+  @override
+  String get reviewChangeEmpty => 'Belum diisi';
+
+  @override
+  String get reviewChangeCleared => 'Dikosongkan';
+
+  @override
+  String get reviewChangeAdded => 'Ditambah';
+
+  @override
+  String get reviewChangeRemoved => 'Dihapus';
+
+  @override
+  String get reviewFieldName => 'Nama';
+
+  @override
+  String get reviewFieldCuisine => 'Kuliner';
+
+  @override
+  String get reviewFieldUsaha => 'Usaha';
+
+  @override
+  String get reviewFieldCatalogItem => 'Item katalog';
+
+  @override
+  String get reviewFieldCategory => 'Kategori';
+
+  @override
+  String get reviewFieldType => 'Jenis';
+
+  @override
+  String get reviewFieldOperational => 'Status buka';
+
+  @override
+  String get reviewFieldAvailability => 'Ketersediaan';
+
+  @override
+  String get reviewFieldPrice => 'Harga';
+
+  @override
+  String get reviewFieldDescription => 'Deskripsi';
+
+  @override
+  String get reviewFieldStartsAt => 'Mulai';
+
+  @override
+  String get reviewFieldEndsAt => 'Selesai';
+
+  @override
+  String get reviewFieldHours => 'Jam buka';
+
+  @override
+  String get reviewFieldOrganizer => 'Penyelenggara';
+
+  @override
+  String get reviewFieldLocation => 'Lokasi';
+
+  @override
+  String get reviewFieldAddress => 'Alamat';
+
+  @override
+  String get reviewFieldOrigin => 'Daerah asal';
+
+  @override
+  String get reviewFieldRegion => 'Kecamatan';
+
+  @override
+  String get reviewFieldVillage => 'Desa';
+
+  @override
+  String get reviewFieldCoordinates => 'Titik peta';
+
+  @override
+  String get reviewFieldMapsUrl => 'Tautan peta';
+
+  @override
+  String get reviewFieldContact => 'Kontak';
+
+  @override
+  String get reviewFieldPhone => 'Telepon';
+
+  @override
+  String get reviewFieldWebsite => 'Situs web';
+
+  @override
+  String get reviewFieldSocial => 'Media sosial';
+
+  @override
+  String get reviewFieldIngredients => 'Bahan';
+
+  @override
+  String get reviewFieldServing => 'Cara penyajian';
+
+  @override
+  String get reviewFieldTags => 'Tag';
+
+  @override
+  String get reviewFieldNote => 'Catatan';
+
+  @override
+  String get reviewFieldRelated => 'Tautan terkait';
+
+  @override
+  String get reviewFieldSource => 'Sumber';
+
+  @override
+  String get reviewFieldSourceUrl => 'Tautan sumber';
+
+  @override
+  String get reviewAvailabilityAvailable => 'Tersedia';
+
+  @override
+  String get reviewAvailabilitySeasonal => 'Musiman';
+
+  @override
+  String get reviewAvailabilityUnavailable => 'Tidak tersedia';
+
+  @override
+  String get reviewAvailabilityUnknown => 'Belum diketahui';
+
+  @override
+  String get reviewSuggestionEffect =>
+      'Kalau disetujui, perubahan ini langsung tampil di halaman kata.';
+
+  @override
+  String get reviewSuggestionPrimaryImage => 'Foto utama kata diganti';
+
+  @override
+  String reviewSuggestionImagesRemoved(String count) {
+    return '$count foto dihapus';
+  }
 
   @override
   String get reviewCorrectKindLabel => 'Ubah jenis atau kelas kata';
@@ -27007,7 +27158,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get usahaFormSearchCategory => 'Cari kategori';
 
   @override
-  String get usahaFormKind => 'Jenis usaha';
+  String get usahaFormKind => 'Yang dijual';
 
   @override
   String get usahaFormPickDistrict => 'Pilih kecamatan';
@@ -27025,10 +27176,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get usahaFormDistrictRequired => 'Pilih kecamatan dulu ya.';
 
   @override
-  String get usahaFormNameTooShort => 'Nama usaha minimal 3 huruf ya.';
+  String get usahaFormNameTooShort =>
+      'Isi nama usaha dulu ya, minimal 3 huruf.';
 
   @override
-  String get usahaFormDistrictMissing => 'Pilih kecamatan lokasi usaha dulu.';
+  String get usahaFormDistrictMissing => 'Pilih kecamatan dulu ya.';
 
   @override
   String get usahaFormWaitUpload => 'Tunggu upload foto selesai';
@@ -27038,36 +27190,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Hapus foto yang gagal diunggah dulu';
 
   @override
-  String get usahaProposalSent => 'Usulan terkirim';
-
-  @override
-  String get usahaProposalSentBody =>
-      'Admin akan meninjau dulu. Statusnya bisa kamu pantau di Usulan saya.';
-
-  @override
-  String get usahaSeeProposals => 'Lihat usulan saya';
-
-  @override
-  String get usahaBackToList => 'Kembali ke daftar usaha';
-
-  @override
-  String get usahaProposalFailed => 'Usulan gagal';
-
-  @override
-  String get usahaSubmitProposal => 'Kirim usulan';
-
-  @override
-  String get usahaFormIntro =>
-      'Isi yang kamu tahu saja. Nama dan kecamatan wajib, sisanya boleh menyusul - admin bisa melengkapi.';
-
-  @override
   String get usahaFormName => 'Nama usaha';
 
   @override
-  String get usahaFormNameHint => 'Nama usaha atau jasa';
+  String get usahaFormNameHint => 'Misal Warung Makan Bu Siti';
 
   @override
-  String get usahaFormDescription => 'Deskripsi (opsional)';
+  String get usahaFormDescription => 'Deskripsi';
 
   @override
   String get usahaFormDescriptionHint =>
@@ -27077,37 +27206,25 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get usahaFormCategory => 'Kategori';
 
   @override
-  String get usahaFormNotSelected => 'Belum dipilih';
-
-  @override
-  String get usahaFormKindLabel => 'Jenis';
+  String get usahaFormKindLabel => 'Yang dijual';
 
   @override
   String get usahaFormDistrict => 'Kecamatan';
 
   @override
-  String get usahaFormRequired => 'Wajib dipilih';
-
-  @override
-  String get usahaFormVillage => 'Desa (opsional)';
-
-  @override
-  String get usahaFormAddress => 'Alamat atau petunjuk lokasi (opsional)';
+  String get usahaFormAddress => 'Alamat';
 
   @override
   String get usahaFormAddressHint => 'Jalan, nomor, atau patokan';
 
   @override
-  String get usahaFormMapPin => 'Tandai di peta (opsional)';
+  String get usahaFormMapPin => 'Titik di peta';
 
   @override
-  String get usahaFormMapPinHint => 'Bantu pengunjung menemukan lokasi';
+  String get usahaFormMapPinHint => 'Tandai supaya mudah ditemukan';
 
   @override
-  String get usahaFormContactSection => 'Kontak (opsional)';
-
-  @override
-  String get usahaFormPhone => 'No. HP';
+  String get usahaFormPhone => 'Nomor HP';
 
   @override
   String get usahaFormWebsite => 'Website';
@@ -27116,21 +27233,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get usahaFormSocial => 'Media sosial';
 
   @override
-  String get usahaFormWebsiteHint => 'kompas.com atau https://...';
+  String get usahaFormWebsiteHint => 'Misal warungbusiti.com';
 
   @override
-  String get usahaFormSocialHint => 'instagram.com/... atau https://...';
+  String get usahaFormSocialHint => 'Misal instagram.com/warungbusiti';
 
   @override
   String get usahaFormUrlInvalid =>
-      'Alamat website/sosial tidak valid. Coba domain seperti kompas.com';
+      'Tautannya belum benar. Contoh: instagram.com/namamu';
 
   @override
   String get usahaFormClaim => 'Ini usaha saya';
 
   @override
   String get usahaFormClaimBody =>
-      'Setelah usaha terbit, kamu bisa klaim pengelolaan lewat detail usaha dengan bukti gambar.';
+      'Kamu bisa mengelola datanya setelah usaha ini tayang.';
 
   @override
   String get usahaLoginFirstTitle => 'Masuk dulu ya';
@@ -27287,27 +27404,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get usahaClaimSubmit => 'Kirim klaim';
 
   @override
-  String get usahaActionSuggestEdit => 'Usulkan perubahan';
-
-  @override
-  String get usahaSuggestEditTitle => 'Usulkan perubahan';
-
-  @override
-  String get usahaSuggestEditIntro =>
-      'Ubah yang perlu saja. Data di bawah sudah terisi dari usaha yang tayang. Admin meninjau sebelum diterapkan.';
-
-  @override
-  String get usahaSuggestEditSubmit => 'Kirim usulan';
-
-  @override
-  String get usahaSuggestEditSubmitting => 'Mengirim...';
-
-  @override
-  String get usahaSuggestEditSent => 'Usulan perubahan terkirim';
-
-  @override
-  String get usahaSuggestEditSentBody =>
-      'Admin akan meninjau dulu. Statusnya bisa kamu pantau di Usulan saya.';
+  String get usahaActionSuggestEdit => 'Usulkan perbaikan';
 
   @override
   String get usahaSuggestEditFailed => 'Usulan gagal';
@@ -27569,7 +27666,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get placeHeroSemantics =>
-      'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai';
+      'Ilustrasi keluarga menjelajah Istana Alwatzikoebillah di tepi sungai';
 
   @override
   String get exploreCategoryKuliner => 'Kuliner';
@@ -27622,7 +27719,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get layananCategoryEmpty => 'Belum ada nomor';
 
   @override
-  String get layananPropose => 'Usulkan';
+  String get layananPropose => 'Usulkan layanan';
 
   @override
   String get layananProposeEdit => 'Usulkan perbaikan';
@@ -27648,10 +27745,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get layananPhoneNote => 'Keterangan nomor (opsional)';
 
   @override
-  String get layananPhoneNoteHint => 'Misal shift malam atau pos A';
+  String get layananPhoneNoteHint => 'Misal shift malam';
 
   @override
-  String get layananAddPhone => 'Tambah nomor lainnya';
+  String get layananAddPhone => 'Tambah nomor lain';
 
   @override
   String get layananRemovePhone => 'Hapus nomor';
@@ -27668,16 +27765,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get layananPickPhone => 'Pilih nomor';
 
   @override
-  String get layananLogo => 'Logo (opsional)';
+  String get layananLogo => 'Logo';
 
   @override
   String get layananPickCategory => 'Pilih kategori';
-
-  @override
-  String get layananWaitUpload => 'Tunggu upload logo selesai';
-
-  @override
-  String get layananRemoveFailedLogo => 'Hapus logo yang gagal diunggah dulu';
 
   @override
   String get layananUploadImageFailed => 'Gagal mengunggah logo';
@@ -27686,10 +27777,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get layananKecamatan => 'Kecamatan';
 
   @override
-  String get layananAddress => 'Alamat (opsional)';
+  String get layananAddress => 'Alamat';
 
   @override
-  String get layananNote => 'Catatan (opsional)';
+  String get layananNote => 'Catatan';
 
   @override
   String get layananWhatsapp => 'WhatsApp';
@@ -27698,7 +27789,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get layananMap => 'Buka peta';
 
   @override
-  String get layananName => 'Nama instansi';
+  String get layananName => 'Nama layanan';
 
   @override
   String get layananCategory => 'Kategori';
@@ -27706,16 +27797,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get layananCategoriesFailed =>
       'Kategori belum bisa dimuat. Coba buka lagi nanti.';
-
-  @override
-  String get layananFormInvalid =>
-      'Kategori, nama, minimal satu nomor, dan kecamatan wajib diisi';
-
-  @override
-  String get layananSending => 'Mengirim...';
-
-  @override
-  String get layananSubmit => 'Kirim usulan';
 
   @override
   String get layananMyProposals => 'Usulan saya';
@@ -27795,7 +27876,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaCredits => 'Kredit';
 
   @override
-  String get karyaAccess => 'Akses karya';
+  String get karyaAccess => 'Tautan karya';
 
   @override
   String get karyaAccessEmpty => 'Belum ada tautan akses';
@@ -27828,13 +27909,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaContribute => 'Usulkan karya';
 
   @override
-  String get karyaContributeMusic => 'Usul lagu';
+  String get karyaContributeMusic => 'Usulkan lagu';
 
   @override
-  String get karyaContributeFilm => 'Usul film';
+  String get karyaContributeFilm => 'Usulkan film';
 
   @override
-  String get karyaContributeBook => 'Usul buku';
+  String get karyaContributeBook => 'Usulkan buku';
 
   @override
   String get karyaContributePickTitle => 'Usulkan karya apa?';
@@ -27842,14 +27923,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get karyaContributePickSubtitle =>
       'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
-
-  @override
-  String get karyaFormQuickHint =>
-      'Unggah cover kalau ada, isi judul, pilih nama kreator, lalu tautan dengar, tonton, atau baca kalau kamu punya. Tim melengkapi sisanya sebelum tayang.';
-
-  @override
-  String get karyaFormEditHint =>
-      'Ubah data yang salah atau kurang. Tim meninjau usulanmu sebelum perubahan tayang di katalog.';
 
   @override
   String get karyaFormUploadCoverMusic => 'Tambah cover';
@@ -27871,18 +27944,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaCoverPageHint =>
-      'Pilih gambar dulu, lalu kirim usulan. Verifikator akan meninjau sebelum tayang.';
+      'Pilih gambar, lalu kirim. Tim kami cek dulu sebelum tayang.';
 
   @override
   String get karyaCoverSubmitNeedImage => 'Pilih cover atau poster dulu ya';
 
   @override
   String get karyaFormAccessSectionHint =>
-      'Link tempat orang dengar, tonton, atau beli karya ini (https).';
+      'Tempat orang bisa mendengar, menonton, atau membelinya.';
 
   @override
   String get karyaFormSambasSectionHint =>
-      'Opsional - hubungan karya dengan bahasa, tempat, atau budaya Sambas.';
+      'Apa hubungannya dengan bahasa, tempat, atau budaya Sambas?';
 
   @override
   String get karyaSambasSectionOptional => 'Kaitan dengan Sambas (opsional)';
@@ -27900,7 +27973,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormCreditNameMusic => 'Nama penyanyi';
 
   @override
-  String get karyaFormCreditNameFilm => 'Rumah produksi / channel';
+  String get karyaFormCreditNameFilm => 'Nama pembuat atau channel';
 
   @override
   String get karyaFormCreditNameBook => 'Nama penulis';
@@ -27914,7 +27987,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Channel, rumah produksi, pembuat, atau nama orang - pilih dari daftar atau buat baru';
 
   @override
-  String get karyaFormCreditNameRequired => 'Nama kreator minimal 2 karakter';
+  String get karyaFormCreditNameRequired => 'Pilih nama kreatornya dulu ya.';
 
   @override
   String get karyaFormKreatorSuggestPick => 'Pilih kreator ini';
@@ -27953,7 +28026,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormAlbum => 'Album';
 
   @override
-  String get karyaFormAlbumPick => 'Pilih album (opsional)';
+  String get karyaFormAlbumPick => 'Pilih album';
 
   @override
   String get karyaAlbumSheetTitle => 'Pilih album';
@@ -27999,9 +28072,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaContributeBusy => 'Mengirim...';
-
-  @override
-  String get karyaProposeSuccess => 'Usulan karya kamu sudah dikirim';
 
   @override
   String get karyaProposeEdit => 'Usulkan perbaikan';
@@ -28241,7 +28311,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormKindRequired => 'Pilih jenis karya dulu';
 
   @override
-  String get karyaFormTitleRequired => 'Judul karya minimal 2 karakter';
+  String get karyaFormTitleRequired => 'Isi judulnya dulu ya, minimal 2 huruf.';
 
   @override
   String get karyaFormYearInvalid => 'Isi tahun rilis yang valid (1800-2100)';
@@ -28252,11 +28322,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFormCreditRequired =>
-      'Minimal satu kredit (nama + peran) wajib diisi';
+      'Isi minimal satu nama dan perannya ya.';
 
   @override
   String get karyaFormCreditVocalRequired =>
-      'Untuk musik, minimal satu kredit dengan peran Penyanyi';
+      'Untuk lagu, pilih minimal satu penyanyi ya.';
 
   @override
   String get karyaFormCreditFilmRequired =>
@@ -28264,15 +28334,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaFormCreditHintMusic =>
-      'Pilih penyanyi utama. Kamu bisa tambah musisi lain.';
+      'Pilih penyanyinya. Musisi lain boleh ditambah.';
 
   @override
-  String get karyaFormCreditHintFilm =>
-      'Tambah sutradara, pemain, atau tim produksi yang relevan.';
+  String get karyaFormCreditHintFilm => 'Misal sutradara atau pemain.';
 
   @override
-  String get karyaFormCreditHintBook =>
-      'Tambah penulis, penerjemah, atau penerbit yang relevan.';
+  String get karyaFormCreditHintBook => 'Misal penulis atau penerbit.';
 
   @override
   String get karyaCreditRoleAuthor => 'Penulis';
@@ -28369,10 +28437,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormRemoveSambas => 'Hapus kaitan Sambas';
 
   @override
-  String get karyaFormRemoveCredit => 'Hapus kredit';
+  String get karyaFormRemoveCredit => 'Hapus nama';
 
   @override
-  String get karyaFormRemoveAccess => 'Hapus tautan akses';
+  String get karyaFormRemoveAccess => 'Hapus tautan';
 
   @override
   String get karyaFormAddSambas => 'Tambah kaitan Sambas';
@@ -28387,19 +28455,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormCreditNameHint => 'Nama orang atau grup';
 
   @override
-  String get karyaFormAddCredit => 'Tambah kredit';
+  String get karyaFormAddCredit => 'Tambah nama';
 
   @override
   String get karyaFormAccessKind => 'Jenis tautan';
 
   @override
-  String get karyaFormAccessLabel => 'Label tombol';
+  String get karyaFormAccessLabel => 'Tulisan di tombol';
 
   @override
   String get karyaFormAccessLabelHint => 'Misal Dengarkan di Spotify';
 
   @override
-  String get karyaFormAccessUrl => 'URL';
+  String get karyaFormAccessUrl => 'Tautan';
 
   @override
   String get karyaFormAccessUrlHint => 'Tautan sumber asli (https)';
@@ -28411,68 +28479,53 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaFormCoverFilm => 'Poster film';
 
   @override
-  String get karyaFormCoverHintMusic =>
-      'Opsional - kotak 1:1, tampil di daftar dan detail lagu';
+  String get karyaFormCoverHintMusic => 'Cover (opsional)';
 
   @override
-  String get karyaFormCoverHintFilm =>
-      'Opsional - poster 2:3, tampil di daftar dan detail film';
+  String get karyaFormCoverHintFilm => 'Poster (opsional)';
 
   @override
-  String get karyaFormCoverHintBook =>
-      'Opsional - cover 2:3, tampil di daftar dan detail buku';
+  String get karyaFormCoverHintBook => 'Sampul (opsional)';
 
   @override
-  String get karyaFormTrailerUrl => 'URL trailer';
+  String get karyaFormTrailerUrl => 'Tautan trailer';
 
   @override
-  String get karyaFormTrailerUrlHint =>
-      'Opsional - tautan https trailer (YouTube, dll)';
+  String get karyaFormTrailerUrlHint => 'Misal dari YouTube';
 
   @override
-  String get karyaFormListenUrl => 'Tautan dengar';
+  String get karyaFormListenUrl => 'Tautan untuk mendengar (opsional)';
 
   @override
-  String get karyaFormListenUrlHint =>
-      'Opsional - tautan https tempat mendengar (Spotify, YouTube, dll)';
+  String get karyaFormListenUrlHint => 'Misal dari Spotify atau YouTube';
 
   @override
-  String get karyaFormWatchUrl => 'Tautan tonton';
+  String get karyaFormWatchUrl => 'Tautan untuk menonton (opsional)';
 
   @override
-  String get karyaFormWatchUrlHint =>
-      'Opsional - tautan https tempat menonton, bukan trailer';
+  String get karyaFormWatchUrlHint => 'Misal dari YouTube';
 
   @override
-  String get karyaFormReadUrl => 'Tautan baca';
+  String get karyaFormReadUrl => 'Tautan untuk membaca (opsional)';
 
   @override
-  String get karyaFormReadUrlHint =>
-      'Opsional - tautan https tempat membaca (perpustakaan digital, dll)';
+  String get karyaFormReadUrlHint => 'Misal dari perpustakaan digital';
 
   @override
-  String get karyaFormBuyUrl => 'Tautan beli';
+  String get karyaFormBuyUrl => 'Tautan untuk membeli (opsional)';
 
   @override
-  String get karyaFormBuyUrlHint =>
-      'Opsional - tautan https toko atau marketplace';
+  String get karyaFormBuyUrlHint => 'Misal dari toko online';
 
   @override
-  String get karyaFormBookAccessKind => 'Jenis tautan';
+  String get karyaFormBookAccessKind => 'Tautan untuk';
 
   @override
   String get karyaFormAccessUrlInvalid =>
-      'Tautan tidak valid. Coba domain seperti youtube.com';
+      'Tautannya belum benar. Contoh: youtube.com/...';
 
   @override
-  String get karyaFormWaitUpload => 'Tunggu upload cover selesai';
-
-  @override
-  String get karyaFormRemoveFailedPhoto =>
-      'Hapus cover yang gagal diunggah dulu';
-
-  @override
-  String get karyaFormAddAccess => 'Tambah tautan akses';
+  String get karyaFormAddAccess => 'Tambah tautan karya';
 
   @override
   String get karyaCreditRoleVocal => 'Penyanyi';
@@ -29206,10 +29259,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get contentRelatedFormHint =>
-      'Opsional - tautkan lemma, artikel, atau konten lain (maks 12)';
+      'Hubungkan dengan kata, artikel, atau konten lain. Maksimal 12.';
 
   @override
-  String get contentRelatedAdd => 'Tambah tautan';
+  String get contentRelatedAdd => 'Pilih konten terkait';
 
   @override
   String get contentRelatedPickKindTitle => 'Jenis tautan';
@@ -29255,10 +29308,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get encyclopediaBookmarkRemoved => 'Artikel dihapus dari bookmark';
 
   @override
-  String get encyclopediaContributeTitle => 'Usulkan Artikel';
-
-  @override
-  String get encyclopediaContributeEditTitle => 'Usul Perbaikan Artikel';
+  String get encyclopediaContributeTitle => 'Usulkan artikel';
 
   @override
   String get encyclopediaProposeEdit => 'Usulkan perbaikan';
@@ -29272,17 +29322,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.';
 
   @override
-  String get encyclopediaFieldTitle => 'Judul Artikel';
+  String get encyclopediaFieldTitle => 'Judul artikel';
 
   @override
   String get encyclopediaFieldTitlePlaceholder =>
-      'Contoh: Sejarah Istana Alwatzikoebillah';
-
-  @override
-  String get encyclopediaFieldCategory => 'Kategori';
-
-  @override
-  String get encyclopediaFieldCategoryPlaceholder => 'Pilih kategori';
+      'Misal Sejarah Istana Alwatzikoebillah';
 
   @override
   String get encyclopediaFieldExcerpt => 'Ringkasan Singkat';
@@ -29292,17 +29336,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tulis 1-2 kalimat ringkasan artikel...';
 
   @override
-  String get encyclopediaFieldTags => 'Tag (pisahkan koma)';
+  String get encyclopediaFieldTags => 'Tag';
 
   @override
-  String get encyclopediaFieldTagsPlaceholder => 'sejarah, istana, budaya';
+  String get encyclopediaFieldTagsPlaceholder =>
+      'Pisahkan dengan koma, misal sejarah, istana';
 
   @override
-  String get encyclopediaFieldSourceUrl => 'Link sumber';
+  String get encyclopediaFieldSourceUrl => 'Tautan sumber';
 
   @override
-  String get encyclopediaFieldSourceUrlHint =>
-      'kompas.com atau https://... (opsional)';
+  String get encyclopediaFieldSourceUrlHint => 'Misal kompas.com/...';
 
   @override
   String get encyclopediaSourceUrlPaste => 'Tempel';
@@ -29311,17 +29355,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get encyclopediaSourceUrlClipboardEmpty => 'Clipboard kosong';
 
   @override
-  String get encyclopediaFieldSourceUrlHttpsRequired =>
-      'Link sumber tidak valid. Coba domain seperti kompas.com';
-
-  @override
   String get encyclopediaStatusNeedsRevision => 'Perlu revisi';
-
-  @override
-  String get encyclopediaContributeUpdateTitle => 'Ubah Usulan';
-
-  @override
-  String get encyclopediaUpdateButton => 'Simpan Perubahan';
 
   @override
   String get encyclopediaUpdateFailed => 'Gagal menyimpan perubahan usulan';
@@ -29331,7 +29365,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Data usulan belum termuat. Tarik untuk refresh lalu coba lagi.';
 
   @override
-  String get encyclopediaFieldBody => 'Isi Artikel (Markdown)';
+  String get encyclopediaFieldBody => 'Isi artikel';
 
   @override
   String get encyclopediaFieldBodyPlaceholder =>
@@ -29343,12 +29377,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get encyclopediaFieldChangeNotePlaceholder =>
       'Jelaskan apa yang kamu ubah...';
-
-  @override
-  String get encyclopediaFieldRequired => 'Semua kolom wajib diisi';
-
-  @override
-  String get encyclopediaSubmitButton => 'Kirim Usulan';
 
   @override
   String get encyclopediaSubmitSuccessTitle => 'Usulan Terkirim!';
@@ -29384,7 +29412,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get encyclopediaEditArticleMissing =>
-      'Data artikel belum termuat. Tutup lalu buka usulan perbaikan lagi.';
+      'Data artikel belum termuat. Tutup halaman ini, lalu buka lagi ya.';
 
   @override
   String get encyclopediaProposalKindNew => 'Usulan artikel baru';
@@ -29426,17 +29454,6 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get encyclopediaFieldCover => 'Gambar sampul';
-
-  @override
-  String get encyclopediaFieldCoverHint =>
-      'Opsional - tampil sebagai hero di detail artikel';
-
-  @override
-  String get encyclopediaCoverWaitUpload => 'Tunggu upload sampul selesai';
-
-  @override
-  String get encyclopediaCoverRemoveFailed =>
-      'Hapus sampul yang gagal diunggah dulu';
 
   @override
   String get markdownLinkChip => 'Tautan';
@@ -29482,18 +29499,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Masuk dulu untuk melihat riwayat usulan artikel kamu.';
 
   @override
-  String get encyclopediaCategoryEmpty => 'Pilih kategori artikel';
-
-  @override
   String get encyclopediaBodyTapToEdit => 'Tulis isi artikel';
 
   @override
   String get encyclopediaBodyTapHint =>
-      'Ketuk untuk menulis dengan format Markdown dan sisip gambar';
+      'Ketuk untuk menulis. Bisa ditambah gambar.';
 
   @override
-  String get encyclopediaBodyHasContentHint =>
-      'Ketuk untuk lanjut menulis atau ubah isi';
+  String get encyclopediaBodyHasContentHint => 'Ketuk untuk lanjut menulis';
 
   @override
   String get mdEditorTitle => 'Tulis isi';
@@ -31526,7 +31539,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get exploreMapHeroSemantics =>
-      'Ilustrasi keluarga menjelajah Istana Alwatzikhoebillah di tepi sungai';
+      'Ilustrasi keluarga menjelajah Istana Alwatzikoebillah di tepi sungai';
 
   @override
   String get exploreMapPosterTitle => 'Peta Sambas';
@@ -31903,7 +31916,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get culinaryClaimPlaceBody => 'Kamu pemilik atau pengelola sah?';
 
   @override
-  String get culinarySuggestEdit => 'Usul perbaikan data';
+  String get culinarySuggestEdit => 'Usulkan perbaikan';
 
   @override
   String get culinarySuggestEditPlaceBody =>
@@ -32070,7 +32083,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Tempat ini belum punya titik. Bantu tandai koordinatnya.';
 
   @override
-  String get placeActionSuggestEdit => 'Usulkan perubahan';
+  String get placeActionSuggestEdit => 'Usulkan perbaikan';
 
   @override
   String get placeActionAddPhoto => 'Tambah foto';
@@ -32198,6 +32211,9 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get cuisineDetailSource => 'Sumber';
 
   @override
+  String get cuisineDetailPlacesTitle => 'Tempat penyedia';
+
+  @override
   String get cuisineDetailHelpTitle => 'Bantu lengkapi';
 
   @override
@@ -32260,7 +32276,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Titik harus di dalam Kabupaten Sambas.';
 
   @override
-  String get placePinPickerRemove => 'Hapus koordinat';
+  String get placePinPickerRemove => 'Hapus titik';
 
   @override
   String get placePinPickerUsePoint => 'Pakai titik ini';
@@ -32344,22 +32360,24 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get culinaryFormTitleCuisine => 'Usul kuliner';
+  String get culinaryFormTitleCuisine => 'Usulkan kuliner';
 
   @override
-  String get culinaryFormTitlePlace => 'Usul usaha';
+  String get culinaryFormTitlePlace => 'Usulkan usaha';
 
   @override
   String get culinaryFormTitleLink => 'Tandai penjual';
 
   @override
-  String get culinaryFormPickBoth => 'Pilih kuliner dan tempatnya dulu ya.';
+  String get culinaryFormPickBoth => 'Pilih kuliner dan usahanya dulu ya.';
 
   @override
-  String get culinaryFormNameTooShort => 'Nama minimal 3 huruf ya.';
+  String get culinaryFormNameTooShort =>
+      'Isi namanya dulu ya, minimal 3 huruf.';
 
   @override
-  String get culinaryFormNameTooLong => 'Nama maksimal 120 huruf ya.';
+  String get culinaryFormNameTooLong =>
+      'Namanya terlalu panjang. Maksimal 120 huruf ya.';
 
   @override
   String get culinaryFormIngredientTooLong =>
@@ -32367,11 +32385,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get culinaryFormLinkIntro =>
-      'Bantu hubungkan kuliner dengan tempat yang menjualnya. Wajib masuk dulu.';
-
-  @override
-  String get culinaryFormIntro =>
-      'Isi yang kamu tahu saja. Nama wajib, sisanya boleh menyusul - admin bisa melengkapi.';
+      'Pilih kuliner dan usaha yang menjualnya. Tim kami cek dulu sebelum tayang.';
 
   @override
   String get culinaryFormFieldCuisine => 'Kuliner';
@@ -32380,7 +32394,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get culinaryFormSearchCuisine => 'Cari kuliner';
 
   @override
-  String get culinaryFormFieldPlace => 'Usaha/penjual';
+  String get culinaryFormFieldPlace => 'Dijual di';
 
   @override
   String get culinaryFormSearchPlace => 'Cari usaha';
@@ -32392,31 +32406,27 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get culinaryFormNamePlaceLabel => 'Nama usaha';
 
   @override
-  String get culinaryFormNamePlaceHint => 'Nama usaha atau penjual';
+  String get culinaryFormNamePlaceHint => 'Misal Warung Makan Bu Siti';
 
   @override
-  String get culinaryFormIngredientsOptional => 'Bahan (opsional)';
+  String get culinaryFormIngredientsOptional => 'Bahan';
 
   @override
   String get culinaryFormAddressOptional => 'Alamat (opsional)';
 
   @override
-  String get culinaryFormAddressHint => 'Jalan, nomor, patokan';
+  String get culinaryFormAddressHint => 'Jalan, nomor, atau patokan';
 
   @override
-  String get culinaryFormLocationHintOptional => 'Patokan lokasi (opsional)';
+  String get culinaryFormLocationHintOptional => 'Patokan lokasi';
 
   @override
-  String get culinaryFormLocationHintHint => 'Depan pasar, sebelah masjid';
+  String get culinaryFormLocationHintHint => 'Misal depan pasar';
 
   @override
   String culinaryFormPhotoAttribution(String license) {
-    return 'Foto akan diatribusikan ke namamu dengan lisensi $license.';
+    return 'Namamu dicantumkan di foto ini. Orang lain boleh memakainya dengan lisensi $license.';
   }
-
-  @override
-  String get culinaryFormSentBody =>
-      'Admin akan meninjau dulu. Terima kasih sudah bantu lengkapi data kuliner Sambas.';
 
   @override
   String get placeFormTitleCreate => 'Usulkan wisata';
@@ -32425,57 +32435,176 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get placeFormPickType => 'Pilih kategori wisata';
 
   @override
-  String get placeFormNameRequired => 'Nama wajib diisi.';
+  String get placeFormNameRequired => 'Isi nama wisata dulu ya.';
 
   @override
   String get placeFormEditPlaceMissing =>
-      'Data tempat belum termuat. Tutup lalu buka usulan perubahan lagi.';
+      'Data wisata belum termuat. Tutup halaman ini, lalu buka lagi ya.';
 
   @override
-  String get placeFormNameInvalid => 'Nama perlu mengandung huruf atau angka.';
+  String get placeFormNameInvalid => 'Nama harus berisi huruf atau angka.';
 
   @override
-  String get placeFormPointOutside => 'Titik harus di dalam Kabupaten Sambas.';
+  String get placeFormPointOutside =>
+      'Titiknya di luar Kabupaten Sambas. Pilih titik lain ya.';
 
   @override
   String get placeFormPhotoToast => 'Foto langsung tampil';
 
   @override
   String get placeFormPhotoBody =>
-      'Nama kamu tercantum sebagai kredit. Foto ke tempat yang sudah terbit langsung tampil.';
+      'Foto langsung tampil, dan namamu dicantumkan di fotonya.';
 
   @override
-  String get placeFormProposalThanks =>
-      'Terima kasih sudah ikut berkontribusi!';
-
-  @override
-  String get placeFormProposalBody =>
-      'Nama kamu akan dicantumkan sebagai kontributor setelah usulan ditinjau dan disetujui.';
-
-  @override
-  String placeFormStepOf(int step, int total, String label) {
-    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String stepString = stepNumberFormat.format(step);
-    final intl.NumberFormat totalNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String totalString = totalNumberFormat.format(total);
-
-    return 'Langkah $stepString dari $totalString: $label';
+  String contributeFormIntro(String fields) {
+    return 'Cukup isi $fields. Yang lain boleh dikosongkan. Tim kami cek dulu sebelum tayang.';
   }
 
   @override
-  String get placeFormNext => 'Lanjut';
+  String get contributeFormNeedName => 'nama';
+
+  @override
+  String get contributeFormNeedNameDistrict => 'nama dan kecamatan';
+
+  @override
+  String get contributeFormNeedEvent => 'nama, kategori, dan tanggal mulai';
+
+  @override
+  String get contributeFormNeedLayanan =>
+      'nama, kategori, kecamatan, dan nomor telepon';
+
+  @override
+  String get contributeFormNeedCommunity => 'nama dan deskripsi singkat';
+
+  @override
+  String get contributeFormNeedSong => 'judul dan nama penyanyi';
+
+  @override
+  String get contributeFormNeedFilm => 'judul dan nama pembuatnya';
+
+  @override
+  String get contributeFormNeedBook => 'judul dan nama penulis';
+
+  @override
+  String get contributeFormNeedArticle => 'judul, kategori, dan isinya';
+
+  @override
+  String get contributeFormEditTitle => 'Usulkan perbaikan';
+
+  @override
+  String get contributeFormEditIntro =>
+      'Ubah yang perlu saja. Tim kami cek dulu sebelum perubahannya tayang.';
+
+  @override
+  String get contributeFormSubmit => 'Kirim usulan';
+
+  @override
+  String get contributeFormSending => 'Mengirim...';
+
+  @override
+  String get contributeFormIncomplete => 'Lengkapi dulu ya';
+
+  @override
+  String get contributeFormNoChanges =>
+      'Belum ada yang diubah. Ubah minimal satu isian dulu ya.';
+
+  @override
+  String get contributeFormSent => 'Usulan terkirim. Tim kami cek dulu ya.';
+
+  @override
+  String get contributeFormFailed => 'Usulan belum terkirim';
+
+  @override
+  String get contributeFormFailedBody => 'Tunggu sebentar, lalu kirim lagi ya.';
+
+  @override
+  String get contributeFormPhotoUploading =>
+      'Foto masih diunggah. Tunggu sebentar ya.';
+
+  @override
+  String get contributeFormPhotoFailed =>
+      'Ada foto yang gagal diunggah. Hapus dulu, lalu kirim lagi.';
+
+  @override
+  String get contributeFormTitleRequired => 'Isi judulnya dulu ya.';
+
+  @override
+  String get contributeFormCategoryRequired => 'Pilih kategori dulu ya.';
+
+  @override
+  String get contributeFormBodyRequired => 'Tulis isinya dulu ya.';
+
+  @override
+  String get contributeFormCategoryFailed =>
+      'Kategori gagal dimuat. Ketuk untuk coba lagi.';
+
+  @override
+  String get contributeFormDistrictOptional => 'Kecamatan (opsional)';
+
+  @override
+  String get contributeFormCuisineExample => 'Misal Bubur Pedas';
+
+  @override
+  String get contributeFormEventExample => 'Misal Festival Budaya Sambas';
+
+  @override
+  String get contributeFormRelated => 'Konten terkait';
+
+  @override
+  String get layananNameHint => 'Misal RSUD Sambas';
+
+  @override
+  String get layananNameRequired =>
+      'Isi nama layanan dulu ya, minimal 3 huruf.';
+
+  @override
+  String get layananPhoneRequired =>
+      'Isi nomor telepon dulu ya, minimal 8 angka.';
+
+  @override
+  String get culinaryFormPickCuisine => 'Pilih kuliner';
+
+  @override
+  String get culinaryFormPickPlace => 'Pilih usaha';
+
+  @override
+  String get karyaFormTitlePlaceholder => 'Tulis judulnya';
+
+  @override
+  String get formPhotoOptional => 'Foto (opsional)';
+
+  @override
+  String get placeFormPinContents => 'Titik di peta';
+
+  @override
+  String get culinaryFormIngredientsContents => 'Bahan';
+
+  @override
+  String get culinaryFormLocationHintContents => 'Patokan lokasi';
+
+  @override
+  String get usahaFormAddressContents => 'Alamat';
+
+  @override
+  String get layananLogoContents => 'Logo';
+
+  @override
+  String get layananNoteContents => 'Catatan';
+
+  @override
+  String get eventFormEndContents => 'Waktu selesai';
+
+  @override
+  String get formTagsContents => 'Tag';
 
   @override
   String get placeFormSending => 'Mengirim...';
 
   @override
-  String get placeFormName => 'Nama';
+  String get placeFormName => 'Nama wisata';
 
   @override
-  String get placeFormNameHint => 'Nama tempat';
+  String get placeFormNameHint => 'Misal Pantai Temajuk';
 
   @override
   String get placeFormCategory => 'Kategori';
@@ -32487,17 +32616,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get placeFormDescription => 'Deskripsi';
 
   @override
-  String get placeFormDescriptionHint => 'Opsional - ceritakan tempat ini';
+  String get placeFormDescriptionHint => 'Ceritakan singkat tempat ini';
 
   @override
-  String get placeFormMapHint =>
-      'Ketuk peta untuk memilih koordinat. Opsional.';
+  String get placeFormContactHint => 'Nomor HP, email, atau catatan';
 
   @override
-  String get placeFormContactHint => 'Nomor, email, atau catatan';
-
-  @override
-  String get placeFormHoursHint => 'Opsional';
+  String get placeFormHoursHint => 'Kosongkan kalau tidak tahu';
 
   @override
   String get placeFormHoursOpen => 'Buka';
@@ -32518,19 +32643,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get placeFormLoginGate =>
-      'Masuk dulu untuk mengusulkan tempat. Nama kamu tercantum sebagai kredit.';
-
-  @override
-  String get placeFormStepInfo => 'Informasi umum';
-
-  @override
-  String get placeFormStepLocation => 'Lokasi';
-
-  @override
-  String get placeFormStepContact => 'Kontak';
-
-  @override
-  String get placeFormStepPhoto => 'Foto';
+      'Masuk dulu untuk mengusulkan wisata. Namamu akan dicantumkan.';
 
   @override
   String get placeFormSubmitPhoto => 'Kirim foto';
@@ -32654,7 +32767,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get nominatimSearchFailed => 'Pencarian gagal. Coba lagi sebentar.';
 
   @override
-  String get placeFormPhotoRequired => 'Pilih minimal satu foto.';
+  String get placeFormPhotoRequired => 'Pilih minimal satu foto dulu ya.';
 
   @override
   String get contributeTitle => 'Tambah kata';
@@ -33568,7 +33681,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Kirim foto atau teks yang sulit diterjemahkan supaya warga bisa membantu.';
 
   @override
-  String get discussionFeedNewThread => 'Mulai thread baru…';
+  String get discussionFeedNewThread => 'Mulai diskusi baru…';
 
   @override
   String discussionFeedPhotos(int count) {
@@ -33634,7 +33747,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get discussionStatusTakenDown => 'Diturunkan';
 
   @override
-  String get discussionMyTitle => 'Bantuan Saya';
+  String get discussionMyTitle => 'Diskusi saya';
 
   @override
   String get discussionMyLoginFirst =>
@@ -33692,53 +33805,33 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get eventPickTime => 'Pilih jam';
 
   @override
-  String get eventFormIncomplete => 'Lengkapi dulu ya';
-
-  @override
-  String get eventFormNameRequired => 'Nama acara wajib diisi.';
+  String get eventFormNameRequired => 'Isi nama acara dulu ya.';
 
   @override
   String get eventFormDescRequired => 'Ceritakan singkat acaranya.';
 
   @override
-  String get eventFormCategoryRequired => 'Pilih kategori acara dulu.';
+  String get eventFormCategoryRequired => 'Pilih kategori dulu ya.';
 
   @override
-  String get eventFormStartRequired => 'Tentukan tanggal mulai.';
+  String get eventFormStartRequired => 'Pilih tanggal mulai dulu ya.';
 
   @override
   String get eventFormEndRequired => 'Tentukan waktu selesai.';
 
   @override
   String get eventFormEndBeforeStart =>
-      'Waktu selesai tidak boleh sebelum waktu mulai.';
+      'Waktu selesai harus setelah waktu mulai.';
 
   @override
   String get eventFormLocationRequired => 'Tuliskan lokasi acaranya.';
 
   @override
   String get eventFormLinkHttpsRequired =>
-      'Link sumber tidak valid. Coba domain seperti kompas.com';
-
-  @override
-  String get eventFormWaitUpload => 'Tunggu upload poster selesai.';
-
-  @override
-  String get eventFormRemoveFailedPoster =>
-      'Hapus poster yang gagal diunggah dulu.';
+      'Tautannya belum benar. Contoh: instagram.com/namamu';
 
   @override
   String get eventContributeTitle => 'Usulkan acara';
-
-  @override
-  String get eventSubmitting => 'Mengirim...';
-
-  @override
-  String get eventSubmitCta => 'Kirim usulan';
-
-  @override
-  String get eventFormIntro =>
-      'Isi nama, kategori, dan tanggal mulai. Yang lain boleh dikosongkan. Usulan ditinjau dulu sebelum tayang.';
 
   @override
   String get eventFormNameLabel => 'Nama acara';
@@ -33747,10 +33840,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get eventFormDescLabel => 'Deskripsi';
 
   @override
-  String get eventFormDescHint => 'Opsional - ceritakan singkat acaranya';
-
-  @override
-  String get eventFormScheduleLabel => 'Jadwal';
+  String get eventFormDescHint => 'Ceritakan singkat acaranya';
 
   @override
   String get eventFormStartDateLabel => 'Tanggal mulai';
@@ -33759,10 +33849,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get eventFormStartTimeLabel => 'Jam mulai (opsional)';
 
   @override
-  String get eventFormEndDateLabel => 'Tanggal selesai (opsional)';
+  String get eventFormEndDateLabel => 'Tanggal selesai';
 
   @override
-  String get eventFormEndTimeLabel => 'Jam selesai (opsional)';
+  String get eventFormEndTimeLabel => 'Jam selesai';
 
   @override
   String eventScheduleRange(String start, String end) {
@@ -33776,17 +33866,13 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get eventFormEndTimePlaceholderThroughEndDate =>
-      'Opsional - sampai tanggal selesai';
+      'Sampai tanggal selesai';
 
   @override
-  String get eventFormLocationLabel => 'Lokasi';
+  String get eventFormLocationLabel => 'Lokasi (opsional)';
 
   @override
-  String get eventFormLocationHint => 'Opsional - nama tempat atau alamat';
-
-  @override
-  String get eventFormMapHint =>
-      'Ketuk peta untuk memilih koordinat. Opsional.';
+  String get eventFormLocationHint => 'Nama tempat atau alamat';
 
   @override
   String eventFormCoords(String lat, String lng) {
@@ -33794,50 +33880,26 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get eventFormClearCoords => 'Hapus koordinat';
+  String get eventFormClearCoords => 'Hapus titik';
 
   @override
-  String get eventFormPosterLabel => 'Poster acara';
-
-  @override
-  String get eventFormPosterHint =>
-      'Bisa lebih dari satu foto. Gambar pertama jadi sampul.';
+  String get eventFormPosterLabel => 'Poster (opsional)';
 
   @override
   String get eventFormOrganizerLabel => 'Penyelenggara';
 
   @override
-  String get eventFormSourceLabel => 'Sumber resmi';
-
-  @override
-  String get eventFormSourceHint =>
-      'Kalau acaranya ada di Facebook, Instagram, atau website, tempel link-nya di sini.';
-
-  @override
-  String get eventFormSourceLinkLabel => 'Link sumber';
+  String get eventFormSourceLinkLabel => 'Tautan info acara';
 
   @override
   String get eventFormSourceLinkHint =>
-      'kompas.com atau https://... (opsional)';
+      'Dari Instagram, Facebook, atau website';
 
   @override
-  String get eventFormCreditLabel => 'Kredit penerbit';
+  String get eventFormCreditLabel => 'Nama akun atau media';
 
   @override
-  String get eventFormCreditHint => 'Opsional, mis. nama panitia';
-
-  @override
-  String get eventProposalTitle => 'Usulan acara';
-
-  @override
-  String get eventProposalSent => 'Usulan kamu sudah terkirim';
-
-  @override
-  String get eventProposalSentBody =>
-      'Tim kami akan meninjaunya dulu. Kalau lolos, acaranya tayang di daftar acara.';
-
-  @override
-  String get eventProposalBack => 'Kembali';
+  String get eventFormCreditHint => 'Yang mengumumkan acara ini';
 
   @override
   String get eventCategoryLabel => 'Kategori';
@@ -33849,16 +33911,16 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get eventCategoryPickerHint => 'Pilih kategori';
 
   @override
-  String get eventSourcePlatformLabel => 'Platform sumber';
+  String get eventSourcePlatformLabel => 'Asal info';
 
   @override
-  String get eventSourcePlatformPicker => 'Pilih platform (opsional)';
+  String get eventSourcePlatformPicker => 'Pilih asal info';
 
   @override
   String get eventSourcePlatformNone => 'Tidak ada';
 
   @override
-  String get eventSourcePlatformNoneDesc => 'Acara tanpa tautan asal';
+  String get eventSourcePlatformNoneDesc => 'Acara tanpa tautan';
 
   @override
   String get eventProposalsTitle => 'Usulan acara';
@@ -34058,7 +34120,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get eventSaveFailed => 'Gagal menyimpan. Coba lagi.';
 
   @override
-  String get eventFormOrganizerHint => 'Opsional';
+  String get eventFormOrganizerHint => 'Misal nama panitia';
 
   @override
   String get analyticsTitle => 'Analitik';
@@ -35852,7 +35914,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get jinyeCreateQuotaTitle => 'Jeda buat Jinye baru';
+  String get jinyeCreateQuotaTitle => 'Tunggu sebentar';
 
   @override
   String jinyeCreateQuotaCountdown(String minutes, String seconds) {
@@ -35861,7 +35923,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeCreateQuotaHint =>
-      'Supaya feed tidak banjir, kamu hanya bisa kirim 1 Jinye baru tiap 5 menit. Quote dengan teks sendiri juga ikut aturan ini. Repost polos tidak dihitung. Timer turun sendiri sampai form bisa dipakai lagi.';
+      'Kamu baru kirim Jinye. Bisa kirim lagi setelah timer habis. Ketuk Kembali kalau mau keluar dulu.';
 
   @override
   String get jinyeCreateQuotaReady => 'Sudah bisa buat Jinye lagi';
@@ -37383,24 +37445,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get communityOrgContact => 'Hubungi';
 
   @override
-  String get communityContributeTitle => 'Usul Komunitas';
+  String get communityContributeTitle => 'Usulkan komunitas';
 
   @override
-  String get communityContributeName => 'Nama Komunitas';
+  String get communityContributeName => 'Nama komunitas';
 
   @override
-  String get communityContributeNameHint => 'cth: Komunitas Melayu Sambas';
+  String get communityContributeNameHint => 'Misal Komunitas Melayu Sambas';
 
   @override
   String get communityContributeNameRequired =>
-      'Nama komunitas minimal 2 huruf ya';
+      'Isi nama komunitas dulu ya, minimal 2 huruf.';
 
   @override
   String get communityContributeLogoHint => 'Logo (opsional, menyusul)';
-
-  @override
-  String get communityContributeNote =>
-      'Usulanmu akan ditinjau tim sebelum tampil di daftar komunitas.';
 
   @override
   String get communityContributeSubmit => 'Kirim Usulan';
@@ -37420,10 +37478,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Usulan yang kamu kirim akan tampil di sini setelah ditinjau.';
 
   @override
-  String get communityProposalsEmptyCta => 'Usul Komunitas';
-
-  @override
-  String get communityContributeSuccess => 'Usulan terkirim, terima kasih!';
+  String get communityProposalsEmptyCta => 'Usulkan komunitas';
 
   @override
   String get communityBadgeOfficialPartner => 'Mitra Resmi';
@@ -37456,10 +37511,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Ceritakan singkat tentang komunitas ini';
 
   @override
-  String get communityContributeDescRequired => 'Deskripsi minimal 10 huruf ya';
+  String get communityContributeDescRequired =>
+      'Tulis deskripsi dulu ya, minimal 10 huruf.';
 
   @override
-  String get communityContributePickLogo => 'Ganti Logo';
+  String get communityContributePickLogo => 'Pilih logo';
 
   @override
   String get communityLoadFailed => 'Komunitas belum bisa dimuat. Coba lagi ya';
@@ -37473,14 +37529,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Logo belum bisa diunggah. Coba pilih gambar lain ya';
 
   @override
-  String get communityContributeFailed => 'Usulan belum terkirim';
-
-  @override
-  String get communityContributeSubmitting => 'Mengirim usulan';
-
-  @override
   String get communityContributeLoginGate =>
-      'Masuk dulu untuk mengusulkan komunitas';
+      'Masuk dulu untuk mengusulkan komunitas.';
 
   @override
   String get communityProposalsLoadFailed =>
@@ -38098,22 +38148,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Gagal mengubah visibilitas. Coba lagi ya.';
 
   @override
-  String get layananFormDescription => 'Deskripsi lengkap (opsional)';
+  String get layananFormDescription => 'Deskripsi';
 
   @override
-  String get layananFormDescriptionHint =>
-      'Tulis informasi lengkap layanan, jam operasional, atau syarat layanan';
+  String get layananFormDescriptionHint => 'Misal jam buka atau syarat layanan';
 
   @override
-  String get karyaFormDescription => 'Deskripsi (opsional)';
+  String get karyaFormDescription => 'Deskripsi';
 
   @override
-  String get karyaFormDescriptionHint =>
-      'Ceritakan latar belakang, sinopsis, atau catatan karya ini';
+  String get karyaFormDescriptionHint => 'Ceritakan singkat karya ini';
 
   @override
-  String get culinaryFormIngredientsMdHint =>
-      'Tulis daftar bahan dalam format Markdown (mis. - Ketan)';
+  String get culinaryFormIngredientsMdHint => 'Misal ketan, santan, gula merah';
 
   @override
   String get contentReportTitle => 'Laporkan konten';
@@ -38311,63 +38358,36 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Belum ada komentar. Jadilah yang pertama berkomentar!';
 
   @override
-  String get tuturAdatContributeTitle => 'Usulkan Tutur Adat';
-
-  @override
-  String get tuturAdatContributeEditTitle => 'Usul Perbaikan Tutur Adat';
-
-  @override
-  String get tuturAdatContributeUpdateTitle => 'Ubah Usulan';
+  String get tuturAdatContributeTitle => 'Usulkan tutur adat';
 
   @override
   String get tuturAdatFieldTitle => 'Judul';
 
   @override
-  String get tuturAdatFieldTitlePlaceholder => 'Contoh: Serapah membuka majlis';
+  String get tuturAdatFieldTitlePlaceholder => 'Misal Serapah membuka majlis';
 
   @override
-  String get tuturAdatFieldCategory => 'Kategori';
+  String get tuturAdatFieldTags => 'Tag';
 
   @override
-  String get tuturAdatFieldCategoryPlaceholder => 'Pilih kategori';
-
-  @override
-  String get tuturAdatFieldTags => 'Tag (pisahkan koma)';
-
-  @override
-  String get tuturAdatFieldTagsPlaceholder => 'adat, majlis, serapah';
+  String get tuturAdatFieldTagsPlaceholder =>
+      'Pisahkan dengan koma, misal adat, majlis';
 
   @override
   String get tuturAdatFieldBody => 'Isi';
 
   @override
-  String get tuturAdatBodyTapHint => 'Ketuk untuk menulis isi...';
+  String get tuturAdatBodyTapHint => 'Ketuk untuk menulis';
 
   @override
-  String get tuturAdatBodyHasContentHint =>
-      'Isi sudah tersimpan di draft lokal';
-
-  @override
-  String get tuturAdatFieldRequired => 'Judul, kategori, dan isi wajib diisi';
-
-  @override
-  String get tuturAdatCategoryEmpty => 'Pilih kategori dulu';
+  String get tuturAdatBodyHasContentHint => 'Ketuk untuk lanjut menulis';
 
   @override
   String get tuturAdatSubmitButton => 'Kirim Usulan';
 
   @override
-  String get tuturAdatUpdateButton => 'Simpan Perubahan';
-
-  @override
-  String get tuturAdatSubmitFailed => 'Gagal mengirim usulan Tutur Adat';
-
-  @override
-  String get tuturAdatUpdateFailed => 'Gagal menyimpan perubahan usulan';
-
-  @override
   String get tuturAdatEditEntryMissing =>
-      'Data entri belum termuat. Tarik untuk refresh lalu coba lagi.';
+      'Data tutur adat belum termuat. Tutup halaman ini, lalu buka lagi ya.';
 
   @override
   String get tuturAdatMyContributionsTitle => 'Usulan Tutur Adat Saya';
@@ -38514,7 +38534,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String jinyeMuteConfirmBody(String name) {
-    return 'Jinye dari $name tidak muncul di list, circle, dan activity Jinye kamu. Chat tetap ada. Mereka tidak diberi tahu.';
+    return 'Jinye $name tidak muncul di list dan aktivitasmu.';
   }
 
   @override
@@ -39027,4 +39047,58 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get notificationTypeUserFollowed => 'Pengikut baru';
+
+  @override
+  String get dictWordClassNoun => 'Kata benda';
+
+  @override
+  String get dictWordClassVerb => 'Kata kerja';
+
+  @override
+  String get dictWordClassAdjective => 'Kata sifat';
+
+  @override
+  String get dictWordClassAdverb => 'Kata keterangan';
+
+  @override
+  String get dictWordClassNumeral => 'Kata bilangan';
+
+  @override
+  String get dictWordClassPronoun => 'Kata ganti';
+
+  @override
+  String get dictWordClassPreposition => 'Kata depan';
+
+  @override
+  String get dictWordClassConjunction => 'Kata hubung';
+
+  @override
+  String get dictWordClassInterjection => 'Kata seru';
+
+  @override
+  String get dictWordClassArticle => 'Kata sandang';
+
+  @override
+  String get dictWordClassParticle => 'Partikel';
+
+  @override
+  String get dictMeaningEmpty => 'Belum ada arti';
+
+  @override
+  String get dictMeaningEmptyCta => 'Belum ada arti. Bantu lengkapi';
+
+  @override
+  String get dictMeaningVerifiedBody =>
+      'Makna ini sudah diperiksa dan dinyatakan sesuai.';
+
+  @override
+  String get dictNotesSection => 'Catatan';
+
+  @override
+  String dictSourceLine(String source) {
+    return 'Sumber: $source';
+  }
+
+  @override
+  String get dictHelpCompleteSection => 'Bantu lengkapi kata ini';
 }

@@ -2,6 +2,8 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'interaction_motion.dart';
+
 /// Baris hasil pencarian compact (pola sheet KBBI): teks utama + meta muted
 /// + chevron. Dipakai Jinye/lemma picker/KBBI supaya densitas seragam.
 class CompactSearchHitTile extends StatelessWidget {
@@ -29,7 +31,7 @@ class CompactSearchHitTile extends StatelessWidget {
 
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: PressableRow(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),

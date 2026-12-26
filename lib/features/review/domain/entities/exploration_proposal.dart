@@ -44,6 +44,10 @@ class ExplorationProposal {
     this.fields = const [],
     this.revisionNote,
     this.wantsClaim = false,
+    this.targetSlug,
+    this.itemId,
+    this.linkedUsahaName,
+    this.contributorName,
   });
 
   final String id;
@@ -57,6 +61,33 @@ class ExplorationProposal {
   final List<String> fields;
   final String? revisionNote;
   final bool wantsClaim;
+
+  /// Slug data yang sedang tayang dan mau diubah. Null untuk usulan baru.
+  final String? targetSlug;
+
+  /// Item katalog usaha yang mau diubah atau dihapus.
+  final String? itemId;
+
+  /// Nama usaha pada usulan hubungan kuliner-usaha.
+  final String? linkedUsahaName;
+
+  /// Hanya dikirim API untuk layanan publik.
+  final String? contributorName;
+
+  /// Mengubah data yang sudah ada (bukan menambah data baru).
+  bool get isEdit => switch (kind) {
+    'profile' ||
+    'edit' ||
+    'item_edit' ||
+    'operational' ||
+    'cuisine_edit' ||
+    'usaha_edit' ||
+    'place_edit' ||
+    'link_edit' ||
+    'usaha_operational' ||
+    'place_operational' => true,
+    _ => false,
+  };
 
   bool get isPending => status == 'pending';
 }

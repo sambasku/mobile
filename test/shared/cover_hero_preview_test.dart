@@ -66,4 +66,60 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byType(ImagePreview), findsOneWidget);
   });
+
+  testWidgets('kaca CoverHero memblur salinan cover, bukan isi layar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: FTheme(
+          data: foruiPalettes['zinc']!.light.touch,
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationDelegates,
+            supportedLocales: appTestSupportedLocales,
+            locale: appTestLocale,
+            home: const FScaffold(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: CoverHero(
+                  asset: 'assets/images/place/hero.webp',
+                  title: 'Wisata',
+                  subtitle: 'Daftar tempat',
+                  semanticLabel: 'Sampul wisata',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // BackdropFilter ikut memblur halaman/peta di bawahnya saat swipe back.
+    expect(find.byType(BackdropFilter), findsNothing);
+    final blurred = find.descendant(
+      of: find.byType(ImageFiltered),
+      matching: find.byType(Image),
+    );
+    final cover = find.byWidgetPredicate(
+      (w) => w is Image && w.semanticLabel == 'Sampul wisata',
+    );
+    // Salinan harus jatuh tepat di atas gambar asli.
+    expect(tester.getRect(blurred), tester.getRect(cover));
+  });
+
+  testWidgets('kaca tanpa salinan cover (peta) tidak memblur', (tester) async {
+    await tester.pumpWidget(
+      FTheme(
+        data: foruiPalettes['zinc']!.light.touch,
+        child: const MaterialApp(home: CoverGlassBand(child: Text('Peta'))),
+      ),
+    );
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(ImageFiltered), findsNothing);
+    expect(find.text('Peta'), findsOneWidget);
+  });
 }

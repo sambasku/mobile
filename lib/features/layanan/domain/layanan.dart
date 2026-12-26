@@ -29,6 +29,7 @@ class LayananEntry {
     this.mapsUrl,
     this.regionName,
     this.regionSlug,
+    this.villageId,
     this.villageName,
     this.note,
     this.description,
@@ -49,6 +50,7 @@ class LayananEntry {
   final String regionId;
   final String? regionName;
   final String? regionSlug;
+  final String? villageId;
   final String? villageName;
   final String? note;
   final String? description;

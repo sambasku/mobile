@@ -2,6 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/suggest_edit/domain/suggest_category.dart';
 
 void main() {
+  test('tiap kategori ada di tepat satu kelompok daftar', () {
+    final grouped = [
+      for (final g in SuggestCategoryGroup.values) ...g.categories,
+    ];
+    expect(grouped, hasLength(SuggestCategory.values.length));
+    expect(grouped.toSet(), SuggestCategory.values.toSet());
+  });
+
   test('kategori tanpa sasaran disembunyikan', () {
     final none = availableSuggestCategories(hasMeaning: false, hasImage: false);
     expect(none, isNot(contains(SuggestCategory.changeMeaning)));

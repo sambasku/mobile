@@ -14,14 +14,14 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/state/form_draft_attachments.dart';
 import '../../../../shared/state/local_form_draft_store.dart';
 import '../../../../shared/models/content_related_link.dart';
-import '../../../../shared/utils/content_related_nav.dart';
-import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/utils/form_draft_reset_sheet.dart';
 import '../../../../shared/widgets/attachment_images_field.dart';
-import '../../../../shared/widgets/content_related_picker_sheet.dart';
 import '../../../../shared/widgets/markdown/app_markdown_field.dart';
 import '../../../../shared/widgets/option_picker_sheet.dart';
+import '../../../../shared/widgets/contribute_form.dart';
+import '../../../../shared/widgets/optional_form_section.dart';
 import '../../../../shared/widgets/pasteable_url_field.dart';
+import '../../../auth/presentation/providers/auth_status_providers.dart';
 import '../../../explore/domain/entities/region.dart';
 import '../../../explore/presentation/pages/place_pin_picker_page.dart';
 import '../../../explore/presentation/providers/regions_providers.dart';
@@ -341,11 +341,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
   }
 
   void _warn(String message) {
-    showAppErrorSheet(
-      context,
-      title: AppLocalizations.of(context).usahaFormIncompleteTitle,
-      message: message,
-    );
+    showContributeIncomplete(context, message);
   }
 
   Future<void> _pickCategory() async {
@@ -455,74 +451,6 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     );
     if (picked == null || !mounted) return;
     setState(() => _desa = picked);
-  }
-
-  Future<void> _addRelated() async {
-    if (_submitting) return;
-    final picked = await showContentRelatedPickerSheet(
-      context,
-      selected: _related,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _related = [..._related, picked];
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  void _removeRelated(ContentRelatedLink row) {
-    if (_submitting) return;
-    setState(() {
-      _related = _related.where((e) => e.id != row.id).toList();
-      _relatedTouched = true;
-    });
-    noteDraftChanged();
-  }
-
-  List<Widget> _relatedFields(AppLocalizations l10n) {
-    return [
-      const Gap(12),
-      Text(
-        l10n.contentRelatedSection,
-        style: context.theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const Gap(4),
-      Text(
-        l10n.contentRelatedFormHint,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-          fontSize: 12,
-        ),
-      ),
-      const Gap(6),
-      if (_related.isNotEmpty)
-        FTileGroup(
-          children: [
-            for (final row in _related)
-              FTile(
-                title: Text(row.title),
-                subtitle: Text(contentRelatedKindLabel(l10n, row.kind)),
-                suffix: FButton.icon(
-                  onPress: _submitting ? null : () => _removeRelated(row),
-                  child: Icon(
-                    FLucideIcons.x,
-                    size: 16,
-                    semanticLabel: l10n.mdEditorLinkRemove,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      const Gap(6),
-      FButton(
-        variant: FButtonVariant.outline,
-        onPress: _submitting || _related.length >= 12 ? null : _addRelated,
-        child: Text(l10n.contentRelatedAdd),
-      ),
-    ];
   }
 
   Future<void> _openMap() async {
@@ -647,18 +575,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     }
     // Foto utama diunggah segera oleh AttachmentImagesField; guard supaya
     // cover yang masih upload/gagal tidak didrop diam-diam saat submit.
-    if (_cover.any((s) => s.uploading)) {
-      showFToast(context: context, title: Text(l10n.usahaFormWaitUpload));
-      return;
-    }
-    if (_cover.any((s) => s.error)) {
-      showFToast(
-        context: context,
-        title: Text(l10n.usahaFormRemoveFailedPhoto),
-        variant: FToastVariant.destructive,
-      );
-      return;
-    }
+    if (!contributePhotosReady(context, _cover)) return;
     final description = _description.text.trim();
     final phone = _phone.text.trim();
     final websiteRaw = _website.text.trim();
@@ -712,7 +629,7 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
           coverUrl: coverUrl,
         );
         if (fields.isEmpty && !_relatedTouched) {
-          _warn(l10n.usahaFormIncompleteTitle);
+          _warn(l10n.contributeFormNoChanges);
           return;
         }
         await api.suggestEdit(
@@ -773,51 +690,15 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
       // keepAlive: invalidate sebelum sheet/navigate supaya daftar usulan
       // langsung memuat item baru tanpa pull-to-refresh.
       ref.invalidate(usahaProposalsControllerProvider);
-      final goProposals = await showModalBottomSheet<bool>(
-        context: context,
-        useRootNavigator: true,
-        isScrollControlled: true,
-        builder: (ctx) => SafeArea(
-          top: false,
-          child: FTileGroup(
-            children: [
-              FTile(
-                title: Text(
-                  _isEdit ? l10n.usahaSuggestEditSent : l10n.usahaProposalSent,
-                ),
-                subtitle: Text(
-                  _isEdit
-                      ? l10n.usahaSuggestEditSentBody
-                      : l10n.usahaProposalSentBody,
-                ),
-              ),
-              FTile(
-                title: Text(l10n.usahaSeeProposals),
-                onPress: () => Navigator.pop(ctx, true),
-              ),
-              FTile(
-                title: Text(l10n.usahaBackToList),
-                onPress: () => Navigator.pop(ctx, false),
-              ),
-            ],
-          ),
-        ),
+      finishContribution(
+        context,
+        isAuth: ref.read(authStatusProvider).value?.isAuth == true,
+        proposalsPath: UsahaRouter.proposals.path,
+        fallbackPath: UsahaRouter.list.path,
       );
-      if (!mounted) return;
-      if (goProposals == true) {
-        context.pushReplacement(UsahaRouter.proposals.path);
-      } else if (_isEdit && widget.slug != null) {
-        context.go(UsahaRouter.detailPath(widget.slug!));
-      } else {
-        context.go(UsahaRouter.list.path);
-      }
     } on UsahaException catch (e) {
       if (!mounted) return;
-      await showAppErrorSheet(
-        context,
-        message: e.message,
-        title: _isEdit ? l10n.usahaSuggestEditFailed : l10n.usahaProposalFailed,
-      );
+      await showContributeFailed(context, e.message);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -826,7 +707,6 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = context.theme;
 
     if (_isEdit) {
       final slug = widget.slug ?? '';
@@ -853,15 +733,23 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
     }
 
     final title = _isEdit
-        ? l10n.usahaSuggestEditTitle
+        ? l10n.contributeFormEditTitle
         : l10n.usahaContributeAction;
-    final intro = _isEdit ? l10n.usahaSuggestEditIntro : l10n.usahaFormIntro;
-    final ctaBusy = _isEdit
-        ? l10n.usahaSuggestEditSubmitting
-        : l10n.placeFormSending;
-    final ctaIdle = _isEdit
-        ? l10n.usahaSuggestEditSubmit
-        : l10n.usahaSubmitProposal;
+    // Titik dari pegman peta: tampil langsung, tidak masuk info opsional.
+    final pinFirst = widget.initialPoint != null;
+    final pinTile = FTileGroup(
+      children: [
+        ContributePickTile(
+          icon: FLucideIcons.mapPinned,
+          label: l10n.usahaFormMapPin,
+          value: _point == null
+              ? null
+              : '${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}',
+          placeholder: l10n.usahaFormMapPinHint,
+          onPress: _openMap,
+        ),
+      ],
+    );
 
     return FScaffold(
       childPad: true,
@@ -886,145 +774,36 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
         ],
       ),
       // CTA sticky: pola lemma (spinner di prefix, label tetap di child).
-      footer: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: FButton(
-            onPress: _submitting ? null : _submit,
-            prefix: _submitting ? const FCircularProgress() : null,
-            child: Text(_submitting ? ctaBusy : ctaIdle),
-          ),
-        ),
-      ),
+      footer: ContributeSubmitBar(busy: _submitting, onSubmit: _submit),
       child: ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
-          Text(
-            intro,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
+          ContributeFormIntro(
+            _isEdit
+                ? l10n.contributeFormEditIntro
+                : l10n.contributeFormIntro(l10n.contributeFormNeedNameDistrict),
           ),
-          const Gap(16),
           FTextField(
             control: FTextFieldControl.managed(controller: _name),
             label: Text(l10n.usahaFormName),
             hint: l10n.usahaFormNameHint,
             textCapitalization: TextCapitalization.words,
           ),
-          const Gap(10),
-          AppMarkdownField(
-            label: l10n.usahaFormDescription,
-            value: _description.text,
-            placeholder: l10n.usahaFormDescriptionHint,
-            imagePurpose: 'usaha',
-            enabled: !_submitting,
-            onChanged: (next) {
-              _description.text = next;
-              setState(() {});
-              noteDraftChanged();
-            },
-          ),
-          const Gap(16),
+          const Gap(12),
           FTileGroup(
             children: [
-              FTile(
-                prefix: const Icon(FLucideIcons.tags, size: 18),
-                title: Text(l10n.usahaFormCategory),
-                subtitle: Text(_categoryName ?? l10n.usahaFormNotSelected),
-                onPress: _pickCategory,
-              ),
-              FTile(
-                prefix: const Icon(FLucideIcons.store, size: 18),
-                title: Text(l10n.usahaFormKindLabel),
-                subtitle: Text(usahaKindLabel(l10n, _kind)),
-                onPress: _pickKind,
-              ),
-              FTile(
-                prefix: const Icon(FLucideIcons.mapPin, size: 18),
-                title: Text(l10n.usahaFormDistrict),
-                subtitle: Text(_kecamatan?.name ?? l10n.usahaFormRequired),
+              ContributePickTile(
+                icon: FLucideIcons.mapPin,
+                label: l10n.usahaFormDistrict,
+                value: _kecamatan?.name,
+                placeholder: l10n.usahaFormPickDistrict,
                 onPress: _pickKecamatan,
               ),
-              FTile(
-                prefix: const Icon(FLucideIcons.signpost, size: 18),
-                title: Text(l10n.usahaFormVillage),
-                subtitle: Text(_desa?.name ?? l10n.usahaFormNotSelected),
-                onPress: _pickDesa,
-              ),
             ],
           ),
-          const Gap(10),
-          FTextField(
-            control: FTextFieldControl.managed(controller: _address),
-            label: Text(l10n.usahaFormAddress),
-            hint: l10n.usahaFormAddressHint,
-            maxLines: 2,
-          ),
-          const Gap(10),
-          FTileGroup(
-            children: [
-              FTile(
-                prefix: const Icon(FLucideIcons.mapPinned, size: 18),
-                title: Text(l10n.usahaFormMapPin),
-                subtitle: Text(
-                  _point == null
-                      ? l10n.usahaFormMapPinHint
-                      : '${_point!.latitude.toStringAsFixed(5)}, ${_point!.longitude.toStringAsFixed(5)}',
-                ),
-                onPress: _openMap,
-              ),
-            ],
-          ),
-          const Gap(16),
-          Text(
-            l10n.usahaFormContactSection,
-            style: theme.typography.body.sm.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const Gap(8),
-          // Satu nomor untuk telepon + WhatsApp; backend mengisi whatsapp
-          // dari phone (lihat toNewPayload di usaha-contribution.controller).
-          FTextField(
-            control: FTextFieldControl.managed(controller: _phone),
-            label: Text(l10n.usahaFormPhone),
-            hint: '0812xxxxxxx',
-            keyboardType: TextInputType.phone,
-          ),
-          const Gap(10),
-          PasteableUrlField(
-            controller: _website,
-            label: Text(l10n.usahaFormWebsite),
-            hint: l10n.usahaFormWebsiteHint,
-          ),
-          const Gap(10),
-          PasteableUrlField(
-            controller: _social,
-            label: Text(l10n.usahaFormSocial),
-            hint: l10n.usahaFormSocialHint,
-          ),
-          if (!_isEdit) ...[
-            const Gap(16),
-            FTileGroup(
-              children: [
-                FTile(
-                  prefix: const Icon(FLucideIcons.keyRound, size: 18),
-                  title: Text(l10n.usahaFormClaim),
-                  subtitle: Text(l10n.usahaFormClaimBody),
-                  suffix: FSwitch(
-                    semanticsLabel: l10n.usahaFormClaim,
-                    value: _wantsClaim,
-                    onChange: (value) => setState(() {
-                      _wantsClaim = value;
-                    }),
-                  ),
-                ),
-              ],
-            ),
-          ],
+          if (pinFirst) ...[const Gap(10), pinTile],
           const Gap(12),
+          ContributeFormLabel(l10n.formPhotoOptional),
           // Panel foto seragam dengan form usul kata / diskusi
           // (AttachmentImagesField kanonik: sheet kamera/galeri, upload
           // segera, thumbnail + status upload + hapus di pojok).
@@ -1054,7 +833,130 @@ class _UsahaContributePageState extends ConsumerState<UsahaContributePage>
               }
             },
           ),
-          ..._relatedFields(l10n),
+          OptionalFormSection(
+            open:
+                _isEdit ||
+                _categoryId != null ||
+                _kind != UsahaKind.product ||
+                _desa != null ||
+                (!pinFirst && _point != null) ||
+                _wantsClaim ||
+                _related.isNotEmpty ||
+                [
+                  _description,
+                  _address,
+                  _phone,
+                  _website,
+                  _social,
+                ].any((c) => c.text.trim().isNotEmpty),
+            contents: [
+              l10n.usahaFormPhone,
+              l10n.usahaFormCategory,
+              l10n.placeFormDescription,
+              l10n.usahaFormAddressContents,
+              if (!pinFirst) l10n.placeFormPinContents,
+              l10n.usahaFormSocial,
+            ],
+            children: [
+              // Satu nomor untuk telepon + WhatsApp; backend mengisi whatsapp
+              // dari phone (lihat toNewPayload di usaha-contribution.controller).
+              FTextField(
+                control: FTextFieldControl.managed(controller: _phone),
+                label: Text(l10n.usahaFormPhone),
+                hint: '0812xxxxxxx',
+                keyboardType: TextInputType.phone,
+              ),
+              const Gap(10),
+              PasteableUrlField(
+                controller: _website,
+                label: Text(l10n.usahaFormWebsite),
+                hint: l10n.usahaFormWebsiteHint,
+              ),
+              const Gap(10),
+              PasteableUrlField(
+                controller: _social,
+                label: Text(l10n.usahaFormSocial),
+                hint: l10n.usahaFormSocialHint,
+              ),
+              if (!_isEdit) ...[
+                const Gap(16),
+                FTileGroup(
+                  children: [
+                    FTile(
+                      prefix: const Icon(FLucideIcons.keyRound, size: 18),
+                      title: Text(l10n.usahaFormClaim),
+                      subtitle: Text(l10n.usahaFormClaimBody),
+                      suffix: FSwitch(
+                        semanticsLabel: l10n.usahaFormClaim,
+                        value: _wantsClaim,
+                        onChange: (value) => setState(() {
+                          _wantsClaim = value;
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const Gap(16),
+              FTileGroup(
+                children: [
+                  ContributePickTile(
+                    icon: FLucideIcons.tags,
+                    label: l10n.usahaFormCategory,
+                    value: _categoryName,
+                    placeholder: l10n.placeFormPickCategory,
+                    onPress: _pickCategory,
+                  ),
+                  ContributePickTile(
+                    icon: FLucideIcons.store,
+                    label: l10n.usahaFormKindLabel,
+                    value: usahaKindLabel(l10n, _kind),
+                    placeholder: '',
+                    onPress: _pickKind,
+                  ),
+                  ContributePickTile(
+                    icon: FLucideIcons.signpost,
+                    label: l10n.profileVillageLabel,
+                    value: _desa?.name,
+                    placeholder: l10n.usahaFormPickVillage,
+                    onPress: _pickDesa,
+                  ),
+                ],
+              ),
+              const Gap(10),
+              AppMarkdownField(
+                label: l10n.usahaFormDescription,
+                value: _description.text,
+                placeholder: l10n.usahaFormDescriptionHint,
+                imagePurpose: 'usaha',
+                enabled: !_submitting,
+                onChanged: (next) {
+                  _description.text = next;
+                  setState(() {});
+                  noteDraftChanged();
+                },
+              ),
+              const Gap(10),
+              FTextField(
+                control: FTextFieldControl.managed(controller: _address),
+                label: Text(l10n.usahaFormAddress),
+                hint: l10n.usahaFormAddressHint,
+                maxLines: 2,
+              ),
+              if (!pinFirst) ...[const Gap(10), pinTile],
+              ContributeRelatedField(
+                links: _related,
+                enabled: !_submitting,
+                onChanged: (next) {
+                  setState(() {
+                    _related = next;
+                    _relatedTouched = true;
+                  });
+                  noteDraftChanged();
+                },
+              ),
+            ],
+          ),
         ],
       ),
     );

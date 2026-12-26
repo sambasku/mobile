@@ -6,14 +6,14 @@ import 'package:sambasku_mobile/shared/widgets/user_avatar.dart';
 
 void main() {
   test('stroke badge center sits on ring midline at 45°', () {
-    const frame = 56.0;
+    const frame = 60.0;
     const border = 2.5;
     const dot = JinyeCircleRingFrame.addBadgeSize;
     final r = JinyeCircleRingMetrics.ringStrokeCenterRadius(
       frameDiameter: frame,
       borderWidth: border,
     );
-    expect(r, 26.75);
+    expect(r, 28.75);
 
     final tl = JinyeCircleRingMetrics.strokeBadgeTopLeft(
       frameDiameter: frame,
@@ -30,13 +30,22 @@ void main() {
     expect(dx, closeTo(dy, 0.01));
   });
 
-  test('frame diameter matches avatar + gap only', () {
+  test('frame diameter matches avatar + ring + gap', () {
+    expect(JinyeCircleRingMetrics.frameDiameter(), 60);
     expect(
-      JinyeCircleRingMetrics.frameDiameter(avatarSize: 52, innerPad: 2),
-      56,
+      JinyeCircleRingMetrics.frameDiameter(avatarSize: 52, innerPad: 4),
+      60,
     );
     expect(JinyeCircleRingFrame.addBadgeSize, 15);
     expect(UserAvatar.onlineDotSize(52), 12);
+  });
+
+  test('foto tidak tertimpa cincin', () {
+    expect(
+      JinyeCircleRingMetrics.defaultInnerPad -
+          JinyeCircleRingMetrics.defaultBorderWidth,
+      greaterThan(0),
+    );
   });
 
   test('corner presence badge scales from strip with 10px floor', () {
@@ -56,7 +65,7 @@ void main() {
     final gap = JinyeCircleRingMetrics.segmentGapRadians(2);
     final sweep = JinyeCircleRingMetrics.segmentSweepRadians(2);
     expect(gap, greaterThan(0.20));
-    // ~3.5px celah terlihat pada cincin 56px.
+    // ~3.5px celah terlihat pada cincin 60px.
     expect(gap, lessThan(0.26));
     expect(sweep, greaterThan(gap));
     expect(sweep * 2 + gap * 2, closeTo(2 * math.pi, 0.001));

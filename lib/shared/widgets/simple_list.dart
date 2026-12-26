@@ -3,6 +3,8 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import 'interaction_motion.dart';
+
 /// List sederhana pola "Data & Statistik" (`region_statistics_section.dart`):
 /// baris custom + `Divider(height: 1)` antar baris, tanpa kartu bordered.
 ///
@@ -163,7 +165,7 @@ class SimpleListRow extends StatelessWidget {
     final theme = context.theme;
     final row = Material(
       type: MaterialType.transparency,
-      child: InkWell(
+      child: PressableRow(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(

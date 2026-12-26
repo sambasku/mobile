@@ -48,6 +48,8 @@ abstract final class AnalyticsEvents {
 
   /// #193: pengguna ganti chip kategori feed beranda.
   static const feedFilter = 'feed_filter';
+  static const backToTop = 'back_to_top';
+  static const photoLoveToggle = 'photo_love_toggle';
 
   /// #472: tap item chip Rekomendasi (param `reason`, `kind`).
   static const fypItemTap = 'fyp_item_tap';
@@ -131,6 +133,8 @@ abstract final class AnalyticsEvents {
   /// Shortcut profil "Izinkan notifikasi".
   /// `result`: granted | denied | settings | dismissed. `source`: profile.
   static const notificationAllow = 'notification_allow';
+  /// Pilih jenis usulan dari daftar. `category`: kode `SuggestCategory`.
+  static const suggestEditCategoryPick = 'suggest_edit_category_pick';
   static const suggestEditSubmit = 'suggest_edit_submit';
   static const audioRecordStart = 'audio_record_start';
   static const audioRecordSubmit = 'audio_record_submit';
@@ -770,6 +774,13 @@ class AnalyticsService {
   }) => log(
     AnalyticsEvents.voteCast,
     params: {'target_type': targetType, 'direction': direction},
+  );
+
+  Future<void> logBackToTop() => log(AnalyticsEvents.backToTop);
+
+  Future<void> logPhotoLoveToggle(bool loved) => log(
+    AnalyticsEvents.photoLoveToggle,
+    params: {'action': loved ? 'add' : 'remove'},
   );
 
   Future<void> logBookmarkToggle({

@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'interaction_motion.dart';
 
 /// Password field yang tidak menyalakan `obscureText`.
 ///
@@ -71,7 +75,17 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       enabled: widget.enabled,
       label: widget.label,
       hint: widget.hint,
-      error: widget.error,
+      error: widget.error == null || MediaQuery.disableAnimationsOf(context)
+          ? widget.error
+          : TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: AppMotion.pop,
+              child: widget.error,
+              builder: (_, t, child) => Transform.translate(
+                offset: Offset(4 * (1 - t) * math.sin(4 * math.pi * t), 0),
+                child: child,
+              ),
+            ),
       textInputAction: widget.textInputAction,
       onSubmit: widget.onSubmit,
       obscureText: false,

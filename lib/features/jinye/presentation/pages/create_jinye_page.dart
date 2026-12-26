@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/layout/shell_bottom_nav_inset.dart';
 import '../../../../core/network/api_error_text.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -247,8 +248,14 @@ class CreateJinyePage extends HookConsumerWidget {
       context.push('/login');
     }
 
+    void leaveAskMode() {
+      if (!askMode.value) return;
+      askPreviewDebounce.value?.cancel();
+      askMode.value = false;
+    }
+
     Future<void> pickAudio() async {
-      if (askMode.value) return;
+      if (askMode.value) leaveAskMode();
       if (!isAuth || submitting.value) {
         if (!isAuth) promptLogin();
         return;
@@ -277,7 +284,7 @@ class CreateJinyePage extends HookConsumerWidget {
     }
 
     Future<void> toggleAudioChip() async {
-      if (askMode.value) return;
+      if (askMode.value) leaveAskMode();
       if (!isAuth) {
         promptLogin();
         return;
@@ -339,9 +346,11 @@ class CreateJinyePage extends HookConsumerWidget {
         promptLogin();
         return;
       }
-      final next = !askMode.value;
-      askMode.value = next;
-      if (!next) return;
+      if (askMode.value) {
+        leaveAskMode();
+        return;
+      }
+      askMode.value = true;
       images.value = const [];
       pendingAudio.value = null;
       showAudioPanel.value = false;
@@ -355,7 +364,7 @@ class CreateJinyePage extends HookConsumerWidget {
     }
 
     void openPhotoSheet() {
-      if (askMode.value) return;
+      if (askMode.value) leaveAskMode();
       if (!isAuth) {
         promptLogin();
         return;
@@ -656,19 +665,26 @@ class CreateJinyePage extends HookConsumerWidget {
           : null,
     );
 
-    final footerBar = SafeArea(
-      top: false,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: canvasIsLight
-              ? canvasColor
-              : JinyeCanvasColors.footerBackground(canvasColor),
-          border: Border(
-            top: BorderSide(color: textColor.withValues(alpha: 0.14)),
-          ),
+    // Latar footer sampai tepi layar, inset sama FBottomNavigationBar Home.
+    final footerBar = DecoratedBox(
+      decoration: BoxDecoration(
+        color: canvasIsLight
+            ? canvasColor
+            : JinyeCanvasColors.footerBackground(canvasColor),
+        border: Border(
+          top: BorderSide(color: textColor.withValues(alpha: 0.14)),
         ),
+      ),
+      child: SafeArea(
+        top: false,
+        bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+          padding: EdgeInsets.fromLTRB(
+            12,
+            6,
+            12,
+            8 + shellBottomNavBarInset(context),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -722,13 +738,13 @@ class CreateJinyePage extends HookConsumerWidget {
                       audioSemanticsLabel: audio != null
                           ? l10n.jinyeCreateChipAudioReady(audioSec)
                           : l10n.jinyeCreateDockAudioSemantics,
-                      onPhotoTap: askMode.value ? null : openPhotoSheet,
+                      onPhotoTap: openPhotoSheet,
                       onColorTap: openColorPicker,
-                      onAudioTap: askMode.value ? null : toggleAudioChip,
+                      onAudioTap: toggleAudioChip,
                       onAskTap: toggleAskMode,
                       askSelected: askMode.value,
                       askSemanticsLabel: l10n.jinyeAskMode,
-                      onCaptionTap: askMode.value || photoCount == 0
+                      onCaptionTap: photoCount == 0
                           ? null
                           : () => focusComposerForEdit(),
                       captionActive: bodyFocus.hasFocus,
@@ -792,52 +808,38 @@ class CreateJinyePage extends HookConsumerWidget {
         child: ColoredBox(
           color: canvasColor,
           child: isAuth && quota.loading
-              ? const Center(child: FCircularProgress())
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _JinyeCreateAppBar(textColor: textColor, showClose: true),
+                    const Expanded(child: Center(child: FCircularProgress())),
+                  ],
+                )
               : isAuth && !quota.isReady
-              ? const SafeArea(child: JinyeCreateQuotaGate())
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _JinyeCreateAppBar(textColor: textColor, showClose: true),
+                    Expanded(
+                      child: SafeArea(
+                        top: false,
+                        child: JinyeCreateQuotaGate(
+                          textColor: textColor,
+                          mutedColor: textColor.withValues(alpha: 0.72),
+                          onBack: () => _leaveCreateJinye(context),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
               : Stack(
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SafeArea(
-                          bottom: false,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Row(
-                              children: [
-                                Semantics(
-                                  button: true,
-                                  label: l10n.commonBack,
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => context.canPop()
-                                        ? context.pop()
-                                        : context.go('/'),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(6),
-                                      child: Icon(
-                                        FLucideIcons.chevronLeft,
-                                        size: 22,
-                                        color: textColor,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    l10n.jinyeCreateTitle,
-                                    textAlign: TextAlign.center,
-                                    style: theme.typography.body.md.copyWith(
-                                      color: textColor,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 34),
-                              ],
-                            ),
-                          ),
+                        _JinyeCreateAppBar(
+                          textColor: textColor,
+                          showClose: false,
                         ),
                         Expanded(
                           child: KeyboardDismissExclusion(
@@ -1077,6 +1079,79 @@ class CreateJinyePage extends HookConsumerWidget {
                       ),
                   ],
                 ),
+        ),
+      ),
+    );
+  }
+}
+
+void _leaveCreateJinye(BuildContext context) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go('/');
+  }
+}
+
+/// Bar atas compose / jeda kuota: back kiri; tutup kanan hanya saat jeda.
+class _JinyeCreateAppBar extends StatelessWidget {
+  const _JinyeCreateAppBar({required this.textColor, required this.showClose});
+
+  final Color textColor;
+  final bool showClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          children: [
+            Semantics(
+              button: true,
+              label: l10n.commonBack,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _leaveCreateJinye(context),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(
+                    FLucideIcons.chevronLeft,
+                    size: 22,
+                    color: textColor,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                l10n.jinyeCreateTitle,
+                textAlign: TextAlign.center,
+                style: theme.typography.body.md.copyWith(
+                  color: textColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (showClose)
+              Semantics(
+                button: true,
+                label: l10n.commonClose,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _leaveCreateJinye(context),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Icon(FLucideIcons.x, size: 22, color: textColor),
+                  ),
+                ),
+              )
+            else
+              const SizedBox(width: 34),
+          ],
         ),
       ),
     );

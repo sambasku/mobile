@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
+import '../../../../shared/widgets/interaction_motion.dart';
+
 /// Kartu grid Eksplorasi / Permainan: foto di atas, judul di bawah.
 ///
 /// [coverAsset] null → area secondary + [placeholderIcon] (kartu segera /
@@ -78,7 +80,7 @@ class ExploreCoverCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: theme.colors.border),
       ),
-      child: InkWell(
+      child: PressableRow(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Column(

@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../shared/widgets/interaction_motion.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../shared/profile/profile_covers_provider.dart';
@@ -24,13 +25,19 @@ class WordOfDayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(wordOfDayProvider);
 
-    return async.when(
+    final content = async.when(
       loading: () => const _WordOfDaySkeleton(),
       error: (_, _) => const SizedBox.shrink(),
       data: (item) {
         if (item == null) return const SizedBox.shrink();
         return _WordOfDayBody(item: item);
       },
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return content;
+    return AnimatedSwitcher(
+      duration: AppMotion.change,
+      switchInCurve: Curves.easeOutCubic,
+      child: content,
     );
   }
 }
@@ -113,7 +120,7 @@ class _WordOfDayBody extends ConsumerWidget {
               ),
             ),
             // 3. Konten
-            InkWell(
+            PressableRow(
               onTap: () {
                 FocusManager.instance.primaryFocus?.unfocus();
                 AnalyticsService.instance.log(

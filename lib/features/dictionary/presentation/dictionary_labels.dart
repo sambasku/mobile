@@ -29,6 +29,27 @@ String wordDetailTypeLabel(WordDetail detail, AppLocalizations l10n) =>
 String wordSummaryTypeLabel(WordSummary word, AppLocalizations l10n) =>
     wordTypeLabel(word.wordType, l10n);
 
+/// Nama kelas kata yang mudah dipahami. Null = tidak memberi info ke pembaca
+/// (`umum`, `dsb`, atau belum diisi), jadi labelnya disembunyikan.
+String? wordClassLabel(WordMeaning meaning, AppLocalizations l10n) {
+  final name = meaning.wordClassName?.trim();
+  return switch (meaning.wordClassCode?.trim().toLowerCase()) {
+    'umum' || 'dsb' => null,
+    'n' => l10n.dictWordClassNoun,
+    'v' => l10n.dictWordClassVerb,
+    'adj' => l10n.dictWordClassAdjective,
+    'adv' => l10n.dictWordClassAdverb,
+    'num' => l10n.dictWordClassNumeral,
+    'pron' => l10n.dictWordClassPronoun,
+    'prep' => l10n.dictWordClassPreposition,
+    'konj' => l10n.dictWordClassConjunction,
+    'interj' => l10n.dictWordClassInterjection,
+    'art' => l10n.dictWordClassArticle,
+    'part' => l10n.dictWordClassParticle,
+    _ => name == null || name.isEmpty ? null : name,
+  };
+}
+
 String relationLabel(String relationType, AppLocalizations l10n) =>
     switch (relationType) {
       'synonym' => l10n.dictRelationSynonym,
@@ -66,8 +87,16 @@ String variantTypeLabel(String variantType, AppLocalizations l10n) =>
 
 /// Baris atribusi "Diusulkan oleh X" / "Diverifikasi oleh X".
 String? creatorAttributionLabel(WordDetail detail, AppLocalizations l10n) {
-  final name = _attributionName(detail.createdBy);
+  final name =
+      _attributionName(detail.createdBy) ??
+      _offlineContributorName(detail.contributorName);
   return name == null ? null : l10n.dictAttributionCreatedBy(name);
+}
+
+String? _offlineContributorName(String? raw) {
+  final name = raw?.trim();
+  if (name == null || name.isEmpty) return null;
+  return name;
 }
 
 String? verifierAttributionLabel(WordDetail detail, AppLocalizations l10n) {

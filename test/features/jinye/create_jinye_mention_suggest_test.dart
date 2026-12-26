@@ -95,6 +95,47 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets('saran mention muncul untuk @ di tengah teks', (tester) async {
+    final suggest = _FakeSuggest();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authStatusProvider.overrideWith(_Auth.new),
+          jinyeRepositoryProvider.overrideWith((ref) => _Repo()),
+          suggestMentionsUseCaseProvider.overrideWith((ref) => suggest),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: const [
+            ...AppLocalizations.localizationsDelegates,
+            ...FLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => FTheme(
+            data: foruiPalettes[defaultPalette]!.light.touch,
+            child: child!,
+          ),
+          home: const CreateJinyePage(),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // Teks ditulis, lalu kursor dipindah ke tengah: setelah "@bu" di "halo @bu dunia".
+    await tester.enterText(find.byType(EditableText), 'halo @bu dunia');
+    final editable = tester.widget<EditableText>(find.byType(EditableText));
+    editable.controller.selection = const TextSelection.collapsed(offset: 8);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    expect(suggest.queries, ['bu'], reason: 'kursor di tengah harus memicu');
+    expect(find.text('@budi'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
 }
 
 class _Auth extends AuthStatusNotifier {

@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../shared/widgets/interaction_motion.dart';
 import '../../../../core/cache/cache_providers.dart';
 import '../../../../core/network/network_providers.dart';
 import '../../../activity/domain/entities/feed_activity_item.dart';
@@ -121,19 +122,12 @@ class ProfileActivityChips extends StatelessWidget {
           final filter = ProfileActivityFilter.values[i];
           final isSelected = filter == selected;
           // Pill rounded sama chip label Seksual ([FBadge]), bukan FButton.
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onChanged(filter),
-            child: FBadge(
-              variant: isSelected
-                  ? FBadgeVariant.primary
-                  : FBadgeVariant.secondary,
-              child: Text(
-                profileActivityFilterLabel(
-                  AppLocalizations.of(context),
-                  filter,
-                ),
-              ),
+          return MotionFilterChip(
+            selected: isSelected,
+            onPress: () => onChanged(filter),
+            label: profileActivityFilterLabel(
+              AppLocalizations.of(context),
+              filter,
             ),
           );
         },
@@ -168,19 +162,12 @@ class ProfileExploreSubChips extends StatelessWidget {
         itemBuilder: (context, i) {
           final subtype = ProfileExploreSubtype.values[i];
           final isSelected = subtype == selected;
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onChanged(subtype),
-            child: FBadge(
-              variant: isSelected
-                  ? FBadgeVariant.primary
-                  : FBadgeVariant.secondary,
-              child: Text(
-                profileExploreSubtypeLabel(
-                  AppLocalizations.of(context),
-                  subtype,
-                ),
-              ),
+          return MotionFilterChip(
+            selected: isSelected,
+            onPress: () => onChanged(subtype),
+            label: profileExploreSubtypeLabel(
+              AppLocalizations.of(context),
+              subtype,
             ),
           );
         },

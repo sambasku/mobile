@@ -117,6 +117,71 @@ void main() {
     UrlLauncherPlatform.instance = _FakeLauncher();
   });
 
+  group('app baru dibuka (masih di splash)', () {
+    GoRouter splashRouter() => GoRouter(
+      initialLocation: '/splash',
+      routes: [
+        for (final path in ['/splash', '/', '/notifications'])
+          GoRoute(path: path, builder: (_, _) => const SizedBox.shrink()),
+      ],
+    );
+
+    String currentPath(GoRouter router) => router.state.uri.path;
+
+    testWidgets('tujuan dibuka di atas beranda setelah splash selesai', (
+      tester,
+    ) async {
+      final router = splashRouter();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routerApp(router));
+
+      expect(await _nav(tester, router, {'type': 'campaign'}), '/splash');
+
+      router.go('/');
+      await tester.pumpAndSettle();
+      expect(currentPath(router), '/notifications');
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(currentPath(router), '/');
+    });
+
+    // Di Android, plugin bisa mengirim tap yang sama lewat callback dan
+    // launch payload.
+    testWidgets('tap yang terkirim dua kali tidak menumpuk halaman', (
+      tester,
+    ) async {
+      final router = splashRouter();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routerApp(router));
+      await _nav(tester, router, {'type': 'campaign'});
+      await _nav(tester, router, {'type': 'campaign'});
+
+      router.go('/');
+      await tester.pumpAndSettle();
+      expect(currentPath(router), '/notifications');
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(currentPath(router), '/');
+    });
+
+    testWidgets('tujuan hanya dibuka sekali', (tester) async {
+      final router = splashRouter();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routerApp(router));
+      await _nav(tester, router, {'type': 'campaign'});
+
+      router.go('/');
+      await tester.pumpAndSettle();
+      expect(currentPath(router), '/notifications');
+
+      router.go('/');
+      await tester.pumpAndSettle();
+      expect(currentPath(router), '/');
+    });
+  });
+
   group('playStoreMarketUri', () {
     test('bukan https -> null', () {
       expect(

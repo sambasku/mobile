@@ -8,7 +8,16 @@ import '../providers/jinye_create_quota_provider.dart';
 
 /// Countdown kuota create Jinye (pola ring timer ping).
 class JinyeCreateQuotaGate extends ConsumerWidget {
-  const JinyeCreateQuotaGate({super.key});
+  const JinyeCreateQuotaGate({
+    super.key,
+    required this.textColor,
+    required this.mutedColor,
+    required this.onBack,
+  });
+
+  final Color textColor;
+  final Color mutedColor;
+  final VoidCallback onBack;
 
   static String _clock(AppLocalizations l10n, Duration rem) {
     final safe = rem.isNegative ? Duration.zero : rem;
@@ -23,16 +32,18 @@ class JinyeCreateQuotaGate extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = FTheme.of(context);
     final quota = ref.watch(jinyeCreateQuotaProvider);
-    final rem = quota.remaining.isNegative ? Duration.zero : quota.remaining;
-    final ready = rem <= Duration.zero && !quota.loading;
-    final totalMs = (quota.cooldownSeconds <= 0 ? 300 : quota.cooldownSeconds) *
-        1000;
-    final remainingRatio =
-        ready ? 0.0 : (rem.inMilliseconds / totalMs).clamp(0.0, 1.0);
+    final rem = quota.remaining;
+    final safeRem = rem.isNegative ? Duration.zero : rem;
+    final ready = safeRem <= Duration.zero && !quota.loading;
+    final totalMs =
+        (quota.cooldownSeconds <= 0 ? 300 : quota.cooldownSeconds) * 1000;
+    final remainingRatio = ready
+        ? 0.0
+        : (safeRem.inMilliseconds / totalMs).clamp(0.0, 1.0);
     final clock = _clock(l10n, rem);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 24, 0, 16),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -41,7 +52,7 @@ class JinyeCreateQuotaGate extends ConsumerWidget {
             textAlign: TextAlign.center,
             style: theme.typography.body.lg.copyWith(
               fontWeight: FontWeight.w600,
-              color: theme.colors.foreground,
+              color: textColor,
             ),
           ),
           const Gap(20),
@@ -57,9 +68,7 @@ class JinyeCreateQuotaGate extends ConsumerWidget {
                       value: ready ? 0 : remainingRatio.clamp(0.02, 1.0),
                       strokeWidth: 8,
                       backgroundColor: theme.colors.secondary,
-                      color: ready
-                          ? theme.colors.primary
-                          : theme.colors.primary,
+                      color: theme.colors.primary,
                       strokeCap: StrokeCap.round,
                     ),
                   ),
@@ -76,10 +85,8 @@ class JinyeCreateQuotaGate extends ConsumerWidget {
                           style: theme.typography.body.xl.copyWith(
                             fontSize: 36,
                             fontWeight: FontWeight.w700,
-                            fontFeatures: const [
-                              FontFeature.tabularFigures(),
-                            ],
-                            color: theme.colors.foreground,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: textColor,
                             height: 1.1,
                           ),
                         ),
@@ -88,7 +95,7 @@ class JinyeCreateQuotaGate extends ConsumerWidget {
                       Icon(
                         FLucideIcons.pencilLine,
                         size: 18,
-                        color: theme.colors.mutedForeground,
+                        color: mutedColor,
                       ),
                     ],
                   ),
@@ -101,10 +108,12 @@ class JinyeCreateQuotaGate extends ConsumerWidget {
             ready ? l10n.jinyeCreateQuotaReady : l10n.jinyeCreateQuotaHint,
             textAlign: TextAlign.center,
             style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
+              color: mutedColor,
               height: 1.4,
             ),
           ),
+          const Gap(20),
+          FButton(onPress: onBack, child: Text(l10n.commonBack)),
         ],
       ),
     );

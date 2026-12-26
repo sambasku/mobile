@@ -10,8 +10,30 @@ import '../../domain/entities/word_detail.dart';
 import '../../domain/pronunciation_format.dart';
 import 'add_written_pronunciation_sheet.dart';
 
-/// Baris pelafalan tertulis di bawah lemma (Charis SIL, wrapped `/.../`),
-/// atau CTA tambah bila kosong. Tap baris yang ada → usul perubahan.
+/// Buka sheet tambah pelafalan tertulis (guard login).
+Future<void> openAddWrittenPronunciation(
+  BuildContext context,
+  WidgetRef ref, {
+  required String wordId,
+  required String lemma,
+}) async {
+  if (!(ref.read(authStatusProvider).value?.isAuth ?? false)) {
+    showFToast(
+      context: context,
+      title: Text(AppLocalizations.of(context).dictLoginToAddPronunciation),
+    );
+    context.push('/login');
+    return;
+  }
+  await showAddWrittenPronunciationSheet(
+    context,
+    wordId: wordId,
+    lemma: lemma,
+  );
+}
+
+/// Baris pelafalan tertulis di bawah lemma (Charis SIL, wrapped `/.../`).
+/// Kosong = tidak dirender. Tap → usul perubahan.
 class WrittenPronunciationLine extends ConsumerWidget {
   const WrittenPronunciationLine({
     super.key,
@@ -29,24 +51,6 @@ class WrittenPronunciationLine extends ConsumerWidget {
       fontStyle: FontStyle.italic,
       height: 1.3,
       color: theme.colors.mutedForeground,
-    );
-  }
-
-  Future<void> _openAdd(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final auth = ref.read(authStatusProvider).value;
-    if (!(auth?.isAuth ?? false)) {
-      showFToast(
-        context: context,
-        title: Text(l10n.dictLoginToAddPronunciation),
-      );
-      context.push('/login');
-      return;
-    }
-    await showAddWrittenPronunciationSheet(
-      context,
-      wordId: wordId,
-      lemma: detail.lemma,
     );
   }
 
@@ -77,36 +81,19 @@ class WrittenPronunciationLine extends ConsumerWidget {
       detail.pronunciations.map((p) => p.value),
     );
 
-    if (line.isNotEmpty) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: GestureDetector(
-          onTap: () => _openChange(context, ref),
-          behavior: HitTestBehavior.opaque,
-          child: Semantics(
-            button: true,
-            label: l10n.dictChangePronunciationSemantics(line),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Text(line, style: _ipaStyle(theme)),
-            ),
-          ),
-        ),
-      );
-    }
+    if (line.isEmpty) return const SizedBox.shrink();
 
-    final emptyLabel = '/${l10n.dictAddPronunciation}/';
     return Align(
       alignment: Alignment.centerLeft,
       child: GestureDetector(
-        onTap: () => _openAdd(context, ref),
+        onTap: () => _openChange(context, ref),
         behavior: HitTestBehavior.opaque,
         child: Semantics(
           button: true,
-          label: l10n.dictAddPronunciation,
+          label: l10n.dictChangePronunciationSemantics(line),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(emptyLabel, style: _ipaStyle(theme)),
+            child: Text(line, style: _ipaStyle(theme)),
           ),
         ),
       ),

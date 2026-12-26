@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sambasku_mobile/features/suggest_edit/domain/suggest_category.dart';
 import 'package:sambasku_mobile/features/suggest_edit/domain/suggest_edit_feedback.dart';
 import 'package:sambasku_mobile/features/suggest_edit/presentation/suggest_edit_labels.dart';
 import 'package:sambasku_mobile/l10n/app_localizations_id.dart';
@@ -29,21 +30,53 @@ void main() {
   });
 
   group('suggestEditPreSubmitCopy', () {
-    test('verifikator: banner self-apply + CTA simpan', () {
+    test('verifikator: CTA simpan', () {
       for (final role in ['admin', 'editor', 'root', 'reviewer']) {
         final copy = suggestEditPreSubmitCopy(role, l10n);
         expect(copy.cta, 'Simpan perubahan');
         expect(copy.ctaBusy, 'Menyimpan...');
-        expect(copy.banner, contains('langsung tayang'));
-        expect(copy.banner, isNot(contains('mereview')));
       }
     });
 
-    test('kontributor: banner antrean + CTA kirim usulan', () {
+    test('kontributor: CTA kirim usulan', () {
       final copy = suggestEditPreSubmitCopy('contributor', l10n);
-      expect(copy.cta, 'Kirim Usulan');
+      expect(copy.cta, 'Kirim usulan');
       expect(copy.ctaBusy, 'Mengirim...');
-      expect(copy.banner, contains('meninjau sebelum tayang'));
+    });
+  });
+
+  group('suggestAfterSubmitNote', () {
+    String note(String? role, SuggestCategory c, {required bool verified}) =>
+        suggestAfterSubmitNote(
+          role: role,
+          category: c,
+          wordVerified: verified,
+          l10n: l10n,
+        );
+
+    test('verifikator: langsung tayang', () {
+      expect(
+        note('admin', SuggestCategory.synonym, verified: true),
+        l10n.suggestAfterSubmitApplied,
+      );
+    });
+
+    test('kontributor: kata terverifikasi selalu ditinjau dulu', () {
+      expect(
+        note('contributor', SuggestCategory.changeMeaning, verified: true),
+        l10n.suggestAfterSubmitQueued,
+      );
+    });
+
+    test('kontributor: kata belum terverifikasi tergantung kategori', () {
+      expect(
+        note('contributor', SuggestCategory.changeMeaning, verified: false),
+        l10n.suggestAfterSubmitPublishedFirst,
+      );
+      expect(
+        note('contributor', SuggestCategory.addMeaning, verified: false),
+        l10n.suggestAfterSubmitQueued,
+      );
     });
   });
 
@@ -88,7 +121,7 @@ void main() {
       expect(
         suggestEditSuccessToast(
           selfApplied: true,
-          wordVerified: true,
+          publishedFirst: false,
           lemma: 'kete',
           l10n: l10n,
         ),
@@ -96,11 +129,11 @@ void main() {
       );
     });
 
-    test('pending pada kata verified', () {
+    test('pending: isi tayang belum berubah', () {
       expect(
         suggestEditSuccessToast(
           selfApplied: false,
-          wordVerified: true,
+          publishedFirst: false,
           lemma: 'kete',
           l10n: l10n,
         ),
@@ -108,11 +141,11 @@ void main() {
       );
     });
 
-    test('pending pada kata belum verified', () {
+    test('pending tapi sudah tayang dulu', () {
       expect(
         suggestEditSuccessToast(
           selfApplied: false,
-          wordVerified: false,
+          publishedFirst: true,
           lemma: 'kete',
           l10n: l10n,
         ),

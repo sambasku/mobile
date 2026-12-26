@@ -235,11 +235,14 @@ class _ProposalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final kindLabel = item.kind != null && item.kind!.isNotEmpty
-        ? explorationKindLabel(domain, item.kind, l10n)
-        : (item.subtitle?.trim().isNotEmpty == true
-            ? item.subtitle!.trim()
-            : explorationKindLabel(domain, null, l10n));
+    final kindLabel = explorationKindLabel(domain, item.kind, l10n);
+    // Tab riwayat: tanpa hasilnya, baris yang disetujui dan ditolak sama saja.
+    final decision = switch (item.status) {
+      'approved' => l10n.usahaStatusApproved,
+      'rejected' => l10n.usahaStatusRejected,
+      'needs_revision' => l10n.usahaStatusNeedsRevision,
+      _ => null,
+    };
     return SimpleListRow(
       leading: simpleListSkeletonLeading(
         context,
@@ -247,7 +250,10 @@ class _ProposalTile extends StatelessWidget {
       ),
       title: item.title,
       subtitle: Text(
-        l10n.reviewExploreMetaKindDate(kindLabel, item.createdAtLabel),
+        [
+          ?decision,
+          l10n.reviewExploreMetaKindDate(kindLabel, item.createdAtLabel),
+        ].join(' · '),
       ),
       showChevron: openDetail,
       onTap: openDetail

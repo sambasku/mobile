@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../shared/widgets/interaction_motion.dart';
 import '../../features/auth/presentation/providers/auth_status_providers.dart';
 import '../../features/baleho/baleho_router.dart';
 import '../../features/baleho/presentation/utils/open_baleho_history.dart';
@@ -75,7 +76,10 @@ class ShellSidebar extends ConsumerWidget {
             children: [
               for (final (i, tab) in tabs.indexed)
                 FSidebarItem(
-                  icon: tab.icon,
+                  icon: SelectionPop(
+                    selected: currentIndex == i,
+                    child: tab.icon,
+                  ),
                   label: Text(tab.label),
                   selected: currentIndex == i,
                   onPress: () => onSelect(i),

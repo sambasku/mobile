@@ -1,5 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/i18n/l10n.dart';
+import '../../../auth/data/providers/auth_data_providers.dart';
+import '../../domain/failures/delete_account_failure.dart';
 import '../../domain/providers/delete_account_domain_providers.dart';
 import '../models/delete_account_state.dart';
 
@@ -20,22 +23,49 @@ class DeleteAccountNotifier extends _$DeleteAccountNotifier {
       clearSuccessMessage: true,
     );
 
-    final result = await ref.read(deleteAccountUseCaseProvider).call(
-          password: password,
-          confirmation: confirmation,
-        );
+    final deleteAccount = ref.read(deleteAccountUseCaseProvider);
+    final appleSignIn = ref.read(appleSignInPortProvider);
+    var result = await deleteAccount(
+      password: password,
+      confirmation: confirmation,
+    );
+    if (result.getLeft().toNullable()?.errorCode ==
+        DeleteAccountFailure.appleReauthRequired) {
+      final String? code;
+      try {
+        code = await appleSignIn.requestAuthorizationCode();
+      } on StateError catch (error) {
+        _fail(error.message);
+        return;
+      }
+      if (code == null) {
+        _fail(l10n.deleteAccountAppleReauthCanceled);
+        return;
+      }
+      result = await deleteAccount(
+        password: password,
+        confirmation: confirmation,
+        appleAuthorizationCode: code,
+      );
+    }
+    if (!ref.mounted) return;
 
     result.match(
-      (failure) => state = state.copyWith(
-        isSubmitting: false,
-        errorMessage: failure.message,
-        clearSuccessMessage: true,
-      ),
+      (failure) => _fail(failure.message),
       (message) => state = state.copyWith(
         isSubmitting: false,
         successMessage: message,
         clearErrorMessage: true,
       ),
+    );
+  }
+
+  void _fail(String message) {
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      isSubmitting: false,
+      errorMessage: message,
+      clearSuccessMessage: true,
     );
   }
 

@@ -21,6 +21,7 @@ Animation<double> useScrollCollapse(
   final lastPixels = useRef<double>(0);
 
   useEffect(() {
+    var disposed = false;
     void listener() {
       if (!scroll.hasClients) return;
       final pixels = scroll.position.pixels;
@@ -58,6 +59,7 @@ Animation<double> useScrollCollapse(
     // setelah scrollable terpasang (bisa beberapa frame).
     scroll.addListener(listener);
     void attachIdle() {
+      if (disposed) return;
       if (!scroll.hasClients) {
         WidgetsBinding.instance.addPostFrameCallback((_) => attachIdle());
         return;
@@ -67,6 +69,7 @@ Animation<double> useScrollCollapse(
 
     WidgetsBinding.instance.addPostFrameCallback((_) => attachIdle());
     return () {
+      disposed = true;
       scroll.removeListener(listener);
       if (scroll.hasClients) {
         scroll.position.isScrollingNotifier.removeListener(idleListener);

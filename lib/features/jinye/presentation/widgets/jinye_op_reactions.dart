@@ -9,6 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shared/widgets/interaction_motion.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/utils/format_datetime.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -124,6 +125,7 @@ class JinyeOpReactionsWrap extends HookConsumerWidget {
     /// Overlay root: tidak ikut Clip/PageView (burst penuh, tidak terpotong).
     void playBurst(String emoji) {
       unawaited(HapticFeedback.lightImpact());
+      if (MediaQuery.disableAnimationsOf(context)) return;
       final overlay = Overlay.maybeOf(context, rootOverlay: true);
       if (overlay == null) return;
 
@@ -544,20 +546,18 @@ class _JinyeLoveReactionButton extends StatelessWidget {
               ),
             ),
           ),
-          if (loveCount > 0) ...[
-            const Gap(4),
-            GestureDetector(
-              onTap: onLoveCountTap,
-              behavior: HitTestBehavior.opaque,
-              child: Text(
-                '$loveCount',
-                style: theme.typography.body.xs.copyWith(
-                  color: countColor,
-                  fontWeight: FontWeight.w600,
-                ),
+          GestureDetector(
+            onTap: onLoveCountTap,
+            behavior: HitTestBehavior.opaque,
+            child: AnimatedCount(
+              gap: 4,
+              label: loveCount > 0 ? '$loveCount' : '',
+              style: theme.typography.body.xs.copyWith(
+                color: countColor,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ],
+          ),
         ],
       ),
     );

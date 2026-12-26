@@ -49,9 +49,9 @@ const _kWisataMapPinImageId = 'wilayah-wisata-pin';
 const _kUsahaMapPinAsset = 'assets/images/map_pins/usaha.svg';
 const _kUsahaMapPinImageId = 'wilayah-usaha-pin';
 
-/// Warna brand dari logo.png: navy perisai + emas kuda laut.
+/// Navy logo + kuning sama dengan dot pending di profil.
 const _kBrandNavy = '#102058';
-const _kBrandGold = '#D0B038';
+const _kBrandGold = '#F59E0B';
 
 /// Titik pin peta Wilayah (wisata atau usaha).
 typedef WilayahPin = ({String slug, String name, double lng, double lat});
@@ -1210,7 +1210,7 @@ class _WilayahPageState extends ConsumerState<WilayahPage> {
         for (var i = 0; i < entries.length; i++) kecColor(entries[i]),
       ];
       if (_satellite) {
-        // Satelit: tanpa warna isi. Kecamatan aktif ditandai garis emas tebal.
+        // Satelit: tanpa warna isi. Kecamatan aktif ditandai garis kuning tebal.
         final sel = _selectedKecId;
         await controller.setLayerProperties(
           _kecFillLayerId,

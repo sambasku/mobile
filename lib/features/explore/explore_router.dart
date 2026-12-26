@@ -280,7 +280,7 @@ class ExploreRouter {
       builder: (context, state) => PlaceContributePage(
         mode: PlaceContributeMode.edit,
         slug: state.pathParameters['slug'],
-        initialStep: int.tryParse(state.uri.queryParameters['step'] ?? ''),
+        markOnMap: state.uri.queryParameters['peta'] == '1',
       ),
     ),
     GoRoute(
