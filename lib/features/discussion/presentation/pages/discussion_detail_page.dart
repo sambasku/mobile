@@ -192,36 +192,40 @@ class _DiscussionDetailPageState extends ConsumerState<DiscussionDetailPage>
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      useSafeArea: true,
       barrierColor: Colors.black54,
       builder: (sheetContext) => Padding(
         padding: MediaQuery.of(sheetContext).viewInsets,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FTileGroup(
-              children: [
-                FTile(
-                  title: Text(l10n.discussionWithdrawTitle),
-                  subtitle: Text(l10n.discussionWithdrawBody),
-                ),
-                FTile(
-                  title: const Text(''),
-                  suffix: FButton(
-                    variant: FButtonVariant.destructive,
-                    onPress: () => Navigator.of(sheetContext).pop(true),
-                    child: Text(l10n.discussionWithdrawConfirm),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.discussionWithdrawTitle),
+                    subtitle: Text(l10n.discussionWithdrawBody),
                   ),
-                ),
-                FTile(
-                  title: const Text(''),
-                  suffix: FButton(
-                    onPress: () => Navigator.of(sheetContext).pop(false),
-                    child: Text(l10n.commonCancel),
+                  FTile(
+                    title: const Text(''),
+                    suffix: FButton(
+                      variant: FButtonVariant.destructive,
+                      onPress: () => Navigator.of(sheetContext).pop(true),
+                      child: Text(l10n.discussionWithdrawConfirm),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  FTile(
+                    title: const Text(''),
+                    suffix: FButton(
+                      onPress: () => Navigator.of(sheetContext).pop(false),
+                      child: Text(l10n.commonCancel),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

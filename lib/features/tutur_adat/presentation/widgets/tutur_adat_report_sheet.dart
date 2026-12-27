@@ -135,62 +135,70 @@ class _TuturAdatReportSheetState extends ConsumerState<_TuturAdatReportSheet> {
     final noteRequired = _reason == 'other';
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.tuturAdatReportTitle,
-            style: theme.typography.body.lg.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const Gap(4),
-          Text(
-            l10n.tuturAdatReportBody,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const Gap(12),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
+      padding: EdgeInsets.only(bottom: bottom),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final reason in _reasons(l10n))
-                GestureDetector(
-                  onTap: _sending
-                      ? null
-                      : () => setState(() => _reason = reason.$1),
-                  child: FBadge(
-                    variant: _reason == reason.$1
-                        ? FBadgeVariant.primary
-                        : FBadgeVariant.secondary,
-                    child: Text(reason.$2),
-                  ),
+              Text(
+                l10n.tuturAdatReportTitle,
+                style: theme.typography.body.lg.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
+              ),
+              const Gap(4),
+              Text(
+                l10n.tuturAdatReportBody,
+                style: theme.typography.body.sm.copyWith(
+                  color: theme.colors.mutedForeground,
+                ),
+              ),
+              const Gap(12),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final reason in _reasons(l10n))
+                    GestureDetector(
+                      onTap: _sending
+                          ? null
+                          : () => setState(() => _reason = reason.$1),
+                      child: FBadge(
+                        variant: _reason == reason.$1
+                            ? FBadgeVariant.primary
+                            : FBadgeVariant.secondary,
+                        child: Text(reason.$2),
+                      ),
+                    ),
+                ],
+              ),
+              const Gap(12),
+              TextField(
+                controller: _note,
+                minLines: 2,
+                maxLines: 4,
+                maxLength: 500,
+                decoration: InputDecoration(
+                  hintText: noteRequired
+                      ? l10n.reportNoteLabelRequired
+                      : l10n.reportNoteLabelOptional,
+                ),
+              ),
+              const Gap(8),
+              FButton(
+                onPress: _sending ? null : _submit,
+                prefix: _sending ? const FCircularProgress() : null,
+                child: Text(
+                  _sending ? l10n.reportSubmitting : l10n.reportSubmit,
+                ),
+              ),
             ],
           ),
-          const Gap(12),
-          TextField(
-            controller: _note,
-            minLines: 2,
-            maxLines: 4,
-            maxLength: 500,
-            decoration: InputDecoration(
-              hintText: noteRequired
-                  ? l10n.reportNoteLabelRequired
-                  : l10n.reportNoteLabelOptional,
-            ),
-          ),
-          const Gap(8),
-          FButton(
-            onPress: _sending ? null : _submit,
-            prefix: _sending ? const FCircularProgress() : null,
-            child: Text(_sending ? l10n.reportSubmitting : l10n.reportSubmit),
-          ),
-        ],
+        ),
       ),
     );
   }

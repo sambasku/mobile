@@ -1343,11 +1343,11 @@
   "@aboutTeamSectionBody": {
     "description": "Subtitle chip Tim di halaman Tim Kami"
   },
-  "aboutVerifiersSectionBody": "Memeriksa usulan warga supaya konten tetap akurat dan layak tayang.",
+  "aboutVerifiersSectionBody": "Memberi persetujuan pada usulan warga supaya konten yang tayang tetap akurat.",
   "@aboutVerifiersSectionBody": {
     "description": "Subtitle chip Verifikator di halaman Tim Kami"
   },
-  "aboutContributorsSectionBody": "Mengusulkan kata, perbaikan, dan rekaman suara. Entri tayang setelah diverifikasi.",
+  "aboutContributorsSectionBody": "Mengusulkan kata, perbaikan, dan rekaman suara. Usulan tayang setelah disetujui.",
   "@aboutContributorsSectionBody": {
     "description": "Subtitle chip Warga di halaman Tim Kami"
   },
@@ -1357,11 +1357,11 @@
   "aboutSupportTitle": "Ingin ikut mendukung?",
   "aboutSupportBody": "Dukungan bisa lewat GitHub Sponsors atau Saweria. Detail kerja sama ada di profil organisasi kami di GitHub.",
   "aboutTogetherTitle": "Bersama warga Sambas",
-  "aboutTogetherBody": "Platform ini dirawat orang-orang yang mengusulkan konten, memeriksa entri, dan merekam pelafalan.",
+  "aboutTogetherBody": "Platform ini dirawat orang-orang yang mengusulkan konten, memberi persetujuan, dan merekam pelafalan.",
   "aboutContributorsTitle": "Warga",
-  "aboutContributorsBody": "Mengusulkan kata, perbaikan, dan merekam cara mengucapkan supaya bisa didengar. Entri tayang setelah verifikasi.",
+  "aboutContributorsBody": "Mengusulkan kata, perbaikan, dan merekam cara mengucapkan supaya bisa didengar. Usulan tayang setelah disetujui.",
   "aboutVerifiersTitle": "Verifikator",
-  "aboutVerifiersBody": "Memeriksa usulan sebelum tayang.",
+  "aboutVerifiersBody": "Memberi persetujuan pada usulan warga.",
   "aboutSponsorsSectionTitle": "Sponsor & Mitra",
   "aboutSponsorsTooltip": "Sponsor: pemberi dana atau barang untuk biaya operasional (domain, server, honorarium). Mitra: rekan kerja sama yang berkontribusi dana, tenaga, materi, atau data. Nama semua pendukung kami cantumkan sebagai apresiasi atas dukungannya.",
   "aboutSponsorsHeroSubtitle": "Yang mendukung operasional SambasKu.",
@@ -1522,7 +1522,7 @@
   "@aboutVerifierCtaTitle": {
     "description": "Judul CTA ajukan jadi verifikator di halaman Tim Kami"
   },
-  "aboutVerifierCtaBody": "Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.",
+  "aboutVerifierCtaBody": "Bantu beri persetujuan pada usulan warga supaya konten yang tayang tetap akurat. Ajukan diri lewat formulir singkat.",
   "@aboutVerifierCtaBody": {
     "description": "Isi CTA ajukan jadi verifikator di halaman Tim Kami"
   },
@@ -1651,7 +1651,7 @@
   "@notificationTypeMeaningAutoVerified": {
     "description": "Label tipe inbox: makna auto-verif Voting Warga"
   },
-  "notificationTypeMeaningNeedsReview": "Makna perlu ditinjau",
+  "notificationTypeMeaningNeedsReview": "Makna menunggu persetujuan",
   "@notificationTypeMeaningNeedsReview": {
     "description": "Label tipe inbox: makna needs_review setelah downvote massal"
   },
@@ -1776,11 +1776,11 @@
   "@commentAddPhoto": {
     "description": "Chip lampirkan foto di composer komentar"
   },
-  "commentPhotoPending": "Foto menunggu pengecekan",
+  "commentPhotoPending": "Foto menunggu persetujuan",
   "@commentPhotoPending": {
     "description": "Chip foto komentar status pending_review"
   },
-  "commentPhotoCheckedNote": "Foto sedang dicek tim kami",
+  "commentPhotoCheckedNote": "Foto menunggu persetujuan.",
   "@commentPhotoCheckedNote": {
     "description": "Toast setelah kirim komentar dengan foto staging"
   },
@@ -2081,7 +2081,7 @@
   "suggestEntryTileVerifierTitle": "Perbaiki/lengkapi kata",
   "suggestEntryTileVerifierSubtitle": "Tambah makna, relasi, contoh, pelafalan - langsung terbit",
   "suggestEntryTileContributorTitle": "Usulkan perubahan",
-  "suggestEntryTileContributorSubtitle": "Perbaikan kata yang sudah tayang menunggu persetujuan admin",
+  "suggestEntryTileContributorSubtitle": "Perbaikan kata yang sudah tayang menunggu persetujuan.",
   "suggestPreSubmitVerifierCta": "Simpan perubahan",
   "suggestPreSubmitVerifierCtaBusy": "Menyimpan...",
   "suggestPreSubmitContributorCta": "Kirim usulan",
@@ -2103,7 +2103,7 @@
       }
     }
   },
-  "suggestSuccessPublishedPending": "Perubahan sudah tayang di \"{label}\". Statusnya tetap menunggu pengecekan.",
+  "suggestSuccessPublishedPending": "Perubahan sudah tayang di \"{label}\". Masih menunggu persetujuan.",
   "@suggestSuccessPublishedPending": {
     "placeholders": {
       "label": {
@@ -2124,7 +2124,7 @@
   "suggestNothingChanged": "Belum ada perubahan",
   "suggestExampleFirst": "Contoh kalimatnya diisi dulu ya",
   "suggestExamplePublishedToast": "Contoh kalimat sudah tayang.",
-  "suggestExampleQueuedToast": "Contoh kalimat masuk antrean pengecekan.",
+  "suggestExampleQueuedToast": "Contoh kalimat masuk antrean persetujuan.",
   "suggestSubmitFailed": "Gagal mengirim usulan. Coba lagi dalam beberapa saat.",
   "suggestReviewForm": "Periksa lagi isian",
   "suggestStillPendingTitle": "Usulan masih menunggu",
@@ -2169,11 +2169,11 @@
   "@suggestAfterSubmitApplied": {
     "description": "Keterangan di atas tombol kirim, untuk verifikator."
   },
-  "suggestAfterSubmitPublishedFirst": "Langsung tayang, lalu dicek admin.",
+  "suggestAfterSubmitPublishedFirst": "Langsung tayang. Persetujuan menyusul.",
   "@suggestAfterSubmitPublishedFirst": {
     "description": "Keterangan di atas tombol kirim: kontributor, kata belum terverifikasi."
   },
-  "suggestAfterSubmitQueued": "Admin meninjau dulu. Isi yang tayang belum berubah.",
+  "suggestAfterSubmitQueued": "Usulan akan tayang setelah disetujui. Isi yang sedang tayang belum berubah.",
   "@suggestAfterSubmitQueued": {
     "description": "Keterangan di atas tombol kirim: usulan masuk antrean."
   },
@@ -3494,8 +3494,8 @@
   "dictMicFactRequiredBody": "Tanpa izin, tombol rekam tidak bisa mulai. Kamu bisa mencabut izin kapan saja di Pengaturan perangkat.",
   "dictMicFactDurationTitle": "Maksimal 60 detik",
   "dictMicFactDurationBody": "Cukup untuk lemma atau contoh kalimat. Format suara AAC/m4a - tanpa video.",
-  "dictMicFactReviewTitle": "Ditinjau sebelum tayang",
-  "dictMicFactReviewBody": "Rekaman dikirim ke server SambasKu dan masuk antrean review. Nama penutur opsional - boleh kirim tanpa nama.",
+  "dictMicFactReviewTitle": "Tayang setelah disetujui",
+  "dictMicFactReviewBody": "Rekaman dikirim ke SambasKu dan menunggu persetujuan. Nama penutur opsional - boleh kirim tanpa nama.",
   "dictMicFactOnlyRecordTitle": "Hanya saat kamu merekam",
   "dictMicFactOnlyRecordBody": "Mikrofon aktif hanya selama sesi rekam di layar ini. Tidak merekam diam-diam.",
   "dictMicRequesting": "Meminta izin...",
@@ -3516,10 +3516,10 @@
   "dictDetailTitle": "Detail kata",
   "dictChangeHistory": "Riwayat perubahan",
   "dictWordNotFound": "Kata tidak ditemukan",
-  "dictPendingCheck": "Menunggu pengecekan",
-  "dictUnverifiedWarning": "Kata ini belum dicek tim SambasKu, jadi makna atau terjemahannya bisa saja kurang pas",
+  "dictPendingCheck": "Menunggu persetujuan",
+  "dictUnverifiedWarning": "Kata ini belum disetujui, jadi makna atau terjemahannya bisa saja kurang pas",
   "dictReview": "Tinjau",
-  "dictImageUnderReview": "Gambar sedang dalam peninjauan.",
+  "dictImageUnderReview": "Gambar menunggu persetujuan.",
   "dictLoginToReportPhoto": "Masuk dulu untuk melaporkan foto",
   "dictPhotoReportSent": "Laporan terkirim. Foto tetap tayang sampai ditinjau.",
   "dictSeeVerifiers": "Lihat verifikator",
@@ -3535,7 +3535,7 @@
   "@dictMeaningVerified": {
     "description": "Semantics label ikon centang per baris makna"
   },
-  "dictMeaningPendingCheck": "Makna menunggu pengecekan",
+  "dictMeaningPendingCheck": "Makna menunggu persetujuan",
   "@dictMeaningPendingCheck": {
     "description": "Semantics label ikon menunggu per baris makna"
   },
@@ -3554,7 +3554,7 @@
   "dictVariantsAndDerived": "Variasi & bentuk turunan",
   "dictAppearsIn": "Muncul dalam",
   "dictRelatedMeanings": "Makna terkait",
-  "dictImagePendingReview": "Gambar menunggu tinjauan",
+  "dictImagePendingReview": "Gambar menunggu persetujuan",
   "dictViolenceImage": "Foto berisi kekerasan, ketuk untuk menampilkan",
   "dictImagePreview": "Pratinjau gambar",
   "dictImageCounter": "{index}/{total}",
@@ -3853,7 +3853,7 @@
   "@hotTopicsTabEmptySearchedBody": {
     "description": "Subtitle empty tab Dicari"
   },
-  "hotTopicsTabEmptyProposedBody": "Belum ada usulan kata yang menunggu peninjauan.",
+  "hotTopicsTabEmptyProposedBody": "Belum ada usulan kata yang menunggu persetujuan.",
   "@hotTopicsTabEmptyProposedBody": {
     "description": "Subtitle empty tab Usulan"
   },
@@ -3875,7 +3875,7 @@
   "@hotTopicsTabEmptyViewedBody": {
     "description": "Empty state tab Terpopuler (word_views)"
   },
-  "hotTopicsTabProposedBlurb": "Usulan kata menunggu peninjauan",
+  "hotTopicsTabProposedBlurb": "Usulan kata menunggu persetujuan",
   "@hotTopicsTabProposedBlurb": {},
   "hotTopicsTabSearchedBlurb": "Dicari warga dan belum ada di kamus",
   "@hotTopicsTabSearchedBlurb": {},
@@ -4143,7 +4143,7 @@
   "dictRecNoDisplayName": "Nama tampilan tidak tersedia. Matikan opsi nama, atau perbarui profil dulu.",
   "dictRecTrimFailed": "Gagal memotong audio. Sesuaikan rentang lalu coba kirim lagi.",
   "dictRecTooMany": "Terlalu banyak, coba lagi nanti",
-  "dictRecThanks": "Terima kasih, rekaman menunggu pengecekan",
+  "dictRecThanks": "Terima kasih, rekaman menunggu persetujuan",
   "dictRecDialectOptional": "Dialek (opsional)",
   "dictRecMaxSecondsHint": "Maksimal {max} detik · cukup 1-2 kali baca kalimat",
   "@dictRecMaxSecondsHint": {
@@ -4906,7 +4906,7 @@
   "@feedActorFallback": {
     "description": "Sebutan aktor saat data aktor tidak ada"
   },
-  "feedPendingToast": "Kata ini masih menunggu tinjauan verifikator",
+  "feedPendingToast": "Kata ini masih menunggu persetujuan.",
   "@feedPendingToast": {
     "description": "Toast saat kata usulan belum ditinjau"
   },
@@ -5584,7 +5584,7 @@
   "@notificationEmpty": {
     "description": "Kondisi kosong daftar notifikasi"
   },
-  "notificationEmptyBody": "Status usulan yang sudah direview akan muncul di sini.",
+  "notificationEmptyBody": "Status usulan yang sudah diputuskan akan muncul di sini.",
   "@notificationEmptyBody": {
     "description": "Penjelasan kondisi kosong notifikasi"
   },
@@ -5660,7 +5660,7 @@
   "@myContributionsEmptyBody": {
     "description": "Penjelasan kondisi kosong usulan"
   },
-  "myContributionPending": "Menunggu pengecekan",
+  "myContributionPending": "Menunggu persetujuan",
   "@myContributionPending": {
     "description": "Status usulan menunggu pengecekan"
   },
@@ -5684,7 +5684,7 @@
   "@myContributionSubmitted": {
     "description": "Label waktu usulan dikirim"
   },
-  "myContributionReviewed": "Ditinjau",
+  "myContributionReviewed": "Sudah diputuskan",
   "@myContributionReviewed": {
     "description": "Label waktu usulan ditinjau"
   },
@@ -5708,7 +5708,7 @@
   "@myContributionsSkeletonLemma": {
     "description": "Teks skeleton lemma usulan"
   },
-  "myContributionsSkeletonMeta": "Usul kata baru · Menunggu pengecekan · 21 Sep 2026 00:00",
+  "myContributionsSkeletonMeta": "Usul kata baru · Menunggu persetujuan · 21 Sep 2026 00:00",
   "@myContributionsSkeletonMeta": {
     "description": "Teks skeleton meta usulan"
   },
@@ -6390,7 +6390,7 @@
   "usahaProposalCancelBody": "Usulan yang dibatalkan tidak bisa dikembalikan.",
   "usahaProposalsLoginGate": "Masuk dulu untuk melihat usulan kamu",
   "usahaProposalsEmpty": "Belum ada usulan",
-  "usahaProposalsEmptyHint": "Status usulan yang sudah ditinjau akan muncul di sini.",
+  "usahaProposalsEmptyHint": "Status usulan yang sudah diputuskan akan muncul di sini.",
   "usahaSayaTitle": "Usaha saya",
   "usahaSayaLoadFailed": "Gagal memuat usaha kamu. Periksa koneksi lalu coba lagi.",
   "usahaPendingChanges": "{count} perubahan menunggu",
@@ -6413,9 +6413,9 @@
   "usahaManageArchiveBody": "Usaha disembunyikan dari daftar publik",
   "usahaCatalogPick": "Pilih item untuk diubah atau dihapus",
   "usahaCatalogEmpty": "Katalog masih kosong",
-  "usahaChangeSent": "Pengajuan terkirim",
-  "usahaChangeSentBody": "Admin akan meninjau dulu. Statusnya muncul di Usulan saya.",
-  "usahaChangeFailed": "Gagal mengajukan",
+  "usahaChangeSent": "Usulan terkirim",
+  "usahaChangeSentBody": "Perubahan tayang setelah usulan disetujui. Statusnya muncul di Usulan saya.",
+  "usahaChangeFailed": "Gagal mengirim usulan",
   "usahaItemName": "Nama item",
   "usahaItemNameHint": "Nama item atau layanan",
   "usahaItemDescription": "Keterangan (opsional)",
@@ -6440,13 +6440,13 @@
   "culinaryProposalsLoadFailedTitle": "Gagal memuat usulan",
   "culinaryProposalsLoginGate": "Masuk dulu untuk melihat usulan kamu",
   "culinaryProposalsEmpty": "Belum ada usulan",
-  "culinaryProposalsEmptyHint": "Status usulan yang sudah ditinjau akan muncul di sini.",
+  "culinaryProposalsEmptyHint": "Status usulan yang sudah diputuskan akan muncul di sini.",
   "culinaryProposalsEmptyCta": "Usul kuliner baru",
   "culinaryProposalsCancelTitle": "Batalkan usulan?",
   "@culinaryProposalsCancelTitle": {
     "description": "Judul sheet konfirmasi batal usulan kuliner"
   },
-  "culinaryProposalsCancelBody": "Usulan yang dibatalkan tidak dikirim ke peninjau.",
+  "culinaryProposalsCancelBody": "Usulan yang dibatalkan tidak masuk antrean persetujuan.",
   "culinaryProposalsCancelFailed": "Gagal membatalkan",
   "culinaryCancelAction": "Batalkan",
   "@culinaryCancelAction": {
@@ -6597,7 +6597,7 @@
   },
   "layananMyProposals": "Usulan saya",
   "layananProposalsEmpty": "Kamu belum punya usulan",
-  "layananStatusPending": "Menunggu tinjauan",
+  "layananStatusPending": "Menunggu persetujuan",
   "layananStatusRevision": "Perlu perbaikan",
   "layananStatusApproved": "Sudah tayang",
   "layananStatusRejected": "Ditolak",
@@ -6671,7 +6671,7 @@
   "@karyaContributePickTitle": {
     "description": "Judul sheet pilih jenis usulan karya"
   },
-  "karyaContributePickSubtitle": "Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.",
+  "karyaContributePickSubtitle": "Pilih musik, film, atau buku. Tahun dan kaitan Sambas diisi di form.",
   "@karyaContributePickSubtitle": {
     "description": "Subjudul sheet pilih jenis usulan karya"
   },
@@ -6699,7 +6699,7 @@
   "@karyaCoverPageTitle": {
     "description": "Judul halaman khusus unggah cover/poster karya"
   },
-  "karyaCoverPageHint": "Pilih gambar, lalu kirim. Tim kami cek dulu sebelum tayang.",
+  "karyaCoverPageHint": "Pilih gambar, lalu kirim. Usulan sampul tayang setelah disetujui.",
   "@karyaCoverPageHint": {
     "description": "Hint body halaman cover-only"
   },
@@ -6858,7 +6858,7 @@
   "karyaProposalKindNew": "Usulan karya baru",
   "karyaProposalKindEdit": "Perbaikan data karya",
   "karyaProposalKindExcerpt": "Usulan cuplikan",
-  "karyaStatusPending": "Menunggu tinjauan",
+  "karyaStatusPending": "Menunggu persetujuan",
   "karyaStatusRevision": "Perlu perbaikan",
   "karyaStatusApproved": "Sudah tayang",
   "karyaStatusRejected": "Ditolak",
@@ -8016,7 +8016,7 @@
   "@encyclopediaHistoryBody": {
     "description": "Subtitle tile riwayat perubahan di detail artikel ensiklopedia"
   },
-  "encyclopediaContributeIntro": "Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.",
+  "encyclopediaContributeIntro": "Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan. Usulan akan tayang setelah disetujui.",
   "encyclopediaFieldTitle": "Judul artikel",
   "encyclopediaFieldTitlePlaceholder": "Misal Sejarah Istana Alwatzikoebillah",
   "encyclopediaFieldExcerpt": "Ringkasan Singkat",
@@ -8055,11 +8055,11 @@
   "encyclopediaFieldBodyPlaceholder": "Tulis isi artikel kamu di sini...",
   "encyclopediaFieldChangeNote": "Catatan Perubahan",
   "encyclopediaFieldChangeNotePlaceholder": "Jelaskan apa yang kamu ubah...",
-  "encyclopediaSubmitSuccessTitle": "Usulan Terkirim!",
-  "encyclopediaSubmitSuccessBody": "Terima kasih atas kontribusi kamu. Usulan akan ditinjau oleh tim kurator.",
+  "encyclopediaSubmitSuccessTitle": "Usulan terkirim",
+  "encyclopediaSubmitSuccessBody": "Terima kasih. Usulanmu akan tayang setelah disetujui.",
   "encyclopediaMyContributionsTitle": "Riwayat Usulan Ensiklopedia",
   "encyclopediaMyContributionsEmpty": "Kamu belum pernah mengirim usulan artikel ensiklopedia.",
-  "encyclopediaStatusPending": "Menunggu Review",
+  "encyclopediaStatusPending": "Menunggu persetujuan",
   "encyclopediaStatusApproved": "Disetujui",
   "encyclopediaStatusRejected": "Ditolak",
   "encyclopediaBookmarkFailed": "Gagal memperbarui bookmark",
@@ -10236,7 +10236,7 @@
   "culinaryClaimPlaceSentBody": "Admin akan memeriksa buktinya dulu. Kamu bisa pantau statusnya nanti.",
   "culinaryClaimFailed": "Klaim gagal",
   "culinaryOperationalSent": "Usulan terkirim",
-  "culinaryOperationalSentBody": "Status baru akan tayang setelah admin setujui.",
+  "culinaryOperationalSentBody": "Status baru tayang setelah usulan disetujui.",
   "culinaryProposalFailed": "Usulan gagal",
   "culinaryPlaceReportSentBody": "Terima kasih. Admin akan memeriksa usaha ini.",
   "culinaryReportFailed": "Gagal melapor",
@@ -10257,7 +10257,7 @@
   "exploreEditNoChangeTitle": "Belum ada perubahan",
   "exploreEditNoChangeBody": "Ubah minimal satu isian dulu ya.",
   "exploreEditSent": "Usulan terkirim",
-  "exploreEditSentBody": "Admin akan meninjau dulu. Perubahan tayang setelah disetujui.",
+  "exploreEditSentBody": "Perubahan tayang setelah usulan disetujui.",
   "exploreEditFailed": "Usulan gagal",
   "exploreEditPlaceTitle": "Usul perbaikan data tempat",
   "exploreEditCuisineTitle": "Usul perbaikan data kuliner",
@@ -10428,13 +10428,13 @@
   },
   "placeProposalsTitle": "Usulan wisata",
   "placeProposalsCancelTitle": "Batalkan usulan?",
-  "placeProposalsCancelBody": "Usulan yang dibatalkan tidak dikirim ke peninjau.",
+  "placeProposalsCancelBody": "Usulan yang dibatalkan tidak masuk antrean persetujuan.",
   "placeProposalsCancelAction": "Batalkan",
   "placeProposalsLoginGate": "Masuk dulu untuk melihat usulan kamu",
   "placeProposalsLoadFailedTitle": "Gagal memuat usulan",
   "placeProposalsLoadFailedBody": "Gagal memuat usulan. Periksa koneksi lalu coba lagi.",
   "placeProposalsEmptyTitle": "Belum ada usulan",
-  "placeProposalsEmptyBody": "Status usulan yang sudah direview akan muncul di sini.",
+  "placeProposalsEmptyBody": "Status usulan yang sudah diputuskan akan muncul di sini.",
   "placeProposalsKindNew": "Tempat baru",
   "placeProposalsKindEdit": "Suntingan",
   "placeProposalsRejectReason": "Alasan: {reason}",
@@ -10458,7 +10458,7 @@
   "@culinaryFormIngredientTooLong": {
     "description": "Validasi satu item bahan usulan kuliner melebihi batas API"
   },
-  "culinaryFormLinkIntro": "Pilih kuliner dan usaha yang menjualnya. Tim kami cek dulu sebelum tayang.",
+  "culinaryFormLinkIntro": "Pilih kuliner dan usaha yang menjualnya. Usulan akan tayang setelah disetujui.",
   "culinaryFormFieldCuisine": "Kuliner",
   "culinaryFormSearchCuisine": "Cari kuliner",
   "culinaryFormFieldPlace": "Dijual di",
@@ -10490,7 +10490,7 @@
   "placeFormPointOutside": "Titiknya di luar Kabupaten Sambas. Pilih titik lain ya.",
   "placeFormPhotoToast": "Foto langsung tampil",
   "placeFormPhotoBody": "Foto langsung tampil, dan namamu dicantumkan di fotonya.",
-  "contributeFormIntro": "Cukup isi {fields}. Yang lain boleh dikosongkan. Tim kami cek dulu sebelum tayang.",
+  "contributeFormIntro": "Cukup isi {fields}. Yang lain boleh dikosongkan. Usulan akan tayang setelah disetujui.",
   "@contributeFormIntro": {
     "placeholders": {
       "fields": {
@@ -10508,12 +10508,12 @@
   "contributeFormNeedBook": "judul dan nama penulis",
   "contributeFormNeedArticle": "judul, kategori, dan isinya",
   "contributeFormEditTitle": "Usulkan perbaikan",
-  "contributeFormEditIntro": "Ubah yang perlu saja. Tim kami cek dulu sebelum perubahannya tayang.",
+  "contributeFormEditIntro": "Ubah yang perlu saja. Perubahan tayang setelah usulan disetujui.",
   "contributeFormSubmit": "Kirim usulan",
   "contributeFormSending": "Mengirim...",
   "contributeFormIncomplete": "Lengkapi dulu ya",
   "contributeFormNoChanges": "Belum ada yang diubah. Ubah minimal satu isian dulu ya.",
-  "contributeFormSent": "Usulan terkirim. Tim kami cek dulu ya.",
+  "contributeFormSent": "Usulan terkirim. Usulanmu akan tayang setelah disetujui.",
   "contributeFormFailed": "Usulan belum terkirim",
   "contributeFormFailedBody": "Tunggu sebentar, lalu kirim lagi ya.",
   "contributeFormPhotoUploading": "Foto masih diunggah. Tunggu sebentar ya.",
@@ -10835,8 +10835,8 @@
   "contributeBulkResendPending": "Kirim ulang",
   "contributeBulkSendAll": "Kirim semua",
   "contributeBulkHeader": "Tambah beberapa kata",
-  "contributeBulkSentPending": "Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.",
-  "contributeBulkSentGuest": "Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.",
+  "contributeBulkSentPending": "Yuk, tambah kata Sambas yang kamu tahu. Usulan akan tayang setelah disetujui.",
+  "contributeBulkSentGuest": "Kamu menambah kata sebagai Anonim. Usulan akan tayang setelah disetujui.",
   "contributeBulkMaxRowsHint": "Kamu bisa mengisi sampai {max} kata sekaligus.",
   "@contributeBulkMaxRowsHint": {
     "placeholders": {
@@ -11071,7 +11071,7 @@
   "@discussionSendWithoutImages": {},
   "discussionSentAudioFailed": "Diskusi terkirim; rekaman gagal dilampirkan",
   "@discussionSentAudioFailed": {},
-  "discussionSentPending": "Permintaan terkirim, menunggu pengecekan",
+  "discussionSentPending": "Usulan terkirim. Menunggu persetujuan.",
   "@discussionSentPending": {},
   "discussionSentPublished": "Diskusi tayang",
   "@discussionSentPublished": {
@@ -11423,7 +11423,7 @@
   "@eventProposalsLoadFailed": {},
   "eventProposalCancelTitle": "Batalkan usulan?",
   "@eventProposalCancelTitle": {},
-  "eventProposalCancelBody": "Usulan yang dibatalkan tidak dikirim ke peninjau.",
+  "eventProposalCancelBody": "Usulan yang dibatalkan tidak masuk antrean persetujuan.",
   "@eventProposalCancelBody": {},
   "eventProposalCancelCta": "Batalkan",
   "@eventProposalCancelCta": {},
@@ -11439,7 +11439,7 @@
   "@eventProposalsLoginGate": {},
   "eventProposalsEmpty": "Belum ada usulan",
   "@eventProposalsEmpty": {},
-  "eventProposalsEmptyHint": "Status usulan yang sudah direview akan muncul di sini.",
+  "eventProposalsEmptyHint": "Status usulan yang sudah diputuskan akan muncul di sini.",
   "@eventProposalsEmptyHint": {},
   "eventProposalsLoadFailedShort": "Gagal memuat usulan",
   "@eventProposalsLoadFailedShort": {},
@@ -12100,7 +12100,7 @@
   "@eventProposalLoadFailedDefault": {},
   "eventProposalCancelConfirmTitle": "Batalkan usulan?",
   "@eventProposalCancelConfirmTitle": {},
-  "eventProposalCancelConfirmDesc": "Usulan yang dibatalkan tidak dikirim ke peninjau.",
+  "eventProposalCancelConfirmDesc": "Usulan yang dibatalkan tidak masuk antrean persetujuan.",
   "@eventProposalCancelConfirmDesc": {},
   "eventProposalCancelAction": "Batalkan",
   "@eventProposalCancelAction": {},
@@ -12108,7 +12108,7 @@
   "@eventProposalLoginPrompt": {},
   "eventProposalEmptyTitle": "Belum ada usulan",
   "@eventProposalEmptyTitle": {},
-  "eventProposalEmptyReviewedHint": "Status usulan yang sudah direview akan muncul di sini.",
+  "eventProposalEmptyReviewedHint": "Status usulan yang sudah diputuskan akan muncul di sini.",
   "@eventProposalEmptyReviewedHint": {},
   "eventProposalLoadFailedTitle": "Gagal memuat usulan",
   "@eventProposalLoadFailedTitle": {},
@@ -12288,17 +12288,17 @@
   "@verifierApplicationPhotoFailed": {},
   "verifierApplicationPhotoRemove": "Hapus foto",
   "@verifierApplicationPhotoRemove": {},
-  "verifierApplicationContributionHint": "Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).",
+  "verifierApplicationContributionHint": "Butuh minimal 5 usulan yang sudah dikirim (disetujui atau ditolak sama saja).",
   "@verifierApplicationContributionHint": {
     "description": "Hint syarat jumlah pengajuan terkirim di form verifikator"
   },
-  "verifierApplicationSubmissionsTooLow": "Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.",
+  "verifierApplicationSubmissionsTooLow": "Kamu perlu minimal 5 usulan yang sudah dikirim sebelum mendaftar jadi verifikator.",
   "@verifierApplicationSubmissionsTooLow": {
     "description": "Pesan error VERIFIER_SUBMISSIONS_TOO_LOW saat submit"
   },
   "verifierApplicationRequirementTitle": "Syarat mengajukan",
   "@verifierApplicationRequirementTitle": {},
-  "verifierApplicationRequirementBody": "Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.",
+  "verifierApplicationRequirementBody": "Minimal 5 usulan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.",
   "@verifierApplicationRequirementBody": {},
   "verifierApplicationBenefitTitle": "Manfaat jadi verifikator",
   "@verifierApplicationBenefitTitle": {},
@@ -12646,7 +12646,7 @@
   "@wordTypePeribahasa": {},
   "wordTypeUngkapan": "Ungkapan",
   "@wordTypeUngkapan": {},
-  "wordImagePendingReview": "Menunggu tinjauan",
+  "wordImagePendingReview": "Menunggu persetujuan",
   "@wordImagePendingReview": {},
   "wordImageCensoredHint": "Gambar disensor. Ketuk untuk menampilkan.",
   "@wordImageCensoredHint": {},
@@ -12727,7 +12727,7 @@
       }
     }
   },
-  "pendingCheckTitle": "Menunggu pengecekan",
+  "pendingCheckTitle": "Menunggu persetujuan",
   "@pendingCheckTitle": {},
   "adminAnalyticsSkeletonKata": "kata",
   "@adminAnalyticsSkeletonKata": {},
@@ -12747,9 +12747,9 @@
   "@wordTypeUngkapanDetail": {},
   "dictActivitySkeletonSubtitle": "lading",
   "@dictActivitySkeletonSubtitle": {},
-  "pendingCheckWordBody": "Kata ini belum diperiksa tim Sambasku. Makna atau terjemahannya bisa saja kurang tepat.",
+  "pendingCheckWordBody": "Kata ini belum disetujui. Makna atau terjemahannya bisa saja kurang tepat.",
   "@pendingCheckWordBody": {},
-  "pendingCheckAudioBody": "Audio ini belum diperiksa tim Sambasku. Pelafalannya bisa saja kurang tepat.",
+  "pendingCheckAudioBody": "Audio ini belum disetujui. Pelafalannya bisa saja kurang tepat.",
   "@pendingCheckAudioBody": {},
   "cropPhotoTitle": "Potong foto",
   "@cropPhotoTitle": {},
@@ -13069,7 +13069,7 @@
   "@discussionEditIncomplete": {
     "description": "Response edit OP tanpa data"
   },
-  "discussionEditQueued": "Suntingan dikirim - menunggu tinjauan lagi",
+  "discussionEditQueued": "Suntingan terkirim. Menunggu persetujuan lagi.",
   "@discussionEditQueued": {
     "description": "Toast sukses edit OP re-queue pending"
   },
@@ -13862,7 +13862,7 @@
   "@jinyeLemmaRejectCorrection": {
     "description": "Verifikator reject koreksi"
   },
-  "jinyeLemmaPendingCorrection": "Koreksi menunggu tinjauan",
+  "jinyeLemmaPendingCorrection": "Koreksi menunggu persetujuan",
   "@jinyeLemmaPendingCorrection": {
     "description": "Status pending_correction"
   },
@@ -13930,7 +13930,7 @@
   "@jinyePromoteSuccess": {
     "description": "Toast sukses promote example"
   },
-  "jinyePromoteFailed": "Gagal mengajukan jadi contoh",
+  "jinyePromoteFailed": "Gagal mengusulkan jadi contoh",
   "@jinyePromoteFailed": {
     "description": "Error promote example"
   },
@@ -13954,7 +13954,7 @@
   "@jinyePromoteImageDone": {
     "description": "Toast promote foto oleh verifikator (langsung tayang)"
   },
-  "jinyePromoteImageFailed": "Gagal mengajukan jadi foto lemma",
+  "jinyePromoteImageFailed": "Gagal mengusulkan jadi foto lemma",
   "@jinyePromoteImageFailed": {
     "description": "Error promote foto"
   },
@@ -14019,7 +14019,7 @@
   "@jinyeTranslateReviewBodyLabel": {
     "description": "Label teks terjemahan di review"
   },
-  "jinyeTranslatePendingSection": "Menunggu tinjauan",
+  "jinyeTranslatePendingSection": "Menunggu persetujuan",
   "@jinyeTranslatePendingSection": {
     "description": "Judul section pending di detail Jinye (verifikator)"
   },
@@ -15145,7 +15145,7 @@
   "@communityProposalsEmpty": {
     "description": "Judul empty state usulan komunitas"
   },
-  "communityProposalsEmptyHint": "Usulan yang kamu kirim akan tampil di sini setelah ditinjau.",
+  "communityProposalsEmptyHint": "Usulan yang kamu kirim akan tampil di sini.",
   "@communityProposalsEmptyHint": {
     "description": "Hint empty state usulan komunitas"
   },
@@ -15221,7 +15221,7 @@
   "@communityProposalCancelTitle": {
     "description": "Judul sheet konfirmasi batal usulan komunitas"
   },
-  "communityProposalCancelBody": "Usulan yang dibatalkan tidak akan masuk antrean tinjauan tim.",
+  "communityProposalCancelBody": "Usulan yang dibatalkan tidak masuk antrean persetujuan.",
   "@communityProposalCancelBody": {
     "description": "Isi sheet konfirmasi batal usulan komunitas"
   },
@@ -16332,7 +16332,7 @@
   "tuturAdatPhraseMaknaPlaceholder": "Arti atau penjelasan singkat",
   "tuturAdatPhraseFieldRequired": "Teks entri dan makna wajib diisi",
   "tuturAdatPhraseSubmitting": "Mengirim...",
-  "tuturAdatPhraseSubmitSuccess": "Usulan terkirim. Menunggu tinjauan.",
+  "tuturAdatPhraseSubmitSuccess": "Usulan terkirim. Usulanmu akan tayang setelah disetujui.",
   "tuturAdatPhraseSubmitFailed": "Gagal mengirim usulan. Coba lagi ya.",
   "jinyeMuteConfirmTitle": "Bisukan Jinye?",
   "@jinyeMuteConfirmTitle": {
@@ -16837,7 +16837,7 @@
   "dictWordClassParticle": "Partikel",
   "dictMeaningEmpty": "Belum ada arti",
   "dictMeaningEmptyCta": "Belum ada arti. Bantu lengkapi",
-  "dictMeaningVerifiedBody": "Makna ini sudah diperiksa dan dinyatakan sesuai.",
+  "dictMeaningVerifiedBody": "Makna ini sudah disetujui.",
   "dictNotesSection": "Catatan",
   "dictSourceLine": "Sumber: {source}",
   "@dictSourceLine": {

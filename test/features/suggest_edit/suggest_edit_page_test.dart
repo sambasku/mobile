@@ -202,7 +202,7 @@ void main() {
     expect(_field('serabi'), findsNothing);
     expect(find.text('Sekarang: kue apem'), findsNothing);
     expect(
-      find.text('Admin meninjau dulu. Isi yang tayang belum berubah.'),
+      find.text('Usulan akan tayang setelah disetujui. Isi yang sedang tayang belum berubah.'),
       findsOneWidget,
     );
 
@@ -259,7 +259,7 @@ void main() {
     await _open(tester, verified: false);
     await _tap(tester, 'Ubah contoh');
     expect(_field('Umak muat apam.'), findsOneWidget);
-    expect(find.text('Langsung tayang, lalu dicek admin.'), findsOneWidget);
+    expect(find.text('Langsung tayang. Persetujuan menyusul.'), findsOneWidget);
 
     await tester.tap(find.byType(FHeaderAction).first);
     await tester.pumpAndSettle();

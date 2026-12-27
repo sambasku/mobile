@@ -230,7 +230,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Kata ini masih menunggu tinjauan verifikator'),
+        find.text('Kata ini masih menunggu persetujuan.'),
         findsOneWidget,
       );
       expect(_currentLocation(router), '/');

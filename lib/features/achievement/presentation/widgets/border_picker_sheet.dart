@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
 import '../../../../shared/utils/profile_border_asset.dart';
 import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../domain/entities/achievement.dart';
@@ -80,146 +81,149 @@ class _BorderPickerSheet extends HookConsumerWidget {
     // ponytail: Forui root sering tanpa Material; IconButton/InkWell butuhnya.
     return Material(
       color: Theme.of(context).colorScheme.surface,
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.6,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
-              child: Row(
-                children: [
-                  Icon(
-                    FLucideIcons.frame,
-                    size: 18,
-                    color: theme.colors.primary,
-                  ),
-                  const Gap(8),
-                  Expanded(
-                    child: Text(
-                      l10n.profileChangeFrame,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.lg.copyWith(
-                        fontWeight: FontWeight.w700,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.6,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+                child: Row(
+                  children: [
+                    Icon(
+                      FLucideIcons.frame,
+                      size: 18,
+                      color: theme.colors.primary,
+                    ),
+                    const Gap(8),
+                    Expanded(
+                      child: Text(
+                        l10n.profileChangeFrame,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.typography.body.lg.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Text(
-                l10n.achievementBorderPickerSubtitle,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                  fontSize: 12,
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: bordersAsync.when(
-                // Invalidate setelah pilih jangan ganti isi sheet jadi spinner.
-                skipLoadingOnReload: true,
-                skipLoadingOnRefresh: true,
-                loading: () => const Center(child: FCircularProgress()),
-                error: (err, _) => Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FAlert(
-                        variant: FAlertVariant.destructive,
-                        title: Text(
-                          err is AchievementFailure
-                              ? err.message
-                              : l10n.achievementBorderLoadFailed,
-                        ),
-                      ),
-                      const Gap(8),
-                      FButton(
-                        variant: FButtonVariant.outline,
-                        onPress: () => ref.invalidate(
-                          myAchievementsProvider(
-                            rewardType: 'profile_border',
-                          ),
-                        ),
-                        child: Text(l10n.commonRetry),
-                      ),
-                    ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Text(
+                  l10n.achievementBorderPickerSubtitle,
+                  style: theme.typography.body.sm.copyWith(
+                    color: theme.colors.mutedForeground,
+                    fontSize: 12,
                   ),
                 ),
-                data: (borders) {
-                  final owned = borders
-                      .where((b) => b.isOwned)
-                      .toList(growable: false);
-                  final hasActive = owned.any((b) => b.isActiveBorder);
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                    children: [
-                      FTileGroup(
-                        children: [
-                          FTile(
-                            prefix: const Icon(FLucideIcons.circleSlash),
-                            title: Text(l10n.achievementBorderNone),
-                            subtitle: Text(
-                              l10n.achievementBorderNoneSubtitle,
-                            ),
-                            suffix: hasActive
-                                ? null
-                                : const Icon(FLucideIcons.check),
-                            enabled: applying.value == null,
-                            onPress: () => apply(null),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: bordersAsync.when(
+                  // Invalidate setelah pilih jangan ganti isi sheet jadi spinner.
+                  skipLoadingOnReload: true,
+                  skipLoadingOnRefresh: true,
+                  loading: () => const Center(child: FCircularProgress()),
+                  error: (err, _) => Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FAlert(
+                          variant: FAlertVariant.destructive,
+                          title: Text(
+                            err is AchievementFailure
+                                ? err.message
+                                : l10n.achievementBorderLoadFailed,
                           ),
-                        ],
-                      ),
-                      const Gap(12),
-                      if (owned.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 24),
-                          child: Text(
-                            l10n.achievementBorderEmpty,
-                            textAlign: TextAlign.center,
-                            style: theme.typography.body.sm.copyWith(
-                              color: theme.colors.mutedForeground,
+                        ),
+                        const Gap(8),
+                        FButton(
+                          variant: FButtonVariant.outline,
+                          onPress: () => ref.invalidate(
+                            myAchievementsProvider(
+                              rewardType: 'profile_border',
                             ),
                           ),
-                        )
-                      else
-                        GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: owned.length,
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
+                          child: Text(l10n.commonRetry),
+                        ),
+                      ],
+                    ),
+                  ),
+                  data: (borders) {
+                    final owned = borders
+                        .where((b) => b.isOwned)
+                        .toList(growable: false);
+                    final hasActive = owned.any((b) => b.isActiveBorder);
+                    return ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                      children: [
+                        FTileGroup(
+                          children: [
+                            FTile(
+                              prefix: const Icon(FLucideIcons.circleSlash),
+                              title: Text(l10n.achievementBorderNone),
+                              subtitle: Text(
+                                l10n.achievementBorderNoneSubtitle,
                               ),
-                          itemBuilder: (context, index) {
-                            final border = owned[index];
-                            final busy =
-                                applying.value == border.userAchievementId;
-                            return _BorderCell(
-                              border: border,
-                              busy: busy,
+                              suffix: hasActive
+                                  ? null
+                                  : const Icon(FLucideIcons.check),
                               enabled: applying.value == null,
-                              onTap: () => apply(border),
-                            );
-                          },
+                              onPress: () => apply(null),
+                            ),
+                          ],
                         ),
-                    ],
-                  );
-                },
+                        const Gap(12),
+                        if (owned.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                            child: Text(
+                              l10n.achievementBorderEmpty,
+                              textAlign: TextAlign.center,
+                              style: theme.typography.body.sm.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            ),
+                          )
+                        else
+                          GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: owned.length,
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 12,
+                                ),
+                            itemBuilder: (context, index) {
+                              final border = owned[index];
+                              final busy =
+                                  applying.value == border.userAchievementId;
+                              return _BorderCell(
+                                border: border,
+                                busy: busy,
+                                enabled: applying.value == null,
+                                onTap: () => apply(border),
+                              );
+                            },
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

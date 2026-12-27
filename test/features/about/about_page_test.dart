@@ -107,14 +107,20 @@ void main() {
     await tester.tap(find.text('Verifikator'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.textContaining('Memeriksa usulan warga'),
+      find.textContaining('Memberi persetujuan pada usulan warga'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Memeriksa usulan warga'), findsOneWidget);
+    expect(
+      find.textContaining('Memberi persetujuan pada usulan warga'),
+      findsOneWidget,
+    );
     expect(find.text('Mau jadi verifikator?'), findsOneWidget);
-    expect(find.textContaining('Bantu periksa usulan warga'), findsOneWidget);
+    expect(
+      find.textContaining('Bantu beri persetujuan pada usulan warga'),
+      findsOneWidget,
+    );
     expect(find.text('Ajukan diri'), findsOneWidget);
     expect(find.text('Kirim email'), findsNothing);
 

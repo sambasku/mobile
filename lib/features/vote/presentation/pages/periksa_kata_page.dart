@@ -524,39 +524,43 @@ class _PeriksaKataCard extends ConsumerWidget {
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
+        useSafeArea: true,
         builder: (sheetContext) => Padding(
           padding: MediaQuery.of(sheetContext).viewInsets,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FTileGroup(
-                children: [
-                  FTile(
-                    title: Text(l10n.periksaKataUnvoteTitle),
-                    subtitle: Text(
-                      isPriorVote
-                          ? l10n.periksaKataPriorVoteMeta
-                          : l10n.periksaKataUnvoteBody,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FTileGroup(
+                  children: [
+                    FTile(
+                      title: Text(l10n.periksaKataUnvoteTitle),
+                      subtitle: Text(
+                        isPriorVote
+                            ? l10n.periksaKataPriorVoteMeta
+                            : l10n.periksaKataUnvoteBody,
+                      ),
                     ),
-                  ),
-                  FTile(
-                    title: const Text(''),
-                    suffix: FButton(
-                      variant: FButtonVariant.destructive,
-                      onPress: () => Navigator.of(sheetContext).pop(true),
-                      child: Text(l10n.periksaKataUnvoteConfirm),
+                    FTile(
+                      title: const Text(''),
+                      suffix: FButton(
+                        variant: FButtonVariant.destructive,
+                        onPress: () => Navigator.of(sheetContext).pop(true),
+                        child: Text(l10n.periksaKataUnvoteConfirm),
+                      ),
                     ),
-                  ),
-                  FTile(
-                    title: const Text(''),
-                    suffix: FButton(
-                      onPress: () => Navigator.of(sheetContext).pop(false),
-                      child: Text(l10n.commonCancel),
+                    FTile(
+                      title: const Text(''),
+                      suffix: FButton(
+                        onPress: () => Navigator.of(sheetContext).pop(false),
+                        child: Text(l10n.commonCancel),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       );

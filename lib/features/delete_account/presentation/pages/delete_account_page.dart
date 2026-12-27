@@ -25,39 +25,46 @@ class DeleteAccountPage extends HookConsumerWidget {
     useListenable(password);
     useListenable(confirmation);
 
-    ref.listen(deleteAccountProvider.select((s) => s.successMessage), (_, next) async {
+    ref.listen(deleteAccountProvider.select((s) => s.successMessage), (
+      _,
+      next,
+    ) async {
       if (next == null || !context.mounted) return;
       final auth = ref.read(authStatusProvider.notifier);
       await showModalBottomSheet<void>(
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
+        useSafeArea: true,
         barrierColor: Colors.black54,
         builder: (sheetContext) => Padding(
           padding: MediaQuery.of(sheetContext).viewInsets,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FTileGroup(
-                children: [
-                  FTile(
-                    title: Text(
-                      AppLocalizations.of(sheetContext).deleteAccountDone,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FTileGroup(
+                  children: [
+                    FTile(
+                      title: Text(
+                        AppLocalizations.of(sheetContext).deleteAccountDone,
+                      ),
+                      subtitle: Text(next),
                     ),
-                    subtitle: Text(next),
-                  ),
-                  FTile(
-                    title: const Text(''),
-                    suffix: FButton(
-                      onPress: () => Navigator.of(sheetContext).pop(),
-                      child: Text(
-                        AppLocalizations.of(sheetContext).commonClose,
+                    FTile(
+                      title: const Text(''),
+                      suffix: FButton(
+                        onPress: () => Navigator.of(sheetContext).pop(),
+                        child: Text(
+                          AppLocalizations.of(sheetContext).commonClose,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -80,10 +87,9 @@ class DeleteAccountPage extends HookConsumerWidget {
 
     void submit() {
       AppHaptics.medium();
-      ref.read(deleteAccountProvider.notifier).submit(
-            password: password.text,
-            confirmation: confirmation.text,
-          );
+      ref
+          .read(deleteAccountProvider.notifier)
+          .submit(password: password.text, confirmation: confirmation.text);
     }
 
     final l10n = AppLocalizations.of(context);
@@ -93,7 +99,8 @@ class DeleteAccountPage extends HookConsumerWidget {
         title: Text(l10n.deleteAccountTitle),
         prefixes: [
           FHeaderAction.back(
-            onPress: () => context.canPop() ? context.pop() : context.go('/profile'),
+            onPress: () =>
+                context.canPop() ? context.pop() : context.go('/profile'),
           ),
         ],
       ),

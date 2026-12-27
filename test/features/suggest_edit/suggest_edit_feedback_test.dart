@@ -149,7 +149,7 @@ void main() {
           lemma: 'kete',
           l10n: l10n,
         ),
-        contains('menunggu pengecekan'),
+        contains('menunggu persetujuan'),
       );
     });
   });

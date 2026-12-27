@@ -249,7 +249,7 @@ Future<void> _tapApprove(WidgetTester tester) async {
   await tester.tap(find.byType(PendingReviewBadgeIcon).first);
   await tester.pumpAndSettle();
   // Teks status di baris makna + judul sheet.
-  expect(find.text('Menunggu pengecekan'), findsNWidgets(2));
+  expect(find.text('Menunggu persetujuan'), findsNWidgets(2));
   await tester.tap(find.text('Setujui'));
   await tester.pumpAndSettle();
 }

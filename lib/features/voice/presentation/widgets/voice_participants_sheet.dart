@@ -71,7 +71,8 @@ class _VoiceParticipantsSheet extends ConsumerWidget {
                 separatorBuilder: (_, _) => const SizedBox(height: 2),
                 itemBuilder: (context, index) {
                   final p = room.participants[index];
-                  final showActions = !p.isLocal &&
+                  final showActions =
+                      !p.isLocal &&
                       p.identity.isNotEmpty &&
                       (canModerate || (auth?.isAuth ?? false));
                   return _ParticipantRow(
@@ -80,11 +81,11 @@ class _VoiceParticipantsSheet extends ConsumerWidget {
                     l10n: l10n,
                     onTap: showActions
                         ? () => _openParticipantActions(
-                              context,
-                              ref,
-                              participant: p,
-                              canModerate: canModerate,
-                            )
+                            context,
+                            ref,
+                            participant: p,
+                            canModerate: canModerate,
+                          )
                         : null,
                   );
                 },
@@ -124,21 +125,18 @@ Future<void> _openParticipantActions(
                     FTile(
                       prefix: const Icon(FLucideIcons.micOff, size: 18),
                       title: Text(sheetL10n.voiceModMuteAction),
-                      onPress: () =>
-                          Navigator.pop(sheetContext, 'mute'),
+                      onPress: () => Navigator.pop(sheetContext, 'mute'),
                     ),
                     FTile(
                       prefix: const Icon(FLucideIcons.userRoundX, size: 18),
                       title: Text(sheetL10n.voiceModKickAction),
-                      onPress: () =>
-                          Navigator.pop(sheetContext, 'kick'),
+                      onPress: () => Navigator.pop(sheetContext, 'kick'),
                     ),
                   ],
                   FTile(
                     prefix: const Icon(FLucideIcons.flag, size: 18),
                     title: Text(sheetL10n.contentReportAction),
-                    onPress: () =>
-                        Navigator.pop(sheetContext, 'report'),
+                    onPress: () => Navigator.pop(sheetContext, 'report'),
                   ),
                   FTile(
                     title: Text(sheetL10n.commonCancel),
@@ -176,10 +174,7 @@ Future<void> _openParticipantActions(
   }
 
   if (action == 'kick') {
-    final confirmed = await _confirmKick(
-      context,
-      name: participant.name,
-    );
+    final confirmed = await _confirmKick(context, name: participant.name);
     if (!confirmed || !context.mounted) return;
     await _runModerate(
       context,
@@ -191,54 +186,55 @@ Future<void> _openParticipantActions(
   }
 }
 
-Future<bool> _confirmKick(
-  BuildContext context, {
-  required String name,
-}) async {
+Future<bool> _confirmKick(BuildContext context, {required String name}) async {
   final ok = await showModalBottomSheet<bool>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (sheetContext) {
       final l10n = AppLocalizations.of(sheetContext);
       final theme = sheetContext.theme;
       return Padding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          12,
-          16,
-          16 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.voiceModKickConfirmTitle,
-              style: theme.typography.body.lg.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.voiceModKickConfirmTitle,
+                  style: theme.typography.body.lg.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Gap(4),
+                Text(
+                  l10n.voiceModKickConfirmBody(name),
+                  style: theme.typography.body.sm.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
+                ),
+                const Gap(16),
+                FButton(
+                  variant: FButtonVariant.destructive,
+                  onPress: () => Navigator.of(sheetContext).pop(true),
+                  child: Text(l10n.voiceModKickConfirm),
+                ),
+                const Gap(8),
+                FButton(
+                  variant: FButtonVariant.outline,
+                  onPress: () => Navigator.of(sheetContext).pop(false),
+                  child: Text(l10n.commonCancel),
+                ),
+              ],
             ),
-            const Gap(4),
-            Text(
-              l10n.voiceModKickConfirmBody(name),
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-            const Gap(16),
-            FButton(
-              variant: FButtonVariant.destructive,
-              onPress: () => Navigator.of(sheetContext).pop(true),
-              child: Text(l10n.voiceModKickConfirm),
-            ),
-            const Gap(8),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => Navigator.of(sheetContext).pop(false),
-              child: Text(l10n.commonCancel),
-            ),
-          ],
+          ),
         ),
       );
     },
@@ -298,8 +294,8 @@ class _ParticipantRow extends StatelessWidget {
     final ringMode = p.speaking
         ? VoiceParticipantRingMode.speaking
         : highlightJoin
-            ? VoiceParticipantRingMode.joinFlash
-            : VoiceParticipantRingMode.none;
+        ? VoiceParticipantRingMode.joinFlash
+        : VoiceParticipantRingMode.none;
 
     final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),

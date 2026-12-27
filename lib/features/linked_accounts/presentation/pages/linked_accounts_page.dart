@@ -35,7 +35,9 @@ class LinkedAccountsPage extends ConsumerWidget {
         return;
       }
       showAppErrorSheet(context, message: next).whenComplete(() {
-        if (context.mounted) ref.read(linkedAccountsProvider.notifier).clearError();
+        if (context.mounted) {
+          ref.read(linkedAccountsProvider.notifier).clearError();
+        }
       });
     });
 
@@ -56,7 +58,9 @@ class LinkedAccountsPage extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
                 FTileGroup(
-                  label: Text(AppLocalizations.of(context).linkedAccountsSignInWith),
+                  label: Text(
+                    AppLocalizations.of(context).linkedAccountsSignInWith,
+                  ),
                   children: [
                     _ProviderTile(
                       assetPath: SocialIconButton.googleAsset,
@@ -65,14 +69,18 @@ class LinkedAccountsPage extends ConsumerWidget {
                       linkedAt: state.googleLinkedAt,
                       busy: state.isBusy,
                       onTap: () => state.googleLinked
-                          ? _confirmUnlink(context, ref,
-                              providerName: AppLocalizations.of(context).providerGoogle,
+                          ? _confirmUnlink(
+                              context,
+                              ref,
+                              providerName: AppLocalizations.of(context)
+                                  .providerGoogle,
                               onConfirm: () => ref
                                   .read(linkedAccountsProvider.notifier)
-                                  .unlinkGoogle())
+                                  .unlinkGoogle(),
+                            )
                           : ref
-                              .read(linkedAccountsProvider.notifier)
-                              .linkGoogle(),
+                                .read(linkedAccountsProvider.notifier)
+                                .linkGoogle(),
                     ),
                     if (githubEnabled)
                       _ProviderTile(
@@ -83,14 +91,18 @@ class LinkedAccountsPage extends ConsumerWidget {
                         linkedAt: state.githubLinkedAt,
                         busy: state.isBusy,
                         onTap: () => state.githubLinked
-                            ? _confirmUnlink(context, ref,
-                                providerName: AppLocalizations.of(context).providerGithub,
+                            ? _confirmUnlink(
+                                context,
+                                ref,
+                                providerName: AppLocalizations.of(context)
+                                    .providerGithub,
                                 onConfirm: () => ref
                                     .read(linkedAccountsProvider.notifier)
-                                    .unlinkGithub())
+                                    .unlinkGithub(),
+                              )
                             : ref
-                                .read(linkedAccountsProvider.notifier)
-                                .linkGithub(),
+                                  .read(linkedAccountsProvider.notifier)
+                                  .linkGithub(),
                       ),
                   ],
                 ),
@@ -109,44 +121,50 @@ class LinkedAccountsPage extends ConsumerWidget {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      useSafeArea: true,
       barrierColor: Colors.black54,
       builder: (sheetContext) => Padding(
         padding: MediaQuery.of(sheetContext).viewInsets,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FTileGroup(
-              children: [
-                FTile(
-                  title: Text(
-                    AppLocalizations.of(
-                      sheetContext,
-                    ).linkedAccountsUnlinkTitle(providerName),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(
+                      AppLocalizations.of(sheetContext)
+                          .linkedAccountsUnlinkTitle(providerName),
+                    ),
+                    subtitle: Text(
+                      AppLocalizations.of(sheetContext)
+                          .linkedAccountsUnlinkBody,
+                    ),
                   ),
-                  subtitle: Text(
-                    AppLocalizations.of(sheetContext).linkedAccountsUnlinkBody,
+                  FTile(
+                    title: const Text(''),
+                    suffix: FButton(
+                      variant: FButtonVariant.destructive,
+                      onPress: () => Navigator.of(sheetContext).pop(true),
+                      child: Text(
+                        AppLocalizations.of(sheetContext).linkedAccountsUnlink,
+                      ),
+                    ),
                   ),
-                ),
-                FTile(
-                  title: const Text(''),
-                  suffix: FButton(
-                    variant: FButtonVariant.destructive,
-                    onPress: () => Navigator.of(sheetContext).pop(true),
-                    child: Text(
-            AppLocalizations.of(sheetContext).linkedAccountsUnlink,
+                  FTile(
+                    title: const Text(''),
+                    suffix: FButton(
+                      onPress: () => Navigator.of(sheetContext).pop(false),
+                      child: Text(
+                        AppLocalizations.of(sheetContext).commonCancel,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-                  ),
-                ),
-                FTile(
-                  title: const Text(''),
-                  suffix: FButton(
-                    onPress: () => Navigator.of(sheetContext).pop(false),
-                    child: Text(AppLocalizations.of(sheetContext).commonCancel),
-                  ),
-                ),
-              ],
-            ),
-          ],
         ),
       ),
     );

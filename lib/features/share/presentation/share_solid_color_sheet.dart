@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
+
 import '../../../l10n/app_localizations.dart';
 
 /// Pilih warna polos (HSV + hex). Opaque, tanpa eyedropper.
@@ -81,90 +82,98 @@ class _ShareSolidColorSheetState extends State<_ShareSolidColorSheet> {
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: theme.colors.border,
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
-          ),
-          const Gap(16),
-          Text(AppLocalizations.of(context).shareSolidColorTitle, style: theme.typography.body.lg),
-          const Gap(12),
-          SizedBox(
-            height: 160,
-            child: _SatValBox(
-              hsv: _hsv,
-              onChanged: _setHsv,
-            ),
-          ),
-          const Gap(16),
-          _HueSlider(
-            hue: _hsv.hue,
-            onChanged: (h) => _setHsv(_hsv.withHue(h)),
-          ),
-          const Gap(16),
-          Row(
+      padding: EdgeInsets.only(bottom: bottom),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: theme.colors.border),
-                ),
-              ),
-              const Gap(12),
-              Expanded(
-                child: TextField(
-                  controller: _hex,
-                  focusNode: _hexFocus,
-                  autocorrect: false,
-                  textCapitalization: TextCapitalization.characters,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[#0-9a-fA-F]')),
-                    LengthLimitingTextInputFormatter(7),
-                  ],
-                  decoration: const InputDecoration(
-                    labelText: 'Hex',
-                    hintText: '#1C1917',
-                    isDense: true,
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: theme.colors.border,
+                    borderRadius: BorderRadius.circular(99),
                   ),
-                  onSubmitted: (_) => _applyHexField(),
                 ),
               ),
-            ],
-          ),
-          const Gap(20),
-          Row(
-            children: [
-              Expanded(
-                child: FButton(
-                  variant: FButtonVariant.outline,
-                  onPress: () => Navigator.of(context).pop(),
-                  child: Text(AppLocalizations.of(context).shareCancel),
-                ),
+              const Gap(16),
+              Text(
+                AppLocalizations.of(context).shareSolidColorTitle,
+                style: theme.typography.body.lg,
               ),
               const Gap(12),
-              Expanded(
-                child: FButton(
-                  onPress: () => Navigator.of(context).pop(color),
-                  child: Text(AppLocalizations.of(context).shareApply),
-                ),
+              SizedBox(
+                height: 160,
+                child: _SatValBox(hsv: _hsv, onChanged: _setHsv),
               ),
+              const Gap(16),
+              _HueSlider(
+                hue: _hsv.hue,
+                onChanged: (h) => _setHsv(_hsv.withHue(h)),
+              ),
+              const Gap(16),
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: theme.colors.border),
+                    ),
+                  ),
+                  const Gap(12),
+                  Expanded(
+                    child: TextField(
+                      controller: _hex,
+                      focusNode: _hexFocus,
+                      autocorrect: false,
+                      textCapitalization: TextCapitalization.characters,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'[#0-9a-fA-F]'),
+                        ),
+                        LengthLimitingTextInputFormatter(7),
+                      ],
+                      decoration: const InputDecoration(
+                        labelText: 'Hex',
+                        hintText: '#1C1917',
+                        isDense: true,
+                      ),
+                      onSubmitted: (_) => _applyHexField(),
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(20),
+              Row(
+                children: [
+                  Expanded(
+                    child: FButton(
+                      variant: FButtonVariant.outline,
+                      onPress: () => Navigator.of(context).pop(),
+                      child: Text(AppLocalizations.of(context).shareCancel),
+                    ),
+                  ),
+                  const Gap(12),
+                  Expanded(
+                    child: FButton(
+                      onPress: () => Navigator.of(context).pop(color),
+                      child: Text(AppLocalizations.of(context).shareApply),
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(4),
             ],
           ),
-          const Gap(4),
-        ],
+        ),
       ),
     );
   }
@@ -194,9 +203,7 @@ class _SatValBox extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              gradient: LinearGradient(
-                colors: [Colors.white, hueColor],
-              ),
+              gradient: LinearGradient(colors: [Colors.white, hueColor]),
             ),
             child: DecoratedBox(
               decoration: const BoxDecoration(
@@ -325,8 +332,7 @@ class _HueTrackShape extends SliderTrackShape {
     final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(8));
     context.canvas.drawRRect(
       rrect,
-      Paint()
-        ..shader = const LinearGradient(colors: _hues).createShader(rect),
+      Paint()..shader = const LinearGradient(colors: _hues).createShader(rect),
     );
   }
 }

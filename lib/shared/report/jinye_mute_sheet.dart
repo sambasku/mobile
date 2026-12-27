@@ -28,41 +28,44 @@ Future<bool> showJinyeMuteConfirmSheet(
       final l10n = AppLocalizations.of(sheetContext);
       final theme = sheetContext.theme;
       return Padding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          12,
-          16,
-          16 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.jinyeMuteConfirmTitle,
-              style: theme.typography.body.lg.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.jinyeMuteConfirmTitle,
+                  style: theme.typography.body.lg.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Gap(4),
+                Text(
+                  l10n.jinyeMuteConfirmBody(displayLabel),
+                  style: theme.typography.body.sm.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
+                ),
+                const Gap(16),
+                FButton(
+                  onPress: () => Navigator.of(sheetContext).pop(true),
+                  child: Text(l10n.jinyeMuteConfirmAction),
+                ),
+                const Gap(8),
+                FButton(
+                  variant: FButtonVariant.outline,
+                  onPress: () => Navigator.of(sheetContext).pop(false),
+                  child: Text(l10n.commonCancel),
+                ),
+              ],
             ),
-            const Gap(4),
-            Text(
-              l10n.jinyeMuteConfirmBody(displayLabel),
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-            const Gap(16),
-            FButton(
-              onPress: () => Navigator.of(sheetContext).pop(true),
-              child: Text(l10n.jinyeMuteConfirmAction),
-            ),
-            const Gap(8),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => Navigator.of(sheetContext).pop(false),
-              child: Text(l10n.commonCancel),
-            ),
-          ],
+          ),
         ),
       );
     },

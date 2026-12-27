@@ -248,40 +248,46 @@ class ReportBugPage extends HookConsumerWidget {
                   context: context,
                   useRootNavigator: true,
                   isScrollControlled: true,
+                  useSafeArea: true,
                   barrierColor: Colors.black54,
                   builder: (sheetContext) => Padding(
                     padding: MediaQuery.of(sheetContext).viewInsets,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        FTileGroup(
-                          children: [
-                            FTile(
-                              title: Text(l10n.reportBugImagesUnavailableTitle),
-                              subtitle: Text(
-                                l10n.reportBugImagesUnavailableBody,
+                    child: SafeArea(
+                      top: false,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FTileGroup(
+                            children: [
+                              FTile(
+                                title: Text(
+                                  l10n.reportBugImagesUnavailableTitle,
+                                ),
+                                subtitle: Text(
+                                  l10n.reportBugImagesUnavailableBody,
+                                ),
                               ),
-                            ),
-                            FTile(
-                              title: const Text(''),
-                              suffix: FButton(
-                                variant: FButtonVariant.destructive,
-                                onPress: () =>
-                                    Navigator.of(sheetContext).pop(true),
-                                child: Text(l10n.reportBugSendWithoutImages),
+                              FTile(
+                                title: const Text(''),
+                                suffix: FButton(
+                                  variant: FButtonVariant.destructive,
+                                  onPress: () =>
+                                      Navigator.of(sheetContext).pop(true),
+                                  child: Text(l10n.reportBugSendWithoutImages),
+                                ),
                               ),
-                            ),
-                            FTile(
-                              title: const Text(''),
-                              suffix: FButton(
-                                onPress: () =>
-                                    Navigator.of(sheetContext).pop(false),
-                                child: Text(l10n.reportBugCancel),
+                              FTile(
+                                title: const Text(''),
+                                suffix: FButton(
+                                  onPress: () =>
+                                      Navigator.of(sheetContext).pop(false),
+                                  child: Text(l10n.reportBugCancel),
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
